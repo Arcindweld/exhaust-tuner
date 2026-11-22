@@ -128,6 +128,64 @@ function slope(x, sr, f0, f1) { const { P, df } = welch(x, sr, 1 << 14), pts = [
   const B3 = await pg.evaluate(() => { const X = window.__wsnd, runs = X.WSND.sets[0].runs, on = X.wsndRender(runs, 'blip', Object.assign({}, X.WSND.play)).info.blip, off = X.wsndRender(runs, 'blip', Object.assign({}, X.WSND.play, { listen: Object.assign({}, X.SND_L, { blip3: false }) })).info.blip; return { on, off, Jdef: X.sndJDefault() }; });
   const tR2 = B3.off.tTop - 2;
   ok(B3.on.tPeak > 0.2 && B3.on.tPeak < 0.8 && B3.on.tPeak > 1.5 * tR2 && Math.abs(B3.on.rPeak - B3.on.top) < 60 && Math.abs(B3.on.J - B3.Jdef) < 1e-3, 'the blip (round three): ' + B3.on.idle + ' to ' + B3.on.rPeak + ' RPM in ' + B3.on.tPeak + ' s (throttle 0.1 s, manifold ' + B3.on.Vm + ' L filling from ' + (B3.on.pIdle / 1000).toFixed(0) + ' kPa, J ' + B3.on.J + ' kg m2 cited per litre, the lift at ' + B3.on.rLift + ' RPM), round two ' + tR2.toFixed(2) + ' s; the brief’s free-rev figure for an unloaded V8 is 0.4-0.8 s, no measured stock-V8 figure was found');
+  // 4. (round four, docs/SOUND_REALISM_ROUND4_2026-11-22.md) the engine layer learned from a recording
+  // 4a. every round-four stage off (no set: the layer and the set's firing statistics not played) is round three's sound
+  // sample for sample (round three's own code, commit 601c0aa): the idle hold and the blip, from the same runs
+  let r3File = null; try { r3File = pathx.join(osx.tmpdir(), 'wsndreal_round3_' + process.pid + '.html'); fsx.writeFileSync(r3File, execSync('git show 601c0aa:web/index.html', { cwd: process.cwd(), maxBuffer: 1 << 26 })); } catch (e) { r3File = null; }
+  if (r3File) { const allRuns = await pg.evaluate(() => JSON.parse(JSON.stringify(window.__wsnd.WSND.sets[0].runs)));
+    const play = X => (runs => { const idle = runs.filter(x => (x.mode || 'idle') === 'idle'), P = Object.assign({}, X.WSND.play, { rpm: idle[0].rpm, seconds: 3 }); return { hold: Array.from(X.wsndRender(idle, 'hold', P).x), blip: Array.from(X.wsndRender(runs, 'blip', Object.assign({}, X.WSND.play)).x) }; });
+    const p3 = await ctx.newPage(); await p3.goto('file://' + r3File + '#sound'); await p3.waitForTimeout(900);
+    const old3 = await p3.evaluate(runs => { const X = window.__wsnd, idle = runs.filter(x => (x.mode || 'idle') === 'idle'), P = Object.assign({}, X.WSND.play, { rpm: idle[0].rpm, seconds: 3 }); return { hold: Array.from(X.wsndRender(idle, 'hold', P).x), blip: Array.from(X.wsndRender(runs, 'blip', Object.assign({}, X.WSND.play)).x) }; }, allRuns); await p3.close(); fsx.unlinkSync(r3File);
+    const new3 = await pg.evaluate(runs => { const X = window.__wsnd, idle = runs.filter(x => (x.mode || 'idle') === 'idle'), P = Object.assign({}, X.WSND.play, { rpm: idle[0].rpm, seconds: 3, eng: null }); return { hold: Array.from(X.wsndRender(idle, 'hold', P).x), blip: Array.from(X.wsndRender(runs, 'blip', Object.assign({}, X.WSND.play, { eng: null })).x) }; }, allRuns);
+    const md = (a, b) => a.length !== b.length ? Infinity : a.reduce((m, v, i) => Math.max(m, Math.abs(v - b[i])), 0);
+    ok(md(old3.hold, new3.hold) === 0 && md(old3.blip, new3.blip) === 0, 'every round-four stage off (no engine layer, no set statistics): the idle hold and the blip are round three’s sound sample for sample (round three’s code, commit 601c0aa; largest differences ' + md(old3.hold, new3.hold) + ' and ' + md(old3.blip, new3.blip) + ')');
+  } else ok(true, 'round three’s code not available from git here: the off = round three check is skipped');
+  // 4b. the bundled sets hold statistics only: no array longer than ENG_LIM.arr, no set over ENG_LIM.num numbers, nothing named
+  // as audio or a phase; set against the recordings' own sample counts (the RS 660's 34.6 s and the Outback's 70.5 s at 48 kHz)
+  const SETS = await pg.evaluate(() => { const X = window.__wsnd; let maxArr = 0; const keys = new Set(), nums = [];
+    X.ENG_SETS.forEach(S => { let n = 0; const walk = (o, k) => { if (k) keys.add(k); if (Array.isArray(o)) { maxArr = Math.max(maxArr, o.length); o.forEach(v => walk(v)); } else if (o && typeof o === 'object') Object.keys(o).forEach(q => walk(o[q], q)); else if (typeof o === 'number') n++; }; walk(S); nums.push(n); });
+    return { n: X.ENG_SETS.length, ok: X.ENG_SETS.map(X.engSetOk), ids: X.ENG_SETS.map(s => s.id + ' ' + s.family), bytes: X.ENG_SETS.map(s => JSON.stringify(s).length), maxArr, nums, lim: X.ENG_LIM, bad: [...keys].filter(k => /phase|sample|audio|wav|pcm/i.test(k)) }; });
+  ok(SETS.n === 2 && SETS.ok.every(Boolean) && SETS.maxArr <= SETS.lim.arr && SETS.nums.every(v => v <= SETS.lim.num) && !SETS.bad.length && SETS.bytes.every(v => v < 12000) && Math.max(...SETS.nums) < 1e-3 * 34.6 * 48000,
+    'the bundled engine sets (' + SETS.ids.join(', ') + ') hold statistics only: ' + SETS.bytes.join(' and ') + ' bytes, ' + SETS.nums.join(' and ') + ' numbers (the recordings have 1.66 and 3.38 million samples), no array over ' + SETS.maxArr + ' (limit ' + SETS.lim.arr + '), no key named as audio or a phase' + (SETS.bad.length ? ': ' + SETS.bad.join(', ') : ''));
+  // 4c. offered only for its family, never silently: the V8 says there is no set and offers the load; a parallel twin is offered
+  // the RS 660's set, said in the caption; the A / B buttons play without it, "Hear my exhaust" with it
+  const FAM = await pg.evaluate(async () => { const X = window.__wsnd, v8 = { fam: X.engFamily(), n: X.engChoices().length, act: !!X.engActive(true) };
+    const e = document.getElementById('s-eng'), keep = e.value; e.value = 'm2c'; e.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 600));
+    const tw = { fam: X.engFamily(), ids: X.engChoices().map(s => s.id), ab: !!X.engActive(false), listen: X.engActive(true) && X.engActive(true).id };
+    e.value = keep; e.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 600)); return { v8, tw }; });
+  const noneTxt = await pg.evaluate(() => (document.getElementById('wsnd-eng-none') || {}).textContent || '');
+  ok(FAM.v8.fam === 'v8' && FAM.v8.n === 0 && !FAM.v8.act && /No engine recording for this type yet/.test(noneTxt) && FAM.tw.fam === 'ptwin' && FAM.tw.ids[0] === 'rs660' && !FAM.tw.ab && FAM.tw.listen === 'rs660',
+    'the layer is offered for its family only: the V8 has none (“' + noneTxt.slice(0, 80) + '…”), a parallel twin gets the RS 660’s set; the A / B buttons play without it, Hear my exhaust with it');
+  // 4d. the half-cycle line (the reviewer's measure: rectified, 4 ms, its spectrum within 8 % of half the cycle rate) on the
+  // RS 660 stock estimate's idle with the RS 660 set, against round three, heard where the recording's microphone was; the
+  // recording (tools/sound/analyze.py): 10.9 % at 0.5-6 s, 9.4 % at 6.5-11.5 s, 13.6 % at 27.5-31 s
+  const RS = await pg.evaluate(async sp => { const X = window.__wsnd, eng = X.WS.makeEngine(sp.e, sp.intake, sp.exhaust, sp.opt), o = X.wsndSpeedRun(X.WS, eng, 1442, { dx: 0.02, load: 'none' }, null);
+    const run = X.wsndEntry({ rec: o.y.rec, rpm: 1442, pIn: o.pIn, imep: o.y.imep, Vd: eng.Vd, mode: 'idle' }, { cyl: 2 }, { nIn: 2, whole: true, pack: null, spec: { opt: { phases: [0, 270] } } }, 'RS 660 stock (est.)');
+    const S = X.ENG_SETS.find(z => z.id === 'rs660'), L = Object.assign({}, X.SND_L, { pos: 'road', earFt: 0.02, tipFt: 1.0 }), out = {};
+    for (const seed of [111, 222, 333]) { const P = e => Object.assign({}, X.WSND.play, { rpm: 1442, ft: 3, seconds: 8, eng: e, listen: Object.assign({}, L, { seed }) });
+      out['r3_' + seed] = Array.from(X.wsndRender([run], 'hold', P(null)).x); const R = X.wsndRender([run], 'hold', P(S)); out['r4_' + seed] = Array.from(R.x); out.info = R.info.eng; }
+    // 4e. the analysis on the played sound itself (closed loop) gives a set that passes the rules, with spread near the set's
+    // (the set's own hunting, 5 % at this idle, is left out of this one play so the comb tracker holds the speed: the loop checks the firings)
+    // (on the 10 mm grid: on the 20 mm one the model's orders stop near 3 kHz and the order part is too small a share for the estimate)
+    const S2 = JSON.parse(JSON.stringify(S)); S2.st.forEach(z => { z.hunt = null; });
+    const o10 = X.wsndSpeedRun(X.WS, eng, 1442, { dx: 0.01, load: 'none' }, null), run10 = X.wsndEntry({ rec: o10.y.rec, rpm: 1442, pIn: o10.pIn, imep: o10.y.imep, Vd: eng.Vd, mode: 'idle' }, { cyl: 2 }, { nIn: 2, whole: true, pack: null, spec: { opt: { phases: [0, 270] } } }, 'RS 660 stock (est.)');
+    const dx0 = X.WSND.dx; X.WSND.dx = 0.01; const x = Float32Array.from(X.wsndRender([run10], 'hold', Object.assign({}, X.WSND.play, { rpm: 1442, ft: 3, seconds: 8, eng: S2, listen: Object.assign({}, L, { seed: 111 }) })).x); X.WSND.dx = dx0; const ctx = { cyc: '4', cyl: 2, kf: 1, idle: 1400, red: 11500, fire: [0, 270] }, tr = X.recTrack(await X.recFrames(x, 48000), ctx);
+    const rpmAt = t => { let i = 0; while (i + 1 < tr.length && tr[i + 1].t < t) i++; const a = tr[i], c = tr[Math.min(tr.length - 1, i + 1)], u = c.t > a.t ? Math.max(0, Math.min(1, (t - a.t) / (c.t - a.t))) : 0; return a.rpmS + u * (c.rpmS - a.rpmS); };
+    const st = X.engStretch(x, 48000, 0.5, 7.5, rpmAt, ctx);
+    out.loop = st ? { ok: X.engSetOk(X.engBuildSet([st], { id: 't', name: 't', family: 'ptwin', cyl: 2, fire: [0, 270], from: 'test', mic: { ft: 3 }, ahead: 0.8, calSrc: 0 })), cov: st.fir.cov, set: S.st[0].fir.cov } : null;
+    return out; }, require('../../tools/sound/rs660_stock.js').spec(false));
+  const half = x => { const n4 = 192, e = new Float64Array(x.length); let s = 0; for (let i = 0; i < x.length; i++) { s += Math.abs(x[i]); if (i >= n4) s -= Math.abs(x[i - n4]); e[i] = s / Math.min(i + 1, n4); }
+    const d = 96, m = Math.floor(e.length / d), y = new Float64Array(m); for (let i = 0; i < m; i++) { let a = 0; for (let k = 0; k < d; k++) a += e[i * d + k]; y[i] = a / d; }
+    const mu = y.reduce((a, v) => a + v, 0) / m; let N = 1; while (N < m) N <<= 1; const re = new Float64Array(N), im = new Float64Array(N); for (let i = 0; i < m; i++) re[i] = (y[i] - mu) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (m - 1)));
+    fft(re, im); const fs = 48000 / d, fc = 1442 / 120 / 2; let p = 0; for (let k = 1; k < N / 2; k++) { const f = k * fs / N; if (f >= 0.92 * fc && f <= 1.08 * fc) p += (re[k] * re[k] + im[k] * im[k]) * 8 / 3 * 2 / (m * m) * (m / N); } return 100 * Math.sqrt(p) / mu; };
+  const H3 = [111, 222, 333].map(s => half(RS['r3_' + s])), H4 = [111, 222, 333].map(s => half(RS['r4_' + s])), mean = a => a.reduce((p, v) => p + v, 0) / a.length;
+  ok(mean(H4) > 1.3 * mean(H3) && mean(H4) > 0.4 * 10.9, 'the half-cycle line on the RS 660’s idle with its set: ' + H4.map(v => v.toFixed(1)).join(' / ') + ' % (three seeds), round three ' + H3.map(v => v.toFixed(1)).join(' / ') + ' %, the recording 9.4-10.9 % (' + (mean(H4) >= 0.7 * 9.4 ? 'within 30 % of the left-out stretch' : 'NOT within 30 % of the recording: the recording’s line is mostly not locked to the cycle, see the report') + '); the layer ' + RS.info.layerDb + ' dB against the orders');
+  ok(RS.loop && RS.loop.ok && Math.abs(RS.loop.cov - RS.loop.set) <= 0.5 * RS.loop.set, 'closed loop: the analysis of the played idle (the page’s tracker and engStretch) gives a valid set with the firings varying ' + (RS.loop && RS.loop.cov) + ' % against the set’s ' + (RS.loop && RS.loop.set) + ' % (their correlation is recovered weaker: see the report)');
+  // 4f. a learned set is saved with the project (new key engSets) and loads back; a project without the key loads with none
+  const PJ = await pg.evaluate(() => { const X = window.__wsnd, S = JSON.parse(JSON.stringify(X.ENG_SETS[0])); S.id = 'mine-test'; S.name = 'Your recording (test)'; X.ENG.mine = [S];
+    const snap = window.__proj.snapshot('t'), has = Array.isArray(snap.engSets) && snap.engSets.length === 1; X.ENG.mine = []; window.__proj.apply(snap); const back = X.ENG.mine.length;
+    const old = JSON.parse(JSON.stringify(snap)); delete old.engSets; window.__proj.apply(old); return { has, back, after: X.ENG.mine.length, bytes: JSON.stringify(snap.engSets).length }; });
+  ok(PJ.has && PJ.back === 1 && PJ.after === 0, 'a learned set is saved with the project (engSets, ' + PJ.bytes + ' bytes) and loads back; a project saved before round four loads with none');
   // the idle's cycle sequence: the measured lag-2 correlation is in the played idle with the stage, not without
   const CQ = await pg.evaluate(() => { const X = window.__wsnd, runs = X.WSND.sets[0].runs.filter(x => (x.mode || 'idle') === 'idle'), w = runs[0], P0 = Object.assign({}, X.WSND.play, { rpm: w.rpm, seconds: 24, jet: false });
     const acf = o => { const x = X.wsndRender(runs, 'hold', Object.assign({}, P0, { listen: Object.assign({}, X.SND_L, { path: false, flow: false, cyc3: o }) })).x, n = Math.round(48000 * 120 / w.rpm), e = [];

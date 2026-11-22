@@ -7915,7 +7915,7 @@ const PARTS=[
  {brand:'MagnaFlow',model:'Straight-through 4 in round',pn:'14419',kind:'muffler',type:'straight',inD:3,outD:3,inPos:'center',outPos:'center',shape:'round',w:4,h:4,body:14,oal:20,mat:'stainless',loud:4,basis:'type',says:'“Smooth, deep tone.”',src:'https://www.jegs.com/i/magnaflow-642-14419-round-straight-through-performance-exhaust-muffler-brushed',srcName:'JEGS'},
  {brand:'Borla',model:'ProXS',pn:'400482',kind:'muffler',type:'straight',inD:3,outD:3,inPos:'offset',outPos:'center',shape:'oval',w:9.5,h:4,body:14,oal:19,mat:'T-304 stainless',loud:4,basis:'type',says:'Continuous-filament fiber packing, free-flow design.',src:'https://rudysdiesel.com/products/borla-pro-xs-muffler-3-offset-inlet-center-outlet-4x9-5x14-oval-universal',srcName:'Rudy’s'},
  {brand:'DynoMax',model:'Ultra Flo Welded',pn:'17219',kind:'muffler',type:'straight',inD:2.5,outD:2.5,inPos:'offset',outPos:'center',shape:'oval',w:9.75,h:4.5,body:14,oal:19,mat:'409 stainless',loud:4,basis:'type',says:'Glass-wrapped perforated straight-through tube.',src:'https://www.summitracing.com/parts/WLK-17219',srcName:'Summit Racing'},
- {brand:'Thrush',model:'Glasspack',pn:'24214',kind:'muffler',type:'glasspack',inD:2.5,outD:2.5,inPos:'center',outPos:'center',shape:'round',w:null,h:null,body:null,oal:28,mat:'powder-coated steel',loud:4,basis:'type',says:'Straight-through glasspack; case size not published on the source page.',src:'https://www.partsource.ca/collections/performance-exhaust/products/24214-thrush-glasspack-universal-muffler-24214',srcName:'PartSource'},
+ {brand:'Thrush',model:'Glasspack',pn:'24214',kind:'muffler',type:'glasspack',inD:2.5,outD:2.5,inPos:'center',outPos:'center',shape:'round',w:4,h:4,body:23,oal:28,mat:'powder-coated steel',loud:4,basis:'type',says:'Straight-through glasspack; case size not published on the source page. The case size used here (a 4 in round body, 23 in long, continuous-roving fibreglass packing) is published on the JEGS listing (jegs.com, Dynomax 289-24214), a retailer’s page, not the maker’s.',src:'https://www.partsource.ca/collections/performance-exhaust/products/24214-thrush-glasspack-universal-muffler-24214',srcName:'PartSource'},
  {brand:'Pypes',model:'Race Pro',pn:'MVR44',kind:'muffler',type:'straight',inD:3.5,outD:3.5,inPos:'center',outPos:'center',shape:'oval',w:null,h:null,body:14,oal:null,mat:'409 stainless',loud:4,basis:'type',says:'“Their throaty sound is surprisingly tame.” Width and height not published on the source page.',src:'https://www.summitracing.com/parts/PYE-MVR44',srcName:'Summit Racing'},
  {brand:'Flowmaster',model:'Super 10',pn:'843015',kind:'muffler',type:'chambered',inD:3,outD:3,inPos:'center',outPos:'center',shape:'oval',w:9.5,h:4,body:6.5,oal:12.5,mat:'409 stainless',loud:5,basis:'maker',offroad:true,says:'“The closest thing to open pipe sound possible.” Recommended for off-highway use.',src:'https://www.classicindustries.com/product/f843015.html',srcName:'Classic Industries'},
  {brand:'Flowmaster',model:'Outlaw shorty race muffler',pn:'815430S',kind:'muffler',type:'chambered',inD:3,outD:3,inPos:'center',outPos:'center',shape:'round',w:4,h:4,body:6.5,oal:12,mat:'409 stainless',loud:5,basis:'maker',offroad:true,says:'Rated Aggressive. Race muffler for classes that require one.',src:'https://www.flowmastermufflers.com/products/exhaust/mufflers/parts/815430S',srcName:'Flowmaster'},
@@ -13041,6 +13041,7 @@ function recSection(sp,r){
       }
     }
   }
+  h+=engLearnHtml();
   // the sweep and the gas temperature it implies
   const S=REC.sweep;
   if(S){
@@ -13169,6 +13170,8 @@ document.addEventListener('change',e=>{
   if(e.target&&e.target.id==='rec-cov'){ const v=parseFloat(e.target.value); REC_AB.cov=Number.isFinite(v)&&v>=0?Math.min(15,v):2; renderActive(); }
   if(e.target&&e.target.id==='rec-wander'){ REC_AB.wander=e.target.value==='1'; renderActive(); }
   if(e.target&&e.target.id==='rec-jet'){ REC_AB.jet=e.target.value==='1'; renderActive(); }
+  if(e.target&&e.target.id==='rec-eng-ft'){ const v=parseFloat(e.target.value); if(Number.isFinite(v)&&v>=0.5&&v<=100) ENG.learn.ft=v; }
+  if(e.target&&e.target.id==='rec-eng-axis'){ ENG.learn.axis=e.target.value==='on'?'on':'off'; }
   if(e.target&&e.target.id==='rec-mph'){ const v=parseFloat(e.target.value); REC_AB.mph=Number.isFinite(v)&&v>0?Math.min(150,v):40; }
   if(e.target&&e.target.id==='rec-ft'){ const v=parseFloat(e.target.value); REC_AB.ft=Number.isFinite(v)&&v>0?Math.min(300,v):25; }
   if(e.target&&e.target.id==='rec-pull0'){ const v=parseFloat(e.target.value); REC_AB.pull0=Number.isFinite(v)&&v>0?v:null; }
@@ -13176,6 +13179,8 @@ document.addEventListener('change',e=>{
 },true);
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-rec]'); if(!b) return;
+  if(b.dataset.rec==='eng-learn'){ engLearnFromRec(); renderActive(); return; }
+  if(b.dataset.rec==='eng-del'){ ENG.mine=ENG.mine.filter(z=>z.id!==b.dataset.id); if(ENG.pick===b.dataset.id) ENG.pick=''; renderActive(); return; }
   if(/^play-|^ab-check$/.test(b.dataset.rec)){
     const L=REC.last, say=t=>{ REC_AB.msg=t; const el=$('rec-ab-msg'); if(el) el.textContent=t; }; if(!(L&&L.model&&L.W)) return;
     const W=(WAM_UI.ins||[]).find(q=>q.name===L.W); if(!W||!W.cyc) return;
@@ -13410,7 +13415,8 @@ function wsndAutoSys(q){
     if(c&&c.len>0&&dEnd>0){ W.cone={L:c.len,d0:dEnd}; used+=c.len; } }
   // the muffler: Quick's part (its case as one empty shell of the same cross-section) or the Mufflers tab's chamber
   const part=r&&r.parts&&r.parts.length?r.parts[0].q:null;
-  if(part&&part.w>0&&part.h>0&&(part.body>0||part.oal>0)){ const w=part.w*MM, h=part.h*MM, Lc=(part.body||part.oal)*MM, D=Math.sqrt(4*w*h/Math.PI);
+  // (round 4) a round case's bore is its width (round three took every case as a w x h rectangle, 27 % too much area for a round one)
+  if(part&&part.w>0&&part.h>0&&(part.body>0||part.oal>0)){ const w=part.w*MM, h=part.h*MM, Lc=(part.body||part.oal)*MM, D=part.shape==='round'?Math.sqrt(w*h):Math.sqrt(4*w*h/Math.PI);
     const packed=part.type==='straight'||part.type==='glasspack', rev=part.type==='turbo';
     W.mufKind=packed?'packed':'chamber'; W.mufDims={D,L:Lc,la:0,lb:0,rev,w,h,type:part.type,says:part.says||''}; used+=Lc;
     out.mufWhat=TYPE_NAME[part.type].toLowerCase()+' muffler '+part.brand+' '+part.model+' ('+(+part.w)+' × '+(+part.h)+' × '+(+(part.body||part.oal))+' in case, '+Math.round(w)+' × '+Math.round(h)+' × '+Math.round(Lc)+' mm)';
@@ -13448,7 +13454,7 @@ function wsndPlayingHtml(s,A){
   let h='<p class="note'+(open?' warn':'')+'" id="wsnd-playing"><b>Playing:</b> '+esc(s.what)+(A&&A.from&&!open?' <span class="hint">(from '+esc(A.from)+')</span>':'')+'.';
   if(A&&A.change&&A.change.length&&!open) h+=' Change: '+A.change.map(c=>'<button type="button" class="linkbtn" data-goto="'+c[1]+'">'+esc(c[0])+'</button>').join(', ')+'.';
   h+='</p>';
-  const ni=(A&&!open?A.notIn:[]).concat(s.notIn||[],(WSND.notes||[]).filter(t=>/left out|: no muffler|not in this model|are not in/.test(t)).map(t=>t.replace(/\.$/,'')));
+  const ES=engCurrent(), ni=(A&&!open?A.notIn:[]).concat(s.notIn||[],(WSND.notes||[]).filter(t=>/left out|: no muffler|not in this model|are not in/.test(t)).map(t=>t.replace(/\.$/,''))).map(t=>ES&&ENG.on!=='off'&&/^the engine’s own mechanical, combustion and intake noise/.test(t)?'the engine’s own mechanical, combustion and intake noise from the model (only the exhaust is modelled; with “Hear my exhaust” it is played as the layer learned from '+ES.name+', see below)':t);
   if(ni.length) h+='<p class="cap" id="wsnd-notin"><b>Not in the sound:</b> '+esc([...new Set(ni)].join('; '))+'.</p>';
   if(open) h+='<div class="note warn" id="wsnd-openwarn">This is open headers with no exhaust system; it will sound like a race engine on open pipes.'+
     (A&&A.W?' <button type="button" class="btn" data-wsnd="listen">Hear it with your exhaust system</button>':' <button type="button" class="btn" data-goto="mufflers">Set the pipe and muffler on the Mufflers tab</button>')+'</div>';
@@ -13472,13 +13478,13 @@ function wsndListen(){
       WSND.sets=[S]; WSND.A=0; WSND.B=null; const n=wsndSetRuns([S]); WSND.play.how='blip'; WSND.play.rpm=pl.idle;
       const bad=!runs.some(r=>!r.err&&r.mode==='wot')||!runs.some(r=>!r.err&&(r.mode||'idle')==='idle');
       WSND.msg={t:bad?'The simulation did not finish the idle and the full-throttle runs.':'Done: '+n+' runs (idle with no load, full throttle, the fuel cut). Playing idle, a blip to '+pl.top.toLocaleString('en-US')+' RPM and back to idle.',bad}; renderActive();
-      if(!bad) wsndPlay('playA'); },{rpms:[pl.idle],load:'none'});
+      if(!bad){ ENG.via=true; wsndPlay('playA'); } },{rpms:[pl.idle],load:'none'});
     return; }
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
   wsndJob([{key:'full',label:'Your exhaust',parts,notIn:A.notIn}],sets=>{ sets.forEach(s=>{ s.notIn=A.notIn; s.sys=A; }); WSND.sets=sets; WSND.A=0; WSND.B=null; const n=wsndSetRuns(sets);
     WSND.play.how=n>1?'show':'hold'; WSND.play.rpm=sets[0].runs.filter(x=>!x.err).map(x=>x.rpm)[0]||WSND.play.rpm;
     WSND.msg={t:n?'Done: '+n+' speed'+(n>1?'s':'')+' with no load. Playing idle, a rev to '+sets[0].rpms[sets[0].rpms.length-1].toLocaleString('en-US')+' RPM and back to idle.':'The simulation did not finish a speed.',bad:!n}; renderActive();
-    if(n) wsndPlay('playA'); },{rpms:wsndListenRpms(q),load:'none'});
+    if(n){ ENG.via=true; wsndPlay('playA'); } },{rpms:wsndListenRpms(q),load:'none'});
 }
 // (2026-11-21) side-by-side choices on the system being played: the same system with one thing changed, run at one speed
 function wsndCmpKinds(q,A){ const W=A&&A.W; if(!W) return [];
@@ -13501,11 +13507,21 @@ function wsndCompare(kind){
   wsndJob(v.map(([key,label,sys])=>({key,label,parts:{sys,whole:true}})),sets=>{ sets.forEach(s=>{ s.sys=A; }); WSND.sets=sets; WSND.A=0; WSND.B=1; wsndSetRuns(sets); WSND.play.how='hold'; WSND.play.rpm=rp[0];
     WSND.msg={t:'Done: '+sets.map(s=>s.label).join(', ')+' at '+rp[0].toLocaleString('en-US')+' RPM. Pick any two as A and B; the differences show beside the play buttons. Compare with the Reverb off: a room masks small differences.'}; renderActive(); },{rpms:rp});
 }
+// (round 4, docs/SOUND_REALISM_ROUND4_2026-11-22.md B4) a finding the owner can tie to a part: an order that sits on the
+// primaries' own resonance (round three: the Mustang's order 9, 375 Hz, moved with the primary length as f L = c / 2 within
+// 2-8 %, c at the primaries' gas). Here: within 8 % of n c / (2 L), n = 1-3, L the 4-Stroke tab's primary length, c the run's
+// mean tip gas (an estimate of the primaries' gas; at full throttle the two were 840-900 K in round three). Returns text or ''
+function wsndPrimRes(x,o,q){ q=q||SIM.inp; if(o==null&&x&&x.db24){ let k=0; x.db24.forEach((v,i)=>{ if(v>x.db24[k]) k=i; }); o=(k+1)/2; } const L=q&&q.segs&&q.segs[0]?q.segs[0].len/1000:0; if(!(L>0.1)||!x||!x.jet||!x.jet.T||!x.jet.T.length) return '';
+  const T=x.jet.T.reduce((a,b)=>a+b,0)/x.jet.T.length, c=Math.sqrt(1.35*287*Math.max(300,T)), f=o*x.rpm/60;
+  for(let n=1;n<=3;n++){ const fr=n*c/(2*L); if(Math.abs(f-fr)/fr<=0.08) return 'order '+(o%1?o.toFixed(1):o)+', '+Math.round(f)+' Hz: the primaries’ own '+(n===1?'':n===2?'second ':'third ')+'resonance, '+clen(L*1000)+' long (half a wavelength'+(n>1?' × '+n:'')+' at '+Math.round(T-273.15)+' °C gas, '+Math.round(fr)+' Hz)'; }
+  return ''; }
 // A against B at the play speed: overall dB(A) and the orders that change most
 function wsndAbHtml(all,P){ const a=all[WSND.A], b=WSND.B!=null?all[WSND.B]:null; if(!a||!b) return '';
   const ra=a.runs.find(x=>!x.err&&x.rpm===P.rpm), rb=b.runs.find(x=>!x.err&&x.rpm===P.rpm); if(!ra||!rb||!ra.spl24||!rb.spl24) return '';
   const dA=wsndLA(rb,P.ft)-wsndLA(ra,P.ft), dd=rb.spl24.map((v,i)=>({o:(i+1)/2,d:v-ra.spl24[i]})).filter(z=>Number.isFinite(z.d)).sort((p,q)=>Math.abs(q.d)-Math.abs(p.d)).slice(0,4);
-  return '<p class="cap" id="wsnd-abdiff"><b>B against A at '+P.rpm.toLocaleString('en-US')+' RPM:</b> '+(dA>=0?'+':'')+dA.toFixed(1)+' dB(A) at '+P.ft+' ft; the orders that change most: '+dd.map(z=>'order '+z.o+' ('+Math.round(z.o*P.rpm/60)+' Hz) '+(z.d>=0?'+':'')+z.d.toFixed(1)+' dB').join(', ')+'.</p>'; }
+  const fa=wsndPrimRes(ra), fb=wsndPrimRes(rb);
+  return '<p class="cap" id="wsnd-abdiff"><b>B against A at '+P.rpm.toLocaleString('en-US')+' RPM:</b> '+(dA>=0?'+':'')+dA.toFixed(1)+' dB(A) at '+P.ft+' ft; the orders that change most: '+dd.map(z=>'order '+z.o+' ('+Math.round(z.o*P.rpm/60)+' Hz) '+(z.d>=0?'+':'')+z.d.toFixed(1)+' dB').join(', ')+'.'+
+    (fa||fb?' <b>Finding</b>: the strongest order '+(fa?'of A is '+fa:'')+(fa&&fb?'; of B ':fb?'of B is ':'')+(fb?fb:'')+'.':'')+'</p>'; }
 // the header in a few words, for the kept designs
 function wsndHeaderWhat(q){ const s=q.segs||[]; return s.length?'primaries '+cdim(s[0].d0)+' × '+clen(s[0].len)+(s[1]?', collector '+cdim(s[1].d1||s[1].d0):''):''; }
 // the additions one at a time: what "Hear each part" runs
@@ -13581,12 +13597,18 @@ function wsndAvg(R,NF){
 // one run's entry, the shape wamReadIns makes from an INS.DAT
 // the packing's extra loss on one averaged cycle of outflow (720 points, twice over): each harmonic m of the 720-degree
 // cycle, at m rpm / 120 Hz, down by the packed can's transmission loss less the bare can's
+/* (round 4, docs/SOUND_REALISM_ROUND4_2026-11-22.md B2) the packing's extra loss only as far as the coupled-duct model holds:
+   above the shell's first cross mode (1.84 c / (pi D)) the plane-wave model no longer applies (Munjal, Acoustics of Ducts
+   and Mufflers, 1987, 1.3; Lee's thesis: the 1-D model departs from measurement above about 700 Hz for a 16.4 cm shell), and
+   sound beams through the core with less contact with the packing, so the loss is held at its value there instead of the
+   60-70 dB the model gives at 4 kHz for a real glasspack's 4 in case */
+function sndPackDb(ab,ab0,f){ const ff=Math.min(f,ab.fCut>0?ab.fCut:f); return ab.tl(ff)-ab0.tl(ff); }
 function wsndPackFilter(o,pk,rpm){
   const ab=calcAbsorb(pk), ab0=calcAbsorb(Object.assign({},pk,{rho:0})); if(ab.err||ab0.err) return o;
   const N=720, y=o.mdot.slice(0,N), out=new Float64Array(N); let mean=0; y.forEach(v=>{ mean+=v/N; });
   for(let i=0;i<N;i++) out[i]=mean;
   for(let k=1;k<N/2;k++){ let re=0,im=0; for(let i=0;i<N;i++){ const a=2*Math.PI*k*i/N; re+=(y[i]-mean)*Math.cos(a); im-=(y[i]-mean)*Math.sin(a); }
-    const f=k*rpm/120, g=f>0?Math.pow(10,-(ab.tl(f)-ab0.tl(f))/20):1; re*=2*g/N; im*=2*g/N;
+    const f=k*rpm/120, g=f>0?Math.pow(10,-sndPackDb(ab,ab0,f)/20):1; re*=2*g/N; im*=2*g/N;
     for(let i=0;i<N;i++){ const a=2*Math.PI*k*i/N; out[i]+=re*Math.cos(a)-im*Math.sin(a); } }
   const two=Array.from(out).concat(Array.from(out));
   return Object.assign({},o,{mdot:two});
@@ -13594,7 +13616,7 @@ function wsndPackFilter(o,pk,rpm){
 // the same on a fine cycle (n points, one cycle), by one transform
 function sndPackN(y,pk,rpm){ const ab=calcAbsorb(pk), ab0=calcAbsorb(Object.assign({},pk,{rho:0})); if(ab.err||ab0.err) return y;
   const n=y.length, re=Float64Array.from(y), im=new Float64Array(n); fftIP(re,im,false);
-  for(let k=1;k<n/2;k++){ const f=k*rpm/120, g=Math.pow(10,-(ab.tl(f)-ab0.tl(f))/20); re[k]*=g; im[k]*=g; re[n-k]*=g; im[n-k]*=g; } re[n/2]=0; im[n/2]=0;
+  for(let k=1;k<n/2;k++){ const f=k*rpm/120, g=Math.pow(10,-sndPackDb(ab,ab0,f)/20); re[k]*=g; im[k]*=g; re[n-k]*=g; im[n-k]*=g; } re[n/2]=0; im[n/2]=0;
   fftIP(re,im,true); return re; }
 const SND_NF=4096;   // (round 2) points a cycle of the playback cycle (wsndAvg's fine average)
 /* (round 3, docs/SOUND_REALISM_ROUND3_2026-11-21.md, 3) the packing's extra loss at the run's own conditions: round two took the
@@ -13706,7 +13728,8 @@ function wsndPart(sp){
   h+='<div class="actions"><button type="button" class="btn primary" data-wsnd="listen"'+(WSND.busy?' disabled':'')+'>Hear my exhaust</button></div>'+
     '<div class="grid2 u-w640"><label class="f span2"><span class="lab">System to hear</span><span class="inp"><select id="wsnd-sys"><option value="auto"'+(WSND.sysMode==='open'?'':' selected')+'>'+(AS.W?'The exhaust you set up ('+esc(AS.from)+')':'Nothing is set after the headers: open headers')+'</option><option value="open"'+(WSND.sysMode==='open'?' selected':'')+'>Open headers, no system (a race engine on open pipes)</option></select></span></label></div>'+
     (AS.W&&WSND.sysMode!=='open'?'<div class="actions">'+wsndCmpKinds(q,AS).map(k=>'<button type="button" class="btn" data-wsnd="cmp-'+k[0]+'"'+(WSND.busy?' disabled':'')+'>Compare: '+esc(k[1])+'</button>').join('')+'</div>':'')+
-    '<p class="cap">“Hear my exhaust” runs every cylinder with '+(WSND.sysMode!=='open'&&AS.W?'the exhaust from '+esc(AS.from):'open headers')+' at '+lr.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM with no load (a rev in the driveway), which takes a while on a slow computer (the progress shows below), then plays idle, a rev and back to idle. The system is used for the sound only: nothing on the other tabs changes.</p>';
+    '<p class="cap">“Hear my exhaust” runs every cylinder with '+(WSND.sysMode!=='open'&&AS.W?'the exhaust from '+esc(AS.from):'open headers')+' at '+lr.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM with no load (a rev in the driveway), which takes a while on a slow computer (the progress shows below), then plays idle, a rev and back to idle. The system is used for the sound only: nothing on the other tabs changes.</p>'+
+    (()=>{ const S=engCurrent(); return S?'<p class="cap" id="wsnd-eng-pre">'+(ENG.on==='off'?'The engine and flow noise learned from a recording is switched off (below the play controls).':'It also plays the <b>engine and flow noise learned from a recording</b> ('+esc(S.name)+'), the same under every exhaust design; it is switched and explained below the play controls.')+'</p>':engCaption(null); })();
   h+='<div class="grid2 u-w640"><label class="f span2"><span class="lab">Engine speeds (RPM)</span><span class="inp"><input id="wsnd-rpms" type="text" inputmode="numeric" value="'+esc(WSND.rpms||rp.join(' '))+'"></span></label>'+
     '<label class="f span2"><span class="lab">Load</span><span class="inp"><select id="wsnd-load"><option value="wot"'+(WSND.load==='none'?'':' selected')+'>Full throttle (a pull on the dyno or the road)</option><option value="none"'+(WSND.load==='none'?' selected':'')+'>No load (a free-rev hold in the driveway)</option></select></span></label></div>'+
     '<div class="actions"><button type="button" class="btn" data-wsnd="run"'+(WSND.busy?' disabled':'')+'>Estimate the sound</button>'+(WSND.busy?'<button type="button" class="btn" data-runcancel="wsnd">Cancel</button>':'')+'<button type="button" class="btn" data-wsnd="parts"'+(WSND.busy?' disabled':'')+'>Hear each part</button><button type="button" class="btn" data-wsnd="misfire"'+(WSND.busy?' disabled':'')+'>Hear a misfire</button>'+
@@ -13727,7 +13750,7 @@ function wsndPart(sp){
       return '<tr'+(k===WSND.A||k===WSND.B?' class="cur"':'')+'><td><input type="radio" name="wsnd-a" value="'+k+'"'+(k===WSND.A?' checked':'')+' aria-label="A: '+esc(s.label)+'"></td><td><input type="radio" name="wsnd-b" value="'+k+'"'+(k===WSND.B?' checked':'')+' aria-label="B: '+esc(s.label)+'"></td><td>'+esc(s.label)+(s.kept?'':'<br><span class="hint">'+esc(s.what)+'</span>')+'</td>'+
         keys.map(r=>{ const y=at(s,r), L=y?wsndLA(y,P.ft):NaN, py=prev&&at(prev,r), Lp=py?wsndLA(py,P.ft):NaN;
           return '<td>'+(Number.isFinite(L)?L.toFixed(1)+(Number.isFinite(Lp)?' <span class="hint">('+(L-Lp>=0?'+':'')+(L-Lp).toFixed(1)+')</span>':''):'–')+'</td>'; }).join('')+
-        '<td>'+(x?(x.strongest%1?x.strongest.toFixed(1):x.strongest)+' ('+Math.round(x.strongest*x.rpm/60)+' Hz)':'–')+'</td></tr>'; }).join('')+'</tbody></table></div>'+
+        '<td>'+(x?(x.strongest%1?x.strongest.toFixed(1):x.strongest)+' ('+Math.round(x.strongest*x.rpm/60)+' Hz)'+(()=>{ const t=wsndPrimRes(x); return t?'<br><span class="hint wsnd-primres">'+esc(t)+'</span>':''; })():'–')+'</td></tr>'; }).join('')+'</tbody></table></div>'+
     '<p class="cap">In brackets: what that step’s addition changed. Levels are A-weighted, hard ground, the open end as a point source.</p>'+
     '<div class="grid2 u-w640">'+
     '<label class="f"><span class="lab">At</span><span class="inp"><select id="wsnd-rpm">'+speeds.map(r=>'<option value="'+r+'"'+(r===P.rpm?' selected':'')+'>'+r.toLocaleString('en-US')+' RPM</option>').join('')+'</select></span></label>'+
@@ -13748,6 +13771,10 @@ function wsndPart(sp){
     '<label class="f"><span class="lab">Blip</span><span class="inp"><select id="wsnd-blip3"><option value="1"'+(SND_L.blip3?' selected':'')+'>Manifold filling, throttle travel and inertia (round three)</option><option value="0"'+(SND_L.blip3?'':' selected')+'>Full torque at once (round two)</option></select></span></label>'+
     '<label class="f"><span class="lab">Idle cycle sequence</span><span class="inp"><select id="wsnd-cyc3"><option value="1"'+(SND_L.cyc3?' selected':'')+'>Measured: alternate cycles correlate (RS 660 idle)</option><option value="0"'+(SND_L.cyc3?'':' selected')+'>Independent cycles (round two)</option></select></span></label>'+
     '<label class="f"><span class="lab">Flow noise</span><span class="inp"><select id="wsnd-flow"><option value="1"'+(SND_L.flow?' selected':'')+'>The muffler’s openings (cited duct-constriction law)</option><option value="0"'+(SND_L.flow?'':' selected')+'>Off (round two)</option></select></span></label>'+
+    (()=>{ const C=engChoices(), S=engCurrent(); return '<label class="f span2"><span class="lab">Engine and flow noise learned from a recording</span><span class="inp"><select id="wsnd-eng"><option value="auto"'+(ENG.on==='auto'?' selected':'')+'>Automatic: on for “Hear my exhaust”'+(S?'':' (no recording for this engine yet)')+', off for the A / B buttons</option><option value="on"'+(ENG.on==='on'?' selected':'')+'>On for every play</option><option value="off"'+(ENG.on==='off'?' selected':'')+'>Off: the exhaust model only</option></select></span></label>'+
+      (C.length?'<label class="f"><span class="lab">Recording set</span><span class="inp"><select id="wsnd-engset">'+C.map(z=>'<option value="'+esc(z.id)+'"'+(S&&z.id===S.id?' selected':'')+'>'+esc(z.name)+'</option>').join('')+'</select></span></label>'+
+        '<label class="f"><span class="lab">Firing-to-firing variation with it</span><span class="inp"><select id="wsnd-engcyc"><option value="1"'+(ENG.cyc?' selected':'')+'>As measured on the same recording</option><option value="0"'+(ENG.cyc?'':' selected')+'>The cited figures (round three)</option></select></span></label>':'')+
+      '<div class="u-span" style="grid-column:1/-1">'+engCaption(S,WSND.lastInfo&&WSND.lastInfo.eng)+'</div>'; })()+
     '<label class="f"><span class="lab">Engine rotating inertia (advanced)</span><span class="inp"><input id="wsnd-inertia" type="number" step="0.01" min="0" max="5" inputmode="decimal" placeholder="'+sndJDefault().toFixed(2)+'" value="'+(SND_B.J>0?SND_B.J:'')+'"><em>kg m²</em></span><span class="hint">Crank, flywheel, clutch or converter and accessories. Blank: '+sndJDefault().toFixed(2)+' kg m² for this engine (0.255 kg m² per 2.5 L, Stotsky, Egardt and Eriksson 2000; 0.145 for a 3.8 L V6 in McMahon and Hedrick 1989). Used for the blip.</span></label>'+
     '<label class="f"><span class="lab">Muffler case noise</span><span class="inp"><select id="wsnd-shell"><option value="1"'+(SND_L.shell?' selected':'')+'>On: the case’s faces radiate</option><option value="0"'+(SND_L.shell?'':' selected')+'>Off</option></select></span></label>'+
     '<label class="f"><span class="lab">Solver grid</span><span class="inp"><select id="wsnd-grid"><option value="0.02"'+((WSND.dx||0.02)>0.015?' selected':'')+'>20 mm (to about 3 kHz)</option><option value="0.01"'+((WSND.dx||0.02)<=0.015?' selected':'')+'>10 mm (to about 6 kHz; about 4 times slower)</option></select></span></label>'+
@@ -13917,6 +13944,7 @@ function sndSynth(R,o){
   const sr=o.sr, n=o.n, P=SND_P, x=new Float32Array(n), env=new Float32Array(n), Wj=new Float32Array(n), N=720, rng=sndRng(o.seed||12345);
   const nev=R[0].ev.length, s=Array.from({length:nev},()=>o.vary?(o.spread!=null?o.spread:SND_SPREAD)*rng.g():0), z=Array.from({length:nev},()=>[]);
   const zAt=o.cyc3?sndCycZ(nev,rng,o):(i,k)=>{ const a=z[i]; while(a.length<=k) a.push(o.vary?rng.g():0); return a[k]; };
+  const EC=o.eng&&o.vary?engFirGen(o.eng,o.seed):null, DT=EC&&o.engDt?engDtGen(o.eng,o.seed):null, rk=engRank(R[0].ev), noLoad=q=>q.mode==='wot'||q.mode==='part'||q.mode==='motor'?0:1;   // (round 4) a set's firing statistics
   const between=r=>{ if(R.length===1||r<=R[0].rpm) return [R[0],R[0],0]; if(r>=R[R.length-1].rpm) return [R[R.length-1],R[R.length-1],0]; let i=0; while(R[i+1].rpm<r) i++; return [R[i],R[i+1],(r-R[i].rpm)/(R[i+1].rpm-R[i].rpm)]; };
   const blk=Math.max(1,Math.round(0.02*sr)), re=new Float64Array(P), im=new Float64Array(P), dr=new Float64Array(P), di=new Float64Array(P), D=new Float64Array(P), dD=new Float64Array(P);
   let th=0, kmaxUsed=0, fLim=Infinity; const allJet=R.every(q=>q.jet);
@@ -13931,16 +13959,19 @@ function sndSynth(R,o){
     const cov=o.covFix!=null?o.covFix:o.vary?sndCov(a.pr+u*(b.pr-a.pr),rm,o.idle):0;
     const qI=o.cyc3&&o.idle?sndIdleW(a.pr+u*(b.pr-a.pr),rm):0;   // (round 3) the idle's measured cycle sequence (sndCycZ)
     if(o.trace) o.trace.w.push(u<=0?[[R.indexOf(a),1]]:[[R.indexOf(a),1-u],[R.indexOf(b),u]]);
-    const jW=allJet?Math.exp(Math.log(a.jet.W||1e-30)+u*(Math.log(b.jet.W||1e-30)-Math.log(a.jet.W||1e-30))):0, near=u<0.5?a:b;
+    const jW=allJet?Math.exp(Math.log(a.jet.W||1e-30)+u*(Math.log(b.jet.W||1e-30)-Math.log(a.jet.W||1e-30))):0, near=u<0.5?a:b, qE=EC?(1-u)*noLoad(a)+u*noLoad(b):0;
     for(let i=b0;i<b1;i++){ const r=o.rpmAt(i/sr), hz=r/120; th+=hz/sr; const f=th-Math.floor(th), xi=f*P, j=Math.floor(xi), t=xi-j; if(o.trace) o.trace.ph[i]=f;
       const j0=(j-1+P)%P, j1=j%P, j2=(j+1)%P, j3=(j+2)%P;
       const cub=(A)=>{ const p0=A[j0],p1=A[j1],p2=A[j2],p3=A[j3]; return p1+0.5*t*(p2-p0+t*(2*p0-5*p1+4*p2-p3+t*(3*(p1-p2)+p3-p0))); };
       const dv=cub(D), ddv=cub(dD);
       let G=0, dG=0;
-      for(let e=0;e<nev;e++){ const ke=Math.floor(th-a.ev[e]+0.5), g=1+s[e]+cov*zAt(e,Math.max(0,ke),qI);
+      let XS=0;
+      for(let e=0;e<nev;e++){ const ke=Math.floor(th-a.ev[e]+0.5); let g=1+s[e]+cov*zAt(e,Math.max(0,ke),qI);
+        if(qE>0) g+=qE*((1+s[e])*EC(Math.max(0,ke)*nev+rk[e],rm)-g);
         const wa=a.Wt[e][j1]*(1-t)+a.Wt[e][j2]*t, wb=b.Wt[e][j1]*(1-t)+b.Wt[e][j2]*t, da=a.dWt[e][j1]*(1-t)+a.dWt[e][j2]*t, db=b.dWt[e][j1]*(1-t)+b.dWt[e][j2]*t;
-        G+=g*(wa*(1-u)+wb*u); dG+=g*(da*(1-u)+db*u); }
-      x[i]=hz*(dG*dv+G*ddv);
+        G+=g*(wa*(1-u)+wb*u); dG+=g*(da*(1-u)+db*u);
+        if(DT&&qE>0){ const sh=qE*DT(Math.max(0,ke)*nev+rk[e],rm), [vs,dvs]=cubSh(D,dD,f-sh); XS+=g*((da*(1-u)+db*u)*vs+(wa*(1-u)+wb*u)*dvs); } }
+      x[i]=DT&&qE>0?hz*XS:hz*(dG*dv+G*ddv); if(o.trace&&o.trace.G){ o.trace.G[i]=G; o.trace.th[i]=th; }
       if(allJet){ const ev=near.jet.env[j1]*(1-t)+near.jet.env[j2]*t, gg=Math.max(0,G); env[i]=ev*gg*gg*gg*gg; Wj[i]=jW; } }
   }
   let jx=null, Ueff=0, fp=null;
@@ -13956,7 +13987,8 @@ function sndTrack(how,rpms,dur,o,seed){
   const wav=t=>{ const x=t/dt, i=Math.min(M-2,Math.floor(x)), u=x-i; return w[i]*(1-u)+w[i+1]*u; };
   const fill=()=>{ if(!o.idleW) for(let i=1;i<M;i++) w[i]=a*w[i-1]+(o.vary?sd:0)*Math.sqrt(1-a*a)*rng.g();
     // (round 2) the idle stage: toward a closed-throttle idle the wander takes the measured idle's slower hunting (SND_IDLE)
-    else for(let i=1;i<M;i++){ const q=o.idleW(base(i*dt)), tau=SND_WANDER.tau+(SND_IDLE.tau-SND_WANDER.tau)*q, s=sd+(SND_IDLE.wander-sd)*q, ai=Math.exp(-dt/tau); w[i]=ai*w[i-1]+(o.vary?s:0)*Math.sqrt(1-ai*ai)*rng.g(); } };
+    // (round 4) with a set: its own hunting at the speed of the moment (measured at no load, so applied in full there)
+    else for(let i=1;i<M;i++){ const HS=o.huntAt?o.huntAt(base(i*dt)):null, q=HS?1:o.idleW(base(i*dt)), HI=HS||SND_IDLE, tau=SND_WANDER.tau+(HI.tau-SND_WANDER.tau)*q, s=sd+(HI.wander-sd)*q, ai=Math.exp(-dt/tau); w[i]=ai*w[i-1]+(o.vary?s:0)*Math.sqrt(1-ai*ai)*rng.g(); } };
   if(how==='show'){ const lo=rpms[0], mid=rpms[Math.min(1,rpms.length-1)], hi=rpms[rpms.length-1];
     // idle 2.5 s, up to the middle speed in 1 s, held 1.5 s, up to the top in 0.8 s, held 1 s; then the idle hold again (no decel)
     const K=[[0,lo],[2.5,lo],[3.5,mid],[5,mid],[5.8,hi],[6.8,hi]], sm=v=>v*v*(3-2*v);
@@ -14005,9 +14037,13 @@ function wsndRender(runs,how,P){
   else { dur=P.seconds||6; opt.r0=P.pull0||ok[0].rpm; opt.r1=P.pull1||ok[ok.length-1].rpm; }
   if(L.idle&&!load){ const pr=r=>{ if(R.length===1||r<=R[0].rpm) return R[0].pr; if(r>=R[R.length-1].rpm) return R[R.length-1].pr; let i=0; while(R[i+1].rpm<r) i++; const u=(r-R[i].rpm)/(R[i+1].rpm-R[i].rpm); return R[i].pr+u*(R[i+1].pr-R[i].pr); };
     opt.idleW=r=>sndIdleW(pr(r),r); }
-  const rpmAt=sndTrack(how==='pullpass'?'pull':how==='pass'?'hold':how,rpms,dur,opt,L.seed);
-  const n=Math.round(dur*sr), tr=L.flow&&R.some(q=>q.flow)?{ph:new Float32Array(n),w:[]}:null, S=sndSynth(R,{sr,n,rpmAt,vary:L.vary,seed:L.seed,band:L.band,jet:P.jet,idle:L.idle,cyc3:L.cyc3,trace:tr});
-  let FL=null; if(tr){ const blk=Math.max(1,Math.round(0.02*sr)); FL=sndFlowOut(R,n,sr,tr.ph,i=>tr.w[Math.floor(i/blk)]||[],(L.seed||12345)+211); }
+  // (round 4) a set learned from a recording: its cycle statistics and speed hunting (engCyc), its engine and flow noise (engLayer)
+  const E=P.eng||null, EC4=E&&P.engCyc!==false?E:null; if(EC4&&L.idle&&!load&&opt.idleW) opt.huntAt=r=>engHunt(EC4,r);
+  const rpmAt=sndTrack(how==='pullpass'?'pull':how==='pass'?'hold':how,rpms,dur,opt,L.seed), fl=L.flow&&R.some(q=>q.flow);
+  const n=Math.round(dur*sr), tr=fl||E?Object.assign({ph:new Float32Array(n),w:[]},E?{G:new Float32Array(n),th:new Float64Array(n)}:{}):null, S=sndSynth(R,Object.assign({sr,n,rpmAt,vary:L.vary,seed:L.seed,band:L.band,jet:P.jet,idle:L.idle,cyc3:L.cyc3,trace:tr},EC4?{eng:EC4}:{}));
+  let FL=null; if(tr&&fl){ const blk=Math.max(1,Math.round(0.02*sr)); FL=sndFlowOut(R,n,sr,tr.ph,i=>tr.w[Math.floor(i/blk)]||[],(L.seed||12345)+211); }
+  let LY=null; if(E){ const blk=Math.max(1,Math.round(0.02*sr)), ev0=i=>{ const w=tr.w[Math.floor(i/blk)]||[[0,1]], h=w.reduce((a,z)=>z[1]>a[1]?z:a,w[0]); return R[h[0]].ev[0]; };
+    LY=engLayer(E,n,sr,rpmAt,i=>tr.ph[i],ev0,{seed:L.seed,gain:ENG_GEO(d,E.mic.ft*0.3048,E.ahead),th:EC4?tr.th:null}); for(let i=0;i<n;i++) S.x[i]+=LY.y[i]; }
   let x;
   if(how==='pass'||how==='pullpass'){ const k=2/(4*Math.PI*dRoad), t=Float32Array.from(S.x,v=>v*k), j=S.jet?Float32Array.from(S.jet,v=>v*k):null; x=recPassby(t,j,sr,P.mph*0.44704,dRoad,S.Ueff||0); }
   else { const s=Float32Array.from(S.x); if(S.jet) for(let i=0;i<n;i++) s[i]+=S.jet[i]; if(FL) for(let i=0;i<n;i++) s[i]+=FL.y[i];
@@ -14015,7 +14051,7 @@ function wsndRender(runs,how,P){
   // after the rev, the idle hold again (stage notes: no decel modelled): the idle part repeated with a short cross-fade
   if(how==='show'){ const i0=Math.round(0.2*sr), m=Math.round(2.3*sr), cf=Math.round(0.25*sr), out=new Float32Array(x.length+m-cf);
     out.set(x); const st=x.length-cf; for(let i=0;i<m;i++){ const v=x[i0+i], w=i<cf?i/cf:1; out[st+i]=(i<cf?out[st+i]*(1-w):0)+v*w; } x=out; }
-  return {x,sr,info:Object.assign(S.info,{how,dur:x.length/sr,vary:L.vary,band:L.band,path:L.path,fine:L.fine,pos:L.path?L.pos:'table',ft:+(d/0.3048).toFixed(2),ground:L.path?L.ground:'table',idle:L.idle,cyc3:!!L.cyc3,flow:FL?{W:+FL.W.toExponential(3),T:FL.T}:null,shell:L.shell?R.map(q=>q.shell):null,cov:L.vary?R.map(q=>+(100*sndCov(q.pr,q.rpm,L.idle)).toFixed(1)):[0],wander:L.vary?100*(load?SND_WANDER.load:SND_WANDER.hold):0,idleHunt:L.vary&&L.idle&&!load?R.map(q=>+(100*(SND_WANDER.hold+(SND_IDLE.wander-SND_WANDER.hold)*sndIdleW(q.pr,q.rpm))).toFixed(2)):null,ear:L.earFt,tip:L.tipFt})};
+  return {x,sr,info:Object.assign(S.info,{how,dur:x.length/sr,vary:L.vary,band:L.band,path:L.path,fine:L.fine,pos:L.path?L.pos:'table',ft:+(d/0.3048).toFixed(2),ground:L.path?L.ground:'table',idle:L.idle,cyc3:!!L.cyc3,flow:FL?{W:+FL.W.toExponential(3),T:FL.T}:null,shell:L.shell?R.map(q=>q.shell):null,cov:L.vary?R.map(q=>+(100*sndCov(q.pr,q.rpm,L.idle)).toFixed(1)):[0],wander:L.vary?100*(load?SND_WANDER.load:SND_WANDER.hold):0,idleHunt:L.vary&&L.idle&&!load?R.map(q=>+(100*(SND_WANDER.hold+(SND_IDLE.wander-SND_WANDER.hold)*sndIdleW(q.pr,q.rpm))).toFixed(2)):null,ear:L.earFt,tip:L.tipFt},E?{eng:engInfo(E,LY,S,EC4)}:{})};
 }
 /* ===== (round 2) a throttle blip, as a sequence of the model's own quasi-steady states =====
    docs/SOUND_REALISM_ROUND2_2026-11-21.md, F. "Hear my exhaust" runs the idle with no load, full throttle at three speeds
@@ -14168,22 +14204,25 @@ function sndBlipMix(ok,B,r,p,wm){
 function sndBlip3(ok,R0,P,L,d,bo){
   const sr=48000, B=sndBlipTrack3(ok,bo||{}), dur=B.dur, n=Math.round(dur*sr);
   const rng=sndRng((L.seed||12345)+7), dtw=0.01, M=Math.ceil(dur/dtw)+2, wv=new Float64Array(M);
-  for(let i=1;i<M;i++){ const tt=i*dtw, w0=Math.max(0,1-B.thrAt(tt))*(1-B.wmAt(tt)), us=Math.max(0,Math.min(1,(2500-B.base(tt))/1500))*(L.idle?1:0), q=w0*us, tau=SND_WANDER.tau+(SND_IDLE.tau-SND_WANDER.tau)*q, sd=SND_WANDER.load+(SND_WANDER.hold+(SND_IDLE.wander-SND_WANDER.hold)*us-SND_WANDER.load)*w0, a=Math.exp(-dtw/tau); wv[i]=a*wv[i-1]+(L.vary?sd:0)*Math.sqrt(1-a*a)*rng.g(); }
+  const E=P.eng||null, EC4=E&&P.engCyc!==false?E:null;   // (round 4) a set's hunting at the speed of the moment, in full at no load
+  for(let i=1;i<M;i++){ const tt=i*dtw, HS=EC4&&L.idle?engHunt(EC4,B.base(tt)):null, HI=HS||SND_IDLE, w0=Math.max(0,1-B.thrAt(tt))*(1-B.wmAt(tt)), us=HS?1:Math.max(0,Math.min(1,(2500-B.base(tt))/1500))*(L.idle?1:0), q=w0*us, tau=SND_WANDER.tau+(HI.tau-SND_WANDER.tau)*q, sd=SND_WANDER.load+(SND_WANDER.hold+(HI.wander-SND_WANDER.hold)*us-SND_WANDER.load)*w0, a=Math.exp(-dtw/tau); wv[i]=a*wv[i-1]+(L.vary?sd:0)*Math.sqrt(1-a*a)*rng.g(); }
   const rpmAt=t=>{ const x=t/dtw, i=Math.min(M-2,Math.floor(x)), u=x-i; return B.base(t)*(1+wv[i]*(1-u)+wv[i+1]*u); };
-  const tr=L.flow&&R0.some(q=>q.flow)?{ph:new Float32Array(n),w:[]}:null;
-  const S=sndSynthMix(R0,{sr,n,rpmAt,vary:L.vary,seed:L.seed,band:L.band,jet:P.jet,idle:L.idle,cyc3:L.cyc3,mix:t=>sndBlipMix(ok,B,B.base(t),B.pAt(t),B.wmAt(t)),cutAt:t=>B.wmAt(t),trace:tr});
-  let FL=null; if(tr){ const blk=Math.max(1,Math.round(0.02*sr)); FL=sndFlowOut(R0,n,sr,tr.ph,i=>tr.w[Math.floor(i/blk)]||[],(L.seed||12345)+211); }
-  const out=new Float32Array(n); for(let i=0;i<n;i++) out[i]=S.x[i]+(S.jet?S.jet[i]:0)+(FL?FL.y[i]:0);
+  const fl=L.flow&&R0.some(q=>q.flow), tr=fl||E?Object.assign({ph:new Float32Array(n),w:[]},E?{G:new Float32Array(n),th:new Float64Array(n)}:{}):null;
+  const S=sndSynthMix(R0,Object.assign({sr,n,rpmAt,vary:L.vary,seed:L.seed,band:L.band,jet:P.jet,idle:L.idle,cyc3:L.cyc3,mix:t=>sndBlipMix(ok,B,B.base(t),B.pAt(t),B.wmAt(t)),cutAt:t=>B.wmAt(t),trace:tr},EC4?{eng:EC4}:{}));
+  let FL=null; if(tr&&fl){ const blk=Math.max(1,Math.round(0.02*sr)); FL=sndFlowOut(R0,n,sr,tr.ph,i=>tr.w[Math.floor(i/blk)]||[],(L.seed||12345)+211); }
+  let LY=null; if(E){ const blk=Math.max(1,Math.round(0.02*sr)), ev0=i=>{ const w=tr.w[Math.floor(i/blk)]||[[0,1]], h=w.reduce((a,z)=>z[1]>a[1]?z:a,w[0]); return R0[h[0]].ev[0]; };
+    LY=engLayer(E,n,sr,rpmAt,i=>tr.ph[i],ev0,{seed:L.seed,gain:ENG_GEO(d,E.mic.ft*0.3048,E.ahead),th:EC4?tr.th:null}); }
+  const out=new Float32Array(n); for(let i=0;i<n;i++) out[i]=S.x[i]+(S.jet?S.jet[i]:0)+(FL?FL.y[i]:0)+(LY?LY.y[i]:0);
   const x=sndPath(out,sr,d,L.tipFt*0.3048,L.earFt*0.3048,L.path,L.ground).y, f2=v=>v==null?null:+v.toFixed(3);
   return {x,sr,info:Object.assign(S.info,{how:'blip',dur,vary:L.vary,band:L.band,path:L.path,fine:L.fine,pos:L.path?L.pos:'table',ft:+(d/0.3048).toFixed(2),ground:L.path?L.ground:'table',idle:L.idle,shell:null,blip3:true,cyc3:!!L.cyc3,flow:FL?{W:+FL.W.toExponential(3),T:FL.T}:null,
-    blip:{J:+B.J.toFixed(3),Vm:+(1000*B.Vm).toFixed(2),idle:B.idle,top:B.top,back:B.back,tOpen:f2(B.tOpen),tTop:f2(B.tTop),tRise:f2(B.tRise),t95:f2(B.t95),rPeak:Math.round(B.rPeak),tPeak:f2(B.tPeak),rLift:Math.round(B.rLift),t95peak:f2(B.t95p),tShut:f2(B.tShut),tBack:f2(B.tBack),tEnd:f2(B.tEnd),pIdle:Math.round(B.pI),pMid:Math.round(B.pM),tqTop:+B.tqTop.toFixed(0),tqCut:+B.tqCut.toFixed(0),Ai:+(1e6*B.Ai).toFixed(1),Aw:+(1e6*B.Aw).toFixed(0),track:Array.from({length:Math.ceil(dur/0.05)},(_,k)=>[+(k*0.05).toFixed(2),Math.round(B.base(k*0.05)),Math.round(B.pAt(k*0.05)/100)/10,+B.wmAt(k*0.05).toFixed(2)])}})};
+    blip:{J:+B.J.toFixed(3),Vm:+(1000*B.Vm).toFixed(2),idle:B.idle,top:B.top,back:B.back,tOpen:f2(B.tOpen),tTop:f2(B.tTop),tRise:f2(B.tRise),t95:f2(B.t95),rPeak:Math.round(B.rPeak),tPeak:f2(B.tPeak),rLift:Math.round(B.rLift),t95peak:f2(B.t95p),tShut:f2(B.tShut),tBack:f2(B.tBack),tEnd:f2(B.tEnd),pIdle:Math.round(B.pI),pMid:Math.round(B.pM),tqTop:+B.tqTop.toFixed(0),tqCut:+B.tqCut.toFixed(0),Ai:+(1e6*B.Ai).toFixed(1),Aw:+(1e6*B.Aw).toFixed(0),track:Array.from({length:Math.ceil(dur/0.05)},(_,k)=>[+(k*0.05).toFixed(2),Math.round(B.base(k*0.05)),Math.round(B.pAt(k*0.05)/100)/10,+B.wmAt(k*0.05).toFixed(2)])}},E?{eng:engInfo(E,LY,S,EC4,false)}:{})};
 }
 // sndSynth with the runs blended by weights that change with time (o.mix(t) -> [[i, w]]): magnitudes geometrically,
 // phases about the heaviest run's, the firing windows and the variation linearly; the fuel-cut weight (o.cutAt) takes the
 // combustion variation out as the motored runs come in. Used by the round-three blip only; sndSynth is unchanged.
 function sndSynthMix(R,o){
   const sr=o.sr, n=o.n, P=SND_P, x=new Float32Array(n), env=new Float32Array(n), Wj=new Float32Array(n), rng=sndRng(o.seed||12345);
-  const nev=R[0].ev.length, s=Array.from({length:nev},()=>o.vary?SND_SPREAD*rng.g():0), Z=sndCycZ(nev,rng,o);
+  const nev=R[0].ev.length, s=Array.from({length:nev},()=>o.vary?SND_SPREAD*rng.g():0), Z=sndCycZ(nev,rng,o), EC=o.eng&&o.vary?engFirGen(o.eng,o.seed):null, DT=EC&&o.engDt?engDtGen(o.eng,o.seed):null, rk=engRank(R[0].ev), noLoad=q=>q.mode==='wot'||q.mode==='part'||q.mode==='motor'?0:1;
   const blk=Math.max(1,Math.round(0.02*sr)), re=new Float64Array(P), im=new Float64Array(P), dr=new Float64Array(P), di=new Float64Array(P), D=new Float64Array(P), dD=new Float64Array(P);
   const Wb=Array.from({length:nev},()=>new Float64Array(P)), dWb=Array.from({length:nev},()=>new Float64Array(P));
   let th=0, kmaxUsed=0, fLim=Infinity; const allJet=R.every(q=>q.jet);
@@ -14199,13 +14238,17 @@ function sndSynthMix(R,o){
     const wcut=o.cutAt?Math.max(0,Math.min(1,o.cutAt(tm))):0, pr=mx.reduce((a,[i,w])=>a+w*R[i].pr,0);
     const cov=o.vary?(1-wcut)*sndCov(pr,rm,o.idle):0, qI=o.cyc3&&o.idle?(1-wcut)*sndIdleW(pr,rm):0;
     const jW=allJet?Math.exp(mx.reduce((a,[i,w])=>a+w*Math.log(R[i].jet.W||1e-30),0)):0; if(o.trace) o.trace.w.push(mx.map(z=>z.slice()));
+    const qE=EC?(1-wcut)*mx.reduce((a,[i,w])=>a+w*noLoad(R[i]),0):0;
     for(let i=b0;i<b1;i++){ const r=o.rpmAt(i/sr), hz=r/120; th+=hz/sr; const f=th-Math.floor(th), xi=f*P, j=Math.floor(xi), t=xi-j; if(o.trace) o.trace.ph[i]=f;
       const j0=(j-1+P)%P, j1=j%P, j2=(j+1)%P, j3=(j+2)%P;
       const cub=A=>{ const p0=A[j0],p1=A[j1],p2=A[j2],p3=A[j3]; return p1+0.5*t*(p2-p0+t*(2*p0-5*p1+4*p2-p3+t*(3*(p1-p2)+p3-p0))); };
       const dv=cub(D), ddv=cub(dD); let G=0, dG=0;
-      for(let e=0;e<nev;e++){ const ke=Math.max(0,Math.floor(th-ref.ev[e]+0.5)), g=1+(1-wcut)*s[e]+cov*Z(e,ke,qI);
-        G+=g*(Wb[e][j1]*(1-t)+Wb[e][j2]*t); dG+=g*(dWb[e][j1]*(1-t)+dWb[e][j2]*t); }
-      x[i]=hz*(dG*dv+G*ddv);
+      let XS=0;
+      for(let e=0;e<nev;e++){ const ke=Math.max(0,Math.floor(th-ref.ev[e]+0.5)); let g=1+(1-wcut)*s[e]+cov*Z(e,ke,qI);
+        if(qE>0) g+=qE*((1+s[e])*EC(ke*nev+rk[e],rm)-g);
+        const w_=Wb[e][j1]*(1-t)+Wb[e][j2]*t, dw_=dWb[e][j1]*(1-t)+dWb[e][j2]*t; G+=g*w_; dG+=g*dw_;
+        if(DT&&qE>0){ const sh=qE*DT(ke*nev+rk[e],rm), [vs,dvs]=cubSh(D,dD,f-sh); XS+=g*(dw_*vs+w_*dvs); } }
+      x[i]=DT&&qE>0?hz*XS:hz*(dG*dv+G*ddv); if(o.trace&&o.trace.G){ o.trace.G[i]=G; o.trace.th[i]=th; }
       if(allJet){ const ev=ref.jet.env[j1]*(1-t)+ref.jet.env[j2]*t, gg=Math.max(0,G); env[i]=ev*gg*gg*gg*gg; Wj[i]=jW; } } }
   let jx=null, Ueff=0, fp=null;
   if(allJet&&o.jet!==false){ Ueff=R.reduce((q,hh)=>q+hh.jet.U,0)/R.length; fp=JET_ST*Ueff/R[0].jet.d;
@@ -14441,8 +14484,9 @@ function wsndPlay(kind){
   const P=WSND.play, all=wsndAll(), how=P.how||'hold', hw={hold:'held at '+P.rpm.toLocaleString('en-US')+' RPM',pass:'driving past at '+P.mph+' mph, '+P.rpm.toLocaleString('en-US')+' RPM',pull:'pulling from '+(P.pull0||'')+' to '+(P.pull1||'')+' RPM',pullpass:'pulling while driving past',show:'idle, a rev and back to idle',blip:'idle, a blip and back to idle',rev:'idle, then a slow rev'};
   if(kind==='playA'||kind==='playB'||kind==='ab'||kind==='steps'){
     const pick=kind==='playA'?[WSND.A]:kind==='playB'?[WSND.B]:kind==='ab'?[WSND.A,WSND.B]:all.map((_,k)=>k);
-    const sets=pick.filter(k=>k!=null&&all[k]);
-    wsndPlayList(sets.map(k=>wsndSound(all[k].runs,how,P)),'Playing '+sets.map(k=>(kind==='ab'?(k===WSND.A?'A':'B')+': ':'')+all[k].label).join(', then ')+', '+(hw[how]||'')+', '+sndListenFt(P)+' ft from '+(SND_L.path&&SND_L.pos==='behind'?'the tips':'the microphone')+'.');
+    const sets=pick.filter(k=>k!=null&&all[k]), via=ENG.via, E=engActive(via); ENG.via=false;   // (round 4) the learned layer: never silent
+    const PE=Object.assign({},P,{eng:P.old?null:E,engCyc:ENG.cyc});
+    wsndPlayList(sets.map(k=>wsndSound(all[k].runs,how,PE)),'Playing '+sets.map(k=>(kind==='ab'?(k===WSND.A?'A':'B')+': ':'')+all[k].label).join(', then ')+', '+(hw[how]||'')+', '+sndListenFt(P)+' ft from '+(SND_L.path&&SND_L.pos==='behind'?'the tips':'the microphone')+(E&&!P.old?', with the engine and flow noise learned from '+E.name+' (the same for every design)':', the exhaust model only')+'.');
     return; }
   // the full design alone (the first buttons; kept for the tests and the runs list)
   const runs=wsndRuns(); if(!runs.length) return;
@@ -14451,6 +14495,7 @@ function wsndPlay(kind){
 document.addEventListener('click',e=>{ const b=e.target.closest('button[data-wsnd]'); if(!b) return; const k=b.dataset.wsnd;
   if(k==='verb'){ SND_V.on=!SND_V.on; if(REC_AB.wetGain) REC_AB.wetGain.gain.value=SND_V.on?1:0; b.setAttribute('aria-pressed',SND_V.on?'true':'false'); b.textContent='Reverb: '+(SND_V.on?'on':'off'); renderActive(); return; }
   if(/^cmp-/.test(k)){ wsndCompare(k.slice(4)); return; }
+  if(k==='eng-load'){ const f=$('rec-file'); if(f){ f.scrollIntoView({block:'center'}); f.focus(); } return; }
   if(k==='listen') wsndListen(); else if(k==='run') wsndRun(); else if(k==='parts') wsndParts(); else if(k==='misfire') wsndMisfire(); else if(k==='savewav') wsndSaveWav(); else if(k==='keep') wsndKeep(); else if(k==='clear'){ WSND.kept=[]; WSND.A=WSND.sets.length?0:null; WSND.B=null; renderActive(); } else wsndPlay(k); });
 document.addEventListener('change',e=>{ const t=e.target, P=WSND.play;
   if(t.name==='wsnd-a'){ WSND.A=+t.value; renderActive(); return; } if(t.name==='wsnd-b'){ WSND.B=+t.value; renderActive(); return; }
@@ -14462,6 +14507,9 @@ document.addEventListener('change',e=>{ const t=e.target, P=WSND.play;
   if(t.id==='wsnd-space'){ SND_V.space=t.value; renderActive(); return; }
   if(t.id==='wsnd-wet'){ const v=+t.value; if(v>=-30&&v<=6) SND_V.wet=v; renderActive(); return; }
   if(t.id==='wsnd-irfile'&&t.files&&t.files[0]){ const f=t.files[0]; sndLoadIR(f).then(()=>renderActive(),e=>{ const el=$('wsnd-play-msg'); if(el) el.textContent='Could not read that impulse response: '+(e&&e.message||e); }); return; }
+  if(t.id==='wsnd-eng'){ if(['auto','on','off'].indexOf(t.value)>=0) ENG.on=t.value; renderActive(); return; }
+  if(t.id==='wsnd-engset'){ ENG.pick=t.value; renderActive(); return; }
+  if(t.id==='wsnd-engcyc'){ ENG.cyc=t.value==='1'; renderActive(); return; }
   if(t.id==='wsnd-inertia'){ const v=+t.value; SND_B.J=t.value!==''&&v>0&&v<=5?v:null; renderActive(); return; }
   if(t.id==='wsnd-vary'||t.id==='wsnd-band'||t.id==='wsnd-fine'||t.id==='wsnd-idle'||t.id==='wsnd-shell'||t.id==='wsnd-blip3'||t.id==='wsnd-cyc3'||t.id==='wsnd-flow'){ SND_L[t.id.slice(5)]=t.value==='1'; renderActive(); return; }
   if(t.id==='wsnd-path'){ SND_L.path=t.value!=='0'; if(t.value!=='0') SND_L.pos=t.value; renderActive(); return; }
@@ -14475,7 +14523,337 @@ document.addEventListener('change',e=>{ const t=e.target, P=WSND.play;
   renderActive(); });
 window.__calcAbsorb=calcAbsorb;
 window.__intakeK={bendK,craneEntryK,bendsOf};
-window.__wsnd={sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
+/* ===== (round 4, docs/SOUND_REALISM_ROUND4_2026-11-22.md) the engine layer learned from a recording =====
+   What an exhaust wave model cannot give and no publication supplies with numbers (three rounds of searching: the engine's
+   own mechanical, combustion and intake noise, the flow noise heard behind a vehicle, the size and serial structure of the
+   cycle-to-cycle variation) is MEASURED here on a recording of a real engine and kept apart from the exhaust model:
+   - ANALYSIS (engStretch), on each steady stretch of the recording: computed order tracking, the phase of one strong
+     engine order demodulated along the comb tracker's speed (recTrack) gives the crank angle; the stretch is resampled to
+     P points a 720-degree cycle (Fyfe and Munck, "Analysis of computed order tracking", Mech. Syst. Signal Process. 11
+     (1997) 187-205). Then the cyclostationary split of Antoni ("Cyclostationarity by examples", Mech. Syst. Signal
+     Process. 23 (2009) 987-1036): the ORDER part is the synchronous average (the engine-locked waveform) times each
+     cycle's own gain a_n (its projection on the average); the RESIDUAL is the rest. Of the residual only the spectrum
+     BETWEEN the orders is kept (the bins next to each cycle order dropped), as the harmonic-plus-residual model of Serra
+     and Smith ("Spectral modeling synthesis", Computer Music J. 14(4), 1990, 12-24): its third-octave levels, and its
+     envelope against crank angle (24 bins of 30 degrees) in seven octave bands, the residual's second-order
+     cyclostationarity (Antoni 2009, section 4). Of the order part only statistics of a_n and of each firing's gain are
+     kept: spread, skewness, weak cycles, lag 1-4 autocorrelation, 13 quantiles, the share the residual's own noise adds
+     to them taken out (the noise variance of a projection: sum S_r |Y|^2 / (sum |Y|^2)^2), and the speed's hunting.
+   - NOTHING THAT COULD REPRODUCE THE RECORDING is kept: no samples, no spectra finer than third octaves, no phase of any
+     component; every array in a set is at most ENG_LIM.arr numbers long and a whole set at most ENG_LIM.num numbers
+     (engSetOk; tests/wsndreal_ui.js checks every bundled set). The order part, which holds the stock exhaust's own sound,
+     is not kept at all, only its gain statistics and its coarse envelope (24 bins) to place the residual's envelope
+     against the model's firings.
+   - LEVEL: a phone recording has no known gain, so a set is calibrated once, against the model: the model's tonal
+     exhaust power (30 Hz - 3 kHz, source units) of the exhaust that was on the recorded engine, at the recording's idle,
+     over the recording's order-part power there (engCalSrc). Every stretch's residual is then a power in the model's
+     own source units, fixed: the same for every exhaust design, so A/B of exhaust parts is unaffected. An error of the
+     model's level for the recorded exhaust moves the layer by the same dB (stated in the caption).
+   - SYNTHESIS (engLayer): seeded noise in ten octave bands, each shaped inside by the third octaves at the run's middle
+     speed, given its level at the speed of the moment (interpolated in log speed between the recorded stretches;
+     beyond them extrapolated with the slope of the two outermost stretches for at most half an octave of speed, then
+     held: stated in the caption) and pulsed with the measured envelope against crank angle at the model's own firing
+     (cylinder 1's pulse placed as the recording's was). Added to the tip's source signal before the listening path,
+     with the distance rule ENG_GEO (the engine is ahead of the tip). The cycle statistics (engCycGen) replace round
+     three's per-cylinder draws when the layer plays: one cycle gain sequence shared by every cylinder (the recordings
+     measure the whole cycle's energy), a Gaussian AR(4) on the measured lag 1-4 correlation mapped through the measured
+     quantiles (spread, skewness and weak cycles), and each firing's own deviation on top; the speed hunts with the
+     set's measured size and time constant. */
+const ENG_T3=Array.from({length:29},(_,i)=>1000*Math.pow(2,(i-16)/3));     // third-octave centres, 24.8 Hz - 16 kHz (base two)
+const ENG_OB=Array.from({length:10},(_,i)=>1000*Math.pow(2,i-5));          // octave centres 31.25 Hz - 16 kHz
+const ENG_MB=[2,3,4,5,6,7,8];                                              // the octaves whose envelope is measured: 125 Hz - 8 kHz
+const ENG_NB=24, ENG_Q=[0.02,0.05,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,0.95,0.98];
+const ENG_LIM={arr:32,num:2500};
+const ENG={on:'auto',pick:'',cyc:true,mine:[],learn:{ft:3,axis:'behind',ex:'page',msg:null,bad:false},via:false};
+// the engine is ahead of the tip: the layer falls with the distance from the engine, the exhaust with that from the tip
+// (both as 1/r): played at d from the tip, the layer is scaled by d (dr + D) / (dr (d + D)) against the recording's dr
+const ENG_GEO=(d,dr,D)=>d>0&&dr>0?d*(dr+(D||0))/(dr*(d+(D||0))):1;
+function engCx(re,im){ return Math.hypot(re,im); }
+// one steady stretch [t0, t1] s of a recording x (sr), the comb track's speed rpmAt(t); ctx {cyc, kf, fire (firing angles, deg of 720)}
+function engStretch(x,sr,t0,t1,rpmAt,ctx){
+  const i0=Math.max(0,Math.round(t0*sr)), i1=Math.min(x.length,Math.round(t1*sr)), n=i1-i0; if(n<sr) return null;
+  let mu=0; for(let i=i0;i<i1;i++) mu+=x[i]/n;
+  const dec=Math.max(1,Math.round(sr/1000)), fd=sr/dec, nd=Math.floor(n/dec), tB=j=>t0+(j+0.5)/fd;
+  const ph0=new Float64Array(nd); let rb=0; for(let j=0;j<nd;j++){ const r=rpmAt(tB(j)); rb+=r/nd; ph0[j]=(j?ph0[j-1]:0)+r/120/fd; }
+  const fc=rb/120;
+  // the order whose phase gives the crank angle: of the cycle orders 2-32 at 40 Hz - 2 kHz, the one standing most above
+  // its surroundings in one spectrum of the stretch
+  let N=1; while(N<n) N<<=1; const re=new Float64Array(N), im=new Float64Array(N); for(let i=0;i<n;i++) re[i]=x[i0+i]-mu; fftIP(re,im,false);
+  const df=sr/N, band=(a,b)=>{ let s=0,c=0; for(let k=Math.max(1,Math.ceil(a/df));k<=Math.floor(b/df)&&k<N/2;k++){ s+=re[k]*re[k]+im[k]*im[k]; c++; } return c?s/c:0; };
+  const cand=[]; for(let c=2;c<=32;c++){ const f=c*fc; if(f<40||f>2000) continue; const on=band(f-0.2*fc,f+0.2*fc), off=(band(f-0.5*fc,f-0.3*fc)+band(f+0.3*fc,f+0.5*fc))/2; cand.push([c,on/(off||1e-30)]); }
+  if(!cand.length) return null; cand.sort((p,q)=>q[1]-p[1]);
+  // demodulated along the coarse phase, averaged to 1 kHz, then a Hann window two cycles long (zero at the next order)
+  const L=Math.max(3,2*Math.round(fd/fc)+1), h=Array.from({length:L},(_,k)=>0.5-0.5*Math.cos(2*Math.PI*(k+1)/(L+1))), hL=(L-1)/2, j0=hL+1, j1=nd-hL-2; if(j1-j0<fd) return null;
+  const trk=cB=>{ const zr=new Float64Array(nd), zi=new Float64Array(nd);
+    for(let j=0;j<nd;j++){ let a=0,b=0; for(let q=0;q<dec;q++){ const i=i0+j*dec+q, u=(q+0.5)/dec-0.5, p=ph0[j]+u*rb/120/fd, w=2*Math.PI*cB*p, v=x[i]-mu; a+=v*Math.cos(w); b-=v*Math.sin(w); } zr[j]=a; zi[j]=b; }
+    const th=new Float64Array(nd); let prev=0, wrap=0;
+    for(let j=0;j<nd;j++){ let a=0,b=0; for(let k=0;k<L;k++){ const m=j+k-hL; if(m<0||m>=nd) continue; a+=h[k]*zr[m]; b+=h[k]*zi[m]; } let p=Math.atan2(b,a);
+      if(j){ while(p+wrap-prev>Math.PI) wrap-=2*Math.PI; while(p+wrap-prev<-Math.PI) wrap+=2*Math.PI; } prev=p+wrap; th[j]=ph0[j]+prev/(2*Math.PI*cB); }
+    for(let j=j0+1;j<=j1;j++) if(th[j]<th[j-1]) th[j]=th[j-1]+1e-9; return th; };
+  // of the four orders standing out most, the one whose angle gives the strongest synchronous average (the best track)
+  const qual=th=>{ const Pq=1024, c0=Math.ceil(th[j0]), nc=Math.floor(th[j1])-c0-1; if(nc<6) return -1; const yb=new Float64Array(Pq); let e=0, jj=j0;
+    for(let m=0;m<nc*Pq;m++){ const T=c0+m/Pq; while(jj<j1-1&&th[jj+1]<=T) jj++; const u=(T-th[jj])/((th[jj+1]-th[jj])||1e-12), ii=Math.min(i1-1,i0+Math.round((jj+u+0.5)*dec-0.5)), v=x[ii]-mu; yb[m%Pq]+=v/nc; e+=v*v; }
+    let s2=0; for(let i=0;i<Pq;i++) s2+=yb[i]*yb[i]; return s2*nc/(e||1e-30); };
+  let cB=0, th=null, qB=-2; cand.slice(0,4).forEach(([c])=>{ const t=trk(c), q=qual(t); if(q>qB){ qB=q; cB=c; th=t; } });
+  // resampled to P points a cycle (P fc above the recording's own rate, so no aliasing)
+  let P=1; while(P<1.1*sr/fc) P<<=1;
+  const c0=Math.ceil(th[j0]), nc=Math.floor(th[j1])-c0-1; if(nc<6) return null;
+  const Y=new Float64Array(nc*P), xs=i=>x[Math.min(i1-1,Math.max(i0,i))]-mu;
+  let jj=j0;
+  for(let m=0;m<nc*P;m++){ const T=c0+m/P; while(jj<j1-1&&th[jj+1]<=T) jj++; const u=(T-th[jj])/((th[jj+1]-th[jj])||1e-12), tt=(jj+u+0.5)*dec-0.5, k=Math.floor(tt), v=tt-k;
+    const p0=xs(i0+k-1),p1=xs(i0+k),p2=xs(i0+k+1),p3=xs(i0+k+2); Y[m]=p1+0.5*v*(p2-p0+v*(2*p0-5*p1+4*p2-p3+v*(3*(p1-p2)+p3-p0))); }
+  // the synchronous average, each cycle's gain on it, the residual
+  const yb=new Float64Array(P); for(let m=0;m<nc*P;m++) yb[m%P]+=Y[m]/nc;
+  let yy=0; for(let i=0;i<P;i++) yy+=yb[i]*yb[i];
+  const a=new Float64Array(nc); for(let c=0;c<nc;c++){ let s=0; for(let i=0;i<P;i++) s+=Y[c*P+i]*yb[i]; a[c]=s/(yy||1e-30); }
+  const R=new Float64Array(nc*P); for(let c=0;c<nc;c++) for(let i=0;i<P;i++) R[c*P+i]=Y[c*P+i]-a[c]*yb[i];
+  const Br=Float64Array.from(yb), Bi=new Float64Array(P); fftIP(Br,Bi,false); const Yk=Array.from({length:P/2},(_,k)=>Br[k]*Br[k]+Bi[k]*Bi[k]);
+  let a2=0; for(let c=0;c<nc;c++) a2+=a[c]*a[c]/nc;
+  let eo=0; for(let k=1;k<P/2;k++){ const f=k*fc; if(f>=30&&f<=3000) eo+=2*Yk[k]/(P*P); } eo*=a2;
+  // the residual's own noise in each gain, taken out without a model of it: the gain worked out twice, on the odd and on the
+  // even cycle orders of the same cycle (two disjoint sets of frequencies, so the residual's noise in them is independent):
+  // their covariance is the gain's own variance, their cross-correlation at lags 1-4 its own autocorrelation
+  const kTop=Math.min(P/2-1,Math.floor(Math.min(0.45*sr,0.45*P*fc)/fc)), half=(Fr,Fi)=>{ let n1=0,n2=0,d1=0,d2=0; for(let k=1;k<=kTop;k++){ const v=Fr[k]*Br[k]+Fi[k]*Bi[k], w=Yk[k]; if(k&1){ n1+=v; d1+=w; } else { n2+=v; d2+=w; } } return [n1/(d1||1e-30),n2/(d2||1e-30)]; };
+  const h1=new Float64Array(nc), h2=new Float64Array(nc);
+  for(let c=0;c<nc;c++){ const fr_=Y.slice(c*P,(c+1)*P), fi_=new Float64Array(P); fftIP(fr_,fi_,false); const [u,v]=half(fr_,fi_); h1[c]=u; h2[c]=v; }
+  const am=a.reduce((s,v)=>s+v,0)/nc, cyc=engStats(Array.from(a,v=>v/am),engCross(h1,h2));
+  // the firings: the engine's angles placed where the average's pulse energy lines up best (as sndPrep places the model's)
+  const fire=(ctx.fire&&ctx.fire.length?ctx.fire:Array.from({length:Math.max(1,2*(ctx.kf||1))},(_,i)=>i*720/Math.max(1,2*(ctx.kf||1)))).map(v=>((v%720)+720)%720/720);
+  const wE=Math.max(1,Math.round(6*P/720)), eS=new Float64Array(P); { let s=0; for(let j=-wE;j<=wE;j++){ const v=yb[(j+P)%P]; s+=v*v; } for(let i=0;i<P;i++){ eS[i]=s; const o=yb[(i-wE+P)%P], w=yb[(i+wE+1)%P]; s+=w*w-o*o; } }
+  let s0=0, sb=-1; for(let s=0;s<P;s+=Math.max(1,P>>11)){ let sc=0; fire.forEach(p=>{ sc+=eS[(s+Math.round(p*P))%P]; }); if(sc>sb){ sb=sc; s0=s; } }
+  const evs=fire.map(p=>((s0/P+p)%1+1)%1), ord=evs.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]), nf=ord.length;
+  const slots=ord.map((z,i)=>{ const pv=i?ord[i-1][0]:ord[nf-1][0]-1, nx=i+1<nf?ord[i+1][0]:ord[0][0]+1; return [Math.round((z[0]+pv)/2*P),Math.round((z[0]+nx)/2*P)]; });
+  // each firing's gain: the cycle cut to the firing's slot, projected on the average cut the same way (odd and even orders again)
+  const win=([s,e])=>{ const w=new Float64Array(P); for(let i=s;i<e;i++) w[((i%P)+P)%P]=1; return w; }, W_=slots.map(win);
+  const SB=W_.map(w=>{ const r=Float64Array.from(yb,(v,i)=>v*w[i]), q=new Float64Array(P); fftIP(r,q,false); return [r,q,Array.from({length:P/2},(_,k)=>r[k]*r[k]+q[k]*q[k])]; });
+  const fb=slots.map(()=>Array.from({length:9},()=>new Float64Array(nc))), sOE=W_.map(()=>[0,0]), jT=Math.min(kTop,40);
+  for(let c=0;c<nc;c++) W_.forEach((w,k)=>{ const r=new Float64Array(P), q=new Float64Array(P); for(let i=0;i<P;i++) r[i]=Y[c*P+i]*w[i]; fftIP(r,q,false); const [Sr_,Si_,Sk]=SB[k];
+    { const u=new Float64Array(P), v=new Float64Array(P); for(let i=0;i<P;i++) u[i]=R[c*P+i]*w[i]; fftIP(u,v,false); let o1=0,o2=0; for(let j=1;j<=kTop;j++){ const e=u[j]*u[j]+v[j]*v[j]; if(j&1) o1+=e; else o2+=e; } fb[k][5][c]=o1; fb[k][6][c]=o2; }
+    let n1=0,n2=0,d1=0,d2=0,e1=0,e2=0; for(let j=1;j<=kTop;j++){ const v=r[j]*Sr_[j]+q[j]*Si_[j], e=r[j]*r[j]+q[j]*q[j]; if(j&1){ n1+=v; d1+=Sk[j]; e1+=e; } else { n2+=v; d2+=Sk[j]; e2+=e; } }
+    fb[k][0][c]=(n1+n2)/((d1+d2)||1e-30); fb[k][1][c]=n1/(d1||1e-30); fb[k][2][c]=n2/(d2||1e-30); fb[k][3][c]=e1; fb[k][4][c]=e2; sOE[k][0]+=d1/nc; sOE[k][1]+=d2/nc;
+    // the firing's timing against the average's: the slope of the cross-spectrum's phase over the low cycle orders (where a
+    // shift of up to 1/(2 jT) of a cycle does not wrap), weighted least squares, odd and even orders apart (cycles; + = late)
+    { let a1=0,b1=0,a2=0,b2=0; for(let j=1;j<=jT;j++){ const xr=r[j]*Sr_[j]+q[j]*Si_[j], xi=q[j]*Sr_[j]-r[j]*Si_[j], m=Math.hypot(xr,xi), ph=Math.atan2(xi,xr), w=m*j*j; if(j&1){ a1+=w*ph/j; b1+=w; } else { a2+=w*ph/j; b2+=w; } }
+      fb[k][7][c]=-(a1/(b1||1e-30))/(2*Math.PI); fb[k][8][c]=-(a2/(b2||1e-30))/(2*Math.PI); } });
+  const fr=[], f1=[], f2=[], mk=fb.map(z=>z.map(v=>v.reduce((s,u)=>s+u,0)/nc));
+  for(let c=0;c<nc;c++) ord.forEach((_,k)=>{ fr.push(fb[k][0][c]/(mk[k][0]||1e-30)); f1.push(fb[k][1][c]/(mk[k][1]||1e-30)); f2.push(fb[k][2][c]/(mk[k][2]||1e-30)); });
+  const nl=Math.min(16,2*nf), fir=engStats(fr,engCross(f1,f2,nl),nl);   // the firings' correlation over two cycles
+  // the projection's gain also falls when a firing's pulse changes shape or timing, which does not change its loudness;
+  // the AMPLITUDE spread is taken from each firing's energy instead, on the odd and on the even orders (independent noise),
+  // the residual's share of that energy (1 - s, s the order part's share) taken out: var(g^2) = cov(e_odd, e_even) / (s_o s_e)
+  { const E1=[], E2=[]; let so=0, se=0; fb.forEach((z,k)=>{ const m1=z[3].reduce((p,v)=>p+v,0)/nc, m2=z[4].reduce((p,v)=>p+v,0)/nc, b2=z[0].reduce((p,v)=>p+v*v,0)/nc; so+=Math.min(1,b2*sOE[k][0]/(m1||1e-30))/nf; se+=Math.min(1,b2*sOE[k][1]/(m2||1e-30))/nf; });
+    for(let c=0;c<nc;c++) ord.forEach((_,k)=>{ const z=fb[k], m1=z[3].reduce((p,v)=>p+v,0)/nc, m2=z[4].reduce((p,v)=>p+v,0)/nc; E1.push(z[3][c]/(m1||1e-30)); E2.push(z[4][c]/(m2||1e-30)); });
+    const X=engCross(E1,E2,nl), vg2=Math.max(0,X.v)/Math.max(0.05,so*se), sg=0.5*Math.sqrt(vg2), sp=fir.cov/100||1e-9, kk=Math.min(1,sg/sp);
+    Object.assign(fir,{covProj:fir.cov,cov:+(100*sg).toFixed(2),acfProj:fir.acf,acf:X.acf.map(x=>+Math.max(-0.95,Math.min(0.95,x)).toFixed(3)),q:fir.q.map(v=>+(1+(v-1)*kk).toFixed(3)),share:+(100*(so+se)/2).toFixed(1)});
+    // how the residual's own level goes with the firing's (engine noise is louder after a stronger burn): the regression of the
+    // residual's amplitude in a firing's slot on that firing's amplitude, each from the other half of the orders
+    { let cv=0; const nn=nc*nf; let q1=0,q2=0; fb.forEach(z=>{ const m=[3,4,5,6].map(j=>z[j].reduce((p,v)=>p+v,0)/nc); for(let c=0;c<nc;c++){ const eo=(z[3][c]/m[0]-1)/Math.max(0.05,so), ee=(z[4][c]/m[1]-1)/Math.max(0.05,se); cv+=((z[6][c]/m[3]-1)*eo+(z[5][c]/m[2]-1)*ee)/2/nn; } });
+      fir.kap=sg>=0.05?+Math.max(-1,Math.min(2,cv/Math.max(1e-6,vg2))).toFixed(2):0; }   // under 5 % spread the ratio is noise: none
+    // the residual's own level from firing to firing (it pulses with the engine too, not only with the order part's gain):
+    // its energy in each slot on the odd and on the even orders, the same cross estimate
+    { const R1=[], R2=[], RA=[]; for(let c=0;c<nc;c++) ord.forEach((_,k)=>{ const z=fb[k], m1=z[5].reduce((p,v)=>p+v,0)/nc, m2=z[6].reduce((p,v)=>p+v,0)/nc; R1.push(z[5][c]/(m1||1e-30)); R2.push(z[6][c]/(m2||1e-30)); RA.push(Math.sqrt((z[5][c]+z[6][c])/((m1+m2)||1e-30))); });
+      const X=engCross(R1,R2,nl), sr_=0.5*Math.sqrt(Math.max(0,X.v)), st=engStats(RA,null,nl), kq=Math.min(1,sr_/((st.covRaw/100)||1e-9));
+      fir.res={cov:+(100*sr_).toFixed(2),acf:X.acf.map(x=>+Math.max(-0.95,Math.min(0.95,x)).toFixed(3)),q:st.q.map(v=>+(1+(v-1)*kq).toFixed(3))}; }
+    // the firings' timing from firing to firing: its spread (crank degrees) and correlation, the same cross estimate on the
+    // two timings (their noise is independent); the shift's mean per slot taken out
+    { const T1=[], T2=[]; for(let c=0;c<nc;c++) ord.forEach((_,k)=>{ const z=fb[k], m1=z[7].reduce((p,v)=>p+v,0)/nc, m2=z[8].reduce((p,v)=>p+v,0)/nc; T1.push(z[7][c]-m1); T2.push(z[8][c]-m2); });
+      const n=T1.length, cc=lag=>{ let a=0; for(let i=0;i+lag<n;i++) a+=(T1[i]*T2[i+lag]+T2[i]*T1[i+lag])/2; return a/n; }, v=cc(0);
+      fir.dt={sd:+(720*Math.sqrt(Math.max(0,v))).toFixed(2),acf:Array.from({length:nl},(_,j)=>+Math.max(-0.95,Math.min(0.95,cc(j+1)/(v||1e-30))).toFixed(3))}; }
+    const med=fir.q[6]; fir.weak=+(fr.filter(v=>1+(v/(fr.reduce((p,u)=>p+u,0)/fr.length)-1)*kk<0.75*med).length/fr.length).toFixed(3); }
+  // the residual between the orders: blocks of K cycles, the bins next to each cycle order dropped
+  let K=1; while(2*K<=Math.min(16,nc)) K<<=1; const nb=Math.floor(nc/K), NB=K*P, dfa=fc/K, fTop=Math.min(0.48*sr,0.45*P*fc);
+  const r3=new Float64Array(ENG_T3.length), md=ENG_MB.map(()=>new Float64Array(ENG_NB)), mc=ENG_MB.map(()=>0); let rT=0;
+  const t3e=ENG_T3.map(f=>[f/Math.pow(2,1/6),f*Math.pow(2,1/6)]), obE=ENG_OB.map(f=>[f/Math.SQRT2,f*Math.SQRT2]);
+  for(let bk=0;bk<nb;bk++){ const br=R.slice(bk*NB,(bk+1)*NB), bi=new Float64Array(NB); fftIP(br,bi,false);
+    const keep=b=>{ const m=b%K; return m!==0&&m!==1&&m!==K-1; };
+    for(let b=1;b<NB/2;b++){ if(!keep(b)) continue; const f=b*dfa; if(f>fTop) break; const p=2*(br[b]*br[b]+bi[b]*bi[b])/(NB*NB)*K/(K-3)/nb;
+      if(f>=30) rT+=p; for(let t=0;t<t3e.length;t++) if(f>=t3e[t][0]&&f<t3e[t][1]){ r3[t]+=p; break; } }
+    ENG_MB.forEach((ob,q)=>{ const [lo,hi]=obE[ob]; if(hi>fTop) return; const zr=new Float64Array(NB), zi=new Float64Array(NB);
+      for(let b=1;b<NB/2;b++){ const f=b*dfa; if(f>=lo&&f<hi&&keep(b)){ zr[b]=br[b]; zi[b]=bi[b]; } }
+      fftIP(zr,zi,true); for(let m=0;m<NB;m++){ const v=2*zr[m], bin=Math.floor((((m%P)/P-s0/P)%1+1)%1*ENG_NB)%ENG_NB; md[q][bin]+=v*v; } mc[q]++; }); }
+  const mod=md.map((row,q)=>{ if(!mc[q]) return null; const s=row.reduce((p,v)=>p+v,0)/ENG_NB; return s>0?Array.from(row,v=>+(v/s).toFixed(2)):null; });
+  const oe=new Float64Array(ENG_NB); for(let i=0;i<P;i++){ const bin=Math.floor((((i/P-s0/P)%1)+1)%1*ENG_NB)%ENG_NB; oe[bin]+=yb[i]*yb[i]; } const oem=oe.reduce((p,v)=>p+v,0)/ENG_NB;
+  // the speed's hunting, from the crank angle: each cycle's mean speed
+  const tc=[]; for(let j=j0+1;j<=j1;j++){ const k=Math.floor(th[j]); if(k>Math.floor(th[j-1])){ const u=(k-th[j-1])/((th[j]-th[j-1])||1e-12); tc.push(tB(j-1)+u/fd); } }
+  const rp=[]; for(let i=1;i<tc.length;i++) rp.push(120/(tc[i]-tc[i-1]));
+  let hunt=null; if(rp.length>=6){ const m=rp.reduce((p,v)=>p+v,0)/rp.length, nI=rp.length, xm=(nI-1)/2; let sxy=0,sxx=0; rp.forEach((v,i)=>{ sxy+=(i-xm)*(v/m-1); sxx+=(i-xm)**2; });
+    // the slow part (a five-cycle mean: the demodulation's own phase noise is per cycle) and its time constant from its
+    // correlation five cycles on; jit what is left cycle to cycle (tracker noise and real jitter together: reported only)
+    const d=rp.map((v,i)=>v/m-1-sxy/sxx*(i-xm)), sm=d.map((_,i)=>{ let a=0,c=0; for(let j=Math.max(0,i-2);j<=Math.min(nI-1,i+2);j++){ a+=d[j]; c++; } return a/c; }), v2=sm.reduce((p,v)=>p+v*v,0)/nI;
+    const r5=nI>10?sm.slice(5).reduce((p,v,i)=>p+v*sm[i],0)/nI/(v2||1e-30):0, jt=d.map((v,i)=>v-sm[i]);
+    hunt={rms:+(100*Math.sqrt(v2)).toFixed(2),tau:+(r5>0.02&&r5<0.999?-(5/fc)/Math.log(r5):5/fc).toFixed(2),jit:+(100*Math.sqrt(jt.reduce((p,v)=>p+v*v,0)/nI)).toFixed(2)}; }
+  // (reported, not kept) the engine-locked part above 3 kHz against the residual there: valve train and other mechanical
+  // impacts repeat every cycle and so sit in the order part with the stock exhaust's own high orders (they cannot be told apart)
+  let oH=0, rH=0; for(let k=1;k<P/2;k++){ const f=k*fc; if(f>=3000&&f<=fTop) oH+=2*Yk[k]/(P*P)*a2; } ENG_T3.forEach((f,t)=>{ if(f>=3000*Math.pow(2,1/6)&&r3[t]>0) rH+=r3[t]; });
+  return {t0:+t0.toFixed(2),t1:+t1.toFixed(2),rpm:Math.round(rb),ncyc:nc,c:cB,P,fTop:Math.round(fTop),ordDb:10*Math.log10(eo+1e-30),resDb:10*Math.log10(rT+1e-30),o3k:+(10*Math.log10((oH+1e-30)/(rH+1e-30))).toFixed(1),
+    r3:Array.from(r3,(v,t)=>ENG_T3[t]*Math.pow(2,1/6)<=fTop&&v>0?10*Math.log10(v):null),mod,oEnv:Array.from(oe,v=>+(v/(oem||1)).toFixed(2)),cyc,fir,hunt};
+}
+// spread, skewness, weak cycles, lag 1-4 autocorrelation and quantiles of a gain sequence g (mean 1), with the variance vN
+// that the residual's noise adds taken out (it is independent from cycle to cycle, so only the lag-0 variance carries it)
+// the gain's own variance and autocorrelation from two estimates with independent noise (engStretch's odd and even orders)
+function engCross(x1,x2,nl){ const n=x1.length, m1=x1.reduce((a,b)=>a+b,0)/n, m2=x2.reduce((a,b)=>a+b,0)/n, d1=Array.from(x1,v=>v/m1-1), d2=Array.from(x2,v=>v/m2-1);
+  const c=k=>{ let s=0; for(let i=0;i+k<n;i++) s+=(d1[i]*d2[i+k]+d2[i]*d1[i+k])/2; return s/n; }, v=c(0); return {v,acf:Array.from({length:nl||4},(_,k)=>c(k+1)/(v||1e-30))}; }
+function engStats(g,X,nl){
+  const n=g.length, m=g.reduce((a,b)=>a+b,0)/n, d=g.map(v=>v/m-1), v=d.reduce((a,b)=>a+b*b,0)/n, sk=d.reduce((a,b)=>a+b*b*b,0)/n/Math.pow(v||1e-30,1.5);
+  const acf=Array.from({length:nl||4},(_,j)=>j+1).map(k=>k<n?d.slice(k).reduce((a,b,i)=>a+b*d[i],0)/n/(v||1e-30):0), vT=Math.max(0.1*v,Math.min(v,X&&X.v>0?X.v:v)), k=Math.sqrt(vT/(v||1e-30)), vN=v-vT;
+  const s=d.slice().sort((a,b)=>a-b), qu=ENG_Q.map(p=>{ const x=p*(n-1), i=Math.floor(x), u=x-i; return s[i]+(i+1<n?u*(s[i+1]-s[i]):0); });
+  const med=1+qu[6]*k;
+  return {n,covRaw:+(100*Math.sqrt(v)).toFixed(2),cov:+(100*Math.sqrt(vT)).toFixed(2),noise:+(100*Math.min(1,(vN||0)/(v||1e-30))).toFixed(1),
+    skew:+Math.max(-3,Math.min(3,sk*Math.pow(v/vT,1.5))).toFixed(2),weak:+(d.filter(x=>1+x*k<0.75*med).length/n).toFixed(3),
+    acfRaw:acf.map(x=>+x.toFixed(3)),acf:(X&&X.v>0?X.acf:acf).map(x=>+Math.max(-0.95,Math.min(0.95,x)).toFixed(3)),q:qu.map(x=>+(1+x*k).toFixed(3))};
+}
+// a set from analysed stretches: levels made relative to the calibration stretch's order part (the lowest idle stretch)
+function engBuildSet(st,meta){
+  st=st.filter(Boolean).sort((a,b)=>a.rpm-b.rpm); if(!st.length) return null;
+  // stretches within 5 % of each other's speed: the one with more cycles only (two levels at almost one speed would make the
+  // interpolation jump between them)
+  st=st.filter(a=>!st.some(b=>b!==a&&Math.abs(b.rpm-a.rpm)<=0.05*a.rpm&&(b.ncyc>a.ncyc||(b.ncyc===a.ncyc&&st.indexOf(b)<st.indexOf(a)))));
+  const cal=st[meta.calIdx||0];
+  const one=s=>({rpm:s.rpm,t:[s.t0,s.t1],ncyc:s.ncyc,ordRel:+(s.ordDb-cal.ordDb).toFixed(1),ratio:+(s.resDb-s.ordDb).toFixed(1),r3:s.r3.map(v=>v==null?null:+(v-cal.ordDb).toFixed(1)),
+    mod:s.mod,oEnv:s.oEnv,cyc:{cov:s.cyc.cov,covRaw:s.cyc.covRaw,noise:s.cyc.noise,skew:s.cyc.skew,weak:s.cyc.weak,acf:s.cyc.acf,q:s.cyc.q},fir:{cov:s.fir.cov,covProj:s.fir.covProj,share:s.fir.share,kap:s.fir.kap,res:s.fir.res,dt:s.fir.dt,skew:s.fir.skew,weak:s.fir.weak,acf:s.fir.acf,q:s.fir.q},hunt:s.hunt});
+  const S=Object.assign({v:1,id:meta.id,name:meta.name,family:meta.family,cyl:meta.cyl,fire:meta.fire,from:meta.from,mic:meta.mic,ahead:meta.ahead,cal:{rpm:cal.rpm,src:meta.calSrc!=null?+(+meta.calSrc).toFixed(2):null,what:meta.calWhat||''},
+    range:[st[0].rpm,st[st.length-1].rpm],st:st.map(one)},meta.extra||{});
+  // the residual's rise with speed at the frequencies the tip's flow dominates: jet noise goes as U^8, U as the speed
+  if(st.length>=2){ const lo=st[0], hi=st[st.length-1], lr=10*Math.log10(hi.rpm/lo.rpm), ex=(a,b)=>{ const v=[]; ENG_T3.forEach((f,t)=>{ if(f>=a&&f<b&&lo.r3[t]!=null&&hi.r3[t]!=null) v.push((hi.r3[t]-lo.r3[t])/lr); }); v.sort((p,q)=>p-q); return v.length?+v[v.length>>1].toFixed(1):null; };
+    S.flow={rpm:[lo.rpm,hi.rpm],n125:ex(90,500),n500:ex(500,2000),n2k:ex(2000,8000),n8k:ex(8000,17000)}; }
+  return S;
+}
+// no set may hold enough to rebuild a recording: arrays short, numbers few, nothing named as audio or a phase
+function engSetOk(S){
+  let num=0, ok=true; const walk=(o,k)=>{ if(/phase|sample|audio|wav|pcm/i.test(k||'')) ok=false;
+    if(Array.isArray(o)){ if(o.length>ENG_LIM.arr) ok=false; o.forEach(v=>walk(v)); } else if(o&&typeof o==='object') Object.keys(o).forEach(q=>walk(o[q],q)); else if(typeof o==='number') num++; };
+  walk(S); return ok&&num<=ENG_LIM.num&&!!(S&&S.st&&S.st.length&&S.cal); }
+// the model's tonal power of a prepared run, 30 Hz - 3 kHz, source units (dB): what a set's levels are tied to
+function engCalSrc(R0,sr){ sr=sr||48000; const n=1<<16, S=sndSynth([R0],{sr,n,rpmAt:()=>R0.rpm,vary:false,band:true,jet:false}), re=Float64Array.from(S.x), im=new Float64Array(n); fftIP(re,im,false);
+  let p=0; for(let k=1;k<n/2;k++){ const f=k*sr/n; if(f>=30&&f<=3000) p+=2*(re[k]*re[k]+im[k]*im[k])/(n*n); } return 10*Math.log10(p+1e-30); }
+// the stretches either side of a speed (log speed), with the extrapolation rule
+function engAt(S,r){ const st=S.st, lr=Math.log(r); if(st.length===1) return {a:st[0],b:st[0],u:0,ex:0};
+  if(r<=st[0].rpm){ const u=(lr-Math.log(st[0].rpm))/(Math.log(st[1].rpm)-Math.log(st[0].rpm)); return {a:st[0],b:st[1],u:Math.max(u,-0.5*Math.LN2/(Math.log(st[1].rpm)-Math.log(st[0].rpm))),ex:r<st[0].rpm/Math.SQRT2?-1:r<st[0].rpm?-0.5:0}; }
+  const z=st.length-1; if(r>=st[z].rpm){ const u=(lr-Math.log(st[z-1].rpm))/(Math.log(st[z].rpm)-Math.log(st[z-1].rpm)), um=1+0.5*Math.LN2/(Math.log(st[z].rpm)-Math.log(st[z-1].rpm)); return {a:st[z-1],b:st[z],u:Math.min(u,um),ex:r>st[z].rpm*Math.SQRT2?1:r>st[z].rpm?0.5:0}; }
+  let i=0; while(st[i+1].rpm<r) i++; return {a:st[i],b:st[i+1],u:(lr-Math.log(st[i].rpm))/(Math.log(st[i+1].rpm)-Math.log(st[i].rpm)),ex:0}; }
+// the residual's third octaves at a speed, dB in the model's source units (null where neither stretch reached)
+function engLevels(S,r){ const z=engAt(S,r), c=S.cal.src||0; return ENG_T3.map((_,t)=>{ const A=z.a.r3[t], B=z.b.r3[t]; if(A==null&&B==null) return null; if(A==null||B==null) return c+(A==null?B:A); return c+A+z.u*(B-A); }); }
+// the layer: n samples along rpmAt(t), phAt(i) the model's cycle phase at sample i and ev0At(i) its cylinder-1 pulse, gain the distance rule
+function engLayer(S,n,sr,rpmAt,phAt,ev0At,o){ o=o||{}; let N=1; while(N<n) N<<=1;
+  const rng=sndRng((o.seed||12345)+401), re=new Float64Array(N), im=new Float64Array(N);
+  for(let i=0;i<N;i++) re[i]=rng.g(); fftIP(re,im,false);
+  const ts=[], dtB=0.02; for(let t=0;t<=n/sr+dtB;t+=dtB) ts.push(rpmAt(Math.min(t,(n-1)/sr)));
+  const mid=ts.slice().sort((a,b)=>a-b)[ts.length>>1], Lm=engLevels(S,mid), out=new Float32Array(n);
+  const lvAt=ts.map(r=>engLevels(S,r)), lo=ENG_OB.map(f=>f/Math.SQRT2), hi=ENG_OB.map(f=>f*Math.SQRT2);
+  const obPow=L=>ENG_OB.map((_,b)=>{ let p=0; ENG_T3.forEach((f,t)=>{ if(f>=lo[b]&&f<hi[b]&&L[t]!=null) p+=Math.pow(10,L[t]/10); }); return p; });
+  const Pb=lvAt.map(obPow), Pm=obPow(Lm);
+  // the residual's level from firing to firing (engFirGen on its own statistics), between the firings' centres linearly
+  let kg=null; if(o.th){ const GR=engFirGen(S,o.seed,true), fa=(S.fire||[0]).map(v=>((v%720)+720)%720/720).sort((p,q)=>p-q), nf=fa.length; kg=new Float32Array(n);
+    for(let i=0;i<n;i++){ const c=o.th[i]-ev0At(i), cy=Math.floor(c), a=c-cy; let k=nf-1; for(let q=0;q<nf;q++) if(a>=fa[q]) k=q; const j=Math.max(0,cy*nf+k), a0=fa[k], a1=k+1<nf?fa[k+1]:1+fa[0], u=(a-a0)/(a1-a0), r=ts[Math.min(ts.length-1,Math.floor(i/sr/dtB))];
+      kg[i]=Math.max(0,GR(j,r)*(1-u)+GR(j+1,r)*u); } }
+  const zAt=(f)=>{ for(let t=0;t<ENG_T3.length;t++){ const a=ENG_T3[t]/Math.pow(2,1/6), b=ENG_T3[t]*Math.pow(2,1/6); if(f>=a&&f<b) return t; } return -1; };
+  let tot=0;
+  ENG_OB.forEach((fc,b)=>{ if(!(Pm[b]>0)&&!Pb.some(p=>p[b]>0)) return;
+    const yr=new Float64Array(N), yi=new Float64Array(N); let e=0;
+    for(let k=1;k<N/2;k++){ const f=k*sr/N, x=Math.log2(f/fc); if(x<-1||x>1) continue; const w=Math.cos(Math.PI/2*Math.max(-1,Math.min(1,x)))**2, t=zAt(f), sh=t>=0&&Lm[t]!=null&&Pm[b]>0?Math.pow(10,Lm[t]/10)/Pm[b]*3:1, g=Math.sqrt(w*sh);
+      yr[k]=re[k]*g; yi[k]=im[k]*g; yr[N-k]=re[N-k]*g; yi[N-k]=im[N-k]*g; e+=2*(w*sh); }
+    fftIP(yr,yi,true); let s2=0; for(let i=0;i<n;i++) s2+=yr[i]*yr[i]; const nk=1/Math.sqrt(s2/n||1);
+    const mq=ENG_MB.indexOf(b), mb=mq>=0?mq:b>8?ENG_MB.length-1:-1;
+    const rows=mb<0?null:ts.map(r=>{ const zz=engAt(S,r), ra=zz.a.mod&&zz.a.mod[mb], rb=zz.b.mod&&zz.b.mod[mb]; return zz.u<0.5?(ra||rb):(rb||ra); });
+    for(let i=0;i<n;i++){ const t=i/sr, jb=Math.min(Pb.length-1,Math.floor(t/dtB)), u=t/dtB-jb, pw=Pb[jb][b]*(1-u)+(Pb[Math.min(Pb.length-1,jb+1)][b])*u;
+      let m=1; const row=rows&&rows[jb];
+      if(row){ const a=((phAt(i)-ev0At(i))%1+1)%1*ENG_NB, j=Math.floor(a)%ENG_NB, v=a-Math.floor(a); m=Math.max(0,row[j]*(1-v)+row[(j+1)%ENG_NB]*v); }
+      const y=yr[i]*nk*Math.sqrt(Math.max(0,pw)*m)*(o.gain||1)*(kg?kg[i]:1); out[i]+=y; tot+=y*y; } });
+  return {y:out,W:tot/n,mid:Math.round(mid)};
+}
+// the cycle gain sequence from a set's statistics at speed r: g(k) for cycle k (k counts on), shared by every cylinder
+// the firing gain sequence from a set's statistics: a Gaussian AR(p) on the firings' measured correlation over two cycles
+// (Levinson-Durbin), mapped through the measured quantiles (spread, skewness, weak firings), the map's loss of correlation
+// corrected in two passes on a test sequence
+// (a copied set keeps the cache's numbers but loses its function: fitted again)
+function engFirPrep(st,res){ const key=res?'_gr':'_g'; if(st[key]&&typeof st[key].map==='function') return st[key]; const C=res?st.fir.res:st.fir, rho=C.acf.slice(), q=C.q, p=rho.length;
+  const yw=r=>{ let e=1, phi=[]; const R=k=>k?r[k-1]:1;
+    for(let m=1;m<=p;m++){ let s=R(m); for(let j=1;j<m;j++) s-=phi[j-1]*R(m-j); const k=s/e, nw=phi.map((v,j)=>v-k*phi[m-2-j]); nw.push(k); phi=nw; e*=1-k*k; if(!(e>1e-3)) return null; }
+    return {phi,e}; };
+  const map=z=>{ const u=0.5*(1+sndErf(z/Math.SQRT2)), P=ENG_Q; if(u<=P[0]) return q[0]+(q[1]-q[0])*(u-P[0])/(P[1]-P[0]); if(u>=P[P.length-1]){ const k=P.length-1; return q[k]+(q[k]-q[k-1])*(u-P[k])/(P[k]-P[k-1]); }
+    let i=0; while(P[i+1]<u) i++; return q[i]+(q[i+1]-q[i])*(u-P[i])/(P[i+1]-P[i]); };
+  const shrink=f=>rho.map(v=>v*f); let tgt=rho.slice(), fit=null; for(const f of [1,0.95,0.9,0.8,0.7,0.5,0.3,0]){ fit=yw(shrink(f)); if(fit){ tgt=shrink(f); break; } } if(!fit) fit={phi:new Array(p).fill(0),e:1};
+  for(let it=0;it<2;it++){ const r=sndRng(777+it), M=8192, z=new Float64Array(M), g=new Float64Array(M);
+    for(let i=0;i<M;i++){ let s=Math.sqrt(fit.e)*r.g(); for(let j=0;j<p;j++) if(i-j-1>=0) s+=fit.phi[j]*z[i-j-1]; z[i]=s; }
+    for(let i=0;i<M;i++) g[i]=map(z[i]); const gm=g.reduce((a,v)=>a+v,0)/M, d=Array.from(g,v=>v-gm), v=d.reduce((a,x)=>a+x*x,0)/M;
+    const got=rho.map((_,k)=>d.slice(k+1).reduce((a,x,i)=>a+x*d[i],0)/M/(v||1)), t2=tgt.map((t,k)=>Math.abs(got[k])>0.03?Math.max(-0.95,Math.min(0.95,t*rho[k]/got[k])):t), f2=yw(t2); if(f2){ fit=f2; tgt=t2; } }
+  return (st[key]={phi:fit.phi,e:fit.e,map,p}); }
+// (the AR's innovations have the prediction-error variance e of the unit-variance process, so z has unit variance)
+function engFirGen(S,seed,res){ const rv=sndRng((seed||12345)+(res?67:53)), z=[], g=[];
+  return (j,r)=>{ while(g.length<=j){ const st=engAt(S,r||S.st[0].rpm), sx=st.u<0.5?st.a:st.b; if(res&&!(sx.fir&&sx.fir.res)){ z.push(0); g.push(1); continue; } const A=engFirPrep(sx,res), m=z.length; let s=Math.sqrt(A.e)*rv.g(); for(let k=0;k<A.p;k++) if(m-k-1>=0) s+=A.phi[k]*z[m-k-1]; z.push(s);
+      g.push(A.map(Math.max(-4,Math.min(4,s)))); } return g[j]; }; }
+// each firing's timing (cycles, + late) from a set's measured timing statistics: a Gaussian AR on their correlation. Not played
+// by default (o.engDt): the residual the layer plays already holds the high orders that the recording's timing smears between
+// the orders, so moving the model's pulses too counts that energy twice; and it did not change the half-cycle line (A.8)
+function engDtGen(S,seed){ const rv=sndRng((seed||12345)+71), z=[], out=[];
+  return (j,r)=>{ while(out.length<=j){ const zz=engAt(S,r||S.st[0].rpm), st=zz.u<0.5?zz.a:zz.b, D=st.fir&&st.fir.dt; if(!D||!(D.sd>0)){ z.push(0); out.push(0); continue; }
+      if(!st._dt){ const p=D.acf.length, R=k=>k?D.acf[k-1]:1; let e=1, phi=[], ok=true; for(let m=1;m<=p&&ok;m++){ let s=R(m); for(let i=1;i<m;i++) s-=phi[i-1]*R(m-i); const k=s/e, nw=phi.map((v,i)=>v-k*phi[m-2-i]); nw.push(k); phi=nw; e*=1-k*k; if(!(e>1e-3)) ok=false; }
+        st._dt=ok?{phi,e,p}:{phi:[],e:1,p:0}; }
+      const A=st._dt, m=z.length; let s=Math.sqrt(A.e)*rv.g(); for(let k=0;k<A.p;k++) if(m-k-1>=0) s+=A.phi[k]*z[m-k-1]; z.push(s); out.push(Math.max(-3,Math.min(3,s))*D.sd/720); } return out[j]; }; }
+// the band-limited cycle and its slope at a shifted phase (the cubic of sndSynth's loop)
+function cubSh(D,dD,ph){ const P=D.length, xi=(((ph%1)+1)%1)*P, j=Math.floor(xi), t=xi-j, j0=(j-1+P)%P, j1=j%P, j2=(j+1)%P, j3=(j+2)%P;
+  const c=A=>{ const p0=A[j0],p1=A[j1],p2=A[j2],p3=A[j3]; return p1+0.5*t*(p2-p0+t*(2*p0-5*p1+4*p2-p3+t*(3*(p1-p2)+p3-p0))); }; return [c(D),c(dD)]; }
+// the set's hunting (five-cycle mean speed) at a speed: the stretch nearest in log speed
+function engHunt(S,r){ const z=engAt(S,r), st=z.u<0.5?z.a:z.b, h=st.hunt; return h&&h.rms>0?{wander:h.rms/100,tau:Math.max(0.05,h.tau)}:null; }
+// each cylinder's place in the firing order, from the first cylinder's pulse (the order engStretch numbers its firings in)
+const engRank=ev=>{ const o=ev.map((v,i)=>[((v-ev[0])%1+1)%1,i]).sort((p,q)=>p[0]-q[0]), r=new Array(ev.length); o.forEach((z,k)=>{ r[z[1]]=k; }); return r; };
+function sndErf(x){ const t=1/(1+0.3275911*Math.abs(x)), y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return x>=0?y:-y; }
+// the bundled sets: statistics only, made by tools/sound/round4/englearn.js from the owner's recordings (no audio in them)
+const ENG_SETS=[{"v":1,"id":"rs660","name":"RS 660 (2026, stock exhaust)","family":"ptwin","cyl":2,"fire":[0,270],"from":"measured on a 2026 Aprilia RS 660, stock exhaust, microphone on the ground about 3 ft (0.9 m) behind and to the side of the outlets","mic":{"ft":3,"axis":"off"},"ahead":0.8,"cal":{"rpm":1468,"src":25.23,"what":"the model of the RS 660’s stock system (an estimate: tools/sound/rs660_stock.js) at its 1,442 RPM no-load idle"},"range":[1468,5363],"st":[{"rpm":1468,"t":[0.5,11.5],"ncyc":132,"ordRel":0,"ratio":-0.6,"r3":[-41.3,-32.3,-19,-21.8,-16.8,-18.7,-13.8,-7.7,-8,-11.2,-14.5,-21.5,-21.2,-17,-17.1,-19.4,-9.7,-15.1,-16.6,-13.4,-16.8,-18.5,-19.1,-21.1,-23.7,-25.1,-30,-38.7,-41.5],"mod":[[2.36,2.17,1.15,0.56,0.58,0.93,1.32,1.54,1.63,1.31,0.77,0.5,0.53,0.98,1.46,1.38,1.02,0.67,0.38,0.29,0.24,0.24,0.56,1.44],[1.92,1.28,0.77,0.49,0.49,0.58,0.96,2.51,2.1,1.3,0.54,0.6,0.41,0.33,0.28,0.28,0.36,0.46,0.47,0.28,0.31,1.26,2.75,3.26],[1.26,1.79,1.29,0.94,1.91,1.2,1.08,1.69,1.28,0.62,0.96,0.75,0.64,0.76,0.61,0.62,0.88,0.9,0.53,0.54,0.46,0.53,1.16,1.59],[1.31,0.89,1.92,1.23,0.8,1.24,1.35,1.31,1.09,0.66,0.47,0.36,0.43,0.86,1.87,0.99,0.6,1.21,0.76,0.62,0.83,0.52,0.9,1.74],[0.86,1.37,1.62,1.62,1.22,0.91,1.24,1.15,1.15,0.77,0.57,0.56,0.49,0.67,0.77,0.83,1.12,1.21,1.13,1.14,0.87,0.74,0.91,1.09],[0.79,1.09,1.66,1.47,1.14,1.1,1.12,1.05,0.97,0.87,0.84,0.74,0.7,0.73,0.77,0.89,0.95,1.25,1.05,1.15,0.99,0.88,0.91,0.89],[0.91,1.03,1.22,1.18,1.03,1.17,1.42,1.44,1.47,1.09,0.88,0.72,0.68,0.74,0.71,0.64,0.71,0.96,0.94,0.82,0.86,1.12,1.16,1.07]],"oEnv":[2.78,3.13,0.19,0.81,0.91,1.97,0.25,0.74,3.54,2.46,1.13,0.1,0.64,0.75,1.32,0.23,0.25,0.43,0.47,0.17,0.55,0.06,0.13,0.98],"cyc":{"cov":38.44,"covRaw":40.36,"noise":9.3,"skew":-1.27,"weak":0.288,"acf":[0.378,0.587,0.254,0.399],"q":[0.064,0.247,0.468,0.654,0.889,1.011,1.116,1.196,1.262,1.323,1.389,1.418,1.468]},"fir":{"cov":24.91,"covProj":48.29,"share":53.3,"kap":0.05,"res":{"cov":22.36,"acf":[0.355,0.219,0.42,0.509],"q":[0.711,0.738,0.777,0.822,0.864,0.912,0.967,1.016,1.072,1.165,1.277,1.356,1.512]},"dt":{"sd":5.87,"acf":[0.005,-0.487,-0.012,0.619]},"skew":-1.16,"weak":0.227,"acf":[0.17,-0.371,0.206,0.57],"q":[0.404,0.471,0.569,0.785,0.954,1.035,1.094,1.141,1.166,1.202,1.232,1.25,1.268]},"hunt":{"rms":5.07,"tau":0.45,"jit":1.8}},{"rpm":5363,"t":[24.2,26.4],"ncyc":94,"ordRel":3.8,"ratio":-5.7,"r3":[-45.8,-41.1,-38.5,-31.4,-16.6,-20.8,-21.9,-15.6,-12.6,-14.8,-20.1,-22.5,-20.8,-22.4,-18.1,-19.7,-13.2,-14.1,-14.2,-11.9,-11.9,-12.5,-13.5,-15,-16,-17.3,-24.1,-32.3,-38],"mod":[[0.49,1.01,1.18,0.62,0.54,0.99,0.98,0.7,0.84,1.05,0.99,1.02,1.11,1.1,1.23,1.28,1.04,1.11,1.46,1.18,0.74,1.08,1.42,0.86],[1.06,0.42,0.85,1.36,0.62,2.05,0.55,1.52,0.7,0.74,1.02,0.83,1.29,1.26,1.21,1.19,0.88,1.03,0.65,1.26,0.74,1.21,0.99,0.56],[0.84,0.91,0.9,0.73,0.64,0.69,0.66,0.7,1.25,2.06,2.28,1.72,1.03,0.72,0.73,0.81,0.84,0.83,0.79,0.8,0.96,1.14,1.08,0.89],[0.99,1.19,1.32,0.75,0.71,0.91,1,1.16,1.13,0.96,0.76,0.8,1.25,1.12,0.81,1.11,1.07,1.55,1.22,0.71,0.93,0.98,0.72,0.85],[0.67,0.57,0.77,0.87,0.89,1.25,1.27,1.09,0.83,0.69,1.13,0.92,1.03,1.86,1,0.82,1.09,1.33,1.19,0.99,0.92,1.15,0.89,0.73],[1.1,0.92,0.81,1.07,0.92,1.04,1.03,1.05,0.86,1.1,1.04,0.76,1.01,0.88,1.01,1.22,0.99,1.17,1.02,1.08,0.88,0.97,1.23,0.85],[1.03,0.92,0.91,0.99,0.99,0.9,1.06,1.03,0.95,1.03,1.15,1.04,1.21,1.14,1,0.91,0.96,0.9,1.02,0.88,1.07,0.86,0.99,1.05]],"oEnv":[2.99,1.06,0.85,1.95,0.44,0.07,0.11,0.1,1.16,2.3,1.65,0.57,1.28,0.21,0.58,0.94,0.55,1.38,1.82,0.66,0.81,0.3,0.17,2.03],"cyc":{"cov":8.94,"covRaw":14.87,"noise":63.8,"skew":-3,"weak":0.011,"acf":[0.95,0.95,0.95,0.95],"q":[0.802,0.838,0.891,0.935,0.97,0.991,1.019,1.04,1.055,1.069,1.095,1.111,1.12]},"fir":{"cov":15.29,"covProj":18.43,"share":73.2,"kap":0.33,"res":{"cov":23.5,"acf":[0.499,0.354,0.294,0.291],"q":[0.726,0.739,0.774,0.823,0.885,0.911,0.95,0.995,1.056,1.136,1.264,1.489,1.541]},"dt":{"sd":2.56,"acf":[0.547,0.334,0.365,0.337]},"skew":-1.2,"weak":0.053,"acf":[0.441,0.569,0.435,0.497],"q":[0.595,0.741,0.82,0.876,0.957,0.992,1.02,1.056,1.08,1.128,1.183,1.21,1.236]},"hunt":{"rms":2.71,"tau":0.08,"jit":1.79}}],"flow":{"rpm":[1468,5363],"n125":-0.8,"n500":-0.1,"n2k":1.1,"n8k":1.1}},{"v":1,"id":"outback","name":"Outback 2.5i (2004, flat-four)","family":"boxer4","cyl":4,"fire":[0,180,360,540],"from":"measured on a 2004 Subaru Outback 2.5i (EJ251 flat-four) with a Spintech muffler, microphone on the ground about 3 ft (0.9 m) behind and to the side of the tip","mic":{"ft":3,"axis":"off"},"ahead":3.5,"cal":{"rpm":737,"src":21.29,"what":"the model of the Outback’s system (validation/outback-2004: the cat as plain pipe, the Spintech case as a 7.2 L volume) at its 735 RPM no-load idle"},"range":[737,2956],"st":[{"rpm":737,"t":[14.2,26.3],"ncyc":70,"ordRel":0,"ratio":-12.3,"r3":[-47,-41.4,-34.2,-24.3,-22.4,-22.3,-21.9,-17.4,-19.7,-29.2,-32.2,-29.3,-29.7,-34.3,-32.7,-32.4,-32.1,-35.9,-35.9,-38,-38.6,-37.3,-38.1,-40,-41.3,-41.6,-46.5,-56,-59.7],"mod":[[0.8,0.4,0.57,0.43,1.21,2.97,1.44,0.23,0.24,0.41,1.25,1.54,0.65,0.27,0.24,0.35,1.83,2.69,0.94,0.18,0.39,0.42,1.86,2.68],[0.89,0.7,1.08,1.54,1.13,0.91,0.85,1.04,0.9,1.21,0.92,1.05,0.9,1.01,0.85,1.31,1.25,0.97,1.25,0.78,0.89,1.13,0.74,0.74],[0.97,1.05,0.91,0.84,1.05,1.01,1.13,1.13,0.92,0.91,0.92,0.97,1.1,0.95,0.95,0.79,1.29,1.31,1.41,0.96,0.77,0.7,1.02,0.96],[1.47,1.23,1.87,1.32,1.05,1.1,1.08,0.92,0.95,0.92,0.87,0.86,0.75,0.78,0.78,0.92,0.82,0.78,1,0.84,0.97,0.88,0.94,0.88],[0.93,1.27,1.26,1.09,1.05,1.04,1.09,1.06,0.89,0.88,0.82,0.9,1.05,1.22,1.32,0.98,0.91,0.96,1.1,0.81,0.83,0.81,0.89,0.85],[1.04,1.24,1.12,0.86,0.86,0.87,0.87,0.99,1.1,0.9,0.87,1.16,1.06,1.33,0.98,0.83,0.88,0.95,1.35,1.31,0.86,0.69,0.92,0.94],[0.95,1.01,0.81,0.56,0.81,1.33,1.09,0.94,0.92,0.59,0.85,1.19,1,1.03,0.77,0.73,1.36,2.26,1.6,1.13,0.74,0.58,0.65,1.11]],"oEnv":[0.59,0.21,0.41,0.07,1.21,4.72,2.89,0.89,0.93,0.35,0.67,1.66,0.38,0.52,0.43,0.05,0.73,2.08,0.92,0.41,0.63,0.25,0.84,2.2],"cyc":{"cov":11.02,"covRaw":15.39,"noise":48.8,"skew":1.77,"weak":0,"acf":[0.95,0.95,0.919,0.95],"q":[0.837,0.851,0.872,0.915,0.939,0.949,0.97,1,1.031,1.114,1.162,1.213,1.227]},"fir":{"cov":21.02,"covProj":20.16,"share":94.1,"kap":0.5,"res":{"cov":35.66,"acf":[0.209,0.116,0.186,0.119,0.158,0.048,0.07,0.014],"q":[0.492,0.561,0.616,0.714,0.804,0.859,0.932,1.021,1.137,1.259,1.453,1.654,1.836]},"dt":{"sd":1.07,"acf":[0.025,-0.096,0.097,0.127,0.207,0.146,0.077,0.093]},"skew":0.69,"weak":0.057,"acf":[0.62,0.481,0.54,0.509,0.51,0.545,0.541,0.568],"q":[0.684,0.721,0.775,0.831,0.875,0.922,0.968,1.014,1.063,1.173,1.297,1.39,1.471]},"hunt":{"rms":1.26,"tau":2.2,"jit":0.27}},{"rpm":1982,"t":[29.8,33.4],"ncyc":55,"ordRel":12,"ratio":-24.7,"r3":[-37.9,-38.6,-33.1,-30,-24.8,-25.3,-24.5,-21.1,-26.5,-25.3,-27.6,-26.8,-26.8,-29.5,-26.9,-25.3,-26.2,-29.4,-25.7,-28,-28.9,-28.2,-27.7,-29.2,-28.6,-28.4,-33.7,-43,-46],"mod":[[0.61,0.7,1.21,1.86,1.31,1.91,1.17,0.97,0.68,0.6,0.7,0.42,0.61,0.52,1.09,1.57,1.33,1.88,1.26,0.9,0.94,0.56,0.73,0.47],[1.03,0.67,0.59,0.78,1.4,1.74,1.23,0.65,0.6,0.73,0.88,1,0.85,0.61,0.81,0.74,1.13,1.73,1.05,0.98,1.07,0.88,1.41,1.42],[0.78,0.81,0.92,1.09,1.03,1.06,0.79,0.77,1.13,1.45,1,0.65,0.68,0.82,0.68,1.01,0.85,1.16,0.84,0.89,1.22,1.83,1.61,0.9],[0.82,0.83,0.94,1.03,1.26,1.16,0.99,0.85,1.08,1.17,1.04,0.74,0.61,0.55,0.52,0.7,1.05,0.82,0.84,1.17,1.22,1.94,1.72,0.92],[0.88,0.86,0.96,0.91,1.04,1.04,1.18,0.94,1.43,1.21,1.18,0.99,0.68,0.62,0.67,0.73,1.06,1.28,0.99,1.2,0.87,1.05,1.18,1.05],[1.01,0.93,1.15,1,1.18,1.04,0.72,0.88,0.81,0.95,0.76,0.62,0.52,0.68,0.7,0.82,0.83,1.2,1.43,1.64,1.27,1.22,1.61,1.03],[1.21,1.24,0.95,1,0.85,0.84,0.9,0.79,1.02,1.19,1.06,0.81,0.64,0.85,0.66,0.55,0.8,0.99,1.28,1.43,1.34,1.46,1.27,0.87]],"oEnv":[1.24,0.31,1.31,0.97,0.37,1.17,1.34,0.21,0.56,1.9,0.89,2.51,1.2,0.12,0.96,0.74,0.29,0.58,1.07,0.26,1.04,1.61,0.59,2.74],"cyc":{"cov":0.88,"covRaw":0.88,"noise":0,"skew":-0.26,"weak":0,"acf":[0.494,0.326,0.389,0.433],"q":[0.982,0.984,0.987,0.992,0.995,0.998,1,1.005,1.006,1.007,1.011,1.012,1.015]},"fir":{"cov":1.92,"covProj":1.9,"share":99.4,"kap":0,"res":{"cov":25.05,"acf":[0.72,0.604,0.568,0.534,0.525,0.429,0.35,0.343],"q":[0.677,0.721,0.768,0.837,0.878,0.916,0.956,1.003,1.06,1.148,1.287,1.473,1.601]},"dt":{"sd":0.33,"acf":[0.588,0.555,0.392,0.564,0.394,0.4,0.254,0.339]},"skew":0.15,"weak":0,"acf":[-0.069,0.268,0.025,0.305,0.031,0.272,-0.002,0.361],"q":[0.96,0.968,0.978,0.986,0.991,0.995,0.999,1.003,1.009,1.016,1.023,1.031,1.043]},"hunt":{"rms":0.13,"tau":0.42,"jit":0.11}},{"rpm":2570,"t":[49.5,51.3],"ncyc":35,"ordRel":10.2,"ratio":-25.5,"r3":[-52.6,-43.5,-43.3,-32.5,-26.7,-27.2,-27,-27.5,-25.8,-26.7,-28.9,-32.5,-32.1,-32.1,-30,-29.2,-28.1,-29.2,-27.1,-28.6,-29.5,-30.9,-30.9,-32,-31.8,-32.4,-38.1,-47.7,-50.5],"mod":[[0.65,0.7,0.44,0.58,1.06,0.74,1.66,0.92,1.68,1.1,1.89,1.36,1.71,1.17,0.95,0.55,0.82,0.46,0.96,0.9,0.79,1.12,0.81,0.98],[0.85,0.76,0.86,0.89,0.8,0.94,1.15,1.07,0.89,0.86,0.87,0.86,0.75,0.63,0.77,1.1,1.25,1.26,1.39,1.59,1.55,1.17,0.87,0.87],[1.47,0.86,1.17,1.09,1.8,0.96,0.88,0.97,1.29,1.05,1.36,0.89,0.66,1.01,0.64,0.57,0.87,0.84,0.52,0.96,0.76,0.65,1.09,1.64],[1.12,1.17,1.86,1.24,2.6,0.8,0.94,1.11,1.59,1.07,0.63,0.85,0.96,0.85,0.8,0.65,0.96,0.98,0.61,0.54,0.47,0.72,0.66,0.81],[1.11,3.37,1.93,1.1,1.13,1.29,1.2,0.94,1.16,1.02,0.96,0.92,0.9,1.06,1.15,0.59,1,0.51,0.41,0.42,0.45,0.49,0.38,0.54],[0.75,0.83,1.02,1.64,1.53,1.21,1.06,0.99,0.99,0.85,0.75,0.93,0.82,1.26,0.9,1.26,0.82,0.96,0.82,1.01,1.21,0.79,0.93,0.67],[0.73,0.81,1.01,1.16,1.22,1.38,0.8,0.9,0.77,0.57,0.77,1.05,0.79,0.83,0.93,0.67,0.8,1,1.59,1.6,1.64,1.12,1.05,0.82]],"oEnv":[1.35,0.34,0.29,2.86,2.15,1.71,2.48,0.2,0.28,0.52,0.18,0.09,0.25,0.36,0.09,1.77,1.15,2.75,1.82,0.23,1.24,0.84,0.11,0.97],"cyc":{"cov":2.47,"covRaw":2.47,"noise":0,"skew":-1.06,"weak":0,"acf":[0.842,0.764,0.64,0.521],"q":[0.944,0.948,0.959,0.977,0.997,1.005,1.01,1.012,1.018,1.02,1.022,1.024,1.027]},"fir":{"cov":2.82,"covProj":2.89,"share":99.4,"kap":0,"res":{"cov":31.26,"acf":[0.556,0.433,0.55,0.547,0.311,0.318,0.412,0.338],"q":[0.615,0.664,0.705,0.765,0.832,0.882,0.949,1.026,1.112,1.176,1.351,1.483,1.781]},"dt":{"sd":0.39,"acf":[0.196,0.124,0.009,0.109,0.072,0.019,0.049,0.001]},"skew":-0.87,"weak":0,"acf":[0.44,0.379,0.334,0.599,0.364,0.387,0.336,0.581],"q":[0.931,0.941,0.955,0.979,0.992,1,1.007,1.012,1.016,1.021,1.031,1.037,1.043]},"hunt":{"rms":0.45,"tau":0.17,"jit":0.07}},{"rpm":2956,"t":[53.3,54.9],"ncyc":35,"ordRel":10.6,"ratio":-24.9,"r3":[-53.3,-47.4,-41.4,-36,-24.3,-25.5,-31.5,-25,-29.7,-25.8,-27.1,-30.9,-28.7,-32.1,-27.6,-27.3,-26.4,-27.6,-25.9,-27.9,-30,-30.1,-30.3,-31.1,-31.2,-31.2,-35.4,-45.8,-49.8],"mod":[[1.45,0.8,1.13,0.64,0.75,0.71,0.83,0.6,1.09,0.53,1.29,0.49,1.34,0.69,0.86,1.13,0.59,1.02,1.29,0.76,1.89,1.13,1.71,1.27],[1.51,1.25,0.92,0.39,0.6,1.2,1.26,1.17,0.99,0.6,0.51,0.61,0.68,1.04,1.13,0.57,0.66,1.4,1.26,0.94,1.22,1.2,1.27,1.64],[1.37,1.03,1.27,0.99,1.23,1.09,1.09,0.97,1.04,0.9,1.1,0.96,0.69,0.7,0.73,0.91,0.62,0.91,1.04,1.03,0.89,1.17,1.41,0.86],[1.2,0.81,0.6,0.68,0.68,0.79,1.02,0.6,0.84,0.83,0.57,0.84,0.7,0.87,1.12,1.1,1.86,1.11,2.76,1.43,0.91,0.97,0.9,0.84],[1.24,1.16,0.87,0.89,0.72,0.75,0.85,0.76,0.93,0.6,0.8,0.54,0.51,0.65,1.31,1.54,1.86,1.14,1.04,0.82,0.88,1.81,1.11,1.2],[0.87,1,0.99,0.96,0.8,0.94,0.89,0.91,0.94,1.25,1.2,0.81,0.87,0.89,0.91,0.91,1.12,1.12,1.35,1.1,0.96,1.02,1.07,1.14],[0.77,0.8,0.91,0.78,0.92,0.93,0.7,1.08,0.95,1.11,1.14,0.97,1.13,0.97,0.74,0.98,1.16,1.51,1.69,1.16,0.91,1,0.86,0.82]],"oEnv":[1.03,0.12,0.46,0.85,0.15,1.71,1.56,0.85,2.81,0.55,0.14,1.77,1.92,0.3,1.54,1.33,0.27,1.35,1.97,0.34,1.55,0.64,0.05,0.74],"cyc":{"cov":1.21,"covRaw":1.21,"noise":0,"skew":-0.29,"weak":0,"acf":[0.491,0.302,0.28,0.122],"q":[0.973,0.981,0.986,0.99,0.994,0.998,1,1.003,1.008,1.01,1.015,1.019,1.022]},"fir":{"cov":2.61,"covProj":2.7,"share":99.5,"kap":0,"res":{"cov":26.92,"acf":[0.703,0.683,0.669,0.53,0.508,0.478,0.466,0.393],"q":[0.6,0.642,0.69,0.765,0.828,0.884,0.959,1.042,1.101,1.229,1.358,1.474,1.606]},"dt":{"sd":0.27,"acf":[0.198,0.214,0.391,0.419,0.213,0.315,0.177,0.427]},"skew":-0.75,"weak":0,"acf":[0.179,0.009,-0.1,0.455,0.097,0.203,-0.091,0.137],"q":[0.938,0.96,0.969,0.983,0.99,0.994,1.001,1.007,1.011,1.02,1.031,1.043,1.052]},"hunt":{"rms":0.13,"tau":0.22,"jit":0.03}}],"flow":{"rpm":[737,2956],"n125":-0.3,"n500":0.9,"n2k":1.5,"n8k":1.7}}];
+// which sets fit the engine on the 4-Stroke and Sound tabs
+function engFamily(){ const k=$('s-eng')?$('s-eng').value:''; if(/^m2[abc]$/.test(k)) return 'ptwin'; if(k==='f4') return 'boxer4';
+  const e=ENGLIB[k]; if(e&&e.order&&e.order.length===8) return 'v8'; return k||'other'; }
+const ENG_FAM_NAME={ptwin:'a parallel twin',boxer4:'a flat-four boxer',v8:'a V8',other:'this engine'};
+function engChoices(){ const fam=engFamily(), cyl=SIM.inp?SIM.inp.cyl:null;
+  return ENG_SETS.filter(s=>s.family===fam).concat(ENG.mine.filter(s=>s.family===fam||(cyl&&s.cyl===cyl&&fam==='other'))); }
+function engCurrent(){ const c=engChoices(); return c.find(s=>s.id===ENG.pick)||c[0]||null; }
+// on for "Hear my exhaust" (when a set fits), off for the A / B buttons unless set otherwise
+function engActive(via){ if(ENG.on==='off') return null; const S=engCurrent(); if(!S) return null; return ENG.on==='on'||via?S:null; }
+// what was played from a set, for the caption and levels.txt: the layer's power against the exhaust's tonal power
+function engInfo(E,LY,S,EC4,added){ let px=0; const x=S.x, n=x.length; for(let i=0;i<n;i++) px+=x[i]*x[i]; px/=n; const pl=LY?LY.W:0, pe=added===false?px:px-pl;
+  return {id:E.id,name:E.name,from:E.from,cyc:!!EC4,layerDb:LY?+(10*Math.log10((pl||1e-30)/Math.max(1e-30,pe))).toFixed(1):null,mid:LY?LY.mid:null,range:E.range}; }
+// "Learn from my recording": a set for the engine on the tabs from the recording loaded on the Sound tab (its steady holds),
+// its level tied to the model's idle run of the design on the page (Hear my exhaust); saved with the project (engSets)
+function engLearnHtml(){ if(!REC.x||!REC.tr) return ''; const L=ENG.learn, mine=ENG.mine;
+  return '<p class="sub u-mt14">Learn the engine layer from this recording</p><p class="cap">Measures the engine’s own sound in this recording, everything between the exhaust orders (mechanical, combustion and intake noise, the flow and the room) and how strongly each firing varies, at each steady hold, and keeps only smooth statistics of it (a few kB, no audio). It is then played under any exhaust design for this engine type as “Engine and flow noise learned from a recording”, the same for every design. The exhaust that was on the car is in the recording’s orders; only the part between them is kept, so it does not carry into the layer, but the flow noise of that exhaust and the room’s sound are in it. Its level is set against the model’s idle of the exhaust on this page: run “Hear my exhaust” first with the exhaust that was on the car when you recorded.</p>'+
+    '<div class="grid2 u-w640"><label class="f"><span class="lab">Microphone behind the tip</span><span class="inp"><input id="rec-eng-ft" type="number" step="0.5" min="0.5" max="100" inputmode="decimal" value="'+L.ft+'"><em>ft</em></span><span class="hint">'+(L.ft*0.3048).toFixed(2)+' m</span></label>'+
+    '<label class="f"><span class="lab">Microphone</span><span class="inp"><select id="rec-eng-axis"><option value="off"'+(L.axis==='off'?' selected':'')+'>Off to the side of the tip’s axis</option><option value="on"'+(L.axis==='on'?' selected':'')+'>On the tip’s axis (in the jet)</option></select></span></label></div>'+
+    '<div class="actions"><button type="button" class="btn" data-rec="eng-learn">Learn from my recording</button></div>'+
+    (L.msg?'<div class="note'+(L.bad?' bad':'')+'" id="rec-eng-msg">'+esc(L.msg)+'</div>':'')+
+    (mine.length?'<ul class="list" id="rec-eng-list">'+mine.map(z=>'<li>'+esc(z.name)+': '+z.st.length+' stretch'+(z.st.length>1?'es':'')+' at '+z.st.map(q=>q.rpm.toLocaleString('en-US')).join(', ')+' RPM, '+(JSON.stringify(engClean(z)).length/1000).toFixed(1)+' kB, saved with the project. <button type="button" class="linkbtn" data-rec="eng-del" data-id="'+esc(z.id)+'">Remove</button></li>').join('')+'</ul>':''); }
+function engLearnFromRec(){ const L=ENG.learn, q=SIM.inp; L.bad=true;
+  if(!q){ L.msg='Fill in the 4-Stroke tab first: the layer is for the engine there.'; return null; }
+  const holds=(REC.holds||[]).filter(h=>h.t1-h.t0>=1.5); if(!holds.length){ L.msg='No steady hold of 1.5 s or more was found in the recording: hold each speed for a few seconds.'; return null; }
+  const runs=[].concat(...(WSND.sets||[]).map(z=>z.runs||[])).filter(w=>!w.err&&w.cyc&&w.mode!=='wot'&&w.mode!=='motor'&&w.mode!=='part'&&w.pMap>0).sort((a,b)=>a.rpm-b.rpm), lo=holds.slice().sort((a,b)=>a.rpm-b.rpm)[0];
+  const run=runs.find(w=>Math.abs(w.rpm-lo.rpm)/lo.rpm<=0.15);
+  if(!run){ L.msg='Run “Hear my exhaust” first, with the exhaust that was on the car when you recorded: the layer’s level is set against the model’s idle of that exhaust (no no-load run within 15 % of the recording’s lowest hold, '+Math.round(lo.rpm).toLocaleString('en-US')+' RPM).'; return null; }
+  let fire=null; try{ const sp=simSpec(q); fire=sp.opt&&sp.opt.phases?sp.opt.phases.slice():null; }catch(e){}
+  const tr=REC.tr, rpmAt=t=>{ let i=0; while(i+1<tr.length&&tr[i+1].t<t) i++; const a=tr[i], c=tr[Math.min(tr.length-1,i+1)], u=c.t>a.t?Math.max(0,Math.min(1,(t-a.t)/(c.t-a.t))):0; return a.rpmS+u*(c.rpmS-a.rpmS); };
+  const ctx=Object.assign({},REC.ctx,{fire}), st=holds.slice(0,8).map(h=>engStretch(REC.x,REC.sr,h.t0,h.t1,rpmAt,ctx)).filter(Boolean);
+  if(!st.length){ L.msg='The engine speed could not be followed closely enough in any hold to separate the engine’s orders (the angle tracking found too few cycles).'; return null; }
+  const fam=engFamily(), g=ENGLIB[$('s-eng')?$('s-eng').value:'']||{}, id='mine-'+Date.now().toString(36), ft=L.ft;
+  const S=engBuildSet(st,{id,name:'Your recording ('+REC.name+')',family:fam,cyl:q.cyl,fire,from:'from your recording loaded on the Sound tab ('+REC.name+'), microphone '+ft+' ft ('+(ft*0.3048).toFixed(2)+' m) behind the tip, '+(L.axis==='on'?'on its axis':'off to the side'),
+    mic:{ft,axis:L.axis},ahead:g.grp==='moto'?0.8:3.0,calSrc:engCalSrc(sndPrep(run,WSND.dx||0.02,{fine:true})),calWhat:'the model of the design on this page when it was learned ('+(WSND.sets[0]&&WSND.sets[0].label||'your exhaust')+', its '+run.rpm.toLocaleString('en-US')+' RPM no-load idle)'});
+  if(!S||!engSetOk(S)){ L.msg='The statistics could not be kept within the size allowed for a set.'; return null; }
+  ENG.mine=ENG.mine.filter(z=>z.name!==S.name).concat([S]); ENG.pick=S.id; L.bad=false;
+  L.msg='Learned from '+st.length+' hold'+(st.length>1?'s':'')+' ('+st.map(z=>z.rpm.toLocaleString('en-US')).join(', ')+' RPM): between the orders '+S.st.map(z=>(z.ratio>=0?'+':'')+z.ratio.toFixed(1)).join(', ')+' dB against the orders; firings vary '+S.st.map(z=>z.fir.cov.toFixed(0)+' %').join(', ')+'. It plays with “Hear my exhaust” for designs of '+(ENG_FAM_NAME[fam]||'this engine')+' and is saved with the project.';
+  return S; }
+// a set without the playback's caches (the generators' fitted coefficients), as saved
+const engClean=S=>JSON.parse(JSON.stringify(S,(k,v)=>k.charAt(0)==='_'?undefined:v));
+// what the Sound tab says about the layer: which recording, that it is the same for every design, what it holds fixed
+function engCaption(S,E){ const fam=ENG_FAM_NAME[engFamily()]||'this engine';
+  if(!S) return '<div class="note" id="wsnd-eng-none">No engine recording for this type yet: load a recording of a similar engine to add its engine noise. <button type="button" class="btn" data-wsnd="eng-load">Load a recording</button></div>';
+  const ex=S.range[0]===S.range[1]?'one speed only, so its level is held at every speed':'between them interpolated; outside them extrapolated with the slope of the two outermost stretches for at most half an octave of speed, then held';
+  return '<p class="cap" id="wsnd-eng-cap"><b>Engine and flow noise learned from a recording</b>: '+esc(S.from)+'. Recorded stretches at '+S.st.map(z=>z.rpm.toLocaleString('en-US')).join(', ')+' RPM (no load); '+ex+'. '+
+    'It is the engine’s own sound between the exhaust orders (mechanical, combustion, intake, the flow and the room), measured as smooth statistics only (third-octave levels, its pulsing against crank angle, the firings’ spread and correlation): no part of the recording is played. '+
+    '<b>The same for every exhaust design</b>: its level is fixed once, against '+esc(S.cal.what||'the model of the exhaust on the recorded engine')+', so A/B of exhaust parts is unaffected (the A / B buttons play without it unless set to On). '+
+    'The part of it that is exhaust flow noise would change with the exhaust, but is held fixed here'+(S.flow&&S.flow.n2k!=null?' (in this recording it rises with speed as rpm^'+S.flow.n2k+' at 2-8 kHz, not as jet noise’s rpm^8, so most of it is not the tip’s flow)':'')+'. The recorded exhaust’s own orders are not in it. '+
+    (ENG.cyc?'With it, each firing’s strength varies as measured on the same recording (spread, correlation over two cycles, weak firings) and the idle hunts as it did, instead of the cited figures. ':'')+
+    'The engine is taken '+(S.ahead||0).toFixed(1)+' m ('+((S.ahead||0)/0.3048).toFixed(1)+' ft) ahead of the tip (estimated) when you stand further away than the microphone was.'+
+    (E&&E.layerDb!=null?' Last played: the layer '+E.layerDb.toFixed(1)+' dB against the exhaust’s orders.':'')+' Measured for '+esc(fam)+'.</p>'; }
+function engRangeTxt(S){ return S.range[0]===S.range[1]?S.range[0].toLocaleString('en-US')+' RPM':S.range[0].toLocaleString('en-US')+' to '+S.range[1].toLocaleString('en-US')+' RPM'; }
+window.__wsndPrimRes=(x,o)=>wsndPrimRes(x,o);
+window.__wsnd={ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
 
 /* ===== primary size, headers and crossover ===== */
 const cdim=mm=>{const v=L(mm,'d');return v.n+' '+v.u+' ('+v.a+')';};
@@ -29869,7 +30247,7 @@ function projSnapshot(name){
   const ui={}; for(const k in PROJ_UI) ui[k]=projUiCopy(PROJ_UI[k][0],PROJ_UI[k][1],PROJ_UI[k][2]);
   return {exhaustTunerProject:1,name:String(name||'').trim()||'Untitled build',saved:new Date().toISOString(),
     units:U,mode:document.body.classList.contains('simple')?'simple':'expert',tab:(location.hash||'').slice(1),
-    vals,ui,huel:{c:HUEL.c,g:HUEL.g,n:HUEL.n,pg:HUEL.pg,pr:HUEL.pr,T:Number.isFinite(HUEL.T)?HUEL.T:null,route:HUEL.route},hpPreset:HP_PRESET!==null?{hp:HP_PRESET,name:HP_PRESET_NAME,na:HP_PRESET_NA}:undefined,mufFrom:{turbo:!!FX.mufTurbo,note:FX.mufNote||''},tw:twSave(),jig:Object.assign({},JIG_UI,{open:undefined}),build:JSON.parse(JSON.stringify(BUILD.items))};
+    vals,ui,huel:{c:HUEL.c,g:HUEL.g,n:HUEL.n,pg:HUEL.pg,pr:HUEL.pr,T:Number.isFinite(HUEL.T)?HUEL.T:null,route:HUEL.route},hpPreset:HP_PRESET!==null?{hp:HP_PRESET,name:HP_PRESET_NAME,na:HP_PRESET_NA}:undefined,mufFrom:{turbo:!!FX.mufTurbo,note:FX.mufNote||''},tw:twSave(),jig:Object.assign({},JIG_UI,{open:undefined}),build:JSON.parse(JSON.stringify(BUILD.items)),engSets:ENG.mine.length?ENG.mine.map(engClean):undefined};
 }
 function projApply(d){
   // the cam-library rule of an engine preset (camLibOnPreset) does not run while a project loads: every saved field is set
@@ -29922,6 +30300,7 @@ function projApply0(d){
     // (2026-11-16) the primaries' gas temperature and the collector to route; a project from before has neither: blank and the first
     HUEL.T=Number.isFinite(d.huel.T)?d.huel.T:NaN; HUEL.route=Number.isInteger(d.huel.route)?d.huel.route:0; }
   if(d.tw) twLoad(d.tw);
+  ENG.mine=Array.isArray(d.engSets)?d.engSets.filter(engSetOk).map(engClean):[];   // (round 4) engine layers learned from the builder's recordings
   // the Mufflers tab's "From the Sound tab" state: the pipe's start (valve or turbine outlet) and its note (saved since 2026-11-16)
   if(d.mufFrom){ FX.mufTurbo=!!d.mufFrom.turbo; FX.mufNote=String(d.mufFrom.note||''); }
   if(d.jig) Object.keys(JIG_UI).forEach(k=>{ if(d.jig[k]!==undefined&&k!=='open') JIG_UI[k]=d.jig[k]; });
