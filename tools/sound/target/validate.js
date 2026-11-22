@@ -33,7 +33,7 @@ async function roundTrip(pg, pick, cyl, name) {
   // A's own runs, the same three speeds and loads the search uses (its no-load idle pressure from the design now)
   await pg.evaluate(() => new Promise(res => { const T = window.__tgt, { c, X, lays } = window.__A, cur = T.tgtCandidates(X).cur; cur.S = T.tgtSpec(cur, lays);
     const j0 = { c: cur, a: 'idle', rpm: X.idle, load: 'none', pFix: null, key: JSON.stringify([cur.S.spec, X.idle, 'none', 0, 0.02, window.__wsnd.state().WAM_MIC]) };
-    T.TGT.dx = 0.02; T.tgtRun([j0], X, (j, e) => { cur.runs = { idle: e }; }, () => { const p = cur.runs.idle.pMap; c.runs = {}; T.tgtRun(T.tgtJobsFor(c, X, lays, ['idle', 'cruise', 'top'], p), X, (j, e) => { c.runs[j.a] = e; }, () => { T.TGT.res = { list: [c], cur: c, lays, X }; res(); }, T.TGT.tok); }, T.TGT.tok); }));
+    T.TGT.dx = 0.02; T.tgtRun([j0], X, (j, e) => { cur.runs = { idle: e }; }, () => { const p = cur.runs.idle.pMap; c.runs = {}; T.tgtRun(T.tgtJobsFor(c, X, lays, ['idle', 'cruise', 'top'], p), X, (j, e) => { c.runs[j.a] = e; }, () => { T.TGT.res = { list: [c], cur: c, lays, X, screen: [], nCand: 1, nFam: 1, t: {}, stage: 'run' }; res(); }, T.TGT.tok); }, T.TGT.tok); }));
   const b64 = await wav(pg, A.id, true);
   const f = path.join(OUT, 'rt_' + name + '_A.wav'); fs.writeFileSync(f, Buffer.from(b64, 'base64'));
   const back = await pg.evaluate(async ([b64, cyl]) => { const T = window.__tgt, { c, X } = window.__A; const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
