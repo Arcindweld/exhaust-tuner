@@ -132,7 +132,7 @@ tip pulse was then about 23 % under its settled RMS. Not changed here: it is not
   **Idle cycles simulated** 20 (default) / 40 / 80 (20 for the run time: 40 adds 3-6 minutes on a V8 here). With it off nothing is run and the output is the previous one sample
   for sample (`irregular_ui.js` check 6, against the base commit's page).
 - Where it runs (the criterion): only the no-load idle run, and only when that run is at a closed throttle and low speed
-  (the idle weight sndIdleW >= 0.5: manifold under about 0.5 atm and under about 1,700 RPM). The full-throttle,
+  (the idle weight sndIdleW >= 0.5: (1 - p/p0) / 0.8 x (2,500 - rpm) / 1,500, each capped at 1; at a 0.3 atm idle manifold that is up to about 1,640 RPM). The full-throttle,
   part-throttle and fuel-cut runs, and every speed above, keep the measured-statistics scaling of round four.
 - "Hear my exhaust" plays idle, a blip and back to idle; with the switch on, the idle before the throttle opens and after
   the speed is back are the sequence run (cross-faded over 0.1 s; the second stretch starts half-way through the loop),
