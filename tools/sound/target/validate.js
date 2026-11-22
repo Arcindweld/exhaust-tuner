@@ -4,7 +4,7 @@
 const L = require('./lib.js'); const fs = require('fs'); const path = require('path');
 const [, , CASE, OUT] = process.argv;
 const RS660 = '/home/claude/exhaust-tuner/validation/rs660-2026/recordings/idle_to_5500.wav';
-const LS = [/2010–15 Chevrolet Camaro SS manual \(LS3\)/, 180], CIVIC = [/2006–11 Honda Civic Si \(K20Z3\)/, 150], RSV = [/Aprilia RS 660/, 60];
+const LS = [/2010–15 Chevrolet Camaro SS manual \(LS3\)/, 180], CIVIC = [/2006–11 Honda Civic Si \(K20Z3\)/, 150], RSV = [/Aprilia RS 660/, 80];
 const save = (n, o) => fs.writeFileSync(path.join(OUT, n), JSON.stringify(o, null, 1));
 // a design's clip (idle, then a slow rev; the Sound tab's listening path or none), peak-normalised 16-bit 48 kHz WAV bytes
 async function wav(pg, id, pathOff) {
