@@ -209,7 +209,46 @@ orders and a mid brightness; it cannot get the pitch.
 
 ### 5.3 The owner's example: LS3 toward "high-pitched race"
 
-LS_PLACEHOLDER
+2010-15 Camaro SS manual (LS3), Quick tab, 180 in head to tip, "Fill in every tab"; the design now is Quick's: per-bank
+4-1 headers (35.8 in primaries), H-pipe 12 in after the collectors, 2.37 in pipe, the build sheet's 12.1 L resonator, a
+Flowmaster 40 case (generic two-chamber inside), 26.4 in tailpipe. Target: the "high-pitched race" preset (loudest line
+1,000-1,800 Hz at the top, 2-4 x the firing tone, burble -24 to -15 dB, slope +5 to +25 dB/oct, -4 to 0 dB above 1 kHz,
+103-107 dB(A) at the top). 7,712 designs in 20 families; 43 screen runs, 18 + 6 wave runs; 1,095 s.
+
+The panel: firing tone 43 / 133 / 440 Hz at 650 / 2,000 / 6,600 RPM; "An exhaust cannot change that, but it can move the
+emphasis to a higher multiple: the 2nd at 880 Hz and the 3rd at 1,320 Hz at redline ... Only the engine changes the firing
+tone: 15,000 RPM on these 8 cylinders, or 19 cylinders at 6,600 RPM, would put it at 1,000 Hz."
+
+| # | design | total | pitch | multiple | burble | brightness | loudness | loudest line at 5,900 RPM |
+|---|---|---|---|---|---|---|---|---|
+| now | Quick's system (above) | 4.76 | 8.1 | 3.0 | 2.4 | 5.8 | 4.5 | order 4, 393 Hz |
+| 1 | 4-1 per bank, primaries 12 % shorter (31.4 in, 797 mm); Y into one 2.37 in (60.2 mm) pipe 12 in (305 mm) after the collectors; 3.2 L Helmholtz at 34 in (865 mm); Spintech Pro Street (6 x 4 x 12 in); 26.4 in tail | 0.81 | 1.1 | 0.0 | 1.1 | 1.9 | 0.0 | order 9, 885 Hz (2.25 x firing) |
+| 2 | 4-1, Y into one 2.87 in (72.9 mm) pipe; 3.2 L Helmholtz; Spintech 9000 Super Pro Street | 3.34 | 8.1 | 6.0 | 0.0 | 1.9 | 0.7 | order 4, 393 Hz |
+| 3 | the same with a J-pipe in place of the can | 3.48 | 8.1 | 6.0 | 0.7 | 1.9 | 0.7 | order 4, 393 Hz |
+| 4 | Tri-Y on each bank; H-pipe; reducer cone to a 1.87 in (47.5 mm) pipe; 2.9 L Helmholtz; no muffler | 3.49 | 8.1 | 3.6 | 1.6 | 2.8 | 1.4 | order 4, 393 Hz |
+| 5 | the same with an X-pipe | 3.59 | 8.1 | 3.6 | 2.7 | 2.5 | 1.1 | order 4, 393 Hz |
+
+Distance per quantity is in steps (2 semitones, 3 dB, 2 dB/oct); the page shows each row's target / design / difference.
+Only #1 moves the emphasis: the model's loudest line at the top becomes order 9 (885 Hz) with the primaries 12 % shorter,
+the primaries' own half-wave resonance (round four, B4: the same order 9 on the Mustang's primaries); the others keep the
+firing tone on top. That is a prediction of the wave model's order balance (7-14 dB RMS against recordings), not checked
+on a car. Level at the top: 104 dB(A) at 25 ft for #1, 89 for the design now (it has the most muffler). An earlier run of
+the same case (before the primary-length families, with a smoothed screen) found a 4-1 + X-pipe + reducer cone + no
+muffler + 40 in primaries design with order 12 (1,180 Hz, 3 x firing) on top at 0.69 steps: both the longer and the
+shorter primaries can put a primary resonance on a high order; which one the screen finds depends on its estimates.
+
+Against the literature the page cites (the Crossover and Headers tabs): in the final wave-run six, joining the banks (a Y,
+an H or an X) and Tri-Y headers did smooth the burble, as cited, and the X was smoother than the H at idle (-24.7 against
+-17.9 dB on the Tri-Y pair) but not higher in pitch: none of the crossovers alone moved the loudest line off the firing
+order; only the primaries did. The 180-degree headers made each collector even (burble at cruise -63 dB in the first run,
+the cited direction) but were not in the final six for this target. Megaphones / reducer cones appear in half the top
+designs of the screen at every slider position (5.4): no clear effect on pitch in this model.
+
+Listening files (scratch folder `target_ab/`, 48 kHz 16-bit mono, peak-normalised to 0.9, 9 s each: idle 2.5 s, a slow rev
+to 5,900 RPM over 5 s, held 1.5 s; standing 6 ft behind the tips on asphalt, reverb and the engine layer off):
+`ls_current.wav` (the design now), `ls_best_1.wav`, `ls_best_2.wav`, `ls_best_3.wav` (#1-#3 above), and
+`ls_target_report.txt` (the target numbers, each design's parts and per-quantity distance, what the exhaust cannot
+change).
 
 ### 5.4 Monotonic checks (the screen of the LS3 case, every design estimated, re-ranked at each slider position)
 
