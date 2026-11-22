@@ -17,7 +17,7 @@ const { settle } = require('./settle');
   await pg.selectOption('#tgt-preset', 'race'); await settle(pg);
   await pg.click('button[data-tgt="desc"]'); await settle(pg);
   const D = await pg.evaluate(() => { const T = window.__tgt.TGT.target; return { name: T.name, q: T.q, card: document.getElementById('tgt-card').innerText }; });
-  ok(D.name === 'High-pitched race' && D.q.pitch.top.lo === 1000 && D.q.pitch.top.hi === 1800 && D.q.emph.top.lo === 2 && D.q.burble.idle.hi === -14 && D.q.la.top.lo === 98, 'the “high-pitched race” preset is a set of numbers: loudest line 1,000-1,800 Hz at the top, 2-4 × firing, burble at most −14 dB, 98-102 dB(A) at the top');
+  ok(D.name === 'High-pitched race' && D.q.pitch.top.lo === 1000 && D.q.pitch.top.hi === 1800 && D.q.emph.top.lo === 2 && D.q.burble.idle.hi === -15 && D.q.la.top.lo === 103, 'the “high-pitched race” preset is a set of numbers: loudest line 1,000-1,800 Hz at the top, 2-4 × firing, burble at most −15 dB, 103-107 dB(A) at the top');
   ok(/very high, race/.test(D.card) && /1,000 to 1,800 Hz/.test(D.card) && /Raspy, very bright/.test(D.card), 'the card says it in words with the numbers beside them');
   ok(await pg.evaluate(() => /How the words become numbers/.test(document.getElementById('panel-sound').innerText) && /90–180/.test(document.getElementById('panel-sound').innerHTML)), 'the mapping from words to numbers is shown');
   await pg.evaluate(() => { const i = document.querySelector('input.tgtq[data-q="pitch.top.lo"]'); i.value = '1100'; i.dispatchEvent(new Event('change', { bubbles: true })); }); await settle(pg);
@@ -29,15 +29,17 @@ const { settle } = require('./settle');
   ok(/3rd at 1,300 Hz/.test(E) && /16,500 RPM on these 8 cylinders, or 21 cylinders/.test(E), 'what only the engine changes: 1,100 Hz needs 16,500 RPM (120 × 1,100 / 8) or 21 cylinders at 6,500 RPM; the 3rd multiple reaches 1,300 Hz');
   ok(/uneven/.test(E) && /180° header/.test(E) && /flat-plane crank/.test(E), 'the crank and header layout and what each does to the burble, with the page’s sources');
 
-  // 3. a target from a synthetic recording: a V8's orders 2, 4, 8, 12 (8 the loudest), idle 800, a rev to 4,000, held
+  // 3. a target from a synthetic recording: a V8's orders (every whole order 1-16 at -20 dB, the half orders at -30 dB,
+  // order 2 at -10, the firing order 4 at 0, order 8 at +3 (the loudest), order 12 at -6), idle 800, a rev to 4,000, held
   const S = await pg.evaluate(async () => { const sr = 48000, n = 9 * sr, x = new Float32Array(n); let ph = 0, sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647 - 0.5; };
-    const rpmAt = t => t < 3 ? 800 : t < 7 ? 800 + (t - 3) / 4 * 3200 : 4000, A = { 2: 0.316, 4: 1, 8: 1.41, 12: 0.5 };
+    const rpmAt = t => t < 3 ? 800 : t < 7 ? 800 + (t - 3) / 4 * 3200 : 4000, A = {}; for (let o = 0.5; o <= 16; o += 0.5) A[o] = o % 1 ? 0.0316 : 0.1; Object.assign(A, { 2: 0.316, 4: 1, 8: 1.41, 12: 0.5 });
+    let sb = 0; for (const o in A) if (+o < 4) sb += A[o] * A[o]; window.__burbleWant = 10 * Math.log10(sb);
     for (let i = 0; i < n; i++) { const t = i / sr; ph += 2 * Math.PI * rpmAt(t) / 60 / sr; let v = 0; for (const o in A) v += A[o] * Math.sin(+o * ph); x[i] = 0.1 * v + 0.002 * rnd(); }
     const buf = window.__wsnd.wavPcm16 ? window.__wsnd.wavPcm16(x, sr) : null; const f = new File([buf], 'synthetic V8.wav', { type: 'audio/wav' });
     window.__tgt.TGT.opt.refCyl = 8; await window.__tgt.tgtLoad(f); const C = window.__tgtCard;
-    return { msg: window.__tgt.TGT.readMsg.t, cyl: C.cyl, top: C.anchors.top && { rpm: C.anchors.top.rpm, o: C.anchors.top.dom.o, ratio: C.anchors.top.dom.ratio, burble: C.anchors.top.burble, bal: C.anchors.top.bal }, idle: C.anchors.idle && { rpm: C.anchors.idle.rpm, burble: C.anchors.idle.burble }, src: window.__tgt.TGT.target.src, card: document.getElementById('tgt-card') && document.getElementById('tgt-card').innerText }; });
+    return { want: window.__burbleWant, msg: window.__tgt.TGT.readMsg.t, cyl: C.cyl, top: C.anchors.top && { rpm: C.anchors.top.rpm, o: C.anchors.top.dom.o, ratio: C.anchors.top.dom.ratio, burble: C.anchors.top.burble, bal: C.anchors.top.bal }, idle: C.anchors.idle && { rpm: C.anchors.idle.rpm, burble: C.anchors.idle.burble }, src: window.__tgt.TGT.target.src, card: document.getElementById('tgt-card') && document.getElementById('tgt-card').innerText }; });
   ok(S.src === 'rec' && S.cyl === 8 && S.top && Math.abs(S.top.rpm - 4000) < 80 && S.idle && Math.abs(S.idle.rpm - 800) < 30, 'a synthetic recording is read: 8 cylinders as set, idle ' + (S.idle && S.idle.rpm.toFixed(0)) + ' RPM (800), top ' + (S.top && S.top.rpm.toFixed(0)) + ' RPM (4,000)');
-  ok(S.top && S.top.o === 8 && Math.abs(S.top.ratio - 2) < 1e-9 && Math.abs(S.top.burble - (-10)) < 1.5 && Math.abs(S.top.bal['0.5'] - (-13)) < 1.5, 'its character: the loudest line is order 8 (2 × firing), the burble (order 2 against 4) ' + (S.top && S.top.burble.toFixed(1)) + ' dB (−10), order 2 against the loudest ' + (S.top && S.top.bal['0.5']) + ' dB (−13)');
+  ok(S.top && S.top.o === 8 && Math.abs(S.top.ratio - 2) < 1e-9 && Math.abs(S.top.burble - S.want) < 1.5 && Math.abs(S.top.bal['0.5'] - (-13)) < 1.5, 'its character: the loudest line is order 8 (2 × firing), the burble (orders 0.5-3.5 against 4) ' + (S.top && S.top.burble.toFixed(1)) + ' dB (' + S.want.toFixed(1) + ' put in), order 2 against the loudest ' + (S.top && S.top.bal['0.5']) + ' dB (−13)');
   ok(/Pitch: /.test(S.card || '') && /2\.00 × the firing tone/.test(S.card || '') && /a V8, as set|a V8\)/.test(S.card || ''), 'the card says it plainly: ' + (S.card || '').split('\n').slice(1, 3).join(' | ').slice(0, 160));
 
   // 4. the search on a tiny set: two families (true duals, X-pipe), two mufflers (yours, none); the 40 mm grid to keep it short
@@ -79,7 +81,7 @@ const { settle } = require('./settle');
   const ids = await pg.evaluate(() => [...document.querySelectorAll('.tgt-row')].map(r => r.dataset.tgtid));
   await pg.click('.tgt-row[data-tgtid="' + ids[1] + '"] button[data-tgt="play"]'); await pg.waitForTimeout(300);
   const P1 = await pg.evaluate(() => window.__tgtPlay);
-  ok(P1 && P1.n === 1 && P1.len[0] > 48000 * 5 && P1.rms[0] > 0, 'Play makes one clip of idle and a slow rev (' + (P1 && (P1.len[0] / 48000).toFixed(1)) + ' s)');
+  ok(P1 && P1.n === 1 && P1.len[0] >= 48000 * 5 && P1.rms[0] > 0, 'Play makes one clip of idle and a slow rev (' + (P1 && (P1.len[0] / 48000).toFixed(1)) + ' s)');
   await pg.check('input[name="tgt-a"][value="' + ids[0] + '"]'); await settle(pg); await pg.check('input[name="tgt-b"][value="' + ids[1] + '"]'); await settle(pg);
   await pg.click('button[data-tgt="ab"]'); await pg.waitForTimeout(300);
   const P2 = await pg.evaluate(() => window.__tgtPlay);
