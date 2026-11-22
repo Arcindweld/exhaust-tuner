@@ -51,7 +51,8 @@ def load(path, t0=None, t1=None):
 
 def bands(x, sr, third=True):
     f, P = welch(x, sr, nperseg=min(len(x), 1 << 15))
-    centres = 1000 * 2 ** (np.arange(-15, 13) / 3) if third else 1000 * 2.0 ** np.arange(-5, 5)
+    # (round 4) octaves from 16 Hz (its band 11-22 Hz: the reviewer's 'from 10 Hz')
+    centres = 1000 * 2 ** (np.arange(-15, 13) / 3) if third else 1000 * 2.0 ** np.arange(-6, 5)
     k = 2 ** (1 / 6) if third else 2 ** 0.5
     tot = P.sum()
     out = []
@@ -235,6 +236,7 @@ def analyze(x, sr, rpm0, fire):
     res['env_mod_depth_pct'] = {'half_cycle': ldep(fc_ / 2), 'cycle': ldep(fc_), 'firing': ldep(fc_ * 2 * fire) if fc_ * 2 * fire <= 60 else None}
     res['env_mod_spectrum'] = [[round(float(a), 2), round(float(10 * np.log10(b / e2.mean() ** 2 + 1e-30)), 1)] for a, b in zip(f2[m60][::max(1, int(m60.sum() // 240))], p2[m60][::max(1, int(m60.sum() // 240))])]
     res['fluct_strength_vacil'] = fluct(x, sr)
+    f3, P3 = welch(x, sr, nperseg=min(len(x), 1 << 15)); res['above_3k_dB'] = float(10 * np.log10(P3[f3 >= 3000].sum() / P3[f3 >= 20].sum() + 1e-30))
     return res
 
 
