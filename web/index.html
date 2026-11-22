@@ -15068,7 +15068,8 @@ function tgtFromCard(C,name){
   ['cruise','top'].forEach(a=>{ if(A[a]){ q.pitch[a]=tgtBand(A[a].dom.f,A[a].dom.f); q.emph[a]=tgtBand(A[a].dom.ratio,A[a].dom.ratio); if(A[a].slope!=null) q.slope[a]=tgtBand(A[a].slope,A[a].slope); } });
   ['idle','cruise'].forEach(a=>{ if(A[a]&&A[a].burble!=null) q.burble[a]=tgtBand(A[a].burble,A[a].burble); });
   if(A.top&&A.top.hf!=null) q.hf.top=tgtBand(A.top.hf,A.top.hf);
-  if(C.lvl!=null) q.lvl=tgtBand(C.lvl,C.lvl);
+  // (the rise of the level with RPM is shown on the card but not scored: a recording is usually a no-load rev, the designs'
+  // top run is at full throttle, so the two rises are not like for like; type it into the target to score it)
   return {src:'rec',name:name||'a recording',q,card:tgtCardSlim(C)};
 }
 // what is kept of a card in the project: the numbers, not the order arrays or the audio
@@ -15527,11 +15528,12 @@ function tgtResHtml(){
 function tgtMissingHtml(c,X){
   const S=c.score; if(!S) return ''; const out=[], T=TGT.target, E=tgtEngine(Object.assign({},TGT.res.X,{q:{cyl:TGT.res.X.cyl},red:X.top/0.9,H0:null}),T);
   for(const k in S.parts){ if(S.parts[k]<1.5) continue;
-    if(k==='pitch'&&E.pitch&&E.pitch.reach!=='firing'){ const a=c.card.anchors.top, d=a?tgtSemi(E.pitch.lo,a.dom.f):0; out.push('Pitch: the best design’s loudest line at '+tgtF0(X.top)+' RPM is '+tgtF0(a?a.dom.f:0)+' Hz, '+(d/12).toFixed(1)+' octaves under the target’s band. Only more cylinders or more RPM change that: '+tgtF0(E.pitch.needRpm)+' RPM, or '+E.pitch.needCyl+' cylinders.'); }
+    if(k==='pitch'&&E.pitch&&E.pitch.reach==='below'){ const a=c.card.anchors.top, d=a?tgtSemi(a.dom.f,E.pitch.hi):0; out.push('Pitch: the best design’s loudest line at '+tgtF0(X.top)+' RPM is '+tgtF0(a?a.dom.f:0)+' Hz, '+(d/12).toFixed(1)+' octaves above the target’s '+tgtF0(E.pitch.hi)+' Hz. This engine’s firing tone at that speed is '+tgtF0(X.kf*X.top/60)+' Hz: an exhaust can bring up the orders below it but not take it away; only fewer cylinders or lower RPM put the whole sound that low.'); }
+    else     if(k==='pitch'&&E.pitch&&E.pitch.reach!=='firing'){ const a=c.card.anchors.top, d=a?tgtSemi(E.pitch.lo,a.dom.f):0; out.push('Pitch: the best design’s loudest line at '+tgtF0(X.top)+' RPM is '+tgtF0(a?a.dom.f:0)+' Hz, '+(d/12).toFixed(1)+' octaves under the target’s band. Only more cylinders or more RPM change that: '+tgtF0(E.pitch.needRpm)+' RPM, or '+E.pitch.needCyl+' cylinders.'); }
     else if(k==='pitch'||k==='emph') out.push('Which multiple leads: no searched design moves the emphasis far enough. Shorter, smaller primaries and pipes push it up; a megaphone or straight-through muffler helps; the order balance is the model’s weakest figure (7 to 14 dB).');
     else if(k==='burble') out.push('Burble: '+(c.card.anchors.cruise&&T.q.burble&&T.q.burble.cruise&&c.card.anchors.cruise.burble>T.q.burble.cruise.hi?'even the smoothest design keeps more than the target. On a cross-plane V8 the banks fire unevenly; an X-pipe or 180° headers even it out most; a flat-plane crank (an engine change) removes it.':'the designs are smoother than the target. True duals with no crossover keep the most; unequal primaries (Headers tab, not searched here) add more.'));
     else if(k==='bright') out.push('Brightness: the model predicts the lines only to about 2.5 kHz; rasp above that is not in it. Within that, straight-through mufflers and smaller pipes are the brightest it found.');
-    else if(k==='loud') out.push('Loudness: no searched design reaches the levels asked for. The model’s overall level is within 4 to 10 dB of OpenWAM and unchecked against a calibrated microphone.');
+    else if(k==='loud') out.push('Loudness: the closest design is '+TGT_ANCH.filter(a=>T.q.la&&T.q.la[a]&&Number.isFinite(c.card.la[a])).map(a=>tgtF0(X[a])+' RPM '+c.card.la[a].toFixed(0)+' dB(A) against '+tgtBandTxt(T.q.la[a],'dB(A)')).join(', ')+'. The model’s overall level is within 4 to 10 dB of OpenWAM and unchecked against a calibrated microphone.');
     else if(k==='drone') out.push('Drone: no searched design gets the line under the limit. A resonator tuned to '+tgtF0(X.kf*X.cruise/60)+' Hz (the firing tone at '+tgtF0(X.cruise)+' RPM) was in the search; a different place on the pipe or a larger can may be needed.'); }
   return out.length?'<div class="note warn" id="tgt-missing"><b>What is still missing from the closest design</b><ul class="list">'+out.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>':'<div class="note ok" id="tgt-missing">The closest design is within a step and a half of the target in every quantity scored.</div>';
 }
