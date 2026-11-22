@@ -13944,7 +13944,7 @@ function sndSynth(R,o){
   const sr=o.sr, n=o.n, P=SND_P, x=new Float32Array(n), env=new Float32Array(n), Wj=new Float32Array(n), N=720, rng=sndRng(o.seed||12345);
   const nev=R[0].ev.length, s=Array.from({length:nev},()=>o.vary?(o.spread!=null?o.spread:SND_SPREAD)*rng.g():0), z=Array.from({length:nev},()=>[]);
   const zAt=o.cyc3?sndCycZ(nev,rng,o):(i,k)=>{ const a=z[i]; while(a.length<=k) a.push(o.vary?rng.g():0); return a[k]; };
-  const EC=o.eng&&o.vary?engFirGen(o.eng,o.seed):null, DT=EC?engDtGen(o.eng,o.seed):null, rk=engRank(R[0].ev), noLoad=q=>q.mode==='wot'||q.mode==='part'||q.mode==='motor'?0:1;   // (round 4) a set's firing statistics
+  const EC=o.eng&&o.vary?engFirGen(o.eng,o.seed):null, DT=EC&&o.engDt?engDtGen(o.eng,o.seed):null, rk=engRank(R[0].ev), noLoad=q=>q.mode==='wot'||q.mode==='part'||q.mode==='motor'?0:1;   // (round 4) a set's firing statistics
   const between=r=>{ if(R.length===1||r<=R[0].rpm) return [R[0],R[0],0]; if(r>=R[R.length-1].rpm) return [R[R.length-1],R[R.length-1],0]; let i=0; while(R[i+1].rpm<r) i++; return [R[i],R[i+1],(r-R[i].rpm)/(R[i+1].rpm-R[i].rpm)]; };
   const blk=Math.max(1,Math.round(0.02*sr)), re=new Float64Array(P), im=new Float64Array(P), dr=new Float64Array(P), di=new Float64Array(P), D=new Float64Array(P), dD=new Float64Array(P);
   let th=0, kmaxUsed=0, fLim=Infinity; const allJet=R.every(q=>q.jet);
@@ -14222,7 +14222,7 @@ function sndBlip3(ok,R0,P,L,d,bo){
 // combustion variation out as the motored runs come in. Used by the round-three blip only; sndSynth is unchanged.
 function sndSynthMix(R,o){
   const sr=o.sr, n=o.n, P=SND_P, x=new Float32Array(n), env=new Float32Array(n), Wj=new Float32Array(n), rng=sndRng(o.seed||12345);
-  const nev=R[0].ev.length, s=Array.from({length:nev},()=>o.vary?SND_SPREAD*rng.g():0), Z=sndCycZ(nev,rng,o), EC=o.eng&&o.vary?engFirGen(o.eng,o.seed):null, DT=EC?engDtGen(o.eng,o.seed):null, rk=engRank(R[0].ev), noLoad=q=>q.mode==='wot'||q.mode==='part'||q.mode==='motor'?0:1;
+  const nev=R[0].ev.length, s=Array.from({length:nev},()=>o.vary?SND_SPREAD*rng.g():0), Z=sndCycZ(nev,rng,o), EC=o.eng&&o.vary?engFirGen(o.eng,o.seed):null, DT=EC&&o.engDt?engDtGen(o.eng,o.seed):null, rk=engRank(R[0].ev), noLoad=q=>q.mode==='wot'||q.mode==='part'||q.mode==='motor'?0:1;
   const blk=Math.max(1,Math.round(0.02*sr)), re=new Float64Array(P), im=new Float64Array(P), dr=new Float64Array(P), di=new Float64Array(P), D=new Float64Array(P), dD=new Float64Array(P);
   const Wb=Array.from({length:nev},()=>new Float64Array(P)), dWb=Array.from({length:nev},()=>new Float64Array(P));
   let th=0, kmaxUsed=0, fLim=Infinity; const allJet=R.every(q=>q.jet);
@@ -14781,7 +14781,9 @@ function engFirPrep(st,res){ const key=res?'_gr':'_g'; if(st[key]) return st[key
 function engFirGen(S,seed,res){ const rv=sndRng((seed||12345)+(res?67:53)), z=[], g=[];
   return (j,r)=>{ while(g.length<=j){ const st=engAt(S,r||S.st[0].rpm), sx=st.u<0.5?st.a:st.b; if(res&&!(sx.fir&&sx.fir.res)){ z.push(0); g.push(1); continue; } const A=engFirPrep(sx,res), m=z.length; let s=Math.sqrt(A.e)*rv.g(); for(let k=0;k<A.p;k++) if(m-k-1>=0) s+=A.phi[k]*z[m-k-1]; z.push(s);
       g.push(A.map(Math.max(-4,Math.min(4,s)))); } return g[j]; }; }
-// each firing's timing (cycles, + late) from a set's measured timing statistics: a Gaussian AR on their correlation
+// each firing's timing (cycles, + late) from a set's measured timing statistics: a Gaussian AR on their correlation. Not played
+// by default (o.engDt): the residual the layer plays already holds the high orders that the recording's timing smears between
+// the orders, so moving the model's pulses too counts that energy twice; and it did not change the half-cycle line (A.8)
 function engDtGen(S,seed){ const rv=sndRng((seed||12345)+71), z=[], out=[];
   return (j,r)=>{ while(out.length<=j){ const zz=engAt(S,r||S.st[0].rpm), st=zz.u<0.5?zz.a:zz.b, D=st.fir&&st.fir.dt; if(!D||!(D.sd>0)){ z.push(0); out.push(0); continue; }
       if(!st._dt){ const p=D.acf.length, R=k=>k?D.acf[k-1]:1; let e=1, phi=[], ok=true; for(let m=1;m<=p&&ok;m++){ let s=R(m); for(let i=1;i<m;i++) s-=phi[i-1]*R(m-i); const k=s/e, nw=phi.map((v,i)=>v-k*phi[m-2-i]); nw.push(k); phi=nw; e*=1-k*k; if(!(e>1e-3)) ok=false; }

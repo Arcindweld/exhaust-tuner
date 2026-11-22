@@ -165,7 +165,11 @@ function slope(x, sr, f0, f1) { const { P, df } = welch(x, sr, 1 << 14), pts = [
     for (const seed of [111, 222, 333]) { const P = e => Object.assign({}, X.WSND.play, { rpm: 1442, ft: 3, seconds: 8, eng: e, listen: Object.assign({}, L, { seed }) });
       out['r3_' + seed] = Array.from(X.wsndRender([run], 'hold', P(null)).x); const R = X.wsndRender([run], 'hold', P(S)); out['r4_' + seed] = Array.from(R.x); out.info = R.info.eng; }
     // 4e. the analysis on the played sound itself (closed loop) gives a set that passes the rules, with spread near the set's
-    const x = Float32Array.from(out.r4_111), ctx = { cyc: '4', cyl: 2, kf: 1, idle: 1400, red: 11500, fire: [0, 270] }, tr = X.recTrack(await X.recFrames(x, 48000), ctx);
+    // (the set's own hunting, 5 % at this idle, is left out of this one play so the comb tracker holds the speed: the loop checks the firings)
+    // (on the 10 mm grid: on the 20 mm one the model's orders stop near 3 kHz and the order part is too small a share for the estimate)
+    const S2 = JSON.parse(JSON.stringify(S)); S2.st.forEach(z => { z.hunt = null; });
+    const o10 = X.wsndSpeedRun(X.WS, eng, 1442, { dx: 0.01, load: 'none' }, null), run10 = X.wsndEntry({ rec: o10.y.rec, rpm: 1442, pIn: o10.pIn, imep: o10.y.imep, Vd: eng.Vd, mode: 'idle' }, { cyl: 2 }, { nIn: 2, whole: true, pack: null, spec: { opt: { phases: [0, 270] } } }, 'RS 660 stock (est.)');
+    const dx0 = X.WSND.dx; X.WSND.dx = 0.01; const x = Float32Array.from(X.wsndRender([run10], 'hold', Object.assign({}, X.WSND.play, { rpm: 1442, ft: 3, seconds: 8, eng: S2, listen: Object.assign({}, L, { seed: 111 }) })).x); X.WSND.dx = dx0; const ctx = { cyc: '4', cyl: 2, kf: 1, idle: 1400, red: 11500, fire: [0, 270] }, tr = X.recTrack(await X.recFrames(x, 48000), ctx);
     const rpmAt = t => { let i = 0; while (i + 1 < tr.length && tr[i + 1].t < t) i++; const a = tr[i], c = tr[Math.min(tr.length - 1, i + 1)], u = c.t > a.t ? Math.max(0, Math.min(1, (t - a.t) / (c.t - a.t))) : 0; return a.rpmS + u * (c.rpmS - a.rpmS); };
     const st = X.engStretch(x, 48000, 0.5, 7.5, rpmAt, ctx);
     out.loop = st ? { ok: X.engSetOk(X.engBuildSet([st], { id: 't', name: 't', family: 'ptwin', cyl: 2, fire: [0, 270], from: 'test', mic: { ft: 3 }, ahead: 0.8, calSrc: 0 })), cov: st.fir.cov, set: S.st[0].fir.cov } : null;
