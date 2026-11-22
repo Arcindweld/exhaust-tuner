@@ -53,7 +53,10 @@ const { uiClick } = require('./settle');
   const pk = {};
   for (const rho of ['0', '150']) { await setv([['m-pack', rho]]); await pg.evaluate(() => { location.hash = 'sound'; }); await pg.waitForTimeout(400); pk[rho] = await run('2500'); await pg.evaluate(() => { location.hash = 'four-stroke'; }); await pg.waitForTimeout(300); }
   const hi0 = band(pk['0'][0], 300, 1000), hi1 = band(pk['150'][0], 300, 1000), lo0 = band(pk['0'][0], 0, 150), lo1 = band(pk['150'][0], 0, 150);
-  ok(pk['0'][0].spl.every(Number.isFinite) && hi0 - hi1 > 5 && Math.abs(lo0 - lo1) < 3, 'packing (150 kg/m³ against none) takes ' + (hi0 - hi1).toFixed(1) + ' dB off 300-1000 Hz, ' + (lo1 - lo0).toFixed(1) + ' dB change below 150 Hz');
+  // (round three, docs/SOUND_REALISM_ROUND3_2026-11-21.md 3) the packing's loss is now worked out at the run's own gas (2,500 RPM
+  // full throttle: about 590 C against the Mufflers tab's 343 C design), its core flow and the fibre's hot resistivity, which
+  // moves the loss up in frequency: 10.1 dB off 300-1000 Hz in round two, 3.7 dB now; the pin follows (more than 2 dB)
+  ok(pk['0'][0].spl.every(Number.isFinite) && hi0 - hi1 > 2 && Math.abs(lo0 - lo1) < 3, 'packing (150 kg/m³ against none) takes ' + (hi0 - hi1).toFixed(1) + ' dB off 300-1000 Hz, ' + (lo1 - lo0).toFixed(1) + ' dB change below 150 Hz');
   const wamPk = await pg.evaluate(() => { const t = window.__wamLine.lineUi ? window.__wamLine.lineUi() : document.getElementById('panel-four').innerText; return /bare core/.test(t); });
   ok(wamPk, 'the OpenWAM panel says its case runs the bare core');
   await pg.selectOption('select.wamline[data-k="mufKind"]', 'chamber'); await pg.waitForTimeout(200);
