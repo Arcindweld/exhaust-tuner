@@ -25,3 +25,6 @@ Worktree /home/claude/wt-sound3. WAVs: scratchpad/sound_ab3/ only.
 - 6/0: AR(2) cycle sequence with RS 660 measured lag1 -0.09 lag2 0.544 (sndCycZ, cyc3). Solver's own cycles do not alternate (0.8 % COV); pulse insensitive to burn (-23 % IMEP -> +3 % pulse). Patent US5921221 (Daw model quoted): no anti-correlation at stoich V8 idle. Engine mechanical noise: NOT implemented (only diesel structure attenuation found: Cao 2015 Purdue thesis fit; AVL curve only plotted).
 - recordings idle stats: work/idlestats.json
 - item 4: work/exp4.jsonl (Mustang WOT 2500 variants). Centre sum of tips exact (+6 dB, identical tips).
+- 17:55 deliverables: mustang dual/single, v8_xo done (sound_ab3); v8_muf, v8_res, rs660 running. Tests passed so far: restemp_ui, wave_wasm, wsnd_ui (pin 10.1->3.7 dB updated), wsndwav, wsndpar, wsndxo, wsndmis, wsndload, sound_ui, progress_ui, staleness_ui, jobs_ui 59, jobfix_ui 76, ui_ui 312, incremental_ui. wsndreal_ui running.
+- item 4: order 9 = primaries' half-wave (f L ~ 300 Hz m), passed by H near collectors; 10 mm grid same. Doc drafts in work/doc_s*.md
+- Mustang blip: 650->3300 in 0.34 s (r2 0.17 s), J 0.505.
