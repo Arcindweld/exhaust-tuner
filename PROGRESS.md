@@ -13,5 +13,5 @@ Base commit: a023a74 (round four merged). Report: docs/SOUND_IRREGULARITY_2026-1
   cycle-rate-line analysis, deliverables + levels.txt in scratchpad/irr_ab.
 - Tests: irregular_ui.js (new), wsndreal_ui.js 51 pass.
 
-## In progress
-- Remaining tests one at a time (scratch irr/tests_summary.txt), then the full suite once; report section 8.
+## Status
+- All listed tests pass one at a time; full suite 152 tests, 145 passed, 0 failed, 7 skipped (3,530 s). Done.

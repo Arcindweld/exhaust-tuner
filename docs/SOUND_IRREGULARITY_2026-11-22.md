@@ -329,7 +329,9 @@ One at a time, from web/, on the final code (logs in the scratch folder irr/t_*.
   `rec_ui` 17; `progress_ui` 34; `ui_ui` 312; `incremental_ui` all pass; `staleness_ui` 12. All pass. (A first pass of
   ui_ui, incremental_ui and staleness_ui ended with the browser closing mid-run when the disk was down to about 580 MB;
   after the scratch caches were deleted all three passed.)
-- Full suite once: SUITE_RESULT
+- Full suite once, on the final code: `python3 tools/run_all_tests.py --suite web,parity --no-build -j 2 --skip-slow`:
+  152 tests, 145 passed, 0 flaky, 0 failed, 7 skipped (the host program, OpenWAM and the F-100 runs are not here, as in
+  rounds two to four), 3,530 s.
 
 ## 9. Files
 
