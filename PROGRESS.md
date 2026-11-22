@@ -19,3 +19,7 @@ scratchpad/target_ab/ only.
 ## Notes
 - validation: tools/sound/target/validate.js CASE OUTDIR (ls, rt-v8, rt-4, rt-rs, xeng); JSON + WAVs to scratchpad/target_ab
 - LS3 Camaro (Quick 180 in) stage A on 20 mm took 793 s for 27 runs -> screen reps moved to the 40 mm grid
+- the page's comb tracker reads the model's own V8 audio at 2x/4x (half orders cancel between the tips): added optional
+  'its idle / its top RPM' inputs; with both, tgtFixTrack puts holds and the sweep on the right octave
+- screen vs wave disagreed badly on the first LS run (screen 0.3-0.5 steps, wave 2.4-5): TM correction now smoothed over 1/3 oct, capped 25 dB; 'mono' case measures screen vs wave on 8 designs
+- rec targets no longer score the level rise with RPM (no-load rev vs WOT top)
