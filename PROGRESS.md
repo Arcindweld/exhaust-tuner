@@ -23,3 +23,4 @@ scratchpad/target_ab/ only.
   'its idle / its top RPM' inputs; with both, tgtFixTrack puts holds and the sweep on the right octave
 - screen vs wave disagreed badly on the first LS run (screen 0.3-0.5 steps, wave 2.4-5): TM correction now smoothed over 1/3 oct, capped 25 dB; 'mono' case measures screen vs wave on 8 designs
 - rec targets no longer score the level rise with RPM (no-load rev vs WOT top)
+- 05:20 final-code chain: rt-4 (A screen 14/1600, best 0.41 vs A self 0.64), rt-rs (read-back 0.04; A screen 388/444, #2 = A with bigger pipe 0.15), xeng done (27 min); rt-v8, then ls + mono running; then rerun rt-rs (resonator cap), tests, docs
