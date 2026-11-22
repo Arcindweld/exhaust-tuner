@@ -13646,7 +13646,8 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
    - fuelSd 0.025: each cylinder's fixed share of fuel, a seeded normal offset (Teodosio et al., Appl. Sci. 11 (2021) 6035:
      the two cylinders of a port-injected twin at lambda 1.03-1.08 and 0.96-0.98, i.e. up to about 5 % apart, on a test
      rail; their commercial rail did not show it: 2.5 % ASSUMED, range 0-5 %).
-   - the idle speed: J the blip's inertia (round three), friction 0.5 + 0.012 rpm / 60 bar (the no-load runs' law), the
+   - the idle speed: J the blip's inertia (round three), the load the converged idle's own work changing with speed as the
+     friction law 0.5 + 0.012 rpm / 60 bar (the no-load runs' law, which their search meets within 0.04 bar), the
      manifold V = 1.45 Vd at 320 K and the throttle a compressible restriction (round three), an idle-air PI controller
      on the bypass area tuned to a loop crossover of wc 4.5 rad/s with its integral zero at wc / 4 (Wang, Stefanopoulou
      and Smith, Int. J. Robust Nonlinear Control 11 (2001) 1023-1042: 4.5 rad/s the least bandwidth of their analysis,
@@ -13684,7 +13685,8 @@ function wsndSeqRun(WS,eng,o,post){
   const M={sd0:Q.sd0,si:Q.siK*e.burn.dur,xlim:Q.xlim,c0:Q.c0,x0:Q.x0,k:Q.k,cmax:Q.cmax,sD,sI,E2,fmis:Q.fmis,pmax:Q.pmax};
   // each cylinder's fixed fuel offset (its heat at the shifted mixture, the model's own chemistry) and its random numbers
   const G=eng.gas, qx=afr=>G?WS.gas.makeGas(afr,e.fuel!=='air',WS.gas.fuelOf(e.blend,e.evap)).qx:1/afr, off=Array.from({length:N},()=>Q.fuelSd*gn());
-  const cyc=off.map(d=>({q0:qx(e.afr/(1+d))/qx(e.afr),fuel:d,u:Array.from({length:ncyc+2},()=>[ur(),ur(),ur(),ur()])}));
+  const cyc=off.map(d=>({q0:qx(e.afr/(1+d))/qx(e.afr),fuel:d,u:[]}));
+  for(let c=0;c<ncyc+2;c++) cyc.forEach(C=>{ C.u.push([ur(),ur(),ur(),ur()]); });   // cycle by cycle, so a shorter run is the start of a longer one
   // the idle-air controller (PI on the bypass area), set for the loop crossover wc on the linearised plant
   const rhoRef=WS.PATM/((G?G.Rair:WS.RG)*WS.TATM), mAir0=B.ve*rhoRef*Vd*N*o.rpm/120, A0=mAir0/flowA(o.pIn), Vm=Q.vmK*Vd*N, J=o.J;
   const dfa=(flowA(o.pIn*1.001)-flowA(o.pIn*0.999))/(0.002*o.pIn), beta=mAir0/o.pIn-A0*dfa, tau=Vm/(Rg*Q.Tm*beta), gA=flowA(o.pIn)/beta, KT=Vd*N/(4*Math.PI)*dIdp, ws=o.rpm*Math.PI/30, Td=120/o.rpm;
@@ -13704,8 +13706,10 @@ function wsndSeqRun(WS,eng,o,post){
     for(let i=0;i<R.angle.length;i++){ raw.g.push(th0+R.angle[i]); raw.t.push(tT+R.time[i]); R.outs.forEach((q,j)=>{ const O=raw.outs[j]; O.mdot.push(q.mdot[i]); O.u.push(q.u[i]); O.T.push(q.T[i]); O.rho.push(q.rho[i]); }); }
     tT+=R.time.length?R.time[R.time.length-1]+(R.time.length>1?R.time[1]-R.time[0]:0):120/r;
     const h=y.history[0], pc=h.perCyl||[]; pc.forEach((z,k)=>{ if(z.seq) cyl.push({k,i:z.seq.i,imep:z.imep,pEvo:z.pEvo,tEvo:z.tEvo,ovp:z.overlapPort,xb:z.seq.xb,p:z.seq.p,cov:z.seq.cov,ce:z.seq.ce,q:z.seq.q,dur:z.seq.dur,ign:z.seq.ign,m:z.seq.m,xEx:z.xEx}); });
-    // the crank: the cycle's net indicated work less friction into the rotating inertia
-    const W=pc.reduce((a,z)=>a+z.imep*Vd,0)-fmep(r)*Vd*N; w=Math.sqrt(Math.max(0.25*w*w,w*w+2*W/J));
+    // the crank: the cycle's net indicated work less the load into the rotating inertia. The load is the converged idle's own
+    // work (the no-load search meets the friction law only within 0.04 bar, so the sequence starts in balance) plus the
+    // friction law's change with speed
+    const W=pc.reduce((a,z)=>a+z.imep*Vd,0)-(B.imep+fmep(r)-fmep(o.rpm))*Vd*N; w=Math.sqrt(Math.max(0.25*w*w,w*w+2*W/J));
     // the manifold over the cycle (its air as the cycle took it, in proportion to the pressure) and the controller
     const dt=120/r, m1=h.ve*rhoRef*Vd*N*r/120, pCall=p, nsub=20;
     for(let k=0;k<nsub;k++){ I+=(ws-w)*dt/nsub; A=Math.min(4*A0,Math.max(0.2*A0,A0+Kp*(ws-w)+Ki*I));
