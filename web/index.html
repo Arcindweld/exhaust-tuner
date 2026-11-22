@@ -15080,8 +15080,11 @@ const tgtBand=(lo,hi)=>({lo:Math.min(lo,hi),hi:Math.max(lo,hi)});
 // from a recording's card: every figure it can give (not the loudness: the microphone is not calibrated)
 function tgtFromCard(C,name){
   const A=C.anchors, q={pitch:{},emph:{},burble:{},slope:{},hf:{},la:{},lvl:null,drone:null};
-  ['cruise','top'].forEach(a=>{ if(A[a]){ q.pitch[a]=tgtBand(A[a].dom.f,A[a].dom.f); q.emph[a]=tgtBand(A[a].dom.ratio,A[a].dom.ratio); if(A[a].slope!=null) q.slope[a]=tgtBand(A[a].slope,A[a].slope); } });
-  ['idle','cruise'].forEach(a=>{ if(A[a]&&A[a].burble!=null) q.burble[a]=tgtBand(A[a].burble,A[a].burble); });
+  // only idle and the top are scored from a recording: its "cruise" is the middle of a rev in the driveway (no load, the speed
+  // rising), not the designs' steady cruise; it is shown on the card. (A design's own rev read back gave 6 steps at that
+  // anchor against 0.0-0.4 at idle and the top: docs/SOUND_TARGET_2026-11-22.md, 5.1.)
+  ['top'].forEach(a=>{ if(A[a]){ q.pitch[a]=tgtBand(A[a].dom.f,A[a].dom.f); q.emph[a]=tgtBand(A[a].dom.ratio,A[a].dom.ratio); if(A[a].slope!=null) q.slope[a]=tgtBand(A[a].slope,A[a].slope); } });
+  ['idle'].forEach(a=>{ if(A[a]&&A[a].burble!=null) q.burble[a]=tgtBand(A[a].burble,A[a].burble); });
   if(A.top&&A.top.hf!=null) q.hf.top=tgtBand(A.top.hf,A.top.hf);
   // (the rise of the level with RPM is shown on the card but not scored: a recording is usually a no-load rev, the designs'
   // top run is at full throttle, so the two rises are not like for like; type it into the target to score it)
