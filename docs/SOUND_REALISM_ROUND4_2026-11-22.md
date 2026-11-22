@@ -69,9 +69,9 @@ motorcycle and 3.0 m for any car learned by the owner), dr the recording's micro
 - The model's exhaust orders get their firing-to-firing amplitude from a Gaussian AR(p) on the measured correlation over
   two cycles (Levinson-Durbin), mapped through the measured quantiles (spread, skewness, weak firings; the map's loss of
   correlation corrected in two passes), one sequence in firing order shared by all cylinders (the recordings measure the
-  whole engine's firings), replacing round three's per-cylinder draws; each firing's pulse is also moved in time by the
-  measured timing statistics. The speed hunts with the size and time constant of the set's stretch nearest the speed of
-  the moment (in full: they were measured at no load). These apply to the no-load
+  whole engine's firings), replacing round three's per-cylinder draws; the firings' timing is measured and
+  kept but not played (A.8). The speed hunts with the size and time constant of the set's stretch nearest the speed of the
+  moment (in full: they were measured at no load). These apply to the no-load
   runs (the recorded stretches are all no-load); under load and on the fuel cut the cited figures of round three stay.
 
 ### A.4 How it is presented (Sound tab)
@@ -135,61 +135,61 @@ column has the layer with round three's statistics.
 
 | measure | rec 0.5-6 (learn) | rec 6.5-11.5 (test A) | rec 27.5-31 (test B) | round 3 | round 4 | r4 layer, r3 statistics |
 |---|---|---|---|---|---|---|
-| octaves 16/31/62/125/250/500/1000/2000/4000/8000/16000 Hz | -76/-23/-8/-3/-9/-16/-11/-14/-18/-23/-36 | -77/-22/-8/-3/-10/-16/-11/-13/-18/-23/-35 | -77/-20/-7/-3/-9/-15/-11/-13/-17/-23/-37 | -55/-16/-6/-3/-6/-21/-30/-24/-35/-89/-92 | -56/-18/-9/-4/-7/-14/-10/-12/-16/-23/-42 | -56/-18/-9/-4/-7/-14/-10/-12/-17/-23/-42 |
-| tonal-to-noise dB | -6.9 | -7.9 | -5.6 | 16.8 | -7.6 | -0.1 |
-| gap between orders dB | 2.3 | 2.9 | 4.4 | 11.6 | 2.2 | 3.9 |
+| octaves 16/31/62/125/250/500/1000/2000/4000/8000/16000 Hz | -76/-23/-8/-3/-9/-16/-11/-14/-18/-23/-36 | -77/-22/-8/-3/-10/-16/-11/-13/-18/-23/-35 | -77/-20/-7/-3/-9/-15/-11/-13/-17/-23/-37 | -55/-16/-6/-3/-6/-21/-30/-24/-35/-89/-92 | -56/-18/-9/-4/-7/-14/-10/-13/-17/-23/-43 | -56/-18/-9/-4/-7/-14/-10/-12/-17/-23/-42 |
+| tonal-to-noise dB | -6.9 | -7.9 | -5.6 | 16.8 | -3.8 | -0.1 |
+| gap between orders dB | 2.3 | 2.9 | 4.4 | 11.6 | 3.1 | 3.9 |
 | cycle RMS COV % | 9.8 | 12.6 | 18.1 | 4.7 | 12.2 | 7.0 |
-| per-firing COV % | 15.1 | 18.8 | 23.2 | 5.7 | 15.5 | 9.8 |
-| cycle energy acf 1/2/3/4 | +0.22/+0.62/+0.17/+0.41 | -0.47/+0.53/-0.27/+0.15 | -0.00/+0.69/-0.11/+0.39 | +0.52/+0.38/+0.22/+0.20 | +0.17/+0.39/+0.12/+0.22 | +0.12/-0.03/+0.04/+0.10 |
-| firing energy acf 1/2/3/4 | -0.27/+0.35/-0.22/+0.69 | -0.10/-0.47/+0.19/+0.53 | +0.04/+0.03/+0.16/+0.62 | +0.56/+0.12/+0.24/+0.37 | +0.21/+0.07/+0.18/+0.26 | +0.11/-0.01/+0.05/-0.10 |
-| skew | -0.6 | -0.5 | 0.7 | 0.4 | 0.6 | 0.5 |
-| weak cycles | 0.01 | 0.09 | 0.05 | 0.00 | 0.02 | 0.00 |
+| per-firing COV % | 15.1 | 18.8 | 23.2 | 5.7 | 16.1 | 9.8 |
+| cycle energy acf 1/2/3/4 | +0.22/+0.62/+0.17/+0.41 | -0.47/+0.53/-0.27/+0.15 | -0.00/+0.69/-0.11/+0.39 | +0.52/+0.38/+0.22/+0.20 | +0.25/+0.45/+0.15/+0.23 | +0.12/-0.03/+0.04/+0.10 |
+| firing energy acf 1/2/3/4 | -0.27/+0.35/-0.22/+0.69 | -0.10/-0.47/+0.19/+0.53 | +0.04/+0.03/+0.16/+0.62 | +0.56/+0.12/+0.24/+0.37 | +0.18/+0.09/+0.10/+0.38 | +0.11/-0.01/+0.05/-0.10 |
+| skew | -0.6 | -0.5 | 0.7 | 0.4 | 0.8 | 0.5 |
+| weak cycles | 0.01 | 0.09 | 0.05 | 0.00 | 0.03 | 0.00 |
 | envelope std/mean | 0.5 | 0.5 | 0.5 | 0.4 | 0.4 | 0.3 |
 | envelope peak Hz | 12.5 | 12.4 | 6.3 | 12.1 | 12.1 | 12.1 |
-| depth % half-cycle / cycle / firing | 10.9/16.1/8.9 | 9.4/15.8/9.5 | 13.6/11.8/5.2 | 3.6/25.8/9.6 | 5.2/13.4/7.5 | 3.5/14.4/6.9 |
-| energy above 3 kHz dB | -16.9 | -16.9 | -16.3 | -36.3 | -16.1 | -16.2 |
-| fluctuation strength (approx. vacil) | 0.7 | 0.8 | 0.8 | 1.3 | 0.8 | 0.7 |
-| rpm jitter short / std % | 3.29/4.31 | 4.58/5.20 | 4.33/4.33 | 0.36/1.09 | 1.96/2.46 | 0.53/1.16 |
+| depth % half-cycle / cycle / firing | 10.9/16.1/8.9 | 9.4/15.8/9.5 | 13.6/11.8/5.2 | 3.6/25.8/9.6 | 6.2/14.5/7.8 | 3.5/14.4/6.9 |
+| energy above 3 kHz dB | -16.9 | -16.9 | -16.3 | -36.3 | -16.2 | -16.2 |
+| fluctuation strength (approx. vacil) | 0.7 | 0.8 | 0.8 | 1.3 | 0.7 | 0.7 |
+| rpm jitter short / std % | 3.29/4.31 | 4.58/5.20 | 4.33/4.33 | 0.36/1.09 | 1.55/2.30 | 0.53/1.16 |
 
 The RS 660's 5,460 RPM hold (it is in the learning set, so this is not a left-out test):
 
 | measure | rec 5460 hold (in the learning set) | round 3 | round 4 |
 |---|---|---|---|
-| octaves 16/31/62/125/250/500/1000/2000/4000/8000/16000 Hz | -87/-25/-16/-3/-6/-15/-14/-12/-14/-18/-34 | -94/-33/-24/-8/-2/-7/-14/-14/-26/-70/-77 | -84/-33/-18/-8/-2/-7/-14/-13/-21/-28/-49 |
-| tonal-to-noise dB | 5.1 | 11.0 | 2.9 |
-| gap between orders dB | 17.7 | 31.6 | 7.5 |
+| octaves 16/31/62/125/250/500/1000/2000/4000/8000/16000 Hz | -87/-25/-16/-3/-6/-15/-14/-12/-14/-18/-34 | -94/-33/-24/-8/-2/-7/-14/-14/-26/-70/-77 | -84/-32/-18/-8/-2/-7/-14/-13/-21/-28/-49 |
+| tonal-to-noise dB | 5.1 | 11.0 | 3.2 |
+| gap between orders dB | 17.7 | 31.6 | 7.2 |
 | cycle RMS COV % | 9.2 | 2.0 | 11.7 |
 | per-firing COV % | 11.5 | 2.6 | 14.5 |
-| cycle energy acf 1/2/3/4 | +0.70/+0.54/+0.44/+0.44 | +0.18/+0.07/+0.07/-0.01 | +0.58/+0.49/+0.35/+0.32 |
-| firing energy acf 1/2/3/4 | +0.30/+0.64/+0.14/+0.52 | +0.12/+0.13/+0.04/+0.04 | +0.40/+0.41/+0.30/+0.39 |
+| cycle energy acf 1/2/3/4 | +0.70/+0.54/+0.44/+0.44 | +0.18/+0.07/+0.07/-0.01 | +0.59/+0.50/+0.36/+0.32 |
+| firing energy acf 1/2/3/4 | +0.30/+0.64/+0.14/+0.52 | +0.12/+0.13/+0.04/+0.04 | +0.40/+0.42/+0.32/+0.38 |
 | skew | 0.6 | -0.0 | -0.0 |
 | weak cycles | 0.00 | 0.00 | 0.02 |
 | envelope std/mean | 0.2 | 0.3 | 0.4 |
 | envelope peak Hz | 2.7 | 45.2 | 1.6 |
-| depth % half-cycle / cycle / firing | 1.7/6.9/- | 0.7/9.7/- | 2.7/10.9/- |
+| depth % half-cycle / cycle / firing | 1.7/6.9/- | 0.7/9.7/- | 2.6/11.0/- |
 | energy above 3 kHz dB | -12.6 | -26.9 | -21.0 |
-| fluctuation strength (approx. vacil) | 0.7 | 1.0 | 0.6 |
-| rpm jitter short / std % | 0.47/1.25 | 0.57/0.75 | 2.24/2.03 |
+| fluctuation strength (approx. vacil) | 0.7 | 1.0 | 0.7 |
+| rpm jitter short / std % | 0.47/1.25 | 0.57/0.75 | 2.19/2.01 |
 
 Outback, idle (left out: 20-26.3 s) and the 1,980 hold (in the learning set):
 
 | measure | rec 14.2-20 (learn) | rec 20-26.3 (test) | round 3 | round 4 | rec 1980 hold (learn) | r3 1980 | r4 1980 |
 |---|---|---|---|---|---|---|---|
-| octaves 16/31/62/125/250/500/1000/2000/4000/8000/16000 Hz | -75/-31/-4/-2/-20/-25/-29/-34/-35/-39/-54 | -70/-30/-4/-2/-20/-25/-28/-32/-33/-37/-53 | -47/-21/-1/-10/-21/-15/-13/-22/-34/-87/-80 | -47/-20/-1/-9/-20/-16/-14/-22/-31/-37/-56 | -76/-28/-0/-10/-20/-29/-30/-32/-35/-36/-51 | -75/-34/-2/-10/-10/-9/-14/-18/-31/-86/-90 | -74/-34/-2/-10/-10/-9/-14/-17/-28/-34/-53 |
-| tonal-to-noise dB | 11.5 | 11.9 | 12.2 | 7.5 | 24.4 | 12.6 | 18.8 |
-| gap between orders dB | 5.5 | 5.4 | 5.6 | 3.6 | 25.1 | 21.2 | 24.0 |
-| cycle RMS COV % | 15.2 | 7.9 | 5.0 | 11.6 | 0.9 | 2.9 | 1.6 |
+| octaves 16/31/62/125/250/500/1000/2000/4000/8000/16000 Hz | -75/-31/-4/-2/-20/-25/-29/-34/-35/-39/-54 | -70/-30/-4/-2/-20/-25/-28/-32/-33/-37/-53 | -47/-21/-1/-10/-21/-15/-13/-22/-34/-87/-80 | -47/-21/-1/-9/-20/-15/-13/-22/-30/-37/-56 | -76/-28/-0/-10/-20/-29/-30/-32/-35/-36/-51 | -75/-34/-2/-10/-10/-9/-14/-18/-31/-86/-90 | -74/-34/-2/-10/-10/-9/-14/-17/-28/-34/-53 |
+| tonal-to-noise dB | 11.5 | 11.9 | 12.2 | 7.7 | 24.4 | 12.6 | 19.3 |
+| gap between orders dB | 5.5 | 5.4 | 5.6 | 3.4 | 25.1 | 21.2 | 24.2 |
+| cycle RMS COV % | 15.2 | 7.9 | 5.0 | 11.7 | 0.9 | 2.9 | 1.5 |
 | per-firing COV % | 17.9 | 13.2 | 7.9 | 16.7 | 1.8 | 4.3 | 2.8 |
-| cycle energy acf 1/2/3/4 | +0.75/+0.71/+0.63/+0.56 | -0.12/+0.45/-0.10/+0.47 | -0.07/+0.45/+0.06/+0.03 | +0.73/+0.49/+0.37/+0.20 | +0.45/+0.39/+0.42/+0.43 | -0.01/+0.36/-0.11/+0.29 | +0.10/+0.18/+0.00/+0.08 |
-| firing energy acf 1/2/3/4 | +0.65/+0.53/+0.55/+0.49 | +0.21/-0.03/-0.10/-0.18 | +0.16/+0.03/+0.06/-0.06 | +0.51/+0.23/+0.30/+0.24 | +0.08/+0.06/+0.11/+0.24 | +0.36/+0.07/-0.05/-0.08 | +0.14/+0.03/+0.07/+0.02 |
+| cycle energy acf 1/2/3/4 | +0.75/+0.71/+0.63/+0.56 | -0.12/+0.45/-0.10/+0.47 | -0.07/+0.45/+0.06/+0.03 | +0.71/+0.48/+0.37/+0.21 | +0.45/+0.39/+0.42/+0.43 | -0.01/+0.36/-0.11/+0.29 | +0.10/+0.19/+0.00/+0.08 |
+| firing energy acf 1/2/3/4 | +0.65/+0.53/+0.55/+0.49 | +0.21/-0.03/-0.10/-0.18 | +0.16/+0.03/+0.06/-0.06 | +0.51/+0.24/+0.30/+0.23 | +0.08/+0.06/+0.11/+0.24 | +0.36/+0.07/-0.05/-0.08 | +0.14/+0.04/+0.09/+0.01 |
 | skew | 0.2 | 0.7 | 0.2 | 0.3 | -0.1 | 0.3 | 0.0 |
 | weak cycles | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | envelope std/mean | 0.6 | 0.6 | 0.4 | 0.5 | 0.3 | 0.3 | 0.3 |
 | envelope peak Hz | 25.0 | 24.3 | 24.8 | 24.6 | 33.1 | 16.5 | 16.5 |
-| depth % half-cycle / cycle / firing | 1.9/9.6/37.7 | 4.0/14.4/36.0 | 2.3/12.3/21.8 | 6.9/11.4/19.9 | 0.2/5.5/- | 1.3/15.8/- | 0.6/15.6/- |
-| energy above 3 kHz dB | -33.4 | -32.0 | -35.2 | -30.3 | -32.6 | -32.1 | -27.9 |
+| depth % half-cycle / cycle / firing | 1.9/9.6/37.7 | 4.0/14.4/36.0 | 2.3/12.3/21.8 | 7.0/10.9/20.4 | 0.2/5.5/- | 1.3/15.8/- | 0.7/15.6/- |
+| energy above 3 kHz dB | -33.4 | -32.0 | -35.2 | -30.0 | -32.6 | -32.1 | -27.9 |
 | fluctuation strength (approx. vacil) | 1.0 | 0.9 | 1.5 | 1.2 | 0.5 | 0.9 | 0.5 |
-| rpm jitter short / std % | 0.23/1.07 | 0.24/1.18 | 0.26/1.07 | 0.27/0.76 | 0.05/0.53 | 0.43/1.19 | 0.08/0.14 |
+| rpm jitter short / std % | 0.23/1.07 | 0.24/1.18 | 0.26/1.07 | 0.26/0.76 | 0.05/0.53 | 0.43/1.19 | 0.08/0.14 |
 
 ### A.8 The half-cycle line, before and after
 
@@ -200,11 +200,11 @@ RS 660's idle: recording 10.9 % (0.5-6 s), 9.4 % (6.5-11.5 s, left out), 13.6 % 
 | played idle (8 s, heard where the recording's microphone was) | half-cycle depth % | against 9.4 % (the left-out stretch) |
 |---|---|---|
 | round three (seed 12345; 20 mm grid in the test, three seeds: 3.4 / 2.3 / 2.7) | 3.6 | -62 % |
-| round four, 10 mm grid, seed 12345 / 111 / 222 / 333 / 444 | 5.2 / 5.9 / 8.4 / 4.8 / 5.8 (mean 6.0) | -36 % (mean) |
+| round four, 10 mm grid, seed 12345 / 111 / 222 / 333 / 444 | 6.2 / 4.8 / 7.3 / 4.9 / 6.1 (mean 5.9) | -37 % (mean) |
 | round four, 20 mm grid (wsndreal_ui, seeds 111 / 222 / 333) | 6.2 / 9.9 / 6.8 (mean 7.6) | -19 % (mean) |
 
-So the line is there, 1.7-2.8 times round three's; on the 20 mm grid its mean is within 30 % of the left-out stretch, on
-the 10 mm grid it is 36 % short, and it is short of the learned stretch's 10.9 % on both. The seeds' spread (4.8-9.9 %) is
+So the line is there, 1.6-2.8 times round three's; on the 20 mm grid its mean is within 30 % of the left-out stretch, on
+the 10 mm grid it is 37 % short, and it is short of the learned stretch's 10.9 % on both. The seeds' spread (4.8-9.9 %) is
 as large as the recording's own from stretch to stretch (7.8-13.6 %).
 
 Why it is not closer, measured (`half.py` in the scratch folder: the envelope folded on the cycle count): most of the
@@ -219,10 +219,17 @@ apart -0.49 in timing, shared by both cylinders, where round three drew each cyl
 alternation in the sum) from a 10 % spread against the recording's 25 %. Not synthesised: the unlocked 6.5 Hz modulation,
 because nothing measured says what it is or that it belongs to the engine.
 
-Closed loop (the page's tracker and engStretch on the played idle): the firings' amplitude spread comes back as 23-25 %
-against the set's 18.8-24.9 %, but their correlation two cycles apart comes back weaker (+0.23-0.28 against +0.65) and the
-timing spread smaller (2.3-2.7 against 5.6 degrees): what the synthesis puts in is partly lost in the sum of overlapping
-firing windows, the layer and the hunting, so the played idle carries less of the measured structure than the set holds.
+Closed loop (the page's tracker and engStretch on the played idle, 10 mm grid, the set's hunting left out so the comb
+tracker holds the speed): the firings' amplitude spread comes back as 23-32 % against the set's 18.8-24.9 %, but their
+correlation two cycles apart comes back weaker (+0.23-0.28 against +0.65): what the synthesis puts in is partly lost in the
+sum of overlapping firing windows and the layer, so the played idle carries less of the measured structure than the set
+holds. On the 20 mm grid the loop fails (49-82 %): the model's orders stop near 3 kHz there, the order part is only 24-30 %
+of the energy and the estimate's division by that share blows up.
+
+The firings' timing is measured (5.9 degrees on the RS 660's idle, alternating: -0.49 one cycle on, +0.62 two on) and kept
+in the set, but not played: the residual the layer plays already holds the energy that the recording's timing smears from
+the high orders into the gaps between them, so moving the model's pulses as well counted it twice (the played idle's
+tonal-to-noise ratio went from -3.8 to -7.6 dB), and it did not change the half-cycle line (5.8 % with and without).
 
 ### A.9 What still differs
 
@@ -231,16 +238,19 @@ firing windows, the layer and the hunting, so the played idle carries less of th
   analyze.py tracks it (2.0 % against 3.3-4.6 %: the set's hunting is the five-cycle mean speed, 5.1 %; the per-cycle part
   was counted as tracker noise and left out); the 16 kHz octave (-42 against -36 dB). Matched within the spread of the
   recording's own stretches: the octave bands from 31 Hz to 8 kHz (round three was 15-25 dB under from 500 Hz up), the
-  tonal-to-noise ratio (-7.6 against -6.9 / -7.9 dB; round three +16.8), the gap between the orders (2.2 against 2.3 / 2.9
-  dB; round three 11.6), the cycle and firing spreads (12.2 / 15.5 % against 9.8-12.6 / 15.1-18.8 %; round three 4.7 /
-  5.7), the energy above 3 kHz (-16.1 against -16.9 dB; round three -36.3), the fluctuation strength (0.8 against 0.7-0.8).
+  gap between the orders (3.1 against 2.3 / 2.9 dB; round three 11.6), the cycle and firing spreads (12.2 / 16.1 % against
+  9.8-12.6 / 15.1-18.8 %; round three 4.7 / 5.7), the energy above 3 kHz (-16.2 against -16.9 dB; round three -36.3), the
+  fluctuation strength (0.7 against 0.7-0.8). The tonal-to-noise ratio is -3.8 against -6.9 / -7.9 dB (round three +16.8):
+  the layer is about 3 dB weaker against the orders than in the recording, within what the calibration against an estimated
+  stock system can hold.
 - **Outback idle**: the exhaust model's own spectrum is brighter than the recording from 500 Hz to 2 kHz (-16 / -14 / -22
   against -25 / -29 / -34 dB: the Spintech modelled as a plain volume, known since round one), which the layer cannot
-  correct; with the layer on top the tonal-to-noise ratio is 7.5 dB against 11.5-11.9 and the gap 3.6 against 5.4-5.5 dB.
-  Cycle and firing spreads are within the recording's range (11.6 / 16.7 % against 7.9-15.2 / 13.2-17.9 %), the energy
-  above 3 kHz -30.3 against -32.0 / -33.4 dB (round three -35.2).
+  correct; with the layer on top the tonal-to-noise ratio is 7.7 dB against 11.5-11.9 and the gap 3.4 against 5.4-5.5 dB.
+  Cycle and firing spreads are within the recording's range (11.7 / 16.7 % against 7.9-15.2 / 13.2-17.9 %), the energy
+  above 3 kHz -30.0 against -32.0 / -33.4 dB (round three -35.2).
 - **Holds**: the 5,460 RPM hold's cycle spread 12 % against 9.2 %, its energy above 3 kHz -20.9 against -12.6 dB; the
-  Outback's 1,980 hold now matches the gap between the orders (24.0 against 25.1 dB; round three 21.2).
+  Outback's 1,980 hold is closer: the gap between the orders 24.2 against 25.1 dB (round three 21.2), the tonal-to-noise
+  ratio 19.3 against 24.4 dB (round three 12.6).
 - **Loads**: every recorded stretch is no-load; under load the layer is held at the no-load level of the same speed (said
   in the caption: likely too quiet; in rs660_r4_with_engine_layer.wav the layer is 10.6 dB under the exhaust's orders over
   the whole file, about 0 dB at the idle) and the firing statistics are round three's cited ones.
@@ -349,9 +359,9 @@ In `/tmp/claude-0/-home-claude/edc59f9c-4fbd-54e8-940b-111545c463b9/scratchpad/s
 Octave bands, dB re the total above 20 Hz (Welch, 32768-point Hann); energy above 3 kHz dB re the same total.
 file                               dur s     20-60    60-125   125-250   250-500  500-1000 1000-2000 2000-4000 4000-8000     8000-  >3 kHz
 rs660_r4_exhaust_only.wav           11.5     -15.3      -5.6      -2.7     -15.6     -10.8     -14.4     -17.3     -32.0     -47.4   -26.5
-rs660_r4_with_engine_layer.wav      11.5     -15.3      -5.9      -2.9     -15.8     -10.3     -13.2     -15.2     -21.8     -31.6   -18.9
+rs660_r4_with_engine_layer.wav      11.5     -15.3      -5.9      -2.9     -15.9     -10.3     -13.2     -15.2     -21.8     -31.7   -18.9
 outback_r4_exhaust_only.wav          8.8      -7.3      -1.9      -9.2     -22.8     -15.2     -19.4     -26.7     -46.6     -73.1   -35.0
-outback_r4_with_engine_layer.wav     8.8      -8.3      -1.8      -8.8     -22.8     -15.1     -19.0     -24.9     -28.7     -35.6   -26.1
+outback_r4_with_engine_layer.wav     8.8      -8.3      -1.8      -8.8     -22.8     -14.9     -19.0     -24.8     -28.7     -35.6   -26.1
 v8_idle_r4.wav                       8.0      -4.1      -3.1     -11.4     -20.9     -21.2     -15.3     -32.1     -38.6     -66.8   -34.5
 mustang_gt_r4.wav                    5.8     -15.0      -4.6      -4.7      -9.6      -9.3     -13.5     -22.6     -35.2     -51.7   -29.6
 v8_chambered_r4.wav                  9.0     -11.0      -5.3      -7.9      -9.2      -5.3     -14.9     -18.9     -28.7     -60.6   -24.2
