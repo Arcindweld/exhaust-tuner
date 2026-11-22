@@ -157,7 +157,7 @@ own weights). The parts are always shown with the total; there is no "match %".
 ## 5. Validation (run on this machine: two cores, the page in headless Chromium, two wave runs at a time)
 
 Scripts: `tools/sound/target/validate.js CASE OUTDIR` (from `web/`), results as JSON and the listening files in the scratch
-folder `target_ab/` (not in the repository). Every case below ran on the final code unless said.
+folder `target_ab/` (not in the repository). Every case below ran on the final code unless said; the RS 660 recording was read in place, never copied.
 
 ### 5.1 Round trips: a design synthesised, read back as the target, searched for
 
@@ -195,6 +195,9 @@ wave run and a plane-wave transfer matrix, and that is not accurate enough to pu
 with 12 or 24 designs run it is more likely to.
 
 ### 5.2 Cross-engine: the RS 660 recording as the target on the LS3
+
+(Run on the code before the last two changes, the primary-length families and the resonator size limit: 12 families, 4,512
+designs. Every other case ran on the final code.)
 
 Read with 2 cylinders given (the sieve could not infer them: the twin's in-between lines do not stand clear): 969 to 5,509
 RPM, idle hold 1,170 RPM (the notes give 1,442 at 27.5-31 s; the recording's idle hunts, 5 % in round one, and its
