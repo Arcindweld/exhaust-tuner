@@ -14866,6 +14866,7 @@ window.__wsndPrimRes=(x,o)=>wsndPrimRes(x,o);
 const TGT_FMAX=2500;   // Hz: the lines used for the brightness figures (the 20 mm wave model's limit is about 2.3-3 kHz)
 const TGT_STEP={pitch:2,emph:2,burble:3,slope:2,hf:3,la:3,lvl:3,drone:3};   // one "step" of each quantity (semitones, dB, dB/oct)
 const TGT_ANCH=['idle','cruise','top'];
+const TGT_BFLOOR=-30;   // dB: the burble's floor (tgtQuant)
 const TGT={target:null,desc:{pitch:0,smooth:0,bright:0,lIdle:null,lCruise:null,lTop:null,droneOn:false,droneRpm:2000,droneGear:'',droneMax:75,preset:''},
   pri:'balanced',w:{pitch:1,emph:1,burble:1,bright:1,loud:1,drone:1},
   opt:{n:6,cruise:2000,refCyl:0,refine:true,scope:'auto',match:true},
@@ -14949,7 +14950,10 @@ function tgtQuant(lev,rpm,kf,fMax){
   const bal={}; [0.5,1,1.5,2,3,4].forEach(r=>{ const o=Math.round(2*r*kf)/2; if(o>=0.5&&ords.indexOf(o)>=0) bal[r]=10*Math.log10(P(o)); });
   const bm=Math.max(...Object.values(bal)); for(const r in bal) bal[r]=+(bal[r]-bm).toFixed(1);
   const sub=ords.filter(o=>o<kf-1e-9), fo=ords.indexOf(kf)>=0?P(kf):null;
-  const burble=sub.length&&fo?10*Math.log10(sub.reduce((a,o)=>a+P(o),0)/fo):null;
+  // (held at -30 dB at the bottom: a running engine's cycle-to-cycle variation puts the orders below firing there or above,
+  // so a smoother figure is not heard or measured; the model's even-firing four played with its variation read -31 dB where
+  // its averaged cycle has -64)
+  const burble=sub.length&&fo?Math.max(TGT_BFLOOR,10*Math.log10(sub.reduce((a,o)=>a+P(o),0)/fo)):null;
   const up=ords.filter(o=>o>=kf-1e-9); let sp=0, sfp=0, s1k=0, sall=0; up.forEach(o=>{ const p=P(o), f=o*rpm/60; sp+=p; sfp+=f*p; if(f>1000) s1k+=p; }); ords.forEach(o=>{ sall+=P(o); });
   // third-octave levels of the lines from the firing frequency up, and their least-squares slope against log2 frequency
   const bands={}; up.forEach(o=>{ const f=o*rpm/60, b=Math.round(3*Math.log2(f/1000)); bands[b]=(bands[b]||0)+P(o); });
@@ -14990,7 +14994,9 @@ function tgtFixTrack(tr,idle,top){
   const H=recHolds(tr); if(!H.length) return tr; const L=Math.log2, oct=(r,e)=>Math.round(L(e/r));
   const sc=H.map(h=>{ const ni=oct(h.rpm,idle), nt=oct(h.rpm,top), di=Math.abs(L(h.rpm*Math.pow(2,ni)/idle)), dt=Math.abs(L(h.rpm*Math.pow(2,nt)/top)); return di<=dt?{h,n:ni,to:'idle',d:di}:{h,n:nt,to:'top',d:dt}; });
   const hi=sc.filter(z=>z.to==='idle').sort((a,b)=>(b.h.t1-b.h.t0)-(a.h.t1-a.h.t0))[0], ht=sc.filter(z=>z.to==='top').sort((a,b)=>(b.h.t1-b.h.t0)-(a.h.t1-a.h.t0))[0];
-  const exp=t=>{ if(!hi&&!ht) return null; if(!ht) return idle; if(!hi) return top; const a=hi.h.t0<ht.h.t0?[hi.h.t1,idle,ht.h.t0,top]:[ht.h.t1,top,hi.h.t0,idle];
+  const tEnd=tr.length?tr[tr.length-1].t:0;
+  // no hold at the top (a rev held under 1.5 s): the top is taken to be reached at the end of the recording
+  const exp=t=>{ if(!hi&&!ht) return null; if(!ht){ const a0=hi.h.t1; return t<=a0?idle:Math.pow(2,L(idle)+(L(top)-L(idle))*Math.min(1,(t-a0)/((tEnd-0.5-a0)||1))); } if(!hi) return top; const a=hi.h.t0<ht.h.t0?[hi.h.t1,idle,ht.h.t0,top]:[ht.h.t1,top,hi.h.t0,idle];
     if(t<=a[0]) return a[1]; if(t>=a[2]) return a[3]; return Math.pow(2,L(a[1])+(L(a[3])-L(a[1]))*(t-a[0])/((a[2]-a[0])||1)); };
   return tr.map(f=>{ const z=sc.find(z=>f.t>=z.h.t0-0.25&&f.t<=z.h.t1+0.25), e=exp(f.t); const n=z?z.n:e?oct(f.rpmS,e):0, k=Math.pow(2,n); return n?Object.assign({},f,{rpm:f.rpm*k,rpmS:f.rpmS*k,octFix:n}):f; });
 }
@@ -15048,7 +15054,7 @@ async function tgtReadAudio(x,sr,o,onProg){
     if(best) drones.push(best); });
   if(how==='assumed') notes.push('The cylinder count could not be worked out from the sound (no lines between the firing tones stand clear): '+cyl+' cylinders were assumed, the engine on this page. Set the reference’s cylinders if you know them.');
   if(how==='inferred') notes.push('Lines every '+(f0s/sv.m).toFixed(1)+' Hz between the firing tones suggest '+cyl+' cylinders. An engine whose in-between orders cancel at the microphone (a V8 heard between both tips) reads as fewer: set the count if you know it.');
-  return {src:'rec',cyl,cylHow:how,kf,anchors,lvl,tnr:tg>0?10*Math.log10(tn/tg):null,fr:FR,drones:drones.slice(0,4),notes,sieve:sv,dur:x.length/sr,sr,rpmRange:[pc(0.03),pc(0.99)]};
+  return {src:'rec',track:tr.map(t=>({t:+t.t.toFixed(2),rpm:Math.round(t.rpmS)})),cyl,cylHow:how,kf,anchors,lvl,tnr:tg>0?10*Math.log10(tn/tg):null,fr:FR,drones:drones.slice(0,4),notes,sieve:sv,dur:x.length/sr,sr,rpmRange:[pc(0.03),pc(0.99)]};
 }
 
 /* ---- the model's card: one run's lines straight from its averaged cycle ---- */
@@ -15100,7 +15106,7 @@ function tgtCardSlim(C){ const A={}; for(const a in C.anchors){ const z=C.anchor
    loudness: dB(A) at the page's 25 ft at idle, cruise and the top (blank: not a target) */
 const TGT_MAP={
   pitch:{'-2':[[90,180],[0.5,1]],'-1':[[180,320],[1,1]],'0':[[320,560],[1,2]],'1':[[560,1000],[2,3]],'2':[[1000,1800],[2,4]]},
-  smooth:{'-2':[-90,-30],'-1':[-30,-15],'0':[-15,-5],'1':[-5,5],'2':[5,30]},
+  smooth:{'-2':[-30,-24],'-1':[-24,-15],'0':[-15,-5],'1':[-5,5],'2':[5,30]},
   bright:{'-2':[[-30,-10],[-80,-30]],'-1':[[-10,-4],[-30,-18]],'0':[[-4,0],[-18,-9]],'1':[[0,5],[-9,-4]],'2':[[5,25],[-4,0]]}};
 // (the bands were set against the spread of the model's own figures over the 4,512 screened designs of an LS3 Camaro
 // (docs/SOUND_TARGET_2026-11-22.md, 3.2): "0" is about the middle half of what the designs give, -2 and +2 the outer tenths)
@@ -15365,7 +15371,8 @@ function tgtSearch(){
   tgtRun(jA,X,(j,e,hit)=>{ (j.c.runs=j.c.runs||{})[j.a]=e; tick(j.c===cur?'the design you have now':'screen: family '+(reps.indexOf(j.c)+1)+' of '+reps.length,hit); },()=>{ if(bail()) return;
     const pIdle=cur.runs.idle&&cur.runs.idle.pMap>0?cur.runs.idle.pMap:0.3*101325; TGT.res.pIdle=pIdle; TGT.res.t.screenRuns=Date.now()-t0;
     const repOf={}; reps.forEach(r=>{ repOf[r.fam]=r; }); repOf[cur.fam]=repOf[cur.fam]||cur;
-    C.list.forEach(c=>{ const r=repOf[c.fam]; if(!r||!r.runs) return; try{ c.scr=tgtCardShift(r,r.runs,c,X); c.scrScore=tgtScore(c.scr,T,TGT.w); }catch(e){} });
+    const TS=tgtScreenTarget(T); TGT.res.TS=TS;
+    C.list.forEach(c=>{ const r=repOf[c.fam]; if(!r||!r.runs) return; try{ c.scr=tgtCardShift(r,r.runs,c,X); c.scrScore=tgtScore(c.scr,TS,TGT.w); }catch(e){} });
     const ranked=C.list.filter(c=>c.scrScore&&c.scrScore.total!=null).sort((a,b)=>a.scrScore.total-b.scrScore.total||a.id-b.id);
     TGT.res.screen=ranked; TGT.res.repOf=repOf; TGT.res.t.screen=Date.now()-t0;
     if(TGT.lim&&TGT.lim.screenOnly){ tgtCard(cur,X); TGT.res.stage='done'; TGT.busy=false; progEnd('tgt','done'); tgtSay('The screen only (a test setting): '+ranked.length+' designs estimated.'); renderActive(); return; }
@@ -15397,13 +15404,15 @@ function tgtSearch(){
         tgtSay('Done in '+Math.round(TGT.res.t.all/1000)+' s: '+TGT.res.list.length+' designs on the wave model'+(okX.length?', '+okX.filter(c=>TGT.res.list.indexOf(c)>=0).length+' of '+okX.length+' refinements kept (better than the design they came from)':'')+'. Change the target or the priorities and the ranking follows at once (the runs are kept).');
         renderActive(); },tok); },tok); },tok);
 }
+// the target as the screen scores it: the screen has no idle run, so a band given at idle only stands for cruise there
+function tgtScreenTarget(T){ const q=JSON.parse(JSON.stringify(T.q||{})); ['burble','pitch','emph','slope'].forEach(k=>{ if(q[k]&&q[k].idle&&!q[k].cruise) q[k].cruise=q[k].idle; }); return Object.assign({},T,{q}); }
 // a design's card from its wave runs, scored against the target
 function tgtCard(c,X){ const R=c.runs||{}; if(c.prim&&!c.primLen){ try{ const qq=tgtQ(c); c.primLen=qq.segs[0].len; c.primDp=qq.segs[0].d0; }catch(e){} } c.card=tgtModelCard({idle:R.idle,cruise:R.cruise,top:R.top},X.kf,TGT.dx||0.02,X.ft); c.score=TGT.target?tgtScore(c.card,TGT.target,TGT.w):null; c.words=c.words||tgtWords(c,TGT.res&&TGT.res.lays); }
 // re-rank everything already run against the target and priorities now: no new runs
 function tgtRank(){ const R=TGT.res; if(!R) return; const T=TGT.target; if(!T) return;
   R.list.concat([R.cur]).forEach(c=>{ if(c.card) c.score=tgtScore(c.card,T,TGT.w); });
   R.list.sort((a,b)=>(a.score.total-b.score.total)||String(a.id).localeCompare(String(b.id)));
-  (R.screen||[]).forEach(c=>{ if(c.scr) c.scrScore=tgtScore(c.scr,T,TGT.w); }); }
+  const TS=tgtScreenTarget(T); (R.screen||[]).forEach(c=>{ if(c.scr) c.scrScore=tgtScore(c.scr,TS,TGT.w); }); }
 /* ---- why a design sounds as it does: from the design now to it, one part at a time, each step's screen estimate ---- */
 function tgtWhy(c){
   const R=TGT.res; if(!R||!R.repOf) return null; const X=Object.assign({},R.X,{ft:R.X.ft}), cur=R.cur, steps=[];
@@ -15442,7 +15451,7 @@ function tgtEngine(X,T){
 
 /* ---- the Sound tab's section ---- */
 const tgtWord=(k,v)=>{ if(v==null) return null; if(k==='pitch'){ return v<180?'very deep':v<320?'deep':v<560?'middle':v<1000?'high':'very high'; }
-  if(k==='smooth') return v<-30?'very smooth, almost no burble':v<-15?'smooth, little burble':v<-5?'some burble':v<5?'a clear burble':'a heavy lope';
+  if(k==='smooth') return v<-24?'very smooth, almost no burble':v<-15?'smooth, little burble':v<-5?'some burble':v<5?'a clear burble':'a heavy lope';
   if(k==='bright') return v<-10?'very mellow, dark':v<-4?'mellow':v<0?'neutral':v<5?'bright':'raspy, very bright'; return ''; };
 const tgtBandTxt=(b,u)=>!b?'—':b.lo===b.hi?(u==='Hz'?tgtF0(b.lo):b.lo.toFixed(u==='×'?2:1))+' '+u:(u==='Hz'?tgtF0(b.lo)+' to '+tgtF0(b.hi):b.lo.toFixed(u==='×'?2:1)+' to '+b.hi.toFixed(u==='×'?2:1))+' '+u;
 const tgtEngName=n=>({1:'a single',2:'a twin',3:'a three',4:'a four',5:'a five',6:'a six',8:'a V8',10:'a V10',12:'a V12',16:'a W16'})[n]||n+' cylinders';
