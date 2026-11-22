@@ -15263,8 +15263,13 @@ function tgtCandidates(X){
   const fDr=X.kf*X.cruise/60, cB=sosExh(QUICK_TBRANCH);
   lays.forEach(L=>{
     const two=(()=>{ try{ const S=tgtSpec({lay:L.key,W:Object.assign({},base,{xo:'none',merge:null})},lays); return !!(S.spec.opt&&S.spec.opt.collectors&&S.spec.opt.collectors.length===2); }catch(e){ return false; } })();
+    // the primaries 12 % longer and shorter on the page's own layout (the 4-Stroke tab's sizing at another tuning speed): each
+    // a family of its own, since the primaries change the pulses the line is fed with (the first LS3 search found its highest
+    // emphasis, order 12, only with 40 in primaries)
+    const tune=X.q.tune>0?X.q.tune:6000, dp0=(X.q.segs[0]||{}).d0, prims=L.cur&&X.scope==='full'&&!(L.H&&L.H.uel)?[null,1.12,1/1.12].map(f=>{ if(!f) return null; const pr={rpm:Math.round(tune/f),dp:dp0}; try{ const qq=tgtQ({prim:pr}); return {f,pr,len:qq.segs[0].len,dp:qq.segs[0].d0}; }catch(e){ return undefined; } }).filter(z=>z!==undefined):[null];
+    prims.forEach(PR=>{
     (two&&X.scope!=='axle'?xoOpts:[{k:'none'}]).forEach(XO=>{
-      const fam=L.key+'/'+XO.k;
+      const fam=L.key+(PR?'~'+(PR.f>1?'long':'short'):'')+'/'+XO.k;
       pipes.forEach(d=>{ const muf=tgtMufCases(X,d), curMuf={k:'cur',what:'the muffler you have now',len:tgtMufLen(base),W:{mufKind:base.mufKind,muf:base.muf,mufDims:base.mufDims?JSON.parse(JSON.stringify(base.mufDims)):null}};
         [curMuf].concat(muf).forEach(M=>{
           [false,true].forEach(cone=>{ if(X.scope==='axle'&&cone) return;
@@ -15285,7 +15290,7 @@ function tgtCandidates(X){
                   Object.assign(W,{fix:'jpipe',x:at,qL:+qL.toFixed(0),qd,tres:QUICK_TBRANCH}); }
                 const parts={lay:L.key,layName:L.name,xo:XO.k,d,cone,muf:M,res:R,tail,tailI:ti};
                                 const LM=TGT.lim; if(LM&&((LM.fams&&LM.fams.indexOf(fam)<0)||(LM.muf&&LM.muf.indexOf(M.k)<0)||(LM.res&&LM.res.indexOf(R.k+(R.at?'@'+R.at.toFixed(2):''))<0)||(LM.cone===false&&cone)||(LM.tail===1&&ti)||(LM.pipes===1&&Math.abs(d-fd)>1))) return;
-                out.push({id:out.length,fam,lay:L.key,W,parts,isCur:false,words:null}); }); }); }); }); }); }); });
+                out.push(Object.assign({id:out.length,fam,lay:L.key,W,parts,isCur:false,words:null},PR?{prim:PR.pr,primLen:PR.len,primDp:PR.dp}:{})); }); }); }); }); }); }); }); });
   // the design now, exactly as the Sound tab plays it, always first and kept apart
   const curC={id:-1,fam:'cur/'+cur,lay:'cur',W:JSON.parse(JSON.stringify(base)),parts:{lay:'cur',layName:lays[0].name,xo:cur,d:fd,cone:!!base.cone,muf:{k:'cur',what:X.A.mufWhat||'the muffler you have now'},res:{k:base.fix&&base.fix!=='none'?base.fix:'none'},tail:+base.tail},isCur:true};
   return {lays,list:out,cur:curC,total:tot};
@@ -15386,8 +15391,8 @@ function tgtSearch(){
       // stage iii: around the best two, the primaries 12 % longer and shorter (the best one) and a position along the line
       // (the resonator, the crossover or the tailpipe), the side the transfer matrix calls better; each run at the three speeds
       const best=TGT.res.list.filter(c=>c.score&&c.score.total!=null).sort((a,b)=>a.score.total-b.score.total).slice(0,TGT.opt.refine?2:0), extra=[];
-      best.forEach((b,bi)=>{ const tune=SIM.inp.tune>0?SIM.inp.tune:6000, dp=(SIM.inp.segs[0]||{}).d0, Lb=lays.find(z=>z.key===b.lay);
-        if(bi===0&&X.scope==='full'&&!(Lb&&Lb.H&&Lb.H.uel)) [1.12,1/1.12].forEach(f=>{ extra.push(Object.assign({},b,{id:'p'+b.id+'-'+(f>1?'long':'short'),prim:{rpm:Math.round(tune/f),dp},parent:b,runs:null,S:null,score:null,card:null,words:null,refine:'primaries '+(f>1?'12 % longer':'12 % shorter')})); });
+      best.forEach((b,bi)=>{ const tune=b.prim&&b.prim.rpm>0?b.prim.rpm:SIM.inp.tune>0?SIM.inp.tune:6000, dp=(SIM.inp.segs[0]||{}).d0, Lb=lays.find(z=>z.key===b.lay);
+        if(bi===0&&X.scope==='full'&&!(Lb&&Lb.H&&Lb.H.uel)) [1.12,1/1.12].forEach(f=>{ extra.push(Object.assign({},b,{id:'p'+b.id+'-'+(f>1?'long':'short'),prim:{rpm:Math.round(tune/f),dp},primLen:null,parent:b,runs:null,S:null,score:null,card:null,words:null,refine:'primaries '+(f>1?'12 % longer':'12 % shorter')})); });
         const W=b.W, mv=[];
         if(W.fix&&W.fix!=='none') mv.push(['the resonator',z=>{ z.x=Math.round(+W.x*0.75); }],['the resonator',z=>{ z.x=Math.min(Math.round(+W.x*1.25),(+W.L)+(W.cone?W.cone.L:0)-40); }]);
         else if(!W.xoC) mv.push(['the tailpipe',z=>{ z.tail=Math.max(150,+W.tail-150); z.L=+W.L+(+W.tail-z.tail); }],['the tailpipe',z=>{ z.tail=+W.tail+150; z.L=+W.L-150; }]);
@@ -15417,10 +15422,12 @@ function tgtRank(){ const R=TGT.res; if(!R) return; const T=TGT.target; if(!T) r
 function tgtWhy(c){
   const R=TGT.res; if(!R||!R.repOf) return null; const X=Object.assign({},R.X,{ft:R.X.ft}), cur=R.cur, steps=[];
   const W0=JSON.parse(JSON.stringify(cur.W)), Wt=c.W;
-  const est=(lay,xo,W)=>{ const fam=lay+'/'+xo, rep=fam===cur.fam?cur:R.repOf[fam]; if(!rep||!rep.runs) return null; return tgtCardShift(rep,rep.runs,{W,parts:{}},X); };
+  let pk='';
+  const est=(lay,xo,W)=>{ const fam=lay+pk+'/'+xo, rep=fam===cur.fam?cur:R.repOf[fam]; if(!rep||!rep.runs) return null; return tgtCardShift(rep,rep.runs,{W,parts:{}},X); };
   let lay=cur.lay, xo=cur.parts.xo, W=W0, prev=est(lay,xo,W);
-  const take=(what,fn)=>{ const W2=JSON.parse(JSON.stringify(W)); const r=fn(W2); if(r===false) return; const e=est(r&&r.lay||lay,r&&r.xo||xo,W2); if(!e||!prev) return; steps.push({what,a:prev,b:e}); if(r&&r.lay) lay=r.lay; if(r&&r.xo) xo=r.xo; W=W2; prev=e; };
+  const take=(what,fn)=>{ const W2=JSON.parse(JSON.stringify(W)); const r=fn(W2); if(r===false) return; const pk0=pk; if(r&&r.pk!=null) pk=r.pk; const e=est(r&&r.lay||lay,r&&r.xo||xo,W2); if(!e||!prev){ pk=pk0; return; } steps.push({what,a:prev,b:e}); if(r&&r.lay) lay=r.lay; if(r&&r.xo) xo=r.xo; W=W2; prev=e; };
   if(c.lay!==cur.lay) take('the '+(R.lays.find(z=>z.key===c.lay)||{}).name,()=>({lay:c.lay}));
+  { const m=/~(long|short)\//.exec(c.fam||''); if(m) take('primaries 12 % '+(m[1]==='long'?'longer':'shorter')+(c.primLen?' ('+clen(c.primLen)+')':''),()=>({pk:'~'+m[1]})); }
   if(c.parts.xo!==cur.parts.xo) take(c.parts.xo==='none'?'taking the crossover out':c.parts.xo==='y'?'the Y-merge into one pipe':(c.parts.xo==='h'?'the H-pipe':'the X-pipe'),z=>{ z.xo=Wt.xo; z.merge=Wt.merge||null; if(Wt.xoC) z.xoC=JSON.parse(JSON.stringify(Wt.xoC)); else delete z.xoC; return {xo:c.parts.xo}; });
   const keepLen=z=>{ const tot=+W0.L+(W0.cone?W0.cone.L:0)+tgtMufLen(W0)+(+W0.tail); z.L=Math.max(150,Math.round(tot-(z.cone?z.cone.L:0)-tgtMufLen(z)-(+z.tail))); };
   if(Math.abs(+Wt.d-+W.d)>0.5) take('the '+cdim(+Wt.d)+' pipe',z=>{ z.d=Wt.d; if(z.fix==='helm') z.hd=Math.min(z.hd,Wt.d); });
