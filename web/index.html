@@ -15413,7 +15413,7 @@ function tgtEngine(X,T){
   const tp=T&&T.q&&T.q.pitch&&T.q.pitch.top, tf=T&&T.src==='rec'&&T.card&&T.card.anchors.top?T.card.anchors.top:null;
   if(tp){ const want=Math.sqrt(tp.lo*tp.hi), fr=f(X.red), lo=tp.lo, hi=tp.hi;
     out.pitch={want,lo,hi,fr,maxEmph:fr*3,needRpm:Math.round(120*(tf?tf.fF:lo)/n/100)*100,needCyl:Math.ceil(120*(tf?tf.fF:lo)/X.red),firing:tf?{f:tf.fF,rpm:tf.rpm,cyl:T.card.cyl}:null,
-      reach:fr>=lo?'firing':3*fr>=lo?'emph':'no',gap:fr*3<lo?tgtSemi(lo,fr*3):0}; }
+      reach:fr>hi?'below':fr>=lo?'firing':3*fr>=lo?'emph':'no',gap:fr*3<lo?tgtSemi(lo,fr*3):0}; }
   return out;
 }
 
@@ -15458,9 +15458,9 @@ function tgtEngineHtml(X,T){
   h+='<p class="cap u-mt0">The firing tone is cylinders × RPM ÷ 120 (a four-stroke fires each cylinder every second turn): '+E.rows.map(r=>r.w+' '+tgtF0(r.r)+' RPM → <b>'+tgtF0(r.f)+' Hz</b>').join(', ')+' on this '+E.n+'-cylinder engine. No exhaust part changes it.</p>';
   if(E.pitch){ const P=E.pitch;
     h+='<p class="cap">'+(P.firing?'The target’s firing tone is '+tgtF0(P.firing.f)+' Hz at '+tgtF0(P.firing.rpm)+' RPM ('+tgtEngName(P.firing.cyl)+'); its loudest line '+tgtF0(P.want)+' Hz.':'The target’s loudest line at the top of the revs is '+tgtF0(P.lo)+' to '+tgtF0(P.hi)+' Hz.')+' This engine’s firing tone reaches '+tgtF0(P.fr)+' Hz at '+tgtF0(X.red)+' RPM. '+
-      (P.reach==='firing'?'That is enough: the firing tone itself can carry the target pitch.':P.reach==='emph'?'An exhaust cannot change that, but it can move the emphasis to a higher multiple: the 2nd at '+tgtF0(2*P.fr)+' Hz and the 3rd at '+tgtF0(3*P.fr)+' Hz at redline, which can reach the target’s band.':
+      (P.reach==='below'?'The target’s pitch is <b>below</b> this engine’s firing tone at the top: an exhaust can bring up the orders below the firing order (the uneven, burble orders: true duals with no crossover on a cross-plane V8 keep them), but the firing tone itself stays where the engine puts it, so the sound keeps a higher note under it.':P.reach==='firing'?'That is enough: the firing tone itself can carry the target pitch.':P.reach==='emph'?'An exhaust cannot change that, but it can move the emphasis to a higher multiple: the 2nd at '+tgtF0(2*P.fr)+' Hz and the 3rd at '+tgtF0(3*P.fr)+' Hz at redline, which can reach the target’s band.':
        '<b>An exhaust cannot change that.</b> Even with the emphasis on the 3rd multiple ('+tgtF0(P.maxEmph)+' Hz at redline) it stays '+(P.gap/12).toFixed(1)+' octaves ('+P.gap.toFixed(0)+' semitones) below the target.')+
-      (P.reach!=='firing'?' Only the engine changes the firing tone: '+tgtF0(P.needRpm)+' RPM on these '+E.n+' cylinders, or '+P.needCyl+' cylinders at '+tgtF0(X.red)+' RPM, would put it at '+tgtF0(P.firing?P.firing.f:P.lo)+' Hz.':'')+'</p>'; }
+      (P.reach!=='firing'&&P.reach!=='below'?' Only the engine changes the firing tone: '+tgtF0(P.needRpm)+' RPM on these '+E.n+' cylinders, or '+P.needCyl+' cylinders at '+tgtF0(X.red)+' RPM, would put it at '+tgtF0(P.firing?P.firing.f:P.lo)+' Hz.':'')+'</p>'; }
   h+='<p class="cap">What an exhaust <b>can</b> do: move which multiple of the firing tone is loudest (smaller pipes, megaphones and straight-through mufflers lift the higher ones; long pipes and big chambers favour the low ones), even out the pulses (less burble), brighten or darken the top end, and set the level and any drone.</p>';
   if(E.crank){ const K=E.crank;
     h+='<p class="cap">The pulses each collector gets now ('+esc(K.name)+'): '+K.groups.map((g,i)=>g+' at '+K.gaps[i].join('-')+'°').join('; ')+' — '+(K.even?'<b>even</b>: no burble from the collectors themselves.':'<b>uneven</b>: the source of the burble on true duals (a cross-plane V8’s banks each fire at uneven gaps).')+
