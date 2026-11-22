@@ -5,14 +5,17 @@ staged search, ranked results, validation, tests, docs/SOUND_TARGET_2026-11-22.m
 scratchpad/target_ab/ only.
 
 ## Status
-- [ ] read code (wsnd*, rec*, Quick, Headers, Crossover, Mufflers/findParts, optRun, prog*, proj*)
-- [ ] tgt core: sound card from audio, card from a model run, description mapping, presets
-- [ ] engine limits panel
-- [ ] candidates + staged search + cache + progress/cancel
-- [ ] ranked table, Play / A-B / Use this design (+undo) / Why
-- [ ] project save/load key
+- [x] read code
+- [x] tgt core (web/index.html, block "Design to a target sound", tgt*): card from audio (tgtReadAudio), from a run (tgtModelCard), words (TGT_MAP, presets), score (tgtScore)
+- [x] engine limits panel (tgtEngine/tgtEngineHtml)
+- [x] candidates (tgtCandidates), staged search (tgtSearch: stage A cur + family reps on 40 mm, TM screen tgtShift, stage ii N on 20 mm, stage iii refine), cache TGT.cache, progress 'tgt', cancel
+- [x] results UI, Play / A-B / Use (+undo via projSnapshot/projApply) / Why (tgtWhy)
+- [x] project key ui.tgt
+- [x] web/tests/target_ui.js passes (about 2 min)
 - [ ] validation (round trips V8/4-cyl/RS660, cross-engine, LS high-pitched case, monotonic)
 - [ ] target_ui.js + listed tests + full suite once
 - [ ] docs + deliverables
 
 ## Notes
+- validation: tools/sound/target/validate.js CASE OUTDIR (ls, rt-v8, rt-4, rt-rs, xeng); JSON + WAVs to scratchpad/target_ab
+- LS3 Camaro (Quick 180 in) stage A on 20 mm took 793 s for 27 runs -> screen reps moved to the 40 mm grid
