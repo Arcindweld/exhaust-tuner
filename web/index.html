@@ -13695,7 +13695,8 @@ function wsndSeqRun(WS,eng,o,post){
   // bypass area A = A0 + Kp (ws - w) + Ki int (ws - w) dt; |L(j wc)| = 1 for L = Kp (1 + wc / 4 s) gA / (1 + tau s) KT / (J s)
   const Kp=KT>0&&gA>0?J*wc*Math.sqrt(1+wc*wc*tau*tau)/(gA*KT*Math.sqrt(1+1/16)):0, Ki=Kp*wc/4;
   e.cyc=cyc; e.cycM=M;
-  let st=clone(o.state,new Map()), r=o.rpm, p=o.pIn, I=0, A=A0, w=ws;   // a copy: the job's next speed starts from the idle's own state, as without the sequence const G0=Math.ceil(st.th/720)*720, raw={g:[],t:[],outs:null}, cyl=[], per=[]; let tT=0;
+  // st: a copy, so the job's next speed starts from the idle's own state, as without the sequence
+  let st=clone(o.state,new Map()), r=o.rpm, p=o.pIn, I=0, A=A0, w=ws; const G0=Math.ceil(st.th/720)*720, raw={g:[],t:[],outs:null}, cyl=[], per=[]; let tT=0;
   for(let c=0;c<ncyc+1;c++){
     const th0=st.th, y=WS.runSpeed(eng,{rpm:r,cycles:1,dx,state:st,record:true,recordCycles:1,pIn:p,cycAt:c===0?0:undefined});
     if(!(isFinite(y.state.th)&&y.rec&&y.rec.angle.length)){ if(post) post({type:'seqprog',c:ncyc+1,n:ncyc}); break; }
