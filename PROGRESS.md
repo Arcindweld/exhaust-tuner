@@ -3,6 +3,7 @@
 Worktree /home/claude/wt-sound3. WAVs: scratchpad/sound_ab3/ only.
 
 ## Status
+DONE (all items worked; see docs/SOUND_REALISM_ROUND3_2026-11-21.md). Files in scratchpad/sound_ab3 with levels.txt.
 - [ ] 0 (owner, top) low-end rumble: idle time structure (half-cycle-rate modulation, serial correlation of cycles, Daw et al.), engine mechanical/combustion-noise estimate from cylinder pressure (evaluate), analyze.py: envelope modulation spectrum, per-cycle autocorrelation lags 1-4, roughness metric; rs660_round3 with >=5 s idle; v8_idle_r3.wav 8 s
 - [ ] 1a Tw passed to muffler pockets / slices / Helmholtz / J-pipe; IL re-check
 - [ ] 1b Y-merge for single-exit systems

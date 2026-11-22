@@ -397,7 +397,21 @@ recordings, whole clips: RS 660 -14.6, Outback -31.2.
 
 ## 10. Tests (run one at a time, final code unless said)
 
-{{TESTS}}
+- `wsndreal_ui.js` (extended, 45 checks, all pass, about 30 minutes): every round-three stage off = round two's idle hold and
+  blip sample for sample against round two's own code (e265cfb; largest differences 0 and 0); round one's check against
+  3026098 still 0; the blip 750 -> 2,897 RPM in 0.288 s (round two 0.13 s); idle cycle sequence lag 1 / 2 -0.225 / +0.577
+  with the stage, +0.176 / 0.002 without; Tw passed (pockets 650 K, Helmholtz can 316.48 K; round two's set-up none);
+  packing at the run's gas (250.7 C against the 343 C design, core Mach 0.0088, resistivity x 1.52; 1-2 kHz straight-
+  through -70.7 against chambered -39.4 dB at 2,500 RPM no load); flow noise from the chambered muffler's two openings
+  (4-8 kHz -88.7 -> -87.7 dB); the Y-merge on the single-exit Mustang (one exit, half orders 32.5 dB under, Playing says it);
+  the insertion-loss pins (two chambers off by 2.4 / 2.2 / 5.4 dB, three-pass 3.2 / 4.9 / 1.3) unchanged.
+- One at a time: `restemp_ui` all pass; `wave_wasm` all passed (JS 223 s, WASM 149 s); `wsnd_ui` all pass after the pin
+  below; `wsndwav_ui`, `wsndpar_ui`, `wsndxo_ui`, `wsndmis_ui`, `wsndload_ui` all pass; `sound_ui` runs clean (exit 0);
+  `progress_ui` all pass; `jobs_ui` 59 pass; `jobfix_ui` 76 pass; `ui_ui` 312 pass; `incremental_ui` and `staleness_ui` all
+  passed. (These ran while the listening files were being made; a few edits after them were the inertia default's
+  displacement source, test tolerances and comments.)
+- The full suite once, on the final code: `python3 tools/run_all_tests.py --suite web,parity --no-build -j 2 --skip-slow`:
+  151 tests, 144 passed, 0 failed, 7 skipped (host program, OpenWAM and the F-100 runs not here: as round two).
 
 Pins changed, each following a change of the simulated system: `wsnd_ui` "packing takes ... off 300-1000 Hz" from more
 than 5 dB to more than 2 dB (10.1 -> 3.7 dB: the loss is now worked out at the run's own 590 C gas instead of the Mufflers
