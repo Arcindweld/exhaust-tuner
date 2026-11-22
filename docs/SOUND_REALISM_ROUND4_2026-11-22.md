@@ -392,7 +392,35 @@ idle_to_5500.wav, full_idle_revs.wav - the owner's recordings, whole files, for 
 
 ## D. Tests
 
-FILL_TESTS
+One at a time, from web/ (logs in the scratch folder, t_*.log):
+
+- `wsndreal_ui.js` (extended: section 4), on the final code: 51 checks, all pass. Round four's: every round-four stage
+  off = round three's idle hold and blip sample for sample (round three's code, commit 601c0aa; largest differences 0 and
+  0); the bundled sets hold statistics only (4,165 and 8,078 bytes, 612 and 1,258 numbers, no array over 29 against the
+  limit of 32, no key named as audio or a phase, against 1.66 and 3.38 million samples in the recordings); the layer is
+  offered for its family only (the V8 shows "No engine recording for this type yet", a parallel twin gets the RS 660's
+  set; the A / B buttons play without it, Hear my exhaust with it); the half-cycle line on the RS 660 stock estimate's
+  idle with its set 6.6 / 8.5 / 9.1 % (three seeds, 20 mm grid) against round three's 3.4 / 2.3 / 2.7 % and the
+  recording's 9.4-10.9 %; the closed loop (the page's tracker and analysis on the played idle, 10 mm grid) gives a valid
+  set with the firings varying 32.0 % against the set's 24.9 %; a learned set is saved with the project (engSets) and
+  loads back, and a project from before round four loads with none. Round three's checks all still pass (the
+  insertion-loss pins unchanged).
+- `wsnd_ui` 26 pass, `wsndwav_ui` 7, `wsndpar_ui` 8, `wsndxo_ui` 7, `wsndmis_ui` 18, `wsndload_ui` 11, `rec_ui` 17,
+  `recmis_ui` 5, `icrec_ui` 71, `sound_ui` runs clean (exit 0), `restemp_ui` 12, `progress_ui` 34, `jobs_ui` 60,
+  `incremental_ui` passes (exit 0), `staleness_ui` 12: all pass. `ui_ui` 312 pass after the Thrush 24214's note kept its
+  old words (its "every word of the page before" check found "case size not published on the source page" and the
+  PartSource name gone when the note was first rewritten; the first source stays, the size's source is in the note).
+  These ran before the last changes (the firings' timing not played by default, the generator's cache check, the Thrush
+  note, "Not in the sound" naming the layer when it plays), each of which touches only a play with a set or the one
+  catalogue note; wsndreal_ui and ui_ui were run again after them, and the full suite below ran on the final code.
+
+The full suite once, on the final code: `python3 tools/run_all_tests.py --suite web,parity --no-build -j 2 --skip-slow`:
+151 tests, 144 passed, 0 failed, 0 flaky, 7 skipped (the host program, OpenWAM and the F-100 runs are not here: as rounds two
+and three), 2,756 s.
+
+Pins changed: none of round three's. New pins: section 4 of wsndreal_ui. The dB(A) tables are unchanged except where the
+simulated system changed: a round catalogue case's bore (its width, not the w x h rectangle's equivalent) and the packed
+can's extra loss held above the shell's first cross mode (no change below it).
 
 ## E. Files
 
