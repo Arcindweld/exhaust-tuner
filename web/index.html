@@ -14704,7 +14704,11 @@ function engStats(g,X,nl){
 }
 // a set from analysed stretches: levels made relative to the calibration stretch's order part (the lowest idle stretch)
 function engBuildSet(st,meta){
-  st=st.filter(Boolean).sort((a,b)=>a.rpm-b.rpm); if(!st.length) return null; const cal=st[meta.calIdx||0];
+  st=st.filter(Boolean).sort((a,b)=>a.rpm-b.rpm); if(!st.length) return null;
+  // stretches within 5 % of each other's speed: the one with more cycles only (two levels at almost one speed would make the
+  // interpolation jump between them)
+  st=st.filter(a=>!st.some(b=>b!==a&&Math.abs(b.rpm-a.rpm)<=0.05*a.rpm&&(b.ncyc>a.ncyc||(b.ncyc===a.ncyc&&st.indexOf(b)<st.indexOf(a)))));
+  const cal=st[meta.calIdx||0];
   const one=s=>({rpm:s.rpm,t:[s.t0,s.t1],ncyc:s.ncyc,ordRel:+(s.ordDb-cal.ordDb).toFixed(1),ratio:+(s.resDb-s.ordDb).toFixed(1),r3:s.r3.map(v=>v==null?null:+(v-cal.ordDb).toFixed(1)),
     mod:s.mod,oEnv:s.oEnv,cyc:{cov:s.cyc.cov,covRaw:s.cyc.covRaw,noise:s.cyc.noise,skew:s.cyc.skew,weak:s.cyc.weak,acf:s.cyc.acf,q:s.cyc.q},fir:{cov:s.fir.cov,covProj:s.fir.covProj,share:s.fir.share,kap:s.fir.kap,res:s.fir.res,dt:s.fir.dt,skew:s.fir.skew,weak:s.fir.weak,acf:s.fir.acf,q:s.fir.q},hunt:s.hunt});
   const S=Object.assign({v:1,id:meta.id,name:meta.name,family:meta.family,cyl:meta.cyl,fire:meta.fire,from:meta.from,mic:meta.mic,ahead:meta.ahead,cal:{rpm:cal.rpm,src:meta.calSrc!=null?+(+meta.calSrc).toFixed(2):null,what:meta.calWhat||''},
@@ -14829,7 +14833,7 @@ function engLearnFromRec(){ const L=ENG.learn, q=SIM.inp; L.bad=true;
     mic:{ft,axis:L.axis},ahead:g.grp==='moto'?0.8:3.0,calSrc:engCalSrc(sndPrep(run,WSND.dx||0.02,{fine:true})),calWhat:'the model of the design on this page when it was learned ('+(WSND.sets[0]&&WSND.sets[0].label||'your exhaust')+', its '+run.rpm.toLocaleString('en-US')+' RPM no-load idle)'});
   if(!S||!engSetOk(S)){ L.msg='The statistics could not be kept within the size allowed for a set.'; return null; }
   ENG.mine=ENG.mine.filter(z=>z.name!==S.name).concat([S]); ENG.pick=S.id; L.bad=false;
-  L.msg='Learned from '+st.length+' hold'+(st.length>1?'s':'')+' ('+st.map(z=>z.rpm.toLocaleString('en-US')).join(', ')+' RPM): between the orders '+S.st.map(z=>(z.ratio>=0?'+':'')+z.ratio.toFixed(1)).join(', ')+' dB against the orders; firings vary '+S.st.map(z=>z.fir.cov.toFixed(0)+' %').join(', ')+'. It plays for '+(ENG_FAM_NAME[fam]||'this engine')+' designs with “Hear my exhaust” and is saved with the project.';
+  L.msg='Learned from '+st.length+' hold'+(st.length>1?'s':'')+' ('+st.map(z=>z.rpm.toLocaleString('en-US')).join(', ')+' RPM): between the orders '+S.st.map(z=>(z.ratio>=0?'+':'')+z.ratio.toFixed(1)).join(', ')+' dB against the orders; firings vary '+S.st.map(z=>z.fir.cov.toFixed(0)+' %').join(', ')+'. It plays with “Hear my exhaust” for designs of '+(ENG_FAM_NAME[fam]||'this engine')+' and is saved with the project.';
   return S; }
 // a set without the playback's caches (the generators' fitted coefficients), as saved
 const engClean=S=>JSON.parse(JSON.stringify(S,(k,v)=>k.charAt(0)==='_'?undefined:v));
