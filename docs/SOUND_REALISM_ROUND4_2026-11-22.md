@@ -132,15 +132,63 @@ the model's idle played with that set, heard where the recording's microphone wa
 grid, against the learned stretch and the left-out ones. "Round 4" is the layer with the set's statistics; the last RS 660
 column has the layer with round three's statistics.
 
-FILL_RS
+| measure | rec 0.5-6 (learn) | rec 6.5-11.5 (test A) | rec 27.5-31 (test B) | round 3 | round 4 | r4 layer, r3 statistics |
+|---|---|---|---|---|---|---|
+| octaves 16/31/62/125/250/500/1000/2000/4000/8000/16000 Hz | -76/-23/-8/-3/-9/-16/-11/-14/-18/-23/-36 | -77/-22/-8/-3/-10/-16/-11/-13/-18/-23/-35 | -77/-20/-7/-3/-9/-15/-11/-13/-17/-23/-37 | -55/-16/-6/-3/-6/-21/-30/-24/-35/-89/-92 | -56/-18/-9/-4/-7/-14/-10/-12/-16/-23/-42 | -56/-18/-9/-4/-7/-14/-10/-12/-17/-23/-42 |
+| tonal-to-noise dB | -6.9 | -7.9 | -5.6 | 16.8 | -5.9 | -0.1 |
+| gap between orders dB | 2.3 | 2.9 | 4.4 | 11.6 | 2.1 | 3.9 |
+| cycle RMS COV % | 9.8 | 12.6 | 18.1 | 4.7 | 12.3 | 7.0 |
+| per-firing COV % | 15.1 | 18.8 | 23.2 | 5.7 | 15.7 | 9.8 |
+| cycle energy acf 1/2/3/4 | +0.22/+0.62/+0.17/+0.41 | -0.47/+0.53/-0.27/+0.15 | -0.00/+0.69/-0.11/+0.39 | +0.52/+0.38/+0.22/+0.20 | +0.20/+0.27/+0.32/+0.32 | +0.12/-0.03/+0.04/+0.10 |
+| firing energy acf 1/2/3/4 | -0.27/+0.35/-0.22/+0.69 | -0.10/-0.47/+0.19/+0.53 | +0.04/+0.03/+0.16/+0.62 | +0.56/+0.12/+0.24/+0.37 | +0.27/+0.03/+0.12/+0.21 | +0.11/-0.01/+0.05/-0.10 |
+| skew | -0.6 | -0.5 | 0.7 | 0.4 | 0.8 | 0.5 |
+| weak cycles | 0.01 | 0.09 | 0.05 | 0.00 | 0.01 | 0.00 |
+| envelope std/mean | 0.5 | 0.5 | 0.5 | 0.4 | 0.4 | 0.3 |
+| envelope peak Hz | 12.5 | 12.4 | 6.3 | 12.1 | 12.1 | 12.1 |
+| depth % half-cycle / cycle / firing | 10.9/16.1/8.9 | 9.4/15.8/9.5 | 13.6/11.8/5.2 | 3.6/25.8/9.6 | 5.6/13.0/6.3 | 3.5/14.4/6.9 |
+| energy above 3 kHz dB | -16.9 | -16.9 | -16.3 | -36.3 | -16.1 | -16.2 |
+| fluctuation strength (approx. vacil) | 0.7 | 0.8 | 0.8 | 1.3 | 0.8 | 0.7 |
+| rpm jitter short / std % | 3.29/4.31 | 4.58/5.20 | 4.33/4.33 | 0.36/1.09 | 1.55/2.29 | 0.53/1.16 |
 
 The RS 660's 5,460 RPM hold (it is in the learning set, so this is not a left-out test):
 
-FILL_RS5
+| measure | rec 5460 hold (in the learning set) | round 3 | round 4 |
+|---|---|---|---|
+| octaves 16/31/62/125/250/500/1000/2000/4000/8000/16000 Hz | -87/-25/-16/-3/-6/-15/-14/-12/-14/-18/-34 | -94/-33/-24/-8/-2/-7/-14/-14/-26/-70/-77 | -83/-33/-22/-8/-2/-7/-14/-13/-21/-28/-49 |
+| tonal-to-noise dB | 5.1 | 11.0 | 8.5 |
+| gap between orders dB | 17.7 | 31.6 | 19.1 |
+| cycle RMS COV % | 9.2 | 2.0 | 12.1 |
+| per-firing COV % | 11.5 | 2.6 | 14.8 |
+| cycle energy acf 1/2/3/4 | +0.70/+0.54/+0.44/+0.44 | +0.18/+0.07/+0.07/-0.01 | +0.64/+0.57/+0.42/+0.36 |
+| firing energy acf 1/2/3/4 | +0.30/+0.64/+0.14/+0.52 | +0.12/+0.13/+0.04/+0.04 | +0.45/+0.46/+0.38/+0.42 |
+| skew | 0.6 | -0.0 | -0.2 |
+| weak cycles | 0.00 | 0.00 | 0.03 |
+| envelope std/mean | 0.2 | 0.3 | 0.4 |
+| envelope peak Hz | 2.7 | 45.2 | 1.6 |
+| depth % half-cycle / cycle / firing | 1.7/6.9/- | 0.7/9.7/- | 3.2/11.1/- |
+| energy above 3 kHz dB | -12.6 | -26.9 | -20.9 |
+| fluctuation strength (approx. vacil) | 0.7 | 1.0 | 0.6 |
+| rpm jitter short / std % | 0.47/1.25 | 0.57/0.75 | 0.57/0.75 |
 
 Outback, idle (left out: 20-26.3 s) and the 1,980 hold (in the learning set):
 
-FILL_OB
+| measure | rec 14.2-20 (learn) | rec 20-26.3 (test) | round 3 | round 4 | rec 1980 hold (learn) | r3 1980 | r4 1980 |
+|---|---|---|---|---|---|---|---|
+| octaves 16/31/62/125/250/500/1000/2000/4000/8000/16000 Hz | -75/-31/-4/-2/-20/-25/-29/-34/-35/-39/-54 | -70/-30/-4/-2/-20/-25/-28/-32/-33/-37/-53 | -47/-21/-1/-10/-21/-15/-13/-22/-34/-87/-80 | -47/-20/-1/-9/-20/-16/-14/-22/-31/-37/-56 | -76/-28/-0/-10/-20/-29/-30/-32/-35/-36/-51 | -75/-34/-2/-10/-10/-9/-14/-18/-31/-86/-90 | -74/-34/-2/-9/-10/-9/-14/-17/-28/-34/-53 |
+| tonal-to-noise dB | 11.5 | 11.9 | 12.2 | 7.5 | 24.4 | 12.6 | 12.4 |
+| gap between orders dB | 5.5 | 5.4 | 5.6 | 3.6 | 25.1 | 21.2 | 17.8 |
+| cycle RMS COV % | 15.2 | 7.9 | 5.0 | 11.6 | 0.9 | 2.9 | 2.0 |
+| per-firing COV % | 17.9 | 13.2 | 7.9 | 16.7 | 1.8 | 4.3 | 2.9 |
+| cycle energy acf 1/2/3/4 | +0.75/+0.71/+0.63/+0.56 | -0.12/+0.45/-0.10/+0.47 | -0.07/+0.45/+0.06/+0.03 | +0.73/+0.49/+0.37/+0.20 | +0.45/+0.39/+0.42/+0.43 | -0.01/+0.36/-0.11/+0.29 | +0.26/+0.38/+0.36/+0.28 |
+| firing energy acf 1/2/3/4 | +0.65/+0.53/+0.55/+0.49 | +0.21/-0.03/-0.10/-0.18 | +0.16/+0.03/+0.06/-0.06 | +0.51/+0.23/+0.30/+0.24 | +0.08/+0.06/+0.11/+0.24 | +0.36/+0.07/-0.05/-0.08 | +0.15/+0.21/+0.19/+0.11 |
+| skew | 0.2 | 0.7 | 0.2 | 0.3 | -0.1 | 0.3 | 0.2 |
+| weak cycles | 0.12 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| envelope std/mean | 0.6 | 0.6 | 0.4 | 0.5 | 0.3 | 0.3 | 0.3 |
+| envelope peak Hz | 25.0 | 24.3 | 24.8 | 24.6 | 33.1 | 16.5 | 16.5 |
+| depth % half-cycle / cycle / firing | 1.9/9.6/37.7 | 4.0/14.4/36.0 | 2.3/12.3/21.8 | 6.9/11.4/19.9 | 0.2/5.5/- | 1.3/15.8/- | 0.5/15.8/- |
+| energy above 3 kHz dB | -33.4 | -32.0 | -35.2 | -30.3 | -32.6 | -32.1 | -28.0 |
+| fluctuation strength (approx. vacil) | 1.0 | 0.9 | 1.5 | 1.2 | 0.5 | 0.9 | 0.5 |
+| rpm jitter short / std % | 0.23/1.07 | 0.24/1.18 | 0.26/1.07 | 0.27/0.76 | 0.05/0.53 | 0.43/1.19 | 0.46/1.03 |
 
 ### A.8 The half-cycle line, before and after
 
@@ -219,7 +267,17 @@ the engine itself through its primaries. Data: the scratch folder's val/stub1.js
   long on 3 in pipe (MagnaFlow product page, already in the catalogue). The page's coupled-duct model (`calcAbsorb`, 550 C,
   core Mach 0.15, hot resistivity) for each, transmission loss in dB at 250 / 500 / 1k / 2k / 4k Hz (`tools/sound/round4/glasspack.js`):
 
-FILL_GP
+  | case | packing | resistivity at 550 C | packed less bare | packed | bare can |
+  |---|---|---|---|---|---|
+  | round three: the Mustang case as a packed can | 100 kg/m3, new | 8301 Pa s/m^2 | -3.8 / 0.6 / 16.1 / 30.5 / 24.5 | 9.0 / 16.0 / 27.5 / 48.4 / 47.1 | 12.8 / 15.4 / 11.4 / 17.8 / 22.6 |
+  | round three: the Mustang case as a packed can | 200 kg/m3, tightly packed | 28551 Pa s/m^2 | -4.9 / 0.4 / 17.3 / 22.6 / 9.3 | 7.9 / 15.8 / 28.6 / 40.4 / 31.9 | 12.8 / 15.4 / 11.4 / 17.8 / 22.6 |
+  | round three: the Mustang case as a packed can | 50 kg/m3, burned out | 2414 Pa s/m^2 | -1.8 / -0.8 / 10.3 / 13.1 / 24.2 | 11.0 / 14.7 / 21.6 / 30.9 / 46.8 | 12.8 / 15.4 / 11.4 / 17.8 / 22.6 |
+  | Thrush 24214 glasspack (4 in case, 23 in body, 2.5 in core) | 100 kg/m3, new | 8301 Pa s/m^2 | -1.5 / 6.7 / 15.9 / 33.0 / 68.4 | 2.9 / 7.5 / 17.1 / 35.8 / 77.3 | 4.3 / 0.8 / 1.3 / 2.9 / 8.9 |
+  | Thrush 24214 glasspack (4 in case, 23 in body, 2.5 in core) | 200 kg/m3, tightly packed | 28551 Pa s/m^2 | -1.9 / 6.0 / 17.4 / 42.9 / 54.5 | 2.4 / 6.8 / 18.7 / 45.8 / 63.4 | 4.3 / 0.8 / 1.3 / 2.9 / 8.9 |
+  | Thrush 24214 glasspack (4 in case, 23 in body, 2.5 in core) | 50 kg/m3, burned out | 2414 Pa s/m^2 | -0.3 / 7.3 / 12.7 / 20.2 / 31.5 | 4.1 / 8.1 / 14.0 / 23.0 / 40.4 | 4.3 / 0.8 / 1.3 / 2.9 / 8.9 |
+  | MagnaFlow 18129 round glasspack (4 in case, 18 in body, 3 in core) | 100 kg/m3, new | 8301 Pa s/m^2 | -0.5 / 1.6 / 4.9 / 14.9 / 32.4 | 1.3 / 2.8 / 7.2 / 16.7 / 37.3 | 1.8 / 1.2 / 2.3 / 1.9 / 4.9 |
+  | MagnaFlow 18129 round glasspack (4 in case, 18 in body, 3 in core) | 200 kg/m3, tightly packed | 28551 Pa s/m^2 | -0.7 / 1.3 / 4.9 / 18.7 / 35.3 | 1.1 / 2.4 / 7.2 / 20.6 / 40.2 | 1.8 / 1.2 / 2.3 / 1.9 / 4.9 |
+  | MagnaFlow 18129 round glasspack (4 in case, 18 in body, 3 in core) | 50 kg/m3, burned out | 2414 Pa s/m^2 | 0.0 / 2.1 / 4.2 / 9.7 / 16.6 | 1.8 / 3.3 / 6.5 / 11.6 / 21.4 | 1.8 / 1.2 / 2.3 / 1.9 / 4.9 |
 
   A real glasspack's bare can is almost a straight pipe (1-4 dB below 2 kHz against 11-18 dB for the 7 in case), and its
   packed loss is 3-17 dB below 1 kHz (Thrush) or 1-7 dB (MagnaFlow): loud where the engine's energy is, which is the common
