@@ -38,7 +38,7 @@ if (require.main === module) (async () => {
       const m = mk(true); st = null; for (const rpm of [3500, 5500]) { const o = X.wsndSpeedRun(X.WS, m, rpm, { dx, load: 'motor', pRef: ref }, st); st = o.y.state; runs.push(ent(o, rpm, 'motor', m)); }
       // (round 3) part throttle at the full-throttle speeds, for the blip's manifold pressure (sndBlip3)
       if (X.SND_L.blip3) { st = null; for (const rpm of [2800, 4200, 5500]) { const o = X.wsndSpeedRun(X.WS, e, rpm, { dx, load: 'fixed', pFix: X.SND_B.pMid * 101325 }, st); st = o.y.state; runs.push(ent(o, rpm, 'part', e)); } } }
-    const res = { runs: runs.map(r => ({ rpm: r.rpm, mode: r.mode, pMap: r.pMap, tq: r.tq, lim: X.sndLimit(r, dx).f })) };
+    const res = { runs: runs.map(r => ({ rpm: r.rpm, mode: r.mode, pMap: r.pMap, tq: r.tq, lim: X.sndLimit(r, dx).f, spl24: r.spl24 && r.spl24.map(v => +v.toFixed(1)) })) };
     if (metrics) { // holds heard where the recording's microphone was: on the ground (2 in up) about 3 ft behind, the outlets 1 ft up
       const L = Object.assign({}, X.SND_L, { pos: 'road', earFt: 0.17, tipFt: 1.0 }, round1 ? { fine: false, pos: 'road', ground: 'mirror', idle: false, shell: false } : {});
       res.holds = [1442, 5460].map(rpm => { const P = Object.assign({}, X.WSND.play, { rpm, ft: 3, seconds: 6 }), Rr = X.wsndRender(runs, 'hold', Object.assign(P, { listen: L })); return { rpm, x: Array.from(Rr.x), info: Rr.info }; });

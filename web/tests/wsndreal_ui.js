@@ -75,7 +75,7 @@ function slope(x, sr, f0, f1) { const { P, df } = welch(x, sr, 1 << 14), pts = [
 
   // 3b. (round two) each new stage off is round one's sound: the same runs rendered by this page with every new stage off
   // and by round one's own code (commit 3026098), sample for sample; then each stage on by itself changes the sound
-  const R1 = { fine: false, pos: 'road', ground: 'mirror', idle: false, shell: false };
+  const R1 = { fine: false, pos: 'road', ground: 'mirror', idle: false, shell: false, blip3: false, cyc3: false, flow: false };   // (round three's stages off too: round one had none of them)
   const blipRuns = await pg.evaluate(() => JSON.parse(JSON.stringify(window.__wsnd.WSND.sets[0].runs.filter(x => (x.mode || 'idle') === 'idle'))));
   let oldFile = null; try { oldFile = pathx.join(osx.tmpdir(), 'wsndreal_round1_' + process.pid + '.html'); fsx.writeFileSync(oldFile, execSync('git show 3026098:web/index.html', { cwd: process.cwd(), maxBuffer: 1 << 26 })); } catch (e) { oldFile = null; }
   if (oldFile) { const p1 = await ctx.newPage(); await p1.goto('file://' + oldFile + '#sound'); await p1.waitForTimeout(900);

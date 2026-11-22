@@ -14096,7 +14096,7 @@ function sndBlip(ok,R0,P,L,d,bo){
    The sound of the moment interpolates the runs at the speed AND the manifold pressure (closed-throttle idle run, part-
    throttle runs, full-throttle runs; the motored runs while the fuel is cut) in the harmonics' magnitudes and phases. */
 const SND_B={J:null,Jper:0.255/2.5e-3,tThr:0.10,vmK:1.45,pMid:0.55,pWot:0.95,Tm:320};
-function sndJDefault(){ let vd=0; try{ const q=SIM.inp; vd=q&&q.cc>0?q.cc*1e-6:0; }catch(e){} return SND_B.Jper*(vd>0?vd:5e-3); }
+function sndJDefault(){ let vd=0; try{ const q=SIM.inp, e=q?simSpec(q).e:null; vd=e&&e.bore>0&&e.stroke>0?Math.PI/4*e.bore*e.bore*e.stroke*(q.cyl||1):0; }catch(e){} return SND_B.Jper*(vd>0?vd:5e-3); }
 function sndPsi(pr){ const g=1.4; pr=Math.max(1e-4,Math.min(1,pr)); return pr<=0.5283?Math.sqrt(g)*Math.pow(2/(g+1),(g+1)/(2*(g-1))):Math.sqrt(2*g/(g-1)*(Math.pow(pr,2/g)-Math.pow(pr,(g+1)/g))); }
 function sndBlipTrack3(ok,o){
   const md=w=>w.mode==='wot'||w.mode==='motor'||w.mode==='part'?w.mode:'idle', g=m=>ok.filter(w=>md(w)===m).sort((a,b)=>a.rpm-b.rpm);
