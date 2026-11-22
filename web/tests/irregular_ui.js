@@ -35,7 +35,7 @@ let baseHtml = null; try { baseHtml = cp.execSync('git show ' + BASE + ':web/ind
   { const anchor = 'const U=(G?cy.m*gasE(G,cy.T,cy.x):cy.m*CV*cy.T)-cy.p*dV+';
     const hooked = cut(html).replace(anchor, 'cy._pdV=cy.p*dV; cy._qw=qw; cy._Q=cy.burnQ*dxb;\n        ' + anchor).replace('      st.th+=dth;\n', '      if(opts.hook) opts.hook({st,all,dt,dth,cyls,ins,outs,chambers});\n      st.th+=dth;\n');
     const WH = new Function(hooked + '\nreturn wsFactory();')(), GS = WH.gas;
-    const ENG = { bore: 0.0866, stroke: 0.0863, rod: 0.145, cr: 10, cd: 0.7, nIn: 2, dIn: 0.033, liftIn: 0.0089, nEx: 2, dEx: 0.0275, liftEx: 0.0081, cam: { ivo: 20, ivc: 60, evo: 60, evc: 20 }, burn: { start: 20, dur: 50 }, afr: 14.6, eta: 0.9 };
+    const ENG = { bore: 0.0866, stroke: 0.0863, rod: 0.145, cr: 10, cd: 0.7, nIn: 2, dIn: 0.033, liftIn: 0.0089, nEx: 2, dEx: 0.0275, liftEx: 0.0081, cam: { ivo: 20, ivc: 60, evo: 60, evc: 20 }, burn: { start: 20, dur: 50 }, afr: 14.6, eta: 0.9, fuel: 'air' };   // the fuel's heat without its vapour's mass, as wavegas_ui.js section 6 books it
     const eng = WH.makeEngine(ENG, { segs: [{ L: 0.3, d0: 0.0368, d1: 0.0368 }], Tw: 320 }, { segs: [{ L: 0.4, d0: 0.0445, d1: 0.0445 }, { L: 0.2, d0: 0.09, d1: 0.09 }, { L: 0.2, d0: 0.0445, d1: 0.0445 }], Tw: 700 }, { phases: [0] });
     const G = eng.gas, FAN = 0.005; let st = WH.runSpeed(eng, { rpm: 3000, cycles: 3, dx: 0.01, pIn: 60000 }).state;
     eng.e.cyc = [{ ce: [1, 0.5, 0, 1, 0.3, 1], dur: [1, 1.3, 1, 0.8, 1, 1], ign: [0, 8, 0, -5, 0, 0] }];
