@@ -313,7 +313,23 @@ cycles on the 20 mm grid expect 3-6 minutes more on a V8 on a machine like this 
 
 ## 8. Tests
 
-TESTS_PLACEHOLDER
+One at a time, from web/, on the final code (logs in the scratch folder irr/t_*.log):
+
+- `irregular_ui.js` (new, 165 s, 18 checks, all pass): without e.cyc the solver is the base commit's to the last bit
+  (history and tip recording, with and without a dead cylinder); rustSpec refuses e.cyc; mass and energy balance over a
+  perturbed sequence (partial burns, a misfire, slower and later burns) to rounding; the misfire's charge leaves unburned;
+  a forced misfire changes the next cycle (+12 % charge, -7.4 points burned gas, +49 % work); the variation model's curve
+  and drawn shares; a long-overlap cam on the RS 660 estimate gives more dilution and a larger predicted and simulated
+  spread with no knob turned; weak firings within the binomial bounds of the predicted share; run time (1.27 s a cycle);
+  determinism; the switch off = the base commit's page sample for sample (96,000 samples, largest difference 0); the
+  switch on plays the sequence; the controls and the project key; progress and cancel; no page errors.
+- `wsndreal_ui.js` 51 pass (its Hear my exhaust runs now include the sequence; round three's and four's sample-for-sample
+  checks with the stages off unchanged); `wsnd_ui` 26; `wsndmis_ui` 18; `wsndload_ui` 11; `wave_wasm` 50 (468 s);
+  `wavegas_ui` 136; `specparity_ui` 44 (301 s; the refusal check now lists cycle-by-cycle combustion); `restemp_ui` 12;
+  `rec_ui` 17; `progress_ui` 34; `ui_ui` 312; `incremental_ui` all pass; `staleness_ui` 12. All pass. (A first pass of
+  ui_ui, incremental_ui and staleness_ui ended with the browser closing mid-run when the disk was down to about 580 MB;
+  after the scratch caches were deleted all three passed.)
+- Full suite once: SUITE_RESULT
 
 ## 9. Files
 
