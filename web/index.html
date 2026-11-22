@@ -13655,9 +13655,11 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
      time constant at the idle) and one cycle's delay would leave less than pm 50 degrees of phase margin (ASSUMED: a
      common design rule; the first sequence runs without it hunted with 3 degrees). Spark-advance idle control (the fast path
      production engines also use) is not modelled.
+   - settle 30: before the sequence, nominal cycles until the tip's pulse energy changes under 1 % three cycles running (at
+     most 30): the no-load search converges the volumetric efficiency only.
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
-const SND_SEQ={sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,Tm:320,vmK:1.45,xf:2,NF:2048};
+const SND_SEQ={settle:30,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,Tm:320,vmK:1.45,xf:2,NF:2048};
 const SND_Q={on:'auto',n:40,seed:777,cache:new Map(),last:null};
 // one sequence run (also in the sound's worker): from the converged idle state o.state at o.pIn and o.rpm, o.n cycles
 // (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the raw tip recording on the global crank
@@ -13672,6 +13674,14 @@ function wsndSeqRun(WS,eng,o,post){
   const flowA=p=>PA/Math.sqrt(Rg*T0)*psi(p/PA), fmep=r=>(0.5+0.012*r/60)*1e5;
   const nom=()=>Array.from({length:N},()=>({}));
   const mean=a=>a.reduce((p,q)=>p+q,0)/a.length;
+  // settle first: the no-load search converges the volumetric efficiency, not the tip's pulse (a large side volume's gas, the
+  // runner's burned gas: the Outback's pulse grew 40 % over 20 cycles at a constant IMEP); nominal cycles until the tip's
+  // energy changes under 1 % three cycles running (at most Q.settle)
+  let S0=clone(o.state,new Map()), nset=0; { delete e.cyc; delete e.cycM; let last=null, calm=0;
+    for(;nset<Q.settle&&calm<3;nset++){ const y=WS.runSpeed(eng,{rpm:o.rpm,cycles:1,dx,state:S0,record:true,recordCycles:1,pIn:o.pIn}); if(!(isFinite(y.state.th)&&y.rec)) break; S0=y.state;
+      const R=y.rec, t=R.time; let E=0; for(let i=1;i<t.length;i++){ let d=0; R.outs.forEach(q=>{ d+=(q.mdot[i]-q.mdot[i-1])/((t[i]-t[i-1])||1e-12); }); E+=d*d*(t[i]-t[i-1]); }
+      calm=last!=null&&Math.abs(E/last-1)<0.01?calm+1:0; last=E; if(post) post({type:'seqprog',c:0,n:ncyc,settle:nset+1}); } }
+  o=Object.assign({},o,{state:S0});
   // the design's own IMEP response to the burn (for the weak-cycle share) and to the manifold (for the controller)
   const pre=(cyc,p)=>{ e.cyc=cyc; delete e.cycM; const r=WS.runSpeed(eng,{rpm:o.rpm,cycles:2,dx,state:clone(o.state,new Map()),pIn:p,cycAt:0}), h=r.history[r.history.length-1];
     return {imep:mean(h.perCyl.map(z=>z.imep)),ve:h.ve}; };
@@ -13718,7 +13728,7 @@ function wsndSeqRun(WS,eng,o,post){
     r=w*30/Math.PI;
     if(post) post({type:'seqprog',c:c+1,n:ncyc}); }
   delete e.cyc; delete e.cycM;
-  return {n:o.n,seed:o.seed,xf:Q.xf,G0,raw,cyl,per,sens:{sD,sI,lam,dIdp,imep0:B.imep},ctl:{Kp,Ki,A0,tau,gA,KT,wc,pm:pmAt(wc),Td,J},fuel:off,M,ms:Date.now()-t0,rpm0:o.rpm,p0:o.pIn,state:null};
+  return {n:o.n,seed:o.seed,settled:nset,xf:Q.xf,G0,raw,cyl,per,sens:{sD,sI,lam,dIdp,imep0:B.imep},ctl:{Kp,Ki,A0,tau,gA,KT,wc,pm:pmAt(wc),Td,J},fuel:off,M,ms:Date.now()-t0,rpm0:o.rpm,p0:o.pIn,state:null};
 }
 // (2026-11-22) the sequence run as played: the tip's outflow of every simulated cycle on one crank grid (SND_SEQ.NF points a
 // cycle), the exits joined as wsndEntry joins them, looped over n cycles with the last xf cycles cross-faded into the xf
@@ -13897,7 +13907,7 @@ function wsndJob(variants,done,o){ o=o||{};
   say('Simulating '+total+' run'+(total>1?'s':'')+(job.load==='none'?' with no load (a free-rev hold)':' at full throttle')+(Ss.length>1?' ('+Ss.length+' designs × '+rpms.length+' speeds)':'')+'…');
   const prog=d=>{ if(tok!==WSND.tok) return;
     if(d.type==='seqprog'||d.type==='seq'){ if(d.type==='seq') seqGot[d.v]=d.seq; else { const add=Math.max(0,Math.min(seqN[d.v],d.c+1)-seqAt[d.v]); seqAt[d.v]+=add; n+=add; }
-      WSND.msg={t:'Simulating uneven combustion cycle by cycle at idle: '+seqAt[d.v]+' of '+seqN[d.v]+' steps…'}; const el=$('wsnd-msg'); if(el){ el.textContent=WSND.msg.t; runPct(el); } progSet('wsnd',n,total,'uneven combustion, cycle '+seqAt[d.v]+' of '+seqN[d.v]); return; }
+      WSND.msg={t:d.settle?'Simulating uneven combustion: letting the idle settle first (cycle '+d.settle+')…':'Simulating uneven combustion cycle by cycle at idle: '+seqAt[d.v]+' of '+seqN[d.v]+' steps…'}; const el=$('wsnd-msg'); if(el){ el.textContent=WSND.msg.t; runPct(el); } progSet('wsnd',n,total,'uneven combustion, cycle '+seqAt[d.v]+' of '+seqN[d.v]); return; }
     got[d.v].push(d); n++; WSND.msg={t:'Simulated '+n+' of '+total+'…'}; const el=$('wsnd-msg'); if(el){ el.textContent=WSND.msg.t; runPct(el); } progSet('wsnd',n,total,Ss.length>1?'design '+(d.v+1)+' of '+Ss.length+', '+Ss[d.v].label:''); };
   let w=null; try{ w=new Worker(URL.createObjectURL(new Blob([wsndWorkerSrc()],{type:'text/javascript'}))); }catch(e){ w=null; }
   if(w){ WSND.worker=w; w.onmessage=ev=>{ if(tok!==WSND.tok) return; const d=ev.data; if(d.type==='speed'||d.type==='seqprog'||d.type==='seq') prog(d); else if(d.type==='done'){ w.terminate(); WSND.worker=null; finish(); } };

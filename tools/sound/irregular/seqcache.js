@@ -9,10 +9,12 @@ let s, rpm, nIn;
 if (kase === 'rs660') { s = require('../rs660_stock.js').spec(false); rpm = 1442; }
 else if (kase === 'outback') { s = require('../round4/runcache.js').outbackSpec(path.join(path.dirname(out), 'outback_spec.json')); rpm = 735; }
 else { s = JSON.parse(fs.readFileSync(kase, 'utf8')); rpm = s.idle || 750; }
-const N = s.opt.phases.length, e = s.e, Vd = Math.PI / 4 * e.bore * e.bore * e.stroke * N, J = 0.255 / 2.5e-3 * Vd;   // round three's default inertia (SND_B.Jper)
+// diagnostics: SEQ_FIX_SPEED=1 holds the speed (an inertia a million times the engine's), SEQ_NOVAR=1 burns every cycle alike
+const N = s.opt.phases.length, e = s.e, Vd = Math.PI / 4 * e.bore * e.bore * e.stroke * N, J = 0.255 / 2.5e-3 * Vd * (process.env.SEQ_FIX_SPEED ? 1e6 : 1);   // round three's default inertia (SND_B.Jper)
+const M = process.env.SEQ_NOVAR ? Object.assign({}, SND_SEQ, { sd0: 0, siK: 0, c0: 0, fuelSd: 0 }) : SND_SEQ;
 const eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt), t0 = Date.now();
 const o = wsndSpeedRun(WS, eng, rpm, { dx, load: 'none' }, null), t1 = Date.now();
-const Q = n > 0 ? wsndSeqRun(WS, eng, { state: o.y.state, pIn: o.pIn, rpm, n, seed, dx, J, M: SND_SEQ }, m => { if (m.c % 10 === 0) process.stderr.write(kase + ' cycle ' + m.c + '/' + m.n + '\n'); }) : null;
+const Q = n > 0 ? wsndSeqRun(WS, eng, { state: o.y.state, pIn: o.pIn, rpm, n, seed, dx, J, M }, m => { if (m.c % 10 === 0) process.stderr.write(kase + ' cycle ' + m.c + '/' + m.n + '\n'); }) : null;
 const b64 = (A, T) => Buffer.from(new T(A).buffer).toString('base64');
 const plainRec = r => ({ angle: b64(r.angle, Float64Array), time: b64(r.time, Float64Array), outs: r.outs.map(q => ({ mdot: b64(q.mdot, Float32Array), u: b64(q.u, Float32Array), T: b64(q.T, Float32Array), rho: b64(q.rho, Float32Array) })) });
 const res = { kase, n, dx, seed, J, rpm, phases: s.opt.phases, spec: s, msIdle: t1 - t0, msSeq: Q ? Q.ms : 0,
