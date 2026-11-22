@@ -13510,12 +13510,23 @@ function wsndListenRpms(q){ const idle=Math.max(500,Math.round((val('s-idle')>0?
 // (round 2) the blip's runs: the idle with no load, full throttle at three speeds up to the top, the fuel cut at two
 function wsndBlipPlan(q){ const idle=wsndListenRpms(q)[0], red=val('s-red')>idle+1500?val('s-red'):(q&&q.tune>0?1.2*q.tune:6500), top=Math.max(idle+1500,Math.round(0.45*red/100)*100);
   return {idle,top,wot:[...new Set([0.35,0.7,1].map(f=>Math.round((idle+(top-idle)*f)/100)*100))],motor:[...new Set([0.5,1].map(f=>Math.round((idle+(top-idle)*f)/100)*100))]}; }
+// (2026-11-22) the sequence run a Hear my exhaust job asks for (null with the switch off): its cycles, seed and inertia, and
+// the design's key; a design already run the same way is taken from SND_Q.cache, not run again
+// the caption of the sequence run on the page now (Hear my exhaust's idle run), or what switching it on does
+function wsndSeqCapNow(){ if(SND_Q.on==='off') return '<p class="cap" id="wsnd-seq-cap">Uneven combustion is off: idle plays one averaged cycle with the measured firing-to-firing scaling, as before.</p>';
+  const S=WSND.sets&&WSND.sets[0], w=S&&S.runs&&S.runs.find(x=>x.seq); if(w) return sndSeqCaption(w.seq);
+  const e=S&&S.runs&&S.runs.find(x=>x.seqErr); return '<p class="cap" id="wsnd-seq-cap">'+(e?'The cycle-by-cycle idle run did not finish ('+esc(e.seqErr)+'); idle plays the averaged cycle. ':'')+'“Hear my exhaust” also simulates '+SND_Q.n+' idle cycles one after another, each cylinder burning as the gas left in it lets it, so the idle’s unevenness comes from your cam and exhaust; it then shows how rough the idle is and why.</p>'; }
+// a rough run time for the caption: about 1.7 s a cycle per two cylinders on the 20 mm grid (measured, tools/sound/irregular)
+function wsndSeqMin(q,n){ const c=q&&q.cyl?q.cyl:4, t=(n+SND_SEQ.xf+9)*0.85*c*(WSND.dx===0.01?2.5:1); return t<90?Math.round(t/10)*10+' s':Math.round(t/60)+' min'; }
+function wsndSeqWant(q,parts,rpm){ if(SND_Q.on==='off') return null;
+  const J=SND_B.J>0?+SND_B.J:sndJDefault(); let key=null; try{ key=JSON.stringify([wsndSpec(q,parts).spec,rpm,SND_Q.n,SND_Q.seed,J,WSND.dx||0.02,SND_SEQ,typeof WAM_MIC!=='undefined'?WAM_MIC:null]); }catch(e){}
+  const C=key&&SND_Q.cache.get(key); return {rpm,n:SND_Q.n,seed:SND_Q.seed,J,key,cached:C?C.Q:null,cachedBuilt:C?C.B:null}; }
 function wsndListen(){
   const q=SIM.inp; if(!q){ wsndJob([],()=>{}); return; }
   const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true};
   if(WSND.listenHow!=='show'){ const pl=wsndBlipPlan(q), nc=(()=>{ try{ const S=wsndSpec(q,parts); return S.spec.opt&&S.spec.opt.phases?S.spec.opt.phases.length:1; }catch(e){ return 1; } })();
     try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
-    wsndJob([{key:'idle',label:'Your exhaust',parts,notIn:A.notIn,rpms:[pl.idle],load:'none',mode:'idle'},{key:'wot',label:'Your exhaust, full throttle',parts,rpms:pl.wot,load:'wot',mode:'wot'},
+    wsndJob([{key:'idle',label:'Your exhaust',parts,notIn:A.notIn,rpms:[pl.idle],load:'none',mode:'idle',seq:wsndSeqWant(q,parts,pl.idle)},{key:'wot',label:'Your exhaust, full throttle',parts,rpms:pl.wot,load:'wot',mode:'wot'},
       {key:'motor',label:'Your exhaust, fuel cut',parts,rpms:pl.motor,load:'motor',mode:'motor',dead:Array.from({length:nc},(_,i)=>i)}].concat(SND_L.blip3?[{key:'part',label:'Your exhaust, part throttle',parts,rpms:pl.wot,load:'fixed',pFix:SND_B.pMid*101325,mode:'part'}]:[]),sets=>{
       const runs=[].concat(...sets.map(s=>s.runs)), S={key:'full',label:'Your exhaust',what:sets[0].what.replace(/; no load$/,'')+'; idle with no load, full throttle at '+pl.wot.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM, fuel cut at '+pl.motor.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM',rpms:[...new Set(runs.map(r=>r.rpm))].sort((a,b)=>a-b),load:'blip',runs,notIn:A.notIn,sys:A};
       WSND.sets=[S]; WSND.A=0; WSND.B=null; const n=wsndSetRuns([S]); WSND.play.how='blip'; WSND.play.rpm=pl.idle;
@@ -13524,7 +13535,7 @@ function wsndListen(){
       if(!bad){ ENG.via=true; wsndPlay('playA'); } },{rpms:[pl.idle],load:'none'});
     return; }
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
-  wsndJob([{key:'full',label:'Your exhaust',parts,notIn:A.notIn}],sets=>{ sets.forEach(s=>{ s.notIn=A.notIn; s.sys=A; }); WSND.sets=sets; WSND.A=0; WSND.B=null; const n=wsndSetRuns(sets);
+  wsndJob([{key:'full',label:'Your exhaust',parts,notIn:A.notIn,seq:wsndSeqWant(q,parts,wsndListenRpms(q)[0])}],sets=>{ sets.forEach(s=>{ s.notIn=A.notIn; s.sys=A; }); WSND.sets=sets; WSND.A=0; WSND.B=null; const n=wsndSetRuns(sets);
     WSND.play.how=n>1?'show':'hold'; WSND.play.rpm=sets[0].runs.filter(x=>!x.err).map(x=>x.rpm)[0]||WSND.play.rpm;
     WSND.msg={t:n?'Done: '+n+' speed'+(n>1?'s':'')+' with no load. Playing idle, a rev to '+sets[0].rpms[sets[0].rpms.length-1].toLocaleString('en-US')+' RPM and back to idle.':'The simulation did not finish a speed.',bad:!n}; renderActive();
     if(n){ ENG.via=true; wsndPlay('playA'); } },{rpms:wsndListenRpms(q),load:'none'});
@@ -13684,32 +13695,115 @@ function wsndSeqRun(WS,eng,o,post){
   // bypass area A = A0 + Kp (ws - w) + Ki int (ws - w) dt; |L(j wc)| = 1 for L = Kp (1 + wc / 4 s) gA / (1 + tau s) KT / (J s)
   const Kp=KT>0&&gA>0?J*wc*Math.sqrt(1+wc*wc*tau*tau)/(gA*KT*Math.sqrt(1+1/16)):0, Ki=Kp*wc/4;
   e.cyc=cyc; e.cycM=M;
-  let st=o.state, r=o.rpm, p=o.pIn, I=0, A=A0, w=ws; const G0=Math.ceil(st.th/720)*720, raw={g:[],t:[],outs:null}, cyl=[], per=[]; let tT=0;
+  let st=clone(o.state,new Map()), r=o.rpm, p=o.pIn, I=0, A=A0, w=ws;   // a copy: the job's next speed starts from the idle's own state, as without the sequence const G0=Math.ceil(st.th/720)*720, raw={g:[],t:[],outs:null}, cyl=[], per=[]; let tT=0;
   for(let c=0;c<ncyc+1;c++){
     const th0=st.th, y=WS.runSpeed(eng,{rpm:r,cycles:1,dx,state:st,record:true,recordCycles:1,pIn:p,cycAt:c===0?0:undefined});
-    if(!(isFinite(y.state.th)&&y.rec&&y.rec.angle.length)) break;
+    if(!(isFinite(y.state.th)&&y.rec&&y.rec.angle.length)){ if(post) post({type:'seqprog',c:ncyc+1,n:ncyc}); break; }
     st=y.state; const R=y.rec; if(!raw.outs) raw.outs=R.outs.map(()=>({mdot:[],u:[],T:[],rho:[]}));
     for(let i=0;i<R.angle.length;i++){ raw.g.push(th0+R.angle[i]); raw.t.push(tT+R.time[i]); R.outs.forEach((q,j)=>{ const O=raw.outs[j]; O.mdot.push(q.mdot[i]); O.u.push(q.u[i]); O.T.push(q.T[i]); O.rho.push(q.rho[i]); }); }
     tT+=R.time.length?R.time[R.time.length-1]+(R.time.length>1?R.time[1]-R.time[0]:0):120/r;
-    const h=y.history[0], pc=h.perCyl||[]; pc.forEach((z,k)=>{ if(z.seq) cyl.push({k,i:z.seq.i,imep:z.imep,pEvo:z.pEvo,tEvo:z.tEvo,xb:z.seq.xb,p:z.seq.p,cov:z.seq.cov,ce:z.seq.ce,q:z.seq.q,dur:z.seq.dur,ign:z.seq.ign,m:z.seq.m,xEx:z.xEx}); });
+    const h=y.history[0], pc=h.perCyl||[]; pc.forEach((z,k)=>{ if(z.seq) cyl.push({k,i:z.seq.i,imep:z.imep,pEvo:z.pEvo,tEvo:z.tEvo,ovp:z.overlapPort,xb:z.seq.xb,p:z.seq.p,cov:z.seq.cov,ce:z.seq.ce,q:z.seq.q,dur:z.seq.dur,ign:z.seq.ign,m:z.seq.m,xEx:z.xEx}); });
     // the crank: the cycle's net indicated work less friction into the rotating inertia
     const W=pc.reduce((a,z)=>a+z.imep*Vd,0)-fmep(r)*Vd*N; w=Math.sqrt(Math.max(0.25*w*w,w*w+2*W/J));
     // the manifold over the cycle (its air as the cycle took it, in proportion to the pressure) and the controller
     const dt=120/r, m1=h.ve*rhoRef*Vd*N*r/120, pCall=p, nsub=20;
     for(let k=0;k<nsub;k++){ I+=(ws-w)*dt/nsub; A=Math.min(4*A0,Math.max(0.2*A0,A0+Kp*(ws-w)+Ki*I));
       p+=Rg*Q.Tm/Vm*(A*flowA(p)-m1*p/pCall)*dt/nsub; p=Math.max(0.1*PA,Math.min(0.95*PA,p)); }
-    per.push({c,rpm:r,p,A:A/A0,W,imep:mean(pc.map(z=>z.imep))});
+    per.push({c,g0:th0,rpm:r,pIn:pCall,p,A:A/A0,W,imep:mean(pc.map(z=>z.imep))});
     r=w*30/Math.PI;
     if(post) post({type:'seqprog',c:c+1,n:ncyc}); }
   delete e.cyc; delete e.cycM;
-  return {n:o.n,xf:Q.xf,G0,raw,cyl,per,sens:{sD,sI,lam,dIdp,imep0:B.imep},ctl:{Kp,Ki,A0,tau,gA,KT,wc,pm:pmAt(wc),Td,J},fuel:off,M,ms:Date.now()-t0,rpm0:o.rpm,p0:o.pIn,state:null};
+  return {n:o.n,seed:o.seed,xf:Q.xf,G0,raw,cyl,per,sens:{sD,sI,lam,dIdp,imep0:B.imep},ctl:{Kp,Ki,A0,tau,gA,KT,wc,pm:pmAt(wc),Td,J},fuel:off,M,ms:Date.now()-t0,rpm0:o.rpm,p0:o.pIn,state:null};
 }
+// (2026-11-22) the sequence run as played: the tip's outflow of every simulated cycle on one crank grid (SND_SEQ.NF points a
+// cycle), the exits joined as wsndEntry joins them, looped over n cycles with the last xf cycles cross-faded into the xf
+// cycles simulated before the loop's first (so the loop's end runs on into its start), the speed of every cycle, and the
+// sequence's own mean cycle as a run of its own (where its firings sit, its band limit, its jet and flow noise)
+function sndSeqBuild(Q,q,S,w){
+  const raw=Q.raw, NF=SND_SEQ.NF, G0=Q.G0, gA=raw.g, M=gA.length, L=Q.xf; if(!M) throw new Error('the sequence run recorded nothing');
+  const nT=Math.min(Q.n+L,Math.floor((gA[M-1]-G0)/720)), n=nT-L; if(n<4) throw new Error('the sequence run stopped after '+nT+' cycles');
+  const grid=(arr,np)=>{ const out=new Float64Array(nT*np); let j=0; for(let i=0;i<nT*np;i++){ const g=G0+i*720/np; while(j<M-2&&gA[j+1]<=g) j++; const d=gA[j+1]-gA[j]; out[i]=d>0?arr[j]+(g-gA[j])/d*(arr[j+1]-arr[j]):arr[j]; } return out; };
+  // the sequence's mean cycle: a recording of its cycles in the frame of the grid, through wsndEntry as any run
+  let a0=0; while(a0<M&&gA[a0]<G0) a0++; let a1=a0; while(a1<M&&gA[a1]<G0+nT*720) a1++;
+  const sl=A=>Array.prototype.slice.call(A,a0,a1), fake={angle:sl(gA).map(g=>(g-G0)%720),time:sl(raw.t),outs:raw.outs.map(o=>({mdot:sl(o.mdot),u:sl(o.u),T:sl(o.T),rho:sl(o.rho)}))};
+  const vd1=(w.vd||5e-3)/(S.nIn||1), E=wsndEntry({rec:fake,rpm:w.rpm,ve:w.ve,imep:Q.sens.imep0,Vd:vd1,pIn:Q.p0,mode:w.mode||null},q,S,S.label);
+  const Av=wsndAvg(fake,0), pk=sndPackAt(S.pack,Av.outs[0]);
+  // the exits joined at the listener (as wsndEntry: the second exit's distance and delay)
+  const Mc=WAM_MIC, r1=Mc.r, r2=Mc.layout==='side'?Math.hypot(Mc.r,0)+Mc.sep:Mc.r, outs=raw.outs.map(o=>grid(o.mdot,NF)), y=Float64Array.from(outs[0]);
+  outs.slice(1).forEach(o=>{ const sh=(r2-r1)/343*6*w.rpm/720*NF, g=r1/r2, Nn=y.length; for(let i=0;i<Nn;i++){ const x=Math.min(Nn-1,Math.max(0,i-sh)), k=Math.floor(x), u=x-k; y[i]+=g*(o[k]*(1-u)+o[Math.min(Nn-1,k+1)]*u); } });
+  const U=grid(raw.outs[0].u,360), T=grid(raw.outs[0].T,360);
+  // each grid cycle's speed: the simulated cycle (the solver's call) holding its middle
+  const rpmC=Array.from({length:nT},(_,i)=>{ const g=G0+720*(i+0.5); let r=Q.per.length?Q.per[0].rpm:w.rpm; Q.per.forEach(p=>{ if(p.g0<=g) r=p.rpm; }); return r; });
+  // the loop: cycles L .. nT-1, the last L of them faded into cycles 0 .. L-1
+  const loop=(A,np)=>{ const o=new Float32Array(n*np); for(let j=0;j<n;j++) for(let i=0;i<np;i++){ const src=(j+L)*np+i; let v=A[src]; if(j>=n-L){ const wt=((j-(n-L))*np+i)/(L*np); v=(1-wt)*v+wt*A[(j+L-n)*np+i]; } o[j*np+i]=v; } return o; };
+  const rpm=Float64Array.from({length:n},(_,j)=>{ let v=rpmC[j+L]; if(j>=n-L){ const wt=(j-(n-L)+0.5)/L; v=(1-wt)*v+wt*rpmC[j+L-n]; } return v; });
+  return {n,NF,xf:L,y:loop(y,NF),U:loop(U,360),T:loop(T,360),rpm,E,pk,stats:sndSeqStats(Q,w),ms:Q.ms,seed:Q.seed,cycles:Q.n};
+}
+// the run's own statistics for the caption and the tests (the cross-fade's cycles left out)
+function sndSeqStats(Q,w){ const c=Q.cyl.filter(z=>z.i>=Q.xf); if(!c.length) return null; const mean=a=>a.reduce((p,q)=>p+q,0)/a.length, sd=a=>{ const m=mean(a); return Math.sqrt(mean(a.map(x=>(x-m)*(x-m)))); };
+  const im=c.map(z=>z.imep), mi=mean(im), weak=c.filter(z=>z.ce<0.7).length, part=c.filter(z=>z.ce<0.999).length, mis=c.filter(z=>z.ce<0.05).length;
+  const byK={}; c.forEach(z=>{ (byK[z.k]=byK[z.k]||[]).push(z); }); const acf=(v,k)=>{ const m=mean(v), d=v.map(x=>x-m), s2=d.reduce((a,b)=>a+b*b,0)||1; let s=0; for(let i=0;i+k<d.length;i++) s+=d[i]*d[i+k]; return s/s2; };
+  const lag=k=>{ const v=Object.values(byK).map(a=>acf(a.sort((p,q)=>p.i-q.i).map(z=>z.imep),k)); return mean(v); };
+  const rp=Q.per.slice(Q.xf).map(p=>p.rpm), pi=Q.per.slice(Q.xf).map(p=>p.pIn);
+  return {n:c.length,xb:mean(c.map(z=>z.xb)),covPred:mean(c.map(z=>z.cov)),pPred:mean(c.map(z=>z.p)),cov:Math.abs(mi)>0?sd(im)/Math.abs(mi):0,weak:weak/c.length,partial:part/c.length,misfire:mis/c.length,
+    weakImep:im.filter(x=>x<0.7*mi).length/c.length,lag1:lag(1),lag2:lag(2),rpmSd:sd(rp)/mean(rp),pSd:sd(pi)/mean(pi),ovp:mean(c.map(z=>z.ovp||0)),pIn:Q.p0,sens:Q.sens,ctl:Q.ctl,fuel:Q.fuel}; }
+function sndSeqKeep(key,Q,B){ const C=SND_Q.cache; C.set(key,{Q:Object.assign({},Q,{raw:null}),B}); while(C.size>4) C.delete(C.keys().next().value); }
+// the loop made ready to play: resampled to a power of two, the packing's loss and the band limit applied, its slope
+function sndSeqPrep(B,dx,L){ if(B._prep) return B._prep;
+  const n=B.n, src=B.y, Ns=src.length; let Mt=1; while(Mt<Ns) Mt<<=1;
+  const re=new Float64Array(Mt), im=new Float64Array(Mt); let mu=0; for(let i=0;i<Ns;i++) mu+=src[i]/Ns;
+  for(let i=0;i<Mt;i++){ const x=i*Ns/Mt, k=Math.floor(x), u=x-k; re[i]=src[k]*(1-u)+src[(k+1)%Ns]*u-mu; }
+  fftIP(re,im,false);
+  const R=sndPrep(B.E,dx,{fine:true,flow:L&&L.flow}), rbar=B.rpm.reduce((a,b)=>a+b,0)/n, h=rbar/120/n, K=Math.max(1,Math.min(Mt/2-1,Math.floor(R.lim.f/h)));
+  const ab=B.pk?calcAbsorb(B.pk):null, ab0=B.pk?calcAbsorb(Object.assign({},B.pk,{rho:0})):null, pkOk=ab&&ab0&&!ab.err&&!ab0.err;
+  const dr=new Float64Array(Mt), di=new Float64Array(Mt); re[0]=0; im[0]=0;
+  for(let k=1;k<Mt/2;k++){ const keep=k<=K, g=keep?(pkOk?Math.pow(10,-sndPackDb(ab,ab0,k*h)/20):1):0;
+    re[k]*=g; im[k]*=g; re[Mt-k]*=g; im[Mt-k]*=g; const w=2*Math.PI*k;
+    dr[k]=-w*im[k]; di[k]=w*re[k]; dr[Mt-k]=w*im[Mt-k]; di[Mt-k]=-w*re[Mt-k]; }
+  re[Mt/2]=0; im[Mt/2]=0; fftIP(re,im,true); fftIP(dr,di,true);
+  const J=B.E.jet||null; let env=null, wm=0, U8=0;
+  if(J&&J.d>0){ const wj=Float64Array.from(B.U,(u,i)=>jetPower(u,B.T[i],J.d)); wm=wj.reduce((a,b)=>a+b,0)/wj.length; env=Float32Array.from(wj,v=>Math.sqrt(v/(wm||1e-30))); U8=Math.pow(B.U.reduce((a,u)=>a+Math.pow(Math.abs(u),8),0)/B.U.length,1/8); }
+  return B._prep={Mt,D:Float32Array.from(re),dD:Float32Array.from(dr),R,K,fLim:R.lim.f,rbar,env,wm,U8,d:J?J.d:0};
+}
+// n samples of the loop at its own simulated speed from cycle th0: the tip's d(mdot)/dt, its jet noise, the cycle phase
+// (global frame) and the cycle count for the flow noise and the engine layer
+function sndSeqSynth(B,n,sr,o){ o=o||{}; const Z=sndSeqPrep(B,o.dx||WSND.dx,o.L), nc=B.n, Mt=Z.Mt, dD=Z.dD, x=new Float32Array(n), ph=new Float32Array(n), th=new Float64Array(n), rp=new Float32Array(n), env=Z.env?new Float32Array(n):null;
+  let t=o.th0||0;
+  for(let i=0;i<n;i++){ const pos=((t%nc)+nc)%nc, rq=pos-0.5, i0=Math.floor(rq), u=rq-i0, r=B.rpm[((i0%nc)+nc)%nc]*(1-u)+B.rpm[(((i0+1)%nc)+nc)%nc]*u, hz=r/120;
+    const xi=pos/nc*Mt, j=Math.floor(xi), f=xi-j, j0=(j-1+Mt)%Mt, j1=j%Mt, j2=(j+1)%Mt, j3=(j+2)%Mt, p0=dD[j0], p1=dD[j1], p2=dD[j2], p3=dD[j3];
+    x[i]=hz/nc*(p1+0.5*f*(p2-p0+f*(2*p0-5*p1+4*p2-p3+f*(3*(p1-p2)+p3-p0))));
+    if(env){ const e=pos*360, k=Math.floor(e), v=e-k; env[i]=env===null?0:Z.env[k%Z.env.length]*(1-v)+Z.env[(k+1)%Z.env.length]*v; }
+    ph[i]=pos-Math.floor(pos); th[i]=t; rp[i]=r; t+=hz/sr; }
+  let jet=null, fp=null; if(env&&o.jet!==false){ fp=JET_ST*Z.U8/Z.d; const nz=jetNoise(n,sr,fp,(o.seed||12345)+101); let e2=0; for(let i=0;i<n;i++) e2+=env[i]*env[i]; const ek=1/Math.sqrt(e2/n||1);
+    jet=new Float32Array(n); for(let i=0;i<n;i++) jet[i]=nz[i]*env[i]*ek*Math.sqrt(4*Math.PI*1.2*343*Z.wm); }
+  let FL=null; if(o.L&&o.L.flow&&Z.R.flow) FL=sndFlowOut([Z.R],n,sr,ph,()=>[[0,1]],(o.seed||12345)+211);
+  return {x,jet,FL,ph,th,rpm:rp,end:t,info:{fLim:Math.round(Z.fLim),kmax:Z.K,fp}};
+}
+// does a play use the sequence: the switch, the play's own flag (Hear my exhaust: P.seq), and a run that has one
+function sndSeqInfo(B,q,segs){ const s=B.stats||{}; return {cycles:B.cycles,loop:B.n,seed:B.seed,segs,fLim:q.info.fLim,kmax:q.info.kmax,xb:s.xb,cov:s.cov,covPred:s.covPred,weak:s.weak,partial:s.partial,misfire:s.misfire,lag1:s.lag1,lag2:s.lag2,rpmSd:s.rpmSd,ms:B.ms}; }
+function sndSeqOn(P){ return SND_Q.on==='on'||(SND_Q.on==='auto'&&!!(P&&P.seq)); }
+function sndSeqRun(ok){ const I=ok.filter(w=>w.seq&&!(w.mode==='wot'||w.mode==='part'||w.mode==='motor')); return I.length?I[0]:null; }
+// mix the sequence into a source signal over [t0, t1) s with 0.1 s raised-cosine edges (inside the span)
+function sndSeqSplice(src,sq,sr,t0,t1){ const a=Math.max(0,Math.round(t0*sr)), b=Math.min(src.length,Math.round(t1*sr)), e=Math.round(0.1*sr);
+  for(let i=a;i<b;i++){ const k=i-a, w=Math.min(1,(i-a)/e+(a===0?1:0),(b-i)/e+(b===src.length?1:0)), ww=0.5-0.5*Math.cos(Math.PI*Math.max(0,Math.min(1,w))); src[i]=src[i]*(1-ww)+sq[k]*ww; } }
+function sndSeqSrc(S){ const n=S.x.length, y=Float32Array.from(S.x); if(S.jet) for(let i=0;i<n;i++) y[i]+=S.jet[i]; if(S.FL) for(let i=0;i<n;i++) y[i]+=S.FL.y[i]; return y; }
+// the caption: the run's idle roughness in plain words, the numbers on demand
+function sndSeqCaption(B){ if(!B||!B.stats) return ''; const s=B.stats, one=s.weak>0?Math.max(2,Math.round(1/s.weak)):0, pct=v=>(100*v).toFixed(v<0.1?1:0);
+  const ovk=s.ovp>0?Math.round(s.ovp/1000):null, mk=Math.round(s.pIn/1000);
+  const gas=s.xb>=SND_SEQ.xlim?'over':'under';
+  return '<p class="cap" id="wsnd-seq-cap"><b>Idle roughness predicted for this cam and exhaust</b>: residual gas '+pct(s.xb)+' %, '+(one?'about 1 firing in '+one+' weak':'no weak firings in '+s.n)+'; cycle-to-cycle spread '+pct(s.cov)+' % (of the work of each firing), the idle speed hunting '+(100*s.rpmSd).toFixed(1)+' %. '+
+    'It comes from the simulation itself: each firing burns as the burned gas left in its cylinder lets it ('+gas+' the 27 % at which published engines reach a 10 % spread), and a weak firing’s unburned charge makes the next one stronger. '+
+    '<b>Smoother</b>: less valve overlap (a milder cam or one with a wider lobe separation), or an exhaust whose pressure at the port during the overlap is lower (here '+(ovk!=null?ovk+' kPa against the intake’s '+mk+' kPa':'not known')+'): less burned gas is pushed back. <b>Rougher</b>: more overlap, a tighter lobe separation, or a wave arriving at the port during the overlap.'+
+    '<details><summary>The numbers</summary>'+s.n+' firings simulated ('+B.cycles+' cycles, seed '+B.seed+', '+(B.ms/1000).toFixed(0)+' s); burned-gas share at intake closing '+pct(s.xb)+' %; predicted spread of IMEP '+pct(s.covPred)+' % (Brown 2009, Scarcelli 2016), weak-cycle share drawn '+pct(s.partial)+' % (misfires '+pct(s.misfire)+' %), firings under 70 % of the mean work '+pct(s.weakImep)+' %; '+
+    'each cylinder’s next cycle correlates '+s.lag1.toFixed(2)+' (one cycle on) and '+s.lag2.toFixed(2)+' (two on); manifold pressure hunting '+(100*s.pSd).toFixed(1)+' %; idle-air loop crossover '+s.ctl.wc.toFixed(2)+' rad/s; the IMEP’s response to the burn: '+s.sens.sD.toFixed(2)+' per unit of duration, '+s.sens.lam.toFixed(2)+' per unit of charge left unburned.</details></p>'; }
 function wsndWorkerSrc(){
   return 'const WS=('+wsFactory.toString()+')();\n'+
     'const wsndSpeedRun='+wsndSpeedRun.toString()+';\n'+
+    'const SND_SEQ='+JSON.stringify(SND_SEQ)+';\nconst wsndSeqRun='+wsndSeqRun.toString()+';\n'+
     'self.onmessage=function(ev){var j=ev.data,ref=null; j.variants.forEach(function(v,vi){var s=v.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null,jj=Object.assign({},j,{load:v.load||j.load,pFix:v.pFix||j.pFix});\n'+
     ' (v.rpms||j.rpms).forEach(function(rpm,i){jj.pRef=ref; var o=wsndSpeedRun(WS,eng,rpm,jj,st),y=o.y; st=y.state; if(jj.load==="none"&&!ref) ref={rpm:rpm,p:o.pIn};\n'+
-    '  self.postMessage({type:"speed",v:vi,i:i,rpm:rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:v.mode||null});});});\n'+
+    '  self.postMessage({type:"speed",v:vi,i:i,rpm:rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:v.mode||null});\n'+
+    '  if(v.seq&&rpm===v.seq.rpm&&Math.max(0,Math.min(1,(1-o.pIn/101325)/0.8))*Math.max(0,Math.min(1,(2500-rpm)/1500))>=0.5){ var Q=wsndSeqRun(WS,eng,{state:y.state,pIn:o.pIn,rpm:rpm,n:v.seq.n,seed:v.seq.seed,dx:jj.dx,J:v.seq.J,M:SND_SEQ},function(m){ m.v=vi; self.postMessage(m); }); self.postMessage({type:"seq",v:vi,rpm:rpm,seq:Q}); }});});\n'+
     ' self.postMessage({type:"done"});};';
 }
 // The solver's open end varies from cycle to cycle (10-20 % RMS between cycles, at either grid size, without settling
@@ -13786,22 +13880,29 @@ function wsndJob(variants,done,o){ o=o||{};
   const Ss=variants.map(v=>{ const S=Object.assign({},v,wsndSpec(q,v.parts)); if(v.dead&&v.dead.length) S.spec.e=Object.assign({},S.spec.e,{dead:v.dead.slice()}); return S; });
   const ran={variants:variants.map(v=>({key:v.key,label:v.label,parts:v.parts,dead:v.dead})),load:(o.load||WSND.load)==='none'?'none':'wot',fixed:!!o.rpms}; ran.sig=wsndSig(ran,q,rpms);
   WSND.notes=[...new Set([].concat(...Ss.map(S=>S.notes)))]; WSND.busy=true; const tok=WSND.tok=(WSND.tok||0)+1;
-  const got=Ss.map(()=>[]), total=Ss.reduce((a,S)=>a+(S.rpms||rpms).length,0); let n=0;
+  const got=Ss.map(()=>[]), seqGot=Ss.map(()=>null), seqN=Ss.map(S=>S.seq&&!S.seq.cached?S.seq.n+SND_SEQ.xf+3:0), seqAt=Ss.map(()=>0), total=Ss.reduce((a,S,k)=>a+(S.rpms||rpms).length+seqN[k],0); let n=0;   // (2026-11-22) the sequence run's cycles count in the progress
   progEnd('wsnd'); progSet('wsnd',0,total,'',{name:Ss.some(S=>S.dead&&S.dead.length)?'Hear a misfire':Ss[0]&&Ss[0].key==='open'?'Hear each part':'Estimate the sound'});
   const finish=()=>{ WSND.busy=false; progEnd('wsnd','done');
     const sets=Ss.map((S,k)=>({key:S.key,label:S.label,what:wsndHeaderWhat(q)+'; '+S.what+((S.load||job.load)==='none'?'; no load':S.load==='motor'?'; fuel cut, closed throttle':''),rpms:S.rpms||rpms,load:S.load||job.load,mode:S.mode||null,runs:got[k].map(m=>{ try{ return wsndEntry(m,q,S,S.label); }catch(e){ return {name:S.label+' '+m.rpm,rpm:m.rpm,err:e.message,src:'wave'}; } })}));
+    // (2026-11-22) the sequence run onto its idle run (sndSeqBuild); kept for this design (SND_Q.cache)
+    sets.forEach((st,k)=>{ const Q=seqGot[k]||(Ss[k].seq&&Ss[k].seq.cached)||null; if(!Q) return; const w=st.runs.find(x=>!x.err&&x.rpm===Q.rpm0); if(!w) return;
+      try{ w.seq=Ss[k].seq.cached&&!seqGot[k]?Ss[k].seq.cachedBuilt:sndSeqBuild(Q,q,Ss[k],w); if(seqGot[k]&&Ss[k].seq.key) sndSeqKeep(Ss[k].seq.key,Q,w.seq); }catch(e){ w.seqErr=e.message; } });
     WSND.ran=ran; done(sets); };
-  const job={variants:Ss.map(S=>({spec:S.spec,rpms:S.rpms||null,load:S.load||null,mode:S.mode||null,pFix:S.pFix||null})),rpms,dx:WSND.dx||0.02,load:(o.load||WSND.load)==='none'?'none':'wot',pFix:o.pFix||null};
+  const job={variants:Ss.map(S=>({spec:S.spec,rpms:S.rpms||null,load:S.load||null,mode:S.mode||null,pFix:S.pFix||null,seq:S.seq&&!S.seq.cached?{rpm:S.seq.rpm,n:S.seq.n,seed:S.seq.seed,J:S.seq.J}:null})),rpms,dx:WSND.dx||0.02,load:(o.load||WSND.load)==='none'?'none':'wot',pFix:o.pFix||null};
   say('Simulating '+total+' run'+(total>1?'s':'')+(job.load==='none'?' with no load (a free-rev hold)':' at full throttle')+(Ss.length>1?' ('+Ss.length+' designs × '+rpms.length+' speeds)':'')+'…');
-  const prog=d=>{ if(tok!==WSND.tok) return; got[d.v].push(d); n++; WSND.msg={t:'Simulated '+n+' of '+total+'…'}; const el=$('wsnd-msg'); if(el){ el.textContent=WSND.msg.t; runPct(el); } progSet('wsnd',n,total,Ss.length>1?'design '+(d.v+1)+' of '+Ss.length+', '+Ss[d.v].label:''); };
+  const prog=d=>{ if(tok!==WSND.tok) return;
+    if(d.type==='seqprog'||d.type==='seq'){ if(d.type==='seq') seqGot[d.v]=d.seq; else { const add=Math.max(0,Math.min(seqN[d.v],d.c+1)-seqAt[d.v]); seqAt[d.v]+=add; n+=add; }
+      WSND.msg={t:'Simulating uneven combustion cycle by cycle at idle: '+seqAt[d.v]+' of '+seqN[d.v]+' steps…'}; const el=$('wsnd-msg'); if(el){ el.textContent=WSND.msg.t; runPct(el); } progSet('wsnd',n,total,'uneven combustion, cycle '+seqAt[d.v]+' of '+seqN[d.v]); return; }
+    got[d.v].push(d); n++; WSND.msg={t:'Simulated '+n+' of '+total+'…'}; const el=$('wsnd-msg'); if(el){ el.textContent=WSND.msg.t; runPct(el); } progSet('wsnd',n,total,Ss.length>1?'design '+(d.v+1)+' of '+Ss.length+', '+Ss[d.v].label:''); };
   let w=null; try{ w=new Worker(URL.createObjectURL(new Blob([wsndWorkerSrc()],{type:'text/javascript'}))); }catch(e){ w=null; }
-  if(w){ WSND.worker=w; w.onmessage=ev=>{ if(tok!==WSND.tok) return; const d=ev.data; if(d.type==='speed') prog(d); else if(d.type==='done'){ w.terminate(); WSND.worker=null; finish(); } };
+  if(w){ WSND.worker=w; w.onmessage=ev=>{ if(tok!==WSND.tok) return; const d=ev.data; if(d.type==='speed'||d.type==='seqprog'||d.type==='seq') prog(d); else if(d.type==='done'){ w.terminate(); WSND.worker=null; finish(); } };
     w.onerror=e=>{ w.terminate(); WSND.worker=null; WSND.busy=false; progEnd('wsnd','err',e.message||'worker error'); say('The simulation stopped: '+(e.message||'worker error')+'. Press Estimate the sound to try again; if it stops again, reload the page (F5).',true); }; w.postMessage(job); return; }
   // no background worker allowed: the same on the page, one run at a time
   let vi=0, i=0, eng=null, st=null, ref=null;
   const step=()=>{ if(tok!==WSND.tok) return; if(vi>=Ss.length){ finish(); return; } if(!eng){ const s=Ss[vi].spec; eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt); st=null; }
     const V=job.variants[vi], rr=V.rpms||rpms, jj=Object.assign({},job,{load:V.load||job.load,pFix:V.pFix||job.pFix,pRef:ref}), rpm=rr[i], o=wsndSpeedRun(WS,eng,rpm,jj,st), y=o.y; st=y.state; if(jj.load==='none'&&!ref) ref={rpm,p:o.pIn};
     prog({v:vi,i,rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:V.mode||null});
+    if(V.seq&&rpm===V.seq.rpm&&sndIdleW(o.pIn/101325,rpm)>=0.5){ const Q=wsndSeqRun(WS,eng,{state:y.state,pIn:o.pIn,rpm,n:V.seq.n,seed:V.seq.seed,dx:jj.dx,J:V.seq.J,M:SND_SEQ},m=>{ m.v=vi; m.type='seqprog'; prog(m); }); prog({type:'seq',v:vi,seq:Q}); }
     i++; if(i>=rr.length){ i=0; vi++; eng=null; } setTimeout(step,0); };
   setTimeout(step,0);
 }
@@ -13862,7 +13963,10 @@ function wsndPart(sp){
   if(!q) return h+'<div class="note">Open the 4-Stroke tab and fill it in: the estimate runs its engine and header.</div>';
   const AS=wsndAutoSys(q); WSND.auto=AS; const lr=wsndListenRpms(q);
   h+='<div class="actions"><button type="button" class="btn primary" data-wsnd="listen"'+(WSND.busy?' disabled':'')+'>Hear my exhaust</button></div>'+
-    '<div class="grid2 u-w640"><label class="f span2"><span class="lab">System to hear</span><span class="inp"><select id="wsnd-sys"><option value="auto"'+(WSND.sysMode==='open'?'':' selected')+'>'+(AS.W?'The exhaust you set up ('+esc(AS.from)+')':'Nothing is set after the headers: open headers')+'</option><option value="open"'+(WSND.sysMode==='open'?' selected':'')+'>Open headers, no system (a race engine on open pipes)</option></select></span></label></div>'+
+    '<div class="grid2 u-w640"><label class="f span2"><span class="lab">System to hear</span><span class="inp"><select id="wsnd-sys"><option value="auto"'+(WSND.sysMode==='open'?'':' selected')+'>'+(AS.W?'The exhaust you set up ('+esc(AS.from)+')':'Nothing is set after the headers: open headers')+'</option><option value="open"'+(WSND.sysMode==='open'?' selected':'')+'>Open headers, no system (a race engine on open pipes)</option></select></span></label>'+
+      '<label class="f"><span class="lab">Simulate uneven combustion (cycle by cycle)</span><span class="inp"><select id="wsnd-seq"><option value="auto"'+(SND_Q.on==='auto'?' selected':'')+'>On for “Hear my exhaust” at idle, off for A / B</option><option value="on"'+(SND_Q.on==='on'?' selected':'')+'>On for every play that has it</option><option value="off"'+(SND_Q.on==='off'?' selected':'')+'>Off (one averaged cycle, as before)</option></select></span></label>'+
+      '<label class="f"><span class="lab">Idle cycles simulated</span><span class="inp"><select id="wsnd-seqn">'+[20,40,80].map(v=>'<option value="'+v+'"'+(SND_Q.n===v?' selected':'')+'>'+v+(v===40?' (about '+wsndSeqMin(q,v)+')':'')+'</option>').join('')+'</select></span></label></div>'+
+    wsndSeqCapNow()+
     (AS.W&&WSND.sysMode!=='open'?'<div class="actions">'+wsndCmpKinds(q,AS).map(k=>'<button type="button" class="btn" data-wsnd="cmp-'+k[0]+'"'+(WSND.busy?' disabled':'')+'>Compare: '+esc(k[1])+'</button>').join('')+'</div>':'')+
     '<p class="cap">“Hear my exhaust” runs every cylinder with '+(WSND.sysMode!=='open'&&AS.W?'the exhaust from '+esc(AS.from):'open headers')+' at '+lr.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM with no load (a rev in the driveway), which takes a while on a slow computer (the progress shows below), then plays idle, a rev and back to idle. The system is used for the sound only: nothing on the other tabs changes.</p>'+
     (()=>{ const S=engCurrent(); return S?'<p class="cap" id="wsnd-eng-pre">'+(ENG.on==='off'?'The engine and flow noise learned from a recording is switched off (below the play controls).':'It also plays the <b>engine and flow noise learned from a recording</b> ('+esc(S.name)+'), the same under every exhaust design; it is switched and explained below the play controls.')+'</p>':engCaption(null); })();
@@ -14179,15 +14283,24 @@ function wsndRender(runs,how,P){
   const n=Math.round(dur*sr), tr=fl||E?Object.assign({ph:new Float32Array(n),w:[]},E?{G:new Float32Array(n),th:new Float64Array(n)}:{}):null, S=sndSynth(R,Object.assign({sr,n,rpmAt,vary:L.vary,seed:L.seed,band:L.band,jet:P.jet,idle:L.idle,cyc3:L.cyc3,trace:tr},EC4?{eng:EC4}:{}));
   let FL=null; if(tr&&fl){ const blk=Math.max(1,Math.round(0.02*sr)); FL=sndFlowOut(R,n,sr,tr.ph,i=>tr.w[Math.floor(i/blk)]||[],(L.seed||12345)+211); }
   let LY=null; if(E){ const blk=Math.max(1,Math.round(0.02*sr)), ev0=i=>{ const w=tr.w[Math.floor(i/blk)]||[[0,1]], h=w.reduce((a,z)=>z[1]>a[1]?z:a,w[0]); return R[h[0]].ev[0]; };
-    LY=engLayer(E,n,sr,rpmAt,i=>tr.ph[i],ev0,{seed:L.seed,gain:ENG_GEO(d,E.mic.ft*0.3048,E.ahead),th:EC4?tr.th:null}); for(let i=0;i<n;i++) S.x[i]+=LY.y[i]; }
+    LY=engLayer(E,n,sr,rpmAt,i=>tr.ph[i],ev0,{seed:L.seed,gain:ENG_GEO(d,E.mic.ft*0.3048,E.ahead),th:EC4?tr.th:null}); }
+  // (2026-11-22) uneven combustion simulated cycle by cycle: the idle hold played from the sequence run (in place of the
+  // averaged cycle and its firing-to-firing scaling), or the idle before a rev; the engine layer keeps its residual noise
+  const QW=sndSeqOn(P)&&how!=='pass'&&how!=='pullpass'?sndSeqRun(ok):null; let QS=null, qSeg=null, LYq=null;
+  if(QW){ const Wh=ok.find(x=>x.rpm===P.rpm)||ok[0];
+    if(how==='hold'&&Wh===QW){ QS=sndSeqSynth(QW.seq,n,sr,{L,seed:L.seed,jet:P.jet}); qSeg=[0,dur];
+      if(E) LYq=engLayer(E,n,sr,t=>QS.rpm[Math.min(n-1,Math.round(t*sr))],i=>QS.ph[i],()=>sndSeqPrep(QW.seq,WSND.dx,L).R.ev[0],{seed:L.seed,gain:ENG_GEO(d,E.mic.ft*0.3048,E.ahead),th:QS.th}); }
+    else if((how==='show'||how==='rev')&&QW===ok[0]){ const m=Math.round(2.45*sr); QS=sndSeqSynth(QW.seq,m,sr,{L,seed:L.seed,jet:P.jet}); qSeg=[0,2.45]; } }
+  if(LY) for(let i=0;i<n;i++) S.x[i]+=LY.y[i];
   let x;
   if(how==='pass'||how==='pullpass'){ const k=2/(4*Math.PI*dRoad), t=Float32Array.from(S.x,v=>v*k), j=S.jet?Float32Array.from(S.jet,v=>v*k):null; x=recPassby(t,j,sr,P.mph*0.44704,dRoad,S.Ueff||0); }
   else { const s=Float32Array.from(S.x); if(S.jet) for(let i=0;i<n;i++) s[i]+=S.jet[i]; if(FL) for(let i=0;i<n;i++) s[i]+=FL.y[i];
+    if(QS){ const sq=sndSeqSrc(QS), a=Math.round(qSeg[0]*sr); for(let k=0;k<sq.length;k++) sq[k]+=LYq?LYq.y[k]:LY?LY.y[a+k]||0:0; sndSeqSplice(s,sq,sr,qSeg[0],qSeg[1]); }
     x=sndPath(s,sr,d,L.tipFt*0.3048,L.earFt*0.3048,L.path,L.ground).y; }
   // after the rev, the idle hold again (stage notes: no decel modelled): the idle part repeated with a short cross-fade
   if(how==='show'){ const i0=Math.round(0.2*sr), m=Math.round(2.3*sr), cf=Math.round(0.25*sr), out=new Float32Array(x.length+m-cf);
     out.set(x); const st=x.length-cf; for(let i=0;i<m;i++){ const v=x[i0+i], w=i<cf?i/cf:1; out[st+i]=(i<cf?out[st+i]*(1-w):0)+v*w; } x=out; }
-  return {x,sr,info:Object.assign(S.info,{how,dur:x.length/sr,vary:L.vary,band:L.band,path:L.path,fine:L.fine,pos:L.path?L.pos:'table',ft:+(d/0.3048).toFixed(2),ground:L.path?L.ground:'table',idle:L.idle,cyc3:!!L.cyc3,flow:FL?{W:+FL.W.toExponential(3),T:FL.T}:null,shell:L.shell?R.map(q=>q.shell):null,cov:L.vary?R.map(q=>+(100*sndCov(q.pr,q.rpm,L.idle)).toFixed(1)):[0],wander:L.vary?100*(load?SND_WANDER.load:SND_WANDER.hold):0,idleHunt:L.vary&&L.idle&&!load?R.map(q=>+(100*(SND_WANDER.hold+(SND_IDLE.wander-SND_WANDER.hold)*sndIdleW(q.pr,q.rpm))).toFixed(2)):null,ear:L.earFt,tip:L.tipFt},E?{eng:engInfo(E,LY,S,EC4)}:{})};
+  return {x,sr,info:Object.assign(S.info,{how,dur:x.length/sr,vary:L.vary,band:L.band,path:L.path,fine:L.fine,pos:L.path?L.pos:'table',ft:+(d/0.3048).toFixed(2),ground:L.path?L.ground:'table',idle:L.idle,cyc3:!!L.cyc3,flow:FL?{W:+FL.W.toExponential(3),T:FL.T}:null,shell:L.shell?R.map(q=>q.shell):null,seq:QS?sndSeqInfo(QW.seq,QS,[qSeg]):null,cov:L.vary?R.map(q=>+(100*sndCov(q.pr,q.rpm,L.idle)).toFixed(1)):[0],wander:L.vary?100*(load?SND_WANDER.load:SND_WANDER.hold):0,idleHunt:L.vary&&L.idle&&!load?R.map(q=>+(100*(SND_WANDER.hold+(SND_IDLE.wander-SND_WANDER.hold)*sndIdleW(q.pr,q.rpm))).toFixed(2)):null,ear:L.earFt,tip:L.tipFt},E?{eng:engInfo(E,LY,S,EC4)}:{})};
 }
 /* ===== (round 2) a throttle blip, as a sequence of the model's own quasi-steady states =====
    docs/SOUND_REALISM_ROUND2_2026-11-21.md, F. "Hear my exhaust" runs the idle with no load, full throttle at three speeds
@@ -14349,8 +14462,13 @@ function sndBlip3(ok,R0,P,L,d,bo){
   let LY=null; if(E){ const blk=Math.max(1,Math.round(0.02*sr)), ev0=i=>{ const w=tr.w[Math.floor(i/blk)]||[[0,1]], h=w.reduce((a,z)=>z[1]>a[1]?z:a,w[0]); return R0[h[0]].ev[0]; };
     LY=engLayer(E,n,sr,rpmAt,i=>tr.ph[i],ev0,{seed:L.seed,gain:ENG_GEO(d,E.mic.ft*0.3048,E.ahead),th:EC4?tr.th:null}); }
   const out=new Float32Array(n); for(let i=0;i<n;i++) out[i]=S.x[i]+(S.jet?S.jet[i]:0)+(FL?FL.y[i]:0)+(LY?LY.y[i]:0);
+  // (2026-11-22) the idle before the throttle opens and after the speed is back: the sequence run (sndSeqSplice)
+  const QW=sndSeqOn(P)?sndSeqRun(ok):null, qSegs=[]; let QI=null;
+  if(QW&&B.tOpen>0.3){ const segs=[[0,B.tOpen]].concat(B.tEnd!=null&&B.tEnd+0.35<dur?[[B.tEnd+0.05,dur]]:[]);
+    segs.forEach(([t0,t1],j)=>{ const m=Math.round((t1-t0)*sr), q=sndSeqSynth(QW.seq,m,sr,{L,seed:(L.seed||12345)+j,jet:P.jet,th0:j?QW.seq.n/2:0}), sq=sndSeqSrc(q), a=Math.round(t0*sr);
+      for(let k=0;k<m;k++) sq[k]+=LY?LY.y[a+k]||0:0; sndSeqSplice(out,sq,sr,t0,t1); qSegs.push([+t0.toFixed(3),+t1.toFixed(3)]); if(!j) QI=q; }); }
   const x=sndPath(out,sr,d,L.tipFt*0.3048,L.earFt*0.3048,L.path,L.ground).y, f2=v=>v==null?null:+v.toFixed(3);
-  return {x,sr,info:Object.assign(S.info,{how:'blip',dur,vary:L.vary,band:L.band,path:L.path,fine:L.fine,pos:L.path?L.pos:'table',ft:+(d/0.3048).toFixed(2),ground:L.path?L.ground:'table',idle:L.idle,shell:null,blip3:true,cyc3:!!L.cyc3,flow:FL?{W:+FL.W.toExponential(3),T:FL.T}:null,
+  return {x,sr,info:Object.assign(S.info,{how:'blip',dur,vary:L.vary,band:L.band,path:L.path,fine:L.fine,pos:L.path?L.pos:'table',ft:+(d/0.3048).toFixed(2),ground:L.path?L.ground:'table',idle:L.idle,shell:null,blip3:true,cyc3:!!L.cyc3,flow:FL?{W:+FL.W.toExponential(3),T:FL.T}:null,seq:QI?sndSeqInfo(QW.seq,QI,qSegs):null,
     blip:{J:+B.J.toFixed(3),Vm:+(1000*B.Vm).toFixed(2),idle:B.idle,top:B.top,back:B.back,tOpen:f2(B.tOpen),tTop:f2(B.tTop),tRise:f2(B.tRise),t95:f2(B.t95),rPeak:Math.round(B.rPeak),tPeak:f2(B.tPeak),rLift:Math.round(B.rLift),t95peak:f2(B.t95p),tShut:f2(B.tShut),tBack:f2(B.tBack),tEnd:f2(B.tEnd),pIdle:Math.round(B.pI),pMid:Math.round(B.pM),tqTop:+B.tqTop.toFixed(0),tqCut:+B.tqCut.toFixed(0),Ai:+(1e6*B.Ai).toFixed(1),Aw:+(1e6*B.Aw).toFixed(0),track:Array.from({length:Math.ceil(dur/0.05)},(_,k)=>[+(k*0.05).toFixed(2),Math.round(B.base(k*0.05)),Math.round(B.pAt(k*0.05)/100)/10,+B.wmAt(k*0.05).toFixed(2)])}},E?{eng:engInfo(E,LY,S,EC4,false)}:{})};
 }
 // sndSynth with the runs blended by weights that change with time (o.mix(t) -> [[i, w]]): magnitudes geometrically,
@@ -14621,7 +14739,7 @@ function wsndPlay(kind){
   if(kind==='playA'||kind==='playB'||kind==='ab'||kind==='steps'){
     const pick=kind==='playA'?[WSND.A]:kind==='playB'?[WSND.B]:kind==='ab'?[WSND.A,WSND.B]:all.map((_,k)=>k);
     const sets=pick.filter(k=>k!=null&&all[k]), via=ENG.via, E=engActive(via); ENG.via=false;   // (round 4) the learned layer: never silent
-    const PE=Object.assign({},P,{eng:P.old?null:E,engCyc:ENG.cyc});
+    const PE=Object.assign({},P,{eng:P.old?null:E,engCyc:ENG.cyc,seq:!!via&&!P.old});   // (2026-11-22) Hear my exhaust: the idle's sequence run (SND_Q.on 'auto')
     wsndPlayList(sets.map(k=>wsndSound(all[k].runs,how,PE)),'Playing '+sets.map(k=>(kind==='ab'?(k===WSND.A?'A':'B')+': ':'')+all[k].label).join(', then ')+', '+(hw[how]||'')+', '+sndListenFt(P)+' ft from '+(SND_L.path&&SND_L.pos==='behind'?'the tips':'the microphone')+(E&&!P.old?', with the engine and flow noise learned from '+E.name+' (the same for every design)':', the exhaust model only')+'.');
     return; }
   // the full design alone (the first buttons; kept for the tests and the runs list)
@@ -14646,6 +14764,8 @@ document.addEventListener('change',e=>{ const t=e.target, P=WSND.play;
   if(t.id==='wsnd-eng'){ if(['auto','on','off'].indexOf(t.value)>=0) ENG.on=t.value; renderActive(); return; }
   if(t.id==='wsnd-engset'){ ENG.pick=t.value; renderActive(); return; }
   if(t.id==='wsnd-engcyc'){ ENG.cyc=t.value==='1'; renderActive(); return; }
+  if(t.id==='wsnd-seq'){ if(['auto','on','off'].indexOf(t.value)>=0) SND_Q.on=t.value; renderActive(); return; }
+  if(t.id==='wsnd-seqn'){ const v=+t.value; if(v===20||v===40||v===80) SND_Q.n=v; renderActive(); return; }
   if(t.id==='wsnd-inertia'){ const v=+t.value; SND_B.J=t.value!==''&&v>0&&v<=5?v:null; renderActive(); return; }
   if(t.id==='wsnd-vary'||t.id==='wsnd-band'||t.id==='wsnd-fine'||t.id==='wsnd-idle'||t.id==='wsnd-shell'||t.id==='wsnd-blip3'||t.id==='wsnd-cyc3'||t.id==='wsnd-flow'){ SND_L[t.id.slice(5)]=t.value==='1'; renderActive(); return; }
   if(t.id==='wsnd-path'){ SND_L.path=t.value!=='0'; if(t.value!=='0') SND_L.pos=t.value; renderActive(); return; }
@@ -14989,7 +15109,7 @@ function engCaption(S,E){ const fam=ENG_FAM_NAME[engFamily()]||'this engine';
     (E&&E.layerDb!=null?' Last played: the layer '+E.layerDb.toFixed(1)+' dB against the exhaust’s orders.':'')+' Measured for '+esc(fam)+'.</p>'; }
 function engRangeTxt(S){ return S.range[0]===S.range[1]?S.range[0].toLocaleString('en-US')+' RPM':S.range[0].toLocaleString('en-US')+' to '+S.range[1].toLocaleString('en-US')+' RPM'; }
 window.__wsndPrimRes=(x,o)=>wsndPrimRes(x,o);
-window.__wsnd={ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
+window.__wsnd={SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
 
 /* ===== primary size, headers and crossover ===== */
 const cdim=mm=>{const v=L(mm,'d');return v.n+' '+v.u+' ('+v.a+')';};
@@ -30383,7 +30503,7 @@ function projSnapshot(name){
   const ui={}; for(const k in PROJ_UI) ui[k]=projUiCopy(PROJ_UI[k][0],PROJ_UI[k][1],PROJ_UI[k][2]);
   return {exhaustTunerProject:1,name:String(name||'').trim()||'Untitled build',saved:new Date().toISOString(),
     units:U,mode:document.body.classList.contains('simple')?'simple':'expert',tab:(location.hash||'').slice(1),
-    vals,ui,huel:{c:HUEL.c,g:HUEL.g,n:HUEL.n,pg:HUEL.pg,pr:HUEL.pr,T:Number.isFinite(HUEL.T)?HUEL.T:null,route:HUEL.route},hpPreset:HP_PRESET!==null?{hp:HP_PRESET,name:HP_PRESET_NAME,na:HP_PRESET_NA}:undefined,mufFrom:{turbo:!!FX.mufTurbo,note:FX.mufNote||''},tw:twSave(),jig:Object.assign({},JIG_UI,{open:undefined}),build:JSON.parse(JSON.stringify(BUILD.items)),engSets:ENG.mine.length?ENG.mine.map(engClean):undefined};
+    vals,ui,huel:{c:HUEL.c,g:HUEL.g,n:HUEL.n,pg:HUEL.pg,pr:HUEL.pr,T:Number.isFinite(HUEL.T)?HUEL.T:null,route:HUEL.route},hpPreset:HP_PRESET!==null?{hp:HP_PRESET,name:HP_PRESET_NAME,na:HP_PRESET_NA}:undefined,mufFrom:{turbo:!!FX.mufTurbo,note:FX.mufNote||''},tw:twSave(),jig:Object.assign({},JIG_UI,{open:undefined}),build:JSON.parse(JSON.stringify(BUILD.items)),engSets:ENG.mine.length?ENG.mine.map(engClean):undefined,sndSeq:SND_Q.on!=='auto'||SND_Q.n!==40?{on:SND_Q.on,n:SND_Q.n}:undefined};
 }
 function projApply(d){
   // the cam-library rule of an engine preset (camLibOnPreset) does not run while a project loads: every saved field is set
@@ -30436,7 +30556,8 @@ function projApply0(d){
     // (2026-11-16) the primaries' gas temperature and the collector to route; a project from before has neither: blank and the first
     HUEL.T=Number.isFinite(d.huel.T)?d.huel.T:NaN; HUEL.route=Number.isInteger(d.huel.route)?d.huel.route:0; }
   if(d.tw) twLoad(d.tw);
-  ENG.mine=Array.isArray(d.engSets)?d.engSets.filter(engSetOk).map(engClean):[];   // (round 4) engine layers learned from the builder's recordings
+  ENG.mine=Array.isArray(d.engSets)?d.engSets.filter(engSetOk).map(engClean):[];
+  { const z=d.sndSeq||{}; SND_Q.on=['auto','on','off'].indexOf(z.on)>=0?z.on:'auto'; SND_Q.n=[20,40,80].indexOf(z.n)>=0?z.n:40; }   // (2026-11-22) uneven combustion; older projects: the defaults   // (round 4) engine layers learned from the builder's recordings
   // the Mufflers tab's "From the Sound tab" state: the pipe's start (valve or turbine outlet) and its note (saved since 2026-11-16)
   if(d.mufFrom){ FX.mufTurbo=!!d.mufFrom.turbo; FX.mufNote=String(d.mufFrom.note||''); }
   if(d.jig) Object.keys(JIG_UI).forEach(k=>{ if(d.jig[k]!==undefined&&k!=='open') JIG_UI[k]=d.jig[k]; });
