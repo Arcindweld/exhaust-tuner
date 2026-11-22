@@ -14981,6 +14981,19 @@ function tgtFluctRough(x,sr){
     R+=0.3*(l1.f/1000)*dR*(l1.f<=70?1:Math.pow(70/l1.f,2)); }
   return {fluct:+(0.008*F).toFixed(3),rough:+R.toFixed(3)};
 }
+/* (when the reference's idle and top RPM are known, for a recording made as the page asks: idle, a slow rev, held at the
+   top) the speed track put on the right octave: the comb tracker cannot tell an engine whose in-between orders are weak from
+   the same lines at twice or half the speed (the model's own V8, heard between both tips, has no half orders at all), so
+   each steady hold is moved by whole octaves to the nearer of the two given speeds, and each frame between them to the octave
+   nearest a smooth rise (log-linear in time) from the idle hold to the top hold */
+function tgtFixTrack(tr,idle,top){
+  const H=recHolds(tr); if(!H.length) return tr; const L=Math.log2, oct=(r,e)=>Math.round(L(e/r));
+  const sc=H.map(h=>{ const ni=oct(h.rpm,idle), nt=oct(h.rpm,top), di=Math.abs(L(h.rpm*Math.pow(2,ni)/idle)), dt=Math.abs(L(h.rpm*Math.pow(2,nt)/top)); return di<=dt?{h,n:ni,to:'idle',d:di}:{h,n:nt,to:'top',d:dt}; });
+  const hi=sc.filter(z=>z.to==='idle').sort((a,b)=>(b.h.t1-b.h.t0)-(a.h.t1-a.h.t0))[0], ht=sc.filter(z=>z.to==='top').sort((a,b)=>(b.h.t1-b.h.t0)-(a.h.t1-a.h.t0))[0];
+  const exp=t=>{ if(!hi&&!ht) return null; if(!ht) return idle; if(!hi) return top; const a=hi.h.t0<ht.h.t0?[hi.h.t1,idle,ht.h.t0,top]:[ht.h.t1,top,hi.h.t0,idle];
+    if(t<=a[0]) return a[1]; if(t>=a[2]) return a[3]; return Math.pow(2,L(a[1])+(L(a[3])-L(a[1]))*(t-a[0])/((a[2]-a[0])||1)); };
+  return tr.map(f=>{ const z=sc.find(z=>f.t>=z.h.t0-0.25&&f.t<=z.h.t1+0.25), e=exp(f.t); const n=z?z.n:e?oct(f.rpmS,e):0, k=Math.pow(2,n); return n?Object.assign({},f,{rpm:f.rpm*k,rpmS:f.rpmS*k,octFix:n}):f; });
+}
 /* the whole reading: o.cyl the reference's cylinders (0: work it out from the finest line spacing, else the engine on the
    page and say so), o.cylNow the page's engine's. Returns the card: per anchor (idle = the 10th percentile of the running
    speed, top = the 97th, cruise = their geometric mean, "the middle" of a rev) its character numbers; the level against
@@ -15008,10 +15021,12 @@ async function tgtReadAudio(x,sr,o,onProg){
   // the reader's octave check halves the speed where lines show halfway between the half orders; with 0.5 s frames a quarter
   // of the half-order spacing is under two bins below about 1,400 RPM on a V8 (the window's own skirt then reads as such a
   // line), so there a halved frame is put back to the speed found before the halving
-  tr=tr.map(t=>t.oct&&0.125*2*t.rpm/60<2*F.df?Object.assign({},t,{rpm:2*t.rpm,rpmS:2*t.rpmS,octUndone:true}):t);
+  const gI=+o.idle>0?+o.idle:0, gT=+o.top>gI?+o.top:0;
+  if(gI&&gT){ tr=tgtFixTrack(tr,gI,gT); notes.push('The speed was set on the right octave from the idle ('+tgtF0(gI)+' RPM) and top ('+tgtF0(gT)+' RPM) you gave.'); }
+  else tr=tr.map(t=>t.oct&&0.125*2*t.rpm/60<2*F.df?Object.assign({},t,{rpm:2*t.rpm,rpmS:2*t.rpmS,octUndone:true}):t);
   if(onProg) onProg(0.85);
   const rp=tr.filter((t,j)=>run[j]).map(t=>t.rpmS).sort((a,b)=>a-b); if(rp.length<5) throw new Error('No steady engine sound was found in the recording.');
-  const pc=p=>rp[Math.min(rp.length-1,Math.floor(p*rp.length))], hl=recHolds(tr).filter(h=>h.rpm<=pc(0.5)), A={idle:hl.length?hl.reduce((b,h)=>h.t1-h.t0>b.t1-b.t0?h:b,hl[0]).rpm:pc(0.10),top:pc(0.97)}; A.cruise=Math.sqrt(A.idle*A.top);   // idle: the longest steady hold (1.5 s within 4 %) in the slower half, else the slowest tenth
+  const pc=p=>rp[Math.min(rp.length-1,Math.floor(p*rp.length))], hl=recHolds(tr).filter(h=>h.rpm<=pc(0.5)), A=gI&&gT?{idle:gI,top:gT}:{idle:hl.length?hl.reduce((b,h)=>h.t1-h.t0>b.t1-b.t0?h:b,hl[0]).rpm:pc(0.10),top:pc(0.97)}; A.cruise=Math.sqrt(A.idle*A.top);   // idle: the longest steady hold (1.5 s within 4 %) in the slower half, else the slowest tenth
   const near=(r,w)=>tr.map((t,j)=>j).filter(j=>run[j]&&Math.abs(tr[j].rpmS-r)/r<=w);
   const fMax=Math.min(4500,0.45*sr), anchors={}; let tn=0, tg=0;
   for(const a of TGT_ANCH){ let idx=near(A[a],0.05); if(idx.length<3) idx=near(A[a],0.08); if(idx.length<3) idx=near(A[a],0.12); if(idx.length<2) continue;
@@ -15541,10 +15556,11 @@ function tgtPart(sp){
   const X=tgtCtx(), T=TGT.target;
   let h='<p class="cap u-mt0">Tell the page the sound you want, from a recording of it (any car or bike, any engine) or in words, and it designs exhausts from the parts the Sound tab can play, ranks them by how close they come, and lets you hear each one. It first says what this engine fixes (the firing tone), so you know what an exhaust can and cannot do. Every figure is an estimate of the page’s wave model; how far each can be trusted is said beside it.</p>';
   h+='<p class="sub">1. The target</p><div class="grid2 u-w640"><label class="f span2"><span class="lab">From a recording of the sound you want (WAV, or another format the browser reads)</span><span class="inp"><input type="file" id="tgt-file" accept=".wav,audio/*"></span></label>'+
+    '<label class="f"><span class="lab">Its idle, if you know it</span><span class="inp"><input id="tgt-ridle" type="number" step="50" inputmode="decimal" placeholder="not known" value="'+(TGT.opt.refIdle>0?TGT.opt.refIdle:'')+'"><em>RPM</em></span></label><label class="f"><span class="lab">Its top in the recording, if you know it</span><span class="inp"><input id="tgt-rtop" type="number" step="100" inputmode="decimal" placeholder="not known" value="'+(TGT.opt.refTop>0?TGT.opt.refTop:'')+'"><em>RPM</em></span></label>'+
     '<label class="f"><span class="lab">Its engine’s cylinders</span><span class="inp"><select id="tgt-cyl"><option value="0"'+(TGT.opt.refCyl?'':' selected')+'>Work it out from the sound</option>'+[1,2,3,4,5,6,8,10,12,16].map(n=>'<option value="'+n+'"'+(+TGT.opt.refCyl===n?' selected':'')+'>'+n+'</option>').join('')+'</select></span></label></div>'+
     (micOk()?'<div class="actions">'+(TGT.mic?'<button type="button" class="btn" data-tgt="mic-stop">Stop and read it</button>':'<button type="button" class="btn" data-tgt="mic-start">Record the target with the microphone</button>')+'</div>':'')+
     (TGT.readMsg?'<div class="note'+(TGT.readMsg.bad?' bad':'')+'" id="tgt-read">'+esc(TGT.readMsg.t)+'</div>':'')+
-    '<p class="cap">Record it as the recording guide below says (the microphone on the ground behind the tip, the gain locked): idle, then a slow rev. Only the character is taken from it, not the loudness. The file stays on this computer and is not saved with the project; its numbers are.</p>';
+    '<p class="cap">The speed is found from the sound; an engine whose in-between orders are weak can be read at twice or half its speed, so give its idle and top RPM if you know them (both: the reading is put on the right octave). Record it as the recording guide below says (the microphone on the ground behind the tip, the gain locked): idle, then a slow rev. Only the character is taken from it, not the loudness. The file stays on this computer and is not saved with the project; its numbers are.</p>';
   h+='<details class="u-mt10"'+(TGT.target&&TGT.target.src==='desc'||!TGT.target?' open':'')+'><summary><b>Or describe it</b></summary>'+tgtDescHtml()+'</details>';
   h+=tgtCardHtml(T);
   if(X.err) return h+'<div class="note">'+esc(X.err)+'</div>';
@@ -15608,7 +15624,7 @@ function tgtUndo(){ const U=TGT.undo; if(!U) return; for(const k of Object.keys(
 /* ---- reading a target recording ---- */
 async function tgtLoad(file){
   TGT.readMsg={t:'Reading '+file.name+'…'}; progEnd('tgtrec'); progSet('tgtrec',0,1000,'',{name:'Reading the target',pct:true,at:'#tgt-read'}); renderActive();
-  try{ const d=await recDecode(file); const C=await tgtReadAudio(d.x,d.sr,{cyl:+TGT.opt.refCyl||0,cylNow:SIM.inp?SIM.inp.cyl:8},q=>progSet('tgtrec',Math.round(1000*q),1000,'',{pct:true}));
+  try{ const d=await recDecode(file); const C=await tgtReadAudio(d.x,d.sr,{cyl:+TGT.opt.refCyl||0,cylNow:SIM.inp?SIM.inp.cyl:8,idle:+TGT.opt.refIdle||0,top:+TGT.opt.refTop||0},q=>progSet('tgtrec',Math.round(1000*q),1000,'',{pct:true}));
     TGT.rec={x:d.x,sr:d.sr,name:file.name}; TGT.target=tgtFromCard(C,file.name); TGT.readMsg={t:'Read '+file.name+': '+C.dur.toFixed(1)+' s, '+tgtEngName(C.cyl)+' ('+(C.cylHow==='given'?'as set':C.cylHow==='inferred'?'worked out from the sound':'assumed')+'), '+tgtF0(C.rpmRange[0])+' to '+tgtF0(C.rpmRange[1])+' RPM.'};
     window.__tgtCard=C; tgtRank(); progEnd('tgtrec','done'); }
   catch(e){ TGT.readMsg={t:'Could not read it: '+(e&&e.message||e),bad:true}; progEnd('tgtrec','err',e&&e.message); }
@@ -15649,6 +15665,7 @@ document.addEventListener('change',e=>{ const t=e.target;
   if(!t.id||!/^tgt-/.test(t.id)) return;
   if(t.id==='tgt-file'&&t.files&&t.files[0]){ tgtLoad(t.files[0]); return; }
   if(t.id==='tgt-cyl'){ TGT.opt.refCyl=+t.value||0; return; }
+  if(t.id==='tgt-ridle'||t.id==='tgt-rtop'){ const v=t.value.trim()===''?0:+t.value; TGT.opt[t.id==='tgt-ridle'?'refIdle':'refTop']=v>0?v:0; return; }
   if(t.id==='tgt-preset'){ const P=TGT_PRESETS[t.value]; TGT.desc.preset=t.value; if(P) Object.assign(TGT.desc,{pitch:P.pitch,smooth:P.smooth,bright:P.bright,lIdle:P.lIdle,lCruise:P.lCruise,lTop:P.lTop,droneOn:!!P.droneOn,droneRpm:P.droneRpm||TGT.desc.droneRpm}); renderActive(); return; }
   if(/^tgt-(pitch|smooth|bright|lIdle|lCruise|lTop|droneOn|droneRpm|droneMax|droneGear)$/.test(t.id)){ tgtDescRead(); return; }
   if(t.id==='tgt-pri'){ TGT.pri=t.value; if(TGT_PRI[t.value]) TGT.w=Object.assign({},TGT_PRI[t.value][1]); tgtRank(); renderActive(); return; }

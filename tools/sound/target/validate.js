@@ -37,7 +37,7 @@ async function roundTrip(pg, pick, cyl, name) {
   const b64 = await wav(pg, A.id, true);
   const f = path.join(OUT, 'rt_' + name + '_A.wav'); fs.writeFileSync(f, Buffer.from(b64, 'base64'));
   const back = await pg.evaluate(async ([b64, cyl]) => { const T = window.__tgt, { c, X } = window.__A; const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    T.TGT.opt.refCyl = cyl; await T.tgtLoad(new File([u], 'design A.wav', { type: 'audio/wav' }));
+    T.TGT.opt.refCyl = cyl; T.TGT.opt.refIdle = X.idle; T.TGT.opt.refTop = X.top; await T.tgtLoad(new File([u], 'design A.wav', { type: 'audio/wav' }));
     const Cm = T.tgtModelCard(c.runs, X.kf, 0.02, X.ft), Ca = window.__tgtCard, cmp = {};
     for (const a of ['idle', 'cruise', 'top']) { const m = Cm.anchors[a], r = Ca.anchors[a]; if (!m || !r) continue; cmp[a] = { rpmModel: m.rpm, rpmRead: +r.rpm.toFixed(0), domModel: m.dom.o, domRead: r.dom.o, burbleModel: m.burble, burbleRead: r.burble, slopeModel: m.slope, slopeRead: r.slope, hfModel: m.hf, hfRead: r.hf }; }
     return { cmp, cyl: Ca.cyl, how: Ca.cylHow, score: T.tgtScore(Cm, T.TGT.target, T.TGT.w) }; }, [b64, cyl]);
@@ -87,7 +87,7 @@ async function roundTrip(pg, pick, cyl, name) {
         return { fam: c.fam, muf: c.parts.muf.k, d: c.W.d, rep: rep === c, wave: q(w), smooth: q(s1), raw: q(s0), sWave: T.tgtScore(w, T.TGT.target, T.TGT.w).total, sSmooth: T.tgtScore(s1, T.TGT.target, T.TGT.w).total, sRaw: T.tgtScore(s0, T.TGT.target, T.TGT.w).total }; }); res(out); }, T.TGT.tok); }));
   } else if (CASE === 'xeng') {
     await L.vehicle(pg, 'car', ...LS);
-    await pg.selectOption('#tgt-cyl', '2'); await pg.setInputFiles('#tgt-file', RS660);
+    await pg.selectOption('#tgt-cyl', '2'); await pg.evaluate(() => { window.__tgt.TGT.opt.refIdle = 0; window.__tgt.TGT.opt.refTop = 0; }); await pg.setInputFiles('#tgt-file', RS660);
     await pg.waitForFunction(() => window.__tgt.TGT.readMsg && !/^Reading/.test(window.__tgt.TGT.readMsg.t), null, { timeout: 300000 });
     out.read = await pg.evaluate(() => ({ msg: window.__tgt.TGT.readMsg.t, card: document.getElementById('tgt-card').innerText, q: window.__tgt.TGT.target.q }));
     out.engine = await pg.evaluate(() => document.getElementById('tgt-engine').innerText);
