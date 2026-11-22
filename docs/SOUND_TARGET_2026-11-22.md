@@ -108,8 +108,11 @@ Designs are built only from parts the played sound carries (docs/SOUND_REALISM_2
 - muffler: the one fitted now; none; generic two- and three-chamber (9.75 x 4 x 14 / 18 in case), three-pass (19 in),
   straight-through packed (4 or 5 in round x 23 in, the round-four glasspack size); a 4 x 14 in round case on a motorcycle;
   and up to three catalogue parts with a published case for this pipe size (`findParts`, car or motorcycle parts only);
-- resonator: none, a Helmholtz can (`calcHelm`, neck the pipe's bore up to 2 in, 80 mm long) or a J-pipe, tuned to the firing
-  tone at the cruise speed, at a third or two thirds of the pipe (after the Y on a single exit);
+- the primaries 12 % longer and 12 % shorter on the page's own layout (the 4-Stroke tab's sizing at another tuning RPM),
+  each its own family (it changes the pulses the line is fed with); the stage-3 refinement tries them again around the best;
+- resonator: none, a Helmholtz can (`calcHelm`, neck the pipe's bore up to 2 in, 80 mm long; at most 15 L, 3 L on a bike) or
+  a J-pipe (at most 4 ft, 2 ft on a bike), tuned to the firing tone at the cruise speed, at a third or two thirds of the pipe
+  (after the Y on a single exit);
 - tailpipe: as now or 12 in longer;
 - the head-to-tip length is kept (a longer muffler shortens the pipe); designs that leave under 150 mm of pipe are dropped.
   "What may change" follows the Quick tab's "What are you building" (full / cat-back: no header changes / axle-back: muffler,
@@ -121,11 +124,13 @@ Unequal primary lengths are not searched (the Headers tab has them; the search k
 Stages (deterministic: a fixed enumeration order, ties broken by it; cancellable; one progress bar with steps and time left):
 
 1. The design now at idle (no load: its manifold pressure, found as "Hear my exhaust" finds it, is used for every design's
-   idle), cruise and the top on the Sound tab's grid; one design of each family (header layout x crossover) at cruise and
-   the top on a 40 mm grid; every design is then estimated from its family's run by moving each line by the ratio of the two
-   lines' transfer matrices (`tgtTm`: the wave model's own elements from `wsndExt`, plane waves in [p; volume velocity],
+   idle), cruise and the top; one design of each family (header layout x primary length x crossover) at cruise and the top,
+   all on the Sound tab's grid; every design is then estimated from its family's run by moving each line by the ratio of the
+   two lines' transfer matrices (`tgtTm`: the wave model's own elements from `wsndExt`, plane waves in [p; volume velocity],
    a constant-velocity source, Levine and Schwinger's open end, a little loss on side branches) and the packing's extra loss
-   (`calcAbsorb`, as the wave runs do).
+   (`calcAbsorb`, as the wave runs do). (Tried and dropped: the family runs on a 40 mm grid, three times quicker, but it read
+   the high lines differently from the 20 mm runs they were compared with and a round trip's own design fell to rank 1,168
+   of 4,512; a third-octave smoothing of the transfer-matrix ratio, see 5.5.)
 2. The best N (6, 12 or 24; at most half from one family) at idle (fixed manifold pressure), a steady cruise (half an
    atmosphere in the manifold, assumed road load) and full throttle at 0.9 x redline, on the Sound tab's grid, two runs at a
    time on background workers.
@@ -149,4 +154,109 @@ own weights). The parts are always shown with the total; there is no "match %".
 - Drone: the frequency is the firing order (exact) against the pipe's resonances (wave model, a few per cent with the gas
   temperature); the level within the order-balance error.
 
-RESULTS_PLACEHOLDER
+## 5. Validation (run on this machine: two cores, the page in headless Chromium, two wave runs at a time)
+
+Scripts: `tools/sound/target/validate.js CASE OUTDIR` (from `web/`), results as JSON and the listening files in the scratch
+folder `target_ab/` (not in the repository). Every case below ran on the final code unless said.
+
+### 5.1 Round trips: a design synthesised, read back as the target, searched for
+
+Design A is one of the search's own candidates; its three runs (the same speeds and loads as the search) were played as
+"idle, a slow rev to the top" with no listening path (as a microphone on the ground: no ground comb), read back with the
+cylinder count and the idle and top RPM given, and the search run from the design on the page (a different system).
+
+| | V8 (LS3 Camaro, cross-plane, H-pipe, two-chamber) | four (Civic Si K20Z3, Tri-Y, glasspack) | RS 660 twin (270°, two-chamber) |
+|---|---|---|---|
+| speed read at idle / top (model) | 646 / 5,875 (650 / 5,900) | 797 / 7,184 (800 / 7,200) | 1,196 / 9,737 (1,200 / 9,800) |
+| loudest order at idle / top, read (model) | 34 / 4 (34 / 4) | 2 / 2 (2 / 2) | 2.5 / 1 (2.5 / 1) |
+| burble idle, dB, read (model) | -17.9 (-19.0) | -30 (-30, the floor) | -15.3 (-15.4) |
+| slope top, dB/oct, read (model) | -3.9 (-3.3) | -7.4 (-6.8) | -1.8 (-1.7) |
+| share above 1 kHz top, dB, read (model) | -12.0 (-12.0) | -26.3 (-40.8) | -6.5 (-6.4) |
+| A against its own read-back target | 0.14 steps | 0.64 steps (the top end: noise above 1 kHz in a very dark design) | 0.04 steps |
+| A's place in the screen | 121 of 7,712 | 14 of 1,600 | 388 of 444 |
+| A run on the wave model (top 6) | no | no | no |
+| best designs found, steps | 0.43, 0.58, 0.74 | 0.41, 0.43, 0.48 | 0.13, 0.15, 0.20 |
+| the closest design | Y into one pipe, 2.87 in pipe, the Flowmaster case, 40 in primaries | Tri-Y, glasspack (5 in), 2.87 in pipe, 29.6 in primaries | A with a 2.37 in pipe in place of 1.87 in (same muffler, layout) |
+| search time | 1,725 s | 269 s | 132 s |
+
+What it shows. The reading is good where the sound is steady: on all three engines the idle and top speeds within 1 %, the
+loudest order exact, the burble within 1.1 dB, the slope within 0.6 dB/oct and the share above 1 kHz within 1.7 dB, except
+the four's very dark glasspack (-41 dB above 1 kHz in the model; the played sound's noise floor reads -26). Its cruise
+anchor is not: in a driveway rev the middle speed is passed in under a second, between the cruise and top runs, so a
+recording's "cruise" is shown but not scored (read back it gave 6 steps at that anchor). The search did NOT recover design
+A in any of the three: the screen put it at 121 of 7,712, 14 of 1,600 and 388 of 444, outside the 6 designs run on the wave
+model. On the twin and the four it found designs closer to A's card than A scores against its own read-back (A with a
+larger pipe on the twin: 0.13-0.15 against A's 0.04 + reading error; on the four 0.41 against A's 0.64), so an acoustically
+equivalent design came first there. On the V8 the best was 0.43 steps, three times A's own 0.14, with a different crossover
+(a Y in place of the H): that round trip fails. The cause is the screen (5.5): it ranks the designs of a family from one
+wave run and a plane-wave transfer matrix, and that is not accurate enough to put a given design in the top 6 of thousands;
+with 12 or 24 designs run it is more likely to.
+
+### 5.2 Cross-engine: the RS 660 recording as the target on the LS3
+
+Read with 2 cylinders given (the sieve could not infer them: the twin's in-between lines do not stand clear): 969 to 5,509
+RPM, idle hold 1,170 RPM (the notes give 1,442 at 27.5-31 s; the recording's idle hunts, 5 % in round one, and its
+tonal-to-noise ratio is low), top 5,426 RPM, loudest line 136 Hz (order 1.5, 1.5 x the 90 Hz firing tone), burble -10.2 dB
+at idle, slope -2.1 dB/oct and -10.8 dB above 1 kHz at the top, drone candidates at 97 Hz (1,169 RPM) and 91 Hz
+(5,469 RPM). The panel: "The target's pitch is below this engine's firing tone at the top: an exhaust can bring up the
+orders below the firing order ... but the firing tone itself stays", and the missing note: "the best design's loudest line
+at 5,900 RPM is 393 Hz, 1.5 octaves above the target's 136 Hz ... only fewer cylinders or lower RPM put the whole sound
+that low". Ranking (wave model, 6 designs, 1,640 s): every design keeps the V8's firing tone on top (393 Hz) so pitch is
+9.2 steps for all; the ranking is decided by the burble and brightness: #1 Tri-Y + Y into one 2.87 in pipe + two-chamber
+(burble 0.0 steps, brightness 0.6), #2-3 true duals 1.87 in pipe + reducer cone + resonator (0.2-0.5, 0.7-1.3), then Y
+designs that are too smooth (burble 6-7 steps). Sensible: the closest a V8 gets to a twin's character is to keep the uneven
+orders and a mid brightness; it cannot get the pitch.
+
+### 5.3 The owner's example: LS3 toward "high-pitched race"
+
+LS_PLACEHOLDER
+
+### 5.4 Monotonic checks (the screen of the LS3 case, every design estimated, re-ranked at each slider position)
+
+MONO_PLACEHOLDER
+
+### 5.5 The screen against the wave model
+
+SCR_PLACEHOLDER
+
+### 5.6 Run times on this machine
+
+One wave run (one speed, one design, 20 mm grid) took 8 s (default V8, open system, 3,000 RPM, full throttle) to about 40 s
+(an idle with no load, which searches for the manifold pressure) on the default V8, and 20-60 s on the LS3 Camaro's
+180 in system, two at a time. A search with 6 designs: 132 s (RS 660, 3 families), 269 s (Civic, 4 families), 1,640-1,725 s
+(LS3, 12-20 families, 26-42 screen runs, 18 wave runs, up to 9 refinement runs). The screen of 4,512-7,712 designs by the
+transfer matrix takes about 30 s on top of its runs. Runs are cached: a changed target or priority re-ranks at once.
+
+## 6. What it cannot do
+
+- **The firing tone.** An exhaust cannot change it; the panel says so in numbers, with the RPM or cylinders that would.
+- **Rasp above about 2.5-3 kHz** is not predicted (the 1-D model's limit), so "raspy" can only be judged on the lines below it.
+- **The screen is coarse** (5.1, 5.5): with 6 designs run of thousands, a given design is often not reached; 12 or 24 cost
+  two and four times as long. The round trips did not recover their design A.
+- **The order balance** (which multiple is loudest) is the model's weakest figure: 7-14 dB RMS against the recordings. A
+  ranking that turns on one order being 3 dB above another is not to be trusted; a ranking that turns on pitch (the firing
+  tone) or on a crossover's 10 dB off the burble is.
+- **Reading a recording** follows the page's tracker; an engine whose in-between orders are weak (a V8 heard between both
+  tips) reads at twice or half its speed unless its idle and top RPM are given. A recording's loudness is not used.
+  Tonal-to-noise, fluctuation and roughness are shown, not scored.
+- **Not searched:** catalytic converters, tip shapes, unequal primaries, the 4-Stroke tab's primary chambers, intake, engine
+  noise; muffler insides are the page's generic layouts (catalogue parts' insides are not published).
+- **Loads.** Idle at the design now's no-load manifold pressure, cruise at half an atmosphere (assumed road load), the top at
+  full throttle; a recording is usually a no-load rev, so its level rise is not scored.
+- Nobody has listened to the files.
+
+## 7. Tests
+
+TESTS_PLACEHOLDER
+
+## 8. Files
+
+- `web/index.html`: the block "Design to a target sound" (TGT, TGT_MAP, TGT_PRESETS, TGT_ACC, tgtFrames, tgtCoarse,
+  tgtSieve, tgtOrdFrames, tgtQuant, tgtFluctRough, tgtFixTrack, tgtReadAudio, tgtLines, tgtLA, tgtDrone, tgtModelCard,
+  tgtFromCard, tgtCardSlim, tgtFromDesc, tgtDist, tgtScore, tgtCtx, tgtLayouts, tgtQ, tgtSpec, tgtTm, tgtShift, tgtXo,
+  tgtMufCases, tgtCandidates, tgtWords, tgtRep, tgtCardShift, tgtJobsFor, tgtRun, tgtSearch, tgtScreenTarget, tgtCard,
+  tgtRank, tgtWhy, tgtEngine, the section's HTML and handlers, tgtPlay, tgtUse, tgtUndo, tgtLoad, the microphone); hooks:
+  `html+=tgtSection(sp)` in the Sound tab after "Hear the model", `PROJ_UI.tgt`, `PROG_DEF.tgt` / `tgtrec`.
+- `web/tests/target_ui.js`.
+- `tools/sound/target/lib.js`, `validate.js`, `report.py`.
+- `docs/SOUND_TARGET_2026-11-22.md` (this note), `PROGRESS.md`.
