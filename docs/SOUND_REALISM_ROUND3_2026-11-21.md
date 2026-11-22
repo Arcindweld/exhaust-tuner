@@ -146,8 +146,8 @@ does not place the Y it is put 12 in (305 mm) after the collectors (assumed; sai
 with a note: a three-pass muffler (its closed stubs cannot sit on the merged pipe in the solver) and an auger / tube
 bundle. "Y-merge" is gone from "Not in the sound"; "Playing" begins "two banks merged into one 3.37 in (85.6 mm) pipe
 12.0 in (305 mm) from the collectors (a Y); then ...". Checked on the Mustang with Quick "Pipes: One" at 2,500 RPM: one
-exit, the half orders 40-55 dB under the whole orders (they cancel at the Y, as restemp_ui found for the solver), the
-whole orders on top.
+exit, the half orders together 32.5 dB under the whole orders (they cancel at the Y, as restemp_ui found for the
+solver; `wsndreal_ui`), the whole orders on top.
 
 ### 1c. The resonator at 3 ft and 6 ft, rerun
 
@@ -202,7 +202,7 @@ Rev-up times (the model's own track):
 |---|---|---|---|---|---|---|
 | default page V8 (5.7 L) | 0.585 (round two 0.322) | 750 -> 2,900 | 0.13 s | 0.29 s | about 0.08 s | 2,090 RPM |
 | 2018-20 Mustang GT, 10 mm grid | 0.505 (round two 0.28) | 650 -> 3,300 | 0.17 s | 0.34 s (95 % in 0.32 s) | about 0.08 s | 2,489 RPM |
-| RS 660 stock estimate (0.66 L), 10 mm grid | 0.067 (round two 0.037) | 1,442 -> 5,460 (held 2 s) | (round two 0.13 s) | 0.47 s (95 % in 0.45 s) | about 0.03 s | (no lift: held at the top) |
+| RS 660 stock estimate (0.66 L), 10 mm grid | 0.067 (round two 0.037) | 1,442 -> 5,460 (held 2 s) | not reported | 0.47 s (95 % in 0.45 s) | - | (no lift: held at the top) |
 
 Against free-rev data: no measured free-rev time for a stock passenger-car V8 was found (searched: emissions free-
 acceleration tests, data-logger forums, powertrain-model papers). The published figures found are manufacturers' claims for
@@ -290,12 +290,12 @@ Findings:
   (doubling it leaves order 9 on top), not the muffler (with no muffler orders 8, 9 and 12 are within 2 dB) and not the
   Helmholtz can.
 - **The H-pipe near the collectors lets it through**: with the H at 6 or 12 in it is on top; with the H at 24 in or no
-  crossover the firing order 4 is on top and order 9 is 5-11 dB down. Joined close to the collectors, the two banks'
-  primaries meet an opening (the other bank) where a lone bank's collector reflects.
-- **Not the grid**: on the 10 mm grid the orders are within 1.2 dB of the 20 mm ones, order 9 still on top.
+  crossover the firing order 4 is on top and order 9 is 5-11 dB down. A plausible reading, not proven: joined close to the
+  collectors, each bank's primaries see the other bank as an opening where a lone bank's collector reflects.
+- **Not the grid**: on the 10 mm grid the whole orders are within 2 dB of the 20 mm ones, order 9 still on top.
 - **The summation at the listener is right**: each tip alone is exactly 6.0 dB under the two summed at every whole order
-  (the H-pipe system is symmetric, the banks' flows identical in level) and the half orders cancel at the centre listener
-  (bank B's pulse train is bank A's 360 degrees later on a 1-8-4-3-6-5-7-2 cross-plane: harmonic k of the 720-degree cycle
+  (the H-pipe system is symmetric, the banks' flows identical in level) and the half orders cancel at the centre listener (each tip's half orders 0.5-3 at 50-83 dB re the
+  model's unit, the sum's at -7 to +23 dB: 57-67 dB down) (bank B's pulse train is bank A's 360 degrees later on a 1-8-4-3-6-5-7-2 cross-plane: harmonic k of the 720-degree cycle
   is multiplied by e^(i pi k), so the half orders cancel and the whole orders add); with "Standing behind the car" both
   tips are at the same distance (`WAM_MIC` 'centre'), so nothing in the set-up or the summation makes order 9.
 
