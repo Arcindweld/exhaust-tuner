@@ -324,7 +324,10 @@ def clearance(points, cold, hot, gap_cm, hot_gap_cm, skip=None):
             continue
         cap = g * 4 + 5.0
         d, at = sc.nearest(pts, cap)
-        if at is None or d >= cap - 1e-9:
+        # the scene's exact distance is the distance less its mesh tolerance (router.Scene.dist_exact and the Rust
+        # core alike), so with nothing in reach it comes back as cap - tol, with a point index: on the owner's PC
+        # (0.2 mm tolerance) a turbo 593 mm away read 253.0 mm, the 253.2 mm cap less the tolerance
+        if at is None or d >= cap - (getattr(sc, 'tol', 0.0) or 0.0) - 1e-6:
             beyond[key] = cap
             continue
         ok &= d >= g - 1e-9

@@ -2168,7 +2168,7 @@ def terminal_part(scene, part, at, point, direction, gap, up=None):
         d = raw - 0.5 / math.sqrt(2.0)
         if best is None or d > best['gap']:
             best = {'s': 0.0, 'rot': rot, 'axis': z, 'geom': g, 'gap': d, 'ok': d >= gap, 'at': at,
-                    'gap_over': raw >= cap - 1e-9}     # nothing within the search distance: the gap is at least this
+                    'gap_over': raw >= cap - (getattr(scene, 'tol', 0.0) or 0.0) - 1e-6}     # nothing within the search distance: the gap is at least this
         if part.get('shape') in ('round', 'cone'):
             break                      # turning a round part changes nothing
     return best
@@ -2207,7 +2207,7 @@ def place_part(scene, path_elems, part, gap, s_range=None, up=None, rots=None, s
         raw = _min_dist(scene, pts, gap + 6.0, planes, exact=True)
         ex = raw - 0.5 / math.sqrt(2.0)
         if ex >= gap:
-            return {'s': sp, 'rot': rot, 'axis': axis, 'geom': g, 'gap': ex, 'ok': True, 'gap_over': raw >= gap + 6.0 - 1e-9}
+            return {'s': sp, 'rot': rot, 'axis': axis, 'geom': g, 'gap': ex, 'ok': True, 'gap_over': raw >= gap + 6.0 - (getattr(scene, 'tol', 0.0) or 0.0) - 1e-6}
     d, sp, rot, axis = cands[0]
     g = part_geometry(part, _point_at(path_elems, sp), axis, rot, up)
     return {'s': sp, 'rot': rot, 'axis': axis, 'geom': g, 'gap': d, 'ok': False}
@@ -2287,7 +2287,7 @@ def place_attachment(scene, pieces, att, gap, up=None, taken=None, planes=None, 
             raw = _min_dist(scene, pts, gap + 6.0, planes, exact=True)
             ex = raw - 0.5 / math.sqrt(2.0)
             pl = {'piece': pi, 's': s, 'from_end': total - s, 'rot': rot, 'center': c, 'dir': x, 'axis': u,
-                  'gap': ex, 'ok': ex >= gap, 'gap_over': raw >= gap + 6.0 - 1e-9}
+                  'gap': ex, 'ok': ex >= gap, 'gap_over': raw >= gap + 6.0 - (getattr(scene, 'tol', 0.0) or 0.0) - 1e-6}
             if pl['ok']:
                 return pl
             if best_any is None or ex > best_any['gap']:

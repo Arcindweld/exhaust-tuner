@@ -1,4 +1,10 @@
-EXHAUST TUNER (Fusion add-in), version 4.24.0
+EXHAUST TUNER (Fusion add-in), version 4.24.1
+
+4.24.1 (November 21, 2026)
+- Mounts: a bracket with nothing hot within the search distance now says "more than" that distance on a real
+  scan too. A scan's distances are measured less its mesh tolerance, so the capped distance came back a tolerance
+  under the cap and was shown as the gap (253.0 mm for a turbo 593 mm away). Found in the live run of 4.24.0; the
+  route's "at least" gaps had the same comparison and are fixed with it.
 
 4.24.0 (November 16, 2026)
   Fixes from the first live Fusion run of the turbo tools (Fusion 2706.1.17, add-in 4.23.0; docs/STATUS.md).

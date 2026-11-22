@@ -159,5 +159,26 @@ if os.path.exists(fx_path):
            % (b['name'], b['type'], b['t'], b['h'], fpp['bend']['centre'], len(qh)))
 else:
     print('(no page payload: run web/tests/mounts_ui.js first)')
+
+# with nothing in reach the scene's exact distance is the cap less its mesh tolerance, with a point index: still "more
+# than the cap", not a distance (seen live on the owner's PC: a bracket 593 mm from a turbo read 253.0 mm, the
+# 253.2 mm cap less the scan's 0.2 mm tolerance)
+class _CapScene(object):
+    tol = 0.02
+
+    def nearest(self, pts, cap, planes=None):
+        return cap - self.tol, 0
+
+
+_gc, _gh, _ok, _bey = M.clearance([(0.0, 0.0, 0.0)], None, _CapScene(), 0.5, 5.08, None)
+ok(_gh is None and abs(_bey.get('hot_gap_cm', 0) - 25.32) < 1e-9 and _ok, 'clearance: the cap less the mesh tolerance reads as beyond the cap (%r, %r)' % (_gh, _bey))
+# and a real distance just inside the cap is still a distance
+class _NearScene(_CapScene):
+    def nearest(self, pts, cap, planes=None):
+        return cap - self.tol - 0.01, 0
+
+
+_gc, _gh, _ok, _bey = M.clearance([(0.0, 0.0, 0.0)], None, _NearScene(), 0.5, 5.08, None)
+ok(_gh is not None and abs(_gh - 25.29) < 1e-9 and 'hot_gap_cm' not in _bey, 'clearance: 0.1 mm inside the cap is a distance (%r)' % _gh)
 print('FAILS:', FAILS)
 sys.exit(1 if FAILS else 0)
