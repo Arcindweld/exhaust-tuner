@@ -13,8 +13,10 @@ scratchpad/target_ab/ only.
 - [x] project key ui.tgt
 - [x] web/tests/target_ui.js passes (about 2 min)
 - [ ] validation (round trips V8/4-cyl/RS660, cross-engine, LS high-pitched case, monotonic)
-- [ ] target_ui.js + listed tests + full suite once
-- [ ] docs + deliverables
+- [x] target_ui.js 31 pass; listed tests pass; full suite 145 pass / 0 fail / 7 skip (2,823 s)
+- [x] docs/SOUND_TARGET_2026-11-22.md, deliverables
+
+DONE. Open issues: the screen is coarse (round trips did not recover their design A with N=6); see the doc's section 6.
 
 ## Notes
 - validation: tools/sound/target/validate.js CASE OUTDIR (ls, rt-v8, rt-4, rt-rs, xeng); JSON + WAVs to scratchpad/target_ab

@@ -326,7 +326,27 @@ transfer matrix takes about 30 s on top of its runs. Runs are cached: a changed 
 
 ## 7. Tests
 
-TESTS_PLACEHOLDER
+New: `web/tests/target_ui.js`, 31 checks, 66-87 s (a tiny candidate set: two families, two mufflers, the 40 mm grid for
+speed, the runs cached between stages): the preset's numbers and words, the mapping shown, a target number edited; the
+engine panel's arithmetic (8 x 750 / 120 = 50 Hz, 133 Hz, 433 Hz; 16,500 RPM or 21 cylinders for 1,100 Hz; the 3rd multiple
+1,300 Hz) and its crank text; a synthetic V8 recording read (idle 800 and top 4,000 RPM within 30 / 80, the loudest order 8 at
+2 x firing, the burble put in recovered within 1.5 dB); the progress bar's name and steps, Cancel (stops, says so, keeps the
+runs), a second run reusing the cache; the screen and the wave stage on 4 designs, ranked closest first; a new priority
+re-ranking with no new runs; a constructed scoring case (0 on target, 2 steps for 4 semitones, 2 for 6 dB); the score's
+parts and the per-quantity table shown, no "match %", the accuracy notes beside them; Why (part by part); Play (one 9 s clip)
+and A against B level-matched (RMS ratio 1.000); Use this design (the line, the Crossover tab's X, the Mufflers tab filled, the
+Sound tab then playing exactly the design's spec) and Undo (the line, the Crossover and Mufflers tabs back as they were);
+the target kept under the new project key `tgt` (never the recording or the runs) and loaded back, an older project loading
+unchanged; 400 px with no sideways scroll; every control in the tab order, the sliders labelled and spoken in words, Tab and
+the arrow keys.
+
+Then, one at a time on the final code (logs in the scratch folder): `wsndreal_ui` 51 pass (503 s), `wsnd_ui` 26 (89 s),
+`rec_ui` 17 (22 s), `progress_ui` 34 (77 s), `jobs_ui` all pass (20 s), `jobfix_ui` 76 (14 s), `ui_ui` 312 (562 s),
+`incremental_ui` all passed (184 s: no difference between the in-place and the full writes), `staleness_ui` 12 (80 s: every
+input saved or listed).
+
+The full suite once: `python3 tools/run_all_tests.py --suite web,parity --no-build -j 2 --skip-slow`: 152 tests, 145 passed,
+0 failed, 0 flaky, 7 skipped (the host program, OpenWAM and the F-100 runs are not here, as in round four), 2,823 s.
 
 ## 8. Files
 
