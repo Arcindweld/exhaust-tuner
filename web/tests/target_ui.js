@@ -77,6 +77,11 @@ const { settle } = require('./settle');
   ok(/Pitch \d+\.\d · /.test(H) && /Target against this design, quantity by quantity/.test(H) && !/match\s*%|% match/i.test(H), 'each design shows the parts of its score and a quantity-by-quantity table; no “match %”');
   ok(await pg.evaluate(() => { const t = document.querySelector('.tgt-row details'); t.open = true; return /How far|semitones|Lines to 2.5 kHz only|7 to 14 dB RMS/.test(t.innerText); }), 'beside the table: how far each quantity can be trusted, from the validation notes');
 
+  // Why: from the design now to a design, one part at a time
+  const wid = await pg.evaluate(() => { const R = window.__tgt.TGT.res; const c = R.list.find(c => c.parts.xo === 'x' && c.parts.muf.k === 'none') || R.list[0]; return String(c.id); });
+  await pg.click('.tgt-row[data-tgtid="' + wid + '"] button[data-tgt="why"]'); await settle(pg);
+  const why = await pg.evaluate(() => (document.getElementById('tgt-why') || {}).innerText || '');
+  ok(/one part at a time/.test(why) && /X-pipe/.test(why) && /muffler/.test(why), 'Why: the design now to this one part by part, each with what it changed (“' + why.replace(/\n/g, ' ').slice(0, 200) + '…”)');
   // 7. Play and A against B make audio buffers; level-matched A and B play at one level
   const ids = await pg.evaluate(() => [...document.querySelectorAll('.tgt-row')].map(r => r.dataset.tgtid));
   await pg.click('.tgt-row[data-tgtid="' + ids[1] + '"] button[data-tgt="play"]'); await pg.waitForTimeout(300);

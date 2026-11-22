@@ -56,6 +56,35 @@ async function roundTrip(pg, pick, cyl, name) {
     const names = ['ls_current.wav', 'ls_best_1.wav', 'ls_best_2.wav', 'ls_best_3.wav'];
     for (let i = 0; i < ids.length; i++) fs.writeFileSync(path.join(OUT, names[i]), Buffer.from(await wav(pg, ids[i], false), 'base64'));
     out.missing = await pg.evaluate(() => (document.getElementById('tgt-missing') || {}).innerText || '');
+  } else if (CASE === 'mono') {
+    // the slider checks on the screen of the LS3 case (every design estimated, so the ranking can be read at each position)
+    await L.vehicle(pg, 'car', ...LS);
+    await pg.evaluate(() => { const T = window.__tgt; T.TGT.target = T.tgtFromDesc(Object.assign({}, T.TGT.desc, T.TGT_PRESETS.race, { preset: 'race' })); });
+    out.search = await L.search(pg, { n: 6, lim: { screenOnly: true } });
+    out.mono = await pg.evaluate(() => { const T = window.__tgt, R = T.TGT.res, res = {};
+      const rank = (D, w) => { const tg = T.tgtFromDesc(Object.assign({}, T.TGT.desc, { lIdle: null, lCruise: null, lTop: null, droneOn: false, preset: '' }, D)); return R.screen.map(c => ({ c, s: T.tgtScore(c.scr, tg, w).total })).filter(z => z.s != null).sort((a, b) => a.s - b.s || a.c.id - b.c.id).slice(0, 20).map(z => z.c); };
+      const d0 = [...new Set(R.screen.map(c => +c.W.d.toFixed(1)))].sort((a, b) => a - b), mean = a => a.reduce((u, v) => u + v, 0) / a.length;
+      const stats = top => ({ fTop: mean(top.map(c => c.scr.anchors.top.dom.f)), emphTop: mean(top.map(c => c.scr.anchors.top.dom.ratio)), fCruise: mean(top.map(c => c.scr.anchors.cruise.dom.f)), dPipe: mean(top.map(c => +c.W.d)),
+        small: top.filter(c => +c.W.d.toFixed(1) === d0[0]).length, cone: top.filter(c => c.W.cone).length, alt: top.filter(c => c.parts.lay === 'alt-direct').length, triy: top.filter(c => c.parts.lay === 'bank-triy').length, x: top.filter(c => c.parts.xo === 'x').length, h: top.filter(c => c.parts.xo === 'h').length, y: top.filter(c => c.parts.xo === 'y').length,
+        res: top.filter(c => c.parts.res.k !== 'none').length, drone: mean(top.map(c => c.scr.drone ? c.scr.drone.L : NaN)), straight: top.filter(c => c.parts.muf.k === 'none' || c.parts.muf.k === 'pk' || /straight|glass/.test(c.parts.muf.what || '')).length });
+      res.pitchOnly = [-2, -1, 0, 1, 2].map(p => Object.assign({ p }, stats(rank({ pitch: p, smooth: 0, bright: 0 }, { pitch: 1, emph: 1, burble: 0, bright: 0, loud: 0, drone: 0 }))));
+      res.pitchAll = [-2, -1, 0, 1, 2].map(p => Object.assign({ p }, stats(rank({ pitch: p, smooth: -1, bright: 2 }, T.TGT.w))));
+      const all = R.screen; res.base = { n: all.length, resShare: all.filter(c => c.parts.res.k !== 'none').length / all.length, drone: mean(all.map(c => c.scr.drone ? c.scr.drone.L : NaN)) };
+      res.drone = [70, 75, 80].map(mx => Object.assign({ mx }, stats(rank({ pitch: 0, smooth: 0, bright: 0, droneOn: true, droneRpm: 2000, droneMax: mx }, { pitch: 0, emph: 0, burble: 0, bright: 0, loud: 0, drone: 1 }))));
+      res.noDrone = stats(rank({ pitch: 0, smooth: 0, bright: 0 }, { pitch: 1, emph: 1, burble: 1, bright: 1, loud: 0, drone: 0 }));
+      // the drone line at 2,000 RPM of each resonator choice, the rest of the design the same (the screen's transfer matrix)
+      const by = {}; all.forEach(c => { const k = c.parts.res.k + (c.parts.res.at ? '@' + c.parts.res.at.toFixed(2) : ''); (by[k] = by[k] || []).push(c.scr.drone ? c.scr.drone.L : NaN); });
+      res.byRes = Object.fromEntries(Object.entries(by).map(([k, v]) => [k, mean(v.filter(Number.isFinite))]));
+      res.fDrone = R.X.kf * R.X.cruise / 60;
+      return res; });
+    // the screen against the wave model: eight designs of different families and mufflers run at cruise and the top on the
+    // screen's own grid, their wave cards against their screen estimates (smoothed transfer matrix, and without the smoothing)
+    out.scrChk = await pg.evaluate(() => new Promise(res => { const T = window.__tgt, R = T.TGT.res, X = T.tgtCtx(), seen = {}, pick = [];
+      for (const c of R.screen.slice().sort((a, b) => a.id - b.id)) { const k = c.fam + '|' + c.parts.muf.k; if (seen[k] || c.parts.res.k !== 'none' || c.parts.tailI) continue; if ((c.id * 7919) % 13) continue; seen[k] = 1; pick.push(c); if (pick.length >= 8) break; }
+      const jobs = [].concat(...pick.map(c => T.tgtJobsFor(c, X, R.lays, ['cruise', 'top'], 0, 0.04))); pick.forEach(c => { c.wr = {}; });
+      T.tgtRun(jobs, X, (j, e) => { j.c.wr[j.a] = e; }, () => { const out = pick.map(c => { const rep = R.repOf[c.fam]; const w = T.tgtCardShift(c, c.wr, c, X), s1 = T.tgtCardShift(rep, rep.runs, c, X); T.TGT.smooth = false; const s0 = T.tgtCardShift(rep, rep.runs, c, X); T.TGT.smooth = true;
+        const q = z => Object.fromEntries(['cruise', 'top'].map(a => [a, z.anchors[a] ? { o: z.anchors[a].dom.o, burble: z.anchors[a].burble, slope: z.anchors[a].slope, hf: z.anchors[a].hf, la: z.la[a] } : null]));
+        return { fam: c.fam, muf: c.parts.muf.k, d: c.W.d, rep: rep === c, wave: q(w), smooth: q(s1), raw: q(s0), sWave: T.tgtScore(w, T.TGT.target, T.TGT.w).total, sSmooth: T.tgtScore(s1, T.TGT.target, T.TGT.w).total, sRaw: T.tgtScore(s0, T.TGT.target, T.TGT.w).total }; }); res(out); }, T.TGT.tok); }));
   } else if (CASE === 'xeng') {
     await L.vehicle(pg, 'car', ...LS);
     await pg.selectOption('#tgt-cyl', '2'); await pg.setInputFiles('#tgt-file', RS660);
