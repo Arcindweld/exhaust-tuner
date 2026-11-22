@@ -10199,7 +10199,7 @@ if(typeof window!=="undefined") window.__camSeat=camSeat;   // for tests/cam_ui.
 // The parts of a spec only this JavaScript model has (2026-11-16, docs/SPEC_PARITY_AUDIT_2026-11-16.md): an H or X crossover
 // between two collectors (opt.crossover), in-line pieces, parallel paths and side branches on a collector's line
 // (pieces, parallel, branches: lineWithPieces, freshState's onLine), side branches on a Y-merge's one pipe
-// (opt.merge.branches), cylinders that do not fire (e.dead). Only the sound
+// (opt.merge.branches), cylinders that do not fire (e.dead), cycle-by-cycle combustion (e.cyc, 2026-11-22). Only the sound
 // prediction builds them and its worker runs this model; the Rust model would run such a spec without them, so rustSpec
 // refuses it and every caller of the WebAssembly checks jsOnly first and runs the JavaScript instead.
 function jsOnly(spec){
@@ -10209,6 +10209,7 @@ function jsOnly(spec){
   if((o.collectors||[]).some(has)) w.push('opt.collectors pieces/branches');
   if(o.merge&&o.merge.branches&&o.merge.branches.length) w.push('opt.merge branches');
   if(spec&&spec.e&&spec.e.dead&&spec.e.dead.length) w.push('e.dead');
+  if(spec&&spec.e&&spec.e.cyc) w.push('e.cyc');   // (2026-11-22) the sound's cycle-by-cycle combustion
   return w;
 }
 function rustSpec(spec){
@@ -10789,6 +10790,8 @@ function runSpeed(eng,opts){
   // opts.trace (2026-11-15, the knock estimate): cylinder 1's state at the start of every step of the last two cycles,
   // flat [crank angle in its frame, p, T, x, ...]; read only, it changes no arithmetic
   const TR=opts.trace?[]:null;
+  if(opts.cycAt!=null) cyls.forEach(cy=>{ cy.cvi=opts.cycAt-1; });
+  if(!e.cyc) cyls.forEach(cy=>{ if(cy.cv) cy.cv=null; });   // a state left by such a run, run on without it   // (e.cyc) the cycle count each cylinder's next cycle takes
   let th0=0;
   for(let c=0;c<nCyc;c++){
     const end=st.th+720; if(rec&&c===nCyc-recN) th0=st.th;
@@ -10854,6 +10857,9 @@ function runSpeed(eng,opts){
           // tEx: the temperature of the mass-averaged enthalpy that left through the exhaust valve (the engine's gas: at its mean x)
           if(cy.started&&crossed) cy.done={ve:cy.m*cy.x*(G?G.fa:1)/(rhoRef*eng.Vd),imep:cy.work/eng.Vd,gimep:cy.workG/eng.Vd,pmax:cy.pmax,resid:1-cy.x,pEvo:cy.pEvo,
             tEx:cy.exM>0?(G?gasT(G,cy.exH/cy.exM,cy.exX/cy.exM,800,true):cy.exH/(cy.exM*CP)):0,overlapPort:cy.ovN?cy.ovP/cy.ovN:PATM};
+          // (e.cyc) what the finished cycle started from and how it ended, read only: its start (c0), the cylinder's state at
+          // exhaust opening, its exhaust gas's unburned share and the trapped mass now closing (the next cycle's)
+          if(e.cyc&&cy.started&&crossed&&cy.c0) Object.assign(cy.done,{seq:cy.c0,tEvo:cy.tEvo,mEvo:cy.mEvo,xEvo:cy.xEvo,xEx:cy.exM>0?cy.exX/cy.exM:0,mEx:cy.exM,mNext:cy.m,xNext:cy.x,TNext:cy.T});
           // the head's port (part 7): its h for the next cycle from this cycle's mean outflow at its mass-averaged temperature
           if(eng.port&&cy.started&&crossed){ const Tm=cy.exM>0?(G?gasT(G,cy.exH/cy.exM,cy.exX/cy.exM,800,true):cy.exH/(cy.exM*CP)):0, mm=cy.exN*opts.rpm/120;
             for(const P of prims[k]) if(P.np>0) P.hp=portH(eng.port,mm,Tm,P.D[0]); }
@@ -10861,13 +10867,26 @@ function runSpeed(eng,opts){
           if(eng.portIn&&cy.started&&crossed){ const Tm=cy.inM>0?(GI?gasT(GI,cy.inH/cy.inM,cy.inX/cy.inM,300,true):cy.inH/(cy.inM*CP)):0, mm=cy.inN*opts.rpm/120;
             for(const P of ins[k]) if(P.np>0) P.hp=portH(eng.portIn,mm,Tm,P.D[P.npa]); }
           cy.exN=0; cy.inN=0; cy.inM=0; cy.inH=0; cy.inX=0;
+          // e.cyc (2026-11-22, the sound's cycle-by-cycle run only; docs/SOUND_IRREGULARITY_2026-11-22.md): this cylinder's
+          // combustion for the cycle starting here, from per-cylinder arrays indexed by the cylinder's count of cycles in the
+          // sequence (cy.cvi; opts.cycAt resets it): ce the share of the charge that burns (the rest stays in the cylinder as
+          // fresh charge: partial burn, misfire at 0), q the heat of what burns relative to the engine's mixture (more or less
+          // fuel trapped), dur the burn duration's multiple, ign its start's shift (crank degrees, + later); air and res (the
+          // step-1 sensitivity experiments only) scale the trapped mass and the burned gas share at intake closing. Without
+          // e.cyc nothing here runs and the arithmetic is the model's before, to the last digit
+          let cv=null;
+          if(e.cyc&&cy.started&&crossed){ const C=e.cyc[k]||{}, i=cy.cvi=cy.cvi==null?0:cy.cvi+1, g=(a,d)=>a&&a.length>i&&a[i]!=null?+a[i]:d;
+            cv={i,ce:Math.min(1,Math.max(0,g(C.ce,1))),q:g(C.q,1),dur:e.burn.dur*g(C.dur,1),ign:((eng.ign+g(C.ign,0))%720+720)%720};
+            const fa=g(C.air,1), fr=g(C.res,1); if(fa!==1) cy.m*=fa; if(fr!==1) cy.x=Math.min(1,Math.max(0,1-(1-cy.x)*fr)); }
+          cy.cv=cv;
           cy.fresh=cy.m*cy.x; cy.burnQ=e.dead&&e.dead.indexOf(k)>=0?0:burnHeat(eng,cy.fresh);   // e.dead: cylinder indices that do not fire (a misfire, a dead coil bank)
+          if(cv){ cy.burnQ*=cv.ce*cv.q; cy.c0={i:cv.i,m:cy.m,x:cy.x,T:cy.T,fresh:cy.fresh,Q:cy.burnQ,ce:cv.ce,q:cv.q,dur:cv.dur,ign:cv.ign}; }
           cy.ivcP=cy.m*(G?gasR(G,cy.x):RG)*cy.T/eng.vol(tk); cy.ivcT=cy.T; cy.ivcV=eng.vol(tk);
           cy.work=0; cy.workG=0; cy.pmax=0; cy.xb=0; cy.burning=false; cy.burnt=false; cy.exM=0; cy.exH=0; cy.exX=0; cy.ovP=0; cy.ovN=0; cy.started=true;
         }
-        const a=((tk-eng.ign)%720+720)%720;
+        const cv=cy.cv, a=((tk-(cv?cv.ign:eng.ign))%720+720)%720, bd=cv?cv.dur:e.burn.dur;
         let xb=cy.xb;
-        if(!cy.burnt){ if(a<=e.burn.dur&&(cy.burning||a<3)){ cy.burning=true; xb=wiebe(a,e.burn.dur); } else if(cy.burning){ xb=1; cy.burnt=true; } }
+        if(!cy.burnt){ if(a<=bd&&(cy.burning||a<3)){ cy.burning=true; xb=wiebe(a,bd); } else if(cy.burning){ xb=1; cy.burnt=true; } }
         const dxb=Math.max(0,xb-cy.xb); cy.xb=xb;
         const V=eng.vol(tk), dV=eng.dvol(tk)*rad(dth);
         const mI=vInC[k].m*dt, mE=vEx[k].m*dt;
@@ -10884,11 +10903,11 @@ function runSpeed(eng,opts){
         // energy: m e(T, x) (the engine's gas; else m cv T) - p dV + the enthalpy through the valves + the burn - the wall heat;
         // the new temperature from the new energy at the new composition
         const U=(G?cy.m*gasE(G,cy.T,cy.x):cy.m*CV*cy.T)-cy.p*dV+mI*vInC[k].h+mE*vEx[k].h+cy.burnQ*dxb-qw;
-        const mf=cy.m*cy.x+mI*vInC[k].x+mE*vEx[k].x-cy.fresh*dxb;
+        const mf=cy.m*cy.x+mI*vInC[k].x+mE*vEx[k].x-(cv?cy.fresh*cv.ce:cy.fresh)*dxb;   // (e.cyc) only the burning share of the charge is used up
         if(G){ cy.m=Math.max(1e-7,cy.m+mI+mE); cy.x=Math.min(1,Math.max(0,mf/cy.m)); cy.T=Math.max(200,gasT(G,U/cy.m,cy.x,cy.T,false)); }
         else { cy.m=Math.max(1e-7,cy.m+mI+mE); cy.T=Math.max(200,U/(cy.m*CV)); cy.x=Math.min(1,Math.max(0,mf/cy.m)); }
         cy.work+=cy.p*dV; if(tk>=540||tk<180) cy.workG+=cy.p*dV; if(cy.p>cy.pmax) cy.pmax=cy.p;   // workG: the gross loop, BDC to BDC through firing TDC
-        if(Math.abs(tk-eng.evo)<dth) cy.pEvo=cy.p;
+        if(Math.abs(tk-eng.evo)<dth){ cy.pEvo=cy.p; if(e.cyc){ cy.tEvo=cy.T; cy.mEvo=cy.m; cy.xEvo=cy.x; } }
         if(mE<0){ cy.exM-=mE; cy.exH-=mE*vEx[k].h; cy.exX-=mE*vEx[k].x; }
         cy.exN-=mE;                                          // net outflow through the exhaust valve this cycle (the port's mean flow, part 7)
         { const mp=vIn[k].m*dt; cy.inN+=mp; if(mp>0){ cy.inM+=mp; cy.inH+=mp*vIn[k].h; cy.inX+=mp*vIn[k].x; } }   // the intake port's mean flow (part 8): the runner's side
@@ -10906,7 +10925,7 @@ function runSpeed(eng,opts){
     const d=cyls.map(cy=>cy.done).filter(Boolean);
     if(d.length){ const av=f=>d.reduce((a,x)=>a+x[f],0)/d.length;
       out.push({ve:av('ve'),imep:av('imep'),gimep:av('gimep'),pmax:Math.max(...d.map(x=>x.pmax)),resid:av('resid'),pEvo:av('pEvo'),tEx:av('tEx'),overlapPort:av('overlapPort'),
-        perCyl:d.map(x=>({ve:x.ve,imep:x.imep}))}); }
+        perCyl:d.map(x=>e.cyc?Object.assign({},x):({ve:x.ve,imep:x.imep}))}); }
     if(AC){ if(d.length) out[out.length-1].turb=turbSum(AC,G); accZero(AC); }
   }
   if(!out.length) out.push({ve:NaN,imep:NaN,gimep:NaN,pmax:NaN,resid:NaN,pEvo:NaN,tEx:NaN,overlapPort:NaN,perCyl:[]});
