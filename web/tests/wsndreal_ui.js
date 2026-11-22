@@ -110,6 +110,32 @@ function slope(x, sr, f0, f1) { const { P, df } = welch(x, sr, 1 << 14), pts = [
   const hf = bandShare(BLx, 48000, 3000);
   ok(hf < -13 && hf > -90, 'energy above 3 kHz of the played blip: ' + hf.toFixed(1) + ' dB re the total, against -13 to -38 dB in the recordings: ' + (hf < -38 ? (-38 - hf).toFixed(0) + ' dB short of the recordings’ lowest (the 1-D model stops at its grid limit; flow, mechanical and intake noise are not in it)' : 'inside their range'));
 
+  // 3d. (round three, docs/SOUND_REALISM_ROUND3_2026-11-21.md) every round-three stage off is round two's sound sample for
+  // sample (round two's own code, commit e265cfb): the idle hold and the blip, from the same runs (round two's code gets the
+  // runs without the part-throttle ones, which it never made)
+  const R3off = { blip3: false, cyc3: false, flow: false };
+  let r2File = null; try { r2File = pathx.join(osx.tmpdir(), 'wsndreal_round2_' + process.pid + '.html'); fsx.writeFileSync(r2File, execSync('git show e265cfb:web/index.html', { cwd: process.cwd(), maxBuffer: 1 << 26 })); } catch (e) { r2File = null; }
+  if (r2File) { const allRuns = await pg.evaluate(() => JSON.parse(JSON.stringify(window.__wsnd.WSND.sets[0].runs)));
+    const p2 = await ctx.newPage(); await p2.goto('file://' + r2File + '#sound'); await p2.waitForTimeout(900);
+    const old2 = await p2.evaluate(runs => { const X = window.__wsnd, idle = runs.filter(x => (x.mode || 'idle') === 'idle'), P = Object.assign({}, X.WSND.play, { rpm: idle[0].rpm, seconds: 3 });
+      return { hold: Array.from(X.wsndRender(idle, 'hold', P).x), blip: Array.from(X.wsndRender(runs.filter(x => x.mode !== 'part'), 'blip', Object.assign({}, X.WSND.play)).x) }; }, allRuns); await p2.close(); fsx.unlinkSync(r2File);
+    const new2 = await pg.evaluate(([runs, R3off]) => { const X = window.__wsnd, idle = runs.filter(x => (x.mode || 'idle') === 'idle'), L = Object.assign({}, X.SND_L, R3off), P = Object.assign({}, X.WSND.play, { rpm: idle[0].rpm, seconds: 3, listen: L });
+      return { hold: Array.from(X.wsndRender(idle, 'hold', P).x), blip: Array.from(X.wsndRender(runs, 'blip', Object.assign({}, X.WSND.play, { listen: L })).x), part: runs.filter(x => x.mode === 'part').length }; }, [allRuns, R3off]);
+    const md = (a, b) => a.length !== b.length ? Infinity : a.reduce((m, v, i) => Math.max(m, Math.abs(v - b[i])), 0);
+    ok(md(old2.hold, new2.hold) === 0 && md(old2.blip, new2.blip) === 0 && new2.part === 3, 'every round-three stage off (blip, idle cycle sequence, flow noise): the idle hold and the blip are round two’s sound sample for sample (round two’s code, commit e265cfb; largest differences ' + md(old2.hold, new2.hold) + ' and ' + md(old2.blip, new2.blip) + '; the ' + new2.part + ' part-throttle runs left out as round two had none)');
+  } else ok(true, 'round two’s code not available from git here: the off = round two check is skipped');
+  // the blip's rise with the manifold, the throttle and the cited inertia, against round two's
+  const B3 = await pg.evaluate(() => { const X = window.__wsnd, runs = X.WSND.sets[0].runs, on = X.wsndRender(runs, 'blip', Object.assign({}, X.WSND.play)).info.blip, off = X.wsndRender(runs, 'blip', Object.assign({}, X.WSND.play, { listen: Object.assign({}, X.SND_L, { blip3: false }) })).info.blip; return { on, off, Jdef: X.sndJDefault() }; });
+  const tR2 = B3.off.tTop - 2;
+  ok(B3.on.tPeak > 0.2 && B3.on.tPeak < 0.8 && B3.on.tPeak > 1.5 * tR2 && Math.abs(B3.on.rPeak - B3.on.top) < 60 && Math.abs(B3.on.J - B3.Jdef) < 1e-6, 'the blip (round three): ' + B3.on.idle + ' to ' + B3.on.rPeak + ' RPM in ' + B3.on.tPeak + ' s (throttle 0.1 s, manifold ' + B3.on.Vm + ' L filling from ' + (B3.on.pIdle / 1000).toFixed(0) + ' kPa, J ' + B3.on.J + ' kg m2 cited per litre, the lift at ' + B3.on.rLift + ' RPM), round two ' + tR2.toFixed(2) + ' s; the brief’s free-rev figure for an unloaded V8 is 0.4-0.8 s, no measured stock-V8 figure was found');
+  // the idle's cycle sequence: the measured lag-2 correlation is in the played idle with the stage, not without
+  const CQ = await pg.evaluate(() => { const X = window.__wsnd, runs = X.WSND.sets[0].runs.filter(x => (x.mode || 'idle') === 'idle'), w = runs[0], P0 = Object.assign({}, X.WSND.play, { rpm: w.rpm, seconds: 24, jet: false });
+    const acf = o => { const x = X.wsndRender(runs, 'hold', Object.assign({}, P0, { listen: Object.assign({}, X.SND_L, { path: false, flow: false, cyc3: o }) })).x, n = Math.round(48000 * 120 / w.rpm), e = [];
+      for (let s0 = 0; s0 + n <= x.length; s0 += n) { let q = 0; for (let i = s0; i < s0 + n; i++) q += x[i] * x[i]; e.push(q); }
+      const m = e.reduce((a, v) => a + v, 0) / e.length, d = e.map(v => v - m), v0 = d.reduce((a, v) => a + v * v, 0); return [1, 2].map(k => +(d.slice(0, -k).reduce((a, v, i) => a + v * d[i + k], 0) / v0).toFixed(3)); };
+    return { on: acf(true), off: acf(false) }; });
+  ok(CQ.on[1] > 0.2 && CQ.on[1] > CQ.off[1] + 0.15, 'the idle cycle sequence: per-cycle energy of the played idle, lag-1 / lag-2 correlation ' + CQ.on.join(' / ') + ' with the stage (the RS 660 recording -0.07 to +0.03 / +0.49 to +0.59), ' + CQ.off.join(' / ') + ' without');
+
 
   // 4. the listening space: off is the open-air sound exactly; on adds a stated, measured room
   await pg.evaluate(() => { const X = window.__wsnd; X.SND_V.on = false; X.WSND.play.how = 'hold'; X.WSND.play.rpm = X.WSND.sets[0].runs[0].rpm; X.wsndPlay('playA'); });
@@ -171,6 +197,34 @@ function slope(x, sr, f0, f1) { const { P, df } = welch(x, sr, 1 << 14), pts = [
     return { has: !!runs[0].shell, info: on.info.shell, differs: on.x.some((v, i) => v !== off.x[i]), offSame: off.x.every((v, i) => v === strip.x[i]) }; });
   ok(SH.has && SH.differs && SH.offSame, 'muffler case noise on this catalogue case changes the sound (first face mode ' + (SH.info && SH.info[0] ? SH.info[0].f11 + ' Hz, largest gain ' + SH.info[0].peak + ' dB re the tip' : '?') + '); off is the sound without the stage');
   ok(D.dHi > 6 && D.dAll > 3, 'against open headers at 2,500 RPM the system takes ' + D.dHi.toFixed(1) + ' dB off the orders above 300 Hz and ' + D.dAll.toFixed(1) + ' dB overall');
+  // (round three) the side volumes' shell temperature reaches the solver's spec: the Helmholtz can at the Mufflers tab's design
+  // temperature (m-tres), a chamber's extended-tube pockets at the line's wall temperature; parts.tw false is round two's
+  const TW = await pg.evaluate(() => { const X = window.__wsnd, q = X.simInp(), A = X.wsndAutoSys(q), W = A.W, cp = o => Object.assign(JSON.parse(JSON.stringify(W)), o);
+    const ext = cp({ mufKind: 'chamber', mufDims: { D: 152.4, L: 355.6, la: 100, lb: 50, rev: false } }), br = S => [].concat(...S.spec.opt.collectors.map(c => c.branches || []));
+    const a = br(X.wsndSpec(q, { sys: ext, whole: true, xo: false })), b = br(X.wsndSpec(q, { sys: ext, whole: true, xo: false, tw: false }));
+    return { now: a.map(z => z.what + ' ' + z.Tw), r2: b.map(z => z.what + ' ' + z.Tw), colTw: X.wsndSpec(q, { sys: ext, whole: true }).spec.opt.collectors[0].Tw, tres: X.val('m-tres') }; });
+  ok(TW.now.some(t => /^Helmholtz can 316\.48$/.test(t)) && TW.now.filter(t => /pocket/.test(t)).every(t => / 650$/.test(t)) && TW.now.some(t => /pocket/.test(t)) && TW.r2.every(t => / undefined$/.test(t)), 'the side volumes’ shell temperature is passed: ' + TW.now.join(', ') + ' K (the line’s wall ' + TW.colTw + ' K, m-tres ' + TW.tres + ' C); round two’s set-up ' + TW.r2.join(', '));
+  // the straight-through packed can and the chambered one at 2,500 RPM: the packing's loss at the run's gas, flow and resistivity,
+  // and the flow noise of the chambered muffler's openings
+  await pg.evaluate(() => { const X = window.__wsnd, q = X.simInp(), A = X.wsndAutoSys(q), W = A.W, cp = o => Object.assign(JSON.parse(JSON.stringify(W)), o); X.WSND.sets = [];
+    X.wsndJob([{ key: 'ch', label: 'ch', parts: { sys: W, whole: true } }, { key: 'st', label: 'st', parts: { sys: cp({ mufKind: 'packed', mufDims: Object.assign({}, W.mufDims, { type: 'straight' }) }), whole: true } }], sets => { X.WSND.sets = sets; }, { rpms: [2500], load: 'none' }); });
+  await done();
+  const PK = await pg.evaluate(() => { const X = window.__wsnd, [c, t] = X.WSND.sets.map(z => z.runs[0]), P = Object.assign({}, X.WSND.play, { rpm: 2500, seconds: 4 });
+    const pl = (r, o) => Array.from(X.wsndRender([r], 'hold', Object.assign({}, P, { listen: Object.assign({}, X.SND_L, o || {}) })).x);
+    return { pk: t.packAt, tmain: X.val('m-tmain'), ch: pl(c), st: pl(t), chNoFlow: pl(c, { flow: false }), flow: X.wsndRender([c], 'hold', P).info.flow, src: (c.flow || []).map(z => z.what) }; });
+  const { octs } = require('../../tools/sound/ablate.js'), oc = octs(Float32Array.from(PK.ch), 48000), os_ = octs(Float32Array.from(PK.st), 48000), on_ = octs(Float32Array.from(PK.chNoFlow), 48000);
+  ok(PK.pk && Math.abs(PK.pk.tC - PK.tmain) > 1 && PK.pk.M > 0 && PK.pk.Rk > 1, 'the packing’s loss at the run’s own gas: ' + PK.pk.tC + ' C (the Mufflers tab’s design ' + PK.tmain + ' C), core Mach ' + PK.pk.M + ', resistivity x ' + PK.pk.Rk + ' (viscosity); 1-2 kHz octave re the total: straight-through ' + os_[5] + ' dB, chambered ' + oc[5] + ' dB (2-4 kHz ' + os_[6] + ' / ' + oc[6] + ')');
+  ok(PK.flow && PK.flow.W > 0 && PK.src.length >= 2 && oc[7] > on_[7], 'flow noise from the chambered muffler’s openings (' + PK.src.join(', ') + '): ' + (PK.flow ? PK.flow.W : 0) + ' W at the tip at 2,500 RPM, the 4-8 kHz octave ' + on_[7] + ' dB without, ' + oc[7] + ' dB with it');
+  // the single-exit Mustang (Quick, "Pipes: One"): both banks merged into one pipe at a Y, one tip heard, said in Playing
+  await pg.evaluate(() => { location.hash = 'quick'; }); await pg.waitForTimeout(700); await chg('q-pipes', '1'); await pg.click('button[data-qapply]'); await pg.waitForTimeout(800);
+  await pg.evaluate(() => { location.hash = 'sound'; }); await pg.waitForTimeout(600);
+  await pg.evaluate(() => { const X = window.__wsnd, q = X.simInp(), A = X.wsndAutoSys(q); X.WSND.sets = []; X.wsndJob([{ key: 'y', label: 'y', parts: { sys: A.W, whole: true } }], sets => { sets.forEach(z => { z.sys = A; z.notIn = A.notIn; }); X.WSND.sets = sets; }, { rpms: [2500], load: 'none' }); });
+  await done();
+  const YM = await pg.evaluate(() => { const X = window.__wsnd, s = X.WSND.sets[0], r = s.runs[0], q = X.simInp(), S = X.wsndSpec(q, { sys: s.sys.W, whole: true }), h = X.wsndPlayingHtml(s, s.sys);
+    const hi = r.spl24.filter((v, i) => (i + 1) % 2 === 1), lo = r.spl24.filter((v, i) => (i + 1) % 2 === 0), E = a => 10 * Math.log10(a.reduce((q2, v) => q2 + Math.pow(10, v / 10), 0));
+    return { merge: !!S.spec.opt.merge, exits: r.exits, err: r.err, playing: h.replace(/<[^>]+>/g, ''), half: E(hi) - E(lo) }; });
+  ok(YM.merge && YM.exits === 1 && /two banks merged into one .* pipe .* from the collectors/.test(YM.playing) && !/the merge of both banks/.test(YM.playing), 'a single exit: both banks merged at a Y into one pipe, one tip heard (' + YM.exits + ' exit), the half orders ' + YM.half.toFixed(1) + ' dB re the whole orders; Playing: ' + YM.playing.slice(0, 120));
+  await pg.evaluate(() => { location.hash = 'quick'; }); await pg.waitForTimeout(500); await chg('q-pipes', 'auto'); await pg.click('button[data-qapply]'); await pg.waitForTimeout(800); await pg.evaluate(() => { location.hash = 'sound'; }); await pg.waitForTimeout(400);
   const pIL = await (await b.newContext()).newPage(); pIL.on('pageerror', e => errs.push(e.message)); await pIL.goto('file://' + process.cwd() + '/index.html#four-stroke'); await pIL.waitForTimeout(900); await pIL.evaluate(() => { location.hash = 'sound'; }); await pIL.waitForTimeout(600);
   // 3c. (round two) the muffler inside layouts: the wave model's insertion loss against the page's own transfer matrices of
   // the same chain (Munjal 1987), firing at a fixed 35 kPa manifold so the source is the same with and without the muffler.
