@@ -309,7 +309,7 @@ weak, round two 1.4) was not rerun this round: compute went to the deliverables.
 
 ### 5.1 What was searched and what has numbers
 
-- Tao, PhD thesis, Southampton 2016 (eprints.soton.ac.uk/398630), read in full: Nelson and Morfey's K(St) and Kårekull's
+- Tao, PhD thesis, Southampton 2016 (eprints.soton.ac.uk/398630), its whole text read in three passes: Nelson and Morfey's K(St) and Kårekull's
   K_K(St) appear only as plotted curves; the thesis's own restrictor model, W(f) = K_m(f) (rho / 4 c0^3) Cd^2 pi^2 a^2 /
   ((1 - beta)^2 beta^4) U^6 with K_m = f_tau df / f^2, f_tau = 0.245 Hz (eqs. 4.22, 4.41), is fitted on orifices of beta
   0.5-0.8 in a 100 mm duct at 7-25 m/s, cold, in the plane-wave range below 2 kHz; it collapses on absolute frequency, not
@@ -337,8 +337,8 @@ the reason: bends and the H or X junction (no K_J numbers), the perforate of a s
 noise law), the tip's jet (already the Lighthill stage). Stated uncertainty: the SRL law was fitted at ventilation speeds;
 at 50-250 m/s through a baffle hole it is a U^5 extrapolation, easily 10 dB off either way.
 
-What it does: at no load it is 60-70 dB under the tonal sound (the flow through
-the muffler is small: 4.5e-9 W at the tips on the rev files); at full throttle, the Mustang at 4,000 RPM (10 mm grid,
+What it does: at no load it is negligible (the flow through the muffler is small: 4.5e-9 W at the tips on the rev
+files; on the default page at 2,500 RPM no load it moves the 4-8 kHz octave from -88.7 to -87.7 dB re the total); at full throttle, the Mustang at 4,000 RPM (10 mm grid,
 inlet into the first chamber and the baffle hole as sources, the tip gas 899 K): 5.2e-5 W at the tips, and the played
 octave bands move by 0.1 dB at 4-8 kHz and 1.6 dB above 8 kHz. The RS 660's box (catalyst inlet and hole) gives 6.5e-4 W
 at its full-throttle runs. So with the one cited law the hiss of the muffler's jets is real but far too weak to fill the
@@ -371,7 +371,7 @@ run's gas).
 | mustang_gt_round3_hpipe.wav | 2018-20 Mustang GT (Quick, 180 in, dual with H 12 in): idle 650, blip to 3,300, fuel cut, idle; 5.8 s | blip with manifold, 0.1 s throttle and 0.505 kg m^2 (rise 0.34 s, was 0.17 s); part-throttle runs; idle cycle sequence; flow noise from the muffler's openings |
 | mustang_gt_round3_single.wav | the same car with Quick "Pipes: One": both banks into one 3.37 in pipe at a Y 12 in behind the collectors, Quick's single muffler (a packed can, 4.51 x 2.0 in), one tip; blip as above; 5.7 s | new: the Y-merge (round two could not merge) |
 | v8_idle_r3.wav | the Mustang's idle, 8 s, H-pipe system | idle cycle sequence |
-| v8_true_duals_r3.wav, v8_h_pipe_r3.wav, v8_x_pipe_r3.wav | no crossover / H / X 12 in behind the collectors; no-load runs 650-4,000, idle 2.5 s, slow rev, held | idle cycle sequence; flow noise (60-70 dB down at no load) |
+| v8_true_duals_r3.wav, v8_h_pipe_r3.wav, v8_x_pipe_r3.wav | no crossover / H / X 12 in behind the collectors; no-load runs 650-4,000, idle 2.5 s, slow rev, held | idle cycle sequence; flow noise (negligible at no load) |
 | v8_chambered_r3.wav | the H-pipe system with its chambered muffler as the generic two-chamber inside (the same runs as v8_h_pipe_r3) | as above |
 | v8_straight_through_r3.wav | the H-pipe system with a packed straight-through of the same case | the packing's loss at each run's gas, core flow and hot resistivity |
 | v8_resonator_3ft.wav, v8_resonator_6ft.wav | the H-pipe system with its 4.13 L Helmholtz can at 3 ft and 6 ft from the collectors (can gas at m-tres, 316 K), the rev | new files; the can's temperature is what round two's default already was (section 1c) |
