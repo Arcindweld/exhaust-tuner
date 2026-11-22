@@ -15284,9 +15284,9 @@ function tgtCandidates(X){
                 if(XO.k==='h'||XO.k==='x'){ const pos=Math.min(xpos,W.L-60); if(pos<40) return; W.xo='cmp'; W.xoC=tgtXo(XO.k,pos,d); }
                 if(XO.k==='y'){ const pos=Math.min(Number.isFinite(CROSS_LAST&&CROSS_LAST.pos)&&CROSS_LAST.type==='y'&&CROSS_LAST.pos>0?CROSS_LAST.pos:305,W.L-60); if(pos<40) return; W.merge={pos,from:'assumed'}; }
                 const y0=W.merge?W.merge.pos+40:0, atOf=f=>Math.round(y0+(cl+W.L-y0)*f);   // on a Y the resonator goes on the one pipe after it
-                if(R.k==='helm'){ const at=atOf(R.at); const hm=calcHelm({f:fDr,dn:Math.min(d,50.8),ln:80,dpipe:d,tres:QUICK_TBRANCH}); if(hm.err||!(at<cl+W.L-30)) return;
+                if(R.k==='helm'){ const at=atOf(R.at); const hm=calcHelm({f:fDr,dn:Math.min(d,50.8),ln:80,dpipe:d,tres:QUICK_TBRANCH}); if(hm.err||!(at<cl+W.L-30)||hm.liters>(X.bike?3:15)) return;   // a can no bigger than fits under a car (15 L) or on a bike (3 L)
                   Object.assign(W,{fix:'helm',x:at,hV:+hm.liters.toFixed(2),hL:80,hd:+Math.min(d,50.8).toFixed(1),tres:QUICK_TBRANCH}); }
-                if(R.k==='jpipe'){ const at=atOf(R.at), qd=+d.toFixed(1), qL=1000*cB/(4*fDr)-0.6133*qd/2; if(!(qL>50)||!(at<cl+W.L-30)) return;
+                if(R.k==='jpipe'){ const at=atOf(R.at), qd=+d.toFixed(1), qL=1000*cB/(4*fDr)-0.6133*qd/2; if(!(qL>50)||qL>(X.bike?600:1200)||!(at<cl+W.L-30)) return;   // a J-pipe up to 4 ft (1.2 m) on a car, 2 ft on a bike
                   Object.assign(W,{fix:'jpipe',x:at,qL:+qL.toFixed(0),qd,tres:QUICK_TBRANCH}); }
                 const parts={lay:L.key,layName:L.name,xo:XO.k,d,cone,muf:M,res:R,tail,tailI:ti};
                                 const LM=TGT.lim; if(LM&&((LM.fams&&LM.fams.indexOf(fam)<0)||(LM.muf&&LM.muf.indexOf(M.k)<0)||(LM.res&&LM.res.indexOf(R.k+(R.at?'@'+R.at.toFixed(2):''))<0)||(LM.cone===false&&cone)||(LM.tail===1&&ti)||(LM.pipes===1&&Math.abs(d-fd)>1))) return;
