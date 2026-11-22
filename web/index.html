@@ -9293,6 +9293,9 @@ function m4exp(A){
 // (p2' = 0), and the core’s four-pole gives TL between equal pipes. No mean flow; Davies notes the perforate matters little above 15% porosity
 // at M < 0.2. With no packing the annulus holds plain gas and the result is the classic concentric-tube resonator.
 // p: dpipe (core ID), dsh (shell ID), len, dh, tw (mm); rho (kg/m³); sigma (fraction); tC (°C); M (mean-flow Mach in the core, 0 = none)
+// (round 3) Rk: the packing's flow resistivity times Rk (1 when absent: the Mufflers tab's room-temperature figure). The Sound
+// tab passes mu(T) / mu(293 K) (Darcy: the resistivity is the gas's viscosity over the fibre bed's permeability, a property of
+// the bed alone), so at exhaust temperature the bed resists 1.5 to 2 times more
 // A key of numbers that tells every value apart (JSON writes NaN and null alike, and -0 as 0)
 const numKey=x=>JSON.stringify(x,(k,v)=>typeof v==='number'?(Number.isNaN(v)?'NaN':Object.is(v,-0)?'-0':v===Infinity?'Inf':v===-Infinity?'-Inf':v):v);
 // (2026-11-18, docs/PERF_2026-11-18.md) the Mufflers tab's packed can and its loss at each whole hertz, kept for the last
@@ -9310,7 +9313,7 @@ function absorbKept(p){
 function calcAbsorb(p){
   if(!fin(p.dpipe,p.dsh,p.len,p.dh,p.tw,p.rho,p.sigma,p.tC)||p.dpipe<=0||p.dsh<=p.dpipe||p.len<=0||p.dh<=0||p.tw<0||p.rho<0||p.sigma<=0||p.sigma>=1)
     return {err:'The packed can needs a shell wider than the pipe, a positive length, hole size and packing density, and a porosity between 0 and 100%.'};
-  const c=sosExh(p.tC), rho0=rhoGas(p.tC), R=packR(p.rho), r1=p.dpipe/2000, r2=p.dsh/2000, L=p.len/1000, t=p.tw/1000, dh=p.dh/1000;
+  const c=sosExh(p.tC), rho0=rhoGas(p.tC), R=packR(p.rho)*(p.Rk>0?p.Rk:1), r1=p.dpipe/2000, r2=p.dsh/2000, L=p.len/1000, t=p.tw/1000, dh=p.dh/1000;
   const fCut=1.8412*c/(Math.PI*p.dsh/1000), fCore=1.8412*c/(Math.PI*p.dpipe/1000);
   const at=f=>{
     const k0=2*Math.PI*f/c, fb=fibreProps(f,rho0,R), zp=perfZ(k0,t,dh,p.sigma,fb,p.M);       // zp = Zp/Z0
@@ -13258,7 +13261,7 @@ function sndMufTm(tm,f,c,rho){ const k=Cx(2*Math.PI*f/c,0); let T=[C1,Cx(0,0),Cx
 // what is after the collector, from the OpenWAM line: parts {line, muf, fix} picks the additions (all by default).
 // segs (m) and branches [{x m from the start of these segs, V m3, CdA m2, Le m}]
 function wsndExt(parts){
-  const P=Object.assign({line:true,muf:true,fix:true,par:true,tw:true},parts||{}), W=P.sys||WAM_UI.line, notes=[], br=[], M=W.mufDims||null;
+  const P=Object.assign({line:true,muf:true,fix:true,par:true,tw:true,pack3:true},parts||{}), W=P.sys||WAM_UI.line, notes=[], br=[], M=W.mufDims||null;
   // (round 3) the side volumes' shell temperature (the solver's branch Tw, docs/WAVE_VALIDATION_2026-11-21_resonator_temperature.md):
   // pockets and packed-annulus slices inside the muffler's shell take the line's own wall temperature (lineTw, set in
   // wsndSpec from the collector's Tw); the Helmholtz can and the J-pipe the Mufflers tab's design temperature (m-tres, or
@@ -13300,7 +13303,7 @@ function wsndExt(parts){
         // the level under 1 dB from 0 to 150 kg/m3 where the transfer-matrix model gives 9 to 26 dB more at 1 kHz), so it
         // is applied to the run's outflow afterwards: the packed can's transmission loss less the bare can's (calcAbsorb).
         for(let k=0;k<n;k++) br.push(twLine({x:x+(k+0.5)*ls,V:Math.max(1e-7,Aan*(1-0)*ls),CdA:por*Af,Le:tw+0.85*dh,what:'perforated slice'}));
-        if(rhoF>0) pack={dpipe:d*1000,dsh:D*1000,len:L*1000,dh:dh*1000,tw:tw*1000,rho:rhoF,sigma:por,tC:val('m-tmain')>0?val('m-tmain'):400,M:0};
+        if(rhoF>0) pack={dpipe:d*1000,dsh:D*1000,len:L*1000,dh:dh*1000,tw:tw*1000,rho:rhoF,sigma:por,tC:val('m-tmain')>0?val('m-tmain'):400,M:0,r3:P.pack3!==false};
         x+=L; what.push('packed can '+cdim(D*1000)+' × '+clen(L*1000)+(rhoF>0?', '+Math.round(rhoF)+' kg/m³':', no packing')); }
       else notes.push('The line’s muffler is the Mufflers tab’s packed can, which is not filled in (it needs a shell wider than the line): no muffler.'); }
     else if(+W.muf>0){ const V=+W.muf/1000, D=Math.cbrt(4*V/(Math.PI*1.5)); segs.push({L:1.5*D,d0:D,d1:D}); x+=1.5*D; what.push((+W.muf)+' L can');
@@ -13560,16 +13563,26 @@ function sndPackN(y,pk,rpm){ const ab=calcAbsorb(pk), ab0=calcAbsorb(Object.assi
   for(let k=1;k<n/2;k++){ const f=k*rpm/120, g=Math.pow(10,-(ab.tl(f)-ab0.tl(f))/20); re[k]*=g; im[k]*=g; re[n-k]*=g; im[n-k]*=g; } re[n/2]=0; im[n/2]=0;
   fftIP(re,im,true); return re; }
 const SND_NF=4096;   // (round 2) points a cycle of the playback cycle (wsndAvg's fine average)
+/* (round 3, docs/SOUND_REALISM_ROUND3_2026-11-21.md, 3) the packing's extra loss at the run's own conditions: round two took the
+   Mufflers tab's design temperature (m-tmain) and no flow. Now (pack.r3) the gas is the run's mean tip gas (its sound speed
+   places the loss in frequency), the core's mean-flow Mach number is the run's mean outflow over the core (rho A c), which
+   raises the perforate's resistance (Rao and Munjal's grazing-flow term in perfZ, Munjal 1987 eq. 3.155), and the fibre's
+   flow resistivity is scaled by the gas viscosity (Darcy: resistivity = viscosity / permeability, the permeability the
+   bed's own; Sutherland's law for air, mu ~ T^1.5 / (T + 110.4 K), against 293 K, the temperature of the resistivity fit). */
+function sndPackAt(pk,o){ if(!pk||!pk.r3||!o||!o.T||!o.T.length) return pk;
+  const n=o.T.length, T=Math.max(300,o.T.reduce((a,b)=>a+b,0)/n), md=o.mdot.reduce((a,b)=>a+b,0)/o.mdot.length, rho=101325/(287*T), c=Math.sqrt(1.35*287*T), A=Math.PI/4*Math.pow(pk.dpipe/1000,2);
+  const mu=t=>Math.pow(t,1.5)/(t+110.4), M=Math.min(0.3,Math.max(0,md/(rho*A*c)));
+  return Object.assign({},pk,{tC:+(T-273.15).toFixed(1),M:+M.toFixed(4),Rk:+(mu(T)/mu(293.15)).toFixed(4)}); }
 function wsndEntry(m,q,sp,label){
-  const A=wsndAvg(m.rec,SND_NF), outs=sp.pack?A.outs.map(o=>wsndPackFilter(o,sp.pack,m.rpm)):A.outs;
+  const A=wsndAvg(m.rec,SND_NF), pk=sndPackAt(sp.pack,A.outs[0]), outs=pk?A.outs.map(o=>wsndPackFilter(o,pk,m.rpm)):A.outs;
   const M=WAM_MIC, r1=M.r, r2=M.layout==='side'?Math.hypot(M.r,0)+M.sep:M.r;
   const more=outs.slice(1).map(o=>({mdot:o.mdot,g:r1/r2,dDeg:(r2-r1)/343*6*m.rpm}));
-  let cycF=null; if(A.fine){ const NF=SND_NF, fo=sp.pack?A.fine.map(y=>sndPackN(y,sp.pack,m.rpm)):A.fine; cycF=Float64Array.from(fo[0]);
+  let cycF=null; if(A.fine){ const NF=SND_NF, fo=pk?A.fine.map(y=>sndPackN(y,pk,m.rpm)):A.fine; cycF=Float64Array.from(fo[0]);
     more.forEach((qq,j)=>{ const o=fo[j+1], sh=qq.dDeg/720*NF; for(let i=0;i<NF;i++){ const x=((i-sh)%NF+NF)%NF, k=Math.floor(x), u=x-k; cycF[i]+=qq.g*(o[k]*(1-u)+o[(k+1)%NF]*u); } }); }
   const base=outs[0], o24=wamInsOrders(base,24,more,m.rpm);
   return Object.assign({name:(label||'Wave model')+' '+m.rpm+(m.mode==='motor'?' fuel cut':m.mode==='wot'?' full throttle':m.pIn>0?' no load':''),rpm:m.rpm,exits:outs.length,src:'wave',pMap:m.pIn>0?m.pIn:null,tq:m.imep*m.Vd/(4*Math.PI)*(sp.nIn||1),vd:m.Vd*(sp.nIn||1)},wamInsOrders(base,12,more,m.rpm),
     {db24:o24.db,spl24:o24.spl1,per:A.spread,spread:A.spread,nAvg:A.n,kf:Math.max(1,Math.round((sp.whole?q.cyl:sp.nIn)/2)),phases:sp.spec&&sp.spec.opt&&sp.spec.opt.phases?sp.spec.opt.phases.slice():null,
-     cycF,shell:sp.shell||null,mode:m.mode||null});
+     cycF,shell:sp.shell||null,mode:m.mode||null,ve:m.ve,packAt:pk&&pk.r3?{tC:pk.tC,M:pk.M,Rk:pk.Rk}:null});
 }
 // runs variants [{key,label,parts}] at the speeds; done(sets) with sets [{key,label,what,runs,notes}]
 function wsndJob(variants,done,o){ o=o||{};

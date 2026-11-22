@@ -21,6 +21,16 @@ Measures (each on the same segment, the same way for recording and model):
   envelope modulation: Hilbert envelope of the 50 Hz - 5 kHz band, its modulation spectrum: RMS modulation depth
     (re the mean envelope) in 0.3-2 Hz (slow hunting) and 2 Hz - (cycle frequency / 2) (cycle-to-cycle);
   crest factor: peak / RMS (dB) after a 30 Hz high-pass; also the 99.9th-percentile crest.
+(round 3, docs/SOUND_REALISM_ROUND3_2026-11-21.md)
+  cycle statistics: per-cycle energy (RMS^2, angle domain) autocorrelation at lags 1-4, its skewness, the fraction of weak
+    cycles (RMS under 0.75 x the median); per-firing energy (slot means removed, in firing order) autocorrelation lags 1-4;
+  envelope modulation spectrum, as the reviewer measured it: full-wave rectified, 4 ms moving average, 0.5-60 Hz; its
+    std/mean, its strongest line, and the depth (%) at half the cycle rate, the cycle rate and the firing rate (+-8 %);
+  fluctuation strength (vacil), Zwicker and Fastl, Psychoacoustics, 3rd ed. 2007, eq. 10.1,
+    F = 0.008 sum_z (dL(z) / (dB/Bark)) dz / (fmod / 4 Hz + 4 Hz / fmod), on 24 one-Bark bands (Zwicker's band edges),
+    dL each band's masking depth taken as the 95th minus 5th percentile of its 4 ms-smoothed level (dB, capped at 40) and
+    fmod the band envelope's strongest line in 0.5-20 Hz. An approximation of the standard model (no loudness pattern, no
+    temporal masking slopes): use it to compare files measured the same way, not as an absolute vacil.
 """
 import argparse, json, sys
 import numpy as np
@@ -164,6 +174,16 @@ def analyze(x, sr, rpm0, fire):
             # pulse-to-pulse after removing each firing slot's mean (systematic cylinder differences kept apart)
             res['firing_rms_cov_pct'] = float((fr_rms / fr_rms.mean(0)).std() * 100)
             res['cyl_to_cyl_spread_pct'] = float(fr_rms.mean(0).std() / fr_rms.mean() * 100)
+        ce = cr ** 2
+        def acf(v, lags=4):
+            v = np.asarray(v, float) - np.mean(v); d = (v * v).sum() or 1e-30
+            return [round(float((v[:-k] * v[k:]).sum() / d), 3) for k in range(1, lags + 1)]
+        res['cycle_energy_acf'] = acf(ce)
+        res['cycle_energy_skew'] = float(((ce - ce.mean()) ** 3).mean() / (ce.std() ** 3 + 1e-30))
+        res['weak_cycle_fraction'] = float((cr < 0.75 * np.median(cr)).mean())
+        if fr_ is not None:
+            fe_ = (fr_rms / fr_rms.mean(0)) ** 2
+            res['firing_energy_acf'] = acf(fe_.reshape(-1))
         F = np.fft.rfft(Yc, axis=1)
         mag = np.abs(F[:, 1:49])                    # half orders 1..48 (bin k = half order k)
         top = np.argsort(mag.mean(0))[-6:]
@@ -200,7 +220,44 @@ def analyze(x, sr, rpm0, fire):
         return float(np.sqrt(pw[m].sum()) / e.mean() * 100)
     res['mod_slow_pct'] = depth(0.3, 2.0)
     res['mod_cycle_pct'] = depth(2.0, max(2.5, h / 2))
+    # (round 3) the reviewer's envelope: rectified, 4 ms smoothing, modulation spectrum 0.5-60 Hz
+    n4 = max(1, int(0.004 * sr)); er = np.convolve(np.abs(x), np.ones(n4) / n4, mode='same')
+    dec2 = int(sr / 500); e2 = er[: len(er) // dec2 * dec2].reshape(-1, dec2).mean(1); fs2 = sr / dec2
+    E2 = np.fft.rfft((e2 - e2.mean()) * np.hanning(len(e2))); f2 = np.fft.rfftfreq(len(e2), 1 / fs2)
+    p2 = np.abs(E2) ** 2; p2 *= 8.0 / 3.0 * 2 / len(e2) ** 2      # Hann power correction, one-sided
+    res['env_std_over_mean'] = float(e2.std() / e2.mean())
+    m60 = (f2 >= 0.5) & (f2 <= 60)
+    res['env_mod_peak_Hz'] = float(f2[m60][np.argmax(p2[m60])])
+    def ldep(fc):
+        m = (f2 >= 0.92 * fc) & (f2 <= 1.08 * fc)
+        return float(np.sqrt(p2[m].sum()) / e2.mean() * 100) if m.any() else None
+    fc_ = r.mean() / 120.0
+    res['env_mod_depth_pct'] = {'half_cycle': ldep(fc_ / 2), 'cycle': ldep(fc_), 'firing': ldep(fc_ * 2 * fire) if fc_ * 2 * fire <= 60 else None}
+    res['env_mod_spectrum'] = [[round(float(a), 2), round(float(10 * np.log10(b / e2.mean() ** 2 + 1e-30)), 1)] for a, b in zip(f2[m60][::max(1, int(m60.sum() // 240))], p2[m60][::max(1, int(m60.sum() // 240))])]
+    res['fluct_strength_vacil'] = fluct(x, sr)
     return res
+
+
+# Zwicker's critical-band edges (Hz), Zwicker and Fastl 2007, table 6.1
+BARK_EDGES = [20, 100, 200, 300, 400, 510, 630, 770, 920, 1080, 1270, 1480, 1720, 2000, 2320, 2700, 3150, 3700, 4400, 5300, 6400, 7700, 9500, 12000, 15500]
+
+
+def fluct(x, sr):
+    tot = 0.0
+    n4 = max(1, int(0.004 * sr)); dec = int(sr / 500)
+    for lo, hi in zip(BARK_EDGES[:-1], BARK_EDGES[1:]):
+        if hi >= sr / 2:
+            break
+        y = sosfiltfilt(butter(4, [lo, hi], 'bp', fs=sr, output='sos'), x)
+        e = np.convolve(y * y, np.ones(n4) / n4, mode='same')
+        e = e[: len(e) // dec * dec].reshape(-1, dec).mean(1)
+        Lb = 10 * np.log10(e + 1e-30)
+        dL = min(40.0, float(np.percentile(Lb, 95) - np.percentile(Lb, 5)))
+        E = np.abs(np.fft.rfft(e - e.mean())); fq = np.fft.rfftfreq(len(e), dec / sr)
+        m = (fq >= 0.5) & (fq <= 20)
+        fm = float(fq[m][np.argmax(E[m])]) if m.any() else 4.0
+        tot += dL / (fm / 4.0 + 4.0 / fm)
+    return round(0.008 * tot, 3)
 
 
 def main(argv):
