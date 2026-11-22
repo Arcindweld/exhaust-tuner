@@ -13454,7 +13454,7 @@ function wsndPlayingHtml(s,A){
   let h='<p class="note'+(open?' warn':'')+'" id="wsnd-playing"><b>Playing:</b> '+esc(s.what)+(A&&A.from&&!open?' <span class="hint">(from '+esc(A.from)+')</span>':'')+'.';
   if(A&&A.change&&A.change.length&&!open) h+=' Change: '+A.change.map(c=>'<button type="button" class="linkbtn" data-goto="'+c[1]+'">'+esc(c[0])+'</button>').join(', ')+'.';
   h+='</p>';
-  const ni=(A&&!open?A.notIn:[]).concat(s.notIn||[],(WSND.notes||[]).filter(t=>/left out|: no muffler|not in this model|are not in/.test(t)).map(t=>t.replace(/\.$/,'')));
+  const ES=engCurrent(), ni=(A&&!open?A.notIn:[]).concat(s.notIn||[],(WSND.notes||[]).filter(t=>/left out|: no muffler|not in this model|are not in/.test(t)).map(t=>t.replace(/\.$/,''))).map(t=>ES&&ENG.on!=='off'&&/^the engine’s own mechanical, combustion and intake noise/.test(t)?'the engine’s own mechanical, combustion and intake noise from the model (only the exhaust is modelled; with “Hear my exhaust” it is played as the layer learned from '+ES.name+', see below)':t);
   if(ni.length) h+='<p class="cap" id="wsnd-notin"><b>Not in the sound:</b> '+esc([...new Set(ni)].join('; '))+'.</p>';
   if(open) h+='<div class="note warn" id="wsnd-openwarn">This is open headers with no exhaust system; it will sound like a race engine on open pipes.'+
     (A&&A.W?' <button type="button" class="btn" data-wsnd="listen">Hear it with your exhaust system</button>':' <button type="button" class="btn" data-goto="mufflers">Set the pipe and muffler on the Mufflers tab</button>')+'</div>';

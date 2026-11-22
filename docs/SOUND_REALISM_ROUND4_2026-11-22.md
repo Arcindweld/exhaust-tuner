@@ -264,7 +264,7 @@ nothing else, the same fixed-manifold engine as ilcheck.js) shows:
   (0.88 of the quarter-wave frequency) the wave model 0.6 dB, the matrix 28-36 dB; with a stub of the pipe's own bore the
   wave model's single orders scatter by +-20 dB about zero while the matrix gives 0-17 dB.
 
-The three-pass's 320-640 Hz band lies on the skirt of its stubs' quarter-wave resonance (712-790 Hz for 178 mm at 650-880
+The three-pass's 320-640 Hz band lies on the skirt of its stubs' quarter-wave resonance (700-820 Hz for 178 mm at 650-880
 K), exactly where the matrix's shunt is strong and the solver's is not. So the miss is the solver's side branch acting only
 very near its resonance: somewhere in the solver's handling of a dead-end pipe at a junction with through-flow (the
 constant-pressure junction with the main line's mean flow, or numerical damping in the stagnant stub). That is a solver
