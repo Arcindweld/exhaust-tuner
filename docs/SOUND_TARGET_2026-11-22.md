@@ -252,11 +252,46 @@ change).
 
 ### 5.4 Monotonic checks (the screen of the LS3 case, every design estimated, re-ranked at each slider position)
 
-MONO_PLACEHOLDER
+The LS3 case's screen (7,712 designs estimated, `validate.js mono`), re-ranked at each slider position; the top 20 described.
+
+Deeper / higher, with only the pitch quantities weighted (pitch and which multiple leads):
+
+| slider | -2 | -1 | 0 | +1 | +2 |
+|---|---|---|---|---|---|
+| mean loudest line at the top, top 20 (Hz) | 197 | 295 | 393 | 983 | 1,298 |
+| ... as a multiple of the firing tone | 0.5 | 0.8 | 1.0 | 2.5 | 3.3 |
+| smallest pipe (of 20) | 17 | 15 | 14 | 3 | 1 |
+| megaphone / reducer cone | 13 | 13 | 12 | 5 | 7 |
+| 180-degree headers | 0 | 0 | 0 | 0 | 0 |
+| a crossover or Y (X / H / Y) | 0 / 6 / 4 | 1 / 5 / 2 | 0 / 4 / 0 | 8 / 6 / 0 | 6 / 7 / 7 |
+| a straight-through or no muffler | 18 | 20 | 8 | 11 | 6 |
+
+The pitch the ranking asks for moves monotonically with the slider (197 to 1,298 Hz, never back), which is what the slider
+sets. The parts that get it there do NOT follow the literature the brief names: in this model smaller pipes, megaphones and
+straight-through mufflers go with the DEEPER positions, 180-degree headers never enter the top 20, and the higher positions
+are reached with crossovers and the primaries' length (the families with the primaries 12 % longer or shorter put a
+primary resonance on order 8-12). With every quantity weighted (the race preset's other words held), the mean loudest line
+still rises monotonically (270 / 388 / 413 / 924 / 1,323 Hz) and the features move about as above. So the ranking moves
+in the direction the words ask, never randomly; which parts the model credits for it is the model's order balance (its
+weakest figure), and the screen's per-design estimates behind it are coarse (5.5).
+
+"No drone at 2,000 RPM" (the strongest line under 200 Hz at 2,000 RPM, 25 ft, at most 70 / 75 / 80 dB; only the drone
+weighted): a resonator tuned near the firing tone at that speed (133 Hz) is in 20 / 17 / 18 of the top 20 (80 % of all the
+designs carry one), and the mean drone line of the top 20 is 67.4 / 71.9 / 76.3 dB against 96.7 dB for the top 20 of the
+same target without the drone limit. Averaged over all designs, each resonator choice against none (93.8 dB): Helmholtz at
+two thirds of the pipe 85.2 dB, at a third 89.8, the J-pipe at a third 90.0. The limit also pulls in the smallest pipe and
+the Y into one pipe (20 of 20 at 70 dB): one smaller pipe radiates less at 133 Hz in this model.
 
 ### 5.5 The screen against the wave model
 
-SCR_PLACEHOLDER
+Eight designs of different families and mufflers (fixed choice; one of them its family's own run) were run on the wave model
+at cruise and the top and compared with their screen estimates. Rank correlation (Spearman) of the seven totals against
+the wave model's: 0.93 with the plain transfer-matrix ratio, 0.43 with the third-octave smoothing (mean absolute difference
+1.5 and 1.6 steps); the plain ratio is the default. But quantity by quantity the screen is coarse: the loudest order agreed
+in 2 of 14 (design, speed) pairs, the burble within a median 7.7 dB, the slope 3.1 dB per octave, the level 11.2 dB(A).
+The screen is good enough to order families and broad choices, not to estimate one design's sound: that is why the best N
+are run on the wave model before anything is shown as a design's sound, and why the round trips (5.1) did not always reach
+their own design with N = 6.
 
 ### 5.6 Run times on this machine
 
