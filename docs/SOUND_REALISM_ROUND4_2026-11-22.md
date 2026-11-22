@@ -201,10 +201,10 @@ RS 660's idle: recording 10.9 % (0.5-6 s), 9.4 % (6.5-11.5 s, left out), 13.6 % 
 |---|---|---|
 | round three (seed 12345; 20 mm grid in the test, three seeds: 3.4 / 2.3 / 2.7) | 3.6 | -62 % |
 | round four, 10 mm grid, seed 12345 / 111 / 222 / 333 / 444 | 6.2 / 4.8 / 7.3 / 4.9 / 6.1 (mean 5.9) | -37 % (mean) |
-| round four, 20 mm grid (wsndreal_ui, seeds 111 / 222 / 333) | 6.2 / 9.9 / 6.8 (mean 7.6) | -19 % (mean) |
+| round four, 20 mm grid (wsndreal_ui, seeds 111 / 222 / 333) | 6.6 / 8.5 / 9.1 (mean 8.1) | -14 % (mean) |
 
-So the line is there, 1.6-2.8 times round three's; on the 20 mm grid its mean is within 30 % of the left-out stretch, on
-the 10 mm grid it is 37 % short, and it is short of the learned stretch's 10.9 % on both. The seeds' spread (4.8-9.9 %) is
+So the line is there, 1.6-3.7 times round three's; on the 20 mm grid its mean is within 30 % of the left-out stretch, on
+the 10 mm grid it is 37 % short, and it is short of the learned stretch's 10.9 % on both. The seeds' spread (4.8-9.1 %) is
 as large as the recording's own from stretch to stretch (7.8-13.6 %).
 
 Why it is not closer, measured (`half.py` in the scratch folder: the envelope folded on the cycle count): most of the
