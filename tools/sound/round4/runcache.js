@@ -5,7 +5,7 @@
 //   CASE: rs660 (the RS 660 stock estimate, tools/sound/rs660_stock.js: idle and 5,460 no load, full throttle, fuel cut,
 //         part throttle) | outback (the Outback's OpenWAM spec as validation/outback-2004/wave_noload.js builds it: no-load
 //         idle and 1,980 hold) | mustang (the 2018-20 Mustang GT after Quick's "Fill in every tab", H-pipe dual: the blip
-//         set) | v8muf (the same car, its chambered muffler and a glasspack of realistic size: no-load rev runs)
+//         set) | v8muf (the same car, its chambered muffler and a glasspack of a real one's size, the Thrush 24214's 4 in x 23 in body: no-load rev runs)
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
@@ -39,7 +39,7 @@ if (require.main === module) (async () => {
     const variant = (parts, list, j) => { const S = X.wsndSpec(q, parts), s = JSON.parse(JSON.stringify(S.spec)); if (j.dead) s.e.dead = j.dead; return seq(X.WS.makeEngine(s.e, s.intake, s.exhaust, s.opt), list, j); };
     if (kase === 'mustang') { const pl = X.wsndBlipPlan(q), parts = { sys: W, whole: true }, nc = X.wsndSpec(q, parts).spec.opt.phases.length, idle = variant(parts, [pl.idle], { load: 'none', mode: 'idle' });
       return { kase, dx, plan: pl, sys: W, runs: idle.concat(variant(parts, pl.wot, { load: 'wot', mode: 'wot' }), variant(parts, pl.motor, { load: 'motor', mode: 'motor', pRef: { rpm: pl.idle, p: idle[0].pIn }, dead: Array.from({ length: nc }, (_, i) => i) }), variant(parts, pl.wot, { load: 'fixed', pFix: X.SND_B.pMid * 101325, mode: 'part' })) }; }
-    if (kase === 'v8muf') { const revR = [X.wsndListenRpms(q)[0], 1500, 2500, 4000], M = W.mufDims, GP = window.__wsndGlass ? window.__wsndGlass(W) : null;
+    if (kase === 'v8muf') { const revR = [X.wsndListenRpms(q)[0], 1500, 2500, 4000], M = W.mufDims, GP = cp({ mufKind: 'packed', mufDims: { D: 101.6, L: 584.2, la: 0, lb: 0, rev: false, w: 101.6, h: 101.6, type: 'glasspack', says: 'Thrush 24214: 4 in round body, 23 in long (JEGS listing)' } });
       const v = [['chambered', cp({})], ['glasspack', GP || cp({ mufKind: 'packed', mufDims: Object.assign({}, M, { type: 'straight' }) })]];
       return { kase, dx, sets: v.map(([k, sys]) => ({ key: k, sys, runs: variant({ sys, whole: true }, revR, { load: 'none', mode: 'idle' }) })) }; }
     return { err: 'unknown case' }; }, [kase, dx, rsSpec(false), kase === 'outback' ? outbackSpec(opt('--spec', path.join(path.dirname(out), 'outback_spec.json'))) : null]);
