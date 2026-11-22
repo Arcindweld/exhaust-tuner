@@ -13661,7 +13661,7 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
 const SND_SEQ={settle:20,settleTol:0.02,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,Tm:320,vmK:1.45,xf:2,NF:2048};
-const SND_Q={on:'auto',n:40,seed:777,cache:new Map(),last:null};
+const SND_Q={on:'auto',n:20,seed:777,cache:new Map(),last:null};
 // one sequence run (also in the sound's worker): from the converged idle state o.state at o.pIn and o.rpm, o.n cycles
 // (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the raw tip recording on the global crank
 // angle, the cylinders' records and the speed and manifold of every cycle
@@ -13981,7 +13981,7 @@ function wsndPart(sp){
   h+='<div class="actions"><button type="button" class="btn primary" data-wsnd="listen"'+(WSND.busy?' disabled':'')+'>Hear my exhaust</button></div>'+
     '<div class="grid2 u-w640"><label class="f span2"><span class="lab">System to hear</span><span class="inp"><select id="wsnd-sys"><option value="auto"'+(WSND.sysMode==='open'?'':' selected')+'>'+(AS.W?'The exhaust you set up ('+esc(AS.from)+')':'Nothing is set after the headers: open headers')+'</option><option value="open"'+(WSND.sysMode==='open'?' selected':'')+'>Open headers, no system (a race engine on open pipes)</option></select></span></label>'+
       '<label class="f"><span class="lab">Simulate uneven combustion (cycle by cycle)</span><span class="inp"><select id="wsnd-seq"><option value="auto"'+(SND_Q.on==='auto'?' selected':'')+'>On for “Hear my exhaust” at idle, off for A / B</option><option value="on"'+(SND_Q.on==='on'?' selected':'')+'>On for every play that has it</option><option value="off"'+(SND_Q.on==='off'?' selected':'')+'>Off (one averaged cycle, as before)</option></select></span></label>'+
-      '<label class="f"><span class="lab">Idle cycles simulated</span><span class="inp"><select id="wsnd-seqn">'+[20,40,80].map(v=>'<option value="'+v+'"'+(SND_Q.n===v?' selected':'')+'>'+v+(v===40?' (about '+wsndSeqMin(q,v)+')':'')+'</option>').join('')+'</select></span></label></div>'+
+      '<label class="f"><span class="lab">Idle cycles simulated</span><span class="inp"><select id="wsnd-seqn">'+[20,40,80].map(v=>'<option value="'+v+'"'+(SND_Q.n===v?' selected':'')+'>'+v+(v===SND_Q.n?' (about '+wsndSeqMin(q,v)+')':'')+'</option>').join('')+'</select></span></label></div>'+
     wsndSeqCapNow()+
     (AS.W&&WSND.sysMode!=='open'?'<div class="actions">'+wsndCmpKinds(q,AS).map(k=>'<button type="button" class="btn" data-wsnd="cmp-'+k[0]+'"'+(WSND.busy?' disabled':'')+'>Compare: '+esc(k[1])+'</button>').join('')+'</div>':'')+
     '<p class="cap">“Hear my exhaust” runs every cylinder with '+(WSND.sysMode!=='open'&&AS.W?'the exhaust from '+esc(AS.from):'open headers')+' at '+lr.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM with no load (a rev in the driveway), which takes a while on a slow computer (the progress shows below), then plays idle, a rev and back to idle. The system is used for the sound only: nothing on the other tabs changes.</p>'+
@@ -30519,7 +30519,7 @@ function projSnapshot(name){
   const ui={}; for(const k in PROJ_UI) ui[k]=projUiCopy(PROJ_UI[k][0],PROJ_UI[k][1],PROJ_UI[k][2]);
   return {exhaustTunerProject:1,name:String(name||'').trim()||'Untitled build',saved:new Date().toISOString(),
     units:U,mode:document.body.classList.contains('simple')?'simple':'expert',tab:(location.hash||'').slice(1),
-    vals,ui,huel:{c:HUEL.c,g:HUEL.g,n:HUEL.n,pg:HUEL.pg,pr:HUEL.pr,T:Number.isFinite(HUEL.T)?HUEL.T:null,route:HUEL.route},hpPreset:HP_PRESET!==null?{hp:HP_PRESET,name:HP_PRESET_NAME,na:HP_PRESET_NA}:undefined,mufFrom:{turbo:!!FX.mufTurbo,note:FX.mufNote||''},tw:twSave(),jig:Object.assign({},JIG_UI,{open:undefined}),build:JSON.parse(JSON.stringify(BUILD.items)),engSets:ENG.mine.length?ENG.mine.map(engClean):undefined,sndSeq:SND_Q.on!=='auto'||SND_Q.n!==40?{on:SND_Q.on,n:SND_Q.n}:undefined};
+    vals,ui,huel:{c:HUEL.c,g:HUEL.g,n:HUEL.n,pg:HUEL.pg,pr:HUEL.pr,T:Number.isFinite(HUEL.T)?HUEL.T:null,route:HUEL.route},hpPreset:HP_PRESET!==null?{hp:HP_PRESET,name:HP_PRESET_NAME,na:HP_PRESET_NA}:undefined,mufFrom:{turbo:!!FX.mufTurbo,note:FX.mufNote||''},tw:twSave(),jig:Object.assign({},JIG_UI,{open:undefined}),build:JSON.parse(JSON.stringify(BUILD.items)),engSets:ENG.mine.length?ENG.mine.map(engClean):undefined,sndSeq:SND_Q.on!=='auto'||SND_Q.n!==20?{on:SND_Q.on,n:SND_Q.n}:undefined};
 }
 function projApply(d){
   // the cam-library rule of an engine preset (camLibOnPreset) does not run while a project loads: every saved field is set
@@ -30573,7 +30573,7 @@ function projApply0(d){
     HUEL.T=Number.isFinite(d.huel.T)?d.huel.T:NaN; HUEL.route=Number.isInteger(d.huel.route)?d.huel.route:0; }
   if(d.tw) twLoad(d.tw);
   ENG.mine=Array.isArray(d.engSets)?d.engSets.filter(engSetOk).map(engClean):[];
-  { const z=d.sndSeq||{}; SND_Q.on=['auto','on','off'].indexOf(z.on)>=0?z.on:'auto'; SND_Q.n=[20,40,80].indexOf(z.n)>=0?z.n:40; }   // (2026-11-22) uneven combustion; older projects: the defaults   // (round 4) engine layers learned from the builder's recordings
+  { const z=d.sndSeq||{}; SND_Q.on=['auto','on','off'].indexOf(z.on)>=0?z.on:'auto'; SND_Q.n=[20,40,80].indexOf(z.n)>=0?z.n:20; }   // (2026-11-22) uneven combustion; older projects: the defaults   // (round 4) engine layers learned from the builder's recordings
   // the Mufflers tab's "From the Sound tab" state: the pipe's start (valve or turbine outlet) and its note (saved since 2026-11-16)
   if(d.mufFrom){ FX.mufTurbo=!!d.mufFrom.turbo; FX.mufNote=String(d.mufFrom.note||''); }
   if(d.jig) Object.keys(JIG_UI).forEach(k=>{ if(d.jig[k]!==undefined&&k!=='open') JIG_UI[k]=d.jig[k]; });

@@ -129,7 +129,7 @@ tip pulse was then about 23 % under its settled RMS. Not changed here: it is not
 
 - Sound tab, inside the "Hear my exhaust" controls: **Simulate uneven combustion (cycle by cycle)**: "On for Hear my
   exhaust at idle, off for A / B" (default), "On for every play that has it", "Off (one averaged cycle, as before)"; and
-  **Idle cycles simulated** 20 / 40 (default) / 80. With it off nothing is run and the output is the previous one sample
+  **Idle cycles simulated** 20 (default) / 40 / 80 (20 for the run time: 40 adds 3-6 minutes on a V8 here). With it off nothing is run and the output is the previous one sample
   for sample (`irregular_ui.js` check 6, against the base commit's page).
 - Where it runs (the criterion): only the no-load idle run, and only when that run is at a closed throttle and low speed
   (the idle weight sndIdleW >= 0.5: manifold under about 0.5 atm and under about 1,700 RPM). The full-throttle,
@@ -143,8 +143,8 @@ tip pulse was then about 23 % under its settled RMS. Not changed here: it is not
 - The loop: n cycles simulated plus two before them; the last two of the loop are cross-faded (aligned in crank angle)
   into the two before its first, so the loop's end runs into its start. The speed of each simulated cycle is played.
 - The caption, under the switch (plain words, numbers on demand): "Idle roughness predicted for this cam and exhaust:
-  residual gas 24 %, about 1 firing in 330 weak; cycle-to-cycle spread 10 % (of the work of each firing), the idle speed
-  hunting 1.4 %", what it comes from, and what makes it smoother (less overlap, a lower pressure at the port during the
+  residual gas 23 %, about 1 firing in 84 weak; cycle-to-cycle spread 15 % (of the work of each firing), the idle speed
+  hunting 1.7 %" (the default V8, end to end), what it comes from, and what makes it smoother (less overlap, a lower pressure at the port during the
   overlap, with the model's own port pressure against the manifold's) or rougher; under "The numbers": the predicted
   spread, the weak and misfire shares drawn, the lag-1 and lag-2 correlation of each cylinder's cycles, the manifold
   hunting, the controller's crossover, the design's IMEP response.
@@ -289,8 +289,8 @@ The tip pulse's energy against crank angle (24 bins of 30 degrees, mean 1) and i
 | V8 long cam | 110 s | 30 | 282 s |
 
 (Several runs shared the two cores, so these are upper bounds.) About 0.9-1.3 s per cycle per two cylinders. The page's
-settling is now to 2 % over at most 20 cycles (the validation runs used 1 % / 30); the default stays 40 cycles (20 and 80
-offered). End to end on the page (`e2e.js`, the default V8, 20 cycles, 30 mm grid): "Hear my exhaust" took 149 s, of
+settling is now to 2 % over at most 20 cycles (the validation runs used 1 % / 30); the default is 20 cycles (40 and 80
+offered; the listening files and the validation used 40). End to end on the page (`e2e.js`, the default V8, 20 cycles, 30 mm grid): "Hear my exhaust" took 149 s, of
 which the sequence 71 s; the idle stretches 0-2.0 s and 4.0-5.4 s round the blip were the sequence, the caption read
 "residual gas 23 %, about 1 firing in 84 weak; cycle-to-cycle spread 15 %, the idle speed hunting 1.7 %". With 40
 cycles on the 20 mm grid expect 3-6 minutes more on a V8 on a machine like this one. The test's twin on the 30 mm grid: 1.27 s per cycle.

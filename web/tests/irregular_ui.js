@@ -104,11 +104,11 @@ let baseHtml = null; try { baseHtml = cp.execSync('git show ' + BASE + ':web/ind
   // 7. the controls and the project key
   await pg.evaluate(() => { location.hash = 'sound'; }); await pg.waitForTimeout(700);
   const U = await pg.evaluate(() => { const s = document.getElementById('wsnd-seq'), n = document.getElementById('wsnd-seqn'), lab = s && s.closest('label').textContent;
-    const X = window.__wsnd, d0 = window.__proj.snapshot('t'); X.SND_Q.on = 'off'; X.SND_Q.n = 80; const d1 = window.__proj.snapshot('t'); X.SND_Q.on = 'auto'; X.SND_Q.n = 40; window.__proj.apply(d1); const back = [X.SND_Q.on, X.SND_Q.n];
+    const X = window.__wsnd, d0 = window.__proj.snapshot('t'); X.SND_Q.on = 'off'; X.SND_Q.n = 80; const d1 = window.__proj.snapshot('t'); X.SND_Q.on = 'auto'; X.SND_Q.n = 20; window.__proj.apply(d1); const back = [X.SND_Q.on, X.SND_Q.n];
     const old = JSON.parse(JSON.stringify(d1)); delete old.sndSeq; window.__proj.apply(old);
     return { opts: s ? [...s.options].map(o => o.value) : [], ns: n ? [...n.options].map(o => o.value) : [], lab, cap: !!document.getElementById('wsnd-seq-cap'), d0: d0.sndSeq === undefined, d1: d1.sndSeq, back, old: [X.SND_Q.on, X.SND_Q.n] }; });
   ok(U.opts.join() === 'auto,on,off' && U.ns.join() === '20,40,80' && /Simulate uneven combustion \(cycle by cycle\)/.test(U.lab || '') && U.cap, 'the switch "Simulate uneven combustion (cycle by cycle)" (' + U.opts.join(', ') + ') and the cycles (' + U.ns.join(', ') + ') sit in the Hear my exhaust controls with their caption');
-  ok(U.d0 && U.d1 && U.d1.on === 'off' && U.d1.n === 80 && U.back.join() === 'off,80' && U.old.join() === 'auto,40', 'project key sndSeq only when changed; it loads back; a project without it loads with the defaults (on for Hear my exhaust, 40 cycles)');
+  ok(U.d0 && U.d1 && U.d1.on === 'off' && U.d1.n === 80 && U.back.join() === 'off,80' && U.old.join() === 'auto,20', 'project key sndSeq only when changed; it loads back; a project without it loads with the defaults (on for Hear my exhaust, 20 cycles)');
   // 8. progress and cancel: the page's own design, the idle with its sequence run
   await pg.evaluate(() => { const X = window.__wsnd; X.WSND.dx = 0.03; X.SND_Q.n = 20; X.SND_Q.cache.clear(); const q = window.__sim.inp(), A = X.wsndAutoSys(q), parts = A.W ? { sys: A.W, whole: true } : { line: false, whole: true }, r = X.wsndListenRpms(q)[0];
     window.__seqDone = null; X.wsndJob([{ key: 'idle', label: 'Your exhaust', parts, rpms: [r], load: 'none', mode: 'idle', seq: X.wsndSeqWant(q, parts, r) }], sets => { window.__seqDone = sets; }, { rpms: [r], load: 'none' }); });
