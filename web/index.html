@@ -10223,6 +10223,26 @@ function liftAt(th,open,dur,Lmax){              // sin² lift over the valve's d
   const s=Math.sin(Math.PI*a/dur); return Lmax*s*s;
 }
 const wiebe=(a,dur)=>a<=0?0:a>=dur?1:1-Math.exp(-5*Math.pow(a/dur,3));
+/* (2026-11-22, docs/SOUND_IRREGULARITY_2026-11-22.md section 2) one cycle's combustion drawn from distributions whose width
+   follows the cylinder's own dilution xb (its burned-gas share at intake closing: residual plus any EGR), the sound's
+   cycle-by-cycle run only (e.cyc with e.cycM). M: {sd0 burn-duration COV at no dilution, si phasing SD in degrees, xlim the
+   dilution at the stability limit, c0, x0, k the COV of IMEP against dilution (c0 exp(k (xb - x0)), at most cmax), sD and sI
+   the IMEP's relative change per unit of the duration's multiple and per degree of phasing (measured on the design), E2 the
+   mean square loss of a weak cycle, fmis the share of weak cycles that misfire, pmax}. u: four numbers in (0, 1).
+   Normal cycles: duration lognormal with COV sd0 (1 + 2 r^2), r = xb / xlim (at most 1: Brown 2009's 10-90 % COV
+   "nearly trebling" toward the limit), phasing normal with SD si. Weak cycles (partial burns: 5-70 % of the charge burns;
+   misfires 0-5 %, Brown's definitions) with the probability that brings the IMEP's COV to c(xb): p = (c^2 - cn^2) / E2. */
+function cycNinv(u){ u=Math.min(1-1e-12,Math.max(1e-12,u)); const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+  b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+  d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416], pl=0.02425;
+  if(u<pl){ const q=Math.sqrt(-2*Math.log(u)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  if(u>1-pl){ const q=Math.sqrt(-2*Math.log(1-u)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  const q=u-0.5, r=q*q; return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1); }
+function cycDraw(M,xb,u,dur0){ const r=Math.min(1,Math.max(0,xb/M.xlim)), sd=M.sd0*(1+2*r*r), si=M.si;
+  const dur=Math.exp(sd*cycNinv(u[1])-0.5*sd*sd), ign=si*cycNinv(u[0]);
+  const c=Math.min(M.cmax,M.c0*Math.exp(M.k*(xb-M.x0))), cn2=(M.sD*sd)*(M.sD*sd)+(M.sI*si)*(M.sI*si), p=Math.min(M.pmax,Math.max(0,c*c-cn2)/M.E2);
+  let ce=1; if(u[2]<p) ce=u[2]<p*M.fmis?0.05*u[3]:0.05+0.65*u[3];
+  return {dur,ign,ce,p,c}; }
 /* ---------- measured valve flow (2026-11-12, part 3) ----------
    Until then (and still the default, e.flowIn / e.flowEx absent) every valve's effective area was 0.7 x the smaller of its
    curtain pi d L and 0.85 x its seat pi d^2 / 4 (e.cd, one constant for intake, exhaust and reverse flow). A flow bench
@@ -10874,13 +10894,17 @@ function runSpeed(eng,opts){
           // fuel trapped), dur the burn duration's multiple, ign its start's shift (crank degrees, + later); air and res (the
           // step-1 sensitivity experiments only) scale the trapped mass and the burned gas share at intake closing. Without
           // e.cyc nothing here runs and the arithmetic is the model's before, to the last digit
+          // e.cycM with C.u (uniform numbers, four a cycle): the cycle's combustion drawn by cycDraw from the burned-gas share
+          // the cylinder has trapped at this closing (its own dilution, so a weak cycle's unburned charge makes the next one
+          // less diluted by itself); C.q a fixed share of fuel per cylinder (maldistribution); the explicit arrays still apply
           let cv=null;
           if(e.cyc&&cy.started&&crossed){ const C=e.cyc[k]||{}, i=cy.cvi=cy.cvi==null?0:cy.cvi+1, g=(a,d)=>a&&a.length>i&&a[i]!=null?+a[i]:d;
-            cv={i,ce:Math.min(1,Math.max(0,g(C.ce,1))),q:g(C.q,1),dur:e.burn.dur*g(C.dur,1),ign:((eng.ign+g(C.ign,0))%720+720)%720};
-            const fa=g(C.air,1), fr=g(C.res,1); if(fa!==1) cy.m*=fa; if(fr!==1) cy.x=Math.min(1,Math.max(0,1-(1-cy.x)*fr)); }
+            const fa=g(C.air,1), fr=g(C.res,1); if(fa!==1) cy.m*=fa; if(fr!==1) cy.x=Math.min(1,Math.max(0,1-(1-cy.x)*fr));
+            const D=e.cycM&&C.u&&C.u.length>i&&C.u[i]?cycDraw(e.cycM,1-cy.x,C.u[i],e.burn.dur):null;
+            cv={i,ce:Math.min(1,Math.max(0,Math.min(g(C.ce,1),D?D.ce:1))),q:g(C.q,1)*(C.q0>0?C.q0:1),dur:e.burn.dur*g(C.dur,1)*(D?D.dur:1),ign:((eng.ign+g(C.ign,0)+(D?D.ign:0))%720+720)%720,xb:1-cy.x,p:D?D.p:null,cov:D?D.c:null}; }
           cy.cv=cv;
           cy.fresh=cy.m*cy.x; cy.burnQ=e.dead&&e.dead.indexOf(k)>=0?0:burnHeat(eng,cy.fresh);   // e.dead: cylinder indices that do not fire (a misfire, a dead coil bank)
-          if(cv){ cy.burnQ*=cv.ce*cv.q; cy.c0={i:cv.i,m:cy.m,x:cy.x,T:cy.T,fresh:cy.fresh,Q:cy.burnQ,ce:cv.ce,q:cv.q,dur:cv.dur,ign:cv.ign}; }
+          if(cv){ cy.burnQ*=cv.ce*cv.q; cy.c0={i:cv.i,m:cy.m,x:cy.x,T:cy.T,fresh:cy.fresh,Q:cy.burnQ,ce:cv.ce,q:cv.q,dur:cv.dur,ign:cv.ign,xb:cv.xb,p:cv.p,cov:cv.cov}; }
           cy.ivcP=cy.m*(G?gasR(G,cy.x):RG)*cy.T/eng.vol(tk); cy.ivcT=cy.T; cy.ivcV=eng.vol(tk);
           cy.work=0; cy.workG=0; cy.pmax=0; cy.xb=0; cy.burning=false; cy.burnt=false; cy.exM=0; cy.exH=0; cy.exX=0; cy.ovP=0; cy.ovN=0; cy.started=true;
         }
@@ -10946,7 +10970,7 @@ function sweep(eng,rpms,opts,onStep){
   });
   return res;
 }
-return {branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
+return {branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
   tfmep,friction:{name:'Heywood (1988) total motored fmep of SI engines, 0.97 + 0.15 (N/1000) + 0.05 (N/1000)^2 bar, taken off the gross indicated work',basis:'gross'},
   port:{PORT_NU,portLaw,portH,muAir,kAir,PORT_IN_NU,PORT_IN_TW,portInLaw},
   gas:{RU,TREF,SPEC,AFR_ST,K_WGS,LHV_F,ETA_C,HFORM,HF_FUEL,F_GAS,LV_GAS,LV_ETH,LV_METH,AIR_M,fuelOf,heatRelease,burnedMoles,gasPoly,makeGas,at:(G,T,x)=>{ gasAt(G,T,x); return {cp:GV.cp,h:GV.h,R:GV.R,e:GV.h-GV.R*T,gamma:GV.cp/(GV.cp-GV.R)}; },
