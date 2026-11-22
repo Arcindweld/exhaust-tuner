@@ -4,7 +4,9 @@
 // channels are not modelled: no cited pressure-drop law fits the solver's pipes), the 10 L underbelly box as two chambers
 // of a 196 mm bore (10 L over 330 mm) joined by a 58 mm hole through a 1.5 mm plate (generic: the inside is not
 // published), and its two 40 mm x 120 mm outlets as one pipe of their summed area (render_page.js's way).
-//   node tools/sound/rs660_stock.js OUT_DIR [--round1] [--wav name.wav] [--metrics] [--dx 0.02]
+//   node tools/sound/rs660_stock.js OUT_DIR [--round1] [--wav name.wav] [--metrics] [--dx 0.02] [--lead 2 (s of idle before the blip)]
+// (round 3) with the blip stage on (SND_L.blip3) also part-throttle runs and sndBlip3; the RS 660 has no muffler-opening
+// flow sources in this estimate (its box is played as segments in the collector), so no flow noise.
 // Writes the idle -> rev to 5,500 -> hold -> back to idle sound (sndBlip with a hold), or with --metrics holds at the
 // recording's speeds heard where the recording's microphone was (on the ground about 3 ft behind), as JSON.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
@@ -25,23 +27,27 @@ if (require.main === module) (async () => {
   const out = argv[0]; fs.mkdirSync(out, { recursive: true }); const round1 = flag('--round1'), metrics = flag('--metrics');
   const b = await chromium.launch(); const pg = await b.newPage(); pg.on('pageerror', e => console.error('page error', e.message));
   await pg.goto('file://' + path.join(ROOT, 'web', 'index.html') + '#sound'); await pg.waitForTimeout(900);
-  const R = await pg.evaluate(([sp, round1, metrics, dx]) => {
-    const X = window.__wsnd; X.WSND.dx = dx; const mk = dead => { const s = JSON.parse(JSON.stringify(sp)); if (dead) s.e.dead = [0, 1]; return X.WS.makeEngine(s.e, s.intake, s.exhaust, s.opt); };
-    const runs = [], ent = (o, rpm, mode, eng) => X.wsndEntry({ rec: o.y.rec, rpm, pIn: o.pIn, imep: o.y.imep, Vd: eng.Vd, mode }, { cyl: 2 }, { nIn: 2, whole: true, pack: null, spec: { opt: { phases: [0, 270] } } }, 'RS 660 stock (est.)');
+  const R = await pg.evaluate(([sp, round1, metrics, dx, lead]) => {
+    const X = window.__wsnd; X.WSND.dx = dx;
+    // (round 3) the box's openings for the flow-noise stage: the catalyst's 85 mm bore into the first chamber, the 58 mm hole into the second
+    const Db = Math.sqrt(4 * 0.010 / 0.33 / Math.PI), dO = 0.040 * Math.sqrt(2), Sb = Math.PI / 4 * Db * Db, FLOW = [{ what: 'catalyst into the box', Ac: Math.PI / 4 * 0.085 * 0.085, S: Sb, D: Db, tr: Math.pow(0.058 / Db, 2) * Math.pow(dO / Db, 2) }, { what: 'hole into the second chamber', Ac: Math.PI / 4 * 0.058 * 0.058, S: Sb, D: Db, tr: Math.pow(dO / Db, 2) }]; const mk = dead => { const s = JSON.parse(JSON.stringify(sp)); if (dead) s.e.dead = [0, 1]; return X.WS.makeEngine(s.e, s.intake, s.exhaust, s.opt); };
+    const runs = [], ent = (o, rpm, mode, eng) => X.wsndEntry({ rec: o.y.rec, rpm, pIn: o.pIn, imep: o.y.imep, Vd: eng.Vd, mode }, { cyl: 2 }, { nIn: 2, whole: true, pack: null, spec: { opt: { phases: [0, 270] } }, flow: round1 ? null : FLOW }, 'RS 660 stock (est.)');
     let e = mk(false), st = null, ref = null;
     for (const rpm of metrics || round1 ? [1442, 5460] : [1442, 5460]) { const o = X.wsndSpeedRun(X.WS, e, rpm, { dx, load: 'none' }, st); st = o.y.state; if (!ref) ref = { rpm, p: o.pIn }; runs.push(ent(o, rpm, 'idle', e)); }
     if (!metrics && !round1) { st = null; for (const rpm of [2800, 4200, 5500]) { const o = X.wsndSpeedRun(X.WS, e, rpm, { dx, load: 'wot' }, st); st = o.y.state; runs.push(ent(o, rpm, 'wot', e)); }
-      const m = mk(true); st = null; for (const rpm of [3500, 5500]) { const o = X.wsndSpeedRun(X.WS, m, rpm, { dx, load: 'motor', pRef: ref }, st); st = o.y.state; runs.push(ent(o, rpm, 'motor', m)); } }
-    const res = { runs: runs.map(r => ({ rpm: r.rpm, mode: r.mode, pMap: r.pMap, tq: r.tq, lim: X.sndLimit(r, dx).f })) };
+      const m = mk(true); st = null; for (const rpm of [3500, 5500]) { const o = X.wsndSpeedRun(X.WS, m, rpm, { dx, load: 'motor', pRef: ref }, st); st = o.y.state; runs.push(ent(o, rpm, 'motor', m)); }
+      // (round 3) part throttle at the full-throttle speeds, for the blip's manifold pressure (sndBlip3)
+      if (X.SND_L.blip3) { st = null; for (const rpm of [2800, 4200, 5500]) { const o = X.wsndSpeedRun(X.WS, e, rpm, { dx, load: 'fixed', pFix: X.SND_B.pMid * 101325 }, st); st = o.y.state; runs.push(ent(o, rpm, 'part', e)); } } }
+    const res = { runs: runs.map(r => ({ rpm: r.rpm, mode: r.mode, pMap: r.pMap, tq: r.tq, lim: X.sndLimit(r, dx).f, spl24: r.spl24 && r.spl24.map(v => +v.toFixed(1)) })) };
     if (metrics) { // holds heard where the recording's microphone was: on the ground (2 in up) about 3 ft behind, the outlets 1 ft up
       const L = Object.assign({}, X.SND_L, { pos: 'road', earFt: 0.17, tipFt: 1.0 }, round1 ? { fine: false, pos: 'road', ground: 'mirror', idle: false, shell: false } : {});
       res.holds = [1442, 5460].map(rpm => { const P = Object.assign({}, X.WSND.play, { rpm, ft: 3, seconds: 6 }), Rr = X.wsndRender(runs, 'hold', Object.assign(P, { listen: L })); return { rpm, x: Array.from(Rr.x), info: Rr.info }; });
     } else if (round1) { const L = Object.assign({}, X.SND_L, { fine: false, pos: 'road', ground: 'mirror', idle: false, shell: false });
       const P = Object.assign({}, X.WSND.play, { rpm: 1442, ft: 25 }), Rr = X.wsndRender(runs, 'show', Object.assign(P, { listen: L })); res.x = Array.from(Rr.x); res.info = Rr.info;
     } else { // idle 2 s, full throttle to 5,500, held 2 s with no load, the fuel cut down, back to idle (the recording's shape)
-      const L = Object.assign({}, X.SND_L), P = Object.assign({}, X.WSND.play, { rpm: 1442 }), ok = runs.slice().sort((a, b) => a.rpm - b.rpm), R0 = ok.map(w => X.sndPrep(w, dx, { fine: L.fine, shell: L.shell }));
-      const Rr = X.sndBlip(ok, R0, P, L, X.sndListenFt(P, L) * 0.3048, { top: 5460, hold: 2 }); res.x = Array.from(Rr.x); res.info = Rr.info; }
-    return res; }, [spec(round1), round1, metrics, +opt('--dx', 0.02)]);
+      const L = Object.assign({}, X.SND_L), P = Object.assign({}, X.WSND.play, { rpm: 1442 }), ok = runs.slice().sort((a, b) => a.rpm - b.rpm), R0 = ok.map(w => X.sndPrep(w, dx, { fine: L.fine, shell: L.shell, flow: L.flow }));
+      const bo = { top: 5460, hold: 2, lead: lead }, dd = X.sndListenFt(P, L) * 0.3048, Rr = L.blip3 ? X.sndBlip3(ok, R0, P, L, dd, bo) : X.sndBlip(ok.filter(w => w.mode !== 'part'), R0.filter((q, i) => ok[i].mode !== 'part'), P, L, dd, bo); res.x = Array.from(Rr.x); res.info = Rr.info; }
+    return res; }, [spec(round1), round1, metrics, +opt('--dx', 0.02), +opt('--lead', 2)]);
   if (R.x) fs.writeFileSync(path.join(out, opt('--wav', round1 ? 'rs660_round1.wav' : 'rs660_round2.wav')), wav16(R.x, 48000));
   if (R.holds) R.holds.forEach(h => fs.writeFileSync(path.join(out, 'rs660_' + (round1 ? 'r1' : 'r2') + '_hold_' + h.rpm + '.wav'), wav16(h.x, 48000)));
   delete R.x; if (R.holds) R.holds.forEach(h => delete h.x); console.log(JSON.stringify(R)); await b.close();

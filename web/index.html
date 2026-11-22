@@ -9293,6 +9293,9 @@ function m4exp(A){
 // (p2' = 0), and the core’s four-pole gives TL between equal pipes. No mean flow; Davies notes the perforate matters little above 15% porosity
 // at M < 0.2. With no packing the annulus holds plain gas and the result is the classic concentric-tube resonator.
 // p: dpipe (core ID), dsh (shell ID), len, dh, tw (mm); rho (kg/m³); sigma (fraction); tC (°C); M (mean-flow Mach in the core, 0 = none)
+// (round 3) Rk: the packing's flow resistivity times Rk (1 when absent: the Mufflers tab's room-temperature figure). The Sound
+// tab passes mu(T) / mu(293 K) (Darcy: the resistivity is the gas's viscosity over the fibre bed's permeability, a property of
+// the bed alone), so at exhaust temperature the bed resists 1.5 to 2 times more
 // A key of numbers that tells every value apart (JSON writes NaN and null alike, and -0 as 0)
 const numKey=x=>JSON.stringify(x,(k,v)=>typeof v==='number'?(Number.isNaN(v)?'NaN':Object.is(v,-0)?'-0':v===Infinity?'Inf':v===-Infinity?'-Inf':v):v);
 // (2026-11-18, docs/PERF_2026-11-18.md) the Mufflers tab's packed can and its loss at each whole hertz, kept for the last
@@ -9310,7 +9313,7 @@ function absorbKept(p){
 function calcAbsorb(p){
   if(!fin(p.dpipe,p.dsh,p.len,p.dh,p.tw,p.rho,p.sigma,p.tC)||p.dpipe<=0||p.dsh<=p.dpipe||p.len<=0||p.dh<=0||p.tw<0||p.rho<0||p.sigma<=0||p.sigma>=1)
     return {err:'The packed can needs a shell wider than the pipe, a positive length, hole size and packing density, and a porosity between 0 and 100%.'};
-  const c=sosExh(p.tC), rho0=rhoGas(p.tC), R=packR(p.rho), r1=p.dpipe/2000, r2=p.dsh/2000, L=p.len/1000, t=p.tw/1000, dh=p.dh/1000;
+  const c=sosExh(p.tC), rho0=rhoGas(p.tC), R=packR(p.rho)*(p.Rk>0?p.Rk:1), r1=p.dpipe/2000, r2=p.dsh/2000, L=p.len/1000, t=p.tw/1000, dh=p.dh/1000;
   const fCut=1.8412*c/(Math.PI*p.dsh/1000), fCore=1.8412*c/(Math.PI*p.dpipe/1000);
   const at=f=>{
     const k0=2*Math.PI*f/c, fb=fibreProps(f,rho0,R), zp=perfZ(k0,t,dh,p.sigma,fb,p.M);       // zp = Zp/Z0
@@ -13258,28 +13261,35 @@ function sndMufTm(tm,f,c,rho){ const k=Cx(2*Math.PI*f/c,0); let T=[C1,Cx(0,0),Cx
 // what is after the collector, from the OpenWAM line: parts {line, muf, fix} picks the additions (all by default).
 // segs (m) and branches [{x m from the start of these segs, V m3, CdA m2, Le m}]
 function wsndExt(parts){
-  const P=Object.assign({line:true,muf:true,fix:true,par:true},parts||{}), W=P.sys||WAM_UI.line, notes=[], br=[], M=W.mufDims||null;
+  const P=Object.assign({line:true,muf:true,fix:true,par:true,tw:true,pack3:true},parts||{}), W=P.sys||WAM_UI.line, notes=[], br=[], M=W.mufDims||null;
+  // (round 3) the side volumes' shell temperature (the solver's branch Tw, docs/WAVE_VALIDATION_2026-11-21_resonator_temperature.md):
+  // pockets and packed-annulus slices inside the muffler's shell take the line's own wall temperature (lineTw, set in
+  // wsndSpec from the collector's Tw); the Helmholtz can and the J-pipe the Mufflers tab's design temperature (m-tres, or
+  // the Quick build's W.tres). parts.tw false: round two's set-up (every branch at the solver's default 316 K)
+  const twRes=P.tw?(Number.isFinite(+W.tres)?+W.tres:val('m-tres'))+273.15:null, twFix=o=>(P.tw&&twRes>0?Object.assign(o,{Tw:+twRes.toFixed(2)}):o), twLine=o=>(P.tw?Object.assign(o,{lineTw:true}):o);
   // (2026-11-21) parts.sys: a line built from the other tabs (wsndAutoSys) in place of the OpenWAM panel's; W.mufDims its
   // muffler's sizes (mm) where the panel reads the Mufflers tab's fields; W.cone a cone from the collector into the line
   if(!W.on||!P.line) return {segs:[],branches:[],pieces:[],par:null,pack:null,notes:W.on?[]:['No line after the collector is set (OpenWAM panel on the 4-Stroke tab), so this is the collector as the 4-Stroke tab draws it, open to the air.'],what:'the headers and collector, open'};
-  const d=+W.d/1000, Ad=Math.PI*d*d/4, segs=[{L:Math.max(0.05,+W.L/1000),d0:d,d1:d}]; let x=segs[0].L, what=[cdim(+W.d)+' line, '+clen(+W.L)], pack=null; const pieces=[];
+  const d=+W.d/1000, Ad=Math.PI*d*d/4, segs=[{L:Math.max(0.05,+W.L/1000),d0:d,d1:d}], flow=[]; let x=segs[0].L, what=[cdim(+W.d)+' line, '+clen(+W.L)], pack=null; const pieces=[];
   if(W.cone&&W.cone.L>0&&W.cone.d0>0){ segs.unshift({L:W.cone.L/1000,d0:W.cone.d0/1000,d1:d}); x+=W.cone.L/1000; what.unshift((W.cone.d0<+W.d?'megaphone ':'reducer ')+cdim(W.cone.d0)+' to '+cdim(+W.d)+' × '+clen(W.cone.L)); }
   if(P.muf){
     if(W.mufKind==='chamber'){ const D=M?M.D:val('m-dch'), L=M?M.L:val('m-lch');
       // (round 2) the inside layout (sndMufLayout): chambers in series joined by baffle holes, or the turbo's two
       // flow-reversing chambers joined by its tubes; otherwise one chamber as before
       const lay=D>0&&L>0&&W.mufLay!==false?sndMufLayout(W,M,d*1000):null;
-      if(lay){ lay.segs.forEach(g=>{ segs.push(g); }); lay.stubs.forEach(q=>{ pieces.push({x:x+q.at,stub:q.stub}); }); x+=lay.len; what.push(lay.what); if(lay.note) notes.push(lay.note); }
-      else if(D>0&&L>0){ const Dm=D/1000, la=Math.max(0,(M?M.la:val('m-lin'))||0)/1000, lb=Math.max(0,(M?M.lb:val('m-lout'))||0)/1000, rev=M?!!M.rev:$('m-chlay')&&$('m-chlay').value==='reverse';
+      if(lay){ lay.segs.forEach(g=>{ segs.push(g); }); lay.stubs.forEach(q=>{ pieces.push({x:x+q.at,stub:q.stub}); }); x+=lay.len; what.push(lay.what); if(lay.note) notes.push(lay.note);
+        const Dm=D/1000, Sc=Math.PI/4*Dm*Dm, rd=Math.pow(d/Dm,2), rh=lay.kind==='baffle'?Math.pow(lay.dh/1000/Dm,2):rd, nn=lay.kind==='baffle'?lay.n:2;
+        for(let i=0;i<nn;i++) flow.push({what:i?'baffle hole '+i:'inlet into the first chamber',Ac:Math.PI/4*Math.pow(i&&lay.kind==='baffle'?lay.dh/1000:d,2),S:Sc,D:Dm,tr:Math.pow(rh,nn-1-i)*rd}); }
+      else if(D>0&&L>0){ const Dm=D/1000; flow.push({what:'inlet into the chamber',Ac:Math.PI/4*d*d,S:Math.PI/4*Dm*Dm,D:Dm,tr:Math.pow(d/Dm,2)}); const la=Math.max(0,(M?M.la:val('m-lin'))||0)/1000, lb=Math.max(0,(M?M.lb:val('m-lout'))||0)/1000, rev=M?!!M.rev:$('m-chlay')&&$('m-chlay').value==='reverse';
         const Lc=Math.max(0.02,L/1000-(rev?0:la+lb)), Aan=Math.max(1e-5,Math.PI/4*(Dm*Dm-Math.pow(d+2*0.0016,2)));
         if(rev){ // reverse flow: the inlet and outlet meet at the end plate, the chamber a dead-end pipe of its bore back to the
           // closed far end (Munjal 3.7: the reversal is the chamber's impedance at the plate); the tubes' extensions are left out
           pieces.push({x,stub:[{L:L/1000,d0:Dm,d1:Dm}]});
           if(la>0||lb>0) notes.push('The reverse-flow can’s tube extensions are left out: its chamber runs as a closed pipe off the end plate.');
           what.push('reverse-flow chamber '+cdim(D)+' × '+clen(L)); }
-        else { if(la>0) br.push({x:x+1e-4,V:Aan*la,CdA:Aan,Le:POCKET_LE(la),what:'inlet pocket'});
+        else { if(la>0) br.push(twLine({x:x+1e-4,V:Aan*la,CdA:Aan,Le:POCKET_LE(la),what:'inlet pocket'}));
           segs.push({L:Lc,d0:Dm,d1:Dm}); x+=Lc;
-          if(lb>0) br.push({x:x-1e-4,V:Aan*lb,CdA:Aan,Le:POCKET_LE(lb),what:'outlet pocket'});
+          if(lb>0) br.push(twLine({x:x-1e-4,V:Aan*lb,CdA:Aan,Le:POCKET_LE(lb),what:'outlet pocket'}));
           what.push(la>0||lb>0?'chamber '+cdim(D)+' × '+clen(L)+' with extended tubes':'chamber '+cdim(D)+' × '+clen(L)); } }
       else notes.push('The line’s muffler is the Mufflers tab’s chamber, which is not filled in: no muffler.'); }
     else if(W.mufKind==='packed'){ const D=(M?M.D:val('m-dch'))/1000, L=(M?M.L:val('m-lch'))/1000;
@@ -13294,11 +13304,11 @@ function wsndExt(parts){
         // waves dying in the fibre as they run along the annulus, which lumped slices cannot carry (their Darcy loss moved
         // the level under 1 dB from 0 to 150 kg/m3 where the transfer-matrix model gives 9 to 26 dB more at 1 kHz), so it
         // is applied to the run's outflow afterwards: the packed can's transmission loss less the bare can's (calcAbsorb).
-        for(let k=0;k<n;k++) br.push({x:x+(k+0.5)*ls,V:Math.max(1e-7,Aan*(1-0)*ls),CdA:por*Af,Le:tw+0.85*dh,what:'perforated slice'});
-        if(rhoF>0) pack={dpipe:d*1000,dsh:D*1000,len:L*1000,dh:dh*1000,tw:tw*1000,rho:rhoF,sigma:por,tC:val('m-tmain')>0?val('m-tmain'):400,M:0};
+        for(let k=0;k<n;k++) br.push(twLine({x:x+(k+0.5)*ls,V:Math.max(1e-7,Aan*(1-0)*ls),CdA:por*Af,Le:tw+0.85*dh,what:'perforated slice'}));
+        if(rhoF>0) pack={dpipe:d*1000,dsh:D*1000,len:L*1000,dh:dh*1000,tw:tw*1000,rho:rhoF,sigma:por,tC:val('m-tmain')>0?val('m-tmain'):400,M:0,r3:P.pack3!==false};
         x+=L; what.push('packed can '+cdim(D*1000)+' × '+clen(L*1000)+(rhoF>0?', '+Math.round(rhoF)+' kg/m³':', no packing')); }
       else notes.push('The line’s muffler is the Mufflers tab’s packed can, which is not filled in (it needs a shell wider than the line): no muffler.'); }
-    else if(+W.muf>0){ const V=+W.muf/1000, D=Math.cbrt(4*V/(Math.PI*1.5)); segs.push({L:1.5*D,d0:D,d1:D}); x+=1.5*D; what.push((+W.muf)+' L can');
+    else if(+W.muf>0){ const V=+W.muf/1000, D=Math.cbrt(4*V/(Math.PI*1.5)); segs.push({L:1.5*D,d0:D,d1:D}); flow.push({what:'inlet into the can',Ac:Math.PI/4*d*d,S:Math.PI/4*D*D,D,tr:Math.pow(d/D,2)}); x+=1.5*D; what.push((+W.muf)+' L can');
       notes.push('The '+(+W.muf)+' L muffler runs as an empty can of that volume, 1.5 times as long as it is wide (packing and baffles are not in this model).'); }
   }
   if(+W.tail>0){ segs.push({L:+W.tail/1000,d0:d,d1:d}); x+=+W.tail/1000; what.push(clen(+W.tail)+' tailpipe'); }
@@ -13310,22 +13320,40 @@ function wsndExt(parts){
     else { const toM=ps=>ps.map(g=>({L:g.L_mm/1000,d0:g.d0_mm/1000,d1:g.d1_mm/1000}));
       par={x:px,paths:R.single?[toM(R.single)]:R.paths.map(toM)}; pieces.push(par); what.push(R.what); } }
   if(P.fix&&W.fix&&W.fix!=='none'){ const at=Math.min(x-0.01,Math.max(0.01,+W.x/1000));
-    if(W.fix==='jpipe'){ const qd=+W.qd/1000, l=+W.qL/1000+0.6133*qd/2, A=Math.PI*qd*qd/4; br.push({x:at,V:A*l,CdA:A,Le:POCKET_LE(l),what:'J-pipe'}); what.push('J-pipe '+cdim(+W.qd)+' × '+clen(+W.qL)+' at '+clen(at*1000)); }
-    else if(W.fix==='helm'){ const hd=+W.hd/1000, A=Math.PI*hd*hd/4; br.push({x:at,V:+W.hV/1000,CdA:A,Le:+W.hL/1000+HELM_END*hd,what:'Helmholtz can'}); what.push('Helmholtz can '+(+W.hV)+' L at '+clen(at*1000)); } }
+    if(W.fix==='jpipe'){ const qd=+W.qd/1000, l=+W.qL/1000+0.6133*qd/2, A=Math.PI*qd*qd/4; br.push(twFix({x:at,V:A*l,CdA:A,Le:POCKET_LE(l),what:'J-pipe'})); what.push('J-pipe '+cdim(+W.qd)+' × '+clen(+W.qL)+' at '+clen(at*1000)); }
+    else if(W.fix==='helm'){ const hd=+W.hd/1000, A=Math.PI*hd*hd/4; br.push(twFix({x:at,V:+W.hV/1000,CdA:A,Le:+W.hL/1000+HELM_END*hd,what:'Helmholtz can'})); what.push('Helmholtz can '+(+W.hV)+' L at '+clen(at*1000)); } }
   // (round 2) the case's flat faces for the shell stage (sndShellGain): only a catalogue case with its width and height
   const shell=P.muf&&M&&M.w>0&&M.h>0&&M.L>0?{w:M.w,h:M.h,L:M.L,tail:+W.tail||0}:null;
-  return {segs,branches:br,notes,what:what.join(', '),pack,par,pieces,shell};
+  return {segs,branches:br,notes,what:what.join(', '),pack,par,pieces,shell,flow:P.muf?flow:[]};
 }
 function wsndSpec(q,parts){
   const sp=simSpec(q), H=HDR_LAST, ext=wsndExt(parts); let spec, whole=false; const notes=ext.notes.slice();
   if(H&&H.uel&&WAM_UI.src!=='four'){ const a=uelLayoutSpec(q,sp,false); if(a&&!a.err){ spec=JSON.parse(JSON.stringify(a.spec)); whole=true; } }
   if(!spec&&parts&&parts.whole){ const w=wsndWholeSpec(q,sp); if(w){ spec=w.spec; whole=true; notes.push(w.note); } }
   if(!spec) spec=JSON.parse(JSON.stringify(sp));
-  const L0s=[], add=c=>{ const L0=(c.segs||[]).reduce((a,g)=>a+g.L,0); L0s.push(L0); c.segs=(c.segs||[]).concat(ext.segs); c.branches=ext.branches.map(b=>Object.assign({},b,{x:b.x+L0})); if(ext.pieces.length) c.pieces=ext.pieces.map(q=>Object.assign({},q,{x:q.x+L0})); };
+  const L0s=[], add=c=>{ const L0=(c.segs||[]).reduce((a,g)=>a+g.L,0); L0s.push(L0); c.segs=(c.segs||[]).concat(ext.segs); c.branches=ext.branches.map(b=>{ const o=Object.assign({},b,{x:b.x+L0}); if(o.lineTw){ delete o.lineTw; o.Tw=c.Tw>0?+c.Tw:650; } return o; }); if(ext.pieces.length) c.pieces=ext.pieces.map(q=>Object.assign({},q,{x:q.x+L0})); };
   if(spec.opt&&spec.opt.collectors) spec.opt.collectors.forEach(add);
   // the crossover between the two banks' lines, from the Crossover tab (as the OpenWAM case takes it)
-  const PP=Object.assign({line:true,xo:true},parts||{}), W=PP.sys||WAM_UI.line; let xoWhat='';
-  if(W.on&&PP.line&&PP.xo&&W.xo&&W.xo!=='none'){ const C=W.xoC||CROSS_LAST, lineL=+W.L/1000+(W.cone&&W.cone.L>0?W.cone.L/1000:0);
+  const PP=Object.assign({line:true,xo:true,merge:true},parts||{}), W=PP.sys||WAM_UI.line; let xoWhat='', mgWhat='';
+  // (round 3) a single exit (W.merge: Quick's one-pipe layout, the Crossover tab's Y-pipe, a vehicle's single stock system):
+  // both banks' lines meet at one Y (the solver's opt.merge: one static pressure, flows summed, inflows mixed) and one pipe,
+  // muffler and tip follow. Each leg runs from its collector at the collector's own outlet bore for W.merge.pos (mm); the
+  // line's pipe, muffler, resonator and tailpipe after the Y are the one pipe's. parts.merge false: round two's two tips.
+  const Cy=W.xo&&W.xo!=='none'?(W.xoC||CROSS_LAST):null, Wm=W.merge||(Cy&&Cy.type==='y'&&Cy.pos>0?{pos:+Cy.pos,from:'crossover'}:null);
+  const MG=W.on&&PP.line&&PP.merge&&Wm&&Wm.pos>0&&spec.opt&&spec.opt.collectors&&spec.opt.collectors.length===2?Wm:null;
+  if(MG){ const pos=MG.pos/1000, cut=sndCutSegs(ext.segs,pos), late=ext.pieces.filter(q=>q.x>=0);
+    if(late.length||ext.par) notes.push('The Y-merge cannot carry the '+(ext.par?(W.par==='auger'?'auger':'tube bundle'):'turbo-style muffler’s flow-reversing chambers')+' after the Y in this model: each bank runs to its own tip.');
+    else if(!(cut&&cut[1].length)) notes.push('The Y-merge, '+clen(MG.pos)+' from the collectors, has to sit on the line pipe: each bank runs to its own tip.');
+    else { const C0=spec.opt.collectors, Tw=C0[0].Tw>0?+C0[0].Tw:650;
+      C0.forEach((c,i)=>{ const own=c.segs.slice(0,c.segs.length-ext.segs.length), g=own[own.length-1], dc=g?(g.d1||g.d0):+W.d/1000;
+        c.segs=own.concat([{L:pos+0.02,d0:dc,d1:dc}]); delete c.branches; delete c.pieces; });   // (the solver cuts each line at pos: 20 mm past it, replaced)
+      spec.opt.merge={pos:C0.map(c=>c.segs.reduce((a,g)=>a+g.L,0)-0.02),segs:cut[1],Tw};
+      const br=ext.branches.filter(b=>b.x>pos).map(b=>{ const o=Object.assign({},b,{x:b.x-pos}); if(o.lineTw){ delete o.lineTw; o.Tw=Tw; } return o; });
+      if(br.length) spec.opt.merge.branches=br;
+      if(ext.branches.some(b=>b.x<=pos)) notes.push('A side volume before the Y is left out of the merged system.');
+      mgWhat='two banks merged into one '+cdim(1000*(cut[1][0].d0))+' pipe '+clen(MG.pos)+' from the collectors (a Y)'; } }
+  if(mgWhat){}
+  else if(W.on&&PP.line&&PP.xo&&W.xo&&W.xo!=='none'){ const C=W.xoC||CROSS_LAST, lineL=+W.L/1000+(W.cone&&W.cone.L>0?W.cone.L/1000:0);
     if(!(spec.opt&&spec.opt.collectors&&spec.opt.collectors.length===2)) notes.push('The crossover joins two banks’ lines: set the Headers tab to unequal lengths with two collectors, so every cylinder and both lines run.');
     else if(!C||C.type==='y') notes.push(C?'The Crossover tab has a Y-pipe, which merges the pipes into one: no crossover between two exits.':'The Crossover tab has no design yet: no crossover.');
     else if(ext.par&&C.pos/1000>=ext.par.x) notes.push('The crossover has to sit before the '+(W.par==='auger'?'auger':'tube bundle')+' on the line: left out.');
@@ -13336,8 +13364,17 @@ function wsndSpec(q,parts){
   else { spec.exhaust.segs=spec.exhaust.segs.concat(ext.segs); if(ext.branches.length||ext.pieces.length) notes.push('One cylinder with no collector: the resonator, the pockets and the in-line piece are left out.'); }
   const nIn=spec.opt&&spec.opt.phases?spec.opt.phases.length:1;
   if(!whole&&q.cyl>nIn) notes.push('This is one collector’s exit, '+nIn+' of the '+q.cyl+' cylinders (the 4-Stroke tab models one). The Headers tab with unequal lengths runs every cylinder and every exit.');
-  return {spec,notes,whole,nIn,what:ext.what+(xoWhat?', '+xoWhat:''),pack:ext.pack,xo:!!xoWhat,shell:ext.shell||null};
+  if(mgWhat){ for(let i=0;i<notes.length;i++) notes[i]=notes[i].replace(', both exits heard',', both banks into the Y'); }
+  const extWhat=mgWhat&&W.cone&&W.cone.L>0&&W.merge&&W.merge.pos>=W.cone.L?ext.what.replace(/^(megaphone|reducer) [^,]*, /,''):ext.what;
+  return {spec,notes,whole,nIn,what:(mgWhat?mgWhat+'; then ':'')+extWhat+(xoWhat?', '+xoWhat:''),pack:ext.pack,xo:!!xoWhat,merge:!!mgWhat,shell:ext.shell||null,flow:ext.flow||[]};
 }
+// (round 3) a list of segments cut at x m from its start: [before, after], a cone split where it is cut; null past the end
+function sndCutSegs(segs,x){ let s0=0; const a=[], b=[];
+  for(const g of segs){ const e=s0+g.L;
+    if(e<=x+1e-9) a.push(Object.assign({},g)); else if(s0>=x-1e-9) b.push(Object.assign({},g));
+    else { const u=(x-s0)/g.L, dm=g.d0+(g.d1-g.d0)*u; a.push(Object.assign({},g,{L:x-s0,d1:dm})); b.push(Object.assign({},g,{L:e-x,d0:dm})); }
+    s0=e; }
+  return x<s0?[a,b]:null; }
 // (2026-11-21) the whole engine on the 4-Stroke tab's own header: every cylinder with its primary, the Headers tab's
 // collectors (which cylinders join, and the angle each one fires at, the same grouping the Headers tab's unequal-length
 // run uses) each with the 4-Stroke tab's collector. null when the two tabs' engines do not match.
@@ -13387,13 +13424,18 @@ function wsndAutoSys(q){
   if(sh&&sh.rows.some(o=>o.tee&&o.free)) out.notIn.push('the build sheet’s resonator: it has no place on the pipe until the head-to-tip length is entered on the Quick tab');
   if(sh&&r.drone&&sh.neck){ const t=sh.rows.find(o=>o.tee&&!o.free), xh=sh.rows.find(o=>/^(Megaphone|Reducer|Main pipe)/.test(o.name));
     if(t&&xh){ const hm=calcHelm({f:r.drone.f,dn:sh.neck.dn,ln:sh.neck.ln,dpipe:d,tres:QUICK_TBRANCH});
-      if(!hm.err){ W.fix='helm'; W.x=Math.max(40,t.at-xh.at); W.hV=+hm.liters.toFixed(2); W.hL=sh.neck.ln; W.hd=sh.neck.dn; out.change.push(['the resonator','quick']); } } }
+      if(!hm.err){ W.fix='helm'; W.x=Math.max(40,t.at-xh.at); W.hV=+hm.liters.toFixed(2); W.hL=sh.neck.ln; W.hd=sh.neck.dn; W.tres=QUICK_TBRANCH; out.change.push(['the resonator','quick']); } } }
   W.L=Math.round(tot-hdr-used-W.tail);
   if(W.L<100){ out.notIn.push('the head-to-tip length ('+clen(tot)+') leaves no room for the pipe after the header, '+(used>0?'the muffler ':'')+'and the tailpipe: the pipe runs at 100 mm'); W.L=100; }
   if(W.fix==='helm'&&!(W.x<W.L-30)){ W.fix='none'; out.notIn.push('the resonator: its place is past the end of the pipe in front of the muffler'); }
   // two banks into one crossover (Quick's X or H, the Crossover tab's sizes): only with both collectors running
   if(r&&r.cross&&sh&&sh.xs&&!sh.xs.err){ W.xo='quick'; W.xoC={type:r.cross.type==='h'?'h':'x',pos:Math.max(31,r.cross.pos),dc:sh.xs.dc||d*0.8,tube:sh.xs.tube||100,name:XNAME[r.cross.type]}; out.change.push([XNAME[r.cross.type],'crossover']); }
-  if(r&&r.nPipes===1&&q.cyl>=6) out.notIn.push('the merge of both banks into one pipe (a Y): the sound runs each bank’s pipe to its own tip');
+  // (round 3) one pipe for both banks (Quick's single layout or the Crossover tab's Y-pipe): the Y-merge (wsndSpec), at the
+  // Crossover tab's Y position when it has one, else 12 in (305 mm) after the collectors (assumed: where a Y sits under the
+  // gearbox; Quick's sheet does not place it)
+  const Yc=CROSS_LAST&&CROSS_LAST.type==='y'&&CROSS_LAST.pos>0?CROSS_LAST:null;
+  if((r&&r.nPipes===1&&q.cyl>=6)||(Yc&&W.xo==='none')){ W.merge={pos:Yc?Math.max(31,+Yc.pos):305,from:Yc?'crossover':'assumed'}; W.xo='none'; out.change.push(['the Y-merge',Yc?'crossover':'quick']); }
+  out.notIn.push('the engine’s own mechanical, combustion and intake noise (only the exhaust is modelled: on a motorcycle heard from behind much of the 300 Hz-5 kHz sound is the engine itself)');
   if(r&&Q.p.use==='street') out.notIn.push('the catalytic converters (the wave model has no converter; the Cats tab gives their back pressure)');
   out.W=W; out.src=Q?'quick':'mufflers'; out.from=Q?'the Quick build (Fill in every tab)':'the Mufflers tab';
   out.change.unshift(['the pipe and its length','mufflers']);
@@ -13425,7 +13467,7 @@ function wsndListen(){
   if(WSND.listenHow!=='show'){ const pl=wsndBlipPlan(q), nc=(()=>{ try{ const S=wsndSpec(q,parts); return S.spec.opt&&S.spec.opt.phases?S.spec.opt.phases.length:1; }catch(e){ return 1; } })();
     try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
     wsndJob([{key:'idle',label:'Your exhaust',parts,notIn:A.notIn,rpms:[pl.idle],load:'none',mode:'idle'},{key:'wot',label:'Your exhaust, full throttle',parts,rpms:pl.wot,load:'wot',mode:'wot'},
-      {key:'motor',label:'Your exhaust, fuel cut',parts,rpms:pl.motor,load:'motor',mode:'motor',dead:Array.from({length:nc},(_,i)=>i)}],sets=>{
+      {key:'motor',label:'Your exhaust, fuel cut',parts,rpms:pl.motor,load:'motor',mode:'motor',dead:Array.from({length:nc},(_,i)=>i)}].concat(SND_L.blip3?[{key:'part',label:'Your exhaust, part throttle',parts,rpms:pl.wot,load:'fixed',pFix:SND_B.pMid*101325,mode:'part'}]:[]),sets=>{
       const runs=[].concat(...sets.map(s=>s.runs)), S={key:'full',label:'Your exhaust',what:sets[0].what.replace(/; no load$/,'')+'; idle with no load, full throttle at '+pl.wot.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM, fuel cut at '+pl.motor.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM',rpms:[...new Set(runs.map(r=>r.rpm))].sort((a,b)=>a-b),load:'blip',runs,notIn:A.notIn,sys:A};
       WSND.sets=[S]; WSND.A=0; WSND.B=null; const n=wsndSetRuns([S]); WSND.play.how='blip'; WSND.play.rpm=pl.idle;
       const bad=!runs.some(r=>!r.err&&r.mode==='wot')||!runs.some(r=>!r.err&&(r.mode||'idle')==='idle');
@@ -13513,7 +13555,7 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
 function wsndWorkerSrc(){
   return 'const WS=('+wsFactory.toString()+')();\n'+
     'const wsndSpeedRun='+wsndSpeedRun.toString()+';\n'+
-    'self.onmessage=function(ev){var j=ev.data,ref=null; j.variants.forEach(function(v,vi){var s=v.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null,jj=Object.assign({},j,{load:v.load||j.load});\n'+
+    'self.onmessage=function(ev){var j=ev.data,ref=null; j.variants.forEach(function(v,vi){var s=v.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null,jj=Object.assign({},j,{load:v.load||j.load,pFix:v.pFix||j.pFix});\n'+
     ' (v.rpms||j.rpms).forEach(function(rpm,i){jj.pRef=ref; var o=wsndSpeedRun(WS,eng,rpm,jj,st),y=o.y; st=y.state; if(jj.load==="none"&&!ref) ref={rpm:rpm,p:o.pIn};\n'+
     '  self.postMessage({type:"speed",v:vi,i:i,rpm:rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:v.mode||null});});});\n'+
     ' self.postMessage({type:"done"});};';
@@ -13555,16 +13597,26 @@ function sndPackN(y,pk,rpm){ const ab=calcAbsorb(pk), ab0=calcAbsorb(Object.assi
   for(let k=1;k<n/2;k++){ const f=k*rpm/120, g=Math.pow(10,-(ab.tl(f)-ab0.tl(f))/20); re[k]*=g; im[k]*=g; re[n-k]*=g; im[n-k]*=g; } re[n/2]=0; im[n/2]=0;
   fftIP(re,im,true); return re; }
 const SND_NF=4096;   // (round 2) points a cycle of the playback cycle (wsndAvg's fine average)
+/* (round 3, docs/SOUND_REALISM_ROUND3_2026-11-21.md, 3) the packing's extra loss at the run's own conditions: round two took the
+   Mufflers tab's design temperature (m-tmain) and no flow. Now (pack.r3) the gas is the run's mean tip gas (its sound speed
+   places the loss in frequency), the core's mean-flow Mach number is the run's mean outflow over the core (rho A c), which
+   raises the perforate's resistance (Rao and Munjal's grazing-flow term in perfZ, Munjal 1987 eq. 3.155), and the fibre's
+   flow resistivity is scaled by the gas viscosity (Darcy: resistivity = viscosity / permeability, the permeability the
+   bed's own; Sutherland's law for air, mu ~ T^1.5 / (T + 110.4 K), against 293 K, the temperature of the resistivity fit). */
+function sndPackAt(pk,o){ if(!pk||!pk.r3||!o||!o.T||!o.T.length) return pk;
+  const n=o.T.length, T=Math.max(300,o.T.reduce((a,b)=>a+b,0)/n), md=o.mdot.reduce((a,b)=>a+b,0)/o.mdot.length, rho=101325/(287*T), c=Math.sqrt(1.35*287*T), A=Math.PI/4*Math.pow(pk.dpipe/1000,2);
+  const mu=t=>Math.pow(t,1.5)/(t+110.4), M=Math.min(0.3,Math.max(0,md/(rho*A*c)));
+  return Object.assign({},pk,{tC:+(T-273.15).toFixed(1),M:+M.toFixed(4),Rk:+(mu(T)/mu(293.15)).toFixed(4)}); }
 function wsndEntry(m,q,sp,label){
-  const A=wsndAvg(m.rec,SND_NF), outs=sp.pack?A.outs.map(o=>wsndPackFilter(o,sp.pack,m.rpm)):A.outs;
+  const A=wsndAvg(m.rec,SND_NF), pk=sndPackAt(sp.pack,A.outs[0]), outs=pk?A.outs.map(o=>wsndPackFilter(o,pk,m.rpm)):A.outs;
   const M=WAM_MIC, r1=M.r, r2=M.layout==='side'?Math.hypot(M.r,0)+M.sep:M.r;
   const more=outs.slice(1).map(o=>({mdot:o.mdot,g:r1/r2,dDeg:(r2-r1)/343*6*m.rpm}));
-  let cycF=null; if(A.fine){ const NF=SND_NF, fo=sp.pack?A.fine.map(y=>sndPackN(y,sp.pack,m.rpm)):A.fine; cycF=Float64Array.from(fo[0]);
+  let cycF=null; if(A.fine){ const NF=SND_NF, fo=pk?A.fine.map(y=>sndPackN(y,pk,m.rpm)):A.fine; cycF=Float64Array.from(fo[0]);
     more.forEach((qq,j)=>{ const o=fo[j+1], sh=qq.dDeg/720*NF; for(let i=0;i<NF;i++){ const x=((i-sh)%NF+NF)%NF, k=Math.floor(x), u=x-k; cycF[i]+=qq.g*(o[k]*(1-u)+o[(k+1)%NF]*u); } }); }
   const base=outs[0], o24=wamInsOrders(base,24,more,m.rpm);
-  return Object.assign({name:(label||'Wave model')+' '+m.rpm+(m.mode==='motor'?' fuel cut':m.mode==='wot'?' full throttle':m.pIn>0?' no load':''),rpm:m.rpm,exits:outs.length,src:'wave',pMap:m.pIn>0?m.pIn:null,tq:m.imep*m.Vd/(4*Math.PI)*(sp.nIn||1),vd:m.Vd*(sp.nIn||1)},wamInsOrders(base,12,more,m.rpm),
+  return Object.assign({name:(label||'Wave model')+' '+m.rpm+(m.mode==='motor'?' fuel cut':m.mode==='wot'?' full throttle':m.mode==='part'?' part throttle':m.pIn>0?' no load':''),rpm:m.rpm,exits:outs.length,src:'wave',pMap:m.pIn>0?m.pIn:null,tq:m.imep*m.Vd/(4*Math.PI)*(sp.nIn||1),vd:m.Vd*(sp.nIn||1)},wamInsOrders(base,12,more,m.rpm),
     {db24:o24.db,spl24:o24.spl1,per:A.spread,spread:A.spread,nAvg:A.n,kf:Math.max(1,Math.round((sp.whole?q.cyl:sp.nIn)/2)),phases:sp.spec&&sp.spec.opt&&sp.spec.opt.phases?sp.spec.opt.phases.slice():null,
-     cycF,shell:sp.shell||null,mode:m.mode||null});
+     cycF,shell:sp.shell||null,mode:m.mode||null,ve:m.ve,flow:sp.flow&&sp.flow.length?sp.flow:null,packAt:pk&&pk.r3?{tC:pk.tC,M:pk.M,Rk:pk.Rk}:null});
 }
 // runs variants [{key,label,parts}] at the speeds; done(sets) with sets [{key,label,what,runs,notes}]
 function wsndJob(variants,done,o){ o=o||{};
@@ -13581,7 +13633,7 @@ function wsndJob(variants,done,o){ o=o||{};
   const finish=()=>{ WSND.busy=false; progEnd('wsnd','done');
     const sets=Ss.map((S,k)=>({key:S.key,label:S.label,what:wsndHeaderWhat(q)+'; '+S.what+((S.load||job.load)==='none'?'; no load':S.load==='motor'?'; fuel cut, closed throttle':''),rpms:S.rpms||rpms,load:S.load||job.load,mode:S.mode||null,runs:got[k].map(m=>{ try{ return wsndEntry(m,q,S,S.label); }catch(e){ return {name:S.label+' '+m.rpm,rpm:m.rpm,err:e.message,src:'wave'}; } })}));
     WSND.ran=ran; done(sets); };
-  const job={variants:Ss.map(S=>({spec:S.spec,rpms:S.rpms||null,load:S.load||null,mode:S.mode||null})),rpms,dx:WSND.dx||0.02,load:(o.load||WSND.load)==='none'?'none':'wot',pFix:o.pFix||null};
+  const job={variants:Ss.map(S=>({spec:S.spec,rpms:S.rpms||null,load:S.load||null,mode:S.mode||null,pFix:S.pFix||null})),rpms,dx:WSND.dx||0.02,load:(o.load||WSND.load)==='none'?'none':'wot',pFix:o.pFix||null};
   say('Simulating '+total+' run'+(total>1?'s':'')+(job.load==='none'?' with no load (a free-rev hold)':' at full throttle')+(Ss.length>1?' ('+Ss.length+' designs × '+rpms.length+' speeds)':'')+'…');
   const prog=d=>{ if(tok!==WSND.tok) return; got[d.v].push(d); n++; WSND.msg={t:'Simulated '+n+' of '+total+'…'}; const el=$('wsnd-msg'); if(el){ el.textContent=WSND.msg.t; runPct(el); } progSet('wsnd',n,total,Ss.length>1?'design '+(d.v+1)+' of '+Ss.length+', '+Ss[d.v].label:''); };
   let w=null; try{ w=new Worker(URL.createObjectURL(new Blob([wsndWorkerSrc()],{type:'text/javascript'}))); }catch(e){ w=null; }
@@ -13590,7 +13642,7 @@ function wsndJob(variants,done,o){ o=o||{};
   // no background worker allowed: the same on the page, one run at a time
   let vi=0, i=0, eng=null, st=null, ref=null;
   const step=()=>{ if(tok!==WSND.tok) return; if(vi>=Ss.length){ finish(); return; } if(!eng){ const s=Ss[vi].spec; eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt); st=null; }
-    const V=job.variants[vi], rr=V.rpms||rpms, jj=Object.assign({},job,{load:V.load||job.load,pRef:ref}), rpm=rr[i], o=wsndSpeedRun(WS,eng,rpm,jj,st), y=o.y; st=y.state; if(jj.load==='none'&&!ref) ref={rpm,p:o.pIn};
+    const V=job.variants[vi], rr=V.rpms||rpms, jj=Object.assign({},job,{load:V.load||job.load,pFix:V.pFix||job.pFix,pRef:ref}), rpm=rr[i], o=wsndSpeedRun(WS,eng,rpm,jj,st), y=o.y; st=y.state; if(jj.load==='none'&&!ref) ref={rpm,p:o.pIn};
     prog({v:vi,i,rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:V.mode||null});
     i++; if(i>=rr.length){ i=0; vi++; eng=null; } setTimeout(step,0); };
   setTimeout(step,0);
@@ -13693,11 +13745,15 @@ function wsndPart(sp){
     '<label class="f"><span class="lab">Ground</span><span class="inp"><select id="wsnd-ground">'+Object.keys(SND_GROUND).map(k=>'<option value="'+k+'"'+(SND_L.ground===k?' selected':'')+'>'+esc(SND_GROUND[k].name.charAt(0).toUpperCase()+SND_GROUND[k].name.slice(1))+'</option>').join('')+'</select></span></label>'+
     '<label class="f"><span class="lab">Cycle detail</span><span class="inp"><select id="wsnd-fine"><option value="1"'+(SND_L.fine?' selected':'')+'>Every solver step (4,096 points a cycle)</option><option value="0"'+(SND_L.fine?'':' selected')+'>720 points a cycle (round one)</option></select></span></label>'+
     '<label class="f"><span class="lab">Idle</span><span class="inp"><select id="wsnd-idle"><option value="1"'+(SND_L.idle?' selected':'')+'>Measured idle roughness (10 %, slow hunting)</option><option value="0"'+(SND_L.idle?'':' selected')+'>Round one’s figures (8 %)</option></select></span></label>'+
+    '<label class="f"><span class="lab">Blip</span><span class="inp"><select id="wsnd-blip3"><option value="1"'+(SND_L.blip3?' selected':'')+'>Manifold filling, throttle travel and inertia (round three)</option><option value="0"'+(SND_L.blip3?'':' selected')+'>Full torque at once (round two)</option></select></span></label>'+
+    '<label class="f"><span class="lab">Idle cycle sequence</span><span class="inp"><select id="wsnd-cyc3"><option value="1"'+(SND_L.cyc3?' selected':'')+'>Measured: alternate cycles correlate (RS 660 idle)</option><option value="0"'+(SND_L.cyc3?'':' selected')+'>Independent cycles (round two)</option></select></span></label>'+
+    '<label class="f"><span class="lab">Flow noise</span><span class="inp"><select id="wsnd-flow"><option value="1"'+(SND_L.flow?' selected':'')+'>The muffler’s openings (cited duct-constriction law)</option><option value="0"'+(SND_L.flow?'':' selected')+'>Off (round two)</option></select></span></label>'+
+    '<label class="f"><span class="lab">Engine rotating inertia (advanced)</span><span class="inp"><input id="wsnd-inertia" type="number" step="0.01" min="0" max="5" inputmode="decimal" placeholder="'+sndJDefault().toFixed(2)+'" value="'+(SND_B.J>0?SND_B.J:'')+'"><em>kg m²</em></span><span class="hint">Crank, flywheel, clutch or converter and accessories. Blank: '+sndJDefault().toFixed(2)+' kg m² for this engine (0.255 kg m² per 2.5 L, Stotsky, Egardt and Eriksson 2000; 0.145 for a 3.8 L V6 in McMahon and Hedrick 1989). Used for the blip.</span></label>'+
     '<label class="f"><span class="lab">Muffler case noise</span><span class="inp"><select id="wsnd-shell"><option value="1"'+(SND_L.shell?' selected':'')+'>On: the case’s faces radiate</option><option value="0"'+(SND_L.shell?'':' selected')+'>Off</option></select></span></label>'+
     '<label class="f"><span class="lab">Solver grid</span><span class="inp"><select id="wsnd-grid"><option value="0.02"'+((WSND.dx||0.02)>0.015?' selected':'')+'>20 mm (to about 3 kHz)</option><option value="0.01"'+((WSND.dx||0.02)<=0.015?' selected':'')+'>10 mm (to about 6 kHz; about 4 times slower)</option></select></span></label>'+
     '<label class="f"><span class="lab">Your ear height</span><span class="inp"><input id="wsnd-ear" type="number" step="0.25" min="0" max="20" inputmode="decimal" value="'+SND_L.earFt+'"><em>ft</em></span></label>'+
     '<label class="f"><span class="lab">Tailpipe tip height</span><span class="inp"><input id="wsnd-tip" type="number" step="0.25" min="0" max="10" inputmode="decimal" value="'+SND_L.tipFt+'"><em>ft</em></span></label></div>'+
-    '<p class="cap" id="wsnd-stages">What you hear: <b>the model</b> (the flow leaving the tip, as a point source'+(SND_L.fine?', taken from every solver step, 4,096 points a cycle':', from its 720-point cycle')+') '+(SND_L.band?'below the highest frequency the 1-D model stands for (shown after you play: the tip pipe’s first cross mode or the solver’s grid at 8 cells a wavelength, about 2.3 to 3 kHz on the 20 mm grid and twice that on the 10 mm one; above it only the jet’s roar is played, nothing is made up)':'with everything in its averaged cycle, including frequencies above what a 1-D model can predict')+'; '+(SND_L.vary?'<b>measured engine statistics</b>: each firing varies by the coefficient of variation of IMEP (Heywood: 1.5 % at full throttle, 3 % with the throttle closed at speed, '+(SND_L.idle?'10 % at a closed-throttle idle, as measured on an idling engine by Han and Hwang 2013':'8 % at a closed-throttle idle')+'), the cylinders differ by 2 %, the speed wanders 1.2 % with no load and 0.3 % under load'+(SND_L.idle?', and at idle hunts as the owner’s Outback idle does (1.4 %, slow: 1.7 s)':'')+'; ':'no variation (every cycle the same); ')+(SND_L.path?'<b>listening-path physics</b>: you '+(SND_L.pos==='behind'?'stand '+SND_L.behindFt+' ft ('+(SND_L.behindFt*0.3048).toFixed(1)+' m) behind the tips':'are '+P.ft+' ft ('+(P.ft*0.3048).toFixed(1)+' m) away at the roadside')+', ears '+SND_L.earFt+' ft ('+(SND_L.earFt*0.3048).toFixed(2)+' m) up, the tip '+SND_L.tipFt+' ft ('+(SND_L.tipFt*0.3048).toFixed(2)+' m) up; the ground’s reflection off '+esc((SND_GROUND[SND_L.ground]||SND_GROUND.mirror).name)+(SND_L.ground!=='mirror'?' (Delany and Bazley’s impedance, the spherical-wave reflection)':'')+' and air absorption (ISO 9613-1).':'the table’s reckoning (hard ground, +6 dB).')+(SND_L.shell?' <b>Muffler case noise</b>: a catalogue case’s flat faces pushed by the pressure inside it, radiating beside the tip (a plate model, wall 1.5 mm assumed; only cases with a published width and height).':'')+' “Hear my exhaust” plays idle, a blip (full throttle up, the fuel cut on the way down, the speed from the model’s own torque and an assumed flywheel) and back to idle. Not in it: flow noise inside the pipes and muffler (no published law with its constants could be used), the catalytic converters, engine mechanical and combustion noise through the block, intake noise, the overrun’s crackle and the manifold’s filling lag. The dB(A) in the table come from the model alone and do not change with these choices.'+(WSND.lastInfo&&WSND.lastInfo.fLim?' Last played: frequencies up to '+(WSND.lastInfo.fLim/1000).toFixed(1)+' kHz, set by '+esc(WSND.lastInfo.by)+'.':'')+'</p>'+
+    '<p class="cap" id="wsnd-stages">What you hear: <b>the model</b> (the flow leaving the tip, as a point source'+(SND_L.fine?', taken from every solver step, 4,096 points a cycle':', from its 720-point cycle')+') '+(SND_L.band?'below the highest frequency the 1-D model stands for (shown after you play: the tip pipe’s first cross mode or the solver’s grid at 8 cells a wavelength, about 2.3 to 3 kHz on the 20 mm grid and twice that on the 10 mm one; above it only the jet’s roar is played, nothing is made up)':'with everything in its averaged cycle, including frequencies above what a 1-D model can predict')+'; '+(SND_L.vary?'<b>measured engine statistics</b>: each firing varies by the coefficient of variation of IMEP (Heywood: 1.5 % at full throttle, 3 % with the throttle closed at speed, '+(SND_L.idle?'10 % at a closed-throttle idle, as measured on an idling engine by Han and Hwang 2013':'8 % at a closed-throttle idle')+'), the cylinders differ by 2 %, the speed wanders 1.2 % with no load and 0.3 % under load'+(SND_L.idle?', and at idle hunts as the owner’s Outback idle does (1.4 %, slow: 1.7 s)':'')+'; ':'no variation (every cycle the same); ')+(SND_L.path?'<b>listening-path physics</b>: you '+(SND_L.pos==='behind'?'stand '+SND_L.behindFt+' ft ('+(SND_L.behindFt*0.3048).toFixed(1)+' m) behind the tips':'are '+P.ft+' ft ('+(P.ft*0.3048).toFixed(1)+' m) away at the roadside')+', ears '+SND_L.earFt+' ft ('+(SND_L.earFt*0.3048).toFixed(2)+' m) up, the tip '+SND_L.tipFt+' ft ('+(SND_L.tipFt*0.3048).toFixed(2)+' m) up; the ground’s reflection off '+esc((SND_GROUND[SND_L.ground]||SND_GROUND.mirror).name)+(SND_L.ground!=='mirror'?' (Delany and Bazley’s impedance, the spherical-wave reflection)':'')+' and air absorption (ISO 9613-1).':'the table’s reckoning (hard ground, +6 dB).')+(SND_L.shell?' <b>Muffler case noise</b>: a catalogue case’s flat faces pushed by the pressure inside it, radiating beside the tip (a plate model, wall 1.5 mm assumed; only cases with a published width and height).':'')+(SND_L.cyc3?' <b>Idle cycle sequence</b>: at idle each cylinder’s firings follow the RS 660 recording’s measured pattern (alternate cycles alike: lag-2 correlation +0.54).':'')+(SND_L.flow?' <b>Flow noise</b>: the hiss of the gas jetting through the muffler’s openings, from a published duct-constriction law (Sound Research Laboratories), following the flow through each cycle (an extrapolation: the law was fitted at ventilation speeds).':'')+' “Hear my exhaust” plays idle, a blip ('+(SND_L.blip3?'the throttle opening over 0.1 s, the manifold filling, the speed from the model’s own torque at that manifold pressure and the engine’s rotating inertia; the fuel cut on the way down':'full throttle up, the fuel cut on the way down, the speed from the model’s own torque and an assumed flywheel')+') and back to idle. Not in it: '+(SND_L.flow?'flow noise at bends, the crossover and a perforated core (no published spectrum with its constants)':'flow noise inside the pipes and muffler')+', the catalytic converters, the engine’s own mechanical, combustion and intake noise (no published structure-attenuation curve for a spark-ignition engine with its numbers was found), and the overrun’s crackle'+(SND_L.blip3?'':' and the manifold’s filling lag')+'. The dB(A) in the table come from the model alone and do not change with these choices.'+(WSND.lastInfo&&WSND.lastInfo.fLim?' Last played: frequencies up to '+(WSND.lastInfo.fLim/1000).toFixed(1)+' kHz, set by '+esc(WSND.lastInfo.by)+'.':'')+'</p>'+
     sndVerbUi(P)+wsndAbHtml(all,P)+
     '<div class="actions"><button type="button" class="btn" data-wsnd="playA">Play A</button><button type="button" class="btn" data-wsnd="playB"'+(WSND.B==null?' disabled':'')+'>Play B</button><button type="button" class="btn" data-wsnd="ab"'+(WSND.B==null?' disabled':'')+'>A, then B</button>'+(all.length>1?'<button type="button" class="btn" data-wsnd="steps">Every row in order</button>':'')+'<button type="button" class="btn" data-wsnd="savewav"'+(WSND.lastWav?'':' disabled')+' title="The last sound played, as a WAV file">Save the last sound (WAV)</button></div>'+
     // the older buttons, for the full design alone
@@ -13850,7 +13906,7 @@ function sndPrep(W,dx,po){
   let jet=null; const J=W.jet;
   if(J&&J.u&&J.u.length===N){ const wj=J.u.map((U,i)=>jetPower(U,J.T[i],J.d)), wm=wj.reduce((a,b)=>a+b,0)/N;
     jet={W:wm,env:Float32Array.from({length:P},(_,k)=>{ const x=k*N/P, j=Math.floor(x), u=x-j; return Math.sqrt(((wj[j]*(1-u)+wj[(j+1)%N]*u))/(wm||1e-30)); }),U:Math.pow(J.u.reduce((a,U)=>a+Math.pow(Math.abs(U),8),0)/N,1/8),d:J.d}; }
-  return {rpm:W.rpm,Yr,Yi,N:NN,K,ev,Wt,dWt,jet,lim:sndLimit(W,dx,K),pr:W.pMap>0?Math.min(1,W.pMap/101325):1,shell:shell&&shell.info,mode:W.mode||null};
+  return {rpm:W.rpm,Yr,Yi,N:NN,K,ev,Wt,dWt,jet,lim:sndLimit(W,dx,K),pr:W.pMap>0?Math.min(1,W.pMap/101325):1,shell:shell&&shell.info,mode:W.mode||null,flow:po&&po.flow?sndFlowPrep(W):null};
 }
 // how far a run is toward a closed-throttle idle: 0 at full throttle or 2,500 RPM and up, 1 at 20 kPa and 1,000 RPM
 const sndIdleW=(pr,rpm)=>Math.max(0,Math.min(1,(1-pr)/0.8))*Math.max(0,Math.min(1,(2500-rpm)/1500));
@@ -13860,7 +13916,7 @@ const sndCov=(pr,rpm,idle)=>{ const ul=Math.max(0,Math.min(1,(1-pr)/0.8)), us=Ma
 function sndSynth(R,o){
   const sr=o.sr, n=o.n, P=SND_P, x=new Float32Array(n), env=new Float32Array(n), Wj=new Float32Array(n), N=720, rng=sndRng(o.seed||12345);
   const nev=R[0].ev.length, s=Array.from({length:nev},()=>o.vary?(o.spread!=null?o.spread:SND_SPREAD)*rng.g():0), z=Array.from({length:nev},()=>[]);
-  const zAt=(i,k)=>{ const a=z[i]; while(a.length<=k) a.push(o.vary?rng.g():0); return a[k]; };
+  const zAt=o.cyc3?sndCycZ(nev,rng,o):(i,k)=>{ const a=z[i]; while(a.length<=k) a.push(o.vary?rng.g():0); return a[k]; };
   const between=r=>{ if(R.length===1||r<=R[0].rpm) return [R[0],R[0],0]; if(r>=R[R.length-1].rpm) return [R[R.length-1],R[R.length-1],0]; let i=0; while(R[i+1].rpm<r) i++; return [R[i],R[i+1],(r-R[i].rpm)/(R[i+1].rpm-R[i].rpm)]; };
   const blk=Math.max(1,Math.round(0.02*sr)), re=new Float64Array(P), im=new Float64Array(P), dr=new Float64Array(P), di=new Float64Array(P), D=new Float64Array(P), dD=new Float64Array(P);
   let th=0, kmaxUsed=0, fLim=Infinity; const allJet=R.every(q=>q.jet);
@@ -13873,13 +13929,15 @@ function sndSynth(R,o){
     // real part of the inverse transform with the positive half only, times two: the band-limited cycle and its slope (per cycle)
     fftIP(re,im,true); fftIP(dr,di,true); for(let i=0;i<P;i++){ D[i]=2*re[i]; dD[i]=2*dr[i]; }
     const cov=o.covFix!=null?o.covFix:o.vary?sndCov(a.pr+u*(b.pr-a.pr),rm,o.idle):0;
+    const qI=o.cyc3&&o.idle?sndIdleW(a.pr+u*(b.pr-a.pr),rm):0;   // (round 3) the idle's measured cycle sequence (sndCycZ)
+    if(o.trace) o.trace.w.push(u<=0?[[R.indexOf(a),1]]:[[R.indexOf(a),1-u],[R.indexOf(b),u]]);
     const jW=allJet?Math.exp(Math.log(a.jet.W||1e-30)+u*(Math.log(b.jet.W||1e-30)-Math.log(a.jet.W||1e-30))):0, near=u<0.5?a:b;
-    for(let i=b0;i<b1;i++){ const r=o.rpmAt(i/sr), hz=r/120; th+=hz/sr; const f=th-Math.floor(th), xi=f*P, j=Math.floor(xi), t=xi-j;
+    for(let i=b0;i<b1;i++){ const r=o.rpmAt(i/sr), hz=r/120; th+=hz/sr; const f=th-Math.floor(th), xi=f*P, j=Math.floor(xi), t=xi-j; if(o.trace) o.trace.ph[i]=f;
       const j0=(j-1+P)%P, j1=j%P, j2=(j+1)%P, j3=(j+2)%P;
       const cub=(A)=>{ const p0=A[j0],p1=A[j1],p2=A[j2],p3=A[j3]; return p1+0.5*t*(p2-p0+t*(2*p0-5*p1+4*p2-p3+t*(3*(p1-p2)+p3-p0))); };
       const dv=cub(D), ddv=cub(dD);
       let G=0, dG=0;
-      for(let e=0;e<nev;e++){ const ke=Math.floor(th-a.ev[e]+0.5), g=1+s[e]+cov*zAt(e,Math.max(0,ke));
+      for(let e=0;e<nev;e++){ const ke=Math.floor(th-a.ev[e]+0.5), g=1+s[e]+cov*zAt(e,Math.max(0,ke),qI);
         const wa=a.Wt[e][j1]*(1-t)+a.Wt[e][j2]*t, wb=b.Wt[e][j1]*(1-t)+b.Wt[e][j2]*t, da=a.dWt[e][j1]*(1-t)+a.dWt[e][j2]*t, db=b.dWt[e][j1]*(1-t)+b.dWt[e][j2]*t;
         G+=g*(wa*(1-u)+wb*u); dG+=g*(da*(1-u)+db*u); }
       x[i]=hz*(dG*dv+G*ddv);
@@ -13928,14 +13986,19 @@ function sndPath(x,sr,d,hs,hr,on,ground){
 // play settings. Returns {x (Pa at the listener), sr, info}
 const SND_L={vary:true,band:true,path:true,earFt:5.25,tipFt:1.0,seed:12345,
   // (round 2) each new stage switchable; all off is round one's sound exactly
-  fine:true,pos:'behind',behindFt:6,ground:'asphalt',idle:true,shell:false};   // shell off by default: an upper bound (see SND_SHELL)
+  fine:true,pos:'behind',behindFt:6,ground:'asphalt',idle:true,shell:false,
+  // (round 3) blip3: the blip with the manifold, throttle and inertia (sndBlip3); cyc3: the idle's measured cycle sequence (sndCycZ)
+  blip3:true,cyc3:true,
+  // (round 3) flow: the flow noise of the muffler's openings (sndFlowPrep)
+  flow:true};   // shell off by default: an upper bound (see SND_SHELL)
 function wsndRender(runs,how,P){
   const sr=48000, ok=runs.filter(x=>!x.err&&x.cyc).sort((a,b)=>a.rpm-b.rpm); if(!ok.length) return null;
-  const L=Object.assign({},SND_L,P.listen||{}), d=sndListenFt(P,L)*0.3048, dRoad=(P.ft||25)*0.3048, R0=ok.map(w=>sndPrep(w,WSND.dx,{fine:L.fine,shell:L.shell})), load=!ok.some(w=>w.pMap>0);
+  const L=Object.assign({},SND_L,P.listen||{}), d=sndListenFt(P,L)*0.3048, dRoad=(P.ft||25)*0.3048, R0=ok.map(w=>sndPrep(w,WSND.dx,{fine:L.fine,shell:L.shell,flow:L.flow})), load=!ok.some(w=>w.pMap>0);
   let R=R0, dur, rpms=ok.map(w=>w.rpm), opt={vary:L.vary,load};
-  if(how==='blip'&&ok.some(w=>w.mode==='wot')) return sndBlip(ok,R0,P,L,d);
+  if(how==='blip'&&ok.some(w=>w.mode==='wot')){ if(L.blip3) return sndBlip3(ok,R0,P,L,d);
+    const k=ok.map((w,i)=>w.mode==='part'?-1:i).filter(i=>i>=0); return sndBlip(k.map(i=>ok[i]),k.map(i=>R0[i]),P,L,d); }
   // a set with full-throttle and fuel-cut runs played any other way: its no-load runs
-  if(ok.some(w=>w.mode==='wot'||w.mode==='motor')){ const k=ok.map((w,i)=>w.mode==='wot'||w.mode==='motor'?-1:i).filter(i=>i>=0); if(k.length){ R=k.map(i=>R0[i]); rpms=k.map(i=>ok[i].rpm); } }
+  if(ok.some(w=>w.mode==='wot'||w.mode==='motor'||w.mode==='part')){ const k=ok.map((w,i)=>w.mode==='wot'||w.mode==='motor'||w.mode==='part'?-1:i).filter(i=>i>=0); if(k.length){ R=k.map(i=>R0[i]); rpms=k.map(i=>ok[i].rpm); } }
   if(how==='hold'||how==='pass'){ const W=ok.find(x=>x.rpm===P.rpm)||ok[0]; R=[R0[ok.indexOf(W)]]; rpms=[W.rpm]; dur=P.seconds||(how==='pass'?8:4); }
   else if(how==='show') dur=6.8;
   else if(how==='rev') dur=9;
@@ -13943,15 +14006,16 @@ function wsndRender(runs,how,P){
   if(L.idle&&!load){ const pr=r=>{ if(R.length===1||r<=R[0].rpm) return R[0].pr; if(r>=R[R.length-1].rpm) return R[R.length-1].pr; let i=0; while(R[i+1].rpm<r) i++; const u=(r-R[i].rpm)/(R[i+1].rpm-R[i].rpm); return R[i].pr+u*(R[i+1].pr-R[i].pr); };
     opt.idleW=r=>sndIdleW(pr(r),r); }
   const rpmAt=sndTrack(how==='pullpass'?'pull':how==='pass'?'hold':how,rpms,dur,opt,L.seed);
-  const n=Math.round(dur*sr), S=sndSynth(R,{sr,n,rpmAt,vary:L.vary,seed:L.seed,band:L.band,jet:P.jet,idle:L.idle});
+  const n=Math.round(dur*sr), tr=L.flow&&R.some(q=>q.flow)?{ph:new Float32Array(n),w:[]}:null, S=sndSynth(R,{sr,n,rpmAt,vary:L.vary,seed:L.seed,band:L.band,jet:P.jet,idle:L.idle,cyc3:L.cyc3,trace:tr});
+  let FL=null; if(tr){ const blk=Math.max(1,Math.round(0.02*sr)); FL=sndFlowOut(R,n,sr,tr.ph,i=>tr.w[Math.floor(i/blk)]||[],(L.seed||12345)+211); }
   let x;
   if(how==='pass'||how==='pullpass'){ const k=2/(4*Math.PI*dRoad), t=Float32Array.from(S.x,v=>v*k), j=S.jet?Float32Array.from(S.jet,v=>v*k):null; x=recPassby(t,j,sr,P.mph*0.44704,dRoad,S.Ueff||0); }
-  else { const s=Float32Array.from(S.x); if(S.jet) for(let i=0;i<n;i++) s[i]+=S.jet[i];
+  else { const s=Float32Array.from(S.x); if(S.jet) for(let i=0;i<n;i++) s[i]+=S.jet[i]; if(FL) for(let i=0;i<n;i++) s[i]+=FL.y[i];
     x=sndPath(s,sr,d,L.tipFt*0.3048,L.earFt*0.3048,L.path,L.ground).y; }
   // after the rev, the idle hold again (stage notes: no decel modelled): the idle part repeated with a short cross-fade
   if(how==='show'){ const i0=Math.round(0.2*sr), m=Math.round(2.3*sr), cf=Math.round(0.25*sr), out=new Float32Array(x.length+m-cf);
     out.set(x); const st=x.length-cf; for(let i=0;i<m;i++){ const v=x[i0+i], w=i<cf?i/cf:1; out[st+i]=(i<cf?out[st+i]*(1-w):0)+v*w; } x=out; }
-  return {x,sr,info:Object.assign(S.info,{how,dur:x.length/sr,vary:L.vary,band:L.band,path:L.path,fine:L.fine,pos:L.path?L.pos:'table',ft:+(d/0.3048).toFixed(2),ground:L.path?L.ground:'table',idle:L.idle,shell:L.shell?R.map(q=>q.shell):null,cov:L.vary?R.map(q=>+(100*sndCov(q.pr,q.rpm,L.idle)).toFixed(1)):[0],wander:L.vary?100*(load?SND_WANDER.load:SND_WANDER.hold):0,idleHunt:L.vary&&L.idle&&!load?R.map(q=>+(100*(SND_WANDER.hold+(SND_IDLE.wander-SND_WANDER.hold)*sndIdleW(q.pr,q.rpm))).toFixed(2)):null,ear:L.earFt,tip:L.tipFt})};
+  return {x,sr,info:Object.assign(S.info,{how,dur:x.length/sr,vary:L.vary,band:L.band,path:L.path,fine:L.fine,pos:L.path?L.pos:'table',ft:+(d/0.3048).toFixed(2),ground:L.path?L.ground:'table',idle:L.idle,cyc3:!!L.cyc3,flow:FL?{W:+FL.W.toExponential(3),T:FL.T}:null,shell:L.shell?R.map(q=>q.shell):null,cov:L.vary?R.map(q=>+(100*sndCov(q.pr,q.rpm,L.idle)).toFixed(1)):[0],wander:L.vary?100*(load?SND_WANDER.load:SND_WANDER.hold):0,idleHunt:L.vary&&L.idle&&!load?R.map(q=>+(100*(SND_WANDER.hold+(SND_IDLE.wander-SND_WANDER.hold)*sndIdleW(q.pr,q.rpm))).toFixed(2)):null,ear:L.earFt,tip:L.tipFt})};
 }
 /* ===== (round 2) a throttle blip, as a sequence of the model's own quasi-steady states =====
    docs/SOUND_REALISM_ROUND2_2026-11-21.md, F. "Hear my exhaust" runs the idle with no load, full throttle at three speeds
@@ -14006,6 +14070,227 @@ function sndBlip(ok,R0,P,L,d,bo){
   const x=sndPath(out,sr,d,L.tipFt*0.3048,L.earFt*0.3048,L.path,L.ground).y;
   return {x,sr,info:Object.assign(info,{how:'blip',dur,vary:L.vary,band:L.band,path:L.path,fine:L.fine,pos:L.path?L.pos:'table',ft:+(d/0.3048).toFixed(2),ground:L.path?L.ground:'table',idle:L.idle,shell:L.shell?R0.map(q=>q.shell):null,
     blip:{J:+B.J.toFixed(3),idle:B.idle,top:B.top,back:B.back,tTop:B.tTop&&+B.tTop.toFixed(2),tBack:B.tBack&&+B.tBack.toFixed(2),tEnd:B.tEnd&&+B.tEnd.toFixed(2),tqTop:+B.tqTop.toFixed(0),tqCut:+B.tqCut.toFixed(0)}})};
+}
+/* ===== (round 3) the blip with the manifold, the throttle and the rotating inertia (docs/SOUND_REALISM_ROUND3_2026-11-21.md, 2) =====
+   Round two's blip went from idle to full-throttle torque at once, with a 5.0 L inertia of 0.28 kg m^2: 650 to 3,300 RPM in
+   0.17 s. What it left out, now in (stage "Blip physics", SND_L.blip3):
+   - the throttle opens and closes over SND_B.tThr = 0.10 s (an electronic throttle's design settling time, at most 100 ms:
+     Loh, Thanom, Pyko and Lee, Engineering 5, 2013, 587-600), its effective area going from the idle's to full throttle's;
+   - the intake manifold fills and empties (mean-value model, Hendricks and Sorenson SAE 900616, 1990; Heywood 1988, 7.2 and
+     App. C): dp/dt = R T_m / V_m (mdot_throttle - mdot_cyl), mdot_throttle = A p0 / sqrt(R T0) Psi(p / p0) (compressible flow
+     through a restriction, choked under 0.528), mdot_cyl = eta_v p V_d N / (120 R T_m), eta_v from the runs. The closed
+     throttle's area is the one that passes the idle run's air at its manifold pressure; full throttle's the one that holds
+     0.95 atm at the top speed (assumed: a few kPa of loss across an open throttle). V_m = 1.45 x the displacement: the mean of
+     two cited engines, 5 L on a 2.5 L five (Stotsky, Egardt and Eriksson, J. Dyn. Sys. Meas. Control 122, 2000, 599-603) and
+     3.4 L on a 3.8 L V6 (McMahon and Hedrick, UC Berkeley PATH report UCB-ITS-PRR-89-5, 1989); T_m 320 K (the intake wall);
+   - the torque at the manifold pressure of the moment: net IMEP linear in the manifold pressure at each speed through the
+     part-throttle runs (fixed SND_B.pMid) and the full-throttle runs (taken at 0.95 atm), an offset fading out from the
+     idle run so the idle stays balanced; with the fuel cut the motored runs' IMEP plus the pressure difference to their own
+     manifold pressure (the ideal pumping loop: PMEP moves one for one with the intake pressure, Heywood 5.4); friction the
+     solver's own FMEP, 0.5 + 0.012 rpm / 60 bar;
+   - the rotating inertia J: SND_B.J (Sound tab, advanced), by default 0.255 kg m^2 per 2.5 L of displacement (Stotsky et al.
+     2000: "the inertia moment of the engine", a 2.5 L five-cylinder) - 0.51 kg m^2 for 5.0 L; McMahon and Hedrick give 0.145
+     kg m^2 for a 3.8 L V6 with its converter pump, so the cited range is 0.04 to 0.10 kg m^2 per litre. Neither says how
+     much flywheel and clutch is in it; a manual car's flywheel and clutch are inside these figures' spread, assumed;
+   - the fuel is cut when the throttle has closed (deceleration fuel cut-off) and comes back 400 RPM above idle (as round two).
+   The sound of the moment interpolates the runs at the speed AND the manifold pressure (closed-throttle idle run, part-
+   throttle runs, full-throttle runs; the motored runs while the fuel is cut) in the harmonics' magnitudes and phases. */
+const SND_B={J:null,Jper:0.255/2.5e-3,tThr:0.10,vmK:1.45,pMid:0.55,pWot:0.95,Tm:320};
+function sndJDefault(){ let vd=0; try{ const q=SIM.inp, e=q?simSpec(q).e:null; vd=e&&e.bore>0&&e.stroke>0?Math.PI/4*e.bore*e.bore*e.stroke*(q.cyl||1):0; }catch(e){} return SND_B.Jper*(vd>0?vd:5e-3); }
+function sndPsi(pr){ const g=1.4; pr=Math.max(1e-4,Math.min(1,pr)); return pr<=0.5283?Math.sqrt(g)*Math.pow(2/(g+1),(g+1)/(2*(g-1))):Math.sqrt(2*g/(g-1)*(Math.pow(pr,2/g)-Math.pow(pr,(g+1)/g))); }
+function sndBlipTrack3(ok,o){
+  const md=w=>w.mode==='wot'||w.mode==='motor'||w.mode==='part'?w.mode:'idle', g=m=>ok.filter(w=>md(w)===m).sort((a,b)=>a.rpm-b.rpm);
+  const I=g('idle'), Pt=g('part'), Wt=g('wot'), Mo=g('motor'), PA=101325, Rg=287, T0=293.15, B=SND_B;
+  const vd=ok[0].vd>0?ok[0].vd:5e-3, J=B.J>0?+B.J:B.Jper*vd, Vm=B.vmK*vd, Tm=B.Tm, pW=B.pWot*PA, Tf=r=>sndFmep(r)*vd/(4*Math.PI);
+  const imepOf=w=>w.tq*4*Math.PI/vd, at=(G,r,f)=>{ if(!G.length) return NaN; if(r<=G[0].rpm) return f(G[0]); if(r>=G[G.length-1].rpm) return f(G[G.length-1]); let i=0; while(G[i+1].rpm<r) i++; const u=(r-G[i].rpm)/(G[i+1].rpm-G[i].rpm); return f(G[i])+u*(f(G[i+1])-f(G[i])); };
+  const iw=I[0], idle=iw?iw.rpm:Math.min(...ok.map(w=>w.rpm)), pI=iw&&iw.pMap>0?iw.pMap:0.3*PA, pM=Pt.length&&Pt[0].pMap>0?Pt[0].pMap:B.pMid*PA;
+  const top=o.top||Math.max(...Wt.map(w=>w.rpm)), back=idle+SND_FUEL_BACK;
+  // net IMEP and volumetric efficiency, linear in p through the part- and full-throttle runs at the speed
+  const lin=(r,p,f)=>{ const a=at(Pt,r,f), b=at(Wt,r,f); return a+(p-pM)*(b-a)/(pW-pM); };
+  const off0=iw?imepOf(iw)-lin(idle,pI,imepOf):0, lo=Wt.length?Wt[0].rpm:idle+1000;
+  const imepF=(r,p)=>lin(r,p,imepOf)+off0*Math.max(0,Math.min(1,(lo-r)/((lo-idle)||1)));
+  // the runs' VE is the trapped air over the ambient density's (the mouth at pIn): over the manifold's it is ve p0 / pMap
+  const veOf=w=>w.ve>0?w.ve*PA/(w.pMap>0?w.pMap:pW):0.8, ve0=iw?veOf(iw)-lin(idle,pI,veOf):0, veF=(r,p)=>Math.max(0.05,lin(r,p,veOf)+ve0*Math.max(0,Math.min(1,(lo-r)/((lo-idle)||1))));
+  const imepM=(r,p)=>at(Mo,r,w=>imepOf(w)+(p-(w.pMap||0)));
+  const flowA=p=>PA/Math.sqrt(Rg*T0)*sndPsi(p/PA), mcyl=(r,p)=>veF(r,p)*p*vd*r/(120*Rg*T0);
+  const Ai=mcyl(idle,pI)/flowA(pI), Aw=mcyl(top,pW)/flowA(pW), dt=0.0005, t0=o.lead||2, tT=B.tThr;
+  const nl=I.length?I.reduce((q,w)=>Math.abs(w.rpm-top)<Math.abs(q.rpm-top)?w:q,I[0]):null, pNL=nl&&nl.pMap>0?nl.pMap:pI, Ah=mcyl(top,pNL)/flowA(pNL);
+  // the lift: the driver lets the throttle go at the speed rL; rL is found (bisection) so the speed peaks at the top, as the
+  // engine coasts on while the throttle closes and the manifold empties
+  const sim=(rL,full)=>{
+  const rs=[], ps=[], ms=[], th=[]; let r=idle, p=pI, t=0, ph='idle', tOpen=null, tTop=null, tShut=null, tBack=null, tEnd=null, tHold=null, rMax=idle;
+  for(;t<25;t+=dt){
+    if(ph==='idle'&&t>=t0){ ph='wot'; tOpen=t; }
+    // a no-load hold at the top (o.hold, the RS 660 recording's shape): the throttle eases back over tT to the area that
+    // holds the no-load run's manifold pressure at that speed
+    const a=tOpen==null?0:ph==='wot'?Math.min(1,(t-tOpen)/tT):ph==='hold'?1:tShut!=null?Math.max(0,1-(t-tShut)/tT):0;
+    const A=ph==='hold'?Aw+(Ah-Aw)*Math.min(1,(t-tHold)/tT):ph==='close'&&tHold!=null?Ai+(Ah-Ai)*a:Ai+(Aw-Ai)*a;
+    const cut=ph==='motor';
+    // not under 15 kPa with the throttle shut: the floor round two's motored runs keep (wsndSpeedRun 'motor')
+    p+=Rg*Tm/Vm*(A*flowA(p)-mcyl(r,p))*dt; p=Math.max(0.15*PA,Math.min(PA,p));
+    const T=vd/(4*Math.PI)*((cut?imepM(r,p):imepF(r,p))-sndFmep(r));
+    if(ph!=='idle'&&ph!=='hold') r+=T/J*dt*60/(2*Math.PI);
+    rMax=Math.max(rMax,r);
+    if(!full&&(ph==='motor'||t>10)) return rMax;
+    if(ph==='wot'&&r>=rL){ tTop=t; if(o.hold>0){ ph='hold'; tHold=t; r=top; } else { ph='close'; tShut=t; } }
+    else if(ph==='hold'&&t>=tHold+o.hold){ ph='close'; tShut=t; }
+    else if(ph==='close'&&t>=tShut+tT){ ph='motor'; }
+    else if(ph==='motor'&&r<=back){ ph='back'; tBack=t; }
+    else if(ph==='back'&&tEnd==null&&(r-idle<25||r<idle)){ r=Math.max(r,idle); tEnd=t; }
+    if(tEnd!=null) r=Math.max(r,idle);
+    if(ph==='hold') r=top;
+    rs.push(r); ps.push(p); ms.push(cut?1:0); th.push(a);
+    if(tEnd!=null&&t>tEnd+(o.tail||1.5)) break; }
+  return {rs,ps,ms,th,tOpen,tTop,tShut,tBack,tEnd}; };
+  let a0=idle+50, a1=top; for(let it=0;it<20&&!(o.hold>0);it++){ const m=(a0+a1)/2; if(sim(m,false)>top) a1=m; else a0=m; }
+  const rLift=o.hold>0?top:a0, SM=sim(rLift,true), {rs,ps,ms,th,tOpen,tTop,tShut,tBack,tEnd}=SM;
+  const n=rs.length, lerp=(A,tt)=>{ const x=tt/dt, i=Math.max(0,Math.min(n-2,Math.floor(x))), u=Math.min(1,Math.max(0,x-i)); return A[i]*(1-u)+A[i+1]*u; };
+  // the fuel-cut indicator smoothed over 60 ms (the change-over of the conditions, as round two)
+  const h=Math.round(0.03/dt), c=new Float64Array(n+1); for(let i=0;i<n;i++) c[i+1]=c[i]+ms[i];
+  const wm=Float64Array.from({length:n},(_,i)=>{ const a=Math.max(0,i-h), b=Math.min(n,i+h+1); return (c[b]-c[a])/(b-a); });
+  const t95=(()=>{ for(let i=0;i<n;i++) if(i*dt>t0&&rs[i]>=idle+0.95*(top-idle)) return i*dt-t0; return null; })();
+  let iPk=0; for(let i=0;i<n;i++) if(rs[i]>rs[iPk]) iPk=i; const rPeak=rs[iPk], tPeak=iPk*dt-t0;
+  const t95p=(()=>{ for(let i=0;i<n;i++) if(i*dt>t0&&rs[i]>=idle+0.95*(rPeak-idle)) return i*dt-t0; return null; })();
+  return {dur:n*dt,base:tt=>lerp(rs,tt),pAt:tt=>lerp(ps,tt),wmAt:tt=>lerp(wm,tt),thrAt:tt=>lerp(th,tt),J,Vm,Ai,Aw,idle,top,back,pI,pM,pW,tOpen,tTop,tShut,tBack,tEnd,t95,rPeak,tPeak,t95p,rLift,
+    tRise:tTop!=null&&tOpen!=null?tTop-tOpen:null,groups:{I,Pt,Wt,Mo},tqTop:vd/(4*Math.PI)*(imepF(top,pW)-sndFmep(top)),tqCut:Mo.length?vd/(4*Math.PI)*(imepM(top,0.3*PA)-sndFmep(top)):0};
+}
+// the runs to blend at speed r, manifold pressure p, fuel-cut weight wm: [[index into ok, weight]]
+function sndBlipMix(ok,B,r,p,wm){
+  const ix=w=>ok.indexOf(w), out=[], add=(i,w)=>{ if(w>1e-6&&i>=0) out.push([i,w]); };
+  const byN=(G,wt)=>{ if(!G.length||!(wt>0)) return; if(G.length===1||r<=G[0].rpm){ add(ix(G[0]),wt); return; } if(r>=G[G.length-1].rpm){ add(ix(G[G.length-1]),wt); return; }
+    let i=0; while(G[i+1].rpm<r) i++; const u=(r-G[i].rpm)/(G[i+1].rpm-G[i].rpm); add(ix(G[i]),wt*(1-u)); add(ix(G[i+1]),wt*u); };
+  const G=B.groups, wf=1-wm; let w0=0, w1=0, w2=0;
+  if(!G.Pt.length){ const u=Math.max(0,Math.min(1,(p-B.pI)/(B.pW-B.pI))); w0=1-u; w2=u; }
+  else if(p>=B.pM){ w2=Math.max(0,Math.min(1,(p-B.pM)/(B.pW-B.pM))); w1=1-w2; }
+  else { w1=Math.max(0,Math.min(1,(p-B.pI)/(B.pM-B.pI))); w0=1-w1; }
+  byN(G.I,wf*w0); byN(G.Pt,wf*w1); byN(G.Wt,wf*w2); byN(G.Mo,wm);
+  return out; }
+function sndBlip3(ok,R0,P,L,d,bo){
+  const sr=48000, B=sndBlipTrack3(ok,bo||{}), dur=B.dur, n=Math.round(dur*sr);
+  const rng=sndRng((L.seed||12345)+7), dtw=0.01, M=Math.ceil(dur/dtw)+2, wv=new Float64Array(M);
+  for(let i=1;i<M;i++){ const tt=i*dtw, w0=Math.max(0,1-B.thrAt(tt))*(1-B.wmAt(tt)), us=Math.max(0,Math.min(1,(2500-B.base(tt))/1500))*(L.idle?1:0), q=w0*us, tau=SND_WANDER.tau+(SND_IDLE.tau-SND_WANDER.tau)*q, sd=SND_WANDER.load+(SND_WANDER.hold+(SND_IDLE.wander-SND_WANDER.hold)*us-SND_WANDER.load)*w0, a=Math.exp(-dtw/tau); wv[i]=a*wv[i-1]+(L.vary?sd:0)*Math.sqrt(1-a*a)*rng.g(); }
+  const rpmAt=t=>{ const x=t/dtw, i=Math.min(M-2,Math.floor(x)), u=x-i; return B.base(t)*(1+wv[i]*(1-u)+wv[i+1]*u); };
+  const tr=L.flow&&R0.some(q=>q.flow)?{ph:new Float32Array(n),w:[]}:null;
+  const S=sndSynthMix(R0,{sr,n,rpmAt,vary:L.vary,seed:L.seed,band:L.band,jet:P.jet,idle:L.idle,cyc3:L.cyc3,mix:t=>sndBlipMix(ok,B,B.base(t),B.pAt(t),B.wmAt(t)),cutAt:t=>B.wmAt(t),trace:tr});
+  let FL=null; if(tr){ const blk=Math.max(1,Math.round(0.02*sr)); FL=sndFlowOut(R0,n,sr,tr.ph,i=>tr.w[Math.floor(i/blk)]||[],(L.seed||12345)+211); }
+  const out=new Float32Array(n); for(let i=0;i<n;i++) out[i]=S.x[i]+(S.jet?S.jet[i]:0)+(FL?FL.y[i]:0);
+  const x=sndPath(out,sr,d,L.tipFt*0.3048,L.earFt*0.3048,L.path,L.ground).y, f2=v=>v==null?null:+v.toFixed(3);
+  return {x,sr,info:Object.assign(S.info,{how:'blip',dur,vary:L.vary,band:L.band,path:L.path,fine:L.fine,pos:L.path?L.pos:'table',ft:+(d/0.3048).toFixed(2),ground:L.path?L.ground:'table',idle:L.idle,shell:null,blip3:true,cyc3:!!L.cyc3,flow:FL?{W:+FL.W.toExponential(3),T:FL.T}:null,
+    blip:{J:+B.J.toFixed(3),Vm:+(1000*B.Vm).toFixed(2),idle:B.idle,top:B.top,back:B.back,tOpen:f2(B.tOpen),tTop:f2(B.tTop),tRise:f2(B.tRise),t95:f2(B.t95),rPeak:Math.round(B.rPeak),tPeak:f2(B.tPeak),rLift:Math.round(B.rLift),t95peak:f2(B.t95p),tShut:f2(B.tShut),tBack:f2(B.tBack),tEnd:f2(B.tEnd),pIdle:Math.round(B.pI),pMid:Math.round(B.pM),tqTop:+B.tqTop.toFixed(0),tqCut:+B.tqCut.toFixed(0),Ai:+(1e6*B.Ai).toFixed(1),Aw:+(1e6*B.Aw).toFixed(0),track:Array.from({length:Math.ceil(dur/0.05)},(_,k)=>[+(k*0.05).toFixed(2),Math.round(B.base(k*0.05)),Math.round(B.pAt(k*0.05)/100)/10,+B.wmAt(k*0.05).toFixed(2)])}})};
+}
+// sndSynth with the runs blended by weights that change with time (o.mix(t) -> [[i, w]]): magnitudes geometrically,
+// phases about the heaviest run's, the firing windows and the variation linearly; the fuel-cut weight (o.cutAt) takes the
+// combustion variation out as the motored runs come in. Used by the round-three blip only; sndSynth is unchanged.
+function sndSynthMix(R,o){
+  const sr=o.sr, n=o.n, P=SND_P, x=new Float32Array(n), env=new Float32Array(n), Wj=new Float32Array(n), rng=sndRng(o.seed||12345);
+  const nev=R[0].ev.length, s=Array.from({length:nev},()=>o.vary?SND_SPREAD*rng.g():0), Z=sndCycZ(nev,rng,o);
+  const blk=Math.max(1,Math.round(0.02*sr)), re=new Float64Array(P), im=new Float64Array(P), dr=new Float64Array(P), di=new Float64Array(P), D=new Float64Array(P), dD=new Float64Array(P);
+  const Wb=Array.from({length:nev},()=>new Float64Array(P)), dWb=Array.from({length:nev},()=>new Float64Array(P));
+  let th=0, kmaxUsed=0, fLim=Infinity; const allJet=R.every(q=>q.jet);
+  for(let b0=0;b0<n;b0+=blk){ const b1=Math.min(n,b0+blk), tm=(b0+b1)/2/sr, rm=o.rpmAt(tm), h=rm/120, mx=o.mix(tm).filter(z=>z[1]>0), ws=mx.reduce((a,z)=>a+z[1],0)||1;
+    mx.forEach(z=>{ z[1]/=ws; }); const hv=mx.reduce((a,z)=>z[1]>a[1]?z:a,mx[0]), ref=R[hv[0]];
+    const Km=Math.min(...mx.map(z=>R[z[0]].K||359)), lim=Math.min(...mx.map(z=>R[z[0]].lim.f)), K=o.band===false?Km:Math.max(1,Math.min(Km,Math.floor(lim/h))); kmaxUsed=Math.max(kmaxUsed,K); fLim=Math.min(fLim,lim);
+    re.fill(0); im.fill(0); dr.fill(0); di.fill(0);
+    for(let k=1;k<=K;k++){ let lm=0, dp=0; const pr0=Math.atan2(ref.Yi[k],ref.Yr[k]);
+      mx.forEach(([i,w])=>{ const q=R[i], nn=q.N||720; lm+=w*Math.log((Math.hypot(q.Yr[k],q.Yi[k])+1e-30)*2/nn); let d=Math.atan2(q.Yi[k],q.Yr[k])-pr0; d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; dp+=w*d; });
+      const mg=Math.exp(lm), p=pr0+dp; re[k]=mg*Math.cos(p)*0.5*P; im[k]=mg*Math.sin(p)*0.5*P; dr[k]=-2*Math.PI*k*im[k]; di[k]=2*Math.PI*k*re[k]; }
+    fftIP(re,im,true); fftIP(dr,di,true); for(let i=0;i<P;i++){ D[i]=2*re[i]; dD[i]=2*dr[i]; }
+    for(let e=0;e<nev;e++){ Wb[e].fill(0); dWb[e].fill(0); mx.forEach(([i,w])=>{ const A=R[i].Wt[e], dA=R[i].dWt[e]; for(let k=0;k<P;k++){ Wb[e][k]+=w*A[k]; dWb[e][k]+=w*dA[k]; } }); }
+    const wcut=o.cutAt?Math.max(0,Math.min(1,o.cutAt(tm))):0, pr=mx.reduce((a,[i,w])=>a+w*R[i].pr,0);
+    const cov=o.vary?(1-wcut)*sndCov(pr,rm,o.idle):0, qI=o.cyc3&&o.idle?(1-wcut)*sndIdleW(pr,rm):0;
+    const jW=allJet?Math.exp(mx.reduce((a,[i,w])=>a+w*Math.log(R[i].jet.W||1e-30),0)):0; if(o.trace) o.trace.w.push(mx.map(z=>z.slice()));
+    for(let i=b0;i<b1;i++){ const r=o.rpmAt(i/sr), hz=r/120; th+=hz/sr; const f=th-Math.floor(th), xi=f*P, j=Math.floor(xi), t=xi-j; if(o.trace) o.trace.ph[i]=f;
+      const j0=(j-1+P)%P, j1=j%P, j2=(j+1)%P, j3=(j+2)%P;
+      const cub=A=>{ const p0=A[j0],p1=A[j1],p2=A[j2],p3=A[j3]; return p1+0.5*t*(p2-p0+t*(2*p0-5*p1+4*p2-p3+t*(3*(p1-p2)+p3-p0))); };
+      const dv=cub(D), ddv=cub(dD); let G=0, dG=0;
+      for(let e=0;e<nev;e++){ const ke=Math.max(0,Math.floor(th-ref.ev[e]+0.5)), g=1+(1-wcut)*s[e]+cov*Z(e,ke,qI);
+        G+=g*(Wb[e][j1]*(1-t)+Wb[e][j2]*t); dG+=g*(dWb[e][j1]*(1-t)+dWb[e][j2]*t); }
+      x[i]=hz*(dG*dv+G*ddv);
+      if(allJet){ const ev=ref.jet.env[j1]*(1-t)+ref.jet.env[j2]*t, gg=Math.max(0,G); env[i]=ev*gg*gg*gg*gg; Wj[i]=jW; } } }
+  let jx=null, Ueff=0, fp=null;
+  if(allJet&&o.jet!==false){ Ueff=R.reduce((q,hh)=>q+hh.jet.U,0)/R.length; fp=JET_ST*Ueff/R[0].jet.d;
+    const nz=jetNoise(n,sr,fp,(o.seed||12345)+101); let e2=0; for(let i=0;i<n;i++) e2+=env[i]*env[i]; const ek=1/Math.sqrt(e2/n||1);
+    jx=new Float32Array(n); for(let i=0;i<n;i++) jx[i]=nz[i]*env[i]*ek*Math.sqrt(4*Math.PI*1.2*343*Wj[i]); }
+  return {x,jet:jx,Ueff,info:{fLim:Math.round(fLim),kmax:kmaxUsed,by:R[0].lim.by,fp}};
+}
+/* (round 3, docs/SOUND_REALISM_ROUND3_2026-11-21.md, 0 and 6) the idle's cycle sequence. Measured with tools/sound/analyze.py
+   on the owner's RS 660 idle (0-4, 4-8 and 27.5-31 s of idle_to_5500.wav): the per-cycle energy's autocorrelation is
+   -0.05 / -0.26 / +0.03 at lag 1 and +0.59 / +0.49 / +0.56 at lag 2 (the envelope's modulation at half the cycle rate the
+   reviewer found), against 0 for round two's independent draws. Cited for the mechanism (prior-cycle coupling through the
+   residual gas, Daw et al. SAE 962086, 1996, as quoted in US patent 5,921,221): the coupling's own constants (its
+   combustion-efficiency curve) are not published in a form found here, and that patent reports no anti-correlation at a
+   stoichiometric idle of a 4.6 L V8 (only lean, lambda 1.3). So the sequence is the measured statistic, not a fit of the
+   level: each cylinder's draw is an AR(2) process with the RS 660's mean lag-1 and lag-2 correlations (SND_CYC, Yule-Walker),
+   the same variance as before (the cited IMEP figure), blended in with the idle weight (sndIdleW) as the idle stage is. The
+   wave model's own cycles at that idle do not alternate (cycle RMS 0.8 % over 30 cycles, IMEP lag-1 +0.06), and its tip
+   pulse moves less than its IMEP when the burn is slowed (-23 % IMEP, +3 % pulse RMS), so the solver supplies neither. */
+const SND_CYC={r1:-0.09,r2:0.544};
+function sndCycZ(nev,rng,o){
+  const z=Array.from({length:nev},()=>[]), u=Array.from({length:nev},()=>[]), v=Array.from({length:nev},()=>[]), r1=SND_CYC.r1, r2=SND_CYC.r2;
+  const a1=r1*(1-r2)/(1-r1*r1), a2=(r2-r1*r1)/(1-r1*r1), sd=Math.sqrt(Math.max(0,1-a1*r1-a2*r2)), rv=sndRng((o.seed||12345)+31);
+  if(!o.cyc3) return (e,k)=>{ const a=z[e]; while(a.length<=k) a.push(o.vary?rng.g():0); return a[k]; };
+  return (e,k,q)=>{ const a=u[e], b=v[e]; while(a.length<=k) a.push(o.vary?rng.g():0);
+    while(b.length<=k){ const m=b.length; b.push(o.vary?(m<2?rv.g():a1*b[m-1]+a2*b[m-2]+sd*rv.g()):0); }
+    const w=Math.max(0,Math.min(1,q||0)); return Math.sqrt(1-w)*a[k]+Math.sqrt(w)*b[k]; };
+}
+/* ===== (round 3) flow noise inside the muffler: the jets at its openings (docs/SOUND_REALISM_ROUND3_2026-11-21.md, 5) =====
+   A cited spectrum with its constants: the regenerated sound power of a flow constriction in a duct (a damper's), octave
+   band f0: Lw(f0) = K_D - 18 + 10 lg f0 + 50 lg Uc + 10 lg S + 10 lg D dB re 1 pW, K_D = 5.0 - 10.7 lg St for St < 25 and
+   40.2 - 35.9 lg St above, St = f0 D / Uc (Sound Research Laboratories, Noise Control in Building Services, 1988, pp. 244-250,
+   as given in Arup's Strutt manual, "Damper regenerated noise"), Uc the speed
+   through the constriction, S the duct's area, D its dimension. Per hertz it is 10^((K_D - 18) / 10) Uc^5 S D / 0.707 pW.
+   Where it is applied: every opening in a muffler where the flow leaves a smaller area into a larger one - the inlet pipe
+   into a chamber (or an empty can), each baffle hole into the next chamber, a three-pass's tubes into its chambers - with
+   Uc the run's own tip velocity over the cycle times the tip's area over the opening's (the same mass flow, the tip gas's
+   density: quasi-steady), S and D the chamber's. Assumptions, stated: (1) the fit is for air at 20 C; the exhaust's lower
+   density and higher sound speed are taken by the dipole's high-frequency scaling, (rho / rho0) (c0 / c)^3 (Nelson and
+   Morfey, J. Sound Vib. 79, 1981, above the duct's cut-on); (2) the fit was made for ventilation velocities (up to some tens
+   of m/s): at the exhaust's 50-250 m/s through a baffle hole it is an extrapolation of its U^5 law, so the level could be
+   off by 10 dB either way; (3) the power above the chamber's cut-on reaches the tip through each downstream contraction in
+   the ratio of the areas (a diffuse field over the chamber's end, the outlet takes its share), the open end radiating 1 -
+   |R|^2 of it (Levine and Schwinger, as installedAL); (4) the noise's level follows the flow through the cycle (power ~ Uc^5,
+   its spectrum the cycle's mean). Not included, with the reason: bends and the H- or X-pipe's junction (SRL's bend and
+   junction spectra, K_J of its Fig. 8.12, are not given with numbers in any source reached), the perforate of a straight-
+   through can (no cited law for grazing-flow noise of a perforate), the tip's jet (already played: Lighthill). Stage
+   "Flow noise" (SND_L.flow). */
+const SND_FLOW={rho0:1.2,c0:343};
+const sndKD=St=>St<25?5.0-10.7*Math.log10(St):40.2-35.9*Math.log10(St);
+// one run's flow noise: {W (mean power at the tip, W), env (SND_P points, sqrt of the power's cycle shape), psd (f -> W/Hz)}
+function sndFlowPrep(W){
+  const F=W.flow, J=W.jet; if(!F||!F.length||!J||!J.u||!J.T||!(J.d>0)) return null;
+  const N=J.u.length, T=J.T.reduce((a,b)=>a+b,0)/N, c=Math.sqrt(1.35*287*T), rho=101325/(287*T), At=Math.PI/4*J.d*J.d, a=J.d/2;
+  const hot=(rho/SND_FLOW.rho0)*Math.pow(SND_FLOW.c0/c,3), nEx=Math.max(1,W.exits||1);
+  const fs=[]; for(let f=200;f<=24000;f*=Math.pow(2,1/6)) fs.push(f);
+  const psd=new Float64Array(fs.length), u5=new Float64Array(N);
+  F.forEach(s=>{ const r=At/s.Ac;
+    for(let i=0;i<N;i++){ const Uc=Math.abs(J.u[i])*r; u5[i]+=s.tr*Math.pow(Uc,5)*s.S*s.D; }
+    fs.forEach((f,k)=>{ const kk=2*Math.PI*f/c, ka=Math.min(1.5,kk*a), R0=Math.min(1,Math.max(0.05,1+0.01336*ka-0.59079*ka*ka+0.33576*ka**3-0.06432*ka**4)), rad=1-R0*R0;
+      let w=0; for(let i=0;i<N;i++){ const Uc=Math.abs(J.u[i])*r; if(Uc<1) continue; w+=Math.pow(10,(sndKD(f*s.D/Uc)-18)/10)*Math.pow(Uc,5)*s.S*s.D/0.7071*1e-12; }
+      psd[k]+=w/N*hot*s.tr*rad*nEx; }); });
+  let Wm=0; for(let k=0;k<fs.length;k++) Wm+=psd[k]*fs[k]*(Math.pow(2,1/12)-Math.pow(2,-1/12));
+  const um=u5.reduce((p,q)=>p+q,0)/N||1e-30, P=SND_P;
+  const env=Float32Array.from({length:P},(_,k)=>{ const x=k*N/P, j=Math.floor(x), u=x-j; return Math.sqrt((u5[j]*(1-u)+u5[(j+1)%N]*u)/um); });
+  return {W:Wm,env,fs,psd,hot,T:Math.round(T),n:F.length};
+}
+// unit-rms noise with the spectrum of a run's flow noise (psd on the sixth-octave points fs)
+function sndFlowNoise(len,sr,fl,seed){
+  let n=1; while(n<len) n<<=1; const re=new Float64Array(n), im=new Float64Array(n);
+  let sd=(seed||991)%2147483647||991; const rnd=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
+  for(let i=0;i<n;i++){ const u=Math.max(1e-12,rnd()), v=rnd(); re[i]=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+  fftIP(re,im,false); const lf=fl.fs.map(Math.log), lp=Array.from(fl.psd,v=>Math.log(v+1e-40));
+  const at=f=>{ if(f<fl.fs[0]) return 0; const x=Math.log(f); let i=0; while(i<lf.length-2&&lf[i+1]<x) i++; const u=Math.min(1,(x-lf[i])/(lf[i+1]-lf[i])); return Math.exp(lp[i]+u*(lp[i+1]-lp[i])); };
+  for(let k=0;k<n;k++){ const f=Math.min(k,n-k)*sr/n, g=Math.sqrt(at(f)); re[k]*=g; im[k]*=g; }
+  fftIP(re,im,true); let s2=0; for(let i=0;i<len;i++) s2+=re[i]*re[i]; const k=1/Math.sqrt(s2/len||1);
+  const o=new Float64Array(len); for(let i=0;i<len;i++) o[i]=re[i]*k; return o;
+}
+// the flow noise of a played signal: per sample the cycle phase f (0..1), the run weights mx [[i, w]] (or a pair a, b, u)
+function sndFlowOut(R,n,sr,ph,wt,seed){
+  const fl=R.map(q=>q.flow); if(!fl.some(Boolean)) return null;
+  const ref=fl.reduce((a,q)=>q&&(!a||q.W>a.W)?q:a,null), nz=sndFlowNoise(n,sr,ref,seed), y=new Float32Array(n), P=SND_P, k4=Math.sqrt(4*Math.PI*SND_FLOW.rho0*SND_FLOW.c0);
+  for(let i=0;i<n;i++){ const f=ph[i], xi=f*P, j=Math.floor(xi)%P, t=xi-Math.floor(xi), mx=wt(i); let lw=0, ws=0, e=0;
+    mx.forEach(([ri,w])=>{ const q=fl[ri]; if(!q||!(w>0)) return; lw+=w*Math.log(q.W+1e-40); ws+=w; e+=w*(q.env[j]*(1-t)+q.env[(j+1)%P]*t); });
+    if(ws>0) y[i]=nz[i]*(e/ws)*k4*Math.sqrt(Math.exp(lw/ws)); }
+  return {y,W:ref.W,T:ref.T};
 }
 /* ===== where you are listening: a space added to the played sound, for listening only (2026-11-21) =====
    Each space is a box of stated size; every face is a surface material or open air. Its impulse response is made here,
@@ -14177,7 +14462,8 @@ document.addEventListener('change',e=>{ const t=e.target, P=WSND.play;
   if(t.id==='wsnd-space'){ SND_V.space=t.value; renderActive(); return; }
   if(t.id==='wsnd-wet'){ const v=+t.value; if(v>=-30&&v<=6) SND_V.wet=v; renderActive(); return; }
   if(t.id==='wsnd-irfile'&&t.files&&t.files[0]){ const f=t.files[0]; sndLoadIR(f).then(()=>renderActive(),e=>{ const el=$('wsnd-play-msg'); if(el) el.textContent='Could not read that impulse response: '+(e&&e.message||e); }); return; }
-  if(t.id==='wsnd-vary'||t.id==='wsnd-band'||t.id==='wsnd-fine'||t.id==='wsnd-idle'||t.id==='wsnd-shell'){ SND_L[t.id.slice(5)]=t.value==='1'; renderActive(); return; }
+  if(t.id==='wsnd-inertia'){ const v=+t.value; SND_B.J=t.value!==''&&v>0&&v<=5?v:null; renderActive(); return; }
+  if(t.id==='wsnd-vary'||t.id==='wsnd-band'||t.id==='wsnd-fine'||t.id==='wsnd-idle'||t.id==='wsnd-shell'||t.id==='wsnd-blip3'||t.id==='wsnd-cyc3'||t.id==='wsnd-flow'){ SND_L[t.id.slice(5)]=t.value==='1'; renderActive(); return; }
   if(t.id==='wsnd-path'){ SND_L.path=t.value!=='0'; if(t.value!=='0') SND_L.pos=t.value; renderActive(); return; }
   if(t.id==='wsnd-ground'){ if(SND_GROUND[t.value]) SND_L.ground=t.value; renderActive(); return; }
   if(t.id==='wsnd-behind'){ const v=+t.value; if(v>=2&&v<=40) SND_L.behindFt=v; renderActive(); return; }
@@ -14189,7 +14475,7 @@ document.addEventListener('change',e=>{ const t=e.target, P=WSND.play;
   renderActive(); });
 window.__calcAbsorb=calcAbsorb;
 window.__intakeK={bendK,craneEntryK,bendsOf};
-window.__wsnd={calcPlace:p=>calcPlace(p),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
+window.__wsnd={sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
 
 /* ===== primary size, headers and crossover ===== */
 const cdim=mm=>{const v=L(mm,'d');return v.n+' '+v.u+' ('+v.a+')';};

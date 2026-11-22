@@ -1,0 +1,14 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const pg = await b.newPage(); pg.on('pageerror', e => console.error('page error', e.message));
+  const chg = async (id, v) => { await pg.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, String(v)]); await pg.waitForTimeout(250); };
+  await pg.goto('file://' + require('path').resolve(__dirname, '..', '..', '..', 'web', 'index.html') + '#four-stroke'); await pg.waitForTimeout(900);
+  await pg.evaluate(() => { location.hash = 'quick'; }); await pg.waitForTimeout(700);
+  await chg('v-mode', 'veh'); await chg('v-class', 'car');
+  const mk = await pg.evaluate(() => [...document.getElementById('v-make').options].find(o => /^Ford$/.test(o.value)).value); await chg('v-make', mk);
+  const v = await pg.evaluate(() => [...document.getElementById('v-pick').options].find(o => /2018–20 Ford Mustang GT/.test(o.text)).value); await chg('v-pick', v);
+  await chg('q-sys', '180'); await chg('q-pipes', process.argv[2] || '1'); await pg.click('button[data-qapply]'); await pg.waitForTimeout(800);
+  await pg.evaluate(() => { location.hash = 'sound'; }); await pg.waitForTimeout(600);
+  const r = await pg.evaluate(async () => { const X = window.__wsnd, q = X.simInp(), A = X.wsndAutoSys(q), S = X.wsndSpec(q, { sys: A.W, whole: true });
+    const sets = await new Promise(r => { X.wsndJob([{ key: 'f', label: 'f', parts: { sys: A.W, whole: true } }], r, { rpms: [2500], load: 'wot' }); const t = setInterval(() => { if (X.WSND.msg && X.WSND.msg.bad) { clearInterval(t); r([{ runs: [], what: 'ERR ' + X.WSND.msg.t }]); } }, 500); });
+    return { W: { d: A.W.d, L: A.W.L, merge: A.W.merge, xo: A.W.xo, kind: A.W.mufKind }, notIn: A.notIn, change: A.change, what: S.what, merge: S.spec.opt.merge, cols: S.spec.opt.collectors.map(c => c.segs.map(g => [g.L.toFixed(3), g.d0.toFixed(4)].join('/')).join(' ')), notes: S.notes, run: sets[0].runs.map(x => ({ exits: x.exits, err: x.err, strongest: x.strongest, db: x.spl24 && x.spl24.slice(0, 20).map(v => +v.toFixed(1)) })), playing: X.wsndPlayingHtml(Object.assign({}, sets[0], { what: sets[0].what }), A) }; });
+  console.log(JSON.stringify(r, null, 1)); await b.close(); })();
