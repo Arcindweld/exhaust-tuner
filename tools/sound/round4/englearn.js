@@ -36,7 +36,7 @@ const CASES = [
       const E = window.__r4.entries(cal), idle = E.filter(e => !e.err && (e.mode || 'idle') === 'idle').sort((p, q) => p.rpm - q.rpm)[0], src = X.engCalSrc(X.sndPrep(idle, cal.dx, { fine: true }));
       const meta = k => ({ id: C.id + (k ? '-' + k : ''), name: C.name, family: C.family, cyl: C.ctx.cyl, fire: C.ctx.fire, from: C.from, mic: C.mic, ahead: C.ahead, calSrc: src, calWhat: C.calWhat, calIdx: 0 });
       const all = X.engBuildSet(C.bundle.map(i => st[i]), meta('')), loo = X.engBuildSet(C.learn.map(i => st[i]), meta('loo'));
-      return { holds: holds.map(h => [+h.t0.toFixed(2), +h.t1.toFixed(2), Math.round(h.rpm)]), raw: st.map(s => s && { t0: s.t0, t1: s.t1, rpm: s.rpm, ncyc: s.ncyc, c: s.c, P: s.P, ordDb: +s.ordDb.toFixed(1), resDb: +s.resDb.toFixed(1), cyc: s.cyc, fir: s.fir, hunt: s.hunt }), calSrc: src, calRpm: idle.rpm, all, loo, okAll: X.engSetOk(all), okLoo: X.engSetOk(loo), size: JSON.stringify(all).length };
+      return { holds: holds.map(h => [+h.t0.toFixed(2), +h.t1.toFixed(2), Math.round(h.rpm)]), raw: st.map(s => s && { t0: s.t0, t1: s.t1, rpm: s.rpm, ncyc: s.ncyc, c: s.c, P: s.P, ordDb: +s.ordDb.toFixed(1), resDb: +s.resDb.toFixed(1), o3k: s.o3k, cyc: s.cyc, fir: s.fir, hunt: s.hunt }), calSrc: src, calRpm: idle.rpm, all, loo, okAll: X.engSetOk(all), okLoo: X.engSetOk(loo), size: JSON.stringify(all).length };
     }, [C, b64, cal, holdsOnly]);
     res[C.id] = r; console.log(C.id, JSON.stringify(r.holds), r.size ? 'set ' + r.size + ' bytes, ok ' + r.okAll : '');
   }
