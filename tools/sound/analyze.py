@@ -175,6 +175,7 @@ def analyze(x, sr, rpm0, fire):
             # pulse-to-pulse after removing each firing slot's mean (systematic cylinder differences kept apart)
             res['firing_rms_cov_pct'] = float((fr_rms / fr_rms.mean(0)).std() * 100)
             res['cyl_to_cyl_spread_pct'] = float(fr_rms.mean(0).std() / fr_rms.mean() * 100)
+            res['slot_rms_rel'] = [round(float(v), 4) for v in fr_rms.mean(0) / fr_rms.mean()]   # (2026-11-22) each firing slot's mean RMS re the mean
         ce = cr ** 2
         def acf(v, lags=4):
             v = np.asarray(v, float) - np.mean(v); d = (v * v).sum() or 1e-30
@@ -234,6 +235,11 @@ def analyze(x, sr, rpm0, fire):
         return float(np.sqrt(p2[m].sum()) / e2.mean() * 100) if m.any() else None
     fc_ = r.mean() / 120.0
     res['env_mod_depth_pct'] = {'half_cycle': ldep(fc_ / 2), 'cycle': ldep(fc_), 'firing': ldep(fc_ * 2 * fire) if fc_ * 2 * fire <= 60 else None}
+    # (2026-11-22) the RS 660 recording's unlocked line (round four: 6.2-6.7 Hz) and the 3-40 Hz band's total depth
+    def bdep(lo, hi):
+        m = (f2 >= lo) & (f2 <= hi)
+        return float(np.sqrt(p2[m].sum()) / e2.mean() * 100) if m.any() else None
+    res['env_band_pct'] = {'6.2-6.7': bdep(6.2, 6.7), '3-40': bdep(3, 40)}
     res['env_mod_spectrum'] = [[round(float(a), 2), round(float(10 * np.log10(b / e2.mean() ** 2 + 1e-30)), 1)] for a, b in zip(f2[m60][::max(1, int(m60.sum() // 240))], p2[m60][::max(1, int(m60.sum() // 240))])]
     res['fluct_strength_vacil'] = fluct(x, sr)
     f3, P3 = welch(x, sr, nperseg=min(len(x), 1 << 15)); res['above_3k_dB'] = float(10 * np.log10(P3[f3 >= 3000].sum() / P3[f3 >= 20].sum() + 1e-30))
