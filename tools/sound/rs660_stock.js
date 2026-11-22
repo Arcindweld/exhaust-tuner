@@ -45,7 +45,7 @@ if (require.main === module) (async () => {
     } else if (round1) { const L = Object.assign({}, X.SND_L, { fine: false, pos: 'road', ground: 'mirror', idle: false, shell: false });
       const P = Object.assign({}, X.WSND.play, { rpm: 1442, ft: 25 }), Rr = X.wsndRender(runs, 'show', Object.assign(P, { listen: L })); res.x = Array.from(Rr.x); res.info = Rr.info;
     } else { // idle 2 s, full throttle to 5,500, held 2 s with no load, the fuel cut down, back to idle (the recording's shape)
-      const L = Object.assign({}, X.SND_L), P = Object.assign({}, X.WSND.play, { rpm: 1442 }), ok = runs.slice().sort((a, b) => a.rpm - b.rpm), R0 = ok.map(w => X.sndPrep(w, dx, { fine: L.fine, shell: L.shell }));
+      const L = Object.assign({}, X.SND_L), P = Object.assign({}, X.WSND.play, { rpm: 1442 }), ok = runs.slice().sort((a, b) => a.rpm - b.rpm), R0 = ok.map(w => X.sndPrep(w, dx, { fine: L.fine, shell: L.shell, flow: L.flow }));
       const bo = { top: 5460, hold: 2, lead: lead }, dd = X.sndListenFt(P, L) * 0.3048, Rr = L.blip3 ? X.sndBlip3(ok, R0, P, L, dd, bo) : X.sndBlip(ok.filter(w => w.mode !== 'part'), R0.filter((q, i) => ok[i].mode !== 'part'), P, L, dd, bo); res.x = Array.from(Rr.x); res.info = Rr.info; }
     return res; }, [spec(round1), round1, metrics, +opt('--dx', 0.02), +opt('--lead', 2)]);
   if (R.x) fs.writeFileSync(path.join(out, opt('--wav', round1 ? 'rs660_round1.wav' : 'rs660_round2.wav')), wav16(R.x, 48000));
