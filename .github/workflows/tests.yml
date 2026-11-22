@@ -157,7 +157,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [ 1, 2, 3 ]
+        shard: [ 1, 2, 3, 4 ]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -182,12 +182,12 @@ jobs:
         run: |
           npm install --no-save --no-audit --no-fund playwright@$PLAYWRIGHT_VERSION
           npx playwright install --with-deps chromium
-      - name: Tests (shard ${{ matrix.shard }} of 3)
+      - name: Tests (shard ${{ matrix.shard }} of 4)
         env:
           EXHAUST_TUNER_OPENWAM: ${{ env.OPENWAM_EXE }}
         run: |
           chmod +x rust/target/release/exhaust-tuner-host "$OPENWAM_EXE"
-          python3 tools/run_all_tests.py --suite web,fusion,parity --no-build --shard ${{ matrix.shard }}/3 --out test-results/shard-${{ matrix.shard }}
+          python3 tools/run_all_tests.py --suite web,fusion,parity --no-build --shard ${{ matrix.shard }}/4 --out test-results/shard-${{ matrix.shard }}
       - name: Results in the job summary
         if: ${{ !cancelled() }}
         run: cat test-results/shard-${{ matrix.shard }}/results.md >> "$GITHUB_STEP_SUMMARY" || true
