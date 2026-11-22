@@ -13655,11 +13655,12 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
      time constant at the idle) and one cycle's delay would leave less than pm 50 degrees of phase margin (ASSUMED: a
      common design rule; the first sequence runs without it hunted with 3 degrees). Spark-advance idle control (the fast path
      production engines also use) is not modelled.
-   - settle 30: before the sequence, nominal cycles until the tip's pulse energy changes under 1 % three cycles running (at
-     most 30): the no-load search converges the volumetric efficiency only.
+   - settle 20, settleTol 0.02: before the sequence, nominal cycles until the tip's pulse energy changes under 2 % three
+     cycles running (at most 20): the no-load search converges the volumetric efficiency only (the report's validation
+     runs used 1 % and 30; the V8's pulse moves 1-2 % from cycle to cycle by itself, so 1 % never stopped it early).
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
-const SND_SEQ={settle:30,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,Tm:320,vmK:1.45,xf:2,NF:2048};
+const SND_SEQ={settle:20,settleTol:0.02,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,Tm:320,vmK:1.45,xf:2,NF:2048};
 const SND_Q={on:'auto',n:40,seed:777,cache:new Map(),last:null};
 // one sequence run (also in the sound's worker): from the converged idle state o.state at o.pIn and o.rpm, o.n cycles
 // (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the raw tip recording on the global crank
@@ -13676,11 +13677,11 @@ function wsndSeqRun(WS,eng,o,post){
   const mean=a=>a.reduce((p,q)=>p+q,0)/a.length;
   // settle first: the no-load search converges the volumetric efficiency, not the tip's pulse (a large side volume's gas, the
   // runner's burned gas: the Outback's pulse grew 40 % over 20 cycles at a constant IMEP); nominal cycles until the tip's
-  // energy changes under 1 % three cycles running (at most Q.settle)
+  // energy changes under Q.settleTol three cycles running (at most Q.settle)
   let S0=clone(o.state,new Map()), nset=0; { delete e.cyc; delete e.cycM; let last=null, calm=0;
     for(;nset<Q.settle&&calm<3;nset++){ const y=WS.runSpeed(eng,{rpm:o.rpm,cycles:1,dx,state:S0,record:true,recordCycles:1,pIn:o.pIn}); if(!(isFinite(y.state.th)&&y.rec)) break; S0=y.state;
       const R=y.rec, t=R.time; let E=0; for(let i=1;i<t.length;i++){ let d=0; R.outs.forEach(q=>{ d+=(q.mdot[i]-q.mdot[i-1])/((t[i]-t[i-1])||1e-12); }); E+=d*d*(t[i]-t[i-1]); }
-      calm=last!=null&&Math.abs(E/last-1)<0.01?calm+1:0; last=E; if(post) post({type:'seqprog',c:0,n:ncyc,settle:nset+1}); } }
+      calm=last!=null&&Math.abs(E/last-1)<Q.settleTol?calm+1:0; last=E; if(post) post({type:'seqprog',c:0,n:ncyc,settle:nset+1}); } }
   o=Object.assign({},o,{state:S0});
   // the design's own IMEP response to the burn (for the weak-cycle share) and to the manifold (for the controller)
   const pre=(cyc,p)=>{ e.cyc=cyc; delete e.cycM; const r=WS.runSpeed(eng,{rpm:o.rpm,cycles:2,dx,state:clone(o.state,new Map()),pIn:p,cycAt:0}), h=r.history[r.history.length-1];
