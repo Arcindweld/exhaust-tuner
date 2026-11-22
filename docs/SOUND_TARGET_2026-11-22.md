@@ -173,11 +173,11 @@ cylinder count and the idle and top RPM given, and the search run from the desig
 | slope top, dB/oct, read (model) | -3.9 (-3.3) | -7.4 (-6.8) | -1.8 (-1.7) |
 | share above 1 kHz top, dB, read (model) | -12.0 (-12.0) | -26.3 (-40.8) | -6.5 (-6.4) |
 | A against its own read-back target | 0.14 steps | 0.64 steps (the top end: noise above 1 kHz in a very dark design) | 0.04 steps |
-| A's place in the screen | 121 of 7,712 | 14 of 1,600 | 388 of 444 |
+| A's place in the screen | 121 of 7,712 | 14 of 1,600 | 105 of 111 |
 | A run on the wave model (top 6) | no | no | no |
-| best designs found, steps | 0.43, 0.58, 0.74 | 0.41, 0.43, 0.48 | 0.13, 0.15, 0.20 |
-| the closest design | Y into one pipe, 2.87 in pipe, the Flowmaster case, 40 in primaries | Tri-Y, glasspack (5 in), 2.87 in pipe, 29.6 in primaries | A with a 2.37 in pipe in place of 1.87 in (same muffler, layout) |
-| search time | 1,725 s | 269 s | 132 s |
+| best designs found, steps | 0.43, 0.58, 0.74 | 0.41, 0.43, 0.48 | 3.16, 3.22, 4.94 |
+| the closest design | Y into one pipe, 2.87 in pipe, the Flowmaster case, 40 in primaries | Tri-Y, glasspack (5 in), 2.87 in pipe, 29.6 in primaries | 14.3 in primaries, 2.37 in pipe, a Cone Engineering 4.25 x 18 in slip-on |
+| search time | 1,725 s | 269 s | 56 s |
 
 What it shows. The reading is good where the sound is steady: on all three engines the idle and top speeds within 1 %, the
 loudest order exact, the burble within 1.1 dB, the slope within 0.6 dB/oct and the share above 1 kHz within 1.7 dB, except
@@ -185,10 +185,12 @@ the four's very dark glasspack (-41 dB above 1 kHz in the model; the played soun
 anchor is not: in a driveway rev the middle speed is passed in under a second, between the cruise and top runs, so a
 recording's "cruise" is shown but not scored (read back it gave 6 steps at that anchor). The search did NOT recover design
 A in any of the three: the screen put it at 121 of 7,712, 14 of 1,600 and 388 of 444, outside the 6 designs run on the wave
-model. On the twin and the four it found designs closer to A's card than A scores against its own read-back (A with a
-larger pipe on the twin: 0.13-0.15 against A's 0.04 + reading error; on the four 0.41 against A's 0.64), so an acoustically
-equivalent design came first there. On the V8 the best was 0.43 steps, three times A's own 0.14, with a different crossover
-(a Y in place of the H): that round trip fails. The cause is the screen (5.5): it ranks the designs of a family from one
+model. On the four it found designs closer to A's card than A scores against its own read-back (0.41 against A's 0.64:
+Tri-Y and a glasspack like A, other pipe and primaries), so an acoustically equivalent design came first there. On the V8 the
+best was 0.43 steps, three times A's own 0.14, with a different crossover (a Y in place of the H): that round trip fails. On
+the twin it fails badly: the best found is 3.2 steps against A's 0.04. (An earlier run of the twin, before the resonators were
+held to buildable sizes, had a 52 L Helmholtz can in its candidates and found A with a larger pipe at 0.13-0.15 steps; with
+the can limited to 3 L on a bike the screen placed A 105th of 111.) The cause is the screen (5.5): it ranks the designs of a family from one
 wave run and a plane-wave transfer matrix, and that is not accurate enough to put a given design in the top 6 of thousands;
 with 12 or 24 designs run it is more likely to.
 
