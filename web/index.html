@@ -15211,10 +15211,10 @@ function tgtShift(lev,rpm,extR,extC,T){
   const pk=e=>{ if(!e.pack) return null; const p=Object.assign({},e.pack,{tC:T-273.15}); const ab=calcAbsorb(p), ab0=calcAbsorb(Object.assign({},p,{rho:0})); return ab.err||ab0.err?null:f=>sndPackDb(ab,ab0,f); };
   const pR=pk(extR), pC=pk(extC);
   for(const k in lev){ const f=+k*rpm/60; if(f<5){ out[k]=lev[k]; continue; }
-    // (TGT.smooth, the default) the two lines' response averaged over a third of an octave round the line: a lossless
-    // plane-wave chain has sharp resonances the wave model's losses and the engine's wandering speed smear out, and a line
-    // that happens to sit on one would otherwise swing the estimate by 20 to 40 dB; the change is then held within +-25 dB
-    const B=(e,ff)=>{ const v=cabs(tgtTm(e,ff,c,rho)); return v*v; }, sm=TGT.smooth!==false, fs=sm?[-2,-1,0,1,2].map(i=>f*Math.pow(2,i/18)):[f];
+    // (TGT.smooth, off by default) the two lines' response averaged over a third of an octave round the line, held within
+    // +-25 dB. Tried against eight designs run on the wave model (docs/SOUND_TARGET_2026-11-22.md, 5.5): the plain line-by-line
+    // ratio ranked them closer (rank correlation 0.86 against 0.43), so the plain ratio is used
+    const B=(e,ff)=>{ const v=cabs(tgtTm(e,ff,c,rho)); return v*v; }, sm=TGT.smooth===true, fs=sm?[-2,-1,0,1,2].map(i=>f*Math.pow(2,i/18)):[f];
     const bR=Math.sqrt(fs.reduce((a,ff)=>a+B(extR,ff),0)/fs.length), bC=Math.sqrt(fs.reduce((a,ff)=>a+B(extC,ff),0)/fs.length); let d=20*Math.log10(Math.max(1e-30,bR)/Math.max(1e-30,bC));
     d=sm?Math.max(-25,Math.min(25,d)):Math.max(-40,Math.min(40,d)); if(pR) d+=pR(f); if(pC) d-=pC(f); out[k]=lev[k]+d; }
   return out;

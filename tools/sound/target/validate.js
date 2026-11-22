@@ -82,7 +82,7 @@ async function roundTrip(pg, pick, cyl, name) {
     out.scrChk = await pg.evaluate(() => new Promise(res => { const T = window.__tgt, R = T.TGT.res, X = T.tgtCtx(), seen = {}, pick = [];
       for (const c of R.screen.slice().sort((a, b) => a.id - b.id)) { const k = c.fam + '|' + c.parts.muf.k; if (seen[k] || c.parts.res.k !== 'none' || c.parts.tailI) continue; if ((c.id * 7919) % 13) continue; seen[k] = 1; pick.push(c); if (pick.length >= 8) break; }
       const jobs = [].concat(...pick.map(c => T.tgtJobsFor(c, X, R.lays, ['cruise', 'top'], 0))); pick.forEach(c => { c.wr = {}; });
-      T.tgtRun(jobs, X, (j, e) => { j.c.wr[j.a] = e; }, () => { const out = pick.map(c => { const rep = R.repOf[c.fam]; const w = T.tgtCardShift(c, c.wr, c, X), s1 = T.tgtCardShift(rep, rep.runs, c, X); T.TGT.smooth = false; const s0 = T.tgtCardShift(rep, rep.runs, c, X); T.TGT.smooth = true;
+      T.tgtRun(jobs, X, (j, e) => { j.c.wr[j.a] = e; }, () => { const out = pick.map(c => { const rep = R.repOf[c.fam]; const w = T.tgtCardShift(c, c.wr, c, X); T.TGT.smooth = true; const s1 = T.tgtCardShift(rep, rep.runs, c, X); T.TGT.smooth = false; const s0 = T.tgtCardShift(rep, rep.runs, c, X);
         const q = z => Object.fromEntries(['cruise', 'top'].map(a => [a, z.anchors[a] ? { o: z.anchors[a].dom.o, burble: z.anchors[a].burble, slope: z.anchors[a].slope, hf: z.anchors[a].hf, la: z.la[a] } : null]));
         return { fam: c.fam, muf: c.parts.muf.k, d: c.W.d, rep: rep === c, wave: q(w), smooth: q(s1), raw: q(s0), sWave: T.tgtScore(w, T.TGT.target, T.TGT.w).total, sSmooth: T.tgtScore(s1, T.TGT.target, T.TGT.w).total, sRaw: T.tgtScore(s0, T.TGT.target, T.TGT.w).total }; }); res(out); }, T.TGT.tok); }));
   } else if (CASE === 'xeng') {
