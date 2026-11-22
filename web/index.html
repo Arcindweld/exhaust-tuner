@@ -13611,6 +13611,99 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
   if(!(isFinite(y.state.th)&&y.rec&&y.rec.angle.length)) y=WS.runSpeed(eng,{rpm:rpm,cycles:12,dx:j.dx,state:null,record:true,recordCycles:6,pIn:pIn});
   return {y:y,pIn:pIn};
 }
+/* ===== (2026-11-22, docs/SOUND_IRREGULARITY_2026-11-22.md) uneven combustion simulated cycle by cycle =====
+   Until now every played cycle was one averaged cycle scaled from firing to firing after the simulation. Here the solver
+   runs the idle for n consecutive cycles from its converged state, each cylinder's combustion drawn for each cycle
+   (wsFactory cycDraw, e.cyc / e.cycM, the JavaScript model only) with a width set by that cylinder's own simulated
+   dilution, so a weak cycle leaves its own pulse, its unburned charge and its waves in the pipes for the next cycles.
+   SND_SEQ, with the source or the assumption of each number:
+   - xlim 0.27: the burned-gas share at which COV of net IMEP reaches 10 % (the stability limit) at MBT spark, the same
+     at 1,000-2,000 RPM and every load measured (N. M. Brown, PhD thesis, University of Nottingham, 2009, abstract and
+     5.2: "bounded by a constant line of GFR = 24"; burned gas fraction < 0.27; 0.20 at 20 degrees of spark retard).
+   - c(xb) = c0 exp(k (xb - x0)), COV of IMEP against dilution: through 1.5 % with no EGR (Scarcelli et al., SAE
+     2016-01-0593: 2,000 RPM, 6 bar, 500 cycles; its residual share is not stated: x0 = 0.08 ASSUMED, range 0.05-0.12)
+     and 10 % at xlim (Brown); the same paper's 18 % EGR case measured 8 % (the curve gives 9.0 % at 0.26). ASSUMED shape
+     (exponential); capped at cmax 0.30 (Brown 7.4: 15 to over 25 % past the limit).
+   - sd0 0.07: COV of the burn's duration with no dilution (Brown 6.2: the 0-10 % burn's COV about 7 % at every
+     dilution; the 10-90 % burn's "nearly trebling as the stability limit is reached": the 10-90 % COV taken as 7 % at no
+     dilution, ASSUMED, rising as 1 + 2 (xb / xlim)^2, ASSUMED shape, to three times at the limit).
+   - si = 0.07 x the 0-10 % burn angle (0.276 of the Wiebe duration): the phasing's spread (Brown 6.2, 7 %).
+   - weak cycles: partial burns burn 5-70 % of the charge, misfires 0-5 % (Brown's definitions, 5.2 footnote 5: under
+     70 % and under 5 % of the mean IMEP); their share p brings the COV of IMEP to c(xb) over what the normal cycles'
+     spread gives (sD, sI: the design's own IMEP response, measured first); fmis 0.10 of them misfire (ASSUMED, 0-0.3:
+     Brown 5.3: misfires appear only at higher dilution than partial burns).
+   - fuelSd 0.025: each cylinder's fixed share of fuel, a seeded normal offset (Teodosio et al., Appl. Sci. 11 (2021) 6035:
+     the two cylinders of a port-injected twin at lambda 1.03-1.08 and 0.96-0.98, i.e. up to about 5 % apart, on a test
+     rail; their commercial rail did not show it: 2.5 % ASSUMED, range 0-5 %).
+   - the idle speed: J the blip's inertia (round three), friction 0.5 + 0.012 rpm / 60 bar (the no-load runs' law), the
+     manifold V = 1.45 Vd at 320 K and the throttle a compressible restriction (round three), an idle-air PI controller
+     on the bypass area tuned to a loop crossover of wc 4.5 rad/s with its integral zero at wc / 4 (Wang, Stefanopoulou
+     and Smith, Int. J. Robust Nonlinear Control 11 (2001) 1023-1042: 4.5 rad/s the least bandwidth of their analysis,
+     13.3 rad/s the most a throttled engine's zero allows; one cycle's delay), lowered where the manifold's lag (its own
+     time constant at the idle) and one cycle's delay would leave less than pm 50 degrees of phase margin (ASSUMED: a
+     common design rule; the first sequence runs without it hunted with 3 degrees). Spark-advance idle control (the fast path
+     production engines also use) is not modelled.
+   - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
+     variation is heard; every other run keeps the measured-statistics scaling. */
+const SND_SEQ={sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,Tm:320,vmK:1.45,xf:2,NF:2048};
+const SND_Q={on:'auto',n:40,seed:777,cache:new Map(),last:null};
+// one sequence run (also in the sound's worker): from the converged idle state o.state at o.pIn and o.rpm, o.n cycles
+// (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the raw tip recording on the global crank
+// angle, the cylinders' records and the speed and manifold of every cycle
+function wsndSeqRun(WS,eng,o,post){
+  const t0=Date.now(), e=eng.e, N=eng.phases.length, PA=101325, Rg=287, T0=293.15, Q=o.M, dx=o.dx, ncyc=o.n+Q.xf+1, Vd=eng.Vd;
+  let s=(o.seed>>>0)%2147483647||12345; const ur=()=>{ s=(s*16807)%2147483647; return s/2147483647; }, gn=()=>Math.sqrt(-2*Math.log(ur()))*Math.cos(2*Math.PI*ur());
+  const clone=(x,seen)=>{ if(x===null||typeof x!=='object') return x; if(seen.has(x)) return seen.get(x); if(ArrayBuffer.isView(x)){ const y=x.slice(); seen.set(x,y); return y; }
+    if(x instanceof Map){ const y=new Map(); seen.set(x,y); x.forEach((v,k)=>y.set(k,clone(v,seen))); return y; }
+    const y=Array.isArray(x)?[]:Object.create(Object.getPrototypeOf(x)); seen.set(x,y); for(const k of Object.keys(x)) y[k]=typeof x[k]==='function'?x[k]:clone(x[k],seen); return y; };
+  const psi=pr=>{ const g=1.4; pr=Math.max(1e-4,Math.min(1,pr)); return pr<=0.5283?Math.sqrt(g)*Math.pow(2/(g+1),(g+1)/(2*(g-1))):Math.sqrt(2*g/(g-1)*(Math.pow(pr,2/g)-Math.pow(pr,(g+1)/g))); };
+  const flowA=p=>PA/Math.sqrt(Rg*T0)*psi(p/PA), fmep=r=>(0.5+0.012*r/60)*1e5;
+  const nom=()=>Array.from({length:N},()=>({}));
+  const mean=a=>a.reduce((p,q)=>p+q,0)/a.length;
+  // the design's own IMEP response to the burn (for the weak-cycle share) and to the manifold (for the controller)
+  const pre=(cyc,p)=>{ e.cyc=cyc; delete e.cycM; const r=WS.runSpeed(eng,{rpm:o.rpm,cycles:2,dx,state:clone(o.state,new Map()),pIn:p,cycAt:0}), h=r.history[r.history.length-1];
+    return {imep:mean(h.perCyl.map(z=>z.imep)),ve:h.ve}; };
+  const all=f=>Array.from({length:N},()=>f());
+  const B=pre(nom(),o.pIn), Bd=pre(all(()=>({dur:[1.1,1.1,1.1]})),o.pIn), Bi=pre(all(()=>({ign:[3,3,3]})),o.pIn), Bc=pre(all(()=>({ce:[0.6,0.6,0.6]})),o.pIn), Bp=pre(nom(),o.pIn*1.05);
+  if(post) post({type:'seqprog',c:0,n:ncyc});
+  const fr=Math.abs(B.imep)>1e3?B.imep:1e3, sD=Math.abs((Bd.imep-B.imep)/fr/0.1), sI=Math.abs((Bi.imep-B.imep)/fr/3), dIdp=(Bp.imep-B.imep)/(0.05*o.pIn);
+  // a weak cycle's loss of IMEP per unit of charge not burned (lam; at a light idle about 2: the pumping loop stays when
+  // the burn's work goes), so the weak cycles' share is set on the IMEP they really lose
+  const lam=Math.max(0.5,(B.imep-Bc.imep)/fr/0.4), E2=lam*lam*((1-Q.fmis)*(0.625*0.625+0.65*0.65/12)+Q.fmis*(0.975*0.975+0.05*0.05/12));
+  const M={sd0:Q.sd0,si:Q.siK*e.burn.dur,xlim:Q.xlim,c0:Q.c0,x0:Q.x0,k:Q.k,cmax:Q.cmax,sD,sI,E2,fmis:Q.fmis,pmax:Q.pmax};
+  // each cylinder's fixed fuel offset (its heat at the shifted mixture, the model's own chemistry) and its random numbers
+  const G=eng.gas, qx=afr=>G?WS.gas.makeGas(afr,e.fuel!=='air',WS.gas.fuelOf(e.blend,e.evap)).qx:1/afr, off=Array.from({length:N},()=>Q.fuelSd*gn());
+  const cyc=off.map(d=>({q0:qx(e.afr/(1+d))/qx(e.afr),fuel:d,u:Array.from({length:ncyc+2},()=>[ur(),ur(),ur(),ur()])}));
+  // the idle-air controller (PI on the bypass area), set for the loop crossover wc on the linearised plant
+  const rhoRef=WS.PATM/((G?G.Rair:WS.RG)*WS.TATM), mAir0=B.ve*rhoRef*Vd*N*o.rpm/120, A0=mAir0/flowA(o.pIn), Vm=Q.vmK*Vd*N, J=o.J;
+  const dfa=(flowA(o.pIn*1.001)-flowA(o.pIn*0.999))/(0.002*o.pIn), beta=mAir0/o.pIn-A0*dfa, tau=Vm/(Rg*Q.Tm*beta), gA=flowA(o.pIn)/beta, KT=Vd*N/(4*Math.PI)*dIdp, ws=o.rpm*Math.PI/30, Td=120/o.rpm;
+  // the crossover: wc (4.5 rad/s) unless the manifold's lag and the cycle's delay leave less than Q.pm of phase margin there
+  // (the integral's zero at wc / 4 takes 14 degrees): then the highest crossover that keeps it
+  const pmAt=x=>180-90-Math.atan(x*tau)*180/Math.PI-x*Td*180/Math.PI-Math.atan(0.25)*180/Math.PI;
+  let wc=Q.wc; if(pmAt(wc)<Q.pm){ let lo=0.05, hi=Q.wc; for(let it=0;it<50;it++){ const m=(lo+hi)/2; if(pmAt(m)>=Q.pm) lo=m; else hi=m; } wc=lo; }
+  // bypass area A = A0 + Kp (ws - w) + Ki int (ws - w) dt; |L(j wc)| = 1 for L = Kp (1 + wc / 4 s) gA / (1 + tau s) KT / (J s)
+  const Kp=KT>0&&gA>0?J*wc*Math.sqrt(1+wc*wc*tau*tau)/(gA*KT*Math.sqrt(1+1/16)):0, Ki=Kp*wc/4;
+  e.cyc=cyc; e.cycM=M;
+  let st=o.state, r=o.rpm, p=o.pIn, I=0, A=A0, w=ws; const G0=Math.ceil(st.th/720)*720, raw={g:[],t:[],outs:null}, cyl=[], per=[]; let tT=0;
+  for(let c=0;c<ncyc+1;c++){
+    const th0=st.th, y=WS.runSpeed(eng,{rpm:r,cycles:1,dx,state:st,record:true,recordCycles:1,pIn:p,cycAt:c===0?0:undefined});
+    if(!(isFinite(y.state.th)&&y.rec&&y.rec.angle.length)) break;
+    st=y.state; const R=y.rec; if(!raw.outs) raw.outs=R.outs.map(()=>({mdot:[],u:[],T:[],rho:[]}));
+    for(let i=0;i<R.angle.length;i++){ raw.g.push(th0+R.angle[i]); raw.t.push(tT+R.time[i]); R.outs.forEach((q,j)=>{ const O=raw.outs[j]; O.mdot.push(q.mdot[i]); O.u.push(q.u[i]); O.T.push(q.T[i]); O.rho.push(q.rho[i]); }); }
+    tT+=R.time.length?R.time[R.time.length-1]+(R.time.length>1?R.time[1]-R.time[0]:0):120/r;
+    const h=y.history[0], pc=h.perCyl||[]; pc.forEach((z,k)=>{ if(z.seq) cyl.push({k,i:z.seq.i,imep:z.imep,pEvo:z.pEvo,tEvo:z.tEvo,xb:z.seq.xb,p:z.seq.p,cov:z.seq.cov,ce:z.seq.ce,q:z.seq.q,dur:z.seq.dur,ign:z.seq.ign,m:z.seq.m,xEx:z.xEx}); });
+    // the crank: the cycle's net indicated work less friction into the rotating inertia
+    const W=pc.reduce((a,z)=>a+z.imep*Vd,0)-fmep(r)*Vd*N; w=Math.sqrt(Math.max(0.25*w*w,w*w+2*W/J));
+    // the manifold over the cycle (its air as the cycle took it, in proportion to the pressure) and the controller
+    const dt=120/r, m1=h.ve*rhoRef*Vd*N*r/120, pCall=p, nsub=20;
+    for(let k=0;k<nsub;k++){ I+=(ws-w)*dt/nsub; A=Math.min(4*A0,Math.max(0.2*A0,A0+Kp*(ws-w)+Ki*I));
+      p+=Rg*Q.Tm/Vm*(A*flowA(p)-m1*p/pCall)*dt/nsub; p=Math.max(0.1*PA,Math.min(0.95*PA,p)); }
+    per.push({c,rpm:r,p,A:A/A0,W,imep:mean(pc.map(z=>z.imep))});
+    r=w*30/Math.PI;
+    if(post) post({type:'seqprog',c:c+1,n:ncyc}); }
+  delete e.cyc; delete e.cycM;
+  return {n:o.n,xf:Q.xf,G0,raw,cyl,per,sens:{sD,sI,lam,dIdp,imep0:B.imep},ctl:{Kp,Ki,A0,tau,gA,KT,wc,pm:pmAt(wc),Td,J},fuel:off,M,ms:Date.now()-t0,rpm0:o.rpm,p0:o.pIn,state:null};
+}
 function wsndWorkerSrc(){
   return 'const WS=('+wsFactory.toString()+')();\n'+
     'const wsndSpeedRun='+wsndSpeedRun.toString()+';\n'+

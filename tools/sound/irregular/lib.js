@@ -33,3 +33,6 @@ function cloneState(x, seen = new Map()) { if (x === null || typeof x !== 'objec
   const y = Array.isArray(x) ? [] : Object.create(Object.getPrototypeOf(x)); seen.set(x, y);
   for (const k of Object.keys(x)) y[k] = typeof x[k] === 'function' ? x[k] : cloneState(x[k], seen); return y; }
 module.exports.cloneState = cloneState;
+const wsndSeqRun = new Function('return ' + grab('wsndSeqRun'))();
+const SND_SEQ = new Function(html.slice(html.indexOf('const SND_SEQ='), html.indexOf('\n', html.indexOf('const SND_SEQ='))) + '\nreturn SND_SEQ;')();
+module.exports.wsndSeqRun = wsndSeqRun; module.exports.SND_SEQ = SND_SEQ;

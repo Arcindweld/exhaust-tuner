@@ -1,6 +1,6 @@
 // Step 1: one cycle of one cylinder perturbed, the tip pulse and the cylinder for that and the next cycles
 // node tools/sound/irregular/perturb.js [rs660|v8json path] [idle|part] [dx]
-const { WS, wsndSpeedRun, firingEnergy, pulseCentres } = require('./lib.js');
+const { WS, wsndSpeedRun, firingEnergy, pulseCentres, tipDeriv, unwrap } = require('./lib.js');
 const which = process.argv[2] || 'rs660', load = process.argv[3] || 'idle', dx = +(process.argv[4] || 0.02);
 let s, rpm;
 if (which === 'rs660') { s = require('../rs660_stock.js').spec(false); rpm = load === 'idle' ? 1442 : 3000; }
@@ -15,7 +15,7 @@ const run = mod => { const e = WS.makeEngine(JSON.parse(JSON.stringify(s.e)), s.
   e.e.cyc = Array.from({ length: N }, () => ({})); if (mod) mod(e.e.cyc[0]);
   const st = cloneState(state0); const r = WS.runSpeed(e, { rpm, cycles: NC, dx, state: st, record: true, recordCycles: NC, pIn, cycAt: 0 });
   const cyl = {}; r.history.forEach(h => h.perCyl.forEach((q, k) => { if (q.seq) cyl[k + ':' + q.seq.i] = q; }));
-  return { cyl, fir: firingEnergy(r.rec, cen) }; };
+  return { cyl, fir: firingEnergy(r.rec, cen), rec: r.rec }; };
 const arr = (i, v) => { const a = []; a[i] = v; return a; };
 const B = run(null);
 const cases = [['burn duration x1.3', c => { c.dur = arr(P, 1.3); }], ['burn duration x0.7', c => { c.dur = arr(P, 0.7); }],
@@ -35,6 +35,13 @@ for (const [name, mod] of cases) { const R = run(mod), L = [];
     L.push({ i: i - P, imep: pct(a.imep, b.imep), pEvo: pct(a.pEvo, b.pEvo), tEvo: (a.tEvo - b.tEvo).toFixed(0), mTrap: pct(a.seq.m, b.seq.m), resid: ((1 - a.seq.x) - (1 - b.seq.x)).toFixed(4), xEx: (a.xEx - b.xEx).toFixed(3) }); }
   // tip pulses: every firing window, ratio to the baseline's same window
   const T = R.fir.map((f, q) => ({ at: f.at, j: f.j, r: f.e / B.fir[q].e }));
-  rows.push({ name, cyl: L, tip: T.map(z => ({ at: Math.round(z.at), cylOrder: z.j, pct: +(100 * (z.r - 1)).toFixed(1) })) });
+  // the perturbed firing's own window: where the difference from the baseline is strongest in the 360 degrees after the
+  // perturbed cylinder's exhaust opening in sequence cycle P, +- half the firing interval (720 / N); and the next 720 degrees
+  const dB = tipDeriv(B.rec), dR = tipDeriv(R.rec), u = unwrap(B.rec.angle), n = Math.min(dB.d.length, dR.d.length), half = 360 / N;
+  const evoG = e0.phases[0] + e0.evo + 720 * P; let best = -1, at = evoG;
+  for (let a0 = 720 * P; a0 < 720 * (P + 2); a0 += 2) { let s2 = 0; for (let i = 1; i < n; i++) if (u[i] >= a0 - 10 && u[i] < a0 + 10) { const q = dR.d[i] - dB.d[i]; s2 += q * q; } if (s2 > best) { best = s2; at = a0; } }
+  const win = (lo, hi, D) => { let s2 = 0; for (let i = 1; i < n; i++) if (u[i] >= lo && u[i] < hi) s2 += D.d[i] * D.d[i] * (D.t[i] - D.t[i - 1]); return s2; };
+  const own = win(at - half, at + half, dR) / win(at - half, at + half, dB) - 1, next = win(at + half, at + half + 720, dR) / win(at + half, at + half + 720, dB) - 1;
+  rows.push({ name, cyl: L, own: +(100 * own).toFixed(1), ownAmp: +(100 * (Math.sqrt(own + 1) - 1)).toFixed(1), next720: +(100 * next).toFixed(1), at: Math.round(at), tip: T.map(z => ({ at: Math.round(z.at), cylOrder: z.j, pct: +(100 * (z.r - 1)).toFixed(1) })) });
   console.error(name, 'done'); }
 console.log(JSON.stringify({ which, load, rpm, pIn: Math.round(pIn), dx, centres: cen, evo: e0.evo, phases: e0.phases, base: { imep: b0.imep, pEvo: b0.pEvo, tEvo: b0.tEvo, mTrap: b0.seq.m, resid: 1 - b0.seq.x }, qRich, qLean, rows }, null, 1));
