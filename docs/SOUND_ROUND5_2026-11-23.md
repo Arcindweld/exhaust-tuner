@@ -41,7 +41,7 @@ rasp under throttle). It is a warning only; no rasp is synthesised.
 **What you will hear.** Fewer and softer pipe "rings": the upper resonances of a straight pipe lose 2-7 dB against the
 fundamental; at the tip the 0.5-4 kHz content falls 1-8 dB depending on the system (biggest on the V8 at full
 throttle, -5 to -8 dB above 1 kHz), the total 1-2.5 dB. The V8's order-9 primary ring at 2,500 RPM stays the strongest
-order but its lead over the firing order shrinks from 6.9 to 4.9 dB. The C5 drone: see section 1.6. Idle character is
+order but its lead over the firing order shrinks from 6.9 to 4.9 dB. The C5 drone stays where it was (2,827 against 2,803 rpm, 0.5 dB lower). Idle character is
 nearly unchanged (the ring-down of the pipes matters little at idle).
 
 **What is still not right.**
@@ -209,7 +209,20 @@ the recording is above -35 dB, mean offset removed, RMS):
 
 ### 1.6 The C5 drone (SOUND_VIDEO_CHECK task B)
 
-DRONE_PLACEHOLDER
+The video check's C5 LS1 true dual (its `base2` geometry, 50 kPa fixed manifold, 20 mm, order 2 at the microphone, dB in
+the model's units; peak by a parabola through the three highest points):
+
+| rpm | 2000 | 2200 | 2400 | 2600 | 2700 | 2800 | 2900 | 3000 | 3100 | 3200 | 3400 | 3600 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| before | 94.1 | 97.7 | 97.0 | 97.1 | 99.9 | 103.4 | 100.3 | 97.5 | 90.8 | 98.9 | 106.9 | 110.8 |
+| round five (mass source) | 91.7 | 95.9 | 95.8 | 96.7 | 99.4 | 102.7 | 101.7 | 99.9 | 79.3 | 97.4 | 106.2 | 109.9 |
+| round five, volume source (option) | 87.0 | 98.2 | 96.6 | 94.1 | 94.0 | 90.5 | 90.9 | 95.3 | 96.9 | 98.0 | 101.8 | 105.1 |
+
+Peak: before 2,803 rpm (93.4 Hz), 103.4 dB; round five 2,827 rpm (94.2 Hz), 102.9 dB: 24 rpm higher and 0.5 dB lower,
+a little broader (2,900 rpm +1.4 dB). Each option alone at 2,800 rpm: radiating ends 103.4, wall loss 101.8, monotonised
+central 103.8 dB. So the drone's place and height stand; the video's 2,300-2,700 rpm (77-90 Hz) is still 5-15 % below the
+model's. With the cited volume source (option) the 2,800 rpm peak is gone (90.5 dB): the source choice matters more to
+this drone than the pipe acoustics, another reason it needs the owner's decision and a measurement.
 
 ### 1.7 Power and torque
 
