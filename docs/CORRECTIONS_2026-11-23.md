@@ -128,8 +128,38 @@ docs/RESEARCH_INTAKE_2026-11-23.md, and docs/RESEARCH_DURABILITY_2026-11-23.md, 
 |---|---|---|---|
 | web/tests/fabjig_ui.js | `weld_gap_mm === 20` | `=== 30` | jig gap default 15 mm a side for ASA/PC (jig_heat_distance_pass2_derived.csv) |
 | web/tests/staleness_lib.js | field `pc-out` | `pcu-out` | the duplicate id fix (the input was renamed) |
+| web/tests/jobs_ui.js F8 | "page takes 2 × boost", p3 = 2 × boost | "1.5 × boost", p3 = 1.5 × boost | turbine-inlet default (turbine_inlet_pressure.csv) |
+| boostaudit_ui, turbomani_ui, turbosize_ui, turboar_ui | ran on the default 2 × boost; reset by clearing `i-tipk` | type `i-tipk` = 2 after load (their pins were worked by hand at 2 ×); turbosize checks the default is now 1.5 | same |
+| cam_ui | LS7 210° / 230°, LSA 120.0° | 211° / 230°, 121.0° | GM 12638426 (GM Performance Motor, Hawks) |
+| books_ui | 1,100 °F mild wall warns (limit 500 °C, Potente) | 1,300 °F warns (limit 677 °C, Cleveland-Cliffs aluminized type 1) | mill data |
+| heat_ui | "GM: 5 in" | "12 in (305 mm)" and "5 in (127 mm)" | GM 2003 MD upfitter guide (stricter) and the other GM guide |
+| print_ui | "to be verified against Blair 2006" | "0.567 plain cut" | Blair and Cahoon 2006 |
+| ui_ui | the text comparisons with older pages | words and figures that left on purpose are listed (`FIX_GONE`, `FIX_NUM_TABS`): option texts run together in textContent ('BMW', '25', '46', '64', '74'), the old cone caption and Bell wording, and figures on the Intake (vacuum walls), Cats (Corning OFA) and K24 turbo (1.5 × boost) views | the corrections above |
 
-The results of the regression runs are given at the end of this file.
+## Test runs (one at a time, from web/, on the shared 2-core machine)
+
+- New tests, all passing, with pass counts:
+  - presetfix_ui 56 (5 s)
+  - legalnoise_ui 18 (29 s, one wave run)
+  - turbofix_ui 17 (8 s, one wave run)
+  - intakefix_ui 22 (4 s)
+  - designfix_ui 19 (9 s, later 22 checks with the Inconel and limits additions)
+  - fabfix_ui 14 (7 s)
+  - mufflerfix_ui 11 (7 s)
+  - Registered in tools/test_timings.json.
+- Requested set:
+  - consistency_ui 70, bothunits_ui 20, hearstep_ui 8, jobfix_ui 76, multi_ui 18 (170 s), printmats_ui 9, class_ui 20,
+    es_ui 67, ls3sig_ui 16 (124 s): pass.
+  - jobs_ui: 2 fails on F8, the expectation was updated, then pass.
+  - ui_ui: see the end.
+- Touched areas:
+  - Pass: presetdata_ui 21 (220 s), fabjig_ui 29, piecut_ui 69, staleness_ui 12 (137 s), cut_ui 13, physaudit_ui 81,
+    intake_ui 46, b4_ui 56, boostaudit2_ui 46, dyno_ui 6, fabaudit_ui 36, mdesign_ui 9, mounts_ui 45, opt_ui 7,
+    project_ui 19, v32_ui 8, wamline_ui 19, k24_ui 54, kseries_ui 33, turboguide_ui 69, cfd_ui 59, wsnd_ui 26 (93 s).
+  - chamber_ui and sim_ui print figures only.
+  - First run failed, expectations updated as in the table above, then pass: books_ui 46, boostaudit_ui 23, cam_ui 29,
+    heat_ui 14, print_ui 44, turbomani_ui 56, turbosize_ui 112, turboar_ui 31.
+- Fusion add-in: tests/test_jig.py and tests/test_fabjig.py (plain Python) pass.
 
 ## Left, and why
 
@@ -177,3 +207,11 @@ The results of the regression runs are given at the end of this file.
 - Collector warning: the default collector straight (1.5 × collector diameter) is shorter than 0.5 × the primary on most
   builds, so the warning shows by default. Decide whether the default straight should change.
 - Jig gap: confirm 15 / 12 mm a side with temperature crayons at 10, 15 and 25 mm from a tack.
+
+ui_ui:
+- First run: 6 failures. They were words and figures missing against older pages, all from this round's changes:
+  - Option texts run together in textContent once the new pick-list entries went in.
+  - The old cone caption and the Bell wording.
+  - The corrected figures on the Intake, Cats and K24 turbo views.
+- They were listed in the test (`FIX_GONE`, `FIX_NUM_TABS`), and the second run had 2 left (numbers on those three views).
+- Third run: 312 pass, 0 fail (617 s).
