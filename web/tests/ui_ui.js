@@ -70,7 +70,8 @@ const MOTO_TEXT = () => { const p = document.querySelector('[role=tabpanel]:not(
 // build"), the exhaust-opening field (hidden in Simple mode behind the Cam pick-list's "Not sure"), the engine-sim fork's
 // account name, Sound's "Main tone", "Lowest resonance" and "Flat panel" (plain words now), the printer model, and the skin
 // section's "Temperatures in °C, as entered" and CAF list (Expert only)
-const ROUND1_GONE = { quick: ['Fill', 'differs', 'enter', 'it', 'with', 'yours'], 'four-stroke': ['Exhaust', 'BBDC', 'Arcindweld'],
+// ("Primary": textContent only, where the length tile's new "tuned for 4,760 RPM" meets the next tile's label as "RPMPrimary")
+const ROUND1_GONE = { quick: ['Fill', 'differs', 'enter', 'it', 'with', 'yours', 'Primary'], 'four-stroke': ['Exhaust', 'BBDC', 'Arcindweld'],
   sound: ['Main', 'main', 'Lowest', 'Flat'], intake: ['on', 'the', 'shop', 'Bambu', 'X1', 'Carbon'],
   headers: ['Exhaust', 'BBDC', 'Temperatures', 'as', 'entered', 'C', 'Flow', 'enhancement', 'pulsing', 'gas', 'CAF', 'whole', 'Konstantinidis', '1997', 'Wendland', '1993', 'manifold', 'or', 'primaries', 'takedown', 'pipe', 'tailpipe', '2'],
   k24: ['on', 'the', 'shop', 'Bambu', 'X1', 'Carbon'] };
