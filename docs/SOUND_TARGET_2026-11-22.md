@@ -648,7 +648,8 @@ runs, 5,945 s on this machine (with two other jobs of this round and another age
 All five put the loudest line at the top inside the target's 1,000-1,800 Hz band or just under it (983 Hz), at 2.5 to 3 x the
 firing tone; what keeps them from 0 is the multiple at cruise (the target asks for 2-4 x there too; every design keeps the
 firing tone on top at 2,000 RPM) and the burble. **180-degree headers come first.** The three-pass case and the reducer cone
-are in all five: in this model it is that combination that lifts the emphasis (one part at a time, none did: R2.7).
+are in all five, with the banks joined (a Y, X or H): in this model it is that combination that lifts the emphasis (one part
+at a time, none did: R2.7).
 
 Listening files (scratch folder `target2_ab/`, as 5.3: idle, a slow rev to 5,900 RPM; 48 kHz, peak-normalised):
 `ls2_current.wav`, `ls2_best_1.wav`, `ls2_best_2.wav`, `ls2_best_3.wav` (#1-#3 above), and `ls2_report.txt`.
@@ -671,6 +672,38 @@ back*), in the top 3 of the full-run results. **Stricter, free of the reading:**
 exact card (what a perfect reading would give): one of that top 3 is A or within 0.15 steps of A's card. Times are the
 search's own, on this machine shared through the round with other jobs (the load average was 3 to 8 on two cores).
 
-RT_TABLE
+| engine, case | design A | A's own distance | A in the full runs / the screen | first equivalent | success | stricter (A's exact card) | designs tried (all speeds / stopped early) | best found, steps | search time |
+|---|---|---|---|---|---|---|---|---|---|
+| V8 1 | 180-degree headers, true duals, two-chamber | 1.06 | not run / not tried | #1 | yes | n/a (run before this check) | 92 (37 / 55) | 0.09 | 5157 s (86 min) |
+| V8 2 | X-pipe, megaphone into a smaller pipe, glasspack | 2.94 | not run / not tried | #1 | yes | n/a (run before this check) | 115 (33 / 82) | 1.07 | 3099 s (52 min) |
+| V8 3 | H-pipe, Helmholtz resonator, the muffler now | 0.23 | not run / not tried | #1 | yes | no (0.16 / 0.26 / 0.26) | 97 (36 / 61) | 0.15 | 5911 s (99 min) |
+| V8 4 | single exit (Y into one pipe), three-chamber, longer tail | 1.36 | not run / not tried | #1 | yes | no (1.05 / 1.08 / 1.23) | 94 (38 / 56) | 0.19 | 5873 s (98 min) |
+| V8 5 | shorter primaries, true duals, no muffler, J-pipe | 0.10 | not run / not tried | #- | NO | yes (0.11 / 0.15 / 0.16) | 91 (37 / 54) | 0.15 | 4573 s (76 min) |
+| four 1 | the header now, glasspack (round one A) | 0.91 | not run / not tried | #1 | yes | no (0.63 / 0.73 / 0.79) | 100 (27 / 73) | 0.36 | 1976 s (33 min) |
+| four 2 | 4-into-1, two-chamber, Helmholtz resonator | 0.51 | #2 / #2 | #1 | yes | yes (0.07 / 0.07 / 0.13) | 114 (28 / 86) | 0.31 | 1681 s (28 min) |
+| four 3 | cone into a smaller pipe, no muffler | 0.58 | not run / not tried | #1 | yes | no (0.47 / 0.51 / 0.53) | 116 (27 / 89) | 0.11 | 2110 s (35 min) |
+| four 4 | three-pass, J-pipe, bigger pipe, longer tail | 0.10 | not run / not tried | #1 | yes | yes (0.09 / 0.14 / 0.18) | 92 (30 / 62) | 0.12 | 1359 s (23 min) |
+| four 5 | 4-into-1, three-chamber, resonator, cone | 0.76 | not run / not tried | #1 | yes | no (0.19 / 0.23 / 0.23) | 90 (25 / 65) | 0.36 | 1539 s (26 min) |
+| RS 660 1 | the header now, two-chamber (round one A) | 0.04 | #1 / #1 | #1 | yes | yes (0.00 / 0.04 / 0.06) | 111 (11 / 100) | 0.04 | 526 s (9 min) |
+| RS 660 2 | shorter primaries, straight-through | 0.33 | #2 / #2 | #1 | yes | yes (0.01 / 0.23 / 1.62) | 111 (11 / 100) | 0.24 | 379 s (6 min) |
+| RS 660 3 | longer primaries, no muffler, resonator | 0.03 | #2 / #2 | #1 | yes | yes (0.00 / 0.00 / 0.09) | 111 (11 / 100) | 0.03 | 422 s (7 min) |
+| RS 660 4 | cone into a smaller pipe, two-chamber | 0.04 | #1 / #1 | #1 | yes | yes (0.00 / 0.24 / 0.25) | 111 (11 / 100) | 0.04 | 361 s (6 min) |
+| RS 660 5 | bigger pipe, straight-through, J-pipe | 0.09 | #3 / #4 | #1 | yes | yes (0.00 / 0.00 / 0.01) | 111 (11 / 100) | 0.09 | 289 s (5 min) |
 
-RT_SUMMARY
+Summary. **By the brief's test: the V8 4 of 5, the four 5 of 5, the RS 660 5 of 5** (round one: none of three). The V8's
+fifth (shorter primaries, true duals, no muffler, a J-pipe) fails by a hair: the best found is 0.15 steps from the read-back
+target against A's own 0.10 + 0.05; against A's exact card that same list passes (0.11). **By the stricter test, free of the
+reading: the RS 660 5 of 5 (A itself in the top 3 every time), the four 2 of 5, the V8 1 of 3 measured** (its first two cases
+ran before the check was added). What the two tests together show:
+
+- On the RS 660 (111 designs, run whole) the search finds A itself, first to third, in 5 to 9 minutes.
+- On the four (1,200) and the V8 (7,712) the local search finds designs at least as close to the **read-back** target as A
+  is, but A itself was found once (four 2, at #2) and never tried in most cases. Where A's own distance is large (0.5 to 2.9
+  steps: dark designs whose top end reads at the played sound's noise floor, the 180-degree V8, the single exit), the
+  "equivalent" it finds can be far from A's real card (four 1: 0.63 steps from A's exact card; V8 4: 1.05). So the reading,
+  not the search, limits those round trips; and when the reading is near exact (V8 3, 0.23; four 4, 0.10) the search lands
+  within 0.1 to 0.16 steps of A's own card without finding A.
+- Time: the RS 660 5 to 9 minutes; the four 23 to 35; the V8 52 to 99 minutes, with the machine shared (load average 3 to 8 on
+  two cores; the V8's full idle run alone took 205 s here against 40 s quoted for this car in round one). A default V8 search
+  does not fit in 10 minutes on this machine. The cost is the V8's idle (each idle cycle about nine top cycles) and its family
+  count (20); Quick (20) roughly halves the screen's share of the time, its accuracy on the V8 not measured here.
