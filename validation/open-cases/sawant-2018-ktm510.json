@@ -1,0 +1,81 @@
+{
+ "slug": "sawant-2018-ktm510",
+ "rank": 12,
+ "title": "Sawant, Warstler, Bari 2018: KTM 510 single, complete valve data, 46 mm exhaust, chassis dyno 5,500-7,500 rpm vs 1-D",
+ "engine": {
+  "type": "single 4-stroke SI, 4 valves",
+  "cylinders": 1,
+  "bore": {
+   "mm": 95,
+   "in": 3.74
+  },
+  "stroke": {
+   "mm": 72,
+   "in": 2.835
+  },
+  "swept_cc": 510.4,
+  "cr": 11.9,
+  "valve_d": {
+   "in": {
+    "mm": 40,
+    "in": 1.575
+   },
+   "ex": {
+    "mm": 33,
+    "in": 1.299
+   }
+  },
+  "max_lift": {
+   "in": {
+    "mm": 9.7028,
+    "in": 0.382
+   },
+   "ex": {
+    "mm": 8.5852,
+    "in": 0.338
+   }
+  },
+  "timing": "IVO 13 BTDC, IVC 72 ABDC, EVO 109 ATDC (as printed), EVC 36 ATDC",
+  "afr": 14
+ },
+ "intake": {
+  "runner_diameter": {
+   "mm": 42.86,
+   "in": 1.687
+  },
+  "length": "not given"
+ },
+ "exhaust": {
+  "runner_diameter": {
+   "mm": 46.04,
+   "in": 1.813
+  },
+  "length": "not given",
+  "note": "pressure sensor 5 mm above exhaust valve in the model"
+ },
+ "fuel": "Indolene (model)",
+ "test_conditions": "chassis dyno 5500-7500 rpm, engine in an FSAE car",
+ "measured": [
+  {
+   "quantity": "brake torque/power",
+   "values": "figures only; model within about 5 %",
+   "how": "text"
+  }
+ ],
+ "geometry": {
+  "score": 2,
+  "missing": [
+   "exhaust and intake lengths",
+   "muffler",
+   "dyno numbers (figure only)"
+  ]
+ },
+ "numbers_obtained": "text",
+ "citation": "Sawant P., Warstler M., Bari S., Exhaust tuning of an IC engine by the combined effects of variable exhaust pipe diameter and an exhaust valve timing system, Energies 11(6):1545, 2018",
+ "url": [
+  "https://mdpi.com/1996-1073/11/6/1545/htm"
+ ],
+ "licence": "CC BY 4.0 (page metadata also links 3.0)",
+ "evidence": "verified (also in RESEARCH_EXHAUST_DESIGN s8)",
+ "owner_relevance": "low"
+}

@@ -1,0 +1,72 @@
+{
+ "slug": "naca-r765-exhaust-stack-single",
+ "rank": 7,
+ "title": "NACA Report 765 (1943): single cylinder with 25, 44 and 108 in exhaust stacks and nozzles; VE and IMEP vs nozzle area",
+ "engine": {
+  "type": "single cylinder of a 1820-G radial, air-cooled 4-stroke",
+  "cylinders": 1,
+  "cr": 6.4,
+  "bore_stroke": "not read (1820-G family)",
+  "fuel_air": 0.08
+ },
+ "intake": {
+  "manifold_pressure_inHg": "24-30 (36 for the 25 in stack)"
+ },
+ "exhaust": {
+  "stacks_straight": [
+   {
+    "mm": 635.0,
+    "in": 25.0
+   },
+   {
+    "mm": 1117.6,
+    "in": 44.0
+   },
+   {
+    "mm": 2743.2,
+    "in": 108.0
+   }
+  ],
+  "stacks_in": [
+   25,
+   44,
+   108
+  ],
+  "other": "S-shaped, 90 deg, 180 deg bends (44 in), straight with closed branch",
+  "nozzle_exit_area_sq_in": [
+   0.91,
+   4.2
+  ],
+  "nozzle": "6 in long (3 in taper + 1 in straights)",
+  "stack_diameter": "illegible in OCR"
+ },
+ "fuel": "100-octane",
+ "test_conditions": "1300-2100 rpm; exhaust tank 12-30 inHg abs",
+ "measured": [
+  {
+   "quantity": "IMEP ratio, VE, power loss vs nozzle area and speed; jet thrust; indicator cards at 1900 rpm",
+   "values": "figures; critical-area rule vdn/A about 250 ft/s for 25 in stack (60 ft/s lower for curved)",
+   "how": "text"
+  },
+  {
+   "quantity": "108 in stack showed resonance and generally adverse power",
+   "how": "text"
+  }
+ ],
+ "geometry": {
+  "score": 2,
+  "missing": [
+   "stack diameter",
+   "valve sizes and timing",
+   "numbers only in figures"
+  ]
+ },
+ "numbers_obtained": "text via OCR",
+ "citation": "Pinkel B., Turner L.R., Voss F., Humble L.V., Exhaust-stack nozzle area and shape for individual cylinder exhaust-gas jet-propulsion system, NACA Report 765, 1943",
+ "url": [
+  "https://ntrs.nasa.gov/api/citations/19930091844/downloads/19930091844.pdf"
+ ],
+ "licence": "NACA, US government work",
+ "evidence": "verified (OCR)",
+ "owner_relevance": "low-medium: an open measured primary-length (stack) effect on a 4-stroke single, incl. a 108 in resonance"
+}

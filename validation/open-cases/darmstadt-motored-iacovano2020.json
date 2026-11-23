@@ -1,0 +1,52 @@
+{
+ "slug": "darmstadt-motored-iacovano2020",
+ "rank": 13,
+ "title": "Darmstadt optical single cylinder, motored 800 rpm: measured intake mass flow and peak pressure vs 1-D",
+ "engine": {
+  "type": "optical single-cylinder DISI, 4-valve pent roof, motored",
+  "cylinders": 1,
+  "bore": {
+   "mm": 86,
+   "in": 3.386
+  },
+  "stroke": {
+   "mm": 86,
+   "in": 3.386
+  },
+  "swept_cc": 499,
+  "cr_geometric": 8.7,
+  "timing_deg_atdc": "IVO 340, EVO 120, IVC 590, EVC 375 (0.1 mm lift)"
+ },
+ "intake": {
+  "described": "dual-port; dimensions not given in this paper"
+ },
+ "exhaust": {
+  "described": "not given"
+ },
+ "fuel": "none (motored)",
+ "test_conditions": "800 rpm, intake 0.95 bar 24 C; exhaust 0.996 bar 35 C",
+ "measured": [
+  {
+   "quantity": "intake mass flow",
+   "values": "11.36 kg/h (1-D base 11.52)"
+  },
+  {
+   "quantity": "peak cylinder pressure",
+   "values": "13.27 bar (1-D 15.24 base; 13.76 after CR 8.23)"
+  }
+ ],
+ "geometry": {
+  "score": 2,
+  "missing": [
+   "intake/exhaust geometry (TU Darmstadt publishes it separately; that data set was not opened)"
+  ]
+ },
+ "numbers_obtained": "text/table",
+ "citation": "Iacovano C., Berni F., Barbato A., Fontanesi S., A preliminary 1D-3D analysis of the Darmstadt research engine under motored conditions, E3S Web Conf. 197, 06006, 2020",
+ "url": [
+  "https://www.e3s-conferences.org/articles/e3sconf/pdf/2020/57/e3sconf_ati2020_06006.pdf"
+ ],
+ "licence": "CC BY 4.0",
+ "evidence": "verified",
+ "owner_relevance": "low; shows a 5 % CR uncertainty moves peak pressure 10 %"
+}
