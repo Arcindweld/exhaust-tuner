@@ -48,10 +48,10 @@ async function roundTrip(pg, pick, cyl, name) {
 }
 (async () => {
   const { b, pg } = await L.open(); const t0 = Date.now(); let out = { case: CASE };
-  if (CASE === 'ls' || CASE === 'ls2') { const P = CASE;
+  if (CASE === 'ls' || CASE === 'ls2' || CASE === 'ls2t') { const P = CASE;   // (ls2t: round two's search, Thorough)
     await L.vehicle(pg, 'car', ...LS);
     await pg.evaluate(() => { const T = window.__tgt; T.TGT.target = T.tgtFromDesc(Object.assign({}, T.TGT.desc, T.TGT_PRESETS.race, { preset: 'race' })); });
-    const r = await L.search(pg, { n: 6 }); out.search = r;
+    const r = await L.search(pg, { n: 6, depth: CASE === 'ls2t' ? 'thorough' : undefined }); out.search = r;
     const eng = await pg.evaluate(() => document.getElementById('tgt-engine').innerText); out.engine = eng;
     out.screen = await screenStats(pg, [-2, -1, 0, 1, 2].map(p => ({ pitch: p, smooth: -1, bright: 2, lIdle: null, lCruise: null, lTop: 100, droneOn: false, preset: '' })).concat([{ pitch: 2, smooth: -1, bright: 2, lTop: 100, droneOn: true, droneRpm: 2000, droneMax: 70, preset: '' }]));
     const ids = [String(r.cur.id)].concat(r.list.slice(0, 3).map(c => String(c.id)));
