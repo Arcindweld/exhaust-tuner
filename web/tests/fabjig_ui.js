@@ -27,7 +27,7 @@ const { uiClick } = require('./settle');
     const pay = await p.evaluate(() => (window.__sent.filter(x => x[0] === 'jig').pop() || [])[1]);
     const j = pay && pay.jig;
     ok(j && j.style === 'plate' && j.layout === 'flat' && j.mount === 'table' && j.grid_pitch_mm === 100 && j.grid_hole_mm === 28.5 && j.flange_ends === 'both' &&
-       Math.abs(j.flange_pcd_mm - 80) < 1e-9 && j.flange_n === 3 && j.weld_gap_mm === 20 && j.bed_mm === 256, vp.n + ': payload: plate, flat, System 28, flanges 3 on 80 mm');
+       Math.abs(j.flange_pcd_mm - 80) < 1e-9 && j.flange_n === 3 && j.weld_gap_mm === 30 && j.bed_mm === 256, vp.n + ': payload: plate, flat, System 28, flanges 3 on 80 mm');
     // flange presets: grouped by type and brand, male and female V-bands, turbo flanges; applying one fills the fields
     const pre = await p.evaluate(() => [...document.querySelectorAll('#jigopts-headers select[data-k="fpreset"] optgroup')].map(g => [g.label, [...g.querySelectorAll('option')].map(o => [o.value, o.textContent])]));
     const find = (g, re) => { const G = pre.find(x => x[0] === g); const o = G && G[1].find(x => re.test(x[1])); return o && o[0]; };

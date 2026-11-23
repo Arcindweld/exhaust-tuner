@@ -180,7 +180,7 @@ const NOT_SAVED = {
   // the Parts tab's catalogue filters: how the list of off-the-shelf parts is browsed, not the build (the build list is saved)
   'p-kind': 'catalogue filter (kind of part)', 'p-brand': 'catalogue filter (brand)', 'p-size': 'catalogue filter (pipe size)', 'p-q': 'catalogue search text',
   // the custom-part form: a draft until "Add"; the part added goes in the build list, which is saved
-  'pc-name': 'custom-part draft', 'pc-kind': 'custom-part draft', 'pc-in': 'custom-part draft', 'pc-out': 'custom-part draft', 'pc-inpos': 'custom-part draft',
+  'pc-name': 'custom-part draft', 'pc-kind': 'custom-part draft', 'pc-in': 'custom-part draft', 'pcu-out': 'custom-part draft', 'pc-inpos': 'custom-part draft',
   'pc-outpos': 'custom-part draft', 'pc-off': 'custom-part draft', 'pc-shape': 'custom-part draft', 'pc-w': 'custom-part draft', 'pc-h': 'custom-part draft',
   'pc-body': 'custom-part draft', 'pc-oal': 'custom-part draft',
   // the Options tab's filter and search: how the list is browsed
