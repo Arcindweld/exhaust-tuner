@@ -157,12 +157,12 @@ temperature approaches it geometrically (three three-cycle steps with steady rat
 density scaled at its pressure). On the RS 660 the box's second chamber and outlet were still rising 3-4 K a cycle after 40
 cycles without it; with it the run settled at 50.
 
-| | settling cycles | its run time | the whole run (search, settling, responses, 43 cycles) |
+| | settling cycles | no-load search (averaged idle) | settling, responses and 43 cycles |
 |---|---|---|---|
-| RS 660 | 50 | | 37 s + 158 s |
-| Outback | 29 | | 53 s + 228 s |
-| V8 stock / long cam | 39 / 40 | | 114 s + 439 s / 126 s + 479 s |
-| V8 open headers long / stock | 60 (cap) / 60 (cap) | | 104 + 345 s / 47 + 202 s |
+| RS 660 | 50 | 37 s | 158 s |
+| Outback | 29 | 53 s | 228 s |
+| V8 stock / long cam | 39 / 40 | 114 / 126 s | 439 / 479 s |
+| V8 open headers long / stock cam | 60 (cap) / 60 (cap) | 104 / 47 s | 345 / 202 s |
 
 (Two runs at a time on two cores.) The averaged idle with the switch off is unchanged, as required; its settling problem
 remains there.
@@ -228,10 +228,25 @@ less air than a real Outback to meet the friction law (its friction, burn or cha
   read.
 - Run time: a V8 sequence of 40 cycles takes 9-10 minutes here (the page's default of 20 cycles about 6-7).
 
-## 8. Tests and files
+## 8. Tests
 
-See the final report. Files: web/index.html (wsFactory: `jsOnly` intake.idleMan, `imOf`, `imFresh`, `orificeFlow`, the IM
-block in `runSpeed`, `cycTh` and `cycDraw` M.th / M.nov; the sound: `SND_SEQ` (settle, tdC, idle), `SND_Q.man`,
-`wsndSeqRun` rewritten (idle engine, settling, loops, budget), the caption, the Idle intake select, the project key);
-web/tests/irregular_ui.js (checks 9-11), fixtures idle_v8_stock.json, idle_v8_big.json; tools/sound/idle/ (before.js,
-seq.js, pulse.js, probe.js, mkspec.js, render.js, powersame.js).
+One at a time, from web/, on the final code (logs in the scratch folder plenum_ab/t_*.log):
+`irregular_ui.js` 24 pass (724 s; new: 9 refusal of intake.idleMan, conservation of mass and burned gas in the intake,
+burned gas returned not lost; 10 the page V8's long cam rougher than stock for the stated reason, the stock idle's plenum
+28.4 kPa within the cited range and the cylinder above the exhaust at opening; 11 the idle pulse's response to a 70 % burn
++6 %, a 30 % burn still +58 % (stated in the check: louder, not forced); 6 the switch off = the base commit a786ac9's page
+sample for sample, largest difference 0); `wsndreal_ui` 51 (884 s); `wsnd_ui` 26; `wsndmis_ui` 18; `wsndload_ui` 11;
+`wave_wasm` 50 (770 s); `wavegas_ui` 136; `specparity_ui` 44 (452 s; allow-list and refusal check now include
+intake.idleMan); `restemp_ui` 12; `target_ui` 31; `progress_ui` 34; `ui_ui` 312; `incremental_ui` all pass;
+`staleness_ui` 12. Plus `tools/sound/irregular/bitsame.js a786ac9` (5 SAME) and `tools/sound/idle/powersame.js` (5 SAME).
+
+## 9. Files
+
+web/index.html (wsFactory: `jsOnly` intake.idleMan, `imOf`, `imFresh`, `orificeFlow`, the IM block in `runSpeed`,
+`cycTh` and `cycDraw` M.th / M.nov; the sound: `SND_SEQ` (settle 60, settleTol, settleT, jumps, trim, tdC, idle),
+`SND_Q.man`, `wsndSeqRun` rewritten (idle engine, settling with the exhaust-temperature extrapolation, loops on throttle and
+spark, budget), `sndSeqStats` (man, pEvo, bud), the caption (the 2026-11-22 known limit replaced by how the idle is run and
+its remaining limits), the Idle intake select, project key sndSeq.man); web/tests/irregular_ui.js (checks 9-11),
+specparity_lib.js / specparity_ui.js, fixtures idle_v8_stock.json and idle_v8_big.json; tools/sound/idle/ (before.js,
+seq.js, pulse.js, probe.js, mkspec.js, render.js, powersame.js). The listening files and levels.txt:
+/tmp/claude-0/-home-claude/edc59f9c-4fbd-54e8-940b-111545c463b9/scratchpad/plenum_ab/ (not in the repository).
