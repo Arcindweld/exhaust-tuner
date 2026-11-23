@@ -10034,6 +10034,43 @@ function makePipe(spec){
     left:null,right:null};
 }
 const minmod=(a,b)=>a*b<=0?0:(Math.abs(a)<Math.abs(b)?a:b);
+/* (2026-11-23, docs/SOUND_ROUND5_2026-11-23.md 4; opt.limiter, JavaScript only) the MUSCL slope limiter: minmod (the
+   default, the model's since it was written), van Leer's harmonic mean 2ab/(a+b), or the monotonised central
+   min(2|a|, 2|b|, |a+b|/2) (both TVD; LeVeque, Finite Volume Methods for Hyperbolic Problems, 2002, 6.12, eqs. 6.39-6.40;
+   Toro, Riemann Solvers and Numerical Methods for Fluid Dynamics, ch. 13-14). minmod is the most dissipative of the three. */
+const vanLeer=(a,b)=>a*b<=0?0:2*a*b/(a+b);
+const mcLim=(a,b)=>{ if(a*b<=0) return 0; const m=Math.min(2*Math.abs(a),2*Math.abs(b),0.5*Math.abs(a+b)); return a>0?m:-m; };
+const LIMITERS={minmod,vanleer:vanLeer,mc:mcLim};
+/* (2026-11-23, docs/SOUND_ROUND5_2026-11-23.md 5; opt.wallLoss, JavaScript only) the acoustic boundary layer's loss at the
+   pipe wall. The pipes' friction (Fanning 0.005 on u|u|) and wall heat (Reynolds' analogy) are quasi-steady: a sound wave
+   in a quiet pipe loses nothing to them. A real duct's wave loses to the oscillating Stokes layers at the wall, Kirchhoff's
+   attenuation alpha = sqrt(omega nu / 2) (1 + (gamma - 1) / sqrt(Pr)) / (a c) per metre (Kirchhoff 1868; Pierce,
+   Acoustics, 1981/1989, 10-4; Rienstra and Hirschberg 2006, 4.5; restated with flow by Tiikoja, Auriemma and Lavrentjev,
+   SAE 2016-01-1816, arXiv:1812.11063, who find turbulence changes it at low frequency only). In time, the wall's shear and
+   heat flux of a Stokes layer are half-order derivatives: tau_w = rho sqrt(nu) D^1/2 u, q_w = rho cp sqrt(kappa) D^1/2 T
+   (kappa the thermal diffusivity), taken here on each cell's u and T (a steady value has none: the quasi-steady laws keep
+   the mean). D^1/2 is a sum of first-order lags (its diffusive representation): sqrt(i w) ~ sum w_m i w / (i w + l_m),
+   poles from 1 Hz to 200 kHz, the weights fitted once by least squares, all positive (16 poles; relative error WL_FIT,
+   0.02 %, 10 Hz - 10 kHz). nu, kappa: air's (Sutherland, muAir and kAir above) at the cell's temperature, the cell's cp. */
+const WL=(()=>{ let lam=Array.from({length:20},(_,m)=>2*Math.PI*Math.pow(2e5,m/19)); const F=[]; for(let i=0;i<=80;i++) F.push(2*Math.PI*10*Math.pow(1000,i/80));
+  // least squares on the relative error at 10 Hz - 10 kHz, poles whose weight comes out negative dropped one at a time
+  // (an active set): every weight positive, so every term is a loss (passive) at every frequency
+  for(let it=0;it<20;it++){ const K=lam.length, N=Array.from({length:K},()=>new Float64Array(K+1));
+    F.forEach(w=>{ const sc=1/Math.sqrt(w), sr=Math.sqrt(w/2)*sc, rr=lam.map(l=>w*w/(w*w+l*l)*sc), ri=lam.map(l=>w*l/(w*w+l*l)*sc);
+      for(let i=0;i<K;i++){ for(let j=0;j<K;j++) N[i][j]+=rr[i]*rr[j]+ri[i]*ri[j]; N[i][K]+=(rr[i]+ri[i])*sr; } });
+    for(let i=0;i<K;i++){ let p=i; for(let r=i+1;r<K;r++) if(Math.abs(N[r][i])>Math.abs(N[p][i])) p=r; [N[i],N[p]]=[N[p],N[i]]; for(let r=0;r<K;r++) if(r!==i){ const q=N[r][i]/N[i][i]; for(let j=i;j<=K;j++) N[r][j]-=q*N[i][j]; } }
+    const w=N.map((row,i)=>row[K]/row[i]); let worst=-1; w.forEach((v,i)=>{ if(v<0&&(worst<0||v<w[worst])) worst=i; });
+    if(worst<0){ let err=0; F.forEach(o=>{ let re=0, im=0; lam.forEach((l,m)=>{ const d=o*o+l*l; re+=w[m]*o*o/d; im+=w[m]*o*l/d; }); const s=Math.sqrt(o/2); err=Math.max(err,Math.hypot(re-s,im-s)/Math.sqrt(o)); }); return {M:lam.length,lam,w,err}; }
+    lam=lam.filter((_,i)=>i!==worst); }
+  throw new Error('wall loss fit'); })();
+const WL_FIT=WL.err;
+function wallLossStep(P,dt){ const M=WL.M, n=P.n; let S=P.wl; if(!S||S.n!==n){ S=P.wl={n,pu:new Float64Array(n*M),pT:new Float64Array(n*M),up:null,tp:null,E:new Float64Array(M),B:new Float64Array(M),su:new Float64Array(n),sT:new Float64Array(n)}; }
+  const {r,u,p,Rm,pu,pT,E,B,su,sT}=Object.assign(S,{r:P.r,u:P.u,p:P.p,Rm:P.Rm});
+  for(let m=0;m<M;m++){ const x=WL.lam[m]*dt; E[m]=Math.exp(-x); B[m]=x>1e-8?(1-E[m])/x:1; }
+  if(!S.up){ S.up=Float64Array.from(u); S.tp=Float64Array.from(p,(v,i)=>v/(Rm[i]*r[i])); }
+  for(let i=0;i<n;i++){ const T=p[i]/(Rm[i]*r[i]), du=u[i]-S.up[i], dT=T-S.tp[i]; S.up[i]=u[i]; S.tp[i]=T; let a=0, c=0; const o=i*M;
+    for(let m=0;m<M;m++){ pu[o+m]=E[m]*pu[o+m]+du*B[m]; pT[o+m]=E[m]*pT[o+m]+dT*B[m]; a+=WL.w[m]*pu[o+m]; c+=WL.w[m]*pT[o+m]; } su[i]=a; sT[i]=c; }
+  return S; }
 function prim(P){
   const {n,A,q1,q2,q3,q4,r,u,p,x,G}=P;
   if(G){ const {g,cp,Rm,T}=P;
@@ -10117,11 +10154,11 @@ function openState(r,u,p,x,dir,pa,Ta,xa,gm,Ra){
 }
 // one MUSCL-Hancock step; the boundary functions P.left and P.right fill the end fluxes
 function stepPipe(P,dt){
-  const {n,dx,A,Af,D,q1,q2,q3,q4,r,u,p,x,dr,du,dp,dxs,f1,f2,f3,f4,g,cp,Rm,G,np,npa}=P;
+  const {n,dx,A,Af,D,q1,q2,q3,q4,r,u,p,x,dr,du,dp,dxs,f1,f2,f3,f4,g,cp,Rm,G,np,npa}=P, SL=P.slope||minmod;
   for(let i=0;i<n;i++){
     if(i===0||i===n-1){ dr[i]=du[i]=dp[i]=dxs[i]=0; continue; }
-    dr[i]=minmod(r[i]-r[i-1],r[i+1]-r[i]); du[i]=minmod(u[i]-u[i-1],u[i+1]-u[i]);
-    dp[i]=minmod(p[i]-p[i-1],p[i+1]-p[i]); dxs[i]=minmod(x[i]-x[i-1],x[i+1]-x[i]);
+    dr[i]=SL(r[i]-r[i-1],r[i+1]-r[i]); du[i]=SL(u[i]-u[i-1],u[i+1]-u[i]);
+    dp[i]=SL(p[i]-p[i-1],p[i+1]-p[i]); dxs[i]=SL(x[i]-x[i-1],x[i+1]-x[i]);
   }
   const h=0.5*dt/dx;
   for(let j=1;j<n;j++){
@@ -10135,8 +10172,9 @@ function stepPipe(P,dt){
     hllc(ra,ua,pa,xa,rb,ub,pb,xb,G);
     const af=Af[j]; f1[j]=HF[0]*af; f2[j]=HF[1]*af; f3[j]=HF[2]*af; f4[j]=HF[3]*af;
   }
+  P.dtS=dt;   // (2026-11-23, opt.endRad) the step, for a radiating open end's filter
   P.left(P); P.right(P);
-  const k=dt/dx;
+  const k=dt/dx, WS2=P.wallLoss?wallLossStep(P,dt):null;   // (2026-11-23) opt.wallLoss: the Stokes layers' D^1/2 u and D^1/2 T
   for(let i=0;i<n;i++){
     const ui=u[i], ri=r[i], Ti=p[i]/(Rm[i]*ri);
     const fr=2*FANNING*ri*Math.abs(ui)*A[i]/D[i];          // wall friction and heat transfer (cp at the cell's state), per unit length
@@ -10146,11 +10184,36 @@ function stepPipe(P,dt){
     // ones): the port's h on the wall pi D at the port's wall temperature; else Reynolds' analogy
     q3[i]+=-k*(f3[i+1]-f3[i])+(i>=npa&&i<np?dt*P.hp*Math.PI*D[i]*(P.Twp-Ti):dt*fr*cp[i]*(P.Tw-Ti));
     q4[i]-=k*(f4[i+1]-f4[i]);
+    if(WS2){ const nu=muAir(Ti)/ri, ka=kAir(Ti)/(ri*cp[i]), pw=Math.PI*D[i]*ri; q2[i]-=dt*pw*Math.sqrt(nu)*WS2.su[i]; q3[i]-=dt*pw*cp[i]*Math.sqrt(ka)*WS2.sT[i]; }
     if(q1[i]<1e-6*A[i]) q1[i]=1e-6*A[i];
     if(q4[i]<0) q4[i]=0; else if(q4[i]>q1[i]) q4[i]=q1[i];
   }
 }
-function openEnd(side,pa,Ta,xa){
+/* ---------- a radiating open end (2026-11-23, docs/SOUND_ROUND5_2026-11-23.md; opt.endRad, JavaScript only) ----------
+   openState alone is a pressure-release end: the face sits at the outside pressure, so every frequency reflects fully
+   (|R| = 1, no end correction, nothing radiated out of the pipe's energy). A real unflanged pipe reflects
+   R(ka) -> -(1 - (ka)^2/2) exp(-2i 0.6133 ka) at low ka and less and less above (Levine and Schwinger 1948). The causal
+   fit of Silva, Guillemain, Kergomard, Mallaroni and Norris, "Approximation formulae for the acoustic radiation impedance
+   of a cylindrical pipe" (arXiv:0811.3625, eq. for R with the exact low-frequency |R| and end correction; relative error
+   of |R| and of the end correction under 8 % for ka <= 2):
+     R = -(1 + n1 s) / (1 + d1 s + d2 s^2),  s = i omega a / c (time factor exp(i omega t)),
+     unflanged n1 0.167, d1 1.393, d2 0.457; flanged 0.182, 1.825, 0.649.
+   Here it is applied as the radiation impedance it implies, Z = p' / (rho c u') = (1 + R) / (1 - R) = 1 - H(s),
+     H(s) = (2 + 2 n1 s) / (2 + (d1 + n1) s + d2 s^2)   (H(0) = 1: Z(0) = 0, so a steady flow leaves at the outside pressure),
+   on the face's outward gas speed u: the face pressure that openState is solved against is pa + rho c (u - H*u) (rho, c
+   of the end cell, a = sqrt(face area / pi)). H is two complex poles; it is integrated exactly over each solver step with
+   u taken linear across the step (first-order hold), its new value implicit and the whole solved by Newton on u (3
+   steps; the derivative by a difference). For small waves this gives Silva's R(ka) (tests/endrad_ui.js); everything
+   nonlinear stays openState's: outflow into the (now radiating) near field, inflow from still air, choking, the
+   supersonic exit. Mass and energy leave by the end state's own fluxes, as before. Its filter's state lives on the pipe
+   (P.radL, P.radR). Without opt.endRad nothing here runs and the end is the one before, to the last digit. */
+const ENDRAD={unflanged:[0.167,1.393,0.457],flanged:[0.182,1.825,0.649]};
+function endRadOf(kind){ const c=ENDRAD[kind===true?'unflanged':kind]; if(!c) return null; const [n1,d1,d2]=c, b=d1+n1;
+  // poles of d2 s^2 + b s + 2 (complex for both sets) and the residue of H at the upper one
+  const re=-b/(2*d2), im=Math.sqrt(Math.max(0,8*d2-b*b))/(2*d2), nr=2+2*n1*re, ni=2*n1*im, dr=0, di=d2*2*im;   // r = (2 + 2 n1 p) / (d2 (p - conj p))
+  return {n1,d1,d2,pr:re,pi:im,rr:(nr*dr+ni*di)/(dr*dr+di*di),ri:(ni*dr-nr*di)/(dr*dr+di*di)}; }
+function openEnd(side,pa,Ta,xa,rad){
+  if(rad) return radEnd(side,pa,Ta,xa,rad);
   return P=>{
     const i=side>0?P.n-1:0, j=side>0?P.n:0;
     const G=P.G, g=openState(P.r[i],P.u[i],P.p[i],P.x[i],side,typeof pa==='function'?pa():pa,Ta,xa,P.g[i],G?gasR(G,xa):RG);
@@ -10158,6 +10221,35 @@ function openEnd(side,pa,Ta,xa){
     // energy: the end state's h + u^2/2; with the engine's gas, gas coming in carries the still outside air's own enthalpy
     // h(Ta, xa) exactly (adiabatic, no entrance loss: what the closed form above gives with one gamma, kept exact when the
     // cell's frozen gamma is not the outside air's)
+    const h0=G?(side*g.u<0?gasH(G,Ta,xa):gasH(G,g.p/(g.r*gasR(G,g.x)),g.x)+0.5*g.u*g.u):GAM/G1*g.p/g.r+0.5*g.u*g.u;
+    P.f1[j]=m; P.f2[j]=m*g.u+g.p*af; P.f3[j]=m*h0; P.f4[j]=m*g.x;
+  };
+}
+// the radiating open end (see ENDRAD above): kind 'unflanged' (true) or 'flanged'
+function radEnd(side,pa,Ta,xa,kind){
+  const K=endRadOf(kind); if(!K) throw new Error('opt.endRad: unflanged or flanged');
+  return P=>{
+    const i=side>0?P.n-1:0, j=side>0?P.n:0, G=P.G, key=side>0?'radR':'radL';
+    const S=P[key]||(P[key]={wr:0,wi:0,u0:null,dp:0});
+    const r=P.r[i], u=P.u[i], p=P.p[i], x=P.x[i], gm=P.g[i], Ra=G?gasR(G,xa):RG, pa0=typeof pa==='function'?pa():pa;
+    const af=P.Af[j], c=Math.sqrt(gm*p/r), rc=r*c, tau=Math.sqrt(af/Math.PI)/c, dt=P.dtS>0?P.dtS:0;
+    // exact step of w' = (p/tau) w + (r/tau) u over dt, u linear from u0 to u1: w1 = E w0 + B1 u0 + B2 (u1 - u0)
+    const zr=K.pr*dt/tau, zi=K.pi*dt/tau, ex=Math.exp(zr), Er=ex*Math.cos(zi), Ei=ex*Math.sin(zi);
+    let Ar, Ai, Br, Bi;                 // A = (E - 1) / z, B = (E - 1 - z) / z^2 (series for a small step)
+    const zz=zr*zr+zi*zi;
+    if(zz<1e-6){ Ar=1+zr/2; Ai=zi/2; Br=0.5+zr/6; Bi=zi/6; }
+    else { const nr=Er-1, ni=Ei; Ar=(nr*zr+ni*zi)/zz; Ai=(ni*zr-nr*zi)/zz; const mr=nr-zr, mi=ni-zi, z2r=zr*zr-zi*zi, z2i=2*zr*zi, z4=z2r*z2r+z2i*z2i; Br=(mr*z2r+mi*z2i)/z4; Bi=(mi*z2r-mr*z2i)/z4; }
+    // B1 = r (E - 1) / p = r A dt / tau;  B2 = r B dt / tau  (dt / tau = z / p)
+    const sc=dt/tau, B1r=sc*(K.rr*Ar-K.ri*Ai), B1i=sc*(K.rr*Ai+K.ri*Ar), B2r=sc*(K.rr*Br-K.ri*Bi), B2i=sc*(K.rr*Bi+K.ri*Br);
+    const un0=side*u, u0=S.u0==null?un0:S.u0;
+    const wr=Er*S.wr-Ei*S.wi+(B1r-B2r)*u0, wi=Er*S.wi+Ei*S.wr+(B1i-B2i)*u0, ye=2*wr, gg=2*B2r;
+    // the face's outward speed u1 with the face pressure pa + rho c ((1 - g) u1 - ye): Newton on F(u1) = u1 - openState(...).u
+    const face=v=>{ const q=openState(r,u,p,x,side,pa0+rc*((1-gg)*v-ye),Ta,xa,gm,Ra); return side*q.u; };
+    let v=u0;
+    for(let it=0;it<3;it++){ const f0=v-face(v), h=1e-4*c+1e-9, f1=v+h-face(v+h), d=(f1-f0)/h; if(!(Math.abs(d)>1e-6)) break; const nv=v-f0/d; if(!Number.isFinite(nv)) break; if(Math.abs(nv-v)<1e-9*c){ v=nv; break; } v=nv; }
+    const dp=rc*((1-gg)*v-ye), g=openState(r,u,p,x,side,pa0+dp,Ta,xa,gm,Ra), u1=side*g.u;
+    S.wr=wr+B2r*u1; S.wi=wi+B2i*u1; S.u0=u1; S.dp=dp;
+    const m=g.r*g.u*af;
     const h0=G?(side*g.u<0?gasH(G,Ta,xa):gasH(G,g.p/(g.r*gasR(G,g.x)),g.x)+0.5*g.u*g.u):GAM/G1*g.p/g.r+0.5*g.u*g.u;
     P.f1[j]=m; P.f2[j]=m*g.u+g.p*af; P.f3[j]=m*h0; P.f4[j]=m*g.x;
   };
@@ -10303,6 +10395,9 @@ function jsOnly(spec){
   if(spec&&spec.e&&spec.e.dead&&spec.e.dead.length) w.push('e.dead');
   if(spec&&spec.e&&spec.e.cyc) w.push('e.cyc');   // (2026-11-22) the sound's cycle-by-cycle combustion
   if(spec&&spec.intake&&spec.intake.idleMan) w.push('intake.idleMan');   // (2026-11-22) the sound's idle intake manifold
+  if(o.endRad) w.push('opt.endRad');
+  if(o.limiter&&o.limiter!=='minmod') w.push('opt.limiter');
+  if(o.wallLoss) w.push('opt.wallLoss');   // (2026-11-23) the acoustic boundary layer's loss   // (2026-11-23) the MUSCL slope limiter   // (2026-11-23) the radiating open end (radEnd)
   return w;
 }
 /* (2026-11-22, docs/SOUND_IDLE_PHYSICS_2026-11-22.md; the sound's idle runs only, JavaScript only) intake.idleMan:
@@ -10465,7 +10560,10 @@ function makeEngine(e,intake,exhaust,opt){
   return {e,Ap,Vd,Vc,vol,dvol,evo,evdur,ivo,ivdur,ivc,ign,phases,gas,gasIn,collector:phases.length>1||o.collector?o.collector:null,
     collectors:o.collectors&&o.collectors.length?o.collectors:null,crossover:o.crossover||null,merge:o.merge||null,
     CdAin:th=>area(th,ivo,ivdur,e.liftIn,e.dIn,e.nIn,tIn),CdAex:th=>area(th,evo,evdur,e.liftEx,e.dEx,e.nEx,tEx),intake,exhaust,plenum:intake&&intake.idleMan?null:plenumOf(intake),im:imOf(intake,phases.length),
-    src:sourceOf(intake),pOut:exhaust&&exhaust.pOut>0?+exhaust.pOut:null,turbine:turbineOf(exhaust),port:portLaw(e),portIn:portInLaw(e)};
+    src:sourceOf(intake),pOut:exhaust&&exhaust.pOut>0?+exhaust.pOut:null,turbine:turbineOf(exhaust),port:portLaw(e),portIn:portInLaw(e),
+    wallLoss:!!o.wallLoss,   // (2026-11-23) the Stokes layers' loss (wallLossStep)
+    limiter:o.limiter&&o.limiter!=='minmod'?(LIMITERS[o.limiter]?o.limiter:(()=>{ throw new Error('opt.limiter: minmod, vanleer or mc'); })()):null,
+    endRad:o.endRad?(endRadOf(o.endRad)?(o.endRad===true?'unflanged':o.endRad):(()=>{ throw new Error('opt.endRad: unflanged or flanged'); })()):null};   // (2026-11-23) radiating open ends
 }
 /* ---------- intake plenum, throttle and air filter (2026-11-12, part 3) ----------
    intake.plenum (the OpenWAM writer's form, which this model now also runs): {V_m3, inlet: [segs] from the air filter to
@@ -10887,6 +10985,7 @@ const localTh=(th,ph)=>((th-ph)%720+720)%720;
 /* Simulate engine cycles at one speed, starting and ending where cylinder 1's intake valve closes.
    opts: {rpm, cycles, dx, state (to warm-start from the previous speed)}. Results average the cylinders on the collector. */
 function runSpeed(eng,opts){
+  const RAD=eng.endRad||null;   // (2026-11-23) opt.endRad: every open end radiates (radEnd); else pressure-release, as before
   const e=eng.e, w=opts.rpm*6, dx=opts.dx||0.01, N=eng.phases.length, G=eng.gas||null, GI=eng.gasIn||null, VAP=!!(G&&G.vap);
   const st=opts.state||freshState(eng,dx), {ins,prims,coll,nets,chambers,cyls}=st, cEnd=st.ctail||coll;
   // the intake mouth's pressure (opts.pIn, behind a part-open throttle; else the atmosphere). Run on from a state left at
@@ -10901,39 +11000,45 @@ function runSpeed(eng,opts){
   if(IM) IM.g.forEach((g,i)=>{ g.CdA=eng.im.vols[i].CdA*(opts.imK>0?opts.imK:1); });
   const TB=st.turb||null, TS=eng.turbine;
   const all=[].concat(...ins,...prims,coll||[],...(st.xl||[]).map(L=>L),...(nets||[]).map(n=>[].concat(...n.lines)),PL?PL.inlet:[],TB?TB.down:[]);
-  all.forEach(P=>{ P.left=NOOP; P.right=NOOP; });
+  const SLOPE=eng.limiter?LIMITERS[eng.limiter]:null;   // (2026-11-23) opt.limiter; else minmod
+  all.forEach(P=>{ P.left=NOOP; P.right=NOOP; P.slope=SLOPE; P.wallLoss=!!eng.wallLoss; });
   (st.walls||[]).forEach(w=>{ if(w.side>0) w.P.right=wallEnd(+1); else w.P.left=wallEnd(-1); });   // dead-end stubs (a reverse-flow can's chamber)
   const vIn=[], vEx=[], exFlow=[], vInC=[];   // vInC: the intake valve's flow as the cylinder sees it (portFuel; else vIn)
   for(let k=0;k<N;k++){
     vIn.push({m:0,h:GI?gasH(GI,TATM,1):CP*TATM,x:1,uj:0}); vInC.push(vIn[k]); vEx.push({m:0,h:G?gasH(G,700,0):CP*700,x:0,uj:0}); exFlow.push({m:0,h:0,x:0,uj:0});
     const ip=ins[k][ins[k].length-1], ep=prims[k][0];
-    ins[k][0].left=openEnd(-1,mouthP,TaM,1);   // opts.pIn: the manifold pressure behind a part-open throttle (Pa)
+    ins[k][0].left=openEnd(-1,mouthP,TaM,1,RAD);   // opts.pIn: the manifold pressure behind a part-open throttle (Pa)
     ip.right=fedEnd(+1,()=>vIn[k]);
     ep.left=fedEnd(-1,()=>{ const f=exFlow[k], v=vEx[k]; f.m=-v.m; f.h=v.h; f.x=v.x; f.uj=v.uj; return f; });
     if(PL) ins[k][0].left=plenEnd(-1,PL);         // the runner's mouth on the plenum
     if(IM) ins[k][0].left=plenEnd(-1,IM.g[IM.of[k]]);   // (the sound's idle) the runner's mouth on its idle manifold volume
   }
   // the plenum's inlet (filter and throttle steps inside it): open to the air at its mouth, open on the plenum at its end
-  if(PL){ PL.inlet[0].left=openEnd(-1,mouthP,TaM,1); PL.inlet[PL.inlet.length-1].right=plenEnd(+1,PL); }
+  if(PL){ PL.inlet[0].left=openEnd(-1,mouthP,TaM,1,RAD); PL.inlet[PL.inlet.length-1].right=plenEnd(+1,PL); }
   const pTail=eng.pOut>0?eng.pOut:PATM;   // exhaust.pOut: the pressure the open tail ends discharge into
   if(nets){
     const on=new Set();
-    nets.forEach(n=>{ n.cyls.forEach(c=>on.add(c)); if(n.main) n.main[n.main.length-1].right=openEnd(+1,pTail,TATM,1); });
-    prims.forEach((ch,k)=>{ if(!on.has(k)) ch[ch.length-1].right=openEnd(+1,pTail,TATM,1); });
+    nets.forEach(n=>{ n.cyls.forEach(c=>on.add(c)); if(n.main) n.main[n.main.length-1].right=openEnd(+1,pTail,TATM,1,RAD); });
+    prims.forEach((ch,k)=>{ if(!on.has(k)) ch[ch.length-1].right=openEnd(+1,pTail,TATM,1,RAD); });
   } else if(coll){
     st.jn.ends=prims.map(ch=>({P:ch[ch.length-1],side:+1})).concat([{P:coll[0],side:-1}]);
-    cEnd[cEnd.length-1].right=openEnd(+1,pTail,TATM,1);
-  } else prims.forEach(ch=>{ ch[ch.length-1].right=openEnd(+1,pTail,TATM,1); });
+    cEnd[cEnd.length-1].right=openEnd(+1,pTail,TATM,1,RAD);
+  } else prims.forEach(ch=>{ ch[ch.length-1].right=openEnd(+1,pTail,TATM,1,RAD); });
   // opts.record: the open ends' last cell over the last opts.recordCycles cycles (2 unless set) (crank angle of the firing frame; mass flow out, gas
   // speed, temperature, density), what OpenWAM's outlet columns hold, for the sound reading without a file
   let outs=nets?nets.filter(n=>n.main).map(n=>n.main[n.main.length-1]).concat(prims.filter((ch,k)=>!nets.some(n=>n.cyls.indexOf(k)>=0)).map(ch=>ch[ch.length-1])):coll?[cEnd[cEnd.length-1]]:prims.map(ch=>ch[ch.length-1]);
   // the turbine (exhaust.turbine): every open tail end above becomes one of its entries, and the downpipe's end the tail
   const ents=TB?outs:null;
   if(TB){ ents.forEach(P=>{ P.right=NOOP; }); const D=TB.down;
-    D[0].left=fedEnd(-1,()=>TB.fd); D[D.length-1].right=openEnd(+1,TS.pOut,TATM,1); outs=[D[D.length-1]];
+    D[0].left=fedEnd(-1,()=>TB.fd); D[D.length-1].right=openEnd(+1,TS.pOut,TATM,1,RAD); outs=[D[D.length-1]];
     if(!TB.acc||TB.acc.nE!==ents.length) TB.acc=turbAcc(ents.length); }
   const AC=TB?TB.acc:eng.src?(st.acc=st.acc||turbAcc(0)):null;   // per-cycle sums (the boosted intake's air; the turbine's)
   const nCyc=opts.cycles||6, recN=Math.min(nCyc,Math.max(2,opts.recordCycles||2)), rec=opts.record?{angle:[],time:[],outs:outs.map(()=>({mdot:[],u:[],T:[],rho:[]}))}:null; let tRec=0;
+  // (2026-11-23, the sound's rasp indicator) with opts.record, each exhaust pipe's first cell (not a primary's first pipe:
+  // its first cell is the valve's jet, where the front is made, not a wave travelling down a pipe): the steepest pressure rise
+  // (dp/dt, Pa/s) over the recorded cycles, its mean pressure and sound speed, the pipe's length and bores; read only
+  const exP=rec?[].concat(...prims.map(ch=>ch.slice(1)),coll||[],...(st.xl||[]),...(nets||[]).map(n=>[].concat(...n.lines)),TB?TB.down:[]):null;
+  if(rec){ rec.steep=exP.map(P=>({L:P.n*P.dx,d0:P.D[0],d1:P.D[P.n-1],dpdt:0,p:0,c:0,t:0})); rec._p0=exP.map(P=>P.p[0]); }
   const rhoRef=PATM/((G?G.Rair:RG)*TATM), out=[];   // VE: trapped air against dry air at 298.15 K and 1 atm
   // opts.trace (2026-11-15, the knock estimate): cylinder 1's state at the start of every step of the last two cycles,
   // flat [crank angle in its frame, p, T, x, ...]; read only, it changes no arithmetic
@@ -11086,7 +11191,8 @@ function runSpeed(eng,opts){
         for(const Pt of outs) AC.bm[b]+=Pt.f1[Pt.n]*dt;   // the tail's flow (the downpipe's end; else every open tail end)
         if(PL) AC.mAir+=PL.inlet[0].f1[0]*dt; else for(let k=0;k<N;k++) AC.mAir+=ins[k][0].f1[0]*dt; }
       if(rec&&c>=nCyc-recN){ rec.angle.push((st.th-th0)%720); rec.time.push(tRec); tRec+=dt;
-        outs.forEach((P,j)=>{ prim(P); const i=P.n-1, R=rec.outs[j], md=P.f1[P.n]; R.mdot.push(md); R.u.push(P.u[i]); R.T.push(P.p[i]/(P.Rm[i]*P.r[i])); R.rho.push(P.r[i]); }); }   // the open end's face flux (kg/s, out positive), as its boundary set it this step
+        outs.forEach((P,j)=>{ prim(P); const i=P.n-1, R=rec.outs[j], md=P.f1[P.n]; R.mdot.push(md); R.u.push(P.u[i]); R.T.push(P.p[i]/(P.Rm[i]*P.r[i])); R.rho.push(P.r[i]); });
+        exP.forEach((P,j)=>{ const S=rec.steep[j], p0=P.p[0], d=(p0-rec._p0[j])/dt; if(S.t>0&&d>S.dpdt) S.dpdt=d; S.p+=p0*dt; S.c+=Math.sqrt(P.g[0]*p0/P.r[0])*dt; S.t+=dt; rec._p0[j]=p0; }); }   // (the cells' p is the step's start: stepPipe's prim)   // the open end's face flux (kg/s, out positive), as its boundary set it this step
       st.th+=dth;
     }
     // average the cylinders' last finished cycles
@@ -11096,6 +11202,7 @@ function runSpeed(eng,opts){
         perCyl:d.map(x=>e.cyc?Object.assign({},x):({ve:x.ve,imep:x.imep}))}); }
     if(AC){ if(d.length) out[out.length-1].turb=turbSum(AC,G); accZero(AC); }
   }
+  if(rec&&rec.steep){ rec.steep.forEach(S=>{ if(S.t>0){ S.p/=S.t; S.c/=S.t; } delete S.t; }); delete rec._p0; }
   if(!out.length) out.push({ve:NaN,imep:NaN,gimep:NaN,pmax:NaN,resid:NaN,pEvo:NaN,tEx:NaN,overlapPort:NaN,perCyl:[]});
   return Object.assign({rpm:opts.rpm,history:out,state:st,rec},out[out.length-1],TR?{trace:TR}:null);
 }
@@ -11114,7 +11221,7 @@ function sweep(eng,rpms,opts,onStep){
   });
   return res;
 }
-return {cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
+return {ENDRAD,endRadOf,radEnd,openState,LIMITERS,WL,WL_FIT,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
   tfmep,friction:{name:'Heywood (1988) total motored fmep of SI engines, 0.97 + 0.15 (N/1000) + 0.05 (N/1000)^2 bar, taken off the gross indicated work',basis:'gross'},
   port:{PORT_NU,portLaw,portH,muAir,kAir,PORT_IN_NU,PORT_IN_TW,portInLaw},
   gas:{RU,TREF,SPEC,AFR_ST,K_WGS,LHV_F,ETA_C,HFORM,HF_FUEL,F_GAS,LV_GAS,LV_ETH,LV_METH,AIR_M,fuelOf,heatRelease,burnedMoles,gasPoly,makeGas,at:(G,T,x)=>{ gasAt(G,T,x); return {cp:GV.cp,h:GV.h,R:GV.R,e:GV.h-GV.R*T,gamma:GV.cp/(GV.cp-GV.R)}; },
@@ -13583,6 +13690,11 @@ function wsndSpec(q,parts){
   if(!whole&&q.cyl>nIn) notes.push('This is one collector’s exit, '+nIn+' of the '+q.cyl+' cylinders (the 4-Stroke tab models one). The Headers tab with unequal lengths runs every cylinder and every exit.');
   if(mgWhat){ for(let i=0;i<notes.length;i++) notes[i]=notes[i].replace(', both exits heard',', both banks into the Y'); }
   const extWhat=mgWhat&&W.cone&&W.cone.L>0&&W.merge&&W.merge.pos>=W.cone.L?ext.what.replace(/^(megaphone|reducer) [^,]*, /,''):ext.what;
+  // (2026-11-23, docs/SOUND_ROUND5_2026-11-23.md) every open end of the sound's runs radiates (radEnd: Levine-Schwinger's
+  // reflection and end correction, Silva et al.'s causal fit) unless the Sound tab's "Pipe ends" is set to the ideal end
+  // with the acoustic boundary layer's loss at the walls (wallLossStep) and the less dissipative monotonised central slope
+  // limiter (LIMITERS): the three together are the round-5 pipe acoustics; 'ideal' keeps the model before it
+  if((SND_Q.end||'rad')==='rad') spec.opt=Object.assign({},spec.opt||{},{endRad:'unflanged',wallLoss:true,limiter:'mc'});
   return {spec,notes,whole,nIn,what:(mgWhat?mgWhat+'; then ':'')+extWhat+(xoWhat?', '+xoWhat:''),pack:ext.pack,xo:!!xoWhat,merge:!!mgWhat,shell:ext.shell||null,flow:ext.flow||[]};
 }
 // (round 3) a list of segments cut at x m from its start: [before, after], a cone split where it is cut; null past the end
@@ -13663,6 +13775,22 @@ function wsndAutoSys(q){
   out.change.unshift(['the pipe and its length','mufflers']);
   return out;
 }
+/* (2026-11-23, docs/SOUND_ROUND5_2026-11-23.md 4) the rasp indicator: a compression steepens into a weak shock after
+   x_s = 2 gamma p0 c0 / ((gamma + 1) dp/dt)  (Rienstra and Hirschberg, An Introduction to Acoustics, 2006, 4.2.4,
+   eqs. 4.25-4.26), here with each exhaust pipe's own steepest rise at its first cell over the recorded cycles (runSpeed's
+   rec.steep), its mean pressure and sound speed; gamma 1.35. Only straight pipes of one bore (within 5 %) and at least
+   0.3 m long are judged. "Likely" where x_s is shorter than the pipe: the published origin of the metallic rasp of car
+   exhausts under throttle (Ayadi et al., J. Sound Vib. 2001: the intermediate pipe; Jones 1978: a weak shock by 1.12 m
+   in a 1.3 m pipe). Nothing is synthesised for it: the 20 mm grid smears a front over two or three cells and the play
+   stops near 2.3-3 kHz, so the sound has the steepening's low part only. */
+function sndRasp(runs){ const g=1.35, out=[];
+  (runs||[]).forEach(w=>{ (w.steep||[]).forEach(S=>{ if(!(S.L>=0.3&&S.dpdt>0&&S.p>0&&S.c>0&&Math.abs(S.d1/S.d0-1)<0.05)) return;
+    const xs=2*g*S.p*S.c/((g+1)*S.dpdt); out.push({rpm:w.rpm,mode:w.mode||null,L:S.L,d:S.d0,xs,r:xs/S.L}); }); });
+  if(!out.length) return null; out.sort((a,b)=>a.r-b.r); return {worst:out[0],likely:out.filter(o=>o.r<1)}; }
+function sndRaspHtml(runs){ const R=sndRasp(runs); if(!R) return '';
+  const w=R.worst, m=x=>x.mode==='wot'?' full throttle':x.mode==='part'?' part throttle':x.mode==='motor'?' fuel cut':' no load', at=x=>x.rpm.toLocaleString('en-US')+' RPM'+m(x), pipe=x=>clen(x.L*1000)+' × '+cdim(x.d*1000)+' pipe';
+  return '<p class="cap" id="wsnd-rasp"><b>Rasp (wave steepening):</b> '+(R.likely.length?'likely: at '+at(w)+' the pulse entering the '+pipe(w)+' sharpens into a weak shock after about '+clen(w.xs*1000)+(R.likely.length>1?' ('+R.likely.length+' pipe and speed cases in this set)':'')+'.':'unlikely in this set: the nearest is the '+pipe(w)+' at '+at(w)+', where a pulse would need '+clen(w.xs*1000)+' to sharpen.')+
+    ' From the model’s own steepest pressure rise at each pipe’s start, x = 2γ p c / ((γ + 1) dp/dt) (Rienstra and Hirschberg 2006); a sharpened front is the published source of the metallic rasp under throttle. It is a warning only: the rasp itself is not played (the grid smears the front, and nothing above the stated limit is made up).</p>'; }
 // what is played, in one sentence: "Playing: ..." from a set's description
 function wsndPlayingHtml(s,A){
   if(!s) return '';
@@ -13672,6 +13800,7 @@ function wsndPlayingHtml(s,A){
   h+='</p>';
   const ES=engCurrent(), ni=(A&&!open?A.notIn:[]).concat(s.notIn||[],(WSND.notes||[]).filter(t=>/left out|: no muffler|not in this model|are not in/.test(t)).map(t=>t.replace(/\.$/,''))).map(t=>ES&&ENG.on!=='off'&&/^the engine’s own mechanical, combustion and intake noise/.test(t)?'the engine’s own mechanical, combustion and intake noise from the model (only the exhaust is modelled; with “Hear my exhaust” it is played as the layer learned from '+ES.name+', see below)':t);
   if(ni.length) h+='<p class="cap" id="wsnd-notin"><b>Not in the sound:</b> '+esc([...new Set(ni)].join('; '))+'.</p>';
+  h+=sndRaspHtml(s.runs);   // (2026-11-23) the rasp indicator
   if(open) h+='<div class="note warn" id="wsnd-openwarn">This is open headers with no exhaust system; it will sound like a race engine on open pipes.'+
     (A&&A.W?' <button type="button" class="btn" data-wsnd="listen">Hear it with your exhaust system</button>':' <button type="button" class="btn" data-goto="mufflers">Set the pipe and muffler on the Mufflers tab</button>')+'</div>';
   return h;
@@ -13834,7 +13963,7 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
 const SND_SEQ={settle:60,tdC:2,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},sparkLoop:true,ignMax:7,pmS:50}};
-const SND_Q={on:'auto',n:20,seed:777,man:'auto',cache:new Map(),last:null};
+const SND_Q={on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
 // one sequence run (also in the sound's worker): from the converged idle state o.state (at o.pIn and o.rpm, its VE o.ve and
 // burned-gas share o.resid), o.n cycles (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the
 // raw tip recording on the global crank angle, the cylinders' records, the speed, manifold and burned-gas budget of every
@@ -13966,7 +14095,7 @@ function sndSeqBuild(Q,q,S,w){
   const vd1=(w.vd||5e-3)/(S.nIn||1), E=wsndEntry({rec:fake,rpm:w.rpm,ve:w.ve,imep:Q.sens.imep0,Vd:vd1,pIn:Q.p0,mode:w.mode||null},q,S,S.label);
   const Av=wsndAvg(fake,0), pk=sndPackAt(S.pack,Av.outs[0]);
   // the exits joined at the listener (as wsndEntry: the second exit's distance and delay)
-  const Mc=WAM_MIC, r1=Mc.r, r2=Mc.layout==='side'?Math.hypot(Mc.r,0)+Mc.sep:Mc.r, outs=raw.outs.map(o=>grid(o.mdot,NF)), y=Float64Array.from(outs[0]);
+  const Mc=WAM_MIC, r1=Mc.r, r2=Mc.layout==='side'?Math.hypot(Mc.r,0)+Mc.sep:Mc.r, outs=raw.outs.map(o=>grid(sndSrcOf(o),NF)), y=Float64Array.from(outs[0]);
   outs.slice(1).forEach(o=>{ const sh=(r2-r1)/343*6*w.rpm/720*NF, g=r1/r2, Nn=y.length; for(let i=0;i<Nn;i++){ const x=Math.min(Nn-1,Math.max(0,i-sh)), k=Math.floor(x), u=x-k; y[i]+=g*(o[k]*(1-u)+o[Math.min(Nn-1,k+1)]*u); } });
   const U=grid(raw.outs[0].u,360), T=grid(raw.outs[0].T,360);
   // each grid cycle's speed: the simulated cycle (the solver's call) holding its middle
@@ -14048,6 +14177,22 @@ function wsndWorkerSrc(){
 // The solver's open end varies from cycle to cycle (10-20 % RMS between cycles, at either grid size, without settling
 // further), so the run's periodic part is the average of its recorded cycles, each resampled to 720 points, and the
 // spread between them is kept as its cycle-to-cycle variation.
+/* (2026-11-23, docs/SOUND_ROUND5_2026-11-23.md 2) the monopole's source. Since round one the sound has been the tip's
+   d(mdot)/dt / (4 pi r) with mdot the face's MASS flow of the hot gas. Jones and Brown (NASA TM-84061, 1981, eq. 26,
+   checked 2026-11-23: "p, c = atmospheric conditions") radiate rho0 A du/dt, the ATMOSPHERIC density times the outlet's
+   VOLUME flow: the air outside is what is pushed. The two differ by rho_tip / rho0 (a level: 3-9 dB at 400-800 K tip gas)
+   and by the tip gas's own density swing (hot and cool slugs of gas leaving at the flow's pace, not a sound wave in the
+   pipe). SND_L.src 'volume': rho0 u A (below; rho0 the atmosphere at 298.15 K); 'mass': as before. */
+const SND_RHO0=101325/(287.05*298.15);
+// The outlet's volume flow is taken as the end cell's gas speed u times the outlet area: mdot / rho_cell, the face's mass
+// flux over the cell's density, was tried first and adds a spurious 3-8 dB above 500 Hz at idle (a hot or cold slug's
+// edge passing the end cell jumps rho there while the face's flux follows a step later: the RS 660 and Outback idles), where
+// u is continuous across such an edge. The area is the record's own, sum(mdot) / sum(rho u) (the end cell is 10 mm from
+// the face on the 20 mm grid: a phase of 0.02 rad at 1 kHz); with no net outflow (sum(rho u) about 0) mdot / rho.
+function sndSrcOf(o){ if((SND_L.src||'mass')!=='volume'||!o.rho||!o.rho.length||!o.u||!o.u.length) return o.mdot; const n=o.mdot.length, y=new Array(n);
+  let sm=0, su=0, sa=0; for(let i=0;i<n;i++){ sm+=o.mdot[i]; su+=o.rho[i]*o.u[i]; sa+=Math.abs(o.mdot[i]); }
+  const A=Math.abs(su)>1e-3*sa&&sm/su>0?sm/su:0;
+  for(let i=0;i<n;i++) y[i]=A>0?SND_RHO0*A*o.u[i]:SND_RHO0*o.mdot[i]/o.rho[i]; return y; }
 function wsndAvg(R,NF){
   const a=R.angle, st=[0]; for(let i=1;i<a.length;i++) if(a[i]<a[i-1]-180) st.push(i);
   const cyc=st.map((s0,k)=>[s0,k+1<st.length?st[k+1]:a.length]).filter(([s0,e])=>e-s0>=36&&a[e-1]-a[s0]>=600), N=720;
@@ -14060,8 +14205,8 @@ function wsndAvg(R,NF){
   // (about 1,100 to 6,000 a cycle at 4,000 to 750 RPM on the 20 mm grid), so the 720-point cycle's 359th harmonic no longer
   // sets the highest frequency played; the tables keep the 720-point averages above
   let fine=null; if(NF>720&&cyc.length){ const rsN=([s0,e],y)=>{ const o=new Float64Array(NF); let j=s0; for(let i=0;i<NF;i++){ const th=i*720/NF; while(j<e-2&&a[j+1]<=th) j++; const d=a[j+1]-a[j]; o[i]=d>0?y[j]+(th-a[j])/d*(y[j+1]-y[j]):y[j]; } return o; };
-    fine=R.outs.map(o=>{ const v=new Float64Array(NF); cyc.forEach(c=>{ const r=rsN(c,o.mdot); for(let i=0;i<NF;i++) v[i]+=r[i]/cyc.length; }); return v; }); }
-  return {n:cyc.length,spread,fine,outs:R.outs.map(o=>({angle:ang,mdot:twice(avg(o.mdot)),u:twice(avg(o.u)),T:twice(avg(o.T)),rho:twice(avg(o.rho))}))};
+    fine=R.outs.map(o=>{ const v=new Float64Array(NF), y=sndSrcOf(o); cyc.forEach(c=>{ const r=rsN(c,y); for(let i=0;i<NF;i++) v[i]+=r[i]/cyc.length; }); return v; }); }
+  return {n:cyc.length,spread,fine,outs:R.outs.map(o=>{ const y=sndSrcOf(o), v={angle:ang,mdot:twice(avg(o.mdot)),u:twice(avg(o.u)),T:twice(avg(o.T)),rho:twice(avg(o.rho))}; if(y!==o.mdot) v.src=twice(avg(y)); return v; })};
 }
 // one run's entry, the shape wamReadIns makes from an INS.DAT
 // the packing's extra loss on one averaged cycle of outflow (720 points, twice over): each harmonic m of the 720-degree
@@ -14099,7 +14244,7 @@ function sndPackAt(pk,o){ if(!pk||!pk.r3||!o||!o.T||!o.T.length) return pk;
   const mu=t=>Math.pow(t,1.5)/(t+110.4), M=Math.min(0.3,Math.max(0,md/(rho*A*c)));
   return Object.assign({},pk,{tC:+(T-273.15).toFixed(1),M:+M.toFixed(4),Rk:+(mu(T)/mu(293.15)).toFixed(4)}); }
 function wsndEntry(m,q,sp,label){
-  const A=wsndAvg(m.rec,SND_NF), pk=sndPackAt(sp.pack,A.outs[0]), outs=pk?A.outs.map(o=>wsndPackFilter(o,pk,m.rpm)):A.outs;
+  const A=wsndAvg(m.rec,SND_NF), pk=sndPackAt(sp.pack,A.outs[0]), O=A.outs.map(o=>o.src?Object.assign({},o,{mdot:o.src}):o), outs=pk?O.map(o=>wsndPackFilter(o,pk,m.rpm)):O;   // (2026-11-23) o.src: the volume source (sndSrcOf)
   const M=WAM_MIC, r1=M.r, r2=M.layout==='side'?Math.hypot(M.r,0)+M.sep:M.r;
   const more=outs.slice(1).map(o=>({mdot:o.mdot,g:r1/r2,dDeg:(r2-r1)/343*6*m.rpm}));
   let cycF=null; if(A.fine){ const NF=SND_NF, fo=pk?A.fine.map(y=>sndPackN(y,pk,m.rpm)):A.fine; cycF=Float64Array.from(fo[0]);
@@ -14107,7 +14252,7 @@ function wsndEntry(m,q,sp,label){
   const base=outs[0], o24=wamInsOrders(base,24,more,m.rpm);
   return Object.assign({name:(label||'Wave model')+' '+m.rpm+(m.mode==='motor'?' fuel cut':m.mode==='wot'?' full throttle':m.mode==='part'?' part throttle':m.pIn>0?' no load':''),rpm:m.rpm,exits:outs.length,src:'wave',pMap:m.pIn>0?m.pIn:null,tq:m.imep*m.Vd/(4*Math.PI)*(sp.nIn||1),vd:m.Vd*(sp.nIn||1)},wamInsOrders(base,12,more,m.rpm),
     {db24:o24.db,spl24:o24.spl1,per:A.spread,spread:A.spread,nAvg:A.n,kf:Math.max(1,Math.round((sp.whole?q.cyl:sp.nIn)/2)),phases:sp.spec&&sp.spec.opt&&sp.spec.opt.phases?sp.spec.opt.phases.slice():null,
-     cycF,shell:sp.shell||null,mode:m.mode||null,ve:m.ve,flow:sp.flow&&sp.flow.length?sp.flow:null,packAt:pk&&pk.r3?{tC:pk.tC,M:pk.M,Rk:pk.Rk}:null});
+     cycF,shell:sp.shell||null,mode:m.mode||null,ve:m.ve,flow:sp.flow&&sp.flow.length?sp.flow:null,packAt:pk&&pk.r3?{tC:pk.tC,M:pk.M,Rk:pk.Rk}:null,steep:m.rec&&m.rec.steep?m.rec.steep:null});
 }
 // runs variants [{key,label,parts}] at the speeds; done(sets) with sets [{key,label,what,runs,notes}]
 function wsndJob(variants,done,o){ o=o||{};
@@ -14205,7 +14350,8 @@ function wsndPart(sp){
     '<div class="grid2 u-w640"><label class="f span2"><span class="lab">System to hear</span><span class="inp"><select id="wsnd-sys"><option value="auto"'+(WSND.sysMode==='open'?'':' selected')+'>'+(AS.W?'The exhaust you set up ('+esc(AS.from)+')':'Nothing is set after the headers: open headers')+'</option><option value="open"'+(WSND.sysMode==='open'?' selected':'')+'>Open headers, no system (a race engine on open pipes)</option></select></span></label>'+
       '<label class="f"><span class="lab">Simulate uneven combustion (cycle by cycle)</span><span class="inp"><select id="wsnd-seq"><option value="auto"'+(SND_Q.on==='auto'?' selected':'')+'>On for “Hear my exhaust” at idle, off for A / B</option><option value="on"'+(SND_Q.on==='on'?' selected':'')+'>On for every play that has it</option><option value="off"'+(SND_Q.on==='off'?' selected':'')+'>Off (one averaged cycle, as before)</option></select></span></label>'+
       '<label class="f"><span class="lab">Idle cycles simulated</span><span class="inp"><select id="wsnd-seqn">'+[20,40,80].map(v=>'<option value="'+v+'"'+(SND_Q.n===v?' selected':'')+'>'+v+(v===SND_Q.n?' (about '+wsndSeqMin(q,v)+')':'')+'</option>').join('')+'</select></span></label>'+
-      '<label class="f"><span class="lab">Idle intake (for the uneven-combustion run)</span><span class="inp"><select id="wsnd-seqman">'+[['auto','Automatic: a throttle per cylinder for one or two cylinders, else a shared plenum'],['plenum','A shared plenum behind one throttle (most cars)'],['itb','A throttle body per cylinder (ITBs, most sport bikes)']].map(o=>'<option value="'+o[0]+'"'+((SND_Q.man||'auto')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></span></label></div>'+
+      '<label class="f"><span class="lab">Idle intake (for the uneven-combustion run)</span><span class="inp"><select id="wsnd-seqman">'+[['auto','Automatic: a throttle per cylinder for one or two cylinders, else a shared plenum'],['plenum','A shared plenum behind one throttle (most cars)'],['itb','A throttle body per cylinder (ITBs, most sport bikes)']].map(o=>'<option value="'+o[0]+'"'+((SND_Q.man||'auto')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></span></label>'+
+      '<label class="f"><span class="lab">Pipe acoustics (ends, walls, solver)</span><span class="inp"><select id="wsnd-end">'+[['rad','As real pipes: radiating ends (Levine-Schwinger), wall boundary-layer loss (Kirchhoff), sharper solver'],['ideal','Ideal: lossless walls, fully reflecting ends (the model before 2026-11-23)']].map(o=>'<option value="'+o[0]+'"'+((SND_Q.end||'rad')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></span></label></div>'+
     wsndSeqCapNow()+
     (AS.W&&WSND.sysMode!=='open'?'<div class="actions">'+wsndCmpKinds(q,AS).map(k=>'<button type="button" class="btn" data-wsnd="cmp-'+k[0]+'"'+(WSND.busy?' disabled':'')+'>Compare: '+esc(k[1])+'</button>').join('')+'</div>':'')+
     '<p class="cap">“Hear my exhaust” runs every cylinder with '+(WSND.sysMode!=='open'&&AS.W?'the exhaust from '+esc(AS.from):'open headers')+' at '+lr.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM with no load (a rev in the driveway), which takes a while on a slow computer (the progress shows below), then plays idle, a rev and back to idle. The system is used for the sound only: nothing on the other tabs changes.</p>'+
@@ -14250,6 +14396,7 @@ function wsndPart(sp){
     '<label class="f"><span class="lab">Idle</span><span class="inp"><select id="wsnd-idle"><option value="1"'+(SND_L.idle?' selected':'')+'>Measured idle roughness (10 %, slow hunting)</option><option value="0"'+(SND_L.idle?'':' selected')+'>Round one’s figures (8 %)</option></select></span></label>'+
     '<label class="f"><span class="lab">Blip</span><span class="inp"><select id="wsnd-blip3"><option value="1"'+(SND_L.blip3?' selected':'')+'>Manifold filling, throttle travel and inertia (round three)</option><option value="0"'+(SND_L.blip3?'':' selected')+'>Full torque at once (round two)</option></select></span></label>'+
     '<label class="f"><span class="lab">Idle cycle sequence</span><span class="inp"><select id="wsnd-cyc3"><option value="1"'+(SND_L.cyc3?' selected':'')+'>Measured: alternate cycles correlate (RS 660 idle)</option><option value="0"'+(SND_L.cyc3?'':' selected')+'>Independent cycles (round two)</option></select></span></label>'+
+    '<label class="f"><span class="lab">Sound source at the tip</span><span class="inp"><select id="wsnd-src"><option value="volume"'+(SND_L.src==='volume'?' selected':'')+'>The outside air pushed by the outflow (Jones and Brown 1981; worse against the two recordings, see docs/SOUND_ROUND5)</option><option value="mass"'+(SND_L.src!=='volume'?' selected':'')+'>The gas’s mass flow (the default, as before)</option></select></span></label>'+
     '<label class="f"><span class="lab">Flow noise</span><span class="inp"><select id="wsnd-flow"><option value="1"'+(SND_L.flow?' selected':'')+'>The muffler’s openings (cited duct-constriction law)</option><option value="0"'+(SND_L.flow?'':' selected')+'>Off (round two)</option></select></span></label>'+
     (()=>{ const C=engChoices(), S=engCurrent(); return '<label class="f span2"><span class="lab">Engine and flow noise learned from a recording</span><span class="inp"><select id="wsnd-eng"><option value="auto"'+(ENG.on==='auto'?' selected':'')+'>Automatic: on for “Hear my exhaust”'+(S?'':' (no recording for this engine yet)')+', off for the A / B buttons</option><option value="on"'+(ENG.on==='on'?' selected':'')+'>On for every play</option><option value="off"'+(ENG.on==='off'?' selected':'')+'>Off: the exhaust model only</option></select></span></label>'+
       (C.length?'<label class="f"><span class="lab">Recording set</span><span class="inp"><select id="wsnd-engset">'+C.map(z=>'<option value="'+esc(z.id)+'"'+(S&&z.id===S.id?' selected':'')+'>'+esc(z.name)+'</option>').join('')+'</select></span></label>'+
@@ -14502,7 +14649,9 @@ const SND_L={vary:true,band:true,path:true,earFt:5.25,tipFt:1.0,seed:12345,
   // (round 3) blip3: the blip with the manifold, throttle and inertia (sndBlip3); cyc3: the idle's measured cycle sequence (sndCycZ)
   blip3:true,cyc3:true,
   // (round 3) flow: the flow noise of the muffler's openings (sndFlowPrep)
-  flow:true};   // shell off by default: an upper bound (see SND_SHELL)
+  flow:true,
+  // (2026-11-23) src: the monopole's source, 'mass' (d(mdot)/dt, as before) or 'volume' (rho0 d(Q)/dt, Jones and Brown 1981): sndSrcOf
+  src:'mass'};   // shell off by default: an upper bound (see SND_SHELL)
 function wsndRender(runs,how,P){
   const sr=48000, ok=runs.filter(x=>!x.err&&x.cyc).sort((a,b)=>a.rpm-b.rpm); if(!ok.length) return null;
   const L=Object.assign({},SND_L,P.listen||{}), d=sndListenFt(P,L)*0.3048, dRoad=(P.ft||25)*0.3048, R0=ok.map(w=>sndPrep(w,WSND.dx,{fine:L.fine,shell:L.shell,flow:L.flow})), load=!ok.some(w=>w.pMap>0);
@@ -15007,7 +15156,9 @@ document.addEventListener('change',e=>{ const t=e.target, P=WSND.play;
   if(t.id==='wsnd-seq'){ if(['auto','on','off'].indexOf(t.value)>=0) SND_Q.on=t.value; renderActive(); return; }
   if(t.id==='wsnd-seqn'){ const v=+t.value; if(v===20||v===40||v===80) SND_Q.n=v; renderActive(); return; }
   if(t.id==='wsnd-seqman'){ if(['auto','plenum','itb'].indexOf(t.value)>=0) SND_Q.man=t.value; renderActive(); return; }
+  if(t.id==='wsnd-end'){ if(['rad','ideal'].indexOf(t.value)>=0) SND_Q.end=t.value; renderActive(); return; }
   if(t.id==='wsnd-inertia'){ const v=+t.value; SND_B.J=t.value!==''&&v>0&&v<=5?v:null; renderActive(); return; }
+  if(t.id==='wsnd-src'){ if(['volume','mass'].indexOf(t.value)>=0) SND_L.src=t.value; renderActive(); return; }
   if(t.id==='wsnd-vary'||t.id==='wsnd-band'||t.id==='wsnd-fine'||t.id==='wsnd-idle'||t.id==='wsnd-shell'||t.id==='wsnd-blip3'||t.id==='wsnd-cyc3'||t.id==='wsnd-flow'){ SND_L[t.id.slice(5)]=t.value==='1'; renderActive(); return; }
   if(t.id==='wsnd-path'){ SND_L.path=t.value!=='0'; if(t.value!=='0') SND_L.pos=t.value; renderActive(); return; }
   if(t.id==='wsnd-ground'){ if(SND_GROUND[t.value]) SND_L.ground=t.value; renderActive(); return; }
@@ -15296,7 +15447,10 @@ function engHunt(S,r){ const z=engAt(S,r), st=z.u<0.5?z.a:z.b, h=st.hunt; return
 const engRank=ev=>{ const o=ev.map((v,i)=>[((v-ev[0])%1+1)%1,i]).sort((p,q)=>p[0]-q[0]), r=new Array(ev.length); o.forEach((z,k)=>{ r[z[1]]=k; }); return r; };
 function sndErf(x){ const t=1/(1+0.3275911*Math.abs(x)), y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return x>=0?y:-y; }
 // the bundled sets: statistics only, made by tools/sound/round4/englearn.js from the owner's recordings (no audio in them)
-const ENG_SETS=[{"v":1,"id":"rs660","name":"RS 660 (2026, stock exhaust)","family":"ptwin","cyl":2,"fire":[0,270],"from":"measured on a 2026 Aprilia RS 660, stock exhaust, microphone on the ground about 3 ft (0.9 m) behind and to the side of the outlets","mic":{"ft":3,"axis":"off"},"ahead":0.8,"cal":{"rpm":1468,"src":25.23,"what":"the model of the RS 660’s stock system (an estimate: tools/sound/rs660_stock.js) at its 1,442 RPM no-load idle"},"range":[1468,5363],"st":[{"rpm":1468,"t":[0.5,11.5],"ncyc":132,"ordRel":0,"ratio":-0.6,"r3":[-41.3,-32.3,-19,-21.8,-16.8,-18.7,-13.8,-7.7,-8,-11.2,-14.5,-21.5,-21.2,-17,-17.1,-19.4,-9.7,-15.1,-16.6,-13.4,-16.8,-18.5,-19.1,-21.1,-23.7,-25.1,-30,-38.7,-41.5],"mod":[[2.36,2.17,1.15,0.56,0.58,0.93,1.32,1.54,1.63,1.31,0.77,0.5,0.53,0.98,1.46,1.38,1.02,0.67,0.38,0.29,0.24,0.24,0.56,1.44],[1.92,1.28,0.77,0.49,0.49,0.58,0.96,2.51,2.1,1.3,0.54,0.6,0.41,0.33,0.28,0.28,0.36,0.46,0.47,0.28,0.31,1.26,2.75,3.26],[1.26,1.79,1.29,0.94,1.91,1.2,1.08,1.69,1.28,0.62,0.96,0.75,0.64,0.76,0.61,0.62,0.88,0.9,0.53,0.54,0.46,0.53,1.16,1.59],[1.31,0.89,1.92,1.23,0.8,1.24,1.35,1.31,1.09,0.66,0.47,0.36,0.43,0.86,1.87,0.99,0.6,1.21,0.76,0.62,0.83,0.52,0.9,1.74],[0.86,1.37,1.62,1.62,1.22,0.91,1.24,1.15,1.15,0.77,0.57,0.56,0.49,0.67,0.77,0.83,1.12,1.21,1.13,1.14,0.87,0.74,0.91,1.09],[0.79,1.09,1.66,1.47,1.14,1.1,1.12,1.05,0.97,0.87,0.84,0.74,0.7,0.73,0.77,0.89,0.95,1.25,1.05,1.15,0.99,0.88,0.91,0.89],[0.91,1.03,1.22,1.18,1.03,1.17,1.42,1.44,1.47,1.09,0.88,0.72,0.68,0.74,0.71,0.64,0.71,0.96,0.94,0.82,0.86,1.12,1.16,1.07]],"oEnv":[2.78,3.13,0.19,0.81,0.91,1.97,0.25,0.74,3.54,2.46,1.13,0.1,0.64,0.75,1.32,0.23,0.25,0.43,0.47,0.17,0.55,0.06,0.13,0.98],"cyc":{"cov":38.44,"covRaw":40.36,"noise":9.3,"skew":-1.27,"weak":0.288,"acf":[0.378,0.587,0.254,0.399],"q":[0.064,0.247,0.468,0.654,0.889,1.011,1.116,1.196,1.262,1.323,1.389,1.418,1.468]},"fir":{"cov":24.91,"covProj":48.29,"share":53.3,"kap":0.05,"res":{"cov":22.36,"acf":[0.355,0.219,0.42,0.509],"q":[0.711,0.738,0.777,0.822,0.864,0.912,0.967,1.016,1.072,1.165,1.277,1.356,1.512]},"dt":{"sd":5.87,"acf":[0.005,-0.487,-0.012,0.619]},"skew":-1.16,"weak":0.227,"acf":[0.17,-0.371,0.206,0.57],"q":[0.404,0.471,0.569,0.785,0.954,1.035,1.094,1.141,1.166,1.202,1.232,1.25,1.268]},"hunt":{"rms":5.07,"tau":0.45,"jit":1.8}},{"rpm":5363,"t":[24.2,26.4],"ncyc":94,"ordRel":3.8,"ratio":-5.7,"r3":[-45.8,-41.1,-38.5,-31.4,-16.6,-20.8,-21.9,-15.6,-12.6,-14.8,-20.1,-22.5,-20.8,-22.4,-18.1,-19.7,-13.2,-14.1,-14.2,-11.9,-11.9,-12.5,-13.5,-15,-16,-17.3,-24.1,-32.3,-38],"mod":[[0.49,1.01,1.18,0.62,0.54,0.99,0.98,0.7,0.84,1.05,0.99,1.02,1.11,1.1,1.23,1.28,1.04,1.11,1.46,1.18,0.74,1.08,1.42,0.86],[1.06,0.42,0.85,1.36,0.62,2.05,0.55,1.52,0.7,0.74,1.02,0.83,1.29,1.26,1.21,1.19,0.88,1.03,0.65,1.26,0.74,1.21,0.99,0.56],[0.84,0.91,0.9,0.73,0.64,0.69,0.66,0.7,1.25,2.06,2.28,1.72,1.03,0.72,0.73,0.81,0.84,0.83,0.79,0.8,0.96,1.14,1.08,0.89],[0.99,1.19,1.32,0.75,0.71,0.91,1,1.16,1.13,0.96,0.76,0.8,1.25,1.12,0.81,1.11,1.07,1.55,1.22,0.71,0.93,0.98,0.72,0.85],[0.67,0.57,0.77,0.87,0.89,1.25,1.27,1.09,0.83,0.69,1.13,0.92,1.03,1.86,1,0.82,1.09,1.33,1.19,0.99,0.92,1.15,0.89,0.73],[1.1,0.92,0.81,1.07,0.92,1.04,1.03,1.05,0.86,1.1,1.04,0.76,1.01,0.88,1.01,1.22,0.99,1.17,1.02,1.08,0.88,0.97,1.23,0.85],[1.03,0.92,0.91,0.99,0.99,0.9,1.06,1.03,0.95,1.03,1.15,1.04,1.21,1.14,1,0.91,0.96,0.9,1.02,0.88,1.07,0.86,0.99,1.05]],"oEnv":[2.99,1.06,0.85,1.95,0.44,0.07,0.11,0.1,1.16,2.3,1.65,0.57,1.28,0.21,0.58,0.94,0.55,1.38,1.82,0.66,0.81,0.3,0.17,2.03],"cyc":{"cov":8.94,"covRaw":14.87,"noise":63.8,"skew":-3,"weak":0.011,"acf":[0.95,0.95,0.95,0.95],"q":[0.802,0.838,0.891,0.935,0.97,0.991,1.019,1.04,1.055,1.069,1.095,1.111,1.12]},"fir":{"cov":15.29,"covProj":18.43,"share":73.2,"kap":0.33,"res":{"cov":23.5,"acf":[0.499,0.354,0.294,0.291],"q":[0.726,0.739,0.774,0.823,0.885,0.911,0.95,0.995,1.056,1.136,1.264,1.489,1.541]},"dt":{"sd":2.56,"acf":[0.547,0.334,0.365,0.337]},"skew":-1.2,"weak":0.053,"acf":[0.441,0.569,0.435,0.497],"q":[0.595,0.741,0.82,0.876,0.957,0.992,1.02,1.056,1.08,1.128,1.183,1.21,1.236]},"hunt":{"rms":2.71,"tau":0.08,"jit":1.79}}],"flow":{"rpm":[1468,5363],"n125":-0.8,"n500":-0.1,"n2k":1.1,"n8k":1.1}},{"v":1,"id":"outback","name":"Outback 2.5i (2004, flat-four)","family":"boxer4","cyl":4,"fire":[0,180,360,540],"from":"measured on a 2004 Subaru Outback 2.5i (EJ251 flat-four) with a Spintech muffler, microphone on the ground about 3 ft (0.9 m) behind and to the side of the tip","mic":{"ft":3,"axis":"off"},"ahead":3.5,"cal":{"rpm":737,"src":21.29,"what":"the model of the Outback’s system (validation/outback-2004: the cat as plain pipe, the Spintech case as a 7.2 L volume) at its 735 RPM no-load idle"},"range":[737,2956],"st":[{"rpm":737,"t":[14.2,26.3],"ncyc":70,"ordRel":0,"ratio":-12.3,"r3":[-47,-41.4,-34.2,-24.3,-22.4,-22.3,-21.9,-17.4,-19.7,-29.2,-32.2,-29.3,-29.7,-34.3,-32.7,-32.4,-32.1,-35.9,-35.9,-38,-38.6,-37.3,-38.1,-40,-41.3,-41.6,-46.5,-56,-59.7],"mod":[[0.8,0.4,0.57,0.43,1.21,2.97,1.44,0.23,0.24,0.41,1.25,1.54,0.65,0.27,0.24,0.35,1.83,2.69,0.94,0.18,0.39,0.42,1.86,2.68],[0.89,0.7,1.08,1.54,1.13,0.91,0.85,1.04,0.9,1.21,0.92,1.05,0.9,1.01,0.85,1.31,1.25,0.97,1.25,0.78,0.89,1.13,0.74,0.74],[0.97,1.05,0.91,0.84,1.05,1.01,1.13,1.13,0.92,0.91,0.92,0.97,1.1,0.95,0.95,0.79,1.29,1.31,1.41,0.96,0.77,0.7,1.02,0.96],[1.47,1.23,1.87,1.32,1.05,1.1,1.08,0.92,0.95,0.92,0.87,0.86,0.75,0.78,0.78,0.92,0.82,0.78,1,0.84,0.97,0.88,0.94,0.88],[0.93,1.27,1.26,1.09,1.05,1.04,1.09,1.06,0.89,0.88,0.82,0.9,1.05,1.22,1.32,0.98,0.91,0.96,1.1,0.81,0.83,0.81,0.89,0.85],[1.04,1.24,1.12,0.86,0.86,0.87,0.87,0.99,1.1,0.9,0.87,1.16,1.06,1.33,0.98,0.83,0.88,0.95,1.35,1.31,0.86,0.69,0.92,0.94],[0.95,1.01,0.81,0.56,0.81,1.33,1.09,0.94,0.92,0.59,0.85,1.19,1,1.03,0.77,0.73,1.36,2.26,1.6,1.13,0.74,0.58,0.65,1.11]],"oEnv":[0.59,0.21,0.41,0.07,1.21,4.72,2.89,0.89,0.93,0.35,0.67,1.66,0.38,0.52,0.43,0.05,0.73,2.08,0.92,0.41,0.63,0.25,0.84,2.2],"cyc":{"cov":11.02,"covRaw":15.39,"noise":48.8,"skew":1.77,"weak":0,"acf":[0.95,0.95,0.919,0.95],"q":[0.837,0.851,0.872,0.915,0.939,0.949,0.97,1,1.031,1.114,1.162,1.213,1.227]},"fir":{"cov":21.02,"covProj":20.16,"share":94.1,"kap":0.5,"res":{"cov":35.66,"acf":[0.209,0.116,0.186,0.119,0.158,0.048,0.07,0.014],"q":[0.492,0.561,0.616,0.714,0.804,0.859,0.932,1.021,1.137,1.259,1.453,1.654,1.836]},"dt":{"sd":1.07,"acf":[0.025,-0.096,0.097,0.127,0.207,0.146,0.077,0.093]},"skew":0.69,"weak":0.057,"acf":[0.62,0.481,0.54,0.509,0.51,0.545,0.541,0.568],"q":[0.684,0.721,0.775,0.831,0.875,0.922,0.968,1.014,1.063,1.173,1.297,1.39,1.471]},"hunt":{"rms":1.26,"tau":2.2,"jit":0.27}},{"rpm":1982,"t":[29.8,33.4],"ncyc":55,"ordRel":12,"ratio":-24.7,"r3":[-37.9,-38.6,-33.1,-30,-24.8,-25.3,-24.5,-21.1,-26.5,-25.3,-27.6,-26.8,-26.8,-29.5,-26.9,-25.3,-26.2,-29.4,-25.7,-28,-28.9,-28.2,-27.7,-29.2,-28.6,-28.4,-33.7,-43,-46],"mod":[[0.61,0.7,1.21,1.86,1.31,1.91,1.17,0.97,0.68,0.6,0.7,0.42,0.61,0.52,1.09,1.57,1.33,1.88,1.26,0.9,0.94,0.56,0.73,0.47],[1.03,0.67,0.59,0.78,1.4,1.74,1.23,0.65,0.6,0.73,0.88,1,0.85,0.61,0.81,0.74,1.13,1.73,1.05,0.98,1.07,0.88,1.41,1.42],[0.78,0.81,0.92,1.09,1.03,1.06,0.79,0.77,1.13,1.45,1,0.65,0.68,0.82,0.68,1.01,0.85,1.16,0.84,0.89,1.22,1.83,1.61,0.9],[0.82,0.83,0.94,1.03,1.26,1.16,0.99,0.85,1.08,1.17,1.04,0.74,0.61,0.55,0.52,0.7,1.05,0.82,0.84,1.17,1.22,1.94,1.72,0.92],[0.88,0.86,0.96,0.91,1.04,1.04,1.18,0.94,1.43,1.21,1.18,0.99,0.68,0.62,0.67,0.73,1.06,1.28,0.99,1.2,0.87,1.05,1.18,1.05],[1.01,0.93,1.15,1,1.18,1.04,0.72,0.88,0.81,0.95,0.76,0.62,0.52,0.68,0.7,0.82,0.83,1.2,1.43,1.64,1.27,1.22,1.61,1.03],[1.21,1.24,0.95,1,0.85,0.84,0.9,0.79,1.02,1.19,1.06,0.81,0.64,0.85,0.66,0.55,0.8,0.99,1.28,1.43,1.34,1.46,1.27,0.87]],"oEnv":[1.24,0.31,1.31,0.97,0.37,1.17,1.34,0.21,0.56,1.9,0.89,2.51,1.2,0.12,0.96,0.74,0.29,0.58,1.07,0.26,1.04,1.61,0.59,2.74],"cyc":{"cov":0.88,"covRaw":0.88,"noise":0,"skew":-0.26,"weak":0,"acf":[0.494,0.326,0.389,0.433],"q":[0.982,0.984,0.987,0.992,0.995,0.998,1,1.005,1.006,1.007,1.011,1.012,1.015]},"fir":{"cov":1.92,"covProj":1.9,"share":99.4,"kap":0,"res":{"cov":25.05,"acf":[0.72,0.604,0.568,0.534,0.525,0.429,0.35,0.343],"q":[0.677,0.721,0.768,0.837,0.878,0.916,0.956,1.003,1.06,1.148,1.287,1.473,1.601]},"dt":{"sd":0.33,"acf":[0.588,0.555,0.392,0.564,0.394,0.4,0.254,0.339]},"skew":0.15,"weak":0,"acf":[-0.069,0.268,0.025,0.305,0.031,0.272,-0.002,0.361],"q":[0.96,0.968,0.978,0.986,0.991,0.995,0.999,1.003,1.009,1.016,1.023,1.031,1.043]},"hunt":{"rms":0.13,"tau":0.42,"jit":0.11}},{"rpm":2570,"t":[49.5,51.3],"ncyc":35,"ordRel":10.2,"ratio":-25.5,"r3":[-52.6,-43.5,-43.3,-32.5,-26.7,-27.2,-27,-27.5,-25.8,-26.7,-28.9,-32.5,-32.1,-32.1,-30,-29.2,-28.1,-29.2,-27.1,-28.6,-29.5,-30.9,-30.9,-32,-31.8,-32.4,-38.1,-47.7,-50.5],"mod":[[0.65,0.7,0.44,0.58,1.06,0.74,1.66,0.92,1.68,1.1,1.89,1.36,1.71,1.17,0.95,0.55,0.82,0.46,0.96,0.9,0.79,1.12,0.81,0.98],[0.85,0.76,0.86,0.89,0.8,0.94,1.15,1.07,0.89,0.86,0.87,0.86,0.75,0.63,0.77,1.1,1.25,1.26,1.39,1.59,1.55,1.17,0.87,0.87],[1.47,0.86,1.17,1.09,1.8,0.96,0.88,0.97,1.29,1.05,1.36,0.89,0.66,1.01,0.64,0.57,0.87,0.84,0.52,0.96,0.76,0.65,1.09,1.64],[1.12,1.17,1.86,1.24,2.6,0.8,0.94,1.11,1.59,1.07,0.63,0.85,0.96,0.85,0.8,0.65,0.96,0.98,0.61,0.54,0.47,0.72,0.66,0.81],[1.11,3.37,1.93,1.1,1.13,1.29,1.2,0.94,1.16,1.02,0.96,0.92,0.9,1.06,1.15,0.59,1,0.51,0.41,0.42,0.45,0.49,0.38,0.54],[0.75,0.83,1.02,1.64,1.53,1.21,1.06,0.99,0.99,0.85,0.75,0.93,0.82,1.26,0.9,1.26,0.82,0.96,0.82,1.01,1.21,0.79,0.93,0.67],[0.73,0.81,1.01,1.16,1.22,1.38,0.8,0.9,0.77,0.57,0.77,1.05,0.79,0.83,0.93,0.67,0.8,1,1.59,1.6,1.64,1.12,1.05,0.82]],"oEnv":[1.35,0.34,0.29,2.86,2.15,1.71,2.48,0.2,0.28,0.52,0.18,0.09,0.25,0.36,0.09,1.77,1.15,2.75,1.82,0.23,1.24,0.84,0.11,0.97],"cyc":{"cov":2.47,"covRaw":2.47,"noise":0,"skew":-1.06,"weak":0,"acf":[0.842,0.764,0.64,0.521],"q":[0.944,0.948,0.959,0.977,0.997,1.005,1.01,1.012,1.018,1.02,1.022,1.024,1.027]},"fir":{"cov":2.82,"covProj":2.89,"share":99.4,"kap":0,"res":{"cov":31.26,"acf":[0.556,0.433,0.55,0.547,0.311,0.318,0.412,0.338],"q":[0.615,0.664,0.705,0.765,0.832,0.882,0.949,1.026,1.112,1.176,1.351,1.483,1.781]},"dt":{"sd":0.39,"acf":[0.196,0.124,0.009,0.109,0.072,0.019,0.049,0.001]},"skew":-0.87,"weak":0,"acf":[0.44,0.379,0.334,0.599,0.364,0.387,0.336,0.581],"q":[0.931,0.941,0.955,0.979,0.992,1,1.007,1.012,1.016,1.021,1.031,1.037,1.043]},"hunt":{"rms":0.45,"tau":0.17,"jit":0.07}},{"rpm":2956,"t":[53.3,54.9],"ncyc":35,"ordRel":10.6,"ratio":-24.9,"r3":[-53.3,-47.4,-41.4,-36,-24.3,-25.5,-31.5,-25,-29.7,-25.8,-27.1,-30.9,-28.7,-32.1,-27.6,-27.3,-26.4,-27.6,-25.9,-27.9,-30,-30.1,-30.3,-31.1,-31.2,-31.2,-35.4,-45.8,-49.8],"mod":[[1.45,0.8,1.13,0.64,0.75,0.71,0.83,0.6,1.09,0.53,1.29,0.49,1.34,0.69,0.86,1.13,0.59,1.02,1.29,0.76,1.89,1.13,1.71,1.27],[1.51,1.25,0.92,0.39,0.6,1.2,1.26,1.17,0.99,0.6,0.51,0.61,0.68,1.04,1.13,0.57,0.66,1.4,1.26,0.94,1.22,1.2,1.27,1.64],[1.37,1.03,1.27,0.99,1.23,1.09,1.09,0.97,1.04,0.9,1.1,0.96,0.69,0.7,0.73,0.91,0.62,0.91,1.04,1.03,0.89,1.17,1.41,0.86],[1.2,0.81,0.6,0.68,0.68,0.79,1.02,0.6,0.84,0.83,0.57,0.84,0.7,0.87,1.12,1.1,1.86,1.11,2.76,1.43,0.91,0.97,0.9,0.84],[1.24,1.16,0.87,0.89,0.72,0.75,0.85,0.76,0.93,0.6,0.8,0.54,0.51,0.65,1.31,1.54,1.86,1.14,1.04,0.82,0.88,1.81,1.11,1.2],[0.87,1,0.99,0.96,0.8,0.94,0.89,0.91,0.94,1.25,1.2,0.81,0.87,0.89,0.91,0.91,1.12,1.12,1.35,1.1,0.96,1.02,1.07,1.14],[0.77,0.8,0.91,0.78,0.92,0.93,0.7,1.08,0.95,1.11,1.14,0.97,1.13,0.97,0.74,0.98,1.16,1.51,1.69,1.16,0.91,1,0.86,0.82]],"oEnv":[1.03,0.12,0.46,0.85,0.15,1.71,1.56,0.85,2.81,0.55,0.14,1.77,1.92,0.3,1.54,1.33,0.27,1.35,1.97,0.34,1.55,0.64,0.05,0.74],"cyc":{"cov":1.21,"covRaw":1.21,"noise":0,"skew":-0.29,"weak":0,"acf":[0.491,0.302,0.28,0.122],"q":[0.973,0.981,0.986,0.99,0.994,0.998,1,1.003,1.008,1.01,1.015,1.019,1.022]},"fir":{"cov":2.61,"covProj":2.7,"share":99.5,"kap":0,"res":{"cov":26.92,"acf":[0.703,0.683,0.669,0.53,0.508,0.478,0.466,0.393],"q":[0.6,0.642,0.69,0.765,0.828,0.884,0.959,1.042,1.101,1.229,1.358,1.474,1.606]},"dt":{"sd":0.27,"acf":[0.198,0.214,0.391,0.419,0.213,0.315,0.177,0.427]},"skew":-0.75,"weak":0,"acf":[0.179,0.009,-0.1,0.455,0.097,0.203,-0.091,0.137],"q":[0.938,0.96,0.969,0.983,0.99,0.994,1.001,1.007,1.011,1.02,1.031,1.043,1.052]},"hunt":{"rms":0.13,"tau":0.22,"jit":0.03}}],"flow":{"rpm":[737,2956],"n125":-0.3,"n500":0.9,"n2k":1.5,"n8k":1.7}}];
+// (2026-11-23, docs/SOUND_ROUND5_2026-11-23.md) cal.src shifted by the round-5 sound's change of the calibration model's tonal
+// power (tools/sound/snd5/calset.js, 20 mm runs: RS 660 -1.27 dB, 25.23 -> 23.96; Outback +1.42 dB, 21.29 -> 22.71), so each
+// layer keeps its measured balance against the orders of the recorded exhaust under the default pipe acoustics (mass source)
+const ENG_SETS=[{"v":1,"id":"rs660","name":"RS 660 (2026, stock exhaust)","family":"ptwin","cyl":2,"fire":[0,270],"from":"measured on a 2026 Aprilia RS 660, stock exhaust, microphone on the ground about 3 ft (0.9 m) behind and to the side of the outlets","mic":{"ft":3,"axis":"off"},"ahead":0.8,"cal":{"rpm":1468,"src":23.96,"what":"the model of the RS 660’s stock system (an estimate: tools/sound/rs660_stock.js) at its 1,442 RPM no-load idle"},"range":[1468,5363],"st":[{"rpm":1468,"t":[0.5,11.5],"ncyc":132,"ordRel":0,"ratio":-0.6,"r3":[-41.3,-32.3,-19,-21.8,-16.8,-18.7,-13.8,-7.7,-8,-11.2,-14.5,-21.5,-21.2,-17,-17.1,-19.4,-9.7,-15.1,-16.6,-13.4,-16.8,-18.5,-19.1,-21.1,-23.7,-25.1,-30,-38.7,-41.5],"mod":[[2.36,2.17,1.15,0.56,0.58,0.93,1.32,1.54,1.63,1.31,0.77,0.5,0.53,0.98,1.46,1.38,1.02,0.67,0.38,0.29,0.24,0.24,0.56,1.44],[1.92,1.28,0.77,0.49,0.49,0.58,0.96,2.51,2.1,1.3,0.54,0.6,0.41,0.33,0.28,0.28,0.36,0.46,0.47,0.28,0.31,1.26,2.75,3.26],[1.26,1.79,1.29,0.94,1.91,1.2,1.08,1.69,1.28,0.62,0.96,0.75,0.64,0.76,0.61,0.62,0.88,0.9,0.53,0.54,0.46,0.53,1.16,1.59],[1.31,0.89,1.92,1.23,0.8,1.24,1.35,1.31,1.09,0.66,0.47,0.36,0.43,0.86,1.87,0.99,0.6,1.21,0.76,0.62,0.83,0.52,0.9,1.74],[0.86,1.37,1.62,1.62,1.22,0.91,1.24,1.15,1.15,0.77,0.57,0.56,0.49,0.67,0.77,0.83,1.12,1.21,1.13,1.14,0.87,0.74,0.91,1.09],[0.79,1.09,1.66,1.47,1.14,1.1,1.12,1.05,0.97,0.87,0.84,0.74,0.7,0.73,0.77,0.89,0.95,1.25,1.05,1.15,0.99,0.88,0.91,0.89],[0.91,1.03,1.22,1.18,1.03,1.17,1.42,1.44,1.47,1.09,0.88,0.72,0.68,0.74,0.71,0.64,0.71,0.96,0.94,0.82,0.86,1.12,1.16,1.07]],"oEnv":[2.78,3.13,0.19,0.81,0.91,1.97,0.25,0.74,3.54,2.46,1.13,0.1,0.64,0.75,1.32,0.23,0.25,0.43,0.47,0.17,0.55,0.06,0.13,0.98],"cyc":{"cov":38.44,"covRaw":40.36,"noise":9.3,"skew":-1.27,"weak":0.288,"acf":[0.378,0.587,0.254,0.399],"q":[0.064,0.247,0.468,0.654,0.889,1.011,1.116,1.196,1.262,1.323,1.389,1.418,1.468]},"fir":{"cov":24.91,"covProj":48.29,"share":53.3,"kap":0.05,"res":{"cov":22.36,"acf":[0.355,0.219,0.42,0.509],"q":[0.711,0.738,0.777,0.822,0.864,0.912,0.967,1.016,1.072,1.165,1.277,1.356,1.512]},"dt":{"sd":5.87,"acf":[0.005,-0.487,-0.012,0.619]},"skew":-1.16,"weak":0.227,"acf":[0.17,-0.371,0.206,0.57],"q":[0.404,0.471,0.569,0.785,0.954,1.035,1.094,1.141,1.166,1.202,1.232,1.25,1.268]},"hunt":{"rms":5.07,"tau":0.45,"jit":1.8}},{"rpm":5363,"t":[24.2,26.4],"ncyc":94,"ordRel":3.8,"ratio":-5.7,"r3":[-45.8,-41.1,-38.5,-31.4,-16.6,-20.8,-21.9,-15.6,-12.6,-14.8,-20.1,-22.5,-20.8,-22.4,-18.1,-19.7,-13.2,-14.1,-14.2,-11.9,-11.9,-12.5,-13.5,-15,-16,-17.3,-24.1,-32.3,-38],"mod":[[0.49,1.01,1.18,0.62,0.54,0.99,0.98,0.7,0.84,1.05,0.99,1.02,1.11,1.1,1.23,1.28,1.04,1.11,1.46,1.18,0.74,1.08,1.42,0.86],[1.06,0.42,0.85,1.36,0.62,2.05,0.55,1.52,0.7,0.74,1.02,0.83,1.29,1.26,1.21,1.19,0.88,1.03,0.65,1.26,0.74,1.21,0.99,0.56],[0.84,0.91,0.9,0.73,0.64,0.69,0.66,0.7,1.25,2.06,2.28,1.72,1.03,0.72,0.73,0.81,0.84,0.83,0.79,0.8,0.96,1.14,1.08,0.89],[0.99,1.19,1.32,0.75,0.71,0.91,1,1.16,1.13,0.96,0.76,0.8,1.25,1.12,0.81,1.11,1.07,1.55,1.22,0.71,0.93,0.98,0.72,0.85],[0.67,0.57,0.77,0.87,0.89,1.25,1.27,1.09,0.83,0.69,1.13,0.92,1.03,1.86,1,0.82,1.09,1.33,1.19,0.99,0.92,1.15,0.89,0.73],[1.1,0.92,0.81,1.07,0.92,1.04,1.03,1.05,0.86,1.1,1.04,0.76,1.01,0.88,1.01,1.22,0.99,1.17,1.02,1.08,0.88,0.97,1.23,0.85],[1.03,0.92,0.91,0.99,0.99,0.9,1.06,1.03,0.95,1.03,1.15,1.04,1.21,1.14,1,0.91,0.96,0.9,1.02,0.88,1.07,0.86,0.99,1.05]],"oEnv":[2.99,1.06,0.85,1.95,0.44,0.07,0.11,0.1,1.16,2.3,1.65,0.57,1.28,0.21,0.58,0.94,0.55,1.38,1.82,0.66,0.81,0.3,0.17,2.03],"cyc":{"cov":8.94,"covRaw":14.87,"noise":63.8,"skew":-3,"weak":0.011,"acf":[0.95,0.95,0.95,0.95],"q":[0.802,0.838,0.891,0.935,0.97,0.991,1.019,1.04,1.055,1.069,1.095,1.111,1.12]},"fir":{"cov":15.29,"covProj":18.43,"share":73.2,"kap":0.33,"res":{"cov":23.5,"acf":[0.499,0.354,0.294,0.291],"q":[0.726,0.739,0.774,0.823,0.885,0.911,0.95,0.995,1.056,1.136,1.264,1.489,1.541]},"dt":{"sd":2.56,"acf":[0.547,0.334,0.365,0.337]},"skew":-1.2,"weak":0.053,"acf":[0.441,0.569,0.435,0.497],"q":[0.595,0.741,0.82,0.876,0.957,0.992,1.02,1.056,1.08,1.128,1.183,1.21,1.236]},"hunt":{"rms":2.71,"tau":0.08,"jit":1.79}}],"flow":{"rpm":[1468,5363],"n125":-0.8,"n500":-0.1,"n2k":1.1,"n8k":1.1}},{"v":1,"id":"outback","name":"Outback 2.5i (2004, flat-four)","family":"boxer4","cyl":4,"fire":[0,180,360,540],"from":"measured on a 2004 Subaru Outback 2.5i (EJ251 flat-four) with a Spintech muffler, microphone on the ground about 3 ft (0.9 m) behind and to the side of the tip","mic":{"ft":3,"axis":"off"},"ahead":3.5,"cal":{"rpm":737,"src":22.71,"what":"the model of the Outback’s system (validation/outback-2004: the cat as plain pipe, the Spintech case as a 7.2 L volume) at its 735 RPM no-load idle"},"range":[737,2956],"st":[{"rpm":737,"t":[14.2,26.3],"ncyc":70,"ordRel":0,"ratio":-12.3,"r3":[-47,-41.4,-34.2,-24.3,-22.4,-22.3,-21.9,-17.4,-19.7,-29.2,-32.2,-29.3,-29.7,-34.3,-32.7,-32.4,-32.1,-35.9,-35.9,-38,-38.6,-37.3,-38.1,-40,-41.3,-41.6,-46.5,-56,-59.7],"mod":[[0.8,0.4,0.57,0.43,1.21,2.97,1.44,0.23,0.24,0.41,1.25,1.54,0.65,0.27,0.24,0.35,1.83,2.69,0.94,0.18,0.39,0.42,1.86,2.68],[0.89,0.7,1.08,1.54,1.13,0.91,0.85,1.04,0.9,1.21,0.92,1.05,0.9,1.01,0.85,1.31,1.25,0.97,1.25,0.78,0.89,1.13,0.74,0.74],[0.97,1.05,0.91,0.84,1.05,1.01,1.13,1.13,0.92,0.91,0.92,0.97,1.1,0.95,0.95,0.79,1.29,1.31,1.41,0.96,0.77,0.7,1.02,0.96],[1.47,1.23,1.87,1.32,1.05,1.1,1.08,0.92,0.95,0.92,0.87,0.86,0.75,0.78,0.78,0.92,0.82,0.78,1,0.84,0.97,0.88,0.94,0.88],[0.93,1.27,1.26,1.09,1.05,1.04,1.09,1.06,0.89,0.88,0.82,0.9,1.05,1.22,1.32,0.98,0.91,0.96,1.1,0.81,0.83,0.81,0.89,0.85],[1.04,1.24,1.12,0.86,0.86,0.87,0.87,0.99,1.1,0.9,0.87,1.16,1.06,1.33,0.98,0.83,0.88,0.95,1.35,1.31,0.86,0.69,0.92,0.94],[0.95,1.01,0.81,0.56,0.81,1.33,1.09,0.94,0.92,0.59,0.85,1.19,1,1.03,0.77,0.73,1.36,2.26,1.6,1.13,0.74,0.58,0.65,1.11]],"oEnv":[0.59,0.21,0.41,0.07,1.21,4.72,2.89,0.89,0.93,0.35,0.67,1.66,0.38,0.52,0.43,0.05,0.73,2.08,0.92,0.41,0.63,0.25,0.84,2.2],"cyc":{"cov":11.02,"covRaw":15.39,"noise":48.8,"skew":1.77,"weak":0,"acf":[0.95,0.95,0.919,0.95],"q":[0.837,0.851,0.872,0.915,0.939,0.949,0.97,1,1.031,1.114,1.162,1.213,1.227]},"fir":{"cov":21.02,"covProj":20.16,"share":94.1,"kap":0.5,"res":{"cov":35.66,"acf":[0.209,0.116,0.186,0.119,0.158,0.048,0.07,0.014],"q":[0.492,0.561,0.616,0.714,0.804,0.859,0.932,1.021,1.137,1.259,1.453,1.654,1.836]},"dt":{"sd":1.07,"acf":[0.025,-0.096,0.097,0.127,0.207,0.146,0.077,0.093]},"skew":0.69,"weak":0.057,"acf":[0.62,0.481,0.54,0.509,0.51,0.545,0.541,0.568],"q":[0.684,0.721,0.775,0.831,0.875,0.922,0.968,1.014,1.063,1.173,1.297,1.39,1.471]},"hunt":{"rms":1.26,"tau":2.2,"jit":0.27}},{"rpm":1982,"t":[29.8,33.4],"ncyc":55,"ordRel":12,"ratio":-24.7,"r3":[-37.9,-38.6,-33.1,-30,-24.8,-25.3,-24.5,-21.1,-26.5,-25.3,-27.6,-26.8,-26.8,-29.5,-26.9,-25.3,-26.2,-29.4,-25.7,-28,-28.9,-28.2,-27.7,-29.2,-28.6,-28.4,-33.7,-43,-46],"mod":[[0.61,0.7,1.21,1.86,1.31,1.91,1.17,0.97,0.68,0.6,0.7,0.42,0.61,0.52,1.09,1.57,1.33,1.88,1.26,0.9,0.94,0.56,0.73,0.47],[1.03,0.67,0.59,0.78,1.4,1.74,1.23,0.65,0.6,0.73,0.88,1,0.85,0.61,0.81,0.74,1.13,1.73,1.05,0.98,1.07,0.88,1.41,1.42],[0.78,0.81,0.92,1.09,1.03,1.06,0.79,0.77,1.13,1.45,1,0.65,0.68,0.82,0.68,1.01,0.85,1.16,0.84,0.89,1.22,1.83,1.61,0.9],[0.82,0.83,0.94,1.03,1.26,1.16,0.99,0.85,1.08,1.17,1.04,0.74,0.61,0.55,0.52,0.7,1.05,0.82,0.84,1.17,1.22,1.94,1.72,0.92],[0.88,0.86,0.96,0.91,1.04,1.04,1.18,0.94,1.43,1.21,1.18,0.99,0.68,0.62,0.67,0.73,1.06,1.28,0.99,1.2,0.87,1.05,1.18,1.05],[1.01,0.93,1.15,1,1.18,1.04,0.72,0.88,0.81,0.95,0.76,0.62,0.52,0.68,0.7,0.82,0.83,1.2,1.43,1.64,1.27,1.22,1.61,1.03],[1.21,1.24,0.95,1,0.85,0.84,0.9,0.79,1.02,1.19,1.06,0.81,0.64,0.85,0.66,0.55,0.8,0.99,1.28,1.43,1.34,1.46,1.27,0.87]],"oEnv":[1.24,0.31,1.31,0.97,0.37,1.17,1.34,0.21,0.56,1.9,0.89,2.51,1.2,0.12,0.96,0.74,0.29,0.58,1.07,0.26,1.04,1.61,0.59,2.74],"cyc":{"cov":0.88,"covRaw":0.88,"noise":0,"skew":-0.26,"weak":0,"acf":[0.494,0.326,0.389,0.433],"q":[0.982,0.984,0.987,0.992,0.995,0.998,1,1.005,1.006,1.007,1.011,1.012,1.015]},"fir":{"cov":1.92,"covProj":1.9,"share":99.4,"kap":0,"res":{"cov":25.05,"acf":[0.72,0.604,0.568,0.534,0.525,0.429,0.35,0.343],"q":[0.677,0.721,0.768,0.837,0.878,0.916,0.956,1.003,1.06,1.148,1.287,1.473,1.601]},"dt":{"sd":0.33,"acf":[0.588,0.555,0.392,0.564,0.394,0.4,0.254,0.339]},"skew":0.15,"weak":0,"acf":[-0.069,0.268,0.025,0.305,0.031,0.272,-0.002,0.361],"q":[0.96,0.968,0.978,0.986,0.991,0.995,0.999,1.003,1.009,1.016,1.023,1.031,1.043]},"hunt":{"rms":0.13,"tau":0.42,"jit":0.11}},{"rpm":2570,"t":[49.5,51.3],"ncyc":35,"ordRel":10.2,"ratio":-25.5,"r3":[-52.6,-43.5,-43.3,-32.5,-26.7,-27.2,-27,-27.5,-25.8,-26.7,-28.9,-32.5,-32.1,-32.1,-30,-29.2,-28.1,-29.2,-27.1,-28.6,-29.5,-30.9,-30.9,-32,-31.8,-32.4,-38.1,-47.7,-50.5],"mod":[[0.65,0.7,0.44,0.58,1.06,0.74,1.66,0.92,1.68,1.1,1.89,1.36,1.71,1.17,0.95,0.55,0.82,0.46,0.96,0.9,0.79,1.12,0.81,0.98],[0.85,0.76,0.86,0.89,0.8,0.94,1.15,1.07,0.89,0.86,0.87,0.86,0.75,0.63,0.77,1.1,1.25,1.26,1.39,1.59,1.55,1.17,0.87,0.87],[1.47,0.86,1.17,1.09,1.8,0.96,0.88,0.97,1.29,1.05,1.36,0.89,0.66,1.01,0.64,0.57,0.87,0.84,0.52,0.96,0.76,0.65,1.09,1.64],[1.12,1.17,1.86,1.24,2.6,0.8,0.94,1.11,1.59,1.07,0.63,0.85,0.96,0.85,0.8,0.65,0.96,0.98,0.61,0.54,0.47,0.72,0.66,0.81],[1.11,3.37,1.93,1.1,1.13,1.29,1.2,0.94,1.16,1.02,0.96,0.92,0.9,1.06,1.15,0.59,1,0.51,0.41,0.42,0.45,0.49,0.38,0.54],[0.75,0.83,1.02,1.64,1.53,1.21,1.06,0.99,0.99,0.85,0.75,0.93,0.82,1.26,0.9,1.26,0.82,0.96,0.82,1.01,1.21,0.79,0.93,0.67],[0.73,0.81,1.01,1.16,1.22,1.38,0.8,0.9,0.77,0.57,0.77,1.05,0.79,0.83,0.93,0.67,0.8,1,1.59,1.6,1.64,1.12,1.05,0.82]],"oEnv":[1.35,0.34,0.29,2.86,2.15,1.71,2.48,0.2,0.28,0.52,0.18,0.09,0.25,0.36,0.09,1.77,1.15,2.75,1.82,0.23,1.24,0.84,0.11,0.97],"cyc":{"cov":2.47,"covRaw":2.47,"noise":0,"skew":-1.06,"weak":0,"acf":[0.842,0.764,0.64,0.521],"q":[0.944,0.948,0.959,0.977,0.997,1.005,1.01,1.012,1.018,1.02,1.022,1.024,1.027]},"fir":{"cov":2.82,"covProj":2.89,"share":99.4,"kap":0,"res":{"cov":31.26,"acf":[0.556,0.433,0.55,0.547,0.311,0.318,0.412,0.338],"q":[0.615,0.664,0.705,0.765,0.832,0.882,0.949,1.026,1.112,1.176,1.351,1.483,1.781]},"dt":{"sd":0.39,"acf":[0.196,0.124,0.009,0.109,0.072,0.019,0.049,0.001]},"skew":-0.87,"weak":0,"acf":[0.44,0.379,0.334,0.599,0.364,0.387,0.336,0.581],"q":[0.931,0.941,0.955,0.979,0.992,1,1.007,1.012,1.016,1.021,1.031,1.037,1.043]},"hunt":{"rms":0.45,"tau":0.17,"jit":0.07}},{"rpm":2956,"t":[53.3,54.9],"ncyc":35,"ordRel":10.6,"ratio":-24.9,"r3":[-53.3,-47.4,-41.4,-36,-24.3,-25.5,-31.5,-25,-29.7,-25.8,-27.1,-30.9,-28.7,-32.1,-27.6,-27.3,-26.4,-27.6,-25.9,-27.9,-30,-30.1,-30.3,-31.1,-31.2,-31.2,-35.4,-45.8,-49.8],"mod":[[1.45,0.8,1.13,0.64,0.75,0.71,0.83,0.6,1.09,0.53,1.29,0.49,1.34,0.69,0.86,1.13,0.59,1.02,1.29,0.76,1.89,1.13,1.71,1.27],[1.51,1.25,0.92,0.39,0.6,1.2,1.26,1.17,0.99,0.6,0.51,0.61,0.68,1.04,1.13,0.57,0.66,1.4,1.26,0.94,1.22,1.2,1.27,1.64],[1.37,1.03,1.27,0.99,1.23,1.09,1.09,0.97,1.04,0.9,1.1,0.96,0.69,0.7,0.73,0.91,0.62,0.91,1.04,1.03,0.89,1.17,1.41,0.86],[1.2,0.81,0.6,0.68,0.68,0.79,1.02,0.6,0.84,0.83,0.57,0.84,0.7,0.87,1.12,1.1,1.86,1.11,2.76,1.43,0.91,0.97,0.9,0.84],[1.24,1.16,0.87,0.89,0.72,0.75,0.85,0.76,0.93,0.6,0.8,0.54,0.51,0.65,1.31,1.54,1.86,1.14,1.04,0.82,0.88,1.81,1.11,1.2],[0.87,1,0.99,0.96,0.8,0.94,0.89,0.91,0.94,1.25,1.2,0.81,0.87,0.89,0.91,0.91,1.12,1.12,1.35,1.1,0.96,1.02,1.07,1.14],[0.77,0.8,0.91,0.78,0.92,0.93,0.7,1.08,0.95,1.11,1.14,0.97,1.13,0.97,0.74,0.98,1.16,1.51,1.69,1.16,0.91,1,0.86,0.82]],"oEnv":[1.03,0.12,0.46,0.85,0.15,1.71,1.56,0.85,2.81,0.55,0.14,1.77,1.92,0.3,1.54,1.33,0.27,1.35,1.97,0.34,1.55,0.64,0.05,0.74],"cyc":{"cov":1.21,"covRaw":1.21,"noise":0,"skew":-0.29,"weak":0,"acf":[0.491,0.302,0.28,0.122],"q":[0.973,0.981,0.986,0.99,0.994,0.998,1,1.003,1.008,1.01,1.015,1.019,1.022]},"fir":{"cov":2.61,"covProj":2.7,"share":99.5,"kap":0,"res":{"cov":26.92,"acf":[0.703,0.683,0.669,0.53,0.508,0.478,0.466,0.393],"q":[0.6,0.642,0.69,0.765,0.828,0.884,0.959,1.042,1.101,1.229,1.358,1.474,1.606]},"dt":{"sd":0.27,"acf":[0.198,0.214,0.391,0.419,0.213,0.315,0.177,0.427]},"skew":-0.75,"weak":0,"acf":[0.179,0.009,-0.1,0.455,0.097,0.203,-0.091,0.137],"q":[0.938,0.96,0.969,0.983,0.99,0.994,1.001,1.007,1.011,1.02,1.031,1.043,1.052]},"hunt":{"rms":0.13,"tau":0.22,"jit":0.03}}],"flow":{"rpm":[737,2956],"n125":-0.3,"n500":0.9,"n2k":1.5,"n8k":1.7}}];
 // which sets fit the engine on the 4-Stroke and Sound tabs
 function engFamily(){ const k=$('s-eng')?$('s-eng').value:''; if(/^m2[abc]$/.test(k)) return 'ptwin'; if(k==='f4') return 'boxer4';
   const e=ENGLIB[k]; if(e&&e.order&&e.order.length===8) return 'v8'; return k||'other'; }
@@ -16407,7 +16561,7 @@ document.addEventListener('change',e=>{ const t=e.target;
   if(t.id==='tgt-match'){ TGT.opt.match=t.checked; return; } });
 window.__tgt={tgtLB,tgtLA,tgtGuide,tgtSpace,tgtPolicy,tgtPolicyNext,tgtDims,tgtAnchFor,tgtLiveHtml,TGT_DEPTH,tgtExt,tgtSrcFit,tgtSrcLev,tgtSrcCard,tgtPackFn,tgtGas,tgtRep,TGT_PCRUISE,tgtRunG,tgtShortRun,tgtWorkerSrc,tgtSlim,tgtCx,TGT_CACHE_MAX,TGT,TGT_MAP,TGT_PRESETS,TGT_ACC,tgtReadAudio,tgtQuant,tgtLines,tgtModelCard,tgtFromDesc,tgtFromCard,tgtScore,tgtFluctRough,tgtCoarse,tgtFrames,tgtCtx,tgtLayouts,tgtCandidates,tgtSpec,tgtTm,tgtShift,tgtCardShift,tgtRun,tgtJobsFor,tgtSearch,tgtRank,tgtWhy,tgtEngine,tgtPlay,tgtClip,tgtUse,tgtUndo,tgtLoad,tgtFind,tgtStop,tgtWords};
 /* ===== (sound target) end of the core ===== */
-window.__wsnd={SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
+window.__wsnd={sndSrcOf,SND_RHO0,sndRasp,sndRaspHtml,SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
 
 /* ===== primary size, headers and crossover ===== */
 const cdim=mm=>{const v=L(mm,'d');return v.n+' '+v.u+' ('+v.a+')';};
@@ -32181,7 +32335,7 @@ function projSnapshot(name){
   const ui={}; for(const k in PROJ_UI) ui[k]=projUiCopy(PROJ_UI[k][0],PROJ_UI[k][1],PROJ_UI[k][2]);
   return {exhaustTunerProject:1,name:String(name||'').trim()||'Untitled build',saved:new Date().toISOString(),
     units:U,mode:document.body.classList.contains('simple')?'simple':'expert',tab:(location.hash||'').slice(1),
-    vals,ui,huel:{c:HUEL.c,g:HUEL.g,n:HUEL.n,pg:HUEL.pg,pr:HUEL.pr,T:Number.isFinite(HUEL.T)?HUEL.T:null,route:HUEL.route},hpPreset:HP_PRESET!==null?{hp:HP_PRESET,name:HP_PRESET_NAME,na:HP_PRESET_NA}:undefined,mufFrom:{turbo:!!FX.mufTurbo,note:FX.mufNote||''},tw:twSave(),jig:Object.assign({},JIG_UI,{open:undefined}),build:JSON.parse(JSON.stringify(BUILD.items)),engSets:ENG.mine.length?ENG.mine.map(engClean):undefined,sndSeq:SND_Q.on!=='auto'||SND_Q.n!==20||(SND_Q.man||'auto')!=='auto'?Object.assign({on:SND_Q.on,n:SND_Q.n},(SND_Q.man||'auto')!=='auto'?{man:SND_Q.man}:{}):undefined};
+    vals,ui,huel:{c:HUEL.c,g:HUEL.g,n:HUEL.n,pg:HUEL.pg,pr:HUEL.pr,T:Number.isFinite(HUEL.T)?HUEL.T:null,route:HUEL.route},hpPreset:HP_PRESET!==null?{hp:HP_PRESET,name:HP_PRESET_NAME,na:HP_PRESET_NA}:undefined,mufFrom:{turbo:!!FX.mufTurbo,note:FX.mufNote||''},tw:twSave(),jig:Object.assign({},JIG_UI,{open:undefined}),build:JSON.parse(JSON.stringify(BUILD.items)),engSets:ENG.mine.length?ENG.mine.map(engClean):undefined,sndSeq:SND_Q.on!=='auto'||SND_Q.n!==20||(SND_Q.man||'auto')!=='auto'||(SND_Q.end||'rad')!=='rad'?Object.assign({on:SND_Q.on,n:SND_Q.n},(SND_Q.man||'auto')!=='auto'?{man:SND_Q.man}:{},(SND_Q.end||'rad')!=='rad'?{end:SND_Q.end}:{}):undefined};
 }
 function projApply(d){
   // the cam-library rule of an engine preset (camLibOnPreset) does not run while a project loads: every saved field is set
@@ -32235,7 +32389,7 @@ function projApply0(d){
     HUEL.T=Number.isFinite(d.huel.T)?d.huel.T:NaN; HUEL.route=Number.isInteger(d.huel.route)?d.huel.route:0; }
   if(d.tw) twLoad(d.tw);
   ENG.mine=Array.isArray(d.engSets)?d.engSets.filter(engSetOk).map(engClean):[];
-  { const z=d.sndSeq||{}; SND_Q.on=['auto','on','off'].indexOf(z.on)>=0?z.on:'auto'; SND_Q.n=[20,40,80].indexOf(z.n)>=0?z.n:20; SND_Q.man=['auto','plenum','itb'].indexOf(z.man)>=0?z.man:'auto'; }   // (2026-11-22) uneven combustion; older projects: the defaults   // (round 4) engine layers learned from the builder's recordings
+  { const z=d.sndSeq||{}; SND_Q.on=['auto','on','off'].indexOf(z.on)>=0?z.on:'auto'; SND_Q.n=[20,40,80].indexOf(z.n)>=0?z.n:20; SND_Q.man=['auto','plenum','itb'].indexOf(z.man)>=0?z.man:'auto'; SND_Q.end=['rad','ideal'].indexOf(z.end)>=0?z.end:'rad'; }   // (2026-11-22) uneven combustion; older projects: the defaults   // (round 4) engine layers learned from the builder's recordings
   // the Mufflers tab's "From the Sound tab" state: the pipe's start (valve or turbine outlet) and its note (saved since 2026-11-16)
   if(d.mufFrom){ FX.mufTurbo=!!d.mufFrom.turbo; FX.mufNote=String(d.mufFrom.note||''); }
   if(d.jig) Object.keys(JIG_UI).forEach(k=>{ if(d.jig[k]!==undefined&&k!=='open') JIG_UI[k]=d.jig[k]; });
