@@ -15269,14 +15269,21 @@ function tgtFluctRough(x,sr){
    each steady hold is moved by whole octaves to the nearer of the two given speeds, and each frame between them to the octave
    nearest a smooth rise (log-linear in time) from the idle hold to the top hold */
 function tgtFixTrack(tr,idle,top){
-  const H=recHolds(tr); if(!H.length) return tr; const L=Math.log2, oct=(r,e)=>Math.round(L(e/r));
-  const sc=H.map(h=>{ const ni=oct(h.rpm,idle), nt=oct(h.rpm,top), di=Math.abs(L(h.rpm*Math.pow(2,ni)/idle)), dt=Math.abs(L(h.rpm*Math.pow(2,nt)/top)); return di<=dt?{h,n:ni,to:'idle',d:di}:{h,n:nt,to:'top',d:dt}; });
+  // (round two) not only octaves: the comb can lock onto a third of the speed as well (a quiet four's hold at 7,200 RPM read as
+  // 2,400: every line of the true speed under the comb's top order is also a line of a third of it), so each hold, and each
+  // frame against the speed expected between them, is put on the nearest of the speed times 1/4, 1/3, 1/2, 2/3, 1, 3/2, 2, 3, 4
+  const H=recHolds(tr); if(!H.length) return tr; const L=Math.log2, FK=[1,2,0.5,3,1/3,4,0.25,1.5,2/3], best=(r,e)=>{ let b=1, bd=1e9; FK.forEach(k=>{ const d=Math.abs(L(r*k/e)); if(d<bd-1e-9){ bd=d; b=k; } }); return {k:b,d:bd}; };
+  // (a hold that reads exactly as either, e.g. 2,400 RPM for an idle of 800 and a top of 7,200, goes with the speed read in the
+  // second before it: after a rev it is the top)
+  const before=h=>{ const v=tr.filter(f=>f.t>=h.t0-1.2&&f.t<h.t0-0.1).map(f=>f.rpmS).sort((a,b)=>a-b); return v.length?v[v.length>>1]:null; };
+  const sc=H.map(h=>{ const a=best(h.rpm,idle), b=best(h.rpm,top); let toTop=b.d<a.d; if(Math.abs(a.d-b.d)<0.1){ const r=before(h); if(r) toTop=Math.abs(L(r/top))<Math.abs(L(r/idle)); } return toTop?{h,k:b.k,to:'top',d:b.d}:{h,k:a.k,to:'idle',d:a.d}; });
   const hi=sc.filter(z=>z.to==='idle').sort((a,b)=>(b.h.t1-b.h.t0)-(a.h.t1-a.h.t0))[0], ht=sc.filter(z=>z.to==='top').sort((a,b)=>(b.h.t1-b.h.t0)-(a.h.t1-a.h.t0))[0];
   const tEnd=tr.length?tr[tr.length-1].t:0;
   // no hold at the top (a rev held under 1.5 s): the top is taken to be reached at the end of the recording
   const exp=t=>{ if(!hi&&!ht) return null; if(!ht){ const a0=hi.h.t1; return t<=a0?idle:Math.pow(2,L(idle)+(L(top)-L(idle))*Math.min(1,(t-a0)/((tEnd-0.5-a0)||1))); } if(!hi) return top; const a=hi.h.t0<ht.h.t0?[hi.h.t1,idle,ht.h.t0,top]:[ht.h.t1,top,hi.h.t0,idle];
     if(t<=a[0]) return a[1]; if(t>=a[2]) return a[3]; return Math.pow(2,L(a[1])+(L(a[3])-L(a[1]))*(t-a[0])/((a[2]-a[0])||1)); };
-  return tr.map(f=>{ const z=sc.find(z=>f.t>=z.h.t0-0.25&&f.t<=z.h.t1+0.25), e=exp(f.t); const n=z?z.n:e?oct(f.rpmS,e):0, k=Math.pow(2,n); return n?Object.assign({},f,{rpm:f.rpm*k,rpmS:f.rpmS*k,octFix:n}):f; });
+  // (between the holds only octaves, as before: a rev's frames are smeared, and a non-octave step there would follow noise)
+  return tr.map(f=>{ const z=sc.find(z=>f.t>=z.h.t0-0.25&&f.t<=z.h.t1+0.25), e=exp(f.t); const k=z?z.k:e?Math.pow(2,Math.round(L(e/f.rpmS))):1; return k!==1?Object.assign({},f,{rpm:f.rpm*k,rpmS:f.rpmS*k,octFix:L(k)}):f; });
 }
 /* the whole reading: o.cyl the reference's cylinders (0: work it out from the finest line spacing, else the engine on the
    page and say so), o.cylNow the page's engine's. Returns the card: per anchor (idle = the 10th percentile of the running
@@ -15298,10 +15305,13 @@ async function tgtReadAudio(x,sr,o,onProg){
   // the page's tracker (recTrack: the comb of half orders with the firing orders counted twice, the octave check) over a
   // range wide enough for either reading of the coarse comb (the firing tone or the cycle rate)
   const est=f=>120*f/cyl, ctx={cyc:'4',cyl,kf,idle:Math.max(500,0.45*est(fLo)/0.6),red:Math.min(22000,2.3*est(fHi)/1.15)};
+  // (round two) an idle and top given: the tracker's range covers them whatever the coarse comb read (two round trips' quiet
+  // fours, a Helmholtz can and a chambered case, followed the rev to 5,263 RPM and then the 7,200 RPM hold as 600 RPM, a sub-multiple at the floor of the range)
+  const gI0=+o.idle>0?+o.idle:0, gT0=+o.top>gI0?+o.top:0; if(gI0&&gT0){ ctx.idle=0.9*gI0/0.6; ctx.red=Math.max(ctx.red,1.08*gT0/1.15); }   // (and nothing much under the idle given: the hold at the top had locked onto 600 RPM, the range's floor)
   let tr=recTrack(F,ctx);
   // a second pass with the slowest speed at 0.7 x the first pass's lower quartile: a wide first range lets a few frames lock
   // onto half the speed (a comb at half the speed still finds every other line); most frames do not, so the quartile is right
-  { const r1=tr.filter((t,j)=>run[j]).map(t=>t.rpmS).sort((a,b)=>a-b); if(r1.length>=5){ const p25=r1[Math.floor(0.25*r1.length)]; if(0.7*p25>0.6*ctx.idle) tr=recTrack(F,Object.assign({},ctx,{idle:0.7*p25/0.6})); } }
+  { const r1=tr.filter((t,j)=>run[j]).map(t=>t.rpmS).sort((a,b)=>a-b); if(r1.length>=5){ const p25=r1[Math.floor(0.25*r1.length)]; if(0.7*p25>0.6*ctx.idle) tr=recTrack(F,Object.assign({},ctx,{idle:Math.max(0.7*p25,gI0?0.9*gI0:0)/0.6})); } }
   // the reader's octave check halves the speed where lines show halfway between the half orders; with 0.5 s frames a quarter
   // of the half-order spacing is under two bins below about 1,400 RPM on a V8 (the window's own skirt then reads as such a
   // line), so there a halved frame is put back to the speed found before the halving
@@ -15309,6 +15319,7 @@ async function tgtReadAudio(x,sr,o,onProg){
   if(gI&&gT){ tr=tgtFixTrack(tr,gI,gT); notes.push('The speed was set on the right octave from the idle ('+tgtF0(gI)+' RPM) and top ('+tgtF0(gT)+' RPM) you gave.'); }
   else tr=tr.map(t=>t.oct&&0.125*2*t.rpm/60<2*F.df?Object.assign({},t,{rpm:2*t.rpm,rpmS:2*t.rpmS,octUndone:true}):t);
   if(onProg) onProg(0.85);
+  TGT._trk=tr.map((t,j)=>({t:t.t,rpm:Math.round(t.rpmS),run:!!run[j]}));   // (the last reading's speed track, for checks; never saved)
   const rp=tr.filter((t,j)=>run[j]).map(t=>t.rpmS).sort((a,b)=>a-b); if(rp.length<5) throw new Error('No steady engine sound was found in the recording.');
   const pc=p=>rp[Math.min(rp.length-1,Math.floor(p*rp.length))], hl=recHolds(tr).filter(h=>h.rpm<=pc(0.5)), A=gI&&gT?{idle:gI,top:gT}:{idle:hl.length?hl.reduce((b,h)=>h.t1-h.t0>b.t1-b.t0?h:b,hl[0]).rpm:pc(0.10),top:pc(0.97)}; A.cruise=Math.sqrt(A.idle*A.top);   // idle: the longest steady hold (1.5 s within 4 %) in the slower half, else the slowest tenth
   const near=(r,w)=>tr.map((t,j)=>j).filter(j=>run[j]&&Math.abs(tr[j].rpmS-r)/r<=w);
