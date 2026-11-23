@@ -23849,7 +23849,7 @@ function BL_EXAMPLES(){ BL.busy=true; try{ for(const id in BL.nb){ const el=$(id
     if(BL.veh&&id in BL.veh){ blWrite(el,BL.veh[id]); continue; }
     if(id in BL.init){ const v=BL.init[id]; if(el.dataset.kind){ el._b=v; if(Number.isFinite(v)) showInput(el); else el.value=''; } else el.value=v; } } } finally{ BL.busy=false; }
   if(typeof INPUT_GEN==='number') INPUT_GEN++; evoCls('f'); evoCls('h'); blMarks(); renderActive(); }
-window.__blink={state:BL,sync:buildSync,own:()=>[...blOwn()],targets:()=>QLAST?quickTargets(QLAST).T:[],examples:BL_EXAMPLES};   // for the tests
+window.__blink={state:BL,sync:buildSync,own:()=>[...blOwn()],targets:()=>QLAST?quickTargets(QLAST).T:[],examples:BL_EXAMPLES,marks:blMarks};   // for the tests
 // editing the engine by hand drops the preset's extra figures, so the estimates take over
 ['q-eng','q-disp','q-rpm'].forEach(id=>$(id).addEventListener(id==='q-eng'?'change':'input',()=>{
   ['q-hp','q-tq','q-cruise'].forEach(k=>{ const el=$(k); el._b=NaN; el.value=''; });
