@@ -9,7 +9,8 @@ What is here:
 - `check_presets.py` compares the page's presets with the records. It reads `tools/validation/presets/worklist.json`
   and writes `preset_check.csv`, one row per preset line a record matches, with the differences it finds. It runs in
   under a second: `python3 -I validation/preset-data/check_presets.py`
-- `preset_check.csv` is the output of the last run: 298 preset lines matched by 133 records, 97 of them with a flag
+- `preset_check.csv` is the output of the last run (pass 4, against the corrected worklist): 364 preset lines matched by
+  173 records, 48 with a flag (22 left from passes 1-3, 26 new). Earlier run: 298 preset lines matched by 133 records, 97 of them with a flag
   (pass 1: 123 lines, 35 flagged; pass 2 of 2026-11-23 added 53 records, see the brief's "Follow-up 2026-11-23 pass 2";
   pass 3 added 50 records, see "Follow-up 2026-11-23 pass 3"; the pass-2 rows are unchanged).
 
@@ -103,3 +104,20 @@ Each number is an object `{v, unit?, src, tag, conf, note?}`:
   - `rated` entries may carry `ps_net`, `kgm_net` (Japanese net ratings) or `kw_rpm`.
 - Compression ratios: the checker does not compare `cr`; the brief lists the 25 preset lines whose `cr` is empty or
   differs from a pass-3 record.
+
+## Pass 4 additions (2026-11-23)
+
+- Records whose `id` ends in `-p4` add to an engine that already has a record (S85 compression, 997.2 GT3 redline,
+  VR38 firing order, 6.2 Boss conflict, ND2 exhaust, 3S-GTE geometry, ZX-10R idle, measured stock exhausts for the
+  2015-17 Mustang GT, the Mustang EcoBoost and the 2015 WRX/STI).
+- Records whose `match` hits no preset (`vw-vr6-12v`, `sub-ej207-gr`, `sub-ej205-us02`, `maz-skyg25`, `maz-skyg15-nd`,
+  `jeep-jl-26`, `hd-tc88`) are data for proposed new presets.
+- New keys (usual `{v, src, tag, conf, note}` form):
+  - `firing_order_conflict`: `{order: [source ids]}` where makers' own documents disagree. Not checked, raises no flag.
+  - `idle_note`: a maker statement about idle that carries no rpm.
+  - `geometry_alt` may be a dict of engine name to a `geometry` block (Wrangler 2.0T and 6.4).
+  - `exhaust.dimensions`: a dict of named measured sizes (downpipe, cat-back, WRX/STI pipes) in inches as the source
+    gives them, with mm in `note` or in the text.
+  - `cr` may be a dict by year or engine.
+- Mishimoto teardown sources are quality "reputable vendor (teardown of the stock part)": treat their sizes as maker's
+  claim (one measured car each).
