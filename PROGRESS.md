@@ -6,4 +6,4 @@
 - [ ] 4 job archive
 - [ ] 5 lead times
 - [ ] 6 recommendations, data files, commit
-- [ ] writing data files + doc
+- [x] data files + doc written; final commit
