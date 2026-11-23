@@ -24,3 +24,10 @@ Fields of each project:
 | `files_read` | Files or pages actually read for this row |
 
 The licence notes are about compatibility, not legal advice. Nothing was built or run.
+
+## Pass 2 (2026-11-23)
+
+Rows added in the follow-up pass carry `"pass": 2` (the field is listed in `fields`); rows without it are from pass 1.
+Porting notes for MoSQITo, OpenWAM's anechoic and pulse boundaries, and the StanShock / Clawpack set-ups are in the
+note's section "Follow-up 2026-11-23 pass 2" (P2.4-P2.6), not in this file. `licence_spdx` is `null` where the
+repository has no licence file; for openCFS it comes from GitHub's metadata only.
