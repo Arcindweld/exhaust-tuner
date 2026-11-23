@@ -330,7 +330,7 @@ Sources opened with content read: 40. Not retrieved: 8 (listed in section 6).
 
 Scope of this pass: the gaps listed in section 6 (Formula SAE / Student theses in six languages, V8 header comparisons,
 Subaru equal vs unequal headers, motorcycle theses, Smith and Morrison, HAL and other national repositories, Lotus /
-Ricardo / GT tutorial cases). 30 web searches were used; everything below was read in a source opened in this pass.
+Ricardo / GT tutorial cases). About 22 web searches were used for this note (31 in the whole pass); everything below was read in a source opened in this pass.
 Evidence tags as at the top of this note. New data files: `validation/open-cases/mariucci-2006-osu-single-intake.json`,
 `shami-2014-duke-cbr600f4i-intake.json`, `devalve-2016-triumph-t20-single.json`, `vitto-2020-ucs-inline6-header.json`,
 `cavalcanti-2025-ufpe-duratec-intake.json`, `deshons-1993-renault-tailpipe-source.json`,
