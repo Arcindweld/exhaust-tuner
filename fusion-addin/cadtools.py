@@ -56,6 +56,7 @@ try:
     from . import jobs as JB
     from . import releasecheck as REL
     from . import persist as PST
+    from . import bendfiles as BF
 except ImportError:          # loaded as a top-level module (the add-in's folder is on sys.path)
     import router as RT
     import templates as TPL
@@ -72,6 +73,7 @@ except ImportError:          # loaded as a top-level module (the add-in's folder
     import jobs as JB
     import releasecheck as REL
     import persist as PST
+    import bendfiles as BF
 
 PALETTE_ID = 'exhaustTunerPalette'
 PANEL_CMD_ID = 'exhaustTunerPanelCmd'
@@ -853,6 +855,8 @@ def act_measure(_data):
               'bends': _cluster([s['radius'] for s in segs if s['kind'] == 'arc'], 0.01)}
         if rows:
             it['lra'] = rows
+            it['lra_header'] = BF.header_lines()
+            it['lra_text'] = BF.lra_table(_name(e), rows)
         if note:
             it['note'] = note
         items.append(it)
@@ -2679,11 +2683,31 @@ def _route_modes(data, mode, sp, rspec, mk, ends, nfl, scene, log, notes, title,
     return msg
 
 
+def _tube_files(tubes):
+    """Bend files for each tube built (bendfiles.py): the LRA table in both units and YBC and XYZ files in mm and in."""
+    files = []
+    for t in tubes:
+        try:
+            files += BF.files_for(t['name'], t['elems'])
+        except Exception:
+            pass
+    return files
+
+
+def _lra_headers(items):
+    """Every item with a bend table carries the table's header: the rotation sign convention and what each column is."""
+    for it in items:
+        if it.get('lra'):
+            it['lra_header'] = BF.header_lines()
+    return items
+
+
 def _route_result(msg, notes, built, items, coped, scene, data):
     if notes:
         msg += ' ' + ' '.join(notes)
+    _lra_headers(items)
     # each merge as a part of its own in the list, with its cut files (the plate, the cone and the sleeve flat)
-    files = []
+    files = _tube_files(_LAST_TUBES)
     for b in built:
         if b.get('merge'):
             items.append({'kind': 'merge', 'name': b['name'], 'ok': True, 'note': MRG.summary(b['merge'], b['name'])})
@@ -2900,13 +2924,15 @@ def _charge_build_job(data, ctx):
                      for r in c['lra']]
         it['charge'] = {k: v for k, v in c.items() if not k.startswith('_')}
         items.append(it)
+    _lra_headers(items)
+    files = _tube_files([{'name': L['name'], 'elems': c['_elems']} for _leg, L, c in picked])
     msg = 'Built %d charge pipe%s: %s.' % (len(picked), '' if len(picked) == 1 else 's',
                                            '; '.join('%s on the %s' % (L['name'], c['label']) for _l, L, c in picked))
     if notes:
         msg += ' ' + ' '.join(notes)
     if not all(b.get('param') for b in built):
         msg += ' Some tubes could not be made as editable sketches and features, so they were added as fixed bodies.'
-    return {'ok': True, 'msg': msg, 'items': items, 'route_ok': not notes}
+    return {'ok': True, 'msg': msg, 'items': items, 'route_ok': not notes, 'files': files}
 
 
 # --------------------------------------------------------------------------
