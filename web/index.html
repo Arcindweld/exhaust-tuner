@@ -15148,13 +15148,18 @@ const TGT_PRI={balanced:['Balanced',{pitch:1,emph:1,burble:1,bright:1,loud:1,dro
   smooth:['Smoothness matters most',{pitch:1,emph:1,burble:3,bright:1,loud:0.5,drone:1}],loud:['Loudness matters most',{pitch:1,emph:1,burble:1,bright:1,loud:3,drone:1}],
   drone:['No drone matters most',{pitch:1,emph:1,burble:1,bright:0.5,loud:1,drone:4}]};
 const TGT_QN={pitch:'Pitch',emph:'Which multiple leads',burble:'Burble',bright:'Brightness',loud:'Loudness',drone:'Drone'};
+// (round two) how well the search's own screen agrees with the full runs, measured on the benchmark (docs/SOUND_TARGET_2026-11-22.md,
+// "Round two", R2.2): its cruise and top are the full runs; its idle a short run
+const TGT_ACC2={order:'The search’s screen (its cruise and top are the full runs themselves, its idle a short run) picks the full runs’ loudest order at idle in 101 of 111 designs held out on the RS 660, 56 of 65 on a four and V8_ORD on the V8; round one’s screen picked it at the top in 15 of 108 and 35 of 61.',
+  burble:'The screen’s idle (a short run) reads the burble within 0.1 dB of the full run on the RS 660 and V8_BU on the V8 (medians; the four’s is at the −30 dB floor in every design).',
+  loud:'The screen’s idle level is within 0.2 dB (RS 660), 2.0 dB (four) and V8_LA (V8) of the full run (medians).'};
 // how far each column can be trusted, from the validation notes (docs/SOUND_REALISM_2026-11-21.md and rounds 2-4,
 // validation/f100-302/README.md, the Sound tab's own caption)
-const TGT_ACC={pitch:'The firing frequency is exact arithmetic (cylinders × RPM ÷ 120). Which multiple of it is loudest rests on the order balance, which the wave model gets within 7 to 14 dB RMS against the owner’s recordings: trust the direction more than the exact winner.',
+const TGT_ACC={pitch:'The firing frequency is exact arithmetic (cylinders × RPM ÷ 120). Which multiple of it is loudest rests on the order balance, which the wave model gets within 7 to 14 dB RMS against the owner’s recordings: trust the direction more than the exact winner. '+TGT_ACC2.order,
   emph:'Rests on the order balance: 7 to 14 dB RMS against recordings (round one); on the F-100 302 the strong orders (within 25 dB of the strongest) agreed within 4 to 10 dB.',
-  burble:'Joining the banks takes 9 to 10 dB off the uneven orders in the model, the direction the Crossover tab’s sources give; the size is within the order-balance error (7 to 14 dB).',
+  burble:'Joining the banks takes 9 to 10 dB off the uneven orders in the model, the direction the Crossover tab’s sources give; the size is within the order-balance error (7 to 14 dB). '+TGT_ACC2.burble,
   bright:'Lines to 2.5 kHz only: the 1-D model predicts nothing above about 2.3 to 3 kHz on the 20 mm grid, so rasp above that (and above 4 kHz) is not predicted. Its slope ran steeper than the recordings (−6.6 against −3.4 to −5.1 dB per octave).',
-  loud:'Overall level within 4 to 10 dB of OpenWAM on the default V8; never checked against a calibrated microphone. A recording’s level is not known without one, so a recording target sets no loudness.',
+  loud:'Overall level within 4 to 10 dB of OpenWAM on the default V8; never checked against a calibrated microphone. A recording’s level is not known without one, so a recording target sets no loudness. '+TGT_ACC2.loud,
   drone:'The drone tone’s frequency is the firing order at that speed (exact); whether a pipe resonance meets it is the wave model’s (a few per cent with the gas temperature); its level is within the order-balance error.'};
 const tgtF0=v=>Math.round(v).toLocaleString('en-US');
 const tgtDb=v=>(v>=0?'+':'')+v.toFixed(1);
@@ -15727,7 +15732,6 @@ function tgtRunG(jobs,X,each,done,tok){
 /* ---- the staged search ---- */
 function tgtSay(t,bad){ TGT.msg={t,bad:!!bad}; const el=$('tgt-msg'); if(el){ el.hidden=false; el.textContent=t; el.className='note'+(bad?' bad':''); } }
 function tgtStop(){ TGT.tok++; (TGT.workers||[]).forEach(w=>{ try{ w.terminate(); }catch(e){} }); TGT.workers=[]; TGT.busy=false; }
-function tgtWave(c,X,lays,pIdle,each,done,tok,which){ if(tok==null) tok=TGT.tok; tgtRun(tgtJobsFor(c,X,lays,which,pIdle),X,(j,e)=>{ (c.runs=c.runs||{})[j.a]=e; if(each) each(j,e); },done,tok); }
 /* (round two, docs/SOUND_TARGET_2026-11-22.md "Round two") the search. The round-one screen (one wave run a family and the
    line's transfer matrix) was measured against the wave model on a benchmark and found too coarse to rank designs (the loudest
    order right in 4 to 14 % of designs, rank correlation 0.2), while short wave runs (5 cycles from cold, 2 recorded) agreed
@@ -15741,7 +15745,7 @@ function tgtWave(c,X,lays,pIdle,each,done,tok,which){ if(tok==null) tok=TGT.tok;
    3. the best N on the full runs at idle, cruise and the top; they are ranked by those.
    Every run is cached: a new target or priority re-ranks the short and full runs at once; a second search reuses them. */
 const TGT_DEPTH={quick:['Quick',36],normal:['Normal',90],thorough:['Thorough',220]};   // short-run designs at most
-const TGT_KEXP=5, TGT_GAP=1.0, TGT_EST_MAX=2000;   // (the short runs are on the Sound tab's grid: on a 30 mm grid some designs' runs broke and the rest agreed less, "Round two")
+const TGT_KEXP=5, TGT_GAP=0.5, TGT_EST_MAX=2000;   // (the short runs are on the Sound tab's grid: on a 30 mm grid some designs' runs broke and the rest agreed less, "Round two")
 let TGT_TIME_NOTE='How long it takes: the design you have now on full runs, then each searched design on short runs at the speeds the target scores, then the best on full runs at idle, cruise and the top, two runs at a time. The time left is shown as it goes; the best so far is shown while it runs, and Cancel keeps what was found. Runs are kept: a second search, a changed target or new priorities reuse them.';
 let TGT_SHORT_NOTE='Short runs: at the top and the cruise speed the full run itself; at idle (whose cycles are the longest) the page’s wave model on the same grid for 5 cycles from a cold start, up to 4 more to settle, 2 cycles recorded in place of 6, and only for designs that can still reach the best few. The full runs decide the ranking below.';   // the short runs' grid (a 30 mm grid broke some designs' runs and agreed less: "Round two", R2.3)
 function tgtDims(c,X){ const tune=X.q&&X.q.tune>0?X.q.tune:6000; return {lay:c.lay+(c.prim?(c.prim.rpm>tune?'~short':'~long'):''),xo:c.parts.xo,d:+(+c.W.d).toFixed(1),cone:!!c.W.cone,muf:c.parts.muf.k,res:c.parts.res.k+(c.parts.res.at?'@'+c.parts.res.at.toFixed(2):''),tail:c.parts.tailI}; }
@@ -15757,9 +15761,9 @@ function tgtSearch(){
   let C; try{ C=tgtCandidates(X); }catch(e){ TGT.busy=false; tgtSay('The designs could not be built: '+e.message,true); renderActive(); return; }
   const lays=C.lays, cur=C.cur, list=C.list, N=[6,12,24].indexOf(+TGT.opt.n)>=0?+TGT.opt.n:6, dep=TGT_DEPTH[TGT.opt.depth]||TGT_DEPTH.normal, Bud0=TGT.lim&&TGT.lim.budget>0?TGT.lim.budget:dep[1], exh=list.length<=1.3*Bud0, Bud=exh?list.length:Math.min(list.length,Bud0);
   const anS=tgtAnchFor(T), fams=[...new Set(list.map(c=>c.fam))];
-  const SP=tgtSpace(list,X), nbrs=SP.nbrs;
+  const SP=tgtSpace(list,X), nbrs=SP.nbrs;   // (kept on the results for Why)
   try{ cur.S=tgtSpec(cur,lays); }catch(e){ TGT.busy=false; tgtSay('The designs could not be built: '+e.message,true); renderActive(); return; }
-  const R=TGT.res={X:{idle:X.idle,cruise:X.cruise,top:X.top,kf:X.kf,cyl:X.q.cyl,ft:X.ft,scope:X.scope},lays,cur,list:[],short:[],screen:[],nCand:list.length,nFam:fams.length,t:{},stage:'run',anS,budget:Bud,N,expanded:0,conv:false,nShort:0,depth:TGT.opt.depth||'normal'};
+  const R=TGT.res={X:{idle:X.idle,cruise:X.cruise,top:X.top,kf:X.kf,cyl:X.q.cyl,ft:X.ft,scope:X.scope},lays,cur,list:[],short:[],screen:[],nCand:list.length,nFam:fams.length,t:{},stage:'run',anS,budget:Bud,N,expanded:0,conv:false,nShort:0,depth:TGT.opt.depth||'normal',space:null,tune:X.q.tune};
   // the time left: each kind of run's mean time on this machine so far (a first guess before any has run), the plan's runs left
   const tm={}, tAdd=(k,ms)=>{ if(!(ms>0)) return; const z=tm[k]||(tm[k]={n:0,s:0}); z.n++; z.s+=ms; }, tGet=k=>tm[k]&&tm[k].n?tm[k].s/tm[k].n:null;
   const guess=(sh,a)=>{ const f=tGet((sh?'s':'f')+a); if(f) return f; const o=tGet((sh?'f':'s')+a); if(o) return sh?0.8*o:o/0.8; const any=Object.keys(tm).map(tGet).filter(Boolean); const m=any.length?any.reduce((u,v)=>u+v,0)/any.length:20000; return m*(a==='idle'?1.6:a==='cruise'?1:0.6); };
@@ -15801,7 +15805,7 @@ function tgtSearch(){
       const jobs=[].concat(...need.sort((a,b)=>(a.sLB||0)-(b.sLB||0)||a.id-b.id).map(c=>jobsOf(c,['idle']).map(j=>Object.assign(j,{each:()=>{ if(anS.every(a=>c.sruns&&c.sruns[a])){ complete(c); prog(lab); if(!bail()) tgtLive(); } }}))));
       return runP(jobs); };
     return s1().then(s2).then(()=>cs.length); };
-  progEnd('tgt'); prog('the design you have now');
+  R.space=SP; progEnd('tgt'); prog('the design you have now');
   tgtSay('Searching '+list.length.toLocaleString('en-US')+' designs in '+fams.length+' families on the wave model: first the design you have now.'); renderActive();
   (async()=>{
     // 1. the design now: its no-load idle (the idle's manifold pressure for every design), then cruise and the top, full runs
@@ -15879,35 +15883,31 @@ function tgtPolicyNext(P,pool){ const o=P.o, sc=c=>o.scoreOf(c), rk=pool.filter(
   return {cs,lab:'searching around the best so far ('+P.expanded+')',say:'Searching around #'+(rk.indexOf(b)+1)+' of the short runs: each of its parts changed one at a time, '+cs.length+' designs.'}; }
 // redraw the results while the search runs (best so far), at most twice a second
 function tgtLive(){ if(TGT._lv) return; TGT._lv=setTimeout(()=>{ TGT._lv=0; const el=$('tgt-live'); if(el) el.outerHTML=tgtLiveHtml(); else renderActive(); },500); }
-// the target as the screen scores it: the screen has no idle run, so a band given at idle only stands for cruise there
-function tgtScreenTarget(T){ const q=JSON.parse(JSON.stringify(T.q||{})); ['burble','pitch','emph','slope'].forEach(k=>{ if(q[k]&&q[k].idle&&!q[k].cruise) q[k].cruise=q[k].idle; }); return Object.assign({},T,{q}); }
 // a design's card from its wave runs, scored against the target
 function tgtCard(c,X){ const R=c.runs||{}; if(c.prim&&!c.primLen){ try{ const qq=tgtQ(c); c.primLen=qq.segs[0].len; c.primDp=qq.segs[0].d0; }catch(e){} } c.card=tgtModelCard({idle:R.idle,cruise:R.cruise,top:R.top},X.kf,TGT.dx||0.02,X.ft); c.score=TGT.target?tgtScore(c.card,TGT.target,TGT.w):null; c.words=c.words||tgtWords(c,TGT.res&&TGT.res.lays); }
 // re-rank everything already run against the target and priorities now: no new runs
 function tgtRank(){ const R=TGT.res; if(!R) return; const T=TGT.target; if(!T) return;
   R.list.concat([R.cur]).forEach(c=>{ if(c.card) c.score=tgtScore(c.card,T,TGT.w); });
   (R.short||[]).forEach(c=>{ if(c.scard) c.sscore=tgtScore(c.scard,T,TGT.w); }); if(R.short) R.short.sort((a,b)=>(a.sscore&&b.sscore?a.sscore.total-b.sscore.total:0)||a.id-b.id);
-  R.list.sort((a,b)=>(a.score.total-b.score.total)||String(a.id).localeCompare(String(b.id)));
-  const TS=tgtScreenTarget(T); (R.screen||[]).forEach(c=>{ if(c.scr) c.scrScore=tgtScore(c.scr,TS,TGT.w); }); }
+  R.list.sort((a,b)=>(a.score.total-b.score.total)||String(a.id).localeCompare(String(b.id))); }
 /* ---- why a design sounds as it does: from the design now to it, one part at a time, each step's screen estimate ---- */
 function tgtWhy(c){
-  const R=TGT.res; if(!R||!R.repOf) return null; const X=Object.assign({},R.X,{ft:R.X.ft}), cur=R.cur, steps=[];
-  const W0=JSON.parse(JSON.stringify(cur.W)), Wt=c.W;
-  let pk='';
-  const est=(lay,xo,W)=>{ const fam=lay+pk+'/'+xo, rep=fam===cur.fam?cur:R.repOf[fam]; if(!rep||!rep.runs) return null; return tgtCardShift(rep,rep.runs,{W,parts:{}},X); };
-  let lay=cur.lay, xo=cur.parts.xo, W=W0, prev=est(lay,xo,W);
-  const take=(what,fn)=>{ const W2=JSON.parse(JSON.stringify(W)); const r=fn(W2); if(r===false) return; const pk0=pk; if(r&&r.pk!=null) pk=r.pk; const e=est(r&&r.lay||lay,r&&r.xo||xo,W2); if(!e||!prev){ pk=pk0; return; } steps.push({what,a:prev,b:e}); if(r&&r.lay) lay=r.lay; if(r&&r.xo) xo=r.xo; W=W2; prev=e; };
-  if(c.lay!==cur.lay) take('the '+(R.lays.find(z=>z.key===c.lay)||{}).name,()=>({lay:c.lay}));
-  { const m=/~(long|short)\//.exec(c.fam||''); if(m) take('primaries 12 % '+(m[1]==='long'?'longer':'shorter')+(c.primLen?' ('+clen(c.primLen)+')':''),()=>({pk:'~'+m[1]})); }
-  if(c.parts.xo!==cur.parts.xo) take(c.parts.xo==='none'?'taking the crossover out':c.parts.xo==='y'?'the Y-merge into one pipe':(c.parts.xo==='h'?'the H-pipe':'the X-pipe'),z=>{ z.xo=Wt.xo; z.merge=Wt.merge||null; if(Wt.xoC) z.xoC=JSON.parse(JSON.stringify(Wt.xoC)); else delete z.xoC; return {xo:c.parts.xo}; });
-  const keepLen=z=>{ const tot=+W0.L+(W0.cone?W0.cone.L:0)+tgtMufLen(W0)+(+W0.tail); z.L=Math.max(150,Math.round(tot-(z.cone?z.cone.L:0)-tgtMufLen(z)-(+z.tail))); };
-  if(Math.abs(+Wt.d-+W.d)>0.5) take('the '+cdim(+Wt.d)+' pipe',z=>{ z.d=Wt.d; if(z.fix==='helm') z.hd=Math.min(z.hd,Wt.d); });
-  if(!!Wt.cone!==!!W.cone) take(Wt.cone?'the '+(Wt.cone.d0<Wt.d?'megaphone':'cone')+' into the pipe':'a plain step into the pipe',z=>{ z.cone=Wt.cone?JSON.parse(JSON.stringify(Wt.cone)):null; keepLen(z); });
-  if(JSON.stringify([Wt.mufKind,Wt.muf,Wt.mufDims])!==JSON.stringify([W.mufKind,W.muf,W.mufDims])) take(c.parts.muf.k==='none'?'taking the muffler out':'the '+String(c.parts.muf.what).replace(/ \(.*$/,''),z=>{ z.mufKind=Wt.mufKind; z.muf=Wt.muf; z.mufDims=Wt.mufDims?JSON.parse(JSON.stringify(Wt.mufDims)):null; keepLen(z); });
-  if(Wt.fix!==W.fix||+Wt.x!==+W.x) take(Wt.fix==='none'?'taking the resonator out':Wt.fix==='helm'?'the Helmholtz resonator at '+clen(+Wt.x):'the J-pipe at '+clen(+Wt.x),z=>{ ['fix','x','hV','hL','hd','qL','qd','tres'].forEach(k=>{ z[k]=Wt[k]; }); });
-  if(+Wt.tail!==+W.tail) take('the '+clen(+Wt.tail)+' tailpipe',z=>{ z.tail=Wt.tail; keepLen(z); });
-  return steps.map(s=>({what:s.what,say:tgtWhySay(s.a,s.b,X)}));
-}
+  // (round two) from the design now to this one, one part at a time in a fixed order, each in-between design's card as the
+  // wave model ran it in this search (full runs, else short runs); an in-between design the search did not run is said so,
+  // and the next step is compared across it
+  const R=TGT.res; if(!R||!R.space||!c||c.isCur||!c.dim) return null; const X=R.X, cardOf=z=>z===R.cur?z.card:(z.card||z.scard), steps=[];
+  const dim=Object.assign({},tgtDims(R.cur,{q:{tune:R.tune}}),{tail:0}), lay=R.lays.find(z=>z.key===c.lay);
+  const lab={lay:()=>'the '+(lay?lay.name:'header')+(c.prim?', primaries '+clen(c.primLen||0):''),xo:()=>c.parts.xo==='none'?'taking the crossover out':c.parts.xo==='y'?'the Y-merge into one pipe':c.parts.xo==='h'?'the H-pipe':'the X-pipe',
+    d:()=>'the '+cdim(+c.W.d)+' pipe',cone:()=>c.W.cone?'the '+(c.W.cone.d0<c.W.d?'megaphone':'cone')+' into the pipe':'a plain step into the pipe',muf:()=>c.parts.muf.k==='none'?'taking the muffler out':'the '+String(c.parts.muf.what).replace(/ \(.*$/,''),
+    res:()=>c.W.fix==='none'||!c.W.fix?'taking the resonator out':(c.W.fix==='helm'?'the Helmholtz resonator':'the J-pipe')+' at '+clen(+c.W.x),tail:()=>c.parts.tailI?'the tailpipe 12 in (305 mm) longer':'the tailpipe as now'};
+  // (a part of the design now that no searched design has, e.g. its own resonator, is changed first, so that the in-between
+  // designs exist in the search)
+  const ord=['lay','xo','d','cone','muf','res','tail'], odd=ord.filter(k=>!R.space.vals[k]||!R.space.vals[k].has(JSON.stringify(dim[k])));
+  let prev=cardOf(R.cur);
+  for(const k of odd.concat(ord.filter(k=>odd.indexOf(k)<0))){ if(JSON.stringify(dim[k])===JSON.stringify(c.dim[k])) continue; dim[k]=c.dim[k];
+    const z=JSON.stringify(dim)===JSON.stringify(c.dim)?c:R.space.get(dim), cd=z&&cardOf(z);
+    if(cd&&prev){ steps.push({what:lab[k](),say:tgtWhySay(prev,cd,X)}); prev=cd; } else steps.push({what:lab[k](),say:'this in-between design was not run in this search, so its own effect is not separated: the next step includes it'}); }
+  return steps; }
 function tgtWhySay(a,b,X){ const t=[], A=a.anchors, B=b.anchors;
   if(A.cruise&&B.cruise&&A.cruise.burble!=null&&B.cruise.burble!=null){ const d=B.cruise.burble-A.cruise.burble; if(Math.abs(d)>=2) t.push((d<0?'took '+(-d).toFixed(0)+' dB off':'added '+d.toFixed(0)+' dB to')+' the burble at '+tgtF0(X.cruise)+' RPM'); }
   for(const k of ['cruise','top']){ if(A[k]&&B[k]&&A[k].dom.o!==B[k].dom.o) t.push('moved the loudest line at '+tgtF0(X[k])+' RPM from order '+A[k].dom.o+' ('+tgtF0(A[k].dom.f)+' Hz, '+A[k].dom.ratio.toFixed(2)+' × firing) to order '+B[k].dom.o+' ('+tgtF0(B[k].dom.f)+' Hz, '+B[k].dom.ratio.toFixed(2)+' × firing)'); }
@@ -16022,7 +16022,7 @@ function tgtResHtml(){
       '<div class="actions"><button type="button" class="btn" data-tgt="play" data-id="'+esc(id)+'">Play</button>'+
       '<label class="tgt-ab"><input type="radio" name="tgt-a" value="'+esc(id)+'"'+(TGT.A===id?' checked':'')+'> A</label><label class="tgt-ab"><input type="radio" name="tgt-b" value="'+esc(id)+'"'+(TGT.B===id?' checked':'')+'> B</label>'+
       (c.isCur?'':'<button type="button" class="btn" data-tgt="use" data-id="'+esc(id)+'">Use this design</button><button type="button" class="btn" data-tgt="why" data-id="'+esc(id)+'">Why</button>')+'</div>'+
-      (TGT.why&&TGT.why.id===id?'<div class="note" id="tgt-why">'+(TGT.why.steps&&TGT.why.steps.length?'<b>From your design now to this one, one part at a time</b> (the screen’s estimates: a wave run of each header and crossover family, the line’s parts by their transfer matrix):<ul class="list">'+TGT.why.steps.map(s=>'<li>'+esc(s.what.replace(/^./,x=>x.toUpperCase()))+': '+esc(s.say)+'.</li>').join('')+'</ul>':'No part differs from your design now in a way the screen can follow.')+'</div>':'')+'</div>'; }).join('')+'</div>';
+      (TGT.why&&TGT.why.id===id?'<div class="note" id="tgt-why">'+(TGT.why.steps&&TGT.why.steps.length?'<b>From your design now to this one, one part at a time</b> (each in-between design as the wave model ran it in this search: full runs, else the search’s short runs):<ul class="list">'+TGT.why.steps.map(s=>'<li>'+esc(s.what.replace(/^./,x=>x.toUpperCase()))+': '+esc(s.say)+'.</li>').join('')+'</ul>':'No part differs from your design now in a way the screen can follow.')+'</div>':'')+'</div>'; }).join('')+'</div>';
   h+='<div class="actions"><button type="button" class="btn" data-tgt="ab"'+(TGT.A!=null&&TGT.B!=null?'':' disabled')+'>A against B</button>'+(TGT.rec&&T.src==='rec'?'<button type="button" class="btn" data-tgt="play-target">Play the target recording</button>':'')+
     '<label class="tgt-ab"><input type="checkbox" id="tgt-match"'+(TGT.opt.match?' checked':'')+'> Level-matched (judge the tone, not the loudness)</label></div>'+
     '<p class="cap" id="tgt-play-msg">Each design plays idle, then a slow rev to '+tgtF0(X.top)+' RPM (its three runs), the exhaust model only (the engine layer is off here, as for A / B), standing behind the car as set under Hear the model. '+(TGT.rec?'The target recording plays first when you press Play, at the design’s level. ':'')+'</p>';
