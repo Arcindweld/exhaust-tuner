@@ -358,3 +358,140 @@ item 10).
 30. Billy Boat Exhaust product information sheet. https://images.carid.com/billy-boat-exhaust/items/pdf/fcor-0240-product-information.pdf
 31. Brake & Front End, "Muffler Technology: A Look Inside". https://www.brakeandfrontend.com/?p=38428
 32. Wikipedia, "Glasspack". https://en.wikipedia.org/wiki/Glasspack
+
+---
+
+## Follow-up 2026-11-23 pass 2
+
+Reading and writing only; small arithmetic shown. New data: `validation/muffler-cases/C13_porous_and_perforate_models_followup.json`
+and nine measured glass-wool / rock-wool rows added to `absorbent_materials.csv`. The X/H/Y junction, particulate
+filter, valve, flex and turbo findings of this pass are in docs/RESEARCH_GASPATH_PARTS_2026-11-23.md, "Follow-up
+2026-11-23 pass 2". The Kirby perforate correction above has now also been written into
+docs/RESEARCH_SOUND_ACCURACY_2026-11-23.md (marked "corrected 2026-11-23", re-checked in the author's copy: "d = 3.5 mm",
+"u* = 2.56 m/s").
+
+### Summary for the fabricator (this pass)
+
+| # | Change | Kind | Why (evidence) | Effort |
+|---|---|---|---|---|
+| M1 | **Delany–Bazley wavenumber coefficient is 0.0978, not 0.089.** If anything in the tool or its docs uses Kirby 2014's "0.089", change it. | rule change | Komatsu 2008 prints the model in f/σ form with r = 0.0858; converting back with ρ₀ 1.205 kg/m³ gives 0.0978 exactly, while 0.089 would give 0.0781 (derived). All four D-B coefficients cross-check the same way. | S |
+| M2 | **Flag Rao–Munjal outside its fitted range.** Its stated range is Mach 0.05–0.2, open area 3–10 %, wall 1–3 mm (0.04–0.12 in), holes 1.75–7 mm (0.07–0.28 in). Packed cores of 25 % open area (Kirby; Lee–Selamet) and wall-shear-based models (Kirby–Cummings, Dickey) are outside it. | new check | Range as restated in a 2020 review (verified as restated). | S |
+| M3 | **Chambered (Flowmaster-type) preset from the patent**: case width 2–4.5 × height (preferred 2.4), case-to-inlet area 3–8 (preferred 4), diverging and converging baffles at 45–70° each, back pressure 3–4 × higher when the converging angle goes from 65° to 80°. The tool's catalogue 50 Series (9.75 × 4 in on 3 in) is 2.44 wide-to-high and 4.3 area ratio (derived): consistent. | new data | US 4,574,914 and US 4,809,812 (maker's claims in a patent). First published internal geometry for a chambered muffler. | S |
+| M4 | **Packing resistivity table extended with building glass and rock wool** (6,000–72,900 Pa·s/m² at 20–102 kg/m³): fine fibres at 80–100 kg/m³ are 9–15 × texturized roving at 100 kg/m³. Reinforces pass 1 item 4 (fibre type matters as much as density): never let "glass wool insulation" stand in for muffler roving. | new data | Komatsu 2008 Table 3 (verified, ISO 9053). | S |
+| M5 | **Shallow reverse-flow chamber = straight-duct two-port at low frequency** (with FE needed above); mean flow mainly adds low-frequency loss. | confirms current model / rule | Lindborg, Karlsson, Glav, Karlsson, SAE 2011-01-1519 (abstract, verified). Numbers not public. | – |
+| M6 | **Packing temperature limit for Advantex-type roving**: annealing 736 °C (1,357 °F), softening 916 °C (1,681 °F). Use as a warning line for packed cans near the head or turbo. | new data | Automotive Industries 2004 trade article (maker's claim via trade press). | S |
+
+### G1. Absorbent impedance models (gap 2: closed for D-B and Miki, open for Mechel and Allard–Champoux)
+
+- **Delany–Bazley** in X = ρ₀f/σ: Zc/ρ₀c₀ = 1 + 0.0571 X^−0.754 − j 0.087 X^−0.732; k/k₀ = 1 + 0.0978 X^−0.700 − j 0.189 X^−0.595.
+  Komatsu (Acoust. Sci. & Tech. 29, 2008, Table 1) prints the same model in f/σ: 0.0497/0.754, 0.0758/0.732, 0.169/0.595,
+  0.0858/0.700 (verified). Derived back-conversion with ρ₀ = 1.205: 0.0496, 0.0759, 0.1692, 0.0858 → matches 0.0571,
+  0.087, 0.189, 0.0978. **The 0.089 in Kirby 2014 is a misprint** (it would print as 0.0781). Original 1970 paper: still not
+  opened; the cross-check is two independent restatements agreeing.
+- **Miki** (as printed by Komatsu, Table 2; f/σ): 0.0699/0.632, 0.107/0.632, 0.160/0.618, 0.109/0.618 (verified as
+  restated).
+- **Komatsu 2008** (eqs. 15–18; f/σ in m³/kg): R = ρ₀c₀[1 + 0.00027 (2 − log₁₀ f/σ)^6.2]; X = −ρ₀c₀ 0.0047 (2 − log₁₀ f/σ)^4.1;
+  α = (ω/c₀) 0.0069 (2 − log₁₀ f/σ)^4.1; β = (ω/c₀)[1 + 0.0004 (2 − log₁₀ f/σ)^6.2]. Fitted on 15 glass wools (20–102 kg/m³)
+  and 9 rock wools, 100–5,000 Hz; claimed better for f/σ < 0.01 and > 0.1 m³/kg. Kirby 2014 (pass 1) found this fix
+  behaves worse than D-B at low ρ₀f/σ, so it is not recommended for hot packing; listed for completeness.
+- **Measured resistivity of building wools** (Komatsu Table 3, ISO 9053 direct airflow; verified): glass wool 20.0 kg/m³
+  6,000; 43.6 kg/m³ 18,600; 81.2 kg/m³ 44,600; 90.9 kg/m³ 53,100; 102.3–102.4 kg/m³ 63,900–72,900 Pa·s/m²; rock wool 29.7
+  kg/m³ 10,100, 42.8 kg/m³ 21,600. Fibre diameters not stated (building glass wool is typically a few µm: **unverified**).
+- **Allard–Champoux 1992, Mechel 1976**: coefficients **not found** in any opened source (three open papers citing the
+  Johnson–Champoux–Allard model were checked; none prints the 1992 empirical constants).
+- **The tool today**: uses the Nice/Selamet roving fit (pass 1 § 2), not D-B, so the misprint does not affect the code
+  (grep of web/index.html for "0.089": no match).
+
+### G2. Perforate models (gap 2: partly closed)
+
+From "Acoustic impedance of orifices with grazing flow" (MATEC Web Conf., ASO 2020, paper 00015; review, read through a
+fetch summary, verified as restated):
+- **Rao and Munjal 1986**: ζ = [7.337 × 10⁻³ (1 + 72.23 M) + j 2.2245 × 10⁻⁵ f (1 + 51 t)(1 + 204 d)]/σ (t, d in m). Range:
+  0.05 ≤ M ≤ 0.2; 0.03 ≤ σ ≤ 0.1; t 1–3 mm; d 1.75–7 mm. The copy opened prints the reactance brackets with minus signs;
+  the plus form is the usual one (**the sign is unverified** in the original). The tool uses only the resistance
+  (pass 1).
+- **Bauer**: resistance √(8μρ₀ω)/(ρ₀c₀σ)(1 + t/d) + 0.3 M/σ + 1.15 (U₀/c₀)/σ, reactance k(t + 0.25d)/σ. The 1.15 U₀/c₀ term is a
+  high-level (non-linear) resistance in the hole particle velocity U₀: usable with Dickey 2000's fit (pass 1 § 3) for the
+  154–166 dB in-pipe levels.
+- **Sullivan**: [2.57 U₀/c₀ + j k (t + 0.75 d)]/σ. **Garrison**: (1 + 1.9 M) R₀ + j (1 − 1.65 M) I₀.
+- **Kooi and Sarin**: Rf/ρ₀c₀ = (5 − t/d)(9.9 u − 3.2)/4; end-correction ratio 0.92 − 0.75 u + 0.11 u² for 0.2 ≤ u ≤ 3.5
+  (u a dimensionless shear velocity, definition garbled in the copy).
+- **Kirby and Cummings**: the review's restatement (−0.17 exponent, −4.06 constant) differs from Kirby 2001's eq. 45
+  (−0.169, a −0.6537 k₀d term). Use Kirby 2001 (C10) as the primary.
+- Wall shear for these models: u_τ = √(τ_w/ρ₀), τ_w = ρ₀U²λ_D/8, Blasius λ_D = 0.316 Re^−0.25 (10⁴–10⁵).
+- **Lee and Ih 2003** (five constants in each part, per the review) and **Elnady–Bodén**: still **not retrieved**.
+- Louvred vs round hole: nothing beyond Dickey 2001 (pass 1).
+
+### G3. Commercial construction (gap 3: one real advance, the chambered patent)
+
+- **Chambered, divider/converger type** (US 4,574,914, filed 1983, and continuation-in-part US 4,809,812, filed 1986,
+  inventor R. T. Flugger, assigned to Flowmaster; read on Google Patents; **maker's claims**): flat oval case 2–4.5 times as
+  wide as high (preferred about 2.4) and not much taller than the inlet pipe; case-to-inlet area 3:1 to 8:1 (about 4:1
+  preferred); a diverging, imperforate divider (two flat faces at about 45–70°) that stops short of the side walls, then a
+  converging partition (45–70°) with one central opening; up to three such pairs in series. Lips 1/2–3/4 in (13–19 mm) on
+  the divider edges in a 12 in (305 mm) wide case said to add 20–30 % attenuation. Back pressure said to rise 3–4 × when
+  the converging angle goes from about 65° to 80°. The later patent adds parallel "corridor" walls, an optional Helmholtz
+  chamber inside the divider fed by a tube coaxial with the inlet, and a common tube said to give about 1 dB per inch
+  (25 mm) up to about 4 in on a 2.5 in tube. Example figures in the patents (e.g. a turbo 2.2 L at 6,000 rpm: 3.5 psi
+  (24 kPa) system back pressure with a stock muffler against 2.7 psi (19 kPa); 5 dB(A) quieter at 3,000 rpm) are the
+  inventor's, with no method beyond SAE J986 named.
+  **Derived consistency** with the tool's catalogue: 50 Series Delta Flow 9.75 × 4 in (248 × 102 mm) oval on 3 in →
+  width/height 2.44, case/inlet area 4.3 (ellipse area assumed).
+- **Makers re-checked, no internal data**: Burns Stainless race muffler page (304 stainless, removable "floating core",
+  Glasmat or Scrubble packing, bodies 3.5–6.25 in OD, lengths 6.5–22 in; no core size, hole size, open area or packing
+  mass); Borla "The Borla Sound" (straight-through "multicore", T-304; qualitative ranking ATAK > S-Type > Touring, no dB).
+  Owens Corning's ST2070 product pages redirect away (not retrieved).
+- **Packing in production (maker's claims via trade press)**: Automotive Industries 2004: Advantex roving texturized to
+  about 4,000 filaments per strand, annealing 736 °C, softening 916 °C, modulus 76.6 GPa; about 60 % of European and
+  Japanese systems absorptive against about 10 % in North America; about 20 million Silentex-filled mufflers in 2003; no
+  durability numbers.
+
+### G4. Plug, reverse flow, shell, packing durability (gap 4: little new)
+
+- Plug mufflers with measured TL: still **not found** (a METU thesis opened repeats the Selamet three-pass and Lee
+  packed geometries already in C05/C08).
+- Reverse-flow: Lindborg et al. SAE 2011-01-1519 (abstract): shallow reversal chambers measured with two-microphone
+  decomposition; FE matched over the whole range; two-ports usable at low frequency; mean flow mainly adds low-frequency
+  loss; recommended first model: a straight-duct two-port joining inlet and outlet. No numbers public. Denia et al. 2011
+  (J83, opened this pass) is analytical against FE only: no measurement.
+- Shell breakout: Honda SAE 2022-32-0016 (abstract): laminated two-sheet shells, best surface dynamic stiffness at a
+  thickness ratio near 2:1, matched the radiated noise of a conventional muffler at 13 % less weight, circular and non-
+  circular sections tested; no dB in the abstract. Measured oval-vs-round breakout: **not found** (a book on non-circular
+  shells exists but Google Books refused fetching).
+- Packing durability in dB vs hours: **not found**.
+
+### G5. Flow restriction (gap 5)
+
+- Chambered patent statements above (angle → back pressure). A 1996 magazine dyno test of 11 mufflers was seen only via a
+  forum relay (unverified, not used). No flow-bench comparison with method was found this pass.
+
+### Could not find or verify (updated list for this brief)
+
+- ~~Delany-Bazley 1970 coefficients~~ (resolved by cross-check, pass 2; original still unopened); Mechel 1976 and
+  Allard–Champoux 1992 coefficients: **open**.
+- ~~Rao and Munjal 1986 constants and range~~ (as restated, pass 2; reactance sign unverified); Lee and Ih 2003,
+  Elnady–Bodén: **open**; Kirby–Cummings 1998 original: open (two restatements differ slightly).
+- Any measured plug-muffler TL; measured reverse-flow TL with dimensions: **open** (only a qualitative SAE abstract).
+- Full texts of Huff 2005, Cofer et al. 1999, Huff 2001: open.
+- ~~Internal layout of a chambered muffler~~ (patent geometry, pass 2); measured TL or dB of any commercial muffler; core
+  open area or packing mass from any maker: **open**.
+- Shell breakout measurements (wall thickness, double wall, oval vs round): open (one abstract).
+- Flow-bench comparison of muffler types with method stated: open.
+
+### Sources opened in pass 2 (muffler side)
+
+1. R. Kirby, "Simplified techniques for predicting the transmission loss of a circular dissipative silencer", JSV 243, 2001 (re-read for the correction). https://opus.lib.uts.edu.au/bitstream/10453/114525/1/JSV%20243%202001.pdf
+2. R. Kirby, "On the modification of Delany and Bazley formulae", Applied Acoustics 86, 2014 (re-read). https://opus.lib.uts.edu.au/bitstream/10453/114497/1/AA%2086%202014.pdf
+3. T. Komatsu, "Improvement of the Delany-Bazley and Miki models for fibrous sound-absorbing materials", Acoust. Sci. & Tech. 29(2), 2008. https://www.jstage.jst.go.jp/article/ast/29/2/29_2_121/_pdf/-char/en
+4. "Acoustic impedance of orifices with grazing flow", MATEC Web of Conferences (ASO 2020), 00015. https://www.matec-conferences.org/articles/matecconf/pdf/2020/16/matecconf_aso2020_00015.pdf
+5. R. T. Flugger, US 4,574,914 (1986). https://patents.google.com/patent/US4574914
+6. R. T. Flugger, US 4,809,812. https://patents.google.com/patent/US4809812
+7. Burns Stainless, "1 stage race muffler". https://burnsstainless.com/products/1-stage-race-muffler
+8. Borla, "The Borla Sound". https://www.borla.com/products/the-borla-sound/
+9. Automotive Industries, "Glass shatters muffler mayhem", 2004. https://www.ai-online.com/glass-shatters-muffler-mayhem
+10. F. D. Denia, A. G. Antebas, A. Selamet, A. M. Pedrosa, "Acoustic characteristics of circular dissipative reversing chamber mufflers", Noise Control Eng. J., 2011. https://mae.osu.edu/sites/default/files/2021-12/J83.pdf
+11. M. Lindborg, M. Karlsson, R. Glav, T. Karlsson, SAE 2011-01-1519 (abstract). https://saemobilus.sae.org/papers/acoustic-characterization-shallow-flow-reversal-chambers-2011-01-1519
+12. Honda, SAE 2022-32-0016 (abstract). https://saemobilus.sae.org/papers/development-light-weight-low-noise-exhaust-muffler-using-a-laminated-structure-muffler-shell-2022-32-0016
+13. Acoustical analysis of exhaust mufflers for earth-moving machinery, MSc thesis, METU (skimmed). https://open.metu.edu.tr/bitstream/handle/11511/19024/index.pdf
+14. M. Meissner, T. G. Zieliński, Vibrations in Physical Systems 33(2), 2022 (checked; no D-B constants). https://www.ippt.pan.pl/repository/open/o8049.pdf
+15. X. Yu et al., "On the retrofitted design of a truck muffler with cascaded sub-chambers", Noise Control Eng. J., 2016 (skimmed). https://www.polyu.edu.hk/researchgrp/chengli/assets/pdf/175.pdf
