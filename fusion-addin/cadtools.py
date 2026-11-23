@@ -55,6 +55,7 @@ try:
     from . import turbomani as TMN
     from . import jobs as JB
     from . import releasecheck as REL
+    from . import persist as PST
 except ImportError:          # loaded as a top-level module (the add-in's folder is on sys.path)
     import router as RT
     import templates as TPL
@@ -70,6 +71,7 @@ except ImportError:          # loaded as a top-level module (the add-in's folder
     import turbomani as TMN
     import jobs as JB
     import releasecheck as REL
+    import persist as PST
 
 PALETTE_ID = 'exhaustTunerPalette'
 PANEL_CMD_ID = 'exhaustTunerPanelCmd'
@@ -597,6 +599,227 @@ def _design():
     return d
 
 
+# --------------------------------------------------------------------------
+# Kept in the design (persist.py): keep-outs, hot marks, what each tube was built from, the last clearance check
+# --------------------------------------------------------------------------
+
+class _AttrStore(object):
+    """persist.py's store on Fusion's Attributes API (group 'ExhaustTuner')."""
+
+    def __init__(self, design):
+        self.d = design
+
+    def find(self, name):
+        out = []
+        for a in self.d.findAttributes(PST.GROUP, name):
+            try:
+                ent = a.parent
+            except Exception:
+                ent = None
+            out.append((ent, a.value, a))
+        return out
+
+    def set(self, ent, name, value):
+        ent.attributes.add(PST.GROUP, name, value)
+
+    def get(self, ent, name):
+        a = ent.attributes.itemByName(PST.GROUP, name)
+        return a.value if a else None
+
+    def drop(self, handle):
+        handle.deleteMe()
+
+
+STORE = None            # tests set a fake store here; None: the active design's attributes
+
+
+def _store():
+    if STORE is not None:
+        return STORE
+    try:
+        d = adsk.fusion.Design.cast(_app.activeProduct)
+        if d and hasattr(d, 'findAttributes'):
+            return _AttrStore(d)
+    except Exception:
+        pass
+    return None
+
+
+def _rev(b):
+    """BRepBody.revisionId: changes whenever the body is modified (None where the API has none, e.g. a mesh)."""
+    try:
+        return b.revisionId
+    except Exception:
+        return None
+
+
+def _root():
+    try:
+        return _design().rootComponent
+    except Exception:
+        return None
+
+
+_KO_DOC = [None]        # the document the keep-outs in memory belong to
+_RESTORED = []          # what the last restore said (for the next answer)
+
+
+def _doc_key():
+    try:
+        doc = _app.activeDocument
+        return (doc.name, getattr(doc, 'creationId', None))
+    except Exception:
+        return None
+
+
+def _save_keepouts():
+    """Write the keep-outs and hot marks onto their bodies; take the mark off bodies no longer in the list."""
+    st = _store()
+    if st is None:
+        return
+    try:
+        now = set(k[0] for k in _keepouts)
+        for ent, _v, h in st.find('keepout'):
+            if ent is None or _token(ent) not in now:
+                st.drop(h)
+        for tok, name, b in _keepouts:
+            st.set(b, 'keepout', PST.keepout_value(name, tok in _hot_tokens, _rev(b)))
+    except Exception:
+        pass
+
+
+def _ensure_keepouts():
+    """Before any action: if the active document changed, forget the other one's keep-outs; with none in memory, read
+    them back from the design (after a restart). Returns notes for the answer."""
+    key = _doc_key()
+    if key is not None and key != _KO_DOC[0]:
+        if _KO_DOC[0] is not None:
+            _keepouts[:] = []
+            _hot_tokens.clear()
+            _mesh_cache.clear()
+        _KO_DOC[0] = key
+    if _keepouts:
+        return []
+    st = _store()
+    if st is None:
+        return []
+    try:
+        keep, hot, changed, orphans = PST.restore_keepouts(st.find('keepout'), _token, _bname, _rev)
+    except Exception:
+        return []
+    for h in orphans:
+        try:
+            st.drop(h)
+        except Exception:
+            pass
+    if not keep:
+        return []
+    _keepouts[:] = keep
+    _hot_tokens.update(hot)
+    notes = ['Keep-outs read back from the design: %s%s.' % (', '.join(k[1] for k in keep[:6]) + (' and more' if len(keep) > 6 else ''),
+                                                            ' (hot: %s)' % ', '.join(k[1] for k in keep if k[0] in hot) if hot else '')]
+    if changed:
+        notes.append('%s changed since %s set as a keep-out; %s current shape is what is checked.' % (
+            ', '.join(changed), 'it was' if len(changed) == 1 else 'they were', 'its' if len(changed) == 1 else 'their'))
+        _save_keepouts()            # the new revision is the one now in use
+    _RESTORED[:] = notes
+    return notes
+
+
+def _keepout_revs():
+    return {name: _rev(b) for _tok, name, b in _keepouts}
+
+
+def _record_route(body, name, od, wall, elems, res):
+    """What a built tube was made from, on the tube itself."""
+    st = _store()
+    if st is None or body is None:
+        return
+    try:
+        lra = res.get('lra') or RT.lra_schedule(elems)
+        st.set(body, 'route', PST.route_value(name, od, wall, res.get('clr'), res.get('length'), lra, _rev(body),
+                                              _keepout_revs(), res.get('target'), res.get('gap')))
+    except Exception:
+        pass
+
+
+def stale_report():
+    """Every record in the design checked against the bodies as they are now: tubes changed since they were built
+    (their bend table and length no longer describe them), keep-outs changed since a tube was routed past them (its
+    clearances are out of date), and the last clearance check."""
+    st = _store()
+    out = []
+    if st is None:
+        return out
+    now_ko = _keepout_revs()
+    try:
+        for ent, value, _h in st.find('route'):
+            v = PST.loads(value)
+            if ent is None or v is None:
+                continue
+            nm = v.get('name') or _bname(ent)
+            if v.get('rev') is not None and _rev(ent) is not None and _rev(ent) != v['rev']:
+                out.append('%s has changed since the add-in built it: its bend table and length are out of date.' % nm)
+            w = PST.stale_words('The clearances found when %s was routed' % nm, PST.stale(v.get('keepouts'), now_ko), 'are')
+            if w:
+                out.append(w)
+        r = _root()
+        if r is not None:
+            v = PST.loads(st.get(r, 'clearance'))
+            if v:
+                cur = dict(now_ko)
+                for ent, _value, _h in st.find('route'):
+                    if ent is not None:
+                        cur[_bname(ent)] = _rev(ent)
+                for t in _bodies_by_name(list((v.get('revs') or {}).keys())):
+                    cur[_bname(t)] = _rev(t)
+                w = PST.stale_words('The clearance check of %s' % v.get('measured', 'before'), PST.stale(v.get('revs'), cur))
+                if w:
+                    out.append(w)
+    except Exception:
+        pass
+    return out
+
+
+def _bodies_by_name(names):
+    out = []
+    try:
+        root = _design().rootComponent
+        for i in range(root.bRepBodies.count):
+            b = root.bRepBodies.item(i)
+            if _bname(b) in names:
+                out.append(b)
+        for o in range(root.allOccurrences.count):
+            c = root.allOccurrences.item(o)
+            for i in range(c.bRepBodies.count):
+                b = c.bRepBodies.item(i)
+                if _bname(b) in names:
+                    out.append(b)
+    except Exception:
+        pass
+    return out
+
+
+def act_saved_state(_data):
+    """What the design remembers: the keep-outs (and which are hot), the last route request, and what is stale."""
+    notes = _ensure_keepouts()
+    st = _store()
+    last = None
+    r = _root()
+    if st is not None and r is not None:
+        try:
+            last = PST.loads(st.get(r, 'routeInputs'))
+        except Exception:
+            last = None
+    stale = stale_report()
+    msg = ' '.join(notes) if notes else ('%d keep-out%s in this design.' % (len(_keepouts), '' if len(_keepouts) == 1 else 's')
+                                         if _keepouts else 'No keep-outs are kept in this design.')
+    if stale:
+        msg += ' ' + ' '.join(stale)
+    return {'ok': True, 'msg': msg, 'keepouts': [{'name': k[1], 'hot': k[0] in _hot_tokens} for k in _keepouts],
+            'route_inputs': last, 'stale': stale}
+
+
 def act_measure(_data):
     ents = _selected()
     if not ents:
@@ -649,9 +872,13 @@ def act_set_keepouts(_data):
     if not bodies:
         raise ValueError('Select the frame, engine, floor or other bodies the exhaust has to clear, then try again.')
     _keepouts[:] = [(_token(b), _bname(b), b) for b in bodies]
+    _hot_tokens.intersection_update(k[0] for k in _keepouts)
     _mesh_cache.clear()
+    _KO_DOC[0] = _doc_key()
+    _save_keepouts()
     names = ', '.join(k[1] for k in _keepouts[:6]) + (' and more' if len(_keepouts) > 6 else '')
-    return {'ok': True, 'msg': '%d keep-out bod%s stored: %s.' % (len(_keepouts), 'y' if len(_keepouts) == 1 else 'ies', names)}
+    return {'ok': True, 'msg': '%d keep-out bod%s stored: %s. They are kept in the design, so they are still set after '
+                               'Fusion restarts.' % (len(_keepouts), 'y' if len(_keepouts) == 1 else 'ies', names)}
 
 
 def _resolve(token, body):
@@ -704,6 +931,14 @@ def _clearance_job(data, ctx):
     close = [r for r in rows if r['d'] < gap]
     msg = ('Everything clears by at least the minimum.' if not close else
            '%d pair%s closer than the minimum.' % (len(close), '' if len(close) == 1 else 's'))
+    st_, r_ = _store(), _root()
+    if st_ is not None and r_ is not None:
+        try:
+            revs = dict(_keepout_revs())
+            revs.update({_bname(t): _rev(t) for t in tubes})
+            st_.set(r_, 'clearance', PST.clearance_value(rows, revs, gap))
+        except Exception:
+            pass
     return {'ok': True, 'rows': rows, 'msg': msg}
 
 
@@ -996,7 +1231,7 @@ def _keepout_mesh(body, tess_tol=0.02):
     """Triangles of a keep-out in world coordinates (cm): the scan's own mesh, or a fine
     tessellation of a solid. Checked against the body's bounding box so an assembly offset is
     never missed."""
-    tok = _token(body)
+    tok = (_token(body), _rev(body), tess_tol)       # a changed body (new revisionId) is meshed again
     if tok in _mesh_cache:
         return _mesh_cache[tok]
     k = _kind(body)
@@ -1389,6 +1624,7 @@ def _build_route(comp, res, name, od, wall, pbase):
         body.name = name
     except Exception:
         pass
+    _record_route(body, name, od, wall, elems, res)
     return {'path': how, 'param': param and how == 'sketch', 'body': body}
 
 
@@ -2187,6 +2423,12 @@ def _route_job(data, ctx):
     del _LAST_TUBES[:]
     mode = data.get('mode') or 'single'
     sp = _route_spec(data)
+    st_, r_ = _store(), _root()
+    if st_ is not None and r_ is not None:
+        try:
+            st_.set(r_, 'routeInputs', PST.dumps({k: v for k, v in data.items() if k not in ('parts',)}))
+        except Exception:
+            pass
     mk = _markers()
     notes = []
     title = str(data.get('title') or 'Auto route')
@@ -2468,6 +2710,7 @@ def act_set_hot(data):
     data['clear'] unmark them all."""
     if data.get('clear'):
         _hot_tokens.clear()
+        _save_keepouts()
         return {'ok': True, 'msg': 'No keep-outs are marked hot now.', 'hot': []}
     bodies = _bodies_of(_selected())
     if not bodies:
@@ -2478,6 +2721,8 @@ def act_set_hot(data):
             _keepouts.append((_token(b), _bname(b), b))
         _hot_tokens.add(_token(b))
     _mesh_cache.clear()
+    _KO_DOC[0] = _doc_key()
+    _save_keepouts()
     names = [k[1] for k in _keepouts if k[0] in _hot_tokens]
     return {'ok': True, 'hot': names, 'msg': '%d hot keep-out%s: %s. The charge pipes keep the hot clearance from '
             'these and the ordinary one from the rest.' % (len(names), '' if len(names) == 1 else 's', ', '.join(names))}
@@ -5280,7 +5525,7 @@ def act_cfd_tube(data):
 
 ACTIONS = {'measure': act_measure, 'setKeepouts': act_set_keepouts, 'clearance': act_clearance,
            'pipe': act_pipe, 'build': act_build, 'centerlines': act_centerlines, 'boom': act_boom,
-           'route': act_route, 'chargeRoute': act_charge_route, 'chargeRouteBuild': act_charge_build, 'setHotKeepouts': act_set_hot, 'jig': act_jig, 'hang': act_hang, 'hangPick': act_hang_pick, 'mountPlace': act_mount_place, 'mountPick': act_mount_pick, 'mountBuild': act_mount_build, 'helmholtz': act_helmholtz, 'chamber': act_chamber, 'revchamber': act_revchamber, 'saveText': act_save_text, 'saveBase64': act_save_base64, 'saveFiles': act_save_files, 'exportCfdStl': act_export_cfd_stl, 'printSplit': act_print_split, 'exportPrint': act_export_print, 'cfdTube': act_cfd_tube,
+           'route': act_route, 'chargeRoute': act_charge_route, 'chargeRouteBuild': act_charge_build, 'setHotKeepouts': act_set_hot, 'jig': act_jig, 'hang': act_hang, 'hangPick': act_hang_pick, 'mountPlace': act_mount_place, 'mountPick': act_mount_pick, 'mountBuild': act_mount_build, 'helmholtz': act_helmholtz, 'chamber': act_chamber, 'revchamber': act_revchamber, 'saveText': act_save_text, 'saveBase64': act_save_base64, 'saveFiles': act_save_files, 'exportCfdStl': act_export_cfd_stl, 'printSplit': act_print_split, 'exportPrint': act_export_print, 'savedState': act_saved_state, 'cfdTube': act_cfd_tube,
            'pageReady': _note('pageReady'), 'probeResult': _note('probeResult'),
            # the page's solver runs on this PC (hostrun.py): OpenWAM without leaving Fusion
            'hostInfo': HR.host_info, 'hostCall': HR.host_call, 'hostChunk': HR.host_chunk, 'hostCancel': HR.host_cancel,
@@ -5295,12 +5540,23 @@ def dispatch(action, data_str):
     fn = ACTIONS.get(action)
     if not fn:
         return {'ok': False, 'msg': 'Unknown action: %s' % action}
+    notes = _ensure_keepouts() if action not in _QUIET else []
     try:
-        return fn(data)
+        return _with_notes(fn(data), notes)
     except ValueError as e:
-        return {'ok': False, 'msg': str(e)}
+        return _with_notes({'ok': False, 'msg': str(e)}, notes)
     except Exception:
         return {'ok': False, 'msg': 'Exhaust Tuner hit an error:\n' + traceback.format_exc()}
+
+
+_QUIET = ('pageReady', 'probeResult', 'hostInfo', 'hostChunk', 'hostCancel', 'savedState', 'setKeepouts')
+
+
+def _with_notes(res, notes):
+    """A restore note goes in front of the action's own message."""
+    if notes and isinstance(res, dict):
+        res['msg'] = ' '.join(notes) + ((' ' + res['msg']) if res.get('msg') else '')
+    return res
 
 
 # --------------------------------------------------------------------------
@@ -5464,12 +5720,17 @@ def _job_starter(action):
     make = JOB_ACTIONS[action]
 
     def start(jid, data, hjob, emit, done):
+        notes = _ensure_keepouts()
+
+        def done2(res):
+            done(_with_notes(res, notes))
+
         def emit2(ev):
             emit(ev)
             line = ev.get('step') or ev.get('model')
             if line:
                 _host_post('status', str(line))
-        RUNNER.start(jid, lambda ctx: make(data, ctx), emit2, done, cancel=hjob['cancel'])
+        RUNNER.start(jid, lambda ctx: make(data, ctx), emit2, done2, cancel=hjob['cancel'])
     return start
 
 
