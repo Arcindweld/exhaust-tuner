@@ -1,0 +1,142 @@
+{
+ "id": "C01_simple_expansion_chamber_length_series",
+ "what": "Concentric simple expansion chamber, nine lengths at a fixed diameter, no flow, measured TL",
+ "source": {
+  "authors": "A. Selamet, P. M. Radavich",
+  "title": "The effect of length on the acoustic attenuation performance of concentric expansion chambers: an analytical, computational and experimental investigation",
+  "journal": "J. Sound Vib. 201(4), 407-426",
+  "year": 1997,
+  "url": "https://mae.osu.edu/sites/default/files/2021-12/J20.pdf",
+  "where": "Table 1; Fig. 3 (l/d 3.525), Fig. 4 (l/d 0.205), Figs. 10-18; eqs. 26-28"
+ },
+ "usability": "Author's copy on the Ohio State University MAE website (journal copyright with the publisher). Individual numbers cited; no figure or table copied.",
+ "geometry": {
+  "pipe_d": {
+   "mm": 48.59,
+   "in": 1.913
+  },
+  "chamber_d": {
+   "mm": 153.18,
+   "in": 6.031
+  },
+  "area_ratio_m": 9.938,
+  "chamber_lengths": [
+   {
+    "mm": 31.39,
+    "in": 1.236,
+    "l_over_d": 0.205
+   },
+   {
+    "mm": 93.71,
+    "in": 3.689,
+    "l_over_d": 0.612
+   },
+   {
+    "mm": 156.89,
+    "in": 6.177,
+    "l_over_d": 1.024
+   },
+   {
+    "mm": 219.81,
+    "in": 8.654,
+    "l_over_d": 1.435
+   },
+   {
+    "mm": 282.3,
+    "in": 11.114,
+    "l_over_d": 1.843
+   },
+   {
+    "mm": 345.52,
+    "in": 13.603,
+    "l_over_d": 2.256
+   },
+   {
+    "mm": 408.38,
+    "in": 16.078,
+    "l_over_d": 2.666
+   },
+   {
+    "mm": 471.13,
+    "in": 18.548,
+    "l_over_d": 3.076
+   },
+   {
+    "mm": 540.0,
+    "in": 21.26,
+    "l_over_d": 3.525
+   }
+  ]
+ },
+ "conditions": {
+  "medium": "room air",
+  "mean_flow_Mach": 0,
+  "c_m_s": 343.7,
+  "c_basis": "derived: first radial mode 2737 Hz stated in the paper x pi x 0.15318 m / 3.8317 = 343.7 m/s"
+ },
+ "measured": {
+  "quantity": "transmission loss (two-microphone, anechoic termination)",
+  "stated_in_text": [
+   "first radial (0,1) mode of the chamber 2737 Hz; measured large TL peak near 2714 Hz for l/d 3.525",
+   "number of 1-D domes before higher modes ~ 2.440 l/d (eq. 28); l/d < 0.41 gives no complete dome",
+   "l/d 0.205: measured TL bears little resemblance to 1-D theory; peaks well below any higher-mode cut-on"
+  ],
+  "features_l_over_d_3.525": [
+   {
+    "f_Hz": 160,
+    "value_dB": 13.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 480,
+    "value_dB": 13.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 800,
+    "value_dB": 14.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 1120,
+    "value_dB": 15.0,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 1430,
+    "value_dB": 15.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 1750,
+    "value_dB": 16.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 2070,
+    "value_dB": 17.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 2400,
+    "value_dB": 20.0,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 2700,
+    "value_dB": 39.0,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "note": "the points above are dome maxima (1-D theory: 14.0 dB at odd multiples of c/4l = 159 Hz); troughs ~0 dB at multiples of c/2l = 318 Hz up to ~2.5 kHz; measured domes rise above 1-D above ~1.5 kHz",
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   }
+  ]
+ },
+ "theory_check": {
+  "TL_max_1D_dB": 14.01,
+  "basis": "derived: 10 log10(1 + 0.25 (m - 1/m)^2), m = 9.938"
+ },
+ "solver_should_reproduce": "1-D: dome height 14.0 dB +-1 and trough frequencies c/2l within 2 % below 0.9 x 2737 Hz for l/d >= 1.0; flag l/d < 0.41 as outside a plane-wave model",
+ "diagnoses": "baseline area-change and length handling, sound speed, the plane-wave limit check"
+}

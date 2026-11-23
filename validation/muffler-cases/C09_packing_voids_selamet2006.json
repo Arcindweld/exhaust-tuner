@@ -1,0 +1,23 @@
+{
+ "id": "C09_packing_voids_selamet2006",
+ "what": "Effect of an empty (void) segment in the packing of a perforated dissipative chamber",
+ "source": {
+  "authors": "A. Selamet, M. B. Xu, I.-J. Lee, N. T. Huff",
+  "title": "Effect of voids on the acoustics of perforated dissipative silencers",
+  "journal": "Int. J. Vehicle Noise and Vibration 2(4), 357-372",
+  "year": 2006,
+  "url": "https://mae.osu.edu/sites/default/files/2021-12/J70.pdf",
+  "where": "conclusions p. 370; Appendix A"
+ },
+ "usability": "Author's copy on the Ohio State University MAE website (journal copyright with the publisher). Individual numbers cited; no figure or table copied. (scanned; conclusions read from the page image)",
+ "measured": {
+  "stated_in_text": [
+   "a void under 10 % of the packed volume cut TL by at most 2 dB against a 38.2 dB baseline, wherever it was",
+   "below 250 Hz the void's effect was negligible"
+  ]
+ },
+ "packing_fits_100_g_per_L": "Z/Z0 = [1 + 33.20 f^-0.7523] + j[-28.32 f^-0.6512]; k/k0 = [1 + 39.20 f^-0.6841] + j[-38.39 f^-0.6285] (f in Hz; Lee 2005 via Appendix A)",
+ "packing_fits_200_g_per_L": "Z/Z0 = [1 + 25.69 f^-0.5523] + j[-71.97 f^-0.7072]; k/k0 = [1 + 56.03 f^-0.6304] + j[-62.05 f^-0.5980]",
+ "solver_should_reproduce": "a 10 % void costs <= 2 dB; use as the floor for any 'worn packing' feature",
+ "diagnoses": "packing degradation model"
+}

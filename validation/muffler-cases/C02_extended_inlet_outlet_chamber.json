@@ -1,0 +1,167 @@
+{
+ "id": "C02_extended_inlet_outlet_chamber",
+ "what": "Concentric expansion chamber with extended inlet and outlet tubes (double-tuned), no flow, measured TL",
+ "source": {
+  "authors": "A. Selamet, Z. L. Ji",
+  "title": "Acoustic attenuation performance of circular expansion chambers with extended inlet/outlet",
+  "journal": "J. Sound Vib. 223(2), 197-212",
+  "year": 1999,
+  "url": "https://mae.osu.edu/sites/default/files/2021-12/J33.pdf",
+  "where": "Figs. 2-7 (concentric), 8-9 (offset); text p. 206"
+ },
+ "usability": "Author's copy on the Ohio State University MAE website (journal copyright with the publisher). Individual numbers cited; no figure or table copied.",
+ "geometry": {
+  "chamber_d": {
+   "mm": 153.2,
+   "in": 6.031
+  },
+  "pipe_d": {
+   "mm": 48.6,
+   "in": 1.913
+  },
+  "chamber_length": [
+   {
+    "mm": 282.3,
+    "in": 11.114
+   },
+   {
+    "mm": 408.4,
+    "in": 16.079
+   }
+  ],
+  "extension_sets_for_282.3mm": [
+   {
+    "inlet_ext": {
+     "mm": 80,
+     "in": 3.15
+    },
+    "outlet_ext": {
+     "mm": 0,
+     "in": 0.0
+    }
+   },
+   {
+    "inlet_ext": {
+     "mm": 0,
+     "in": 0.0
+    },
+    "outlet_ext": {
+     "mm": 40,
+     "in": 1.575
+    }
+   },
+   {
+    "inlet_ext": {
+     "mm": 80,
+     "in": 3.15
+    },
+    "outlet_ext": {
+     "mm": 40,
+     "in": 1.575
+    }
+   },
+   {
+    "inlet_ext": {
+     "mm": 120,
+     "in": 4.724
+    },
+    "outlet_ext": {
+     "mm": 0,
+     "in": 0.0
+    }
+   },
+   {
+    "inlet_ext": {
+     "mm": 131,
+     "in": 5.157
+    },
+    "outlet_ext": {
+     "mm": 61,
+     "in": 2.402
+    },
+    "note": "double-tuned: inlet tube l/2, outlet l/4 (paper: chosen to fill the 618 and 1236 Hz troughs)"
+   }
+  ],
+  "tube_wall": "not stated (paper notes wall thickness neglected in models)"
+ },
+ "conditions": {
+  "mean_flow_Mach": 0,
+  "c_m_s": 346.1,
+  "c_basis": "stated"
+ },
+ "measured": {
+  "quantity": "transmission loss",
+  "stated_in_text": [
+   "plain chamber l = 282.3 mm has TL troughs at 618, 1236, 1854, 2471 Hz",
+   "end correction 0.6 a (14.58 mm) on each extension improves 1-D prediction for short extensions"
+  ],
+  "double_tuned_131_61": [
+   {
+    "f_Hz": 100,
+    "value_dB": 10,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+   },
+   {
+    "f_Hz": 250,
+    "value_dB": 16,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+   },
+   {
+    "f_Hz": 500,
+    "value_dB": 20,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+   },
+   {
+    "f_Hz": 600,
+    "value_dB": 28,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+   },
+   {
+    "f_Hz": 1000,
+    "value_dB": 25,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+   },
+   {
+    "f_Hz": 1200,
+    "value_dB": 37,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+   },
+   {
+    "f_Hz": 1500,
+    "value_dB": 25,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+   },
+   {
+    "f_Hz": 1800,
+    "value_dB": 29,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+   },
+   {
+    "f_Hz": 2000,
+    "value_dB": 20,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+   },
+   {
+    "f_Hz": 2450,
+    "value_dB": 1,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+   },
+   {
+    "f_Hz": 2700,
+    "value_dB": 9,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+   },
+   {
+    "f_Hz": 3050,
+    "value_dB": 18,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+   }
+  ],
+  "features": [
+   "the plain chamber's 618 and 1236 Hz troughs are filled: TL stays ~18-28 dB from ~400 to ~2200 Hz",
+   "1-D without end correction misplaces the extension resonances (dotted curve in the paper)"
+  ]
+ },
+ "solver_should_reproduce": "no 618/1236 Hz troughs; TL >= 15 dB from 300 to 2200 Hz; extension resonances within 3 % when 0.6 a end correction is applied",
+ "diagnoses": "extended-tube pockets as closed quarter-wave side branches - the solver's side-branch defect (round four B1) shows here as troughs not being filled"
+}
