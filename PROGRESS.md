@@ -25,4 +25,4 @@ sign / idle burn, settling, RS 660 throb, Outback hunting).
 ## Status 2026-11-22 late
 - all items implemented/measured; doc docs/SOUND_IDLE_PHYSICS_2026-11-22.md written; WAVs + levels.txt in scratch plenum_ab/
 - bitsame.js a786ac9: 5 SAME; powersame.js: 5 power sweeps SAME
-- irregular_ui.js: all pass except check 11 fixed (cycle fragment) -> rerun; then the other tests one at a time
+- all tests pass one at a time; full suite 146 pass 0 fail 7 skip (4,218 s). DONE.

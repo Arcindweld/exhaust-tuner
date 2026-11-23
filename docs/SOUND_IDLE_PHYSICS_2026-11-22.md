@@ -238,7 +238,9 @@ burned gas returned not lost; 10 the page V8's long cam rougher than stock for t
 sample for sample, largest difference 0); `wsndreal_ui` 51 (884 s); `wsnd_ui` 26; `wsndmis_ui` 18; `wsndload_ui` 11;
 `wave_wasm` 50 (770 s); `wavegas_ui` 136; `specparity_ui` 44 (452 s; allow-list and refusal check now include
 intake.idleMan); `restemp_ui` 12; `target_ui` 31; `progress_ui` 34; `ui_ui` 312; `incremental_ui` all pass;
-`staleness_ui` 12. Plus `tools/sound/irregular/bitsame.js a786ac9` (5 SAME) and `tools/sound/idle/powersame.js` (5 SAME).
+`staleness_ui` 12. Full suite once on the final code (`python3 tools/run_all_tests.py --suite web,parity --no-build -j 2
+--skip-slow`): 153 tests, 146 passed, 0 flaky, 0 failed, 7 skipped (the host program, OpenWAM and the F-100 runs are not
+here), 4,218 s. Plus `tools/sound/irregular/bitsame.js a786ac9` (5 SAME) and `tools/sound/idle/powersame.js` (5 SAME).
 
 ## 9. Files
 
