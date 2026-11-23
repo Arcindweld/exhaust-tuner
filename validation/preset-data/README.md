@@ -9,8 +9,9 @@ What is here:
 - `check_presets.py` compares the page's presets with the records. It reads `tools/validation/presets/worklist.json`
   and writes `preset_check.csv`, one row per preset line a record matches, with the differences it finds. It runs in
   under a second: `python3 -I validation/preset-data/check_presets.py`
-- `preset_check.csv` is the output of the last run: 235 preset lines matched by 83 records, 89 of them with a flag
-  (pass 1: 123 lines, 35 flagged; pass 2 of 2026-11-23 added 53 records, see the brief's "Follow-up 2026-11-23 pass 2").
+- `preset_check.csv` is the output of the last run: 298 preset lines matched by 133 records, 97 of them with a flag
+  (pass 1: 123 lines, 35 flagged; pass 2 of 2026-11-23 added 53 records, see the brief's "Follow-up 2026-11-23 pass 2";
+  pass 3 added 50 records, see "Follow-up 2026-11-23 pass 3"; the pass-2 rows are unchanged).
 
 Write-up: `docs/RESEARCH_PRESETS_2026-11-23.md`.
 
@@ -86,3 +87,19 @@ Each number is an object `{v, unit?, src, tag, conf, note?}`:
   - `rev_note`: a maker speed figure that conflicts with the preset and is not used as a rev limit.
   - `idle_rpm` may be a dict by transmission or engine size; the checker prints it as written.
   - `ignition`, `bore_spacing_mm`, `fuel`, `lubrication`: as written in the source.
+
+## Pass 3 additions (2026-11-23)
+
+- Records whose `id` ends in `-p3` settle a conflict on an engine that already has a record (S58 rated speed, S55 in
+  the M2 Competition, VQ35DE redline, Gen 4 Coyote firing order). Their `rev_limit_rpm` / `firing_order` supersede the
+  earlier record's `rev_note` or medium value.
+- Records whose `match` hits no preset (`hon-j32-j35-07`, `hon-j32-03`, `toy-1jz-gte`, `toy-g16e-gts`, `sub-ej255-08`,
+  `vw-vr6-fsi`, `audi-42-fsi`, `vw-1600-t1`, `por-997-1-cs`, `hd-xl1200-evo`, `hon-crf1100l`) are data for proposed
+  new presets; they produce no CSV row.
+- New keys (usual `{v, src, tag, conf, note}` form):
+  - `geometry_alt`: a second engine size in the same record (J35 beside J32, VR6 3.2 FSI beside 3.6). Not checked.
+  - `valve_angle_deg`, `lubrication`, `cam.avs` (Audi valvelift), `cam.vct` as a dict `{in, ex}` of crank degrees,
+    `cam.duration_crank_deg`, `intake.supercharger`, `intake.flaps`, `intake.injection`, `exhaust.banks`.
+  - `rated` entries may carry `ps_net`, `kgm_net` (Japanese net ratings) or `kw_rpm`.
+- Compression ratios: the checker does not compare `cr`; the brief lists the 25 preset lines whose `cr` is empty or
+  differs from a pass-3 record.
