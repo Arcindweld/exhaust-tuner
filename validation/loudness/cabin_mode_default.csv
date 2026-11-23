@@ -1,0 +1,8 @@
+body_style,assumed_interior_length_min_m,assumed_interior_length_max_m,assumed_length_in_min,assumed_length_in_max,f1_rigid_c_over_2L_Hz_min,f1_rigid_c_over_2L_Hz_max,V8_rpm_at_f1_min,V8_rpm_at_f1_max,I6_rpm_min,I6_rpm_max,I4_rpm_min,I4_rpm_max
+coupe/2-seater (dash to rear glass),1.9,2.3,75,91,74.6,90.3,1118,1354,1491,1805,2237,2708
+sedan cabin (dash to rear parcel shelf),2.2,2.6,87,102,66.0,78.0,989,1169,1319,1559,1979,2339
+hatch/wagon to tailgate,2.4,3.0,94,118,57.2,71.5,858,1072,1143,1429,1715,2144
+2-row SUV/crossover to tailgate,2.6,3.2,102,126,53.6,66.0,804,989,1072,1319,1608,1979
+3-row SUV/minivan to tailgate,3.2,3.9,126,154,44.0,53.6,660,804,879,1072,1319,1608
+regular-cab pickup (front-rear),1.2,1.5,47,59,114.3,142.9,1715,2144,2287,2858,3430,4288
+crew-cab pickup (front-rear),2.0,2.4,79,94,71.5,85.8,1072,1286,1429,1715,2144,2572
