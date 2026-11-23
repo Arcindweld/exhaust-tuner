@@ -629,3 +629,48 @@ The slider, on the benchmark's 32 V8 designs ranked by their full runs with only
 the top of the closest ten is 285 / 393 / 393 / 393 / 393 Hz at -2 to +2. No benchmark design puts the loudest line above the
 firing tone at 5,900 RPM, so "high" and "very high" cannot separate them on pitch; at -2 the closest ten include the designs
 whose muffler drops it an octave. (The LS3 race search below searched far more designs.)
+
+### R2.10 The owner's example again: LS3 toward "high-pitched race", with the new search
+
+The same case as 5.3 (2010-15 Camaro SS manual, Quick tab, 180 in head to tip, the "high-pitched race" preset), the default
+search (Normal, 40): 70 designs tried on the screen (27 run at every speed, 43 stopped at the faster speeds), the best 8 on full
+runs, 5,945 s on this machine (with two other jobs of this round and another agent's on the two cores).
+
+| # | design | total | pitch | multiple | burble | brightness | loudness | loudest line at 5,900 RPM |
+|---|---|---|---|---|---|---|---|---|
+| now | Quick's system (5.3) | 4.75 | 8.1 | 3.0 | 2.4 | 5.8 | 4.5 | order 4, 393 Hz |
+| 1 | **180-degree headers**; Y into one 2.37 in (60.2 mm) pipe 12 in (305 mm) after the collectors; reducer cone 4.41 to 2.37 in (112 to 60 mm) x 14.6 in (371 mm); three-pass case 9.75 x 4 x 19 in; 26.4 in tail | 1.41 | 0.0 | 3.0 | 2.0 | 0.8 | 1.2 | order 12, 1,180 Hz (3 x firing) |
+| 2 | per-bank 4-1; Y; reducer cone to 2.87 in (72.9 mm); three-pass | 1.44 | 0.0 | 3.0 | 1.5 | 2.6 | 0.1 | order 12, 1,180 Hz |
+| 3 | per-bank 4-1; Y; reducer cone to 2.37 in; three-pass | 1.50 | 0.1 | 3.0 | 0.6 | 1.8 | 1.9 | order 10, 983 Hz |
+| 4 | per-bank 4-1; X-pipe; reducer cone to 2.37 in; three-pass | 1.50 | 0.1 | 2.0 | 1.0 | 1.7 | 2.7 | order 10, 983 Hz |
+| 5 | per-bank 4-1; H-pipe; reducer cone to 2.37 in; three-pass | 1.51 | 0.0 | 2.0 | 1.0 | 1.8 | 2.7 | order 12, 1,180 Hz |
+
+All five put the loudest line at the top inside the target's 1,000-1,800 Hz band or just under it (983 Hz), at 2.5 to 3 x the
+firing tone; what keeps them from 0 is the multiple at cruise (the target asks for 2-4 x there too; every design keeps the
+firing tone on top at 2,000 RPM) and the burble. **180-degree headers come first.** The three-pass case and the reducer cone
+are in all five: in this model it is that combination that lifts the emphasis (one part at a time, none did: R2.7).
+
+Listening files (scratch folder `target2_ab/`, as 5.3: idle, a slow rev to 5,900 RPM; 48 kHz, peak-normalised):
+`ls2_current.wav`, `ls2_best_1.wav`, `ls2_best_2.wav`, `ls2_best_3.wav` (#1-#3 above), and `ls2_report.txt`.
+
+**Not the best design in the space.** Round one's #1 for this case (4-1 per bank, primaries 12 % shorter, Y into one 2.37 in
+pipe, a 3.2 L Helmholtz can at a third, the Spintech Pro Street case), re-run now on the full runs, scores **0.55** (loudest
+line order 11, 1,082 Hz at the top; the multiple on target at cruise): better than the Normal search's 1.41. The local search did
+not reach it: its loudest-order effect is a resonance of that primary length with that muffler, found by neither one part at a
+time from the families' first designs nor by recombining the best. LS2T_PENDING
+
+### R2.6 Round trips: 15 cases (`roundtrip.js`)
+
+Design A, one of the search's own candidates, run on the full wave model; its sound played as idle and a slow rev to the top
+with no listening path, read back as the target with its cylinders, idle and top RPM given (a recording's target: the
+loudest line and its multiple at the top, the slope and the share above 1 kHz at the top, the burble at idle); the search run
+from the design now, nothing cached (A's own runs dropped), the default budget (Normal, 40). **A's own distance** is A's
+full-run card scored against its read-back target: how far the reading moves it. **Success (the brief's test):** A, or a
+design whose full-run card is within A's own distance (+0.05 steps) of the target ("acoustically equivalent" to A *as read
+back*), in the top 3 of the full-run results. **Stricter, free of the reading:** the full-run results re-ranked against A's
+exact card (what a perfect reading would give): one of that top 3 is A or within 0.15 steps of A's card. Times are the
+search's own, on this machine shared through the round with other jobs (the load average was 3 to 8 on two cores).
+
+RT_TABLE
+
+RT_SUMMARY
