@@ -1,0 +1,17 @@
+item,typical_error_dB,kind,source_or_derivation,url
+microphone position error 10 cm at close proximity,1 (dB(A)),random,Augusztinovicz and Bunat 1980,https://last.hit.bme.hu/download/fulop/Publikaciok/NCEJ_CloseProx.pdf
+engine speed error (exhaust; untrained operator),3 to 3.5 (dB(A)),random,Augusztinovicz and Bunat 1980 (1.4% rpm accuracy needed for 1 dB),https://last.hit.bme.hu/download/fulop/Publikaciok/NCEJ_CloseProx.pdf
+temperature,up to 1.5 (dB(A)),systematic,Augusztinovicz and Bunat 1980,https://last.hit.bme.hu/download/fulop/Publikaciok/NCEJ_CloseProx.pdf
+sound level meter,1.5 (dB(A)),random,Augusztinovicz and Bunat 1980,https://last.hit.bme.hu/download/fulop/Publikaciok/NCEJ_CloseProx.pdf
+background and reflections,0.5 (dB(A)),random,Augusztinovicz and Bunat 1980,https://last.hit.bme.hu/download/fulop/Publikaciok/NCEJ_CloseProx.pdf
+test-to-test acceptance window,2 (dB(A)),procedure,UN R51.03 Annex 3; SGI J1492 (3 readings within 2 dB),https://www.mlit.go.jp/jidosha/un/UN_R051.pdf
+calibrator drift tolerance,0.5,procedure,SGI manual,https://sgi.sk.ca/documents/37148/1964023/Vehicle+Noise+Policy+Manual+SECURED.pdf/a370dbdb-fa96-0995-4cd5-a2664aaed2a8
+pipe-outlet directivity at low ka (downstream vs upstream),up to 7,systematic (angle),Masovic et al. DAGA 2017 (4-cyl order 2 sweep 1500-5500 rpm),https://pub.dega-akustik.de/DAGA_2017/data/articles/000142.pdf
+ground reflection: tool's +6 dB vs two-ray at 0.5 m/45 deg (tip 0.35 m),2.0 at low orders; up to ~13 dB local error near 476 Hz null,systematic,derived: ground_tworay.csv,
+ground reflection above first null at 7.6 m (energy average +3 vs +6),3,systematic,derived (ISO 9613-2 hard ground As+Ar = -3 dB via Arup summary),https://strutt.arup.com/help/Environmental_Noise/EnviroGroundAtten.htm
+phone app vs class-1 meter (overall SPL),up to 5,random+systematic,Brown and Evans Acoustics 2011 (iPhone 3GS),https://acoustics.asn.au/conference_proceedings/AAS2011/papers/p106.pdf
+phone mic repeat calibration at 1 kHz,1.4 SD,random,Vican et al. EasyEyes (arXiv 2510.25048),https://arxiv.org/pdf/2510.25048
+three-step phone-speaker calibration chain,2.6 SD,random,Vican et al. EasyEyes,https://arxiv.org/pdf/2510.25048
+roadside system agreement (single vehicles),3 (LAFmax),between systems,AJJV for DfT 2023,https://assets.publishing.service.gov.uk/media/656f5fd09462260721c5696e/work-order-T0218-roadside-vehicle-noise-measurements-phase-3-part-b.pdf
+combined measurement only (RSS of 1; 3.5; 1.5; 1.5; 0.5),4.3,derived,sqrt(1+12.25+2.25+2.25+0.25)=4.24,
+combined prediction before calibration (adds model source error unknown; directivity 3; ground 2),>=5.3 plus model error,derived,sqrt(4.24^2+3^2+2^2)=5.6,

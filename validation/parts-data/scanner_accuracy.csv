@@ -1,0 +1,11 @@
+item,value,units,scanner_class,meaning,source_title,source_url,date_read,evidence
+VDI/VDE 2634-3 probing error form PF,range of radial deviations from a fitted sphere,mm,all,surface noise,Kalinowski Hindmarch Luhmann - Accuracy investigations of hand-held scanning systems using dumbbell artefacts (ISPRS Archives XLIII-B2-2022),https://isprs-archives.copernicus.org/articles/XLIII-B2-2022/401/2022/isprs-archives-XLIII-B2-2022-401-2022.pdf,2026-11-23,verified
+VDI/VDE 2634-3 probing error size PS,fitted sphere diameter minus calibrated diameter,mm,all,size bias,same,same,2026-11-23,verified
+VDI/VDE 2634-3 sphere spacing error SD,measured minus calibrated sphere-centre distance,mm,all,scale / length error,same,same,2026-11-23,verified
+stated volumetric accuracy (three high-end handheld structured-light units),0.05 + 0.15/m; 0.1 + 0.3/m; 0.05 + 0.3/m,mm,high-end handheld structured light,base + length term,same,same,2026-11-23,maker's claim (as quoted in the paper)
+measured SD on 124 mm dumbbell,mean abs 0.02-0.03 (two units within spec); 0.30 (one unit outside its 0.087 spec),mm,high-end handheld,,same,same,2026-11-23,verified
+measured PF,0.2-0.36 (best unit); 0.4-0.95 (others; worse on metal),mm,high-end handheld,,same,same,2026-11-23,verified
+granite plate flatness deviation SD,0.96 / 0.29 / 0.60 (low-cost units) vs 0.08 (high-end) vs 0.03 (arm),mm,low-cost vs high-end handheld,,Kersten Marsmann Przybilla - Geometrical accuracy of handheld 3D scanners: low-cost vs high-end (ISPRS Archives XLIX-B1-2026),https://isprs-archives.copernicus.org/articles/XLIX-B1-2026/263/2026/isprs-archives-XLIX-B1-2026-263-2026.pdf,2026-11-23,verified
+granite plate max deviation,3.85 / 1.41 / 1.89 (low-cost) vs 0.25 (high-end),mm,same,,same,same,2026-11-23,verified
+staircase 100 mm cube average deviation,-0.41 / -0.13 / +0.09 (low-cost) vs +0.02 (high-end); consistent negative values read by authors as a scale error,mm,same,,same,same,2026-11-23,verified
+over 2 m underbody (derived from stated volumetric spec),0.05+0.15x2 = 0.35; 0.1+0.3x2 = 0.70,mm,high-end handheld,best case with targets; low-cost class has no comparable spec and showed scale error,derived from Kalinowski 2022 figures,same,2026-11-23,derived

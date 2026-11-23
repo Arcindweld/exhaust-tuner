@@ -1,0 +1,47 @@
+{
+ "slug": "ramasamy-2024-modenas-115-header",
+ "rank": "f7",
+ "title": "Ramasamy et al. 2024: 115 cc single, header first-section length/diameter variants (1-D), measured baseline brake power 2500-6000 rpm",
+ "engine": {
+  "type": "single-cylinder SI, 115 cc (MODENAS CT115S per figure caption)",
+  "cylinders": 1,
+  "note": "bore, stroke, cam timing not given"
+ },
+ "exhaust": {
+  "fixed_port_segment": {
+   "mm": 22.5,
+   "in": 0.886
+  },
+  "variants": "larger-diameter section L = 0, 21.25, 42.5 mm x D1 = 23.5, 24.5, 25.5 mm (nine samples; original L 42.5 mm); variants simulated only",
+  "collector_muffler": "not given"
+ },
+ "test_conditions": "engine dyno; baseline exhaust only",
+ "measured": [
+  {
+   "quantity": "brake power, baseline",
+   "values": "rpm: kW - 2500: 1.90; 3000: 2.40; 3500: 2.80; 4000: 3.30; 4500: 3.80; 5000: 4.30; 5500: 4.60; 6000: 4.90",
+   "how": "table"
+  },
+  {
+   "quantity": "authors' 1-D model",
+   "values": "2.08, 2.55, 2.92, 3.32, 3.84, 4.28, 4.64, 4.89 kW at the same speeds (reported error 9.68 % at 2500 rpm falling to 0.26 % at 6000 rpm)",
+   "how": "table"
+  }
+ ],
+ "geometry": {
+  "score": 2,
+  "missing": [
+   "engine data",
+   "full exhaust and intake lengths",
+   "measured variants"
+  ]
+ },
+ "numbers_obtained": "tables",
+ "citation": "Ramasamy G., Razlan Z.M., Abu Bakar S. et al., Elucidating optimal exhaust manifold divergence and temperature distribution in improving low-end engine speed performance, J. Adv. Res. Fluid Mech. Therm. Sci. 113(1):153-166, 2024",
+ "url": [
+  "https://semarakilmu.com.my/journals/index.php/fluid_mechanics_thermal_sciences/article/download/6449/3792/39538"
+ ],
+ "licence": "not stated in the text read",
+ "evidence": "verified",
+ "owner_relevance": "low"
+}

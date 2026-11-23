@@ -1,0 +1,128 @@
+{
+ "slug": "jones-brown-ts125-2stroke",
+ "rank": 2,
+ "title": "Suzuki TS125 two-stroke: in-pipe pressure at 3-4 stations and radiated pressure at 5 m, three exhausts",
+ "engine": {
+  "type": "single-cylinder piston-ported crankcase-scavenged 2-stroke, air-cooled",
+  "cylinders": 1,
+  "bore": {
+   "mm": 56.0,
+   "in": 2.205
+  },
+  "stroke": {
+   "mm": 50.0,
+   "in": 1.969
+  },
+  "swept_cc": 123,
+  "cr": 6.7,
+  "crankcase_cr": 1.3,
+  "ports_deg": "inlet 70 BTDC/70 ATDC; exhaust opens 98 ATDC, closes 98 BTDC; transfer 116 ATDC/116 BTDC (as printed)",
+  "port_area_full_open_m2": {
+   "exhaust_approx": 0.0004032,
+   "transfer_approx": 0.000616,
+   "note": "OCR-garbled labels"
+  },
+  "rated": "9.7 kW (13 hp) at 7000 rpm; 13.3 N m (9.8 lbf ft) at 6500 rpm",
+  "ignition": "21-23 BTDC"
+ },
+ "intake": {
+  "described": "not dimensioned"
+ },
+ "exhaust": {
+  "configs": [
+   {
+    "name": "short straight",
+    "length": {
+     "mm": 400,
+     "in": 15.748
+    },
+    "diameter": {
+     "mm": 40,
+     "in": 1.575
+    }
+   },
+   {
+    "name": "long straight",
+    "length": {
+     "mm": 1300,
+     "in": 51.181
+    },
+    "diameter": {
+     "mm": 40,
+     "in": 1.575
+    }
+   },
+   {
+    "name": "tuned expansion chamber",
+    "length_approx": {
+     "mm": 1380,
+     "in": 54.331
+    },
+    "first_section_diameter": {
+     "mm": 40,
+     "in": 1.575
+    },
+    "note": "cone/belly dimensions only in a figure (thesis fig. 9), not read"
+   }
+  ]
+ },
+ "fuel": "petrol/oil (not stated)",
+ "test_conditions": "4000 rpm high load (most); long pipe radiated also at 6000 rpm low load; cylinder pressure at EPO 2.9 bar abs (thesis); speed of sound at EPO best fit 630 m/s",
+ "measured": [
+  {
+   "quantity": "exhaust pipe pressure vs time (Kistler 7031)",
+   "locations_m_from_port": {
+    "long pipe": [
+     0.1,
+     0.84,
+     1.12
+    ],
+    "chamber": [
+     0.1,
+     0.34,
+     0.87,
+     1.17
+    ],
+    "short pipe": "0.10 (others not read)"
+   },
+   "values": "figures only",
+   "how": "read from figure if used (+-5 % of swing)"
+  },
+  {
+   "quantity": "peak radiated sound pressure at 5 m, outlet and mic 1 m above ground",
+   "values_Pa": {
+    "short 0.4 m pipe, 4000 rpm high load": 12,
+    "long 1.3 m pipe, 6000 rpm low load": 22,
+    "expansion chamber, 4000 rpm high load": 6,
+    "long pipe calc at 4000 rpm (authors' model)": 20
+   },
+   "how": "text"
+  },
+  {
+   "quantity": "radiated sound power, 4000 rpm high load",
+   "values": "about 123 dB re 1e-12 W (thesis); third-octave spectra in figures",
+   "how": "text"
+  },
+  {
+   "quantity": "weak shock observed about 1.12 m from port in long pipe",
+   "how": "text"
+  }
+ ],
+ "geometry": {
+  "score": 3,
+  "missing": [
+   "expansion chamber cone and belly dimensions (in a figure)",
+   "exhaust port width/height vs crank angle",
+   "2-stroke: the tool's wave solver is built around poppet valves (not checked whether a ported cylinder is supported)"
+  ]
+ },
+ "numbers_obtained": "text of NASA TM-84061 and of the Adelaide PhD thesis (OCR); pressure traces only in figures",
+ "citation": "Jones A.D., Brown G.L., Determination of two-stroke engine exhaust noise by the method of characteristics, NASA TM-84061 (1981, reproduction of J. Sound Vib. paper); Jones A.D., Noise characteristics and exhaust process gas dynamics of a small 2-stroke engine, PhD thesis, Univ. of Adelaide, 1978",
+ "url": [
+  "https://ntrs.nasa.gov/api/citations/19820005954/downloads/19820005954.pdf",
+  "https://thesis.library.adelaide.edu.au/dspace/bitstream/2440/20904/2/02whole.pdf"
+ ],
+ "licence": "NASA TM: US government reproduction, generally public; thesis: copyright with the author (cite, do not copy figures)",
+ "evidence": "verified (both opened)",
+ "owner_relevance": "medium: best open measured pressure-at-stations + radiated-pressure set; use it as a driven-pipe test (impose the 0.10 m trace, predict 0.84/1.12 m and the 5 m peak)"
+}

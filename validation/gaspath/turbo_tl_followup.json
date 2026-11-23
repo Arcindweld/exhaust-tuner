@@ -1,0 +1,15 @@
+{
+ "id": "turbo_tl_followup",
+ "tiikoja_poster_2012": {
+  "source": "H. Tiikoja, 'Acoustics of Automotive Turbocharger', KTH CCGEx poster 2012 (summarising SAE 2011-24-0221). https://www.ccgex.kth.se/polopoly_fs/1.386107!/Menu/general/column-content/attachment/Heiki%20Tiikoja%20CCGEx%20Poster%202012.pdf",
+  "what": "transmission loss of three turbo-COMPRESSORS in the upstream direction against Helmholtz number ka (a: duct radius, by the usual convention; the poster labels only 'ka')",
+  "tag": "read from figure, +-2 dB",
+  "values": {
+   "ka_below_0p2": "about 1-2 dB (one unit), 5-7 dB (second), 9-15 dB (third, rising with mass flow)",
+   "ka_0p3_to_0p5": "rises to 20-31 dB (two units), 6-9 dB (first unit)",
+   "peaks": "up to about 37-41 dB near ka 0.45-0.5 and 0.62"
+  },
+  "stated": "low-frequency TL set by losses and rising with mass flow; mid-frequency slope set by the internal volume; high-frequency peaks from wastegate-actuator cavity and blade paths (paraphrase)",
+  "derived_ka": "ka = 2 pi f a / c. For a 63.5 mm (2.5 in) outlet, a = 31.75 mm, c = 550 m/s (hot exhaust): ka 0.2 at 551 Hz, 0.35 at 965 Hz. Firing orders of a car engine sit below ka 0.2, the loss-dominated regime the tool's nozzle covers."
+ }
+}

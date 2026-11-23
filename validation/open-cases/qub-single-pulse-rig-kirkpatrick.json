@@ -1,0 +1,118 @@
+{
+ "slug": "qub-single-pulse-rig-kirkpatrick",
+ "rank": 4,
+ "title": "QUB single-pulse (single-shot) rig: straight pipe, contractions, enlargements, tapers, short and long megaphones",
+ "engine": {
+  "type": "no engine: 912 cm3 reservoir (printed as cm2) discharged through a pneumatic slide valve with a 25 mm hole",
+  "reservoir_cc": 912,
+  "valve_hole": {
+   "mm": 25,
+   "in": 0.984
+  }
+ },
+ "intake": null,
+ "exhaust": {
+  "small_pipe_diameter": {
+   "mm": 25,
+   "in": 0.984
+  },
+  "large_side_diameters_mm": [
+   53.0,
+   80.2,
+   105.6
+  ],
+  "large_side_diameters_in": [
+   2.087,
+   3.157,
+   4.157
+  ],
+  "figure_dimensions_mm": {
+   "straight": [
+    317,
+    3691,
+    5901
+   ],
+   "density discontinuity": [
+    317,
+    3097,
+    3401,
+    3703,
+    5913
+   ],
+   "sudden contraction": [
+    108,
+    420,
+    2454,
+    2763,
+    3060,
+    5270
+   ],
+   "convergent taper": [
+    108,
+    420,
+    2454,
+    2775,
+    2970,
+    5481,
+    3279
+   ],
+   "sudden enlargement": [
+    317,
+    3097,
+    3394,
+    3703,
+    6049
+   ],
+   "divergent taper": [
+    317,
+    3097,
+    3406,
+    3601,
+    6268,
+    3922
+   ],
+   "short megaphone": [
+    1705,
+    3417,
+    3537
+   ],
+   "long megaphone": [
+    1705,
+    3417,
+    4017
+   ]
+  },
+  "megaphones": {
+   "short": "outlet about 84.8 mm, included angle printed '280' (probably 28 deg)",
+   "long": "outlet about 109 mm, included angle printed '80' (probably 8 deg)"
+  },
+  "note": "station/transducer mapping of these figure numbers is not stated in the text; aluminium pipe; P1-P3 transducers"
+ },
+ "fuel": "air or CO2 (cylinder / pipe 1 / pipe 2 combinations AAC, CCA, CCC)",
+ "test_conditions": "reservoir 0.5, 0.8, 1.5, 2.0, 2.4, 5 bar (relative); 293 K, and 623 K for 2 and 5 bar; pipe gas 293 K, 1 bar",
+ "measured": [
+  {
+   "quantity": "pressure vs time at P1, P2, P3",
+   "values": "figures only (in Gibbes 2011 and in the original SAE papers)",
+   "how": "figure reading"
+  }
+ ],
+ "geometry": {
+  "score": 3,
+  "missing": [
+   "valve opening trajectory (measured in the original work, mostly unpublished; Gibbes guessed it)",
+   "unambiguous transducer positions",
+   "original numbers are in paywalled SAE 941685/950275/950276 and Kirkpatrick's 1994 QUB thesis (not found online)"
+  ]
+ },
+ "numbers_obtained": "text of Gibbes 2011 (figure-label dimensions as extracted, mapping uncertain)",
+ "citation": "Gibbes G.P., Numerical modelling of the gas dynamics of a prototype free-piston engine, PhD thesis, UTS, 2011 (ch. 7, using Kirkpatrick's QUB single-shot data); originals: Kirkpatrick, Blair, Fleck, McMullan SAE 941685 (1994); Blair, Kirkpatrick, Fleck SAE 950275 (1995); Blair, Kirkpatrick, Mackey, Fleck SAE 950276 (1995); Kirkpatrick PhD QUB 1994",
+ "url": [
+  "https://opus.lib.uts.edu.au/bitstream/10453/33277/8/02Whole.pdf",
+  "https://saemobilus.sae.org/papers/experimental-evaluation-1-d-computer-codes-simulation-unsteady-gas-flow-engines-a-first-phase-941685",
+  "https://saemobilus.sae.org/papers/experimental-validation-1-d-modelling-codes-a-pipe-system-containing-area-discontinuities-950276"
+ ],
+ "licence": "thesis: author copyright (no notice seen); SAE papers paywalled",
+ "evidence": "verified that the cases exist and their nominal geometry; traces not retrieved as numbers",
+ "owner_relevance": "high for the solver: the only open-ish measured megaphone, taper and step cases (the tool's junction laws D2 and megaphone handling)"
+}

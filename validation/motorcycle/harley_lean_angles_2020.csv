@@ -1,0 +1,13 @@
+model,lean_right_deg,lean_left_deg,exhaust_as_listed
+Street XG750,28.5,28.5,two-into-one
+Street Rod XG750A,37.3,40.2,two-into-one
+Iron 883 XL883N,27,28,dual (headers + mufflers)
+Roadster XL1200CX,30.8,31.1,shorty dual
+Forty-Eight XL1200X,27.1,27.1,staggered slash-cut dual
+Heritage Classic FLHC,27.3,28.5,2-into-2 shorty dual
+Softail Slim FLSL,27.4,27.4,2-into-2 shotgun
+Street Glide FLHX,31,29,2-1-2 dual
+Ultra Limited FLHTK,32,32,2-1-2 dual
+CVO Ultra Limited FLHTKSE,34.3,33.4,dual with crossover
+CVO Street Glide FLHXSE,32,31,dual with crossover
+LiveWire (electric; method SAE J1168 named),45,45,none

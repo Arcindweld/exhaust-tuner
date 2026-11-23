@@ -15,7 +15,8 @@ const { chromium } = require('playwright');
   const pg = await ctx.newPage();
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   const fails = []; const ok = (c, m) => { if (!c) fails.push(m); console.log((c ? 'PASS ' : 'FAIL ') + m); };
-  await pg.goto('file://' + process.cwd() + '/index.html#mufflers'); await pg.waitForTimeout(700);
+  // (usability round 1) the Quick build now fills every tab on load; this test's figures are for the tabs' own example values
+  await pg.goto('file://' + process.cwd() + '/index.html#mufflers'); await pg.waitForTimeout(700); await pg.evaluate(() => window.__blink && window.__blink.examples()); await pg.waitForTimeout(300);
   const setv = (id, v) => pg.evaluate(([id, v]) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, v]);
   const last = a => pg.evaluate(a => (window.__sent.filter(s => s[0] === a).pop() || [])[1], a);
   ok(await pg.$('#fx-muf button[data-fx="helmholtz"]') !== null, 'the Mufflers tab has Build the Helmholtz can');

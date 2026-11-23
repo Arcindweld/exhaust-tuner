@@ -1,0 +1,59 @@
+{
+ "slug": "harrison-dunkley-f1-single-intake",
+ "rank": 10,
+ "title": "Harrison and Dunkley 2004: F1-derived single-cylinder intake pressure at 7,000 and 13,000 rpm",
+ "engine": {
+  "type": "single cylinder of a 600 kW V10 F1 engine",
+  "cylinders": 1,
+  "bore_stroke": "confidential, not given"
+ },
+ "intake": {
+  "short_pipe": {
+   "length": {
+    "mm": 150,
+    "in": 5.906
+   },
+   "diameter": {
+    "mm": 50,
+    "in": 1.969
+   },
+   "note": "modelled as 175 mm to match"
+  },
+  "plenum_l": 30,
+  "air_horn": "about 570 mm long, 150 mm diameter (figure labels)",
+  "case_study_plenum": "410 mm long x 300 mm diameter"
+ },
+ "exhaust": null,
+ "fuel": "petrol",
+ "test_conditions": "WOT 13,000 and 7,000 rpm",
+ "measured": [
+  {
+   "quantity": "intake pressure in short pipe (Kistler 4045A2)",
+   "values": {
+    "13000 rpm": "peak about +0.6 bar before IVC (0.35 bar ram), depression about 0.25 bar; post-IVC 600/629/690 Hz; dominant 438 Hz (4th harmonic)",
+    "7000 rpm": "post-IVC 506-552 Hz; dominant 174 Hz (3rd)"
+   },
+   "how": "text"
+  },
+  {
+   "quantity": "model vs measured",
+   "values": "acoustic model 565/574 Hz vs 600/629 Hz; extended model within 5 dB for most of first ten harmonics"
+  }
+ ],
+ "geometry": {
+  "score": 2,
+  "missing": [
+   "engine geometry (confidential)",
+   "valve timing"
+  ]
+ },
+ "numbers_obtained": "text",
+ "citation": "Harrison M.F., Dunkley A., The acoustics of racing engine intake systems, J. Sound Vib. 271 (2004) 959-984 (accepted manuscript)",
+ "url": [
+  "https://core.ac.uk/download/137278.pdf",
+  "https://dspace.lib.cranfield.ac.uk/handle/1826/773"
+ ],
+ "licence": "accepted manuscript in Cranfield CERES; no licence stated",
+ "evidence": "verified",
+ "owner_relevance": "low: closed-valve intake resonance frequency check only"
+}

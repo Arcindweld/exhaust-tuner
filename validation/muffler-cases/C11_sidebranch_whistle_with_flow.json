@@ -1,0 +1,43 @@
+{
+ "id": "C11_sidebranch_whistle_with_flow",
+ "what": "Closed side branch (quarter-wave) on a duct with flow: whistle bands and an interface fix",
+ "source": {
+  "authors": "B. D. Knotts, A. Selamet",
+  "title": "Suppression of flow-acoustic coupling in sidebranch ducts by interface modification",
+  "journal": "J. Sound Vib. 265, 1025-1045",
+  "year": 2003,
+  "url": "https://mae.osu.edu/sites/default/files/2021-12/J56.pdf",
+  "where": "Sec. 2-3, Fig. 4, Sec. 7"
+ },
+ "usability": "Author's copy on the Ohio State University MAE website (journal copyright with the publisher). Individual numbers cited; no figure or table copied.",
+ "geometry": {
+  "main_duct_rect": {
+   "h": {
+    "mm": 121,
+    "in": 4.764
+   },
+   "w": {
+    "mm": 60,
+    "in": 2.362
+   }
+  },
+  "branch_width": {
+   "mm": 20,
+   "in": 0.787
+  },
+  "branch_height": {
+   "mm": 121,
+   "in": 4.764
+  },
+  "branch_length": "adjustable"
+ },
+ "measured": {
+  "stated_in_text": [
+   "whistle peaks in two Strouhal bands St = f d / U ~ 0.4 (strongest, ~120 dB outside the inlet) and ~0.7 (~115 dB)",
+   "peak frequencies sit on the branch's quarter-wave frequencies (2n+1) c / 4L",
+   "upstream ramps of height 1/2 and 3/4 of the branch width removed every peak above 90 dB; smaller ramps made new peaks"
+  ]
+ },
+ "solver_should_reproduce": "the J-pipe whistle check: warn when a quarter-wave frequency falls at St 0.3-0.5 or 0.6-0.8 for the line's mean velocity",
+ "diagnoses": "side branch with mean flow (not a TL test)"
+}

@@ -1,0 +1,124 @@
+{
+ "id": "C05_three_pass_selamet1999",
+ "what": "Three-pass perforated muffler (prototype copying a Chrysler production muffler), no packing, no flow",
+ "source": {
+  "authors": "A. Selamet, V. Easwaran, A. G. Falkowski",
+  "title": "Three-pass mufflers with uniform perforations",
+  "journal": "J. Acoust. Soc. Am. 105(3), 1548-1562",
+  "year": 1999,
+  "url": "https://mae.osu.edu/sites/default/files/2021-12/J32.pdf",
+  "where": "text p. 1555, eq. 68, Fig. 5 (baffle), Fig. 6"
+ },
+ "usability": "Author's copy on the Ohio State University MAE website (journal copyright with the publisher). Individual numbers cited; no figure or table copied.",
+ "geometry": {
+  "shell_d": {
+   "mm": 165.1,
+   "in": 6.5
+  },
+  "tube_id_each": {
+   "mm": 48.9,
+   "in": 1.925
+  },
+  "tube_wall": {
+   "mm": 0.8,
+   "in": 0.031
+  },
+  "perforated_length": {
+   "mm": 274.32,
+   "in": 10.8
+  },
+  "tube_extension_each_end_of_perforate": {
+   "mm": 27.94,
+   "in": 1.1
+  },
+  "end_cavity_lengths": [
+   {
+    "mm": 150.0,
+    "in": 5.906
+   },
+   {
+    "mm": 102.0,
+    "in": 4.016
+   }
+  ],
+  "baffle_thickness": {
+   "mm": 12.7,
+   "in": 0.5
+  },
+  "porosity": 0.045,
+  "holes_per_tube": 448,
+  "hole_d": {
+   "mm": 2.34,
+   "in": 0.092
+  },
+  "materials": "acrylic shell, brass tubes, aluminium baffles"
+ },
+ "perforate_model_used_by_authors": "z = [6e-3 + i k0 (t + 0.75 dh)] / porosity (eq. 68)",
+ "conditions": {
+  "mean_flow_Mach": 0,
+  "c_m_s": 343.7,
+  "rho_kg_m3": 1.18
+ },
+ "measured": {
+  "quantity": "transmission loss",
+  "points": [
+   {
+    "f_Hz": 100,
+    "value_dB": 12.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 150,
+    "value_dB": 18,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 190,
+    "value_dB": 22,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 245,
+    "value_dB": 33,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 308,
+    "value_dB": 4,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 410,
+    "value_dB": 14.3,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 610,
+    "value_dB": 1.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 800,
+    "value_dB": 18.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 975,
+    "value_dB": 25,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 1075,
+    "value_dB": 4,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   }
+  ],
+  "stated_in_text": [
+   "theory good to ~900 Hz (first diametral cut-on ~1220 Hz)",
+   "troughs at intervals c/2l ~ 520 Hz, l = 330 mm",
+   "end-cavity resonance ~240-250 Hz"
+  ]
+ },
+ "solver_should_reproduce": "<= 900 Hz: peak 31-35 dB at 245 +-10 Hz; troughs at ~305 and ~610 Hz within 3 %; dome ~14 dB at ~410 Hz within 2 dB",
+ "diagnoses": "three-pass layout (the tool's stub is the stand-in), side-branch defect, perforate coupling"
+}

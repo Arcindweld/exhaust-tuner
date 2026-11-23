@@ -1,0 +1,40 @@
+{
+ "id": "flow_losses_followup",
+ "butterfly_damper_round_idelchik": {
+  "source": "ASHRAE, Principles of HVAC 9th ed., online supplement 'Fitting Loss Coefficients', fitting 6-1 'Damper, Butterfly, Round' (Idelchik et al. 1986 Diagram 9-16; Zolotov 1967). https://xp20.ashrae.org/SupplementalFiles/PHVAC9/Fitting_Loss_Coefficients.pdf",
+  "definition": "C0 on the duct velocity head; theta = disc angle from fully open (0 = open); D/D0 = disc diameter / duct diameter (below 1 leaves a ring gap, i.e. closed leakage)",
+  "tag": "verified (individual values; the full table is not reproduced here)",
+  "D_over_D0_1p0": {
+   "0": 0.19,
+   "10": 0.67,
+   "20": 1.8,
+   "30": 4.4,
+   "40": 11,
+   "50": 32,
+   "60": 113
+  },
+  "selected_leaky": {
+   "D/D0 0.9, theta 85": 50,
+   "D/D0 0.8, theta 85": 10,
+   "D/D0 0.7, theta 85": 4.1
+  },
+  "derived_note": "Rough effective open area from C0 (derived, approximation: a sharp jet loses its whole velocity head, so A_eff/A lies between 1/sqrt(1 + C0) and 1/sqrt(C0)): theta 30 deg 0.43-0.48; 45 deg (C0 about 19, geometric mean of the 40 and 50 deg values) 0.22-0.23; 60 deg 0.094. A disc 10 % undersize (D/D0 0.9) at 85 deg: C0 50, A_eff/A about 0.14. Valid for steady flow in a round duct; exhaust valve shafts, stops and bypass holes are not included."
+ },
+ "corrugated_hose_nasa_1966": {
+  "source": "K. L. Riley, C. A. Whitehurst (Louisiana State University), 'Flow losses in flexible hose', Final report, NASA contract NAS 9-4630, Sept. 1966, Vol. I, pp. 2-3. https://ntrs.nasa.gov/api/citations/19680012628/downloads/19680012628.pdf",
+  "tag": "verified (read from the page images)",
+  "form": "f = alpha Re^beta, f the Darcy (Blasius) friction factor on the minimum ID D",
+  "air_annular": "alpha = 0.02202 (lambda - sigma)/epsilon - 0.00287",
+  "air_helical": "alpha = 0.04306 (lambda - sigma)/epsilon - 0.01318",
+  "beta_all": "beta = 0.2987 sigma epsilon / lambda^2 - 0.0313",
+  "bend": "f/f0 = 1.0 + 7.898 (D / R_B)^0.896",
+  "symbols": "lambda convolution pitch, epsilon convolution height, sigma convolution width as drawn in the report's Fig. 1 (exact definition of sigma from the figure only), R_B bend radius",
+  "range": "hose 1/2 to 3 in (12.7-76.2 mm), Re from 1e3 to maximum attainable, air and water at standard conditions",
+  "applies_to": "unlined corrugated (bellows) hose; an exhaust flex with an interlock liner is not covered"
+ },
+ "muffler_dyno_1996_unverified": {
+  "source": "turboford.org forum post relaying a 1996 Muscle Mustangs & Fast Fords dyno test (original article not opened)",
+  "tag": "unverified (secondary)",
+  "content": "11 mufflers on one supercharged 302 at 5,000 rpm: 491-554 (units not labelled; likely hp) - not usable for loss coefficients"
+ }
+}

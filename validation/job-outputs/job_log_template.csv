@@ -1,0 +1,1 @@
+job_id,date_done,vehicle,job_type,material,od_in,joints,bend_pieces,hangers,flanges_vbands,bungs,access,est_hours_model,actual_design_scan_h,actual_mockup_tack_h,actual_final_weld_h,actual_finish_install_h,actual_total_h,ratio_actual_over_est,notes

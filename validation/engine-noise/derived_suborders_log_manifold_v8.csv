@@ -1,0 +1,11 @@
+rpm,outlet,powermean_suborder_dB_re_firing,max_suborder_dB
+800,rear,-35.9,-30.9
+1500,rear,-30.4,-25.4
+3000,rear,-24.0,-19.2
+4500,rear,-20.0,-15.3
+6000,rear,-16.8,-12.3
+800,front,-36.0,-30.9
+1500,front,-30.6,-25.4
+3000,front,-24.4,-19.2
+4500,front,-20.6,-15.3
+6000,front,-17.6,-12.3

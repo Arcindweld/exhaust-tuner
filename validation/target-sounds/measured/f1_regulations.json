@@ -1,0 +1,119 @@
+{
+ "what": "F1 engine rule facts that fix the target-sound references (pass 2). Numbers + citation only.",
+ "items": [
+  {
+   "season": 2008,
+   "article": "5.1.3",
+   "max_rpm": 19000,
+   "other": {
+    "5.1.2_capacity_cc": 2400,
+    "5.1.5": "8 cylinders, 90 deg V",
+    "5.3.2_bore_spacing_mm": 106.5,
+    "bore_spacing_in": 4.193,
+    "5.6.2": "no variable geometry exhaust"
+   },
+   "source": {
+    "title": "2008 F1 technical regulations (22 Feb 2008)",
+    "url": "https://argent.fia.com/web/fia-public.nsf/115F0A1E47E0A282C12573FB0042CB0D/$FILE/1-2008%20F1%20TECHNICAL%20REGULATIONS%2022-02-2008.pdf"
+   },
+   "tag": "verified"
+  },
+  {
+   "season": 2009,
+   "edition": "22 Dec 2006",
+   "article": "5.1.3",
+   "max_rpm": 19000,
+   "source": {
+    "url": "https://argent.fia.com/web/fia-public.nsf/C5F0793AC322A70CC125732900339466/$FILE/04F1_TECHNICAL_REGULATIONS.pdf"
+   },
+   "tag": "verified"
+  },
+  {
+   "season": 2009,
+   "edition": "11 Jul 2008",
+   "article": "5.1.3",
+   "max_rpm": 19000,
+   "source": {
+    "url": "https://argent.fia.com/web/fia-public.nsf/90D889BE20961303C1257483004B8AC0/$FILE/1-2009%20F1%20TECHNICAL%20REGULATIONS%2011-07-2008.pdf"
+   },
+   "tag": "verified",
+   "note": "the later amendment to 18,000 was not opened"
+  },
+  {
+   "season": 2011,
+   "edition": "30 Jun 2011",
+   "article": "5.1.3",
+   "max_rpm": 18000,
+   "other": {
+    "5.6": "at most two exhaust exits",
+    "3.8.5_outlet_aperture_mm2": 50000
+   },
+   "source": {
+    "url": "https://argent.fia.com/web/fia-public.nsf/2B2B158DE64879C7C12578C0004B1DF6/%24FILE/2011_F1__TECHNICAL_REGULATIONS_30-06-2011.pdf"
+   },
+   "tag": "verified"
+  },
+  {
+   "season": 2013,
+   "edition": "25 Sep 2012",
+   "article": "5.1.3",
+   "max_rpm": 18000,
+   "other": {
+    "5.8.2": "no more than two exits, rearward-facing tailpipes",
+    "5.17.4": "crankshaft iron-based alloy, no welding between front and rear main journals (no crank plane prescribed)"
+   },
+   "source": {
+    "url": "https://argent.fia.com/web/fia-public.nsf/7EE7D5392A94A532C1257A850051A2C9/$FILE/2013%20TECHNICAL%20REGULATIONS.pdf"
+   },
+   "tag": "verified"
+  },
+  {
+   "season": 2000,
+   "capacity_cc": 3000,
+   "max_cylinders_as_read": 12,
+   "rpm_rule": "rev limits 'significantly above' the power peak (5.10), no number",
+   "conflict": "Honda R&D (Tanaka 2009) says max 10 cylinders from 2000",
+   "source": {
+    "url": "https://historicdb.fia.com/sites/default/files/regulations/1728484300/formula_one_techical_regulations_2000.pdf"
+   },
+   "tag": "verified text, conflict unresolved"
+  },
+  {
+   "summary": "no rev limit before 2007; about 20,000 RPM reached in 2006; 19,000 from 2007; 18,000 from 2009; 3,000 cc from 1995; 2,400 cc and 8 cylinders from 2006",
+   "source": {
+    "authors": "H. Tanaka",
+    "title": "Transition of regulation and technology in Formula One",
+    "venue": "Honda R&D Technical Review F1 special 2",
+    "year": 2009,
+    "url": "https://global.honda/en/technical-review/PDF/F1-SP2/F1-SP_4e.pdf"
+   },
+   "tag": "verified"
+  },
+  {
+   "summary": "2006 V8s: most reliable over 19,000 RPM, Cosworth 20,000 in testing; Ferrari/Sauber collector routed forward and turned 180 deg",
+   "source": {
+    "title": "The 2006 technical preview, part I",
+    "venue": "Autosport",
+    "year": 2006,
+    "url": "https://www.autosport.com/general/news/the-2006-technical-preview-part-i-5076815/5076815/"
+   },
+   "tag": "verified (press)"
+  },
+  {
+   "summary": "FIA estimate of maximum volume: about 145 dB (2013 V8), about 134 dB (2014 V6); distance and weighting not stated",
+   "source": {
+    "author": "K. Collantine",
+    "venue": "RaceFans",
+    "year": 2014,
+    "url": "https://www.racefans.net/?p=251541"
+   },
+   "tag": "statement, unusable as a level target"
+  }
+ ],
+ "not_found": [
+  "crank plane of the 2.4 L V8s",
+  "firing intervals of the 3.0 L V10s",
+  "per-bank header lengths",
+  "any F1 spectrum or level with distance"
+ ]
+}

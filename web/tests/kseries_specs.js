@@ -10,6 +10,9 @@ async function specsOf(b, file) {
     await pg.goto('file://' + file); await pg.waitForTimeout(700);
     if (/^K2/.test(c)) await pg.evaluate(code => { const set = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
       set('v-mode', 'eng'); set('v-pick', [...document.getElementById('v-pick').options].find(o => o.text.startsWith(code + ' ')).value); }, c);
+    // (usability round 1) the fixture is of the page before the Quick build filled every tab: the build-written fields as the
+    // page or the preset had them (an older page has no window.__blink)
+    await pg.evaluate(() => window.__blink && window.__blink.examples()); await pg.waitForTimeout(200);
     await pg.click('[data-tab="four-stroke"]'); await pg.waitForTimeout(400);
     if (c === 'ls3') await pg.evaluate(() => { const s = document.getElementById('f-camlib'); s.value = 'ls3'; s.dispatchEvent(new Event('change', { bubbles: true })); });
     if (c === 'plenum') await pg.evaluate(() => { const s = document.getElementById('f-intk'); s.value = 'plenum'; s.dispatchEvent(new Event('change', { bubbles: true })); });

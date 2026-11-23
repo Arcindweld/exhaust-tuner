@@ -1,0 +1,42 @@
+item,value_in,value_mm,applies_to,source_title,source_url,date_read,evidence
+OD tolerance over 1.5 to 2 in OD wall 0.049-0.083 in,±0.011,±0.28,welded stainless mechanical tube (A554),ASTM A554-16 Table 2 (preview copy),https://cdn.standards.iteh.ai/samples/93688/c3d950921d874343b4ad5db77869473e/ASTM-A554-16.pdf,2026-11-23,verified
+OD tolerance over 1.5 to 2 in OD wall 0.025-0.049 in,±0.010,±0.25,A554,same,same,2026-11-23,verified
+OD tolerance over 2 to 2.5 in wall 0.032-0.065,±0.012,±0.30,A554,same,same,2026-11-23,verified
+OD tolerance over 2 to 2.5 in wall 0.065-0.109,±0.013,±0.33,A554,same,same,2026-11-23,verified
+OD tolerance over 2.5 to 3.5 in wall 0.032-0.165,±0.014,±0.36,A554,same,same,2026-11-23,verified
+OD tolerance over 3.5 to 5 in wall 0.035-0.165,±0.020,±0.51,A554,same,same,2026-11-23,verified
+OD tolerance over 5 to 7.5 in wall 0.049-0.250,±0.025,±0.64,A554,same,same,2026-11-23,verified
+OD tolerance over 1 to 1.5 in wall 0.025-0.065,±0.008,±0.20,A554,same,same,2026-11-23,verified
+wall thickness tolerance,±10 % of specified wall,,A554,same,same,2026-11-23,verified
+extra ovality allowance thin wall (wall <= 3 % of OD) up to 5 in OD,2 x the OD tolerance spread (half plus half minus); the average of max and min OD must still be within tolerance,,A554 (16 ga 0.065 in on 2.25 in OD and up is <= 3 %),same,same,2026-11-23,verified; 3 % test worked here: 0.065/0.03 = 2.17 in
+ovality over 5 to 16 in OD,<= 1.5 % of OD,,A554,same,same,2026-11-23,verified
+cut length over-tolerance up to 4 ft OD to 2 in,+1/16 (−0),+1.6 (−0),A554 cut lengths,same,same,2026-11-23,verified
+cut length over-tolerance up to 4 ft OD over 2 to 4 in,+3/32 (−0),+2.4 (−0),A554,same,same,2026-11-23,verified
+finished bent tube linear,±1/8,±3.2,OEM exhaust/air intake tube spec (one OEM),Kalmar ESN-0043 Tolerances for tubing (exhaust & air intake) 2004,https://www.kalmarglobal.com/4904ed/globalassets/media/306468/306468_ESN0043---Engineering-Specification-Tolerances-For-Tubing-Exhaust--amp-Air-Intake.pdf.pdf,2026-11-23,verified
+finished bent tube angle,±0.5 deg,,same,same,same,2026-11-23,verified
+finished bent tube rotation (plane of bend),±1 deg,,same,same,same,2026-11-23,verified
+finished bent tube overall length,±3/16,±4.8,same,same,same,2026-11-23,verified
+end diameter,±1/32,±0.8,same,same,same,2026-11-23,verified (units implied inches)
+centreline radius,±25 %,,same,same,same,2026-11-23,verified
+max distortion in bent area,±5 %,,same,same,same,2026-11-23,verified
+min straight between bends (that OEM's dies) 1 in OD,3-1/2,88.9,die capability not a general rule,same,same,2026-11-23,verified
+min straight between bends (that OEM's dies) 4 in OD,6,152.4,die capability,same,same,2026-11-23,verified
+mandrel bend deformation (flattening) mandrel,<= 3 %; 2.5 % (1.625x0.083 and 1.75x0.095 on 4.5/6 CLR); 1.0 % (2x0.120),,carbon steel; one bender maker's test bends,RogueFab Bend Quality,https://www.roguefab.com/bendquality,2026-11-23,maker's claim
+non-mandrel deformation,5 to 10.5 %,,carbon steel 1-2 in OD 4.5/6 CLR,same,same,2026-11-23,maker's claim
+straight tube overall length (sticks),±2,±51,Vibrant straight tube,Vibrant SS mandrel bends product information,https://images.carid.com/vibrant-performance/products/pdf/stainless-steel-mandrel-bends-round-and-oval-straight-tubing-reducers-product-information.pdf,2026-11-23,verified
+ovality definition,max OD minus min OD measured on the bend,,glossary,Trick-Tools tube bending glossary,https://www.trick-tools.com/tube-bending-glossary-of-terms,2026-11-23,verified
+springback 304 annealed (90 deg sheet bends; tube similar order),2 / 4 / 15 deg at radius 1t / 6t / 20t; tube 2-10 deg typical,,cold bending,Euro Inox Bending stainless steel tube (Kosmac 2012),https://www.cedinox.es/export/sites/cedinox/.galleries/publicaciones-tecnicas/BendingStStTube_EN.pdf,2026-11-23,verified
+BPE misalignment limit tube < 4 in OD,15 % of wall,,orbital butt welds (hygienic tube),Henon & Tan The Fabricator 2010 Autogenous orbital GTAW of large high-purity tubes,https://www.thefabricator.com/thefabricator/article/arcwelding/autogenous-orbital-gtaw-of-large-high-purity-tubes,2026-11-23,verified (secondary report of ASME BPE)
+BPE misalignment 4 in OD,0.015,0.38,same,same,same,2026-11-23,verified (secondary)
+BPE misalignment 6 in OD,0.030,0.76,same,same,same,2026-11-23,verified (secondary)
+fit-up gap for autogenous butt weld,no visible gap (zero gap),0,orbital/autogenous tube welds,same and Gittens & Jusionis The Fabricator,https://www.thefabricator.com/tubepipejournal/article/tubepipefabrication/making-joint-design-equipment-choices-for-successful-orbital-gtaw,2026-11-23,verified
+ISO 370 Method A rounding unit (inch to mm),tolerance 0.01 to <0.1 in -> nearest 0.01 mm; 0.1 to <1 in -> nearest 0.1 mm; 0.001 to <0.01 in -> 0.001 mm,,converting toleranced limits; each limit converted exactly then rounded,SIST ISO 370:1999 (= ISO 370:1975) preview; ISO 370 withdrawn 2000-05-18,https://cdn.standards.iteh.ai/samples/4346/c81b57bc27b348f1aea3957c5f8c838b/SIST-ISO-370-1999.pdf,2026-11-23,verified (standard withdrawn; still the only free statement of the method)
+ISO 370 Method A rounding unit (mm to inch),tolerance 0.5 to 5 mm -> nearest 0.001 in; 5 to 50 mm -> nearest 0.01 in; 0.05 to 0.5 mm -> 0.0001 in,,same,same,same,2026-11-23,verified (0.05-0.5 row boundary read from garbled OCR)
+ISO 370 Method B,round each limit toward the inside of the tolerance zone (only when original limits must be held absolutely),,gauged parts,same,same,2026-11-23,verified
+ISO 370 aim,converted limits should not exceed originals by more than about 2 % of the tolerance (Method A),,same,iteh catalogue page ISO 370:1975,https://standards.iteh.ai/catalog/standards/iso/daeaf63b-d4fb-4bee-ade4-2fc45fe54630/iso-370-1975,2026-11-23,verified
+FDM fit (printer maker blog),sliding 0.3-0.5 mm; snug/transition 0.1-0.2 mm; press 0 to -0.05 mm; general FDM tolerance ±0.15-0.5 mm,,gap per fit as stated (not said whether per side or on diameter),Snapmaker blog 3D printing tolerances (2026-04-01),https://www.snapmaker.com/blog/3d-printing-tolerances,2026-11-23,maker's claim
+FDM fit (university course handout citing Hubs),sliding +0.008-0.012 in; tight +0.004-0.006 in; interference -0.001-0.002 in; holes print ~0.004 in under and pins ~0.002 in over,"+0.20-0.30 / +0.10-0.15 / -0.03-0.05 / -0.10 and +0.05 mm","desktop FDM, PLA, 0.4 mm nozzle; hole oversize on diameter",U. Michigan Deep Blue ME250 FDM design guidelines handout (undated),https://deepblue.lib.umich.edu/data/downloads/8s45qb25h?locale=fr,2026-11-23,unverified rule of thumb (no test method stated)
+FDM accuracy by size (same handout),±0.004 in at <=20 mm; ±0.008 in at ~100 mm; ±0.013 in at ~200 mm,±0.10 / ±0.20 / ±0.32,PLA desktop FDM,same,same,2026-11-23,unverified rule of thumb
+FDM fit (Formlabs),FDM needs about 0.5 mm; SLA/SLS 0.2 mm small (<20 mm2) and 0.4 mm large features; SLS dovetail 0.2 mm,,assembly clearance,Formlabs blog How to 3D print interlocking joints (undated),https://formlabs.com/blog/how-to-3d-print-interlocking-joints/,2026-11-23,maker's claim
+FDM vertical hole measured (Grgic et al. 2023),uncalibrated D45 mm hole printed D44.80 (0.20 mm under); after hole compensation 0.13 mm a D35 H9 hole averaged 0.005 mm under CAD (SD 0.014); roundness 0.043-0.088 mm (H9-H11); first-layer elephant foot +0.64 mm on D50,,"PLA, 0.4 mm nozzle, 0.2 mm layers, 100 % infill, vertical axis only",Grgic Karakasic Glavas Konjatic - Accuracy of FDM PLA 3D printing based on tolerance fields (Processes 11 2810 2023),https://mdpi-res.com/d_attachment/processes/processes-11-02810/article_deploy/processes-11-02810.pdf,2026-11-23,verified
+FDM holes (Hubs/Protolabs),vertical holes print undersized - print under and drill if critical; horizontal bridges under 5 mm usually do not sag; pins under 5 mm may fail,,FDM,Protolabs Network (Hubs) How to design parts for FDM 3D printing,https://www.hubs.com/knowledge-base/how-design-parts-fdm-3d-printing/?action/,2026-11-23,verified (no numeric fit values)

@@ -1,0 +1,118 @@
+{
+ "id": "C04_concentric_tube_resonator_long_and_short",
+ "what": "Concentric-tube (perforated) resonators of Sullivan and Crocker geometry, no packing, no flow",
+ "source": {
+  "authors": "N. S. Dickey, A. Selamet, J. M. Novak",
+  "title": "Multi-pass perforated tube silencers: a computational approach",
+  "journal": "J. Sound Vib. 211(3), 435-448",
+  "year": 1998,
+  "url": "https://mae.osu.edu/sites/default/files/2021-12/J24.pdf",
+  "where": "Table 2; Figs. 6-7 (geometry after Sullivan and Crocker 1978)"
+ },
+ "usability": "Author's copy on the Ohio State University MAE website (journal copyright with the publisher). Individual numbers cited; no figure or table copied.",
+ "geometry": {
+  "short": {
+   "perforated_length": {
+    "mm": 66.7,
+    "in": 2.626
+   },
+   "pipe_d": {
+    "mm": 50.8,
+    "in": 2.0
+   },
+   "shell_d": {
+    "mm": 76.2,
+    "in": 3.0
+   },
+   "wall": {
+    "mm": 0.79,
+    "in": 0.031
+   },
+   "porosity": 0.037,
+   "hole_d": {
+    "mm": 2.49,
+    "in": 0.098
+   }
+  },
+  "long": {
+   "perforated_length": {
+    "mm": 257.2,
+    "in": 10.126
+   },
+   "pipe_d": {
+    "mm": 50.8,
+    "in": 2.0
+   },
+   "shell_d": {
+    "mm": 101.5,
+    "in": 3.996
+   },
+   "wall": {
+    "mm": 0.79,
+    "in": 0.031
+   },
+   "porosity": 0.02,
+   "hole_d": {
+    "mm": 2.49,
+    "in": 0.098
+   }
+  }
+ },
+ "conditions": {
+  "mean_flow_Mach": 0,
+  "medium": "room air"
+ },
+ "measured": {
+  "quantity": "transmission loss",
+  "long_resonator": [
+   {
+    "f_Hz": 350,
+    "value_dB": 8,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 690,
+    "value_dB": 0.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 1100,
+    "value_dB": 11,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 1440,
+    "value_dB": 14.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 1700,
+    "value_dB": 3.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 2020,
+    "value_dB": 25,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 2400,
+    "value_dB": 3,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 2720,
+    "value_dB": 23.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   }
+  ],
+  "short_resonator_features": [
+   "broad rise to ~13-16 dB by ~1.8 kHz, sharp peaks ~2.1 and ~2.9 kHz (Fig. 6; read from figure, +-3 dB)"
+  ],
+  "stated_in_text": [
+   "1-D time-domain finite-difference model with lumped orifice equations matched both"
+  ]
+ },
+ "solver_should_reproduce": "long: trough at ~690 Hz and peaks at ~1440, ~2020, ~2720 Hz within 3 %, peak heights within 4 dB",
+ "diagnoses": "perforate impedance at low porosity (2 %) - whether the solver's perforated slices couple core and annulus correctly"
+}

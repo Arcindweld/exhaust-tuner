@@ -1,0 +1,83 @@
+{
+ "slug": "monash-fsae-ktm690-noise",
+ "rank": 17,
+ "title": "Monash FSAE (2020): KTM 690 single, muffler outlet sizes, back pressure and C-weighted noise at 0.5 m / 45 deg",
+ "engine": {
+  "type": "KTM 690 single 4-stroke",
+  "cylinders": 1,
+  "bore_stroke": "not given"
+ },
+ "intake": null,
+ "exhaust": {
+  "manifold_od": {
+   "mm": 44.45,
+   "in": 1.75
+  },
+  "mufflers": [
+   {
+    "name": "stainless double-pass",
+    "absorptive_section": {
+     "mm": 450,
+     "in": 17.717
+    },
+    "absorptive_volume_cm3": 5192,
+    "outlet_in": 1.5
+   },
+   {
+    "name": "mild steel",
+    "absorptive_section": {
+     "mm": 500,
+     "in": 19.685
+    },
+    "absorptive_volume_cm3": 5768.9,
+    "total_length": {
+     "mm": 700,
+     "in": 27.559
+    },
+    "outlet_in": 1.5
+   }
+  ],
+  "manifold_length": "not given"
+ },
+ "fuel": "petrol",
+ "test_conditions": "on track and static noise test (FSAE-A)",
+ "measured": [
+  {
+   "quantity": "noise dB(C) at 0.5 m 45 deg",
+   "values": {
+    "mild steel 500 mm": {
+     "idle": 100.2,
+     "speed": 108.5
+    },
+    "stainless 450 mm": {
+     "idle": 102.2,
+     "speed": 111
+    }
+   }
+  },
+  {
+   "quantity": "exhaust pressure peak-to-peak",
+   "values": "about 40 kPa (90-130 kPa) with 1 in single-pass; up to 250 kPa with 0.5 in outlet; sensor calibration doubted"
+  },
+  {
+   "quantity": "on-track power deltas",
+   "values": "0.5 vs 1 in outlet about 18 kW; straight vs 1 in about 10 kW"
+  }
+ ],
+ "geometry": {
+  "score": 1,
+  "missing": [
+   "header length",
+   "muffler internals",
+   "rpm of 'speed' test"
+  ]
+ },
+ "numbers_obtained": "text/table",
+ "citation": "Monash Motorsport final-year thesis, Development and design of a Formula SAE exhaust system, 2020",
+ "url": [
+  "https://static1.squarespace.com/static/5e2a78aea2dc434ac475b5a4/t/60094a30b1398f3041cf5d37/1611221613487/MMS+Final+Year+Thesis+Collection+-+Development+and+Design+of+a+Formula+SAE+Exhaust+System+%28Reece+Day+-+2020%29.pdf"
+ ],
+ "licence": "not stated",
+ "evidence": "verified",
+ "owner_relevance": "low"
+}

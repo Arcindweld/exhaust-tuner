@@ -1,0 +1,21 @@
+test,configuration,location,value_F,value_C,source_id,tag,note
+HSP vehicle test (1996 Caprice wagon),baseline,pipe aft of cat (contact probe),547,286,S_HSP_ARMOR,maker's claim,outer surface reading of the product after wrap/armour is the 136 F row
+HSP vehicle test,Sticky Shield + Heatshield Armor on pipe,outer surface,136,58,S_HSP_ARMOR,maker's claim,outer-surface temperature of the insulation not of the steel
+HSP vehicle test,baseline,top of catalytic converter,401,205,S_HSP_ARMOR,maker's claim,
+HSP vehicle test,with products,top of catalytic converter (outer),185,85,S_HSP_ARMOR,maker's claim,
+HSP vehicle test,baseline,factory floor shield,173,78,S_HSP_ARMOR,maker's claim,factory shield < 1 in (25 mm) from floor
+HSP vehicle test,Stealth Shield only / all products,interior floor,90.3 / 82.9,32.4 / 28.3,S_HSP_ARMOR,maker's claim,maker states 70-80% cut in radiated heat through floor
+HSP torch bench,bare floor section,floor,258,126,S_HSP_FLOOR,maker's claim,propane torch on pipe; distance 'typical' not stated; 5 min
+HSP torch bench,Stealth Shield (inside floor),floor,126.3,52.4,S_HSP_FLOOR,maker's claim,
+HSP torch bench,Sticky Shield with 3/4 in (19 mm) air gap,floor,137,58,S_HSP_FLOOR,maker's claim,
+HSP torch bench,both,floor,96.1,35.6,S_HSP_FLOOR,maker's claim,
+SAE 973123,composite shield trends,cold face,,,S_SAE_973123,verified (abstract),thicker/denser better with diminishing return; cold-face emissivity matters more than hot face; gap near cold face better; airflow helps; no numbers
+aluminized steel,radiant reflectance below 427 C (800 F),,up to 80%,,S_CLF_ALT1,maker's claim,
+warranty: Kooks,wrap,"modification (cut, welded, wrapped) not covered; heat fatigue excluded; ceramic coating does not void but is not covered",,,S_KOOKS,verified,
+warranty: Hooker,wrap,voids warranty; maker states wraps cause primary-tube fatigue,,,S_HOOKER,maker's claim,
+warranty: Stainless Works,racing / excessive heat,excluded,,,S_SW_WARR,verified,
+owner reports,wrapped headers,"mixed: some cracked within a track day or a season, others >10 years with no damage",,,S_GRM_WRAP,unverified,no controlled comparison
+part limit: TPE CV boot (outboard),range,-40 to 140 C,-40 to 284,,S_TRELLEBORG,maker's claim,continuous vs peak not stated
+clearance: fuel lines (GM 2000 P chassis),rule,12 in (305 mm) or metal shield,,,S_GM2000P,verified,repo already has GM 5 in (127 mm) light-duty and 12 in medium-duty rules
+clearance: brake hoses (GM 2000 P chassis),rule,2.0 in (51 mm) at closest travel,,,S_GM2000P,verified,
+exhaust gas (GM),extreme operation,>1600,>871,,S_GM2000P,verified,pipe surface slightly lower

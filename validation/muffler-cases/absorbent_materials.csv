@@ -1,0 +1,19 @@
+material,fibre_diameter_um,bulk_density_kg_m3,bulk_density_lb_ft3,flow_resistivity_Pa_s_m2,tag,source,where
+texturized E-glass roving (Owens Corning; Silentex process),24 (mean),100,6.24,4896,verified,"Selamet, Lee, Huff, J. Sound Vib. 262 (2003) 509-527; https://mae.osu.edu/sites/default/files/2021-12/J53.pdf",Sec. 2 and Fig. 2
+texturized E-glass roving (Owens Corning; Silentex process),24 (mean),200,12.49,17378,verified,same,same
+E glass (Kirby test silencers A and B),not stated,120,7.49,30716,verified,"Kirby, J. Sound Vib. 243 (2001) 403-426; https://opus.lib.uts.edu.au/bitstream/10453/114525/1/JSV%20243%202001.pdf",Table 2 (material porosity 0.952)
+A glass (Kirby test silencer C),not stated,120,7.49,5976,verified,same,Table 2 (material porosity 0.952)
+tool's fit 1.316074 rho^1.782163 (Antebas et al. 2013 Advantex roving),-,120,7.49,6679,derived (tool formula evaluated here),web/index.html packR,-
+fibreglass by fibre radius (Cox and D'Antonio formula 3.2 eta (1-eps)^1.42 / a^2; glass 2540 kg/m3 assumed),24,100,6.24,4138,derived (formula as restated by Arup's help page; 15 % under the measured 4896),https://strutt.arup.com/help/Fundamentals/FlowResistivity.htm,-
+same formula,24,200,12.49,11071,derived (36 % under the measured 17378),same,-
+same formula,13,100,6.24,14102,derived (no measurement to compare),same,-
+same formula,9,100,6.24,29422,derived (close to Kirby's E glass 30716 at 120 kg/m3; fibre diameter of that sample not stated),same,-
+Glass wool 01 (building, Komatsu sample),,20.0,1.25,6000,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Glass wool 04,,28.0,1.75,12300,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Glass wool 08,,43.6,2.72,18600,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Glass wool 10,,81.2,5.07,44600,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Glass wool 11,,90.9,5.67,53100,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Glass wool 14,,102.3,6.39,63900,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Glass wool 15,,102.4,6.39,72900,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Rock wool 01,,29.7,1.85,10100,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Rock wool 05,,42.8,2.67,21600,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)

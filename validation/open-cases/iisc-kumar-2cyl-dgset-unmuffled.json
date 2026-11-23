@@ -1,0 +1,190 @@
+{
+ "slug": "iisc-kumar-2cyl-dgset-unmuffled",
+ "rank": 8,
+ "title": "IISc PhD (Kumar 2018): two-cylinder NA diesel gensets, full valve data, unmuffled exhaust SPL measured and predicted",
+ "engine": {
+  "type": "2-cylinder NA DI diesel gensets at 1500 rpm (15 kVA and 20 kVA)",
+  "cylinders": 2,
+  "variants": [
+   {
+    "name": "15 kVA",
+    "bore": {
+     "mm": 100,
+     "in": 3.937
+    },
+    "stroke": {
+     "mm": 120,
+     "in": 4.724
+    },
+    "conrod": {
+     "mm": 206,
+     "in": 8.11
+    },
+    "cr": 18,
+    "valve_seat_d": {
+     "in": {
+      "mm": 45,
+      "in": 1.772
+     },
+     "ex": {
+      "mm": 39.5,
+      "in": 1.555
+     }
+    },
+    "port_d": {
+     "in": {
+      "mm": 38.6,
+      "in": 1.52
+     },
+     "ex": {
+      "mm": 33.1,
+      "in": 1.303
+     }
+    },
+    "max_lift": {
+     "in": {
+      "mm": 10.41,
+      "in": 0.41
+     },
+     "ex": {
+      "mm": 10.55,
+      "in": 0.415
+     }
+    },
+    "seat_angle_deg": {
+     "in": 45,
+     "ex": 45
+    },
+    "timing_as_printed": "IVO 430 BTDC; IVC 680 ABDC; EVO 87.5 BBDC; EVC 39.5 ATDC",
+    "blowdown": "4.4 bar, 965 K",
+    "egt_K": 691,
+    "ve": 0.9,
+    "test_load_pipe": {
+     "length": {
+      "mm": 1107,
+      "in": 43.583
+     },
+     "diameter": {
+      "mm": 76,
+      "in": 2.992
+     }
+    }
+   },
+   {
+    "name": "20 kVA",
+    "bore": {
+     "mm": 105,
+     "in": 4.134
+    },
+    "stroke": {
+     "mm": 120,
+     "in": 4.724
+    },
+    "conrod": {
+     "mm": 216,
+     "in": 8.504
+    },
+    "cr": 18,
+    "valve_seat_d": {
+     "in": {
+      "mm": 40.48,
+      "in": 1.594
+     },
+     "ex": {
+      "mm": 39.3,
+      "in": 1.547
+     }
+    },
+    "port_d": {
+     "in": {
+      "mm": 38.9,
+      "in": 1.531
+     },
+     "ex": {
+      "mm": 35,
+      "in": 1.378
+     }
+    },
+    "max_lift": {
+     "in": {
+      "mm": 10.44,
+      "in": 0.411
+     },
+     "ex": {
+      "mm": 10.58,
+      "in": 0.417
+     }
+    },
+    "seat_angle_deg": {
+     "in": 30,
+     "ex": 45
+    },
+    "timing_as_printed": "IVO 430 BTDC; IVC 660 ABDC; EVO 86.5 BBDC; EVC 39.5 ATDC",
+    "blowdown": "6 bar, 1316 K",
+    "egt_K": 712,
+    "ve": 0.9,
+    "test_load_pipe": {
+     "length": {
+      "mm": 829,
+      "in": 32.638
+     },
+     "diameter": {
+      "mm": 76,
+      "in": 2.992
+     }
+    }
+   }
+  ],
+  "firing_order": "not given (crank layout not stated)"
+ },
+ "intake": {
+  "described": "not dimensioned"
+ },
+ "exhaust": {
+  "described": "layouts in figures 3.2 and 3.11 (not dimensioned in text); 'acoustic test load' pipes as above; real system without muffler also measured"
+ },
+ "fuel": "diesel",
+ "test_conditions": "1500 rpm genset load",
+ "measured": [
+  {
+   "quantity": "unmuffled exhaust SPL spectra, measured vs predicted, at the mic location (prediction at 0.5 m from orifice)",
+   "values": {
+    "15 kVA overall dB (legend values, measured/predicted not mapped)": [
+     115.5,
+     115.2,
+     115.7
+    ],
+    "20 kVA overall dB": [
+     116.8,
+     118.2,
+     116.7
+    ]
+   },
+   "how": "figure legends via text"
+  },
+  {
+   "quantity": "casing noise outside enclosure",
+   "values": {
+    "15 kVA dBA": 72.8,
+    "20 kVA dBA": 73.0
+   }
+  }
+ ],
+ "geometry": {
+  "score": 3,
+  "missing": [
+   "exhaust manifold lengths",
+   "mic angle and room",
+   "crank/firing interval",
+   "timing printout looks inconsistent (430 BTDC style), needs the thesis scan"
+  ]
+ },
+ "numbers_obtained": "appendix tables (text) and figure legends",
+ "citation": "Krishna Mohan Kumar, Direct estimation of acoustic source characteristics of the IC engine exhaust system and analysis of complex muffler configurations, PhD thesis, IISc Bangalore, 2018",
+ "url": [
+  "https://mecheng.iisc.ac.in/cnuiisc/StudentsTheses/PhD/MLM/2018_KrishnaMohanKumar_PhD.pdf"
+ ],
+ "licence": "(c) the author, all rights reserved (cite numbers only)",
+ "evidence": "verified",
+ "owner_relevance": "medium: the only twin found with complete valve data and a measured unmuffled level; expect 5-10 dB scatter (the thesis itself says so)"
+}

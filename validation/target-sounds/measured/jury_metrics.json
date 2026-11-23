@@ -1,0 +1,346 @@
+{
+ "what": "Listening-test (jury) numbers for sporty / powerful / refined / pulse, from sources opened 2026-11-23 (pass 2). Numbers + citation only.",
+ "tags": {
+  "J": "jury result",
+  "S": "statement with a number",
+  "M": "measured"
+ },
+ "items": [
+  {
+   "id": "mazda2020_power_trade",
+   "finding": "+1 point of perceived force equals +4 dB overall, or one more harmonic, or the band 50 Hz lower",
+   "stats": {
+    "R2": 0.835,
+    "R_frequency_count": 0.848
+   },
+   "listeners": 10,
+   "stimuli": "synthetic engine sounds, headphones, 5-point scale",
+   "tag": "J",
+   "source": {
+    "authors": "Y. Hattori, S. Harada, S. Mitsunaga, H. Morita, H. Shiraishi",
+    "title": "Development of engine sound with information that a person gets from sound, to contribute to driving with the will on",
+    "venue": "Mazda Technical Review 37",
+    "year": 2020,
+    "url": "https://origin.wwwmazdacom.mazda.com/globalassets/en/assets/innovation/technology/gihou/2020/files/2020_no008.pdf"
+   }
+  },
+  {
+   "id": "mazda2020_detect_lag",
+   "finding": "2 dB level change detectable by expert drivers; 0.4 s lag judged not delayed, 0.8 s late, over 1 s delayed",
+   "listeners": 5,
+   "tag": "J",
+   "source_ref": "mazda2020_power_trade"
+  },
+  {
+   "id": "mazda2023_i6_pitch",
+   "finding": "inline-6: SPL peak near 100 Hz but perceived pitch 300-400 Hz; order 3 base with 6, 9, 12; orders 6.5 and 7 excited mid-torque; targets for orders 1-13",
+   "tag": "S",
+   "source": {
+    "authors": "Y. Hattori et al.",
+    "title": "Engine sound development for CX-90",
+    "venue": "Mazda Technical Review 40",
+    "year": 2023,
+    "url": "https://origin.wwwmazdacom.mazda.com/globalassets/en/assets/innovation/technology/gihou/2023/files/2023_no005.pdf"
+   }
+  },
+  {
+   "id": "kruger2004",
+   "setup": {
+    "listeners": 101,
+    "scale": "1-10",
+    "mic": "artificial head about 2 m behind the car",
+    "condition": "full-load acceleration, roller dynamometer",
+    "level": "all equalised to the same dB(A) at 3,500 RPM"
+   },
+   "sounds": [
+    {
+     "no": "1-A",
+     "engine": "I4 turbo 1,781 cc",
+     "loudness_sone": 91,
+     "roughness_asper": 0.14,
+     "fluctuation_vacil": 0.03,
+     "sharpness_acum": 0.88
+    },
+    {
+     "no": "2",
+     "engine": "I4 1,995 cc",
+     "loudness_sone": 89,
+     "roughness_asper": 0.16,
+     "fluctuation_vacil": 0.03,
+     "sharpness_acum": 1.14
+    },
+    {
+     "no": "3-B",
+     "engine": "V6 2,946 cc",
+     "loudness_sone": 101,
+     "roughness_asper": 0.13,
+     "fluctuation_vacil": 0.04,
+     "sharpness_acum": 1.09
+    },
+    {
+     "no": "4-A1",
+     "engine": "I4 turbo, orders 1, 3, 5 +10 dB, orders 4, 6 -5 dB",
+     "loudness_sone": 82,
+     "roughness_asper": 0.15,
+     "fluctuation_vacil": 0.04,
+     "sharpness_acum": 0.72
+    },
+    {
+     "no": "5",
+     "engine": "V6 3,695 cc",
+     "loudness_sone": 98,
+     "roughness_asper": 0.13,
+     "fluctuation_vacil": 0.03,
+     "sharpness_acum": 1.09
+    },
+    {
+     "no": "6",
+     "engine": "diesel I4 turbo 1,896 cc",
+     "loudness_sone": 67,
+     "roughness_asper": 0.13,
+     "fluctuation_vacil": 0.03,
+     "sharpness_acum": 1.23
+    },
+    {
+     "no": "7-B1",
+     "engine": "V6, order 3 +5 dB per 1,000 RPM from 102 dB at 1,000 RPM",
+     "loudness_sone": 122,
+     "roughness_asper": 0.12,
+     "fluctuation_vacil": 0.05,
+     "sharpness_acum": 0.94
+    },
+    {
+     "no": "8-A2",
+     "engine": "I4 turbo, orders 4 and 6 +10 dB",
+     "loudness_sone": 75,
+     "roughness_asper": 0.13,
+     "fluctuation_vacil": 0.05,
+     "sharpness_acum": 0.77
+    },
+    {
+     "no": "9-B2",
+     "engine": "V6, orders 3, 6, 9 dominant",
+     "loudness_sone": 89,
+     "roughness_asper": 0.14,
+     "fluctuation_vacil": 0.04,
+     "sharpness_acum": 1.16
+    },
+    {
+     "no": "10",
+     "engine": "V6 2,800 cc (order 4.5 beside dominant 3)",
+     "loudness_sone": 107,
+     "roughness_asper": 0.13,
+     "fluctuation_vacil": 0.03,
+     "sharpness_acum": 1.12
+    }
+   ],
+   "findings": [
+    "higher loudness: sportier, less comfortable (7 sportier than 6 and 5)",
+    "high sharpness: less comfort, no sportiness gain",
+    "order 4.5 added to dominant 3 (10 vs 3): sportier, less comfortable",
+    "dominant 4 and 6 (8): more comfort, less sporty than 3 + 4.5",
+    "lower firing order with 1st and 2nd harmonics raised: much more comfort, little effect on sportiness",
+    "roughness and fluctuation varied too little to judge"
+   ],
+   "tag": "J",
+   "source": {
+    "authors": "J. Krüger, F. Castor, A. Müller",
+    "title": "Psychoacoustic investigation on sport sound of automotive tailpipe noise",
+    "venue": "CFA/DAGA'04, Strasbourg, pp. 233-234",
+    "year": 2004,
+    "url": "https://pub.dega-akustik.de/DAGA_1999-2008/data/articles/001540.pdf"
+   }
+  },
+  {
+   "id": "jung2015_v6",
+   "setup": {
+    "mic": "0.5 m, 45 deg (ISO 5130)",
+    "rpm": "2,000-4,000",
+    "listeners": 30,
+    "design": "3 factors x 2 levels, 8 virtual samples, 6-point scale 4-9"
+   },
+   "jury_means": [
+    7.0,
+    7.23,
+    6.1,
+    6.4,
+    7.73,
+    8.17,
+    7.13,
+    7.5
+   ],
+   "findings": [
+    "half orders 1.5 and 4.5 beside order 3",
+    "sharpness negatively correlated with sportiness",
+    "an order-ratio metric correlated highly (equation not in text read)",
+    "harmonics about 3-7 dB below the fundamental heard as harmonious; the top level heard as an independent tone (wording ambiguous)"
+   ],
+   "validation_4_coupes": {
+    "powerfulness": [
+     1.81,
+     2.65,
+     0.75,
+     0.56
+    ],
+    "sharpness": [
+     0.04,
+     0.15,
+     0.54,
+     0.43
+    ],
+    "ranking": [
+     2,
+     1,
+     3,
+     4
+    ]
+   },
+   "tag": "J",
+   "source": {
+    "authors": "I. S. Jung, H. K. Kim, D. H. Shin, H. G. Lim, S. H. Kim",
+    "title": "A study on sound quality of exhaust tail-pipe noise of vehicle",
+    "venue": "Trans. KSNVE 25(2) 90-100",
+    "year": 2015,
+    "url": "https://koreascience.or.kr/article/JAKO201507158233997.pdf"
+   }
+  },
+  {
+   "id": "honda2002_markets",
+   "finding": "share preferring sporty acceleration sound: Japan 59 %, US 43 %, Germany 0 % (86 % luxury)",
+   "stimuli": "21 cars, 3-8 cylinders, passenger-seat dummy head, 2 s clips",
+   "tag": "J",
+   "source": {
+    "authors": "K. Noumura, J. Yoshida",
+    "title": "Quantification of luxury and sporty car interior sounds perceived by the general public in different markets",
+    "venue": "Honda R&D Technical Review 14-1",
+    "year": 2002,
+    "url": "https://global.honda/jp/technical-review/PDF/014-1/014-1_237.pdf"
+   }
+  },
+  {
+   "id": "kim_altinsoy2021",
+   "finding": "drivers 74 % more sensitive than passengers to level for sportiness; passengers 11-24 points (of 100) more annoyed; sportiness 63.4 (driver) / 64.7 (passenger) at the reference",
+   "stimuli": "6-cyl 370 PS sedan, driver seat, 74 dB(A) varied in five 3 dB steps",
+   "listeners": 15,
+   "stats": {
+    "R2": 0.94
+   },
+   "tag": "J",
+   "source": {
+    "authors": "S. Kim, M. E. Altinsoy",
+    "title": "Annoyance and sportiness perception of the acceleration sound by the driver and passengers",
+    "venue": "J. Acoust. Soc. Korea 40(6) 566-570",
+    "year": 2021,
+    "url": "https://koreascience.kr/article/JAKO202105360045766.pdf"
+   }
+  },
+  {
+   "id": "hyundai_i4_asd",
+   "finding": "main order emphasised below 2,500 RPM, half orders raised above; Preference = 4.601 + 1.101 x Powerfulness + 0.447 x Comfort (R2 0.96); preference 3.9 -> 5.0 after tuning",
+   "stimuli": "7 high-output cars, semantic differential",
+   "tag": "J",
+   "source": {
+    "authors": "S. Kim, E. Jo, J. Kim, D. C. Park",
+    "title": "Development of driving sound quality using active sound design based on emotional preference",
+    "venue": "KSNVE conference proceedings (year not printed on the page read)",
+    "url": "https://koreascience.kr/article/CFKO201431749164573.pdf"
+   }
+  },
+  {
+   "id": "honda_avl2001",
+   "finding": "road vs lab sportiness R 0.82, 0.97 after correcting for weight/power; objective sportiness vs lab R 0.97; Order-to-Noise Ratio used",
+   "listeners": "22 road, 31 Austrian lab, 32 Japanese",
+   "tag": "J",
+   "source": {
+    "authors": "Y. Ishii, T. Yamashita, F. K. Brandl, S. Thomann, W. Biermayer",
+    "title": "Development of a new software for objective evaluation of interior sound of sports cars",
+    "venue": "Honda R&D Technical Review 13-1",
+    "year": 2001,
+    "url": "https://global.honda/jp/technical-review/PDF/013-1/013-1_131.pdf"
+   }
+  },
+  {
+   "id": "cerrato2009",
+   "finding": "boom: departure > 6-7 dB from the mean; 2nd order excursions up to 15 dB at 3,200-5,000 RPM in an example; integer/half balance in 200-800 Hz gives sporty, aggressive sound; boom index = A-weighted level below 250 Hz",
+   "tag": "S",
+   "source": {
+    "authors": "G. Cerrato",
+    "title": "Automotive sound quality: powertrain, road and wind noise",
+    "venue": "Sound & Vibration, April 2009",
+    "year": 2009,
+    "url": "http://www.sandv.com/downloads/0904cerr.pdf"
+   }
+  },
+  {
+   "id": "orange_boussard2012",
+   "finding": "3.5, 4, 4.5, 5: roughness / sportiness; 4, 6, 8: sharpness; 2, 3, 4: perceived power; 3, 6, 9, 12 on a four: six-cylinder character",
+   "tag": "S",
+   "source": {
+    "authors": "F. Orange, P. Boussard",
+    "title": "Vehicle engine sound design",
+    "venue": "KSNVE spring conference 2012, pp. 208-209",
+    "year": 2012,
+    "url": "https://www.koreascience.or.kr/article/CFKO201230533382282.pdf"
+   }
+  },
+  {
+   "id": "lee_lee_odr",
+   "finding": "order decay ratio: line through target order and next two multiples; ODR = |slope| x target order; powerful = low-frequency booming + frequency-modulated rumble (qualitative)",
+   "tag": "S",
+   "source": {
+    "authors": "S. M. Lee, S. K. Lee",
+    "title": "Active design of a target sound to achieve the desired sound quality inside a car cabin",
+    "venue": "Inter-Noise 2019",
+    "year": 2019,
+    "url": "https://www.sea-acustica.es/INTERNOISE_2019/Fchrs/Proceedings/1928.pdf"
+   }
+  },
+  {
+   "id": "lu_jen2014_moto",
+   "finding": "400 cc single vs twin benchmark: single too low on integer orders, too high on half orders; target +6 to +10 dB on orders 1 and 2; sharpness 0.3-1 acum lower than the twin above 4,000 RPM",
+   "mic": "exhaust 0.5 m, 45 deg",
+   "tag": "M + target",
+   "source": {
+    "authors": "M.-H. Lu, M. U. Jen",
+    "title": "Target setting and source contribution for sound quality of a motorcycle",
+    "venue": "Inter-Noise 2014",
+    "year": 2014,
+    "url": "https://www.acoustics.asn.au/conference_proceedings/INTERNOISE2014/papers/p70.pdf"
+   }
+  },
+  {
+   "id": "honda_pulse",
+   "finding": "pulse perceived when the fluctuation is 30 Hz or slower (flat-6); best 0.5-order feel at 25 Hz of 12.5/25/50/100 Hz (single, 3 testers)",
+   "tag": "S / J",
+   "source": [
+    {
+     "title": "Development of horizontally-opposed six-cylinder engine for 2018 Gold Wing",
+     "venue": "Honda R&D Technical Review 30-2",
+     "year": 2018,
+     "url": "https://global.honda/jp/technical-review/PDF/030-2/30-2_15.pdf"
+    },
+    {
+     "title": "Development of 2020 H'ness CB350",
+     "venue": "Honda R&D Technical Review 34-1",
+     "year": 2022,
+     "url": "https://global.honda/en/technical-review/PDF/034-1/34-1_10e.pdf"
+    }
+   ]
+  },
+  {
+   "id": "ulz2014",
+   "finding": "77 small cars, interior binaural, 2nd gear full load, 2,000-4,000 RPM: dominant orders I3 1.5/3/4.5/6/7.5, I4 2/4/6/8; 'bass-heavy' separated 3- and 4-cylinder (8 listeners, repertory grid); Extended Articulation Index and loudness most relevant",
+   "tag": "M / J",
+   "source": {
+    "authors": "A. Ulz",
+    "title": "Untersuchung der Klangcharakteristik von Fahrzeugen mit Motoren kleiner Zylinderzahlen",
+    "venue": "MSc thesis, KUG / TU Graz",
+    "year": 2014,
+    "url": "https://phaidra.kug.ac.at/api/object/o:61527/download"
+   }
+  }
+ ],
+ "conflicts": [
+  "Yang et al. 2024 (I4: order 2 lower, 4 and 6 higher = sportier) vs Krüger 2004 (I4: orders 4 and 6 +10 dB = more comfort, less sporty)"
+ ]
+}

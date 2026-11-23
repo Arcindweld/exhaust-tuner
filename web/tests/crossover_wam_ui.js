@@ -3,7 +3,8 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto('file://' + process.cwd() + '/index.html');
+  // (usability round 1) the Quick build now fills every tab on load; this test's figures are for the tabs' own example values
+  await pg.goto('file://' + process.cwd() + '/index.html'); await pg.evaluate(() => window.__blink && window.__blink.examples()); await pg.waitForTimeout(300);
   await pg.click('#tab-cross'); await pg.waitForTimeout(300);
   const fails = []; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
   const r = await pg.evaluate(() => {

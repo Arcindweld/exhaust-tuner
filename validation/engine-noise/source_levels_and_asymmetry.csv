@@ -1,0 +1,37 @@
+kind,item,value,unit,conditions,tag,source
+source_level,heavy truck engine (combustion + mechanical),78,dBA at 50 ft (15 m) sideline,typical muffled heavy diesel truck,verified,"W. H. Close, J. E. Wesler, Vehicle noise sources and noise-suppression potential, TRB Special Report 152 (1970s), https://onlinepubs.trb.org/Onlinepubs/sr/sr152/sr152-003.pdf"
+source_level,heavy truck exhaust,85,dBA at 50 ft,typical,verified,Close and Wesler
+source_level,heavy truck intake,75,dBA at 50 ft,typical,verified,Close and Wesler
+source_level,heavy truck cooling fan,82,dBA at 50 ft,typical,verified,Close and Wesler
+shell,muffler shell radiation,72,dBA at 50 ft,Detroit 8V71 V8 diesel full load 2100 rpm,verified,Close and Wesler
+shell,exhaust discharge (outlet),80.4,dBA at 50 ft,same,verified,Close and Wesler
+shell,pipe radiation and leaks,78.6,dBA at 50 ft,same,verified,Close and Wesler
+shell,overall exhaust,83.0,dBA at 50 ft,same,verified,Close and Wesler
+shell,shell below outlet,-8.4,dB,same (72 - 80.4),derived,Close and Wesler
+shell,pipe+leaks below outlet,-1.8,dB,same (78.6 - 80.4),derived,Close and Wesler
+directivity,orifice replica front vs rear,8 to 15,dB(A) front higher,lab orifice noise source on a trolley rig,verified,"M. E. Braun, S. J. Walsh, J. L. Horner, Sound source contributions for the prediction of vehicle pass-by noise, Proc. IOA, https://www.ioa.org.uk/system/files/proceedings/me_braun_sj_walsh_jl_horner_sound_source_contributions_for_the_prediction_of_vehicle_pass-by_noise.pdf"
+directivity,orifice replica at the sides,-8,dB(A) re front,same,verified,Braun et al.
+ranking,cars meeting 68 dB(A) pass-by limit,<8,% of current cars,benchmark cited,verified,"K. Janssens et al. (Siemens), Pass-by noise engineering: a review of different transfer path analysis techniques, ISMA 2014, https://past.isma-isaac.be/downloads/isma2014/papers/isma2014_0482.pdf"
+surface,V6 block,78,dBA,conditions not given,secondary,"Singh, Bharadwaj, Narayan 2016 Table 2, https://hrcak.srce.hr/file/238919"
+surface,V6 head,76,dBA,conditions not given,secondary,Singh et al. 2016
+surface,V6 crank case,79,dBA,conditions not given,secondary,Singh et al. 2016
+surface,V6 intake manifold,78.9,dBA,conditions not given,secondary,Singh et al. 2016
+surface,V6 cam cover,78.3,dBA,conditions not given,secondary,Singh et al. 2016
+surface,V6 front cover,77.97,dBA,conditions not given,secondary,Singh et al. 2016
+surface,V6 exhaust manifold,74.5,dBA,conditions not given,secondary,Singh et al. 2016
+surface,V6 oil pan,73.7,dBA,conditions not given,secondary,Singh et al. 2016
+owner_layer,RS 660 twin: between-order residual re orders at idle 1468 rpm,-0.6,dB,"mic about 3 ft (0.9 m) behind tip, stock exhaust",owner,docs/SOUND_REALISM_ROUND4_2026-11-22.md A.6
+owner_layer,RS 660 twin: residual re orders at 5363 rpm,-5.7,dB,same,owner,same
+owner_layer,Outback flat-four: residual re orders at idle 737 rpm,-12.3,dB,"mic about 3 ft behind and to the side, stock exhaust",owner,same
+owner_layer,Outback flat-four: residual re orders at 1982/2570/2956 rpm,-24.7/-25.5/-24.9,dB,same,owner,same
+owner_target,LS3 cross-bank paired header: firing order above every lower order,11 to 19,dB,public clip analysed in repo,owner,docs/SOUND_VIDEO_CHECK_2026-11-23.md
+asymmetry,twin PFI turbo SI: lambda cylinder 1 vs cylinder 2,1.03-1.08 vs 0.96-0.98,lambda,"1800 and 3000 rpm, prototype fuel rail (commercial rail said not to show it)",verified,"L. Teodosio et al., Appl. Sci. 11(13) 6035, 2021, https://www.mdpi.com/2076-3417/11/13/6035"
+asymmetry,two-cylinder GDI: volumetric efficiency deviation between cylinders (curved manifold),0.7 to 1.7,%,"CFD (CONVERGE), 1500-3000 rpm",verified,"J. Shin et al., Sci. Rep. 2022, doi:10.1038/s41598-022-24079-8"
+asymmetry,two-cylinder GDI: VE deviation (straight manifold),0.1 to 0.6,%,CFD,verified,Shin et al. 2022
+asymmetry,four-cylinder engine: cylinder-to-cylinder IMEP variation (baseline),<1,%,ORNL EGR-distribution test engine,verified,"J. Yoo et al. (ORNL, Cummins), Fast spatially-resolved EGR distribution measurements, https://www.osti.gov/pages/servlets/purl/1326467"
+asymmetry,12.4 L heavy-duty dual-fuel with late IVC: cylinder IMEP spread,up to 13,%,"1200 rpm, 16.5 bar BMEP (fuel maldistribution); 38 % at the latest IVC",verified,"Cylinder-to-cylinder variations in power production in a dual fuel engine leveraging LIVC, https://www.osti.gov/servlets/purl/1502851"
+asymmetry,four-cylinder SI: individual-cylinder IMEP deviation (gas exchange),>30,%,as cited (Zhou et al.),secondary,Teodosio et al. 2021 citing Zhou et al.
+asymmetry,AFR-imbalance diagnostic: normal sensor bias vs fault,1 vs 3,%,patent example,verified,"US20140123943A1, Engine air to fuel ratio cylinder imbalance diagnostic, https://patents.google.com/patent/US20140123943A1/en"
+measurement_convention,engine noise at 1 m (MIRA/Perkins),"mean of 4 positions (front, top, two sides) at 1 m from the surface",dBA,"sound power ~ mean 1 m SPL + 12.1 dB (SE 0.6, 81 engines); repeat SD 0.2 dBA; production SD 0.59 dBA; SAE J1074 about 2 dBA lower than the 1 m method on one engine","secondary (diesel, about 1980)","D. T. Aspinall, R. Pettitt (MIRA / Perkins), Appraisal of test procedures applicable to the measurement of diesel engine noise, Proc. IOA, https://www.ioa.org.uk/system/files/publications/DT%20ASPINALL%20R%20PETTITT%20APPRAISAL%20OF%20TEST%20PROCEDURES%20APPLICABLE%20TO%20THE%20MEASUREMENT%20OF%20DIESEL%20ENGINE%20NOISE.pdf"
+pass_by_ranking,ISO 362 acceleration test,"engine most dominant, then tyre/road, then exhaust; exhaust orifice dominates after the car passes the microphone",rank,"2nd gear about 3000-4500 rpm, 3rd 2000-3000 rpm (regular car); engine orders below 500 Hz, tyre/road 500 Hz-2 kHz",secondary (Biermann 2004; Phillips and Orchard 2001; Alt 2006 as cited),"M. E. Braun, S. J. Walsh, J. L. Horner, Prediction of vehicle pass-by noise, Proc. IOA, https://www.ioa.org.uk/system/files/proceedings/me_braun_sj_walsh_jl_horner_prediction_of_vehicle_pass-by_noise.pdf"
+pass_by_ranking,Volvo pilot (TPA),all six powertrain sources -6 dB(A) at 300-3000 Hz cut pass-by only about 1.25 dB(A); tailpipe stayed below the powertrain in all tests,dB(A),slick tyres; at constant speed in higher gears rear tyres above powertrain,verified (trade article),"Automotive Testing Technology International, Keep it on the hush, https://www.automotivetestingtechnologyinternational.com/features/keep-it-on-the-hush.html"

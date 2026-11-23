@@ -1,0 +1,86 @@
+material,property,temp_C,temp_F,value,unit,value_alt,source_id,tag,note
+304,0.2% proof strength,20,68,215-310,MPa,,S_AMETEK304L,verified,"304L min 170 MPa (25 ksi); room temperature only; elevated 304 values were in figures only (S_EUROINOX_HT, Nickel Institute 2980) - not retrieved"
+304/316,thermal conductivity,100,212,16.3,W/m K,,S_ATLAS_HB,verified,Appendix 3
+304/316,thermal conductivity,500,932,21.5,W/m K,,S_ATLAS_HB,verified,Appendix 3
+304,mean expansion 0-100 C,100,212,17.2,um/m C,,S_ATLAS_HB,verified,
+321,0.2% yield,20,68,215,MPa,31.4 ksi,S_JACQUET,maker's claim,typical
+321,0.2% yield,204,400,160,MPa,23.5 ksi,S_JACQUET,maker's claim,
+321,0.2% yield,427,800,130,MPa,19.4 ksi,S_JACQUET,maker's claim,
+321,0.2% yield,538,1000,130,MPa,19.0 ksi,S_JACQUET,maker's claim,
+321,0.2% yield,649,1200,130,MPa,18.9 ksi,S_JACQUET,maker's claim,
+321,0.2% yield,732,1350,130,MPa,19.0 ksi,S_JACQUET,maker's claim,
+321,0.2% yield,816,1500,115,MPa,17.2 ksi,S_JACQUET,maker's claim,
+321,tensile,649,1200,380,MPa,55.8 ksi,S_JACQUET,maker's claim,
+321,tensile,816,1500,180,MPa,26.0 ksi,S_JACQUET,maker's claim,
+321,0.2% yield (average),538,1000,189,MPa,27.4 ksi,S_RA321,maker's claim,Rolled Alloys average values run 20-45% above Jacquet's
+321,0.2% yield (average),649,1200,169,MPa,24.5 ksi,S_RA321,maker's claim,
+321,0.2% yield (average),816,1500,128,MPa,18.6 ksi,S_RA321,maker's claim,
+321H (1.4878),stress for 1% creep in 10000 h,500,932,85,MPa,,S_EUROINOX_HT,verified,Table 13
+321H (1.4878),stress for 1% creep in 10000 h,600,1112,30,MPa,,S_EUROINOX_HT,verified,
+321H (1.4878),stress for 1% creep in 10000 h,700,1292,10,MPa,,S_EUROINOX_HT,verified,
+321H (1.4878),rupture strength 100000 h,500,932,65,MPa,,S_EUROINOX_HT,verified,Table 12
+321H (1.4878),rupture strength 100000 h,600,1112,22,MPa,,S_EUROINOX_HT,verified,
+321H (1.4878),rupture strength 100000 h,700,1292,10,MPa,,S_EUROINOX_HT,verified,
+1.4828 (309-type),stress for 1% creep in 10000 h,800,1472,10,MPa,,S_EUROINOX_HT,verified,
+1.4828 (309-type),rupture strength 100000 h,800,1472,3,MPa,,S_EUROINOX_HT,verified,
+321,mean expansion from 0 C,100,212,16.6,um/m C,9.2e-6/F,S_CLF321,verified,
+321,mean expansion from 0 C,538,1000,18.5,um/m C,10.3e-6/F,S_CLF321,verified,
+321,mean expansion from 0 C,649,1200,19.3,um/m C,10.7e-6/F,S_CLF321,verified,
+321,mean expansion from 0 C,816,1500,20.2,um/m C,11.2e-6/F,S_CLF321,verified,
+321,thermal conductivity,100,212,16.0,W/m K,,S_CLF321,verified,
+321,thermal conductivity,500,932,22.0,W/m K,,S_CLF321,verified,
+321H (1.4878),max application temperature in air,850,1562,,limit,,S_EUROINOX_HT,verified,Table 7
+347,0.2% yield,20,68,250,MPa,36.5 ksi,S_JACQUET,maker's claim,
+347,0.2% yield,538,1000,190,MPa,27.4 ksi,S_JACQUET,maker's claim,
+347,0.2% yield,649,1200,165,MPa,24.5 ksi,S_JACQUET,maker's claim,
+347,0.2% yield,816,1500,125,MPa,18.6 ksi,S_JACQUET,maker's claim,
+347,oxidation weight gain 1000 h,816,1500,0.338,mg/cm2,,S_JACQUET,maker's claim,1400 F: 0.166; 1300 F: 0.067
+441,0.2% yield,20,68,301,MPa,43.7 ksi,S_ATI441,maker's claim,typical
+441,0.2% yield,427,800,224,MPa,32.5 ksi,S_ATI441,maker's claim,
+441,0.2% yield,538,1000,194,MPa,28.2 ksi,S_ATI441,maker's claim,
+441,0.2% yield,649,1200,171,MPa,24.8 ksi,S_ATI441,maker's claim,
+441,0.2% yield,704,1300,131,MPa,19.0 ksi,S_ATI441,maker's claim,
+441,0.2% yield,760,1400,83,MPa,12.1 ksi,S_ATI441,maker's claim,
+441,0.2% yield,816,1500,68,MPa,9.8 ksi,S_ATI441,maker's claim,
+441,0.2% yield,871,1600,44,MPa,6.4 ksi,S_ATI441,maker's claim,
+441,mean expansion from 20 C,100,212,10.2,um/m C,,S_ATI441,maker's claim,
+441,mean expansion from 20 C,500,932,11.5,um/m C,,S_ATI441,maker's claim,
+441,mean expansion from 20 C,800,1472,12.4,um/m C,,S_ATI441,maker's claim,
+441,mean expansion from 20 C,900,1652,12.8,um/m C,,S_ATI441,maker's claim,
+441,projected useful max temperature (oxidation),899-1010,1650-1850,,limit,,S_ATI441,maker's claim,409 projected 801-843 C (1475-1550 F) in the same tests
+441 (K41X),oxidation resistance,950,1742,,limit,,S_APERAM441,maker's claim,"no sigma at intermediate temperatures (page text)"
+439,service temperature intermittent / continuous,920 / 870,1688 / 1598,,limit,,S_ATLAS439,verified,
+439,mean expansion 0-100 C,100,212,10.5,um/m C,,S_ATLAS439,verified,
+439,thermal conductivity,100,212,23,W/m K,,S_ATLAS439,verified,
+439,475 C embrittlement range,400-500,752-932,,range,,S_ATLAS439,verified,anneal restores
+409,thermal conductivity,100 / 500,212 / 932,25.8 / 27.5,W/m K,,S_ATLAS_HB,verified,
+430,thermal conductivity,100 / 500,212 / 932,23.9 / 26.0,W/m K,,S_ATLAS_HB,verified,
+ferritic (general),mean expansion 0-100 C,100,212,11,um/m C,,S_ATLAS_HB,verified,austenitic 17 duplex 14 carbon steel 10
+Inconel 625,mean expansion from 21 C,93,200,12.8,um/m C,7.1e-6/F,S_SM625,verified,
+Inconel 625,mean expansion from 21 C,316,600,13.3,um/m C,7.4e-6/F,S_SM625,verified,
+Inconel 625,mean expansion from 21 C,538,1000,14.0,um/m C,7.8e-6/F,S_SM625,verified,
+Inconel 625,mean expansion from 21 C,760,1400,15.3,um/m C,8.5e-6/F,S_SM625,verified,
+Inconel 625,mean expansion from 21 C,927,1700,16.2,um/m C,9.0e-6/F,S_SM625,verified,
+Inconel 625,thermal conductivity,21,70,9.8,W/m K,68 Btu in/ft2 h F,S_SM625,derived,converted from table 3 (first extraction mixed columns; second read confirmed)
+Inconel 625,thermal conductivity,649,1200,19.0,W/m K,132 Btu in/ft2 h F,S_SM625,derived,converted
+Inconel 625,thermal conductivity,871,1600,22.8,W/m K,158 Btu in/ft2 h F,S_SM625,derived,converted
+Inconel 625,modulus annealed,21 / 649 / 871,70 / 1200 / 1600,207 / 170 / 148,GPa,30.1 / 24.7 / 21.4 Msi,S_SM625,derived,converted
+Inconel 625,room-temp elongation after 2000 h exposure,649,1200,30,%,unexposed 54%,S_SM625,verified,"yield rose 69.5 -> 126.5 ksi; 760 C (1400 F) exposure: 26% elongation"
+Inconel 625,endurance limit reversed bending 1e8 cycles (cold-rolled annealed sheet),20,68,621 / 241,MPa,90 / 35 ksi smooth / notched Kt 3.3,S_SM625,verified,
+Inconel 718,0.2% yield (annealed + aged bar),649,1200,1000,MPa,145 ksi,S_SM718,maker's claim,"704 C (1300 F): 133 ksi = 917 MPa; useful to 704 C (1300 F)"
+Inconel 718,mean expansion from 21 C,649,1200,15.1,um/m C,8.39e-6/F,S_SM718,derived,converted; table columns garbled in extraction
+Inconel 718,rotating-beam fatigue 1e8 (annealed bar),649,1200,690,MPa,100 ksi,S_SM718,maker's claim,weldment 62.5 ksi (431 MPa) at RT 1e8
+Ti grade 2,0.2% proof min,20,68,215-275,MPa,,S_NSC135 / S_CRS_TI2,verified,JIS class 2 >=215; CRS min 275
+Ti grade 2,density,20,68,4.51,g/cm3,,S_NSC135,verified,
+Ti (CP and alloys),oxidation rate vs SUS436 at 600-800 C,600-800,1112-1472,10-100x faster,ratio,,S_NSC135,verified,200 h air tests
+CP-Ti,specific high-temperature strength vs SUS436,>600,>1112,<60%,ratio,,S_NSC135,verified,STIX-10CU ~90%; STIX-10CSSN-1 120-130%
+Ti-6Al-4V,useful property retention,350,660,,limit,,S_TIMET64,verified,"""reasonable properties ... up to about 350 C"""
+Ti-6Al-4V,mean expansion,100 / 427 / 649,212 / 800 / 1200,9.0 / 9.4 / 9.7,um/m C,,S_TIMET64,verified,
+Ti-6Al-4V,thermal conductivity,20 / 316 / 649,68 / 600 / 1200,6.6 / 10.6 / 17.5,W/m K,,S_TIMET64,verified,
+Ti-6242 (analog),alpha case depth,538,1000,~15 um after 500 h,um,,S_AFRL_ALPHA,verified,"10 h at 649 C ~ same depth as 500 h at 538 C; parabolic in time; Q=244 kJ/mol; CP grade 2 not tested"
+Ti alloys,fatigue limit loss from thermal oxidation (Ti-6Al-4V),,,27,%,,S_KYUSHU_TI,verified,secondary citation inside thesis
+mild/aluminized Type 1,max effective temperature,677,1250,,limit,,S_CLF_ALT1,maker's claim,"coating alloys above 427 C (800 F); reflects up to 80% radiant heat below 427 C"
+aluminized 409 / 439,oxidation resistance,843 / 927,1550 / 1700,,limit,,S_CLF_AL409,maker's claim,red-rust protection to 427 C (800 F); GTAW not recommended without enough filler
+6061-T6,strength after 100 h at 150 C,150,302,100% of original,ratio,,S_LIGO_AL,verified,from MMPDS-01 via LIGO; other temperatures/times not retrieved
+cast SG iron,usable to,850,1562,,limit,,S_JUSTAUTO,unverified,trade article 2000
+Ni-resist iron,adequate strength to,1000,1832,,limit,,S_JUSTAUTO,unverified,trade article 2000

@@ -1,0 +1,56 @@
+{
+ "id": "valve_hardware_and_maps",
+ "note": "Valve hardware facts, passive-valve design data, actuator ratings, control maps, failure modes, 2026-11-23. Tags as in valve_cases.json. No brand ranking; maker pages used for specs only.",
+ "passive_valves": [
+  {"item": "closed coverage of bore", "value": "80-97 %, preferred 87.5-92.5 % (prior designs 50 % or less)", "leak_area_2.5in_bore_derived_mm2": "238-396 at 92.5-87.5 % of a 63.5 mm [2.5 in] bore (3,167 mm2 [4.91 in2]); annular gap 1.2-2.0 mm [0.047-0.078 in]", "source": "US 8,453,672 Passive valve for attenuation of low frequency noise. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8453672", "tag": "verified (patent) + derived"},
+  {"item": "example spring", "value": "wire about 1.8 mm [0.071 in], OD about 17 mm [0.67 in], free length about 30 mm [1.18 in], compressed about 5 mm [0.20 in] at installation, preloaded in torsion, mounted outside the pipe to stay cooler", "source": "US 8,453,672", "tag": "verified (patent)"},
+  {"item": "operating temperature", "value": "about 600 C [1,112 F] passenger cars; over 750 C [1,382 F] trucks, minivans, SUVs", "source": "US 8,453,672", "tag": "verified (patent)"},
+  {"item": "placement", "value": "within the first 25 % of the pipe length from a muffler inlet or outlet (near a velocity antinode); at a velocity node it is ineffective", "source": "US 7,628,250 B2 (Emcon/Faurecia), https://patents.google.com/patent/US7628250B2/zh ; Faurecia 2018 paper: best about 15 % along the pipe from its inlet end", "tag": "verified (patent + paper)"},
+  {"item": "negative start angle", "value": "rest position 3-10 deg past vertical against a stop, so the first opening shrinks the gap, raises upstream pressure and avoids the open-drop-close cycle (flutter) at low speed", "source": "US 8,201,401 / US 8,776,508. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8201401", "tag": "verified (patent)"},
+  {"item": "flap travel and over-centre spring", "value": "40 deg closed to open; spring axis crosses the pivot so torque tends to zero when open (low open loss)", "source": "US 10,598,059 and US 10,180,092. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10598059", "tag": "verified (patent)"},
+  {"item": "mass dampers against flutter", "value": "250-400 g*mm2 (US 10,180,092); 150-180 g mass, over 300,000 g*mm2 (US 11,060,428)", "source": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10180092 ; https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11060428", "tag": "verified (patent)"},
+  {"item": "materials", "value": "flap and conduit SS409/SS439; shaft SS430, 6 mm [0.236 in]; spring Inconel 718 or Alloy 41; pads SS316 wire mesh 25-30 % density; bushings SS316 mesh about 40 %, optionally mica/graphite", "source": "US 9,982,794. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9982794", "tag": "verified (patent)"},
+  {"item": "closing stop ramp", "value": "upstream ramp 10-45 deg to the pipe centreline, mesh pad on the stop; reduces closing noise and wear", "source": "US 9,121,315. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9121315", "tag": "verified (patent)"},
+  {"item": "in-muffler passive bypass valves", "value": "coil spring on a fixed shaft closes a bypass inner pipe; SUS631 or Inconel spring; mesh buffer pads against collision noise (Futaba US 5,801,343); torsion-spring valve on a baffle with a small always-open hole, opens at start and high speed, closed at idle/low speed (Nissan EP 1 978 216)", "source": "https://patentimages.storage.googleapis.com/87/2b/d4/03377e6e57bf26/US5801343.pdf ; https://data.epo.org/publication-server/rest/v1.2/patents/EP1978216NWA2/document.pdf", "tag": "verified (patent; no numbers)"},
+  {"item": "spring rate, preload, opening pressure", "value": "not published in any source opened", "tag": "not found"}
+ ],
+ "passive_valve_example_derived": {
+  "assumptions": "2.5 in [63.5 mm] disc flapper pivoted at its edge, 1.2 mm [0.047 in] steel, spring wire 1.8 mm, mean coil 15.2 mm, 6 active coils (assumed), E 200 GPa, preload 90 deg wind-up (assumed)",
+  "spring_rate": "k = E d^4 / (64 Dm n) = 0.36 N*m/rad (6.3 N*mm/deg)",
+  "preload_torque": "T0 = k * pi/2 = 0.57 N*m",
+  "opening_pressure": "dp_open = T0 / (A * R) = 0.57 / (3.167e-3 * 0.03175) = 5.6 kPa [0.82 psi, 22.6 inH2O]",
+  "flap_natural_frequency_bare": "I = 1.25 m R^2 = 3.8e-5 kg*m2 (m 30 g); f = sqrt(k/I)/(2 pi) = 15.5 Hz",
+  "with_300000_gmm2_damper": "f = 5.5 Hz",
+  "firing_frequencies_for_comparison": "4-cyl 800 RPM 26.7 Hz; V8 600 RPM 40 Hz; twin 1,200 RPM 20 Hz",
+  "tag": "derived (illustrative only: coil count and preload assumed)"
+ },
+ "actuators": [
+  {"item": "automotive electric flap actuator class (wastegate)", "value": "min torque 330 N*cm (3.3 N*m) at 14 V, 160 C; operating -40 to +160 C [-40 to 320 F]; 10.5-16 V; PWM/analog/SENT; position tolerance +-2 % of 108.5 deg; IP6K9K", "source": "HELLA pressure boost valve actuator page. https://www.hella.com/microsite-electronics/en/Pressure-boost-valve-actuator-135.html", "tag": "maker's claim"},
+  {"item": "compact automotive actuators", "value": "stall 0.5-1.2 N*m; -40 to 140 C", "source": "Bosch ECA page. https://www.bosch-mobility.com/en/solutions/actuators/actuators-for-powertrain/", "tag": "maker's claim"},
+  {"item": "GM vacuum valve (Camaro NPP)", "value": "test 16-20 inHg vacuum applied closes the valve and it must stay closed: vacuum-to-close, so the valve rests open without vacuum", "source": "GM PI1349, Nov 2014. https://static.nhtsa.gov/odi/tsbs/2014/MC-10114326-9999.pdf", "tag": "verified"},
+  {"item": "aftermarket vacuum valve, 63.5 mm [2.5 in]", "value": "open at vacuum, closed at atmospheric or boost; ceramic bearing (plastic bearings fail from heat); weld into 1.5 mm wall pipe; check valve + reservoir kit to hold open", "source": "turbozentrum.de product page", "tag": "maker's claim"},
+  {"item": "Faurecia", "value": "electric actuators have replaced pneumatic ones; electric allows intermediate angles", "source": "Faurecia 2018 paper", "tag": "verified"}
+ ],
+ "electric_cutouts": [
+  {"item": "sizes offered", "value": "2.25, 2.50, 3.00, 3.50, 4.00, 5.00 in [57, 64, 76, 89, 102, 127 mm]", "source": "Mancini Racing listing of the original electric cutout", "tag": "maker's claim"},
+  {"item": "construction (3 in kit)", "value": "304 stainless butterfly plate and shaft, 6061 body and motor plate, 3-bolt 3/8 in [9.5 mm] flange, gasket; not CARB approved, not shipped to California", "source": "LMPerformance listing QTEC60", "tag": "maker's claim"},
+  {"item": "install rules (one maker)", "value": "3-bolt triangular flange 3/8 in thick against warping; opening faces rearward and slightly down; 10 A fuse; release switch at end of travel; open only when moving (CO risk); anti-seize; remove and clean regularly; retighten bolts", "source": "Pypes HVE10/HVE11 instructions. https://images.carid.com/pypes-performance-exhaust/pdf/hve13k-installation-instructions.pdf", "tag": "maker's claim"},
+  {"item": "OEM valve replacement (V-band)", "value": "2.50 in V-band clamps 40-45 ft*lb [54-61 N*m]; actuator shield; OE motor and spring transferred", "source": "MagnaFlow 10805 instructions. https://sdda.semadata.org/Standard/MagnaFlow Exhaust Products/10805.pdf", "tag": "maker's claim"}
+ ],
+ "failure_modes": [
+  {"item": "rattle from rear valve actuator", "vehicles": "2016-19 Camaro 6.2 L, 2014 Corvette with NPP", "fix": "cut off actuator leg; do not disturb coupling disc (relearn needed)", "source": "GM bulletin 18-NA-172, Nov 2019. https://static.nhtsa.gov/odi/tsbs/2019/MC-10169311-9999.pdf", "tag": "verified"},
+  {"item": "rattle at cold-start elevated idle 1,000-1,200 RPM", "fix": "recalibrate valve opening; adds a 25 s 'rumble start' at each key start", "source": "GM PI1349 (as above)", "tag": "verified"},
+  {"item": "flutter and rattle from pulsation, closing noise, wear", "source": "Tenneco/Faurecia patents above", "tag": "verified (patent background)"},
+  {"item": "seized shafts and carbon", "value": "maker instructions say remove and clean cutouts regularly; no failure statistics found", "tag": "maker's claim; statistics not found"}
+ ],
+ "control_maps": [
+  {"system": "Honda NSX", "map": "Quiet closed; Sport map pedal x rpm (0-5,000) x gear with hysteresis; Sport+/Track open", "source": "Honda TR 29-1", "tag": "verified"},
+  {"system": "Faurecia 2-tailpipe electric", "map": "closed to about 3,000 RPM, then open", "source": "Faurecia 2018", "tag": "verified"},
+  {"system": "Hyundai-type 3-state ball valve (US 11,319,848)", "map": "creep and idle 600-1,000 RPM: tailpipe blocked; take-off at or below 2,500 RPM: open; 4,000 RPM or more: open; second closed state recirculates through the muffler", "source": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11319848", "tag": "verified (patent)"},
+  {"system": "V-engine twin-pipe valve (US 6,755,279, JP priority 2000)", "map": "low speed: valve shuts one of two centre pipes, which then acts as a side branch, rear-muffler expansion ratio doubles; mid/high speed: both open", "source": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6755279", "tag": "verified (patent)"},
+  {"system": "Yamaha EXUP (EP 0 278 032, filed 1987)", "map": "closed (obstructing about 50 % or 90 % of area in examples) from idle (about 1,200 RPM) to low speed, opening progressively to fully open at about half engine speed; inputs rpm (preferred), throttle, load", "source": "https://data.epo.org/publication-server/rest/v1.2/patents/EP0278032NWA1/document.pdf", "tag": "verified (patent)"},
+  {"system": "Ford Mustang", "map": "Quiet / Normal / Sport / Track modes; Quiet Start with time-of-day schedule; valves respond to throttle; Track mode for closed courses only", "source": "Ford owner site. https://www.me.ford.com/en/jor/ownersite/discover-your-ford/mustang/active-valve-performance-exhaust/", "tag": "maker's claim"},
+  {"system": "Lexus LFA", "map": "valve opens at 3,000 RPM", "source": "docs/RESEARCH_TARGET_SOUNDS_2026-11-23.md", "tag": "as recorded there"},
+  {"system": "US-market sport bikes (EXUP-type)", "map": "valve reported to close again at upper RPM on US models, not on European", "source": "motorcyclespecs.co.za EXUP page", "tag": "unverified (secondary)"}
+ ]
+}

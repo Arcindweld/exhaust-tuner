@@ -1,0 +1,299 @@
+{
+ "what": "Published cases of changing an engine's sound character with the exhaust alone (pass 2, 2026-11-23). Numbers + citation only.",
+ "cases": [
+  {
+   "id": "selamet2004_v6_y",
+   "engine": "GM 4.3 L even-fire V6",
+   "change": "Y branches equalised (540 mm / 21.25 in difference removed)",
+   "effect": "tailpipe order 1.5 at 0.5 m 45 deg WOT down 14.5-22.5 dB at 2,000-4,500 RPM (figure readings), fundamental and power unchanged",
+   "tag": "M",
+   "data_file": "validation/gaspath/junction_y_pipe_equalizer_selamet2004.json"
+  },
+  {
+   "id": "honda2018_goldwing",
+   "engine": "Honda 1,833 cc flat-6, even fire, idle 730 RPM",
+   "change": {
+    "inner_pipe_area_cyl_2_and_3_pct": -20,
+    "helmholtz_Hz": {
+     "before": 150,
+     "after": 350
+    },
+    "perforation": {
+     "hole_mm": 3,
+     "hole_in": 0.118,
+     "pitch_mm": 5,
+     "pitch_in": 0.197
+    },
+    "chamber_L": {
+     "before": 2.58,
+     "after": 2.57
+    },
+    "chamber_in3_after": 156.8,
+    "neck": {
+     "before_mm": [
+      40.7,
+      171
+     ],
+     "before_in": [
+      1.6,
+      6.73
+     ],
+     "after_mm": [
+      26,
+      100
+     ],
+     "after_in": [
+      1.02,
+      3.94
+     ]
+    },
+    "tailpipes": {
+     "before": 1,
+     "after": 2
+    }
+   },
+   "effect": {
+    "half_order_beat_Hz_at_2000rpm": 16,
+    "beat_below_30Hz_up_to_rpm": 3600,
+    "pulse_feeling_points": 2.5,
+    "deepness_points": 1.2,
+    "low_band": "<200 Hz louder than previous model at all speeds, 1,000-4,000 RPM, 3rd gear, 25 % throttle"
+   },
+   "tag": "M (levels only in figures)",
+   "source": {
+    "authors": "H. Yokota et al.",
+    "venue": "Honda R&D Technical Review 30-2",
+    "year": 2018,
+    "url": "https://global.honda/jp/technical-review/PDF/030-2/30-2_15.pdf"
+   }
+  },
+  {
+   "id": "us11391195_v6_muffler",
+   "engine": "V6 (two banks of three)",
+   "change": "path lengths matched inside the muffler: (LP1 - LP2) ~ (L2 + L3) - L1; reverse sizing raises half orders for sport",
+   "effect": {
+    "order_1_5_reduction_dBA": {
+     "part_throttle": [
+      15,
+      25
+     ],
+     "WOT": [
+      10,
+      15
+     ]
+    },
+    "rpm": [
+     1500,
+     3300
+    ],
+    "vs": "conventional muffler"
+   },
+   "tag": "P",
+   "source": {
+    "title": "Exhaust system and muffler",
+    "number": "US 11,391,195",
+    "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11391195"
+   }
+  },
+  {
+   "id": "us10161287_v6_valved_y",
+   "engine": "V6 longitudinal",
+   "change": "valve selects the confluence point of a Y",
+   "modes": [
+    {
+     "mode": "rough (3-cylinder-like)",
+     "when": "<=750 RPM, or >=3,000 RPM with load >=75 %"
+    },
+    {
+     "mode": "silent (6-cylinder-like)",
+     "when": "750-3,000 RPM, load <50 %"
+    },
+    {
+     "mode": "dynamic",
+     "when": "750-3,000 RPM load >=50 %, or >=3,000 RPM load <=75 %"
+    }
+   ],
+   "tag": "P",
+   "source": {
+    "title": "Exhaust pipe structure having variable confluence portion",
+    "number": "US 10,161,287 (KR 10-2016-0076398)",
+    "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10161287"
+   }
+  },
+  {
+   "id": "us10605133_v8_x_valve",
+   "engine": "V8 biturbo",
+   "change": "valved X-type connection between the banks",
+   "effect": "open: lower orders (1.5, 2) and whole-engine firing order audible, broadband orders 4-10 stronger at 4,000-6,200 RPM; closed (separate tracts): higher-pitched; figure captions in the patent contradict each other, direction only",
+   "tag": "P",
+   "source": {
+    "number": "US 10,605,133 (PCT/EP2016/069039, EP 15 002 654.0)",
+    "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10605133"
+   }
+  },
+  {
+   "id": "porsche2020_separate_banks",
+   "engine": "4.0 L twin-turbo V8 (Cayenne GTS coupé)",
+   "change": "bank paths fully separated; continuous flap; bypass through chambers at low RPM",
+   "effect": "maker says every cross-talk point damps the sound; no numbers",
+   "tag": "P",
+   "source": {
+    "title": "Getrennte Tonleitern",
+    "venue": "Porsche Christophorus 396",
+    "year": 2020,
+    "url": "https://newsroom.porsche.com/christophorus/de/2020/396/technology.html"
+   }
+  },
+  {
+   "id": "kang_yang2019_v6_yxh",
+   "engine": "V6 DOHC, 95.5 x 86.0 mm (3.76 x 3.39 in), 330 hp at 7,000 RPM",
+   "change": "Y vs X vs H junction",
+   "effect": {
+    "exterior_idle_dBA": {
+     "Y": 52.0,
+     "H": 55.3
+    },
+    "interior_idle_dBA": {
+     "H": 39.2,
+     "Y": 41.0
+    },
+    "exterior_max_output_dBA": {
+     "Y": 76.4,
+     "H": 77.4
+    },
+    "interior_max_output_dBA": {
+     "Y": 66.2,
+     "H": 66.9
+    },
+    "dominant_third_octave_exterior_max": {
+     "Y": "2 kHz",
+     "X": "2 kHz",
+     "H": "630 Hz"
+    },
+    "dominant_third_octave_interior_max": "160 Hz all",
+    "backpressure_kPa_SP2": {
+     "Y": [
+      0.46,
+      2.59
+     ],
+     "X": [
+      0.4,
+      1.72
+     ],
+     "H": [
+      0.39,
+      2.3
+     ]
+    }
+   },
+   "notes": "X levels and mic positions not in the text read; idle about 660 RPM; max output about 5,000 RPM",
+   "tag": "M",
+   "source": {
+    "authors": "I.-S. Kang, S.-M. Yang",
+    "venue": "J. KSMPE 18(6) 69-75",
+    "year": 2019,
+    "url": "https://koreascience.kr/article/JAKO201924155913316.pdf"
+   }
+  },
+  {
+   "id": "mercedes_wo2025168533_flatplane",
+   "engine": "4.0 L flat-plane V8, hot-vee twin turbo",
+   "change": "firing 1-5-4-8-3-7-2-6; pairs 1+3, 2+5 (cross-vee), 6+8, 7+4 (cross-vee); turbo groups (1,2,3,5) and (4,6,7,8)",
+   "effect_derived": {
+    "pair_intervals_deg": {
+     "1+3": [
+      360,
+      360
+     ],
+     "2+5": [
+      450,
+      270
+     ],
+     "6+8": [
+      360,
+      360
+     ],
+     "7+4": [
+      270,
+      450
+     ]
+    },
+    "group_intervals_deg": {
+     "1,2,3,5": [
+      90,
+      270,
+      180,
+      180
+     ],
+     "4,6,7,8": [
+      90,
+      180,
+      180,
+      270
+     ]
+    },
+    "ideal_pulse_train_dB_re_order4_group_1235": {
+     "0.5": -14.4,
+     "1": -9.0,
+     "1.5": -6.7,
+     "2": -6.0,
+     "2.5": -6.7,
+     "3": -9.0,
+     "3.5": -14.4
+    },
+    "ideal_pulse_train_dB_re_order4_crossplane_bank_90_180_270_180": {
+     "0.5": -11.4,
+     "1.5": -3.7,
+     "2.5": -3.7,
+     "3.5": -11.4,
+     "1": "none",
+     "2": "none",
+     "3": "none"
+    },
+    "method": "sum of unit impulses at the firing angles, |sum exp(i k theta)|/4, k in engine orders; equal pulses, no pipes, no turbine"
+   },
+   "tag": "P (reported by CarBuzz; patent not opened) + D",
+   "source": {
+    "title": "Mercedes-Benz engine patent showcases flat-plane crank V8 that sounds like a cross-plane",
+    "author": "E. Williams, CarBuzz",
+    "year": 2025,
+    "url": "https://carbuzz.com/mercedes-benz-flat-plane-v8-cross-plane-noise-patent/"
+   }
+  },
+  {
+   "id": "honda2005_4_1_vs_4_2_1",
+   "engine": "4-cylinder test engine",
+   "change": "4-1 vs 4-2-1 collector",
+   "effect": "4-1 about 8 dB louder above 4 kHz; port inlet angle 20 deg and mesh support cut 5-6 dB",
+   "tag": "M",
+   "source": {
+    "authors": "H. Oouchi, M. Aguro, T. Hisanaga",
+    "venue": "Honda R&D Technical Review 17-2",
+    "year": 2005,
+    "url": "https://global.honda/jp/technical-review/PDF/017-2/017-2_84.pdf"
+   }
+  },
+  {
+   "id": "biswas2020_shell",
+   "engine": "16 t truck",
+   "change": "four muffler shell designs, same internals",
+   "effect": "best vs worst 0.6 dB(A) pass-by (3rd/4th gear); thin single shell gave booming shell noise",
+   "tag": "M (abstract)",
+   "source": {
+    "authors": "S. Biswas",
+    "venue": "SAE 2020-28-0478",
+    "year": 2020,
+    "url": "https://saemobilus.sae.org/papers/experimental-investigation-effect-shell-design-noise-quality-performance-automotive-exhaust-muffler-2020-28-0478"
+   }
+  },
+  {
+   "id": "owner_ls3",
+   "engine": "LS3 cross-plane V8",
+   "change": "cross-bank paired header vs long tubes + X",
+   "effect": "firing dominance 11-19 dB vs -3..+3 dB",
+   "tag": "M",
+   "data_file": "validation/v8-video-2026/signatures.json"
+  }
+ ],
+ "not_found": "no published V8 measurement with numbers for 180-degree headers, 8-into-1 or flat-plane conversion"
+}

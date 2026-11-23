@@ -1,0 +1,93 @@
+{
+ "slug": "kim-kong-2020-motored-diesel",
+ "rank": 3,
+ "title": "Motored DI diesel cylinder with straight 40 mm intake and exhaust pipes, pressure 0.15 m from head, measured mass flow",
+ "engine": {
+  "type": "3-cylinder DI diesel, only cylinder 1 instrumented, motored by electric motor",
+  "cylinders": 3,
+  "bore": {
+   "mm": 100.0,
+   "in": 3.937
+  },
+  "stroke": {
+   "mm": 110.0,
+   "in": 4.331
+  },
+  "cr": 17.6,
+  "aspiration": "natural",
+  "timing_deg": "IVO 342, IVC 580, EVO 130, EVC 378 (crank-angle scale of the paper)",
+  "valves": "diameters and lift not given; port volumes intake 94.25 cm3, exhaust 32.96 cm3"
+ },
+ "intake": {
+  "pipe": {
+   "length": {
+    "mm": 500,
+    "in": 19.685
+   },
+   "diameter": {
+    "mm": 40,
+    "in": 1.575
+   }
+  },
+  "from_": "surge tank",
+  "note": "Table 1 mislabels this block as exhaust; text is clear"
+ },
+ "exhaust": {
+  "pipe": {
+   "length": {
+    "mm": 1000,
+    "in": 39.37
+   },
+   "diameter": {
+    "mm": 40,
+    "in": 1.575
+   }
+  },
+  "end": "open to atmosphere",
+  "muffler": null
+ },
+ "fuel": "none (motored)",
+ "test_conditions": "700, 900, 1100, 1300, 1500 rpm, cold flow",
+ "measured": [
+  {
+   "quantity": "intake mass flow (laminar flow element)",
+   "values_g_per_s": {
+    "700": 4.2684,
+    "900": 5.548,
+    "1100": 6.614,
+    "1300": 7.6797,
+    "1500": 8.7451
+   },
+   "authors_1D_g_per_s": {
+    "700": 5.1533,
+    "900": 6.978,
+    "1100": 8.2969,
+    "1300": 9.715,
+    "1500": 11.4471
+   },
+   "how": "table 4"
+  },
+  {
+   "quantity": "intake and exhaust pipe pressure 0.15 m from head (Kistler 4045A5), 0.5 deg, 100-rev trimmed ensemble",
+   "values": "figures 7-8 only",
+   "how": "figure reading needed"
+  }
+ ],
+ "geometry": {
+  "score": 3,
+  "missing": [
+   "valve diameters and lift curves",
+   "port shapes (authors added port length to pipes)",
+   "which cylinder events of the other two cylinders affect the surge tank (not stated)"
+  ]
+ },
+ "numbers_obtained": "text and table 4 (verified)",
+ "citation": "Kim K.-H., Kong K.-J., One-dimensional gas flow analysis of the intake and exhaust system of a single cylinder diesel engine, J. Mar. Sci. Eng. 8(12):1036, 2020, doi:10.3390/jmse8121036",
+ "url": [
+  "https://www.mdpi.com/2077-1312/8/12/1036/htm",
+  "https://pdfs.semanticscholar.org/889c/b8668cece9152d6e4f140f8347628ae32805.pdf"
+ ],
+ "licence": "CC BY 4.0",
+ "evidence": "verified",
+ "owner_relevance": "medium: the simplest real-engine pipe geometry found; the mass-flow table is a clean VE/discharge check"
+}

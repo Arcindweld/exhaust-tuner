@@ -1,0 +1,196 @@
+{
+ "id": "C03_concentric_helmholtz_side_branch",
+ "what": "Helmholtz resonator as a side branch on a pipe, fixed 4500 cm3 volume, eight cavity shapes, no flow",
+ "source": {
+  "authors": "A. Selamet, P. M. Radavich, N. S. Dickey, J. M. Novak",
+  "title": "Circular concentric Helmholtz resonators",
+  "journal": "J. Acoust. Soc. Am. 101(1), 41-51",
+  "year": 1997,
+  "url": "https://mae.osu.edu/sites/default/files/2021-12/J18.pdf",
+  "where": "Fig. 1, Table I, Figs. 11-14"
+ },
+ "usability": "Author's copy on the Ohio State University MAE website (journal copyright with the publisher). Individual numbers cited; no figure or table copied.",
+ "geometry": {
+  "main_pipe_d": {
+   "mm": 48.59,
+   "in": 1.913
+  },
+  "neck_d": {
+   "mm": 40.44,
+   "in": 1.592
+  },
+  "neck_length": {
+   "mm": 85.0,
+   "in": 3.346
+  },
+  "volume_cm3": 4500,
+  "volume_in3": 274.6,
+  "cavities": [
+   {
+    "cavity_length": {
+     "mm": 84.23,
+     "in": 3.316
+    },
+    "cavity_d": {
+     "mm": 260.81,
+     "in": 10.268
+    },
+    "l_over_d": 0.32,
+    "measured_fr_Hz": 91,
+    "fr_tag": "read from Fig. 11, +-2 Hz"
+   },
+   {
+    "cavity_length": {
+     "mm": 158.65,
+     "in": 6.246
+    },
+    "cavity_d": {
+     "mm": 190.04,
+     "in": 7.482
+    },
+    "l_over_d": 0.83,
+    "measured_fr_Hz": 92,
+    "fr_tag": "read from Fig. 11, +-2 Hz"
+   },
+   {
+    "cavity_length": {
+     "mm": 244.2,
+     "in": 9.614
+    },
+    "cavity_d": {
+     "mm": 153.19,
+     "in": 6.031
+    },
+    "l_over_d": 1.59,
+    "measured_fr_Hz": 90,
+    "fr_tag": "read from Fig. 11, +-2 Hz"
+   },
+   {
+    "cavity_length": {
+     "mm": 352.81,
+     "in": 13.89
+    },
+    "cavity_d": {
+     "mm": 127.43,
+     "in": 5.017
+    },
+    "l_over_d": 2.77,
+    "measured_fr_Hz": 88,
+    "fr_tag": "read from Fig. 11, +-2 Hz"
+   },
+   {
+    "cavity_length": {
+     "mm": 555.5,
+     "in": 21.87
+    },
+    "cavity_d": {
+     "mm": 101.55,
+     "in": 3.998
+    },
+    "l_over_d": 5.47,
+    "measured_fr_Hz": 82,
+    "fr_tag": "read from Fig. 11, +-2 Hz"
+   },
+   {
+    "cavity_length": {
+     "mm": 716.53,
+     "in": 28.21
+    },
+    "cavity_d": {
+     "mm": 89.41,
+     "in": 3.52
+    },
+    "l_over_d": 8.01,
+    "measured_fr_Hz": 76,
+    "fr_tag": "read from Fig. 11, +-2 Hz"
+   },
+   {
+    "cavity_length": {
+     "mm": 960.12,
+     "in": 37.8
+    },
+    "cavity_d": {
+     "mm": 77.27,
+     "in": 3.042
+    },
+    "l_over_d": 12.43,
+    "measured_fr_Hz": 67,
+    "fr_tag": "read from Fig. 11, +-2 Hz"
+   },
+   {
+    "cavity_length": {
+     "mm": 1485.65,
+     "in": 58.49
+    },
+    "cavity_d": {
+     "mm": 62.1,
+     "in": 2.445
+    },
+    "l_over_d": 23.92,
+    "measured_fr_Hz": 51,
+    "fr_tag": "read from Fig. 11, +-2 Hz"
+   }
+  ]
+ },
+ "conditions": {
+  "mean_flow_Mach": 0,
+  "c_m_s": "not stated (room air)"
+ },
+ "measured": {
+  "quantity": "transmission loss and resonance frequency",
+  "stated_in_text": [
+   "measured and 3-D BEM resonance frequencies differ by about 1 Hz",
+   "1-D axial model with Ingard's end correction agrees with 2-D for cavity l/d > 0.1"
+  ],
+  "TL_l_over_d_1.59": [
+   {
+    "f_Hz": 60,
+    "value_dB": 9,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB, peak +-4 dB"
+   },
+   {
+    "f_Hz": 70,
+    "value_dB": 12,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB, peak +-4 dB"
+   },
+   {
+    "f_Hz": 80,
+    "value_dB": 18,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB, peak +-4 dB"
+   },
+   {
+    "f_Hz": 89,
+    "value_dB": 38,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB, peak +-4 dB"
+   },
+   {
+    "f_Hz": 100,
+    "value_dB": 20,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB, peak +-4 dB"
+   },
+   {
+    "f_Hz": 110,
+    "value_dB": 16,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB, peak +-4 dB"
+   },
+   {
+    "f_Hz": 120,
+    "value_dB": 13,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB, peak +-4 dB"
+   }
+  ],
+  "features": [
+   "peak TL ~38-39 dB measured for l/d 0.32 and 1.59",
+   "off-resonance TL is substantial: ~12 dB at 0.78 fr and ~13-16 dB at 1.2-1.35 fr (Fig. 13)"
+  ]
+ },
+ "theory_check": {
+  "lumped_f_Hz": [
+   91.4,
+   84.6
+  ],
+  "basis": "derived: c/(2 pi) sqrt(A/(V l')), c 343.7, l' = 85 mm + 0.85 a (one end) or + 2 x 0.85 a"
+ },
+ "solver_should_reproduce": "fr within 3 % for l/d 0.32-2.77 and the fall to ~51 Hz at l/d 23.92 (1-D axial cavity); off-resonance TL within 3 dB at 0.8 and 1.2 fr",
+ "diagnoses": "THE side-branch defect: round four found the wave solver's branch gives ~0.6 dB at 0.88 of resonance where the matrix gives 28-36 dB; measured here ~15-20 dB at 0.88 fr"
+}

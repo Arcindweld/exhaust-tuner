@@ -1,0 +1,111 @@
+{
+ "slug": "naca-tn1688-flat-six-muffler",
+ "rank": 6,
+ "title": "NACA TN-1688 (1948): opposed six-cylinder aircraft engine, stacks vs two-chamber resonator muffler vs muffler + 10.5 ft tail pipe",
+ "engine": {
+  "type": "6-cylinder horizontally opposed air-cooled 4-stroke, direct drive",
+  "cylinders": 6,
+  "displacement_ci_approx": 335,
+  "rated": "185 hp at 2550 rpm",
+  "bore_stroke": "not read",
+  "firing_order": "not given"
+ },
+ "intake": {
+  "described": "not dimensioned"
+ },
+ "exhaust": {
+  "original": "two manifolds (one per bank) with slit exhaust cones, replaced by a common pipe for the muffler tests",
+  "muffler": {
+   "chambers": 2,
+   "chamber_length": {
+    "mm": 635,
+    "in": 25.0
+   },
+   "chamber_od": {
+    "mm": 304.8,
+    "in": 12.0
+   },
+   "inner_pipe_od": {
+    "mm": 50.8,
+    "in": 2.0
+   },
+   "perforated_section_per_chamber": {
+    "mm": 203.2,
+    "in": 8.0
+   },
+   "stub_each_end": {
+    "mm": 152.4,
+    "in": 6.0
+   },
+   "material": "mild steel"
+  },
+  "tail_pipe": {
+   "length": {
+    "mm": 3200.4,
+    "in": 126.0
+   },
+   "note": "10.5 ft with an upturned bend; diameter not read"
+  },
+  "manifold_lengths": "not given"
+ },
+ "fuel": "aviation gasoline (not stated)",
+ "test_conditions": "full throttle 1000-2790 rpm on a dynamometer stand, propeller removed",
+ "measured": [
+  {
+   "quantity": "overall SPL at 50 ft, 135 deg right-rear of stack ends, no ground correction",
+   "values": {
+    "unmodified 1000 rpm dB": 83.5,
+    "unmodified ~1650 rpm dB": 97,
+    "muffler alone reduction at 1650 rpm dB": 15,
+    "muffler alone reduction at 2790 rpm dB": 10,
+    "tail pipe added further reduction at 1650 and 2790 rpm dB": 5,
+    "tail pipe at 2000 rpm": 0
+   },
+   "how": "text (approximate)"
+  },
+  {
+   "quantity": "spectra at multiples of half firing frequency, 1650/2000/2790 rpm",
+   "values": "figures"
+  },
+  {
+   "quantity": "back pressure, inches of water, tap 8 in from left-rear exhaust port",
+   "values": {
+    "unmodified": {
+     "1650": 2.5,
+     "2000": 3.5,
+     "2790": 3.5
+    },
+    "muffler": {
+     "1650": 1.3,
+     "2000": 2.1
+    },
+    "muffler+tail": {
+     "1650": 1.7,
+     "2000": 2.1
+    }
+   },
+   "how": "table (partly illegible)"
+  },
+  {
+   "quantity": "power: tail-pipe config +1 hp at 2000 rpm; slit cones cost 3-4 hp",
+   "how": "text"
+  }
+ ],
+ "geometry": {
+  "score": 2,
+  "missing": [
+   "manifold/stack lengths and diameters",
+   "tail pipe diameter",
+   "bore/stroke, valve timing",
+   "mic at 50 ft with ground reflection uncorrected"
+  ]
+ },
+ "numbers_obtained": "text and table via OCR",
+ "citation": "Czarnecki K.R., Davis D.D. Jr., Dynamometer-stand investigation of the muffler used in the demonstration of light-airplane noise reduction, NACA TN-1688, 1948",
+ "url": [
+  "https://ntrs.nasa.gov/api/citations/19930082326/downloads/19930082326.pdf"
+ ],
+ "licence": "NACA report, US government work",
+ "evidence": "verified (OCR)",
+ "owner_relevance": "medium: the only opposed-engine (flat) measured muffler insertion-loss set found; 3rd-order firing (rpm x 3/60) and the 70 Hz attenuation cut-off are checkable"
+}

@@ -1,0 +1,24 @@
+mechanism,materials,temp_C_low,temp_C_high,temp_F_low,temp_F_high,condition,consequence,source_id,tag
+sensitisation (Cr carbide at grain boundaries),304 / 316 (not L or stabilised),425,850,797,1562,exposure in range (weld HAZ or service),intergranular corrosion; A262-E: 304 dissolved; 304L IGA; 321 IGA 9.6 mpy; 347 no IGA after 1050 F/48 h,S_ATLAS_HB; S_JACQUET,verified
+sensitisation range as given by maker,304 / 321 / 347,427,816,800,1500,,,S_JACQUET; S_CLF321,verified
+sigma phase,304 / 321 / 347,593,816,1100,1500,long exposure,embrittlement,S_JACQUET,maker's claim
+sigma phase,310 / 316 / 317,590,870,1094,1598,long exposure,embrittlement,S_ATLAS_HB,verified
+sigma phase (general),stainless (some low-Cr ferritics from 480 C),500,980,932,1796,long exposure,embrittlement,S_EUROINOX_HT,verified
+475 C embrittlement,ferritic (11% Cr least; 17% Cr limited; 25% Cr and duplex highly prone),400,500,752,932,long exposure; max rate 475 C,loss of room-temperature toughness; reversible by anneal,S_EUROINOX_HT; S_ATLAS439,verified
+475 C / interstitial embrittlement,11 / 18 / 26 / 29 Cr ferritics,371,593,700,1100,up to 1000 h,impact transition shift; 11Cr little or none; 18Cr slow; 29Cr fastest; Laves (18Cr) and sigma (29Cr) at 593 C,S_NICHOL1980,verified (abstract)
+475 C embrittlement,AISI 444,400,475,752,887,ageing,hardness up; toughness and localised-corrosion resistance down (stronger at 475 C),S_SOUZA2005,verified (abstract)
+no sigma risk,441 (K41X),,,,,intermediate temperatures,,S_APERAM441,maker's claim
+ageing / Ni3Nb,Inconel 625,649,760,1200,1400,2000 h,RT elongation 54% -> 30% (649 C) / 26% (760 C),S_SM625,verified
+alpha case,titanium alloys,538,,1000,,>100 h,>10 um hard brittle layer; surface cracks under tension; depth parabolic in time,S_AFRL_ALPHA,verified (Ti-6242)
+alpha case (process),CP Ti grade 2,,,,,heating in air,hard brittle layer must be removed; anneal in vacuum or inert gas,S_CRS_TI2,verified
+oxidation guideline,CP Ti class 2 exhaust,,650,,1202,continuous,guideline upper limit (Kobe); Ti-1.5Al 700 C,Kobe via RESEARCH_EXHAUST_DESIGN §6,verified (earlier brief)
+chloride SCC,304 / 316 (austenitic),60,,140,,immersed; lower under evaporation (wet/dry on hot surfaces); >=10 ppm Cl can crack,transgranular cracking under tensile stress,S_SSINA_SCC,verified
+chloride SCC (Atlas wording),austenitic,50,,122,,hot water with trace chloride,,S_ATLAS_HB,verified
+chloride SCC immunity,ferritic 439 / 444,,,,,boiling NaCl LiCl MgCl2,no cracking,S_SSINA_SCC,verified
+decoupler failures in road salt,austenitic bellows,,,,,19 parts from track and winter highway,SCC; pitting; crevice; hot and molten salt; accelerated oxidation; corrosion fatigue,S_SAE_2004_0858,verified (abstract)
+muffler condensate,carbon and ferritic steels,,,,,short trips; ions NH4+ CO3 SO4 Cl organic acids concentrate,pitting; Cr and Mo suppress (436L 17Cr-1Mo used for mufflers),S_NSC88,verified
+heat tint,austenitic stainless,,,,,weld root/HAZ oxide,Cr-depleted layer; 316 CPT 60 -> 40 C in 0.1% NaCl at +300 mV SCE,S_TWI_TINT,verified
+heat tint colour limit,stainless,,,,,colour number up to about 6 of 11,Cr oxide layer maintained; beyond: Cr-depleted layer forms,S_PFI_ES50,verified
+heat tint colour #3,316L,,,,,~50 ppm O2 purge,HAZ 10-50x more pits than bead; bead colour per chart acceptable,S_ISPE2024,verified
+aluminized coating alloying,aluminized steel,427,538,800,1000,heat,red-rust protection reduced above 427 C; coating fully alloyed at 538 C,S_CLF_ALT1; S_CLF_AL409,maker's claim
+carbon steel fastener softening,class 8.8 / 10.9 / grade 5 / 8,370,425,700,800,service above tempering range,anneal / lose clamp load,S_MACLEAN,maker's claim

@@ -1,0 +1,162 @@
+{
+ "id": "C07_dissipative_kirby2001",
+ "what": "Packed straight-through (dissipative) silencers with perforated core, with and without mean flow",
+ "source": {
+  "authors": "R. Kirby",
+  "title": "Simplified techniques for predicting the transmission loss of a circular dissipative silencer",
+  "journal": "J. Sound Vib. 243(3), 403-426",
+  "year": 2001,
+  "url": "https://opus.lib.uts.edu.au/bitstream/10453/114525/1/JSV%20243%202001.pdf",
+  "where": "Tables 1-2, eqs. 45-50, Figs. 3-6"
+ },
+ "usability": "Author's accepted manuscript in the UTS repository; numbers cited only.",
+ "geometry": {
+  "airway_d": {
+   "mm": 74.0,
+   "in": 2.913
+  },
+  "silencers": {
+   "A": {
+    "length": {
+     "mm": 315,
+     "in": 12.402
+    },
+    "shell_d": {
+     "mm": 152.4,
+     "in": 6.0
+    },
+    "fibre": "E glass"
+   },
+   "B": {
+    "length": {
+     "mm": 330,
+     "in": 12.992
+    },
+    "shell_d": {
+     "mm": 203.2,
+     "in": 8.0
+    },
+    "fibre": "E glass"
+   },
+   "C": {
+    "length": {
+     "mm": 450,
+     "in": 17.717
+    },
+    "shell_d": {
+     "mm": 152.4,
+     "in": 6.0
+    },
+    "fibre": "A glass"
+   }
+  }
+ },
+ "perforate": {
+  "wall": {
+   "mm": 1.0,
+   "in": 0.039
+  },
+  "hole_d": {
+   "mm": 3.5,
+   "in": 0.138
+  },
+  "porosity": 0.263,
+  "note": "an earlier summary in this repo gave 5.3 mm and u* 56.2 m/s: both were extraction errors; the paper says 3.5 mm and 2.56 m/s"
+ },
+ "packing": {
+  "bulk_density_kg_m3": 120,
+  "flow_resistivity_Pa_s_m2": {
+   "E_glass": 30716,
+   "A_glass": 5976
+  },
+  "material_porosity": 0.952,
+  "fit": "Kirby's 8-coefficient Delany-Bazley-type fit, Table 2"
+ },
+ "conditions": {
+  "medium": "room air",
+  "mean_flow_Mach": [
+   0,
+   0.15
+  ],
+  "friction_velocity_m_s_at_M0.15": 2.56,
+  "reliable_range_Hz": "150-1500 (author)"
+ },
+ "measured": {
+  "A_M0": [
+   {
+    "f_Hz": 250,
+    "value_dB": 6,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+   },
+   {
+    "f_Hz": 500,
+    "value_dB": 16,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+   },
+   {
+    "f_Hz": 750,
+    "value_dB": 25,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+   },
+   {
+    "f_Hz": 1000,
+    "value_dB": 31,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+   },
+   {
+    "f_Hz": 1150,
+    "value_dB": 37,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+   },
+   {
+    "f_Hz": 1500,
+    "value_dB": 37,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+   },
+   {
+    "f_Hz": 2000,
+    "value_dB": 32,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+   }
+  ],
+  "A_M0.15": [
+   {
+    "f_Hz": 250,
+    "value_dB": 5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB (flow noise ripple)"
+   },
+   {
+    "f_Hz": 500,
+    "value_dB": 13,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB (flow noise ripple)"
+   },
+   {
+    "f_Hz": 750,
+    "value_dB": 19,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB (flow noise ripple)"
+   },
+   {
+    "f_Hz": 1000,
+    "value_dB": 23,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB (flow noise ripple)"
+   },
+   {
+    "f_Hz": 1250,
+    "value_dB": 27,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB (flow noise ripple)"
+   },
+   {
+    "f_Hz": 1500,
+    "value_dB": 26,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB (flow noise ripple)"
+   }
+  ],
+  "features": [
+   "the 1-D model without the perforate keeps rising to ~44 dB at 2 kHz while the measurement turns down above ~1.5 kHz",
+   "with mean flow M 0.15 the measured TL is ~3-8 dB lower at 500-1000 Hz"
+  ]
+ },
+ "perforate_model_with_flow": "zeta = {zeta' - i 0.425 k0 d + 0.425 d za Gamma / (rho0 c0)} / sigma; theta = (26.16 (t/d)^-0.169 - 20) u*/c0 - 0.6537 k0 d + (t/d) sqrt(8 k0 nu / c0); chi = i k0 (delta + t), delta0 = 0.849 d with the flow reduction of eq. 49; no flow: theta = (1 + t/d) sqrt(8 k0 nu/c0), chi = i k0 (0.25 d + t)  [time convention as in the paper; check signs before coding]",
+ "solver_should_reproduce": "M 0: within 3 dB to 1.2 kHz; M 0.15: within 4 dB to 1.2 kHz; the model must not keep rising above ~1.5 kHz without a stated limit",
+ "diagnoses": "packing model, perforate with grazing flow, the 'too dark above 1 kHz' complaint"
+}

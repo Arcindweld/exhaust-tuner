@@ -1,0 +1,13 @@
+surface,temperature_C,emissivity,tag,source
+stainless steel polished sheet,70,0.14,verified (table),Optris emissivity table (its ref 6)
+stainless steel sandblasted,700,0.70,verified (table),Optris (ref 1)
+stainless steel 18-8 oxidized at 800 C,60,0.85,verified (table),Optris (ref 2)
+steel polished,100,0.07,verified (table),Optris (ref 1)
+steel oxidized,100,0.74,verified (table),Optris
+steel oxidized,200-600,0.88,verified (table),Optris (ref 2)
+titanium polished,200 / 500,0.15 / 0.20,verified (table),Optris (ref 1)
+titanium oxidized at 540 C,200 / 500,0.35 / 0.50,verified (table),Optris (ref 1)
+aluminium polished,50-100,0.04-0.06,verified (table),Optris
+black paint dull,40-100,0.96-0.98,verified (table),Optris
+electrical tape (opaque vinyl),room,0.95-0.96,verified,FLIR "Use low-cost materials to increase target emissivity" (tape is temperature-limited; no figure given)
+flat paint (engine or grill paint for hot parts),room,0.90-0.95,verified,FLIR (same)

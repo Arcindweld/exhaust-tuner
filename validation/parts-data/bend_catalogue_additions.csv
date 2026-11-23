@@ -1,0 +1,59 @@
+supplier,part_no,material,od_in,od_mm,wall_in,wall_mm,clr_in,clr_mm,angle_deg,legs_in,price,price_currency,in_tool,source_title,source_url,date_read,evidence
+Vibrant,2659,304 stainless,5,127.0,14 ga,,7.5,190.5,180,5 x 5,,,"no (tool has no 5 in 180)",Vibrant SS mandrel bends round and oval straight tubing reducers product information,https://images.carid.com/vibrant-performance/products/pdf/stainless-steel-mandrel-bends-round-and-oval-straight-tubing-reducers-product-information.pdf,2026-11-23,verified (angle from section heading as extracted; confirm on catalogue)
+Vibrant,13045,304 stainless,5,127.0,14 ga,,7.5,190.5,45,6 x 6,,,check,same,same,2026-11-23,verified (heading as extracted)
+Vibrant,13105,304 stainless,5,127.0,14 ga,,7.5,190.5,90 or 45 (heading unclear),6 x 6,,,check,same,same,2026-11-23,verified number; angle unclear in extraction
+Vibrant,2601,304 stainless,1.5,38.1,0.065,1.65,3,76.2,U-J (180 + 45 + straight),A4 B7 C10,,,check,same,same,2026-11-23,verified
+Vibrant,2602,304 stainless,1.625,41.3,0.065,1.65,2.25,57.2,U-J,A4.5 B8 C9,,,check,same,same,2026-11-23,verified
+Vibrant,2603,304 stainless,1.75,44.5,0.065,1.65,3.5,88.9,U-J,A4.5 B8 C8,,,check,same,same,2026-11-23,verified
+Vibrant,2604,304 stainless,1.875,47.6,0.065,1.65,3,76.2,U-J,A6 B7 C12,,,check,same,same,2026-11-23,verified
+Vibrant,2605,304 stainless,2,50.8,0.065,1.65,4,101.6,U-J,A4.5 B7 C7,,,check,same,same,2026-11-23,verified
+Vibrant,2607,304 stainless,2.25,57.2,0.065,1.65,3.5,88.9,U-J,A4.5 B8 C8,,,check,same,same,2026-11-23,verified
+Vibrant,2609,304 stainless,2.5,63.5,0.065,1.65,3.5,88.9,U-J,A5 B7 C8,,,check,same,same,2026-11-23,verified
+Vibrant,2615,304 stainless,2.75,69.9,0.065,1.65,4.125,104.8,U-J,A6 B7 C11,,,check,same,same,2026-11-23,verified
+Vibrant,2611,304 stainless,3,76.2,0.065,1.65,5,127.0,U-J,A6.5 B9 C12,,,check,same,same,2026-11-23,verified
+Vibrant,2612,304 stainless,3.5,88.9,0.065,1.65,5.75,146.1,U-J,A7 B9 C9,,,check,same,same,2026-11-23,verified
+Vibrant,2613,304 stainless,4,101.6,0.065,1.65,6,152.4,U-J,A7.5 B8.5 C10,,,check,same,same,2026-11-23,verified
+Vibrant,12601,aluminized mild,1.5,38.1,0.065,1.65,3,76.2,U-J,A5 B8 C8,,,check,same,same,2026-11-23,verified
+Vibrant,12603,aluminized mild,1.75,44.5,0.065,1.65,3.5,88.9,U-J,A5 B7 C7,,,check,same,same,2026-11-23,verified
+Vibrant,12605,aluminized mild,2,50.8,0.065,1.65,4,101.6,U-J,A4 B9 C12,,,check,same,same,2026-11-23,verified
+Vibrant,12607,aluminized mild,2.25,57.2,0.065,1.65,3.5,88.9,U-J,A4 B8 C12,,,check,same,same,2026-11-23,verified
+Vibrant,12609,aluminized mild,2.5,63.5,0.065,1.65,4.25,108.0,U-J,A5 B8 C12,,,check,same,same,2026-11-23,verified
+Vibrant,12611,aluminized mild,3,76.2,0.065,1.65,5,127.0,U-J,A8 B10 C23,,,check,same,same,2026-11-23,verified
+Vibrant,12612,aluminized mild,3.5,88.9,0.065,1.65,5,127.0,U-J,A7 B13 C21,,,check,same,same,2026-11-23,verified
+Vibrant,12613,aluminized mild,4,101.6,0.065,1.65,6,152.4,U-J,A7 B8 C8,,,check,same,same,2026-11-23,verified
+Stainless Headers Mfg,listing i-30499847,CP2 titanium,1.5,38.1,0.050,1.27,2.25,57.2,45,not published,96.85,USD,check,CP2 Titanium Mandrel Bends,https://www.stainlessheaders.com/c-1390605-cp2-titanium-mandrel-bends.html,2026-11-23,verified (price as shown; 'Limited Supply')
+Stainless Headers Mfg,listing i-30499848,CP2 titanium,1.5,38.1,0.050,1.27,2.25,57.2,90,not published,118.25,USD,check,same,same,2026-11-23,verified
+Stainless Headers Mfg,listing i-30499845,CP2 titanium,1.5,38.1,0.050,1.27,2.25,57.2,180 U,not published,145.85,USD,check,same,same,2026-11-23,verified
+Stainless Headers Mfg,listing i-30499846,CP2 titanium,1.5,38.1,0.050,1.27,2.25,57.2,180 J,not published,185.55,USD,check,same,same,2026-11-23,verified
+Stainless Headers Mfg,listing i-30499851,CP2 titanium,1.75,44.5,0.050,1.27,3.0,76.2,45,not published,96.85,USD,check,same,same,2026-11-23,verified
+Stainless Headers Mfg,listing i-30499852,CP2 titanium,1.75,44.5,0.050,1.27,3.0,76.2,90,not published,118.25,USD,check,same,same,2026-11-23,verified
+Stainless Headers Mfg,listing i-30499849,CP2 titanium,1.75,44.5,0.050,1.27,3.0,76.2,180 U,not published,145.85,USD,check,same,same,2026-11-23,verified
+Stainless Headers Mfg,listing i-30499850,CP2 titanium,1.75,44.5,0.050,1.27,3.0,76.2,180 J,not published,185.55,USD,check,same,same,2026-11-23,verified
+Stainless Headers Mfg,listing i-30499866..67/64/65,CP2 titanium,2.0,50.8,0.050,1.27,3.0,76.2,45 / 90 / 180 U / 180 J,not published,113.15 / 134.55 / 168.25 / 201.95,USD,check,same,same,2026-11-23,verified; shown 'Not Available' on the date read
+Stainless Headers Mfg,listing i-30499855,CP2 titanium,2.5,63.5,0.050,1.27,4.0,101.6,45,not published,161.15,USD,check,same,same,2026-11-23,verified (no 180 listed at 2.5 in)
+Stainless Headers Mfg,listing i-30499872,CP2 titanium,2.5,63.5,0.050,1.27,4.0,101.6,90,not published,161.15,USD,check,same,same,2026-11-23,verified
+Ace Race Parts,71008 / 71018-B,CP1 titanium (tight),2.5,63.5,0.039,0.99,3.000,76.2,45 / 90,not published,40.00 / 80.00 (MSRP 2019),USD,check,Titanium mandrel bends available now (2019-07-26),https://aceraceparts.com/blogs/news/titanium-mandrel-bends-available-now,2026-11-23,verified; price dated 2019
+Ace Race Parts,71009 / 71019-B,CP1 titanium (tight),3.0,76.2,0.047,1.19,3.150,80.0,45 / 90,not published,64.00 / 96.00 (2019),USD,check,same,same,2026-11-23,verified
+Ace Race Parts,710-350-B / 710-350,CP1 titanium (tight),3.5,88.9,0.047,1.19,3.850,97.8,45 / 90,not published,72.50 / 108.00 (2019),USD,check,same,same,2026-11-23,verified
+Ace Race Parts,71010 / 71020-B,CP1 titanium (tight),4.0,101.6,0.059,1.50,5.000,127.0,45 / 90,not published,85.00 / 136.00 (2019),USD,check,same,same,2026-11-23,verified
+Ace Race Parts,71035 / 71054 / 71063,CP2 titanium (standard 1.5D),2.5,63.5,0.047,1.19,3.750,95.3,45 / 90 / 180,6 / 6,83.60 / 105.51 / 175.00 (2019),USD,check,same,same,2026-11-23,verified
+Ace Race Parts,71036 / 71055 / 71064,CP2 titanium (standard 1.5D),3.0,76.2,0.047,1.19,4.500,114.3,45 / 90 / 180,6 / 6,91.48 / 116.60 / 199.00 (2019),USD,check,same,same,2026-11-23,verified
+turbozentrum.de,90 Titanium Mandrel Bend 63.5 mm,Grade 3 titanium,2.5,63.5,0.048,1.22,4.0,102,90,not published,128.69 (incl. 19% VAT),EUR,no,90 Titanium Mandrel Bend 63.5 mm,https://www.turbozentrum.de/90-Titanium-Mandrel-Bend-635-mm-25,2026-11-23,verified; shop says Ti bends 38-102 mm in 15/30/45/90 (no 180 stated)
+Stainless Bros,STB201-10254-3100,Inconel 625,4.0,101.6,0.047,1.19,4.0 (1D),101.6,90,no leg,324.99,USD,check,Stainless Bros 4in Inconel 625 90 Deg Mandrel Bend 1D (reseller page),https://fiperformance.com/products/stainless-bros-4in-inconel-625-90-deg-mandrel-bend-elbow-1d-047in-wall-no-leg,2026-11-23,verified (reseller price)
+Good Fabrications Ltd (UK),44.5mm 18swg 1D 65,304 stainless,1.75,44.5,18 swg,,1.75 (1D),44.5,65,'small amount of tail'; 125 mm standard clamp length,13.75,GBP,no,44.5mm OD x 18swg x 1D CLR x 65 stainless steel bend,https://www.goodfabs.com/product-page/44-5mm-od-x-18swg-x-1d-clr-x-65-stainless-steel-bend,2026-11-23,verified; most bends custom made
+Longlife (UK) dealer webshop,90 dairy long,not stated,1.5 / 1.75 / 2 / 2.25 / 2.5 / 3,,not stated,,1.5D,,90,not stated,trade only,,no,Longlife dealer webshop - mandrel bends (page 2),https://longlife.co.uk/dealer-webshop/mandrel-bends?page=2,2026-11-23,verified listing; no wall/material/legs shown
+Longlife (UK) dealer webshop,90 dairy short,not stated,3.5 / 4,,not stated,,1D,,90,not stated,trade only,,no,same,same,2026-11-23,verified listing
+Longlife (UK) dealer webshop,45 mandrel,not stated,1.5 / 1.75,,not stated,,1.5D and 2D,,45,not stated,trade only,,no,same,same,2026-11-23,verified listing
+MagnaFlow (via automotivefittings.co.nz),10709,409 stainless,3,76.2,16 ga,,5,127.0,90,"not stated; overall length 20.50 in (520.7 mm)",184.61,"$ (currency not named)",no (tool has no 409 bends),MagnaFlow smooth transition mandrel bend 10709,https://www.automotivefittings.co.nz/en-au/products/magnaflow-smooth-transition-mandrel-bends-10709,2026-11-23,verified listing (pass 2)
+Summit Racing,SUM-622154-409,409 stainless,2.5,63.5,18 ga,,2.5 (listed as bend radius; CLR not stated),63.5,90,not stated,21.99,USD,no (tool has no 409 bends),Summit Racing 409 exhaust tubing mandrel bend 2.5 in,https://www.summitracing.com/parts/sum-622154-409,2026-11-23,verified listing (pass 2); radius basis unstated - confirm CLR
+JEGS,555-319050,aluminized steel,3,76.2,16 ga,,4,101.6,180 (J-bend),6 and 15,29.99,USD,check,JEGS mandrel J-bend 16-gauge aluminized steel,https://www.jegs.com/i/JEGS/555/319050/10002/-1,2026-11-23,verified listing (pass 2)
+Speedway Motors,91013850,mild steel (uncoated),1.625,41.3,18 ga (0.05 in stated),1.27,3,76.2,180 (U-bend),6,20.39,USD,check,Speedway mild steel exhaust pipe mandrel U-bend 1-5/8,https://www.speedwaymotors.com/Mild-Steel-Exhaust-Pipe-Mandrel-U-Bend-1-5-8-,28638.html,2026-11-23,verified listing (pass 2); a buyer review reports 1.650 in actual OD (unverified)
+Longlife (UK) dealer webshop p5,mandrel,not stated,3,76.2,not stated,,1.5D (4.5 derived),114.3,90,not stated,trade only,,no,Longlife dealer webshop mandrel bends page 5,https://longlife.co.uk/dealer-webshop/mandrel-bends?page=5,2026-11-23,verified listing; size called bore; CLR derived = 1.5 x size
+Longlife (UK) dealer webshop p5,mandrel,not stated,3,76.2,not stated,,2D (6 derived),152.4,90,not stated,trade only,,no,same,same,2026-11-23,verified listing; CLR derived
+Longlife (UK) dealer webshop p5,mandrel,not stated,3.5,88.9,not stated,,1.5D (5.25 derived),133.4,90,not stated,trade only,,no,same,same,2026-11-23,verified listing; CLR derived
+Longlife (UK) dealer webshop p5,mandrel,not stated,3.5,88.9,not stated,,2D (7 derived),177.8,90,not stated,trade only,,no,same,same,2026-11-23,verified listing; CLR derived
+Longlife (UK) dealer webshop p5,mandrel,not stated,4,101.6,not stated,,1.5D (6 derived),152.4,90,not stated,trade only,,no,same,same,2026-11-23,verified listing; CLR derived
+Longlife (UK) dealer webshop p5,mandrel,not stated,4,101.6,not stated,,2D (8 derived),203.2,90,not stated,trade only,,no,same,same,2026-11-23,verified listing; CLR derived
+Longlife (UK) dealer webshop p5,mandrel,not stated,5,127.0,not stated,,1.5D (7.5 derived),190.5,90,not stated,trade only,,no,same,same,2026-11-23,verified listing; CLR derived
+Longlife (UK) dealer webshop p5,mandrel,not stated,1.5,38.1,not stated,,1.5D (2.25 derived),57.2,135,not stated,trade only,,no,same,same,2026-11-23,verified listing; CLR derived; 135 deg is unusual stock angle
+Longlife (UK) dealer webshop p5,long dairy,not stated,2 / 2.5 / 3 / 4,50.8 / 63.5 / 76.2 / 101.6,not stated,,1.5D,,45,not stated,trade only,,no,same,same,2026-11-23,verified listing

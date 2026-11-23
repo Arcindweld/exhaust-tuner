@@ -1,0 +1,212 @@
+{
+ "id": "C08_perforated_reactive_vs_dissipative_lee_selamet2006",
+ "what": "One shell, four perforated cores (two porosities x two hole sizes), empty and packed at 100 and 200 kg/m3, no flow",
+ "source": {
+  "authors": "I. Lee, A. Selamet",
+  "title": "Impact of perforation impedance on the transmission loss of reactive and dissipative silencers",
+  "journal": "J. Acoust. Soc. Am. 120(6), 3706-3713",
+  "year": 2006,
+  "url": "https://mae.osu.edu/sites/default/files/2021-12/J69.pdf",
+  "where": "Sec. IV A, Figs. 2-3"
+ },
+ "usability": "Author's copy on the Ohio State University MAE website (journal copyright with the publisher). Individual numbers cited; no figure or table copied.",
+ "geometry": {
+  "shell_d": {
+   "mm": 164.4,
+   "in": 6.472
+  },
+  "length": {
+   "mm": 257.2,
+   "in": 10.126
+  },
+  "core_id": {
+   "mm": 49.0,
+   "in": 1.929
+  },
+  "core_wall": {
+   "mm": 0.9,
+   "in": 0.035
+  }
+ },
+ "perforate_variants": [
+  {
+   "porosity": 0.084,
+   "hole_d": {
+    "mm": 2.49,
+    "in": 0.098
+   }
+  },
+  {
+   "porosity": 0.084,
+   "hole_d": {
+    "mm": 4.98,
+    "in": 0.196
+   }
+  },
+  {
+   "porosity": 0.257,
+   "hole_d": {
+    "mm": 2.49,
+    "in": 0.098
+   }
+  },
+  {
+   "porosity": 0.257,
+   "hole_d": {
+    "mm": 4.98,
+    "in": 0.196
+   }
+  }
+ ],
+ "packing": {
+  "material": "texturized E-glass roving (Owens Corning), 24 um mean filament",
+  "densities_kg_m3": [
+   100,
+   200
+  ],
+  "flow_resistivity_Pa_s_m2": [
+   4896,
+   17378
+  ]
+ },
+ "conditions": {
+  "mean_flow_Mach": 0,
+  "medium": "room air"
+ },
+ "measured": {
+  "empty_8.4pct_2.49": [
+   {
+    "f_Hz": 250,
+    "value_dB": 16,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; domes and troughs"
+   },
+   {
+    "f_Hz": 660,
+    "value_dB": 0.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; domes and troughs"
+   },
+   {
+    "f_Hz": 1000,
+    "value_dB": 16,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; domes and troughs"
+   },
+   {
+    "f_Hz": 1330,
+    "value_dB": 1,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; domes and troughs"
+   }
+  ],
+  "packed100_8.4pct_2.49": [
+   {
+    "f_Hz": 500,
+    "value_dB": 22,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 1000,
+    "value_dB": 30,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 1450,
+    "value_dB": 37.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 2000,
+    "value_dB": 27,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 2500,
+    "value_dB": 21,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 3000,
+    "value_dB": 18,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   }
+  ],
+  "packed100_25.7pct_2.49": [
+   {
+    "f_Hz": 500,
+    "value_dB": 20,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 1000,
+    "value_dB": 27,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 1900,
+    "value_dB": 40,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 2500,
+    "value_dB": 32,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 3000,
+    "value_dB": 27,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   }
+  ],
+  "packed100_8.4pct_4.98_at_3000Hz": [
+   {
+    "f_Hz": 3000,
+    "value_dB": 13,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+   }
+  ],
+  "packed200_8.4pct_2.49": [
+   {
+    "f_Hz": 950,
+    "value_dB": 52,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB"
+   },
+   {
+    "f_Hz": 1500,
+    "value_dB": 38,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB"
+   },
+   {
+    "f_Hz": 2000,
+    "value_dB": 33,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB"
+   },
+   {
+    "f_Hz": 3000,
+    "value_dB": 24,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB"
+   }
+  ],
+  "packed200_25.7pct_2.49": [
+   {
+    "f_Hz": 1300,
+    "value_dB": 63,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-4 dB"
+   },
+   {
+    "f_Hz": 2000,
+    "value_dB": 43,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-4 dB"
+   },
+   {
+    "f_Hz": 3000,
+    "value_dB": 40,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-4 dB"
+   }
+  ],
+  "stated_in_text": [
+   "perforations do not change the first dome; lower porosity raises the 2nd and 3rd domes (empty)",
+   "200 kg/m3 raises peak TL and moves it lower than 100 kg/m3",
+   "hole size matters more at 8.4 % than at 25.7 %; at 8.4 % the 4.98 mm holes give lower TL"
+  ]
+ },
+ "solver_should_reproduce": "ordering and peak positions of the eight packed curves within 10 % in frequency and 4 dB in level; HF TL (2-3 kHz) set by porosity: 25.7 % >= 8.4 % by ~10 dB",
+ "diagnoses": "perforate model in contact with fibre, packing density, porosity as the brightness lever"
+}

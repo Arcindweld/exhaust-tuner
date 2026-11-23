@@ -1,0 +1,20 @@
+position,quantity,value_C,value_F,condition,source_id,tag,note
+exhaust manifold (OEM),service metal temperature,750-950,1382-1742,production cars (2003),S_NSC88,verified,table layout garbled: assignments approximate
+front pipe,service temperature,600-800,1112-1472,,S_NSC88,verified,
+centre pipe,service temperature,400-600,752-1112,,S_NSC88,verified,
+main muffler,gas temperature,<=400,<=752,long runs; condensate on short runs,S_NSC88,verified,
+tail pipe,temperature,cool enough for aluminized carbon steel,,,S_NSC88,verified,no number
+motorcycle muffler,gas temperature,500 -> 900,932 -> 1652,after Oct 1998 rules,S_NSC88,verified,
+turbo V8 cast manifold (critical locations),skin,750-850 (900 thermal shock),1382-1562 (1652),full-load durability cycles,S_UNIMORE,verified (earlier note),docs/research/header_skin_temperature.md case H
+OEM manifolds high idle,runner / collector skin,282-521 / 382-482,540-970 / 720-900,1500-1800 rpm ~1 h,NHTSA via UW vehfire,verified (earlier note),cases A-C
+model 321 manifold 1 mm wall,assumed metal temperature inlet/middle/outlet,800 / 700 / 600,1472 / 1292 / 1112,FE assumption,S_MDPI_321,verified,model input not measurement
+tube visible glow (just visible red),surface,525,977,dim light,S_DRAPER; S_REDHEAT,verified,dull red ~700 C (1290 F); dull cherry ~800 C (1470 F) per Stirling 1905
+wall: street / endurance header,wall,16 ga 0.065 in,1.65 mm,304,S_BURNS_TUBE,maker's claim,
+wall: drag header,wall,18-20 ga 0.049-0.035 in,1.24-0.89 mm,304,S_BURNS_TUBE,maker's claim,20 ga: pair with 18 ga near flange against vibration fatigue
+wall: turbo header,wall,16 ga 0.065 in,1.65 mm,321,S_BURNS_TUBE; S_BURNS_TURBO,maker's claim,
+wall: continuous high heat (NASCAR road racing),material,321,,,S_BURNS_TUBE,maker's claim,
+wall: extreme heat,material,Inconel 625,,,S_BURNS_TUBE,maker's claim,
+wall: turbo log manifold,min wall,3.0 mm,0.118 in,,Allard via web/index.html comment ~29570,verified (tool already),
+wall: diesel turbo manifold (forum builder),wall,sch10 0.109 in 304 / 0.065 in 321,2.77 / 1.65 mm,"271,000-mile truck: no problems so far",S_ENGTIPS_MAN,unverified,anecdote; Plymouth Tube reply: lighter walls = less thermal fatigue
+wall: race motorcycle Inconel,wall,0.7 -> 0.5,mm,0.028 -> 0.020 in,S_HPM_INCONEL,maker's claim,"titanium race systems ~1 mm (0.039 in); article says 0.5 mm Inconel ~12% lighter than 1 mm Ti; density alone gives ~6% (derived 0.5*8.44 vs 1.0*4.51)"
+wall: OEM cracked manifold fix,change,thicker wall + port webbing (same material),,,S_SAE_2026_0488,verified (abstract),no numbers

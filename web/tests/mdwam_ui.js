@@ -49,7 +49,8 @@ function runOne(dir, name) {
   const pg = await ctx.newPage();
   const fails = []; pg.on('pageerror', e => fails.push('PAGEERROR ' + e.message));
   const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
-  await pg.goto('file://' + process.cwd() + '/index.html#four-stroke'); await pg.waitForTimeout(800);
+  // (usability round 1) the Quick build now fills every tab on load; this test's figures are for the tabs' own example values
+  await pg.goto('file://' + process.cwd() + '/index.html#four-stroke'); await pg.waitForTimeout(800); await pg.evaluate(() => window.__blink && window.__blink.examples()); await pg.waitForTimeout(300);
   await uiClick(pg, '#u-met'); await pg.waitForTimeout(200);
   // MDW_CFG: 'dual' (two collectors), 'xo' (two collectors joined by the Crossover tab's X), '4cyl' (an inline 4, 4-into-1)
   const cfg = process.env.MDW_CFG || '';

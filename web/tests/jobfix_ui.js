@@ -95,9 +95,11 @@ const TABS = { quick: 'quick', 'four-stroke': 'four', 'two-stroke': 'two', sound
     const smith = t => (t.match(/Smith’s 1950s open-pipe rule( \(estimated\))?\s*([\d.]+ in \(\d+ mm\))/) || []);
     let h = smith(await text(pg, 'headers')); await tab(pg, 'four-stroke'); const f = smith(await text(pg, 'four-stroke'));
     ok(h[2] && h[2] === f[2] && !h[1] && h[2] === '37.6 in (954 mm)', W + ': P4 the same K24A2 gives the same Smith figure on both tabs (' + h[2] + ', ' + f[2] + '; was 44.1 in on Headers)');
+    // (usability round 1) both tabs now hold the Quick build's tuning RPM after the pick, not the peak-power 6,800
+    const fr0 = Math.round(+await val(pg, 'f-rpm')).toLocaleString('en-US');
     await tab(pg, 'headers'); await chg(pg, 'h-rpm', '8000');
     let ht = await text(pg, 'headers'); await tab(pg, 'four-stroke'); let ft = await text(pg, 'four-stroke');
-    ok(/The 4-Stroke tab is tuned for 6,800 RPM; this tab for 8,000, so the primary lengths differ\./.test(ht) && /The Headers tab is tuned for 8,000 RPM; this tab for 6,800, so the primary lengths differ\./.test(ft), W + ': RPM a note on each tab when the same engine is tuned for different RPM');
+    ok(new RegExp('The 4-Stroke tab is tuned for ' + fr0 + ' RPM; this tab for 8,000, so the primary lengths differ\\.').test(ht) && new RegExp('The Headers tab is tuned for 8,000 RPM; this tab for ' + fr0 + ', so the primary lengths differ\\.').test(ft), W + ': RPM a note on each tab when the same engine is tuned for different RPM (' + fr0 + ')');
     await pg.click('#panel-four .fixit button'); await settle(pg);
     ft = await text(pg, 'four-stroke');
     ok(+await val(pg, 'f-rpm') === 8000 && !/so the primary lengths differ/.test(ft), W + ': RPM the 4-Stroke tab\'s button copies the Headers tab\'s 8,000 RPM, and the note goes');
