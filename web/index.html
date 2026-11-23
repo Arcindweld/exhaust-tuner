@@ -2134,6 +2134,9 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
             <span class="inp"><input id="x-yr" type="number" step="0.05" inputmode="decimal" data-kind="num" data-dp="2" data-base="0.8"></span></label>
           <label class="f adv"><span class="lab">Merge angle of each pipe</span>
             <span class="inp"><input id="x-yang" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base="15"><em>°</em></span></label>
+          <label class="f adv span2"><span class="lab">Second pipe to the Y longer by (for the sound; 0 for equal legs)</span>
+            <span class="inp"><input id="x-ydl" type="number" step="any" inputmode="decimal" data-kind="len" data-base="0" data-min="0"><em data-u="len">in</em></span></label>
+          <span class="hint u-span">On a cross-bank (180°) header merged at one Y, the two collectors’ legs to the Y are rarely the same length. The difference lets the half-firing note (order 2 on a V8) through: in the wave model 0.3 m (12 in) on an LS3 put it 0 to 25 dB under the firing note depending on the speed, where a cross-bank header measured in a clip had it 11 to 19 dB under; equal legs leave it 45 dB or more under.</span>
         </div>
       </div>
     </form>
@@ -13440,19 +13443,22 @@ function wsndSpec(q,parts){
   // both banks' lines meet at one Y (the solver's opt.merge: one static pressure, flows summed, inflows mixed) and one pipe,
   // muffler and tip follow. Each leg runs from its collector at the collector's own outlet bore for W.merge.pos (mm); the
   // line's pipe, muffler, resonator and tailpipe after the Y are the one pipe's. parts.merge false: round two's two tips.
-  const Cy=W.xo&&W.xo!=='none'?(W.xoC||CROSS_LAST):null, Wm=W.merge||(Cy&&Cy.type==='y'&&Cy.pos>0?{pos:+Cy.pos,from:'crossover'}:null);
+  const Cy=W.xo&&W.xo!=='none'?(W.xoC||CROSS_LAST):null, Wm=W.merge||(Cy&&Cy.type==='y'&&Cy.pos>0?Object.assign({pos:+Cy.pos,from:'crossover'},Cy.dL>0?{dL:+Cy.dL}:{}):null);
   const MG=W.on&&PP.line&&PP.merge&&Wm&&Wm.pos>0&&spec.opt&&spec.opt.collectors&&spec.opt.collectors.length===2?Wm:null;
   if(MG){ const pos=MG.pos/1000, cut=sndCutSegs(ext.segs,pos), late=ext.pieces.filter(q=>q.x>=0);
     if(late.length||ext.par) notes.push('The Y-merge cannot carry the '+(ext.par?(W.par==='auger'?'auger':'tube bundle'):'turbo-style muffler’s flow-reversing chambers')+' after the Y in this model: each bank runs to its own tip.');
     else if(!(cut&&cut[1].length)) notes.push('The Y-merge, '+clen(MG.pos)+' from the collectors, has to sit on the line pipe: each bank runs to its own tip.');
     else { const C0=spec.opt.collectors, Tw=C0[0].Tw>0?+C0[0].Tw:650;
+      // (2026-11-23) MG.dL (mm): the second collector's leg to the Y that much longer (a cross-bank header's legs rarely
+      // match); 0 or absent: both legs pos long, the spec as before
+      const dL2=MG.dL>0?MG.dL/1000:0;
       C0.forEach((c,i)=>{ const own=c.segs.slice(0,c.segs.length-ext.segs.length), g=own[own.length-1], dc=g?(g.d1||g.d0):+W.d/1000;
-        c.segs=own.concat([{L:pos+0.02,d0:dc,d1:dc}]); delete c.branches; delete c.pieces; });   // (the solver cuts each line at pos: 20 mm past it, replaced)
+        c.segs=own.concat([{L:pos+(i===1?dL2:0)+0.02,d0:dc,d1:dc}]); delete c.branches; delete c.pieces; });   // (the solver cuts each line at pos: 20 mm past it, replaced)
       spec.opt.merge={pos:C0.map(c=>c.segs.reduce((a,g)=>a+g.L,0)-0.02),segs:cut[1],Tw};
       const br=ext.branches.filter(b=>b.x>pos).map(b=>{ const o=Object.assign({},b,{x:b.x-pos}); if(o.lineTw){ delete o.lineTw; o.Tw=Tw; } return o; });
       if(br.length) spec.opt.merge.branches=br;
       if(ext.branches.some(b=>b.x<=pos)) notes.push('A side volume before the Y is left out of the merged system.');
-      mgWhat='two banks merged into one '+cdim(1000*(cut[1][0].d0))+' pipe '+clen(MG.pos)+' from the collectors (a Y)'; } }
+      mgWhat='two banks merged into one '+cdim(1000*(cut[1][0].d0))+' pipe '+clen(MG.pos)+' from the collectors (a Y'+(dL2>0?', the second leg '+clen(MG.dL)+' longer':'')+')'; } }
   if(mgWhat){}
   else if(W.on&&PP.line&&PP.xo&&W.xo&&W.xo!=='none'){ const C=W.xoC||CROSS_LAST, lineL=+W.L/1000+(W.cone&&W.cone.L>0?W.cone.L/1000:0);
     if(!(spec.opt&&spec.opt.collectors&&spec.opt.collectors.length===2)) notes.push('The crossover joins two banks’ lines: set the Headers tab to unequal lengths with two collectors, so every cylinder and both lines run.');
@@ -13535,8 +13541,12 @@ function wsndAutoSys(q){
   // (round 3) one pipe for both banks (Quick's single layout or the Crossover tab's Y-pipe): the Y-merge (wsndSpec), at the
   // Crossover tab's Y position when it has one, else 12 in (305 mm) after the collectors (assumed: where a Y sits under the
   // gearbox; Quick's sheet does not place it)
-  const Yc=CROSS_LAST&&CROSS_LAST.type==='y'&&CROSS_LAST.pos>0?CROSS_LAST:null;
-  if((r&&r.nPipes===1&&q.cyl>=6)||(Yc&&W.xo==='none')){ W.merge={pos:Yc?Math.max(31,+Yc.pos):305,from:Yc?'crossover':'assumed'}; W.xo='none'; out.change.push(['the Y-merge',Yc?'crossover':'quick']); }
+  // (2026-11-23, docs/SOUND_VIDEO_CHECK_2026-11-23.md) the Crossover tab's Y-pipe has no position field (its pos is null), so
+  // until now it never reached the sound (pos > 0 was required) and Quick's own X or H was played instead: a Y chosen on the
+  // Crossover tab is now the merge, at 12 in (305 mm) after the collectors when it has no position, and its "second leg
+  // longer by" (x-ydl, CROSS_LAST.dL) is carried on (wsndSpec): the cross-bank header's two legs to the Y are rarely equal
+  const Yc=CROSS_LAST&&CROSS_LAST.type==='y'?CROSS_LAST:null;
+  if((r&&r.nPipes===1&&q.cyl>=6)||Yc){ W.merge={pos:Yc&&Yc.pos>0?Math.max(31,+Yc.pos):305,from:Yc&&Yc.pos>0?'crossover':'assumed'}; if(Yc&&Yc.dL>0) W.merge.dL=+Yc.dL; if(Yc&&W.xo!=='none') out.notIn.push('the Quick build’s '+(W.xoC&&W.xoC.name||'crossover')+': the Crossover tab’s Y-pipe merges both banks instead'); W.xo='none'; delete W.xoC; out.change.push(['the Y-merge',Yc?'crossover':'quick']); }
   out.notIn.push('the engine’s own mechanical, combustion and intake noise (only the exhaust is modelled: on a motorcycle heard from behind much of the 300 Hz-5 kHz sound is the engine itself)');
   if(r&&Q.p.use==='street') out.notIn.push('the catalytic converters (the wave model has no converter; the Cats tab gives their back pressure)');
   out.W=W; out.src=Q?'quick':'mufflers'; out.from=Q?'the Quick build (Fill in every tab)':'the Mufflers tab';
@@ -19365,6 +19375,7 @@ function renderCross(){
   const r=calcCross(p), key=$('x-key'), det=$('x-details'), svg=$('x-svg');
   if(r.err){key.innerHTML='<div class="note bad">'+esc(r.err)+'</div>';setHTML(det,'');clearSvg(svg);$('x-cap').textContent='';S.cross={};CROSS_LAST=null;return;}
   CROSS_LAST={type:t,pos:r.place?r.place.pos:NaN,dc:r.dc,tube:r.tube,name:{h:'H-pipe',x:'X-pipe',z:'Z-pipe',y:'Y-pipe'}[t]};
+  if(t==='y'&&val('x-ydl')>0) CROSS_LAST.dL=val('x-ydl');   // (2026-11-23) the second leg to the Y longer by (mm), for the sound
   const win=U==='imp'?'8 to 18 in (203 to 457 mm)':'203 to 457 mm (8 to 18 in)';
   const posFig=r.place?(()=>{const v=L(r.place.pos,'l');return figT('From collector ends',v.n,v.u,v.a+', best '+win,r.place.ok?'st-ok':'st-warn');})()
     :figT('Outlet area ratio',p.yratio.toFixed(2),'','outlet ÷ both inlets');
