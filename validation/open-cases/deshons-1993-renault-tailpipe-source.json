@@ -1,0 +1,41 @@
+{
+ "slug": "deshons-1993-renault-tailpipe-source",
+ "rank": "f6",
+ "title": "Deshons, Hardy, Auregan 1993: Renault F3P four on a bench with six tail pipes 3-5.5 m, source impedance, radiated pressure",
+ "engine": {
+  "type": "Renault F3P inline four, 4-stroke (displacement OCR-garbled, probably 1798 cm3)",
+  "cylinders": 4
+ },
+ "exhaust": {
+  "tail_pipes_after_collector": "lengths 3.0, 3.5, 4.0, 4.5, 5.0, 5.5 m (118-217 in)",
+  "tail_pipe_d": {
+   "mm": 50.0,
+   "in": 1.969
+  },
+  "mic": "1/2 in, 320 mm (12.6 in) from the pipe axis, perpendicular to the outlet"
+ },
+ "test_conditions": "full load 1000-5000 rpm in 100 rpm steps (OCR); worked example 4.5 m pipe at 2500 rpm; harmonics 2 and 4",
+ "measured": [
+  {
+   "quantity": "source impedance and radiated pressure",
+   "values": "figures only; simplified model valid below 300 Hz (authors)",
+   "how": "figure reading needed"
+  }
+ ],
+ "geometry": {
+  "score": 2,
+  "missing": [
+   "manifold geometry",
+   "cam data",
+   "numbers (figures only, OCR text)"
+  ]
+ },
+ "numbers_obtained": "OCR text",
+ "citation": "Deshons L., Hardy J., Auregan Y., Determination de l'impedance de source des moteurs a combustion interne, Proc. Institute of Acoustics 15(3), 1993",
+ "url": [
+  "https://www.ioa.org.uk/system/files/publications/L%20DESMONS%20J%20HARDY%20Y%20AUREGAN%20DETERMINATION%20OF%20SOURCE%20IMPEDANCEOF%20INTERNAL%20COMBUSTION%20ENGINES.pdf"
+ ],
+ "licence": "IOA proceedings, copyright",
+ "evidence": "OCR",
+ "owner_relevance": "medium for the sound path: a method to measure engine source impedance with plain pipes of several lengths"
+}

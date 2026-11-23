@@ -1,0 +1,37 @@
+{
+ "slug": "vitto-2020-ucs-inline6-header",
+ "rank": "f4",
+ "title": "Vitto 2020 (UCS, Brazil): 4.1 L carburetted inline six, stock manifold vs long-tube 3-into-1 x2 header, chassis dyno",
+ "engine": {
+  "type": "inline six, NA, carburetted, 4100 cm3 (Chevrolet C10 truck)",
+  "cylinders": 6
+ },
+ "exhaust": {
+  "stock": "short-tube manifold",
+  "new": "longer individual primaries joined in threes into two outlet pipes",
+  "dimensions": "in the PDF, not retrieved"
+ },
+ "test_conditions": "chassis (roller) dyno at the wheels; back pressure by manometer",
+ "measured": [
+  {
+   "quantity": "wheel power/torque peaks",
+   "values": "power 103.73 hp (77.4 kW) -> 110.67 hp (82.6 kW), +6.7 %; torque 254.04 -> 250.58 N m; gains mostly 3000-4000 rpm; back pressure -0.12 bar",
+   "how": "repository abstract"
+  }
+ ],
+ "geometry": {
+  "score": 1,
+  "missing": [
+   "all exhaust dimensions (PDF not retrieved)",
+   "cam data"
+  ]
+ },
+ "numbers_obtained": "abstract on the repository record",
+ "citation": "Vitto J., Dimensionamento e avaliacao de um sistema de escapamento de motor de combustao interna ciclo-Otto, undergraduate thesis, Universidade de Caxias do Sul, 2020",
+ "url": [
+  "https://repositorio.ucs.br/11338/6470"
+ ],
+ "licence": "site footer: all rights reserved",
+ "evidence": "verified (abstract only)",
+ "owner_relevance": "medium-high (inline-six truck header; same family as the owner's builds); fetch the PDF by hand to score it properly"
+}

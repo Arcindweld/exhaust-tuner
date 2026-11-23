@@ -1,0 +1,110 @@
+{
+ "slug": "mariucci-2006-osu-single-intake",
+ "rank": "f1",
+ "title": "Mariucci 2006 (Ohio State MS): single cylinder, 18 intake runner shapes (tapers, bellmouths, 135 deg bends, S-bends), measured VE and intake pressure",
+ "engine": {
+  "type": "single-cylinder 4-stroke SI research engine, cylinder mimics a Jaguar 3.0 L (per thesis)",
+  "cylinders": 1,
+  "bore": {
+   "mm": 89.0,
+   "in": 3.504
+  },
+  "stroke": {
+   "mm": 79.5,
+   "in": 3.13
+  },
+  "conrod": {
+   "mm": 138.1,
+   "in": 5.437
+  },
+  "cr": 10.5,
+  "clearance_cc": 47.1,
+  "max_lift": {
+   "in": {
+    "mm": 9.14,
+    "in": 0.36
+   },
+   "ex": {
+    "mm": 9.37,
+    "in": 0.369
+   }
+  },
+  "timing": "intake opens 308.0 CAD, duration 286.0 CAD; exhaust opens 86.5 CAD, duration 326.0 CAD (as printed; the thesis's CAD origin must be checked before entry)",
+  "afr": 12.5,
+  "throttle": "WOT throughout"
+ },
+ "intake": {
+  "baseline_runner": {
+   "length": {
+    "mm": 264.5,
+    "in": 10.413
+   },
+   "id": {
+    "mm": 42.0,
+    "in": 1.654
+   },
+   "bellmouth_radius": {
+    "mm": 14.5,
+    "in": 0.571
+   },
+   "note": "straight, flange at inlet"
+  },
+  "overall_valve_to_flange": {
+   "mm": 622.6,
+   "in": 24.512
+  },
+  "baseline_area_cm2": 13.85,
+  "tapers": "#2-4 area ratio 1.5 (#3 large-end D 51.4 mm), #5-6 ratio 2 (#5 D 59.4 mm), #7 ratio 2.5 (D 66.2 mm), #8 ratio 3 (D 72.6 mm)",
+  "bellmouths": "#9-12 Ri = 2.1, 8.4, 21.0, 42.0 mm (Ri/D 0.05, 0.2, 0.5, 1.0); overall lengths 252.1, 258.4, 271.0, 292.0 mm",
+  "bends": "#13-15 135 deg bends Rc = 84, 63, 42 mm (Rc/D 2.0, 1.5, 1.0); #16-18 S-bends, same Rc"
+ },
+ "exhaust": {
+  "note": "three-pass muffler, modelled by the author as a 300 mm (11.8 in) diameter x 300 mm long expansion chamber plus a 400 mm (15.7 in) fictitious pipe; header length not found in the parts read"
+ },
+ "fuel": "not found in parts read",
+ "test_conditions": "WOT, 2500-5500 rpm; mean ambient 302 K",
+ "measured": [
+  {
+   "quantity": "volumetric efficiency",
+   "values": "baseline #1 peak 111.7 % at 3750 rpm; tuning peaks 3000, 3750, 4750 rpm; #8 peak 107.5 % at 4375 rpm; #3 peaks 3250, 3850, 5000 rpm",
+   "how": "text"
+  },
+  {
+   "quantity": "VE change from shape",
+   "values": "bellmouth #9 (Ri/D 0.05): -3.1/-3.8/-3.5 % at 3000/3750/4750 rpm; bend Rc/D 2.0: -3.3/-1.7/-2.1 % at the peaks; Rc/D 1.5 within 1 % of Rc/D 2.0; Rc/D 1.0: -4.3/-4.1/-3.6 %; S-bend Rc/D 1.0: -5.1/-3.1/-2.6 %; #12 (Ri/D 1.0) shifts peaks 3750->3650 and 4750->4650 rpm",
+   "how": "text"
+  },
+  {
+   "quantity": "intake pressure at station i2, 3750 rpm",
+   "values": "compression-wave peak lower than baseline by 0.166 bar (#4), 0.182 (#6), 0.15 (#7), 0.14 (#8)",
+   "how": "text; full traces in figures"
+  },
+  {
+   "quantity": "brake power change vs baseline",
+   "values": "#7 +3.2 kW at 5250 and +4.8 kW at 5500 rpm, peak +0.7 kW; #8 +2.2/+2.8/+4.5 kW at 4500/5250/5500 rpm, peak +1.1 kW",
+   "how": "text"
+  },
+  {
+   "quantity": "author's 1-D code (MANDY) error",
+   "values": "baseline VE mean error 0.93 %, indicated torque within 2 %; tapers mean 1.1-1.7 %, max 2.5-4.8 %",
+   "how": "text (a benchmark the tool should match)"
+  }
+ ],
+ "geometry": {
+  "score": 4,
+  "missing": [
+   "exhaust header length/diameter (not in parts read)",
+   "station i1/i2/e1 distances (in figures)",
+   "valve diameters and lift curves (not in parts read)",
+   "plenum/airbox upstream of flange"
+  ]
+ },
+ "numbers_obtained": "text of the thesis (two of three text blocks read)",
+ "citation": "Mariucci V.E., An experimental and computational investigation of the effect of primary intake runner geometry on the performance of a single cylinder engine, MS thesis, The Ohio State University, 2006",
+ "url": [
+  "https://mae.osu.edu/media/document/2021-11-24/v_mariucci_thesis.pdf"
+ ],
+ "licence": "thesis, author copyright; cite numbers only",
+ "evidence": "verified (numbers as reported by the opened text; inch values are conversions)",
+ "owner_relevance": "high: printed intake runners, bellmouth radius and bend radius rules; one-variable-at-a-time measured VE"
+}
