@@ -1,0 +1,129 @@
+{
+ "id": "dpf_tl_torregrosa2017",
+ "what": "Measured transmission loss of a wall-flow diesel particulate filter, clean and soot-loaded, impulse rig (no mean flow), three pulse amplitudes",
+ "source": {
+  "authors": "A. J. Torregrosa, J. R. Serrano, P. Piqueras, O. Garcia-Afonso",
+  "title": "Experimental and computational approach to the transient behaviour of wall-flow diesel particulate filters",
+  "journal": "Energy 119 (2017) 887-900, doi:10.1016/j.energy.2016.11.051",
+  "url": "https://riunet.upv.es/bitstream/10251/104021/2/Manuscript_author.pdf",
+  "where": "Table 1, Sec. 2.1, Fig. 4"
+ },
+ "usability": "Author's accepted manuscript on the UPV repository. Numbers cited; figure values digitised by eye.",
+ "geometry": {
+  "length": {
+   "mm": 200,
+   "in": 7.874
+  },
+  "diameter": {
+   "mm": 132,
+   "in": 5.197
+  },
+  "plug_length": {
+   "mm": 3.2,
+   "in": 0.126
+  },
+  "cell_density_cpsi": 200,
+  "cell_size": {
+   "mm": 1.486,
+   "in": 0.059
+  },
+  "channels": 4246,
+  "filtration_area_m2": 2.5,
+  "wall_permeability_m2": 2.49e-13,
+  "wall_porosity": 0.415,
+  "mean_pore_um": 12,
+  "inlet_cone_cm3": 500,
+  "outlet_cone_cm3": 450,
+  "pipe_diameter": "not stated in Table 1"
+ },
+ "conditions": {
+  "rig": "impulse: pulse 60-200 mbar, 8-20 ms, incident wave identified against a straight-duct reference",
+  "soot": "clean (0 g/L) and loaded 22 g/L (60 g)"
+ },
+ "measured_TL_200mbar_20ms": {
+  "tag": "read from figure (Fig. 4a), +-2 dB (clean), +-4 dB (loaded, ragged above 700 Hz)",
+  "clean": [
+   {
+    "f_Hz": 100,
+    "TL_dB": 5
+   },
+   {
+    "f_Hz": 200,
+    "TL_dB": 8
+   },
+   {
+    "f_Hz": 300,
+    "TL_dB": 9.5
+   },
+   {
+    "f_Hz": 400,
+    "TL_dB": 8
+   },
+   {
+    "f_Hz": 500,
+    "TL_dB": 8
+   },
+   {
+    "f_Hz": 600,
+    "TL_dB": 9
+   },
+   {
+    "f_Hz": 700,
+    "TL_dB": 11
+   },
+   {
+    "f_Hz": 800,
+    "TL_dB": 12
+   },
+   {
+    "f_Hz": 1000,
+    "TL_dB": 14
+   }
+  ],
+  "loaded_22gL": [
+   {
+    "f_Hz": 100,
+    "TL_dB": 15
+   },
+   {
+    "f_Hz": 200,
+    "TL_dB": 22
+   },
+   {
+    "f_Hz": 300,
+    "TL_dB": 35
+   },
+   {
+    "f_Hz": 400,
+    "TL_dB": 27
+   },
+   {
+    "f_Hz": 500,
+    "TL_dB": 25
+   },
+   {
+    "f_Hz": 600,
+    "TL_dB": 28
+   },
+   {
+    "f_Hz": 700,
+    "TL_dB": 35
+   },
+   {
+    "f_Hz": 900,
+    "TL_dB": 45
+   },
+   {
+    "f_Hz": 1000,
+    "TL_dB": 32
+   }
+  ]
+ },
+ "stated_in_text": [
+  "Clean DPF: TL essentially independent of excitation amplitude.",
+  "Loaded DPF: TL rises with amplitude (non-linear, linked to filtration velocity).",
+  "Broadband attenuation from the resistive substrate; the canning's reactive features appear at and above 700 Hz; a TL peak near 300 Hz becomes much more marked when loaded."
+ ],
+ "solver_should_reproduce": "clean: 5-14 dB rising over 100-1,000 Hz within 3 dB; loaded: 15-35 dB",
+ "note_gpf": "A gasoline particulate filter (118.1 x 118.4 mm, 150/300 cpsi, wall 0.2032 mm, porosity 50 % assumed) was measured by Torregrosa, de la Morena, Sanchis, Redondo, Servetto (Proc. IMechE D, 2022, doi:10.1177/09544070221127330) only as power ratios in figures; no dB values in text (riunet copy, read via fetch)."
+}

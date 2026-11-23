@@ -8,3 +8,12 @@ fibreglass by fibre radius (Cox and D'Antonio formula 3.2 eta (1-eps)^1.42 / a^2
 same formula,24,200,12.49,11071,derived (36 % under the measured 17378),same,-
 same formula,13,100,6.24,14102,derived (no measurement to compare),same,-
 same formula,9,100,6.24,29422,derived (close to Kirby's E glass 30716 at 120 kg/m3; fibre diameter of that sample not stated),same,-
+Glass wool 01 (building, Komatsu sample),,20.0,1.25,6000,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Glass wool 04,,28.0,1.75,12300,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Glass wool 08,,43.6,2.72,18600,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Glass wool 10,,81.2,5.07,44600,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Glass wool 11,,90.9,5.67,53100,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Glass wool 14,,102.3,6.39,63900,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Glass wool 15,,102.4,6.39,72900,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Rock wool 01,,29.7,1.85,10100,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+Rock wool 05,,42.8,2.67,21600,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)

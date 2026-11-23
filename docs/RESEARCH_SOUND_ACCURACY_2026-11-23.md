@@ -260,7 +260,9 @@ then the pitch of the strongest tailpipe resonance in a recording.
   loss of a circular dissipative silencer", J. Sound Vib. 243(3), 403–426, 2001 (author's copy,
   https://opus.lib.uts.edu.au/bitstream/10453/114525/1/JSV%20243%202001.pdf). Silencers 315 mm × 152.4 mm (E glass),
   330 × 203.2 mm (E glass), 450 × 152.4 mm (A glass); airway radius 37 mm; flow resistivity 30,716 (E) and 5,976 (A)
-  Pa s/m² at 120 kg/m³, porosity 0.952; perforate t 1 mm, d 5.3 mm, σ 0.263; M = 0 and 0.15 (u* 56.2 m/s); measured
+  Pa s/m² at 120 kg/m³, porosity 0.952; perforate t 1 mm, d 3.5 mm (0.138 in), σ 0.263; M = 0 and 0.15
+  (u* 2.56 m/s) [corrected 2026-11-23: earlier text said d 5.3 mm and u* 56.2 m/s, text-extraction errors; re-checked
+  in the author's copy, section on the perforate, "t = 1 mm, d = 3.5 mm, σ = 0.263", "u* = 2.56 m/s"]; measured
   150–1,500 Hz reliable (Figs. 3–6, pp. 39–42). Perforate impedance with grazing flow eq. 45–50 (partly garbled in
   extraction: read the PDF before coding).
 - **Three-pass and packing**: Huang, Ji, Li, Adv. Mech. Eng. 2018, doi:10.1177/1687814017748012 — **not retrieved**.
