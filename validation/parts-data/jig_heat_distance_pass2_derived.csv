@@ -1,0 +1,16 @@
+tube_material,wall_mm,wall_in,net_heat_input_J_per_mm,plastic_generic,limit_C,limit_basis,tack_5mm_min_distance_mm,tack_5mm_min_distance_in,full_weld_min_distance_mm,full_weld_min_distance_in,model
+300-series stainless,1.651,0.065,100,ASA,98,Tg (= HDT 1.8 MPa within 2 C),11.1,0.44,51,2.0,same as jig_heat_distance_derived.csv
+300-series stainless,1.651,0.065,150,ASA,98,Tg,13.6,0.54,76,3.0,same
+300-series stainless,1.651,0.065,200,ASA,98,Tg,15.7,0.62,102,4.0,same
+300-series stainless,1.651,0.065,100,PC,107,HDT 1.8 MPa,10.5,0.41,45,1.8,same
+300-series stainless,1.651,0.065,150,PC,107,HDT 1.8 MPa,12.8,0.50,68,2.7,same
+300-series stainless,1.651,0.065,200,PC,107,HDT 1.8 MPa,14.8,0.58,91,3.6,same
+300-series stainless,1.651,0.065,100,PAHT-CF,170,HDT 1.8 MPa,7.9,0.31,26,1.0,same
+300-series stainless,1.651,0.065,150,PAHT-CF,170,HDT 1.8 MPa,9.6,0.38,38,1.5,same
+300-series stainless,1.651,0.065,200,PAHT-CF,170,HDT 1.8 MPa,11.1,0.44,51,2.0,same
+300-series stainless,1.651,0.065,100,PPS-CF,133,HDT 1.8 MPa (Polymaker; another maker claims 235),9.1,0.36,34,1.3,same
+300-series stainless,1.651,0.065,150,PPS-CF,133,HDT 1.8 MPa,11.2,0.44,52,2.0,same
+300-series stainless,1.651,0.065,200,PPS-CF,133,HDT 1.8 MPa,12.9,0.51,69,2.7,same
+300-series stainless,1.651,0.065,100,PA6-CF or PAHT-CF (stiffness basis),72,Tg (worst case: stiffness drop above Tg under clamp load),13.8,0.54,79,3.1,same
+300-series stainless,1.651,0.065,150,PA6-CF or PAHT-CF (stiffness basis),72,Tg,16.9,0.67,118,4.6,same
+300-series stainless,1.651,0.065,200,PA6-CF or PAHT-CF (stiffness basis),72,Tg,19.5,0.77,158,6.2,same
