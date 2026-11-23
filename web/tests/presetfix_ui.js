@@ -24,7 +24,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   for (const n of ['1UZ-FE 4.0 V8 VVT-i (LS 400, GS 400, SC 400)', '3UZ-FE 4.3 V8 (GS 430, LS 430, SC 430)', '1998–2000 Lexus GS 400 (1UZ-FE VVT-i)', '2001–05 Lexus GS 430 (3UZ-FE)'])
     ok((await P(n)).eng === 'toyuz', n + ': toyuz');
   ok((await P('2008–14 Lexus IS F (2UR-GSE)')).eng === 'toyv8', '2UR stays on toyv8 (the UR order)');
-  for (const n of ['6.2 Boss SOHC V8 (Raptor, F-150, Super Duty)', '2010–14 Ford F-150 SVT Raptor (6.2 Boss)']) { const v = await P(n); ok(v.eng === 'coy' && /medium confidence/.test(v.fix), n + ': coy, marked medium confidence'); }
+  for (const n of ['6.2 Boss SOHC V8 (Raptor, F-150, Super Duty)', '2010–14 Ford F-150 SVT Raptor (6.2 Boss)']) { const v = await P(n); ok(v.eng === 'f351' && v.cr === 9.8 && /three Ford F-150 owner’s guides/.test(v.fix) && /confirm on the engine’s coil order/.test(v.fix) && /medium confidence/.test(v.fix), n + ': back on 1-3-7-2-6-5-4-8 (f351) with 9.8:1, the owner’s-guide conflict in the note, medium confidence (workshop round 2026-11-24: Ford owner’s guides outweigh the enthusiast sources)'); }
   { const v = await P('2021+ Harley-Davidson Pan America 1250 (60° V-twin, Revolution Max)'), e = await E('mv60o30');
     ok(v.eng === 'mv60o30' && JSON.stringify(e.gaps) === '[270,450]', 'Pan America: mv60o30 gaps ' + JSON.stringify(e.gaps)); }
   // displacement, bore, stroke, redline, rating

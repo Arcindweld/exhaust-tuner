@@ -1,0 +1,3704 @@
+{
+ "about": "made by make_p34.py from worklist.json and presets_verified.json (173 records); applied by apply_corrections.js",
+ "fixes": [
+  {
+   "name": "13B-MSP Renesis 1.3 twin-rotor (RX-8, 6-port)",
+   "set": {
+    "cr": 10.0
+   },
+   "fix": [
+    "compression 10.0:1 added (Mazda Motor Corp., Mazda Technical Review 2003 no. 2: RENESIS; Mazda North American Operations, 2011 RX-8 specifications)"
+   ],
+   "src": [
+    "maz_tr03",
+    "maz_rx811"
+   ],
+   "stock": [
+    "exhaust manifold: side exhaust ports, dual-wall exhaust manifold",
+    "intake manifold: 6 side intake ports, 3-stage variable induction"
+   ]
+  },
+  {
+   "name": "13B-REW 1.3 twin-rotor sequential twin-turbo (RX-7 FD)",
+   "set": {},
+   "src": [
+    "rx7nz_jdm"
+   ],
+   "stock": [
+    "exhaust ports: one peripheral port per chamber in the rotor housing",
+    "intake ports: two side ports per chamber (4-port), dynamic-effect induction",
+    "intake turbo: sequential twin Hitachi HT12, turbine 51 mm (2.0 in), compressor 57 mm (2.2 in), max boost 570 mm Hg (22.4 inHg); front air-to-air intercooler"
+   ]
+  },
+  {
+   "name": "1970–73 Datsun 240Z (L24)",
+   "set": {},
+   "src": [
+    "fia_3023"
+   ],
+   "stock": [
+    "exhaust manifold: cast iron",
+    "intake carbs: two side-draught Hitachi carburettors, 42 mm flange; aluminium manifold"
+   ]
+  },
+  {
+   "name": "1979–80 Honda CBX (inline six)",
+   "set": {},
+   "src": [
+    "cw78cbx",
+    "mcs_cbx",
+    "cbxclub7"
+   ],
+   "stock": [
+    "exhaust layout: six head pipes into two 3-into-1 collectors, one per side (six-into-two), two mufflers angled up and in",
+    "intake carbs: 6 x 28 mm Keihin CV, accelerator pump on #3",
+    "intake tracts: unequal-length intake tracts with unequal tubes inside the airbox to equalise atmosphere-to-valve distance"
+   ]
+  },
+  {
+   "name": "1985 Ford Mustang GT 5.0 HO (4-bbl, roller cam)",
+   "set": {
+    "cr": 9.0
+   },
+   "fix": [
+    "compression 9.0:1 added (Ford Racing, M-6007-F50 5.0L H.O. engine instructions, page 2 (manual site copy); Ford Racing, Instruction sheet M-6007-B50/B51/XE3/XB3 5.0L H.O. long block)"
+   ],
+   "src": [
+    "fordF50",
+    "fordB50"
+   ]
+  },
+  {
+   "name": "1986 Ford Mustang GT 5.0 HO (SEFI)",
+   "set": {
+    "cr": 9.0
+   },
+   "fix": [
+    "compression 9.0:1 added (Ford Racing, M-6007-F50 5.0L H.O. engine instructions, page 2 (manual site copy); Ford Racing, Instruction sheet M-6007-B50/B51/XE3/XB3 5.0L H.O. long block)"
+   ],
+   "src": [
+    "fordF50",
+    "fordB50"
+   ]
+  },
+  {
+   "name": "1989–94 Nissan Skyline GT-R R32 (RB26DETT)",
+   "set": {},
+   "src": [
+    "haltech_rb"
+   ],
+   "stock": [
+    "intake throttles: six individual throttles",
+    "intake turbo: twin turbos, one O2 sensor per turbo down-pipe"
+   ]
+  },
+  {
+   "name": "1991–95 Toyota MR2 Turbo SW20 (3S-GTE)",
+   "set": {
+    "bore": 86.0,
+    "stroke": 86.0
+   },
+   "fix": [
+    "bore and stroke 86.0 × 86.0 mm (3.386 × 3.386 in) added (Goo-net Exchange, Toyota MR2 GT (E-SW20) catalogue data)"
+   ],
+   "src": [
+    "toy_mr2_89",
+    "goo_mr2gt"
+   ],
+   "stock": [
+    "exhaust manifold: 3S-GTE: two separate routes from the manifold to the turbine housing; 3S-GE: stainless steel tube manifold",
+    "exhaust cats: metal, manifold-type catalyst (3S-GTE)",
+    "exhaust muffler: mufflers tuned for a stronger note",
+    "intake turbo: twin-entry ceramic turbo, air-cooled intercooler (3S-GTE)"
+   ],
+   "bs": "goo_mr2gt"
+  },
+  {
+   "name": "1993 Ford Mustang SVT Cobra (5.0 GT-40)",
+   "set": {
+    "cr": 9.0
+   },
+   "fix": [
+    "compression 9.0:1 added (Ford Racing, M-6007-F50 5.0L H.O. engine instructions, page 2 (manual site copy); Ford Racing, Instruction sheet M-6007-B50/B51/XE3/XB3 5.0L H.O. long block)"
+   ],
+   "src": [
+    "fordF50",
+    "fordB50"
+   ]
+  },
+  {
+   "name": "1993–95 Mazda RX-7 FD (13B-REW)",
+   "set": {},
+   "src": [
+    "rx7nz_jdm"
+   ],
+   "stock": [
+    "exhaust ports: one peripheral port per chamber in the rotor housing",
+    "intake ports: two side ports per chamber (4-port), dynamic-effect induction",
+    "intake turbo: sequential twin Hitachi HT12, turbine 51 mm (2.0 in), compressor 57 mm (2.2 in), max boost 570 mm Hg (22.4 inHg); front air-to-air intercooler"
+   ]
+  },
+  {
+   "name": "1993–98 Toyota Supra (2JZ-GE, naturally aspirated)",
+   "set": {
+    "cr": 10.0
+   },
+   "fix": [
+    "compression 10.0:1 added (Toyota Motor Corp. (hosted copy), 1997 Supra New Car Features, appendix specification tables)"
+   ],
+   "src": [
+    "toy_ncf97"
+   ]
+  },
+  {
+   "name": "1993–98 Toyota Supra Turbo (2JZ-GTE)",
+   "set": {},
+   "src": [
+    "toy_ml_gte"
+   ],
+   "stock": [
+    "intake turbo: Two-Way Twin Turbo system (two turbos), charge-air cooler, direct ignition"
+   ]
+  },
+  {
+   "name": "1994–2001 Acura Integra GS-R (B18C1)",
+   "set": {},
+   "src": [
+    "acu_int98"
+   ],
+   "stock": [
+    "intake manifold: dual-stage: short runners open above 5,800 rpm"
+   ]
+  },
+  {
+   "name": "1994–95 Ford Mustang GT (5.0)",
+   "set": {
+    "cr": 9.0
+   },
+   "fix": [
+    "compression 9.0:1 added (Ford Racing, M-6007-F50 5.0L H.O. engine instructions, page 2 (manual site copy); Ford Racing, Instruction sheet M-6007-B50/B51/XE3/XB3 5.0L H.O. long block)"
+   ],
+   "src": [
+    "fordF50",
+    "fordB50"
+   ]
+  },
+  {
+   "name": "1994–95 Ford Mustang SVT Cobra (5.0)",
+   "set": {
+    "cr": 9.0
+   },
+   "fix": [
+    "compression 9.0:1 added (Ford Racing, M-6007-F50 5.0L H.O. engine instructions, page 2 (manual site copy); Ford Racing, Instruction sheet M-6007-B50/B51/XE3/XB3 5.0L H.O. long block)"
+   ],
+   "src": [
+    "fordF50",
+    "fordB50"
+   ]
+  },
+  {
+   "name": "1997–2000 Chevrolet Corvette C5 (LS1)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (PSI Conversion, LS guide: LS1; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls1",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 78"
+   ]
+  },
+  {
+   "name": "1997–2001 Acura Integra Type R (B18C)",
+   "set": {
+    "cr": 10.6
+   },
+   "fix": [
+    "compression 10.6:1 added (American Honda, 2001 Acura Integra Type R powertrain)"
+   ],
+   "src": [
+    "hon_itr01pt"
+   ],
+   "stock": [
+    "exhaust manifold: 'Tri-Y' header (4-2-1), larger pipe diameters (no figures)",
+    "exhaust muffler: performance muffler, large NSX-style tip",
+    "intake runner mm: 42",
+    "intake throttle mm: 62"
+   ]
+  },
+  {
+   "name": "1998–2000 Chevrolet Camaro Z28 (LS1)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (PSI Conversion, LS guide: LS1; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls1",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 78"
+   ]
+  },
+  {
+   "name": "1998–2002 Chevrolet Camaro SS (LS1)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (PSI Conversion, LS guide: LS1; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls1",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 78"
+   ]
+  },
+  {
+   "name": "1998–2002 Pontiac Firebird Formula / Trans Am (LS1)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (PSI Conversion, LS guide: LS1; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls1",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 78"
+   ]
+  },
+  {
+   "name": "1999–2002 Nissan Silvia S15 Spec-R (SR20DET)",
+   "set": {},
+   "src": [
+    "as_sr20det"
+   ],
+   "stock": [
+    "intake turbo: S13 Garrett T25G, small top-mount intercooler, 370 cc injectors, S14 T28-type (author's reading), new manifold with plenum above the runners, S15 480 cc injectors"
+   ]
+  },
+  {
+   "name": "2.5 TFSI inline-five turbo (RS 3, TT RS, RS Q3)",
+   "set": {
+    "cr": 10.0
+   },
+   "fix": [
+    "compression 10.0:1 added (Audi of America (hosted by NHTSA), The Audi 2.5l TFSI engine EA855 EVO series, eSelf-Study Program 920273)"
+   ],
+   "src": [
+    "audi_ssp920273",
+    "audi_rs3_21"
+   ],
+   "stock": [
+    "exhaust cats: close-coupled pre-catalyst (wideband O2 before, heated O2 after); RS 3 8Y adds two large gasoline particulate filters and fully variable flaps",
+    "intake turbo: single turbo, max boost 1.35 bar (19.6 psi); RS 3 8Y (2021): 1.5 bar"
+   ]
+  },
+  {
+   "name": "2.7 EcoBoost twin-turbo V6 (F-150, Edge ST, Bronco)",
+   "set": {
+    "cr": 10.0
+   },
+   "fix": [
+    "compression 10.0:1 added (Ford Motor Co., 2024 Ford F-150 technical specifications)"
+   ],
+   "src": [
+    "ford_f150_24"
+   ]
+  },
+  {
+   "name": "2000–03 Honda S2000 (F20C)",
+   "set": {},
+   "src": [
+    "hon_s2k00"
+   ],
+   "stock": [
+    "exhaust manifold: 4-into-2-into-1, large-diameter stainless tubing",
+    "exhaust cats: one thin-wall metal-honeycomb catalyst",
+    "exhaust muffler: pre-chamber and two main silencers with a U-turn pipe",
+    "intake plenum L: 5.5"
+   ]
+  },
+  {
+   "name": "2000–03 Honda S2000 AP1 (F20C, US rating)",
+   "set": {
+    "cr": 11.0
+   },
+   "fix": [
+    "compression 11.0:1 added (American Honda, Honda S2000 powertrain (press release))"
+   ],
+   "src": [
+    "hon_s2k00"
+   ],
+   "stock": [
+    "exhaust manifold: 4-into-2-into-1, large-diameter stainless tubing",
+    "exhaust cats: one thin-wall metal-honeycomb catalyst",
+    "exhaust muffler: pre-chamber and two main silencers with a U-turn pipe",
+    "intake plenum L: 5.5"
+   ]
+  },
+  {
+   "name": "2001 Chevrolet Corvette Z06 (LS6)",
+   "set": {
+    "cr": 10.5
+   },
+   "fix": [
+    "compression 10.5:1 added (PSI Conversion, LS guide: LS6; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls6",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 78"
+   ]
+  },
+  {
+   "name": "2001–02 BMW Z3 M Coupe / Roadster (S54, Europe)",
+   "set": {
+    "cr": 11.5
+   },
+   "fix": [
+    "compression 11.5:1 added (BMW of North America, ST041 E46 M Complete Vehicle (S54))"
+   ],
+   "src": [
+    "bmw_st041"
+   ],
+   "stock": [
+    "exhaust manifold: two stainless manifolds (cylinders 1-3, 4-6) with integral catalysts, pre and post O2 each (US car)",
+    "exhaust layout: dual channel to the muffler; E46 M3 rear muffler 40 L, four outlets",
+    "intake throttles: six individual throttle housings, one actuator, common linkage",
+    "intake plenum: one-piece plastic shell with internal funnels"
+   ]
+  },
+  {
+   "name": "2001–02 Chevrolet Camaro SS (LS1)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (PSI Conversion, LS guide: LS1; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls1",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 78"
+   ]
+  },
+  {
+   "name": "2001–02 Chevrolet Camaro Z28 (LS1)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (PSI Conversion, LS guide: LS1; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls1",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 78"
+   ]
+  },
+  {
+   "name": "2001–04 Chevrolet Corvette C5 (LS1)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (PSI Conversion, LS guide: LS1; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls1",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 78"
+   ]
+  },
+  {
+   "name": "2001–06 BMW M3 E46 (S54)",
+   "set": {
+    "cr": 11.5
+   },
+   "fix": [
+    "compression 11.5:1 added (BMW of North America, ST041 E46 M Complete Vehicle (S54))"
+   ],
+   "src": [
+    "bmw_st041"
+   ],
+   "stock": [
+    "exhaust manifold: two stainless manifolds (cylinders 1-3, 4-6) with integral catalysts, pre and post O2 each (US car)",
+    "exhaust layout: dual channel to the muffler; E46 M3 rear muffler 40 L, four outlets",
+    "intake throttles: six individual throttle housings, one actuator, common linkage",
+    "intake plenum: one-piece plastic shell with internal funnels"
+   ]
+  },
+  {
+   "name": "2002–04 Chevrolet Corvette Z06 (LS6)",
+   "set": {
+    "cr": 10.5
+   },
+   "fix": [
+    "compression 10.5:1 added (PSI Conversion, LS guide: LS6; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls6",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 78"
+   ]
+  },
+  {
+   "name": "2004 Pontiac GTO (LS1)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (PSI Conversion, LS guide: LS1; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls1",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 78"
+   ]
+  },
+  {
+   "name": "2004 Subaru Impreza WRX STI (EJ257)",
+   "set": {},
+   "src": [
+    "sub_wrx20tc"
+   ],
+   "stock": [
+    "exhaust layout: quad stainless-steel outlets",
+    "intake turbo: 16.2 psi max boost (2020 STI)"
+   ]
+  },
+  {
+   "name": "2004 Subaru Outback 2.5i (EJ251 SOHC)",
+   "set": {},
+   "src": [
+    "repo_outback"
+   ],
+   "stock": [
+    "exhaust layout: unequal-length 4-2-1 manifold, two catalysts"
+   ]
+  },
+  {
+   "name": "2004–05 Cadillac CTS-V (LS6)",
+   "set": {
+    "cr": 10.5
+   },
+   "fix": [
+    "compression 10.5:1 added (PSI Conversion, LS guide: LS6; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls6",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 78"
+   ]
+  },
+  {
+   "name": "2004–09 Honda S2000 AP2 (F22C1, US)",
+   "set": {},
+   "src": [
+    "hon_s2k08"
+   ],
+   "stock": [
+    "exhaust manifold: 4-into-2-into-1 stainless",
+    "exhaust cats: one metal-honeycomb catalyst",
+    "exhaust muffler: pre-chamber and two main silencers (CR: U-pipe removed)"
+   ]
+  },
+  {
+   "name": "2005–06 Acura RSX Type-S (K20Z1)",
+   "set": {},
+   "src": [
+    "acu_rsx06"
+   ],
+   "stock": [
+    "exhaust pipe mm: 70",
+    "exhaust cats: high-capacity catalyst (count not stated)",
+    "intake manifold: short single-stage manifold, 70 mm intake duct"
+   ]
+  },
+  {
+   "name": "2005–06 Pontiac GTO (LS2)",
+   "set": {
+    "cr": 10.9
+   },
+   "fix": [
+    "compression 10.9:1 added (PSI Conversion, LS guide: LS2; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls2",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 90"
+   ]
+  },
+  {
+   "name": "2005–07 Chevrolet Corvette C6 (LS2)",
+   "set": {
+    "cr": 10.9
+   },
+   "fix": [
+    "compression 10.9:1 added (PSI Conversion, LS guide: LS2; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls2",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 90"
+   ]
+  },
+  {
+   "name": "2005–08 Volkswagen Golf Mk5 GTI (2.0 TFSI EA113)",
+   "set": {
+    "cr": 10.3
+   },
+   "fix": [
+    "compression 10.3:1 added (WardsAuto, Teutonic pocket rocket (2006 VW GTI, spec box))"
+   ],
+   "src": [
+    "wards_gti06"
+   ]
+  },
+  {
+   "name": "2006–08 BMW Z4 M Coupe / Roadster (S54)",
+   "set": {
+    "cr": 11.5
+   },
+   "fix": [
+    "compression 11.5:1 added (BMW of North America, ST041 E46 M Complete Vehicle (S54))"
+   ],
+   "src": [
+    "bmw_st041"
+   ],
+   "stock": [
+    "exhaust manifold: two stainless manifolds (cylinders 1-3, 4-6) with integral catalysts, pre and post O2 each (US car)",
+    "exhaust layout: dual channel to the muffler; E46 M3 rear muffler 40 L, four outlets",
+    "intake throttles: six individual throttle housings, one actuator, common linkage",
+    "intake plenum: one-piece plastic shell with internal funnels"
+   ]
+  },
+  {
+   "name": "2006–10 BMW M5 E60 / E61 (S85 V10)",
+   "set": {},
+   "src": [
+    "bmw_st505"
+   ],
+   "stock": [
+    "exhaust manifold: stainless hydroformed equal-length 5-into-1 per bank, 0.8 mm wall",
+    "exhaust cats: one near-engine catalyst per bank",
+    "intake throttles: ten individual throttles, five per bank, one actuator per bank",
+    "exhaust manifold: stainless hydroformed equal-length 5-into-1 per bank, 0.8 mm (0.031 in) wall",
+    "exhaust cats: one near-engine catalyst per bank (size not stated)",
+    "intake throttle mm: 10 individual throttles, two actuators (one per bank); bore not stated",
+    "intake plenum L: one plenum per bank (volume not stated)"
+   ]
+  },
+  {
+   "name": "2006–10 BMW M6 E63 (S85 V10)",
+   "set": {},
+   "src": [
+    "bmw_st505"
+   ],
+   "stock": [
+    "exhaust manifold: stainless hydroformed equal-length 5-into-1 per bank, 0.8 mm wall",
+    "exhaust cats: one near-engine catalyst per bank",
+    "intake throttles: ten individual throttles, five per bank, one actuator per bank",
+    "exhaust manifold: stainless hydroformed equal-length 5-into-1 per bank, 0.8 mm (0.031 in) wall",
+    "exhaust cats: one near-engine catalyst per bank (size not stated)",
+    "intake throttle mm: 10 individual throttles, two actuators (one per bank); bore not stated",
+    "intake plenum L: one plenum per bank (volume not stated)"
+   ]
+  },
+  {
+   "name": "2006–11 Honda Civic Si (K20Z3)",
+   "set": {},
+   "src": [
+    "hon_si06spec",
+    "hon_si06pt"
+   ],
+   "stock": [
+    "exhaust manifold: stainless, on the rear of the engine (short path to the catalyst)",
+    "exhaust cats: high-density catalyst, low heat-mass stainless system",
+    "exhaust pipe mm: 60.5",
+    "intake manifold: short single-stage cast aluminium with a tuned resonance chamber; 70 mm (2.76 in) intake duct"
+   ]
+  },
+  {
+   "name": "2006–13 Chevrolet Corvette Z06 (LS7)",
+   "set": {
+    "cr": 11.0
+   },
+   "fix": [
+    "compression 11.0:1 added (GM (Corvette Action Center reproduction), 2006 Corvette Z06 LS7 engine; PSI Conversion, LS guide: LS7)"
+   ],
+   "src": [
+    "gm_ls7",
+    "psi_ls7",
+    "autospeed7"
+   ],
+   "stock": [
+    "exhaust manifold: hydroformed 4-into-1 tubular headers with 'quad flow' collector flanges",
+    "exhaust cats: close-coupled ('wide-mouth') catalysts at the header outlets",
+    "exhaust muffler: bi-modal mufflers, vacuum-actuated outlet valve, closed at low load",
+    "intake throttle mm: 90"
+   ]
+  },
+  {
+   "name": "2007–08 Nissan 350Z (VQ35HR)",
+   "set": {},
+   "src": [
+    "haltech_vq"
+   ],
+   "stock": [
+    "intake throttle mm: two drive-by-wire throttles (size not stated)"
+   ]
+  },
+  {
+   "name": "2007–08 Volkswagen Golf Mk5 GTI Edition 30 (2.0 TFSI)",
+   "set": {
+    "cr": 10.3
+   },
+   "fix": [
+    "compression 10.3:1 added (WardsAuto, Teutonic pocket rocket (2006 VW GTI, spec box))"
+   ],
+   "src": [
+    "wards_gti06"
+   ]
+  },
+  {
+   "name": "2007–09 Nissan GT-R R35 (VR38DETT)",
+   "set": {
+    "cr": 9.0
+   },
+   "fix": [
+    "compression 9.0:1 added (Nissan North America, 2023 Nissan GT-R press kit (specifications))"
+   ],
+   "src": [
+    "nis_gtr23"
+   ],
+   "stock": [
+    "exhaust layout: dual titanium system, four outlets (two per side), Exhaust Sound Control",
+    "exhaust cats: three-way catalysts with secondary air injection (NISMO)",
+    "intake turbo: twin IHI turbos (Premium); NISMO uses GT3-derived twin turbos"
+   ]
+  },
+  {
+   "name": "2007–10 BMW 335i E90/E92 (N54B30)",
+   "set": {},
+   "src": [
+    "bmw_st613"
+   ],
+   "stock": [
+    "exhaust cats: dual stainless system, primary catalysts near the turbos and underfloor catalysts",
+    "intake turbo: two small parallel turbochargers: cylinders 1-3 and 4-6; up to 0.8 bar"
+   ]
+  },
+  {
+   "name": "2007–24 Honda CBR600RR (inline-four)",
+   "set": {},
+   "src": [
+    "hon_600rr_08",
+    "hon_600rr_24"
+   ],
+   "stock": [
+    "intake throttle mm: 40"
+   ]
+  },
+  {
+   "name": "2008–10 Suzuki GSX-R750 K8–L0 (inline-four)",
+   "set": {
+    "cr": 12.5
+   },
+   "fix": [
+    "compression 12.5:1 added (Suzuki Motor Corporation, 2024 GSX-R750 (global site))"
+   ],
+   "src": [
+    "suz_750_24g"
+   ],
+   "stock": [
+    "exhaust layout: 4-into-1 stainless, titanium muffler, SET valve",
+    "intake throttle: SDTV, eight injectors"
+   ]
+  },
+  {
+   "name": "2008–11 Honda CBR1000RR Fireblade (inline-four)",
+   "set": {},
+   "src": [
+    "hon_1krr_08f"
+   ],
+   "stock": [
+    "exhaust layout: low-mount system with catalyst and control valve",
+    "intake throttle mm: 46",
+    "intake airbox: twin ram-air, 9.7 L airbox, butterflies in the ducts"
+   ]
+  },
+  {
+   "name": "2008–13 BMW M3 E92 coupe (S65 V8)",
+   "set": {},
+   "src": [
+    "bmw_st709",
+    "bmw_m3press"
+   ],
+   "stock": [
+    "exhaust manifold: 4-into-1 per bank",
+    "exhaust cats: one close-coupled metal catalyst per line about 20 cm (7.9 in) behind the manifold, then a main metal catalyst",
+    "exhaust muffler: shared front silencer; final muffler 35 L",
+    "intake throttles: eight individual throttle butterflies, one actuator per bank; no air-mass meter"
+   ]
+  },
+  {
+   "name": "2008–13 Chevrolet Corvette C6 (LS3)",
+   "set": {
+    "cr": 10.7
+   },
+   "fix": [
+    "compression 10.7:1 added (PSI Conversion, LS guide: LS3; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls3",
+    "holley_ls",
+    "gm_ls3tech"
+   ],
+   "stock": [
+    "exhaust manifold: cast iron manifolds (high-Si-Mo), about 25 % thinner wall than LS2",
+    "intake throttle mm: 90",
+    "intake manifold: Nylon-6 one-piece lost-core; quarter-wave tuners in the induction for intake noise"
+   ]
+  },
+  {
+   "name": "2009–11 Mazda RX-8 R3 (Renesis 6-port, manual)",
+   "set": {
+    "cr": 10.0
+   },
+   "fix": [
+    "compression 10.0:1 added (Mazda Motor Corp., Mazda Technical Review 2003 no. 2: RENESIS; Mazda North American Operations, 2011 RX-8 specifications)"
+   ],
+   "src": [
+    "maz_tr03",
+    "maz_rx811"
+   ],
+   "stock": [
+    "exhaust manifold: side exhaust ports, dual-wall exhaust manifold",
+    "intake manifold: 6 side intake ports, 3-stage variable induction"
+   ]
+  },
+  {
+   "name": "2009–11 Nissan GT-R R35 (VR38DETT, 485 hp)",
+   "set": {
+    "cr": 9.0
+   },
+   "fix": [
+    "compression 9.0:1 added (Nissan North America, 2023 Nissan GT-R press kit (specifications))"
+   ],
+   "src": [
+    "nis_gtr23"
+   ],
+   "stock": [
+    "exhaust layout: dual titanium system, four outlets (two per side), Exhaust Sound Control",
+    "exhaust cats: three-way catalysts with secondary air injection (NISMO)",
+    "intake turbo: twin IHI turbos (Premium); NISMO uses GT3-derived twin turbos"
+   ]
+  },
+  {
+   "name": "2009–12 Audi R8 V10 5.2 FSI (525 PS)",
+   "set": {},
+   "src": [
+    "audi_r8_09"
+   ],
+   "stock": [
+    "exhaust valve: two vacuum-controlled sound flaps",
+    "exhaust manifold: individual elbow joints on the exhaust side",
+    "intake manifold: plastic induction pipe, tumble flaps in the ports"
+   ]
+  },
+  {
+   "name": "2009–13 Chevrolet Corvette ZR1 (LS9)",
+   "set": {
+    "cr": 9.1
+   },
+   "fix": [
+    "compression 9.1:1 added (Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "holley_ls"
+   ]
+  },
+  {
+   "name": "2009–14 Audi TT RS 8J (2.5 TFSI 340 PS)",
+   "set": {
+    "bore": 82.5,
+    "stroke": 92.8,
+    "cr": 10.0
+   },
+   "fix": [
+    "bore and stroke 82.5 × 92.8 mm (3.248 × 3.654 in) added (AUDI AG, The Audi TT RS: engine (media information))",
+    "compression 10.0:1 added (AUDI AG, The Audi TT RS: engine (media information))"
+   ],
+   "src": [
+    "audi_ttrs_eng"
+   ],
+   "bs": "audi_ttrs_eng",
+   "stock": [
+    "exhaust valve: dual system; sound flap in the left tailpipe; closed, gas goes through the rear muffler to the right tailpipe",
+    "intake turbo: compressor wheel outlet 64 mm (2.52 in), max relative boost 1.2 bar (17.4 psi)",
+    "intake tumble: pneumatic tumble flaps"
+   ]
+  },
+  {
+   "name": "2009–15 Cadillac CTS-V (LSA)",
+   "set": {
+    "red": 6200,
+    "cr": 9.1
+   },
+   "fix": [
+    "rev limit 6,200 RPM added (Chevrolet (PR Newswire), ZL1: Chevrolet Camaro enters the realm of advanced performance technology)",
+    "compression 9.1:1 added (Chevrolet (PR Newswire), ZL1: Chevrolet Camaro enters the realm of advanced performance technology)"
+   ],
+   "src": [
+    "gm_zl1_pr"
+   ],
+   "stock": [
+    "exhaust valve: dual-mode exhaust (sound varies with rpm)",
+    "intake supercharger: sixth-generation Eaton four-lobe, 1.9 L, intercooled"
+   ]
+  },
+  {
+   "name": "2009–15 Lotus Evora (2GR-FE)",
+   "set": {
+    "bore": 94.0,
+    "stroke": 83.0
+   },
+   "fix": [
+    "bore and stroke 94.0 × 83.0 mm (3.701 × 3.268 in) added (Toyota-Club.net, Toyota GR series engines (FAQ, reproduces Toyota training data))"
+   ],
+   "src": [
+    "toyclub_gr"
+   ],
+   "bs": "toyclub_gr",
+   "stock": [
+    "exhaust manifold: 2GR-FKS: exhaust manifolds integrated into the cylinder heads"
+   ]
+  },
+  {
+   "name": "2009–20 Nissan 370Z (VQ37VHR)",
+   "set": {},
+   "src": [
+    "nis_370z09"
+   ],
+   "stock": [
+    "exhaust layout: 370Z: dual outlets, reduced back pressure; NISMO: H-pipe, larger-diameter tubes, retuned mufflers"
+   ]
+  },
+  {
+   "name": "2009–20 Nissan 370Z Nismo (VQ37VHR)",
+   "set": {},
+   "src": [
+    "nis_370z09"
+   ],
+   "stock": [
+    "exhaust layout: 370Z: dual outlets, reduced back pressure; NISMO: H-pipe, larger-diameter tubes, retuned mufflers"
+   ]
+  },
+  {
+   "name": "2010–11 Porsche 911 GT3 (997.2, 3.8 Mezger)",
+   "set": {},
+   "src": [
+    "stutt_9972gt3"
+   ],
+   "stock": [
+    "exhaust layout: two fan-type manifolds, two catalysts, two pre-silencers with map-controlled flaps (closed at start, open with load), main silencer",
+    "intake active runners: variable intake with two resonance flaps; ram-air scoops under the wing"
+   ]
+  },
+  {
+   "name": "2010–11 Porsche 911 GT3 RS (997.2, 3.8 Mezger)",
+   "set": {},
+   "src": [
+    "stutt_9972gt3"
+   ],
+   "stock": [
+    "exhaust layout: two fan-type manifolds, two catalysts, two pre-silencers with map-controlled flaps (closed at start, open with load), main silencer",
+    "intake active runners: variable intake with two resonance flaps; ram-air scoops under the wing"
+   ]
+  },
+  {
+   "name": "2010–14 Volkswagen Golf Mk6 GTI (2.0 TSI, US)",
+   "set": {
+    "bore": 82.5,
+    "stroke": 92.8,
+    "cr": 9.6
+   },
+   "fix": [
+    "bore and stroke 82.5 × 92.8 mm (3.248 × 3.654 in) added (Volkswagen of America (hosted copy), SSP 436: modifications to the chain-driven 4-cylinder TFSI engine (EA888))",
+    "compression 9.6:1 added (Volkswagen of America (hosted copy), SSP 436: modifications to the chain-driven 4-cylinder TFSI engine (EA888))"
+   ],
+   "src": [
+    "vw_ssp436"
+   ],
+   "bs": "vw_ssp436",
+   "stock": [
+    "exhaust cats: SULEV version: integral manifold-turbo module with a close-coupled ceramic catalyst, then an underbody catalyst; 147 kW version has a cast-iron manifold"
+   ]
+  },
+  {
+   "name": "2010–15 Chevrolet Camaro SS manual (LS3)",
+   "set": {},
+   "src": [
+    "gm_ls3tech",
+    "psi_ls3"
+   ],
+   "stock": [
+    "exhaust manifold: cast iron manifolds (high-Si-Mo), about 25 % thinner wall than LS2",
+    "intake throttle mm: 90",
+    "intake manifold: Nylon-6 one-piece lost-core; quarter-wave tuners in the induction for intake noise"
+   ]
+  },
+  {
+   "name": "2010–15 Lotus Evora S (2GR-FE supercharged)",
+   "set": {
+    "bore": 94.0,
+    "stroke": 83.0
+   },
+   "fix": [
+    "bore and stroke 94.0 × 83.0 mm (3.701 × 3.268 in) added (Toyota-Club.net, Toyota GR series engines (FAQ, reproduces Toyota training data))"
+   ],
+   "src": [
+    "toyclub_gr"
+   ],
+   "bs": "toyclub_gr",
+   "stock": [
+    "exhaust manifold: 2GR-FKS: exhaust manifolds integrated into the cylinder heads"
+   ]
+  },
+  {
+   "name": "2011 BMW 1 Series M Coupe (N54B30)",
+   "set": {},
+   "src": [
+    "bmw_st613"
+   ],
+   "stock": [
+    "exhaust cats: dual stainless system, primary catalysts near the turbos and underfloor catalysts",
+    "intake turbo: two small parallel turbochargers: cylinders 1-3 and 4-6; up to 0.8 bar"
+   ]
+  },
+  {
+   "name": "2011–12 Audi RS 3 8P (2.5 TFSI 340 PS)",
+   "set": {},
+   "src": [
+    "audi_ttrs_eng"
+   ],
+   "stock": [
+    "exhaust valve: dual system; sound flap in the left tailpipe; closed, gas goes through the rear muffler to the right tailpipe",
+    "intake turbo: compressor wheel outlet 64 mm (2.52 in), max relative boost 1.2 bar (17.4 psi)",
+    "intake tumble: pneumatic tumble flaps"
+   ]
+  },
+  {
+   "name": "2011–14 Ford F-150 (Coyote 5.0)",
+   "set": {},
+   "src": [
+    "fordcoyref"
+   ],
+   "stock": [
+    "intake throttle mm: 80",
+    "intake manifold: composite, no charge-motion valves (Gen 1)"
+   ]
+  },
+  {
+   "name": "2011–14 Ford Mustang GT (Coyote 5.0)",
+   "set": {
+    "cr": 11.0
+   },
+   "fix": [
+    "compression 11.0:1 added (Ford Performance, Coyote Technical Reference (Gen 1 / Gen 2 / Gen 3 comparison); Ford Racing, Instruction sheet M-6007-A50NA 5.0L 4V TiVCT crate (2011 Mustang based))"
+   ],
+   "src": [
+    "fordcoyref",
+    "fordA50NA"
+   ],
+   "stock": [
+    "intake throttle mm: 80",
+    "intake manifold: composite, no charge-motion valves (Gen 1)"
+   ]
+  },
+  {
+   "name": "2011–14 Ford Mustang V6 (3.7 Cyclone)",
+   "set": {
+    "cr": 10.5
+   },
+   "fix": [
+    "compression 10.5:1 added (Ford Motor Co., 2016 Ford Mustang tech specs)"
+   ],
+   "src": [
+    "ford16us"
+   ],
+   "stock": [
+    "exhaust manifold: cast iron"
+   ]
+  },
+  {
+   "name": "2011–15 BMW 335i F30 / 135i (N55B30M0)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (BMW of North America, ST916 N55 Engine (with N54 comparison tables))"
+   ],
+   "src": [
+    "bmw_st916"
+   ],
+   "stock": [
+    "exhaust manifold: air-gap insulated, six ports into two chambers: cylinders 1-3 to scroll 1, 4-6 to scroll 2; welded to the turbine housing",
+    "exhaust cats: count 1, bricks 1.2 L + 1.5 L, both 125 mm (4.92 in) dia, vol_L 2.7, position near engine, no underbody catalyst"
+   ]
+  },
+  {
+   "name": "2011–16 Ford F-150 (3.5 EcoBoost)",
+   "set": {
+    "bore": 92.46,
+    "stroke": 86.61
+   },
+   "fix": [
+    "bore and stroke 92.46 × 86.61 mm (3.640 × 3.410 in) added (Ford Motor Co., 2024 Ford F-150 technical specifications; Ford Motor Co., 2021 Ford F-150 Raptor technical specifications)"
+   ],
+   "src": [
+    "ford_f150_24",
+    "ford_raptor21"
+   ],
+   "bs": "ford_f150_24"
+  },
+  {
+   "name": "2011–23 Dodge Charger / Challenger SXT (3.6 Pentastar)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications)"
+   ],
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust cats: dual three-way catalysts"
+   ]
+  },
+  {
+   "name": "2011–23 Dodge Charger R/T (5.7 Hemi)",
+   "set": {
+    "cr": 10.5
+   },
+   "fix": [
+    "compression 10.5:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications)"
+   ],
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust cats: dual close-coupled three-way catalysts, four heated O2 sensors",
+    "exhaust pipe in: 2.75"
+   ]
+  },
+  {
+   "name": "2012–14 Audi TT RS plus 8J (2.5 TFSI 360 PS)",
+   "set": {
+    "cr": 10.0
+   },
+   "fix": [
+    "compression 10.0:1 added (AUDI AG, The Audi TT RS: engine (media information))"
+   ],
+   "src": [
+    "audi_ttrs_eng"
+   ],
+   "stock": [
+    "exhaust valve: dual system; sound flap in the left tailpipe; closed, gas goes through the rear muffler to the right tailpipe",
+    "intake turbo: compressor wheel outlet 64 mm (2.52 in), max relative boost 1.2 bar (17.4 psi)",
+    "intake tumble: pneumatic tumble flaps"
+   ]
+  },
+  {
+   "name": "2012–14 Chrysler 300 SRT8 / Charger & Challenger SRT8 392 (6.4 Hemi)",
+   "set": {},
+   "src": [
+    "stla20",
+    "stla13"
+   ],
+   "stock": [
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "exhaust pipe in: 2.75"
+   ]
+  },
+  {
+   "name": "2012–15 Chevrolet Camaro ZL1 (LSA)",
+   "set": {
+    "red": 6200,
+    "cr": 9.1
+   },
+   "fix": [
+    "rev limit 6,200 RPM added (Chevrolet (PR Newswire), ZL1: Chevrolet Camaro enters the realm of advanced performance technology)",
+    "compression 9.1:1 added (Chevrolet (PR Newswire), ZL1: Chevrolet Camaro enters the realm of advanced performance technology)"
+   ],
+   "src": [
+    "gm_zl1_pr"
+   ],
+   "stock": [
+    "exhaust valve: dual-mode exhaust (sound varies with rpm)",
+    "intake supercharger: sixth-generation Eaton four-lobe, 1.9 L, intercooled"
+   ]
+  },
+  {
+   "name": "2012–15 Lotus Exige S V6 / 2016–21 Exige Sport 350 (2GR-FE supercharged)",
+   "set": {
+    "bore": 94.0,
+    "stroke": 83.0
+   },
+   "fix": [
+    "bore and stroke 94.0 × 83.0 mm (3.701 × 3.268 in) added (Toyota-Club.net, Toyota GR series engines (FAQ, reproduces Toyota training data))"
+   ],
+   "src": [
+    "toyclub_gr"
+   ],
+   "bs": "toyclub_gr",
+   "stock": [
+    "exhaust manifold: 2GR-FKS: exhaust manifolds integrated into the cylinder heads"
+   ]
+  },
+  {
+   "name": "2012–21 Jeep Grand Cherokee SRT (6.4 Hemi)",
+   "set": {
+    "cr": 10.9
+   },
+   "fix": [
+    "compression 10.9:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications; Chrysler Group, 2013 SRT Challenger specifications)"
+   ],
+   "src": [
+    "stla20",
+    "stla13",
+    "holley392"
+   ],
+   "stock": [
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "exhaust pipe in: 2.75"
+   ]
+  },
+  {
+   "name": "2013–14 Ford Mustang GT (Coyote 5.0)",
+   "set": {
+    "cr": 11.0
+   },
+   "fix": [
+    "compression 11.0:1 added (Ford Performance, Coyote Technical Reference (Gen 1 / Gen 2 / Gen 3 comparison); Ford Racing, Instruction sheet M-6007-A50NA 5.0L 4V TiVCT crate (2011 Mustang based))"
+   ],
+   "src": [
+    "fordcoyref",
+    "fordA50NA"
+   ],
+   "stock": [
+    "intake throttle mm: 80",
+    "intake manifold: composite, no charge-motion valves (Gen 1)"
+   ]
+  },
+  {
+   "name": "2013–16 Toyota 86 / Subaru BRZ (FA20)",
+   "set": {
+    "cr": 12.5
+   },
+   "fix": [
+    "compression 12.5:1 added (Subaru (service manual overview, FT86CLUB copy), 2012 BRZ service manual overview)"
+   ],
+   "src": [
+    "sub_brz12sm"
+   ]
+  },
+  {
+   "name": "2013–16 Volkswagen Golf Mk7 GTI (2.0 TSI, 220 PS)",
+   "set": {},
+   "src": [
+    "audi_ssp920243"
+   ],
+   "stock": [
+    "exhaust manifold: cooled exhaust manifold integrated in the cylinder head, cylinder-sequence separation; mono-scroll turbo with twin-scroll inlet",
+    "exhaust cats: catalyst downstream of the turbo",
+    "intake flaps: drumble flaps (2.0)"
+   ]
+  },
+  {
+   "name": "2013–17 Ford Fiesta ST (1.6 EcoBoost)",
+   "set": {
+    "bore": 79.0,
+    "stroke": 81.4,
+    "cr": 10.1
+   },
+   "fix": [
+    "bore and stroke 79.0 × 81.4 mm (3.110 × 3.205 in) added (Ford Australia (hosted by australiancar.reviews), Fiesta ST WZ technical specifications (2013-09))",
+    "compression 10.1:1 added (Ford Australia (hosted by australiancar.reviews), Fiesta ST WZ technical specifications (2013-09))"
+   ],
+   "src": [
+    "ford_fiestast_au"
+   ],
+   "bs": "ford_fiestast_au",
+   "stock": [
+    "intake turbo: single fixed-geometry turbocharger; overboost up to 20 s"
+   ]
+  },
+  {
+   "name": "2013–20 Audi S3 8V (2.0 TFSI 300 PS)",
+   "set": {},
+   "src": [
+    "audi_ssp920243"
+   ],
+   "stock": [
+    "exhaust manifold: cooled exhaust manifold integrated in the cylinder head"
+   ]
+  },
+  {
+   "name": "2013–20 Volkswagen Golf Mk7 GTI Performance (2.0 TSI, 230 PS)",
+   "set": {},
+   "src": [
+    "audi_ssp920243"
+   ],
+   "stock": [
+    "exhaust manifold: cooled exhaust manifold integrated in the cylinder head, cylinder-sequence separation; mono-scroll turbo with twin-scroll inlet",
+    "exhaust cats: catalyst downstream of the turbo",
+    "intake flaps: drumble flaps (2.0)"
+   ]
+  },
+  {
+   "name": "2014+ Chevrolet Silverado / GMC Sierra 1500 (6.2 L86/L87)",
+   "set": {
+    "red": 6000
+   },
+   "fix": [
+    "rev limit 6,000 RPM added (Chevrolet (hosted by ForConstructionPros), 2014 Chevrolet Silverado 1500 specifications)"
+   ],
+   "src": [
+    "gm_silv14"
+   ],
+   "stock": [
+    "exhaust cats: close-coupled catalytic converter (count not given)"
+   ]
+  },
+  {
+   "name": "2014–15 Chevrolet Camaro Z/28 (LS7)",
+   "set": {
+    "cr": 11.0
+   },
+   "fix": [
+    "compression 11.0:1 added (GM (Corvette Action Center reproduction), 2006 Corvette Z06 LS7 engine; PSI Conversion, LS guide: LS7)"
+   ],
+   "src": [
+    "gm_ls7",
+    "psi_ls7",
+    "autospeed7"
+   ],
+   "stock": [
+    "exhaust manifold: hydroformed 4-into-1 tubular headers with 'quad flow' collector flanges",
+    "exhaust cats: close-coupled ('wide-mouth') catalysts at the header outlets",
+    "exhaust muffler: bi-modal mufflers, vacuum-actuated outlet valve, closed at low load",
+    "intake throttle mm: 90"
+   ]
+  },
+  {
+   "name": "2014–19 Chevrolet Corvette C7 Stingray / Grand Sport (LT1)",
+   "set": {
+    "red": 6600
+   },
+   "fix": [
+    "rev limit 6,600 RPM added (GM (preliminary specifications reproduced by Corvette Action Center), 2014 Corvette powertrain: preliminary specifications)"
+   ],
+   "src": [
+    "gm_lt1_14",
+    "mishi_camss"
+   ],
+   "stock": [
+    "exhaust pipe in: 2.75",
+    "exhaust cats: four: two per side; the first per side between two O2 sensors, the second unmonitored",
+    "exhaust crossover: single X-pipe, the only joint between banks",
+    "exhaust valve: NPP dual-mode: stepper-driven butterfly in the muffler, closed at low rpm; automatic cars add two upstream valves for AFM",
+    "intake throttle mm: 87",
+    "intake manifold: composite 'runners in a box'"
+   ]
+  },
+  {
+   "name": "2014–19 Chevrolet Silverado / GMC Sierra 1500 (5.3 L83)",
+   "set": {
+    "red": 5800,
+    "bore": 96.0,
+    "stroke": 92.0,
+    "cr": 11.0
+   },
+   "fix": [
+    "rev limit 5,800 RPM added (Chevrolet (hosted by ForConstructionPros), 2014 Chevrolet Silverado 1500 specifications)",
+    "bore and stroke 96.0 × 92.0 mm (3.780 × 3.622 in) added (Chevrolet (hosted by ForConstructionPros), 2014 Chevrolet Silverado 1500 specifications)",
+    "compression 11.0:1 added (Chevrolet (hosted by ForConstructionPros), 2014 Chevrolet Silverado 1500 specifications)"
+   ],
+   "src": [
+    "gm_silv14"
+   ],
+   "bs": "gm_silv14",
+   "stock": [
+    "exhaust cats: close-coupled catalytic converter (count not given)"
+   ]
+  },
+  {
+   "name": "2014–19 Volkswagen Golf Mk7 R (2.0 TSI, Europe 300 PS)",
+   "set": {},
+   "src": [
+    "audi_ssp920243"
+   ],
+   "stock": [
+    "exhaust manifold: cooled exhaust manifold integrated in the cylinder head"
+   ]
+  },
+  {
+   "name": "2014–20 Yamaha MT-09 / FZ-09 (847 cc CP3 inline-three)",
+   "set": {},
+   "idle": [
+    1200,
+    "yam_tracer_om15",
+    "high",
+    "1100-1300"
+   ]
+  },
+  {
+   "name": "2015–17 Ford F-150 (2.7 EcoBoost)",
+   "set": {
+    "cr": 10.0
+   },
+   "fix": [
+    "compression 10.0:1 added (Ford Motor Co., 2024 Ford F-150 technical specifications)"
+   ],
+   "src": [
+    "ford_f150_24"
+   ]
+  },
+  {
+   "name": "2015–17 Ford Mustang EcoBoost (2.3 L)",
+   "set": {},
+   "src": [
+    "ford16us",
+    "ford18eu",
+    "mishi_s550eb_dp",
+    "mishi_s550eb_cb"
+   ],
+   "stock": [
+    "exhaust manifold: three-port manifold integrated into the aluminium head (feeds a twin-scroll turbo)",
+    "exhaust dimensions: downpipe_id_in 2.75 at the turbo flange to the catalyst, 2.5 catalyst to flex joint, tapering to 2.25 at the rear slip joint, catback_in 2.25",
+    "exhaust cats: catalyst in the downpipe, second O2 sensor inside the catalyst assembly",
+    "exhaust muffler: single-in dual-out centre resonator just after the downpipe, then two single-in single-out rear mufflers"
+   ]
+  },
+  {
+   "name": "2015–17 Ford Mustang GT (Coyote 5.0)",
+   "set": {},
+   "src": [
+    "ford16us",
+    "fordcoyref",
+    "mishi_s550gt"
+   ],
+   "stock": [
+    "exhaust manifold: stainless steel tubular headers",
+    "intake throttle mm: 80",
+    "intake manifold: composite shell-welded with runner pack and charge motion control valves",
+    "exhaust pipe in: 2.25",
+    "exhaust cats: two; one integrated in the exhaust manifold",
+    "exhaust crossover: large centre resonator where the banks meet (no X or H pipe)",
+    "exhaust muffler: two rear mufflers, one tip each"
+   ]
+  },
+  {
+   "name": "2015–17 Ford Mustang V6 (3.7 Cyclone)",
+   "set": {},
+   "src": [
+    "ford16us"
+   ],
+   "stock": [
+    "exhaust manifold: cast iron"
+   ]
+  },
+  {
+   "name": "2015–17 Honda Civic Type R FK2 (K20C1)",
+   "set": {
+    "bore": 86.0,
+    "stroke": 85.9,
+    "cr": 9.8
+   },
+   "fix": [
+    "bore and stroke 86.0 × 85.9 mm (3.386 × 3.382 in) added (American Honda, Honda Civic Type R powertrain (2017 press kit); American Honda, 2023 Civic Type R press kit)",
+    "compression 9.8:1 added (American Honda, Honda Civic Type R powertrain (2017 press kit); American Honda, 2023 Civic Type R press kit)"
+   ],
+   "src": [
+    "hon_ctr17pt",
+    "hon_ctr23"
+   ],
+   "bs": "hon_ctr17pt",
+   "stock": [
+    "exhaust manifold: integrated in the liquid-cooled head",
+    "exhaust layout: three outlets centred at the rear, the larger centre outlet shapes the cabin note; FL5: straight-through, +13 % flow, active exhaust valve",
+    "intake turbo: mono-scroll, electric wastegate; boost 22.8 psi FK8 (23.2 elsewhere on the page), 25.2 psi FL5"
+   ]
+  },
+  {
+   "name": "2015–18 BMW M3 F80 / M4 F82 (S55)",
+   "set": {},
+   "src": [
+    "bmw_st1404"
+   ],
+   "stock": [
+    "exhaust cats: one close-coupled catalyst per bank plus one underbody catalyst per bank",
+    "exhaust valve: electric PWM flaps, bypass always flowed",
+    "exhaust muffler: twin-pipe centre silencer, rear silencer, four tailpipes",
+    "intake turbo: two mono-scroll turbos, cylinders 1-3 and 4-6, manifold cast with turbine housing, electric wastegates; indirect charge cooler"
+   ]
+  },
+  {
+   "name": "2015–19 Chevrolet Corvette Z06 (LT4)",
+   "set": {},
+   "src": [
+    "psi_lt4"
+   ],
+   "stock": [
+    "intake throttle mm: 87"
+   ]
+  },
+  {
+   "name": "2015–19 Dodge Charger / Challenger SRT Hellcat (6.2 SC Hemi)",
+   "set": {
+    "cr": 9.5
+   },
+   "fix": [
+    "compression 9.5:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications)"
+   ],
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust pipe in: 2.75",
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "intake airflow cfm: Hellcat 1048, Redeye 1130"
+   ]
+  },
+  {
+   "name": "2015–19 Lotus Evora 400 (2GR-FE supercharged)",
+   "set": {
+    "bore": 94.0,
+    "stroke": 83.0
+   },
+   "fix": [
+    "bore and stroke 94.0 × 83.0 mm (3.701 × 3.268 in) added (Toyota-Club.net, Toyota GR series engines (FAQ, reproduces Toyota training data))"
+   ],
+   "src": [
+    "lotus_e400",
+    "toyclub_gr"
+   ],
+   "stock": [
+    "exhaust valve: active exhaust valve control, oval finisher",
+    "intake supercharger: Edelbrock supercharger",
+    "exhaust manifold: 2GR-FKS: exhaust manifolds integrated into the cylinder heads"
+   ],
+   "bs": "toyclub_gr"
+  },
+  {
+   "name": "2015–19 Volkswagen Golf Mk7 R (2.0 TSI, US 292 hp)",
+   "set": {},
+   "src": [
+    "audi_ssp920243"
+   ],
+   "stock": [
+    "exhaust manifold: cooled exhaust manifold integrated in the cylinder head"
+   ]
+  },
+  {
+   "name": "2015–20 Yamaha Tracer 900 / FJ-09 (847 cc CP3 inline-three)",
+   "set": {},
+   "idle": [
+    1200,
+    "yam_tracer_om15",
+    "high",
+    "1100-1300"
+   ]
+  },
+  {
+   "name": "2015–21 Subaru WRX (FA20F)",
+   "set": {},
+   "src": [
+    "sub_wrx18",
+    "sub_wrx20tc",
+    "mishi_wrx15"
+   ],
+   "stock": [
+    "intake turbo: twin-scroll turbo with intercooler, 15.9 psi max boost",
+    "exhaust dimensions: wrx_in single 2 3/8 in (60.3 mm) to the axle, Y into two 1 7/8 in (47.6 mm), sti_in 2 1/2 in (63.5 mm) to the Y, two 2 in (50.8 mm) after",
+    "exhaust muffler: WRX: two single-in dual-out mufflers, four tips, no mid-pipe resonator; STI: two dual-in dual-out mufflers"
+   ]
+  },
+  {
+   "name": "2015–21 Subaru WRX STI (EJ257)",
+   "set": {},
+   "src": [
+    "sub_wrx20tc"
+   ],
+   "stock": [
+    "exhaust layout: quad stainless-steel outlets",
+    "intake turbo: 16.2 psi max boost (2020 STI)"
+   ]
+  },
+  {
+   "name": "2016 BMW M4 GTS (S55, water injection)",
+   "set": {},
+   "src": [
+    "bmw_st1404"
+   ],
+   "stock": [
+    "exhaust cats: one close-coupled catalyst per bank plus one underbody catalyst per bank",
+    "exhaust valve: electric PWM flaps, bypass always flowed",
+    "exhaust muffler: twin-pipe centre silencer, rear silencer, four tailpipes",
+    "intake turbo: two mono-scroll turbos, cylinders 1-3 and 4-6, manifold cast with turbine housing, electric wastegates; indirect charge cooler"
+   ]
+  },
+  {
+   "name": "2016+ Chevrolet Camaro SS (LT1)",
+   "set": {
+    "red": 6600
+   },
+   "fix": [
+    "rev limit 6,600 RPM added (GM (preliminary specifications reproduced by Corvette Action Center), 2014 Corvette powertrain: preliminary specifications)"
+   ],
+   "src": [
+    "gm_lt1_14",
+    "mishi_camss"
+   ],
+   "stock": [
+    "exhaust pipe in: 2.75",
+    "exhaust cats: four: two per side; the first per side between two O2 sensors, the second unmonitored",
+    "exhaust crossover: single X-pipe, the only joint between banks",
+    "exhaust valve: NPP dual-mode: stepper-driven butterfly in the muffler, closed at low rpm; automatic cars add two upstream valves for AFM",
+    "intake throttle mm: 87",
+    "intake manifold: composite 'runners in a box'"
+   ]
+  },
+  {
+   "name": "2016–18 BMW M2 F87 (N55B30T0)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (BMW of North America, ST916 N55 Engine (with N54 comparison tables))"
+   ],
+   "src": [
+    "bmw_st916"
+   ],
+   "stock": [
+    "exhaust manifold: air-gap insulated, six ports into two chambers: cylinders 1-3 to scroll 1, 4-6 to scroll 2; welded to the turbine housing",
+    "exhaust cats: count 1, bricks 1.2 L + 1.5 L, both 125 mm (4.92 in) dia, vol_L 2.7, position near engine, no underbody catalyst"
+   ]
+  },
+  {
+   "name": "2016–18 Ford Focus RS (2.3 EcoBoost)",
+   "set": {
+    "bore": 87.6,
+    "stroke": 94.0,
+    "cr": 9.4
+   },
+   "fix": [
+    "bore and stroke 87.6 × 94.0 mm (3.449 × 3.701 in) added (Ford of Europe, Ford Focus RS technical specifications (EU))",
+    "compression 9.4:1 added (Ford of Europe, Ford Focus RS technical specifications (EU))"
+   ],
+   "src": [
+    "ford_frs_eu"
+   ],
+   "bs": "ford_frs_eu",
+   "stock": [
+    "exhaust cats: three-way catalyst (Euro 6)",
+    "intake turbo: Honeywell twin-scroll fixed geometry"
+   ]
+  },
+  {
+   "name": "2016–19 BMW 340i / 440i F30/F32 (B58B30M0)",
+   "set": {},
+   "src": [
+    "bmw_st1853"
+   ],
+   "stock": [
+    "exhaust manifold: exhaust manifold integrated in the cylinder head"
+   ]
+  },
+  {
+   "name": "2016–19 Cadillac CTS-V (LT4)",
+   "set": {},
+   "src": [
+    "psi_lt4"
+   ],
+   "stock": [
+    "intake throttle mm: 87"
+   ]
+  },
+  {
+   "name": "2016–19 Porsche 911 Carrera (991.2, 3.0 twin-turbo)",
+   "set": {},
+   "src": [
+    "por_17car"
+   ],
+   "stock": [
+    "exhaust layout: Carrera: main muffler, two oval tailpipes; Carrera S: two exhaust flaps; Sport Exhaust: flaps open about 3,300 rpm, two central tailpipes"
+   ]
+  },
+  {
+   "name": "2016–19 Porsche 911 Carrera S (991.2, 3.0 twin-turbo)",
+   "set": {
+    "cr": 10.0
+   },
+   "fix": [
+    "compression 10.0:1 added (Porsche Cars North America, 911 Carrera T technical specifications (PCNA18_0997))"
+   ],
+   "src": [
+    "por_carT",
+    "por_17car"
+   ],
+   "stock": [
+    "exhaust layout: Carrera: main muffler, two oval tailpipes; Carrera S: two exhaust flaps; Sport Exhaust: flaps open about 3,300 rpm, two central tailpipes"
+   ]
+  },
+  {
+   "name": "2016–20 BMW M3 / M4 Competition Package (S55)",
+   "set": {},
+   "src": [
+    "bmw_st1404"
+   ],
+   "stock": [
+    "exhaust cats: one close-coupled catalyst per bank plus one underbody catalyst per bank",
+    "exhaust valve: electric PWM flaps, bypass always flowed",
+    "exhaust muffler: twin-pipe centre silencer, rear silencer, four tailpipes",
+    "intake turbo: two mono-scroll turbos, cylinders 1-3 and 4-6, manifold cast with turbine housing, electric wastegates; indirect charge cooler"
+   ]
+  },
+  {
+   "name": "2016–20 Triumph Bonneville T120 (270° parallel twin)",
+   "set": {},
+   "src": [
+    "tri_t120",
+    "tri_bobber"
+   ],
+   "stock": [
+    "exhaust layout: 2-into-2, twin silencers (Bobber: twin-skin brushed stainless)"
+   ]
+  },
+  {
+   "name": "2016–21 BMW M140i / M240i (B58B30M0, 340 PS)",
+   "set": {},
+   "src": [
+    "bmw_st1853"
+   ],
+   "stock": [
+    "exhaust manifold: exhaust manifold integrated in the cylinder head"
+   ]
+  },
+  {
+   "name": "2016–21 Lotus Evora Sport 410 / GT410 (2GR-FE supercharged)",
+   "set": {
+    "bore": 94.0,
+    "stroke": 83.0
+   },
+   "fix": [
+    "bore and stroke 94.0 × 83.0 mm (3.701 × 3.268 in) added (Toyota-Club.net, Toyota GR series engines (FAQ, reproduces Toyota training data))"
+   ],
+   "src": [
+    "toyclub_gr"
+   ],
+   "bs": "toyclub_gr",
+   "stock": [
+    "exhaust manifold: 2GR-FKS: exhaust manifolds integrated into the cylinder heads"
+   ]
+  },
+  {
+   "name": "2016–21 Lotus Exige Sport 380 / Cup 430 (2GR-FE supercharged, 430 hp)",
+   "set": {
+    "bore": 94.0,
+    "stroke": 83.0
+   },
+   "fix": [
+    "bore and stroke 94.0 × 83.0 mm (3.701 × 3.268 in) added (Toyota-Club.net, Toyota GR series engines (FAQ, reproduces Toyota training data))"
+   ],
+   "src": [
+    "toyclub_gr"
+   ],
+   "bs": "toyclub_gr",
+   "stock": [
+    "exhaust manifold: 2GR-FKS: exhaust manifolds integrated into the cylinder heads"
+   ]
+  },
+  {
+   "name": "2017+ Audi RS 3 / TT RS (2.5 TFSI 400 PS)",
+   "set": {},
+   "src": [
+    "audi_ssp920273",
+    "audi_rs3_21"
+   ],
+   "stock": [
+    "exhaust cats: close-coupled pre-catalyst (wideband O2 before, heated O2 after); RS 3 8Y adds two large gasoline particulate filters and fully variable flaps",
+    "intake turbo: single turbo, max boost 1.35 bar (19.6 psi); RS 3 8Y (2021): 1.5 bar"
+   ]
+  },
+  {
+   "name": "2017+ Harley-Davidson Milwaukee-Eight 107 (45° V-twin)",
+   "set": {},
+   "src": [
+    "mo_m8"
+   ],
+   "idle": [
+    850,
+    "mo_m8",
+    "high",
+    "850; 'down from 1,050' (Twin Cam); the bike class default is 1,200"
+   ],
+   "stock": [
+    "exhaust cats: catalyst relocated away from the rider (size not stated)",
+    "intake throttle mm: 55"
+   ]
+  },
+  {
+   "name": "2017+ Kawasaki Z900 (inline-four)",
+   "set": {},
+   "src": [
+    "kaw_z900_21"
+   ],
+   "stock": [
+    "intake throttle mm: 4 x 36 (Keihin)"
+   ]
+  },
+  {
+   "name": "2017+ Suzuki GSX-R1000R",
+   "set": {
+    "cr": 13.2
+   },
+   "fix": [
+    "compression 13.2:1 added (Suzuki Motor Corporation, 2022 GSX-R1000R (global site))"
+   ],
+   "src": [
+    "suz_1kr_22g"
+   ],
+   "stock": [
+    "exhaust valve: SET valve in the mid-pipe; SET-A butterflies in the balance tubes between outer and inner head pipes, opening at high rpm"
+   ]
+  },
+  {
+   "name": "2017+ Suzuki SV650 (90° V-twin, fuel injected)",
+   "set": {},
+   "src": [
+    "suz_sv650_24"
+   ],
+   "stock": [
+    "exhaust layout: 2-into-1 with catalyser",
+    "intake throttle mm: 39"
+   ]
+  },
+  {
+   "name": "2017+ Yamaha YZF-R6",
+   "set": {
+    "cr": 13.1
+   },
+   "fix": [
+    "compression 13.1:1 added (Yamaha Motor Europe (hosted by ZA Bikers), 2017 YZF-R6 technical specifications (EU))"
+   ],
+   "src": [
+    "yam_r6eu17"
+   ]
+  },
+  {
+   "name": "2017–19 Porsche 911 Carrera GTS (991.2, 3.0 twin-turbo)",
+   "set": {
+    "cr": 10.0
+   },
+   "fix": [
+    "compression 10.0:1 added (Porsche Cars North America, 911 Carrera T technical specifications (PCNA18_0997))"
+   ],
+   "src": [
+    "por_carT",
+    "por_17car"
+   ],
+   "stock": [
+    "exhaust layout: Carrera: main muffler, two oval tailpipes; Carrera S: two exhaust flaps; Sport Exhaust: flaps open about 3,300 rpm, two central tailpipes"
+   ]
+  },
+  {
+   "name": "2017–19 Porsche 911 GT3 (991.2, 4.0)",
+   "set": {
+    "cr": 13.3
+   },
+   "fix": [
+    "compression 13.3:1 added (Porsche Cars North America, 2019 911 GT3 RS technical specifications)"
+   ],
+   "src": [
+    "por_19gt3rs"
+   ],
+   "stock": [
+    "exhaust layout: two catalysts, two front mufflers, titanium rear silencer, two central titanium tailpipes",
+    "intake manifold: plastic resonance intake with two tuning flaps"
+   ]
+  },
+  {
+   "name": "2017–20 Honda Civic Si (1.5 turbo L15B7)",
+   "set": {},
+   "src": [
+    "hon_si17pt",
+    "hon_si17"
+   ],
+   "stock": [
+    "exhaust manifold: exhaust ports cast into the cylinder head; no separate manifold",
+    "exhaust layout: centre exhaust finisher",
+    "intake turbo: single-scroll MHI TD03, electronic (internal) wastegate, 20.3 psi maximum; front-mounted intercooler"
+   ]
+  },
+  {
+   "name": "2017–20 Triumph Bonneville Bobber (270° parallel twin)",
+   "set": {},
+   "src": [
+    "tri_t120",
+    "tri_bobber"
+   ],
+   "stock": [
+    "exhaust layout: 2-into-2, twin silencers (Bobber: twin-skin brushed stainless)"
+   ]
+  },
+  {
+   "name": "2017–21 Honda Civic Type R (K20C1)",
+   "set": {
+    "red": 7000,
+    "cr": 9.8
+   },
+   "fix": [
+    "rev limit 7,000 RPM added (American Honda, Honda Civic Type R powertrain (2017 press kit); American Honda, 2023 Civic Type R press kit)",
+    "compression 9.8:1 added (American Honda, Honda Civic Type R powertrain (2017 press kit); American Honda, 2023 Civic Type R press kit)"
+   ],
+   "src": [
+    "hon_ctr17pt",
+    "hon_ctr23"
+   ],
+   "stock": [
+    "exhaust manifold: integrated in the liquid-cooled head",
+    "exhaust layout: three outlets centred at the rear, the larger centre outlet shapes the cabin note; FL5: straight-through, +13 % flow, active exhaust valve",
+    "intake turbo: mono-scroll, electric wastegate; boost 22.8 psi FK8 (23.2 elsewhere on the page), 25.2 psi FL5"
+   ]
+  },
+  {
+   "name": "2017–22 Kawasaki Z650 (180° parallel twin)",
+   "set": {},
+   "src": [
+    "kaw_n650_21"
+   ],
+   "stock": [
+    "intake throttle mm: 2 x 36 (Keihin)"
+   ]
+  },
+  {
+   "name": "2017–24 Chevrolet Camaro ZL1 (LT4)",
+   "set": {},
+   "src": [
+    "psi_lt4"
+   ],
+   "stock": [
+    "intake throttle mm: 87"
+   ]
+  },
+  {
+   "name": "2017–24 Nissan GT-R R35 (VR38DETT)",
+   "set": {},
+   "src": [
+    "nis_gtr23"
+   ],
+   "stock": [
+    "exhaust layout: dual titanium system, four outlets (two per side), Exhaust Sound Control",
+    "exhaust cats: three-way catalysts with secondary air injection (NISMO)",
+    "intake turbo: twin IHI turbos (Premium); NISMO uses GT3-derived twin turbos"
+   ]
+  },
+  {
+   "name": "2018 Dodge Challenger SRT Demon (6.2 SC Hemi, 100 octane)",
+   "set": {
+    "cr": 9.5
+   },
+   "fix": [
+    "compression 9.5:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications)"
+   ],
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust pipe in: 2.75",
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "intake airflow cfm: Hellcat 1048, Redeye 1130"
+   ]
+  },
+  {
+   "name": "2018 Dodge Challenger SRT Demon (6.2 SC Hemi, 91 octane)",
+   "set": {
+    "cr": 9.5
+   },
+   "fix": [
+    "compression 9.5:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications)"
+   ],
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust pipe in: 2.75",
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "intake airflow cfm: Hellcat 1048, Redeye 1130"
+   ]
+  },
+  {
+   "name": "2018 Ducati Panigale V4 (1103)",
+   "set": {
+    "cr": 14.0
+   },
+   "fix": [
+    "compression 14.0:1 added (Ducati Motor Holding, Desmosedici Stradale (engine page))"
+   ],
+   "src": [
+    "duc_ds"
+   ],
+   "stock": [
+    "exhaust layout: 4-2-1-2, two catalysts, four lambda probes (Panigale V4)",
+    "intake throttles: elliptical ride-by-wire throttle bodies, two injectors per cylinder, variable-length intake"
+   ]
+  },
+  {
+   "name": "2018+ Kawasaki Ninja 400 / Z400 (180° parallel twin)",
+   "set": {},
+   "src": [
+    "kaw_n400_22"
+   ],
+   "stock": [
+    "intake throttle mm: 2 x 32"
+   ]
+  },
+  {
+   "name": "2018+ Royal Enfield Interceptor 650 / Continental GT 650 (270° parallel twin)",
+   "set": {
+    "cr": 9.5
+   },
+   "fix": [
+    "compression 9.5:1 added (Royal Enfield, Interceptor 650 technical specifications (English))"
+   ],
+   "src": [
+    "re_int650"
+   ],
+   "idle": [
+    1200,
+    "re_int650",
+    "high",
+    "1200 +/- 100"
+   ]
+  },
+  {
+   "name": "2018–19 Porsche 911 Carrera T (991.2, 3.0 twin-turbo)",
+   "set": {},
+   "src": [
+    "por_17car"
+   ],
+   "stock": [
+    "exhaust layout: Carrera: main muffler, two oval tailpipes; Carrera S: two exhaust flaps; Sport Exhaust: flaps open about 3,300 rpm, two central tailpipes"
+   ]
+  },
+  {
+   "name": "2018–19 Porsche 911 GT3 RS (991.2, 4.0)",
+   "set": {},
+   "src": [
+    "por_19gt3rs"
+   ],
+   "stock": [
+    "exhaust layout: two catalysts, two front mufflers, titanium rear silencer, two central titanium tailpipes",
+    "intake manifold: plastic resonance intake with two tuning flaps"
+   ]
+  },
+  {
+   "name": "2018–20 Ford Mustang GT (Coyote 5.0)",
+   "set": {
+    "cr": 12.0
+   },
+   "fix": [
+    "compression 12.0:1 added (Ford of Europe, 2018 Ford Mustang technical specifications (EU); WardsAuto, '18 Ford Mustang (test drive, spec box))"
+   ],
+   "src": [
+    "ford18eu",
+    "wards18",
+    "fordA50NAB",
+    "fordcoyref",
+    "jegsM50C"
+   ],
+   "stock": [
+    "exhaust manifold: stainless steel tubular manifold",
+    "exhaust valve: optional active-valve performance exhaust; quad tips standard",
+    "intake throttle mm: 80",
+    "intake manifold: composite shell-welded with runner pack and charge motion control valves"
+   ]
+  },
+  {
+   "name": "2018–20 KTM 790 Duke (75° offset-crank parallel twin)",
+   "set": {
+    "cr": 12.7
+   },
+   "fix": [
+    "compression 12.7:1 added (Cycle News, 2019 KTM 790 Duke full test; KTM AG press, 790 Adventure / R / R Rally technical data)"
+   ],
+   "src": [
+    "cn_790",
+    "ktm_790adv"
+   ],
+   "stock": [
+    "exhaust layout: stainless primary and secondary silencer",
+    "intake throttle mm: 42"
+   ]
+  },
+  {
+   "name": "2018–21 Jeep Grand Cherokee Trackhawk (6.2 SC Hemi)",
+   "set": {
+    "cr": 9.5
+   },
+   "fix": [
+    "compression 9.5:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications)"
+   ],
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust pipe in: 2.75",
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "intake airflow cfm: Hellcat 1048, Redeye 1130"
+   ]
+  },
+  {
+   "name": "2018–22 Kawasaki Ninja 650 (180° parallel twin)",
+   "set": {},
+   "src": [
+    "kaw_n650_21"
+   ],
+   "stock": [
+    "intake throttle mm: 2 x 36 (Keihin)"
+   ]
+  },
+  {
+   "name": "2018–23 Ford Mustang EcoBoost (2.3 L)",
+   "set": {},
+   "src": [
+    "ford16us",
+    "ford18eu",
+    "mishi_s550eb_dp",
+    "mishi_s550eb_cb"
+   ],
+   "stock": [
+    "exhaust manifold: three-port manifold integrated into the aluminium head (feeds a twin-scroll turbo)",
+    "exhaust dimensions: downpipe_id_in 2.75 at the turbo flange to the catalyst, 2.5 catalyst to flex joint, tapering to 2.25 at the rear slip joint, catback_in 2.25",
+    "exhaust cats: catalyst in the downpipe, second O2 sensor inside the catalyst assembly",
+    "exhaust muffler: single-in dual-out centre resonator just after the downpipe, then two single-in single-out rear mufflers"
+   ]
+  },
+  {
+   "name": "2018–23 Kia Stinger 2.0T",
+   "set": {},
+   "src": [
+    "wards_vn19",
+    "kia_stinger20"
+   ],
+   "stock": [
+    "exhaust valve: Veloster N: active exhaust valve, opened in Sport; cowl-mounted sound generator",
+    "intake turbo: twin-scroll (Stinger); Veloster N: twin-scroll turbo integrated with the exhaust manifold, electronic wastegate, flap-type charge-motion valves"
+   ]
+  },
+  {
+   "name": "2018–24 Dodge Durango SRT 392 (6.4 Hemi)",
+   "set": {
+    "cr": 10.9
+   },
+   "fix": [
+    "compression 10.9:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications; Chrysler Group, 2013 SRT Challenger specifications)"
+   ],
+   "src": [
+    "stla20",
+    "stla13",
+    "holley392"
+   ],
+   "stock": [
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "exhaust pipe in: 2.75"
+   ]
+  },
+  {
+   "name": "2018–24 Ducati Panigale V4 / V4 S (1,103 cc)",
+   "set": {},
+   "src": [
+    "duc_ds"
+   ],
+   "stock": [
+    "exhaust layout: 4-2-1-2, two catalysts, four lambda probes (Panigale V4)",
+    "intake throttles: elliptical ride-by-wire throttle bodies, two injectors per cylinder, variable-length intake"
+   ]
+  },
+  {
+   "name": "2019 Porsche 911 Speedster (991.2, 4.0)",
+   "set": {
+    "cr": 13.3
+   },
+   "fix": [
+    "compression 13.3:1 added (Porsche Cars North America, 2019 911 GT3 RS technical specifications)"
+   ],
+   "src": [
+    "por_19gt3rs"
+   ],
+   "stock": [
+    "exhaust layout: two catalysts, two front mufflers, titanium rear silencer, two central titanium tailpipes",
+    "intake manifold: plastic resonance intake with two tuning flaps"
+   ]
+  },
+  {
+   "name": "2019+ BMW M340i G20 (B58B30O1)",
+   "set": {},
+   "src": [
+    "bmw_st1853"
+   ],
+   "stock": [
+    "exhaust manifold: exhaust manifold integrated in the cylinder head"
+   ]
+  },
+  {
+   "name": "2019+ BMW R1250GS (ShiftCam boxer twin)",
+   "set": {},
+   "src": [
+    "bmw_r1250r"
+   ],
+   "stock": [
+    "exhaust cats: closed-loop three-way catalyst"
+   ]
+  },
+  {
+   "name": "2019+ Mazda MX-5 Miata ND2 (2.0 Skyactiv-G)",
+   "set": {
+    "cr": 13.0
+   },
+   "fix": [
+    "compression 13.0:1 added (Mazda North American Operations, 2019 Mazda MX-5 Miata features and specifications)"
+   ],
+   "src": [
+    "mazda_mx5_19",
+    "mazda_nd2_19"
+   ],
+   "stock": [
+    "exhaust manifold: exhaust manifold inner diameter increased for 2019 (value not given); pumping loss -30 %"
+   ]
+  },
+  {
+   "name": "2019–20 Ford Mustang Bullitt (Coyote 5.0)",
+   "set": {
+    "cr": 12.0
+   },
+   "fix": [
+    "compression 12.0:1 added (Ford of Europe, 2018 Ford Mustang technical specifications (EU); WardsAuto, '18 Ford Mustang (test drive, spec box))"
+   ],
+   "src": [
+    "ford18eu",
+    "wards18",
+    "fordA50NAB",
+    "fordcoyref",
+    "jegsM50C"
+   ],
+   "stock": [
+    "exhaust manifold: stainless steel tubular manifold",
+    "exhaust valve: optional active-valve performance exhaust; quad tips standard",
+    "intake throttle mm: 80",
+    "intake manifold: composite shell-welded with runner pack and charge motion control valves"
+   ]
+  },
+  {
+   "name": "2019–21 BMW M2 Competition (S55)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (BMW of North America, ST1404 S55 Engine)"
+   ],
+   "src": [
+    "bmw_st1404",
+    "bmw_m2c_ca"
+   ],
+   "stock": [
+    "exhaust cats: one close-coupled catalyst per bank plus one underbody catalyst per bank",
+    "exhaust valve: electric PWM flaps, bypass always flowed",
+    "exhaust muffler: twin-pipe centre silencer, rear silencer, four tailpipes",
+    "intake turbo: two mono-scroll turbos, cylinders 1-3 and 4-6, manifold cast with turbine housing, electric wastegates; indirect charge cooler",
+    "exhaust valve: dual-branch system with a new muffler, two electrically controlled flaps, four tailpipes"
+   ]
+  },
+  {
+   "name": "2019–23 Dodge Charger / Challenger SRT Hellcat Redeye (6.2 SC Hemi)",
+   "set": {},
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust pipe in: 2.75",
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "intake airflow cfm: Hellcat 1048, Redeye 1130"
+   ]
+  },
+  {
+   "name": "2019–24 Ford Edge ST (2.7 EcoBoost)",
+   "set": {
+    "cr": 10.0
+   },
+   "fix": [
+    "compression 10.0:1 added (Ford Motor Co., 2024 Ford F-150 technical specifications)"
+   ],
+   "src": [
+    "ford_f150_24"
+   ]
+  },
+  {
+   "name": "2020 Dodge Challenger R/T automatic (5.7 Hemi)",
+   "set": {},
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust cats: dual close-coupled three-way catalysts, four heated O2 sensors",
+    "exhaust pipe in: 2.75"
+   ]
+  },
+  {
+   "name": "2020 Dodge Challenger R/T manual (5.7 Hemi)",
+   "set": {},
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust cats: dual close-coupled three-way catalysts, four heated O2 sensors",
+    "exhaust pipe in: 2.75"
+   ]
+  },
+  {
+   "name": "2020 Dodge Challenger or Charger SRT Hellcat",
+   "set": {},
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust pipe in: 2.75",
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "intake airflow cfm: Hellcat 1048, Redeye 1130"
+   ]
+  },
+  {
+   "name": "2020 Dodge Challenger or Charger Scat Pack 392",
+   "set": {},
+   "src": [
+    "stla20",
+    "stla13"
+   ],
+   "stock": [
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "exhaust pipe in: 2.75"
+   ]
+  },
+  {
+   "name": "2020 Toyota GR Supra 3.0 (B58, launch rating)",
+   "set": {},
+   "src": [
+    "bmw_st1853"
+   ],
+   "stock": [
+    "exhaust manifold: exhaust manifold integrated in the cylinder head"
+   ]
+  },
+  {
+   "name": "2020+ Chevrolet Corvette C8 Stingray (LT2)",
+   "set": {
+    "cr": 11.5
+   },
+   "fix": [
+    "compression 11.5:1 added (GM (press release reproduced by Corvette Action Center), 2020 Corvette preliminary specifications; EngineLabs, The new 2020 Corvette LT2 engine)"
+   ],
+   "src": [
+    "gm_c8pre",
+    "el_lt2",
+    "sae_lt2",
+    "hag_lt2"
+   ],
+   "stock": [
+    "exhaust manifold: stainless 4-into-1 tubular headers, equal-length runners, tapered collectors",
+    "exhaust cats: per_bank 1, dia_mm 132.1, len_mm 140.0, vol_L 1.9, position close-coupled",
+    "intake throttle mm: 87",
+    "intake runner mm: 210",
+    "intake plenum L: 16.0"
+   ]
+  },
+  {
+   "name": "2020+ Chevrolet Corvette C8 Stingray, standard exhaust (LT2)",
+   "set": {},
+   "src": [
+    "sae_lt2",
+    "hag_lt2",
+    "gm_c8pre"
+   ],
+   "stock": [
+    "exhaust manifold: stainless 4-into-1 tubular headers, equal-length runners, tapered collectors",
+    "exhaust cats: per_bank 1, dia_mm 132.1, len_mm 140.0, vol_L 1.9, position close-coupled",
+    "intake throttle mm: 87",
+    "intake runner mm: 210",
+    "intake plenum L: 16.0"
+   ]
+  },
+  {
+   "name": "2020–21 Lotus Evora GT (2GR-FE supercharged)",
+   "set": {
+    "bore": 94.0,
+    "stroke": 83.0
+   },
+   "fix": [
+    "bore and stroke 94.0 × 83.0 mm (3.701 × 3.268 in) added (Toyota-Club.net, Toyota GR series engines (FAQ, reproduces Toyota training data))"
+   ],
+   "src": [
+    "toyclub_gr"
+   ],
+   "bs": "toyclub_gr",
+   "stock": [
+    "exhaust manifold: 2GR-FKS: exhaust manifolds integrated into the cylinder heads"
+   ]
+  },
+  {
+   "name": "2020–23 Ducati Streetfighter V4 (1,103 cc)",
+   "set": {},
+   "src": [
+    "duc_ds"
+   ],
+   "stock": [
+    "exhaust layout: 4-2-1-2, two catalysts, four lambda probes (Panigale V4)",
+    "intake throttles: elliptical ride-by-wire throttle bodies, two injectors per cylinder, variable-length intake"
+   ]
+  },
+  {
+   "name": "2020–26 Chevrolet Silverado HD / GMC Sierra HD (6.6 L8T)",
+   "set": {
+    "red": 5600
+   },
+   "fix": [
+    "rev limit 5,600 RPM added (GM Powered Solutions, 6.6L V-8 L8T)"
+   ],
+   "src": [
+    "gm_l8t"
+   ],
+   "stock": [
+    "exhaust manifold: stainless steel"
+   ]
+  },
+  {
+   "name": "2021 Ford Mustang Mach 1 (Coyote 5.0)",
+   "set": {
+    "cr": 12.0
+   },
+   "fix": [
+    "compression 12.0:1 added (Ford of Europe, 2018 Ford Mustang technical specifications (EU); WardsAuto, '18 Ford Mustang (test drive, spec box))"
+   ],
+   "src": [
+    "ford18eu",
+    "wards18",
+    "fordA50NAB",
+    "fordcoyref",
+    "jegsM50C"
+   ],
+   "stock": [
+    "exhaust manifold: stainless steel tubular manifold",
+    "exhaust valve: optional active-valve performance exhaust; quad tips standard",
+    "intake throttle mm: 80",
+    "intake manifold: composite shell-welded with runner pack and charge motion control valves"
+   ]
+  },
+  {
+   "name": "2021+ BMW M3 / M4 Competition (S58, 510 PS)",
+   "set": {},
+   "src": [
+    "bmw_st1926",
+    "bmw_st2108",
+    "bmw_m3_21pr"
+   ],
+   "stock": [
+    "exhaust cats: one close-coupled ceramic catalyst per bank",
+    "exhaust valve: electric flaps in the outer tailpipes; M Sport exhaust allows intermediate positions",
+    "intake turbo: two mono-scroll turbos, cylinders 1-3 and 4-6, each manifold cast with its turbine housing; separate clean-air ducts per bank",
+    "exhaust cats: per bank: one near-engine catalyst (two ceramic monoliths) plus one underbody catalyst (metal monolith); GPF not fitted on US cars",
+    "exhaust muffler: centre silencer; rear silencer with bypass pipe and absorption section; four round tailpipes, 100 mm (3.94 in) trims",
+    "exhaust valve: electric flaps in the outer tailpipes, PWM 10 % = open, 90 % = closed, intermediate positions possible"
+   ]
+  },
+  {
+   "name": "2021+ BMW M3 G80 / M4 G82 (S58)",
+   "set": {},
+   "src": [
+    "bmw_st1926",
+    "bmw_st2108",
+    "bmw_m3_21pr"
+   ],
+   "stock": [
+    "exhaust cats: one close-coupled ceramic catalyst per bank",
+    "exhaust valve: electric flaps in the outer tailpipes; M Sport exhaust allows intermediate positions",
+    "intake turbo: two mono-scroll turbos, cylinders 1-3 and 4-6, each manifold cast with its turbine housing; separate clean-air ducts per bank",
+    "exhaust cats: per bank: one near-engine catalyst (two ceramic monoliths) plus one underbody catalyst (metal monolith); GPF not fitted on US cars",
+    "exhaust muffler: centre silencer; rear silencer with bypass pipe and absorption section; four round tailpipes, 100 mm (3.94 in) trims",
+    "exhaust valve: electric flaps in the outer tailpipes, PWM 10 % = open, 90 % = closed, intermediate positions possible"
+   ]
+  },
+  {
+   "name": "2021+ Ford F-150 (Coyote 5.0)",
+   "set": {
+    "cr": 12.0
+   },
+   "fix": [
+    "compression 12.0:1 added (Ford Motor Co., 2024 Ford F-150 technical specifications)"
+   ],
+   "src": [
+    "ford_f150_24"
+   ]
+  },
+  {
+   "name": "2021+ Ford F-150 Raptor (3.5 EcoBoost HO)",
+   "set": {
+    "cr": 10.5
+   },
+   "fix": [
+    "compression 10.5:1 added (Ford Motor Co., 2021 Ford F-150 Raptor technical specifications)"
+   ],
+   "src": [
+    "ford_raptor21"
+   ]
+  },
+  {
+   "name": "2021+ Harley-Davidson Pan America 1250 (60° V-twin, Revolution Max)",
+   "set": {},
+   "src": [
+    "mc_revmax"
+   ],
+   "stock": [
+    "intake throttles: dual downdraft throttle bodies between the cylinders, 11 L airbox"
+   ]
+  },
+  {
+   "name": "2021+ Suzuki Hayabusa (inline-four, 1,340 cc)",
+   "set": {},
+   "src": [
+    "suz_busa_25"
+   ],
+   "stock": [
+    "intake throttle mm: 4 x 43, ride-by-wire"
+   ]
+  },
+  {
+   "name": "2021+ Toyota GR Supra 3.0 (B58)",
+   "set": {},
+   "src": [
+    "bmw_st1853"
+   ],
+   "stock": [
+    "exhaust manifold: exhaust manifold integrated in the cylinder head"
+   ]
+  },
+  {
+   "name": "2021+ Yamaha MT-09 / XSR900 (890 cc CP3 inline-three)",
+   "set": {},
+   "src": [
+    "yam_mt09_24"
+   ],
+   "stock": [
+    "intake throttle: YCC-T ride-by-wire (bore not stated)"
+   ]
+  },
+  {
+   "name": "2021–24 Aprilia RS 660 / Tuono 660 (270° parallel twin)",
+   "set": {},
+   "src": [
+    "repo_rs660"
+   ],
+   "stock": [
+    "exhaust layout: two separate stainless header pipes (one lambda probe each), stepped after the U-bend, merging in a short Y at the inlet of one underbelly box holding a single-bed three-way catalyst and the silencer; no exhaust valve; PAIR air injection; 2025+ adds a post-cat lambda probe",
+    "intake throttle mm: 2020-24 48, 2025+ 52"
+   ]
+  },
+  {
+   "name": "2021–24 Dodge Durango SRT Hellcat (6.2 SC Hemi)",
+   "set": {
+    "cr": 9.5
+   },
+   "fix": [
+    "compression 9.5:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications)"
+   ],
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust pipe in: 2.75",
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "intake airflow cfm: Hellcat 1048, Redeye 1130"
+   ]
+  },
+  {
+   "name": "2021–24 Ram 1500 TRX (6.2 SC Hemi)",
+   "set": {
+    "cr": 9.5
+   },
+   "fix": [
+    "compression 9.5:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications)"
+   ],
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust pipe in: 2.75",
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "intake airflow cfm: Hellcat 1048, Redeye 1130"
+   ]
+  },
+  {
+   "name": "2022 Suzuki GSX-R750 (Cycle World dyno)",
+   "set": {},
+   "src": [
+    "suz_750_24g"
+   ],
+   "stock": [
+    "exhaust layout: 4-into-1 stainless, titanium muffler, SET valve",
+    "intake throttle: SDTV, eight injectors"
+   ]
+  },
+  {
+   "name": "2022 Triumph Bonneville Bobber (270° parallel twin)",
+   "set": {},
+   "src": [
+    "tri_t120",
+    "tri_bobber"
+   ],
+   "stock": [
+    "exhaust layout: 2-into-2, twin silencers (Bobber: twin-skin brushed stainless)"
+   ]
+  },
+  {
+   "name": "2022 Triumph Bonneville T120 (270° parallel twin)",
+   "set": {},
+   "src": [
+    "tri_t120",
+    "tri_bobber"
+   ],
+   "stock": [
+    "exhaust layout: 2-into-2, twin silencers (Bobber: twin-skin brushed stainless)"
+   ]
+  },
+  {
+   "name": "2022+ Porsche 911 GT3 (992, 4.0)",
+   "set": {},
+   "src": [
+    "por_992gt3"
+   ],
+   "stock": [
+    "exhaust layout: stainless sport exhaust, two gasoline particulate filters, stereo lambda control for both catalysts, electric flaps",
+    "intake throttles: individual throttle body per cylinder close to the intake valves; central throttle kept as a backup, open in normal running; variable resonance intake"
+   ]
+  },
+  {
+   "name": "2022+ Subaru WRX (FA24F)",
+   "set": {},
+   "src": [
+    "sub_wrx22"
+   ],
+   "stock": [
+    "intake turbo: twin-scroll turbo with intercooler, 12.0 psi max boost"
+   ]
+  },
+  {
+   "name": "2022+ Toyota GR86 / Subaru BRZ (FA24D)",
+   "set": {
+    "cr": 12.5
+   },
+   "fix": [
+    "compression 12.5:1 added (Subaru of America, 2025 BRZ specifications)"
+   ],
+   "src": [
+    "sub_brz25"
+   ]
+  },
+  {
+   "name": "2022+ Yamaha XSR900 (890 cc CP3 inline-three)",
+   "set": {},
+   "src": [
+    "yam_mt09_24"
+   ],
+   "stock": [
+    "intake throttle: YCC-T ride-by-wire (bore not stated)"
+   ]
+  },
+  {
+   "name": "2022–23 Ford Mustang GT (Coyote 5.0)",
+   "set": {},
+   "src": [
+    "ford18eu",
+    "fordcoyref",
+    "jegsM50C"
+   ],
+   "stock": [
+    "exhaust manifold: stainless steel tubular manifold",
+    "exhaust valve: optional active-valve performance exhaust; quad tips standard",
+    "intake throttle mm: 80",
+    "intake manifold: composite shell-welded with runner pack and charge motion control valves"
+   ]
+  },
+  {
+   "name": "2023 Chrysler 300C (6.4 Hemi)",
+   "set": {
+    "cr": 10.9
+   },
+   "fix": [
+    "compression 10.9:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications; Chrysler Group, 2013 SRT Challenger specifications)"
+   ],
+   "src": [
+    "stla20",
+    "stla13",
+    "holley392"
+   ],
+   "stock": [
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "exhaust pipe in: 2.75"
+   ]
+  },
+  {
+   "name": "2023 Suzuki GSX-R600 (Cycle World dyno)",
+   "set": {},
+   "src": [
+    "suz_600_23"
+   ],
+   "stock": [
+    "exhaust layout: 4-into-1 stainless, titanium muffler, SET valve",
+    "intake throttle: SDTV dual throttle valves, eight injectors"
+   ]
+  },
+  {
+   "name": "2023+ Honda Civic Type R FL5 (K20C1)",
+   "set": {},
+   "src": [
+    "hon_ctr17pt",
+    "hon_ctr23"
+   ],
+   "stock": [
+    "exhaust manifold: integrated in the liquid-cooled head",
+    "exhaust layout: three outlets centred at the rear, the larger centre outlet shapes the cabin note; FL5: straight-through, +13 % flow, active exhaust valve",
+    "intake turbo: mono-scroll, electric wastegate; boost 22.8 psi FK8 (23.2 elsewhere on the page), 25.2 psi FL5"
+   ]
+  },
+  {
+   "name": "2023–24 BMW M2 G87 (S58)",
+   "set": {},
+   "src": [
+    "bmw_st1926",
+    "bmw_st2108",
+    "bmw_m3_21pr"
+   ],
+   "stock": [
+    "exhaust cats: one close-coupled ceramic catalyst per bank",
+    "exhaust valve: electric flaps in the outer tailpipes; M Sport exhaust allows intermediate positions",
+    "intake turbo: two mono-scroll turbos, cylinders 1-3 and 4-6, each manifold cast with its turbine housing; separate clean-air ducts per bank",
+    "exhaust cats: per bank: one near-engine catalyst (two ceramic monoliths) plus one underbody catalyst (metal monolith); GPF not fitted on US cars",
+    "exhaust muffler: centre silencer; rear silencer with bypass pipe and absorption section; four round tailpipes, 100 mm (3.94 in) trims",
+    "exhaust valve: electric flaps in the outer tailpipes, PWM 10 % = open, 90 % = closed, intermediate positions possible"
+   ]
+  },
+  {
+   "name": "2024+ Ford Mustang Dark Horse (Coyote 5.0)",
+   "set": {},
+   "src": [
+    "ford26us",
+    "fp_gen4",
+    "sae_s650"
+   ],
+   "stock": [
+    "exhaust manifold: stainless steel tubular headers",
+    "exhaust valve: Active Valve Performance Exhaust option 19X raises the rating",
+    "intake throttle mm: 2 x 80",
+    "exhaust flange: left-hand head exhaust flange changed to the 5.2 pattern; right-hand as Gen 3",
+    "exhaust valve: active valve exhaust raises the GT to 486 hp at 7,250 and 418 lb-ft",
+    "intake throttle mm: Gen 4 (M50D) 2 x 80, Gen 4X (M50H) 1 x 80",
+    "intake manifold: dual throttle-body manifold on all 2024 Mustang Coyotes"
+   ]
+  },
+  {
+   "name": "2024+ Ford Mustang EcoBoost (2.3 L)",
+   "set": {},
+   "src": [
+    "ford26us"
+   ],
+   "stock": [
+    "exhaust manifold: 3-port, integrated in the head",
+    "intake turbo: single twin-scroll turbocharger"
+   ]
+  },
+  {
+   "name": "2024+ Ford Mustang GT (Coyote 5.0)",
+   "set": {},
+   "src": [
+    "ford26us",
+    "fp_gen4",
+    "sae_s650"
+   ],
+   "stock": [
+    "exhaust manifold: stainless steel tubular headers",
+    "exhaust valve: Active Valve Performance Exhaust option 19X raises the rating",
+    "intake throttle mm: 2 x 80",
+    "exhaust flange: left-hand head exhaust flange changed to the 5.2 pattern; right-hand as Gen 3",
+    "exhaust valve: active valve exhaust raises the GT to 486 hp at 7,250 and 418 lb-ft",
+    "intake throttle mm: Gen 4 (M50D) 2 x 80, Gen 4X (M50H) 1 x 80",
+    "intake manifold: dual throttle-body manifold on all 2024 Mustang Coyotes"
+   ]
+  },
+  {
+   "name": "2024+ Ford Mustang GT with active exhaust (Coyote 5.0)",
+   "set": {},
+   "src": [
+    "ford26us",
+    "fp_gen4",
+    "sae_s650"
+   ],
+   "stock": [
+    "exhaust manifold: stainless steel tubular headers",
+    "exhaust valve: Active Valve Performance Exhaust option 19X raises the rating",
+    "intake throttle mm: 2 x 80",
+    "exhaust flange: left-hand head exhaust flange changed to the 5.2 pattern; right-hand as Gen 3",
+    "exhaust valve: active valve exhaust raises the GT to 486 hp at 7,250 and 418 lb-ft",
+    "intake throttle mm: Gen 4 (M50D) 2 x 80, Gen 4X (M50H) 1 x 80",
+    "intake manifold: dual throttle-body manifold on all 2024 Mustang Coyotes"
+   ]
+  },
+  {
+   "name": "2025+ Aprilia RS 660 (US 2026, Euro 5+, 270° parallel twin)",
+   "set": {},
+   "src": [
+    "repo_rs660"
+   ],
+   "stock": [
+    "exhaust layout: two separate stainless header pipes (one lambda probe each), stepped after the U-bend, merging in a short Y at the inlet of one underbelly box holding a single-bed three-way catalyst and the silencer; no exhaust valve; PAIR air injection; 2025+ adds a post-cat lambda probe",
+    "intake throttle mm: 2020-24 48, 2025+ 52"
+   ]
+  },
+  {
+   "name": "2GR-FE 3.5 V6 (Camry, Lotus Evora/Exige)",
+   "set": {},
+   "src": [
+    "toyclub_gr"
+   ],
+   "stock": [
+    "exhaust manifold: 2GR-FKS: exhaust manifolds integrated into the cylinder heads"
+   ]
+  },
+  {
+   "name": "2JZ-GE 3.0 I6 (Supra NA, GS 300, IS 300)",
+   "set": {
+    "cr": 10.0
+   },
+   "fix": [
+    "compression 10.0:1 added (Toyota Motor Corp. (hosted copy), 1997 Supra New Car Features, appendix specification tables)"
+   ],
+   "src": [
+    "toy_ncf97"
+   ]
+  },
+  {
+   "name": "2JZ-GTE 3.0 twin-turbo I6 (Supra Turbo, US)",
+   "set": {},
+   "src": [
+    "toy_ml_gte"
+   ],
+   "stock": [
+    "intake turbo: Two-Way Twin Turbo system (two turbos), charge-air cooler, direct ignition"
+   ]
+  },
+  {
+   "name": "3.6 Pentastar V6 (Challenger, Charger, Wrangler, Ram)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications)"
+   ],
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust cats: dual three-way catalysts"
+   ]
+  },
+  {
+   "name": "3.7 Cyclone (Duratec 37) V6 (Mustang, F-150)",
+   "set": {
+    "cr": 10.5
+   },
+   "fix": [
+    "compression 10.5:1 added (Ford Motor Co., 2016 Ford Mustang tech specs)"
+   ],
+   "src": [
+    "ford16us"
+   ],
+   "stock": [
+    "exhaust manifold: cast iron"
+   ]
+  },
+  {
+   "name": "5.0 HO 302 V8 (1985 Mustang GT, carbureted roller-cam)",
+   "set": {
+    "cr": 9.0
+   },
+   "fix": [
+    "compression 9.0:1 added (Ford Racing, M-6007-F50 5.0L H.O. engine instructions, page 2 (manual site copy); Ford Racing, Instruction sheet M-6007-B50/B51/XE3/XB3 5.0L H.O. long block)"
+   ],
+   "src": [
+    "fordF50",
+    "fordB50"
+   ]
+  },
+  {
+   "name": "5.7 Hemi V8 (Charger R/T, Challenger R/T)",
+   "set": {
+    "cr": 10.5
+   },
+   "fix": [
+    "compression 10.5:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications)"
+   ],
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust cats: dual close-coupled three-way catalysts, four heated O2 sensors",
+    "exhaust pipe in: 2.75"
+   ]
+  },
+  {
+   "name": "6.2 Demon supercharged V8 (Challenger SRT Demon)",
+   "set": {
+    "cr": 9.5
+   },
+   "fix": [
+    "compression 9.5:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications)"
+   ],
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust pipe in: 2.75",
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "intake airflow cfm: Hellcat 1048, Redeye 1130"
+   ]
+  },
+  {
+   "name": "6.2 Hellcat Redeye supercharged V8 (Redeye, Super Stock, Hellcrate Redeye)",
+   "set": {
+    "cr": 9.5
+   },
+   "fix": [
+    "compression 9.5:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications)"
+   ],
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust pipe in: 2.75",
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "intake airflow cfm: Hellcat 1048, Redeye 1130"
+   ]
+  },
+  {
+   "name": "6.2 Hellcat supercharged V8 (Hellcat, Trackhawk, TRX, Hellcrate)",
+   "set": {
+    "cr": 9.5
+   },
+   "fix": [
+    "compression 9.5:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications)"
+   ],
+   "src": [
+    "stla20"
+   ],
+   "stock": [
+    "exhaust pipe in: 2.75",
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "intake airflow cfm: Hellcat 1048, Redeye 1130"
+   ]
+  },
+  {
+   "name": "6.4 Hemi 392 V8 (Scat Pack, SRT 392, Durango SRT, 392 crate)",
+   "set": {
+    "cr": 10.9
+   },
+   "fix": [
+    "compression 10.9:1 added (FCA US (Stellantis), 2020 Dodge Challenger and Challenger SRT specifications; Chrysler Group, 2013 SRT Challenger specifications)"
+   ],
+   "src": [
+    "stla20",
+    "stla13",
+    "holley392"
+   ],
+   "stock": [
+    "exhaust cats: dual close-coupled three-way catalysts",
+    "exhaust pipe in: 2.75"
+   ]
+  },
+  {
+   "name": "B18C1 1.8 VTEC (1994–2001 Integra GS-R)",
+   "set": {},
+   "src": [
+    "acu_int98"
+   ],
+   "stock": [
+    "intake manifold: dual-stage: short runners open above 5,800 rpm"
+   ]
+  },
+  {
+   "name": "B18C5 1.8 VTEC (1997–2001 Integra Type R, US)",
+   "set": {
+    "cr": 10.6
+   },
+   "fix": [
+    "compression 10.6:1 added (American Honda, 2001 Acura Integra Type R powertrain)"
+   ],
+   "src": [
+    "hon_itr01pt"
+   ],
+   "stock": [
+    "exhaust manifold: 'Tri-Y' header (4-2-1), larger pipe diameters (no figures)",
+    "exhaust muffler: performance muffler, large NSX-style tip",
+    "intake runner mm: 42",
+    "intake throttle mm: 62"
+   ]
+  },
+  {
+   "name": "B58 3.0 turbo I6 (GR Supra 3.0, 2021+)",
+   "set": {},
+   "src": [
+    "bmw_st1853"
+   ],
+   "stock": [
+    "exhaust manifold: exhaust manifold integrated in the cylinder head"
+   ]
+  },
+  {
+   "name": "B58B30M0 3.0 turbo I6 (340i, 440i, 540i, M240i, X3 M40i)",
+   "set": {},
+   "src": [
+    "bmw_st1853"
+   ],
+   "stock": [
+    "exhaust manifold: exhaust manifold integrated in the cylinder head"
+   ]
+  },
+  {
+   "name": "EA888 Gen 3 2.0 TSI (Golf R, S3, GTI)",
+   "set": {},
+   "src": [
+    "audi_ssp920243"
+   ],
+   "stock": [
+    "exhaust manifold: cooled exhaust manifold integrated in the cylinder head"
+   ]
+  },
+  {
+   "name": "EJ257 2.5 turbo boxer (WRX STI, US)",
+   "set": {},
+   "src": [
+    "sub_wrx20tc"
+   ],
+   "stock": [
+    "exhaust layout: quad stainless-steel outlets",
+    "intake turbo: 16.2 psi max boost (2020 STI)"
+   ]
+  },
+  {
+   "name": "F20C 2.0 VTEC (S2000 AP1)",
+   "set": {
+    "cr": 11.0
+   },
+   "fix": [
+    "compression 11.0:1 added (American Honda, Honda S2000 powertrain (press release))"
+   ],
+   "src": [
+    "hon_s2k00"
+   ],
+   "stock": [
+    "exhaust manifold: 4-into-2-into-1, large-diameter stainless tubing",
+    "exhaust cats: one thin-wall metal-honeycomb catalyst",
+    "exhaust muffler: pre-chamber and two main silencers with a U-turn pipe",
+    "intake plenum L: 5.5"
+   ]
+  },
+  {
+   "name": "F22C1 2.2 VTEC (S2000 AP2, US)",
+   "set": {},
+   "src": [
+    "hon_s2k08"
+   ],
+   "stock": [
+    "exhaust manifold: 4-into-2-into-1 stainless",
+    "exhaust cats: one metal-honeycomb catalyst",
+    "exhaust muffler: pre-chamber and two main silencers (CR: U-pipe removed)"
+   ]
+  },
+  {
+   "name": "FA20 / 4U-GSE 2.0 boxer (86, BRZ, FR-S)",
+   "set": {
+    "cr": 12.5
+   },
+   "fix": [
+    "compression 12.5:1 added (Subaru (service manual overview, FT86CLUB copy), 2012 BRZ service manual overview)"
+   ],
+   "src": [
+    "sub_brz12sm"
+   ]
+  },
+  {
+   "name": "FA20DIT 2.0 turbo boxer (2015–21 WRX, Forester XT, Levorg)",
+   "set": {
+    "cr": 10.6
+   },
+   "fix": [
+    "compression 10.6:1 added (Subaru of America, 2018 WRX specifications)"
+   ],
+   "src": [
+    "sub_wrx18",
+    "sub_wrx20tc"
+   ],
+   "stock": [
+    "intake turbo: twin-scroll turbo with intercooler, 15.9 psi max boost"
+   ]
+  },
+  {
+   "name": "FA24D 2.4 boxer (GR86, BRZ)",
+   "set": {
+    "cr": 12.5
+   },
+   "fix": [
+    "compression 12.5:1 added (Subaru of America, 2025 BRZ specifications)"
+   ],
+   "src": [
+    "sub_brz25"
+   ]
+  },
+  {
+   "name": "FA24DIT 2.4 turbo boxer (2022+ WRX, Ascent, Outback XT, WRX S4)",
+   "set": {
+    "cr": 10.6
+   },
+   "fix": [
+    "compression 10.6:1 added (Subaru of America, 2022 WRX specifications)"
+   ],
+   "src": [
+    "sub_wrx22"
+   ],
+   "stock": [
+    "intake turbo: twin-scroll turbo with intercooler, 12.0 psi max boost"
+   ]
+  },
+  {
+   "name": "Gen 1 Coyote 5.0 V8 (2011–14 Mustang GT)",
+   "set": {},
+   "src": [
+    "fordcoyref"
+   ],
+   "stock": [
+    "intake throttle mm: 80",
+    "intake manifold: composite, no charge-motion valves (Gen 1)"
+   ]
+  },
+  {
+   "name": "Gen 2 Coyote 5.0 V8 (2015–17 Mustang GT)",
+   "set": {},
+   "src": [
+    "ford16us",
+    "fordcoyref"
+   ],
+   "stock": [
+    "exhaust manifold: stainless steel tubular headers",
+    "intake throttle mm: 80",
+    "intake manifold: composite shell-welded with runner pack and charge motion control valves"
+   ]
+  },
+  {
+   "name": "Gen 3 Coyote 5.0 V8 (2018–23 Mustang GT, M-6007-M50C crate)",
+   "set": {},
+   "src": [
+    "ford18eu",
+    "fordcoyref",
+    "jegsM50C"
+   ],
+   "stock": [
+    "exhaust manifold: stainless steel tubular manifold",
+    "exhaust valve: optional active-valve performance exhaust; quad tips standard",
+    "intake throttle mm: 80",
+    "intake manifold: composite shell-welded with runner pack and charge motion control valves"
+   ]
+  },
+  {
+   "name": "Gen 4 Coyote 5.0 V8 (2024+ Mustang GT)",
+   "set": {},
+   "src": [
+    "ford26us",
+    "fp_gen4",
+    "sae_s650"
+   ],
+   "stock": [
+    "exhaust manifold: stainless steel tubular headers",
+    "exhaust valve: Active Valve Performance Exhaust option 19X raises the rating",
+    "intake throttle mm: 2 x 80",
+    "exhaust flange: left-hand head exhaust flange changed to the 5.2 pattern; right-hand as Gen 3",
+    "exhaust valve: active valve exhaust raises the GT to 486 hp at 7,250 and 418 lb-ft",
+    "intake throttle mm: Gen 4 (M50D) 2 x 80, Gen 4X (M50H) 1 x 80",
+    "intake manifold: dual throttle-body manifold on all 2024 Mustang Coyotes"
+   ]
+  },
+  {
+   "name": "K20C1 2.0 turbo (Civic Type R FK8/FL5, Integra Type S)",
+   "set": {},
+   "src": [
+    "hon_ctr17pt",
+    "hon_ctr23"
+   ],
+   "stock": [
+    "exhaust manifold: integrated in the liquid-cooled head",
+    "exhaust layout: three outlets centred at the rear, the larger centre outlet shapes the cabin note; FL5: straight-through, +13 % flow, active exhaust valve",
+    "intake turbo: mono-scroll, electric wastegate; boost 22.8 psi FK8 (23.2 elsewhere on the page), 25.2 psi FL5"
+   ]
+  },
+  {
+   "name": "K20Z3 2.0 i-VTEC (2006–11 Civic Si)",
+   "set": {},
+   "src": [
+    "hon_si06spec",
+    "hon_si06pt"
+   ],
+   "stock": [
+    "exhaust manifold: stainless, on the rear of the engine (short path to the catalyst)",
+    "exhaust cats: high-density catalyst, low heat-mass stainless system",
+    "exhaust pipe mm: 60.5",
+    "intake manifold: short single-stage cast aluminium with a tuned resonance chamber; 70 mm (2.76 in) intake duct"
+   ]
+  },
+  {
+   "name": "L83/L84 5.3 V8 (Silverado, Sierra, Tahoe)",
+   "set": {
+    "red": 5800,
+    "cr": 11.0
+   },
+   "fix": [
+    "rev limit 5,800 RPM added (Chevrolet (hosted by ForConstructionPros), 2014 Chevrolet Silverado 1500 specifications)",
+    "compression 11.0:1 added (Chevrolet (hosted by ForConstructionPros), 2014 Chevrolet Silverado 1500 specifications)"
+   ],
+   "src": [
+    "gm_silv14"
+   ],
+   "stock": [
+    "exhaust cats: close-coupled catalytic converter (count not given)"
+   ]
+  },
+  {
+   "name": "L86/L87 6.2 V8 (Silverado, Sierra, Tahoe, Escalade)",
+   "set": {
+    "red": 6000
+   },
+   "fix": [
+    "rev limit 6,000 RPM added (Chevrolet (hosted by ForConstructionPros), 2014 Chevrolet Silverado 1500 specifications)"
+   ],
+   "src": [
+    "gm_silv14"
+   ],
+   "stock": [
+    "exhaust cats: close-coupled catalytic converter (count not given)"
+   ]
+  },
+  {
+   "name": "L8T 6.6 iron-block V8 (Silverado HD, crate)",
+   "set": {
+    "red": 5600
+   },
+   "fix": [
+    "rev limit 5,600 RPM added (GM Powered Solutions, 6.6L V-8 L8T)"
+   ],
+   "src": [
+    "gm_l8t"
+   ],
+   "stock": [
+    "exhaust manifold: stainless steel"
+   ]
+  },
+  {
+   "name": "LS1 5.7 V8 (Corvette C5)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (PSI Conversion, LS guide: LS1; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls1",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 78"
+   ]
+  },
+  {
+   "name": "LS2 6.0 V8 (Corvette C6, GTO, TrailBlazer SS)",
+   "set": {
+    "cr": 10.9
+   },
+   "fix": [
+    "compression 10.9:1 added (PSI Conversion, LS guide: LS2; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls2",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 90"
+   ]
+  },
+  {
+   "name": "LS3 6.2 V8 crate / Corvette C6 (430 hp)",
+   "set": {},
+   "src": [
+    "gm_ls3tech",
+    "psi_ls3"
+   ],
+   "stock": [
+    "exhaust manifold: cast iron manifolds (high-Si-Mo), about 25 % thinner wall than LS2",
+    "intake throttle mm: 90",
+    "intake manifold: Nylon-6 one-piece lost-core; quarter-wave tuners in the induction for intake noise"
+   ]
+  },
+  {
+   "name": "LS6 5.7 V8 (Corvette Z06, CTS-V)",
+   "set": {
+    "cr": 10.5
+   },
+   "fix": [
+    "compression 10.5:1 added (PSI Conversion, LS guide: LS6; Holley, Gen III / Gen IV LS engine specs, dimensions and engine history)"
+   ],
+   "src": [
+    "psi_ls6",
+    "holley_ls"
+   ],
+   "stock": [
+    "intake throttle mm: 78"
+   ]
+  },
+  {
+   "name": "LS7 7.0 V8 (Corvette Z06, Camaro Z/28, crate)",
+   "set": {},
+   "src": [
+    "gm_ls7",
+    "autospeed7",
+    "psi_ls7"
+   ],
+   "stock": [
+    "exhaust manifold: hydroformed 4-into-1 tubular headers with 'quad flow' collector flanges",
+    "exhaust cats: close-coupled ('wide-mouth') catalysts at the header outlets",
+    "exhaust muffler: bi-modal mufflers, vacuum-actuated outlet valve, closed at low load",
+    "intake throttle mm: 90"
+   ]
+  },
+  {
+   "name": "LSA 6.2 supercharged V8 (CTS-V, Camaro ZL1, crate)",
+   "set": {
+    "red": 6200
+   },
+   "fix": [
+    "rev limit 6,200 RPM added (Chevrolet (PR Newswire), ZL1: Chevrolet Camaro enters the realm of advanced performance technology)"
+   ],
+   "src": [
+    "gm_zl1_pr"
+   ],
+   "stock": [
+    "exhaust valve: dual-mode exhaust (sound varies with rpm)",
+    "intake supercharger: sixth-generation Eaton four-lobe, 1.9 L, intercooled"
+   ]
+  },
+  {
+   "name": "LT1 6.2 V8 (Corvette C7, Camaro SS, crate)",
+   "set": {},
+   "src": [
+    "mishi_camss",
+    "gm_lt1_14"
+   ],
+   "stock": [
+    "exhaust pipe in: 2.75",
+    "exhaust cats: four: two per side; the first per side between two O2 sensors, the second unmonitored",
+    "exhaust crossover: single X-pipe, the only joint between banks",
+    "exhaust valve: NPP dual-mode: stepper-driven butterfly in the muffler, closed at low rpm; automatic cars add two upstream valves for AFM",
+    "intake throttle mm: 87",
+    "intake manifold: composite 'runners in a box'"
+   ]
+  },
+  {
+   "name": "LT2 6.2 V8 (Corvette C8 Stingray)",
+   "set": {},
+   "src": [
+    "sae_lt2",
+    "hag_lt2",
+    "gm_c8pre"
+   ],
+   "stock": [
+    "exhaust manifold: stainless 4-into-1 tubular headers, equal-length runners, tapered collectors",
+    "exhaust cats: per_bank 1, dia_mm 132.1, len_mm 140.0, vol_L 1.9, position close-coupled",
+    "intake throttle mm: 87",
+    "intake runner mm: 210",
+    "intake plenum L: 16.0"
+   ]
+  },
+  {
+   "name": "LT4 6.2 supercharged V8 (Corvette Z06, ZL1, CTS-V, crate)",
+   "set": {},
+   "src": [
+    "psi_lt4"
+   ],
+   "stock": [
+    "intake throttle mm: 87"
+   ]
+  },
+  {
+   "name": "Lambda II 3.3 twin-turbo V6 (Stinger GT, Genesis G70/G80 3.3T)",
+   "set": {
+    "cr": 10.0
+   },
+   "fix": [
+    "compression 10.0:1 added (Kia America, 2020 Kia Stinger specifications)"
+   ],
+   "src": [
+    "kia_stinger20"
+   ]
+  },
+  {
+   "name": "M97.76 3.8 flat-six (997.2 GT3)",
+   "set": {},
+   "src": [
+    "stutt_9972gt3"
+   ],
+   "stock": [
+    "exhaust layout: two fan-type manifolds, two catalysts, two pre-silencers with map-controlled flaps (closed at start, open with load), main silencer",
+    "intake active runners: variable intake with two resonance flaps; ram-air scoops under the wing"
+   ]
+  },
+  {
+   "name": "MDG 4.0 flat-six (991.2 GT3, 992 GT3, GT4 RS)",
+   "set": {
+    "cr": 13.3
+   },
+   "fix": [
+    "compression 13.3:1 added (Porsche Cars North America, 2019 911 GT3 RS technical specifications)"
+   ],
+   "src": [
+    "por_19gt3rs"
+   ],
+   "stock": [
+    "exhaust layout: two catalysts, two front mufflers, titanium rear silencer, two central titanium tailpipes",
+    "intake manifold: plastic resonance intake with two tuning flaps"
+   ]
+  },
+  {
+   "name": "N54B30 3.0 twin-turbo I6 (335i, 135i, 1M, Z4 35is)",
+   "set": {},
+   "src": [
+    "bmw_st613"
+   ],
+   "stock": [
+    "exhaust cats: dual stainless system, primary catalysts near the turbos and underfloor catalysts",
+    "intake turbo: two small parallel turbochargers: cylinders 1-3 and 4-6; up to 0.8 bar"
+   ]
+  },
+  {
+   "name": "N55B30 3.0 twin-scroll turbo I6 (335i F30, 135i, X5 35i)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (BMW of North America, ST916 N55 Engine (with N54 comparison tables))"
+   ],
+   "src": [
+    "bmw_st916"
+   ],
+   "stock": [
+    "exhaust manifold: air-gap insulated, six ports into two chambers: cylinders 1-3 to scroll 1, 4-6 to scroll 2; welded to the turbine housing",
+    "exhaust cats: count 1, bricks 1.2 L + 1.5 L, both 125 mm (4.92 in) dia, vol_L 2.7, position near engine, no underbody catalyst"
+   ]
+  },
+  {
+   "name": "RB26DETT 2.6 twin-turbo I6 (Skyline GT-R R32–R34)",
+   "set": {},
+   "src": [
+    "haltech_rb"
+   ],
+   "stock": [
+    "intake throttles: six individual throttles",
+    "intake turbo: twin turbos, one O2 sensor per turbo down-pipe"
+   ]
+  },
+  {
+   "name": "S54B32 3.2 I6 (M3 E46, Z4 M, Z3 M)",
+   "set": {
+    "cr": 11.5
+   },
+   "fix": [
+    "compression 11.5:1 added (BMW of North America, ST041 E46 M Complete Vehicle (S54))"
+   ],
+   "src": [
+    "bmw_st041"
+   ],
+   "stock": [
+    "exhaust manifold: two stainless manifolds (cylinders 1-3, 4-6) with integral catalysts, pre and post O2 each (US car)",
+    "exhaust layout: dual channel to the muffler; E46 M3 rear muffler 40 L, four outlets",
+    "intake throttles: six individual throttle housings, one actuator, common linkage",
+    "intake plenum: one-piece plastic shell with internal funnels"
+   ]
+  },
+  {
+   "name": "S55B30 3.0 twin-turbo I6 (M3 F80, M4 F82, M2 Competition)",
+   "set": {
+    "cr": 10.2
+   },
+   "fix": [
+    "compression 10.2:1 added (BMW of North America, ST1404 S55 Engine)"
+   ],
+   "src": [
+    "bmw_st1404",
+    "bmw_m2c_ca"
+   ],
+   "stock": [
+    "exhaust cats: one close-coupled catalyst per bank plus one underbody catalyst per bank",
+    "exhaust valve: electric PWM flaps, bypass always flowed",
+    "exhaust muffler: twin-pipe centre silencer, rear silencer, four tailpipes",
+    "intake turbo: two mono-scroll turbos, cylinders 1-3 and 4-6, manifold cast with turbine housing, electric wastegates; indirect charge cooler",
+    "exhaust valve: dual-branch system with a new muffler, two electrically controlled flaps, four tailpipes"
+   ]
+  },
+  {
+   "name": "S58B30 3.0 twin-turbo I6 (M3 G80, M4 G82, M2 G87, X3 M)",
+   "set": {},
+   "src": [
+    "bmw_st1926",
+    "bmw_st2108",
+    "bmw_m3_21pr"
+   ],
+   "stock": [
+    "exhaust cats: one close-coupled ceramic catalyst per bank",
+    "exhaust valve: electric flaps in the outer tailpipes; M Sport exhaust allows intermediate positions",
+    "intake turbo: two mono-scroll turbos, cylinders 1-3 and 4-6, each manifold cast with its turbine housing; separate clean-air ducts per bank",
+    "exhaust cats: per bank: one near-engine catalyst (two ceramic monoliths) plus one underbody catalyst (metal monolith); GPF not fitted on US cars",
+    "exhaust muffler: centre silencer; rear silencer with bypass pipe and absorption section; four round tailpipes, 100 mm (3.94 in) trims",
+    "exhaust valve: electric flaps in the outer tailpipes, PWM 10 % = open, 90 % = closed, intermediate positions possible"
+   ]
+  },
+  {
+   "name": "S65B40 4.0 V8 (M3 E90/E92/E93)",
+   "set": {},
+   "src": [
+    "bmw_st709",
+    "bmw_m3press"
+   ],
+   "stock": [
+    "exhaust manifold: 4-into-1 per bank",
+    "exhaust cats: one close-coupled metal catalyst per line about 20 cm (7.9 in) behind the manifold, then a main metal catalyst",
+    "exhaust muffler: shared front silencer; final muffler 35 L",
+    "intake throttles: eight individual throttle butterflies, one actuator per bank; no air-mass meter"
+   ]
+  },
+  {
+   "name": "S85B50 5.0 V10 (M5 E60, M6 E63)",
+   "set": {},
+   "src": [
+    "bmw_st505"
+   ],
+   "stock": [
+    "exhaust manifold: stainless hydroformed equal-length 5-into-1 per bank, 0.8 mm wall",
+    "exhaust cats: one near-engine catalyst per bank",
+    "intake throttles: ten individual throttles, five per bank, one actuator per bank",
+    "exhaust manifold: stainless hydroformed equal-length 5-into-1 per bank, 0.8 mm (0.031 in) wall",
+    "exhaust cats: one near-engine catalyst per bank (size not stated)",
+    "intake throttle mm: 10 individual throttles, two actuators (one per bank); bore not stated",
+    "intake plenum L: one plenum per bank (volume not stated)"
+   ]
+  },
+  {
+   "name": "SR20DET 2.0 turbo I4 (Silvia S13–S15, 180SX)",
+   "set": {},
+   "src": [
+    "as_sr20det"
+   ],
+   "stock": [
+    "intake turbo: S13 Garrett T25G, small top-mount intercooler, 370 cc injectors, S14 T28-type (author's reading), new manifold with plenum above the runners, S15 480 cc injectors"
+   ]
+  },
+  {
+   "name": "Theta II 2.0 T-GDi I4 (Veloster N, Elantra N, Genesis Coupe 2.0T, Stinger 2.0T)",
+   "set": {
+    "cr": 10.0
+   },
+   "fix": [
+    "compression 10.0:1 added (Kia America, 2020 Kia Stinger specifications)"
+   ],
+   "src": [
+    "kia_stinger20",
+    "wards_vn19"
+   ],
+   "stock": [
+    "exhaust valve: Veloster N: active exhaust valve, opened in Sport; cowl-mounted sound generator",
+    "intake turbo: twin-scroll (Stinger); Veloster N: twin-scroll turbo integrated with the exhaust manifold, electronic wastegate, flap-type charge-motion valves"
+   ]
+  },
+  {
+   "name": "VQ35HR 3.5 V6 (2007–08 350Z, G35)",
+   "set": {},
+   "src": [
+    "haltech_vq"
+   ],
+   "stock": [
+    "intake throttle mm: two drive-by-wire throttles (size not stated)"
+   ]
+  },
+  {
+   "name": "VQ37VHR 3.7 V6 (370Z, G37, Q50 3.7)",
+   "set": {},
+   "src": [
+    "nis_370z09"
+   ],
+   "stock": [
+    "exhaust layout: 370Z: dual outlets, reduced back pressure; NISMO: H-pipe, larger-diameter tubes, retuned mufflers"
+   ]
+  },
+  {
+   "name": "VR38DETT 3.8 twin-turbo V6 (GT-R R35, 2017+)",
+   "set": {
+    "cr": 9.0
+   },
+   "fix": [
+    "compression 9.0:1 added (Nissan North America, 2023 Nissan GT-R press kit (specifications))"
+   ],
+   "src": [
+    "nis_gtr23"
+   ],
+   "stock": [
+    "exhaust layout: dual titanium system, four outlets (two per side), Exhaust Sound Control",
+    "exhaust cats: three-way catalysts with secondary air injection (NISMO)",
+    "intake turbo: twin IHI turbos (Premium); NISMO uses GT3-derived twin turbos"
+   ]
+  }
+ ],
+ "differ": [
+  [
+   "2011–14 Ford F-150 (Coyote 5.0)",
+   "cr",
+   10.5,
+   11.0,
+   "high",
+   2
+  ],
+  [
+   "2019–21 BMW M2 Competition (S55)",
+   "red",
+   7000,
+   7600,
+   "medium",
+   1
+  ],
+  [
+   "VQ35DE 3.5 V6 (350Z, G35, Maxima)",
+   "red",
+   6600,
+   6500,
+   "medium",
+   1
+  ],
+  [
+   "2003 Nissan 350Z (VQ35DE)",
+   "red",
+   6600,
+   6500,
+   "medium",
+   1
+  ],
+  [
+   "2020–23 Triumph Daytona Moto2 765 (inline-three)",
+   "cr",
+   12.9,
+   12.54,
+   "medium",
+   1
+  ],
+  [
+   "2024 Triumph Street Triple 765 R (Cycle World dyno)",
+   "cr",
+   13.25,
+   12.54,
+   "medium",
+   1
+  ],
+  [
+   "2019–21 BMW M2 Competition (S55)",
+   "red",
+   7000,
+   7600,
+   "high",
+   1
+  ],
+  [
+   "2023+ BMW S1000RR (inline-four, ShiftCam)",
+   "cr",
+   13.5,
+   13.3,
+   "medium",
+   1
+  ],
+  [
+   "2010–11 Porsche 911 GT3 RS (997.2, 3.8 Mezger)",
+   "cr",
+   12.2,
+   12.0,
+   "medium",
+   1
+  ],
+  [
+   "3.5 EcoBoost High Output twin-turbo V6 (Raptor, Limited)",
+   "cr",
+   10,
+   10.5,
+   "high",
+   1
+  ],
+  [
+   "2017–20 Ford F-150 Raptor (3.5 EcoBoost HO)",
+   "cr",
+   10,
+   10.5,
+   "high",
+   1
+  ]
+ ]
+}

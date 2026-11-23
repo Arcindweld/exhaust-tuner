@@ -965,3 +965,191 @@ Still open:
   2023+ S 1000 RR compression (13.5 in the preset, 13.3 on BMW's current page); VR6 bank naming (ranked item 9).
 
 Search use in pass 3: 60 web searches (the full allowance), about 95 pages opened, 61 new sources cited.
+
+## Follow-up 2026-11-23 pass 4
+
+Data: the same files. `build_presets.py` has a new block, "Follow-up pass 4", with 40 records: 30 new engine records
+and 10 records ending in `-p4` that add to an engine that already has a record. The JSON now holds 173 records and 228
+sources. `check_presets.py` was rerun unchanged against the current worklist (which already carries the corrections of
+docs/CORRECTIONS_2026-11-23.md): 364 preset lines are matched, 48 with a flag. 22 of those flags are left over from
+passes 1-3 (the deliberate ones the corrections note lists); 26 are new from this pass. Nothing in `web/index.html` was
+edited.
+
+### Summary for the fabricator (pass 4)
+
+**Counts, kept separate:**
+- **New records: 30** (24 for widely modified vehicles that had no record, 6 for pass-3 gaps), plus **10 `-p4` add-on
+  records**. 33 of the 40 match presets on the page (77 preset lines); 7 are data for proposed new presets (VR6 2.8
+  12v, EJ207, EJ205 WRX, Skyactiv-G 2.5, ND 1.5, Wrangler JL, Twin Cam 88).
+- **Proposed corrections: 26 flagged preset lines** (27 flags: 12 missing redlines, 13 missing bore/stroke, 2 idle) plus
+  **compression ratios on 38 lines** where the preset has none or differs (the checker does not compare `cr`, listed
+  below). Of the 26 flagged lines, 9 rest on medium-confidence (secondary) sources: the seven Lotus 2GR lines, the
+  MR2 Turbo, and the FK2 Type R (same engine family, not its own sheet).
+- **Stock exhaust geometry:** records with any stock exhaust field went from 65 to 87 (preset lines covered: 149 to
+  187). Records with a **numeric** stock exhaust dimension (pipe diameter, runner length, catalyst size, muffler
+  volume) went from 13 to 20 (preset lines: 49 to 57). Records with numeric intake geometry (runner, throttle, plenum)
+  went from 23 to 30 (lines 59 to 69). Numeric stock exhaust geometry is still rare: makers publish it for a few cars
+  (Mazda, Honda, BMW training manuals); the rest comes from one vendor's teardowns (Mishimoto), tagged as maker's claim.
+
+Ranked changes:
+
+| # | Change | Kind | Benefit | Effort |
+|---|---|---|---|---|
+| 1 | **Ford 6.2 Boss firing order is in doubt.** Three Ford F-150 owner's guides (2011, and two 2013 editions) give the 6.2 as **1-3-7-2-6-5-4-8** while giving the 5.0 as 1-5-4-8-6-3-7-2 on the same page; the 2012 F-550 guide gives the 6.2 as 1-5-4-8-6-3-7-2. The page uses 1-5-4-8-6-3-7-2 (key `coy`). Do not change until a workshop manual or the coil order on an engine settles it. Compression 9.8:1 in all four guides (preset has none). | needs an owner measurement | Bank-to-bank rhythm of every Raptor / Super Duty 6.2 build. | S |
+| 2 | **Stock exhaust starting points with numbers** (new `exStock` data): 2016+ Camaro SS two 2.75 in (69.9 mm) pipes, four catalysts, one X-pipe, muffler valve; 2015-17 Mustang GT 2.25 in (57.2 mm) through the resonator then 2.5 in (63.5 mm), no X or H pipe; Mustang EcoBoost downpipe 2.75 / 2.5 / 2.25 in (69.9 / 63.5 / 57.2 mm ID) and 2.25 in cat-back; 2015 WRX 2 3/8 in (60.3 mm) into two 1 7/8 in (47.6 mm), 2015 STI 2.5 in (63.5 mm) into two 2 in (50.8 mm); 2006-11 Civic Si 60.5 mm (2.38 in) tailpipe, 105 L/s rated flow. | new data (`exStock`) | A measured "stock" baseline to compare a customer build against. | M |
+| 3 | **ND MX-5 1.5 runner lengths from Mazda's own technical document**: intake runner 365 mm (14.4 in), 4-2-1 exhaust runner to the collector 450 mm (17.7 in), throttle 55 mm (2.17 in), tuned for 4,500 and 6,000 rpm; main silencer carries a 100 Hz Helmholtz resonator. The Axela 1.5 figures (395 / 600 / 50 mm) sit beside them. | new data (validation case) | A maker-published case to test the tool's runner-length and collector tuning rules against. | S |
+| 4 | **Redlines where the preset has none**: LT1 6.2 6,600 (C7, 2016+ Camaro SS); LSA 6,200 (ZL1; CTS-V medium); L8T 5,600; L83 5,800; L86 6,000; FK8 Civic Type R 7,000. | new data (fix) | Sweep range on the most common V8 trucks and cars. | S |
+| 5 | **Bore and stroke where the preset has none**: 2011-16 F-150 3.5 EcoBoost 92.46 x 86.61 mm (3.64 x 3.41 in, Ford); Focus RS 87.6 x 94.0 mm (3.449 x 3.701 in); Fiesta ST 79.0 x 81.4 mm (3.110 x 3.205 in); 2014-19 Silverado 5.3 L83 96.0 x 92.0 mm (3.78 x 3.62 in); MR2 Turbo SW20 86.0 x 86.0 mm (medium); seven Lotus 2GR-FE lines 94.0 x 83.0 mm (3.701 x 3.268 in, medium); FK2 Type R 86.0 x 85.9 (medium). | new data (fix) | Piston speed and port sizing. | S |
+| 6 | **Compression ratios** (list below), e.g. L83 11.0, LSA 9.1, 2.7 EcoBoost 10.0, Focus RS 9.4, Fiesta ST 10.1, K20C1 9.8, B18C5 10.6, EA113 10.3, Stinger 3.3T and 2.0T 10.0, VR6 3.2 11.3 (medium), 2021+ F-150 Coyote 12.0, 6.2 Boss 9.8. Check: 2017-20 Raptor 3.5 HO preset 10 vs Ford's 10.5 for the 2021 Raptor; 997.2 GT3 RS preset 12.2 vs 12.0 (medium source). | new data | Blowdown pulse strength. | S |
+| 7 | **Settled from pass 3**: S85 compression is **12.0:1** (BMW ST505 training manual; the presets are right). VR38DETT firing order 1-2-3-4-5-6 from Nissan's owner's manual (matches key `v6a`). 997.2 GT3 8,500 rpm now has a second (secondary) source with Porsche press wording. | new data | Removes open flags. | S |
+| 8 | **Intake geometry from makers**: Integra Type R runner diameter 42 mm (1.65 in), throttle 62 mm (2.44 in), VTEC at 5,700; Civic Si K20Z3 70 mm (2.76 in) intake duct, VTEC above 5,800, VTC 50 deg; VR6 2.8 12v runners 420 mm (16.5 in), all equal; C7 LT1 87 mm (3.43 in) throttle, valves 2.13 / 1.59 in (54 / 40.4 mm), cam 200 / 207 deg at 0.050 in, 116.5 deg LSA. | new data (`kd`) | Intake wave model stops guessing on these. | S |
+| 9 | **Idle**: 2014-20 MT-09 and Tracer 900 1,100-1,300 rpm (Yamaha owner's manual; equals the bike default 1,200, now sourced); 2011-15 ZX-10R 1,050-1,150 (Kawasaki owner's manual; preset 1,100 is right). Wrangler JL Pentastar max engine speed 6,600 (the Pentastar engine preset's 6,400 is the Challenger calibration). | new data | Idle tone. | S |
+| 10 | **New presets with sourced geometry**: Wrangler JL 3.6 / 2.0T / 6.4 (Stellantis sheet); Twin Cam 88 (3.75 x 4.00 in, 95.25 x 101.6 mm, 9.0:1, redline 5,500; magazine); VR6 2.8 12v (81.0 x 90.0 mm, 10:1, 1-5-3-6-2-4); 2002-03 WRX EJ205 (92.0 x 75.0 mm, 8.0:1, 7,000, medium); 2016+ Tacoma 2GR-FKS (278 hp at 6,000, 265 lb-ft at 4,600; bore/stroke medium). | new data | Popular platforms for exhaust work. | S each |
+
+The VR6 manifold grouping question (which cylinders share each manifold) is **still open**: VW SSP 402 as reproduced
+says only "two 3-branch cast-iron manifolds" into a Y-pipe and one catalyst; no source opened names the cylinders.
+Arithmetic for the owner: with firing order 1-5-3-6-2-4 at 120 deg, a 1-2-3 / 4-5-6 split gives each manifold an even
+240 deg pulse train (1, 3, 2 at 0, 240, 480 deg), while a 1-3-5 / 2-4-6 split gives 1, 5, 3 at 0, 120, 240 then 480 deg
+of silence (derived). Looking at which ports the front manifold bolts to settles it.
+
+### Findings by family (numbers in inch and mm where they are dimensions)
+
+**GM Gen V (GM sheets unless noted)**
+- LT1 6.2 (2014 Corvette preliminary): 4.06 x 3.62 in (103.25 x 92 mm), 11.5:1, 6,600 rpm fuel cut-off; valves 2.13 /
+  1.59 in (54 / 40.4 mm), exhaust sodium-filled; 59.02 cc chambers; rods 6.125 in (155.6 mm); cam 200 / 207 deg at
+  0.050 in, 0.551 / 0.524 in lift, 116.5 deg LSA; 87 mm (3.43 in) throttle; composite "runners in a box" manifold; DI.
+  Stock 2016 Camaro SS exhaust (Mishimoto teardown, maker's claim): two parallel 2.75 in (69.9 mm) runs, two catalysts
+  per side (first between two O2 sensors, second unmonitored), one X-pipe, NPP muffler valve driven by a stepper motor
+  (closed at low rpm), two extra valves on automatics for Active Fuel Management.
+- L83 5.3 (2014 Silverado sheet): 3.78 x 3.62 in (96 x 92 mm), 11.0:1, 355 hp at 5,600, 383 lb-ft at 4,100, max
+  5,800. L86 6.2: 103.25 x 92 mm, 11.5:1, max 6,000. Close-coupled catalyst. LV3 4.3: 99.6 x 92 mm, 11.0:1, 5,800.
+- LSA (2012 ZL1 preliminary): 103.25 x 92 mm, 9.1:1, 1.9 L sixth-generation Eaton four-lobe, intercooled, 550 hp at
+  6,100 and 550 lb-ft at 3,800 (estimates), max 6,200; dual-mode exhaust.
+- L8T 6.6 (GM Powered Solutions): 103.25 x 98.0 mm (4.065 x 3.858 in), 10.8:1, 401 hp at 5,200, 464 lb-ft at 4,000,
+  max 5,600, firing order 1-8-7-2-6-5-4-3, stainless manifolds.
+
+**Ford**
+- 2024 F-150 sheet: 2.7 EcoBoost 3.267 x 3.267 in (82.98 mm square), 10:1, 325 hp at 5,000, 400 lb-ft at 3,000;
+  3.5 EcoBoost 3.64 x 3.41 in (92.46 x 86.61 mm), 10.5:1, 400 hp at 6,000, 500 lb-ft at 3,100 (PowerBoost 430 / 570);
+  5.0 3.66 x 3.65 in, 12:1, 400 hp at 6,000, 410 lb-ft at 4,250. 2021 Raptor 3.5 HO 10.5:1 (ratings TBD on the sheet).
+  2011-13 F-150 owner's guides: 3.5 EcoBoost 10.0:1, firing order 1-4-2-5-3-6; 5.0 1-5-4-8-6-3-7-2.
+- Focus RS (Ford of Europe): 87.6 x 94.0 mm, 9.4:1, 350 PS at 6,000, 440 Nm (470 overboost) at 2,000-4,500, Honeywell
+  twin-scroll. Fiesta ST (Ford Australia): 79.0 x 81.4 mm, 10.1:1, 134 kW (147 overboost) at 5,700, 240 / 290 Nm.
+- Mishimoto stock teardowns (maker's claim): 2015-17 Mustang GT 2.25 in to and through the centre resonator, 2.5 in
+  after, two mufflers, one tip each, two catalysts (one integrated in the manifold); 2015+ Mustang EcoBoost downpipe ID
+  2.75 in at the turbo to the catalyst, 2.5 in to the flex joint, 2.25 in at the slip joint; cat-back 2.25 in with a
+  single-in dual-out centre resonator and two rear mufflers.
+
+**Honda / Acura (American Honda press)**
+- 2006 Civic Si: 86 x 86 mm, 11.0:1, 197 hp at 7,800, 139 lb-ft at 6,200, redline 8,000; stainless manifold on the
+  back of the engine; 70 mm (2.76 in) intake duct; single-stage manifold with a resonance chamber; high-density
+  catalyst; 60.5 mm (2.38 in) tailpipe, "e-shaped" dual-path pipe, 105 L/s rated flow; VTEC above 5,800, VTC 50 deg.
+- Civic Type R: 86 x 85.9 mm, 9.8:1, redline 7,000; FK8 306 hp at 6,500, 295 lb-ft at 2,500-4,500, mono-scroll turbo,
+  22.8 psi (23.2 elsewhere on the page); FL5 315 hp at 6,500, 310 lb-ft at 2,600-4,000, 25.2 psi, straight-through
+  exhaust with an active valve, +13 % exhaust flow; manifold cast in the liquid-cooled head; triple centre outlet.
+- 2001 Integra Type R: 10.6:1, 195 hp at 8,000, 130 lb-ft at 7,300, VTEC 5,700 (GS-R 4,400); runners 42 mm (GS-R
+  35 mm); throttle 62 mm (GS-R 60); "Tri-Y" header; larger pipes (no figures); NSX-style tip.
+
+**Nissan.** 2009 370Z: 332 hp at 7,000, 270 lb-ft at 5,200, redline 7,500; NISMO 350 hp at 7,400, H-pipe and larger
+tubes. GT-R owner's manual: VR38 95.5 x 88.4 mm (3.760 x 3.480 in), firing order 1-2-3-4-5-6, idle "no adjustment".
+
+**VW / BMW / Porsche.** VR6 2.8 AAA (SSP 402 as reproduced): 81.0 x 90.0 mm, 10:1, 15 deg, 1-5-3-6-2-4, valves 39.0 /
+34.3 mm, intake runners 420 mm all equal, two 3-branch cast manifolds, Y-pipe, one catalyst. R32 Mk4 (BML, secondary):
+84.0 x 95.9 mm, 11.3:1, 177 kW at 6,250, 320 Nm at 2,800-3,200, cam adjustment 52 / 22 deg. Mk5 GTI (Wards): 82.5 x
+92.8 mm, 10.3:1, 200 hp at 5,100-6,000. S85 (ST505): 12:1, 8,250 governed, ten throttles, one plenum per bank.
+997.2 GT3 (secondary): 8,500 rpm, 320 kW at 7,600, 430 Nm at 6,250, 12.0:1; fan-type manifolds, two catalysts, two
+flapped pre-silencers, main silencer; two resonance flaps.
+
+**Subaru / Mazda / Toyota.** JDM 2007 STI EJ207 (FHI): 92.0 x 75.0 mm, 227 kW at 6,400, 422 Nm at 4,400, Dual AVCS,
+TGV, horizontal muffler; manifold type not stated. 2002-03 US WRX EJ205 (vendor): 92.0 x 75.0, 8.0:1, 227 hp at
+6,000, 217 lb-ft at 4,000, redline 7,000. Skyactiv-G 2.5 (Mazda owner's manuals): 89.0 x 100.0 mm (3.50 x 3.94 in),
+2,488.5 cc; 2.5T 10.5:1. ND 1.5 (Mazda technical document): see ranked item 3; 74.5 x 85.8 mm, 13.0:1, 96 kW at
+7,000, 7,500 max, valve events 254 / 249 deg. ND2 2.0 (Mazda USA): redline 6,800 to 7,500, 181 hp at 7,000, larger
+manifold inner diameter (value not given). 2GR (enthusiast reproduction of Toyota data): 94.0 x 83.0 mm, FE 10.8,
+FKS/FSE 11.8, FKS manifolds integrated in the heads. 3S-GTE MR2 GT (Japanese catalogue): 86.0 x 86.0, 8.8:1.
+
+**Kia / Hyundai / Jeep.** 2020 Stinger: 3.3T 92.0 x 83.8 mm, 10.0:1, 365 hp at 6,000, 376 lb-ft at 1,300-4,500; 2.0T
+86 x 86 mm, 10.0:1, twin-scroll. Veloster N (Wards): turbo integrated with the manifold, active exhaust valve, cowl
+sound generator. 2026 Wrangler: 3.6 96 x 83 mm, 11.3:1, 285 hp at 6,400, max 6,600; 2.0T 84 x 90 mm, 10.0:1, max
+5,800, close-coupled catalyst; 6.4 103.9 x 94.6 mm, 10.9:1, 470 / 470, max 6,400.
+
+**Motorcycles.** Z900 73.4 x 56.0 mm, 11.8:1, 4 x 36 mm throttles; Hayabusa 2021+ 81.0 x 65.0 mm, 12.5:1, 4 x 43 mm;
+MT-09 847 78.0 x 59.1 mm, 11.5:1, 84.6 kW at 10,000, idle 1,100-1,300; ZX-10R 2011-15 idle 1,050-1,150; Twin Cam 88
+(Cycle World 1998): 3.75 x 4.00 in, 9.0:1, 85 cc chamber, redline 5,500, Keihin CV on Dynas.
+
+**Compression ratios to add or check (38 lines; the checker does not compare `cr`):** 6.2 Boss motor and Raptor
+9.8; VR6 3.2 motor and Mk4 R32 11.3 (medium); 2GR-FE motor and seven Lotus lines 10.8 (medium; supercharged Lotus
+builds may differ, not checked); MR2 Turbo 8.8 (medium); L83 motor and truck 11.0; ZL1 and CTS-V LSA 9.1; 2011-16 and
+2021+ F-150 3.5 EcoBoost 10.0 / 10.5 by year; 2021+ Raptor 10.5 and check 2017-20 Raptor and the HO motor line (10 on
+the page vs 10.5 for 2021); 2.7 EcoBoost motor, F-150 and Edge ST 10.0; 2021+ F-150 Coyote 12.0; Focus RS 9.4;
+Fiesta ST 10.1; FK8 and FK2 Type R 9.8; B18C5 motor and Integra Type R 10.6; EA113 motor (GTI figure; the Golf R and S3
+on the same line differ, not checked), Mk5 GTI and Edition 30 10.3; Lambda II 3.3 motor 10.0; Theta II motor 10.0
+(Stinger figure). M97.76 motor 12.0 and check the 997.2 GT3 RS line (12.2 on the page, 12.0 from a medium source).
+
+### What the tool does today (checked)
+- The 26 flags above come from `check_presets.py` against the current worklist. Firing order keys: LT1/L8T/L83/L86 use
+  `ls` 1-8-7-2-6-5-4-3 (L8T now maker-confirmed); F-150 3.5/2.7 EcoBoost use `fv6` 1-4-2-5-3-6 (Ford-confirmed for
+  the 3.5); VR38 uses 1-2-3-4-5-6 (Nissan-confirmed); 6.2 Boss uses `coy` (in doubt, ranked item 1).
+- The page has no stock-exhaust field per preset (not changed since pass 3; "not checked" whether the build round
+  added one).
+
+### How to validate
+- Rerun `check_presets.py` after an import: the 26 new flags should clear, the 22 earlier ones stay as the corrections
+  note lists.
+- For ranked item 3, set up an ND 1.5 with the Mazda runner lengths and check the tool's predicted intake and exhaust
+  tuning peaks against Mazda's stated 4,500 and 6,000 rpm.
+- For ranked item 1 and the VR6 grouping, a look at a real engine settles both in minutes.
+
+### Sources opened in pass 4
+All read 2026-11-23; quality in brackets; full entries in `presets_verified.json` under the ids shown.
+- Fuji Heavy Industries, WRX STI release, 2007, https://www.subaru.co.jp/en/news/archives/press/2007/07_10_24e.html (sub_sti07jp) [maker data]
+- OAKOS Automotive, 2002-2003 WRX specifications, https://www.oakos.com/wrx/specs.htm (oakos_wrx02) [vendor]
+- GM / Corvette Action Center, 2014 Corvette powertrain preliminary specifications, 2013, https://www.corvetteactioncenter.com/specs/c7-corvette/2014-c7-corvette/2014-c7-corvette-powertrain.html (gm_lt1_14) [maker data, reproduced]
+- Chevrolet, 2014 Silverado 1500 specifications, 2013, https://img.forconstructionpros.com/files/base/acbm/fcp/document/2013/05/2014-chevrolet-silverado-1500-_10941862.pdf (gm_silv14) [maker data, hosted]
+- Chevrolet, ZL1 release, 2011, https://prnewswire.com/news-releases/zl1-chevrolet-camaro-enters-the-realm-of-advanced-performance-technology-115638209.html (gm_zl1_pr) [maker data]
+- GM Powered Solutions, L8T, https://poweredsolutions.gm.com/products/l8t-engine/ (gm_l8t) [maker data]
+- Chevrolet Performance, Gen 6 Camaro exhaust kits, https://chevrolet.com/performance/gen6camaro/exhaust (opened; only aftermarket-kit sizes, not used)
+- Mishimoto engineering blog: Camaro SS stock review 2016; Mustang GT stock evaluation 2016; EcoBoost Mustang cat-back 2015 and downpipe 2015; 2015 WRX cat-back 2014; Fiesta ST sound testing 2015 (no stock numbers, not used); exhaust tag page (index) — URLs in the JSON (mishi_*) [vendor teardown]
+- Ford: 2024 F-150 tech specs; 2021 Raptor tech specs; 2016 Focus tech specs (no ST/RS data, not used); Focus RS EU technical specifications; Fiesta ST Australian technical specifications — URLs in the JSON [maker data]
+- Ford owner's guides (ManualsDir): 2011 F-150 p. 419; 2013 F-150 v1 p. 384; 2013 F-150 v3 p. 398; 2012 F-550 p. 414; ManualsLib 2012 F-250 pp. 372 and 415 (under-hood diagram only, not used) [maker manual, hosted]
+- American Honda: 2006 Civic Si specifications and powertrains; 2017 Civic Type R powertrain; 2023 Civic Type R press kit; 2001 Integra Type R powertrain [maker data]; Honda factbook 2017 Type R pp. 08-09 (honda.co.jp, no geometry, not used)
+- Nissan: 2009 370Z press kit [maker data]; 2009 GT-R owner's manual p. 289 (ManualsDir) [maker manual]
+- THE Corrado Forum, VR6 technical info from VW SSP 402 [maker manual, reproduced]; australiancar.reviews Mk4 R32 [secondary]; WardsAuto 2006 GTI [magazine]
+- BMW, ST505 E60 M5 complete vehicle (two parts read) [maker manual]
+- Stuttcars, 997.2 GT3 [secondary]; Porsche classic 997 GT3 page (no redline, not used)
+- Toyota: 2016 Tacoma tech specs (TFLtruck) [maker data, hosted]; pressroom 2016 Tacoma PDF (no geometry); Toyota-Club GR FAQ [secondary]; Goo-net MR2 GT [secondary]
+- Stellantis, 2026 Wrangler specifications [maker data]
+- Mazda: ND technical document 2015_no021 [maker engineering document]; 2019 MX-5 release; 2024 CX-30 and 2019 CX-5 owner's manual spec pages; 2024 Mazda3 and CX-30 manual pages (capacities/lubricants only, not used)
+- Kawasaki 2021 Z900 spec sheet; 2015 ZX-10R owner's manual p. 154; Suzuki 2025 Hayabusa; Yamaha 2020 MT-09 factsheet and 2015 Tracer owner's manual [maker]
+- Kia 2020 Stinger specifications [maker data]; WardsAuto 2019 Veloster N [magazine]
+- Cycle World, Twin Cam 88, August 1998 [magazine]
+- Pazon, Honda CBX ignition instructions (re-opened; same content as pass 2)
+- Borla Silverado buying guide; Summit Racing Borla 350Z listing (aftermarket sizes only, not used); MAHLE S52 piston sheet (oversize piston, not stock, not used)
+- Not retrieved: COBB exhaust designs wiki (empty), VWVortex VR6 FAQ (site error), audiworld A4 2.0T tech PDF (site error), Honda FK2 factbook (site error), Hyundai Canada Veloster N release (site error); refused by the allowlist and not worked around: guessed Kawasaki/Suzuki/Yamaha spec URLs, Mazda manual pages, Corvette Action Center LS3 page 7, Mishimoto Camaro 2.0T posts, honda.co.jp full factbook.
+
+### Could not verify (after pass 4)
+
+Closed in pass 4: ~~S85 compression~~ (12.0, BMW ST505); ~~VR38 firing order from a Nissan document~~; ~~Skyactiv-G 2.5
+bore/stroke~~; ~~bore/stroke for the Lotus 2GR presets~~ (medium only); ~~3S-GTE SW20 bore/stroke~~ (medium only);
+~~idle for the 847 MT-09 / Tracer and the 2011-15 ZX-10R~~; ~~EJ205 basic data~~ (medium); 997.2 GT3 8,500 now has a
+second source (still medium).
+
+Still open:
+- **Ford 6.2 Boss firing order**: now an open conflict between Ford's own owner's guides (ranked item 1).
+- **VR6 manifold grouping** (12v and 24v): not stated in any source opened.
+- **Subaru equal vs unequal-length manifolds by market and year**: FHI's 2007 STI release does not say; aftermarket
+  listings sell both types for every year, which says nothing about the stock part. EJ255 (2008-14 WRX) not reached.
+- **CBX firing order**: still the two candidates of pass 2; the cam-lobe phasing in the factory manual was not found.
+- **Harley Evolution 1340 and Sportster idle**: only forum threads found (not used). Firing intervals stay derived.
+- **KA24DE / KA24E / SR20DE bore and stroke**: only spec databases found (not used).
+- **Idle speeds still missing**: VR38 (Nissan says "no adjustment", no rpm), SR20, 13B-REW, EA888, 2.5 TFSI, GT3s,
+  most sport bikes, Milwaukee-Eight 114/117.
+- **Stock exhaust geometry for**: small-block Chevy and Ford generations, LS trucks (only "close-coupled catalyst"),
+  Hemi Challenger/Charger (pipe size only, from pass 1), 350Z/370Z (only "dual"/"H-pipe"), E46/E9x beyond the
+  BMW training manuals, GTI, Wrangler/Tacoma/F-150 (no pipe sizes published), all sport bikes (no header
+  diameters). SAE development papers were not reachable beyond abstracts and none was opened. Aftermarket "stock vs
+  ours" pages mostly give only their own sizes (Borla, Chevrolet Performance).
+- **Not reached**: E36 M3 S52 bore/stroke from BMW (BMW Classic page gives 3,152 cc and 243 hp at 6,000 only), CTS-V
+  LSA own sheet, L87, FK2 own sheet, Veloster N bore/stroke and compression, 2017-20 Raptor own sheet, MZR, CP3 890 idle.
+
+Search use in pass 4: about 53 web searches (cap 60), about 85 pages opened, 46 new sources cited.

@@ -7,7 +7,7 @@
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..', '..', '..');
-const PAGE = path.join(ROOT, 'web', 'index.html');
+const PAGE = process.env.PRESET_PAGE || path.join(ROOT, 'web', 'index.html');   // PRESET_PAGE / PRESET_OUT: another copy of the page (make_p34.py's base)
 (async () => {
   const b = await chromium.launch(), pg = await b.newPage();
   await pg.goto('file://' + PAGE); await pg.waitForTimeout(500);
@@ -32,6 +32,6 @@ const PAGE = path.join(ROOT, 'web', 'index.html');
   const four = out.list.filter(p => p.cyc === '4');
   const sum = { entries: items.length, picker: out.list.length, pickerFour: four.length, pickerFourWithBore: four.filter(p => p.bore).length,
     entriesWithBore: items.filter(r => r.bore).length, dupNames: items.filter(r => r.lines.length !== 1).map(r => r.name) };
-  fs.writeFileSync(path.join(__dirname, 'worklist.json'), JSON.stringify({ made: new Date().toISOString().slice(0, 10), sum, items }, null, 1));
+  fs.writeFileSync(process.env.PRESET_OUT || path.join(__dirname, 'worklist.json'), JSON.stringify({ made: new Date().toISOString().slice(0, 10), sum, items }, null, 1));
   console.log(JSON.stringify(sum));
 })();

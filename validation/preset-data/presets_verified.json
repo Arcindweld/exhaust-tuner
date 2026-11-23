@@ -599,9 +599,9 @@
    "read": "2026-11-23"
   },
   "bmw_st505": {
-   "by": "BMW of North America",
-   "title": "ST505 E60 M5 Complete Vehicle (S85)",
-   "year": 2005,
+   "by": "BMW Group",
+   "title": "Technical training ST505: E60 M5 complete vehicle",
+   "year": null,
    "url": "https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST505%20E60%20M5%20Complete%20Vehicle.pdf",
    "quality": "maker manual",
    "read": "2026-11-23"
@@ -1467,6 +1467,374 @@
    "title": "The little engine that could",
    "year": null,
    "url": "https://automotivetechinfo.com/wp-content/uploads/1991/12/The-Little-Engine-That-Could.pdf",
+   "quality": "magazine",
+   "read": "2026-11-23"
+  },
+  "sub_sti07jp": {
+   "by": "Fuji Heavy Industries",
+   "title": "FHI introduces all-new Subaru Impreza WRX STI (release, 24 Oct 2007)",
+   "year": 2007,
+   "url": "https://www.subaru.co.jp/en/news/archives/press/2007/07_10_24e.html",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "oakos_wrx02": {
+   "by": "OAKOS Automotive",
+   "title": "2002-2003 Subaru WRX specifications",
+   "year": null,
+   "url": "https://www.oakos.com/wrx/specs.htm",
+   "quality": "reputable vendor (reproduces Subaru data, unattributed)",
+   "read": "2026-11-23"
+  },
+  "gm_lt1_14": {
+   "by": "GM (preliminary specifications reproduced by Corvette Action Center)",
+   "title": "2014 Corvette powertrain: preliminary specifications",
+   "year": 2013,
+   "url": "https://www.corvetteactioncenter.com/specs/c7-corvette/2014-c7-corvette/2014-c7-corvette-powertrain.html",
+   "quality": "maker data (reproduced)",
+   "read": "2026-11-23"
+  },
+  "gm_silv14": {
+   "by": "Chevrolet (hosted by ForConstructionPros)",
+   "title": "2014 Chevrolet Silverado 1500 specifications",
+   "year": 2013,
+   "url": "https://img.forconstructionpros.com/files/base/acbm/fcp/document/2013/05/2014-chevrolet-silverado-1500-_10941862.pdf",
+   "quality": "maker data (hosted copy)",
+   "read": "2026-11-23"
+  },
+  "gm_zl1_pr": {
+   "by": "Chevrolet (PR Newswire)",
+   "title": "ZL1: Chevrolet Camaro enters the realm of advanced performance technology",
+   "year": 2011,
+   "url": "https://prnewswire.com/news-releases/zl1-chevrolet-camaro-enters-the-realm-of-advanced-performance-technology-115638209.html",
+   "quality": "maker data (preliminary)",
+   "read": "2026-11-23"
+  },
+  "gm_l8t": {
+   "by": "GM Powered Solutions",
+   "title": "6.6L V-8 L8T",
+   "year": null,
+   "url": "https://poweredsolutions.gm.com/products/l8t-engine/",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "mishi_camss": {
+   "by": "Mishimoto engineering blog",
+   "title": "It's still OEM to me: Camaro SS exhaust R&D, part 1: stock system review",
+   "year": 2016,
+   "url": "https://www.mishimoto.com/engineering/2016/03/its-still-oem-to-me-camaro-ss-exhaust-rd-part-1-stock-system-review",
+   "quality": "reputable vendor (teardown of the stock part)",
+   "read": "2026-11-23"
+  },
+  "mishi_s550gt": {
+   "by": "Mishimoto engineering blog",
+   "title": "Let your ponies be heard: Mustang GT exhaust components R&D, part 1: stock evaluation",
+   "year": 2016,
+   "url": "https://www.mishimoto.com/engineering/2016/01/mustang-gt-exhaust-components-rd-part-1-stock-evaluation",
+   "quality": "reputable vendor (teardown of the stock part)",
+   "read": "2026-11-23"
+  },
+  "mishi_s550eb_cb": {
+   "by": "Mishimoto engineering blog",
+   "title": "Enhance your EcoBoost exhaust! Cat-back development, part 1: stock exhaust",
+   "year": 2015,
+   "url": "https://www.mishimoto.com/engineering/2015/06/enhance-your-ecoboost-exhaust-cat-back-development-part-1-stock-exhaust-and-initial-fabrication",
+   "quality": "reputable vendor (teardown of the stock part)",
+   "read": "2026-11-23"
+  },
+  "mishi_s550eb_dp": {
+   "by": "Mishimoto engineering blog",
+   "title": "Unleashing the EcoBoost: downpipe development, part 1: stock component",
+   "year": 2015,
+   "url": "https://www.mishimoto.com/engineering/2015/03/unleashing-the-ecoboost-downpipe-development-part-1-stock-component",
+   "quality": "reputable vendor (teardown of the stock part)",
+   "read": "2026-11-23"
+  },
+  "mishi_wrx15": {
+   "by": "Mishimoto engineering blog",
+   "title": "The Mishimoto 2015 WRX cat-back exhaust, part 1: initial fabrication",
+   "year": 2014,
+   "url": "https://www.mishimoto.com/engineering/2014/12/make-your-presence-known-the-mishimoto-2015-wrx-cat-back-exhaust-part-1-initial-fabrication",
+   "quality": "reputable vendor (teardown of the stock part)",
+   "read": "2026-11-23"
+  },
+  "ford_f150_24": {
+   "by": "Ford Motor Co.",
+   "title": "2024 Ford F-150 technical specifications",
+   "year": 2023,
+   "url": "https://fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2024/specs/2024-Ford-F-150-Technical-Specs.pdf",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "ford_raptor21": {
+   "by": "Ford Motor Co.",
+   "title": "2021 Ford F-150 Raptor technical specifications",
+   "year": 2021,
+   "url": "https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2021/specs/2021-Ford-F-150-Raptor-Technical-Specifications.pdf",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "ford_om_f150_11": {
+   "by": "Ford Motor Co. (hosted by ManualsDir)",
+   "title": "2011 F-150 owner's guide, engine data (p. 419)",
+   "year": 2010,
+   "url": "https://www.manualsdir.com/manuals/602143/ford-2011-f-150-v3.html?page=419",
+   "quality": "maker manual (hosted copy)",
+   "read": "2026-11-23"
+  },
+  "ford_om_f150_13a": {
+   "by": "Ford Motor Co. (hosted by ManualsDir)",
+   "title": "2013 F-150 owner's guide v1, engine data (p. 384)",
+   "year": 2012,
+   "url": "https://www.manualsdir.com/manuals/602058/ford-2013-f-150-v1.html?page=384",
+   "quality": "maker manual (hosted copy)",
+   "read": "2026-11-23"
+  },
+  "ford_om_f150_13c": {
+   "by": "Ford Motor Co. (hosted by ManualsDir)",
+   "title": "2013 F-150 owner's guide v3, engine specifications (p. 398)",
+   "year": 2012,
+   "url": "https://www.manualsdir.com/manuals/602060/ford-2013-f-150-v3.html?page=398",
+   "quality": "maker manual (hosted copy)",
+   "read": "2026-11-23"
+  },
+  "ford_om_f550_12": {
+   "by": "Ford Motor Co. (hosted by ManualsDir)",
+   "title": "2012 F-550 owner's guide v3, engine data (p. 414)",
+   "year": 2011,
+   "url": "https://www.manualsdir.com/manuals/602100/ford-2012-f-550-v3.html?page=414",
+   "quality": "maker manual (hosted copy)",
+   "read": "2026-11-23"
+  },
+  "ford_frs_eu": {
+   "by": "Ford of Europe",
+   "title": "Ford Focus RS technical specifications (EU)",
+   "year": 2015,
+   "url": "https://wwwqa.media.ford.com/content/dam/fordmedia/Europe/documents/productReleases/Focus%20RS/FocusRS_TechnicalSpecifications_EU.doc",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "ford_fiestast_au": {
+   "by": "Ford Australia (hosted by australiancar.reviews)",
+   "title": "Fiesta ST WZ technical specifications (2013-09)",
+   "year": 2013,
+   "url": "https://australiancar.reviews/_pdfs/Ford_FiestaST_Mk6-WZ_TechnicalSpecifications_201309.pdf",
+   "quality": "maker data (hosted copy)",
+   "read": "2026-11-23"
+  },
+  "hon_si06spec": {
+   "by": "American Honda",
+   "title": "2006 Honda Civic Coupe and Civic Si specifications",
+   "year": 2005,
+   "url": "https://hondanews.com/en-US/releases/release-e9dd7ff209cc71cc83947a004c34c1b2-2006-honda-civic-coupe-and-civic-si-specifications",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "hon_si06pt": {
+   "by": "American Honda",
+   "title": "2006 Honda Civic powertrains",
+   "year": 2005,
+   "url": "https://hondanews.com/en-US/honda-automobiles/releases/release-56b0418fdb34027710fdde004c34c1ad-2006-honda-civic-powertrains",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "hon_ctr17pt": {
+   "by": "American Honda",
+   "title": "Honda Civic Type R powertrain (2017 press kit)",
+   "year": 2017,
+   "url": "https://hondanews.com/releases/honda-civic-type-r-powertrain",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "hon_ctr23": {
+   "by": "American Honda",
+   "title": "2023 Civic Type R press kit",
+   "year": 2022,
+   "url": "https://hondanews.com/en-US/releases/release-907c81858bdfe231c1cc3d0f70179fdc-2023-honda-civic-type-r-press-kit",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "hon_itr01pt": {
+   "by": "American Honda",
+   "title": "2001 Acura Integra Type R powertrain",
+   "year": 2001,
+   "url": "https://hondanews.com/en-US/releases/release-7676f9f45bf46cc47fdf2a004c34c87e-2001-acura-integra-type-r-powertrain",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "nis_370z09": {
+   "by": "Nissan North America",
+   "title": "2009 Nissan 370Z coupe press kit",
+   "year": 2008,
+   "url": "https://usa.nissannews.com:443/en-US/releases/us-2009-nissan-370z-coupe-press-kit",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "nis_r35om09": {
+   "by": "Nissan (hosted by ManualsDir)",
+   "title": "2009 GT-R owner's manual, specifications: engine (p. 289)",
+   "year": 2008,
+   "url": "https://www.manualsdir.com/manuals/192484/nissan-r35-d-2009-gt-r.html?page=289",
+   "quality": "maker manual (hosted copy, text partly garbled)",
+   "read": "2026-11-23"
+  },
+  "corrado_ssp402": {
+   "by": "Volkswagen of America (SSP 402, reproduced by THE Corrado Forum)",
+   "title": "VR6 engine technical info (from Self-Study Program 402)",
+   "year": null,
+   "url": "https://the-corrado.net/wiki/vr6_engine_technical_info.html",
+   "quality": "maker manual (reproduced)",
+   "read": "2026-11-23"
+  },
+  "acr_r32": {
+   "by": "australiancar.reviews",
+   "title": "Volkswagen Mk4 Golf R32 (2003) review and specifications",
+   "year": null,
+   "url": "https://www.australiancar.reviews/?p=54496",
+   "quality": "secondary (review site quoting maker data)",
+   "read": "2026-11-23"
+  },
+  "wards_gti06": {
+   "by": "WardsAuto",
+   "title": "Teutonic pocket rocket (2006 VW GTI, spec box)",
+   "year": 2006,
+   "url": "https://wardsauto.com/volkswagen/teutonic-pocket-rocket",
+   "quality": "magazine",
+   "read": "2026-11-23"
+  },
+  "stutt_9972gt3": {
+   "by": "Stuttcars",
+   "title": "Porsche 911 GT3 (997.2) 2010-2012 (includes press-release text)",
+   "year": null,
+   "url": "https://stuttcars.com/porsche-911-gt3-997-2010-2012/",
+   "quality": "secondary (reproduces Porsche press wording, not attributed)",
+   "read": "2026-11-23"
+  },
+  "tfl_tacoma16": {
+   "by": "Toyota (hosted by TFLtruck)",
+   "title": "2016 Toyota Tacoma technical specifications",
+   "year": 2015,
+   "url": "https://www.tfltruck.com/wp-content/uploads/2015/08/2016-toyota-Tacoma-Technical-specs.pdf",
+   "quality": "maker data (hosted copy)",
+   "read": "2026-11-23"
+  },
+  "toyclub_gr": {
+   "by": "Toyota-Club.net",
+   "title": "Toyota GR series engines (FAQ, reproduces Toyota training data)",
+   "year": 2013,
+   "url": "https://toyota-club.net/files/faq/13-11-10_faq_gr-engine_eng.htm",
+   "quality": "secondary (enthusiast reproduction of Toyota data)",
+   "read": "2026-11-23"
+  },
+  "goo_mr2gt": {
+   "by": "Goo-net Exchange",
+   "title": "Toyota MR2 GT (E-SW20) catalogue data",
+   "year": null,
+   "url": "https://www.goo-net-exchange.com/catalog/TOYOTA__MR2/1002251/",
+   "quality": "secondary (Japanese catalogue database)",
+   "read": "2026-11-23"
+  },
+  "stla_jl26": {
+   "by": "Stellantis (FCA US)",
+   "title": "2026 Jeep Wrangler specifications",
+   "year": 2025,
+   "url": "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2026_JP_Wrangler_SPl4u58u77eeicb0t51n2lc8s5fg.pdf",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "mazda_nd15_tech": {
+   "by": "Mazda Motor Corporation",
+   "title": "New Roadster (ND) technical document: SKYACTIV-G 1.5 for the roadster",
+   "year": 2015,
+   "url": "https://www.mazda.com/contentassets/c8bdee142bcb4b3b8da1a0f9b4a46785/files/2015_no021.pdf",
+   "quality": "maker data (engineering document)",
+   "read": "2026-11-23"
+  },
+  "mazda_nd2_19": {
+   "by": "Mazda North American Operations",
+   "title": "2019 Mazda MX-5 Miata packs more punch (release)",
+   "year": 2018,
+   "url": "https://news.mazdausa.com/2018-06-20-2019-mazda-mx-5-miata-packs-more-punch-features",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "mazda_cx30_om24": {
+   "by": "Mazda Canada",
+   "title": "2024 CX-30 digital owner's manual: vehicle specification (engine)",
+   "year": 2023,
+   "url": "https://mazda.ca/en/digital-owners-manual/2024/cx-30/contents/70070100.html",
+   "quality": "maker manual",
+   "read": "2026-11-23"
+  },
+  "mazda_cx5_om19": {
+   "by": "Mazda North American Operations",
+   "title": "2019 CX-5 digital owner's manual: engine specifications",
+   "year": 2018,
+   "url": "https://www.mazdausa.com/static/manuals/2019/cx5/contents/10020101.html",
+   "quality": "maker manual",
+   "read": "2026-11-23"
+  },
+  "kaw_z900_21": {
+   "by": "Kawasaki Motors Corp. U.S.A.",
+   "title": "2021 Z900 ABS spec sheet",
+   "year": 2020,
+   "url": "https://kawasaki.com/en-us/products/ProductSpecSheetPDF/2021-Z900-ABS",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "kaw_zx10r_om15": {
+   "by": "Kawasaki (hosted by ManualOwl)",
+   "title": "2015 Ninja ZX-10R ABS owner's manual, idle speed (p. 154)",
+   "year": 2014,
+   "url": "https://manualowl.com/am/Kawasaki/2015-NINJA%20ZX10R%20ABS/Manual/10144?page=154",
+   "quality": "maker manual (hosted copy)",
+   "read": "2026-11-23"
+  },
+  "suz_busa_25": {
+   "by": "Suzuki Motor USA",
+   "title": "2025 Hayabusa",
+   "year": 2024,
+   "url": "https://suzukicycles.com/sportbike/2025/hayabusa",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "yam_mt09_20": {
+   "by": "Yamaha Motor Europe",
+   "title": "2020 MT-09 factsheet",
+   "year": 2019,
+   "url": "https://cdn2.yamaha-motor.eu/prod/product-assets/2020/MT09/Factsheets/2020-MT09_en-GB.pdf",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "yam_tracer_om15": {
+   "by": "Yamaha Motor Co.",
+   "title": "MT09TRA (Tracer 900) owner's manual, 1st edition May 2015",
+   "year": 2015,
+   "url": "https://cdn2.yamaha-motor.eu/prod/owner-manuals/Motorcycles/P2PP28199E2E.PDF",
+   "quality": "maker manual",
+   "read": "2026-11-23"
+  },
+  "kia_stinger20": {
+   "by": "Kia America",
+   "title": "2020 Kia Stinger specifications",
+   "year": 2019,
+   "url": "https://kiamedia.com/us/es/models/stinger/2020/specifications",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "wards_vn19": {
+   "by": "WardsAuto",
+   "title": "2019 Hyundai Veloster N: track star, highway runner",
+   "year": 2018,
+   "url": "https://wardsauto.com/test-drives/2019-hyundai-veloster-n-track-star-highway-runner",
+   "quality": "magazine",
+   "read": "2026-11-23"
+  },
+  "cw_tc88": {
+   "by": "Cycle World",
+   "title": "Cycle World exclusive: Twin Cam 88 (August 1998)",
+   "year": 1998,
+   "url": "https://issues.cycleworld.com/article/1998/8/1/twin-cam-88",
    "quality": "magazine",
    "read": "2026-11-23"
   }
@@ -15151,6 +15519,3667 @@
     }
    ],
    "note": "Crank phase not stated in the sheet (the key p2_270 rests on Wikipedia)."
+  },
+  {
+   "id": "bmw-s85-p4",
+   "engine": "BMW S85B50 V10 (E60 M5, E63 M6): compression settled",
+   "match": "S85",
+   "cr": {
+    "v": 12.0,
+    "src": [
+     "bmw_st505"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "ST505 engine statistics table: 12:1. Settles the 12 vs 11 question from pass 2; the presets' 12 is right"
+   },
+   "rev_limit_rpm": {
+    "v": 8250,
+    "src": [
+     "bmw_st505"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "governed"
+   },
+   "intake": {
+    "throttle_mm": {
+     "v": "10 individual throttles, two actuators (one per bank); bore not stated",
+     "src": [
+      "bmw_st505"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "plenum_L": {
+     "v": "one plenum per bank (volume not stated)",
+     "src": [
+      "bmw_st505"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "exhaust": {
+    "manifold": {
+     "v": "stainless hydroformed equal-length 5-into-1 per bank, 0.8 mm (0.031 in) wall",
+     "src": [
+      "bmw_st505"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "cats": {
+     "v": "one near-engine catalyst per bank (size not stated)",
+     "src": [
+      "bmw_st505"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   }
+  },
+  {
+   "id": "por-997-2-gt3-p4",
+   "engine": "Porsche 997.2 GT3 3.8: redline recheck",
+   "match": "997\\.2, 3\\.8 Mezger|M97\\.76",
+   "rev_limit_rpm": {
+    "v": 8500,
+    "src": [
+     "stutt_9972gt3"
+    ],
+    "tag": "verified",
+    "conf": "medium",
+    "note": "8,500 (previous model 8,400) in press-release wording on a secondary site; the scrambled PCNA table of pass 3 is not used"
+   },
+   "cr": {
+    "v": 12.0,
+    "src": [
+     "stutt_9972gt3"
+    ],
+    "tag": "verified",
+    "conf": "medium"
+   },
+   "intake": {
+    "active_runners": {
+     "v": "variable intake with two resonance flaps; ram-air scoops under the wing",
+     "src": [
+      "stutt_9972gt3"
+     ],
+     "tag": "verified",
+     "conf": "medium"
+    }
+   },
+   "exhaust": {
+    "layout": {
+     "v": "two fan-type manifolds, two catalysts, two pre-silencers with map-controlled flaps (closed at start, open with load), main silencer",
+     "src": [
+      "stutt_9972gt3"
+     ],
+     "tag": "verified",
+     "conf": "medium"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "kw": 320,
+      "kw_rpm": 7600,
+      "nm": 430,
+      "nm_rpm": 6250
+     },
+     "src": [
+      "stutt_9972gt3"
+     ],
+     "tag": "verified",
+     "conf": "medium"
+    }
+   ]
+  },
+  {
+   "id": "nis-vr38dett-p4",
+   "engine": "Nissan VR38DETT: firing order from Nissan",
+   "match": "VR38DETT",
+   "firing_order": {
+    "v": "1-2-3-4-5-6",
+    "src": [
+     "nis_r35om09"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "Nissan numbering; matches the page's v6a order"
+   },
+   "idle_note": {
+    "v": "idle: 'No adjustment is necessary' (no rpm given)",
+    "src": [
+     "nis_r35om09"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   }
+  },
+  {
+   "id": "ford-62-boss-p4",
+   "engine": "Ford 6.2 2V SOHC (Boss) V8: Ford owner's guides disagree on firing order",
+   "match": "6\\.2 Boss",
+   "firing_order_conflict": {
+    "v": {
+     "1-3-7-2-6-5-4-8": [
+      "ford_om_f150_11",
+      "ford_om_f150_13a",
+      "ford_om_f150_13c"
+     ],
+     "1-5-4-8-6-3-7-2": [
+      "ford_om_f550_12"
+     ]
+    },
+    "src": [
+     "ford_om_f150_11",
+     "ford_om_f150_13a",
+     "ford_om_f150_13c",
+     "ford_om_f550_12"
+    ],
+    "tag": "verified",
+    "conf": "low",
+    "note": "Three F-150 owner's guides (2011; 2013 two versions) list 1-3-7-2-6-5-4-8 for the 6.2 while listing 1-5-4-8-6-3-7-2 for the 5.0 on the same page; the 2012 F-550 guide lists 1-5-4-8-6-3-7-2. The page uses 1-5-4-8-6-3-7-2 (key coy, from pass 2 secondary sources). Not settled: needs the workshop manual or the coil connector order on an engine"
+   },
+   "cr": {
+    "v": 9.8,
+    "src": [
+     "ford_om_f150_11",
+     "ford_om_f150_13a",
+     "ford_om_f550_12"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "all four guides agree"
+   }
+  },
+  {
+   "id": "vw-vr6-12v",
+   "engine": "VW VR6 2.8 12v (AAA; Corrado SLC, Mk3 GTI/Jetta VR6): data for proposed presets",
+   "match": "VR6 2\\.8|Corrado",
+   "layout": {
+    "cyl": 6,
+    "arrangement": "VR, single head",
+    "bank_angle_deg": {
+     "v": 15,
+     "src": [
+      "corrado_ssp402"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "firing_order": {
+    "v": "1-5-3-6-2-4",
+    "src": [
+     "corrado_ssp402"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "firing_intervals_deg": {
+    "v": [
+     120,
+     120,
+     120,
+     120,
+     120,
+     120
+    ],
+    "src": [
+     "corrado_ssp402"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "'120 deg firing interval'"
+   },
+   "geometry": {
+    "bore_mm": {
+     "v": 81.0,
+     "src": [
+      "corrado_ssp402"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 90.0,
+     "src": [
+      "corrado_ssp402"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.189,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.543,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 2782.6,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 6 = 2782.6 cc"
+    },
+    "cuin_geometric": {
+     "v": 169.8,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 2792,
+     "src": [
+      "corrado_ssp402"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 10.0,
+    "src": [
+     "corrado_ssp402"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "valve_head_mm": {
+    "v": {
+     "in": 39.0,
+     "ex": 34.3
+    },
+    "src": [
+     "corrado_ssp402"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "intake": {
+    "runner_mm": {
+     "v": "420 mm (16.5 in) length, all six equal",
+     "src": [
+      "corrado_ssp402"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "exhaust": {
+    "manifold": {
+     "v": "two 3-branch cast-iron manifolds into a sheathed Y-pipe, then one three-way catalyst (single stream)",
+     "src": [
+      "corrado_ssp402"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "banks": {
+     "v": "which cylinders feed which manifold: not stated in SSP 402 as reproduced; the tool's 1-3 / 4-6 grouping stays unverified",
+     "src": [],
+     "tag": "unverified",
+     "conf": "low"
+    }
+   }
+  },
+  {
+   "id": "vw-vr6-24v-bml",
+   "engine": "VW VR6 3.2 24v (Mk4 Golf R32, BML / BFH family)",
+   "match": "Mk4 R32|VR6 3\\.2 24V",
+   "geometry": {
+    "bore_mm": {
+     "v": 84.0,
+     "src": [
+      "acr_r32"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 95.9,
+     "src": [
+      "acr_r32"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.307,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.776,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 3188.7,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 6 = 3188.7 cc"
+    },
+    "cuin_geometric": {
+     "v": 194.6,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 3189,
+     "src": [
+      "acr_r32"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 11.3,
+    "src": [
+     "acr_r32"
+    ],
+    "tag": "verified",
+    "conf": "medium"
+   },
+   "layout": {
+    "cyl": 6,
+    "arrangement": "VR",
+    "bank_angle_deg": {
+     "v": 15,
+     "src": [
+      "acr_r32"
+     ],
+     "tag": "verified",
+     "conf": "medium"
+    }
+   },
+   "cam": {
+    "vct": {
+     "v": {
+      "in": 52,
+      "ex": 22
+     },
+     "src": [
+      "acr_r32"
+     ],
+     "tag": "verified",
+     "conf": "medium",
+     "note": "continuous cam adjustment ranges (degrees as quoted)"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "kw": 177,
+      "kw_rpm": 6250,
+      "nm": 320,
+      "nm_rpm": "2800-3200"
+     },
+     "src": [
+      "acr_r32"
+     ],
+     "tag": "verified",
+     "conf": "medium",
+     "note": "Australian-market R32"
+    }
+   ]
+  },
+  {
+   "id": "sub-ej207-gr",
+   "engine": "Subaru EJ207 2.0 turbo (2007 JDM WRX STI GR/GV): data",
+   "match": "$^",
+   "geometry": {
+    "bore_mm": {
+     "v": 92.0,
+     "src": [
+      "sub_sti07jp"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 75.0,
+     "src": [
+      "sub_sti07jp"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.622,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 2.953,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 1994.3,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 4 = 1994.3 cc"
+    },
+    "cuin_geometric": {
+     "v": 121.7,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 1994,
+     "src": [
+      "sub_sti07jp"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cam": {
+    "vvt": {
+     "v": "Dual AVCS (intake and exhaust)",
+     "src": [
+      "sub_sti07jp"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "intake": {
+    "flaps": {
+     "v": "tumble generator valves in the intake manifold",
+     "src": [
+      "sub_sti07jp"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "exhaust": {
+    "layout": {
+     "v": "horizontally mounted muffler, twin dual tailpipes; secondary air injection into the exhaust ports",
+     "src": [
+      "sub_sti07jp"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "manifold": {
+     "v": "equal vs unequal length: not stated by FHI",
+     "src": [],
+     "tag": "unverified",
+     "conf": "low"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "kw": 227,
+      "ps": 308,
+      "kw_rpm": 6400,
+      "nm": 422,
+      "nm_rpm": 4400
+     },
+     "src": [
+      "sub_sti07jp"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   ]
+  },
+  {
+   "id": "sub-ej205-us02",
+   "engine": "Subaru EJ205 2.0 turbo (2002-03 US WRX)",
+   "match": "EJ205",
+   "geometry": {
+    "bore_mm": {
+     "v": 92.0,
+     "src": [
+      "oakos_wrx02"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 75.0,
+     "src": [
+      "oakos_wrx02"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.622,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 2.953,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 1994.3,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 4 = 1994.3 cc"
+    },
+    "cuin_geometric": {
+     "v": 121.7,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 1994,
+     "src": [
+      "oakos_wrx02"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 8.0,
+    "src": [
+     "oakos_wrx02"
+    ],
+    "tag": "verified",
+    "conf": "medium"
+   },
+   "rev_limit_rpm": {
+    "v": 7000,
+    "src": [
+     "oakos_wrx02"
+    ],
+    "tag": "verified",
+    "conf": "medium",
+    "note": "redline as listed"
+   },
+   "intake": {
+    "turbo": {
+     "v": "Mitsubishi turbocharger, 13.5 psi maximum boost",
+     "src": [
+      "oakos_wrx02"
+     ],
+     "tag": "verified",
+     "conf": "medium"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 227,
+      "hp_rpm": 6000,
+      "lbft": 217,
+      "lbft_rpm": 4000
+     },
+     "src": [
+      "oakos_wrx02"
+     ],
+     "tag": "verified",
+     "conf": "medium"
+    }
+   ]
+  },
+  {
+   "id": "maz-skyg25",
+   "engine": "Mazda SKYACTIV-G 2.5 (Mazda3, CX-5, CX-30; 2.5T)",
+   "match": "SKYACTIV-G 2\\.5|Skyactiv-G 2\\.5",
+   "geometry": {
+    "bore_mm": {
+     "v": 89.0,
+     "src": [
+      "mazda_cx30_om24",
+      "mazda_cx5_om19"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 100.0,
+     "src": [
+      "mazda_cx30_om24",
+      "mazda_cx5_om19"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.504,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.937,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 2488.5,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 4 = 2488.5 cc"
+    },
+    "cuin_geometric": {
+     "v": 151.9,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 2488.5,
+     "src": [
+      "mazda_cx30_om24",
+      "mazda_cx5_om19"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 13.0,
+    "src": [
+     "mazda_cx5_om19"
+    ],
+    "tag": "unverified",
+    "conf": "low",
+    "note": "the 2.5 column is blank; 13.0 sits in the 2.0 column and may span both. 2.5T: 10.5 (mazda_cx30_om24)"
+   }
+  },
+  {
+   "id": "maz-skyg15-nd",
+   "engine": "Mazda SKYACTIV-G 1.5 in the ND roadster (JDM/EU MX-5 1.5): data with intake and exhaust geometry",
+   "match": "MX-5.*1\\.5|ND.*1\\.5",
+   "geometry": {
+    "bore_mm": {
+     "v": 74.5,
+     "src": [
+      "mazda_nd15_tech"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 85.8,
+     "src": [
+      "mazda_nd15_tech"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 2.933,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.378,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 1496.1,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 4 = 1496.1 cc"
+    },
+    "cuin_geometric": {
+     "v": 91.3,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 1496,
+     "src": [
+      "mazda_nd15_tech"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 13.0,
+    "src": [
+     "mazda_nd15_tech"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rev_limit_rpm": {
+    "v": 7500,
+    "src": [
+     "mazda_nd15_tech"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "maximum engine speed"
+   },
+   "cam": {
+    "opening_period_deg": {
+     "v": {
+      "in": 254,
+      "ex": 249
+     },
+     "src": [
+      "mazda_nd15_tech"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "valve event angles (Axela 1.5: 254 / 244)"
+    }
+   },
+   "intake": {
+    "runner_mm": {
+     "v": "365 mm (14.4 in) intake manifold runner length (Axela 1.5: 395 mm)",
+     "src": [
+      "mazda_nd15_tech"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "throttle_mm": {
+     "v": 55,
+     "src": [
+      "mazda_nd15_tech"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "2.17 in (Axela 1.5: 50 mm)"
+    }
+   },
+   "exhaust": {
+    "manifold": {
+     "v": "4-2-1; runner length to the collector 450 mm (17.7 in) (Axela 1.5: 600 mm), shortened to tune resonance to 4,500 and 6,000 rpm",
+     "src": [
+      "mazda_nd15_tech"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "muffler": {
+     "v": "pre-silencer and main silencer; 100 Hz Helmholtz resonator in the main silencer against cabin boom; back pressure 25 % lower than Axela",
+     "src": [
+      "mazda_nd15_tech"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "kw": 96,
+      "kw_rpm": 7000,
+      "nm": 150,
+      "nm_rpm": 4800
+     },
+     "src": [
+      "mazda_nd15_tech"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "JIS net"
+    }
+   ]
+  },
+  {
+   "id": "maz-skyg20-nd2-p4",
+   "engine": "Mazda SKYACTIV-G 2.0, 2019+ MX-5 (ND2): exhaust note",
+   "match": "Miata ND2",
+   "exhaust": {
+    "manifold": {
+     "v": "exhaust manifold inner diameter increased for 2019 (value not given); pumping loss -30 %",
+     "src": [
+      "mazda_nd2_19"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "rev_note": {
+    "v": "redline raised from 6,800 to 7,500 rpm",
+    "src": [
+     "mazda_nd2_19"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 181,
+      "hp_rpm": 7000,
+      "lbft": 151,
+      "lbft_rpm": 4000
+     },
+     "src": [
+      "mazda_nd2_19"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   ]
+  },
+  {
+   "id": "toy-2gr",
+   "engine": "Toyota 2GR 3.5 V6 (2GR-FE in the Lotus Evora/Exige; 2GR-FKS in the 2016-23 Tacoma)",
+   "match": "2GR-FE",
+   "geometry": {
+    "bore_mm": {
+     "v": 94.0,
+     "src": [
+      "toyclub_gr"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 83.0,
+     "src": [
+      "toyclub_gr"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.701,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.268,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 3456.0,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 6 = 3456.0 cc"
+    },
+    "cuin_geometric": {
+     "v": 210.9,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 3456,
+     "src": [
+      "toyclub_gr"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 10.8,
+    "src": [
+     "toyclub_gr"
+    ],
+    "tag": "verified",
+    "conf": "medium",
+    "note": "2GR-FE; 2GR-FKS and 2GR-FSE 11.8"
+   },
+   "exhaust": {
+    "manifold": {
+     "v": "2GR-FKS: exhaust manifolds integrated into the cylinder heads",
+     "src": [
+      "toyclub_gr"
+     ],
+     "tag": "verified",
+     "conf": "medium"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 278,
+      "hp_rpm": 6000,
+      "lbft": 265,
+      "lbft_rpm": 4600
+     },
+     "src": [
+      "tfl_tacoma16"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "2016 Tacoma 2GR-FKS: D-4S, VVT-iW, Otto/Atkinson; 'improved muffler volume'"
+    }
+   ],
+   "note": "Bore and stroke rest on an enthusiast reproduction of Toyota data (medium); no Toyota or Lotus page with the numbers was opened."
+  },
+  {
+   "id": "toy-3s-gte-p4",
+   "engine": "Toyota 3S-GTE in the SW20 MR2 Turbo",
+   "match": "MR2 Turbo SW20",
+   "geometry": {
+    "bore_mm": {
+     "v": 86.0,
+     "src": [
+      "goo_mr2gt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 86.0,
+     "src": [
+      "goo_mr2gt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.386,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.386,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 1998.2,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 4 = 1998.2 cc"
+    },
+    "cuin_geometric": {
+     "v": 121.9,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 1998,
+     "src": [
+      "goo_mr2gt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 8.8,
+    "src": [
+     "goo_mr2gt"
+    ],
+    "tag": "verified",
+    "conf": "medium"
+   },
+   "rated": [
+    {
+     "v": {
+      "ps": 225,
+      "ps_rpm": 6000,
+      "kgm": 31.0,
+      "kgm_rpm": 3200
+     },
+     "src": [
+      "goo_mr2gt"
+     ],
+     "tag": "verified",
+     "conf": "medium",
+     "note": "JDM MR2 GT (E-SW20), net/gross not stated"
+    }
+   ]
+  },
+  {
+   "id": "kaw-zx10r-2011-p4",
+   "engine": "Kawasaki ZX-10R (2011-15): idle from the owner's manual",
+   "match": "2011.15 Kawasaki Ninja ZX-10R",
+   "idle_rpm": {
+    "v": "1050-1150",
+    "src": [
+     "kaw_zx10r_om15"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   }
+  },
+  {
+   "id": "gm-lt1-gen5",
+   "engine": "GM LT1 6.2 Gen V (C7 Corvette 2014-19, Camaro SS 2016+)",
+   "match": "C7 Stingray|2016\\+ Chevrolet Camaro SS \\(LT1\\)|LT1 6\\.2 V8",
+   "geometry": {
+    "bore_mm": {
+     "v": 103.25,
+     "src": [
+      "gm_lt1_14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 92.0,
+     "src": [
+      "gm_lt1_14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 4.065,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.622,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 6162.4,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 8 = 6162.4 cc"
+    },
+    "cuin_geometric": {
+     "v": 376.1,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 6162,
+     "src": [
+      "gm_lt1_14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 11.5,
+    "src": [
+     "gm_lt1_14"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rev_limit_rpm": {
+    "v": 6600,
+    "src": [
+     "gm_lt1_14"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "max engine speed, fuel cut-off"
+   },
+   "valve_head_in": {
+    "v": {
+     "in": 2.13,
+     "ex": 1.59
+    },
+    "src": [
+     "gm_lt1_14"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "54 / 40.4 mm; exhaust sodium-filled"
+   },
+   "chamber_cc": {
+    "v": 59.02,
+    "src": [
+     "gm_lt1_14"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rod_mm": {
+    "v": 155.6,
+    "src": [
+     "gm_lt1_14"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "6.125 in"
+   },
+   "cam": {
+    "dur050": {
+     "v": [
+      200,
+      207
+     ],
+     "src": [
+      "gm_lt1_14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "lift_in": {
+     "v": [
+      0.551,
+      0.524
+     ],
+     "src": [
+      "gm_lt1_14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "lsa_deg": {
+     "v": 116.5,
+     "src": [
+      "gm_lt1_14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "intake": {
+    "throttle_mm": {
+     "v": 87,
+     "src": [
+      "gm_lt1_14"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "3.43 in"
+    },
+    "manifold": {
+     "v": "composite 'runners in a box'",
+     "src": [
+      "gm_lt1_14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "exhaust": {
+    "pipe_in": {
+     "v": 2.75,
+     "src": [
+      "mishi_camss"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "2016 Camaro SS, measured: two parallel 2.75 in (69.9 mm) runs, one per bank"
+    },
+    "cats": {
+     "v": "four: two per side; the first per side between two O2 sensors, the second unmonitored",
+     "src": [
+      "mishi_camss"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "crossover": {
+     "v": "single X-pipe, the only joint between banks",
+     "src": [
+      "mishi_camss"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "valve": {
+     "v": "NPP dual-mode: stepper-driven butterfly in the muffler, closed at low rpm; automatic cars add two upstream valves for AFM",
+     "src": [
+      "mishi_camss"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 450,
+      "lbft": 450
+     },
+     "src": [
+      "gm_lt1_14"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "preliminary estimate, C7 without NPP"
+    }
+   ],
+   "note": "Exhaust facts are a vendor's teardown of the stock 2016 Camaro SS system (maker's claim); the C7 system differs."
+  },
+  {
+   "id": "gm-l83",
+   "engine": "GM EcoTec3 5.3 L83 (2014-19 Silverado / Sierra 1500)",
+   "match": "L83",
+   "geometry": {
+    "bore_mm": {
+     "v": 96.0,
+     "src": [
+      "gm_silv14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 92.0,
+     "src": [
+      "gm_silv14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.78,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.622,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 5327.3,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 8 = 5327.3 cc"
+    },
+    "cuin_geometric": {
+     "v": 325.1,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 5328,
+     "src": [
+      "gm_silv14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 11.0,
+    "src": [
+     "gm_silv14"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rev_limit_rpm": {
+    "v": 5800,
+    "src": [
+     "gm_silv14"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "max engine speed"
+   },
+   "exhaust": {
+    "cats": {
+     "v": "close-coupled catalytic converter (count not given)",
+     "src": [
+      "gm_silv14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 355,
+      "hp_rpm": 5600,
+      "lbft": 383,
+      "lbft_rpm": 4100
+     },
+     "src": [
+      "gm_silv14"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "gasoline; E85 380 / 416"
+    }
+   ]
+  },
+  {
+   "id": "gm-l86",
+   "engine": "GM EcoTec3 6.2 L86 (2014+ Silverado / Sierra 1500)",
+   "match": "L86",
+   "geometry": {
+    "bore_mm": {
+     "v": 103.25,
+     "src": [
+      "gm_silv14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 92.0,
+     "src": [
+      "gm_silv14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 4.065,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.622,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 6162.4,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 8 = 6162.4 cc"
+    },
+    "cuin_geometric": {
+     "v": 376.1,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 6162,
+     "src": [
+      "gm_silv14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 11.5,
+    "src": [
+     "gm_silv14"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rev_limit_rpm": {
+    "v": 6000,
+    "src": [
+     "gm_silv14"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "max engine speed (2014 sheet; ratings TBD there)"
+   },
+   "exhaust": {
+    "cats": {
+     "v": "close-coupled catalytic converter (count not given)",
+     "src": [
+      "gm_silv14"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "note": "The L87 (2019+, same line on the page) was not checked against its own sheet."
+  },
+  {
+   "id": "gm-lsa",
+   "engine": "GM LSA 6.2 supercharged (2012-15 Camaro ZL1, 2009-15 CTS-V)",
+   "match": "\\(LSA\\)|LSA 6\\.2",
+   "geometry": {
+    "bore_mm": {
+     "v": 103.25,
+     "src": [
+      "gm_zl1_pr"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 92.0,
+     "src": [
+      "gm_zl1_pr"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 4.065,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.622,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 6162.4,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 8 = 6162.4 cc"
+    },
+    "cuin_geometric": {
+     "v": 376.1,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 6162,
+     "src": [
+      "gm_zl1_pr"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 9.1,
+    "src": [
+     "gm_zl1_pr"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rev_limit_rpm": {
+    "v": 6200,
+    "src": [
+     "gm_zl1_pr"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "maximum engine speed (ZL1)"
+   },
+   "intake": {
+    "supercharger": {
+     "v": "sixth-generation Eaton four-lobe, 1.9 L, intercooled",
+     "src": [
+      "gm_zl1_pr"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "exhaust": {
+    "valve": {
+     "v": "dual-mode exhaust (sound varies with rpm)",
+     "src": [
+      "gm_zl1_pr"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 550,
+      "hp_rpm": 6100,
+      "lbft": 550,
+      "lbft_rpm": 3800
+     },
+     "src": [
+      "gm_zl1_pr"
+     ],
+     "tag": "verified",
+     "conf": "medium",
+     "note": "preliminary estimate (ZL1; final rating was higher, not opened)"
+    }
+   ]
+  },
+  {
+   "id": "gm-l8t",
+   "engine": "GM L8T 6.6 iron-block V8 (2020+ Silverado / Sierra HD)",
+   "match": "L8T 6\\.6|\\(6\\.6 L8T\\)",
+   "firing_order": {
+    "v": "1-8-7-2-6-5-4-3",
+    "src": [
+     "gm_l8t"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "geometry": {
+    "bore_mm": {
+     "v": 103.25,
+     "src": [
+      "gm_l8t"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 98.0,
+     "src": [
+      "gm_l8t"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 4.065,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.858,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 6564.3,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 8 = 6564.3 cc"
+    },
+    "cuin_geometric": {
+     "v": 400.6,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 6564,
+     "src": [
+      "gm_l8t"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 10.8,
+    "src": [
+     "gm_l8t"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rev_limit_rpm": {
+    "v": 5600,
+    "src": [
+     "gm_l8t"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "max engine speed"
+   },
+   "exhaust": {
+    "manifold": {
+     "v": "stainless steel",
+     "src": [
+      "gm_l8t"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 401,
+      "hp_rpm": 5200,
+      "lbft": 464,
+      "lbft_rpm": 4000
+     },
+     "src": [
+      "gm_l8t"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "tested in a Silverado HD"
+    }
+   ]
+  },
+  {
+   "id": "ford-35eb",
+   "engine": "Ford 3.5 EcoBoost V6 (F-150 2011+)",
+   "match": "F-150 \\(3\\.5 EcoBoost\\)|3\\.5 EcoBoost twin-turbo V6 Gen 2",
+   "firing_order": {
+    "v": "1-4-2-5-3-6",
+    "src": [
+     "ford_om_f150_11",
+     "ford_om_f150_13a"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "geometry": {
+    "bore_mm": {
+     "v": 92.46,
+     "src": [
+      "ford_f150_24",
+      "ford_raptor21"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 86.61,
+     "src": [
+      "ford_f150_24",
+      "ford_raptor21"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.64,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.41,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 3489.1,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 6 = 3489.1 cc"
+    },
+    "cuin_geometric": {
+     "v": 212.9,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 3496,
+     "src": [
+      "ford_f150_24",
+      "ford_raptor21"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": {
+     "2011-13": 10.0,
+     "2024": 10.5
+    },
+    "src": [
+     "ford_om_f150_13a",
+     "ford_f150_24"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 400,
+      "hp_rpm": 6000,
+      "lbft": 500,
+      "lbft_rpm": 3100
+     },
+     "src": [
+      "ford_f150_24"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "2024 F-150 3.5 EcoBoost; PowerBoost 430 / 570"
+    }
+   ],
+   "note": "Ford gives 3.64 x 3.41 in; the mm figures are the conversion (92.46 x 86.61), the same as the page's Gen 2 lines."
+  },
+  {
+   "id": "ford-35eb-ho",
+   "engine": "Ford 3.5 EcoBoost High Output (F-150 Raptor)",
+   "match": "Raptor \\(3\\.5 EcoBoost HO\\)|3\\.5 EcoBoost High Output",
+   "geometry": {
+    "bore_mm": {
+     "v": 92.46,
+     "src": [
+      "ford_raptor21"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 86.61,
+     "src": [
+      "ford_raptor21"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.64,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.41,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 3489.1,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 6 = 3489.1 cc"
+    },
+    "cuin_geometric": {
+     "v": 212.9,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 3496,
+     "src": [
+      "ford_raptor21"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 10.5,
+    "src": [
+     "ford_raptor21"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "2021 Raptor; the 2017-20 preset carries 10 (not checked against a 2017 Ford sheet)"
+   }
+  },
+  {
+   "id": "ford-27eb",
+   "engine": "Ford 2.7 EcoBoost V6 (F-150, Bronco, Edge ST)",
+   "match": "2\\.7 EcoBoost",
+   "geometry": {
+    "bore_mm": {
+     "v": 82.98,
+     "src": [
+      "ford_f150_24"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 82.98,
+     "src": [
+      "ford_f150_24"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.267,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.267,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 2692.5,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 6 = 2692.5 cc"
+    },
+    "cuin_geometric": {
+     "v": 164.3,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 2694,
+     "src": [
+      "ford_f150_24"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 10.0,
+    "src": [
+     "ford_f150_24"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 325,
+      "hp_rpm": 5000,
+      "lbft": 400,
+      "lbft_rpm": 3000
+     },
+     "src": [
+      "ford_f150_24"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "2024 F-150"
+    }
+   ],
+   "note": "Ford: 3.267 x 3.267 in, converted."
+  },
+  {
+   "id": "ford-coyote-f150",
+   "engine": "Ford 5.0 Coyote in the 2018+ F-150",
+   "match": "(2018.20|2021\\+) Ford F-150 \\(Coyote 5\\.0\\)|2018.20 F-150\\)",
+   "firing_order": {
+    "v": "1-5-4-8-6-3-7-2",
+    "src": [
+     "ford_om_f150_11",
+     "ford_om_f150_13a",
+     "ford_om_f150_13c"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "geometry": {
+    "bore_mm": {
+     "v": 92.96,
+     "src": [
+      "ford_f150_24"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 92.71,
+     "src": [
+      "ford_f150_24"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.66,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.65,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 5033.8,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 8 = 5033.8 cc"
+    },
+    "cuin_geometric": {
+     "v": 307.2,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 5035,
+     "src": [
+      "ford_f150_24"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 12.0,
+    "src": [
+     "ford_f150_24"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "2024; the 2021+ preset has none"
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 400,
+      "hp_rpm": 6000,
+      "lbft": 410,
+      "lbft_rpm": 4250
+     },
+     "src": [
+      "ford_f150_24"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "2024 F-150"
+    }
+   ]
+  },
+  {
+   "id": "ford-coyote-gen2-p4",
+   "engine": "Ford Coyote, 2015-17 Mustang GT: stock exhaust measured",
+   "match": "2015.17 Ford Mustang GT \\(Coyote",
+   "exhaust": {
+    "pipe_in": {
+     "v": 2.25,
+     "src": [
+      "mishi_s550gt"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "2.25 in (57.2 mm) from the manifolds through the resonator, then 2.5 in (63.5 mm) to the two mufflers"
+    },
+    "cats": {
+     "v": "two; one integrated in the exhaust manifold",
+     "src": [
+      "mishi_s550gt"
+     ],
+     "tag": "verified",
+     "conf": "medium",
+     "note": "wording ambiguous on whether each side has one in the manifold"
+    },
+    "crossover": {
+     "v": "large centre resonator where the banks meet (no X or H pipe)",
+     "src": [
+      "mishi_s550gt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "muffler": {
+     "v": "two rear mufflers, one tip each",
+     "src": [
+      "mishi_s550gt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   }
+  },
+  {
+   "id": "ford-23eb-s550-p4",
+   "engine": "Ford 2.3 EcoBoost, 2015+ Mustang: stock exhaust measured",
+   "match": "(2015.17|2018.23) Ford Mustang EcoBoost",
+   "exhaust": {
+    "dimensions": {
+     "v": {
+      "downpipe_id_in": "2.75 at the turbo flange to the catalyst, 2.5 catalyst to flex joint, tapering to 2.25 at the rear slip joint",
+      "catback_in": 2.25
+     },
+     "src": [
+      "mishi_s550eb_dp",
+      "mishi_s550eb_cb"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "inside diameters: 69.9 / 63.5 / 57.2 mm"
+    },
+    "cats": {
+     "v": "catalyst in the downpipe, second O2 sensor inside the catalyst assembly",
+     "src": [
+      "mishi_s550eb_dp"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "muffler": {
+     "v": "single-in dual-out centre resonator just after the downpipe, then two single-in single-out rear mufflers",
+     "src": [
+      "mishi_s550eb_cb"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   }
+  },
+  {
+   "id": "ford-23eb-rs",
+   "engine": "Ford 2.3 EcoBoost (2016-18 Focus RS)",
+   "match": "Focus RS",
+   "geometry": {
+    "bore_mm": {
+     "v": 87.6,
+     "src": [
+      "ford_frs_eu"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 94.0,
+     "src": [
+      "ford_frs_eu"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.449,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.701,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 2266.1,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 4 = 2266.1 cc"
+    },
+    "cuin_geometric": {
+     "v": 138.3,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 2261,
+     "src": [
+      "ford_frs_eu"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 9.4,
+    "src": [
+     "ford_frs_eu"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "intake": {
+    "turbo": {
+     "v": "Honeywell twin-scroll fixed geometry",
+     "src": [
+      "ford_frs_eu"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "exhaust": {
+    "cats": {
+     "v": "three-way catalyst (Euro 6)",
+     "src": [
+      "ford_frs_eu"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "ps": 350,
+      "kw": 257,
+      "kw_rpm": 6000,
+      "nm": "440 (470 overboost)",
+      "nm_rpm": "2000-4500"
+     },
+     "src": [
+      "ford_frs_eu"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "EU"
+    }
+   ]
+  },
+  {
+   "id": "ford-16eb-fiesta",
+   "engine": "Ford 1.6 EcoBoost (2014-19 Fiesta ST)",
+   "match": "Fiesta ST",
+   "geometry": {
+    "bore_mm": {
+     "v": 79.0,
+     "src": [
+      "ford_fiestast_au"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 81.4,
+     "src": [
+      "ford_fiestast_au"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.11,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.205,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 1596.0,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 4 = 1596.0 cc"
+    },
+    "cuin_geometric": {
+     "v": 97.4,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 1596,
+     "src": [
+      "ford_fiestast_au"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 10.1,
+    "src": [
+     "ford_fiestast_au"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "intake": {
+    "turbo": {
+     "v": "single fixed-geometry turbocharger; overboost up to 20 s",
+     "src": [
+      "ford_fiestast_au"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "kw": "134 (147 overboost)",
+      "kw_rpm": 5700,
+      "nm": "240 (290 overboost)",
+      "nm_rpm": "1600-5000"
+     },
+     "src": [
+      "ford_fiestast_au"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "Australian market"
+    }
+   ]
+  },
+  {
+   "id": "hon-k20z3",
+   "engine": "Honda K20Z3 2.0 i-VTEC (2006-11 Civic Si)",
+   "match": "K20Z3",
+   "geometry": {
+    "bore_mm": {
+     "v": 86.0,
+     "src": [
+      "hon_si06spec"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 86.0,
+     "src": [
+      "hon_si06spec"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.386,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.386,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 1998.2,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 4 = 1998.2 cc"
+    },
+    "cuin_geometric": {
+     "v": 121.9,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 1998,
+     "src": [
+      "hon_si06spec"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 11.0,
+    "src": [
+     "hon_si06spec",
+     "hon_si06pt"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rev_limit_rpm": {
+    "v": 8000,
+    "src": [
+     "hon_si06spec"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "redline"
+   },
+   "cam": {
+    "vtec_rpm": {
+     "v": 5800,
+     "src": [
+      "hon_si06pt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "vtc_range_deg": {
+     "v": 50,
+     "src": [
+      "hon_si06pt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "intake": {
+    "manifold": {
+     "v": "short single-stage cast aluminium with a tuned resonance chamber; 70 mm (2.76 in) intake duct",
+     "src": [
+      "hon_si06pt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "exhaust": {
+    "manifold": {
+     "v": "stainless, on the rear of the engine (short path to the catalyst)",
+     "src": [
+      "hon_si06spec",
+      "hon_si06pt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "cats": {
+     "v": "high-density catalyst, low heat-mass stainless system",
+     "src": [
+      "hon_si06pt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "pipe_mm": {
+     "v": 60.5,
+     "src": [
+      "hon_si06pt"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "tailpipe 60.5 mm (2.38 in); 'e-shaped' dual-path pipe; rated flow 105 L/s"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 197,
+      "hp_rpm": 7800,
+      "lbft": 139,
+      "lbft_rpm": 6200
+     },
+     "src": [
+      "hon_si06spec"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "SAE net"
+    }
+   ]
+  },
+  {
+   "id": "hon-k20c1",
+   "engine": "Honda K20C1 2.0 VTEC Turbo (Civic Type R FK8 2017-21, FL5 2023+)",
+   "match": "K20C1",
+   "geometry": {
+    "bore_mm": {
+     "v": 86.0,
+     "src": [
+      "hon_ctr17pt",
+      "hon_ctr23"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 85.9,
+     "src": [
+      "hon_ctr17pt",
+      "hon_ctr23"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.386,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.382,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 1995.9,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 4 = 1995.9 cc"
+    },
+    "cuin_geometric": {
+     "v": 121.8,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 1996,
+     "src": [
+      "hon_ctr17pt",
+      "hon_ctr23"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 9.8,
+    "src": [
+     "hon_ctr17pt",
+     "hon_ctr23"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rev_limit_rpm": {
+    "v": 7000,
+    "src": [
+     "hon_ctr17pt",
+     "hon_ctr23"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "redline, FK8 and FL5"
+   },
+   "intake": {
+    "turbo": {
+     "v": "mono-scroll, electric wastegate; boost 22.8 psi FK8 (23.2 elsewhere on the page), 25.2 psi FL5",
+     "src": [
+      "hon_ctr17pt",
+      "hon_ctr23"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "exhaust": {
+    "manifold": {
+     "v": "integrated in the liquid-cooled head",
+     "src": [
+      "hon_ctr17pt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "layout": {
+     "v": "three outlets centred at the rear, the larger centre outlet shapes the cabin note; FL5: straight-through, +13 % flow, active exhaust valve",
+     "src": [
+      "hon_ctr17pt",
+      "hon_ctr23"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 306,
+      "hp_rpm": 6500,
+      "lbft": 295,
+      "lbft_rpm": "2500-4500"
+     },
+     "src": [
+      "hon_ctr17pt"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "FK8 SAE net"
+    },
+    {
+     "v": {
+      "hp": 315,
+      "hp_rpm": 6500,
+      "lbft": 310,
+      "lbft_rpm": "2600-4000"
+     },
+     "src": [
+      "hon_ctr23"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "FL5 SAE net"
+    }
+   ],
+   "note": "The FK2 (2015-17, Europe) line has no bore/stroke; same engine family, not checked against an FK2 source."
+  },
+  {
+   "id": "hon-b18c5",
+   "engine": "Honda B18C5 1.8 VTEC (1997-2001 Integra Type R, US)",
+   "match": "B18C5|Integra Type R \\(B18C\\)",
+   "cr": {
+    "v": 10.6,
+    "src": [
+     "hon_itr01pt"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "cam": {
+    "vtec_rpm": {
+     "v": 5700,
+     "src": [
+      "hon_itr01pt"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "GS-R 4,400"
+    },
+    "note": {
+     "v": "high cam: intake lift +0.9 mm, exhaust +1.1 mm, intake +10 deg and exhaust +8 deg duration over the GS-R",
+     "src": [
+      "hon_itr01pt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "intake": {
+    "runner_mm": {
+     "v": 42,
+     "src": [
+      "hon_itr01pt"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "runner diameter 42 mm (1.65 in), GS-R 35 mm; single-port manifold"
+    },
+    "throttle_mm": {
+     "v": 62,
+     "src": [
+      "hon_itr01pt"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "2.44 in, GS-R 60"
+    }
+   },
+   "exhaust": {
+    "manifold": {
+     "v": "'Tri-Y' header (4-2-1), larger pipe diameters (no figures)",
+     "src": [
+      "hon_itr01pt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "muffler": {
+     "v": "performance muffler, large NSX-style tip",
+     "src": [
+      "hon_itr01pt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 195,
+      "hp_rpm": 8000,
+      "lbft": 130,
+      "lbft_rpm": 7300
+     },
+     "src": [
+      "hon_itr01pt"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   ]
+  },
+  {
+   "id": "nis-vq37vhr",
+   "engine": "Nissan VQ37VHR 3.7 V6 (2009-20 370Z)",
+   "match": "VQ37VHR",
+   "rev_limit_rpm": {
+    "v": 7500,
+    "src": [
+     "nis_370z09"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "redline, 370Z and NISMO"
+   },
+   "cam": {
+    "vvt": {
+     "v": "VVEL variable intake valve event and lift",
+     "src": [
+      "nis_370z09"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "exhaust": {
+    "layout": {
+     "v": "370Z: dual outlets, reduced back pressure; NISMO: H-pipe, larger-diameter tubes, retuned mufflers",
+     "src": [
+      "nis_370z09"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 332,
+      "hp_rpm": 7000,
+      "lbft": 270,
+      "lbft_rpm": 5200
+     },
+     "src": [
+      "nis_370z09"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "370Z"
+    },
+    {
+     "v": {
+      "hp": 350,
+      "hp_rpm": 7400,
+      "lbft": 276,
+      "lbft_rpm": 5200
+     },
+     "src": [
+      "nis_370z09"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "NISMO 370Z"
+    }
+   ],
+   "note": "Bore and stroke are not in the press kit (the preset's 95.5 x 86.0 stays as it is)."
+  },
+  {
+   "id": "vw-ea113-gti",
+   "engine": "VW EA113 2.0 TFSI (2006-08 Mk5 GTI)",
+   "match": "Mk5 GTI|EA113",
+   "geometry": {
+    "bore_mm": {
+     "v": 82.5,
+     "src": [
+      "wards_gti06"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 92.8,
+     "src": [
+      "wards_gti06"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.248,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.654,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 1984.3,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 4 = 1984.3 cc"
+    },
+    "cuin_geometric": {
+     "v": 121.1,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 1984,
+     "src": [
+      "wards_gti06"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 10.3,
+    "src": [
+     "wards_gti06"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 200,
+      "hp_rpm": "5100-6000",
+      "lbft": 201,
+      "lbft_rpm": "1800-5000"
+     },
+     "src": [
+      "wards_gti06"
+     ],
+     "tag": "verified",
+     "conf": "medium",
+     "note": "spec box; text gives 207 lb-ft"
+    }
+   ]
+  },
+  {
+   "id": "sub-fa20dit-p4",
+   "engine": "Subaru 2015 WRX (FA20DIT) and 2015 WRX STI (EJ257): stock cat-back measured",
+   "match": "2015.21 Subaru WRX \\(FA20F\\)",
+   "exhaust": {
+    "dimensions": {
+     "v": {
+      "wrx_in": "single 2 3/8 in (60.3 mm) to the axle, Y into two 1 7/8 in (47.6 mm)",
+      "sti_in": "2 1/2 in (63.5 mm) to the Y, two 2 in (50.8 mm) after"
+     },
+     "src": [
+      "mishi_wrx15"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "muffler": {
+     "v": "WRX: two single-in dual-out mufflers, four tips, no mid-pipe resonator; STI: two dual-in dual-out mufflers",
+     "src": [
+      "mishi_wrx15"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   }
+  },
+  {
+   "id": "kia-lambda2-33tt",
+   "engine": "Hyundai-Kia Lambda II 3.3 twin-turbo V6 (Stinger GT, G70 3.3T)",
+   "match": "Stinger GT 3\\.3T|Lambda II 3\\.3",
+   "geometry": {
+    "bore_mm": {
+     "v": 92.0,
+     "src": [
+      "kia_stinger20"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 83.8,
+     "src": [
+      "kia_stinger20"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.622,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.299,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 3342.4,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 6 = 3342.4 cc"
+    },
+    "cuin_geometric": {
+     "v": 204.0,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 3342,
+     "src": [
+      "kia_stinger20"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 10.0,
+    "src": [
+     "kia_stinger20"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 365,
+      "hp_rpm": 6000,
+      "lbft": 376,
+      "lbft_rpm": "1300-4500"
+     },
+     "src": [
+      "kia_stinger20"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "2020 Stinger"
+    }
+   ]
+  },
+  {
+   "id": "kia-theta2-20t",
+   "engine": "Hyundai-Kia Theta II 2.0 T-GDi (Stinger 2.0T); Veloster N notes",
+   "match": "Stinger 2\\.0T|Theta II 2\\.0",
+   "geometry": {
+    "bore_mm": {
+     "v": 86.0,
+     "src": [
+      "kia_stinger20"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 86.0,
+     "src": [
+      "kia_stinger20"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.386,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.386,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 1998.2,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 4 = 1998.2 cc"
+    },
+    "cuin_geometric": {
+     "v": 121.9,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 1998,
+     "src": [
+      "kia_stinger20"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 10.0,
+    "src": [
+     "kia_stinger20"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "Stinger 2.0T"
+   },
+   "intake": {
+    "turbo": {
+     "v": "twin-scroll (Stinger); Veloster N: twin-scroll turbo integrated with the exhaust manifold, electronic wastegate, flap-type charge-motion valves",
+     "src": [
+      "kia_stinger20",
+      "wards_vn19"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "exhaust": {
+    "valve": {
+     "v": "Veloster N: active exhaust valve, opened in Sport; cowl-mounted sound generator",
+     "src": [
+      "wards_vn19"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 255,
+      "hp_rpm": 6200,
+      "lbft": 260,
+      "lbft_rpm": "1400-4000"
+     },
+     "src": [
+      "kia_stinger20"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "Stinger 2.0T"
+    }
+   ],
+   "note": "The Veloster N lines are not matched: no opened source gives their bore and stroke."
+  },
+  {
+   "id": "jeep-jl-26",
+   "engine": "Jeep Wrangler JL engines (3.6 Pentastar, 2.0 turbo, 6.4 392): data for proposed presets",
+   "match": "$^",
+   "geometry": {
+    "bore_mm": {
+     "v": 96.0,
+     "src": [
+      "stla_jl26"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 83.0,
+     "src": [
+      "stla_jl26"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.78,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.268,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 3604.6,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 6 = 3604.6 cc"
+    },
+    "cuin_geometric": {
+     "v": 220.0,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 3604,
+     "src": [
+      "stla_jl26"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 11.3,
+    "src": [
+     "stla_jl26"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "Pentastar in the Wrangler"
+   },
+   "rev_note": {
+    "v": {
+     "3.6": 6600,
+     "2.0T": 5800,
+     "6.4": 6400
+    },
+    "src": [
+     "stla_jl26"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "max engine speed, electronically limited. The Pentastar engine preset has 6,400 (Challenger); the Wrangler calibration is 6,600"
+   },
+   "geometry_alt": {
+    "2.0T": {
+     "bore_mm": {
+      "v": 84.0,
+      "src": [
+       "stla_jl26"
+      ],
+      "tag": "verified",
+      "conf": "high"
+     },
+     "stroke_mm": {
+      "v": 90.0,
+      "src": [
+       "stla_jl26"
+      ],
+      "tag": "verified",
+      "conf": "high"
+     },
+     "bore_in": {
+      "v": 3.307,
+      "src": [],
+      "tag": "derived",
+      "conf": "high",
+      "note": "bore_mm / 25.4"
+     },
+     "stroke_in": {
+      "v": 3.543,
+      "src": [],
+      "tag": "derived",
+      "conf": "high",
+      "note": "stroke_mm / 25.4"
+     },
+     "cc_geometric": {
+      "v": 1995.0,
+      "src": [],
+      "tag": "derived",
+      "conf": "high",
+      "note": "pi/4 x B^2 x S x 4 = 1995.0 cc"
+     },
+     "cuin_geometric": {
+      "v": 121.7,
+      "src": [],
+      "tag": "derived",
+      "conf": "high",
+      "note": "cc / 16.387"
+     },
+     "cc_stated": {
+      "v": 1995,
+      "src": [
+       "stla_jl26"
+      ],
+      "tag": "verified",
+      "conf": "high"
+     }
+    },
+    "6.4": {
+     "bore_mm": {
+      "v": 103.9,
+      "src": [
+       "stla_jl26"
+      ],
+      "tag": "verified",
+      "conf": "high"
+     },
+     "stroke_mm": {
+      "v": 94.6,
+      "src": [
+       "stla_jl26"
+      ],
+      "tag": "verified",
+      "conf": "high"
+     },
+     "bore_in": {
+      "v": 4.091,
+      "src": [],
+      "tag": "derived",
+      "conf": "high",
+      "note": "bore_mm / 25.4"
+     },
+     "stroke_in": {
+      "v": 3.724,
+      "src": [],
+      "tag": "derived",
+      "conf": "high",
+      "note": "stroke_mm / 25.4"
+     },
+     "cc_geometric": {
+      "v": 6416.6,
+      "src": [],
+      "tag": "derived",
+      "conf": "high",
+      "note": "pi/4 x B^2 x S x 8 = 6416.6 cc"
+     },
+     "cuin_geometric": {
+      "v": 391.6,
+      "src": [],
+      "tag": "derived",
+      "conf": "high",
+      "note": "cc / 16.387"
+     },
+     "cc_stated": {
+      "v": 6417,
+      "src": [
+       "stla_jl26"
+      ],
+      "tag": "verified",
+      "conf": "high"
+     }
+    }
+   },
+   "exhaust": {
+    "cats": {
+     "v": "3.6: dual three-way catalysts; 2.0T: close-coupled catalyst; 6.4: dual close-coupled catalysts",
+     "src": [
+      "stla_jl26"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 285,
+      "hp_rpm": 6400,
+      "lbft": 260,
+      "lbft_rpm": 4800
+     },
+     "src": [
+      "stla_jl26"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "3.6"
+    },
+    {
+     "v": {
+      "hp": 270,
+      "hp_rpm": 5250,
+      "lbft": 295,
+      "lbft_rpm": 3000
+     },
+     "src": [
+      "stla_jl26"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "2.0T, cr 10.0"
+    },
+    {
+     "v": {
+      "hp": 470,
+      "hp_rpm": 6000,
+      "lbft": 470,
+      "lbft_rpm": 4300
+     },
+     "src": [
+      "stla_jl26"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "6.4, cr 10.9"
+    }
+   ]
+  },
+  {
+   "id": "kaw-z900",
+   "engine": "Kawasaki Z900 948 cc inline-four (2017+)",
+   "match": "Kawasaki Z900 \\(",
+   "geometry": {
+    "bore_mm": {
+     "v": 73.4,
+     "src": [
+      "kaw_z900_21"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 56.0,
+     "src": [
+      "kaw_z900_21"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 2.89,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 2.205,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 947.8,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 4 = 947.8 cc"
+    },
+    "cuin_geometric": {
+     "v": 57.8,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 948,
+     "src": [
+      "kaw_z900_21"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 11.8,
+    "src": [
+     "kaw_z900_21"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "intake": {
+    "throttle_mm": {
+     "v": "4 x 36 (Keihin)",
+     "src": [
+      "kaw_z900_21"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "1.42 in"
+    }
+   }
+  },
+  {
+   "id": "suz-busa-g3",
+   "engine": "Suzuki Hayabusa 1340 (2021+)",
+   "match": "2021\\+ Suzuki Hayabusa",
+   "geometry": {
+    "bore_mm": {
+     "v": 81.0,
+     "src": [
+      "suz_busa_25"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 65.0,
+     "src": [
+      "suz_busa_25"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.189,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 2.559,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 1339.8,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 4 = 1339.8 cc"
+    },
+    "cuin_geometric": {
+     "v": 81.8,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 1340,
+     "src": [
+      "suz_busa_25"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 12.5,
+    "src": [
+     "suz_busa_25"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "intake": {
+    "throttle_mm": {
+     "v": "4 x 43, ride-by-wire",
+     "src": [
+      "suz_busa_25"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "1.69 in"
+    }
+   }
+  },
+  {
+   "id": "yam-cp3-847",
+   "engine": "Yamaha CP3 847 cc inline-three (2014-20 MT-09 / FZ-09, Tracer 900 / FJ-09)",
+   "match": "847 cc CP3",
+   "geometry": {
+    "bore_mm": {
+     "v": 78.0,
+     "src": [
+      "yam_mt09_20",
+      "yam_tracer_om15"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 59.1,
+     "src": [
+      "yam_mt09_20",
+      "yam_tracer_om15"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.071,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 2.327,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 847.2,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 3 = 847.2 cc"
+    },
+    "cuin_geometric": {
+     "v": 51.7,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 847,
+     "src": [
+      "yam_mt09_20",
+      "yam_tracer_om15"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 11.5,
+    "src": [
+     "yam_mt09_20",
+     "yam_tracer_om15"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "idle_rpm": {
+    "v": "1100-1300",
+    "src": [
+     "yam_tracer_om15"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rated": [
+    {
+     "v": {
+      "kw": 84.6,
+      "ps": 115,
+      "kw_rpm": 10000,
+      "nm": 87.5,
+      "nm_rpm": 8500
+     },
+     "src": [
+      "yam_mt09_20"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "EU MT-09"
+    }
+   ]
+  },
+  {
+   "id": "hd-tc88",
+   "engine": "Harley-Davidson Twin Cam 88 (1999+): data for a proposed preset",
+   "match": "Twin Cam 88",
+   "layout": {
+    "cyl": 2,
+    "arrangement": "45 deg V, single crankpin",
+    "bank_angle_deg": {
+     "v": 45,
+     "src": [
+      "cw_tc88"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "firing_intervals_deg": {
+    "v": [
+     315,
+     405
+    ],
+    "src": [],
+    "tag": "derived",
+    "conf": "high",
+    "note": "45 deg V-twin on one crankpin: 360 - 45 = 315 and 360 + 45 = 405 (key mv45)"
+   },
+   "geometry": {
+    "bore_in": {
+     "v": 3.75,
+     "src": [
+      "cw_tc88"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_in": {
+     "v": 4.0,
+     "src": [
+      "cw_tc88"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_mm": {
+     "v": 95.25,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "3.75 x 25.4"
+    },
+    "stroke_mm": {
+     "v": 101.6,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "4.00 x 25.4"
+    },
+    "cc_stated": {
+     "v": 1450,
+     "src": [
+      "cw_tc88"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "cc_geometric": {
+     "v": 1448.0,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x 9.525^2 x 10.16 x 2 = 1448.0 cc"
+    }
+   },
+   "cr": {
+    "v": 9.0,
+    "src": [
+     "cw_tc88"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "chamber_cc": {
+    "v": 85,
+    "src": [
+     "cw_tc88"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rev_limit_rpm": {
+    "v": 5500,
+    "src": [
+     "cw_tc88"
+    ],
+    "tag": "verified",
+    "conf": "medium",
+    "note": "redline per the magazine; revs a few hundred rpm beyond"
+   },
+   "intake": {
+    "carbs": {
+     "v": "Keihin CV carburettor on Dyna models; EFI on some touring models",
+     "src": [
+      "cw_tc88"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   }
   }
  ]
 }

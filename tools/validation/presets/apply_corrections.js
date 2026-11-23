@@ -24,8 +24,9 @@ const C = [
   { names: HO, set: { eng: "'f351'" }, src: ['fordF50', 'fordB50', 'msd8455', 'elgin302'], fix: 'firing order 1-3-7-2-6-5-4-8, the 351W order the 5.0 HO hydraulic roller cam uses (was 1-5-4-2-6-3-7-8, the standard 302 order)' },
   { names: ['1UZ-FE 4.0 V8 VVT-i (LS 400, GS 400, SC 400)', '3UZ-FE 4.3 V8 (GS 430, LS 430, SC 430)', '1998–2000 Lexus GS 400 (1UZ-FE VVT-i)', '2001–05 Lexus GS 430 (3UZ-FE)'],
     set: { eng: "'toyuz'" }, src: ['haltech_1uz', 'toy_ncf2uz'], fix: 'firing order 1-8-4-3-6-5-7-2, the UZ order (was the UR order 1-8-7-3-6-5-4-2)' },
-  { names: ['6.2 Boss SOHC V8 (Raptor, F-150, Super Duty)', '2010–14 Ford F-150 SVT Raptor (6.2 Boss)'], set: { eng: "'coy'" }, src: ['f150hub62', 'rerev62'], medium: true,
-    fix: 'firing order 1-5-4-8-6-3-7-2 (was 1-3-7-2-6-5-4-8); two secondary sources agree, no Ford document was found' },
+  // (workshop round 2026-11-24, pass 4) reverted: Ford's own owner's guides outweigh the two enthusiast sources
+  { names: ['6.2 Boss SOHC V8 (Raptor, F-150, Super Duty)', '2010–14 Ford F-150 SVT Raptor (6.2 Boss)'], set: { eng: "'f351'", cr: 9.8 }, src: ['ford_om_f150_11', 'ford_om_f150_13a', 'ford_om_f550_12', 'f150hub62'], medium: true,
+    fix: 'firing order 1-3-7-2-6-5-4-8: three Ford F-150 owner’s guides (2011 and two 2013 editions) give this order, one (the 2012 F-550 guide) gives 1-5-4-8-6-3-7-2, as do two enthusiast sources; confirm on the engine’s coil order before building. Compression 9.8:1 (all four guides)' },
   { names: ['2021+ Harley-Davidson Pan America 1250 (60° V-twin, Revolution Max)'], set: { eng: "'mv60o30'" }, src: ['mc_revmax'],
     fix: 'firing gaps 270-450° (was 300-420°): the 60° V with crankpins offset 30° fires like a 90° twin (derived: 360 − (60 + 30) = 270)' },
   // ---- displacement, bore and stroke ----
@@ -60,6 +61,10 @@ const C = [
   { names: ['2001–02 BMW Z3 M Coupe / Roadster (S54, Europe)'], set: { red: 8000 }, src: ['bmw_st041'], fix: 'rev limit 8,000 RPM added (BMW training manual)' },
   { names: ['2009–11 Porsche 911 Carrera (997.2, 3.6 DFI)', '2009–12 Porsche 911 Carrera S / GTS (997.2, 3.8 DFI)'], set: { red: 7500 }, src: ['por_9a1sheet'], fix: 'fuel cut-off 7,500 RPM added (Porsche 9A1 data sheet)' },
 ];
+// (workshop round 2026-11-24) passes 3 and 4: the fixed list make_p34.py wrote (values only where the preset had none)
+const P34F = path.join(__dirname, 'p34_corrections.json');
+const P34 = fs.existsSync(P34F) ? JSON.parse(fs.readFileSync(P34F, 'utf8')).fixes : [];
+for (const f of P34) if (Object.keys(f.set).length) C.push({ names: [f.name], set: f.set, bs: f.bs || undefined, src: f.src.filter(id => V.sources[id]), fix: f.fix.join('; ') });
 // warm idle, rpm: [names, value, source ids, confidence, plain range as the source gives it]
 const IDLE = [
   [['2021–24 Aprilia RS 660 / Tuono 660 (270° parallel twin)', '2025+ Aprilia RS 660 (US 2026, Euro 5+, 270° parallel twin)'], 1400, ['repo_rs660'], 'high', '1,400 ± 100 (Aprilia 2020–24 owner’s and service manuals, as read in the 2026-10-30 RS 660 research; no 2025 manual found)'],
@@ -81,6 +86,8 @@ const IDLE = [
   [['2015+ Yamaha YZF-R1 (crossplane inline-four)'], 1300, ['yam_om15r1m'], 'high', '1,200 to 1,400'],
 ];
 // the page's quality labels (presetdata_ui's list): a maker's manual counts as maker data, an enthusiast site as an enthusiast reference
+const STOCK = {}; for (const f of P34) if (f.stock) STOCK[f.name] = f;
+for (const f of P34) if (f.idle) IDLE.push([[f.name], f.idle[0], [f.idle[1]], f.idle[2], f.idle[3]]);
 const QUAL = id => { const q = V.sources[id].quality.replace(/ \(.*/, ''); return /^maker/.test(q) ? 'maker data' : /magazine/.test(q) ? 'magazine test' : q === 'reputable vendor' ? q : 'secondary: enthusiast reference'; };
 const per = {};   // line index -> {set, fixes:[], src:Set, idle}
 const at = n => { const a = byName[n]; if (!a || a.length !== 1) throw new Error('preset ' + n + (a ? ' on ' + a.length + ' lines' : ' not found')); return a[0]; };
@@ -89,20 +96,25 @@ for (const c of C) for (const n of c.names) { const i = at(n), p = per[i] = per[
   p.fixes.push(c.fix + (c.medium === true ? ' (medium confidence)' : '')); c.src.forEach(s => url(s) && p.src.add(url(s))); }
 for (const [names, v, src, conf, txt] of IDLE) for (const n of names) { const i = at(n), p = per[i] = per[i] || { set: {}, fixes: [], src: new Set() };
   p.idle = { v, src: url(src[0]), q: V.sources[src[0]].quality.replace(/ \(.*/, '') + (conf === 'medium' ? ', medium confidence' : ''), txt }; }
+for (const n of Object.keys(STOCK)) { const i = at(n), p = per[i] = per[i] || { set: {}, fixes: [], src: new Set() }; p.stock = STOCK[n]; }
 let changed = 0;
 for (const i of Object.keys(per).map(Number).sort((a, b) => a - b)) {
   const p = per[i], old = lines[i]; let l = old;
   // drop what an earlier run wrote, then write it again (idempotent)
+  l = l.replace(/,stockTxt:'(?:[^'\\]|\\.)*',stockSrc:\[[^\]]*\]/, '');
   l = l.replace(/,idle:\d+,idleSrc:'(?:[^'\\]|\\.)*',idleQ:'(?:[^'\\]|\\.)*',idleTxt:'(?:[^'\\]|\\.)*'/, '').replace(/,fix:'(?:[^'\\]|\\.)*',fixSrc:\[[^\]]*\]/, '');
   for (const [k, v] of Object.entries(p.set)) {
     const re = new RegExp('([{,]' + k + ':)[^,}]*');
     if (re.test(l)) l = l.replace(re, '$1' + v);
-    else { const after = k === 'stroke' ? 'bore' : k === 'cr' ? 'stroke' : 'cc'; const m = l.match(new RegExp('[{,]' + after + ':[^,}]*,')); l = l.replace(m[0], m[0] + k + ':' + v + ','); }
+    else { const anchors = k === 'stroke' ? ['bore', 'cc'] : k === 'cr' ? ['stroke', 'bore', 'cc'] : ['cc'];
+      let m = null; for (const a of anchors) { m = l.match(new RegExp('[{,]' + a + ':[^,}]*,')); if (m) break; }
+      if (!m) throw new Error('no place for ' + k + ' on line ' + (i + 1)); l = l.replace(m[0], m[0] + k + ':' + v + ','); }
   }
   if (p.bsSrc) { const tag = "bsSrc:'" + esc(p.bsSrc) + "',bsQ:'" + esc(p.bsQ) + "'";
     if (/[{,]bsSrc:'/.test(l)) l = l.replace(/bsSrc:'(?:[^'\\]|\\.)*',bsQ:'(?:[^'\\]|\\.)*'/, tag); else l = l.replace(/([{,])src:/, '$1' + tag + ',src:'); }
   let add = '';
   if (p.idle) add += ",idle:" + p.idle.v + ",idleSrc:'" + esc(p.idle.src) + "',idleQ:'" + esc(p.idle.q) + "',idleTxt:'" + esc(p.idle.txt) + "'";
+  if (p.stock) add += ",stockTxt:'" + esc(p.stock.stock.join('; ')) + "',stockSrc:[" + p.stock.src.filter(id => V.sources[id]).map(url).filter(Boolean).map(u => "'" + esc(u) + "'").join(',') + ']';
   if (p.fixes.length) add += ",fix:'" + esc(p.fixes.join('; ')) + "',fixSrc:[" + [...p.src].map(u => "'" + esc(u) + "'").join(',') + ']';
   if (/\}(,?)\s*$/.test(l)) l = l.replace(/\}(,?)\s*$/, add + '}$1');
   else l = l.replace(/([{,]ind:'[^']*')/, '$1' + add);   // an entry that goes on to a second source line
