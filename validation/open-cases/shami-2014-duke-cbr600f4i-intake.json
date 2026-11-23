@@ -1,0 +1,73 @@
+{
+ "slug": "shami-2014-duke-cbr600f4i-intake",
+ "rank": "f2",
+ "title": "Shami 2014 (Duke MS): restricted FSAE intake, 2013 vs 2014 design, measured inertial-dyno peaks",
+ "engine": {
+  "type": "Honda CBR600 F4i inline four, NA",
+  "cylinders": 4,
+  "note": "bore/stroke/cams not in parts read"
+ },
+ "intake": {
+  "restrictor_throat": {
+   "mm": 20.0,
+   "in": 0.787
+  },
+  "diffuser_2013": {
+   "length": {
+    "mm": 142.2,
+    "in": 5.6,
+    "in_given": true
+   },
+   "angle_deg": 12.3
+  },
+  "plenum_2013_L": 1.08,
+  "runner_2013": {
+   "length": {
+    "mm": 151.0,
+    "in": 5.945,
+    "in_given": true
+   },
+   "id": {
+    "mm": 34.9,
+    "in": 1.375,
+    "in_given": true
+   },
+   "note": "text gives 6 in and 5.91 in elsewhere"
+  },
+  "variants_named": "5, 6, 8 in runners; 0.54, 1.08, 2.17 L plenums; 12.3, 9.2, 6.0 deg diffusers (figure titles only)",
+  "design_2014": "not dimensioned in the parts read"
+ },
+ "exhaust": {
+  "note": "not described"
+ },
+ "test_conditions": "team-built inertial engine dyno; values uncorrected for ambient",
+ "measured": [
+  {
+   "quantity": "peak power/torque (uncorrected)",
+   "values": "2013: 64.3 hp at about 9900 rpm, 36 lb-ft at 8300 rpm; 2014 tuned: 64.0 hp at 11000 rpm, 33 lb-ft at 8100 rpm; average over range 2013 44.5 hp / 28.8 lb-ft, 2014 47.9 hp / 30.7 lb-ft",
+   "how": "text"
+  },
+  {
+   "quantity": "GT-Power prediction (2013)",
+   "values": "68.99 hp at 9000 rpm, 56.75 N m at 8000 rpm",
+   "how": "text"
+  }
+ ],
+ "geometry": {
+  "score": 2,
+  "missing": [
+   "2014 geometry",
+   "exhaust",
+   "cam timing",
+   "dyno curves (figures)"
+  ]
+ },
+ "numbers_obtained": "text",
+ "citation": "Shami C.J., Air induction design for restricted race engines, MS thesis, Duke University, 2014",
+ "url": [
+  "https://dukespace.lib.duke.edu/server/api/core/bitstreams/8b4dd896-0774-4975-95c7-4db40287db95/content"
+ ],
+ "licence": "thesis, author copyright",
+ "evidence": "verified",
+ "owner_relevance": "medium: shows the size of the gap between a 1-D prediction (69 hp) and an uncorrected inertial dyno (64 hp) on a restricted four"
+}

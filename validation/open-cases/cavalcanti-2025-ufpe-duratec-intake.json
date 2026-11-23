@@ -1,0 +1,135 @@
+{
+ "slug": "cavalcanti-2025-ufpe-duratec-intake",
+ "rank": "f5",
+ "title": "Cavalcanti 2025 (UFPE): Ford Duratec 2.0 stock plenum intake vs individual throttle bodies, chassis dyno",
+ "engine": {
+  "type": "Ford Duratec 2.0 inline four",
+  "cylinders": 4,
+  "bore": {
+   "mm": 87.5,
+   "in": 3.445
+  },
+  "stroke": {
+   "mm": 83.1,
+   "in": 3.272
+  },
+  "conrod": {
+   "mm": 146.25,
+   "in": 5.758
+  },
+  "cr": 10.8,
+  "valve_d": {
+   "in": {
+    "mm": 35.0,
+    "in": 1.378
+   },
+   "ex": {
+    "mm": 30.0,
+    "in": 1.181
+   }
+  },
+  "max_lift": {
+   "in": {
+    "mm": 9.3,
+    "in": 0.366
+   },
+   "ex": {
+    "mm": 9.3,
+    "in": 0.366
+   }
+  },
+  "timing": "at 1 mm lift: intake 4/48, exhaust 44/0 (as printed); duration at 0.1 mm 273 in / 255 ex; at 1 mm 232 / 224; lobe separation 112"
+ },
+ "intake": {
+  "head_port": {
+   "d": {
+    "mm": 44.36,
+    "in": 1.746
+   },
+   "length": {
+    "mm": 110.0,
+    "in": 4.331
+   }
+  },
+  "stock_runner": {
+   "length": {
+    "mm": 420.0,
+    "in": 16.535
+   },
+   "d": {
+    "mm": 45.0,
+    "in": 1.772
+   }
+  },
+  "stock_plenum_L": 1.5,
+  "stock_throttle_d": {
+   "mm": 64.0,
+   "in": 2.52
+  },
+  "itb_runner_length": {
+   "mm": 200.0,
+   "in": 7.874
+  },
+  "itb_other": "not stated"
+ },
+ "exhaust": {
+  "primary": {
+   "length": {
+    "mm": 600.0,
+    "in": 23.622
+   },
+   "d": {
+    "mm": 38.0,
+    "in": 1.496
+   }
+  },
+  "secondary": {
+   "length": {
+    "mm": 350.0,
+    "in": 13.78
+   },
+   "d": {
+    "mm": 63.5,
+    "in": 2.5
+   }
+  },
+  "head_port": {
+   "d": {
+    "mm": 37.0,
+    "in": 1.457
+   },
+   "length": {
+    "mm": 76.2,
+    "in": 3.0
+   }
+  }
+ },
+ "test_conditions": "inertial roller chassis dyno; wheel power x 1.10 called engine power (no named standard); below 2000 rpm extrapolated",
+ "measured": [
+  {
+   "quantity": "stock intake, corrected",
+   "values": "rpm: hp / N m - 3000: 68.4/162.5; 4500: 118.9/188.2; 6000: 157.0/186.4; 6300: 158.5/179.2; 7200: 151.9/150.3",
+   "how": "table"
+  },
+  {
+   "quantity": "ITB intake, peaks",
+   "values": "203.5 hp at 7200 rpm; 229.9 N m at 6000 rpm (correction not stated)",
+   "how": "text"
+  }
+ ],
+ "geometry": {
+  "score": 2,
+  "missing": [
+   "ITB diameters and bellmouths",
+   "other changes between runs (tune) not ruled out; the 28 % gain is not attributable to the intake alone"
+  ]
+ },
+ "numbers_obtained": "tables and text",
+ "citation": "Cavalcanti da Costa R.L., Otimizacao de coletor de admissao para ganho de performance em altas rotacoes em motores de combustao interna, undergraduate thesis, UFPE, 2025",
+ "url": [
+  "https://attena.ufpe.br/bitstream/123456789/64565/5/TCC%20-%20Ronaldo%20Cavalcanti%20-%20Final3.pdf"
+ ],
+ "licence": "no licence statement",
+ "evidence": "verified; the source is internally inconsistent on the stock torque peak (196.0 vs 173.4 N m)",
+ "owner_relevance": "low-medium: full cam data, but the comparison is confounded"
+}

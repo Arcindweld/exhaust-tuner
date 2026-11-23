@@ -52,3 +52,20 @@ section 8. They were not reopened here and are not duplicated as files.
 NACA/NASA reports: US government works. MDPI, E3S: CC BY 4.0. Theses and accepted manuscripts: author or publisher
 copyright, so cite the numbers and do not copy figures. The TCC-III data set names no licence on the pages read and
 asks for an acknowledgement of GM funding. Check the record before redistributing any of its files.
+
+## Follow-up 2026-11-23 pass 2: added files
+
+Ranks f1-f7 are this pass's own order (they are not merged into the ranks above). Same fields as above.
+
+| Rank | File | What it is | Geometry score (0-5) | Measured |
+|---|---|---|---|---|
+| f1 | mariucci-2006-osu-single-intake.json | single cylinder, 18 intake runners (tapers, bellmouths, bends, S-bends) | 4 (intake) | VE at tuning peaks and VE change per shape, intake pressure deltas, brake power deltas |
+| f2 | shami-2014-duke-cbr600f4i-intake.json | restricted CBR600 F4i, 2013 vs 2014 intake | 2 | uncorrected inertial-dyno peaks and averages |
+| f3 | devalve-2016-triumph-t20-single.json | 200 cc Triumph single, 695 mm pipe | 3 | peak power, resonance rpm |
+| f4 | vitto-2020-ucs-inline6-header.json | 4.1 L inline six, stock manifold vs 3-into-1 x2 header | 1 (PDF not read) | wheel power/torque peaks, back pressure |
+| f5 | cavalcanti-2025-ufpe-duratec-intake.json | Ford Duratec 2.0, stock plenum vs ITB | 2 | chassis-dyno table (stock), peaks (ITB, confounded) |
+| f6 | deshons-1993-renault-tailpipe-source.json | Renault four on a bench, six tail pipes 3-5.5 m | 2 | source impedance, radiated pressure (figures, OCR) |
+| f7 | ramasamy-2024-modenas-115-header.json | 115 cc single | 2 | baseline brake power table |
+
+`rank` is a string ("f1"...) in these files. Set-up notes for f1: docs/RESEARCH_VALIDATION_CASES_2026-11-23.md,
+"Follow-up 2026-11-23 pass 2", P2.2.

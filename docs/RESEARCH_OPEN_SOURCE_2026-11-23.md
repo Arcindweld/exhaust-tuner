@@ -288,13 +288,14 @@ The solver already passes Sod, acoustic modes, steady cone and sudden-area flow,
 ## What could not be verified
 
 - **The web search budget ran out after 9 searches in this session** (shared across agents), before these
-  categories were searched: open FEM muffler tutorials, openCFS, two-stroke expansion-chamber designers (one search
+  categories were searched: ~~open FEM muffler tutorials, openCFS, two-stroke expansion-chamber designers (one search
   found only books and forum posts), open LRA/XYZ tube-bending tools, open dyno and cam datasets, JS CMA-ES and Bayesian
-  optimisation ports, open Python Vold–Kalman code, and Gasdyn-type academic codes. A follow-up message can resume
-  them.
-- Not retrieved: OpenAIR's IR licences; the Engine Simulator engine catalogue's terms; the MathWorks Vold–Kalman
-  licence file; OpenWAM's example decks on its website; the aeolus1d source repository (`git clone` from GitLab not
-  tried).
+  optimisation ports, open Python Vold–Kalman code~~ (all searched in pass 2, P2.1), and Gasdyn-type academic codes
+  (still not searched).
+- Not retrieved: ~~OpenAIR's IR licences~~ (pass 2: per IR); the Engine Simulator engine catalogue's terms (pass 2 read
+  a community set on GitHub instead: no licence); the MathWorks Vold–Kalman licence file (pass 2: PyVKF, GPL-3, read
+  instead); ~~OpenWAM's example decks on its website~~ (pass 2: two HSDI `.PCS` files on SourceForge, not real
+  engines, not downloaded); the aeolus1d source repository (`git clone` from GitLab not tried).
 - Not checked: whether egobox builds for wasm32; the exact fields of PrusaSlicer's `--info`; whether MoSQITo's ISO
   532-1 input files may be redistributed; the FreeCAD licence (LGPL-2.1+ from memory, **unverified**); OpenWAM's
   `TConcentrico` and `TAcousticTurbine` behaviour; how StanShock's measured traces were obtained (paper not opened).
@@ -321,3 +322,313 @@ Physics-Informed Inductive Biases and Differentiable Signal Processing*, master'
 (https://www.mathworks.com/matlabcentral/fileexchange/32639-vold-kalman-order-tracking-code).
 K. Grogan and M. Ihme, "StanShock: a gas-dynamic model for shock tube simulations with non-ideal effects and chemical
 kinetics", *Shock Waves* 30 (2020), cited from the StanShock README (paper not opened).
+
+---
+
+## Follow-up 2026-11-23 pass 2
+
+Scope: the categories the first pass never searched, and porting notes for the three most valuable projects
+(MoSQITo; OpenWAM's anechoic end and incident pulse; StanShock and Clawpack benchmarks). Source was read from shallow
+clones of public repositories in the scratchpad (deleted afterwards); nothing was built, installed, run or copied.
+The only things run were two small read-only scripts: one summarising StanShock's measured CSV files (numbers below)
+and one doing the reference arithmetic shown as **derived**. Web searches used: about 9 for this note (shared budget);
+GitHub repository searches were made with the `gh` command line. New rows: `validation/open-source/catalogue.json`
+(field `pass` = 2).
+
+### Summary for the fabricator (pass 2)
+
+| # | Change | Tag | Benefit | Effort |
+|---|---|---|---|---|
+| 1 | **Port ISO 532-1 loudness, DIN 45692 sharpness and Daniel–Weber roughness by the steps in P2.4**, with the test values listed there as the JS test (ISO 532-1 annex signals within 5 %; DIN 45692 sharpness within 5 % or 0.05 acum; roughness within 0.1 asper of the Zwicker–Fastl curve). | new feature | "Design to a target sound" scores in standard units instead of approximate bands | M |
+| 2 | **Teach `openwam/make_wam.py` two boundary types, `anechoic` (type 4) and `pulse` (type 5), and add a transmission-loss run** (P2.5). First test: a 2 in (50.8 mm) pipe into a 6 in (152.4 mm) chamber 12 in (304.8 mm) long; the plane-wave TL must peak at 13.2 dB at 281.5 Hz and fall to 0 at 563 Hz (derived). | new check | an independent check of every muffler TL the page draws | M |
+| 3 | **Add StanShock case 2 (a measured shock tube with a 7 in to 4.5 in, 178 to 114 mm, area step) beside case 1** as a regression test of the wave solver's friction, heat loss and area change on a 9.73 m (383 in) tube (P2.6). | new check | first measured, non-engine test of the solver's losses | M |
+| 4 | **Add three Clawpack-defined stress tests** to `kat.js` (Woodward–Colella blast, Shu–Osher, hot/cold gas interface; P2.6). The interface has an exact answer: from 900 K into 300 K gas the reflected pressure is 0.268 of the incident wave (derived). | new check | catches wall, shock-sound and temperature-step errors | S |
+| 5 | **RPM from recordings:** keep the harmonic comb in `sound/rpm_track.py`, add frame-to-frame tracking (a best path over the rpm grid with a limit on rpm change per frame) and sub-bin refinement; use Vold–Kalman only after rpm is known, to pull out order levels (P2.3). | new feature | automatic rpm tags on the owner's clips without octave jumps | S–M |
+| 6 | Port CMA-ES from `cmaes` (MIT) or `pycma` (BSD-3) directly in double precision; the one JS port found (`cmaes-js`) uses 32-bit arrays and has no real tests. The one JS Bayesian optimiser found (`bayesian-optimizer`, MIT) fixes its kernel length scale; egobox (pass 1) stays the BO route. | rule change | avoids a weak dependency | – |
+| 7 | Do not import: the engine-sim community engine files (no licence; the largest set says its values were partly guessed), `open-engine-data` (CC0 but 4 rows, with visible errors), or any OpenAIR impulse response without reading its own page's licence (each one is chosen by its contributor). | rule change | keeps the repo clean | – |
+
+### P2.1 New categories: what exists
+
+| Category | Project (URL github.com/…) | Licence (as read) | Last commit | What it is | Take |
+|---|---|---|---|---|---|
+| FEM/BEM acoustics | mscroggs/bempp-acoustic-tutorials | MIT (LICENSE) | 2022-12-15 | Bempp-cl notebooks: sphere scattering, convergence, impedance scattering, a loudspeaker radiating, FEM–BEM coupling with FEniCSx (`tutorials/5_loudspeaker.ipynb`, `6_fenicsx.ipynb`) | template for a tailpipe-radiation oracle (radiation from an open end with a flange or none) |
+| FEM acoustics | MicheleCozzolino2000/Thermoviscous-fem-solver | MIT | 2026-03-11 | FEniCSx linearised Navier–Stokes acoustics; validated on Stinson's tube cases and a Helmholtz resonator (README) | oracle for viscous/thermal losses in narrow perforate holes and small resonator necks |
+| FEM acoustics | openCFS/cfs (mirror of gitlab.com/openCFS) | MIT (GitHub metadata; licence file not read) | 2026-08-31 | FE coupled-field code; the acoustics paper (Schoder and Roppert, arXiv 2207.04443) lists PML, absorbing boundaries, harmonic and transient aeroacoustic operators; no muffler example mentioned | possible 3-D TL or flow-acoustic oracle; L |
+| FEM acoustics | alexxior/fem-muffler | **none** | 2020-06-19 | Elmer `HelmholtzSolver` muffler insertion-loss sweep with Octave post-processing (`data/case.txt`) | shows an Elmer Helmholtz deck exists for a muffler; method only |
+| FEM acoustics | stefano-tronci/elmerfem-acoustics | **none** | 2022-02-08 | one Elmer case (`case.sif`) with a meshed reducer | method only |
+| 1-D TL scripts | tomas-petelin/Transmission-Loss-reactive-muffler; tomascufaro/quadrupoles; goto-95/Two_dimensional_transfer_matrix… | **none** | 2020-2022 | plane-wave four-pole TL of reactive silencers (Python), a 2-D TMM (MATLAB) | nothing beyond the page's own Munjal matrices |
+| 2-stroke chamber | Dryrtan/Pipe (`pipe.py`) | **none** | 2020-08-17 | Blair-proportion chamber calculator, Python 2 | formulas compared in P2.2 |
+| 2-stroke chamber | bosongpol/outlaw-2t-pipe-engineering | **none** | 2026-11-12 | first-order wave-timing web app (Thai), reflection at the baffle-cone midpoint | same approach as the tab; nothing to take |
+| Header design | CorbenBriseno/Exhaust-Header-Dyno; JPChoom/exhaust-fabricator | none / GPL-3.0-or-later (blender_manifest.toml) | 2026-09 | a header "dyno" web page; a Blender add-on with mandrel and pie-cut routes, collectors, Y/X/H pipes and an equal-length header router with keep-outs (README) | exhaust-fabricator is the nearest open product to the add-in's router: compare features, copy nothing |
+| Tube bending | Tetrees/xyz-lra-converter | **none** | 2018-06-21 | XYZ ⇄ LRA (`convertX2L.py`) | method in P2.2 |
+| Tube bending | tayfurcnr/LRA | **none** | 2026-04-17 | XYZ → LRA with signed rotation, per-bend CLR, arc length, DXF import (`src/core/engine.py`) | method in P2.2 |
+| Order tracking | CyprienHoelzl/PyVKF | GPL-3.0 | 2024-09-01 | second-generation Vold–Kalman filter, multi-order, sparse solve (`VoldKalmanFilter.py`) | method in P2.3; GPL, so reimplement from the papers |
+| Order tracking | yuanjiang-lance/IDVKF | AGPL-3.0 | 2026-08-16 | iterative dispersive VKF (research code) | skip |
+| RPM from audio | Glargod/rpmmeter | **none** | 2026-04-22 | browser autocorrelation on 2,048 8-bit samples | what not to do (P2.3) |
+| Optimisers (JS) | taslater/cmaes-js | MIT | 2022-05-05 | JS port of CyberAgent `cmaes`; `Float32Array` state; the test file is a placeholder | do not depend on it |
+| Optimisers (JS) | Afitzy98/bayesian-optimizer | MIT | 2023-04-09 | GP with a Matérn 1.5 kernel of fixed length scale, random candidates for the acquisition | do not depend on it |
+| Engine data | jmcph4/open-engine-data | CC0-1.0 | 2019-05-17 | `engines.csv`: 4 engines | not usable: 4 rows; the NA 2JZ-GE and turbo 2JZ-GTE rows give the same 8.5:1 and "Direct Injection" (not checked against a maker's source) |
+| Engine data | GearheadLydia/Engine-Sim-Engines | **none** | 2025-01-08 | 623 `.mr` engine files; README says most data came from catalogues and forums "or simply guessed" | do not import; firing-order notes only as hints |
+| IR libraries | OpenAIR (openair.hosted.york.ac.uk) | **per IR**: contributors pick any CC licence or all rights reserved (site page); example: Jack Lyons Concert Hall is CC BY 4.0 with a five-name attribution | – | B-format room IRs | read each IR's page before use |
+| IR libraries | Graphi07/room-impulse-responses | list, no licence for the list | 2026-08-21 | table of RIR datasets with licences: MeshRIR, Arni, Motus, dEchorate, BUT CC BY 4.0; SRIRACHA CC BY-SA 4.0; MIRACLE and C4DM CC BY-NC-SA; Aachen and SoundCam MIT; MIT IR Survey unspecified | CC BY sets are safe with attribution; NC sets are not for a business |
+| OpenWAM examples | sourceforge.net/projects/openwam (Examples) | no licence stated | 2010 | two `.PCS` WAMer projects, 4-stroke HSDI and turbo HSDI (58.4 kB each); forum: the case "does not represent a real engine" | not downloaded; no measured data, so not a validation case |
+
+Open dyno or cam datasets with a usable licence: **none found** (one web search, GitHub searches for "dyno dataset",
+"engine dyno data", "camshaft database").
+
+### P2.2 Formulas compared with the tool
+
+*Two-stroke chamber (`Dryrtan/Pipe/pipe.py` against the Two-Stroke tab's Blair option).* Same method: tuned length
+= 1000 × a × Eo ÷ (12 × N) mm (the tab writes 83.3 × a × Eo ÷ N; 1000/12 = 83.3), section shares 0.10 / 0.41 / 0.14 /
+0.11 / 0.24 of the tuned length, the same K1, K2, K0 per class (Grand Prix 1.05 / 3.25 / 0.6, enduro 1.125 / 2.25 /
+0.7, motocross K0 0.65), and the same (41/55)^1.33 = 0.6766 factor (derived) for the second-diffuser diameter. Two
+defects in the script, read from the code: (a) the wave speed is `sqrt(401.80 * extmp)` with `extmp` = 400, 500, 580,
+650 — Blair's class temperatures, which the tab treats as °C — with no +273, so if they are °C the speed comes out
+about 16 % low at 650 (√(650/923) = 0.839, derived); (b) its comments swap two outputs (`d4 = k0 × port D` is labelled
+the belly but is the stinger-size constant; `d2 = 0.67658 × d3` is labelled the outlet pipe). The tab has neither
+defect (it uses 20.05 × √T in kelvin). Nothing to change in the tool.
+
+*XYZ → LRA (Tetrees, tayfurcnr, against `fusion-addin/router.py` `lra_schedule`).* All three use the textbook steps:
+bend angle A = angle between successive legs; straight L = leg length minus the tangent set-back CLR × tan(A/2) at each
+end; rotation R = angle between successive bend-plane normals. Tetrees takes R from `acos`, so it loses the sign
+(0-180° only, a bender cannot use it as is). tayfurcnr signs R with a triple product and, when two bends overlap,
+**silently shrinks the radii** to fit — wrong for a shop that buys fixed-CLR mandrel bends. The add-in already signs R
+with `atan2` about the feed direction and takes CLR from the arcs. *Proposed test:* round-trip LRA → XYZ → LRA on a
+random 6-bend tube (R in −180…180°, A in 10…120°) and require L within 0.01 mm, R and A within 0.01°; and make overlap
+an error, never a radius change.
+
+### P2.3 RPM from audio and order tracking
+
+*What the tool does* (`sound/rpm_track.py`, read): a 0.5 s Hann STFT every 0.1 s, then for each frame the rpm from 500 to
+6,500 in 5 rpm steps whose orders 0.5…12 have the highest mean median-normalised log power, the firing order and its
+multiples weighted 2. Each frame is chosen on its own (no continuity) and the rpm is quantised to the 5 rpm grid and
+to the 2 Hz FFT bins (rounded bin index).
+
+*What was found.*
+- Hua and Hao (arXiv 2603.29354, vibration, not audio) fuse YIN, cepstrum and a harmonic comb on a 1 rpm grid and add
+  a recursive grid tracker; on one real vibration-table run the tracker alone cut the RMS error from 77.2 to 3.0 rpm,
+  and a Viterbi-on-STFT baseline drifted up to ±30 rpm in ambiguous stretches. On synthetic octave-ambiguity data the
+  plain comb was as good as the fused method (RMS 12.6 vs 14.3 rpm). So the comb is fine; continuity is what matters.
+- Kim (Chalmers MSc 2026) states the firing frequency f0 = rpm × cylinders ÷ 120 for a four-stroke and finds that
+  0.25 s windows show several plausible peaks; a learned ranker reached about 2 Hz (about 60 rpm) mean error on 3- to
+  10-cylinder engines and ±150 rpm in run-ups.
+- Nielsen et al. (ICASSP 2017, "Fast harmonic chirp summation") extend harmonic summation to a pitch that changes
+  within the window (an engine run-up is their motivating example) and show a coarse grid plus refinement matches a
+  fine grid.
+- Vold–Kalman (PyVKF, read): it needs the rpm first. Given the instantaneous frequency f(t), it forms the phasor
+  exp(i 2π Σf/fs), and the order's complex envelope x solves (Aᵀ R² A + I) x = conj(phasor) · y, where A is a p-th order
+  difference matrix (binomial coefficients with alternating sign, p = 1-3) and r is set from the wanted −3 dB bandwidth
+  by Tuma's formula; the system is banded, so a banded Cholesky solve in JS is enough for minutes of audio. It is an
+  extraction tool, not an rpm finder.
+- `rpmmeter` (browser): autocorrelation over lags 40 … fs/120 samples, i.e. 120-1,200 Hz at 48 kHz, then the result is
+  clamped to 120 Hz, so every answer is ≤ 120 Hz; plain autocorrelation of a raw exhaust signal also locks onto
+  harmonics. A warning, not a method.
+
+*Proposed change (owner recordings).* (1) Keep the comb score as the per-frame evidence over the whole rpm grid
+(store the full score row, not only the best). (2) Pick the path through the frames that maximises total score minus a
+penalty on rpm change per frame (dynamic programming / Viterbi), with a hard limit set from the recording type, e.g.
+3,000 rpm/s for a free-revving pull (a proposed figure, not sourced). (3) Refine each picked rpm by a parabola through
+the three neighbouring grid scores. (4) Then, if order levels are wanted, run a Vold–Kalman extraction on that rpm.
+*Validation:* the procedural-engine data set (pass 1, CC BY 4.0, rpm labelled) and the owner's own clips with an OBD or
+tach log; pass if 95 % of frames are within 1 % of the logged rpm and there is no octave jump.
+
+### P2.4 Porting note 1: MoSQITo loudness, sharpness and roughness (Apache-2.0; method and constants)
+
+Files read: `mosqito/sq_metrics/loudness/loudness_zwst/{loudness_zwst,_main_loudness,_calc_slopes}.py`,
+`loudness_zwtv/{loudness_zwtv,_third_octave_levels,_square_and_smooth,_nonlinear_decay,_temporal_weighting,_lowpass_intp}.py`,
+`sharpness/sharpness_din/{sharpness_din_from_loudness,_weighting_fastl}.py`,
+`roughness/roughness_dw/{roughness_dw,_roughness_dw_main_calc,_H_weighting,_gzi_weighting,_ear_filter_coeff}.py`,
+`sound_level_meter/noct_spectrum/{noct_spectrum,_n_oct_time_filter}.py`, `utils/{load,isoclose,LTQ}.py`, and the
+validation scripts under `validations/sq_metrics/`. The numeric tables in these files are the normative tables of ISO
+532-1 / DIN 45631 and DIN 45692 and published curves of Zwicker–Fastl and Daniel–Weber. Take them from the standards
+(ISO 532-1:2017 annex A contains the reference program) or carry MoSQITo's files with its Apache-2.0 notice; do not
+retype them from this note.
+
+**Units and input.** Signal in pascals; fs ≥ 48 kHz (MoSQITo resamples to 48 kHz and warns). The ISO 532-1 annex WAV
+files are read with full scale = 2√2 Pa peak (`load(..., wav_calib=2*2**0.5)`), i.e. a full-scale sine is 100 dB SPL.
+
+**Stationary loudness, ISO 532-1 method (Zwicker), `_main_loudness` then `_calc_slopes`.**
+1. 28 one-third-octave band levels, 25 Hz to 12.5 kHz, in dB re 20 µPa. Reject if any of the first 11 bands (25-250 Hz)
+   is above 120 dB.
+2. Bands 1-11: subtract a level-dependent attenuation (table DLL, 8 level ranges with upper limits 45, 55, 65, 71, 80,
+   90, 100, 120 dB × 11 bands; the row is picked by the band's own level).
+3. Power-sum bands 1-6, 7-9 and 10-11 into the first three critical-band levels.
+4. Form 20 core levels: those three plus third-octave bands 12-28. Subtract the outer-ear transfer A0 (20 values; free
+   field); for a diffuse field add DDF (20 values).
+5. Where the level exceeds the threshold in quiet LTQ (20 values, 30 dB in the first band down to 3 dB), subtract the
+   critical-band correction DCB and compute core loudness N = 0.0635 × 10^(0.025 LTQ) × [(1 − s + s × 10^((L − LTQ)/10))^0.25 − 1]
+   with s = 0.25; elsewhere and where negative, 0.
+6. Append a 21st core value of 0. For the first band multiply by k = 0.4 + 0.32 × N^0.2 when k ≤ 1.
+7. Spread into 240 bins of 0.1 Bark (z = 0.1…24): each band holds its value up to its upper edge ZUP (21 edges, 0.9 to
+   24 Bark); falling slopes come from table USL (18 loudness ranges RNS × 8 band groups, the last group repeated to 21)
+   and the total N is the integral of N′ over z (trapezoids on the slopes).
+8. Round N to 3 decimals up to 16 sone and 2 above. Output N (sone) and N′ (sone/Bark, 240 values).
+- From a time signal, `loudness_zwst` uses MoSQITo's own one-third-octave filters (3rd-order Butterworth band-pass per
+  band, decimating for low bands, rms over the whole signal; `_n_oct_time_filter`), not the standard's filter bank.
+  For the port, use the standard's filter bank (below) for both the stationary and time-varying paths so the two agree.
+
+**Time-varying loudness (`loudness_zwtv`).**
+1. Filter bank: 28 bands, each three cascaded biquads whose coefficients are a common reference set minus per-band
+   offsets, times a per-band gain (`_third_octave_levels`; 48 kHz only).
+2. Square, then three passes of a one-pole low-pass with τ = 2/(3 fc) for fc ≤ 1 kHz and 2/3 ms above
+   (`_square_and_smooth`); decimate to 2 kHz; level = 10 log10((x + 10⁻¹²)/(4 × 10⁻¹⁰)) dB.
+3. Core loudness per 0.5 ms step as in the stationary steps 2-6.
+4. Non-linear decay per core band (`_nl_loudness`): a two-time-constant release with t_short 5 ms, t_long 15 ms,
+   t_var 75 ms, evaluated on 24 sub-steps per 0.5 ms with linear interpolation of the input.
+5. Slopes as stationary step 7.
+6. Temporal weighting of N(t): 0.47 × low-pass(τ 3.5 ms) + 0.53 × low-pass(τ 70 ms), each one-pole at 2 kHz × 24
+   sub-steps (`_temporal_weighting`, `_lowpass_intp`).
+7. Decimate by 4: outputs every 2 ms.
+
+**Sharpness, DIN 45692 (`sharpness_din_from_loudness`).** S = 0.11 × Σ N′(z) g(z) z Δz ÷ N acum, Δz = 0.1 Bark,
+g = 1 up to 15.8 Bark and 0.15 e^(0.42 (z − 15.8)) + 0.85 above; S = 0 where N < 0.1 sone (time-varying case). MoSQITo
+also offers Aures, von Bismarck and Fastl weightings; the DIN one is the one validated.
+
+**Roughness, Daniel and Weber 1997 (`roughness_dw`).**
+1. 200 ms frames (overlap 0.5 by default; the validation uses 0), Blackman window, amplitude spectrum.
+2. Ear filter a0(z) in dB (`_ear_filter_coeff`, 0 dB to 10 Bark, peak +7.38 dB at 16.5 Bark, falling to −40 dB at 24 Bark).
+3. Keep lines above the roughness threshold in quiet (`LTQ(..., reference="roughness")`).
+4. For each kept line, excitation on 47 channels at z = 0.5 … 23.5 Bark: lower slope −27 dB/Bark, upper slope
+   min(−24 − 230/f + 0.2 L, 0) dB/Bark, floored at the threshold.
+5. Per channel: complex excitation spectrum → inverse FFT → |e(t)|; h0 = mean; band-pass the envelope with one of five
+   modulation weightings H (channels 1-4, 5-15, 16-20, 21-41, 42-47 use the curves named H2, H5, H16, H21, H42; their
+   peaks sit at 32, 56, 79, 75 and 71 Hz modulation); modulation depth m = rms(band-passed) ÷ h0, capped at 1.
+6. Correlation k between channel i and i + 2 envelopes.
+7. Specific roughness R′ = g(z) × (m × k_{i−2} × k_i)² (end channels use one k), g(z) from `_gzi_weighting` (0.15 at
+   0 Bark, 0.98 at 9-10 Bark, 0.30 above 20 Bark); R = 0.25 × Σ R′ asper.
+- As read: `_H_weighting` stops the H16, H21 and H42 curves at 502 Hz modulation although H16's table runs to 645 Hz.
+  Above 500 Hz modulation roughness is negligible, so this is harmless, but check it against the paper before
+  porting.
+
+**Expected values the port must reproduce** (from MoSQITo's validation scripts; tolerance semantics in `isoclose`:
+pass if within the wider of ±rtol × reference and ±atol; its docstring says "min", the code takes the wider band):
+
+| Test | Reference | Tolerance |
+|---|---|---|
+| ISO 532-1 annex B2 test signal 1 (a given third-octave spectrum), free field | N = 83.296 sone; N′ from the annex CSV | rtol 5 %, atol 0.1 |
+| B3 test signal 2: 250 Hz tone, 80 dB | 14.655 sone | same |
+| B3 test signal 3: 1 kHz tone, 60 dB | 4.019 sone | same |
+| B3 test signal 4: 4 kHz tone, 40 dB | 1.549 sone | same |
+| B3 test signal 5: pink noise, 60 dB | 10.498 sone | same |
+| B4 test signals 6-13 (tones 30→80 dB at 250 Hz / 1 kHz / 4 kHz, pink noise 0→50 dB, 1 kHz tone pulses 10 / 50 / 500 ms at 70 dB, combined pulses), time-varying | the annex spreadsheet (not opened here) | per ISO 532-1 section 5.1 |
+| DIN 45692 chapter 6, narrow-band noises (one critical band wide) at 250 … 10,500 Hz | 0.38 acum at 250 Hz, 1.00 at 1 kHz, 2.82 at 4 kHz, 8.55 at 10.5 kHz (21 values in the script) | ±5 % or ±0.05 acum, the wider |
+| DIN 45692 chapter 6, broad-band noises "250" … "8500" | 2.70 … 7.46 acum (20 values in the script) | same |
+| Roughness: 1.5 s sine carriers 125, 250, 500, 1k, 2k, 4k, 8k Hz at 60 dB, 100 % AM at 30-160 Hz | Zwicker–Fastl fig. 11.2 curves (interpolated in `references.py`) | ±0.1 asper; and within 30 % of Daniel–Weber fig. 3 |
+
+The pure tones (B3 signals 2-4) and the AM tones can be generated inside the JS test; the B2 spectrum, the B4 signals
+and the DIN noises come from the standards (whether MoSQITo's copies may be redistributed was not settled; pass 1
+open item).
+
+### P2.5 Porting note 2: OpenWAM anechoic end and incident pulse, for a TL oracle (GPL-3; used as a separate program)
+
+Files read: `Source/Boundaries/TCCExtremoAnecoico.cpp`, `TCCPulso.cpp`, `TEntradaPulso.cpp`, `TCCDescargaExtremoAbierto.cpp`
+(composition reading), `Source/TOpenWAM.cpp` (BC switch around lines 1285-1312), `Source/Includes/Globales.h`
+(`enum nmTypeBC`), `Includes/Constantes.h` (`ARef`, `PRef`, `G5`), and the shop's `openwam/make_wam.py` BC writer.
+
+**Conventions (verified).** Riemann variables are non-dimensional: λ (right-running) and β (left-running), with A =
+a / ARef, ARef = 343.11 m/s, and the entropy level A_A. PRef = 1.0 bar. G5(γ) = (γ − 1)/(2γ). At a pipe's left end the
+boundary sets λ (incoming) from the known β; at a right end it sets β from λ.
+
+**Anechoic end (deck type 4, `TCCExtremoAnecoico`).** Reads no data after the type number. Each step it sets the
+incoming variable equal to the pipe end's entropy level (β = A_A at a right end), so no perturbation re-enters: the end
+is non-reflecting about the state p = PRef, u = 0 at that entropy level. Use it with the downstream pipe at about 1 bar
+mean pressure.
+
+**Incident pulse (deck type 5, `TCCPulso` + `TEntradaPulso`).** After the type number the deck gives N, then N rows
+"time s, relative pressure bar, entropy level", then the composition fractions read with the same loop as the
+reservoir boundary (make_wam writes three for the simple species model: burnt, fuel, air; they must sum to 1, checked).
+Time should start at 0 (a warning is printed otherwise) and the table repeats with period = last time. Each step:
+p and A_A are interpolated linearly in time; the incoming variable is set to λ = (2 × ((1 + p)/PRef)^G5 − 1) × A_A, and
+the outgoing variable is overwritten with A_A. So the pulse end imposes the incident wave and absorbs whatever comes
+back: it is a source and an anechoic end at once, which is what the impulse method needs (reflections from the muffler
+pass out through the source end).
+
+**Writer change (proposed).** In `make_wam.py`'s BC loop: `anechoic` → write 4, nothing else; `pulse` → write 5, N,
+the rows, and the composition row (as `reservoir` does). Keep both out of engine decks.
+
+**TL run (proposed).** Pulse end → lead pipe → muffler → tail pipe → anechoic end, no engine. Lead and tail pipes long
+enough that the incident pulse and its first reflection do not overlap at the upstream probe: with a 1 ms pulse and
+c ≈ 343 m/s the pulse is about 0.34 m long, so a probe 0.5 m (19.7 in) from the source and 0.5 m before the muffler
+separates them (derived; pass 1 suggested 0.5 m leads). Pulse: a smooth (Gaussian or raised-cosine) relative
+pressure of about 0.001-0.01 bar so the run stays linear (proposed). TL(f) = 20 log10(|P_inc(f)| ÷ |P_trans(f)|) +
+10 log10(S_in ÷ S_out) from a time-windowed upstream probe and the downstream probe near the anechoic end.
+
+**Expected values (derived, plane waves, air at 20 °C, c = 343.2 m/s).**
+- Straight pipe, no muffler: TL = 0 at all frequencies (the numerical scheme's own loss shows here; it should stay
+  below about 0.1 dB up to the frequency the mesh resolves).
+- Simple expansion chamber, 2 in (50.8 mm) pipes, 6 in (152.4 mm) chamber, 12 in (304.8 mm) long, area ratio m = 9:
+  TL = 10 log10[1 + ¼ (m − 1/m)² sin²(kL)] = 8.15 dB at 100 Hz, 12.29 at 200 Hz, **13.17 at 281.5 Hz** (kL = π/2),
+  11.24 at 400 Hz, **0 at 563 Hz** (kL = π), 13.17 again at 845 Hz. The first cross mode of the chamber cuts on at
+  1.8412 c ÷ (π D) = 1,320 Hz; compare only below that. The page's own TL for the same chamber must agree with both.
+
+### P2.6 Porting note 3: StanShock and Clawpack set-ups (LGPL-3 / BSD-3; set-ups and data, not code)
+
+**StanShock measured cases** (`examples/validation/case1-4.py`, `data/validation/case1-3.csv`, `src/stanshock/utils/csv_loader.py`).
+- Data files: 60,000 samples each at 1 µs (0-60 ms), columns "Time (s)", "Pressure (atm)"; the loader multiplies by
+  101,325 Pa. The scripts shift the measured time by +4.111 ms (12.211 − 8.10 ms) to line up with the simulation.
+- **Case 1:** N₂ (`Nitrogen.yaml`), Ms 2.4, T1 292.05 K, p1 2,026.5 Pa, p2 13,340.2 Pa, driver and driven 4.5 in
+  (114.3 mm) bore, driver 142 in (3.607 m), driven 9.73 m (383 in), driver T4 = T1, p4 from the shock-tube relation
+  × 1.05 "to account for the diaphragm", 1,000 cells, CFL 0.9, reflecting ends, end-wall probe; wall models
+  `CompressibleInertSkinFriction` and `CompressibleHeatFlux` with wall temperature T1.
+- **Case 2:** as case 1 but Ms 2.518914, T1 291.75 K, p2 14,730.6 Pa, and a **7.0 in (177.8 mm) driver into the 4.5 in
+  (114.3 mm) driven tube**, i.e. an area ratio of 2.42 (derived) at the diaphragm. **Case 3:** Ms 2.409616, T1 292.25 K,
+  p1 1,999.8 Pa, with a stepped insert in the driver (outer 3.375 to 1.25 in over 102 in; inner rod 0.625 in, 117 in).
+  **Case 4:** a N₂/O₂/He/Ar mixture, p1 = 390 torr; its data are an image (`case4.png`), not usable.
+- Measured end-wall pressure, summarised by a small script (derived from the CSV; ±0.5 ms means): first rise above 0.1
+  atm at 8.21 ms (case 1), 8.08 ms (case 2), 8.20 ms (case 3) in file time; +1 ms after it 0.488 / 0.567 / 0.500 atm;
+  +2 ms 0.523 / 0.610 / 0.525; +10 ms 1.265 / 1.701 / 1.160; +20 ms 1.570 / 2.075 / 1.325. Before the rise the files read
+  0.0066 / 0.0055 / 0.0212 atm against p1 = 0.0200 atm, so the transducer zero was offset in cases 1 and 2: compare
+  pressure **rises**, not absolute levels.
+- Reference arithmetic for case 1 (derived, γ = 1.4, no losses): p2/p1 = 6.553 (the script's own p2 gives 6.583);
+  reflected-shock pressure p5 = 26.85 p1 = 54.4 kPa = 0.537 atm (measured 0.49-0.52 atm, i.e. 0.50-0.54 after the
+  zero offset); incident shock speed 836 m/s (a1 348.4 m/s), so it reaches the end wall 11.64 ms after the diaphragm
+  bursts; the scripts place the measured step at 12.211 ms of simulated time, 0.57 ms after that ideal arrival; part of
+  this is shock attenuation from friction and heat loss and part the scripts' smoothed diaphragm (split not known).
+- *Pass criteria (proposed):* the solver's arrival time within 0.2 ms of the aligned measurement and the p5 step within
+  5 % with its wall models on; without them, it should arrive near the ideal 11.64 ms. Case 2 adds the area step.
+
+**Clawpack set-ups** (`pyclaw/examples/euler_1d/woodward_colella_blast.py`, `shocksine.py`; `riemann/src/rp1_acoustics_variable.f90`).
+- Woodward–Colella: γ 1.4, x ∈ [0, 1], 800 cells, reflecting walls at both ends, ρ = 1, u = 0, p = 1000 for x < 0.1,
+  0.01 for 0.1-0.9, 100 for x ≥ 0.9; end time 0.038. Reference: a fine-grid run of the tool's own solver (the PyClaw
+  regression files are coarse numerical results, as pass 1 said).
+- Shu–Osher: γ 1.4, x ∈ [−5, 5], 400 cells, extrapolation (outflow) ends; for x < −4: ρ 3.857143, u 2.629369, p
+  10.33333; for x ≥ −4: ρ = 1 + 0.2 sin(5x), u = 0, p = 1; end time 1.8. Reference: fine-grid self-run.
+- Variable-impedance acoustics: the solver splits a jump at each cell face into a left-going wave of strength
+  (−Δp + Z_i Δu)/(Z_{i−1} + Z_i) and a right-going wave of strength (Δp + Z_{i−1} Δu)/(Z_{i−1} + Z_i), speeds −c_{i−1} and +c_i.
+  A pulse from medium 1 into medium 2 reflects R = (Z2 − Z1)/(Z2 + Z1) and transmits 1 + R in pressure. For the tool,
+  a temperature step at equal pressure and γ: Z = ρc ∝ 1/√T, so from 900 K into 300 K (1,160 °F into 80 °F) Z2/Z1 = √3,
+  R = 0.268 and the transmitted pressure 1.268 (derived). Small amplitude (≤ 0.1 % of p) keeps it linear. This is the
+  first test of a hot-to-cold gas interface; the existing `kat.js` rows cover Sod, area steps, open and closed ends,
+  friction and wall heat.
+
+### P2.7 What could not be verified (pass 2)
+
+- ~~Open FEM muffler tutorials, openCFS, two-stroke designers, LRA/XYZ tools, open dyno and cam datasets, JS CMA-ES and
+  BO ports, open Python Vold–Kalman code~~ (searched in pass 2; see P2.1). Gasdyn-type academic 1-D codes: not searched.
+- ~~OpenAIR licences~~ (per IR; one page read). ~~Engine-sim community data~~ (one large set read: no licence).
+  ~~OpenWAM example decks~~ (found on SourceForge; not downloaded; not real engines).
+- Not checked: openCFS's licence file (GitHub metadata says MIT); whether the Bempp tutorials run with current
+  Bempp-cl; the DIN 45692 test-signal levels and the ISO 532-1 B4 reference spreadsheet; how StanShock's measured traces
+  were taken (the paper was still not opened); MoSQITo's redistribution terms for the standards' test files; whether
+  the exhaust-fabricator add-on's GPL declaration is backed by a licence file.
+- Nothing was run except the two small read-only scripts named at the top; every "validated" statement is the
+  project's own.
+
+Sources (pass 2). Repositories read at default-branch HEAD on 2026-11-23 (https://github.com/<owner>/<repo>):
+Eomys/MoSQITo, IhmeGroup/StanShock, clawpack/pyclaw, clawpack/riemann (re-read); Dryrtan/Pipe,
+bosongpol/outlaw-2t-pipe-engineering, Tetrees/xyz-lra-converter, tayfurcnr/LRA, CyprienHoelzl/PyVKF, taslater/cmaes-js,
+CorbenBriseno/Exhaust-Header-Dyno, JPChoom/exhaust-fabricator, tomascufaro/quadrupoles, Glargod/rpmmeter,
+Graphi07/room-impulse-responses, mscroggs/bempp-acoustic-tutorials, alexxior/fem-muffler,
+tomas-petelin/Transmission-Loss-reactive-muffler, GearheadLydia/Engine-Sim-Engines, stefano-tronci/elmerfem-acoustics,
+MicheleCozzolino2000/Thermoviscous-fem-solver, jmcph4/open-engine-data, Afitzy98/bayesian-optimizer; OpenWAM source in
+the shop's `ext/OpenWAM` (CMT-UPV clone). Listed from GitHub search metadata only: openCFS/cfs, yuanjiang-lance/IDVKF,
+goto-95/Two_dimensional_transfer_matrix_for_Expansion_Chamber_Mufflers.
+Web pages: S. Schoder, K. Roppert, *openCFS: open source finite element software for coupled field simulation — part
+acoustics*, arXiv 2207.04443 (https://arxiv.org/abs/2207.04443); OpenAIR about page and Jack Lyons Concert Hall page
+(https://www.openair.hosted.york.ac.uk/?page_id=2 ; https://www.openair.hosted.york.ac.uk/?p=571); W. Hua, C. Hao, *ARC:
+alignment-based RPM estimation with curvature-adaptive tracking*, arXiv 2603.29354 (https://arxiv.org/html/2603.29354v1);
+N. Kim, *Physics-informed two-stage learning framework for engine ignition frequency and RPM estimation*, MSc thesis,
+Chalmers, 2026 (https://odr.chalmers.se/bitstreams/a754b320-6552-4a09-b6e8-1628febb7634/download); J.K. Nielsen et al.,
+*Fast harmonic chirp summation*, ICASSP 2017 (https://vbn.aau.dk/ws/files/317717654/master.pdf); OpenWAM SourceForge
+examples folder and forum (https://www.sourceforge.net/projects/openwam/files/OpenWAM%20Beta%20v.1.0/Examples ;
+https://openwam.webs.upv.es/docs/?p=327). Repositories read: 24 (plus OpenWAM); web pages opened: 8.

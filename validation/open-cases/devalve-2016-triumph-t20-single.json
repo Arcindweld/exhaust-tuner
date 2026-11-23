@@ -1,0 +1,115 @@
+{
+ "slug": "devalve-2016-triumph-t20-single",
+ "rank": "f3",
+ "title": "DeValve 2016 (Princeton): 200 cc Triumph single, 695 mm exhaust, inertial dyno vs 1-D model",
+ "engine": {
+  "type": "Triumph T20 single, 2-valve, carburetted",
+  "cylinders": 1,
+  "bore": {
+   "mm": 63.0,
+   "in": 2.48
+  },
+  "stroke": {
+   "mm": 64.0,
+   "in": 2.52
+  },
+  "conrod": {
+   "mm": 110.0,
+   "in": 4.331
+  },
+  "swept_cc": 199.5,
+  "cr": 7.0,
+  "exhaust_valve": {
+   "max_lift": {
+    "mm": 6.5,
+    "in": 0.256
+   },
+   "duration_deg": 265.46,
+   "evo_bbdc": 57.7,
+   "evc_atdc": 27.76,
+   "inner_seat_d": {
+    "mm": 25.4,
+    "in": 1.0
+   },
+   "outer_seat_d": {
+    "mm": 28.5,
+    "in": 1.122
+   }
+  },
+  "ignition": "16 deg max advance"
+ },
+ "intake": {
+  "runner": {
+   "length": {
+    "mm": 111.7,
+    "in": 4.398
+   },
+   "d": {
+    "mm": 25.1,
+    "in": 0.988
+   }
+  },
+  "throttle": {
+   "length": {
+    "mm": 49.0,
+    "in": 1.929
+   },
+   "d": {
+    "mm": 26.0,
+    "in": 1.024
+   }
+  },
+  "port_d": {
+   "mm": 26.7,
+   "in": 1.051
+  }
+ },
+ "exhaust": {
+  "port": {
+   "length": {
+    "mm": 55.2,
+    "in": 2.173
+   }
+  },
+  "pipe": {
+   "length": {
+    "mm": 695.0,
+    "in": 27.362
+   },
+   "note": "inner diameter not in text ('see engine model')"
+  },
+  "valve_manifold_d": {
+   "mm": 26.4,
+   "in": 1.039
+  },
+  "port_d": {
+   "mm": 25.2,
+   "in": 0.992
+  },
+  "muffler": "not described"
+ },
+ "test_conditions": "inertial dyno built by the author, 4th gear (overall 2.8)",
+ "measured": [
+  {
+   "quantity": "power",
+   "values": "peak just over 10 hp at about 7000 rpm; resonance peaks at about 1000, 1900-2000, 3900, 6700 rpm",
+   "how": "text; curves in figures"
+  }
+ ],
+ "geometry": {
+  "score": 3,
+  "missing": [
+   "exhaust pipe inner diameter",
+   "intake valve events",
+   "muffler"
+  ]
+ },
+ "numbers_obtained": "text and appendix B",
+ "citation": "DeValve S.N., Triumph motorcycle engine performance tuning and engine dynamometer development, senior thesis, Princeton University, 2016",
+ "url": [
+  "https://commons.princeton.edu/motorcycle-s22/wp-content/uploads/sites/310/2022/02/Thesis_Final_Seth_DeValve_Advisors_copy.pdf"
+ ],
+ "licence": "thesis, author copyright",
+ "evidence": "verified",
+ "owner_relevance": "medium: classic British single with a plain long pipe; resonance-peak rpm is a cheap check of pipe-length tuning"
+}
