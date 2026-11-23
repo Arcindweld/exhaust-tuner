@@ -18942,9 +18942,35 @@ function renderHang(){
       (o.use==='exh'?'<div class="note bad">An exhaust runs far hotter than any of these: use a metal clamp there.</div>':''));
   }
   h+=hgHeat(o,parts,mat);
+  h+=hgLoad();   // (workshop round 2026-11-24) what this hanger carries: tube weight per length × the span it holds
   h+=hgFusion();
   setHTML(det,h);
 }
+/* hanger load (docs/RESEARCH_DURABILITY_2026-11-23.md check D18): tube kg/m = density × π × (OD − wall) × wall
+   (validation/durability/tube_weight_per_length_derived.csv: densities from the mill sheets), times the length of tube
+   this hanger holds (half the span to each neighbour), plus its share of mufflers or resonators, entered by hand. A pipe
+   span rule (2.5 mm sag) allows about 6 m (20 ft) for these tubes, so the spans are set by bending modes (the Sound tab's
+   modal check) and by point masses, not by sag. */
+const HG_TUBE={ss304:['304 or 321 stainless',8000,'Superior Tube (Ametek) 304L sheet'],ss409:['409 stainless',7750,'this page’s material table'],ss441:['441 stainless',7711,'ATI 441 sheet'],
+  mild:['Mild or aluminized steel',7870,'this page’s material table'],ti2:['Titanium grade 2',4510,'Nippon Steel'],in625:['Inconel 625',8440,'Special Metals 625 bulletin']};
+const HG_LOAD={mat:'ss304',od:76.2,wall:1.651,len:900,extra:0};
+const hgKgM=(rho,od,t)=>rho*Math.PI*(od-t)*t*1e-6;
+function hgLoad(){ const L=HG_LOAD, m=HG_TUBE[L.mat]||HG_TUBE.ss304, kgm=hgKgM(m[1],L.od,L.wall), kg=kgm*L.len/1000+(+L.extra||0), N=kg*9.80665;
+  const len=(k,lab,fine)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="hglx" data-k="'+k+'" data-hk="len" type="number" step="any" inputmode="decimal" value="'+heatDisp('len',L[k])+'"><em>'+heatUnit('len')+'</em></span><span class="hint">'+heatOther('len',L[k])+'</span></label>';
+  return sec('Load on this hanger','<p class="cap u-mt0">What this hanger carries: the tube’s weight per length times the length it holds (half the way to the hanger or mount on each side), plus its share of a muffler or resonator.</p><div class="grid2 u-w640">'+
+    '<label class="f"><span class="lab">Tube</span><span class="inp"><select class="hglx" data-k="mat">'+Object.entries(HG_TUBE).map(([k,v])=>'<option value="'+k+'"'+(k===L.mat?' selected':'')+'>'+esc(v[0])+'</option>').join('')+'</select></span></label>'+
+    len('od','Tube OD')+len('wall','Wall')+len('len','Length of tube it holds')+
+    '<label class="f"><span class="lab">Its share of mufflers or resonators</span><span class="inp"><input class="hglx" data-k="extra" type="number" step="any" inputmode="decimal" value="'+(U==='imp'?+(L.extra*2.20462).toFixed(2):+(+L.extra).toFixed(2))+'"><em>'+(U==='imp'?'lb':'kg')+'</em></span><span class="hint">'+(U==='imp'?(+L.extra).toFixed(2)+' kg':(L.extra*2.20462).toFixed(2)+' lb')+'</span></label></div>'+
+    rowT('Tube weight',kgm.toFixed(2)+' kg/m ('+(kgm*0.671969).toFixed(2)+' lb/ft)','density '+m[1]+' kg/m³ ('+m[2]+'), × π × (OD − wall) × wall')+
+    rowT('Load on this hanger',Math.round(N)+' N ('+(N/4.44822).toFixed(1)+' lbf)',kg.toFixed(2)+' kg ('+(kg*2.20462).toFixed(2)+' lb) hanging')+
+    '<div class="actions"><button type="button" class="btn" data-hgload="1">Use as the weight on this hanger</button></div>'+
+    '<p class="cap">Derived from the mill densities (validation/durability/tube_weight_per_length_derived.csv): 2½ in × 16 ga 304 is 2.57 kg/m (1.72 lb/ft), 3 in × 16 ga 3.09 kg/m (2.08 lb/ft). Standing load only: the strength table above gives how many times this the hanger holds before it yields.</p>'); }
+document.addEventListener('input',e=>{ const el=e.target.closest('input.hglx'); if(!el) return; const v=parseFloat(el.value); if(!Number.isFinite(v)) return;
+  HG_LOAD[el.dataset.k]=el.dataset.hk?heatBase('len',v):el.dataset.k==='extra'&&U==='imp'?v/2.20462:v; });
+document.addEventListener('change',e=>{ const el=e.target.closest('.hglx'); if(!el) return; if(el.tagName==='SELECT') HG_LOAD.mat=el.value; renderActive(); });
+document.addEventListener('click',e=>{ if(!e.target.closest('button[data-hgload]')) return; const L=HG_LOAD, m=HG_TUBE[L.mat]||HG_TUBE.ss304, kg=hgKgM(m[1],L.od,L.wall)*L.len/1000+(+L.extra||0);
+  const w=$('hg-w'); w.value=U==='imp'?+(kg*2.20462).toFixed(2):+kg.toFixed(2); readInput(w); renderActive(); });
+window.__hgload={ui:HG_LOAD,kgm:hgKgM};
 // heat at the isolator and which isolator takes it (docs/research/hanger_isolation_lightening.md)
 function hgHeat(o,parts,mat){
   const P0=parts[0];
@@ -19754,6 +19780,8 @@ function heatSection(r,p,e){
   if(sk.err) return sec('Skin temperature and clearance',h+'<div class="note">'+esc(sk.err)+'</div>');
   const P=sk.pts, at=f=>P[Math.round(f*(P.length-1))], C=v=>Math.round(v)+' °C ('+Math.round(v*9/5+32)+' °F)';
   const top=P.reduce((a,x)=>x.Tsurf>a.Tsurf?x:a,P[0]);
+  HEAT_LAST={port:P[0].Tsteel,coll:P[P.length-1].Tsteel,mean:P.reduce((a,x)=>a+x.Tsteel,0)/P.length,max:Math.max(...P.map(x=>x.Tsteel)),L:r.tube>0?r.tube:r.total,
+    od:p.dp+2*wall,wall,mat:H.mat,wrap:sk.wrap,fin:H.fin,surf:top.Tsurf};   // for the durability checks below (durSection)
   h+='<div class="tblwrap u-mt12"><table><thead><tr><th>Along the primary</th><th>Gas</th><th>Steel</th><th>'+(sk.wrap?'Wrap outside':'Outside surface')+'</th><th>Heat loss</th></tr></thead><tbody>'+
     [[0,'At the port'],[0.25,'Quarter way'],[0.5,'Halfway'],[1,'At the collector']].map(([f,l])=>{ const x=at(f); return '<tr><td>'+l+', '+clen(x.x)+'</td><td>'+C(x.Tg)+'</td><td>'+C(x.Tsteel)+'</td><td>'+C(x.Tsurf)+'</td><td>'+(x.q/1000).toFixed(2)+' kW/m</td></tr>'; }).join('')+
     '</tbody></table></div>';
@@ -19769,6 +19797,110 @@ document.addEventListener('input',e=>{ const el=e.target.closest('input.heatx');
   HEAT_UI[el.dataset.k]=hk?(Number.isFinite(v)?String(heatBase(hk,v)):''):el.value; });
 document.addEventListener('change',e=>{ const el=e.target.closest('input.heatx'); if(!el) return; renderActive(); });
 window.__heat={calcSkin,nearTemp,clearFor,ui:HEAT_UI};
+/* ===== Durability checks (workshop round 2026-11-24; docs/RESEARCH_DURABILITY_2026-11-23.md, validation/durability/) =====
+   From the steel temperatures the skin model above works out for these primaries. Each check shows its threshold, its
+   source and how sure it is. Yield, modulus and expansion at temperature are the brief's mill figures
+   (restraint_flex_derived.csv): "calculated from mill data", not tests of an exhaust. */
+var HEAT_LAST=null;
+// [°C, yield MPa, modulus GPa, mean expansion µm/m·°C] at the temperatures the mill sheets give
+const DUR_MAT={
+  '304':{name:'304 stainless',pts:[[538,130,156,18.5],[649,130,146,19.3]],src:'321 figures (Jacquet 321/347 sheet; ASME B31.1 modulus; Cleveland-Cliffs 321 expansion): 304’s hot yield is not in the research table, and the two are close austenitic grades',conf:'medium'},
+  '321':{name:'321 stainless',pts:[[538,130,156,18.5],[649,130,146,19.3]],src:'Jacquet 321/347 sheet (yield 130 MPa); ASME B31.1 modulus; Cleveland-Cliffs 321 expansion. Rolled Alloys gives 169 MPa at 649 °C, which puts the threshold at 60 °C (108 °F)',conf:'medium'},
+  '347':{name:'347 stainless',pts:[[649,165,146,19.3]],src:'Jacquet 321/347 sheet (yield 165 MPa at 649 °C); 321’s expansion used',conf:'medium'},
+  '441':{name:'441 ferritic stainless',pts:[[538,194,148,11.5],[649,171,114,12.1],[704,131,114,12.1]],src:'ATI 441 data sheet (yield and expansion); ASME B31.1 modulus for chrome steels',conf:'medium'},
+  '718':{name:'Inconel 718, aged',pts:[[649,1000,170,15.1]],src:'Special Metals 718 bulletin (yield 145 ksi at 1,200 °F, expansion); 625’s modulus table used',conf:'medium'},
+  ti2:{name:'Titanium grade 2',pts:[[20,275,107,8.6]],src:'CRS CP titanium grade 2 sheet: the room-temperature minimum only, so hot it takes less than shown',conf:'low'},
+  ti64:{name:'Ti-6Al-4V, annealed',pts:[[20,828,114,9.0]],src:'TIMET 6-4 sheet: the room-temperature minimum only; its properties hold only to about 350 °C (662 °F)',conf:'low'},
+  mild:{name:'Mild or aluminized steel',pts:null,src:'no hot yield figure in the research for low-carbon steel',conf:'none'}};
+const DUR_FROM_SKIN={'304':'304','321':'321',mild:'mild',ti:'ti2'};
+function durProps(k,T){ const m=DUR_MAT[k]; if(!m||!m.pts) return null; const P=m.pts; let i=0;
+  if(T<=P[0][0]||P.length===1) return {sy:P[0][1],E:P[0][2],a:P[0][3],T0:P[0][0],clamp:Math.abs(T-P[0][0])>25};
+  if(T>=P[P.length-1][0]){ const q=P[P.length-1]; return {sy:q[1],E:q[2],a:q[3],T0:q[0],clamp:T-q[0]>25}; }
+  while(T>P[i+1][0]) i++; const u=(T-P[i][0])/(P[i+1][0]-P[i][0]), f=j=>P[i][j]+u*(P[i+1][j]-P[i][j]);
+  return {sy:f(1),E:f(2),a:f(3),T0:T,clamp:false}; }
+// the temperature difference across a rigid tie that yields the part (full restraint, the worst case): yield / (E alpha)
+const durDTy=pr=>pr.sy/(pr.E*1000*pr.a*1e-6);
+// the sideways push a straight leg takes before it yields: cantilever sy L^2 / (3 E r), guided (both ends square) / (6 E r)
+const durFlex=(pr,Lmm,ODmm,guided)=>pr.sy*Lmm*Lmm/((guided?6:3)*pr.E*1000*ODmm/2);
+// fasteners: carbon steel class 8.8/10.9 tempered at 370-425 °C (MacLean-Fogg); 431 540 °C, A-286 537-700, 718 to 700,
+// 80A 760-820 (Carpenter): the low end of each range is the limit used
+const DUR_BOLT=[['cs','Carbon steel, class 8.8 or 10.9',370,'MacLean-Fogg: tempered at 370 to 425 °C (700 to 800 °F), softens above'],['431','431 stainless',540,'Carpenter: about 540 °C (1,000 °F)'],
+  ['a286','A-286',537,'Carpenter: 537 to 700 °C (1,000 to 1,300 °F)'],['718','Inconel 718',537,'Carpenter: 537 to 700 °C (1,000 to 1,300 °F)'],['80a','Nimonic 80A',760,'Carpenter: 760 to 820 °C (1,400 to 1,500 °F)']];
+var DUR_UI={mat:'',tie:'',leg:300,push:'',dtc:100,turbo:'no',joint:'vband',bolt:'cs',salt:'yes'};
+const durC=v=>Math.round(v)+' °C ('+Math.round(v*9/5+32)+' °F)', durDC=v=>Math.round(v)+' °C ('+Math.round(v*1.8)+' °F)';
+function durSection(r,p,e){
+  const Hh=HEAT_LAST; if(!Hh||!Number.isFinite(Hh.port)) return '';
+  const D=DUR_UI, mk=D.mat||DUR_FROM_SKIN[Hh.mat]||'304', M=DUR_MAT[mk], hot=Hh.max, cold=Hh.coll;
+  const tieDef=Math.max(0,Hh.port-Hh.coll), tie=Number.isFinite(parseFloat(D.tie))?parseFloat(D.tie):tieDef;
+  const pushDef=heatGrowth(Hh.mat==='mild'?'mild':Hh.mat==='ti'?'ti2':'ss304',Hh.mean,Hh.L), push=Number.isFinite(parseFloat(D.push))?parseFloat(D.push):pushDef;
+  const sel=(k,opts)=>'<span class="inp"><select class="durx" data-k="'+k+'">'+opts.map(([v,l])=>'<option value="'+v+'"'+(String(D[k]||(k==='mat'?mk:''))===String(v)?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></span>';
+  const num=(k,lab,hk,ph)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="durx" data-k="'+k+'" data-hk="'+hk+'" type="number" step="any" inputmode="decimal" value="'+(D[k]===''||!Number.isFinite(parseFloat(D[k]))?'':esc(String(hk==='dtemp'?Math.round(U==='imp'?D[k]*1.8:D[k]):heatDisp(hk,parseFloat(D[k])))))+'"'+(ph!=null?' placeholder="'+esc(String(hk==='dtemp'?Math.round(U==='imp'?ph*1.8:ph):heatDisp(hk,ph)))+'"':'')+'><em>'+(hk==='dtemp'?(U==='imp'?'°F':'°C'):heatUnit(hk))+'</em></span>'+
+    '<span class="hint">'+(hk==='dtemp'?(U==='imp'?Math.round(+(D[k]!==''?D[k]:ph))+' °C':Math.round(+(D[k]!==''?D[k]:ph)*1.8)+' °F'):heatOther(hk,+(D[k]!==''?D[k]:ph)))+'</span></label>';
+  let h='<p class="cap u-mt0">Checks on how these primaries will last, from the steel temperatures in the table above: '+durC(Hh.port)+' at the port, '+durC(Hh.coll)+' at the collector'+(Hh.wrap?' (under the wrap)':'')+'. Each line gives its threshold, its source and how sure it is.</p><div class="grid2 u-w640">'+
+    '<label class="f"><span class="lab">Alloy</span>'+sel('mat',Object.keys(DUR_MAT).map(k=>[k,DUR_MAT[k].name]))+'</label>'+
+    num('tie','Temperature difference across a rigid tie (brace, one-piece flange, welded collector)','dtemp',Math.round(tieDef))+
+    num('leg','Straight leg that must bend to take another run’s growth','len',300)+num('push','Sideways growth that leg must take','len',+pushDef.toFixed(1))+
+    num('dtc','Temperature difference between two primaries','dtemp',100)+
+    '<label class="f"><span class="lab">A turbo hangs on this manifold</span>'+sel('turbo',[['no','No'],['yes','Yes']])+'</label>'+
+    '<label class="f"><span class="lab">Joint at the collector</span>'+sel('joint',[['vband','V-band clamp'],['flange','Bolted flange'],['slip','Slip joint']])+'</label>'+
+    '<label class="f"><span class="lab">Port flange bolts or studs</span>'+sel('bolt',DUR_BOLT.map(b=>[b[0],b[1]]))+'</label>'+
+    '<label class="f"><span class="lab">Road salt (winter roads, coast)</span>'+sel('salt',[['yes','Yes, or not known'],['no','No: dry climate, show car']])+'</label></div>';
+  const rows=[];   // [check, result, state, threshold, source, confidence]
+  const pr=durProps(mk,hot), prC=durProps(mk,Hh.mean);
+  // D2 restraint
+  if(pr){ const dty=durDTy(pr);
+    rows.push(['Restraint across a rigid tie',(tie>dty?'Yields every heat cycle: ':'Under the yield threshold: ')+durDC(tie)+' across the tie against '+durDC(dty),tie>dty?'bad':'ok',
+      'yield ÷ (modulus × expansion) for '+M.name+' at '+durC(pr.T0)+(pr.clamp?' (the nearest temperature the sheet gives)':'')+': '+Math.round(pr.sy)+' MPa ÷ ('+Math.round(pr.E)+' GPa × '+pr.a.toFixed(1)+' µm/m·°C)',
+      'Calculated from mill data: '+M.src+'. Full restraint is the worst case.',M.conf]);
+    if(tie>dty) rows[rows.length-1][1]+='. Add a slip joint, a bend or a pivot instead of the rigid tie.';
+  } else rows.push(['Restraint across a rigid tie','Not worked out: '+M.src,'info','','',M.conf]);
+  // D3 leg flexibility
+  if(prC){ const Lm=+D.leg>0?+D.leg:300, dc=durFlex(prC,Lm,Hh.od,false), dg=durFlex(prC,Lm,Hh.od,true);
+    rows.push(['Leg flexibility',(push>dc?'Too stiff: ':'Takes it: ')+'a '+clen(Lm)+' straight leg of '+cdim(Hh.od)+' OD takes '+cdim(dc)+' sideways (one end free to turn) or '+cdim(dg)+' (both ends held square) before it yields; it must take '+cdim(push),push>dc?'bad':push>dg?'warn':'ok',
+      'δ = yield × L² ÷ (3 E r), guided ÷ (6 E r), at the mean steel '+durC(Hh.mean),'Calculated from mill data ('+M.src+'); elastic beam theory, ignores the extra give of bends. Longer, bent legs absorb growth: the reason for Burns’ 15 to 25 in (381 to 635 mm) turbo runners and free-floating 180s (maker’s claim).',M.conf]);
+    if(push>dc) rows[rows.length-1][1]+='. Lengthen the leg, add a bend or a slip joint.';
+  }
+  // growth mismatch between primaries
+  { const a=alphaAt(Hh.mat==='mild'?'mild':Hh.mat==='ti'?'ti2':'ss304',Hh.mean), dl=a*(+D.dtc>0?+D.dtc:100)*Hh.L;
+    rows.push(['Growth mismatch between primaries','Two '+clen(Hh.L)+' primaries that differ by '+durDC(+D.dtc>0?+D.dtc:100)+' differ in length by '+cdim(dl)+' hot',dl>1?'warn':'ok',
+      'α × ΔT × L; the 100 °C (180 °F) default is the research brief’s example, not a measurement: a lean or misfiring cylinder runs cooler',(ALPHA_SRC[Hh.mat==='mild'?'mild':Hh.mat==='ti'?'ti2':'ss304']||'')+'. A one-piece flange or welded collector has to take this; split flanges or a slip at the collector let it go.','high (arithmetic)']); }
+  // D4 turbo weight
+  if(D.turbo==='yes') rows.push(['Turbo weight on the runners',hot>600?'Support the turbo separately: the runners reach '+durC(hot)+', where 321H creeps 1 % in 10,000 h at only 30 MPa (4.4 ksi), and 10 MPa (1.45 ksi) at 700 °C (1,292 °F)':hot>500?'Brace it: '+durC(hot)+'; creep strength falls fast above 500 °C (85 MPa at 500 °C)':'The runners stay at '+durC(hot)+': creep is not the limit',hot>600?'bad':hot>500?'warn':'ok',
+    'support separately above about 600 °C (1,112 °F)','Euro Inox, Stainless Steels at High Temperatures (321H 1 % creep in 10,000 h: 85 / 30 / 10 MPa at 500 / 600 / 700 °C). One 1¾ in × 16 ga runner with an assumed 9 kg (20 lb) turbo on a 150 mm (5.9 in) lever is at 5.8 MPa standing and 17 MPa at an assumed 3 g (derived in the brief). Support from the turbine inlet flange or the centre housing, or a brace with a pivoting rod end (Precision Turbo, SINCO).','medium']);
+  // D13 bolts and D14 V-band
+  { const b=DUR_BOLT.find(x=>x[0]===D.bolt)||DUR_BOLT[0], fl=Hh.port;
+    rows.push(['Port flange bolts or studs',(fl>b[2]?'Too hot for these: ':'Within their limit: ')+'the flange runs near '+durC(fl)+' (the steel at the port) against '+durC(b[2])+' for '+b[1].toLowerCase(),fl>b[2]?'bad':'ok',
+      b[3],'MacLean-Fogg, High Temperature Joint Fastening; Carpenter, Selecting High Temperature Alloys for Fasteners in Automotive Exhaust Systems (makers’ claims). The flange is taken at the port steel temperature: a thick flange runs cooler, so this errs hot.','medium']);
+    if(D.joint==='vband') rows.push(['V-band clamp at the collector',cold>400?'Too hot for a standard clamp: '+durC(cold)+' at the collector against 400 °C (752 °F). Use a high-temperature band (austenitic, 309 or 253MA) on this side':'Within a standard clamp’s rating: '+durC(cold)+' against 400 °C (752 °F)',cold>400?'warn':'ok',
+      '400 °C (752 °F) for standard profile clamps','NORMA V-clamps catalogue (maker’s claim). Torque per the clamp maker: NORMA 6 N·m (M6, 20 mm band) to 12 N·m (M8); Ace Race Parts 10-14 ft-lb dry.','medium']); }
+  // D16 wrap
+  if(Hh.wrap){ const lim=(ALLOY_LIM[{'304':'ss304','321':'ss304',mild:'mild',ti:'ti2'}[Hh.mat]]||{}).cont;
+    rows.push(['Wrap','The steel under the wrap runs '+durC(hot)+(lim?' against the alloy’s '+durC(lim)+' limit':'')+'. Kooks does not cover wrapped parts; Hooker says wrap voids its warranty',lim&&hot>lim?'bad':'warn',
+      'the alloy limit checked at the under-wrap steel temperature (the skin model with the wrap layers)','Kooks and Holley/Hooker warranty pages (verified wording); evidence that wrap itself cracks primaries is owner reports only (unverified).','medium']); }
+  // D10 chloride stress corrosion
+  if(['304','321','347'].includes(mk)&&D.salt==='yes') rows.push(['Road salt on austenitic stainless','304 and 316 can crack from chloride stress corrosion above about 60 °C (140 °F) in wet and dry cycles; thin parts (flex bellows, thin muffler shells) go first. Rinse the underside in winter; for a salted car, ferritic 439 or 444 do not crack in the same tests','warn',
+    'above about 60 °C (140 °F), wet and dry','SSINA, Chloride Stress Corrosion Cracking; Special Metals (SAE 2004-01-0858): failed decoupler bellows from road salt. OEM flex pipes use 304 with XM15J1 or 316L for salt.','medium']);
+  // D5-D9 embrittlement windows, where the steel's range overlaps
+  const lo=Math.min(Hh.coll,Hh.port), hi2=hot, over=(a,b)=>hi2>=a&&lo<=b;
+  const W=[[['304'],425,850,'Sensitisation (carbide at the grain boundaries, then corrosion along the weld): 304 or 316, not the L grades, held at 425 to 850 °C (797 to 1,562 °F)','Atlas Steels handbook; Jacquet 427-816 °C','high'],
+    [['304','321','347'],593,816,'Sigma phase after long service at 593 to 816 °C (1,100 to 1,500 °F) (316: 590 to 870 °C): brittle when cold. 441 forms none','Jacquet; Atlas Steels; Aperam (441)','medium (no time data)'],
+    [['441'],400,500,'475 °C embrittlement of 17 % Cr ferritics (430, 439, 441, 444) held at 400 to 500 °C (752 to 932 °F): brittle on a cold start, undone by annealing; 409 hardly at all','Euro Inox; Atlas 439; Nichol, Datta and Aggen 1980','high for the range; the time to embrittle was not found'],
+    [['718'],649,760,'Nickel alloys aged at 649 to 760 °C (1,200 to 1,400 °F) lose ductility (625: 54 % to 26-30 % elongation after 2,000 h), still far stronger than 300-series','Special Metals 625 bulletin (625 data; 718 not separately)','high for 625'],
+    [['ti2','ti64'],538,9999,'Titanium grows a brittle alpha case above about 538 °C (1,000 °F) and oxidises 10 to 100 times faster than 436 stainless at 600 to 800 °C; Kobe Steel’s guideline for CP titanium is below 650 °C (1,202 °F). Inconel 625 at 0.5 to 0.7 mm is what race bikes moved to for hot parts','AFRL 2011 (measured on Ti-6242); Nippon Steel; Kobe Steel','medium']];
+  for(const w of W) if(w[0].includes(mk)&&over(w[1],w[2])) rows.push(['Embrittlement window',w[3],'warn',durC(w[1])+(w[2]<9999?' to '+durC(w[2]):' and up')+'; this header’s steel runs '+durC(lo)+' to '+durC(hi2),w[4],w[5]]);
+  h+='<div class="tblwrap u-mt12"><table class="durtab"><thead><tr><th>Check</th><th>Result</th><th>Threshold</th><th>Source</th><th>How sure</th></tr></thead><tbody>'+
+    rows.map(q=>'<tr><td>'+esc(q[0])+'</td><td class="'+(q[2]==='bad'?'st-bad':q[2]==='warn'?'st-warn':q[2]==='ok'?'st-ok':'')+'">'+esc(q[1])+'</td><td>'+esc(q[3])+'</td><td><small>'+esc(q[4])+'</small></td><td>'+esc(q[5])+'</td></tr>').join('')+'</tbody></table></div>'+
+    '<p class="cap">Temperatures are the skin model’s at the Headers tab’s tuning RPM and airflow: full throttle by default, so they err hot for street use. Cheap check: temperature-indicating sticks or a type K thermocouple at the port flange, the collector and a hanger, after a pull (the research brief’s owner kit).</p>';
+  DUR_LAST={mat:mk,rows:rows.map(q=>({check:q[0],state:q[2],text:q[1]}))};
+  return sec('Durability checks',h);
+}
+var DUR_LAST=null;
+document.addEventListener('change',e=>{ const el=e.target.closest('select.durx'); if(!el) return; DUR_UI[el.dataset.k]=el.value; renderActive(); });
+document.addEventListener('input',e=>{ const el=e.target.closest('input.durx'); if(!el) return; const hk=el.dataset.hk, v=parseFloat(el.value);
+  DUR_UI[el.dataset.k]=Number.isFinite(v)?(hk==='dtemp'?(U==='imp'?v/1.8:v):heatBase(hk,v)):''; });
+document.addEventListener('change',e=>{ if(e.target.closest('input.durx')) renderActive(); });
+window.__dur={props:durProps,dTy:durDTy,flex:durFlex,ui:DUR_UI,last:()=>DUR_LAST,heat:()=>HEAT_LAST};
+
 
 function renderHeaders(){
   const eng=$('h-eng').value, custom=eng==='custom';
@@ -19915,6 +20047,7 @@ function renderHeaders(){
     '<li>Watch for: intake valves doing exhaust duty run hot, the rocker ratio and lift change with the heads, both intake manifolds have to be made, and the valley holds heat next to wiring and fuel lines.</li></ul>':
     '<p class="cap u-mt0">With the ports on the outside, collectors that mix banks (180° headers, 8-into-1) need runners that cross over or under the engine. Ports facing into the V (a hot-V, or heads swapped so the exhaust exits the valley) make those groupings compact.</p>');
   html+=heatSection(r,p,e);
+  html+=durSection(r,p,e);   // (workshop round 2026-11-24) durability checks from the steel temperatures just worked out
   html+=guideHtml('headers');
   html+=actions('headers');
   FX.headers={title:'Header runner',segs:r.segs.map(s=>[s.name,s.len,s.d0,s.d1]),wall_mm:val('h-wall')>0?val('h-wall'):1.651,od_mm:p.dp+2*(val('h-wall')>0?val('h-wall'):1.651),target_mm:r.tube};
