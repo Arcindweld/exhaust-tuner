@@ -13713,7 +13713,7 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
      runs used 1 % and 30; the V8's pulse moves 1-2 % from cycle to cycle by itself, so 1 % never stopped it early).
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
-const SND_SEQ={settle:60,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},sparkLoop:true,ignMax:7,pmS:50}};
+const SND_SEQ={settle:60,tdC:2,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},sparkLoop:true,ignMax:7,pmS:50}};
 const SND_Q={on:'auto',n:20,seed:777,man:'auto',cache:new Map(),last:null};
 // one sequence run (also in the sound's worker): from the converged idle state o.state (at o.pIn and o.rpm, its VE o.ve and
 // burned-gas share o.resid), o.n cycles (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the
@@ -13796,8 +13796,10 @@ function wsndSeqRun(WS,eng0,o,post){
   // and -> spark (proportional, one cycle's delay: the fast path; US 7418943: the speed error times a constant as a torque
   // request, met by the spark within the torque reserve). Crossovers: the spark loop's where one cycle's delay leaves pmS
   // degrees of phase margin; the air loop's wc (4.5 rad/s, Wang et al. 2001) lowered where the lag and delay leave less than
-  // pm, and to a third of the spark loop's when that runs
-  const J=o.J, ws=o.rpm*Math.PI/30, Td=120/o.rpm, M0=imNow(S0), pS=SH.length?SH[SH.length-1].p:o.pIn, Vm=vols.reduce((a,v)=>a+v.V,0), beta=Math.max(1e-9,mAir0/Math.max(1e3,pS));
+  // pm, and to a third of the spark loop's when that runs. The delay Td: tdC cycles (2, ASSUMED: a cycle's work is known at
+  // its end, the change acts from the next intake closing and its torque comes over the cycle after; with one cycle the
+  // first runs held the spark loop in a limit cycle between its bounds)
+  const J=o.J, ws=o.rpm*Math.PI/30, Td=Q.tdC*120/o.rpm, M0=imNow(S0), pS=SH.length?SH[SH.length-1].p:o.pIn, Vm=vols.reduce((a,v)=>a+v.V,0), beta=Math.max(1e-9,mAir0/Math.max(1e3,pS));
   const tau=Vm/(Ra*M0.T*beta), KTk=Vd*N/(4*Math.PI)*dIdk, KTg=Vd*N/(4*Math.PI)*dIdg;
   const spk=!!ID.sparkLoop&&KTg<0, wcs=spk?(90-ID.pmS)*Math.PI/180/Td:0, Kw=J*wcs;
   const pmAt=x=>180-90-Math.atan(x*tau)*180/Math.PI-x*Td*180/Math.PI-Math.atan(0.25)*180/Math.PI;
@@ -13826,7 +13828,7 @@ function wsndSeqRun(WS,eng0,o,post){
   delete e.cyc; delete e.cycM;
   const s0=SH.length?SH[SH.length-1]:null;
   return {n:o.n,seed:o.seed,settled:nset,xf:Q.xf,G0:Gg,raw,cyl,per,bud,sens:{sD,sI,lam,dIdk,dIdg,imep0:B.imep},ctl:{Kp,Ki,K,A0,tau,KTk,KTg,wc,wcs,Kw,spk,pm:pmAt(wc),Td,J},fuel:off,M:Mv,ms:Date.now()-t0,rpm0:o.rpm,p0:s0?s0.p:o.pIn,
-    idle:{man,V:Vpl,vols:vols.map(v=>({cyls:v.cyls,V:v.V,CdA:v.CdA*K})),afr:e.afr,burn:e.burn,th:TH,spark:ID.spark,settle:SH.map(z=>({im:z.im,E:z.E,k:z.k,p:z.p,x:z.x,xb:z.xb,pEvo:z.pEvo,T:z.T,d:z.d,jump:z.jump||0}))},state:null};
+    idle:{man,V:Vpl,vols:vols.map(v=>({cyls:v.cyls,V:v.V,CdA:v.CdA*K})),afr:e.afr,burn:e.burn,th:TH,spark:ID.spark,settle:SH.map(z=>({im:z.im,E:z.E,k:z.k,p:z.p,x:z.x,xb:z.xb,pEvo:z.pEvo,T:z.T,d:z.d,jump:z.jump||0}))},state:o.keep?S0:null,eng:o.keep?eng:undefined};
 }
 // (2026-11-22) the sequence run as played: the tip's outflow of every simulated cycle on one crank grid (SND_SEQ.NF points a
 // cycle), the exits joined as wsndEntry joins them, looped over n cycles with the last xf cycles cross-faded into the xf
@@ -13859,7 +13861,7 @@ function sndSeqStats(Q,w){ const c=Q.cyl.filter(z=>z.i>=Q.xf); if(!c.length) ret
   const lag=k=>{ const v=Object.values(byK).map(a=>acf(a.sort((p,q)=>p.i-q.i).map(z=>z.imep),k)); return mean(v); };
   const rp=Q.per.slice(Q.xf).map(p=>p.rpm), pi=Q.per.slice(Q.xf).map(p=>p.pIn);
   return {n:c.length,xb:mean(c.map(z=>z.xb)),covPred:mean(c.map(z=>z.cov)),pPred:mean(c.map(z=>z.p)),cov:Math.abs(mi)>0?sd(im)/Math.abs(mi):0,weak:weak/c.length,partial:part/c.length,misfire:mis/c.length,
-    weakImep:im.filter(x=>x<0.7*mi).length/c.length,lag1:lag(1),lag2:lag(2),rpmSd:sd(rp)/mean(rp),pSd:sd(pi)/mean(pi),ovp:mean(c.map(z=>z.ovp||0)),pIn:Q.p0,sens:Q.sens,ctl:Q.ctl,fuel:Q.fuel}; }
+    weakImep:im.filter(x=>x<0.7*mi).length/c.length,lag1:lag(1),lag2:lag(2),rpmSd:sd(rp)/mean(rp),pSd:sd(pi)/mean(pi),ovp:mean(c.map(z=>z.ovp||0)),pIn:Q.p0,sens:Q.sens,ctl:Q.ctl,fuel:Q.fuel,man:Q.idle?Q.idle.man:null,pEvo:mean(c.map(z=>z.pEvo||0)),bud:Q.bud?Q.bud.slice(Q.xf):null}; }
 function sndSeqKeep(key,Q,B){ const C=SND_Q.cache; C.set(key,{Q:Object.assign({},Q,{raw:null}),B}); while(C.size>4) C.delete(C.keys().next().value); }
 // the loop made ready to play: resampled to a power of two, the packing's loss and the band limit applied, its slope
 function sndSeqPrep(B,dx,L){ if(B._prep) return B._prep;
@@ -13907,7 +13909,8 @@ function sndSeqCaption(B){ if(!B||!B.stats) return ''; const s=B.stats, one=s.we
   return '<p class="cap" id="wsnd-seq-cap"><b>Idle roughness predicted for this cam and exhaust</b>: residual gas '+pct(s.xb)+' %, '+(one?'about 1 firing in '+one+' weak':'no weak firings in '+s.n)+'; cycle-to-cycle spread '+pct(s.cov)+' % (of the work of each firing), the idle speed hunting '+(100*s.rpmSd).toFixed(1)+' %. '+
     'It comes from the simulation itself: each firing burns as the burned gas left in its cylinder lets it ('+gas+' the 27 % at which published engines reach a 10 % spread), and a weak firing’s unburned charge makes the next one stronger. '+
     '<b>Smoother</b>: less valve overlap (a milder cam or one with a wider lobe separation), or an exhaust whose pressure at the port during the overlap is lower (here '+(ovk!=null?ovk+' kPa against the intake’s '+mk+' kPa':'not known')+'): less burned gas is pushed back. <b>Rougher</b>: more overlap, a tighter lobe separation, or a wave arriving at the port during the overlap.'+
-    '<b>Known limit (2026-11-22)</b>: with a long-overlap cam this run understates the roughness. The intake runners end at a fixed-pressure manifold with no shared plenum, so burned gas pushed back up a runner during the overlap is lost at its mouth and does not come back as dilution; a big cam can come out smoother here than a mild one, which is backwards. Trust the comparison between exhausts on the same cam; do not use it to choose a cam yet. '+
+    '<b>How the idle is run</b>: '+(s.man==='itb'?'each runner ends on its own throttle body':'the runners end on a shared plenum behind one throttle')+' (here '+mk+' kPa), so burned gas pushed back up a runner during the overlap is breathed again, by that cylinder or the others; the mixture is stoichiometric and the spark at 13° before top dead centre (a production idle calibration’s 10–16°), each burn slower the more burned gas it holds. '+
+    '<b>Remaining limits</b>: the idle spark and the burn’s slowing with dilution are estimates from published engines, not your ECU’s calibration; the plenum is one well-mixed volume (a real one keeps some of the pushed-back gas near the runner that pushed it). '+
     '<details><summary>The numbers</summary>'+s.n+' firings simulated ('+B.cycles+' cycles, seed '+B.seed+', '+(B.ms/1000).toFixed(0)+' s); burned-gas share at intake closing '+pct(s.xb)+' %; predicted spread of IMEP '+pct(s.covPred)+' % (Brown 2009, Scarcelli 2016), weak-cycle share drawn '+pct(s.partial)+' % (misfires '+pct(s.misfire)+' %), firings under 70 % of the mean work '+pct(s.weakImep)+' %; '+
     'each cylinder’s next cycle correlates '+s.lag1.toFixed(2)+' (one cycle on) and '+s.lag2.toFixed(2)+' (two on); manifold pressure hunting '+(100*s.pSd).toFixed(1)+' %; idle-air loop crossover '+s.ctl.wc.toFixed(2)+' rad/s; the IMEP’s response to the burn: '+s.sens.sD.toFixed(2)+' per unit of duration, '+s.sens.lam.toFixed(2)+' per unit of charge left unburned.</details></p>'; }
 function wsndWorkerSrc(){
@@ -14079,7 +14082,8 @@ function wsndPart(sp){
   h+='<div class="actions"><button type="button" class="btn primary" data-wsnd="listen"'+(WSND.busy?' disabled':'')+'>Hear my exhaust</button></div>'+
     '<div class="grid2 u-w640"><label class="f span2"><span class="lab">System to hear</span><span class="inp"><select id="wsnd-sys"><option value="auto"'+(WSND.sysMode==='open'?'':' selected')+'>'+(AS.W?'The exhaust you set up ('+esc(AS.from)+')':'Nothing is set after the headers: open headers')+'</option><option value="open"'+(WSND.sysMode==='open'?' selected':'')+'>Open headers, no system (a race engine on open pipes)</option></select></span></label>'+
       '<label class="f"><span class="lab">Simulate uneven combustion (cycle by cycle)</span><span class="inp"><select id="wsnd-seq"><option value="auto"'+(SND_Q.on==='auto'?' selected':'')+'>On for “Hear my exhaust” at idle, off for A / B</option><option value="on"'+(SND_Q.on==='on'?' selected':'')+'>On for every play that has it</option><option value="off"'+(SND_Q.on==='off'?' selected':'')+'>Off (one averaged cycle, as before)</option></select></span></label>'+
-      '<label class="f"><span class="lab">Idle cycles simulated</span><span class="inp"><select id="wsnd-seqn">'+[20,40,80].map(v=>'<option value="'+v+'"'+(SND_Q.n===v?' selected':'')+'>'+v+(v===SND_Q.n?' (about '+wsndSeqMin(q,v)+')':'')+'</option>').join('')+'</select></span></label></div>'+
+      '<label class="f"><span class="lab">Idle cycles simulated</span><span class="inp"><select id="wsnd-seqn">'+[20,40,80].map(v=>'<option value="'+v+'"'+(SND_Q.n===v?' selected':'')+'>'+v+(v===SND_Q.n?' (about '+wsndSeqMin(q,v)+')':'')+'</option>').join('')+'</select></span></label>'+
+      '<label class="f"><span class="lab">Idle intake (for the uneven-combustion run)</span><span class="inp"><select id="wsnd-seqman">'+[['auto','Automatic: a throttle per cylinder for one or two cylinders, else a shared plenum'],['plenum','A shared plenum behind one throttle (most cars)'],['itb','A throttle body per cylinder (ITBs, most sport bikes)']].map(o=>'<option value="'+o[0]+'"'+((SND_Q.man||'auto')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></span></label></div>'+
     wsndSeqCapNow()+
     (AS.W&&WSND.sysMode!=='open'?'<div class="actions">'+wsndCmpKinds(q,AS).map(k=>'<button type="button" class="btn" data-wsnd="cmp-'+k[0]+'"'+(WSND.busy?' disabled':'')+'>Compare: '+esc(k[1])+'</button>').join('')+'</div>':'')+
     '<p class="cap">“Hear my exhaust” runs every cylinder with '+(WSND.sysMode!=='open'&&AS.W?'the exhaust from '+esc(AS.from):'open headers')+' at '+lr.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM with no load (a rev in the driveway), which takes a while on a slow computer (the progress shows below), then plays idle, a rev and back to idle. The system is used for the sound only: nothing on the other tabs changes.</p>'+
@@ -14880,6 +14884,7 @@ document.addEventListener('change',e=>{ const t=e.target, P=WSND.play;
   if(t.id==='wsnd-engcyc'){ ENG.cyc=t.value==='1'; renderActive(); return; }
   if(t.id==='wsnd-seq'){ if(['auto','on','off'].indexOf(t.value)>=0) SND_Q.on=t.value; renderActive(); return; }
   if(t.id==='wsnd-seqn'){ const v=+t.value; if(v===20||v===40||v===80) SND_Q.n=v; renderActive(); return; }
+  if(t.id==='wsnd-seqman'){ if(['auto','plenum','itb'].indexOf(t.value)>=0) SND_Q.man=t.value; renderActive(); return; }
   if(t.id==='wsnd-inertia'){ const v=+t.value; SND_B.J=t.value!==''&&v>0&&v<=5?v:null; renderActive(); return; }
   if(t.id==='wsnd-vary'||t.id==='wsnd-band'||t.id==='wsnd-fine'||t.id==='wsnd-idle'||t.id==='wsnd-shell'||t.id==='wsnd-blip3'||t.id==='wsnd-cyc3'||t.id==='wsnd-flow'){ SND_L[t.id.slice(5)]=t.value==='1'; renderActive(); return; }
   if(t.id==='wsnd-path'){ SND_L.path=t.value!=='0'; if(t.value!=='0') SND_L.pos=t.value; renderActive(); return; }
@@ -31458,7 +31463,7 @@ function projSnapshot(name){
   const ui={}; for(const k in PROJ_UI) ui[k]=projUiCopy(PROJ_UI[k][0],PROJ_UI[k][1],PROJ_UI[k][2]);
   return {exhaustTunerProject:1,name:String(name||'').trim()||'Untitled build',saved:new Date().toISOString(),
     units:U,mode:document.body.classList.contains('simple')?'simple':'expert',tab:(location.hash||'').slice(1),
-    vals,ui,huel:{c:HUEL.c,g:HUEL.g,n:HUEL.n,pg:HUEL.pg,pr:HUEL.pr,T:Number.isFinite(HUEL.T)?HUEL.T:null,route:HUEL.route},hpPreset:HP_PRESET!==null?{hp:HP_PRESET,name:HP_PRESET_NAME,na:HP_PRESET_NA}:undefined,mufFrom:{turbo:!!FX.mufTurbo,note:FX.mufNote||''},tw:twSave(),jig:Object.assign({},JIG_UI,{open:undefined}),build:JSON.parse(JSON.stringify(BUILD.items)),engSets:ENG.mine.length?ENG.mine.map(engClean):undefined,sndSeq:SND_Q.on!=='auto'||SND_Q.n!==20?{on:SND_Q.on,n:SND_Q.n}:undefined};
+    vals,ui,huel:{c:HUEL.c,g:HUEL.g,n:HUEL.n,pg:HUEL.pg,pr:HUEL.pr,T:Number.isFinite(HUEL.T)?HUEL.T:null,route:HUEL.route},hpPreset:HP_PRESET!==null?{hp:HP_PRESET,name:HP_PRESET_NAME,na:HP_PRESET_NA}:undefined,mufFrom:{turbo:!!FX.mufTurbo,note:FX.mufNote||''},tw:twSave(),jig:Object.assign({},JIG_UI,{open:undefined}),build:JSON.parse(JSON.stringify(BUILD.items)),engSets:ENG.mine.length?ENG.mine.map(engClean):undefined,sndSeq:SND_Q.on!=='auto'||SND_Q.n!==20||(SND_Q.man||'auto')!=='auto'?Object.assign({on:SND_Q.on,n:SND_Q.n},(SND_Q.man||'auto')!=='auto'?{man:SND_Q.man}:{}):undefined};
 }
 function projApply(d){
   // the cam-library rule of an engine preset (camLibOnPreset) does not run while a project loads: every saved field is set
@@ -31512,7 +31517,7 @@ function projApply0(d){
     HUEL.T=Number.isFinite(d.huel.T)?d.huel.T:NaN; HUEL.route=Number.isInteger(d.huel.route)?d.huel.route:0; }
   if(d.tw) twLoad(d.tw);
   ENG.mine=Array.isArray(d.engSets)?d.engSets.filter(engSetOk).map(engClean):[];
-  { const z=d.sndSeq||{}; SND_Q.on=['auto','on','off'].indexOf(z.on)>=0?z.on:'auto'; SND_Q.n=[20,40,80].indexOf(z.n)>=0?z.n:20; }   // (2026-11-22) uneven combustion; older projects: the defaults   // (round 4) engine layers learned from the builder's recordings
+  { const z=d.sndSeq||{}; SND_Q.on=['auto','on','off'].indexOf(z.on)>=0?z.on:'auto'; SND_Q.n=[20,40,80].indexOf(z.n)>=0?z.n:20; SND_Q.man=['auto','plenum','itb'].indexOf(z.man)>=0?z.man:'auto'; }   // (2026-11-22) uneven combustion; older projects: the defaults   // (round 4) engine layers learned from the builder's recordings
   // the Mufflers tab's "From the Sound tab" state: the pipe's start (valve or turbine outlet) and its note (saved since 2026-11-16)
   if(d.mufFrom){ FX.mufTurbo=!!d.mufFrom.turbo; FX.mufNote=String(d.mufFrom.note||''); }
   if(d.jig) Object.keys(JIG_UI).forEach(k=>{ if(d.jig[k]!==undefined&&k!=='open') JIG_UI[k]=d.jig[k]; });
