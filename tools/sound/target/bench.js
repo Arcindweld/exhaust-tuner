@@ -9,7 +9,11 @@ const L = require('./lib.js'); const fs = require('fs'); const path = require('p
 const [, , ENG, OUT, MODES] = process.argv;
 const V = { v8: ['car', /2010–15 Chevrolet Camaro SS manual \(LS3\)/, 180], four: ['car', /2006–11 Honda Civic Si \(K20Z3\)/, 150], rs: ['bike', /Aprilia RS 660/, 80] }[ENG];
 if (!V) { console.error('ENGINE: v8 | four | rs'); process.exit(2); }
-const MODE = { f20: { dx: 0.02, short: false }, s20: { dx: 0.02, short: true }, s30: { dx: 0.03, short: true }, s40: { dx: 0.04, short: true } };
+// f20 the search's fine runs; s20/s30/s40 short runs (5 cycles cold or 3 warm, up to 2 pairs more, 2 recorded) on a 20/30/40 mm
+// grid; q20 shorter still (4 cold / 2 warm, at most one pair more, one recorded); r20 as s20 with the speeds run top first and
+// the idle last (its long cycles start from the top's state)
+const MODE = { f20: { dx: 0.02, short: false }, s20: { dx: 0.02, short: true }, s30: { dx: 0.03, short: true }, s40: { dx: 0.04, short: true },
+  q20: { dx: 0.02, short: true, o: { coldC: 4, warmC: 2, convC: 1, recC: 1 } }, r20: { dx: 0.02, short: true, rev: true } };
 const modes = (MODES || 'f20,s20,s30').split(',');
 const nd = path.join(OUT, 'bench_' + ENG + '.ndjson'), metaF = path.join(OUT, 'bench_' + ENG + '_meta.json');
 const have = new Set(); if (fs.existsSync(nd)) fs.readFileSync(nd, 'utf8').split('\n').filter(Boolean).forEach(l => { try { const o = JSON.parse(l); have.add(o.k + '|' + o.m + '|' + o.a); } catch (e) {} });
@@ -55,8 +59,8 @@ const have = new Set(); if (fs.existsSync(nd)) fs.readFileSync(nd, 'utf8').split
     for (let i = 0; i < todo.length; i += 2) {
       const batch = todo.slice(i, i + 2), tb = Date.now();
       const got = await pg.evaluate(([ids, M, pIdle]) => new Promise(res => { const T = window.__tgt, X = T.tgtCtx(), C = T.tgtCandidates(X), out = [];
-        const cs = ids.map(id => C.list.find(c => c.id === id)); const jobs = [].concat(...cs.map(c => { c.S = T.tgtSpec(c, C.lays); return T.tgtJobsFor(c, X, C.lays, ['idle', 'cruise', 'top'], pIdle, M.dx, M.short); }));
-        T.tgtRunG(jobs, X, (j, e) => { out.push({ id: j.c.id, a: j.a, run: e.slim ? e : T.tgtSlim(e, X.ft) }); }, () => res(out), T.TGT.tok); }), [batch.map(d => d.id), MODE[m], meta.pIdle]);
+        const cs = ids.map(id => C.list.find(c => c.id === id)); const jobs = [].concat(...cs.map(c => { c.S = T.tgtSpec(c, C.lays); return T.tgtJobsFor(c, X, C.lays, ['idle', 'cruise', 'top'], pIdle, M.dx, M.short).map(j => Object.assign(j, M.o || {}, M.rev ? { ord: { top: 1, cruise: 2, idle: 3 }[j.a] } : {}, { key: j.key + '|' + M.tag })); }));
+        T.tgtRunG(jobs, X, (j, e) => { out.push({ id: j.c.id, a: j.a, run: e.slim ? e : T.tgtSlim(e, X.ft) }); }, () => res(out), T.TGT.tok); }), [batch.map(d => d.id), Object.assign({ tag: m }, MODE[m]), meta.pIdle]);
       const lines = got.map(g => JSON.stringify({ k: batch.find(d => d.id === g.id).k, m, a: g.a, run: g.run })).join('\n') + '\n';
       fs.appendFileSync(nd, lines);
       console.log('  [' + ((Date.now() - t0) / 1000).toFixed(0) + ' s] ' + m + ' ' + (i + batch.length) + '/' + todo.length + ' (' + ((Date.now() - tb) / 1000).toFixed(0) + ' s: ' + got.map(g => g.a + ' ' + (g.run._ms / 1000).toFixed(1)).join(', ') + ')');
