@@ -1,0 +1,70 @@
+{
+ "idle_A_2p3_11p5": {
+  "cycles": 113,
+  "rpm": 1496.7851151487223,
+  "lobe_phase_in_cycle": [
+   0.54,
+   0.9
+  ],
+  "lobe0": {
+   "n": 112,
+   "mean_pre_interval_ms": 51.86852155235279,
+   "mean_post_interval_ms": 28.26995264967311,
+   "corr_energy_vs_pre_interval": 0.381,
+   "corr_energy_vs_post_interval": -0.302,
+   "energy_lag1_same_lobe": -0.506,
+   "pre_interval_lag1_same_lobe": -0.65,
+   "elasticity_energy_on_pre_interval": 2.26
+  },
+  "lobe1": {
+   "n": 112,
+   "mean_pre_interval_ms": 28.30004663537992,
+   "mean_post_interval_ms": 51.86852155235279,
+   "corr_energy_vs_pre_interval": -0.403,
+   "corr_energy_vs_post_interval": -0.679,
+   "energy_lag1_same_lobe": -0.684,
+   "pre_interval_lag1_same_lobe": -0.299,
+   "elasticity_energy_on_pre_interval": -3.79
+  },
+  "cycle_fast_elasticity_lnE_on_lntau": -3.13,
+  "cycle_fast_corr": -0.699,
+  "cycle_slow_elasticity_lnE_on_lntau_9cycle_means": 1.07,
+  "cycle_slow_corr": 0.367,
+  "cycle_duration_sd_fast_pct": 3.42,
+  "cycle_energy_sd_fast_pct": 15.32
+ },
+ "idle_after_28_31": {
+  "cycles": 37,
+  "rpm": 1533.0686540718907,
+  "lobe_phase_in_cycle": [
+   0.38,
+   0.605
+  ],
+  "lobe0": {
+   "n": 36,
+   "mean_pre_interval_ms": 63.196149920620584,
+   "mean_post_interval_ms": 15.154639625759161,
+   "corr_energy_vs_pre_interval": -0.162,
+   "corr_energy_vs_post_interval": -0.299,
+   "energy_lag1_same_lobe": -0.691,
+   "pre_interval_lag1_same_lobe": -0.258,
+   "elasticity_energy_on_pre_interval": -1.6
+  },
+  "lobe1": {
+   "n": 36,
+   "mean_pre_interval_ms": 15.1855100377416,
+   "mean_post_interval_ms": 63.196149920620584,
+   "corr_energy_vs_pre_interval": -0.206,
+   "corr_energy_vs_post_interval": 0.123,
+   "energy_lag1_same_lobe": -0.446,
+   "pre_interval_lag1_same_lobe": -0.314,
+   "elasticity_energy_on_pre_interval": -0.36
+  },
+  "cycle_fast_elasticity_lnE_on_lntau": -5.89,
+  "cycle_fast_corr": -0.697,
+  "cycle_slow_elasticity_lnE_on_lntau_9cycle_means": -4.97,
+  "cycle_slow_corr": -0.95,
+  "cycle_duration_sd_fast_pct": 3.86,
+  "cycle_energy_sd_fast_pct": 32.63
+ }
+}
