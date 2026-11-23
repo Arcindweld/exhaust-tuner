@@ -23751,6 +23751,11 @@ function buildSync(mode,keep){
     if(write&&!blEq(el,cur,v)) blWrite(el,v);
     BL.nb[id]=v;
   }
+  // a field the build gave a value before but no longer sets (the first merge length of a 4-2-1 on an engine that has
+  // none, a boosted build's primary bore) goes back to what the tab held before the build wrote it, unless it is the
+  // builder's own; so a vehicle picked after another leaves no figure of the first behind
+  if(mode!=='load') for(const id in prev){ if(id in last) continue; const el=$(id); if(!el||!(id in BL.init)) continue;
+    if(blEq(el,blCur(el),prev[id])){ const v=BL.init[id]; if(el.dataset.kind){ el._b=v; if(Number.isFinite(v)) showInput(el); else el.value=''; } else el.value=v; } }
   if(typeof INPUT_GEN==='number') INPUT_GEN++;   // results other tabs keep (Headers, Crossover, Intake) are worked again
   blMarks(); if(typeof evoCls==='function'){ evoCls('f'); evoCls('h'); }
   return {done,indFrom};
