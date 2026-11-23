@@ -577,3 +577,53 @@ target: only the idle is scored"), where it used to score the idle alone without
   (20) is for a first look; its accuracy was not measured separately on the V8.
 - **The screen's estimate** (the transfer matrix with a fitted source) only orders a design's neighbours; it is not shown as
   any design's sound. Why now shows the wave runs of the in-between designs the search ran, and says where one was not run.
+
+### R2.7 The physics-direction checks: the wave model, part by part, against the literature the page cites
+
+Round one found that in its screen smaller pipes and megaphones went with the deeper settings and 180-degree headers never
+reached the top 20 for "higher". The screen was too coarse to say (R2.2), so here is the wave model itself, one part changed
+at a time from one V8 base design (the LS3 Camaro: per-bank 4-1 headers, H-pipe 12 in after the collectors, 2.37 in pipe,
+the muffler now, no resonator), full runs at idle 650, cruise 2,000 and the top 5,900 RPM (`physics.js`; the loudest line at
+the top is the firing tone, order 4, 393 Hz, in the base):
+
+| part changed | loudest line at the top | burble idle / cruise, dB | slope at the top, dB/oct | share above 1 kHz, dB | level top / cruise, dB(A) |
+|---|---|---|---|---|---|
+| 180-degree headers | unchanged (393 Hz) | -9.0 / -18.5 | +14.9 | -2.9 | +3.6 / +5.6 |
+| Tri-Y on each bank | unchanged | -2.3 / +13.5 | -2.8 | -3.7 | -0.5 / +1.8 |
+| primaries 12 % shorter | unchanged | +1.5 / -1.0 | -0.9 | -1.9 | +1.2 / +6.5 |
+| primaries 12 % longer | unchanged | +2.3 / -4.4 | -1.1 | -5.1 | +1.7 / -2.2 |
+| smaller pipe, 1.87 in (47.5 mm) | unchanged | -3.9 / -15.5 | -0.3 | -4.1 | +6.6 / -14.5 |
+| bigger pipe, 2.87 in (72.9 mm) | unchanged | -1.9 / -5.5 | -3.1 | -1.0 | +7.6 / +3.5 |
+| a cone into the pipe (seven pairs on the benchmark) | unchanged in all | -7.1 to +3.9 / -0.9 to +13.3 | -0.9 to +1.5 | -0.1 to +7.5 | -2.7 to +0.6 / -6.7 to -0.8 |
+| no muffler | down an octave (197 Hz) | +12.3 / +2.8 | +3.2 | +7.9 | +12.7 / +0.1 |
+| straight-through packed (glasspack) | down an octave | +8.3 / -2.9 | -19.3 | -20.0 | +5.3 / -0.8 |
+| three-pass | down an octave | -9.0 / -13.3 | +8.4 | +11.0 | +1.6 / -1.1 |
+| three-chamber | unchanged | +6.8 / +0.9 | -8.8 | -16.1 | -1.7 / -10.1 |
+| H-pipe to X-pipe | unchanged | +9.6 / +1.6 | +0.1 | -0.5 | +0.6 / -2.0 |
+| H-pipe to none | unchanged | +12.2 / +0.9 | -2.0 | -2.3 | +3.0 / +0.6 |
+| H-pipe to a Y into one pipe | unchanged | -9.0 / +4.5 | +4.5 | +4.8 | +14.0 / -12.2 |
+| Helmholtz can / J-pipe | unchanged | -5.8 to +2.6 / +13.0 to +23.6 | -1.7 to +0.5 | -2.5 to -1.5 | about 0 / -10.3 to -8.2 |
+| tailpipe 12 in longer | down to order 3 (295 Hz) | +7.1 / +10.4 | -0.8 | -2.3 | -0.8 / -10.7 |
+
+Against the sources the page cites (the Headers and Crossover tabs: a 180-degree header evens each collector's pulses;
+an X joins the banks more than an H; smaller pipes, megaphones and straight-through mufflers are the brighter, raspier,
+"higher" choices in the common telling):
+
+- **Agrees:** 180-degree headers smooth the burble (-9 dB at idle, -18.5 dB at cruise) and brighten the top hard (+14.9 dB per
+  octave); joining the banks (H to none adds 12 dB of burble at idle); no muffler and a cone brighten the top; the Y into one
+  pipe smooths the idle.
+- **Disagrees:** **no single part moves the loudest line at the top above the firing tone**: the "higher pitch" that the
+  literature credits to 180-degree headers and small pipes is, in this model, brightness (the slope and the share above
+  1 kHz), not a new loudest line; a smaller pipe makes the top *darker* (-4.1 dB above 1 kHz); a straight-through packed
+  muffler is the *darkest* change of all (-19.3 dB per octave, -20 dB above 1 kHz: the packing's loss, applied to the run at
+  its gas and flow, takes the high lines down; the rasp people hear from straight-throughs is largely flow noise above the
+  model's 2.5 kHz, which it does not predict); on this base the X-pipe has more burble at idle than the H (+9.6 dB), where
+  round one's Tri-Y pair had it smoother (-24.7 against -17.9 dB): the X's effect depends on the base in this model.
+- These are findings for the sound model, not for the ranking: the search ranks by the model, and its rankings follow the
+  model's answers. Not checked against recordings of the same parts; the order balance under them is the model's weakest
+  figure.
+
+The slider, on the benchmark's 32 V8 designs ranked by their full runs with only the pitch weighted: the mean loudest line at
+the top of the closest ten is 285 / 393 / 393 / 393 / 393 Hz at -2 to +2. No benchmark design puts the loudest line above the
+firing tone at 5,900 RPM, so "high" and "very high" cannot separate them on pitch; at -2 the closest ten include the designs
+whose muffler drops it an octave. (The LS3 race search below searched far more designs.)
