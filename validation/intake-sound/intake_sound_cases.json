@@ -1,0 +1,169 @@
+{
+ "about": "Validation cases for an intake-sound model. Dimensions mm (inch in 'in'); expected results as published. Derived values show arithmetic.",
+ "cases": [
+  {
+   "id": "honda_coupe_vs_sedan_2002",
+   "engine": "Honda V6 (medium coupe vs sedan; same engine, air cleaner, airflow tube)",
+   "geometry": {
+    "sedan": {
+     "tube_id_mm": 80,
+     "tube_id_in": 3.15,
+     "tube_L_mm": 1000,
+     "tube_L_in": 39.4,
+     "resonator_L": 7,
+     "branches": "several",
+     "mouth": "front-left engine bay"
+    },
+    "coupe": {
+     "tube_id_mm": 90,
+     "tube_id_in": 3.54,
+     "tube_L_mm": 700,
+     "tube_L_in": 27.6,
+     "branch_Hz": 195,
+     "mouth": "left front fender"
+    }
+   },
+   "expect": "order 3 intake at high rpm about +20 dB coupe vs sedan (interior target, met); fender mouth has higher airborne transfer 100-300 Hz",
+   "check": "trend and branch tuning; absolute cabin transfer unknown",
+   "tag": "verified",
+   "source": "https://global.honda/jp/technical-review/PDF/014-2/014-2_175.pdf"
+  },
+  {
+   "id": "selamet_v6_resonator_2001",
+   "engine": "Ford 3.0 L V6, WOT, zip tube and air cleaner removed",
+   "geometry": {
+    "resonator_f_Hz": 89,
+    "dims": "in figure only"
+   },
+   "expect": {
+    "order3_IL_1780rpm_dB": ">40 at neck and upstream",
+    "overall_IL_neck_max_dB": 16,
+    "IL_3000rpm": "within 4 dB",
+    "1000rpm": "order 3 negative at neck/upstream; manifold +10 dB"
+   },
+   "tag": "verified",
+   "source": "https://www.mustang6g.com/forums/attachments/helmholtz-resonator-pdf.735891/"
+  },
+  {
+   "id": "harrison_dunkley_racing_single_2004",
+   "engine": "one cylinder of F1 V10, WOT",
+   "geometry": {
+    "plenum_L": 30,
+    "plenum_model_mm": "410 long x 300 dia",
+    "air_horn_mm": "570 long x 150 dia",
+    "intake_pipe_mm": "150 long x 50 dia",
+    "effective_port_mm": 175
+   },
+   "expect": {
+    "13000rpm": {
+     "dominant_harmonic": 4,
+     "f_Hz": 438,
+     "closed_valve_ringing_Hz": "600-690",
+     "peak_bar": 0.6
+    },
+    "7000rpm": {
+     "dominant_harmonic": 3,
+     "f_Hz": 174,
+     "ringing_Hz": "506-552"
+    },
+    "plenum_attenuation_dB": "about 12 off resonance, 0 near",
+    "model_accuracy_dB": 5
+   },
+   "tag": "verified",
+   "source": "https://core.ac.uk/download/137278.pdf"
+  },
+  {
+   "id": "harrison_throttle_2004",
+   "engine": "1.0 L four, 1200-3200 rpm, WOT and 15% open",
+   "geometry": {
+    "intake_pipe_mm": "269 x 35",
+    "plenum_mm": "500 x 65",
+    "runner_sections_mm": [
+     "140 x 47",
+     "340 x 50"
+    ],
+    "throttle_bore_mm_derived": 38
+   },
+   "expect": "resonant frequencies hardly move above 5 deg opening; throttle acoustic length 0.2-0.3 x geometric equivalent length; peak impedance ~15 rho c WOT, 9.5 at 5 deg, >20 closed",
+   "tag": "verified",
+   "source": "https://core.ac.uk/download/137264.pdf"
+  },
+  {
+   "id": "knutsson_filter_paper",
+   "engine": "6-cyl NA intake rig (paper C)",
+   "expect": "filter paper >5 dB extra TL at the first expansion-chamber resonance ~350 Hz",
+   "tag": "verified",
+   "source": "https://kth.diva-portal.org/smash/get/diva2:219077/FULLTEXT01"
+  },
+  {
+   "id": "nsx_isc_and_turbo_2017",
+   "engine": "Honda NSX 75 deg twin-turbo V6",
+   "geometry": {
+    "isc_quarter_wave_Hz": 450,
+    "quarter_wave_L_mm_derived": 191,
+    "quarter_wave_L_in_derived": 7.5,
+    "how": "343/(4*450), before end correction"
+   },
+   "expect": {
+    "turbo_attenuation_dBA": 15,
+    "audible_order_threshold_dBA": 7
+   },
+   "tag": "verified + derived",
+   "source": "https://global.honda/en/technical-review/PDF/029-1/29-1_74e.pdf"
+  },
+  {
+   "id": "box_helmholtz_table",
+   "engine": "generic",
+   "how": "f = c/(2 pi) sqrt(A/(V Le)), Le = L + 0.6133 a + 0.85 a, c = 343 m/s (the tool's form)",
+   "rows": [
+    {
+     "V_L": 6,
+     "snorkel_d_mm": 40,
+     "snorkel_L_mm": 100,
+     "f_Hz": 69.5
+    },
+    {
+     "V_L": 6.6,
+     "snorkel_d_mm": 60,
+     "snorkel_L_mm": 150,
+     "f_Hz": 81.1
+    },
+    {
+     "V_L": 8.35,
+     "snorkel_d_mm": 50,
+     "snorkel_L_mm": 150,
+     "f_Hz": 61.3
+    },
+    {
+     "V_L": 10,
+     "snorkel_d_mm": 75,
+     "snorkel_L_mm": 200,
+     "f_Hz": 71.9
+    },
+    {
+     "V_L": 12,
+     "snorkel_d_mm": 90,
+     "snorkel_L_mm": 250,
+     "f_Hz": 70.7
+    }
+   ],
+   "expect": "tool res[0] 'airbox and snorkel' within 1 Hz",
+   "tag": "derived (snorkel sizes illustrative; 6.6 L and 8.35 L are published box volumes)"
+  },
+  {
+   "id": "astrup_125mx_source_ranking",
+   "engine": "125 cc two-stroke MX, full load, dynamometer",
+   "geometry": {
+    "airbox_L": 6,
+    "filter": "polyurethane"
+   },
+   "expect": {
+    "intake_LWA": 111,
+    "silencer_LWA": 123,
+    "intake_dominant_below_Hz": 500
+   },
+   "tag": "verified",
+   "source": "https://www.ioa.org.uk/system/files/publications/T%20ASTRUP%20REDUCTION%20OF%20NOISE%20FROM%20A%20125%20CC%20MOTO-CROSS%20MOTORCYCLE.pdf"
+  }
+ ]
+}

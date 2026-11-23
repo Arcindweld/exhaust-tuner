@@ -1,8 +1,8 @@
 # PROGRESS agent84/p15 (intake sound)
 
 - [x] worktree, read earlier briefs and tool grep
-- [ ] sources: measured orifice noise, OEM reviews, filter TL, throttle, compressor, symposers, bikes
-- [ ] write docs/RESEARCH_INTAKE_SOUND_2026-11-23.md + validation/intake-sound/
-- [ ] pointer section at end of RESEARCH_INTAKE
+- [x] sources: 48 opened with content (list at end of the new brief), plus about 15 that failed or had nothing
+- [x] docs/RESEARCH_INTAKE_SOUND_2026-11-23.md + validation/intake-sound/ (README, findings JSON, cases JSON)
+- [x] pointer section "Follow-up pass 4" at end of docs/RESEARCH_INTAKE_2026-11-23.md
 
-Searches used: 0/60
+Searches used: about 47/60
