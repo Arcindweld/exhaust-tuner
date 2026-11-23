@@ -15150,9 +15150,9 @@ const TGT_PRI={balanced:['Balanced',{pitch:1,emph:1,burble:1,bright:1,loud:1,dro
 const TGT_QN={pitch:'Pitch',emph:'Which multiple leads',burble:'Burble',bright:'Brightness',loud:'Loudness',drone:'Drone'};
 // (round two) how well the search's own screen agrees with the full runs, measured on the benchmark (docs/SOUND_TARGET_2026-11-22.md,
 // "Round two", R2.2): its cruise and top are the full runs; its idle a short run
-const TGT_ACC2={order:'The search’s screen (its cruise and top are the full runs themselves, its idle a short run) picks the full runs’ loudest order at idle in 101 of 111 designs held out on the RS 660, 56 of 65 on a four and V8_ORD on the V8; round one’s screen picked it at the top in 15 of 108 and 35 of 61.',
-  burble:'The screen’s idle (a short run) reads the burble within 0.1 dB of the full run on the RS 660 and V8_BU on the V8 (medians; the four’s is at the −30 dB floor in every design).',
-  loud:'The screen’s idle level is within 0.2 dB (RS 660), 2.0 dB (four) and V8_LA (V8) of the full run (medians).'};
+const TGT_ACC2={order:'The search’s screen (its cruise and top are the full runs themselves, its idle a short run) picks the full runs’ loudest order at idle in 101 of 111 designs held out on the RS 660, 56 of 65 on a four and 15 of 22 on the V8; round one’s screen picked it at the top in 15 of 108, 35 of 61 and 13 of 21.',
+  burble:'The screen’s idle (a short run) reads the burble within 0.1 dB of the full run on the RS 660 and 1.5 dB on the V8 (medians; the four’s is at the −30 dB floor in every design).',
+  loud:'The screen’s idle level is within 0.2 dB (RS 660), 2.0 dB (four) and 0.9 dB (V8) of the full run (medians).'};
 // how far each column can be trusted, from the validation notes (docs/SOUND_REALISM_2026-11-21.md and rounds 2-4,
 // validation/f100-302/README.md, the Sound tab's own caption)
 const TGT_ACC={pitch:'The firing frequency is exact arithmetic (cylinders × RPM ÷ 120). Which multiple of it is loudest rests on the order balance, which the wave model gets within 7 to 14 dB RMS against the owner’s recordings: trust the direction more than the exact winner. '+TGT_ACC2.order,

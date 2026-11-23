@@ -390,9 +390,9 @@ candidates in 20 families), the Civic Si K20Z3 (inline four, 150 in; 1,200 in 4 
 
 | | RS 660 | four | V8 |
 |---|---|---|---|
-| designs with full runs | 111 (all) | 65 | V8_N |
-| full run: idle / cruise / top, s (solver cycles) | 6.1 / 2.9 / 1.4 | 39.7 / 17.9 / 6.7 (15 / 13 / 11) | V8_T |
-| short idle run (5 cycles cold, up to 4 more, 2 recorded), s (cycles) | 5.0 | 16.0 (6, warm from cruise) | V8_S |
+| designs with full runs | 111 (all) | 65 | 32 (one base: its 22 one-at-a-time designs, families' own, two cone pairs) |
+| full run: idle / cruise / top, s (solver cycles) | 6.1 / 2.9 / 1.4 | 39.7 / 17.9 / 6.7 (15 / 13 / 11) | 205 / 92 / 32 (15 / 14 / 11) |
+| short idle run (5 cycles cold, up to 4 more, 2 recorded), s (cycles) | 5.0 | 16.0 (6, warm from cruise) | 105 (8) |
 
 ### R2.2 What the round-one screen gets wrong, and why
 
@@ -408,7 +408,11 @@ error; "loudest order right": the same strongest half order as the full runs):
 | four, round one's screen | - / 5 of 61 / 35 of 61 | - / 0.0 | 4.6 / 2.8 | 6.5 | - / 17.2 / 10.6 | 16 %, 69 %, 16 of 65, 0.62 |
 | four, two-load source (z2) | 26 / 10 / 40 of 61 | 0.0 / 0.0 | 2.1 / 3.0 | 5.7 | 15.9 / 7.1 / 3.2 | 19 %, 67 %, 13 of 65, 0.62 |
 | four, the new screen | 56 / 65 / 65 of 65 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 | 2.0 / 0.0 / 0.0 | 0 %, 0 %, 65 of 65, 1.00 |
-V8_ROWS
+| V8, round one's screen | - / 3 of 21 / 13 of 21 | - / 12.6 | 1.8 / 1.3 | 2.8 | - / 11.3 / 6.4 | 10 %, 84 %, 16 of 32, 0.56 |
+| V8, two-load source (z2) | 2 / 10 / 11 of 17 | 7.6 / 7.4 | 1.9 / 2.2 | 4.1 | 24.2 / 6.3 / 4.6 | 3 %, 87 %, 20 of 32, 0.65 |
+| V8, three-load least squares (z3) | 3 / 11 / 14 of 17 | 7.1 / 5.4 | 1.8 / 2.8 | 4.1 | 27.5 / 5.3 / 2.6 | 0 %, 48 %, 21 of 32, 0.73 |
+| V8, the new screen | 15 / 22 / 22 of 22 | 1.5 / 0.0 | 0.0 / 0.0 | 0.0 | 0.9 / 0.0 / 0.0 | 0 %, 0 %, 21 of 22, 0.97 |
+| V8, the new screen with 4 idle cycles recorded (tried) | 15 / 24 / 24 of 24 | 1.1 / 0.0 | 0.0 / 0.0 | 0.0 | 0.7 / 0.0 / 0.0 | 0 %, 4 %, 24 of 24, 0.98 |
 
 (The four fires evenly: its burble sits at the -30 dB floor in every design, so its burble errors are 0 by construction. The
 new screen's cruise and top are the full runs themselves, so their errors are 0 by construction; what it adds is the idle's
@@ -418,7 +422,10 @@ Per search dimension, from the one-at-a-time pairs (the change the wave model gi
 estimates; the four, round one's screen): the muffler is the worst (22 pairs: the loudest order right after the change in
 11 of 44 (pair, speed), the share above 1 kHz off by a median 9.7 dB, the level by 9.2 dB; the new screen: 61 of 66, 1.7 dB,
 0.8 dB), then the header layout and primaries (9 of 18; 26 of 27), the pipe size (3 of 12; 15 of 18), the resonator (4 of 12;
-18 of 18), the cone (1 of 4; 6 of 6). V8_DIMS
+18 of 18), the cone (1 of 4; 6 of 6). On the V8 (one base, round one's screen): the muffler again worst (the loudest order
+right in 2 of 16, the level off by 14.9 dB), then the resonator (3 of 6; the burble off by 14.2 dB, the share above 1 kHz by
+11.8), the pipe (2 of 4; the burble off by 18.8 dB), the crossover (3 of 6; the burble change's sign right in 1 of 3) and the
+tailpipe (0 of 2); the header layout and primaries came out best (8 of 8): each is a family of its own, run on the wave model.
 
 Why the round-one screen fails, from these numbers:
 
@@ -499,7 +506,7 @@ top and cruise as full runs (then cached for the last stage) and only the idle s
    from them can still put the design among the best K (the final N plus 2, at least 5), the idle as a short run (5 cycles
    from cold, up to 4 more until the volumetric efficiency settles within 1 %, 2 cycles recorded: `tgtShortRun`). A design
    stopped there keeps its bound and is not searched around.
-3. Which designs: a space of at most 1.3 x the budget is run whole (the RS 660: 111 designs). A larger one by a local search
+3. Which designs: a space of at most 150 designs (or 1.3 x the budget) is run whole (the RS 660: 111 designs). A larger one by a local search
    (`tgtPolicyNext`, pure, so that `simsearch.js` plays it on the benchmark's cached runs): one design of each family; the
    transfer-matrix estimate's best three from different families (spaces of up to 2,000 designs: past that the estimate of
    every design would hold the page up); then in turn (i) the best design not yet searched around has each of its parts
@@ -508,8 +515,8 @@ top and cruise as full runs (then cached for the last stage) and only the idle s
    promising first by the family's fitted source (R2.3 a), and (ii) the best four recombined (the header and crossover of one
    with the line of another: source and filter). It stops when the best 5 have all been searched around (settled) or the
    budget is spent. The budget counts runs by their nominal cost (a cycle's length: idle RPM over the run's RPM), in designs'
-   worth of all the speeds the target scores: Quick 36, Normal 90, Thorough 220 (`TGT_DEPTH`, the new select "How hard to
-   search").
+   worth of all the speeds the target scores: Quick 20, Normal 40, Thorough 120 (`TGT_DEPTH`, the new select "How hard to
+   search"; the four's first three round trips below ran with an earlier Normal of 90).
 4. The best on full runs at every speed (for the ranking and for Play): at least 3, then up to N (6, 12 or 24, as before) plus
    2 with "Two more on full runs" (the old "Refine" select, kept with its project key), but only those within 0.5 steps of the
    best on the screen (`TGT_GAP`), which agrees with the full runs to a tenth of a step on the benchmark. They are ranked by the
@@ -552,3 +559,21 @@ target: only the idle is scored"), where it used to score the idle alone without
   short one): past it the oldest full runs are dropped first, then the oldest short ones.
 - **Robustness.** A run whose state goes non-finite returns at once as failed (on a 30 mm grid one used to hang); a run that
   sends nothing for 7 minutes (`TGT_WD`) is given up, its worker replaced, and the search goes on.
+
+### R2.9 What is still unreliable
+
+- **The wave model's order balance** is unchanged and is still the figure everything rests on (7 to 14 dB RMS against the
+  owner's recordings, round one): the search now finds what the model says is closest, reliably; whether a real car sounds
+  that way is as uncertain as before. Nobody has listened to the files.
+- **Reading a recording back** limits the round trips more than the search does: A's own distance to its read-back target
+  was 0.0 to 1.2 steps (a very dark design's top end reads at the played sound's noise floor; a 180-degree V8's idle has
+  almost no half orders to track), and an "equivalent" design within that distance is counted a success. The tracker can
+  still lock onto a sub-multiple of the speed where the idle and top are not given.
+- **Local search on a large space** can be trapped: the loudest order is a step quantity, and the round trips' A itself was
+  found less often than an equivalent design (table above). Thorough (120) searches around more designs; the small spaces
+  (up to 150 designs) are run whole.
+- **Time.** On this machine, shared with another job through the round, a V8 search took far longer than 10 minutes (table
+  above): the V8's 180 in system at 650 RPM is the slowest run the page makes (an idle cycle about nine top cycles). Quick
+  (20) is for a first look; its accuracy was not measured separately on the V8.
+- **The screen's estimate** (the transfer matrix with a fitted source) only orders a design's neighbours; it is not shown as
+  any design's sound. Why now shows the wave runs of the in-between designs the search ran, and says where one was not run.

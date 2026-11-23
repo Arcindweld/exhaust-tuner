@@ -14,8 +14,13 @@ const runs = {}; fs.readFileSync(path.join(OUT, 'bench_' + ENG + '.ndjson'), 'ut
   const res = await pg.evaluate(([meta, runs]) => { const T = window.__tgt, X = meta.X, ok3 = r => r && ['idle', 'cruise', 'top'].every(a => r[a] && !r[a].err && r[a].la != null);
     const D = meta.list.filter(d => runs[d.k] && ok3(runs[d.k].f20)); D.forEach(d => { d.card = T.tgtModelCard(runs[d.k].f20, X.kf, 0.02, X.ft); d.sc = ok3(runs[d.k].r20) ? T.tgtModelCard(runs[d.k].r20, X.kf, 0.02, X.ft) : null; });
     const q = c => ({ fTop: c.anchors.top.dom.f, mTop: c.anchors.top.dom.ratio, fCru: c.anchors.cruise.dom.f, buI: c.anchors.idle.burble, buC: c.anchors.cruise.burble, slT: c.anchors.top.slope, hfT: c.anchors.top.hf, laT: c.la.top, laC: c.la.cruise });
-    const pairs = []; D.filter(d => /^oat/.test(d.why)).forEach(v => { const [bi, k] = v.why.slice(3).split(':'), B = D.find(d => d.why === 'base' + bi); if (!B) return; const a = q(B.card), z = q(v.card);
-      pairs.push({ base: +bi, dim: k, from: B.dim[k], to: v.dim[k], baseWords: B.words, d: Object.fromEntries(Object.keys(a).map(x => [x, z[x] - a[x]])), from_fTop: a.fTop, to_fTop: z.fTop }); });
+    // every pair of designs that differ in one part only (the one-at-a-time designs and any others), from the first base's
+    // value where one of the two has it
+    const B0 = D.find(d => d.why === 'base0'), pairs = [], J = x => JSON.stringify(x);
+    for (let i = 0; i < D.length; i++) for (let j = i + 1; j < D.length; j++) { const P = D[i], Q = D[j], diff = Object.keys(P.dim).filter(k => J(P.dim[k]) !== J(Q.dim[k])); if (diff.length !== 1) continue; const k = diff[0];
+      let [B, Vv] = B0 && J(Q.dim[k]) === J(B0.dim[k]) ? [Q, P] : [P, Q]; const a = q(B.card), z = q(Vv.card);
+      pairs.push({ base: B === B0 ? 0 : B.why, dim: k, from: B.dim[k], to: Vv.dim[k], baseWords: B.words, d: Object.fromEntries(Object.keys(a).map(x => [x, z[x] - a[x]])), from_fTop: a.fTop, to_fTop: z.fTop }); }
+    pairs.sort((a, b) => (a.dim < b.dim ? -1 : a.dim > b.dim ? 1 : 0));
     // the slider, pitch only
     const sl = []; const d0 = [...new Set(D.map(d => d.dim.d))].sort((x, y) => x - y);
     for (const p of [-2, -1, 0, 1, 2]) { const tg = T.tgtFromDesc(Object.assign({}, T.TGT.desc, { pitch: p, smooth: 0, bright: 0, lIdle: null, lCruise: null, lTop: null, droneOn: false, preset: '' })), w = { pitch: 1, emph: 1, burble: 0, bright: 0, loud: 0, drone: 0 };
