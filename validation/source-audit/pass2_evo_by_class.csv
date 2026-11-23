@@ -1,0 +1,15 @@
+cam,class,dur050_in,dur050_ex,adv_in,adv_ex,lsa,icl_atdc,evo050_bbdc,evo_seat_bbdc,seat_check_lift,evo050_tag,evo_seat_tag,source,url
+GM LS3 (2008-on),stock,204,211,267,275,,120,38,66,0.004 in,verified,verified,"Halverson, Corvette Action Center, LS3 page 6 (events at 0.050 and 0.004 in)",https://corvetteactioncenter.com/specs/c6/2008/ls3_page6.html
+GM LS1 (1997-99 Corvette),stock,199,207,,,117,,40.5,,,derived (straight up: 207/2+117-180),,PSI table via presets_verified.json (psi_ls1),see presets_verified.json sources
+GM LS2 (2005-06),stock,204,213,,,116,,42.5,,,derived (straight up),,PSI table via presets_verified.json (psi_ls2),see presets_verified.json sources
+GM LS6 (2002-04),stock,204,218,,,117.5,,46.5,,,derived (straight up),,PSI table via presets_verified.json (psi_ls6),see presets_verified.json sources
+GM LS7 (service cam 12638426),stock,211,230,,,121,,56,,,derived (straight up),,GM Performance Motor and Hawks via presets_verified.json,see presets_verified.json sources
+GM LT4 (supercharged),stock,189,223,,,120,,51.5,,,derived (straight up),,PSI table via presets_verified.json (psi_lt4),see presets_verified.json sources
+GM LT1 Gen V (one phaser position),stock,200,207,,,116.5,,40,,,derived (straight up; page CAM_LIB),,OnAllCylinders LT1 guide (page CAM_SRC oact; not opened this pass),https://www.onallcylinders.com/2018/02/08/lt1-2014-present-engine-specs-performance-bore-stroke-cylinder-heads-cam-specs-more/
+GM LS9 (supercharged),stock,,,,,,,57.5,,,page CAM_LIB (Lingenfelter card; not opened this pass),,page CAM_SRC ls9,https://www.lingenfelter.com/PDFdownloads/12638427.pdf
+Mitsubishi 4G63 Evo VIII,stock,,,,,,,,57,not stated,,verified (workshop manual; lift point not stated),presets_verified.json (mit_wsm_e8),see presets_verified.json sources
+Datsun L24,stock,,,,,,,,54,not stated,,verified (FIA homologation; lift point not stated),presets_verified.json (fia_3023),see presets_verified.json sources
+Comp Cams Nitrous HP 218/230 (SBC flat tappet),mild street,218,230,262,280,113,108,53,78,0.006 in,derived (ECL 2x113-108=118; 118+115-180),verified (card: EVO 78 BBDC at 0.006),Comp Cams product page,https://www.compcams.com/nitrous-hp-218-230-hydraulic-flat-cam-for-chevrolet-small-block.html
+Comp Cams XE274H (SBC flat tappet),street,230,236,274,286,110,,52,77,advertised,"derived (ICL 106 assumed, as Comp's XR282HR; 114+118-180)",derived (114+143-180),Mancini Racing listing (maker figures),https://manciniracing.com/smblxtenhyca3.html
+Comp Cams XR282HR-10 (SBC hydraulic roller),street,230,236,282,288,110,106,52,78,advertised,derived (ECL 114; 114+118-180),derived (114+144-180),Comp Cams product page (peak torque 3900 / power 6100 rpm),https://www.compcams.com/xtreme-energy-236-242-hydraulic-roller-cam-and-lifter-kit-chevrolet-small-block.html
+Comp Cams 288BR-6 (SBC solid roller drag),race,260,264,288,300,106,,58-62,76-80,advertised,derived (ICL 106 straight up to 102 at 4 deg advance),derived,Summit Racing listing 12-920-9 (maker figures),https://www.summitracing.com/parts/cca-12-920-9
