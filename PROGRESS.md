@@ -1,0 +1,14 @@
+# Add-in reliability round (branch agent86/addin1)
+
+Scope: fusion-addin/ only (plus docs/ADDIN_RELIABILITY_2026-11-23.md). web/index.html is not touched.
+
+| # | Item | State |
+|---|---|---|
+| 1 | Freeze fix: worker thread + custom events, chunked main-thread builds, no doEvents | done (tests/test_jobs.py) |
+| 2 | Print-file release gate | todo |
+| 3 | Keep-outs and route data persist (attributes, revisionId) | todo |
+| 4 | Bend tables: header with sign convention, XYZ and YBC files | todo |
+| 5 | Jig defaults by material | todo |
+| 6 | Live scripts for 1-3 | todo |
+
+Notes for the merge (page changes needed, not made here) are collected in the doc.

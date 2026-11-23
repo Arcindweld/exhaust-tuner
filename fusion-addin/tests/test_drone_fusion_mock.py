@@ -759,13 +759,9 @@ def route_triy_glue():
     col = ((40.0, 19.0, -55.0), (0.0, 0.0, -1.0))
     mks = [{'p': p, 'd': d, 'signed': True} for p, d in ports + ys + [col]]
     built = []
-    saved = (CT._markers, CT._scene, CT._build_route)
+    saved = (CT._markers, CT._scene_read, CT._build_route)
     CT._markers = lambda: [dict(m) for m in mks]
-    def scene(lo, hi, pad, notes):
-        sc = RT.Scene(cell=1.0)
-        sc.build(lo, hi, pad)
-        return sc
-    CT._scene = scene
+    CT._scene_read = lambda notes: []           # no keep-outs: an empty scene (the route job reads, then indexes)
     def br(comp, r, name, od, wall, pbase):
         built.append((name, od, r['length']))
         return {'path': 'sketch', 'param': True, 'body': None}
@@ -782,7 +778,7 @@ def route_triy_glue():
         except ValueError as ex:
             bad = str(ex)
     finally:
-        CT._markers, CT._scene, CT._build_route = saved
+        CT._markers, CT._scene_read, CT._build_route = saved
     prim = [b for b in built if b[0].startswith('Primary')]
     sec = [b for b in built if b[0].startswith('Secondary')]
     ok(len(prim) == 4 and all(abs(b[1] - 4.128) < 1e-9 for b in prim) and all(abs(b[2] - 40.0) < 0.06 for b in prim),

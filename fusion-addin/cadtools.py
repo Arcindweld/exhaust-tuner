@@ -53,6 +53,7 @@ try:
     from . import chargeroute as CRT
     from . import mounts as MNT
     from . import turbomani as TMN
+    from . import jobs as JB
 except ImportError:          # loaded as a top-level module (the add-in's folder is on sys.path)
     import router as RT
     import templates as TPL
@@ -66,6 +67,7 @@ except ImportError:          # loaded as a top-level module (the add-in's folder
     import chargeroute as CRT
     import mounts as MNT
     import turbomani as TMN
+    import jobs as JB
 
 PALETTE_ID = 'exhaustTunerPalette'
 PANEL_CMD_ID = 'exhaustTunerPanelCmd'
@@ -664,6 +666,12 @@ def _resolve(token, body):
 
 
 def act_clearance(data):
+    return JB.run_sync(_clearance_job(data, JB.SyncCtx(_status)), _status)
+
+
+def _clearance_job(data, ctx):
+    """Minimum distance from each selected tube body to each keep-out: Fusion's measure for solids (main thread, one
+    tube per chunk), the add-in's own distance for scan meshes (the triangles copied here, the distance in the worker)."""
     if not _keepouts:
         raise ValueError('Set the keep-out bodies first: select them and press Set keep-outs.')
     tubes = _bodies_of(_selected())
@@ -673,7 +681,7 @@ def act_clearance(data):
     if not tubes:
         raise ValueError('Select the tube bodies (solids) to check. A mesh can be a keep-out but not the part being checked.')
     rows = []
-    for t in tubes:
+    for k, t in enumerate(tubes):
         for tok, name, b in _keepouts:
             kb = _resolve(tok, b)
             if kb is None or _token(kb) == _token(t):
@@ -681,11 +689,13 @@ def act_clearance(data):
             if _kind(kb) == 'MeshBody':
                 # Fusion's measure does not take meshes: smallest distance from points spread over the
                 # tube's surface to the scan's triangles, less the point spacing, so it never reads high
-                d = _mesh_gap(t, kb)
+                tm, sm = _keepout_mesh(t, 0.01), _keepout_mesh(kb)
+                d = yield JB.Compute(mesh_gap_calc, tm, sm, label='Measuring %s to %s' % (_bname(t), name))
                 rows.append({'a': _bname(t), 'b': name, 'd': d, 'mesh': True})
             else:
                 res = _app.measureManager.measureMinimumDistance(t, kb)
                 rows.append({'a': _bname(t), 'b': name, 'd': res.value})
+        yield JB.Step('Measured ' + _bname(t), k + 1, len(tubes))
     if not rows:
         raise ValueError('The selected bodies are the keep-outs themselves. Select the tubes instead.')
     gap = float(data.get('gap_cm', 1.27))
@@ -1025,11 +1035,13 @@ def _keepout_mesh(body, tess_tol=0.02):
     return _mesh_cache[tok]
 
 
-def _scene(lo, hi, pad, notes):
+def _scene_read(notes):
+    """Fusion half of the scene (main thread): the keep-outs' triangles copied out of Fusion, as
+    [(coords, indices, tolerance, name, hot)]."""
     if not _keepouts:
         raise ValueError('Set the keep-outs first: select the scan (mesh body) and any solids the pipe must '
                          'clear, then press Set keep-outs.')
-    sc = RT.Scene(cell=1.0, sample_len=0.3)
+    out = []
     for tok, name, b in _keepouts:
         kb = _resolve(tok, b)
         if kb is None:
@@ -1038,9 +1050,27 @@ def _scene(lo, hi, pad, notes):
         coords, idx, tol, note = _keepout_mesh(kb)
         if note:
             notes.append(note)
+        out.append((coords, idx, tol, name, tok in _hot_tokens))
+    return out
+
+
+def scene_build(meshes, lo, hi, pad):
+    """Pure half of the scene (a worker thread on the job path): the router's Scene from copied triangles."""
+    sc = RT.Scene(cell=1.0, sample_len=0.3)
+    for coords, idx, tol, name, _hot in meshes:
         sc.add_mesh(coords, idx, tol, name)
     sc.build(lo, hi, pad)
     return sc
+
+
+def _scene(lo, hi, pad, notes):
+    return scene_build(_scene_read(notes), lo, hi, pad)
+
+
+def _scene_job(lo, hi, pad, notes):
+    """In a job: read the keep-outs here, index them in the worker (yield from this)."""
+    meshes = _scene_read(notes)
+    return (yield JB.Compute(scene_build, meshes, lo, hi, pad, label='Indexing the scan'))
 
 
 def _marker_of(e):
@@ -1104,14 +1134,13 @@ def _route_spec(data):
 
 
 def _status(text):
+    """A progress line on the panel's status line, sent from the main thread. No adsk.doEvents(): Autodesk says doEvents
+    in a long loop is likely to crash Fusion (jobs.py). On the old synchronous path the line therefore shows when the
+    action ends; on the job path (hostCall) each line arrives as it happens."""
     try:
         pal = _ui.palettes.itemById(PALETTE_ID)
         if pal:
             pal.sendInfoToHTML('status', text)
-    except Exception:
-        pass
-    try:
-        adsk.doEvents()
     except Exception:
         pass
 
@@ -2047,9 +2076,11 @@ def _firing_order(data, n):
     return o
 
 
-def _route_bundle180(data, sp, mk, scene, log, notes, title):
+def _route_bundle180(data, sp, mk, scene, log, notes, title, hold=None):
     """True 180-degree headers from the template: eight port markers selected in cylinder order (1..8),
-    then the two collector markers (either order). Returns (comp, built, items, msg)."""
+    then the two collector markers (either order). A job part (yield from it): the layout runs in the worker, the
+    tubes are built one per main-thread chunk. Returns (comp, built, items, msg); the component goes in hold as soon
+    as it exists, so a Stop can remove it."""
     if len(mk) != 10:
         raise ValueError('Select the eight port markers in cylinder order (1 to 8), then the two collector '
                          'markers: %d selected.' % len(mk))
@@ -2084,11 +2115,14 @@ def _route_bundle180(data, sp, mk, scene, log, notes, title):
     B = TPL.Bundle180(fp, cA, cB, order, od / TPL.IN, sp['clr'] / TPL.IN, scene=_FrameScene(scene, frame),
                       params=data.get('template_params') or None, log=log)
     target_in = (sp['target'] / TPL.IN) if sp.get('target') else None
-    res = B.layout(target_in)
+    res = yield JB.Compute(B.layout, target_in, label='Laying out the 180-degree header')
     for n in res.get('notes') or []:
         notes.append(n)
     comp = _new_component(title)
+    if hold is not None:
+        hold.append(comp)
     built, items = [], []
+    nbuild = len(res['tubes']) + 2
     for c in sorted(res['tubes']):
         t = res['tubes'][c]
         el = frame.elems(t['elems'])
@@ -2106,6 +2140,7 @@ def _route_bundle180(data, sp, mk, scene, log, notes, title):
         nm = 'Primary %d (collector %s)' % (c, B.coll_of[c])
         built.append(_build_route(comp, r, nm, od, wall, title + '_primary'))
         items.append(_route_item(nm, r, sp['gap'], od, data))
+        yield JB.Step('Built ' + nm, len(built), nbuild)
     clen = _cm(data, 'collector_len_mm') or 15.0
     cout = _cm(data, 'collector_out_mm') or od * 1.6
     for tag, m in (('A', ca), ('B', cb)):
@@ -2118,6 +2153,7 @@ def _route_bundle180(data, sp, mk, scene, log, notes, title):
         built.append(_merge_collector(comp, col, ends, od, wall, nm, notes))
         if col.get('min_gap') is not None and col['min_gap'] < sp['gap']:
             notes.append('%s comes within %.1f mm of the scan.' % (nm, 10 * col['min_gap']))
+        yield JB.Step('Built ' + nm, len(built), nbuild)
     for k, v in res['pairs'].items():
         if v[0] is not None and v[0] < 0.125 * TPL.IN * 0.8:
             notes.append('Primaries %s pass %.1f mm apart at (%s) cm.' % (
@@ -2134,6 +2170,11 @@ def _route_bundle180(data, sp, mk, scene, log, notes, title):
 
 
 def act_route(data):
+    """The old synchronous path (the page's direct 'route' call): the job below run inline."""
+    return JB.run_sync(_route_job(data, JB.SyncCtx(_status)), _status)
+
+
+def _route_job(data, ctx):
     """Auto-route through the keep-outs (a scan). mode: 'single' (select a start and an end marker),
     'header' (select each port marker, then the collector marker last), 'turbomani' (the port markers in cylinder
     order, then the turbine inlet flange marker, or one per scroll: turbomani.py, the header router with the page's turbo
@@ -2178,18 +2219,38 @@ def act_route(data):
     hi = tuple(max(p[k] for p in pts) for k in range(3))
     span = max(_norm(_sub(hi, lo)), 1.0)
     pad = max(reach, 0.5 * span + 10.0)
-    _status('Reading the scan…')
-    scene = _scene(lo, hi, pad, notes)
-    _status('Routing…')
-    log = lambda s: _status(s)
+    yield JB.Step('Reading the scan…')
+    scene = yield from _scene_job(lo, hi, pad, notes)
+    yield JB.Step('Routing…')
+    log = ctx.log
     items = []
     built = []
     comp = None
+    hold = []
     coped = False
     od, wall = sp['od'], sp['wall']
     rspec = {k: v for k, v in sp.items() if k != 'wall'}
+    try:
+        msg = yield from _route_modes(data, mode, sp, rspec, mk, ends, nfl, scene, log, notes, title, od, wall, items, built, hold)
+    except JB.Cancelled:
+        for c in hold:
+            _drop_component(c)
+        raise JB.Cancelled('Stopped. The tubes built so far were removed.' if hold else 'Stopped.')
+    comp = hold[0] if hold else None
+    coped = any(b.get('coped') for b in built)
+    yield JB.Step('Done.')
+    secs = __import__('time').time() - t0
+    msg += ' %.0f s, %s.' % (secs, RT.NATIVE_NOTE)
+    return _route_result(msg, notes, built, items, coped, scene, data)
+
+
+def _route_modes(data, mode, sp, rspec, mk, ends, nfl, scene, log, notes, title, od, wall, items, built, hold):
+    """The route job's modes: each routes in the worker (Compute) and builds one tube per main-thread chunk (Step).
+    Fills items, built and hold (the component); returns the message."""
     if mode == 'bundle180':
-        comp, built, items, msg = _route_bundle180(data, sp, mk, scene, log, notes, title)
+        comp, b_, i_, msg = yield from _route_bundle180(data, sp, mk, scene, log, notes, title, hold)
+        built.extend(b_)
+        items.extend(i_)
     elif mode == 'header':
         hs = dict(rspec, collector_len=_cm(data, 'collector_len_mm'), collector_out_d=_cm(data, 'collector_out_mm'),
                   clock_deg=data.get('clock_deg'))
@@ -2200,13 +2261,16 @@ def act_route(data):
                                  'markers in cylinder order so each gets its own length.' % (len(tl), len(mk) - 1))
             hs['targets'] = [float(v) / 10.0 if v else None for v in tl]
             hs['target'] = None
-        res = RT.route_header(scene, [(m['p'], m['d']) for m in mk[:-1]], (ends['p'], ends['d']), hs, log=log)
+        res = yield JB.Compute(RT.route_header, scene, [(m['p'], m['d']) for m in mk[:-1]], (ends['p'], ends['d']), hs, log=log)
         comp = _new_component(title)
+        hold.append(comp)
+        nb = len(res['primaries']) + (1 if res.get('collector') else 0)
         for i, r in enumerate(res['primaries']):
             nm = 'Primary %d' % (i + 1)
             if r.get('elems'):
                 built.append(_build_route(comp, r, nm, od, wall, title + '_primary'))
             items.append(_route_item(nm, r, sp['gap'], od, data))
+            yield JB.Step('Built ' + nm, i + 1, nb)
         col = res.get('collector')
         if col:
             built.append(_merge_collector(comp, col, res['slots'], od, wall, 'Merge collector', notes, hs.get('lead_end')))
@@ -2222,14 +2286,16 @@ def act_route(data):
             msg += '; lengths within %.2f mm of each other' % (10 * (max(lens) - min(lens)))
         msg += '.' if res['ok'] else '. Some primaries need attention (see below).'
     elif mode == 'turbomani':
-        res = TMN.route(scene, [(m['p'], m['d']) for m in mk[:-nfl]], [(m['p'], m['d']) for m in mk[-nfl:]], data, rspec, log=log)
+        res = yield JB.Compute(TMN.route, scene, [(m['p'], m['d']) for m in mk[:-nfl]], [(m['p'], m['d']) for m in mk[-nfl:]], data, rspec, log=log)
         comp = _new_component(title)
+        hold.append(comp)
         for j in res['jobs']:
             for i, r in zip(j['ports'], j['res']['primaries']):
                 nm = 'Runner %d' % (i + 1)
                 if r and r.get('elems'):
                     built.append(_build_route(comp, r, nm, od, wall, title + '_runner'))
                 items.append(_route_item(nm, r or {}, sp['gap'], od, data))
+                yield JB.Step('Built ' + nm)
             col = j['res'].get('collector')
             if col:
                 built.append(_merge_collector(comp, col, j['res']['slots'], od, wall, j['name'], notes, j['spec'].get('lead_end')))
@@ -2244,14 +2310,16 @@ def act_route(data):
         ts = dict(rspec, target=_cm(data, 'target_mm'), y_len=_cm(data, 'y_len_mm'), sec_od=sec_od,
                   sec_target=_cm(data, 'sec_target_mm'), collector_len=_cm(data, 'collector_len_mm'),
                   collector_out_d=_cm(data, 'collector_out_mm'))
-        res = RT.route_triy(scene, [(m['p'], m['d']) for m in mk[:nport]], [(m['p'], m['d']) for m in mk[nport:-1]],
-                            (ends['p'], ends['d']), grp, ts, log=log)
+        res = yield JB.Compute(RT.route_triy, scene, [(m['p'], m['d']) for m in mk[:nport]], [(m['p'], m['d']) for m in mk[nport:-1]],
+                               (ends['p'], ends['d']), grp, ts, log=log)
         comp = _new_component(title)
+        hold.append(comp)
         for i, r in enumerate(res['primaries']):
             nm = 'Primary %d' % (i + 1)
             if r and r.get('elems'):
                 built.append(_build_route(comp, r, nm, od, wall, title + '_primary'))
             items.append(_route_item(nm, r or {}, sp['gap'], od, data))
+            yield JB.Step('Built ' + nm)
         cones = [(y, 'Y merge %d' % (gi + 1), res['stage1'][gi]['slots'], od) for gi, y in enumerate(res['ys'])]
         if res.get('collector'):
             cones.append((res['collector'], 'Merge collector', res['stage2']['slots'], sec_od))
@@ -2260,8 +2328,10 @@ def act_route(data):
             if r and r.get('elems'):
                 built.append(_build_route(comp, r, nm, sec_od, wall, title + '_secondary'))
             items.append(_route_item(nm, r or {}, sp['gap'], sec_od, data))
+            yield JB.Step('Built ' + nm)
         for c, nm, slots, tod in cones:
             built.append(_merge_collector(comp, c, slots, tod, wall, nm, notes, ts.get('lead_end')))
+            yield JB.Step('Built ' + nm)
             if c.get('min_gap') is not None and c['min_gap'] < sp['gap']:
                 notes.append('%s comes within %.2f cm of the scan.' % (nm, c['min_gap']))
         msg = ('Built %d primaries into %d Y merges (%.1f cm long, each a %d-into-1 at a 15 deg included angle) and %d '
@@ -2280,15 +2350,17 @@ def act_route(data):
             if p['assumed_offset']:
                 notes.append('%s: the offset of its inlet or outlet is not published, so it was taken as close to '
                              'the case edge as the pipe allows. Measure the part and enter the offset.' % p['name'])
-        res = RT.route_with_parts(scene, dict(rspec, start=mk[0]['p'], start_dir=mk[0]['d'], end=ends['p'],
-                                              end_dir=ends['d'], target=None), parts,
-                                  up=_up_vector(), log=log)
+        res = yield JB.Compute(RT.route_with_parts, scene, dict(rspec, start=mk[0]['p'], start_dir=mk[0]['d'], end=ends['p'],
+                                                                 end_dir=ends['d'], target=None), parts,
+                               up=_up_vector(), log=log)
         comp = _new_component(title)
+        hold.append(comp)
         for i, r in enumerate(res['pieces']):
             nm = '%s pipe %d' % (title, i + 1)
             if r.get('elems'):
                 built.append(_build_route(comp, r, nm, od, wall, title))
             items.append(_route_item(nm, r, sp['gap'], od, data))
+            yield JB.Step('Built ' + nm)
         named = []
         for pl, part in zip(res['parts'], res.get('part_specs') or parts):
             try:
@@ -2341,27 +2413,29 @@ def act_route(data):
     else:
         jpipe = bool(data.get('cap') or data.get('tee'))
         main = _main_pipe(mk[0]['p'], mk[0]['d'], data, notes, scene) if data.get('tee') else None
-        r = RT.route(scene, dict(rspec, start=mk[0]['p'], start_dir=mk[0]['d'], end=ends['p'], end_dir=ends['d']), log=log)
+        r = yield JB.Compute(RT.route, scene, dict(rspec, start=mk[0]['p'], start_dir=mk[0]['d'], end=ends['p'], end_dir=ends['d']), log=log)
         if not r.get('elems'):
             raise ValueError(r.get('msg') or 'No route was found.')
         comp = _new_component(title)
+        hold.append(comp)
         b = _build_route(comp, r, title, od, wall, title)
         built.append(b)
         it = _route_item(title, r, sp['gap'], od, data)
         if jpipe:
-            _status('Capping and coping the J-pipe…')
+            yield JB.Step('Capping and coping the J-pipe…')
             extra = _jpipe_fittings(comp, data, b.get('body'), main, mk[0]['p'], mk[0]['d'], ends['p'], ends['d'],
                                     od, wall, r.get('length'), notes)
             if extra:
                 it['note'] = ((it.get('note') or '') + ' ' + extra).strip()
             if 'is coped to the main pipe' in extra:
-                coped = True
+                b['coped'] = True
         items.append(it)
         msg = ('Built %s along a route that clears the scan.' % title.lower()) if r['ok'] else \
             ('Built %s, but it needs attention (see below).' % title.lower())
-    _status('Done.')
-    secs = __import__('time').time() - t0
-    msg += ' %.0f s, %s.' % (secs, RT.NATIVE_NOTE)
+    return msg
+
+
+def _route_result(msg, notes, built, items, coped, scene, data):
     if notes:
         msg += ' ' + ' '.join(notes)
     # each merge as a part of its own in the list, with its cut files (the plate, the cone and the sleeve flat)
@@ -2412,17 +2486,15 @@ def _scenes_split(lo, hi, pad, notes):
     if not _keepouts:
         raise ValueError('Set the keep-outs first: select the scan (mesh body) and any solids the pipes must clear, '
                          'then press Set keep-outs from selection.')
+    return scenes_split_build(_scene_read(notes), lo, hi, pad)
+
+
+def scenes_split_build(meshes, lo, hi, pad):
+    """Pure half of _scenes_split (a worker thread on the job path)."""
     cold, hot = RT.Scene(cell=1.0, sample_len=0.3), RT.Scene(cell=1.0, sample_len=0.3)
     nc = nh = 0
-    for tok, name, b in _keepouts:
-        kb = _resolve(tok, b)
-        if kb is None:
-            notes.append('Keep-out %s is no longer in the design and was skipped.' % name)
-            continue
-        coords, idx, tol, note = _keepout_mesh(kb)
-        if note:
-            notes.append(note)
-        if tok in _hot_tokens:
+    for coords, idx, tol, name, is_hot in meshes:
+        if is_hot:
             hot.add_mesh(coords, idx, tol, name)
             nh += 1
         else:
@@ -2467,6 +2539,10 @@ def _charge_markers(legs):
 
 
 def act_charge_route(data):
+    return JB.run_sync(_charge_route_job(data, JB.SyncCtx(_status)), _status)
+
+
+def _charge_route_job(data, ctx):
     """Recommend charge piping (and the turbo intake) through the scan: data['legs'] in order, each with kind (inlet,
     hot, cold), name, id_mm, wall_mm, gap_mm, stock [{clr_mm, angles}] and flow {m_kg_s, T_C, p_Pa, rho_amb}; and
     hot_gap_mm, coupler_mm, joints ('weld' or 'coupler'), min_straight_mm, gap_tt_mm, time_s, max_radii. Nothing is
@@ -2493,8 +2569,12 @@ def act_charge_route(data):
     hi = tuple(max(p[k] for p in pts) for k in range(3))
     pad = 0.5 * max(_norm(_sub(hi, lo)), 1.0) + 15.0
     notes = []
-    _status('Reading the scan…')
-    cold, hot = _scenes_split(lo, hi, pad, notes)
+    yield JB.Step('Reading the scan…')
+    if not _keepouts:
+        raise ValueError('Set the keep-outs first: select the scan (mesh body) and any solids the pipes must clear, '
+                         'then press Set keep-outs from selection.')
+    meshes = _scene_read(notes)
+    cold, hot = yield JB.Compute(scenes_split_build, meshes, lo, hi, pad, label='Indexing the scan')
     coupler = float(data.get('coupler_mm') or 76.2)
     joints = data.get('joints') or 'weld'
     ms = coupler if joints == 'coupler' else float(data.get('min_straight_mm') or 0.0)
@@ -2502,10 +2582,10 @@ def act_charge_route(data):
             'min_straight': ms / 10.0, 'gap_tt': float(data.get('gap_tt_mm') or 3.175) / 10.0,
             'time_s': float(data.get('time_s') or 30.0), 'max_radii': int(data.get('max_radii') or 3),
             'coupler_mm': coupler, 'joints': joints, 'roomy': data.get('roomy', True)}
-    res = CRT.plan(cold, hot, legs, opts, log=_status)
+    res = yield JB.Compute(CRT.plan, cold, hot, legs, opts, log=ctx.log)
     _LAST_CHARGE.clear()
     _LAST_CHARGE.update({'plan': res, 'legs': legs, 'opts': opts})
-    _status('Done.')
+    yield JB.Step('Done.')
     msg = ' '.join(L['msg'] for L in res['legs'])
     msg += ' %.0f s, %s.' % (time.time() - t0, RT.NATIVE_NOTE)
     if hot is None and opts['hot_gap']:
@@ -2518,6 +2598,10 @@ def act_charge_route(data):
 
 
 def act_charge_build(data):
+    return JB.run_sync(_charge_build_job(data, JB.SyncCtx(_status)), _status)
+
+
+def _charge_build_job(data, ctx):
     """Build the chosen route of each leg from the last recommendation: data['choice'] = [candidate id per leg, in
     the plan's leg order; None skips a leg]. Checks the chosen pipes against each other (the recommendation kept
     each leg clear of the legs before it on their lowest-loss routes only)."""
@@ -2552,7 +2636,13 @@ def act_charge_build(data):
                              'of them.' % (la['name'], lb['name'], max(0.0, d) * 10.0, opts['gap_tt'] * 10.0))
     comp = _new_component(title)
     items, built = [], []
-    for leg, L, c in picked:
+    for k, (leg, L, c) in enumerate(picked):
+        if k:
+            try:
+                yield JB.Step('Built ' + picked[k - 1][1]['name'], k, len(picked))
+            except JB.Cancelled:
+                _drop_component(comp)
+                raise JB.Cancelled('Stopped. The pipes built so far were removed.')
         b = _build_route(comp, {'elems': c['_elems'], 'msg': c['note']}, L['name'], leg['od'], leg['wall'],
                          _pname(title + '_' + leg['kind']))
         built.append(b)
@@ -3120,12 +3210,17 @@ def _up_vector():
 
 def _mesh_gap(tube, mesh_body):
     """Smallest gap from a solid tube to a scan mesh, never over-stated."""
-    tc, ti, ttol, _n = _keepout_mesh(tube, 0.01)
+    return mesh_gap_calc(_keepout_mesh(tube, 0.01), _keepout_mesh(mesh_body))
+
+
+def mesh_gap_calc(tube_mesh, scan_mesh):
+    """Pure half of _mesh_gap: both meshes as (coords, indices, tolerance, note), already copied out of Fusion."""
+    tc, ti, ttol, _n = tube_mesh
     bb = _bbox_of(tc)
     if bb is None:
         return 0.0
     sc = RT.Scene(cell=1.0, sample_len=0.3)
-    coords, idx, tol, _note2 = _keepout_mesh(mesh_body)
+    coords, idx, tol, _note2 = scan_mesh
     sc.add_mesh(coords, idx, tol)
     sc.build(bb[0], bb[1], 12.0)
     tube_sc = RT.Scene(cell=1.0, sample_len=0.3)
@@ -3512,16 +3607,25 @@ def _jig_opts(data):
 
 
 def act_jig(data):
+    return JB.run_sync(_jig_job(data, JB.SyncCtx(_status)), _status)
+
+
+def _jig_job(data, ctx):
+    """The tack jig: planned in the worker (jig.plan_fab), each part made as a temporary body in its own main-thread
+    chunk, then all added to the new component at once."""
     tubes, src = _jig_tubes(data)
     z_up = _z_up()
     o = _jig_opts(data)
-    plan = JIG.plan_fab(tubes, (0.0, 0.0, 1.0) if z_up else (0.0, 1.0, 0.0), o)
+    plan = yield JB.Compute(JIG.plan_fab, tubes, (0.0, 0.0, 1.0) if z_up else (0.0, 1.0, 0.0), o, label='Planning the jig')
     if not plan['parts']:
         raise ValueError('No place along these tubes is level enough for a jig. ' + ' '.join(plan['notes']))
     tbm = adsk.fusion.TemporaryBRepManager.get()         # before the component (see new_component)
     style = plan['opts']['style']
+    named = []
+    for k, q in enumerate(plan['parts']):                 # temporary bodies: nothing in the design until all are made
+        named.append((fab_body(tbm, q), q['name']))
+        yield JB.Step('Made ' + q['name'], k + 1, len(plan['parts']))
     comp = _new_component(str(data.get('title') or 'Fabrication jig'))
-    named = [(fab_body(tbm, q), q['name']) for q in plan['parts']]
     bodies = _add_bodies(comp, named)
     sm = JIG.fab_summary(plan)
     split = [b.name for b in bodies if getattr(getattr(b, 'lumps', None), 'count', 1) > 1]
@@ -4407,6 +4511,13 @@ PRINT_DIR = None
 
 
 def act_print_split(data):
+    return JB.run_sync(_print_split_job(data, JB.SyncCtx(_status)), _status)
+
+
+def _print_split_job(data, ctx):
+    """Split the selected tube for printing. Planned in the worker (printsplit.plan); the Fusion features one cut and
+    one lap joint per main-thread chunk; each STL meshed here, measured in the worker, written only when it passes the
+    release check (releasecheck.py)."""
     sels = _selected()
     bodies = _bodies_of([e for e in sels if _kind(e) in ('BRepBody', 'BRepFace')])
     curves = [e for e in sels if _kind(e) in ('sketch', 'BRepEdge')]
@@ -4439,7 +4550,7 @@ def act_print_split(data):
     st = PS.stations_from_polyline([q['p'] for q in st_all[i0:i1 + 1]], [q['run'] for q in st_all[i0:i1 + 1]])
     keep = _ps_keepouts(body, st, r_in, r_out)
     t0 = time.time()
-    pl = PS.plan(st, r_out, keepouts=keep, bed=bed, L=L, r_in=r_in, clearance=clr)
+    pl = yield JB.Compute(PS.plan, st, r_out, keepouts=keep, bed=bed, L=L, r_in=r_in, clearance=clr, label='Planning the cuts')
     if not pl['ok']:
         return {'ok': False, 'msg': ' '.join(pl['notes'])}
     if not pl['cuts']:
@@ -4495,6 +4606,7 @@ def act_print_split(data):
                 tool.isVisible = False
             except Exception:
                 pass
+            yield JB.Step('Cut %d of %d made' % (n, len(made)), n, len(made))
         step = 'naming the pieces'
         for k, pc in enumerate(pl['pieces']):
             b = _ps_piece(comp, st, pc, r_mid)
@@ -4566,6 +4678,11 @@ def act_print_split(data):
                 except Exception as ex:
                     notes.append('Fusion refused the %s chamfer at cut %d (%s): add it by hand (%s, 45 degrees).' % (
                         label.lower(), n, str(ex).splitlines()[0][:80] if str(ex) else 'no reason given', PS.mm_in(size, 1)))
+            yield JB.Step('Lap joint %d of %d made' % (n, len(made)), n, len(made))
+    except JB.Cancelled:
+        group('Print split (stopped)')
+        raise JB.Cancelled('Stopped at %s. What it made is in the "Print split (stopped)" timeline group: delete that '
+                           'group (or undo) before trying again. No STL was written.' % step)
     except Exception as ex:
         group('Print split (incomplete)')
         raise ValueError('The split stopped at %s: %s. What it made is in the "Print split (incomplete)" timeline group: '
@@ -4949,34 +5066,93 @@ class _PanelCreated(adsk.core.CommandCreatedEventHandler):
 
 HOST_EVENT_ID = 'exhaustTunerHostEvent'
 _host_q = []
+_main_q = []            # job chunks waiting for the main thread (jobs.Runner posts them); one runs per event
 _host_qlock = __import__('threading').Lock()
 
 
-class _HostEvent(getattr(adsk.core, 'CustomEventHandler', object)):
-    """On Fusion's main thread: send the queued run messages (hostrun.py's threads) to the panel."""
-    def notify(self, args):
-        with _host_qlock:
-            items = _host_q[:]
-            del _host_q[:]
-        try:
-            pal = _ui.palettes.itemById(PALETTE_ID)
-        except Exception:
-            pal = None
-        for kind, payload in items:
-            try:
-                if pal and pal.isValid:
-                    pal.sendInfoToHTML(kind, payload)
-            except Exception:
-                pass
+def _end_command():
+    """Autodesk: before a custom-event handler changes the model, end any running command."""
+    try:
+        if _ui.activeCommand != 'SelectCommand':
+            _ui.commandDefinitions.itemById('SelectCommand').execute()
+    except Exception:
+        pass
 
 
-def _host_post(kind, payload):
+def host_event_notify():
+    """On Fusion's main thread (the custom event): send the queued messages to the panel, then run one waiting job
+    chunk; if more chunks wait, ask for another event, so Fusion handles its own events in between."""
     with _host_qlock:
-        _host_q.append((kind, json.dumps(payload)))
+        items = _host_q[:]
+        del _host_q[:]
+        fn = _main_q.pop(0) if _main_q else None
+    try:
+        pal = _ui.palettes.itemById(PALETTE_ID)
+    except Exception:
+        pal = None
+    for kind, payload in items:
+        try:
+            if pal and pal.isValid:
+                pal.sendInfoToHTML(kind, payload)
+        except Exception:
+            pass
+    if fn is not None:
+        _end_command()
+        try:
+            fn()
+        except Exception:
+            pass
+        with _host_qlock:
+            more = bool(_main_q or _host_q)
+        if more:
+            _fire()
+
+
+class _HostEvent(getattr(adsk.core, 'CustomEventHandler', object)):
+    """On Fusion's main thread: send the queued run messages (hostrun.py's threads, the jobs' progress) to the panel
+    and run the next job chunk."""
+    def notify(self, args):
+        host_event_notify()
+
+
+def _fire():
     try:
         _app.fireCustomEvent(HOST_EVENT_ID, '')
     except Exception:
         pass
+
+
+def _host_post(kind, payload):
+    """Queue a message for the panel; safe from any thread (fireCustomEvent only queues the event)."""
+    with _host_qlock:
+        _host_q.append((kind, payload if isinstance(payload, str) else json.dumps(payload)))
+    _fire()
+
+
+def _post_main(fn):
+    """Queue fn to run on the main thread at the next custom event; safe from any thread."""
+    with _host_qlock:
+        _main_q.append(fn)
+    _fire()
+
+
+RUNNER = JB.Runner(_post_main)       # made at import, on Fusion's main thread
+JOB_ACTIONS = {'route': _route_job, 'chargeRoute': _charge_route_job, 'chargeRouteBuild': _charge_build_job,
+               'clearance': _clearance_job, 'jig': _jig_job, 'printSplit': _print_split_job}
+
+
+def _job_starter(action):
+    """hostrun.FUSION_JOBS entry: start the job; its progress lines also go to the panel's status line."""
+    make = JOB_ACTIONS[action]
+
+    def start(jid, data, hjob, emit, done):
+        def emit2(ev):
+            emit(ev)
+            line = ev.get('step') or ev.get('model')
+            if line:
+                _host_post('status', str(line))
+        RUNNER.start(jid, lambda ctx: make(data, ctx), emit2, done, cancel=hjob['cancel'])
+    return start
 
 
 def start(app, ui, handlers, panel_id, build_pipe, build_centerlines):
@@ -4992,8 +5168,10 @@ def start(app, ui, handlers, panel_id, build_pipe, build_centerlines):
         ev.add(he)
         handlers.append(he)
         HR._post = _host_post
+        HR.FUSION_JOBS.update({a: _job_starter(a) for a in JOB_ACTIONS})
     except Exception:
         HR._post = None
+        HR.FUSION_JOBS.clear()
     _build_pipe, _build_centerlines = build_pipe, build_centerlines
     old = ui.commandDefinitions.itemById(PANEL_CMD_ID)
     if old:

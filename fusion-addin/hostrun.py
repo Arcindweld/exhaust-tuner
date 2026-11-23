@@ -29,6 +29,10 @@ SETTINGS = os.path.join(HERE, 'settings.json')
 _jobs = {}          # id -> {'cancel': Event, 'procs': [Popen], 'result': str or None}
 _lock = threading.Lock()
 _post = None        # post(kind, payload_dict): hands a message to the main thread (set by start())
+# Panel actions that also run as jobs (cadtools.JOB_ACTIONS through cadtools.start): action -> start(jid, data, job,
+# emit, done). Their Fusion half runs on the main thread in chunks (jobs.py); the page calls them with hostCall, as an
+# OpenWAM run, and gets the same hostEvent / hostDone / hostChunk messages, and Stop by id.
+FUSION_JOBS = {}
 
 
 def _settings():
@@ -217,7 +221,8 @@ def host_info(_data=None):
     exe = find_openwam()
     foam, why = FR.status()
     return {'ok': True, 'where': 'fusion', 'engines': {'openwam': bool(exe), 'openfoam': bool(foam)}, 'openwam': exe or '',
-            'program': foam or '', 'openfoamWhy': why, 'runsFolder': runs_root(), 'cancelsById': True}
+            'program': foam or '', 'openfoamWhy': why, 'runsFolder': runs_root(), 'cancelsById': True,
+            'jobs': sorted(FUSION_JOBS)}
 
 
 def host_call(data):
@@ -230,8 +235,12 @@ def host_call(data):
     if action == 'openRunsFolder':
         return open_folder({'path': runs_root()})
     fn = RUNNERS.get(action)
-    if not fn:
+    fj = FUSION_JOBS.get(action)
+    if not fn and not fj:
         return {'ok': False, 'msg': 'The Fusion panel cannot do "%s"; the Exhaust Tuner program can.' % action}
+    if fj and not _post:
+        return {'ok': False, 'msg': 'The add-in could not register its event with Fusion, so "%s" cannot run in the '
+                                    'background; the panel\'s own button runs it.' % action}
     job = {'cancel': threading.Event(), 'procs': [], 'result': None}
     with _lock:
         _jobs[jid] = job
@@ -239,6 +248,16 @@ def host_call(data):
     def emit(ev):
         if _post:
             _post('hostEvent', {'id': jid, 'ev': ev})
+
+    if fj:
+        def done(res):
+            """On the main thread when the job ends: the result kept for hostChunk; hostDone ok=True whatever the job
+            said, so the page gets the same {ok, msg, ...} answer the direct action call gives."""
+            job['result'] = json.dumps(res)
+            if _post:
+                _post('hostDone', {'id': jid, 'ok': True, 'msg': '', 'size': len(job['result']), 'chunk': CHUNK})
+        fj(jid, args, job, emit, done)
+        return {'ok': True, 'started': jid}
 
     def go():
         try:
