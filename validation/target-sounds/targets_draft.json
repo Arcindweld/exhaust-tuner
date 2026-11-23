@@ -1,0 +1,574 @@
+{
+ "status": "DRAFT - not used by the tool yet; numbers need review and a listening check",
+ "date": "2026-11-23",
+ "source_doc": "docs/RESEARCH_TARGET_SOUNDS_2026-11-23.md",
+ "conventions": {
+  "order": "k x RPM / 60 Hz",
+  "kf": "firing order = cylinders / 2 (four-stroke)",
+  "firing_Hz": "cylinders x RPM / 120",
+  "firing_dominance_dB": "L(kf) - max L(orders 0.5 .. kf-0.5)",
+  "burble_dB": "10 log10(sum of powers of orders below kf / power of kf), as docs/SOUND_TARGET_2026-11-22.md",
+  "order_balance_dB_re_firing": "level of the order minus the level of kf; keys are engine orders",
+  "band": "{min,max} inclusive; a single number means target value; null or absent means no target"
+ },
+ "unsourced_metrics_left_null": [
+  "spectral slope",
+  "share above 1 kHz",
+  "roughness",
+  "fluctuation strength"
+ ],
+ "targets": [
+  {
+   "name": "muscle_crossplane",
+   "description": "Cross-plane V8 burble: orders below the firing order about as loud as it.",
+   "engine": {
+    "cylinders": 8,
+    "crank": "cross-plane",
+    "kf": 4
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "firing_dominance_dB": {
+     "min": -3,
+     "max": 3
+    },
+    "burble_dB": {
+     "min": 0,
+     "max": 4
+    },
+    "order_balance_dB_re_firing": {
+     "1": {
+      "min": -3,
+      "max": 0
+     },
+     "1.5": {
+      "min": -6,
+      "max": 1
+     },
+     "2": {
+      "min": -11,
+      "max": -4
+     }
+    },
+    "anchor": "revs 2,700-5,500 RPM (inferred), no-load sweep"
+   },
+   "basis": [
+    "owner measurement: same LS3, 1-7/8 in long tubes + 3 in X-pipe + chambered-style cat-back (video B, exhaust 2); burble arithmetic in docs/RESEARCH_TARGET_SOUNDS_2026-11-23.md section D"
+   ],
+   "confidence": "high (one car, phone audio, rpm inferred)"
+  },
+  {
+   "name": "exotic_crossplane_paired",
+   "description": "Cross-plane V8 made to sound even: firing order leads every lower order by 11-19 dB.",
+   "engine": {
+    "cylinders": 8,
+    "crank": "cross-plane",
+    "kf": 4
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "firing_dominance_dB": {
+     "min": 11,
+     "max": 19
+    },
+    "burble_dB": {
+     "min": -20,
+     "max": -11
+    },
+    "order_balance_dB_re_firing": {
+     "2": {
+      "min": -19,
+      "max": -11
+     },
+     "1": {
+      "max": -17
+     },
+     "1.5": {
+      "max": -17
+     },
+     "3": {
+      "max": -17
+     }
+    }
+   },
+   "basis": [
+    "owner measurement: same LS3, cross-bank paired header into one 4 in then two 3 in, no mufflers (video B, exhaust 1)"
+   ],
+   "confidence": "high (one car, phone audio, rpm inferred)"
+  },
+  {
+   "name": "clean_180_v8",
+   "description": "180-degree-header V8: clean harmonic series, no burble lines.",
+   "engine": {
+    "cylinders": 8,
+    "crank": "cross-plane",
+    "kf": 4,
+    "header": "180-degree"
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "firing_dominance_dB": {
+     "min": 12
+    },
+    "order_balance_dB_re_firing": {
+     "6": {
+      "min": -14,
+      "max": -6
+     },
+     "8": {
+      "min": -13,
+      "max": -6
+     }
+    }
+   },
+   "basis": [
+    "owner measurement: LS7 drive-by clip with 180-degree headers; D floor-limited (sub-orders not seen above the noise)"
+   ],
+   "confidence": "medium (one clip, no tach)"
+  },
+  {
+   "name": "muscle_to_exotic",
+   "description": "Slider between muscle_crossplane and exotic_crossplane_paired.",
+   "engine": {
+    "cylinders": 8,
+    "crank": "cross-plane",
+    "kf": 4
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "slider": {
+     "min": -1,
+     "max": 1,
+     "map": "linear",
+     "firing_dominance_dB": {
+      "at_-1": -3,
+      "at_+1": 19
+     },
+     "burble_dB": {
+      "at_-1": 3.5,
+      "at_+1": -19
+     }
+    }
+   },
+   "basis": [
+    "endpoints = the two owner measurements above"
+   ],
+   "confidence": "high at the endpoints, linear in between is a choice"
+  },
+  {
+   "name": "f1_v8_2400",
+   "description": "Reference: 2.4 L F1 V8 (2006-13). Not reachable on a road V8; shown for comparison.",
+   "engine": {
+    "cylinders": 8,
+    "kf": 4,
+    "rpm_top": {
+     "min": 18000,
+     "max": 20000
+    }
+   },
+   "reference_only": true,
+   "constraint": false,
+   "goals": {
+    "firing_Hz_top": {
+     "min": 1200,
+     "max": 1333
+    },
+    "dominant_band_Hz": {
+     "min": 500,
+     "max": 2500
+    },
+    "firing_dominance_dB": {
+     "min": 15
+    }
+   },
+   "basis": [
+    "rpm caps: Wikipedia Formula One engines; 20,000 RPM in 2006: f1technical Cosworth CA",
+    "500-2,500 Hz band: Mercedes via Vice 2016",
+    "firing_dominance: derived (flat-plane per-bank even firing), not measured"
+   ],
+   "confidence": "rpm high; balance low"
+  },
+  {
+   "name": "f1_v10_3000",
+   "description": "Reference: 3.0 L F1 V10 (2000-05).",
+   "engine": {
+    "cylinders": 10,
+    "kf": 5,
+    "rpm_top": {
+     "min": 17300,
+     "max": 19000
+    }
+   },
+   "reference_only": true,
+   "constraint": false,
+   "goals": {
+    "firing_Hz_top": {
+     "min": 1442,
+     "max": 1583
+    }
+   },
+   "basis": [
+    "Wikipedia Ferrari V10 engine (Tipo 049-055 rpm)"
+   ],
+   "confidence": "rpm high"
+  },
+  {
+   "name": "f1_v12_1995",
+   "description": "Reference: 3.0 L F1 V12 (Ferrari 044, 1995).",
+   "engine": {
+    "cylinders": 12,
+    "kf": 6,
+    "rpm_top": 17000
+   },
+   "reference_only": true,
+   "constraint": false,
+   "goals": {
+    "firing_Hz_top": 1700
+   },
+   "basis": [
+    "Auto Motor und Sport on the Tipo 044 (17,000 RPM race trim)"
+   ],
+   "confidence": "rpm high"
+  },
+  {
+   "name": "f1_v6_turbo_hybrid",
+   "description": "Reference: 1.6 L F1 V6 turbo-hybrid (2014-).",
+   "engine": {
+    "cylinders": 6,
+    "kf": 3,
+    "rpm_top": {
+     "min": 10500,
+     "max": 15000
+    },
+    "turbo": true
+   },
+   "reference_only": true,
+   "constraint": false,
+   "goals": {
+    "firing_Hz_top": {
+     "min": 525,
+     "max": 750
+    },
+    "level_dBA": {
+     "value": {
+      "min": 124,
+      "max": 128
+     },
+     "position": "not stated by the source"
+    }
+   },
+   "basis": [
+    "15,000 cap and 100 kg/h at 10,500 RPM: Wikipedia",
+    "124 / 128 dB(A), V8 simulated 129.5: Mercedes via Vice 2016"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "name": "v10_even_72_lfa",
+   "description": "Even-fire 72-degree V10 (LFA type): strong integer multiples, octave harmonics.",
+   "engine": {
+    "cylinders": 10,
+    "kf": 5,
+    "rpm_top": 9000
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "firing_Hz_top": 750,
+    "firing_dominance_dB": {
+     "min": 12
+    }
+   },
+   "basis": [
+    "72-degree even firing and stated sound goals: Toyota Times sound series 4",
+    "9,000 RPM: Jalopnik",
+    "firing_dominance: derived, not measured"
+   ],
+   "confidence": "medium for rpm, low for balance"
+  },
+  {
+   "name": "v10_odd_90",
+   "description": "Odd-fire 90-degree V10 (54/90 intervals): firing order plus a strong order 2.5.",
+   "engine": {
+    "cylinders": 10,
+    "kf": 5,
+    "intervals_deg": [
+     54,
+     90
+    ],
+    "rpm_top": 8700
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "firing_Hz_top": 725,
+    "order_balance_dB_re_firing": {
+     "2.5": {
+      "min": -6,
+      "max": 0
+     }
+    }
+   },
+   "basis": [
+    "intervals and 8,700 RPM: Audi R8 press",
+    "order 2.5 from the 144-degree repeat: derived; the -6..0 dB band is a reasoned guess"
+   ],
+   "confidence": "low"
+  },
+  {
+   "name": "inline5_warble",
+   "description": "Inline five (1-2-4-5-3, 144-degree): firing order 2.5 leads.",
+   "engine": {
+    "cylinders": 5,
+    "kf": 2.5,
+    "intervals_deg": [
+     144
+    ],
+    "rpm_top": 7000
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "firing_Hz_top": 292,
+    "loudest_order": 2.5
+   },
+   "basis": [
+    "Audi 50 years of the five-cylinder press release (firing order, 144 degrees); 7,000 RPM end of the RS 3 power band"
+   ],
+   "confidence": "low (balance derived)"
+  },
+  {
+   "name": "inline6_smooth",
+   "description": "Inline six or flat six: firing order 3 leads, no lower orders.",
+   "engine": {
+    "cylinders": 6,
+    "kf": 3,
+    "intervals_deg": [
+     120
+    ]
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "firing_dominance_dB": {
+     "min": 12
+    },
+    "firing_Hz_top_example": {
+     "flat6_gt3_9000rpm": 450
+    }
+   },
+   "basis": [
+    "GT3 9,000 RPM: Porsche press kit",
+    "dominance derived (even 120-degree firing, 240-degree even per collector/bank)"
+   ],
+   "confidence": "low"
+  },
+  {
+   "name": "boxer_rumble_uel",
+   "description": "Unequal-length boxer four rumble.",
+   "engine": {
+    "cylinders": 4,
+    "layout": "flat",
+    "kf": 2,
+    "header": "unequal-length"
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "order_balance_dB_re_firing": {
+     "0.5": {
+      "min": -45,
+      "max": -36
+     },
+     "1": {
+      "min": -35,
+      "max": -24
+     },
+     "1.5": {
+      "min": -24,
+      "max": -11
+     }
+    },
+    "burble_dB": {
+     "min": -23,
+     "max": -11
+    },
+    "anchor": "holds at 1,900-3,550 RPM, no load"
+   },
+   "basis": [
+    "owner recordings, validation/outback-2004/recording_orders.json",
+    "unequal runners: Toyota Times sound series 2"
+   ],
+   "confidence": "high (one car)"
+  },
+  {
+   "name": "twin_270_staccato",
+   "description": "270-degree parallel twin / 90-degree V-twin: half orders lead.",
+   "engine": {
+    "cylinders": 2,
+    "kf": 1,
+    "intervals_deg": [
+     270,
+     450
+    ]
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "loudest_order": 1.5,
+    "order_balance_dB_re_firing": {
+     "0.5": -7.1,
+     "1.5": 4.9,
+     "2.5": 2.1
+    },
+    "burble_dB": -7.1,
+    "tolerance_dB": 3,
+    "anchor": "5,460 RPM hold, no load"
+   },
+   "basis": [
+    "owner recording, validation/rs660-2026/recording_orders.json (o1.5 0, o2.5 -2.8, o1 -4.9, o0.5 -12 re loudest)",
+    "270/450 = 90-degree V-twin spacing: Motorcycle Mojo"
+   ],
+   "confidence": "high (one bike)"
+  },
+  {
+   "name": "vtwin_45_potato",
+   "description": "45-degree common-pin V-twin: strong orders 0.5 and 1.",
+   "engine": {
+    "cylinders": 2,
+    "kf": 1,
+    "intervals_deg": [
+     315,
+     405
+    ]
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "order_balance_dB_re_firing": {
+     "0.5": {
+      "min": -6,
+      "max": 3
+     }
+    }
+   },
+   "basis": [
+    "shared crankpin, uneven firing: Hagerty",
+    "intervals 360 +- 45: derived",
+    "the 0.5 band is a reasoned guess, no measurement"
+   ],
+   "confidence": "low"
+  },
+  {
+   "name": "rotary_clean",
+   "description": "Two-rotor Wankel: no half orders, widely spaced lines.",
+   "engine": {
+    "rotors": 2,
+    "kf_shaft": 2,
+    "rpm_top": 9000
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "firing_Hz_top": 300,
+    "firing_dominance_dB": {
+     "min": 15
+    }
+   },
+   "basis": [
+    "one combustion per rotor per shaft turn, no half orders: Toyota Times sound series 3",
+    "9,000 RPM: Mazda Technical Review 2003",
+    "dominance number derived"
+   ],
+   "confidence": "medium (statement), low (number)"
+  },
+  {
+   "name": "street_cap_95",
+   "description": "Constraint: California stationary limit for cars under 6,000 lb GVWR.",
+   "engine": {
+    "any": true
+   },
+   "reference_only": false,
+   "constraint": true,
+   "goals": {
+    "max_dBA_at_0p5m_45deg": 95,
+    "equivalent_max_dBA_at_7p6m_free_field": 71.3,
+    "equivalent_max_dBA_at_7p6m_hard_ground": 77.3
+   },
+   "basis": [
+    "95 dB under SAE J1169: SEMA 2019 on California Vehicle Code 27151",
+    "microphone 0.5 m, 45 degrees: ISO 5130:2019 sample",
+    "conversion: 95 - 20 log10(7.62/0.5) = 95 - 23.7; hard ground +6 (derived, rough near the tip)"
+   ],
+   "confidence": "law high; conversion low"
+  },
+  {
+   "name": "no_drone_cruise",
+   "description": "Constraint: no boom in the cruise band.",
+   "engine": {
+    "any": true
+   },
+   "reference_only": false,
+   "constraint": true,
+   "goals": {
+    "cruise_rpm": 2000,
+    "max_line_below_200Hz_dB_at_7p6m": {
+     "strict": 70,
+     "normal": 75,
+     "loose": 80
+    }
+   },
+   "basis": [
+    "the tool's own preset numbers (docs/SOUND_TARGET_2026-11-22.md); no published cabin-drone limit found"
+   ],
+   "confidence": "low"
+  },
+  {
+   "name": "turbo_muted_note",
+   "description": "Expectation setter for turbo engines.",
+   "engine": {
+    "turbo": true
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "expected_attenuation_dBA_vs_na": -15,
+    "burble_dB": {
+     "max": -10
+    }
+   },
+   "basis": [
+    "about 15 dB(A) in the combustion-noise range: Honda R&D Technical Review 29-1 (2017)",
+    "burble cap is a reasoned guess"
+   ],
+   "confidence": "medium (attenuation), low (cap)"
+  },
+  {
+   "name": "sporty_four_cylinder",
+   "description": "Four-cylinder sporty acceleration sound (direction only).",
+   "engine": {
+    "cylinders": 4,
+    "kf": 2
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "direction": {
+     "order_2": "lower",
+     "order_4": "higher",
+     "order_6": "higher",
+     "band_below_100Hz": "lower",
+     "band_100_450Hz": "higher"
+    }
+   },
+   "basis": [
+    "Yang et al. 2024, JLFNVAC 43 (abstract; no dB values)"
+   ],
+   "confidence": "medium (direction only)"
+  }
+ ]
+}
