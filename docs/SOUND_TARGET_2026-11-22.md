@@ -522,3 +522,14 @@ so little to recombine), and searching around the best 8 in place of 5 brought 8
 each more costs a neighbourhood, 15 to 22 designs). A "guide" that makes the pitch parts continuous (`tgtGuide`: how far the wanted order is under the loudest, in
 3 dB steps) helped at 40 (89 against 80) and hurt at 25 (62 against 68): not used. The loudest order is a step quantity, and
 one-part changes can be trapped; that is why small spaces are run whole.
+
+### R2.5 Reading a recording: two fixes found by the round trips
+
+Two of the four's round trips read back a target with no top of the revs: quiet designs (a Helmholtz can and a chambered
+case) whose 1.5 s hold at 7,200 RPM the tracker followed as 2,400 RPM (a third: every line of the true speed under the comb's
+top order is also a line of a third of it), which the octave check then put at 600 RPM. With the idle and top given, the
+reader now puts each hold on the nearest of the given speeds by an octave (as before) or an octave of three times or a third
+of the speed read (`tgtFixTrack`; a hold that fits both, as 2,400 does for 800 and 7,200, goes with the speed read in the
+second before it). (Tried and dropped: a list of fixed ratios from 1/4 to 4, which read the 180-degree V8's idle, tracked at 8
+times its speed, as its top; and raising the tracker's range to the given top, which let that idle lock at 8 times.) A recording whose top is still not followed says so ("the top of the revs is left out of the
+target: only the idle is scored"), where it used to score the idle alone without a word.

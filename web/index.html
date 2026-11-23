@@ -15270,9 +15270,9 @@ function tgtFluctRough(x,sr){
    nearest a smooth rise (log-linear in time) from the idle hold to the top hold */
 function tgtFixTrack(tr,idle,top){
   // (round two) not only octaves: the comb can lock onto a third of the speed as well (a quiet four's hold at 7,200 RPM read as
-  // 2,400: every line of the true speed under the comb's top order is also a line of a third of it), so each hold, and each
-  // frame against the speed expected between them, is put on the nearest of the speed times 1/4, 1/3, 1/2, 2/3, 1, 3/2, 2, 3, 4
-  const H=recHolds(tr); if(!H.length) return tr; const L=Math.log2, FK=[1,2,0.5,3,1/3,4,0.25,1.5,2/3], best=(r,e)=>{ let b=1, bd=1e9; FK.forEach(k=>{ const d=Math.abs(L(r*k/e)); if(d<bd-1e-9){ bd=d; b=k; } }); return {k:b,d:bd}; };
+  // 2,400: every line of the true speed under the comb's top order is also a line of a third of it), so each hold is put on
+  // the nearest of the given speeds by an octave (any power of two, as before) or an octave of three times or a third
+  const H=recHolds(tr); if(!H.length) return tr; const L=Math.log2, FK=[1,3,1/3], best=(r,e)=>{ let b=1, bd=1e9; FK.forEach(m=>{ const k=m*Math.pow(2,Math.round(L(e/(r*m)))), d=Math.abs(L(r*k/e)); if(d<bd-1e-9){ bd=d; b=k; } }); return {k:b,d:bd}; };
   // (a hold that reads exactly as either, e.g. 2,400 RPM for an idle of 800 and a top of 7,200, goes with the speed read in the
   // second before it: after a rev it is the top)
   const before=h=>{ const v=tr.filter(f=>f.t>=h.t0-1.2&&f.t<h.t0-0.1).map(f=>f.rpmS).sort((a,b)=>a-b); return v.length?v[v.length>>1]:null; };
@@ -15305,13 +15305,10 @@ async function tgtReadAudio(x,sr,o,onProg){
   // the page's tracker (recTrack: the comb of half orders with the firing orders counted twice, the octave check) over a
   // range wide enough for either reading of the coarse comb (the firing tone or the cycle rate)
   const est=f=>120*f/cyl, ctx={cyc:'4',cyl,kf,idle:Math.max(500,0.45*est(fLo)/0.6),red:Math.min(22000,2.3*est(fHi)/1.15)};
-  // (round two) an idle and top given: the tracker's range covers them whatever the coarse comb read (two round trips' quiet
-  // fours, a Helmholtz can and a chambered case, followed the rev to 5,263 RPM and then the 7,200 RPM hold as 600 RPM, a sub-multiple at the floor of the range)
-  const gI0=+o.idle>0?+o.idle:0, gT0=+o.top>gI0?+o.top:0; if(gI0&&gT0){ ctx.idle=0.9*gI0/0.6; ctx.red=Math.max(ctx.red,1.08*gT0/1.15); }   // (and nothing much under the idle given: the hold at the top had locked onto 600 RPM, the range's floor)
   let tr=recTrack(F,ctx);
   // a second pass with the slowest speed at 0.7 x the first pass's lower quartile: a wide first range lets a few frames lock
   // onto half the speed (a comb at half the speed still finds every other line); most frames do not, so the quartile is right
-  { const r1=tr.filter((t,j)=>run[j]).map(t=>t.rpmS).sort((a,b)=>a-b); if(r1.length>=5){ const p25=r1[Math.floor(0.25*r1.length)]; if(0.7*p25>0.6*ctx.idle) tr=recTrack(F,Object.assign({},ctx,{idle:Math.max(0.7*p25,gI0?0.9*gI0:0)/0.6})); } }
+  { const r1=tr.filter((t,j)=>run[j]).map(t=>t.rpmS).sort((a,b)=>a-b); if(r1.length>=5){ const p25=r1[Math.floor(0.25*r1.length)]; if(0.7*p25>0.6*ctx.idle) tr=recTrack(F,Object.assign({},ctx,{idle:0.7*p25/0.6})); } }
   // the reader's octave check halves the speed where lines show halfway between the half orders; with 0.5 s frames a quarter
   // of the half-order spacing is under two bins below about 1,400 RPM on a V8 (the window's own skirt then reads as such a
   // line), so there a halved frame is put back to the speed found before the halving
