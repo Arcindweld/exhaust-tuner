@@ -1,0 +1,54 @@
+{
+ "id": "C16_construction_presets_pass3",
+ "what": "Recommended default internal parameters for the tool's muffler presets, by construction type, from every opened source in passes 1-3 of docs/RESEARCH_MUFFLERS_2026-11-23.md. Confidence: high = measured on production hardware; medium = lab replicas of production designs or maker patents; low = exterior descriptions or a single maker's claim.",
+ "usability": "Individual numbers with citation only.",
+ "rules": [
+  {"rule": "Above about 30 % open area the perforate can be treated as open (acoustically transparent) in plane-wave models", "source": "Univ. of Kentucky Vibro-Acoustics Consortium, 'Muffler design' webinar slides, 2020, https://vac.engr.uky.edu/sites/vac/files/Webinars/06_VAC_Muffler_Design.pdf", "tag": "verified (guidance)"},
+  {"rule": "Cross-section shape (round, oval, rectangular) has no effect in plane-wave modelling; it matters for cross-modes and shell radiation", "source": "same", "tag": "verified (guidance)"}
+ ],
+ "presets": {
+  "straight_through_packed": {
+   "core_open_area": {"default": 0.25, "range": [0.08, 0.40], "basis": "lab replicas 8.4-26.3 % (Lee-Selamet 2006; Kirby 2001), production-engine hybrid prototype 40 % with 5 mm holes (Lee et al. 2005); a maker patent gives 20-40 % preferred, 'about 29.6 %' typical (US 8,439,159, maker's claim)", "confidence": "medium"},
+   "hole_d": {"default": {"mm": 3.5, "in": 0.138}, "range_mm": [2.5, 5.0], "basis": "Kirby 3.5 mm; Lee-Selamet 2.49/4.98 mm; Lee 2005 5 mm", "confidence": "medium"},
+   "core_wall": {"default": {"mm": 1.0, "in": 0.039}, "basis": "Kirby 1 mm; Lee-Selamet 0.9 mm", "confidence": "medium"},
+   "packing_density_g_L": {"default": 100, "range": [80, 330], "basis": "lab 100-200; filling patent 80-200 (preferred ~100); one supplier's bag count implies 270-326 g/L for a race can (derived, pass 1)", "confidence": "medium"},
+   "packing_fibre": {"default": "texturized E-glass roving, 24 um (resistivity 4,896 at 100 g/L)", "alt": "basalt wool: about 2 x the resistivity of glass at the same density (Williams et al. 2014 fits, derived)", "confidence": "medium"},
+   "annulus": {"example": "4 in (101.6 mm) body on 3 in (76.2 mm) core leaves 12.7 mm (0.50 in) radial (MagnaFlow 14419, derived); 4.5 in (114 mm) body on 2.25 in (57 mm) inlet (Burns, Grassroots Motorsports 2010)", "confidence": "high (dimensions) / low (insides)"},
+   "length_effect_measured": "Burns single-stage 22 in vs 17 in (559 vs 432 mm): 1.3 dB(A) quieter on track, about 1 % more power; meter scatter +-6 dB between events, runs averaged (A. Hollis, Grassroots Motorsports, 2010). Treat as weak evidence.",
+   "multi_core_variant": "Borla-type: seven equal perforated tubes nested, optional crimps/venturis, packing optional (US 5,198,625; US 8,439,159, no dimensions)"
+  },
+  "glasspack_louvred": {
+   "core_open_area": {"default": 0.03, "range": [0.022, 0.038], "basis": "two production louvres 2.18 % and 3.83 % (Dickey, Selamet, Ciray 2001)", "confidence": "high"},
+   "effective_hole_d": {"default": {"mm": 2.6, "in": 0.102}, "range_mm": [2.25, 2.97], "confidence": "high"},
+   "wall": {"default": {"mm": 1.0, "in": 0.039}, "confidence": "high"},
+   "louvre_resistance_with_flow": "less flow-sensitive than a round hole (Dickey 2001); at high flow the equivalent length drops by about one one-sided Rayleigh end correction (0.35 d_p for louvre 1)",
+   "louvre_direction": "no measured forward-vs-backward comparison found (only forum opinion, not used)",
+   "packing": "same as straight-through; louvre faces keep gas off the fibre (inference)"
+  },
+  "resonator_can": {
+   "variants_seen": "Walker 20627: 28 x 9 cm, inward directional louvres, absorption material; Walker PF41: 25 x 10 cm, outward punching on half the tube length, no absorption; factory Holden: 60 mm internal tube with outward holes over one third (AutoSpeed 'Giant Muffler Comparison', J. Edgar and G. Pring, exterior description; one unit cut open)",
+   "model_as": "packed straight-through when it has absorption; a partly perforated concentric resonator (C04 type, 2-4 % open) when it has none",
+   "confidence": "low"
+  },
+  "turbo_tri_flow": {
+   "internal_tube_d": {"seen_mm": [40, 42, 45], "basis": "Walker PF29 40 mm, Berklee BM480 42 mm, Walker 17730 45 mm internal tubes (AutoSpeed, exterior/description; inlet sizes not given)", "confidence": "low"},
+   "perforation": {"default_open_area": 0.045, "hole_d": {"mm": 2.4, "in": 0.094}, "basis": "lab copy of a production three-pass 4.5 % with 2.34 mm holes (Selamet 1999); Dickey 1998 4.8 % with 2.49 mm", "confidence": "medium"},
+   "body_examples_cm": "36 x 9 x 20, 40 x 10 x 19, 36 x 11 x 25 (AutoSpeed)",
+   "notes": "some use louvres at one end and solid tube at the other (Berklee BM482); some have absorption round the centre core (Walker 17730)"
+  },
+  "chambered_divider": {
+   "case_width_to_height": {"default": 2.4, "range": [2.0, 4.5]},
+   "case_to_inlet_area": {"default": 4.0, "range": [3.0, 8.0]},
+   "baffle_angles_deg": {"range": [45, 70]},
+   "basis": "US 4,574,914 and US 4,809,812 (maker's claims, pass 2)",
+   "confidence": "medium"
+  },
+  "shell": {
+   "single_vs_double": "one truck hybrid muffler, four shells, same insides: thin single shell worst (booming); full-length double shell with ceramic blanket best; only about 0.6 dB(A) apart in pass-by at 3rd and 4th gear (S. Biswas, SAE 2020-28-0478, abstract)",
+   "oval_vs_round": "analytical: an elliptic shell of eccentricity 0.6 can radiate up to 30 dB more sound power than a round shell of the same area (S. Banerjee, PhD thesis, UIUC 2015, abstract; model, not measurement)",
+   "wall_thickness": "doubling pipe wall thickness gives about 3-5 dB(A) more breakout attenuation (NASA GRC guide sec. 6.9, industrial piping)",
+   "factory_example": "Holden Commodore muffler: four chambers, fibreglass layer between two skins (AutoSpeed)",
+   "confidence": "low-medium"
+  }
+ }
+}
