@@ -981,7 +981,7 @@ edited.
 - **New records: 30** (24 for widely modified vehicles that had no record, 6 for pass-3 gaps), plus **10 `-p4` add-on
   records**. 33 of the 40 match presets on the page (77 preset lines); 7 are data for proposed new presets (VR6 2.8
   12v, EJ207, EJ205 WRX, Skyactiv-G 2.5, ND 1.5, Wrangler JL, Twin Cam 88).
-- **Proposed corrections: 26 flagged preset lines** (12 missing redlines, 12 missing bore/stroke, 2 idle) plus
+- **Proposed corrections: 26 flagged preset lines** (27 flags: 12 missing redlines, 13 missing bore/stroke, 2 idle) plus
   **compression ratios on 38 lines** where the preset has none or differs (the checker does not compare `cr`, listed
   below). Of the 26 flagged lines, 9 rest on medium-confidence (secondary) sources: the seven Lotus 2GR lines, the
   MR2 Turbo, and the FK2 Type R (same engine family, not its own sheet).
