@@ -1,0 +1,63 @@
+{
+ "id": "valve_model_and_legal",
+ "note": "Formulas for a valve/bypass element, position data, derived examples, and the legal provisions read, 2026-11-23. Not legal advice.",
+ "formulas": {
+  "parallel_paths": {
+   "path_admittance": "for a path with [p1; q1] = T [p2; q2], T = [[A, B], [C, D]], AD - BC = 1: [q1; q2] = (1/B) [[D, -1], [1, -A]] [p1; p2]",
+   "combine": "Y_total = Y_path1 + Y_path2; back to T: B = 1/Y21, A = -Y22/Y21, D = Y11/Y21, C = (A D - 1)/B",
+   "tool_status": "the Mufflers tab already does this for Borla's tube bundle (web/index.html about line 2790)",
+   "tag": "derived (standard four-pole algebra)"
+  },
+  "valve_as_series_element": {
+   "T": "[[1, Z_v], [0, 1]]",
+   "Z_v": "R_v + j omega M_v",
+   "R_v_quasi_steady": "R_v = rho U_jet / (Cd A_v) = rho Q / (Cd A_v)^2 (acoustic impedance p/Q); equivalently rho U_pipe K / A_pipe for loss coefficient K on the pipe velocity",
+   "R_source": "Su, Rupp, Garmory, Carrotte, JSV 352 (2015) 174-191: Rs(0) = rho U_mean / Cd^2 (specific), Cd 0.65-0.80 measured for L/D 0.5-10. https://core.ac.uk/download/288376044.pdf",
+   "M_v": "rho l_eff / A_v, l_eff = plate thickness + end corrections (Bellucci: 8D/(3 pi) total for a round hole); for a slit/annulus not found",
+   "tag": "verified formula + derived use"
+  },
+  "time_domain": "internal boundary of quasi-steady orifice type with area Cd A(theta), same as the tool's throttle-body step, inside one branch of the existing two-pipe/multi-pipe junction solver",
+  "closed_bypass_dead_leg": "with a sealed valve the bypass becomes a closed side branch of length L from the junction: TL peaks at f = (2n - 1) c / (4 L); also stated qualitatively in US 6,755,279",
+  "passive_flapper": "I theta'' + c theta' + k (theta + theta0) = M_p(dp, theta) - M_stop; M_p = dp A r_cp(theta) for an edge-pivot flap; opens when dp A r_cp > k theta0; parameters not published (see valve_hardware_and_maps.json example)",
+  "flow_noise_of_throttled_damper": {
+   "scaling": "below duct cut-on sound power ~ 40 log U, above ~ 60 log U (Nelson and Morfey via AIVC CR02); change with angle dLW = k log10(dp_theta / dp_open) with k shape-dependent (AICVF via AIVC CR02); vortex hump St = f d / U about 0.3 with d the wake thickness of a wide-open damper",
+   "source": "AIVC CR02 Flow-generated noise in ventilation systems. https://www.aivc.org/sites/default/files/members_area/medias/pdf/CR/CR02_Flow_generated_noise.pdf",
+   "whistle": "an orifice L/D 0.5 showed negative resistance (sound gain) at omega D / U about 2.8 (Su et al. 2015)",
+   "tag": "verified (HVAC data, not exhaust-specific)"
+  }
+ },
+ "position_map_round_damper": {
+  "source": "ASHRAE Fitting 6-1 (Idelchik Diagram 9-16, Zolotov 1967) as recorded in validation/gaspath/flow_losses_followup.json",
+  "theta_from_open_deg": [0, 10, 20, 30, 40, 50, 60],
+  "C0": [0.19, 0.67, 1.8, 4.4, 11, 32, 113],
+  "A_eff_over_A_low_1_over_sqrt_1_plus_C0": [0.917, 0.774, 0.598, 0.430, 0.289, 0.174, 0.094],
+  "near_shut_85deg_C0_by_disc_D_over_D0": {"0.9": 50, "0.8": 10, "0.7": 4.1},
+  "tag": "verified values, derived area ratios"
+ },
+ "derived_examples": {
+  "leak_series_TL": {
+   "case": "2.5 in [63.5 mm] pipe, closed valve leaking 10 % of bore, c = 500 m/s, Cd 0.65, l_eff 5 mm [0.20 in] assumed",
+   "formula": "TL = 20 log10 |1 + z/2|, z = (U_L/(c Cd^2)) (A/A_L) + j k l_eff (A/A_L)",
+   "results_dB": {"U_leak_0": "0.0 at 50-200 Hz, 0.4 at 1 kHz", "U_leak_20_m_s": "3.4 at 50-500 Hz, 3.6 at 1 kHz", "U_leak_50_m_s": "6.8 at 50-1,000 Hz"},
+   "reading": "the leak is almost all resistance from its own jet: a few dB, flat with frequency, and nearly nothing with no flow through it. It is not frequency-selective, so it keeps working at drone frequencies where chambers are weak; a bypass leak with little flow lets low-frequency sound round the muffler.",
+   "cross_check": "tool text quotes Bonnen et al. 2016: a valve the gas passes through cuts sound 5-10 dB across the band",
+   "tag": "derived"
+  },
+  "flow_split_bypass_leak": {"case": "10 % leak of a 2.5 in bore (CdA 206 mm2) in parallel with a muffler path of CdA 1,353 mm2 (NSX closed system)", "leak_share": "13 % of the flow (same dp, quadratic losses: share = CdA_leak / sum CdA)", "tag": "derived"},
+  "dead_leg_quarter_wave": {"L_m": [0.1, 0.3, 0.6], "L_in": [3.9, 11.8, 23.6], "f1_Hz_c500": [1250, 417, 208], "f1_Hz_c400": [1000, 333, 167], "to_reach_64Hz_drone_c500": "1.95 m [77 in]", "tag": "derived"},
+  "exhaust_volume_flow": {"V8_6.2L_WOT_6000rpm_VE0.9_600C_per_bank_m3_s": 0.42, "V8_6.2L_cruise_1900rpm_load0.3_500C_per_bank": 0.039, "I4_2.0L_cruise_2500rpm_load0.4_500C": 0.044, "formula": "Q = Vd rpm/120 * VE * T/293", "tag": "derived"}
+ },
+ "legal": [
+  {"rule": "California VC 27150(a)", "text": "muffler in constant operation; no muffler or exhaust system may be equipped with a cutout, bypass, or similar device; (b) same for off-highway passenger vehicles; (c) sanctioned racing exemption for (b)", "source": "https://california.public.law/codes/vehicle_code_section_27150", "tag": "verified (unofficial mirror of the code; official leginfo page not fetched)"},
+  {"rule": "California VC 27151", "text": "no modification that amplifies noise beyond 27150 or Article 2.5; (b) vehicles under 6,000 lb GVWR except motorcycles comply at 95 dBA or less under the current SAE test", "source": "https://california.public.law/codes/vehicle_code_section_27151", "tag": "verified (mirror)"},
+  {"rule": "UN R51.03 Annex 3 para 3.1.2.1.4", "text": "vehicles with modes (sporty, winter, adaptive) giving valid accelerations are tested in the mode whose acceleration is closest to awot ref", "source": "https://www.mlit.go.jp/jidosha/un/UN_R051.pdf", "tag": "verified"},
+  {"rule": "UN R51.03 Annex 7 para 2.1 (ASEP)", "text": "if a vehicle has several modes affecting sound, all modes must meet the ASEP requirements; modes used in the manufacturer's tests recorded", "source": "MLIT R51 copy", "tag": "verified"},
+  {"rule": "UN R51.03 para 6.2.3 / 6.2.3.1", "text": "on-road sound must not deviate significantly from the type-approval result; no device or procedure solely to pass that is not operational in typical on-road use", "source": "MLIT R51 copy", "tag": "verified"},
+  {"rule": "UN R41 para 6.5.2", "text": "a silencing system with several manually adjustable modes must meet all requirements in every mode; the reported level is from the loudest mode", "source": "https://www.mlit.go.jp/jidosha/un/UN_R041.pdf", "tag": "verified"},
+  {"rule": "UN R41 Annex 3 paras 2.4.3 and 2.5.5", "text": "stationary test of a multi-mode manually adjustable exhaust in all modes; the reported stationary value is the mode with the highest average level", "source": "MLIT R41 copy", "tag": "verified"},
+  {"rule": "UN R41 para 6.3.2", "text": "any user-selectable software program or mode affecting sound must meet Annex 7 (ASEP); testing on the worst case", "source": "MLIT R41 copy", "tag": "verified"},
+  {"rule": "UN R41 para 6.5.1", "text": "baffles, exit cones and other silencer parts must not be easily removable", "source": "MLIT R41 copy", "tag": "verified"},
+  {"rule": "40 CFR 205.166 and 205.173-2 (US motorcycles)", "text": "street motorcycles 80 dB(A) from model year 1986 under Appendix I; tampering statement lists removing or puncturing muffler, baffles, header pipes or any component conducting exhaust; valves not mentioned", "source": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-G/part-205/subpart-E", "tag": "verified"},
+  {"rule": "track days (UK)", "text": "static 0.5 m [19.7 in], 45 deg, 3/4 of max RPM; twin outlets from the midpoint; nothing on valve modes", "source": "trackdays.co.uk help; evo track-day noise article", "tag": "verified (no valve rule found)"}
+ ]
+}
