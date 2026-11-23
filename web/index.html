@@ -238,6 +238,7 @@ label.bov .inp{box-shadow:0 0 0 2px var(--accent-line);border-radius:var(--r-sm,
 .vbar .linkbtn{grid-column:1/-1;margin-top:-6px}
 .simple-only{}
 body.simple .adv{display:none!important}
+body.simple label.evof.evotyp{display:none}
 body:not(.simple) .simple-only{display:none!important}
 /* advanced inputs of the boosted groups (2026-11-14 usability audit): a disclosure, collapsed in Simple mode until opened,
    always open in Expert mode; a "changed" marker on its header when any input in it is not at its default */
@@ -906,7 +907,10 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
           <span class="inp"><select id="f-n"><option value="1">1, a single</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option></select></span></label>
         <label class="f"><span class="lab">Tuning RPM</span>
           <span class="inp"><input id="f-rpm" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base="6500"><em>rpm</em></span></label>
-        <label class="f"><span class="lab">Exhaust valve opens</span>
+        <label class="f"><span class="lab">Cam</span>
+          <span class="inp"><select id="f-evocls"><option value="typ" selected>Not sure: a typical street cam</option><option value="card">I have the cam card</option></select></span>
+          <span class="hint">A typical street cam opens the exhaust valve about 60° before bottom center, the figure the Quick tab uses. With the cam card, type its figure.</span></label>
+        <label class="f evof"><span class="lab">Exhaust valve opens</span>
           <span class="inp"><input id="f-evo" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base="60"><em>° BBDC</em></span></label>
         <label class="f adv"><span class="lab">Exhaust gas temp</span>
           <span class="inp"><input id="f-egt" type="number" step="any" inputmode="decimal" data-kind="temp" data-base="704.444"><em data-u="temp">°F</em></span></label>
@@ -1943,7 +1947,10 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
         <div class="actions" style="grid-column:1/-1;margin-top:0"><button type="button" class="btn" id="h-edit">Change this firing order</button></div>
         <label class="f"><span class="lab">Tuning RPM</span>
           <span class="inp"><input id="h-rpm" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base="6500"><em>rpm</em></span></label>
-        <label class="f"><span class="lab">Exhaust valve opens</span>
+        <label class="f"><span class="lab">Cam</span>
+          <span class="inp"><select id="h-evocls"><option value="typ" selected>Not sure: a typical street cam</option><option value="card">I have the cam card</option></select></span>
+          <span class="hint">A typical street cam opens the exhaust valve about 60° before bottom center, the figure the Quick tab uses. With the cam card, type its figure.</span></label>
+        <label class="f evof"><span class="lab">Exhaust valve opens</span>
           <span class="inp"><input id="h-evo" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base="60"><em>° BBDC</em></span></label>
         <details class="camcard u-span"><summary>Exhaust opening from a cam card</summary>
           <div class="grid2 u-mt8">
@@ -7335,6 +7342,7 @@ function pulseOrders(pp){
   return {avg,all,top,main,gaps,even:Math.max(...gaps)-Math.min(...gaps)<1e-6};
 }
 const strength=s=>s>=0.75?'strong':(s>=0.45?'moderate':'weak');
+const ordN=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');   // 1st, 2nd, 3rd, 4th (usability round 1)
 const ordTxt=o=>(Math.abs(o-Math.round(o))<1e-9?String(Math.round(o)):o.toFixed(1))+'×';
 // RPM where each order line meets each frequency in the list
 function crossings(freqs,orders,lo,hi){
@@ -12498,8 +12506,8 @@ function renderSound(){
   const hz=hzs;
   const stTxt={ok:'Clear',warn:'Minor',bad:'Likely'}[r.status];
   const stAlt=r.near.length?r.near.length+' crossing'+(r.near.length>1?'s':'')+' within ±10% of cruise':'No crossings near cruise';
-  key.innerHTML='<div class="figs">'+figT('Main tone at cruise',r.tone(p.cruise).toFixed(0),'Hz',ordTxt(main.o)+(rot?' shaft':' crank')+' at '+Math.round(p.cruise)+' RPM')+
-    figT('Lowest resonance',r.res[0].f.toFixed(0),'Hz',secs?(secs.split?'pipe split into two':secs.length+' pipe sections'):'quarter wave')+figT('Drone near cruise',stTxt,'',stAlt,'st-'+r.status)+'</div>'+indNoteSound();
+  key.innerHTML='<div class="figs">'+figT('Strongest tone at cruise',r.tone(p.cruise).toFixed(0),'Hz',ordTxt(main.o)+(rot?' shaft':' crank')+' at '+Math.round(p.cruise)+' RPM')+
+    figT('Pipe’s own lowest note',r.res[0].f.toFixed(0),'Hz',secs?(secs.split?'pipe split into two; its first resonance':secs.length+' pipe sections; its first resonance'):'its first resonance (a quarter wave)')+figT('Drone near cruise',stTxt,'',stAlt,'st-'+r.status)+'</div>'+indNoteSound();
   const smodes=sh.err?[]:sh.beam.map(q=>({f:q.f,label:'span '+q.n}));
   drawCampbell(svg,p,r,smodes);
   $('sound-legend').innerHTML=r.po.top.map((o,i)=>'<span><i class="sw" style="--c:var('+ORDCOL[i%ORDCOL.length]+')"></i>'+ordTxt(o.o)+(rot?' shaft':' crank')+'</span>').join('')+
@@ -12537,7 +12545,7 @@ function renderSound(){
   if(!r.near.length) drone='<div class="note ok"><b>No tone crosses a resonance within ±10% of '+Math.round(p.cruise)+' RPM.</b> Check the cruise speeds you actually use, and any other RPM where you hold the engine.</div>';
   else{
     drone='<ul class="list">'+r.advice.map(a=>{const x=a.x;
-      return '<li><b>The '+ordTxt(x.o)+' tone meets mode '+x.n+'</b> at '+Math.round(x.rpm)+' RPM and '+Math.round(x.f)+' Hz ('+strength(x.s)+'). '+fixTxt(a)+' to move the crossing about 25% away from cruise.</li>';}).join('')+
+      return '<li><b>The '+ordTxt(x.o)+' tone meets the pipe’s '+ordN(x.n)+' resonance</b> (mode '+x.n+') at '+Math.round(x.rpm)+' RPM and '+Math.round(x.f)+' Hz ('+strength(x.s)+'). '+fixTxt(a)+' to move the crossing about 25% away from cruise.</li>';}).join('')+
       '</ul><p class="cap">Changing length moves every mode, so rerun the numbers after each change. A resonator or a different muffler volume is the other way to break up a tone.</p>';
     drone=(r.status==='bad'?'<div class="note bad"><b>Likely drone.</b> A strong or moderate tone meets a pipe resonance near cruise.</div>':'<div class="note warn"><b>Minor risk.</b> Only weak tones cross a resonance near cruise.</div>')+drone;
   }
@@ -12545,7 +12553,7 @@ function renderSound(){
   let idleTxt;
   if(r.nearIdle.length){
     const helm=r.box&&r.nearIdle.some(x=>x.n===1);
-    idleTxt='<div class="note warn"><b>Boom at idle.</b> '+r.nearIdle.map(x=>'The '+ordTxt(x.o)+' tone meets mode '+x.n+' at '+Math.round(x.rpm)+' RPM ('+Math.round(x.f)+' Hz)').join('; ')+', within 10% of your '+Math.round(p.idle)+' RPM idle.</div>'+
+    idleTxt='<div class="note warn"><b>Boom at idle.</b> '+r.nearIdle.map(x=>'The '+ordTxt(x.o)+' tone meets the pipe’s '+ordN(x.n)+' resonance (mode '+x.n+') at '+Math.round(x.rpm)+' RPM ('+Math.round(x.f)+' Hz)').join('; ')+', within 10% of your '+Math.round(p.idle)+' RPM idle.</div>'+
       '<ul class="list">'+r.idleAdvice.map(a=>'<li>'+fixTxt(a)+' to move mode '+a.x.n+' about 25% away from idle.</li>').join('')+'</ul>'+
       (helm?'<p class="cap">With a muffler in the line, mode 1 is usually the gas in the tailpipe bouncing on the gas in the muffler and the pipe ahead of it, like a Helmholtz resonator. Faurecia’s exhaust engineers call this tailpipe-to-muffler resonance a common problem with rear mufflers, because it tends to land on the firing frequency at idle or low speed (<a href="https://doi.org/10.1007/978-3-319-24055-8_6" target="_blank" rel="noopener">Bönnen et al. 2016</a>). A shorter tailpipe or a bigger muffler moves it up; a longer tailpipe moves it down.</p>':'');
   } else idleTxt='<p class="cap">At idle: no strong or moderate tone meets a resonance within ±10% of '+Math.round(p.idle)+' RPM.</p>';
@@ -12607,7 +12615,7 @@ function renderSound(){
     const lo=p.idle*0.9, hi=p.red*1.05, two=!!sh.beamSide;
     const modes=[...sh.beam.map(q=>({f:q.f,name:'Span mode '+q.n+(two?', up and down':''),kind:'span'})),...(two?sh.beamSide.map(q=>({f:q.f,name:'Span mode '+q.n+', side to side',kind:'span'})):[]),
       ...sh.oval.map(q=>({f:q.f,name:q.fe?'Shell mode '+q.n+' (ring model of this section)':q.n+'-lobe shell (ovaling)',kind:'shell'})),
-      {f:sh.ring,name:'Shell breathing (ring)',kind:'ring'},...sh.panel.map(q=>({f:q.f,name:'Flat panel '+q.i+','+q.j,kind:'panel'}))];
+      {f:sh.ring,name:'Shell breathing (ring)',kind:'ring'},...sh.panel.map(q=>({f:q.f,name:'A flat side of the pipe (panel mode '+q.i+','+q.j+')',kind:'panel'}))];
     const list=m=>{const c=crossings([m],r.po.top,lo,hi); return c.length?c.map(x=>ordTxt(x.o)+' at '+Math.round(x.rpm)).join(' · '):(m.f>20000?'above hearing':'none in range');};
     const near=[];
     crossings(modes,r.po.top,lo,hi).forEach(x=>{
@@ -12719,11 +12727,11 @@ function renderSound(){
     'The supercharger whine sits around <b>'+hz(iq.rows[1].f)+'</b> at cruise and '+hz(iq.rows[2].f)+' at redline. It comes from the intake side, so the exhaust tones stay the same.');
   const a0=r.advice[0];
   det.innerHTML=explainBox([
-    'At '+Math.round(p.cruise)+' RPM cruise, the main tone in this pipe is about <b>'+Math.round(r.tone(p.cruise))+' Hz</b>'+(r.po.even?'.':', and the uneven pulse spacing adds lower in-between tones, the lumpy sound.'),
+    'At '+Math.round(p.cruise)+' RPM cruise, the strongest tone in this pipe is about <b>'+Math.round(r.tone(p.cruise))+' Hz</b>'+(r.po.even?'.':', and the uneven pulse spacing adds lower in-between tones, the lumpy sound.'),
     r.status==='ok'?'<b>No drone expected</b> from the pipe length at cruise.':
       '<b>Drone is '+(r.status==='bad'?'likely':'possible')+'</b>: the '+ordTxt(x0.o)+' tone lines up with the pipe’s own resonance at '+Math.round(x0.rpm)+' RPM ('+Math.round(x0.f)+' Hz). '+
       (a0.tail?(a0.shorter||a0.longer?'A last section of about '+[a0.shorter?clen(a0.shorter):'',a0.longer?clen(a0.longer):''].filter(Boolean).join(' or ')+' moves it away':'Changing an earlier section moves it'):'A pipe about '+clen(a0.shorter)+' or '+clen(a0.longer)+' long moves it away')+', or a resonator tuned near '+Math.round(x0.f)+' Hz cancels it. The Mufflers tab designs it and shows where to put it.',
-    r.nearIdle.length?'<b>Expect a boom at idle</b>: the '+ordTxt(r.nearIdle[0].o)+' tone sits on mode '+r.nearIdle[0].n+' near '+Math.round(r.nearIdle[0].rpm)+' RPM. The drone check below shows the tailpipe change that moves it.':'',
+    r.nearIdle.length?'<b>Expect a boom at idle</b>: the '+ordTxt(r.nearIdle[0].o)+' tone sits on the pipe’s '+ordN(r.nearIdle[0].n)+' resonance near '+Math.round(r.nearIdle[0].rpm)+' RPM. The drone check below shows the tailpipe change that moves it.':'',
     shNote,indNote])+html;
   S.sound.summary=['EXHAUST SOUND CHECK',(e.custom?'Custom ':e.name.split(' · ')[0]+', ')+e.order.length+' '+unit+(e.order.length>1?'s':'')+', pipe fed by '+sp.which+', '+(turbo?'turbine outlet':'valve')+' to tip '+plain(r.len,'l')+(secs?' in '+allSecs(secs).length+' sections'+(secs.split?', split into two tips':''):' at '+tempStr(p.egt)),
     'Tones in this pipe: '+r.po.top.map(o=>ordTxt(o.o)+' ('+strength(o.s)+')').join(', '),
@@ -23622,7 +23630,7 @@ function renderQuick(){
   /* before you build */
   const B=[];
   if(p.use==='street'&&r.car) B.push('Street cars in California need working catalytic converters and must pass the 95 dBA stationary sound test; the Cats tab shows what converters cost in back pressure and sound.');
-  if(h) B.push('The header lengths assume a cam that opens the exhaust valve at '+r.evo+'° before bottom center. If yours differs, enter it on the 4-Stroke or Headers tab.');
+  if(h) B.push('The header lengths assume a typical street cam, one that opens the exhaust valve at '+r.evo+'° before bottom center. If you have the cam card, pick “I have the cam card” under Cam on the Headers or 4-Stroke tab and type its figure.');
   if(!r.tqGiven&&r.cyc==='4') B.push('Peak torque RPM is taken as 70% of peak power RPM to size the tubes. Enter the real figure in Expert mode.');
   if(r.bike&&r.cyc==='4'&&r.n<=2) B.push('A resonance chamber close to the head, like the ones on KTM and Kawasaki motocross headers, can make it 1 to 2 dB quieter and smooth the low end. The 4-Stroke tab sizes one.');
   B.push('Measure the space before you cut: the Headers tab checks runner and collector fit, and the Fusion add-in measures routes in your model.');
@@ -23738,7 +23746,7 @@ function buildSync(mode,keep){
     BL.nb[id]=v;
   }
   if(typeof INPUT_GEN==='number') INPUT_GEN++;   // results other tabs keep (Headers, Crossover, Intake) are worked again
-  blMarks();
+  blMarks(); if(typeof evoCls==='function'){ evoCls('f'); evoCls('h'); }
   return {done,indFrom};
 }
 // the marks: on each field that is the builder's own, and a line at the top of each tab's inputs
@@ -23784,6 +23792,17 @@ document.addEventListener('input',blEvt); document.addEventListener('change',blE
   BL.busy=true; try{ av(v); } finally{ BL.busy=false; } keep.forEach(id=>blWrite($(id),kv[id])); if(buildSync('keep',keep)) renderActive(); }; }
 // a project loaded: every saved value stays; the marks show where it differs from its Quick build
 { const pa=projApply; projApply=function(d){ BL.busy=true; try{ pa(d); } finally{ BL.busy=false; } BL.touched.clear(); buildSync('load'); }; }
+// (usability round 1) the cam pick-list on the 4-Stroke and Headers tabs: "Not sure" puts in the typical street cam's
+// 60° (QUICK_EVO, the figure Quick's header lengths assume) and, in Simple mode, hides the number; "I have the cam card"
+// shows it. A figure other than 60° (typed, a cam from the library, a loaded project) reads as the cam card's.
+function evoCls(p){ const sel=$(p+'-evocls'), el=$(p+'-evo'); if(!sel||!el) return;
+  const typ=Number.isFinite(el._b)&&Math.abs(el._b-QUICK_EVO)<0.05;
+  if(!typ&&sel.value==='typ') sel.value='card';
+  const lab=el.closest('label'); if(lab) lab.classList.toggle('evotyp',sel.value==='typ'); }
+['f','h'].forEach(p=>{ const sel=$(p+'-evocls'); if(!sel) return;
+  sel.addEventListener('change',()=>{ if(sel.value==='typ'){ const el=$(p+'-evo'); setBase(p+'-evo',QUICK_EVO); readInput(el); el.dispatchEvent(new Event('input',{bubbles:true})); } evoCls(p); });
+  $(p+'-evo').addEventListener('input',()=>evoCls(p)); });
+document.addEventListener('change',()=>{ evoCls('f'); evoCls('h'); }); document.addEventListener('input',()=>{ evoCls('f'); evoCls('h'); });
 function quickApply(){ const res=buildSync('force'); return res?'Filled in on '+res.done.join(', ')+res.indFrom+'.':''; }
 window.__blink={state:BL,sync:buildSync,own:()=>[...blOwn()],targets:()=>QLAST?quickTargets(QLAST).T:[]};   // for the tests
 // editing the engine by hand drops the preset's extra figures, so the estimates take over
@@ -31822,7 +31841,7 @@ let raf=0;
 // would then draw the page again, replacing every control under the pointer, for as long as the two kept disagreeing
 let rafW=-1;
 if(window.ResizeObserver){ new ResizeObserver(es=>{ const w=Math.round(es[es.length-1].contentRect.width); if(w===rafW) return; rafW=w; cancelAnimationFrame(raf);raf=requestAnimationFrame(renderActive);}).observe(document.querySelector('.wrap')); }
-buildSync();   // the Quick build into every tab (usability round 1): fields a loaded project set stay as saved
+evoCls('f'); evoCls('h'); buildSync();   // the Quick build into every tab (usability round 1): fields a loaded project set stay as saved
 showTab();
 })();
 </script>
