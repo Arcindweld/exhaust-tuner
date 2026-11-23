@@ -1,0 +1,29 @@
+{
+  "_about": "Engine-radiated noise level laws and level effects found for docs/RESEARCH_ENGINE_NOISE_2026-11-23.md. Numbers + citation only. tag: verified = read in the opened source; secondary = read in an opened source that cites an older original not opened; derived = arithmetic shown; owner = measured in this repo's own recordings.",
+  "laws": [
+    {"id": "isvr_petrol", "formula": "SPL = 50*log10(N) + 60*log10(B) - 203", "units": {"SPL": "dB (A-weighting implied, not stated)", "N": "rpm", "B": "bore, mm"},
+     "engine": "petrol (spark ignition)", "conditions": "not stated in the opened source (distance, load and averaging not given); ISVR laws of this family are usually quoted at 1 m, full load (unverified)",
+     "slope_dB_per_doubling_speed": 15.1, "tag": "secondary", "source": "S. Narayan, PhD thesis, Univ. Roma Tre, 2016, eq. 1.13, citing Grover and Lalor, J. Sound Vib. 28(3) 1973 (not opened)", "url": "https://arcadia.sba.uniroma3.it/bitstream/2307/5932/1/Tesi.pdf"},
+    {"id": "isvr_di_na_diesel", "formula": "SPL = 30*log10(N) + 50*log10(B) - 106", "note": "printed with +106 in the thesis; +106 gives about 305 dB at 2000 rpm, 100 mm bore, so the sign must be minus (derived: 99.0 + 100.0 - 106 = 93 dB)", "units": {"N": "rpm", "B": "mm"}, "slope_dB_per_doubling_speed": 9.0, "tag": "secondary (sign corrected, derived)", "source": "Narayan 2016 eq. 1.10"},
+    {"id": "isvr_turbo_diesel", "formula": "SPL = 40*log10(N) + 50*log10(B) - 135", "slope_dB_per_doubling_speed": 12.0, "tag": "secondary", "source": "Narayan 2016 eq. 1.11"},
+    {"id": "isvr_idi_diesel", "formula": "SPL = 43*log10(N) + 60*log10(B) - 176", "slope_dB_per_doubling_speed": 12.9, "tag": "secondary", "source": "Narayan 2016 eq. 1.12"},
+    {"id": "priede_intensity", "formula": "I proportional to N^n * B^5, n = 2.5 to 4.5 depending on combustion system", "slope_dB_per_doubling_speed": [7.5, 13.5], "engine": "diesel (context of the report)", "tag": "secondary", "source": "BNL-67163 (OSTI 752962), Survey of noise suppression systems for engine generator sets, 1999, citing T. Priede in Beranek and Ver (eds.) 1971", "url": "https://www.osti.gov/servlets/purl/752962"}
+  ],
+  "worked_values_isvr_petrol_dB": {"_tag": "derived from isvr_petrol; conditions as above", "B_103.25mm": {"750": 61.6, "1500": 76.6, "3000": 91.7, "6000": 106.7}, "B_86mm": {"750": 56.8, "1500": 71.9, "3000": 86.9, "6000": 102.0}},
+  "owner_no_load_slopes": {"_tag": "owner (docs/SOUND_REALISM_ROUND4_2026-11-22.md A.5): exponent of rpm on the between-order residual power, stationary free revs, mic about 0.9 m behind the tip",
+    "rs660_twin": {"90-500Hz": -0.8, "0.5-2kHz": -0.1, "2-8kHz": 1.1, "above_8kHz": 1.1, "rpm_range": [1468, 5363]},
+    "outback_flat4": {"90-500Hz": -0.3, "0.5-2kHz": 0.9, "2-8kHz": 1.5, "above_8kHz": 1.7, "rpm_range": [737, 2956]},
+    "dB_per_doubling_2_8kHz_derived": {"rs660": 3.3, "outback": 4.5}},
+  "load_effects": [
+    {"what": "intake noise, idle to full load", "dB": [10, 15], "tag": "secondary", "source": "Analyzing the sources of noise in internal combustion engines, J. Technical Education Science (HCMUTE), citing Smith 2002", "url": "https://jte.edu.vn/index.php/jte/article/download/1608/1362/11226"},
+    {"what": "exhaust noise, no load to full load", "dB": [0, 15], "tag": "secondary", "source": "same, citing Smith 2002"},
+    {"what": "overall engine noise range at 1 m from the surface", "dBA": [80, 110], "tag": "secondary", "source": "same, citing Giakoumis et al. 2011"},
+    {"what": "diesel: doubling injection rate raises combustion noise", "dB": 6, "tag": "secondary", "source": "A. Singh, S. Bharadwaj, S. Narayan, Analysis of various NVH sources of a combustion engine, Tehnicki glasnik 10(1-2) 2016 29-37", "url": "https://hrcak.srce.hr/file/238919"},
+    {"what": "turbocharging lowers combustion noise", "dB": [-3, -2], "tag": "secondary", "source": "Singh et al. 2016"},
+    {"what": "treated covers (sump, valve cover) lower total engine noise", "dB": -3, "tag": "secondary", "source": "Singh et al. 2016"},
+    {"what": "structure response falls over 500 Hz - 5 kHz", "dBA": -10, "tag": "secondary", "source": "S. Narayan, R. Singh, A review of structural attenuation in combustion engines, Hidraulica 3/2021 94-99", "url": "https://hidraulica.fluidas.ro/2021/nr3/94-99.pdf"},
+    {"what": "DI high-speed diesel structure response falls over the range to 5 kHz", "dB": -12, "tag": "secondary", "source": "Narayan and Singh 2021"}
+  ],
+  "si_combustion_noise_level_metric": {"what": "cylinder-pressure combustion noise level (CNL: pressure PSD to re 20 uPa, A-weighted, AVL generic-engine structure attenuation), 500-cycle mean", "engine": "single-cylinder DI SI, 86 x 95.1 mm, 1400 rpm, knock-limited", "dBA": {"gasoline_HCA_stoich": 72.4, "methanol_lean": 71.2, "methanol_stoich": 70.9, "gasoline_worst_cycle": 82.3}, "spread_dBA": [64, 84], "note": "a metric, not a sound level at a stated distance", "tag": "verified", "source": "E. Singh et al. (Sandia), Deflagration-based knock of methanol SI combustion and its implications for combustion noise, SAE 2024-01-2819 (SAND2024-01736C)", "url": "https://www.osti.gov/servlets/purl/2517930"},
+  "cylinder_pressure_spectrum_split": {"below_300Hz": "set by peak cylinder pressure", "300_2000Hz": "set by dp/dtheta", "above_2000Hz": "set by d2p/dtheta2", "combustion_dominant_band_Hz": [800, 4000], "tag": "secondary", "source": "Narayan 2016 sections 4.5 and 4.11 (citing Anderton, Priede; Austen and Priede SAE 1965)"}
+}
