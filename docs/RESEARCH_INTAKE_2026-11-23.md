@@ -570,13 +570,13 @@ Mossman and Randall, NACA RM A7I30 (January 1948):
 - **Not found with numbers:**
   - Bellmouth spacing from walls and neighbours.
   - Measured ITB vs single-throttle idle, response or sound.
-  - Throttle-body size vs dyno.
+  - ~~Throttle-body size vs dyno.~~ (two measured anchors in pass 3, P3.3)
   - Intake orifice noise spectra in dB from an open source (Selamet's levels are in figures).
   - Measured FDM tube burst by orientation.
   - Creep data for any printed nylon at under-hood temperature.
-  - A contraction-angle loss limit.
+  - ~~A contraction-angle loss limit.~~ (closed pass 3: Crane and Rennels forms, see Follow-up pass 3, P3.1)
   - NACA duct wall ordinates (figure only).
-  - The Shami diffuser angle convention (included or half).
+  - The Shami diffuser angle convention (included or half): still not stated; pass 3 showed it cannot be recovered from his numbers.
 - **Weak sources, used only as noted:** Holley and HP Academy blogs, the FSAE conference paper by Raj et al. 2016
   (inconsistent areas; not used for numbers), and vendor ISO 5011 reports.
 
@@ -644,3 +644,118 @@ Mossman and Randall, NACA RM A7I30 (January 1948):
 60. ANSYS, CFX theory guide 4.2.3 Automatic Near-Wall Treatment for Omega-Based Models — https://ansyshelp.ansys.com/public/views/secured/corp/v252/en/cfx_mod/i1346068.html
 61. G. Herrmann, Instability Analysis of Cylindrical Shells Under Hydrostatic Pressure (NASA NTRS; nothing used) — https://ntrs.nasa.gov/api/citations/19630000951/downloads/19630000951.pdf
 62. PubMed record, roundness and cylindricity deviations of AM parts, IJAMT 121, 2022 (abstract; nothing used) — https://pubmed.ncbi.nlm.nih.gov/35919564/
+
+---
+
+## Follow-up 2026-11-23 pass 3
+
+Gaps from section 11 worked on: Engelman's constants and runner speed, bellmouth spacing, throttle-body sizing, ITB
+against single throttle, printed-tube burst, printed-nylon creep, a contraction loss limit, and the Formula SAE
+diffuser angle convention. Tags as in the exhaust brief (verified / maker's claim / derived / unverified).
+Data: `validation/exhaust-design/exhaust_design_followup_p3.json` (intake block).
+
+### Summary for the fabricator (pass 3), ranked
+
+1. **Contractions: replace "7° per side is the limit" with a loss figure** — *rule change; benefit medium; effort
+   S*. Crane TP-410's conical contraction loss is K = 0.8 sin(θ/2)(1 − β²) below 45° included (θ is the included
+   angle in the code that encodes it): 0.097 (1 − β²) at 14° included (7° per side), 0.21 at 30°, 0.31 at 45°, 0.5 for
+   a sharp step (derived from the formula). Rennels: a lip radius above 0.14 × the small diameter stops separation.
+   So a contraction up to 45° included loses at most about 60 % of a sharp step and is never the governing loss; the
+   tool's 7°-per-side wording is right for diffusers (pass 1 item 2) and over-strict for contractions. Show the K.
+2. **Runner-speed band: cite the measured history instead of Engelman alone** — *new data; effort S*. Engelman's
+   paper is still not open. An engine-history note collects inlet mean gas speeds at peak power: about 55 m/s (180
+   ft/s) for supercharged or tortuous inlets, about 75 m/s (246 ft/s) for tuned naturally aspirated ones; Mundy
+   1957 202 ft/s (61.6 m/s) at 4,000 ft/min piston speed, 253 ft/s (77 m/s) at 5,000; Taylor's Mach 0.58 for a
+   methanol racer; Ricardo 250 ft/s (76 m/s) (Grand Prix Engines Note 34, unnamed author). The tool's 180–210 ft/s
+   sits at the low (tortuous) end; a tuned NA runner may peak nearer 240–250 ft/s. Keep the band but widen the note.
+3. **Throttle body size: two measured anchors** — *new data; effort S*. 5.3 L LS, 87 → 92 mm (+12 % area): +7.3 hp
+   (+1.7 %) and +4.4 lb-ft, only above about 4,000–4,500 rpm (LSX Mag / Holdener). 427 cu in LS7, single 90 mm
+   against eight 50 mm ITBs (2.47 × the area) on a new downdraft manifold: 641 → 673 hp (+5.0 %), 571 → 605 lb-ft
+   (+6.0 %), torque peak 200 rpm earlier; runners changed too (Holdener, Speedmaster). The tool should show "a bigger
+   throttle is worth 1–2 % when it is not the restriction" rather than a pass/fail.
+4. **FSAE diffuser angle convention: still not stated anywhere** — *documentation; effort S*. Shami (Duke 2014)
+   gives 12.3°, 9.2° and 6.0° for 5.5, 7.5 and 9.5 in (140, 191, 241 mm) diffusers without saying half or
+   included. The first two lengths imply the same exit under either reading (81 mm if half angles, 50 mm if
+   included; derived), the third fits neither, so the convention cannot be recovered. His GT-Power result: 9.2° and
+   6.0° within 0.12 % of each other, both +2.8–2.9 % over 12.3°. Two more FSAE sources (UNESP 2024, CFR 2015) also do
+   not state it. Measured bench (CFR 2015): 8° and 6.3° tapers, 138 and 134 cfm at 30 in H₂O. The tool should keep
+   saying which convention it uses and treat outside sources as ambiguous.
+5. Not closed (no source with numbers found): bellmouth spacing to walls and neighbours; ITB idle, response and sound
+   measurements; printed-tube burst by orientation; printed-nylon creep at under-hood temperature.
+
+### P3.1 Contraction losses (closes "a contraction-angle loss limit")
+
+* Crane TP-410 (2009), as encoded in the MIT-licensed `fluids` library: K₂ = 0.8 sin(θ/2)(1 − β²) for θ < 45°, else
+  0.5 √(sin(θ/2)) (1 − β²); θ from 2 atan((D₁ − D₂) ÷ 2L), so θ is the **included** angle; K₂ referred to the small
+  pipe. **verified (code)**
+* Rennels & Hudson (2012): sharp contraction K = 0.0696 (1 − β⁵) λ² + (λ − 1)², λ = 1 + 0.622 (1 − 0.215 β² − 0.785
+  β⁵); rounded entry adds rc/D₂ terms, and rc > 0.14 D₂ prevents wall separation. **verified (code)**
+* Derived values (Crane form, per unit (1 − β²)): 14° 0.097; 20° 0.139; 30° 0.207; 45° 0.31; 60° 0.354; 90° 0.420;
+  180° 0.500.
+* Proposed: on the Intake tab, label contractions with their K and the extra pressure loss at the computed runner
+  speed; keep the 7°-per-side (14° included) wording only for expansions.
+
+### P3.2 Runner speed history (Engelman still not opened)
+
+Grand Prix Engines "Note 34: Optimum gas velocity at inlet" (author not named; initials DST): Pomeroy (c. 1910) about
+200 ft/s (61 m/s); Ricardo (c. 1918) 250 ft/s (76 m/s) for most power per valve area; Ricardo's 1922 Vauxhall peak
+at 173 ft/s (52.7 m/s); Mantell (1930s) 180 ft/s (54.9 m/s) at the inlet, 300 ft/s (91.4 m/s) at the carburettor
+choke; Mundy (1957) 202 ft/s (61.6 m/s) at 4,000 ft/min (20.3 m/s) piston speed, 253 ft/s (77 m/s) at 5,000 ft/min
+(25.4 m/s); Taylor (1968) Mach 0.58, about 70 m/s (230 ft/s), methanol; statistics 1906–1998 about 55 m/s for
+supercharged or tortuous systems, about 75 m/s for tuned NA; turbo engines 1982–88 ran lower. The optimum falls
+with inlet drag and better atomisation. **verified (secondary compilation)**. The tool (web/index.html near line
+30907) reports the runner speed against "the 180 to 210 ft/s Engelman found best".
+
+### P3.3 Throttle bodies and ITBs (narrows two gaps)
+
+* LSX Magazine (N. Adams, words; R. Holdener, tests at Westech, Holley EFI, 2025): L33 5.3 L with cam and headers,
+  stock 87 mm 426.5 hp / 411.4 lb-ft, AccuFab 92 mm 433.8 / 415.8; gains only above about 4,000–4,500 rpm.
+  **verified**
+* Speedmaster (R. Holdener, Westech SuperFlow dyno, 2016): 427 cu in LS7-type, factory composite intake with a
+  90 mm throttle 641 hp at 6,700 / 571 lb-ft at 5,200; individual-runner downdraft with eight 50 mm throttles 673 hp
+  at 6,700 / 605 lb-ft at 5,000. Runner geometry changed with the throttles. No idle vacuum reported. **verified**
+* HP Academy, ITB pros and cons: no measurements; notes that a MAP signal averaged across ITB runners barely moves
+  while each cylinder's runner pressure drops sharply, so load sensing needs throttle angle (qualitative).
+* Earlier passes' Cavalcanti ITB case remains confounded.
+
+### P3.4 Diffuser angle convention (FSAE)
+
+* Shami 2014 (Duke MS): 12.315°, 9.17173°, 6.03477° for 5.5, 7.5, 9.5 in diffusers; "conical diffuser angle", no
+  convention; GT-Power peak 68.98, 70.91, 70.99 hp at 9,000 rpm; torque 56.75, 57.97, 57.91 N·m at 8,000 rpm.
+  Derived check: L × tan θ = 30.5, 30.8, 25.5 mm (half-angle reading) or L × tan(θ/2) = 15.1, 15.3, 12.7 mm
+  (included reading); first two consistent with either, third with neither.
+* Komatsu 2024 (UNESP TCC, CFD only): convergence 5–12° and divergence 3–10° labelled only "graus"; 6° convergence
+  best (2,950 Pa), divergence 3° lowest (2,788 Pa); orifice plate 33,336 Pa.
+* Shelagowski and Mahank 2015 (ASEE NCS): 20.0 mm (0.787 in) throat, 8° and 6.3° "taper"; CFD separation above 7°;
+  bench 138 and 134 cfm at 30 in H₂O, above their own isentropic choked estimate of 132 cfm (a measurement or
+  conversion problem the paper does not resolve). **verified**
+
+### P3.5 Still not found (pass 3)
+
+* Bellmouth spacing: the only opened source (AEDC-TR-95-5, 1995, plenum scale model) found vortices at bare bellmouths
+  and recommends extension cones of 45° half-angle or less; gap guidance is in a figure not reproduced. No engine
+  airbox spacing data.
+* ITB vs single throttle idle, response and sound in numbers.
+* Printed-tube burst by orientation (two candidates opened were tensile/bending and axial buckling only; a PMC paper
+  was behind a browser check, **not retrieved**).
+* Printed nylon creep at under-hood temperature: only room-temperature CF-PET (Gebrehiwot et al. 2024, CC BY: at 25
+  MPa and 3,000 s, strain 0.0056 / 0.0050 / 0.0037 at 0° / 45° / 90° infill; rupture from 30 MPa at 0°) and PAHT-CF at
+  45 °C (stage II rate only; Dimitrellou et al. 2024, CC BY). Neither is an under-hood figure.
+* Engelman's ASME 73-WA/DGP-2 (not found online).
+
+### P3 intake sources opened
+
+* C. Bell, `fluids.fittings` (Crane TP-410 2009; Rennels & Hudson 2012). https://fluids.readthedocs.io/_modules/fluids/fittings.html
+* Grand Prix Engines, "Note 34: Optimum gas velocity at inlet". https://www.grandprixengines.co.uk/Note_34.pdf
+* N. Adams / R. Holdener, "Size Matters: TBSS Throttle Body Dyno Test", LSX Magazine 2025. https://www.lsxmag.com/?p=20045
+* R. Holdener, "Speedmaster LS7 downdraft intake test", 2016. https://www.speedmaster79.com/blog/speedmaster-ls7-downdraft-intake-test
+* BM Racing, 90 mm vs 105 mm (no numbers). https://bmracing.com/blog/post/dyno_tested_factory_ls_90mm_drive-by-wire_throttle_body_vs_holley_efi_105mm/
+* HP Academy, "The pros and cons of individual throttle bodies". https://hpacademy.com/blog/the-pros-and-cons-of-individual-throttle-bodies
+* C. J. Shami, Duke MS thesis 2014 (re-read for the angle). https://dukespace.lib.duke.edu/server/api/core/bitstreams/8b4dd896-0774-4975-95c7-4db40287db95/content
+* J. A. Komatsu, UNESP TCC 2024. https://repositorio.unesp.br/bitstreams/c0dc59b4-8f14-4533-b17e-b5c8b2b6e3b9/download
+* L. M. Shelagowski, T. A. Mahank, ASEE NCS 2015. https://www.asee-ncs.org/proceedings/2015/Paper%20files/Student_Papers/2015_ASEE_NCS_Conference_submission_29.pdf
+* J. A. Reed, R. Hiers, AEDC-TR-95-5, 1995. https://apps.dtic.mil/sti/tr/pdf/ADA294993.pdf
+* E3S Web of Conferences 2024, velocity stack diameter on a Honda single (abstract). https://doaj.org/article/6476e93a53404eac807bd81a867960b5
+* S. Z. Gebrehiwot et al., *Composites Part C* 15:100530, 2024 (CC BY). https://acris.aalto.fi/ws/portalfiles/portal/164003634/1-s2.0-S2666682024000999-main.pdf
+* S. Dimitrellou et al., *J. Mater. Eng. Perform.* 33(7), 2024 (CC BY). https://link.springer.com/content/pdf/10.1007/s11665-024-09144-9.pdf
+* Also opened, no usable data: Ford patent US 4,501,235 (OSTI record and PDF); UVic 2020 report; EngrXiv buckling note; Polymer Testing 2023 PA12 abstract (DOAJ).

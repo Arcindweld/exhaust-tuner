@@ -1,0 +1,75 @@
+{
+  "about": "Numbers and citations from the 2026-11-23 pass 3 follow-ups to docs/RESEARCH_EXHAUST_DESIGN_2026-11-23.md and docs/RESEARCH_INTAKE_2026-11-23.md. Pressures psi gauge unless stated (1 psi = 6.895 kPa); lengths mm with inches; hp as published (flywheel unless 'rwhp'/'bhp at wheel').",
+  "turbo_runner_rules": [
+    {"rule": "runner internal area about equal to port area", "who": "MacInnes, Turbochargers, 1978", "via": "https://autospeed.com.au/cms/a_113033/article", "tag": "verified quotation; book not opened"},
+    {"rule": "stubs = port ID, short, equal length; log collector 2-2.5 x one port area; wall >= 3.0 mm", "who": "Allard, Turbocharging and Supercharging, 1982", "via": "https://autospeed.com.au/cms/a_113033/article", "tag": "verified quotation; book not opened"},
+    {"rule": "pulse runner area not significantly greater than valve geometric area at full lift; constant-pressure manifold volume 1.4-6 x swept volume", "who": "Humphries, Automotive Supercharging and Turbocharging Systems, 1992", "via": "https://autospeed.com.au/cms/a_113033/article", "tag": "verified quotation; book not opened"},
+    {"rule": "runner ID = port ID at head face; merge 12-15 deg (20-25 deg when tight)", "who": "Hotside", "url": "https://hotside.com.au/the-turbo-exhaust-manifold/", "tag": "maker's claim"},
+    {"rule": "runners 15-25 in (381-635 mm); 16 ga (1.65 mm) wall", "who": "Burns Stainless", "url": "https://burnsstainless.com/blogs/articles-1/everything-you-need-to-know-about-turbo-headers", "tag": "maker's claim"},
+    {"rule": "equal-length primaries, large bend radii, no abrupt area change, least volume to turbine", "who": "Garrett Turbo Tech 102", "url": "https://www.garrettmotion.com/wp-content/uploads/2019/10/GAM_Turbo-Systems-102_Advanced.pdf", "tag": "maker's guidance, no numbers"},
+    {"rule": "9.5-10.5 flywheel hp per lb/min air (turbo gasoline)", "who": "Garrett Turbo Tech 103", "url": "https://www.garrettmotion.com/wp-content/uploads/2018/06/Turbo-Tech-103.pdf", "tag": "maker's rule of thumb"},
+    {"rule": "target exhaust gas speed 70-95 m/s (230-312 ft/s)", "who": "Stainless Headers (unnamed calculator source)", "url": "https://www.stainlessheaders.com/p-35897-exhaust-gas-velocity.html", "tag": "maker's claim"}
+  ],
+  "kim_2023_simulated_sweep": {
+    "source": "H. Kim, M. S. Chiong, S. Rajoo, Int. J. Automotive Technology 24, 2023; https://osuva.uwasa.fi/server/api/core/bitstreams/f4ee1e3e-eb01-489c-ae58-22660917f6ee/content",
+    "engine": {"cc": 989, "cyl": 3, "bore_mm": 72, "stroke_mm": 81},
+    "model_accuracy": "pressures and temperatures <3 %, air/fuel flow 3-10 %",
+    "baseline": {"runner_D_mm": 31, "runner_L_mm": 76},
+    "diameter_ratios": [0.48, 0.74, 1.0, 1.67],
+    "diameter_result": "1.67 -> 0.74: pulse pressure x1.3, turbine power x1.9; 0.48: all fell; minimum between 0.48 and 0.74 (1500 rpm part load)",
+    "length_ratios": [0.33, 1.0, 2.7],
+    "length_result": "0.33 vs longer: peak turbine-inlet pressure x1.7, peak turbine power x3.6",
+    "volume_result": "zero vs 1 L at 1000 rpm full load: +10 N m (+15 %) torque; zero vs 3 L: pressure peak x1.6, turbine power peak x4; turbine efficiency down up to 6 %",
+    "tag": "verified (simulation)"
+  },
+  "measured_turbo_layout": [
+    {"engine": "5.3 L LM7, Precision 7675", "a": "Hooker cast", "b": "tubular race headers + Y-pipe", "a_hp": 729.8, "b_hp": 768.1, "a_lbft": 649.3, "b_lbft": 739.4, "matched_boost_6100rpm_gain_hp": 47, "backpressure_6100rpm_psi": {"a": 20.3, "b": 14.2}, "source": "https://www.enginelabs.com/engine-tech/turbo-manifold-dyno-test-cast-manifolds-vs-tubular-race-headers/", "tag": "verified"},
+    {"engine": "4.8 L LS, twin GT35 61 mm, 7 psi", "change": "+12 ft (3.66 m) pre-turbine pipe", "hp": [613, 609.1], "lbft": [560.4, 565], "full_boost_delay_rpm": 500, "source": "https://www.enginelabs.com/news/video-remote-mounted-turbos-tested-what-are-you-really-giving-up/", "tag": "verified"},
+    {"engine": "SR20, T28", "change": "OEM cast -> equal-length tubular", "gain_hp": 20, "gain_lbft": 15, "source": "https://dsportmag.com/?p=7507", "tag": "verified, peak only"}
+  ],
+  "derived_turbo_example": {
+    "case": "2.5 L five, 400 hp, AFR 12, 20 psi boost, p3 = 1.5 x boost gauge, 900 C, R 291",
+    "per_runner_kg_s": 0.0655, "rho_kg_m3": 0.90, "Q_m3_s": 0.0726,
+    "cycle_mean_speed_m_s": {"22.0": 191, "31.2": 95, "36.3": 70, "43.0": 50},
+    "rule_88200_ID_mm": {"1700rpm": 22.0, "6500rpm": 43.0},
+    "implied_88200_cycle_mean_ft_s_intake_density": 61.25,
+    "tag": "derived"
+  },
+  "bends_backpressure_lancer": {"source": "https://www.thedrive.com/news/exhaust-shape-matters-and-this-dyno-test-shows-why-with-visual-proof.md", "rows": [
+    {"system": "mandrel", "hp": 144.8, "psi": 1.42, "dB": 101.4},
+    {"system": "crinkle", "hp": "about 144.8", "psi": 1.71},
+    {"system": "miter/pie cut", "hp": 146.3},
+    {"system": "all-bend", "hp": 144.4, "psi": 2.83},
+    {"system": "straight after cat", "hp": 149, "dB": 110.77}], "tag": "verified (article)"},
+  "motorcycle": [
+    {"bike": "Yamaha XSR700 (270 deg twin)", "rows": [["stock", 70.3, 49.6], ["Akra baffle+cat", 69.4, 48.9], ["baffle out", 72.4, 49.7], ["baffle+cat out", 73.3, 50.8], ["baffle in, cat out", 71.5, 49.9]], "fields": ["config", "bhp", "lbft"], "source": "https://www.mslmagazine.co.uk/?p=1529", "tag": "verified"},
+    {"bike": "2010 Triumph Bonneville (360 deg twin)", "rows": [["OEM", 60.64, 46.84], ["stage1.5 TORS", 63.40, 51.91], ["stage1.5 2-1", 69.02, 54.38], ["stage1.5 long silencers", 65.36, 53.48], ["stage1.5 short silencers", 66.34, 52.76]], "fields": ["config", "bhp", "lbft"], "source": "https://www.triumphtwinpower.com/triumph-bonneville-thruxton-airbox-exhaust-tuning.php", "tag": "verified"},
+    {"bike": "H-D Road King (45 deg V-twin, modified)", "rows": [["stock duals", 68, 83], ["Rinehart 2-1", 75, 83]], "fields": ["config", "hp", "lbft"], "source": "https://hotbike.com/?p=953", "tag": "verified, weak"},
+    {"bike": "Aprilia Tuono V4", "rows": [["undented", 151.6, 79.2], ["dented collector", 151.5, 79.4]], "fields": ["config", "hp", "lbft"], "source": "https://www.motorcycle.com/features/does-a-dented-exhaust-pipe-restrict-power.html", "tag": "verified"}
+  ],
+  "materials": [
+    {"material": "aluminized type 1 (low-carbon)", "limit_F": 1250, "limit_C": 677, "reflective_below_C": 427, "alpha_um_m_C_20_100": 12.4, "source": "https://www.clevelandcliffs.com/_assets/_eb15314af477616a40b17eafbaeabe27/clevelandcliffs/db/1190/10427/file/CLF_ProductData_AluminizedType1_032025.pdf", "tag": "verified (mill)"},
+    {"material": "aluminized 409", "oxidation_limit_F": 1550, "oxidation_limit_C": 843, "source": "https://d1io3yog0oux5.cloudfront.net/_464c1f648dd1e0c96c45d68cdce1cf31/clevelandcliffs/db/1190/10526/file/CLF_ProductData_Aluminized409439_052021.pdf", "tag": "verified (mill)"},
+    {"material": "aluminized 439", "oxidation_limit_F": 1700, "oxidation_limit_C": 927, "source": "same as aluminized 409", "tag": "verified (mill)"}
+  ],
+  "bend_thinning": {
+    "formula": "t_out = t*CLR/(CLR+OD/2); t_in = t*CLR/(CLR-OD/2)", "formula_source": "https://www.tubeformsolutions.com/blog/tube-form-solutions-10/tube-bending-formulas-guide-and-the-section-modulus-calculator-together-at-last-392",
+    "formula_thinning_pct_by_D": {"1.0": 33.3, "1.5": 25.0, "2.0": 20.0, "2.25": 18.2, "2.5": 16.7, "3.0": 14.3},
+    "lanl_table_pct": {"2.25": 18, "2.5": 17, "3.0": 14}, "lanl_source": "https://engstandards.lanl.gov/esm/mechanical/VAR-10667.pdf",
+    "honda_measured": {"OD_mm": 34, "wall_mm": 2.3, "CLR_mm": 60, "hot_bend_C": 820, "thinning_pct_manual": 31.3, "thinning_pct_machine": 46.6, "formula_pct": 22.1, "source": "https://global.honda/en/technical-review/PDF/019-2/19-2_12e.pdf"},
+    "tag": "verified / derived"
+  },
+  "intake": {
+    "contraction_crane_K_per_1_minus_beta2_by_included_deg": {"14": 0.097, "20": 0.139, "30": 0.207, "45": 0.309, "60": 0.354, "90": 0.420, "180": 0.500},
+    "contraction_source": "Crane TP-410 2009 via https://fluids.readthedocs.io/_modules/fluids/fittings.html",
+    "rennels_no_separation_rc_over_D2": 0.14,
+    "inlet_mean_gas_speed_history_m_s": {"supercharged_or_tortuous": 55, "tuned_NA": 75, "Mundy_4000fpm": 61.6, "Mundy_5000fpm": 77, "Ricardo": 76, "Mantell": 54.9, "Taylor_Mach": 0.58, "source": "https://www.grandprixengines.co.uk/Note_34.pdf"},
+    "throttle": [
+      {"engine": "5.3 L L33", "tb_mm": [87, 92], "hp": [426.5, 433.8], "lbft": [411.4, 415.8], "source": "https://www.lsxmag.com/?p=20045"},
+      {"engine": "427 LS7-type", "tb": ["1 x 90 mm", "8 x 50 mm ITB downdraft"], "hp": [641, 673], "lbft": [571, 605], "source": "https://www.speedmaster79.com/blog/speedmaster-ls7-downdraft-intake-test", "note": "runners changed too"}
+    ],
+    "shami_2014_diffuser": {"L_in": [5.5, 7.5, 9.5], "angle_deg": [12.315, 9.17173, 6.03477], "convention": "not stated", "hp_gt_power": [68.98, 70.91, 70.99], "derived_dR_half_mm": [30.5, 30.8, 25.5], "derived_dR_included_mm": [15.1, 15.3, 12.7]},
+    "cfr_2015_restrictor_bench_cfm_30inH2O": {"8deg": 138, "6.3deg": 134, "isentropic_choked_estimate": 132, "source": "https://www.asee-ncs.org/proceedings/2015/Paper%20files/Student_Papers/2015_ASEE_NCS_Conference_submission_29.pdf"},
+    "tag": "verified / derived"
+  }
+}

@@ -622,9 +622,10 @@ the L3e figures as reference only, with "not legal advice".
 * Any traceable muffler or resonator flow-bench (cfm or pressure-drop) data by type and size; X vs H with numbers.
 * A downstream gas-velocity or Mach design limit from an OEM or peer-reviewed source.
 * Downpipe sizing with measured backing; whether Bell's 2–2.5 turbine-inlet ratio is gauge or absolute.
-* V-twin 2-1 vs 2-2, link pipe / balance tube, and CBX 6-1 measured results.
-* Mild steel expansion and temperature limits from a mill source; a wall-thickness fatigue study.
-* Wall-factor bend charts, minimum straight between bends, hanger spacing rules with numbers.
+* V-twin 2-1 vs 2-2 (pass 3: a 45° V-twin and a 360° twin found, both confounded by silencer changes), link pipe / balance tube (second-hand only), and CBX 6-1 measured results (still open).
+* ~~Mild steel expansion and temperature limits from a mill source~~ (closed in pass 3 for low-carbon aluminized steel: 12.4 µm/m·°C, 677 °C); a wall-thickness fatigue study (still open).
+* Wall-factor bend charts (pass 3: definitions, thinning formula checked against a LANL table and a measured Honda bend; chart values still open), minimum straight between bends, hanger spacing rules with numbers.
+* (Pass 3) Turbo runner sizing: closed as far as sourced practice goes (port match, four book sources via AutoSpeed, one simulated sweep); a measured turbo runner diameter sweep is still open.
 * AWS D17.1 titanium and D18.1/18.2 stainless discolouration criteria (paywalled).
 * SAE J1169 / J1492 named in an official California source; UNECE R59/R92; EUR-Lex text (UK copy read instead).
 * Not retrieved (site refused or blocked): IOP J. Phys. Conf. Ser. 2129 012077; fsae.com archive; ResearchGate FSAE
@@ -633,3 +634,279 @@ the L3e figures as reference only, with "not legal advice".
   copy was read instead); CARB main aftermarket page (allowlist; the "about" page was read).
 
 Sources opened this session with content read: 63 (plus 8 not retrieved, listed above).
+
+---
+
+## Follow-up 2026-11-23 pass 3
+
+Gaps closed or narrowed in this pass: turbo manifold runner sizing (the Quick build's 22 mm, 0.87 in, primary on a
+2.5 L turbo five), measured effects of manifold type and pre-turbine length, bends against back pressure, motorcycle
+twins (2-1 against 2-2, baffles, balance pipes), aluminized steel limits, bend wall thinning, thermal fatigue.
+Rules as before: numbers only from sources opened in this pass; tags **verified** (read in the source), **maker's
+claim**, **derived** (arithmetic shown), **unverified**. Data: `validation/exhaust-design/exhaust_design_followup_p3.json`.
+
+### Summary for the fabricator (pass 3), ranked
+
+1. **Size boosted-engine runners from the exhaust port, not from the torque peak** — *rule change; benefit high;
+   effort S*. Every manifold reference found says the same thing in different words: runner bore about equal to the
+   port where it leaves the head (MacInnes 1978, Allard 1982, as quoted by AutoSpeed; Hotside), or not much bigger
+   than the valve's full-lift geometric area (Humphries 1992, as quoted by AutoSpeed). None of them sizes runners from
+   torque-peak rpm. When the port size is not entered, use the naturally aspirated 88,200 rule at the **rated-power**
+   rpm (derived fallback): on a 2.5 L five at 6,500 rpm that gives 43.0 mm (1.69 in) ID instead of 22.0 mm (0.87 in)
+   at 1,700 rpm. Error band: no measured optimum exists in an open source; see P3.1.
+2. **Add a flow-period gas-speed check on turbo runners using the airflow the tool already computes** — *new check;
+   benefit high; effort S*. With Garrett's airflow rule (already in the page) the 22 mm runner on 400 hp averages
+   about 190 m/s (625 ft/s) over the whole cycle, and roughly 3 × that while the valve is open, near sonic; 36 mm
+   (1.43 in) averages 70 m/s (230 ft/s) (derived, P3.1). Flag a runner whose flow-period Mach number approaches 1 as a
+   restriction, and say the number is an estimate.
+3. **Show measured sizes of effect for turbo manifold choices** — *new data; effort S*. Cast log-type against a
+   tubular manifold on a 5.3 L single turbo: +47 hp (+6.5 %) at matched boost, back pressure 20.3 → 14.2 psi (140 →
+   98 kPa) at 6,100 rpm (Holdener 2019). Adding 12 ft (3.66 m) of pipe before the turbos: full boost about 500 rpm
+   later, peaks within 1 % (Holdener, remote-mount test). Twin-scroll (already in the brief): +21 % mid-range torque.
+4. **Bends and back pressure: one measured car with seven bend styles** — *new data/validation row; effort S*.
+   Mandrel bends 1.42 psi (9.8 kPa) and 144.8 hp; an all-bend "noodle" pipe 2.83 psi (19.5 kPa), twice the back
+   pressure, and only 0.4 hp (0.3 %) less; straight pipe after the cat 149 hp (The Drive / The Fabrication Series).
+   The tool should not present back pressure alone as power.
+5. **Motorcycle twins: baffles and 2-1 systems, measured** — *new data; effort S*. A 270° Yamaha twin (XSR700):
+   removing the slip-on's baffle +3.0 bhp (+4.3 %), the cat +0.9 bhp more; peak torque within 2 % (MSL, rolling
+   road). A 360° Triumph twin: a full 2-1 made 8.9 % more peak power than the 2-2 silencer option on the same intake
+   stage (Triumph Twin Power). No controlled link-pipe test was found; only second-hand Norton recollections (P3.4).
+6. **Bend wall thinning: use t × R ÷ (R + D/2) as a floor, and warn on 1 D bends of thin tube** — *new check;
+   effort S*. The formula gives 33 % thinning at R = 1 D, 25 % at 1.5 D, 17 % at 2.5 D, and it reproduces a LANL
+   tube-bend table exactly (14–18 % at 2.25–3 D). A measured Honda hot-bent primary (34 mm OD, 2.3 mm wall, 60 mm
+   radius) thinned 31.3 % by hand and 46.6 % by machine against 22 % from the formula, so real bends can be worse.
+7. **Aluminized steel limits from the mill** — *new data; effort S*. Aluminized type 1 (carbon steel) is rated to
+   1,250 °F (677 °C), reflects heat well only below 800 °F (427 °C); expansion 12.4 µm/m·°C (20–100 °C). Aluminized
+   409 resists oxidation to 1,550 °F (843 °C), aluminized 439 to 1,700 °F (927 °C) (Cleveland-Cliffs data sheets).
+   This closes the "mild steel expansion" gap for low-carbon steel.
+8. **Thermal-fatigue design: let thin parts slide** — *rule note; effort S*. Honda's thin (0.4 mm) inner manifold
+   tube was welded at the head flange and free to slide at the far end; a restrained 0.6 mm ferritic tube buckled
+   in 40 thermal cycles, the austenitic one did not (Honda R&D 2002). ArcelorMittal's V-specimen work found most
+   manifold cracks are out-of-phase thermo-mechanical fatigue (SAE 2007-01-0564, abstract). This backs the slip-joint
+   prompt already proposed in section 7; no wall-thickness-against-life numbers were found.
+
+Still open after this pass: a measured turbo runner diameter sweep; stepped, anti-reversion, reverse-cone, 180°,
+8-into-1 and tri-Y tests with numbers; a downstream velocity limit from an OEM; hanger spacing numbers; CBX 6-1.
+
+### P3.1 Turbo manifold runners: what sourced practice says, and a rule the tool can apply
+
+**What the references say (all qualitative or rule-of-thumb; no measured sweep behind any of them).**
+
+| Rule | Who | How read | Tag |
+|---|---|---|---|
+| Runners about the same internal area as the ports | MacInnes, *Turbochargers* (1978) | as quoted by AutoSpeed | verified (quotation), primary not opened |
+| Stubs match port ID, as short as possible and equal length; log collector 2 to 2.5 × one port's area; 3.0 mm (0.118 in) minimum wall | Allard, *Turbocharging and Supercharging* (1982) | AutoSpeed | as above |
+| Pulse runner area "not significantly greater" than the valve's geometric area at full lift; constant-pressure manifold volume 1.4–6 × swept volume; groups of three cylinders at 240° | Humphries, *Automotive Supercharging and Turbocharging Systems* (1992) | AutoSpeed | as above |
+| Small-bore, thick-wall runners; separate runners | Bell, *Maximum Boost* (1997) | AutoSpeed | as above (no figure given) |
+| Runner ID = port ID at the head face; merge 12–15°, 20–25° where tight | Hotside (Australian manifold maker) | opened | maker's claim |
+| Equal-length primaries to balance reversion; large bend radii; no sudden area changes; least volume to the turbine; pair 1-4 and 2-3 on a 1-3-4-2 four | Garrett, *Turbo Tech 102* | opened | maker's guidance, no numbers |
+| Runners 15–25 in (381–635 mm) spool better and crack less; 16 ga (0.065 in, 1.65 mm) wall | Burns Stainless | opened (section 4) | maker's claim |
+| Turbo systems generally want shorter tubes; steps slow the gas and add lag | S. Zimmerman, Stainless Headers (NHRA 2020) | opened | maker's opinion |
+| Exhaust manifold bore at least the cylinder bore (stationary engine) | Kesgin 2005, *Energy Conv. Mgmt* 46 | as cited by Kim et al. 2023 (paper not retrieved) | unverified |
+
+**The only quantitative study found (simulated).** Kim, Chiong and Rajoo (*Int. J. Automotive Technology* 24, 2023;
+open copy on Osuva), AVL-BOOST model of a 989 cc three-cylinder, bore 72 × stroke 81 mm, small Garrett turbo,
+model within 3 % of measured intake/exhaust pressure and temperature and 3–10 % on air and fuel flow. At 1,500 rpm
+part load, baseline runner 31 mm (1.22 in) × 76 mm (3.0 in):
+* runner diameter 1.67 → 0.74 × baseline (51.8 → 22.9 mm, 2.04 → 0.90 in): about 1.3 × higher pressure pulses and
+  1.9 × more turbine power, higher boost and BMEP; at 0.48 × (14.9 mm, 0.59 in) everything fell (friction). The
+  authors put the minimum between 0.48 and 0.74 × at that point. **verified (simulated)**
+* runner length 0.33 × against 2.7 × baseline: about 1.7 × the peak turbine-inlet pressure and 3.6 × the peak turbine
+  power with the short runner. **verified (simulated)**
+* manifold volume zero against 1 L at 1,000 rpm full load: +10 N·m (+15 %) brake torque; zero against 3 L: 1.6 × the
+  pressure peak and 4 × the turbine power peak; turbine efficiency fell up to 6 % with small volume.
+  **verified (simulated)**
+* Note: these are low-speed, part-load points on a tiny engine. They say a smaller, shorter runner helps *spool*;
+  they do not say what it costs at rated power, which is where a 22 mm runner on a 2.5 L five fails.
+
+**Measured effects of manifold layout (no diameter sweep).**
+* Cast log-style against a tubular manifold, 5.3 L LM7, single Precision 7675, Westech (Holdener, EngineLabs 2019):
+  729.8 hp / 649.3 lb-ft against 768.1 hp / 739.4 lb-ft; at matched 11 psi (76 kPa) boost at 6,100 rpm the tubular
+  made 47 hp more, with back pressure 14.2 against about 20.3 psi (98 against 140 kPa). The two used different
+  wastegates, so most of the torque gap is boost curve, as the author says. **verified**
+* 4.8 L LS, twin GT35 61 mm, 12 ft (3.66 m) more pipe before the turbos: 609.1 hp / 565 lb-ft against 613 / 560.4 at
+  7 psi (48 kPa); full boost about 500 rpm later; worse at 13 psi; 8 ft (2.44 m) more intake tract changed almost
+  nothing (Holdener, EngineLabs). **verified**
+* SR20, OEM cast against an equal-length tubular, Turbonetics T28: about +20 hp and +15 lb-ft, better low and mid
+  response (DSPORT 2015, no curves in text). **verified, peak only**
+
+**Proposed rule for boosted engines (Quick build and Headers tab).**
+1. Runner ID = the exhaust port exit ID if the builder enters it (MacInnes / Allard / Hotside). Show "port-match
+   rule, four published sources, no measured sweep".
+2. If the port is not known: the existing 88,200 rule evaluated at the **rated-power rpm** (not the torque peak),
+   labelled "fallback, derived". Worked: 2.5 L five, 30.5 cu in (500 cc) per cylinder, 6,500 rpm → 2.25 in²
+   (1,451 mm²) → 1.69 in (43.0 mm) ID; at 1,700 rpm the same rule gives 0.87 in (22.0 mm), the reported fault.
+   Why this is defensible: the 88,200 constant fixes a cycle-mean speed of 88,200 ÷ 2 in/min = 61 ft/s (18.7 m/s) at
+   intake density for each cylinder (derived), so it is a gas-speed rule; evaluating it at the torque peak of a
+   turbo engine sizes for a flow the engine only reaches at low rpm.
+3. Gas-speed check from mass flow (uses the page's Garrett relation, 9.5–10.5 hp per lb/min of air). Worked for 400
+   hp, AFR 12, five runners: 40 lb/min air (0.302 kg/s) + fuel = 0.328 kg/s, 0.0655 kg/s per runner. Turbine-inlet
+   gas at 20 psi boost × 1.5 (Holdener's gauge ratio) = 44.7 psia (3.08 bar), 900 °C, R = 291 J/kg·K (Kane) → 0.90
+   kg/m³ → 0.0726 m³/s per runner. Cycle-mean speed: 22 mm 191 m/s (Mach 0.28); 31.2 mm 95 m/s; 36.3 mm 70 m/s; 43
+   mm 50 m/s (Mach 0.07) (derived). The valve is open for roughly a third of the cycle, so speed during the exhaust
+   event is about 3 × these: about Mach 0.8–0.85 for 22 mm (derived, approximate). Stainless Headers quotes 70–95 m/s
+   (230–312 ft/s) as a target (from an unnamed calculator; maker's claim); it does not say cycle-mean or
+   flow-period. Proposed: warn when the flow-period Mach estimate passes 0.6 (proposed threshold, **unsourced** —
+   to be set by the wave solver, not by literature), and never go below 0.6 × the port-match bore (derived from Kim
+   2023's 0.48–0.74 bracket; one simulated engine).
+4. Length: no number from any engineering source. Show Burns' 15–25 in (381–635 mm) as a maker's range and the
+   measured remote-turbo result (more pre-turbine length = later boost, same peaks). Equal length: Garrett's
+   reason (balanced reversion) with "no measured size of effect found".
+5. Volume: show pre-turbine volume ÷ engine displacement. Humphries' 1.4–6 × is for constant-pressure systems; a
+   pulse system wants the least volume (Garrett; Kim 2023). For one- and two-cylinder engines the section 4
+   Kellermayr note applies.
+
+**Error band to show.** None measured for turbo runner diameter. Display: "port match ±1 tube size; on naturally
+aspirated V8s ±1 size moved peak output 1–2 %; no turbo test of diameter found; manifold type and volume matter more
+(6.5 % at matched boost; 500 rpm of spool for 12 ft of pipe; up to 21 % mid-range for twin-scroll)".
+
+**How to validate.** Run the wave solver on the reported 2.5 L five at 400 hp with 22, 31, 36 and 43 mm runners and
+check where turbine-inlet pressure and pumping loss turn up; repeat the Kim et al. diameter sweep on a 1.0 L triple at
+1,500 rpm and check the 0.74 × optimum and the collapse at 0.48 ×.
+
+**What the tool does today.** Quick leaves a boosted build's primary bore as the tab had it and says so in its notes
+(web/index.html near line 23697); the Headers tab still applies the torque-peak rule if run directly (not checked
+in every path).
+
+### P3.2 Primary-length formulas, stepped primaries, anti-reversion, megaphones (gap 2)
+
+* **Formula against measured optimum:** still none found. SAE 983046 (Blair 1998, "Empiricism and simulation in the
+  design of the high performance four-stroke engine") checks empirical valve and duct criteria against simulation
+  of a four-cylinder; abstract only, rules not stated there. **not retrieved**
+* **Stepped against straight:** none with numbers. Burns' Roman (EngineLabs): common practice is a first section
+  near the exhaust valve diameter for at least one foot (305 mm), then steps; merge 7–15° all perform "about the same"
+  in Burns' testing (no data shown). Zimmerman (NHRA 2020): on a 20 in (508 mm) tube a three-step split leaves steps
+  under 7 in (178 mm). **maker's claims**
+* **Anti-reversion:** only the seller's own figures: 50–60 lb-ft on "open engines", about 100 lb-ft on one chassis
+  dyno, 15–25 lb-ft at 2,500–4,500 rpm on GM 604 crate engines, up to 7 hp / 9 lb-ft on 2.3 L fours, no baselines
+  (Hendren, Crate Insider). **maker's claim, not usable as data**
+* **Reverse cone / megaphone / tunable venturi:** Burns B-TEC: "as much as 150 horsepower" for Pro Stock teams as
+  conditions change, no baseline or method (Dragzine 2017). **maker's claim**. Balance against megaphone on a Norton
+  twin: a 1971 publication quoted on a forum says the balanced system made nearly 6 hp more at 5,500 rpm and the
+  megaphone 2–3 hp more at 7,000 rpm (Access Norton, second-hand; **unverified**).
+* **180°, 8-into-1, tri-Y:** nothing new beyond docs/research/v8_header_comparisons.md.
+
+### P3.3 Downstream sizing (gap 3)
+
+* **Bends against back pressure and power (measured, one car).** Mitsubishi Lancer Ralliart, seven post-cat systems
+  on one dyno, three pulls each: mandrel 144.8 hp, 1.42 psi (9.8 kPa), 101.4 dB; crinkle bends about equal power,
+  1.71 psi; crush bends about +1 hp; miter/pie cuts 146.3 hp (back pressure higher than most bends); all-bend pipe
+  2.83 psi (19.5 kPa), −0.4 hp; straight pipe after the cat 149 hp, 110.77 dB (The Drive, reporting The Fabrication
+  Series). Doubling back pressure here cost 0.3 % (derived). No rpm or pipe diameter given. **verified (article)**
+* **Downpipe sizing:** no new measured test beyond Holdener's three post-turbo sizes (section 3).
+* **Tailpipe / post-turbine length:** Holdener's remote-turbo test (P3.1): length before the turbine costs response,
+  not peak power. No naturally aspirated tailpipe-length test with numbers was found.
+* **Gas-speed limits:** Stainless Headers 70–95 m/s (230–312 ft/s), unnamed source, no turbo or tailpipe figure;
+  Kane (Race Engine Technology, via Engine Pro) gives sound speed about 661 m/s (2,168 ft/s) at 815 °C, γ ≈ 1.35, R ≈
+  291 J/kg·K, and collector area about 3–4 × primary area. **maker's claim / verified (article)**. No OEM or
+  peer-reviewed downstream velocity limit found.
+* **Turbo outlet silencer ring (diesel truck):** drilling out the ring +7 to +8 rwhp on a 420–428 rwhp baseline
+  (EngineLabs). **verified, peak only**
+
+### P3.4 Motorcycles (gap 4)
+
+* **270° parallel twin, slip-on baffle and cat (Yamaha XSR700, rolling road):** stock 70.3 bhp at 8,750 rpm, 49.6
+  lb-ft at 6,500; Akrapovič with baffle and cat 69.4 / 48.9; baffle out 72.4 / 49.7; baffle and cat out 73.3 / 50.8;
+  baffle in, cat out 71.5 / 49.9 (MSL magazine). The baffle is worth about 4 % at peak and almost nothing in torque
+  (derived). No dB figures. **verified**
+* **360° parallel twin, 2-1 against 2-2 silencers (2010 Bonneville, Triumph Twin Power dyno):** OEM 60.64 bhp /
+  46.84 lb-ft. Same intake stage 1.5: 2-1 69.02 / 54.38 against TORS 2-2 silencers 63.40 / 51.91 (+8.9 % power, +4.8
+  % torque, derived) and long free-flow silencers 65.36 / 53.48. Different silencers as well as layout, so this is
+  a layout-plus-muffler result. **verified**
+* **45° V-twin, 2-1 against duals (Road King, Quaid H-D dyno):** 68 → 75 hp, torque 83 lb-ft both (Hot Bike;
+  modified engine, rpm only for the duals). **verified, weak**
+* **Link / balance pipes:** no controlled modern test. Norton: second-hand reports of 4–6 hp mid-range for the
+  balanced system (above). **unverified**
+* **Six-cylinder 6-1:** none found (CBX club forum has opinions only).
+* **In-line chambers on a single (Waikato ME thesis 2019, 223 cc Yamaha):** area ratios 8.2 and 11.8, up to about 16
+  dB attenuation near 750 Hz; a steep entry cone with a shallower exit attenuated more; dyno power showed no
+  meaningful difference between chambers (back pressure not measured). **verified**
+* **Blair megaphone/V-twin silencer work:** SAE 942514 (Blair, Cahoon, Yohpe 1994, 1340 cc 45° V-twin): the QUB
+  system with silencers gave more power and less noise than open straight pipes; numbers paywalled. **not retrieved**
+* **Sound-test reference (off-road):** SAE J1287 20 in (0.5 m) static levels 86–96 dBA on 11 stock dirt bikes
+  (Dirt Rider, BlueRibbon Coalition / USFS meters). **verified**
+
+### P3.5 Durability (gap 5)
+
+* **Aluminized steel (Cleveland-Cliffs data sheets):** type 1: effective to 1,250 °F (677 °C), reflects up to 80 %
+  of radiant heat below 800 °F (427 °C), coating alloying a concern above 800 °F (DQHT grade to 1,000 °F, 538 °C);
+  expansion 12.4 µm/m·°C low-carbon / HSLAS and 12.9 IF steel (20–100 °C); flat bends without cracking on CS Type B.
+  Aluminized 409: oxidation to 1,550 °F (843 °C); aluminized 439: 1,700 °F (927 °C); red-rust protection to 800 °F;
+  do not weld with carbon-steel or low-chromium filler. **verified (mill)**. Derived: a 1 m (39.4 in) low-carbon run
+  heated 500 °C grows about 6.2 mm (0.24 in) at the 20–100 °C coefficient (an underestimate; the coefficient rises
+  with temperature).
+* **Bend wall thinning:** formula t_out ≈ t × CLR ÷ (CLR + OD/2), t_in ≈ t × CLR ÷ (CLR − OD/2), stretch ≈ OD ÷
+  (2 CLR) (Tube Form Solutions). Thinning 33 % at 1 D, 25 % at 1.5 D, 20 % at 2 D, 17 % at 2.5 D, 14 % at 3 D
+  (derived); the LANL tube-bend table lists 17 % at 2.5 D, 18 % at 2.25 D, 14 % at 3 D, identical to the formula.
+  Measured: Honda RA272 replica primary, 34 mm OD × 2.3 mm STKM, 60 mm radius (1.76 D), hot-bent at about 820 °C:
+  31.3 % thinning by hand, 46.6 % by machine (formula 22 %) (Honda R&D 2007). 16 ga (0.065 in, 1.65 mm) on a 1 D
+  bend by the formula leaves 0.043 in (1.10 mm) on the outside (derived). **verified / derived**
+* **Wall factor charts:** Tingley (Tube & Pipe Journal 2010) defines wall factor = OD ÷ wall and D of bend = CLR ÷
+  OD and the four-zone mandrel/wiper chart; stainless and titanium shift one column left (harder). The chart values
+  are in a figure not reproduced. Worked: 3 in × 0.065 in tube has wall factor 46; 2 in × 0.065 in, 31. **verified /
+  derived**
+* **Thermal fatigue:** Honda R&D 2002 (low heat-capacity manifold): 0.4 mm austenitic inner tube, welded at the head
+  flange, sliding at the outlet; restrained 0.6 mm ferritic tube buckled after 40 cycles at 1,020 °C gas, austenitic
+  did not; thin walls shift damage toward high-temperature high-cycle fatigue. SAE 2007-01-0564: manifold cracks
+  usually out-of-phase TMF; austenitic manifolds may fail in-phase (abstract). Ouyoussef et al. 2025 (*Applied
+  Sciences*, CC BY): FE of a 1 mm manifold puts peak stress at the collector-branch junction (simulation). No
+  wall-thickness-against-life test. **verified (qualitative)**
+* **Hanger spacing:** still no number from an opened source (JEGS and NY State spec pages not retrieved). The repo's
+  docs/research/hangers_brackets.md remains the reference.
+
+### P3.6 What could not be found or verified (pass 3)
+
+* A measured turbo runner diameter or length sweep (open source); Kesgin 2005 (ScienceDirect refused); the books
+  MacInnes, Allard, Humphries, Bell (read only as quoted by AutoSpeed); Watson & Janota (not open).
+* Stepped vs straight, anti-reversion, reverse-cone, 180°, 8-into-1, tri-Y tests with numbers (only makers' claims).
+* An OEM or peer-reviewed downstream gas-speed limit; a naturally aspirated tailpipe-length test.
+* A controlled 2-1 vs 2-2 on a 270° twin with identical silencers; link-pipe test; CBX or other six 6-1 result;
+  Honda racing megaphone data; SAE 942514 and 983046 numbers.
+* Hanger spacing numbers; a wall-thickness fatigue-life study; the Tingley chart values.
+* Not retrieved: dsmtuners runner-size test, speed-talk and miataturbo threads, JEGS hanger article (site errors);
+  NY State exhaust piping spec (binary); Garrett turbo-systems optimisation page had no numbers.
+
+### P3 sources opened
+
+* AutoSpeed, "Turbo Manifold Design" (quotes MacInnes 1978, Allard 1982, Humphries 1992, Bell 1997). https://autospeed.com.au/cms/a_113033/article
+* Garrett Motion, *Turbo Tech 102 Advanced*; *Turbo Tech 103*; "Turbo system optimization". https://www.garrettmotion.com/wp-content/uploads/2019/10/GAM_Turbo-Systems-102_Advanced.pdf ; https://www.garrettmotion.com/wp-content/uploads/2018/06/Turbo-Tech-103.pdf ; https://www.garrettmotion.com/racing-and-performance/choosing-a-turbocharger/turbo-system-optimization/
+* H. Kim, M. S. Chiong, S. Rajoo, "Effect of turbine upstream geometry on pulsating flow and turbocharged SI-engine performance", *Int. J. Automotive Technology* 24, 2023 (self-archived). https://osuva.uwasa.fi/server/api/core/bitstreams/f4ee1e3e-eb01-489c-ae58-22660917f6ee/content ; abstract https://link.springer.com/article/10.1007/s12239-023-0044-3
+* F. Liu et al., "Performance analysis and optimization design of exhaust system for turbocharging diesel engines", IJAT 22, 2021 (abstract). https://link.springer.com/article/10.1007/s12239-021-0067-6
+* R. Pearson et al., ICES2006-1444 (no turbo content). https://core.ac.uk/download/357383576.pdf
+* R. Holdener, "Turbo Manifold Dyno Test — Cast Manifolds Vs. Tubular Race Headers", EngineLabs 2019. https://www.enginelabs.com/engine-tech/turbo-manifold-dyno-test-cast-manifolds-vs-tubular-race-headers/
+* R. Holdener, remote-mounted turbo test, EngineLabs. https://www.enginelabs.com/news/video-remote-mounted-turbos-tested-what-are-you-really-giving-up/ ; https://www.enginelabs.com/?p=266135
+* M. Ferrara, "Exhaust 101: Moving up by moving out", DSPORT 105, 2015. https://dsportmag.com/?p=7507
+* Burns Stainless, turbo headers (section 4 source re-read). https://burnsstainless.com/blogs/articles-1/everything-you-need-to-know-about-turbo-headers
+* Hotside, "The turbo exhaust manifold". https://hotside.com.au/the-turbo-exhaust-manifold/
+* HP Academy forum thread (no rule). https://www.hpacademy.com/forum/efi-tuning/show/calculating-turbo-header-manifold-dimensions-for-best-performance/
+* BorgWarner MatchBot page (no manifold data). https://www.borgwarner.com/go/0O6AWJ
+* Stainless Headers, "Exhaust gas velocity". https://www.stainlessheaders.com/p-35897-exhaust-gas-velocity.html
+* J. Kane, "The Sound and the Fury", Race Engine Technology 036 (Engine Pro copy). https://www.idc-online.com/technical_references/pdfs/mechanical_engineering/Exhaust%20System%20Technology.pdf
+* G. P. Blair, SAE 983046 (abstract). https://saemobilus.sae.org/content/983046 ; Blair, Cahoon, Yohpe, SAE 942514 (abstract). https://saemobilus.sae.org/content/942514
+* EngineLabs, "Performance exhaust system design and theory". https://www.enginelabs.com/?p=172189 ; Coyote header article https://www.enginelabs.com/?p=179708
+* NHRA, "Piping power: how to choose the best headers", 2020. https://www.nhra.com/news/2020/piping-power-how-choose-best-headers-your-combination
+* S. Hendren, "Using antireversion to create free power", Crate Insider. https://crateinsider.com/blog/using-antireversion-to-create-free-power/
+* S. Edelstein, "Exhaust shape matters…", The Drive. https://www.thedrive.com/news/exhaust-shape-matters-and-this-dyno-test-shows-why-with-visual-proof.md
+* A. Wolf, "PRI 2017: Burns Stainless tunable collector systems", Dragzine. https://www.dragzine.com/features/pri-2017-burns-stainless-tunable-collector-systems/ ; EngineLabs B-TEC https://www.enginelabs.com/?p=206619
+* Hot Bike, "Rinehart's 2-into-1 exhaust". https://hotbike.com/?p=953 ; Jalopnik 2026 (no data) https://jalopnik.com/2093150/swapping-haley-davidson-exhaust-2-into-1-performance/
+* Access Norton, "Balance pipe and Dyno Hill". https://www.accessnorton.com/NortonCommando/balance-pipe-and-dyno-hill.29823/page-2
+* Triumph Twin Power, Bonneville airbox and exhaust tuning. https://www.triumphtwinpower.com/triumph-bonneville-thruxton-airbox-exhaust-tuning.php
+* Motorcycle.com, "Does a dented exhaust pipe restrict power?" (Tuono V4: 151.6 / 151.5 hp). https://www.motorcycle.com/features/does-a-dented-exhaust-pipe-restrict-power.html
+* MSL magazine, Yamaha XSR700 test fleet part 4. https://www.mslmagazine.co.uk/?p=1529
+* Dirt Rider, off-road exhaust noise test. https://dirtrider.com/features/141_0305_exhaust_noise_test
+* EngineLabs, turbo silencer removal test. https://www.enginelabs.com/?p=297374
+* CBX club forum (opinions only). https://www.cbxclub.com/forum/viewtopic.php?p=16797
+* J. van Harselaar, exhaust chamber resonance for FSAE singles, Waikato ME thesis 2019. https://researchcommons.waikato.ac.nz/server/api/core/bitstreams/ecc4bdaa-b8dd-4032-a639-a09dc34daa7c/content
+* Cleveland-Cliffs, Aluminized Type 1 product data (2025); Aluminized 409/439 product data (2021). https://www.clevelandcliffs.com/_assets/_eb15314af477616a40b17eafbaeabe27/clevelandcliffs/db/1190/10427/file/CLF_ProductData_AluminizedType1_032025.pdf ; https://d1io3yog0oux5.cloudfront.net/_464c1f648dd1e0c96c45d68cdce1cf31/clevelandcliffs/db/1190/10526/file/CLF_ProductData_Aluminized409439_052021.pdf
+* Tube Form Solutions, "Tube bending formulas". https://www.tubeformsolutions.com/blog/tube-form-solutions-10/tube-bending-formulas-guide-and-the-section-modulus-calculator-together-at-last-392
+* W. Q. Tingley III, "Selecting the right mandrel and wiper", Tube & Pipe Journal 2010. https://www.thefabricator.com/tubepipejournal/article/tubepipefabrication/selecting-the-right-mandrel-and-wiper
+* LANL, VAR-10667 (tube-bend wall-thinning table). https://engstandards.lanl.gov/esm/mechanical/VAR-10667.pdf
+* K. Ueda, R. Takahashi, O. Konno, "Creation of RA272 exhaust pipe", Honda R&D Technical Review 19(2), 2007. https://global.honda/en/technical-review/PDF/019-2/19-2_12e.pdf ; abstract https://global.honda/en/technical-review/papers/10002717/
+* K. Ishii, T. Munemura, N. Yoshida, "Development of a low heat-capacity exhaust manifold for SULEV", Honda R&D Technical Review 14(2), 2002. https://global.honda/en/technical-review/PDF/014-2/014-2_69e.pdf
+* K. Nishimori et al., Honda F1 induction and exhaust, 2009 (abstract, no numbers). https://global.honda/en/technical-review/papers/10003651/
+* G. Chinouilh, P. O. Santacreu, J. M. Herbelin, SAE 2007-01-0564 (abstract). https://saemobilus.sae.org/papers/thermal-fatigue-design-stainless-steel-exhaust-manifolds-2007-01-0564
+* N. Ouyoussef et al., *Applied Sciences* 15(19):10410, 2025 (CC BY). https://mdpi.com/2076-3417/15/19/10410
+* D. Jamshidi et al., preprint 2025 (CFD only, no usable data). https://www.preprints.org/frontend/manuscript/bfa2e7fe3dcc28d17639f8f9213bfe6d/download_pub
+* Not retrieved: Kesgin 2005 (ScienceDirect error), dsmtuners, speed-talk, miataturbo, JEGS hanger article, NY State spec (binary).
+
+Sources opened in pass 3 with content read: 46 (exhaust) plus 13 for the intake follow-up; 7 not retrieved.
