@@ -10,6 +10,8 @@ const file = path.resolve(process.argv[2] || 'exhaust-calculator.b5base.html');
   const pg = await b.newPage({ viewport: vp }); const errs=[]; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('file://' + file);
   await pg.waitForTimeout(600);
+  // (usability round 1) the Quick build now fills every tab on load; this test's figures are for the tabs' own example values
+  await pg.evaluate(() => window.__blink && window.__blink.examples()); await pg.waitForTimeout(300);
   const setv = (id, v) => pg.evaluate(([id, v]) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, v]);
   const txt = sel => pg.$eval(sel, el => el.innerText);
   const go = async h => { await pg.evaluate(h => { location.hash = h; }, h); await pg.waitForTimeout(400); };

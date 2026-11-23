@@ -10,7 +10,8 @@ const HERE = __dirname, RUNS = path.join(HERE, 'uel_runs');
   // (fixtures/wam_default/, written from the V33 page; regenerate with UPDATE_GOLDEN=1 only after checking a change is intended)
   const caseOf = async (file) => {
     const pg = await b.newPage({ viewport: { width: 1280, height: 900 } });
-    await pg.goto('file://' + file); await pg.waitForTimeout(800);
+    // (usability round 1) the Quick build now fills every tab on load; this test's figures are for the tabs' own example values
+    await pg.goto('file://' + file); await pg.waitForTimeout(800); await pg.evaluate(() => window.__blink && window.__blink.examples()); await pg.waitForTimeout(300);
     await pg.evaluate(() => { document.body.classList.add('expert'); location.hash = 'four-stroke'; }); await pg.waitForTimeout(500);
     await pg.click('button[data-wam="dl"]'); await pg.waitForTimeout(700);
     const f = await pg.evaluate(() => window.__wamLast.files.map(x => [x.name, x.text]));
@@ -28,7 +29,7 @@ const HERE = __dirname, RUNS = path.join(HERE, 'uel_runs');
     const ctx = await b.newContext({ viewport: vp });
     await ctx.addInitScript(() => { window.__sent = []; window.adsk = { fusionSendData: (a, d) => { window.__sent.push([a, JSON.parse(d)]); return Promise.resolve(JSON.stringify({ ok: true, items: [], msg: 'stub' })); } }; });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
-    await p.goto('file://' + path.join(HERE, '..', 'index.html')); await p.waitForTimeout(900);
+    await p.goto('file://' + path.join(HERE, '..', 'index.html')); await p.waitForTimeout(900); await p.evaluate(() => window.__blink && window.__blink.examples()); await p.waitForTimeout(300);
     const set = (id, v) => p.evaluate(([id, v]) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, v]);
     const txt = async id => (await p.$eval(id, e => e.innerText));
     const noScroll = () => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);

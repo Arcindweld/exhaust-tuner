@@ -23797,7 +23797,8 @@ document.addEventListener('input',blEvt); document.addEventListener('change',blE
 { const av=applyVehicle; applyVehicle=function(v){ const keep=blOwn(), kv={}, pre={}; keep.forEach(id=>{ kv[id]=blCur($(id)); });
   Object.keys(BL.nb).forEach(id=>{ pre[id]=blCur($(id)); });
   BL.busy=true; try{ av(v); } finally{ BL.busy=false; }
-  BL.veh={}; Object.keys(pre).forEach(id=>{ const c=blCur($(id)); if(!blEq($(id),c,pre[id])) BL.veh[id]=c; });   // what the preset itself wrote (BL_EXAMPLES)
+  // what the presets themselves wrote, over every pick (BL_EXAMPLES: the fields as a page without the build link holds them)
+  BL.veh=BL.veh||{}; Object.keys(pre).forEach(id=>{ const c=blCur($(id)); if(!blEq($(id),c,pre[id])) BL.veh[id]=c; });
   // a library cam the preset set aside (CAM_SWAP, 2026-11-16 A3): its fields go back as the preset gives them, not kept
   if(typeof CAM_SWAP!=='undefined'&&CAM_SWAP&&!CAM_SWAP.kept) CAM_LIB_RESET.forEach(id=>keep.delete(id));
   keep.forEach(id=>blWrite($(id),kv[id])); if(buildSync('keep',keep)) renderActive(); }; }
