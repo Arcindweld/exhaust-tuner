@@ -24,6 +24,9 @@ TL does not depend on the source or the tailpipe, so compare against the model's
 | C11_sidebranch_whistle_with_flow.json | closed side branch in flow | J-pipe whistle check |
 | C12_pressure_drop_two_systems.json | pressure drop vs mass flow, two exhaust systems | back-pressure row |
 | C13_porous_and_perforate_models_followup.json | (pass 2) Delany-Bazley (cross-checked), Miki, Komatsu constants; Rao-Munjal with range, Bauer, Sullivan, Garrison, Kooi-Sarin perforate forms | model constants and validity |
+| C14_perforate_nonlinear_and_hot_absorbent_pass3.json | (pass 3) Sullivan-Crocker, Rao-Munjal sign, Fok, high-level resistance with a derived 3 mm hole check; hot packing 0.6 temperature law and fitted coefficients; fibre-diameter resistivity law; anisotropy | non-linear perforate; hot packing |
+| C15_flow_noise_sources_pass3.json | (pass 3) perforate whistle band, regenerated-noise velocity laws, silencer self-noise, packing erosion speed, source recipe | flow-noise source |
+| C16_construction_presets_pass3.json | (pass 3) default insides by construction type with confidence | presets |
 | absorbent_materials.csv | flow resistivity vs bulk density and fibre diameter | packing input |
 
 ## Fields (JSON)
@@ -47,5 +50,5 @@ TL does not depend on the source or the tailpipe, so compare against the model's
 ## absorbent_materials.csv
 
 `material, fibre_diameter_um, bulk_density_kg_m3, bulk_density_lb_ft3, flow_resistivity_Pa_s_m2, tag, source, where`.
-Pass 2 added nine building glass-wool and rock-wool rows (Komatsu 2008, fibre diameter not stated).
+Pass 2 added nine building glass-wool and rock-wool rows (Komatsu 2008, fibre diameter not stated). Pass 3 added five derived rows (Williams et al. 2014 fits at 100 kg/m3; Bies-Hansen fibre-diameter law).
 `tag` is verified (measured value printed in the source), or derived (a formula evaluated here, with the formula named).

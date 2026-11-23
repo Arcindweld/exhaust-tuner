@@ -1,0 +1,62 @@
+{
+ "id": "C15_flow_noise_sources_pass3",
+ "what": "Pass-3 (2026-11-23) constants for flow-generated sound in mufflers: perforate whistle band, regenerated broadband noise laws, silencer self-noise, packing erosion speed, with a source recipe for the time-domain solver. Collected from opened sources; levels that were not found are marked.",
+ "usability": "Individual numbers with citation only.",
+ "whistle_tones": {
+  "perforate_grazing": {
+   "strouhal": "St = f d_h / U0 = 0.2-0.35 (Donkin 2024, six perforates 0.8-4.7 mm holes, 2-45 % open, M 0.10-0.28) - from docs/RESEARCH_SOUND_ACCURACY_2026-11-23.md pass 2",
+   "production_case": "whistle 6.5-8.0 kHz at 2,000-4,000 rpm in a production muffler with perforated pipes; perforation pattern, hole size and shape and an added glass-fibre mat were the variables studied (S. S. and N. Solanki, SAE 2013-26-0099, abstract)",
+   "negative_resistance": "fibre-backed plates with 25.2 % open area showed negative resistance (sound production) at Ma 0.05-0.10 (I. Lee dissertation, OSU, ch. 6)",
+   "high_strouhal_production": "perforations can produce sound instead of absorbing it at high Strouhal numbers in grazing flow; absorption depends on perforation shape and flow ratios (Tonon, PhD thesis TU Eindhoven 2011, abstract)",
+   "suppression": [
+    "absorbent and baffles make mufflers quieter in flow, sharp edges louder (Vanelderen et al. ISMA 2010, pass 2)",
+    "glass-fibre mat over the perforate was one of the studied fixes (SAE 2013-26-0099 abstract; result not given)",
+    "neck/edge shape can suppress whistling of Helmholtz-like resonators in grazing flow (Dequand, Luo, Willems, Hirschberg, AIAA J. 41(3) 2003, abstract)",
+    "bias flow (net flow through the holes) changes the regime: Howe/Bellucci models (TUM dissertation 2022) - no muffler numbers"
+   ],
+   "onset_velocity": "not found as a number; Donkin's data show whistles below 50 m/s on five of six plates (pass 2)",
+   "tag": "verified (abstracts / thesis text)"
+  },
+  "derived_bands_for_presets": {
+   "basis": "f = St U / d_h with St 0.2-0.35",
+   "rows": [
+    {"d_h_mm": 2.5, "d_h_in": 0.098, "U_m_s": 50, "band_kHz": "4.0-7.0"},
+    {"d_h_mm": 3.0, "d_h_in": 0.118, "U_m_s": 50, "band_kHz": "3.3-5.8"},
+    {"d_h_mm": 3.0, "d_h_in": 0.118, "U_m_s": 80, "band_kHz": "5.3-9.3"},
+    {"d_h_mm": 5.0, "d_h_in": 0.197, "U_m_s": 80, "band_kHz": "3.2-5.6"}
+   ],
+   "check_against_SAE_2013_26_0099": "6.5-8 kHz with 3 mm holes needs U about 56-120 m/s (derived), a plausible core speed at 2,000-4,000 rpm in hot gas; hole size not published, so this is a consistency check only",
+   "tag": "derived"
+  }
+ },
+ "broadband_regenerated": {
+  "expansion_chamber": {
+   "law": "sound power proportional to M^n with n 4.3-5.3 (mean just below 5) for M < 0.4, D/d = 3, x/d 3-15 (Davies and Holland, Proc. IOA 26(2) 2004)",
+   "per_doubling_dB": "13-16 dB per doubling of flow speed (derived: 10 log10(2^n))",
+   "excited": "with strong acoustic excitation (lock-on) all levels about 25 dB higher (same source)",
+   "source_url": "https://www.ioa.org.uk/system/files/proceedings/poal_davies_kr_holland_flow_noise_generation_in_expansion_chambers.pdf",
+   "tag": "verified"
+  },
+  "industrial_silencer_self_noise": {
+   "law": "self-noise sound power contains -145 + 55 log10(U) with U in ft/min, plus 10 log10(area) and open-area, temperature and length terms; low-band corrections +15/+10/+5 dB at 31.5/63/125 Hz",
+   "per_doubling_dB": "16.6 (derived: 55 log10 2)",
+   "caution": "equation partly garbled in the copy; industrial duct silencers, not engine mufflers",
+   "source": "D. A. Nelson, NASA GRC Reduced-Noise Gas Flow Design Guide, rev. 2005, sec. 8.4.5. https://files.engineering.com/files/420f7771-11a8-41fe-9cae-314e8d629c49/Reduced-Noise_Gas_Flow_Design_Guide_6_copy.pdf",
+   "tag": "verified as restated (partly legible)"
+  },
+  "pressure_drop_law": "Gordon W = 2.5e-4 dP^3 D^2 / (rho^2 c^3) (pass 2, docs/RESEARCH_SOUND_ACCURACY_2026-11-23.md P2-5)",
+  "dipole_monopole_quadrupole": "U^4 / U^6 / U^8 = 12 / 18 / 24 dB per doubling (Nelson guide sec. 3.3; derived per doubling)"
+ },
+ "packing_erosion": {
+  "rule": "dissipative silencer fill erosion can be a problem above 6,000 ft/min (30.5 m/s, derived); fill protection helps but costs high-frequency attenuation",
+  "relevance": "straight-through core speeds at power are 50-100 m/s (derived from pipe flows in docs): above this line, which is why cores are wrapped in stainless mesh before the fibre (inference)",
+  "source": "NASA GRC guide sec. 8 (same URL)",
+  "tag": "verified as restated / inference"
+ },
+ "source_recipe_for_time_domain_solver": {
+  "where": "one source per perforated core (at its downstream third) and one per sudden expansion/contraction (at the area change); and the tailpipe exit jet (already in the tool)",
+  "broadband_level": "use Gordon's law from the instantaneous dP across the element (pass 2); cross-check its velocity scaling against the Davies-Holland M^4.3-5.3",
+  "perforate_tone": "narrow band centred at St 0.27 (mid of 0.2-0.35) x U_core / d_h, bandwidth St 0.2-0.35, switched on only when (a) open area <= ~25 %, (b) the holes are not backed by packing, (c) U_core above ~30 m/s; amplitude NOT known: start at the measured '+20 dB above 2 kHz relative to the no-whistle SWL' of Donkin and expose it as a user-adjustable risk flag, not a predicted level",
+  "tags": "derived recipe; amplitude unverified"
+ }
+}

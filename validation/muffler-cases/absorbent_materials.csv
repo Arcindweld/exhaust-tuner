@@ -17,3 +17,8 @@ Glass wool 14,,102.3,6.39,63900,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2)
 Glass wool 15,,102.4,6.39,72900,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
 Rock wool 01,,29.7,1.85,10100,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
 Rock wool 05,,42.8,2.67,21600,verified,"T. Komatsu, Acoust. Sci. & Tech. 29(2) 2008",Table 3 (ISO 9053 direct airflow; fibre diameter not stated)
+basalt wool (fit),,100,6.24,9718,derived,"Williams, Kirby, Malecki, Hill, Applied Acoustics 77 (2014); https://opus.lib.uts.edu.au/bitstream/10453/114502/1/AA%2077%202014.pdf","Table 1 fit sigma0 = 1.939 rho^1.850, evaluated here; measured range 60-130 kg/m3"
+E-glass fibre (fit),,100,6.24,4804,derived,same,"Table 1 fit sigma0 = 0.616 rho^1.946, evaluated here"
+rock wool (fit),,100,6.24,51386,derived,same,"Table 1 fit sigma0 = 0.164 rho^2.748, evaluated here"
+fibreglass (Bies-Hansen law),24,100,6.24,6339,derived,"Hurrell, Horoshenkov, Pelegrinis, Applied Acoustics 130 (2018) eq. 1; https://core.ac.uk/download/132212295.pdf","sigma = 3.18e-9 rho^1.53 / d^2 evaluated here (measured 4,896 for 24 um roving)"
+fibreglass (Bies-Hansen law),12.5,120,7.49,30885,derived,same,"fibre diameter that reproduces Kirby 2001 E-glass 30,716"
