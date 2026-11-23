@@ -489,3 +489,36 @@ top, burble at idle, level at idle; time of the idle run):
 On the four, r20's top read the slope 2.8 dB per octave off the full run (two recorded cycles do not average out the open
 end's cycle-to-cycle variation in the high lines) at no saving (7.5 s against 6.7 s for the full run), so the screen runs the
 top and cruise as full runs (then cached for the last stage) and only the idle short (s20, cold): "the new screen" above.
+
+### R2.4 The new search (`tgtSearch`, `tgtPolicy`, `tgtPolicyNext`, `tgtLB`)
+
+1. The design now on full runs: its no-load idle (as "Hear my exhaust" finds it; its manifold pressure is every design's
+   idle), then cruise and the top.
+2. The screen of a design is the wave model: the speeds the target scores (`tgtAnchFor`: a recording's target scores the idle
+   and the top; a description's all three), the top and cruise as full runs, chained on one worker; then, if the lower bound
+   from them can still put the design among the best K (the final N plus 2, at least 5), the idle as a short run (5 cycles
+   from cold, up to 4 more until the volumetric efficiency settles within 1 %, 2 cycles recorded: `tgtShortRun`). A design
+   stopped there keeps its bound and is not searched around.
+3. Which designs: a space of at most 1.3 x the budget is run whole (the RS 660: 111 designs). A larger one by a local search
+   (`tgtPolicyNext`, pure, so that `simsearch.js` plays it on the benchmark's cached runs): one design of each family; the
+   transfer-matrix estimate's best three from different families (spaces of up to 2,000 designs: past that the estimate of
+   every design would hold the page up); then in turn (i) the best design not yet searched around has each of its parts
+   changed one at a time through every value the search has (`tgtSpace`: where the exact change does not exist, e.g. a cone the
+   new pipe does not need, the design with the new value and the fewest other parts different, at most two), the most
+   promising first by the family's fitted source (R2.3 a), and (ii) the best four recombined (the header and crossover of one
+   with the line of another: source and filter). It stops when the best 5 have all been searched around (settled) or the
+   budget is spent. The budget counts runs by their nominal cost (a cycle's length: idle RPM over the run's RPM), in designs'
+   worth of all the speeds the target scores: Quick 36, Normal 90, Thorough 220 (`TGT_DEPTH`, the new select "How hard to
+   search").
+4. The best on full runs at every speed (for the ranking and for Play): at least 3, then up to N (6, 12 or 24, as before) plus
+   2 with "Two more on full runs" (the old "Refine" select, kept with its project key), but only those within 0.5 steps of the
+   best on the screen (`TGT_GAP`), which agrees with the full runs to a tenth of a step on the benchmark. They are ranked by the
+   full runs.
+
+The local search on the benchmark (`simsearch.js`, RS 660, every one of its 111 designs as A, A's full-run card as the target,
+success A or a design within 0.1 steps of it in the top 3 of the final 8): one-part changes alone found it in 68 of 111 with a
+budget of 25 designs, 80 with 40, 88 with 60; adding the recombination step changed nothing on this space (three families,
+so little to recombine), and searching around the best 8 in place of 5 brought 88 to 100 of 111 at 60 (the search keeps 5:
+each more costs a neighbourhood, 15 to 22 designs). A "guide" that makes the pitch parts continuous (`tgtGuide`: how far the wanted order is under the loudest, in
+3 dB steps) helped at 40 (89 against 80) and hurt at 25 (62 against 68): not used. The loudest order is a step quantity, and
+one-part changes can be trapped; that is why small spaces are run whole.
