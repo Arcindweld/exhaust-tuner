@@ -15697,7 +15697,7 @@ let TGT_WD=420000;   // ms: the watchdog (the slowest fine run seen on this mach
 function tgtRunG(jobs,X,each,done,tok){
   const groups=[], gk=new Map(), seen={};
   jobs.forEach(j=>{ const hit=TGT.cache.get(j.key); if(hit){ each(j,hit,true); return; } if(seen[j.key]){ seen[j.key].push(j); return; } seen[j.key]=[j];
-    const k=(j.c.id)+'|'+(j.dx||0.02)+'|'+(j.short?1:0); let g=gk.get(k); if(!g){ g={c:j.c,dx:j.dx,short:!!j.short,jobs:[]}; gk.set(k,g); groups.push(g); } g.jobs.push(j); });
+    const k=(j.c.id)+'|'+(j.dx||0.02)+'|'+(j.stg||(j.short?1:0)); let g=gk.get(k); if(!g){ g={c:j.c,dx:j.dx,short:!!j.short,jobs:[]}; gk.set(k,g); groups.push(g); } g.jobs.push(j); });
   const ord=j=>j.ord!=null?j.ord:(TGT_AORD[j.a0||j.a]||0); groups.forEach(g=>g.jobs.sort((a,b)=>ord(a)-ord(b)));
   if(!groups.length){ done(); return; }
   const fin=(g,j,m)=>{ let e; try{ e=wsndEntry(m,X.q,g.c.S,'Target search'); }catch(err){ e={name:'Target search '+m.rpm,rpm:m.rpm,err:err.message,src:'wave'}; }
@@ -15794,9 +15794,9 @@ function tgtSearchR1(){
    3. the best N on the full runs at idle, cruise and the top; they are ranked by those.
    Every run is cached: a new target or priority re-ranks the short and full runs at once; a second search reuses them. */
 const TGT_DEPTH={quick:['Quick',36],normal:['Normal',90],thorough:['Thorough',220]};   // short-run designs at most
-const TGT_KEXP=5, TGT_GAP=1.0;   // (the short runs are on the Sound tab's grid: on a 30 mm grid some designs' runs broke and the rest agreed less, "Round two")
+const TGT_KEXP=5, TGT_GAP=1.0, TGT_EST_MAX=2000;   // (the short runs are on the Sound tab's grid: on a 30 mm grid some designs' runs broke and the rest agreed less, "Round two")
 let TGT_TIME_NOTE='How long it takes: the design you have now on full runs, then each searched design on short runs at the speeds the target scores, then the best on full runs at idle, cruise and the top, two runs at a time. The time left is shown as it goes; the best so far is shown while it runs, and Cancel keeps what was found. Runs are kept: a second search, a changed target or new priorities reuse them.';
-let TGT_SHORT_NOTE='Short runs: the page’s wave model on the same grid, 5 cycles from a cold start (3 from the previous speed), up to 4 more to settle, 2 cycles recorded in place of 6. The full runs decide the ranking below.';   // the short runs' grid (a 30 mm grid broke some designs' runs and agreed less: "Round two", R2.3)
+let TGT_SHORT_NOTE='Short runs: at the top and the cruise speed the full run itself; at idle (whose cycles are the longest) the page’s wave model on the same grid for 5 cycles from a cold start, up to 4 more to settle, 2 cycles recorded in place of 6, and only for designs that can still reach the best few. The full runs decide the ranking below.';   // the short runs' grid (a 30 mm grid broke some designs' runs and agreed less: "Round two", R2.3)
 function tgtDims(c,X){ const tune=X.q&&X.q.tune>0?X.q.tune:6000; return {lay:c.lay+(c.prim?(c.prim.rpm>tune?'~short':'~long'):''),xo:c.parts.xo,d:+(+c.W.d).toFixed(1),cone:!!c.W.cone,muf:c.parts.muf.k,res:c.parts.res.k+(c.parts.res.at?'@'+c.parts.res.at.toFixed(2):''),tail:c.parts.tailI}; }
 const TGT_DIMN={lay:'header layout and primaries',xo:'crossover',d:'pipe size',cone:'cone into the pipe',muf:'muffler',res:'resonator',tail:'tailpipe'};
 // the speeds a target scores (short runs need only those; the full runs are always at all three)
@@ -15817,10 +15817,13 @@ function tgtSearch(){
   const tm={}, tAdd=(k,ms)=>{ if(!(ms>0)) return; const z=tm[k]||(tm[k]={n:0,s:0}); z.n++; z.s+=ms; }, tGet=k=>tm[k]&&tm[k].n?tm[k].s/tm[k].n:null;
   const guess=(sh,a)=>{ const f=tGet((sh?'s':'f')+a); if(f) return f; const o=tGet((sh?'f':'s')+a); if(o) return sh?0.8*o:o/0.8; const any=Object.keys(tm).map(tGet).filter(Boolean); const m=any.length?any.reduce((u,v)=>u+v,0)/any.length:20000; return m*(a==='idle'?1.6:a==='cruise'?1:0.6); };
   const nW=Math.max(1,Math.min(2,navigator.hardwareConcurrency||2));
-  let doneMs=0; const left=()=>{ const sL=Math.max(0,Bud-R.nShort)*anS.reduce((u,a)=>u+guess(true,a),0), fL=Math.max(0,(R.fineWant||N)-R.list.length)*TGT_ANCH.reduce((u,a)=>u+guess(false,a),0); return (sL+fL)/nW; };
+  // (the short runs left: at the rate the budget has been spent so far, once some of it has; designs stopped early cost less)
+  let doneMs=0, shortMs=0; const left=()=>{ const sL=R.stage!=='run'?0:R.nShort>0.5&&shortMs>0?Math.max(0,Bud-R.nShort)*shortMs/R.nShort:Math.max(0,Bud-R.nShort)*anS.reduce((u,a)=>u+guess(true,a),0), fL=Math.max(0,(R.fineWant||N)-R.list.length)*TGT_ANCH.reduce((u,a)=>u+guess(false,a),0); return (sL+fL)/nW; };
   const prog=lab=>{ const L=left(), fr=doneMs/nW/((doneMs/nW)+L||1); progSet('tgt',Math.round(1000*Math.min(0.999,fr)),1000,lab,{name:'Sound target search',pct:true}); };
-  const runP=jobs=>new Promise(res=>tgtRunG(jobs,X,(j,e,hit)=>{ (j.c[j.short?'sruns':'runs']=j.c[j.short?'sruns':'runs']||{})[j.a]=e; if(!hit&&e&&e._ms){ tAdd((j.short?'s':'f')+j.a,e._ms); doneMs+=e._ms; } if(j.each) j.each(j,e,hit); },res,tok));
-  const shortJobs=(c,pIdle)=>{ c.S=c.S||tgtSpec(c,lays); return tgtJobsFor(c,X,lays,anS,pIdle,TGT.dx,true).map(j=>Object.assign(j,{ord:{top:1,cruise:2,idle:3}[j.a]})); };
+  const runP=jobs=>new Promise(res=>tgtRunG(jobs,X,(j,e,hit)=>{ const sl=j.stg==='s'?'sruns':'runs'; (j.c[sl]=j.c[sl]||{})[j.a]=e; if(!hit&&e&&e._ms){ tAdd((j.short?'s':'f')+j.a,e._ms); doneMs+=e._ms; if(j.stg==='s') shortMs+=e._ms; } if(j.each) j.each(j,e,hit); },res,tok));
+  // (the screen's runs: at the top and cruise the full run itself (its cycles are short; two recorded cycles there read the
+  // slope up to 2.6 dB per octave off on the four), so the final stage finds them in the cache; at idle a short run)
+  const shortJobs=(c,pIdle)=>{ c.S=c.S||tgtSpec(c,lays); return tgtJobsFor(c,X,lays,anS.filter(a=>a!=='idle'),pIdle,TGT.dx).concat(anS.indexOf('idle')>=0?tgtJobsFor(c,X,lays,['idle'],pIdle,TGT.dx,true):[]).map(j=>Object.assign(j,{stg:'s',ord:{top:1,cruise:2,idle:3}[j.a]})); };
   const scoreShort=c=>{ c.scard=tgtModelCard(c.sruns||{},X.kf,TGT.dx,X.ft); c.sscore=tgtScore(c.scard,T,TGT.w); return c.sscore.total; };
   const ranked=()=>R.short.filter(c=>c.sscore&&c.sscore.total!=null).sort((a,b)=>a.sscore.total-b.sscore.total||a.id-b.id);
   // the screen's estimate of a design from its family's short runs (a source fitted to them, the line's transfer matrix)
@@ -15862,7 +15865,7 @@ function tgtSearch(){
     const reps=fams.map(F=>tgtRep(F,list,cur.W)).filter(Boolean);
     tgtSay('Short runs of one design of each of the '+reps.length+' families'+(!exh?' (at most '+Bud+' designs on short runs in all; '+dep[0].toLowerCase()+' search)':', then every design (the space is small)')+'.'); renderActive();
     if(exh){ await evalShort(reps,'one design of each family',pIdle); if(bail()) return; const es=new Map(list.map(c=>[c,estimate(c)])); await evalShort(list.slice().sort((a,b)=>(es.get(a)??99)-(es.get(b)??99)||a.id-b.id),'every design',pIdle); }
-    else { const P=tgtPolicy({list,nbrs,fams,rep:F=>reps.find(r=>r.fam===F),est:estimate,scoreOf:c=>c.sscore&&c.sscore.total!=null&&R.short.indexOf(c)>=0?c.sscore.total:null,tried:c=>{ try{ c.S=c.S||tgtSpec(c,lays); }catch(e){ return true; } return seen.has(JSON.stringify(c.S.spec)); },byKey:SP.byKey,near:SP.near});
+    else { const P=tgtPolicy({list,nbrs,fams,rep:F=>reps.find(r=>r.fam===F),est:estimate,scoreOf:c=>c.sscore&&c.sscore.total!=null&&R.short.indexOf(c)>=0?c.sscore.total:null,tried:c=>{ try{ c.S=c.S||tgtSpec(c,lays); }catch(e){ return true; } return seen.has(JSON.stringify(c.S.spec)); },byKey:SP.byKey,near:SP.near,seeds:list.length>TGT_EST_MAX?0:3});   // (the screen's estimate of every design takes about 4 ms a design on the page: past TGT_EST_MAX it only orders the neighbours)
       while(!bail()&&R.nShort<Bud){ const nx=tgtPolicyNext(P,R.short); if(!nx){ R.conv=P.conv; break; } R.expanded=P.expanded; if(nx.screen){ R.screen=nx.screen; R.t.screen=Date.now()-t0; }
         if(!nx.cs.length) continue; tgtSay(nx.say+' '+R.nTried+' designs tried so far ('+tgtF0(R.nShort)+' of at most '+Bud+' designs’ worth of short runs).'); renderActive();
         await evalShort(nx.cs,nx.lab,pIdle); }

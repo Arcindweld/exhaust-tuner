@@ -58,9 +58,9 @@ const AS = {
       const same = c => c.S && JSON.stringify(c.S.spec) === sp, one = c => ({ same: same(c), total: c.score && c.score.total, parts: c.score && c.score.parts, words: c.words || T.tgtWords(c, R.lays), dim: c.dim });
       const list = R.list.map(one), iA = R.list.findIndex(same), sh = R.short.slice().sort((a, b) => a.sscore.total - b.sscore.total), iS = sh.findIndex(same);
       const eq = list.findIndex(c => c.same || c.total <= self + 0.05);
-      return { nShort: R.nShort, budget: R.budget, conv: R.conv, expanded: R.expanded, t: R.t, nCand: R.nCand, top: list.slice(0, 5), rankA: iA >= 0 ? iA + 1 : null, rankAshort: iS >= 0 ? iS + 1 : null, firstEquiv: eq >= 0 ? eq + 1 : null, self, ok: eq >= 0 && eq < 3, cur: R.cur.score && R.cur.score.total }; });
+      return { nShort: R.nShort, nTried: R.nTried, nDone: R.short.length, nPruned: (R.pruned || []).length, budget: R.budget, conv: R.conv, expanded: R.expanded, t: R.t, nCand: R.nCand, top: list.slice(0, 5), rankA: iA >= 0 ? iA + 1 : null, rankAshort: iS >= 0 ? iS + 1 : null, firstEquiv: eq >= 0 ? eq + 1 : null, self, ok: eq >= 0 && eq < 3, cur: R.cur.score && R.cur.score.total }; });
     out.ms = Date.now() - t0;
-    console.log('  ' + (out.res.ok ? 'OK' : 'FAIL') + ': A at ' + out.res.rankA + ' of the full runs (' + out.res.rankAshort + ' of ' + out.res.nShort + ' short), first equivalent at ' + out.res.firstEquiv + '; best ' + (out.res.top[0] && out.res.top[0].total.toFixed(2)) + ' steps against A self ' + out.res.self.toFixed(2) + '; search ' + (out.searchMs / 1000).toFixed(0) + ' s');
+    console.log('  ' + (out.res.ok ? 'OK' : 'FAIL') + ': A at ' + out.res.rankA + ' of the full runs (' + out.res.rankAshort + ' of ' + out.res.nDone + ' completed short, ' + out.res.nTried + ' tried), first equivalent at ' + out.res.firstEquiv + '; best ' + (out.res.top[0] && out.res.top[0].total.toFixed(2)) + ' steps against A self ' + out.res.self.toFixed(2) + '; search ' + (out.searchMs / 1000).toFixed(0) + ' s');
     fs.writeFileSync(f, JSON.stringify(out, null, 1)); await b.close();
   }
 })().catch(e => { console.error(e); process.exit(1); });

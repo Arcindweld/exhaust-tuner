@@ -13,7 +13,9 @@ if (!V) { console.error('ENGINE: v8 | four | rs'); process.exit(2); }
 // grid; q20 shorter still (4 cold / 2 warm, at most one pair more, one recorded); r20 as s20 with the speeds run top first and
 // the idle last (its long cycles start from the top's state)
 const MODE = { f20: { dx: 0.02, short: false }, s20: { dx: 0.02, short: true }, s30: { dx: 0.03, short: true }, s40: { dx: 0.04, short: true },
-  q20: { dx: 0.02, short: true, o: { coldC: 4, warmC: 2, convC: 1, recC: 1 } }, r20: { dx: 0.02, short: true, rev: true }, rq20: { dx: 0.02, short: true, rev: true, o: { coldC: 4, warmC: 2, convC: 1, recC: 2 } } };
+  q20: { dx: 0.02, short: true, o: { coldC: 4, warmC: 2, convC: 1, recC: 1 } }, r20: { dx: 0.02, short: true, rev: true }, rq20: { dx: 0.02, short: true, rev: true, o: { coldC: 4, warmC: 2, convC: 1, recC: 2 } },
+  // i20: the round-two screen's idle run only (short, from cold), its top and cruise being the full runs (f20)
+  i20: { dx: 0.02, short: true, anch: ['idle'] } };
 const modes = (MODES || 'f20,s20,s30').split(',');
 const nd = path.join(OUT, 'bench_' + ENG + '.ndjson'), metaF = path.join(OUT, 'bench_' + ENG + '_meta.json');
 const have = new Set(); if (fs.existsSync(nd)) fs.readFileSync(nd, 'utf8').split('\n').filter(Boolean).forEach(l => { try { const o = JSON.parse(l); have.add(o.k + '|' + o.m + '|' + o.a); } catch (e) {} });
@@ -54,12 +56,12 @@ const have = new Set(); if (fs.existsSync(nd)) fs.readFileSync(nd, 'utf8').split
   meta.pIdle = cur.pIdle; meta.curRuns = cur.runs; fs.writeFileSync(metaF, JSON.stringify(meta));
   console.log(ENG + ': ' + meta.list.length + ' designs of ' + meta.nCand + ' (' + meta.nFam + ' families); idle ' + meta.X.idle + ', cruise ' + meta.X.cruise + ', top ' + meta.X.top + ' RPM; idle manifold ' + (cur.pIdle / 1000).toFixed(1) + ' kPa');
   for (const m of modes) {
-    const todo = meta.list.filter(d => ['idle', 'cruise', 'top'].some(a => !have.has(d.k + '|' + m + '|' + a)));
+    const todo = meta.list.filter(d => (MODE[m].anch || ['idle', 'cruise', 'top']).some(a => !have.has(d.k + '|' + m + '|' + a)));
     console.log('mode ' + m + ': ' + todo.length + ' designs to run');
     for (let i = 0; i < todo.length; i += 2) {
       const batch = todo.slice(i, i + 2), tb = Date.now();
       const got = await pg.evaluate(([ids, M, pIdle]) => new Promise(res => { const T = window.__tgt, X = T.tgtCtx(), C = T.tgtCandidates(X), out = [];
-        const cs = ids.map(id => C.list.find(c => c.id === id)); const jobs = [].concat(...cs.map(c => { c.S = T.tgtSpec(c, C.lays); return T.tgtJobsFor(c, X, C.lays, ['idle', 'cruise', 'top'], pIdle, M.dx, M.short).map(j => Object.assign(j, M.o || {}, M.rev ? { ord: { top: 1, cruise: 2, idle: 3 }[j.a] } : {}, { key: j.key + '|' + M.tag })); }));
+        const cs = ids.map(id => C.list.find(c => c.id === id)); const jobs = [].concat(...cs.map(c => { c.S = T.tgtSpec(c, C.lays); return T.tgtJobsFor(c, X, C.lays, M.anch || ['idle', 'cruise', 'top'], pIdle, M.dx, M.short).map(j => Object.assign(j, M.o || {}, M.rev ? { ord: { top: 1, cruise: 2, idle: 3 }[j.a] } : {}, { key: j.key + '|' + M.tag })); }));
         T.tgtRunG(jobs, X, (j, e) => { out.push({ id: j.c.id, a: j.a, run: e.slim ? e : T.tgtSlim(e, X.ft) }); }, () => res(out), T.TGT.tok); }), [batch.map(d => d.id), Object.assign({ tag: m }, MODE[m]), meta.pIdle]);
       const lines = got.map(g => JSON.stringify({ k: batch.find(d => d.id === g.id).k, m, a: g.a, run: g.run })).join('\n') + '\n';
       fs.appendFileSync(nd, lines);
