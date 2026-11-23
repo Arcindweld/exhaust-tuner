@@ -337,11 +337,71 @@ def _joints(t):
     return out
 
 
+# How far the plastic must stay from a tack, per side of the joint, by material (generic names). Derived in
+# docs/RESEARCH_FABRICATION_2026-11-23.md, pass 2 item 1 (16 ga 300-series tube, a 5 mm tack at up to 200 J/mm, the
+# plastic judged at its heat deflection temperature under 1.8 MPa load, or its glass transition): 15 mm (0.6 in) for
+# ASA and PC, 12 mm (0.5 in) for the carbon-fibre nylons and PPS-CF. A calculation, not a measurement: confirm it
+# with temperature crayons at 10, 15 and 25 mm from a tack on scrap before trusting a jig. Printed jigs are for
+# tacking only; finish the welds off the jig.
+GAP_LABEL = 'calculated, confirm with temperature crayons'
+JIG_MATERIALS = {
+    'ASA': {'per_side': 1.5, 'basis': 'glass transition 98 C, HDT at 1.8 MPa 100 C'},
+    'PC': {'per_side': 1.5, 'basis': 'HDT at 1.8 MPa 107 C'},
+    'PA6-CF': {'per_side': 1.2, 'basis': 'HDT at 1.8 MPa 173 C'},
+    'PAHT-CF': {'per_side': 1.2, 'basis': 'HDT at 1.8 MPa 170 C'},
+    'PPS-CF': {'per_side': 1.2, 'basis': 'HDT at 1.8 MPa 133 C'},
+}
+_ALIASES = {'asa': 'ASA', 'pc': 'PC', 'polycarbonate': 'PC', 'pa6-cf': 'PA6-CF', 'pa6cf': 'PA6-CF', 'pa-cf': 'PA6-CF',
+            'nylon-cf': 'PA6-CF', 'nylon cf': 'PA6-CF', 'paht-cf': 'PAHT-CF', 'pahtcf': 'PAHT-CF', 'pa12-cf': 'PAHT-CF',
+            'pps-cf': 'PPS-CF', 'ppscf': 'PPS-CF'}
+DEFAULT_MATERIAL = 'ASA'
+
+
+def jig_material(name):
+    """(generic name, entry or None) for a material named loosely ('asa', 'PAHT-CF', 'nylon cf'...)."""
+    key = str(name or DEFAULT_MATERIAL).strip()
+    g = _ALIASES.get(key.lower(), key.upper() if key.upper() in JIG_MATERIALS else None)
+    return (g, JIG_MATERIALS[g]) if g else (key, None)
+
+
+def jig_gap(material=None, weld_gap=None):
+    """The weld gap (cm, the whole width: the plastic stays half of it each side of a joint) for a material, and notes.
+    A gap asked for that is narrower than the material needs is widened to it, and the note says so; wider is kept. A
+    material the calculation does not cover gets the ASA/PC figure and a note."""
+    g, m = jig_material(material)
+    notes = []
+    if m is None:
+        per = JIG_MATERIALS['ASA']['per_side']
+        notes.append('%s is not one of the plastics the jig heat calculation covers (ASA, PC, PA6-CF, PAHT-CF, PPS-CF): '
+                     'the ASA/PC figure, %.0f mm (%.2f in) each side of a joint, is used and may not be enough. Print '
+                     'tack jigs in one of those.' % (g, 10 * per, per / 2.54))
+    else:
+        per = m['per_side']
+    need = 2.0 * per
+    if weld_gap is None:
+        gap = need
+    elif weld_gap < need - 1e-9:
+        gap = need
+        notes.append('The weld gap was widened from %.0f mm to %.0f mm (%.2f in): %s needs the plastic %.0f mm (%.2f in) '
+                     'from each joint (%s).' % (10 * weld_gap, 10 * gap, gap / 2.54, g, 10 * per, per / 2.54, GAP_LABEL))
+    else:
+        gap = weld_gap
+    notes.append('Joint gap %.0f mm (%.2f in) each side for %s (%s%s). Tack only in the jig; finish the welds off it.' % (
+        10 * gap / 2.0, gap / 2.0 / 2.54, g, GAP_LABEL, ('; ' + m['basis']) if m else ''))
+    return gap, per, g, notes
+
+
 def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
-    """tubes [{'name','elems','od'}] cm -> {'base','parts':[{'name','add','cut','foot','holes','kind'}],'notes','skipped'}."""
+    """tubes [{'name','elems','od'}] cm -> {'base','parts':[{'name','add','cut','foot','holes','kind'}],'notes','skipped'}.
+    opts['material'] (a generic plastic name) sets the weld gap when none is given; with opts['enforce_gap'] a given
+    gap narrower than the material needs is widened (jig_gap)."""
     o = dict(DEFAULTS)
     o.update(FAB_DEFAULTS)
     o.update({k: v for k, v in (opts or {}).items() if v is not None})
+    gap_notes = []
+    if (opts or {}).get('weld_gap') is None or o.get('enforce_gap'):
+        o['weld_gap'], o['gap_per_side'], o['material'], gap_notes = jig_gap(o.get('material'), (opts or {}).get('weld_gap'))
+        o['gap_label'] = GAP_LABEL
     up = _unit(up)
     T = [_Tube(t['name'], t['elems'], t['od']) for t in tubes if t.get('elems')]
     if not T:
@@ -800,6 +860,7 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
             '%s %.0f mm along (%s)' % (k['tube'], 10 * k['s'], k['why']) for k in skipped[:12]))
     if o['layout'] == 'flat':
         notes.insert(0, 'Laid flat: the jig is built under the part’s widest side (the best-fit plane through its centrelines), not as it sits in the model; print it, set the part in it on its side.')
+    notes[:0] = gap_notes
     return {'base': base, 'parts': parts, 'notes': notes, 'skipped': skipped, 'opts': o, 'frame': (u, vv, up), 'up': up}
 
 

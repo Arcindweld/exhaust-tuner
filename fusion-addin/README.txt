@@ -1,4 +1,4 @@
-EXHAUST TUNER (Fusion add-in), version 4.24.1
+EXHAUST TUNER (Fusion add-in), version 4.25.0
 
 How to install it and a first-run checklist come first; the change log, newest first, is at the end.
 
@@ -6,7 +6,9 @@ INSTALL
 The Windows program installs and updates the add-in for you (Add-in menu). By hand:
 1. Unzip so you have a folder named ExhaustTuner holding ExhaustTuner.py, cadtools.py,
    router.py, templates.py, native.py, palette.html and ExhaustTuner.manifest, and et_core.dll
-   (the router's Rust core; without it the router runs in Python, slower). Keep the files together.
+   (the router's Rust core; without it the router runs in Python, slower), with every other .py
+   file of the add-in (from 4.25.0 that includes jobs.py, releasecheck.py, persist.py and
+   bendfiles.py). Keep the files together.
 2. In Fusion: Utilities > Add-Ins (or Shift+S), Add-Ins tab, green plus next to "My Add-Ins",
    then pick the ExhaustTuner folder.
 3. Select Exhaust Tuner and click Run (it is set to run on startup from then on).
@@ -192,6 +194,54 @@ Tests: tests/test_roundcheck.py (straight, cone, quintic and bent tubes pass; a 
 with 24 facets fail), tests/test_roundcheck_fusion_fake.py (the add-in's mesh settings, the print split's and the CFD
 export's checks, the boom tube's revolve, against a stand-in for Fusion's API).
 
+PRINT-FILE RELEASE CHECK (releasecheck.py: every print STL or 3MF the add-in writes passes it first, or is not written)
+A merged-surface seam once printed straight through a long print. Every print file now goes through the owner's
+standing release rule, and the result carries a plain report of what was checked:
+  1 one closed shell: BRepBody.isSolid, one lump, one shell, closed (BRepShell.isClosed), not a void;
+  2 seams: across every fused joint (the print split's tongue joins) and every circular seam edge at the outside or
+    bore radius, 60 exact sections of the solid (TemporaryBRepManager.planeIntersection) 0.1 mm (0.004 in) apart for
+    3 mm (0.12 in) either side, and the same on the mesh as written: the loop count may not change, no loop's radius
+    may step more than 0.02 mm (0.0008 in) or its area 0.5 % from its side's trend, and the two sides must meet flush
+    (or step by what the joint is meant to, a lap tongue's bore). A 0.2 mm axial gap, a groove or a step is refused;
+    faces under 1 mm2 and edges under 0.1 mm within 5 mm of a joint are refused too;
+  3 joint fit and keying: the lap tongues thick enough (printsplit.check_joint), no piece overlapping another;
+  mesh: every edge in exactly two triangles with opposite winding, no degenerate triangle, normals outward, one shell;
+  round: facets round the outside at least n >= pi / acos(1 - s / r) for 0.02 mm (80 round a 2 in tube, 112 round a
+    4 in) and roundcheck's verdict round;
+  4 a close-up picture of each seam (Viewport.saveAsImageFile, shaded with visible edges), saved beside the file.
+    Pictures are for you to look at; they cannot pass or fail a file.
+A file that fails is not written, and an older file of the same name is removed so it cannot be printed by mistake.
+Export for printing (action exportPrint): select the tube (its outside face; Ctrl+click its centreline if it was not
+made with Pipe, and circular edges to name the seams), STL, 3MF (millimetres in the file) or both. The print split
+writes its STLs the same way. Tests: tests/test_releasecheck.py (a broken case of every kind is refused), tests/
+fusion_live_release.py (inside Fusion: a good tube passes, a 0.2 mm gap and a 0.05 mm step are refused, the print
+split's pieces pass).
+
+LONG ACTIONS DO NOT HOLD FUSION (jobs.py)
+Auto-route, Recommend charge piping, Build the chosen pipes, Check clearance, the tack jig, the print split and Export
+for printing run as jobs: the searching and planning in a background thread that never calls Fusion, the building on
+Fusion's main thread one tube or part at a time, handed back through a custom event, so Fusion repaints and takes
+clicks in between; adsk.doEvents is no longer called. Stop works by run: it stops the search at its next progress line
+or the build between tubes, and removes the half-built component. The panel reaches this through hostCall (as an
+OpenWAM run); the plain action call still works and gives the same answer, all at once. Tests: tests/test_jobs.py,
+tests/fusion_live_jobs.py.
+
+KEEP-OUTS ARE KEPT IN THE DESIGN (persist.py)
+Set keep-outs and Mark hot write an attribute on each body (Fusion's Attributes API, group ExhaustTuner), so after a
+restart the next action reads them back and says so. Each built tube records its size, bend table and revisionId; the
+last route request and the last clearance check are kept too. savedState lists them and says what is out of date: a
+tube changed since it was built, a keep-out changed since a tube was routed past it or since a clearance check. A
+changed keep-out is always read again as it is now. Tests: tests/test_persist.py, tests/fusion_live_persist.py.
+
+BEND FILES (bendfiles.py)
+Every bend table's header gives the rotation sign: +R is counter-clockwise viewed from the bender front, looking back
+along the tube as it feeds toward you (right-hand rule about the feed); change every R's sign for a left-hand machine.
+And what each column is: L (Y) straight before the bend, tangent point to tangent point; R (B) the turn of this bend's
+plane from the last, measured on the part; A (C) bend angle as designed; CLR centreline radius. Each routed tube comes
+with five files: the LRA table (mm with inches in brackets), YBC in mm and in inches, and XYZ intersection points in
+mm and in inches, each with the total centreline length. Tests: tests/test_bendfiles.py (the brief's worked examples
+in both units; XYZ back to LRA equals the route's own table).
+
 TEST AN INTAKE TUBE IN CFD (Test this intake (CFD) and Use this tube in the Intake tab, on the Intake tab)
 Click the intake tube's outside face near the end the air goes in (or click that end face), then Test this intake
 (CFD). Nothing else to set and no files to handle. The add-in reads the tube (tubecfd.py): its centreline from the
@@ -292,6 +342,25 @@ WHAT IS SOLID AND WHAT IS A RULE OF THUMB
   the two end lines and press Auto-route on the Intake tab.
 
 CHANGE LOG (newest first)
+
+4.25.0 (November 23, 2026)
+  Reliability round (docs/ADDIN_RELIABILITY_2026-11-23.md). Checked against stand-ins for Fusion's API only; the
+  three new live scripts are the first checks to run in Fusion.
+  Long actions no longer hold Fusion's main thread: auto-route, charge piping (recommend and build), clearance, the
+  tack jig, the print split and the new Export for printing run as jobs (jobs.py): computing in a worker thread, the
+  Fusion work one tube or part per custom event, no adsk.doEvents. Stop removes a half-built component. The panel
+  must call these through hostCall to get this (see the doc's notes for the page); the direct call still works.
+  Print-file release check (releasecheck.py) before every print STL/3MF: one closed shell, exact and mesh slice
+  walks across every fused joint and seam edge (0.1 mm steps, 3 mm either side), slivers and short edges by joints,
+  watertight edge-manifold mesh, facets for 0.02 mm, roundness, fit and keying, seam pictures. Failing files are not
+  written. New: Export for printing (exportPrint), STL and 3MF.
+  Keep-outs, hot marks, route records and the last clearance check are kept as design attributes and read back after
+  a restart; data older than a body's last change (revisionId) is reported as out of date (savedState). A changed
+  keep-out is meshed again (the mesh cache was keyed by body only).
+  Bend tables print the rotation sign convention and each column's meaning; LRA, YBC and XYZ files in mm and inches.
+  Tack jig: the weld gap comes from the plastic (jig.jig_gap): 15 mm (0.59 in) each side for ASA and PC, 12 mm
+  (0.47 in) for PA6-CF, PAHT-CF and PPS-CF, "calculated, confirm with temperature crayons"; a narrower gap from the
+  page is widened and the note says so. With no plastic named, ASA.
 
 4.24.1 (November 21, 2026)
 - Mounts: a bracket with nothing hot within the search distance now says "more than" that distance on a real
