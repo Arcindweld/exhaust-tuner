@@ -354,7 +354,21 @@ multiplier from two thermocouple readings (research Part 2, item 1). Not started
 
 ## 6. Tests
 
-TESTPLACEHOLDER
+One at a time from web/, on the round-five code, on the shared 2-core machine (times about 2-3 times
+tools/test_timings.json's): endrad_ui 45 PASS (54 s; new: |R| and end correction against Silva at ka 0.1-1, cold and
+800 K; the old end at 1 and 0; a -100 Pa dip; steady inflow; choking; strong pulses; rustSpec refusals; one engine's VE
+and IMEP with the options; the wall loss against Kirchhoff; the D^1/2 fit; the limiters' loss and Sod); wavekat_ui 21
+(11 s); wavegas_ui 136 (126 s); wave_wasm 50 (627 s; a first run was killed from outside at 803 s with 30 PASS and no
+FAIL, rerun); specparity_ui 44 (631 s; its refusal check now includes the three options, the allow-list three entries);
+wsnd_ui 26 (187 s); wsndreal_ui 51 (1,322 s); irregular_ui 23 PASS 1 FAIL (854 s), the failure check 1 (the solver
+against the base commit a023a74 to the last bit) because the recording now carries the read-only `rec.steep`; the
+check now leaves that field out and passes (re-run on its own in Node: bit-identical history and recording; the full
+test was not re-run); ls3sig_ui 16 (270 s; its contrast bounds hold under the round-five default); restemp_ui 12
+(118 s); rec_ui 17 (56 s); jobs_ui 59 (43 s).
+
+Changed expectations: irregular_ui check 1 compares the recording without `rec.steep` (before: the whole `rec`;
+why: a new read-only field, no arithmetic change). specparity_ui's refusal list gained endRad, wallLoss, limiter. No
+numeric expectation was changed.
 
 ## 7. Listening files
 

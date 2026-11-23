@@ -31,7 +31,7 @@ let baseHtml = null, base6 = null; try { baseHtml = cp.execSync('git show ' + BA
 (async () => {
   // ---- 1. no e.cyc: the base commit's solver to the last bit
   if (baseHtml) { const W0 = new Function(cut(baseHtml) + '\nreturn wsFactory();')(), s = rsSpec(false);
-    const run = X => { const e = X.makeEngine(JSON.parse(JSON.stringify(s.e)), s.intake, s.exhaust, s.opt); let r = X.runSpeed(e, { rpm: 1442, cycles: 2, dx: 0.03, pIn: 30000 }); r = X.runSpeed(e, { rpm: 1442, cycles: 1, dx: 0.03, state: r.state, record: true, pIn: 30000 }); return JSON.stringify({ h: r.history, r: r.rec }); };
+    const run = X => { const e = X.makeEngine(JSON.parse(JSON.stringify(s.e)), s.intake, s.exhaust, s.opt); let r = X.runSpeed(e, { rpm: 1442, cycles: 2, dx: 0.03, pIn: 30000 }); r = X.runSpeed(e, { rpm: 1442, cycles: 1, dx: 0.03, state: r.state, record: true, pIn: 30000 }); return JSON.stringify({ h: r.history, r: Object.assign({}, r.rec, { steep: undefined }) }); };   // (2026-11-23) rec.steep: the rasp indicator's read-only record, not in the base commit
     const sd = Object.assign({}, s, { e: Object.assign({}, s.e, { dead: [1] }) }), runD = X => { const e = X.makeEngine(JSON.parse(JSON.stringify(sd.e)), sd.intake, sd.exhaust, sd.opt); return JSON.stringify(X.runSpeed(e, { rpm: 1442, cycles: 2, dx: 0.03, pIn: 30000, record: true }).history); };
     ok(run(W) === run(W0) && runD(W) === runD(W0), 'without e.cyc the solver is the base commit\'s (' + BASE + ') to the last bit: the RS 660 estimate\'s history and tip recording, and with a cylinder not firing (e.dead)');
   } else ok(false, 'the base commit ' + BASE + ' could be read with git');

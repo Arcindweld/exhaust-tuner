@@ -1,15 +1,12 @@
 # agent57/snd5 — sound round 5 progress
 
 ## Done
-- radiating open end (opt.endRad), wall boundary-layer loss (opt.wallLoss), limiter option (opt.limiter), all JS-only and
+- radiating open end (opt.endRad), wall boundary-layer loss (opt.wallLoss), limiter option (opt.limiter); all JS-only,
   refused by rustSpec; the sound path uses all three by default (Sound tab "Pipe acoustics")
-- volume-flow monopole (SND_L.src 'volume', Jones and Brown 1981 eq. 26) default
-- rasp indicator (rec.steep, sndRasp) in the "Playing" captions
-- measurements: |R(ka)|, pipe Q, limiter loss, wall loss vs Kirchhoff, RS 660 / Outback orders vs recordings, weak/strong trace
-- web/tests/endrad_ui.js; specparity allow-list; validation/jones-brown-1981
-
-## Running
-- run caches (Mustang r5, glasspack WOT), then sequence caches, drone sweep, listening pairs
+- volume-flow monopole as an option (SND_L.src, default mass: worse against the recordings)
+- rasp indicator (rec.steep, sndRasp) under "Playing"; engine-layer cal.src shifted for the new pipes
+- measurements, listening pairs (scratchpad snd5_ab), docs/SOUND_ROUND5_2026-11-23.md, validation/jones-brown-1981
+- tests: see the doc section 6
 
 ## Next
-- tests one at a time; docs/SOUND_ROUND5_2026-11-23.md; engine-layer set recalibration
+- idle vacuum input; throttle-body balance option; Gordon's flow-noise law; pipe heat-transfer multiplier (doc 5)
