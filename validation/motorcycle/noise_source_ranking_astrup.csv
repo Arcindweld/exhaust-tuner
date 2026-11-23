@@ -1,0 +1,7 @@
+source,sound_power_LWA_dB,notes
+exhaust silencer outlet,123,125 cc motocross two-stroke at full load (text says 8000 rpm; figure label reads 3000 rpm)
+cylinder and head (mechanical/combustion radiation),115,mainly 1-2 kHz
+intake filter,111,dominates below 500 Hz
+residual,110,
+exhaust pipe shell,106,
+total,124,
