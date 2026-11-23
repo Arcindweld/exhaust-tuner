@@ -251,6 +251,8 @@ For the "Design to a target sound" feature (the `tgt*` block; another agent owns
 
 ## Tests and files
 
+- Test results on this branch (one at a time, on a 2-core machine shared with another heavy job): ls3sig_ui 16 PASS
+  (116-160 s), specparity_ui 44 PASS, wsndreal_ui 51 PASS, irregular_ui 24 PASS, jobs_ui 59 PASS; no FAIL.
 - `web/tests/ls3sig_ui.js` (about 2 minutes here; registered in `tools/test_timings.json`). It checks: the Crossover-tab
   Y with the longer leg reaches the spec; the 180° collectors on the LS order; at 3,000 and 5,600 rpm D on the long
   tubes + X in [−12, 8]; the paired header with equal legs at D ≥ 25 and at least 10 dB over the long tubes; with the
