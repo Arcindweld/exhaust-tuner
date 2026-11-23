@@ -21,3 +21,8 @@ sign / idle burn, settling, RS 660 throb, Outback hunting).
 - Sandoval & Heywood (MIT thesis, 2003) 3.3.5: accessory fmep 6.23 + 5.22e-3 N - 1.79e-7 N^2 kPa (9-11 kPa at 600-1000 rpm)
 - EngineLabs (Berry): custom plenum volume generally matches displacement; SAE 2008-01-3007: 2-10x Vd on a restricted FSAE engine
 - motorcyclespecs RS 660: 2 x 48 mm throttle bodies, airbox, ride-by-wire
+
+## Status 2026-11-22 late
+- all items implemented/measured; doc docs/SOUND_IDLE_PHYSICS_2026-11-22.md written; WAVs + levels.txt in scratch plenum_ab/
+- bitsame.js a786ac9: 5 SAME; powersame.js: 5 power sweeps SAME
+- irregular_ui.js: all pass except check 11 fixed (cycle fragment) -> rerun; then the other tests one at a time

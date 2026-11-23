@@ -51,10 +51,11 @@ would need a 6 mm pipe of 6 cells and cut the time step 2.4 times.
   660). "Idle intake" select on the Sound tab: automatic (ITBs for one or two cylinders, a plenum for more), plenum, or
   ITBs; project key `sndSeq.man` only when changed.
 - Conservation (`irregular_ui.js` check 9, the RS 660 estimate with 35 degrees more overlap at each end, a shared plenum, 3
-  cycles): the intake's burned gas (runners and plenum) changes by what the valves pass to residual about 1e-6 or better of
-  the burned gas pushed into the plenum, its mass by the throttle's air less what the valves take likewise; the plenum
-  passes back what it receives and nothing leaves through the throttle; the fixed manifold loses it. (Exact numbers in the
-  test log.)
+  cycles, 30 mm grid): the intake's burned gas (runners and plenum) changes by what the valves pass, and its mass by the
+  throttle's air less what the valves take, both to under 1e-6 (the test's bound; the pipes' clipping of x to 0-1 is the
+  only non-conservative step); 41 mg of burned gas a cycle pushed into the plenum, 31 mg a cycle back into the runners over
+  these 3 cycles (the plenum's own share still rising), 0.00 mg out through the throttle; the same run with the fixed
+  manifold loses 111 mg a cycle at the mouths.
 
 **After** (40-cycle sequences, 20 mm grid; g a cycle):
 
