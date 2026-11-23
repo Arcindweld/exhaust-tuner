@@ -1,0 +1,289 @@
+{
+  "title": "Reference values for standard sound-quality metrics (Exhaust Tuner)",
+  "date": "2026-11-23",
+  "doc": "docs/RESEARCH_OPEN_SOURCE_2026-11-23.md, Follow-up 2026-11-23 pass 3",
+  "status": "research data; the tool does not read this file yet",
+  "tags": {
+    "verified": "read in the named source (code, data file or document) on 2026-11-23",
+    "derived": "worked out here from verified constants; arithmetic in the doc section P3",
+    "secondary": "a compilation or software documentation, not the original paper",
+    "conflict": "two sources disagree; do not use until resolved"
+  },
+  "calibration_conventions": {
+    "pressure_unit": "Pa; level re 20 uPa",
+    "iso532_1_annex_wav": {"full_scale_peak_Pa": 2.8284271, "meaning": "a full-scale sine is 100 dB SPL (rms 2 Pa)", "source": "MoSQITo validations/sq_metrics/loudness_zwst and loudness_zwtv: load(..., wav_calib=2*2**0.5); MathWorks acousticLoudness default calibration factor sqrt(8)", "tag": "verified"},
+    "din45692_mosqito_wav": {"full_scale_peak_Pa": 1.0, "source": "MoSQITo validations/sq_metrics/sharpness_din: load(..., wav_calib=1)", "tag": "verified"},
+    "am_test_tone_level": {"rule": "the stated SPL (e.g. 60 dB) is the rms of the whole modulated signal, not of the carrier; for 100 % AM the carrier alone is 1.76 dB lower", "source": "MoSQITo mosqito/utils/am_sine_generator.py (scales y_am to A_rms/std); SQAT Roughness_Daniel1997.m calibration comment", "tag": "verified (rule) / derived (1.76 dB = 10 lg 1.5)"},
+    "osses_fs_wav": {"rule": "SQAT convention amplitude 1 = 1 Pa (94 dB); the Osses validation WAVs use 100 dB full scale and are corrected by 6 dB", "source": "SQAT validation/FluctuationStrength_Osses2016/1_AM_tones_fmod/run_validation_FS_fmod.m", "tag": "verified"}
+  },
+
+  "loudness_iso532_1": {
+    "unit": "sone (free field unless stated)",
+    "tolerance_rule_stationary": "total loudness within +/-5 % or +/-0.1 sone (the wider), specific loudness within +/-5 % or +/-0.1 sone/Bark",
+    "tolerance_rule_time_varying": "N(t) within +/-5 % or +/-0.1 sone with +/-2 ms time tolerance; +/-10 % or +/-0.2 sone allowed for at most 1 % of samples",
+    "tolerance_source": "SQAT validation/Loudness_ISO532_1/README.md (paraphrase of ISO 532-1 section 6.1); MoSQITo validation_loudness_zwtv.py tolerances [[0.9,0.95,1.05,1.1],[-0.2,-0.1,0.1,0.2]]",
+    "stationary": [
+      {"id": "B2_ts1", "signal": "given third-octave spectrum (28 band levels, ISO 532-1 annex B.2; copy in MoSQITo validations/sq_metrics/loudness_zwst/input/ISO_532_1/test_signal_1.py, Apache-2.0)", "N_sone": 83.296, "tag": "verified", "source": "MoSQITo validation_loudness_zwst.py"},
+      {"id": "B3_ts2", "signal": "250 Hz sine, 80 dB SPL", "N_sone": 14.655, "tag": "verified", "source": "MoSQITo validation_loudness_zwst.py"},
+      {"id": "B3_ts3", "signal": "1 kHz sine, 60 dB SPL", "N_sone": 4.019, "tag": "verified", "source": "MoSQITo validation_loudness_zwst.py"},
+      {"id": "B3_ts4", "signal": "4 kHz sine, 40 dB SPL", "N_sone": 1.549, "tag": "verified", "source": "MoSQITo validation_loudness_zwst.py"},
+      {"id": "B3_ts5", "signal": "pink noise, 60 dB SPL", "N_sone": 10.498, "tag": "verified", "source": "MoSQITo validation_loudness_zwst.py and tests/sq_metrics/loudness/test_loudness_zwst.py"}
+    ],
+    "time_varying_annex_B4": {
+      "note": "each test signal has 100 ms silence before and 500 ms after; N5 excludes the silences. Values read from the annex spreadsheet copy in MoSQITo (validations/sq_metrics/loudness_zwtv/input/ISO_532-1/Annex B.4/...xlsx), rows 'Nmax' and 'N5'. Full N(t) and N'(t) at the stated Bark are in the spreadsheet, column B and L from row 11.",
+      "rows": [
+        {"id": "ts6", "signal": "250 Hz tone, 30 to 80 dB", "Nmax_sone": 14.3592, "N5_sone": 11.8576, "specific_at_Bark": 2.5},
+        {"id": "ts7", "signal": "1 kHz tone, 30 to 80 dB", "Nmax_sone": 15.9534, "N5_sone": 13.3789, "specific_at_Bark": 8.5},
+        {"id": "ts8", "signal": "4 kHz tone, 30 to 80 dB", "Nmax_sone": 23.9501, "N5_sone": 20.2619, "specific_at_Bark": 17.5},
+        {"id": "ts9", "signal": "pink noise, 0 to 50 dB", "Nmax_sone": 29.3141, "N5_sone": 24.2216, "specific_at_Bark": 17.5},
+        {"id": "ts10", "signal": "1 kHz tone pulse 10 ms, 70 dB", "Nmax_sone": 4.2998, "N5_sone": 0.7449, "specific_at_Bark": 8.5},
+        {"id": "ts11", "signal": "1 kHz tone pulse 50 ms, 70 dB", "Nmax_sone": 5.9746, "N5_sone": 4.1603, "specific_at_Bark": 8.5},
+        {"id": "ts12", "signal": "1 kHz tone pulse 500 ms, 70 dB", "Nmax_sone": 8.0772, "N5_sone": 7.6700, "specific_at_Bark": 8.5},
+        {"id": "ts13", "signal": "combined 1 kHz tone pulses", "Nmax_sone": 9.9756, "N5_sone": 3.2394, "specific_at_Bark": 8.5}
+      ],
+      "tag": "verified",
+      "unverified_details": "step durations of ts6-ts9 and the rise/fall shape of the pulses ts10-ts13 were not read (the WAVs carry them); synthesise them only after reading the WAVs or the standard"
+    },
+    "time_varying_annex_B5_technical": {
+      "note": "recorded technical sounds (WAV only; cannot be synthesised). Nmax / N5 from the annex B.5 spreadsheet copy in MoSQITo",
+      "rows": [
+        {"id": "ts14", "signal": "propeller-driven airplane", "field": "free", "Nmax_sone": 22.6399, "N5_sone": 18.0815},
+        {"id": "ts15", "signal": "vehicle interior 40 km/h", "field": "diffuse", "Nmax_sone": 9.6059, "N5_sone": 8.7550},
+        {"id": "ts16", "signal": "hairdryer", "field": "free", "Nmax_sone": 38.5363, "N5_sone": 36.8876},
+        {"id": "ts17", "signal": "machine gun", "field": "free", "Nmax_sone": 11.2105, "N5_sone": 9.7220},
+        {"id": "ts18", "signal": "hammer", "field": "free", "Nmax_sone": 12.6468, "N5_sone": 10.3915},
+        {"id": "ts19", "signal": "door creak", "field": "free", "Nmax_sone": 10.8817, "N5_sone": 10.0093},
+        {"id": "ts20", "signal": "shaking coins", "field": "free", "Nmax_sone": 14.8802, "N5_sone": 13.0926},
+        {"id": "ts21", "signal": "jackhammer", "field": "free", "Nmax_sone": 9.7188, "N5_sone": 8.9998},
+        {"id": "ts22", "signal": "ratchet wheel (large)", "field": "free", "Nmax_sone": 8.9063, "N5_sone": 8.1581},
+        {"id": "ts23", "signal": "typewriter", "field": "free", "Nmax_sone": 11.1858, "N5_sone": 10.4214},
+        {"id": "ts24", "signal": "woodpecker", "field": "free", "Nmax_sone": 9.2751, "N5_sone": 8.5189},
+        {"id": "ts25", "signal": "full can rattle", "field": "free", "Nmax_sone": 7.2593, "N5_sone": 5.7614}
+      ],
+      "tag": "verified"
+    },
+    "sone_phon": {
+      "rule_as_implemented": "phon = 40 + 10 log2(N) for N >= 1 sone; phon = 40 N^0.35 for N < 1 sone (floored at 3 phon)",
+      "source": "MoSQITo mosqito/sq_metrics/loudness/utils/sone_to_phon.py",
+      "tag": "verified (as implemented)",
+      "iso532_3_vs_iso532_1_at_1kHz": [
+        {"phon": 40, "iso532_3_sone": 1.00, "iso532_1_sone": 1.0},
+        {"phon": 50, "iso532_3_sone": 2.09, "iso532_1_sone": 2.0},
+        {"phon": 60, "iso532_3_sone": 4.11, "iso532_1_sone": 4.0},
+        {"phon": 70, "iso532_3_sone": 7.88, "iso532_1_sone": 8.0},
+        {"phon": 80, "iso532_3_sone": 15.2, "iso532_1_sone": 16.0},
+        {"phon": 90, "iso532_3_sone": 30.9, "iso532_1_sone": 32.0},
+        {"phon": 100, "iso532_3_sone": 64.6, "iso532_1_sone": 64.0}
+      ],
+      "source_iso532_3": "J. Becker, R. Sottek, T.-L. Liu, M. Bender, DAS|DAGA 2025, paper 276, Table 1 (as read through the fetcher)",
+      "tag_iso532_3": "verified (secondary table)"
+    },
+    "dB_to_loudness_ratio": {
+      "rule": "above 40 phon loudness doubles per 10 phon, so a level change of d dB at constant spectrum changes N by 2^(d/10)",
+      "values": [{"dB": 1, "ratio": 1.072}, {"dB": 2, "ratio": 1.149}, {"dB": 4, "ratio": 1.320}, {"dB": 5, "ratio": 1.414}],
+      "consequence": "the ISO 5 % loudness tolerance is about 0.7 dB, under the 2 dB step experts detect (Mazda 2020)",
+      "tag": "derived"
+    }
+  },
+
+  "sharpness_din45692": {
+    "unit": "acum",
+    "formula": "S = k * sum(N'(z) g(z) z dz) / N, dz = 0.1 Bark, z = 0.1..24 Bark, N in sone from ISO 532-1",
+    "k": {"value": 0.11, "allowed_range": "0.105 to 0.115", "source": "SQAT Sharpness_DIN45692_from_loudness.m comment; MoSQITo sharpness_din_from_loudness.py uses 0.11", "tag": "verified (secondary for the range)"},
+    "weightings": {
+      "din_widmann": {"g": "1 for z < 15.8; 0.15 exp(0.42 (z - 15.8)) + 0.85 for z >= 15.8", "tag": "verified"},
+      "von_bismarck": {"g": "1 for z < 15; 0.2 exp(0.308 (z - 15)) + 0.8 for z >= 15", "tag": "verified"},
+      "aures": {"g": "0.078 (exp(0.171 z) / z) * (N / ln(0.05 N + 1))  (N total loudness in sone; natural log)", "use": "when compared sounds differ much in loudness", "tag": "verified"},
+      "source": "SQAT Sharpness_DIN45692_from_loudness.m il_sharpWeights (DIN 45692:2009 per its comments); MoSQITo sharpness_din_from_loudness.py (same constants)"
+    },
+    "zero_rule": "S = 0 where N < 0.1 sone (time-varying case)",
+    "test_signals": {
+      "definition": "stationary noises of total loudness 4 sone; narrow-band = one critical band wide, centred 2.5 to 22.5 Bark in 1 Bark steps; broad-band = lower edge 2.5 to 21.5 Bark, upper edge 10 kHz",
+      "definition_source": "SQAT validation/Sharpness_DIN45692/README.md",
+      "tolerance": "+/-5 % or +/-0.05 acum, the wider (MoSQITo validation_sharpness_din.py); SQAT README states 0.05 acum",
+      "narrowband_centre_Hz_to_acum": {"250": 0.38, "350": 0.49, "450": 0.60, "570": 0.71, "700": 0.82, "840": 0.93, "1000": 1.00, "1170": 1.13, "1370": 1.26, "1600": 1.35, "1850": 1.49, "2150": 1.64, "2500": 1.78, "2900": 2.06, "3400": 2.40, "4000": 2.82, "4800": 3.48, "5800": 4.43, "7000": 5.52, "8500": 6.81, "10500": 8.55},
+      "broadband_label_Hz_to_acum": {"250": 2.70, "350": 2.74, "450": 2.78, "570": 2.85, "700": 2.91, "840": 2.96, "1000": 3.05, "1170": 3.12, "1370": 3.20, "1600": 3.30, "1850": 3.42, "2150": 3.53, "2500": 3.69, "2900": 3.89, "3400": 4.12, "4000": 4.49, "4800": 5.04, "5800": 5.69, "7000": 6.47, "8500": 7.46},
+      "source_values": "MoSQITo validations/sq_metrics/sharpness_din/validation_sharpness_din.py ('from DIN 45692_2009E, chapter 6')",
+      "tag": "verified",
+      "measured_from_wav_here": [
+        {"file": "narrowband_250", "Leq_dB": 67.1, "band_99pct_Hz": "200-300"},
+        {"file": "narrowband_1000", "Leq_dB": 65.0, "band_99pct_Hz": "920-1080"},
+        {"file": "narrowband_4000", "Leq_dB": 58.5, "band_99pct_Hz": "3703-4397"},
+        {"file": "narrowband_10500", "Leq_dB": 75.1, "band_99pct_Hz": "9512-11988"},
+        {"file": "broadband_250", "Leq_dB": 48.6, "band_99pct_Hz": "298-9952"},
+        {"file": "broadband_1000", "Leq_dB": 50.3, "band_99pct_Hz": "1045-9956"},
+        {"file": "broadband_8500", "Leq_dB": 69.7, "band_99pct_Hz": "8507-9993"}
+      ],
+      "measured_note": "derived: rms of MoSQITo's WAVs with 1 Pa full scale, 48 kHz, 5 s; band = 0.5 % to 99.5 % cumulative energy. Narrow-band edges equal Zwicker's critical-band edges (200/300, 920/1080, 3700/4400, 9500/12000 Hz), the same table as the tool's TGT_BARK"
+    },
+    "reference_points_other": [
+      {"signal": "pink noise", "acum": 2.00, "method": "ISO 532-1 + DIN weighting", "source": "MathWorks acousticSharpness example via acousticLoudness page", "tag": "secondary"},
+      {"signal": "white noise", "acum": 2.62, "method": "same", "source": "same", "tag": "secondary"}
+    ]
+  },
+
+  "roughness": {
+    "definition_1_asper": "1 kHz sine, 60 dB SPL (rms of the modulated signal), 100 % AM at 70 Hz",
+    "definition_source": "SQAT Roughness_Daniel1997.m and Roughness_ECMA418_2.m headers; MoSQITo _roughness_dw_main_calc.py comment",
+    "daniel_weber": {
+      "implementations": [
+        {"name": "MoSQITo roughness_dw", "licence": "Apache-2.0", "status": "validated per MoSQITo scope.rst", "frame": "200 ms Blackman, overlap 0.5 default", "cal": 0.25},
+        {"name": "SQAT Roughness_Daniel1997", "licence": "MIT (file header; derived from D. Hermes' code)", "frame": "200 ms Blackman, 50 % overlap, 48 kHz, 47 half-Bark channels", "cal": "0.25 / 1.006197 (re-derived so the reference signal gives 1.000 asper)", "level_conversion": "L_cal = 20 lg(1/20e-6) - 20 lg(sqrt 2) = 90.97 dB"}
+      ],
+      "tag": "verified",
+      "test": "AM sines 1.5 s, 48 kHz, 60 dB, m = 1, carriers 125/250/500/1k/2k/4k/8k Hz, fmod 30-160 Hz; pass if within +/-0.1 asper of Zwicker-Fastl fig. 11.2 (and report the share within 30 % of Daniel-Weber fig. 3)",
+      "test_source": "MoSQITo validations/sq_metrics/roughness_dw/validation_roughness_danielweber.py"
+    },
+    "reference_curves_interpolated": {
+      "note": "linear interpolation of the digitised curves in MoSQITo validations/sq_metrics/roughness_dw/input/references.py at a few modulation frequencies; asper; ZF = Zwicker & Fastl fig. 11.2, DW = Daniel & Weber 1997 fig. 3",
+      "fmod_Hz": [30, 50, 70, 100, 160],
+      "ZF": {"125": [0.334, 0.253, 0.151, 0.078, 0.035], "250": [0.400, 0.471, 0.314, 0.169, 0.074], "500": [0.408, 0.672, 0.609, 0.356, 0.164], "1000": [0.431, 0.846, 0.991, 0.754, 0.344], "2000": [0.385, 0.717, 0.840, 0.633, 0.296], "4000": [0.300, 0.553, 0.652, 0.487, 0.227], "8000": [0.192, 0.358, 0.436, 0.327, 0.154]},
+      "DW": {"125": [0.336, 0.262, 0.127, 0.040, 0.040], "250": [0.437, 0.460, 0.294, 0.112, 0.043], "500": [0.439, 0.694, 0.629, 0.338, 0.069], "1000": [0.421, 0.822, 0.986, 0.672, 0.245], "2000": [0.390, 0.732, 0.826, 0.666, 0.274], "4000": [0.296, 0.566, 0.652, 0.505, 0.241], "8000": [0.209, 0.387, 0.455, 0.340, 0.164]},
+      "peaks": {"ZF_1000": "0.992 at 69 Hz", "ZF_125": "0.347 at 34 Hz", "ZF_250": "0.490 at 43 Hz", "ZF_500": "0.684 at 56 Hz", "ZF_2000": "0.841 at 68 Hz", "ZF_4000": "0.652 at 67 Hz", "ZF_8000": "0.436 at 67 Hz"},
+      "tag": "derived (interpolation of verified digitised data)"
+    },
+    "ecma418_2": {
+      "unit": "asper_HMS",
+      "single_value": "90th percentile of R(t) (MoSQITo: np.percentile(R_time, 90); SQAT README: section 7.1.10)",
+      "calibration": {"c_R": 0.0180909, "adjustment": "1/1.0011565", "source": "SQAT Roughness_ECMA418_2.m (ECMA-418-2:2025 eq. 104 per its comment)", "tag": "verified (as implemented)"},
+      "open_implementations": [
+        {"name": "SQAT Roughness_ECMA418_2 (port of refmap-psychoacoustics acousticSHMRoughness.m)", "licence": "GPL-3.0", "verification": "AM tones vs Zwicker-Fastl / Daniel-Weber fig. 3.3; commercial-software comparison on a train-station recording; Lotinga, Torjussen, Felix Greco, Forum Acusticum 2025, doi 10.61782/fa.2025.0951"},
+        {"name": "MoSQITo roughness_ecma", "licence": "Apache-2.0", "verification": "'under development' in scope.rst; its validation script checks +/-0.1 asper against ZF curves"}
+      ],
+      "standard_free_pdf": "https://ecma-international.org/wp-content/uploads/ECMA-418-2_4th_edition_june_2025.pdf (as cited in SQAT README; not opened here)",
+      "tag": "verified"
+    },
+    "engine_context": {"real_exhaust_sounds_range_asper": "0.12-0.16 (10 sounds; too narrow to rank)", "source": "Krueger, Castor, Mueller, DAGA 2004 (pass 2 of RESEARCH_TARGET_SOUNDS)", "tag": "verified earlier"}
+  },
+
+  "fluctuation_strength": {
+    "definition_1_vacil": "1 kHz sine, 60 dB SPL, 100 % AM at 4 Hz",
+    "definition_source": "SQAT FluctuationStrength_Osses2016.m header",
+    "osses2016_reference_AM_1kHz_70dB_m1": {"fmod_Hz": [1, 2, 4, 8, 16, 32], "vacil": [0.39, 0.84, 1.25, 1.30, 0.36, 0.06], "tolerance": "+/-10 % (SQAT plots this band as the JND)", "source": "SQAT validation/FluctuationStrength_Osses2016/1_AM_tones_fmod/run_validation_FS_fmod.m (values from Osses, Garcia, Kohlrausch, POMA 28, 050005, 2016)", "tag": "verified (secondary)"},
+    "osses2016_model_constants": {"channels": 47, "channel_step_Bark": 0.5, "window_s": 2, "overlap": 0.9, "p_g": 1, "p_m": 1.7, "p_k": 1.7, "cal": 0.498, "depth_compression": "m > 0.7 -> 0.7 + 0.3 (m - 0.7), then min(m, 1)", "specific": "f_i = g(z_i)^p_g * m_i^p_m * |k_i|^p_k * sign(k_i)", "gzi_table": "1 up to 13 Bark, 0.9 at 15, 0.7 at 17.5, 0.5 at 24 Bark (linear between)", "source": "SQAT FluctuationStrength_Osses2016.m (GPL-3.0; read only)", "tag": "verified (as implemented)"},
+    "zwicker_fastl_approximation": {"formula": "F = 0.008 * sum over Bark bands of dL / ((fmod / 4 Hz) + (4 Hz / fmod)) vacil, dL = temporal masking depth in dB", "status": "what the tool's tgtFluctRough uses today (comment cites Zwicker & Fastl 2007 eq. 10.1)", "tag": "verified (tool code)"},
+    "mosqito_status": "to do (scope.rst)"
+  },
+
+  "tonality_ecma418_1": {
+    "source": "ECMA-418-1, 3rd edition, December 2024 (https://ecma-international.org/wp-content/uploads/ECMA-418-1_3rd_edition_december_2024.pdf); MoSQITo tonality/tone_to_noise_ecma and prominence_ratio_ecma (Apache-2.0, 'available, not validated')",
+    "critical_bandwidth_Hz": "dfc = 25 + 75 (1 + 1.4 (f0/1000)^2)^0.69",
+    "band_edges": "89.1 <= f0 < 500 Hz: f1 = f0 - dfc/2, f2 = f0 + dfc/2; 500 < f0 <= 11200 Hz: f1 = -dfc/2 + sqrt(dfc^2 + 4 f0^2)/2, f2 = f1 + dfc",
+    "standard_examples": [{"f0_Hz": 1000, "dfc_Hz": 162.2, "f1_Hz": 922.2, "f2_Hz": 1084.4}, {"f0_Hz": 500, "dfc_Hz": 117.3}],
+    "tnr": {
+      "tone_level": "Lt = 10 lg[10^(0.1 L't) - (10^(0.1 l1) + 10^(0.1 l2)) N/2] over the tone band (minima within 15 % of dfc each side)",
+      "noise_level": "Ln = 10 lg(10^(0.1 Ltot) - 10^(0.1 Lt)) + 10 lg(dfc / dftot)",
+      "tnr": "dLT = Lt - Ln",
+      "prominent_if": "dLT >= 8 + 8.33 lg(1000/f) for 89.1 <= f < 1000 Hz; dLT >= 8 for 1000 <= f <= 11200 Hz",
+      "two_tones": "proximity dfprox = 21 * 10^(1.2 |lg(fp/212)|^1.8) below 1 kHz (always met above): within it the tones are summed",
+      "tag": "verified"
+    },
+    "pr": {
+      "lower_band": "f1L = c0 + c1 ft + c2 ft^2 to f1M: (20, 0, 0) for 89.1-171.4 Hz; (-149.5, 1.001, -6.9e-5) for 171.4-1600 Hz; (6.8, 0.806, -8.2e-6) above 1600 Hz",
+      "upper_band": "f2M to f2U = c0 + c1 ft + c2 ft^2: (149.5, 1.035, 7.7e-5) up to 1600 Hz; (3.3, 1.215, 2.16e-5) above",
+      "pr_above_171_4Hz": "dLP = LM - 10 lg[(10^(0.1 LL) + 10^(0.1 LU)) / 2]",
+      "pr_at_or_below_171_4Hz": "dLP = LM - 10 lg[((100/dfL) 10^(0.1 LL) + 10^(0.1 LU)) / 2]",
+      "prominent_if": "dLP >= 9 + 10 lg(1000/f) for 89.1 <= f < 1000 Hz; dLP >= 9 above",
+      "coefficient_exponents_note": "the fetched PDF text truncated the powers of ten of c2; the values above are MoSQITo's (_critical_band.py) and agree in mantissa with the standard",
+      "standard_example": "PR 12.1 dB for a 1600 Hz tone in the standard's worked example (criterion 9.0 dB)",
+      "tag": "verified"
+    },
+    "analysis_requirements": "FFT PSD, Hann window, rms linear averaging, resolution below 1 % of the tone frequency (0.25 % recommended for TNR); range of interest 100 Hz-10 kHz third-octave centres (FFT tones about 89.1 Hz-11.2 kHz)",
+    "derived_test_cases": {
+      "note": "derived here: an ideal tone of level Lt plus white noise of spectral density N0 dB/Hz (re (20 uPa)^2/Hz) with no window leakage: Ln = N0 + 10 lg dfc, so TNR = Lt - N0 - 10 lg dfc; PR from band widths",
+      "rows": [
+        {"f_Hz": 1000, "Lt_dB": 60, "N0_dB_per_Hz": 20, "TNR_dB": 17.90, "TNR_criterion_dB": 8.00, "PR_dB": 18.07, "PR_criterion_dB": 9.00},
+        {"f_Hz": 500, "Lt_dB": 60, "N0_dB_per_Hz": 20, "TNR_dB": 19.31, "TNR_criterion_dB": 10.51, "PR_dB": 19.35, "PR_criterion_dB": 12.01},
+        {"f_Hz": 150, "Lt_dB": 70, "N0_dB_per_Hz": 30, "TNR_dB": 19.93, "TNR_criterion_dB": 14.86, "PR_dB": 19.92, "PR_criterion_dB": 17.24},
+        {"f_Hz": 2500, "Lt_dB": 55, "N0_dB_per_Hz": 20, "TNR_dB": 9.13, "TNR_criterion_dB": 8.00, "PR_dB": 9.38, "PR_criterion_dB": 9.00}
+      ],
+      "tolerance_suggested": "+/-0.5 dB with a Hann-windowed FFT at <= 0.25 % resolution averaged over >= 20 frames (suggested, not from a standard)",
+      "tag": "derived"
+    }
+  },
+
+  "k_weighting_bs1770": {
+    "analogue_parameters": {"shelf_f0_Hz": 1681.974450955533, "shelf_G_dB": 3.999843853973347, "shelf_Q": 0.7071752369554196, "shelf_Vb_exponent": 0.4996667741545416, "highpass_f0_Hz": 38.13547087602444, "highpass_Q": 0.5003270373238773, "source": "libebur128 ebur128/ebur128.c ebur128_init_filter (MIT)", "tag": "verified"},
+    "coefficients_48000": {"shelf_b": [1.53512485958697, -2.69169618940638, 1.19839281085285], "shelf_a": [1, -1.69065929318241, 0.73248077421585], "highpass_b": [1, -2, 1], "highpass_a": [1, -1.99004745483398, 0.99007225036621], "tag": "derived (bilinear transform of the parameters above; equals BS.1770's published 48 kHz table to 14 digits)"},
+    "coefficients_44100": {"shelf_b": [1.53084123005035, -2.65097999515473, 1.16907907992159], "shelf_a": [1, -1.66365511325602, 0.71259542807323], "highpass_b": [1, -2, 1], "highpass_a": [1, -1.9891696736298, 0.98919903578704], "tag": "derived"},
+    "gain_dB_48000": {"20": -13.275, "40": -5.567, "63": -2.664, "100": -1.133, "1000": 0.698, "4000": 3.968, "10000": 4.042, "tag": "derived (absolute, not normalised at 997 Hz; validation/loudness/playback_weighting.csv holds the normalised curve)"},
+    "gating": {"block_ms": 400, "overlap": 0.75, "absolute_gate_LUFS": -70, "relative_gate_LU": -10, "loudness": "L = -0.691 + 10 lg(sum_i G_i * mean_square_i) over blocks passing both gates; G = 1 for L, R, C; 1.41 for surrounds", "source": "libebur128 ebur128.c (constants -70, -10, 0.691, 400/100 ms, channel weight 1.41 in its tests)", "tag": "verified"},
+    "ebu_tech3341_expectations": {
+      "note": "libebur128 test generator (ebur128.test_signals.cpp, ebur128-test.cpp): 1 kHz sine, 48 kHz, STEREO (both channels at the stated dBFS peak amplitude); integrated loudness tolerance +/-0.1 LU; LRA tolerance +/-1 LU",
+      "cases": [
+        {"case": 1, "signal": "20 s at -23 dBFS", "integrated_LUFS": -23.0},
+        {"case": 2, "signal": "20 s at -33 dBFS", "integrated_LUFS": -33.0},
+        {"case": 3, "signal": "10 s -36, 60 s -23, 10 s -36 dBFS", "integrated_LUFS": -23.0},
+        {"case": 4, "signal": "10 s -72, 10 s -36, 60 s -23, 10 s -36, 10 s -72 dBFS", "integrated_LUFS": -23.0},
+        {"case": 5, "signal": "20 s -26, 20.1 s -20, 20 s -26 dBFS", "integrated_LUFS": -23.0},
+        {"case": "3342-1", "signal": "20 s -20, 20 s -30 dBFS", "LRA_LU": 10},
+        {"case": "3342-2", "signal": "20 s -20, 20 s -15 dBFS", "LRA_LU": 5},
+        {"case": "3342-3", "signal": "20 s -40, 20 s -20 dBFS", "LRA_LU": 20},
+        {"case": "3342-4", "signal": "20 s each -50, -35, -20, -35, -50 dBFS", "LRA_LU": 15}
+      ],
+      "mono_versions_for_this_tool": "derived: the same tone in ONE channel reads 3.01 LU lower (case 1 mono: -26.0 LUFS); the gating outcome of cases 3-5 is unchanged, so mono cases 3-5 read -26.0",
+      "tag": "verified (stereo) / derived (mono)"
+    }
+  },
+
+  "equal_loudness_iso226_2023": {
+    "table_points": [
+      {"f_Hz": 20, "alpha_f": 0.635, "L_U_dB": -31.5, "T_f_dB": 78.1},
+      {"f_Hz": 31.5, "alpha_f": 0.569, "L_U_dB": -23.1, "T_f_dB": 59.5},
+      {"f_Hz": 50, "alpha_f": 0.509, "L_U_dB": -16.1, "T_f_dB": 44.0},
+      {"f_Hz": 63, "alpha_f": 0.482, "L_U_dB": -13.1, "T_f_dB": 37.5},
+      {"f_Hz": 80, "alpha_f": 0.456, "L_U_dB": -10.4, "T_f_dB": 31.5},
+      {"f_Hz": 100, "alpha_f": 0.433, "L_U_dB": -8.2, "T_f_dB": 26.5},
+      {"f_Hz": 125, "alpha_f": 0.412, "L_U_dB": -6.3, "T_f_dB": 22.1},
+      {"f_Hz": 200, "alpha_f": 0.373, "L_U_dB": -3.2, "T_f_dB": 14.4},
+      {"f_Hz": 500, "alpha_f": 0.320, "L_U_dB": 0.0, "T_f_dB": 4.4},
+      {"f_Hz": 1000, "alpha_f": 0.300, "L_U_dB": 0.0, "T_f_dB": 2.4}
+    ],
+    "table_source": "ISO 226:2023 Table 1, from the iTeh preview sample https://cdn.standards.iteh.ai/samples/83117/7d18fe0f9ae04beaa6f5567980201e7f/ISO-PRF-226.pdf (proof edition; individual values)",
+    "table_tag": "verified (preview of the proof)",
+    "validity": "formula normative from 20 phon to 90 phon (20 Hz-4 kHz) and 80 phon (5-12.5 kHz); 90-100 phon at 20 Hz-1 kHz informative",
+    "formula_reconstructed": "L_f = (10/alpha_f) lg{ (4e-10)^(0.3 - alpha_f) [10^(0.03 L_N) - 10^(0.072)] + 10^(alpha_f (T_f + L_U)/10) } - L_U   (dB re 20 uPa; 4e-10 = (20 uPa)^2 in Pa^2; 0.03 = alpha_r/10 with alpha_r = 0.300; 0.072 = alpha_r T_r/10 with T_r = 2.4 dB)",
+    "formula_tag": "derived: reconstructed from garbled extractions (Sottek et al., Forum Acusticum 2023; iTeh sample); it returns L_f = L_N exactly at 1 kHz and agrees within 0.2 dB with ISO 226:2003 (computed from MoSQITo's 2003 parameters) at 20/50/100/200 Hz for 40 and 80 phon, consistent with the published 'at most 0.6 dB' change. Check against the standard before shipping.",
+    "derived_spl_dB_at_phon": {
+      "phon": [20, 40, 60, 80, 90],
+      "20": [89.5, 99.7, 109.4, 118.9, 123.6],
+      "31.5": [76.3, 88.2, 99.1, 109.7, 115.0],
+      "50": [64.3, 77.8, 89.9, 101.8, 107.7],
+      "63": [58.8, 73.0, 85.8, 98.3, 104.6],
+      "80": [53.4, 68.3, 81.9, 95.1, 101.7],
+      "100": [48.6, 64.2, 78.5, 92.5, 99.4],
+      "125": [44.1, 60.4, 75.4, 90.1, 97.4],
+      "200": [35.6, 53.3, 69.7, 85.9, 94.0],
+      "500": [23.6, 43.1, 62.1, 80.9, 90.2],
+      "1000": [20.0, 40.0, 60.0, 80.0, 90.0]
+    },
+    "iso226_2003_check": {"40_phon": {"20": 99.85, "50": 77.78, "100": 64.37, "200": 53.41}, "80_phon": {"20": 118.99, "50": 101.72, "100": 92.48, "200": 85.92}, "source": "computed here with the 2003 formula and parameters in MoSQITo loudness/utils/equal_loudness_contours.py", "tag": "derived"},
+    "playback_turn_down": {
+      "note": "derived: a tone at 80 phon played 10 or 20 dB quieter (1 kHz: 70 / 60 phon)",
+      "rows": [
+        {"f_Hz": 31.5, "spl_at_80phon": 109.7, "phon_minus10dB": 61.2, "phon_minus20dB": 42.7},
+        {"f_Hz": 63, "spl_at_80phon": 98.3, "phon_minus10dB": 64.0, "phon_minus20dB": 48.3},
+        {"f_Hz": 100, "spl_at_80phon": 92.5, "phon_minus10dB": 65.6, "phon_minus20dB": 51.4},
+        {"f_Hz": 200, "spl_at_80phon": 85.9, "phon_minus10dB": 67.6, "phon_minus20dB": 55.3}
+      ],
+      "consequence": "20 dB quieter playback costs a 63 Hz drone 31.7 phon against 20 phon at 1 kHz: the bass loses about 2.2x more loudness (2^(11.7/10)) than the mids",
+      "tag": "derived"
+    }
+  },
+
+  "speech_intelligibility": {
+    "sii_ansi_s3_5_1997": {
+      "formula": "SII = sum_i I_i A_i, A_i = L_i K_i; K_i = (E_i - D_i + 15)/30 clipped to [0, 1]; L_i = 1 - (E_i - U_i - 10)/160 capped at 1; D_i = max(equivalent masking spectrum Z_i, internal noise + threshold); masking spread uses B = max(noise, speech - 24) and slope C = -80 + 0.6 (B + 10 lg(band width or 1/3-oct term))",
+      "band_data": "importance I, standard speech spectrum U (normal effort), internal noise: MoSQITo speech_intelligibility/sii_ansi/_band_procedure_data.py (Apache-2.0; tables of ANSI S3.5-1997). Octave importance 250-8000 Hz: 0.0617, 0.1671, 0.2373, 0.2648, 0.2142, 0.0549; octave normal-effort speech 34.75, 34.27, 25.01, 17.32, 9.33, 1.13 dB",
+      "worked_example_octave": {"noise_dB": [70, 65, 45, 25, 1, -15], "speech_dB": [50, 40, 40, 30, 20, 0], "freq_Hz": [250, 500, 1000, 2000, 4000, 8000], "SII": 0.504, "specific": [0, 0, 0.08, 0.17, 0.21, 0.04], "tolerance": "+/-1 % or +/-0.01", "source": "MoSQITo validations/sq_metrics/speech_intelligibility/validation_sii.py ('Reference values from ANSI S3.5 standard')"},
+      "tag": "verified"
+    },
+    "articulation_index_vehicle": {
+      "method": "16 third-octave bands 200-6300 Hz; per band coverage = 1 below the lower limit, 0 above the upper limit (30 dB window), linear between; AI % = sum(weight x coverage), weights sum to 100, 200 Hz band weight 1, the six bands 1000-3150 Hz carry 57",
+      "targets": "passenger cars and SUVs >= 70 % over the operating range; near redline 60 % is good",
+      "source": "Siemens Simcenter knowledge article 'Articulation Index' (community.sw.siemens.com); Prosig blog 2001 (ANSI S3.5-1969 basis; 65 dB reference; vehicle variant adds 6.3 kHz)",
+      "per_band_limits_and_weights": "not found in text (figures only)",
+      "tag": "secondary"
+    }
+  }
+}
