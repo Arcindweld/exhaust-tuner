@@ -15282,8 +15282,10 @@ function tgtFixTrack(tr,idle,top){
   // no hold at the top (a rev held under 1.5 s): the top is taken to be reached at the end of the recording
   const exp=t=>{ if(!hi&&!ht) return null; if(!ht){ const a0=hi.h.t1; return t<=a0?idle:Math.pow(2,L(idle)+(L(top)-L(idle))*Math.min(1,(t-a0)/((tEnd-0.5-a0)||1))); } if(!hi) return top; const a=hi.h.t0<ht.h.t0?[hi.h.t1,idle,ht.h.t0,top]:[ht.h.t1,top,hi.h.t0,idle];
     if(t<=a[0]) return a[1]; if(t>=a[2]) return a[3]; return Math.pow(2,L(a[1])+(L(a[3])-L(a[1]))*(t-a[0])/((a[2]-a[0])||1)); };
-  // (between the holds only octaves, as before: a rev's frames are smeared, and a non-octave step there would follow noise)
-  return tr.map(f=>{ const z=sc.find(z=>f.t>=z.h.t0-0.25&&f.t<=z.h.t1+0.25), e=exp(f.t); const k=z?z.k:e?Math.pow(2,Math.round(L(e/f.rpmS))):1; return k!==1?Object.assign({},f,{rpm:f.rpm*k,rpmS:f.rpmS*k,octFix:L(k)}):f; });
+  // (on the rise between the holds only octaves, as before: the speed expected there is a rough guess, and a step of a third
+  // would follow it; before the first hold and after the last, where the speed expected is the given one, the thirds too: a
+  // 1.2 s hold at the top, too short to count as a hold, read at two thirds of 7,200 RPM)
+  return tr.map(f=>{ const z=sc.find(z=>f.t>=z.h.t0-0.25&&f.t<=z.h.t1+0.25), e=exp(f.t); const k=z?z.k:e?(Math.abs(e-idle)<1e-6||Math.abs(e-top)<1e-6?best(f.rpmS,e).k:Math.pow(2,Math.round(L(e/f.rpmS)))):1; return k!==1?Object.assign({},f,{rpm:f.rpm*k,rpmS:f.rpmS*k,octFix:L(k)}):f; });
 }
 /* the whole reading: o.cyl the reference's cylinders (0: work it out from the finest line spacing, else the engine on the
    page and say so), o.cylNow the page's engine's. Returns the card: per anchor (idle = the 10th percentile of the running

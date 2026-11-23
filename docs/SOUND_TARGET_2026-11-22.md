@@ -537,7 +537,9 @@ case) whose 1.5 s hold at 7,200 RPM the tracker followed as 2,400 RPM (a third: 
 top order is also a line of a third of it), which the octave check then put at 600 RPM. With the idle and top given, the
 reader now puts each hold on the nearest of the given speeds by an octave (as before) or an octave of three times or a third
 of the speed read (`tgtFixTrack`; a hold that fits both, as 2,400 does for 800 and 7,200, goes with the speed read in the
-second before it). (Tried and dropped: a list of fixed ratios from 1/4 to 4, which read the 180-degree V8's idle, tracked at 8
+second before it); before the first hold and after the last, where the speed expected is the given one, a frame is put the
+same way (a third design held its 7,200 RPM top for 1.2 s, too short to count as a hold, and was read at two thirds of it);
+on the rise between them only octaves, as before. (Tried and dropped: a list of fixed ratios from 1/4 to 4, which read the 180-degree V8's idle, tracked at 8
 times its speed, as its top; and raising the tracker's range to the given top, which let that idle lock at 8 times.) A recording whose top is still not followed says so ("the top of the revs is left out of the
 target: only the idle is scored"), where it used to score the idle alone without a word.
 
