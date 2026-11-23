@@ -32,7 +32,7 @@ const path = require('path');
   await pg.evaluate(() => { document.body.classList.remove('simple'); }); await pg.waitForTimeout(100);
   t = await det();
   const mats = ['PAHT-CF', 'PA6-GF', 'PET-CF', 'PPA-CF', 'PPS-CF', 'Bambu PC', 'Bambu ASA', 'PA6-CF20'];
-  ok(mats.every(m => t.indexOf(m) >= 0) && /X1E\/H2 only/.test(t) && /1,372 N/.test(t) && /5\.7 mm/.test(t) && /to be verified against Blair 2006/.test(t) && /2\.13/.test(t) && /V-band/.test(t) && /vapour smoothing|XTC-3D/i.test(t) && !badText(t), vp.n + ': expert shows all 8 FDM materials, the insert table, bellmouth caveat and joints');
+  ok(mats.every(m => t.indexOf(m) >= 0) && /X1E\/H2 only/.test(t) && /1,372 N/.test(t) && /5\.7 mm/.test(t) && /0\.567 plain cut/.test(t) && /2\.13/.test(t) && /V-band/.test(t) && /vapour smoothing|XTC-3D/i.test(t) && !badText(t), vp.n + ': expert shows all 8 FDM materials, the insert table, bellmouth caveat and joints');
   const links = await pg.$$eval('#i-details a[href]', a => a.map(x => x.href));
   ok(links.some(u => /Bambu_PAHT-CF_Technical_Data_Sheet/.test(u)) && links.some(u => /sculpteo\.com/.test(u)) && links.some(u => /motoiq\.com/.test(u)) && links.some(u => /jlc3dp\.com/.test(u)), vp.n + ': datasheet, insert, temperature and price sources are linked');
   // red flags: PPS-CF on the X1C

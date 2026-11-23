@@ -72,7 +72,7 @@ const { uiClick } = require('./settle');
   ok(/as published/.test(ls3.hint) && /Corvette Action Center/.test(ls3.hint) && /204° \/ 211°/.test(ls3.hint), 'LS3 hint: as published, 204 / 211, with its source');
   await setv('f-camlib', 'ls7'); await pg.waitForTimeout(250);
   const ls7 = await pg.$eval('#f-camlib-hint', e => e.textContent);
-  ok(/assumed/.test(ls7) && /210° \/ 230°/.test(ls7) && /lobe separation 120\.0°/.test(ls7), 'LS7: durations and LSA from the source, timing assumed straight up');
+  ok(/assumed/.test(ls7) && /211° \/ 230°/.test(ls7) && /lobe separation 121\.0°/.test(ls7), 'LS7: durations and LSA from the source, timing assumed straight up');
   // a cam card (duration, lobe separation, advance) to the four events: the formulas every cam calculator uses
   const ev = await pg.evaluate(() => [window.__camEvents(250, 250, 110, 0), window.__camEvents(224, 230, 112, 4), window.__camEvents(204, 211, 117, -4)]);
   ok(JSON.stringify(ev[0]) === JSON.stringify({ ivo: 15, ivc: 55, evo: 55, evc: 15 }), '250/250 on 110 straight up: 15 / 55 / 55 / 15');

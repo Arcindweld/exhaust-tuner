@@ -80,6 +80,8 @@ const { uiClick } = require('./settle');
   const near = (a, want, tol, m) => ok(Number.isFinite(a) && Math.abs(a - want) <= tol * Math.abs(want), m + ': page ' + (Number.isFinite(a) ? +a.toPrecision(7) : a) + ', hand ' + (+want.toPrecision(7)));
   const pg = await b.newPage({ viewport: { width: 1280, height: 900 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('file://' + process.cwd() + '/index.html#intake'); await pg.waitForTimeout(900); await require('./settle').typedPoint(pg);
+  // (corrections 2026-11-23, item 3) the pins below were worked by hand at 2 × boost before the turbine; the default is now 1.5, so 2 is typed
+  await pg.evaluate(() => { const el = document.getElementById('i-tipk'); el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); }); await pg.waitForTimeout(400);
   const setv = (id, v) => pg.evaluate(([id, v]) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, v]);
   // One evaluate per read: pg.$eval queries the element and then reads it in a second round trip, and the page's
   // ResizeObserver re-renders #i-details on the next animation frame (requestAnimationFrame(renderActive)), so on a busy
@@ -265,7 +267,7 @@ const { uiClick } = require('./settle');
     cap: (document.getElementById('ts-wgk-cap') || {}).innerText || '', size: (document.querySelector('#ts-place tr[data-place="wgsize"]') || {}).innerText || '',
     flow: [...document.querySelectorAll('#i-details .r')].map(x => x.innerText).find(x => /Wastegate flow at peak power/.test(x)) || '', turb: document.getElementById('ts-turb').innerText.split('\n')[0] })); };
   let W = await wgk();
-  ok(await q('#i-tipk', e => e._b === 2), 'turbine inlet pressure input defaults to 2 x boost');
+  ok(await q('#i-tipk', e => +e.dataset.base === 1.5 && e._b === 2), 'turbine inlet pressure input defaults to 1.5 x boost (corrections 2026-11-23; was 2), and the 2 typed for these pins holds');
   // (2026-11-14: the table lists 0.8 to 2.5 x boost, 0.8, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, and the typed multiple; this test
   // keeps the earlier sizing basis, the one multiple (settle.js typedPoint), so the gate is sized at 2 x and its row marked)
   const Wk = k => W.rows.find(r => r[0] === k) || [k, false, ''];

@@ -35,7 +35,7 @@ const { uiClick } = require('./settle');
   const setv = (id, v) => pg.evaluate(([id, v]) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, v]);
   await setv('h-eng', 'ls'); await pg.waitForTimeout(300);
   const sec = await pg.evaluate(() => { const h = [...document.querySelectorAll('#h-details .sec h3')].find(x => /Skin temperature/.test(x.textContent)); return h ? h.parentElement.innerText : ''; });
-  ok(/At the port/.test(sec) && /At the collector/.test(sec) && /Nylon fuel line/.test(sec) && /GM: 5 in/.test(sec) && !/NaN|undefined/.test(sec), 'the Headers tab shows the temperatures along the primary and the clearance table');
+  ok(/At the port/.test(sec) && /At the collector/.test(sec) && /Nylon fuel line/.test(sec) && /12 in \(305 mm\)/.test(sec) && /5 in \(127 mm\)/.test(sec) && !/NaN|undefined/.test(sec), 'the Headers tab shows the temperatures along the primary and the clearance table');
   await pg.selectOption('select.heatx[data-k="fin"]', 'wrap2'); await pg.waitForTimeout(300);
   const sec2 = await pg.evaluate(() => { const h = [...document.querySelectorAll('#h-details .sec h3')].find(x => /Skin temperature/.test(x.textContent)); return h ? h.parentElement.innerText : ''; });
   ok(/Wrap outside/.test(sec2) && /runs the steel hotter/.test(sec2), 'wrapped: the table shows the wrap outside and warns about the steel');

@@ -53,10 +53,10 @@ const FILE = process.argv[2] || 'index.html';
     ok(/At idle: no strong|Boom at idle/.test(t), vp + ': Sound tab runs the idle check');
     ok(/slip joint/.test(t), vp + ': slip-joint guidance shown');
     await pg.selectOption('#s-mat', 'mild');
-    await pg.fill('#s-twall', '1100');
+    await pg.fill('#s-twall', '1300');   // (corrections 2026-11-23: mild/aluminized limit 677 °C (1,250 °F) from Cleveland-Cliffs; was 500 °C)
     await pg.waitForTimeout(80);
     t = await panel();
-    ok(/Too hot for mild or aluminized steel/.test(t), vp + ': 1,100 °F mild steel wall warns');
+    ok(/Too hot for mild or aluminized steel/.test(t), vp + ': 1,300 °F mild steel wall warns');
     ok(!bad.test(t), vp + ': Sound tab has no NaN or undefined');
 
     // Cats: the dyno-test estimate

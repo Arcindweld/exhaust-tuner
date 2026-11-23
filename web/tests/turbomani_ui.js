@@ -47,6 +47,8 @@ const path = require('path');
   const pg = await b.newPage({ viewport: { width: 1280, height: 900 } }); const errs = [];
   pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   await pg.goto('file://' + process.cwd() + '/index.html#intake'); await pg.waitForTimeout(900); await require('./settle').typedPoint(pg);
+  // (corrections 2026-11-23, item 3) the pins below were worked by hand at 2 × boost before the turbine; the default is now 1.5, so 2 is typed
+  await pg.evaluate(() => { const el = document.getElementById('i-tipk'); el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); }); await pg.waitForTimeout(400);
   await uiClick(pg, '#u-met'); await pg.waitForTimeout(200);
   const setv = async (id, v) => { await pg.evaluate(([id, v]) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, v]); await pg.waitForTimeout(250); };
   const tso = async (k, v) => { await pg.evaluate(([k, v]) => { const el = document.querySelector('select.tsox[data-k="' + k + '"]'); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }, [k, v]); await pg.waitForTimeout(300); };

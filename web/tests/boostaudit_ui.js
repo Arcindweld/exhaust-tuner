@@ -23,7 +23,9 @@ const { chromium } = require('playwright');
   const pg = await b.newPage({ viewport: { width: 1280, height: 900 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   // pg.$eval / pg.$$eval read in one call after the page has stopped re-rendering (tests/settle.js; audit F1)
   require('./settle').reads(pg);
-  await pg.goto('file://' + process.cwd() + '/index.html#intake'); await pg.waitForTimeout(900); await require('./settle').typedPoint(pg);   // the boost typed, as these pins were worked (2026-11-14)
+  await pg.goto('file://' + process.cwd() + '/index.html#intake'); await pg.waitForTimeout(900); await require('./settle').typedPoint(pg);
+  // (corrections 2026-11-23, item 3) the pins below were worked by hand at 2 × boost before the turbine; the default is now 1.5, so 2 is typed
+  await pg.evaluate(() => { const el = document.getElementById('i-tipk'); el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); }); await pg.waitForTimeout(400);   // the boost typed, as these pins were worked (2026-11-14)
   const setv = (id, v) => pg.evaluate(([id, v]) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, v]);
   const sec = k => pg.$eval('#i-details .sec[data-sec="' + k + '"]', e => e.innerText).catch(() => '');
   await pg.evaluate(() => { document.body.classList.add('expert'); document.body.classList.remove('simple'); });
@@ -58,7 +60,7 @@ const { chromium } = require('playwright');
   await setv('i-tipk', '0.5'); await setv('i-teff', '55'); await pg.waitForTimeout(500);
   pl = await sec('where-to-put-them-on-this-build');
   ok(/no gate flow at peak power on these assumptions/.test(pl) && /none at peak power/.test(pl) && !/0\.00 in² \(0 mm²\) \(Cd·A\)/.test(pl), 'zero gate flow: said in words, no 0 mm² valve pick');
-  await setv('i-tipk', ''); await setv('i-teff', ''); await pg.waitForTimeout(400);
+  await setv('i-tipk', '2'); await setv('i-teff', ''); await pg.waitForTimeout(400);
 
   // B19: Charge pipes in both units; consistency notes
   t = await sec('charge-pipes');
@@ -92,7 +94,7 @@ const { chromium } = require('playwright');
   // B30: a turbine inlet multiple with more than four decimals stopped the page (the range table could not find its own row)
   await setv('i-tipk', '2.123456'); await pg.waitForTimeout(500);
   ok(/2\.12 × boost, [^\n]*\(yours\)/.test(await sec('where-to-put-them-on-this-build')), 'B30 an unrounded multiple, 2.123456: the range table marks it as yours');
-  await setv('i-tipk', ''); await pg.waitForTimeout(300);
+  await setv('i-tipk', '2'); await pg.waitForTimeout(300);
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();
   console.log(fails.length ? fails.length + ' FAILED' : 'boostaudit_ui: all pass'); process.exit(fails.length ? 1 : 0);
