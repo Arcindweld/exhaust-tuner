@@ -1,0 +1,28 @@
+item,parameter,value,unit,value_alt,source_id,tag,note
+NORMA profile V-clamps (standard),max operating temperature,400,C,752 F,S_NORMA,maker's claim,W4/W5 austenitic and VPP Bridge clamps for turbo connections
+NORMA V-clamp STC/QRC 20 mm band M6,torque,6,N m,53 in-lb,S_NORMA,maker's claim,
+NORMA V-clamp 25 mm band M8,torque,12,N m,106 in-lb,S_NORMA,maker's claim,
+NORMA example 4.0b profile 1.5 mm flange dia 197 mm,max permissible pressure at 20 C,5.4,bar,78 psi,S_NORMA,maker's claim,ideal conditions
+Oetiker V-Clamp 280 M6,torque,7.0,N m,62 in-lb,S_OETIKER,maker's claim,band materials incl. 304 441 316L 316Ti 309 253MA
+Oetiker V-Clamp 280 M8 open / hardened / closed trunnion,torque,12 / 15 / 18,N m,106 / 133 / 159 in-lb,S_OETIKER,maker's claim,closed trunnion above 200 mm dia
+Ace Race Parts V-band (all sizes),torque dry / lubed,10-14 / 7.2-10,ft-lb,13.6-19.0 / 9.8-13.6 N m,S_ACE_VBAND,maker's claim,over-tightening is most common failure; no impact wrench
+New Flyer flex connector V-bands,torque,75,in-lb,8.5 N m,S_NEWFLYER,verified,turbo-outlet V-band 124 in-lb (14.0 N m)
+Donaldson sliding clamp joint < 101.6 mm,torque,14 +/- 1 (max 16),N m,124 in-lb,S_DONALDSON,maker's claim,441 clamp and tubes; graphite wire-mesh gasket
+Donaldson sliding clamp joint >= 101.6 mm,torque,20 +/- 1 (max 25),N m,177 in-lb,S_DONALDSON,maker's claim,
+Donaldson sliding clamp joint,max leak rate,0.5,L/min at 0.3 bar,4.4 psi,S_DONALDSON,maker's claim,at recommended torque
+Donaldson sliding clamp joint,min insertion / typical insertion,20 / 35 +/- 15,mm,0.79 / 1.38 +/- 0.59 in,S_DONALDSON,maker's claim,female ID = male OD + 0.5 mm (0.020 in); a few degrees of misalignment
+MagnaFlow band clamp,max torque,30,ft-lb,41 N m,S_MAGNAFLOW (sdda 106-0513),maker's claim,re-check after 50 miles (80 km)
+flex connector (bus),misalignment allowed,none (lateral axial torsion squirm),,,S_NEWFLYER,verified,inspect from two views 90 deg apart; free length 9.25 in (235 mm)
+flex decoupler,controls,vertical stiffness governs hanger force; vertical/lateral stiffness set vertical/lateral bending frequencies,,,S_SAE_2003_1649,verified (abstract),
+ball joint placement,pivot,on or very close to engine roll centre,,,S_US5463194,verified,spring-loaded bolts; mesh/copper collar
+flexible joint placement,axes,joint axes on the line through the roll centre in side view,,,S_US6378645,verified,
+fastener 431 stainless,service limit,540,C,1000 F,S_CARPENTER_FAST,maker's claim,
+fastener A-286 / 286-LNi,service range,537-700,C,1000-1300 F,S_CARPENTER_FAST,maker's claim,
+fastener Inconel 718,service range,537-700,C,1000-1300 F,S_CARPENTER_FAST,maker's claim,
+fastener NCF 3015,service range,700-760,C,1300-1400 F,S_CARPENTER_FAST,maker's claim,
+fastener Nimonic 80A,service range,760-820,C,1400-1500 F,S_CARPENTER_FAST,maker's claim,
+fastener class 8.8/10.9 (grade 5/8),tempering range (capability falls above),370-425,C,700-800 F,S_MACLEAN,maker's claim,
+gasket Taylor HTR (metal fibre),rating,1200,F,649 C,S_TAYLOR,maker's claim,
+gasket Taylor XX Carbon (carbon felt steel core),rating,2000,F,1093 C,S_TAYLOR,maker's claim,
+gasket Taylor Seal-4-Good,construction,0.06 in six-layer dead-soft aluminium (collector 1/8 in solid),in,1.5 mm / 3.2 mm,S_TAYLOR,maker's claim,no temperature stated
+head flange (Burns),thickness,3/8-1/2,in,9.5-12.7 mm,S_BURNS_TURBO,maker's claim,304; grind faces true after welding
