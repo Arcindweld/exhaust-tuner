@@ -934,7 +934,7 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
           <span class="inp"><input id="f-cr" type="number" step="0.05" inputmode="decimal" data-kind="num" data-dp="2" data-base="0.8"></span></label>
         <label class="f adv"><span class="lab">Collector straight length</span>
           <span class="inp"><input id="f-cs" type="number" step="0.25" inputmode="decimal" data-kind="num" data-dp="2" data-base="1.5"><em>× ID</em></span></label>
-        <span class="hint u-span">Header tube is sold by outside diameter. A 1-3/4 in tube with 0.065 in wall is 1.62 in inside.</span>
+        <span class="hint u-span">Header tube is sold by outside diameter. A 1-3/4 in (44.5 mm) tube with 0.065 in (1.65 mm) wall is 1.62 in (41.1 mm) inside.</span>
       </div>
       <div class="grp">Megaphone</div>
       <div class="grid2">
@@ -1171,7 +1171,7 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
         <span class="hint u-span" id="t-dh-jen">Sizing the header: Jennings’s <i>Two-Stroke Tuner’s Handbook</i> (as summarized in “How Two-Stroke Expansion Chambers Work”) makes it 10 to 15% larger in area than the exhaust port window, so for a window W wide and H high the inside diameter is √(4 × 1.10 × W × H ÷ π) to √(4 × 1.15 × W × H ÷ π). The default 1.625 in (41.3 mm) is only a starting figure: measure your port.</span>
         <label class="f adv"><span class="lab">Port length inside the cylinder</span>
           <span class="inp"><input id="t-port" type="number" step="any" inputmode="decimal" data-kind="len" data-base="0"><em data-u="len">in</em></span></label>
-        <span class="hint adv u-span" id="t-egt-hint">The default matches Gordon Jennings's 1,700 ft/s wave speed for most of the pipe. Gas at the port runs hotter, and a hotter effective temperature makes the pipe longer.</span>
+        <span class="hint adv u-span" id="t-egt-hint">The default matches Gordon Jennings's 1,700 ft/s (518 m/s) wave speed for most of the pipe. Gas at the port runs hotter, and a hotter effective temperature makes the pipe longer.</span>
         <span class="hint u-span" id="t-dh-hint" hidden>Blair sizes every section from the diameter of a circle with the same area as the exhaust port window: for a rectangular window, √(4 × width × height ÷ π). The gas temperature comes from the engine type: 650 °C (1,202 °F) Grand Prix, 600 °C (1,112 °F) motocross, 500 °C (932 °F) enduro.</span>
         <span class="hint adv u-span">Lengths are measured from the port face in the cylinder bore. The port length is the stretch from the bore to the exhaust flange; the pipe you build is shorter by that much.</span>
       </div>
@@ -2010,7 +2010,7 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
           <span class="inp"><input id="h-cr" type="number" step="0.05" inputmode="decimal" data-kind="num" data-dp="2" data-base="0.8"></span></label>
         <label class="f adv"><span class="lab">Collector straight length</span>
           <span class="inp"><input id="h-cs" type="number" step="0.25" inputmode="decimal" data-kind="num" data-dp="2" data-base="1.5"><em>× ID</em></span></label>
-        <span class="hint u-span">Header tube is sold by outside diameter. A 1-3/4 in tube with 0.065 in wall is 1.62 in inside.</span>
+        <span class="hint u-span">Header tube is sold by outside diameter. A 1-3/4 in (44.5 mm) tube with 0.065 in (1.65 mm) wall is 1.62 in (41.1 mm) inside.</span>
       </div>
       <div id="h-triy-wrap" hidden>
         <div class="grp forced adv">Tri-Y</div>
@@ -12073,7 +12073,7 @@ function renderTwo(){
     return '<tr><td>'+esc(BLAIR_TYPES[b.k].name)+', '+BLAIR_TYPES[b.k].bmep+'</td><td>'+tempStr(b.T)+'</td><td>'+clen(b.lt)+'</td><td class="'+(Math.abs(d)<=3?'st-ok':'')+'">'+t+'</td></tr>'; }).join('');
   html+=sec('Check against Blair','<p class="cap u-mt0">Gordon Blair tunes from the port face to the start of the stinger, using the speed of sound at an average exhaust temperature that rises with how hard the engine works. This pipe measures <b>'+clen(r.toStinger)+'</b> from the port face to the stinger.</p>'+
     '<div class="tblwrap"><table><thead><tr><th>Blair’s engine type</th><th>Average gas</th><th>Blair’s tuned length</th><th>This pipe</th></tr></thead><tbody>'+brs+'</tbody></table></div>'+
-    '<p class="cap">Jennings’s cooler 1,700 ft/s wave speed with the reflection in the middle of the baffle, and Blair’s hotter gas with the reflection at the end of the baffle, usually land within a few percent. The row nearest 0% is the kind of engine this pipe suits by Blair’s numbers. Switch Chamber design to Blair for his two-stage shape.</p>');
+    '<p class="cap">Jennings’s cooler 1,700 ft/s (518 m/s) wave speed with the reflection in the middle of the baffle, and Blair’s hotter gas with the reflection at the end of the baffle, usually land within a few percent. The row nearest 0% is the kind of engine this pipe suits by Blair’s numbers. Switch Chamber design to Blair for his two-stage shape.</p>');
   html+=guideHtml('two');
   html+=actions('two');
   // Fusion builds what you weld: the header starts at the flange
@@ -12527,7 +12527,7 @@ function renderSound(){
         const M=rpm=>engineFlow({cyc:p.cyc,disp,rpm,ve:0.9,boost:0,afr:12.5,tgas:p.egt}).Q*share/A/r.c, Mc=M(p.cruise), Mr=M(p.red);
         return ' With gas flowing, every length-tuned resonance sits lower by the factor (1 − M²) (Morse and Ingard 11.1): about '+(Mc*Mc*100).toFixed(1)+'% at cruise, full throttle (Mach '+Mc.toFixed(2)+'), and '+(Mr*Mr*100).toFixed(0)+'% at redline (Mach '+Mr.toFixed(2)+'), on this engine’s flow through a '+cdim(p.dpipe)+' pipe. Anything poked into that stream sheds vortices at 0.2 × gas speed ÷ its width (Morse and Ingard 11.3, Strouhal 0.2): an oxygen sensor or EGT probe '+cdim(8)+' across sings near '+Math.round(0.2*Mc*r.c/0.008)+' Hz at cruise and '+Math.round(0.2*Mr*r.c/0.008)+' Hz at redline, and locks onto a pipe cross mode when the two agree, so keep probes short and out of a resonant length.'; }catch(e){ return ''; } })()+'</p>':'')+
     (secs?'<p class="cap">Worked out for your '+(secs.split?secs.length+' sections before the split and two branches ('+secs.split.a.length+' and '+secs.split.b.length+' sections), '+clen(r.len)+' from the '+(turbo?'turbine outlet':'valve')+' to tip A, by chaining plane-wave sections. At the split the branches share the pressure and divide the flow, and each tip gets its own open-end correction':allSecs(secs).length+' sections, '+clen(r.len)+' from the '+(turbo?'turbine outlet':'valve')+' to the tip, by chaining plane-wave sections with the open end correction at the tip')+'. Each section uses its own gas temperature'+(sp.cool.used?': sections you left blank follow the gas cooling from '+tempStr(sp.cool.start)+' at the start to '+tempStr(sp.cool.tip)+' at the tip ('+allSecs(secs).map(s=>tempStr(s.T)).join(', ')+')':'')+'. Muffler and cat bodies count as wide sections; their internal tubes are not modelled.</p>':
-      '<p class="cap">'+(sp.cool.used?'The gas cools from '+tempStr(sp.cool.start)+' at the start to '+tempStr(sp.cool.tip)+' at the tip. A wave crosses the pipe in the same time as through even gas at '+tempStr(p.egt)+', '+Math.round(r.c)+' m/s, which is what sets the resonances.':'Speed of sound at '+tempStr(p.egt)+' is '+Math.round(r.c)+' m/s.')+' Pipe length counted from the '+(turbo?'turbine outlet':'valve')+' to the tip, plus the open-end correction for a '+cdim(p.dpipe)+' bore. Pick “Sections that change size” to model diameter changes, mufflers and cats.</p>')+
+      '<p class="cap">'+(sp.cool.used?'The gas cools from '+tempStr(sp.cool.start)+' at the start to '+tempStr(sp.cool.tip)+' at the tip. A wave crosses the pipe in the same time as through even gas at '+tempStr(p.egt)+', '+spdB(r.c)+', which is what sets the resonances.':'Speed of sound at '+tempStr(p.egt)+' is '+spdB(r.c)+'.')+' Pipe length counted from the '+(turbo?'turbine outlet':'valve')+' to the tip, plus the open-end correction for a '+cdim(p.dpipe)+' bore. Pick “Sections that change size” to model diameter changes, mufflers and cats.</p>')+
     (sp.cool.bad?'<div class="note warn">The tip temperature has to be below the start temperature, so it is ignored.</div>':''));
   let drone='';
   const dTxt=d=>(d<0?'shorten':'lengthen')+' both by '+plain(Math.abs(d),'l');
@@ -12646,7 +12646,7 @@ function renderSound(){
     if(sh.beyond) items.push('<li>The wall temperature is above the top of the stiffness table for this material ('+tempStr((sh.maxF-32)*5/9)+'), so the stiffness is held at that value.</li>');
     items.push('<li>Steel, stainless and titanium share nearly the same √(E ÷ density), within about 7% at room temperature, so the same tube on the same span rings at nearly the same frequency in any of them. Material mostly changes the weight, and the stiffness once hot. Span length, supports and diameter move the span modes much more; wall thickness mostly moves the shell modes.</li>');
     items.push('<li>Header wrap, heat shields, flex joints and clamps add mass and damping that this model leaves out.</li>');
-    if(grow>0) items.push('<li>Hot, the pipe grows about '+cdim(grow)+' from end to end, so give it room to move: a flex near the engine, hangers that let it slide fore and aft, or a slip joint. Hugh MacInnes’s <i>Turbochargers</i> gives a slip joint '+(U==='imp'?'1 to 2 in':'25 to 50 mm')+' of engagement, a '+(U==='imp'?'1/4 to 1/2 in':'6 to 13 mm')+' end gap, and '+(U==='imp'?'0.004 to 0.005 in':'0.10 to 0.13 mm')+' of diametral clearance on mild steel ('+(U==='imp'?'0.005 to 0.008 in':'0.13 to 0.20 mm')+' on stainless); the inner pipe runs hotter, so the joint tightens up when hot. Wrapping a pipe makes it run hotter and grow more, and a wrapped pipe held at both ends can crack at its bends.</li>');
+    if(grow>0) items.push('<li>Hot, the pipe grows about '+cdim(grow)+' from end to end, so give it room to move: a flex near the engine, hangers that let it slide fore and aft, or a slip joint. Hugh MacInnes’s <i>Turbochargers</i> gives a slip joint '+(U==='imp'?'1 to 2 in (25 to 50 mm)':'25 to 50 mm (1 to 2 in)')+' of engagement, a '+(U==='imp'?'1/4 to 1/2 in (6 to 13 mm)':'6 to 13 mm (1/4 to 1/2 in)')+' end gap, and '+(U==='imp'?'0.004 to 0.005 in (0.10 to 0.13 mm)':'0.10 to 0.13 mm (0.004 to 0.005 in)')+' of diametral clearance on mild steel ('+(U==='imp'?'0.005 to 0.008 in (0.13 to 0.20 mm)':'0.13 to 0.20 mm (0.005 to 0.008 in)')+' on stainless); the inner pipe runs hotter, so the joint tightens up when hot. Wrapping a pipe makes it run hotter and grow more, and a wrapped pipe held at both ends can crack at its bends.</li>');
     out+=adv+'<ul class="list">'+items.join('')+'</ul>';
     html+=sec('Pipe and shell vibration',out);
     shSum=['Pipe: '+sh.m.name+', '+(sh.shape==='round'?plain(val('s-od'),'d')+' OD':plain(val('s-od'),'d')+' × '+plain(val('s-oh'),'d')+' '+shapeName(sh.shape))+' × '+plain(val('s-wall'),'d')+' wall, span '+plain(span,'l'),
@@ -12666,7 +12666,7 @@ function renderSound(){
     const fb=Math.sqrt(nh*kh*1000/ms)/(2*Math.PI), at=f=>{const rr=f/fb, T=transmiss(rr,hg.z); return {rr,T,dB:20*Math.log10(T)};};
     const ti=at(r.f.idle), tc=at(r.f.cruise);
     const verdict=ti.rr<Math.SQRT2?'bad':(ti.rr<2.5?'warn':'ok');
-    mount=rowT('Mounting',hg.name+', '+nh+' hangers',(U==='imp'?Math.round(kh*5.71015)+' lb/in':Math.round(kh)+' N/mm')+' each'+(kIn>0?'':', typical'))+
+    mount=rowT('Mounting',hg.name+', '+nh+' hangers',(U==='imp'?Math.round(kh*5.71015)+' lb/in ('+Math.round(kh)+' N/mm)':Math.round(kh)+' N/mm ('+Math.round(kh*5.71015)+' lb/in)')+' each'+(kIn>0?'':', typical'))+
       rowT('Weight carried',massB(ms))+rowT('Bounce frequency on the hangers',hz(fb),'√(total stiffness ÷ weight) ÷ 2π')+
       rowT('At idle firing, '+hz(r.f.idle),ti.T<1?pct(ti.T)+' of the shake gets through':'amplified '+ti.T.toFixed(1)+'×',(ti.dB<0?'':'+')+ti.dB.toFixed(0)+' dB')+
       rowT('At cruise firing, '+hz(r.f.cruise),tc.T<1?pct(tc.T)+' gets through':'amplified '+tc.T.toFixed(1)+'×',(tc.dB<0?'':'+')+tc.dB.toFixed(0)+' dB')+
@@ -13078,7 +13078,7 @@ function recSection(sp,r){
   let h='<p class="cap u-mt0">Load a recording of this exhaust (WAV is read as recorded; other formats the browser decodes at 48 kHz). The page finds the engine speed from the orders, the steady holds and the order levels at each, and compares them with the model. Nothing leaves this computer.</p>'+
     '<label class="f" style="max-width:420px"><span class="lab">Recording</span><span class="inp"><input type="file" id="rec-file" accept=".wav,audio/*"></span></label>'+
     (micOk()?'<div class="actions">'+(MIC.on?'<button type="button" class="btn" data-mic="stop">Stop and read it</button><span class="cap" id="rec-mic-t" aria-live="polite">'+Math.round((Date.now()-MIC.t0)/1000)+' s</span>':'<button type="button" class="btn" data-mic="start">Record with this computer’s microphone</button>')+'</div>'+
-      '<p class="cap">Or record here, with no file: hold the mic (a phone headset or a USB mic on a long lead works) about 3 ft behind the tailpipe, start, then hold each speed for a few seconds. The browser’s echo cancelling, noise suppression and gain control are turned off. A laptop’s own mic rolls off the low end, so trust the order pattern and speeds more than the absolute levels.</p>'+
+      '<p class="cap">Or record here, with no file: hold the mic (a phone headset or a USB mic on a long lead works) about 3 ft (1 m) behind the tailpipe, start, then hold each speed for a few seconds. The browser’s echo cancelling, noise suppression and gain control are turned off. A laptop’s own mic rolls off the low end, so trust the order pattern and speeds more than the absolute levels.</p>'+
       (MIC.err?'<div class="note bad">'+esc(MIC.err)+'</div>':''):'');
   if(REC.busy) return sec('Compare with a recording of your car (optional)',h+'<div class="note" id="rec-read">Reading '+esc(REC.name)+'… '+Math.round(100*REC.prog)+'%</div>');
   if(REC.err) return sec('Compare with a recording of your car (optional)',h+'<div class="note bad">'+esc(REC.err)+'</div>');
@@ -13168,7 +13168,7 @@ function recSection(sp,r){
 function recGuide(){
   return '<details class="u-mt10"><summary><b>How to record it</b></summary><ul class="list">'+
     '<li>Lock the gain (no automatic gain control), and set it so the loudest rev peaks well under full scale.</li>'+
-    '<li>Same place every time: the validation recordings here are a microphone on the ground about 3 ft behind and 1.5 ft to the side of the tip, so the ground doubles the pressure without a comb of reflections. Note where it was.</li>'+
+    '<li>Same place every time: the validation recordings here are a microphone on the ground about 3 ft (0.9 m) behind and 1.5 ft (0.46 m) to the side of the tip, so the ground doubles the pressure without a comb of reflections. Note where it was.</li>'+
     '<li>Hold steady speeds for 5 s or more (idle, then each 500 RPM); then one slow, smooth sweep from idle to well past cruise, in neutral or on a dyno. Holds give the order levels; the sweep gives the resonances.</li>'+
     '<li>Engine warm, fans off if you can, no wind on the microphone. WAV at 48 kHz, 24-bit mono is ideal; a phone app that saves WAV works.</li>'+
     '<li>A calibrated microphone turns these relative levels into real loudness later; the comparison here does not need one.</li></ul></details>';
@@ -16126,7 +16126,7 @@ function b5LengthSection(rpm,lp,o){
   const tbl='<div class="tblwrap adv u-mt10"><table><thead><tr><th>Peak-power RPM</th><th>Primary length</th><th>Primary ID</th><th>Source</th></tr></thead><tbody>'+
     VIZ58.map(q=>'<tr'+(q===near&&vz.len!=null?' class="cur"':'')+'><td>'+b5Rpm(q[0])+'</td><td>'+clen(q[1]*MM)+'</td><td>'+cdim(vizardId(q[0])*MM)+'</td><td>'+(q[2]?'dyno':'extrapolated')+'</td></tr>').join('')+'</tbody></table></div>';
   return sec('Other published primary lengths',rows+tbl+
-    '<p class="cap">David Vizard, <i>How to Modify Ford S.O.H.C. Engines</i> (Fountain Press, 1983), Fig. 5-8, read from the page image: primary length from the manifold face to the collector on a 2.0 L four with stepped anti-reversion primaries into a 2 in × 2 in collector and a 12 to 18 in megaphone, “approximate figures only”, one engine family. Behind the oversize stepped primary is his Fig. 5-3 Esslinger dyno test (October 1978): 2 in ID × 28 in stepped primaries made about 200 hp at 7,000 against 191 for matched 1⅝ in primaries of the same length, +8 to 10 hp at the peak and +3 to 5 lb-ft everywhere, with no low-end loss. His own 219 bhp engine (Fig. 14-2) wanted 21 to 22 in rather than the chart’s 28 in at 7,200 RPM, so a stronger engine sits below the curve. '+
+    '<p class="cap">David Vizard, <i>How to Modify Ford S.O.H.C. Engines</i> (Fountain Press, 1983), Fig. 5-8, read from the page image: primary length from the manifold face to the collector on a 2.0 L four with stepped anti-reversion primaries into a 2 in × 2 in (51 × 51 mm) collector and a 12 to 18 in (305 to 457 mm) megaphone, “approximate figures only”, one engine family. Behind the oversize stepped primary is his Fig. 5-3 Esslinger dyno test (October 1978): 2 in (51 mm) ID × 28 in (711 mm) stepped primaries made about 200 hp at 7,000 against 191 for matched 1⅝ in (41 mm) primaries of the same length, +8 to 10 hp at the peak and +3 to 5 lb-ft everywhere, with no low-end loss. His own 219 bhp engine (Fig. 14-2) wanted 21 to 22 in (533 to 559 mm) rather than the chart’s 28 in (711 mm) at 7,200 RPM, so a stronger engine sits below the curve. '+
     'Philip H. Smith and David N. Wenner, <i>The Design and Tuning of Competition Engines</i>, 6th ed. (Robert Bentley, 1977), p. 307, give the pipe formula with the warning that it “will do no more than ensure that the pipe is of adequate length”; it has no rpm term and lands about 50% longer than Bell’s formula or Vizard’s curve, so it is shown as history, not as a design length.'+
     (o.triy?' Their Fig. 9-18 Tri-Y lengths and Richard Stone’s 4-2-1 example (<i>Introduction to Internal Combustion Engines</i>, as reproduced on a 2025 lecture deck) are averages for road and sports fours, not tuned to any rpm.':'')+'</p>');
 }
@@ -16328,13 +16328,13 @@ function stackSection(p,r){
     rowT('Best shape','Short elliptical bellmouth','Blair and Cahoon')+
     rowL('Entry (mouth) diameter, 2.13 × throat',b.Di,'d')+rowL('Length, 1 × throat',b.L,'l')+rowL('Lip radius, 0.08 × entry',b.Rc,'d')+
     rowL('Outside of the lip with about 1.5 mm stock',lipOD,'d')+
-    '<p class="cap">Blair and Cahoon’s CFD, checked against flow-bench measurements at Queen’s University Belfast: a plain cut pipe flowed 30.0 g/s, a simple 6 mm radius 34.8 g/s (about 16% more) and the best elliptical bellmouth 36.2 g/s, all on a 23 mm pipe at the same pressure. The entry diameter mattered most, the profile (elliptical or aerofoil) least, and a full ball radius was no better than a half radius. Rectangular bellmouths flowed worse than round ones.</p>'+
+    '<p class="cap">Blair and Cahoon’s CFD, checked against flow-bench measurements at Queen’s University Belfast: a plain cut pipe flowed 30.0 g/s, a simple 6 mm (0.24 in) radius 34.8 g/s (about 16% more) and the best elliptical bellmouth 36.2 g/s, all on a 23 mm (0.91 in) pipe at the same pressure. The entry diameter mattered most, the profile (elliptical or aerofoil) least, and a full ball radius was no better than a half radius. Rectangular bellmouths flowed worse than round ones.</p>'+
     '<div class="tblwrap u-mt8"><table><thead><tr><th>Fabricated stack, rolled lip</th><th>Mouth</th><th>Outside with a ¼ in lip</th></tr></thead><tbody>'+
     viz.map(v=>'<tr><td>'+v.a+'° per side, '+clen(v.L)+' long</td><td>'+cdim(v.mouth)+'</td><td>'+cdim(v.env)+'</td></tr>').join('')+'</tbody></table></div>'+
-    '<p class="cap">A ram-pipe flow-bench test of 11 shapes on a carburetor (Fig. 6.4 in the “Ram Charging” chapter of a Haynes tuning book, believed to be David Vizard’s; title not confirmed): a plain tube lost 6.7% against the bare carb (0.3% with a sharp edge) and a 7° taper with no radius lost 5.5%, while the same 7° taper with a ¼ in lip rolled back 270° gained 5.2% (1½ or 3 in long, the same), 10° and 2 in long gained 5.5%, and a short elliptical flare gained the most, 5.8%. The test’s own conclusion: the radius on the end matters most, and anything over about ⅛ in has a 99% chance of working.</p>'+
+    '<p class="cap">A ram-pipe flow-bench test of 11 shapes on a carburetor (Fig. 6.4 in the “Ram Charging” chapter of a Haynes tuning book, believed to be David Vizard’s; title not confirmed): a plain tube lost 6.7% against the bare carb (0.3% with a sharp edge) and a 7° taper with no radius lost 5.5%, while the same 7° taper with a ¼ in (6 mm) lip rolled back 270° gained 5.2% (1½ or 3 in, 38 or 76 mm, long, the same), 10° and 2 in (51 mm) long gained 5.5%, and a short elliptical flare gained the most, 5.8%. The test’s own conclusion: the radius on the end matters most, and anything over about ⅛ in has a 99% chance of working.</p>'+
     (tb&&Math.abs(tb-De)>0.5?rowL('Cone between the '+cdim(De)+' tube and the '+cdim(tb)+' throttle at 7° per side',cone(De,tb,7),'l')+rowL('… or at 3.5° per side',cone(De,tb,3.5),'l'):'')+
     '<p class="cap">Diameter changes along the tract: Corky Bell (Maximum Boost) keeps cones to one diameter of change in four diameters of length, about 7° per side; the ISO 9300 nozzle, as reproduced in a 2014 CFD thesis, uses 3 to 4° per side downstream of its throat, and that thesis found losses rising steadily from 3 to 7°. Treat 7° per side as the limit and 3 to 4° as the low-loss choice.</p>'+
-    '<p class="cap">Two shop findings: a stack only works in still air, so lift it off the plenum floor and flare the lip, because the air is drawn in from below the lip plane, and a 4 in elliptical stack wants an opening of 10 in or more around it; and a forward-facing stack in the airstream makes no ram pressure on a road car, a datalog showing −1 psi in the manifold at the end of first gear and still −0.1 psi above 100 mph in fourth, so any ram effect has to come from a converging scoop feeding a stack inside it (<a href="https://youtu.be/tF125VLijZw" target="_blank" rel="noopener">SRDmotorsports, from the transcript</a>). The Blair profile ranking there (elliptical over aerofoil over plain radius) matches the data above. On an engine dyno, Nelson Racing Engines ran a 1,000 hp engine with and without the aluminium stack on its throttle body: 975 hp and 840.8 lb-ft bare, 1,015 hp and 848.8 lb-ft with the stack, a 40 hp gain at 7,200 RPM from the entry alone, and the speaker’s claim (not shown) that a plain 4 in tube butted to the throttle, whose sharp step is smaller than the blade, commonly costs 50 hp (<a href="https://www.instagram.com/reel/DUEry1aklx3/" target="_blank" rel="noopener">Instagram reel</a>). That is the inlet-loss term above at work: on a big engine the vena contracta of a sharp entry is worth real power.</p>'+
+    '<p class="cap">Two shop findings: a stack only works in still air, so lift it off the plenum floor and flare the lip, because the air is drawn in from below the lip plane, and a 4 in (102 mm) elliptical stack wants an opening of 10 in (254 mm) or more around it; and a forward-facing stack in the airstream makes no ram pressure on a road car, a datalog showing −1 psi (−7 kPa) in the manifold at the end of first gear and still −0.1 psi (−0.7 kPa) above 100 mph (161 km/h) in fourth, so any ram effect has to come from a converging scoop feeding a stack inside it (<a href="https://youtu.be/tF125VLijZw" target="_blank" rel="noopener">SRDmotorsports, from the transcript</a>). The Blair profile ranking there (elliptical over aerofoil over plain radius) matches the data above. On an engine dyno, Nelson Racing Engines ran a 1,000 hp engine with and without the aluminium stack on its throttle body: 975 hp and 840.8 lb-ft bare, 1,015 hp and 848.8 lb-ft with the stack, a 40 hp gain at 7,200 RPM from the entry alone, and the speaker’s claim (not shown) that a plain 4 in tube butted to the throttle, whose sharp step is smaller than the blade, commonly costs 50 hp (<a href="https://www.instagram.com/reel/DUEry1aklx3/" target="_blank" rel="noopener">Instagram reel</a>). That is the inlet-loss term above at work: on a big engine the vena contracta of a sharp entry is worth real power.</p>'+
     '<dl class="guide u-m10">'+
     '<dt>Length</dt><dd>The stack is part of the tuned length: the runner lengths under Tuned lengths run from the valve to the open end of the stack. A dyno test on a Vauxhall C20XE with individual throttles found 70 mm stacks gave more power and torque from 4,000 to 6,000 RPM than 40 mm stacks, and the 40 mm stacks the higher peak (Wentworth-Linton and Gao 2017; the CFD in that paper is 2D, the dyno result is the useful part).</dd>'+
     '<dt>In an airbox or plenum</dt><dd>Integrated Engineering’s CFD ranks a raised bellmouth with a generous outer radius above the same shape set flush with the plenum floor, and a plain ½ in lip lowest, about 1% less air. Vizard measured 11.7% less flow with a filter lid too close to a carburetor mouth; raising it ¼ in got most of it back. No tested spacing rule for stack to wall was found, so check yours with the CFD case or a flow bench.</dd>'+
@@ -17915,11 +17915,11 @@ const HG_GROM={
   sw:{name:'Stainless Works hanger grommet (UH and Trick hangers)',hole:17.4625,plate:3.175,bolt:9.525,src:'https://www.vividracing.com/stainless-works-universal-weldon-hanger-304-stainless-steel-temp-grommet-p-153882761.html',
     note:'Silicone, high temperature, for a 3/8 in bolt; their tabs are 1/8 in 304 with 11/16 in holes.'},
   mc132:{name:'McMaster-Carr 1061T132 silicone grommet, 1/8 in panel',hole:17.4625,plate:3.175,bolt:9.525,od:23.8125,h:9.525,id:11.1125,src:'https://www.mcmaster.com/grommets/for-hole-diameter~11-16',
-    note:'Red silicone, −60 to 500 °F; 7/16 in inside, 15/16 in flange, 3/8 in tall.'},
+    note:'Red silicone, −60 to 500 °F (−51 to 260 °C); 7/16 in (11.1 mm) inside, 15/16 in (23.8 mm) flange, 3/8 in (9.5 mm) tall.'},
   mc133:{name:'McMaster-Carr 1061T133 silicone grommet, 3/16 in panel',hole:17.4625,plate:4.7625,bolt:9.525,od:23.8125,h:11.1125,id:11.1125,src:'https://www.mcmaster.com/grommets/for-hole-diameter~11-16',
-    note:'Red silicone, −60 to 500 °F; 7/16 in inside, 15/16 in flange, 7/16 in tall.'},
+    note:'Red silicone, −60 to 500 °F (−51 to 260 °C); 7/16 in (11.1 mm) inside, 15/16 in (23.8 mm) flange, 7/16 in (11.1 mm) tall.'},
   mc134:{name:'McMaster-Carr 1061T134 silicone grommet, 1/4 in panel',hole:17.4625,plate:6.35,bolt:9.525,od:23.8125,h:12.7,id:11.1125,src:'https://www.mcmaster.com/grommets/for-hole-diameter~11-16',
-    note:'Red silicone, −60 to 500 °F; 7/16 in inside, 15/16 in flange, 1/2 in tall.'},
+    note:'Red silicone, −60 to 500 °F (−51 to 260 °C); 7/16 in (11.1 mm) inside, 15/16 in (23.8 mm) flange, 1/2 in (12.7 mm) tall.'},
   exgro:{name:'Stainless Works EXGRO grommet (spare)',hole:15.875,plate:3.175,bolt:9.525,od:28.575,h:22.225,src:'https://www.autobarn.net/products/stainless-works-stainless-works-grommet-t14-115890',
     note:'Silicone, 1-1/8 in across, 7/8 in thick, fits a 5/8 in hole, 3/8 in bolt.'},
   deeds:{name:'Deeds Engineering hanger bushing (EHBK312, 5/16 in bolt)',hole:20.6375,plate:6.35,bolt:7.9375,od:20.6375,h:19.05,src:'https://cdn.shopify.com/s/files/1/0623/0589/4636/products/deeds-bushing-specs.jpg',
@@ -17954,7 +17954,7 @@ const HG_ISO=[
   {k:'nr',name:'Natural rubber strap',lim:70,src:'Datwyler: 158 °F continuous',note:'Soft, but the lowest limit of all.'},
   {k:'epdm',name:'EPDM rubber strap or grommet (OE type)',lim:121,src:'Parker: −70 to 250 °F (Datwyler 300 °F, JIOrings 110 °C)',note:'The usual OE hanger rubber; Ford’s patent US 6,572,070 names EPDM or silicone grommets behind a heat shield.'},
   {k:'fkm',name:'FKM (Viton) bushing',lim:205,src:'Parker: −15 to 400 °F (JIOrings 200 °C)',note:'Hot-rated but stiff and rarely sold as a hanger.'},
-  {k:'vmq',name:'Silicone grommet or bushing',lim:232,lim2:260,src:'Parker: −175 to 450 °F; hanger grommets rated 500 °F (McMaster 1061T13x, Deeds, GSI)',note:'The laser-cut tab hanger’s isolator: soft, looks clean, takes heat. BOOST rates its reinforced silicone hanger at 220 °C continuous.'},
+  {k:'vmq',name:'Silicone grommet or bushing',lim:232,lim2:260,src:'Parker: −175 to 450 °F (−115 to 232 °C); hanger grommets rated 500 °F (260 °C) (McMaster 1061T13x, Deeds, GSI)',note:'The laser-cut tab hanger’s isolator: soft, looks clean, takes heat. BOOST rates its reinforced silicone hanger at 220 °C (428 °F) continuous.'},
   {k:'rope',name:'Stainless wire-rope isolator',lim:260,src:'Enidine WR series: −150 to 500 °F; Socitec HH02 to 570 °F',note:'Aerospace hardware: stainless cable loops between two aluminium bars, 5–15% damping (Enidine). No exhaust use was found in print.'},
   {k:'mesh',name:'Knitted stainless-mesh mount',lim:300,lim2:600,src:'Vibratec and Paulstra: −90 / −70 to +300 °C; Vibratec VTCI to 600 °C',note:'All metal, sold to hold exhaust pipes on ships and vehicles; 15–22 Hz natural frequency on the small ones (Vibratec).'}];
 const HG_ROPE=[   // Enidine WR2 / WR3 ends of each range (catalog ENI877R4): max static load in compression and its stiffness
@@ -18311,7 +18311,7 @@ function renderHang(){
   if(rows.length){
     h+=sec('Strength','<div class="tblwrap"><table><thead><tr><th>Part</th><th>Failure mode</th><th>Load</th><th>× its weight</th></tr></thead><tbody>'+
       rows.map(r=>'<tr><td>'+esc(r.part)+'</td><td>'+esc(r.m)+'<br><small>'+esc(r.how)+'</small></td><td>'+Math.round(r.F)+' N<br><small>'+Math.round(r.F/4.44822)+' lbf</small></td><td>'+(N>0?(r.F/N).toFixed(1):'')+'</td></tr>').join('')+'</tbody></table></div>'+
-      '<p class="cap">Loads where the '+(mat.print?'printed part breaks (its in-plane tensile strength, '+mat.fy+' MPa; layers across the load are weaker)':'metal starts to yield ('+esc(mat.src)+')')+', for '+(o.w>0?mass(o.w):'the weight you enter')+' hanging on this one. No published load factor for exhaust hangers was found, so pick your own margin for bumps; the welds are taken as strong as the parts. A flat tab is many times weaker sideways than along itself: line it up with the load, and with the pipe’s heat growth (Deeds: hang dog-bone isolators in line with the pipe so they swing as it grows).</p>');
+      '<p class="cap">Loads where the '+(mat.print?'printed part breaks (its in-plane tensile strength, '+mat.fy+' MPa; layers across the load are weaker)':'metal starts to yield ('+esc(mat.src)+')')+', for '+(o.w>0?massB(o.w):'the weight you enter')+' hanging on this one. No published load factor for exhaust hangers was found, so pick your own margin for bumps; the welds are taken as strong as the parts. A flat tab is many times weaker sideways than along itself: line it up with the load, and with the pipe’s heat growth (Deeds: hang dog-bone isolators in line with the pipe so they swing as it grows).</p>');
   }
   // isolator
   if(P0.kind==='rod'){ const s=HG_STRAP[o.strap]; if(s&&s.cc) h+=sec('Isolator',rowT(s.name,bothL(s.cc)+' between holes',(s.hole?bothL(s.hole)+' holes. ':'')+esc(s.note))+'<p class="cap">The body-side rod goes '+bothL(s.cc)+' above this pin. <a href="'+s.src+'" target="_blank" rel="noopener">Source</a>.</p>'); }
@@ -18374,7 +18374,7 @@ function hgHeat(o,parts,mat){
   else if(ropes.length||best!=='vmq'){
     h+='<p class="sub u-mt12">Stainless wire-rope isolators for '+massB(o.w)+'</p>'+(ropes.length?'<div class="tblwrap"><table><thead><tr><th>Isolator</th><th>Height × bar</th><th>Holds</th><th>Bounce</th><th>Shake passed at idle ('+fIdle.toFixed(0)+' Hz)</th></tr></thead><tbody>'+
       ropes.map(q=>'<tr><td>'+q.name+'</td><td>'+bothL(q.h)+' × '+bothL(q.bar)+'</td><td>'+Math.round(q.W)+' N ('+Math.round(q.W*0.224809)+' lbf) max</td><td>'+q.fn.toFixed(1)+' Hz</td><td class="'+(q.T<0.5?'st-ok':q.T<1?'st-warn':'st-bad')+'">'+Math.round(100*q.T)+'%</td></tr>').join('')+'</tbody></table></div>'+
-      '<p class="cap">Enidine’s catalog: stiffness in compression at the ends of the WR2 and WR3 ranges, 5–15% damping (10% used); for 80% isolation the bounce frequency should be a third of the shake (here '+(fIdle/3).toFixed(1)+' Hz), from '+esc(fSrc)+'. Their threaded inserts take 6 in·lb at most.</p>':
+      '<p class="cap">Enidine’s catalog: stiffness in compression at the ends of the WR2 and WR3 ranges, 5–15% damping (10% used); for 80% isolation the bounce frequency should be a third of the shake (here '+(fIdle/3).toFixed(1)+' Hz), from '+esc(fSrc)+'. Their threaded inserts take 6 in·lb (0.7 N·m) at most.</p>':
       '<p class="cap">No WR2 or WR3 isolator carries '+mass(o.w)+' in compression (WR3-100: 85 N): share the load over more hangers.</p>');
   }
   return sec('Heat and isolation',h);
@@ -19108,6 +19108,12 @@ const NEAR_PARTS=[
   {name:'Neoprene CV or steering boot',lim:110,src:'SAE 880311'},{name:'XLPE wire insulation (GXL, TXL)',lim:125,src:'Sycor'},
   {name:'Rubber fuel hose (SAE J30R9)',lim:150,src:'one maker’s rating'},{name:'Silicone wire insulation',lim:200,src:'Hi-Line'}];
 const HEAT_UI={Tg:'',load:100,fin:'ox',mat:'304',Ta:40,v:0,ve:95,afr:12.5,caf:2.5,Lf:300};
+// the skin section's fields in the units chosen (HEAT_UI: °C, m/s, mm): shown, read back, and the other unit
+const heatUnit=k=>k==='temp'?(U==='imp'?'°F':'°C'):k==='speed'?(U==='imp'?'mph':'m/s'):k==='len'?(U==='imp'?'in':'mm'):'';
+const heatDisp=(k,b)=>!Number.isFinite(b)?'':k==='temp'?Math.round(U==='imp'?b*9/5+32:b):k==='speed'?+(U==='imp'?b*2.236936:b).toFixed(1):k==='len'?+(U==='imp'?b/25.4:b).toFixed(U==='imp'?2:0):b;
+const heatBase=(k,v)=>k==='temp'?(U==='imp'?(v-32)*5/9:v):k==='speed'?(U==='imp'?v/2.236936:v):k==='len'?(U==='imp'?v*25.4:v):v;
+const heatOther=(k,b)=>!Number.isFinite(b)?'':k==='temp'?(U==='imp'?Math.round(b)+' °C':Math.round(b*9/5+32)+' °F'):k==='speed'?(U==='imp'?(+b.toFixed(1))+' m/s':(+(b*2.236936).toFixed(1))+' mph'):
+  k==='len'?(U==='imp'?Math.round(b)+' mm':(+(b/25.4).toFixed(2))+' in'):'';
 function heatSection(r,p,e){
   const H=HEAT_UI, ncyl=e.order.length, rpm=val('h-rpm'), disp=val('h-disp');
   const Tg=Number.isFinite(parseFloat(H.Tg))?parseFloat(H.Tg):(val('f-egt')>200?val('f-egt'):760);
@@ -19116,13 +19122,17 @@ function heatSection(r,p,e){
   const wall=val('h-wall')>0?val('h-wall'):1.651;
   const sk=calcSkin({mdot,Tg,di:p.dp,wall,mat:H.mat,fin:H.fin,Ta:+H.Ta,v:+H.v,L:r.tube>0?r.tube:r.total,caf:+H.caf});
   const sel=(k,opts)=>'<span class="inp"><select class="heatx" data-k="'+k+'">'+opts.map(([v,l])=>'<option value="'+v+'"'+(String(H[k])===String(v)?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></span>';
-  const num=(k,lab,unit,ph)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="heatx" data-k="'+k+'" type="number" step="any" inputmode="decimal" value="'+esc(H[k]===''?'':String(H[k]))+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'>'+(unit?'<em>'+unit+'</em>':'')+'</span></label>';
-  let h='<p class="cap u-mt0">How hot the primaries run and how close things can sit. Temperatures in °C, as entered.</p><div class="grid2 u-w640">'+
-    num('Tg','Gas temperature at the port','°C',String(Math.round(Tg)))+num('load','Airflow, % of full throttle at the tuning RPM','%')+
+  // (usability round 1) the temperatures, the air speed and the length read and show in the units chosen at the top, with
+  // the other unit under the field; HEAT_UI keeps °C, m/s and mm as before (saved projects read back unchanged)
+  const num=(k,lab,unit,ph,hk)=>{ const b=H[k]===''||!Number.isFinite(parseFloat(H[k]))?'':heatDisp(hk,parseFloat(H[k])), pb=ph!=null&&ph!==''?heatDisp(hk,parseFloat(ph)):'';
+    return '<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="heatx" data-k="'+k+'"'+(hk?' data-hk="'+hk+'"':'')+' type="number" step="any" inputmode="decimal" value="'+esc(String(b))+'"'+(pb!==''?' placeholder="'+esc(String(pb))+'"':'')+'>'+((hk?heatUnit(hk):unit)?'<em>'+(hk?heatUnit(hk):unit)+'</em>':'')+'</span>'+
+      (hk&&(b!==''||pb!=='')?'<span class="hint">'+heatOther(hk,b!==''?parseFloat(H[k]):parseFloat(ph))+'</span>':'')+'</label>'; };
+  let h='<p class="cap u-mt0">How hot the primaries run and how close things can sit. Each field is in the units chosen at the top, with the other unit under it.</p><div class="grid2 u-w640">'+
+    num('Tg','Gas temperature at the port','°C',String(Math.round(Tg)),'temp')+num('load','Airflow, % of full throttle at the tuning RPM','%')+
     '<label class="f"><span class="lab">Tube</span>'+sel('mat',Object.keys(SKIN_MAT).map(k=>[k,SKIN_MAT[k].name]))+'</label>'+
     '<label class="f"><span class="lab">Finish</span>'+sel('fin',Object.keys(SKIN_FIN).map(k=>[k,SKIN_FIN[k].name]))+'</label>'+
-    num('Ta','Air around the header','°C')+num('v','Air speed past it (0: parked, dyno)','m/s')+num('Lf','Length of hot tube a nearby part faces, mm','mm')+
-    '<label class="f"><span class="lab">Flow enhancement for pulsing gas (CAF)</span>'+sel('caf',[['2.5','2.5, whole exhaust (Konstantinidis 1997)'],['2.3','2.3, manifold or primaries (Wendland 1993)'],['3','3.0, takedown pipe (Wendland 1993)'],['1.6','1.6, tailpipe (Wendland 1993)']])+'</label></div>';
+    num('Ta','Air around the header','°C',null,'temp')+num('v','Air speed past it (0: parked, dyno)','m/s',null,'speed')+num('Lf','Length of hot tube a nearby part faces','mm',null,'len')+
+    '<label class="f adv"><span class="lab">Flow enhancement for pulsing gas (CAF)</span>'+sel('caf',[['2.5','2.5, whole exhaust (Konstantinidis 1997)'],['2.3','2.3, manifold or primaries (Wendland 1993)'],['3','3.0, takedown pipe (Wendland 1993)'],['1.6','1.6, tailpipe (Wendland 1993)']])+'</label></div>';
   if(sk.err) return sec('Skin temperature and clearance',h+'<div class="note">'+esc(sk.err)+'</div>');
   const P=sk.pts, at=f=>P[Math.round(f*(P.length-1))], C=v=>Math.round(v)+' °C ('+Math.round(v*9/5+32)+' °F)';
   const top=P.reduce((a,x)=>x.Tsurf>a.Tsurf?x:a,P[0]);
@@ -19137,7 +19147,8 @@ function heatSection(r,p,e){
   return sec('Skin temperature and clearance',h);
 }
 document.addEventListener('change',e=>{ const el=e.target.closest('select.heatx'); if(!el) return; HEAT_UI[el.dataset.k]=el.value; renderActive(); });
-document.addEventListener('input',e=>{ const el=e.target.closest('input.heatx'); if(!el) return; HEAT_UI[el.dataset.k]=el.value; });
+document.addEventListener('input',e=>{ const el=e.target.closest('input.heatx'); if(!el) return; const hk=el.dataset.hk, v=parseFloat(el.value);
+  HEAT_UI[el.dataset.k]=hk?(Number.isFinite(v)?String(heatBase(hk,v)):''):el.value; });
 document.addEventListener('change',e=>{ const el=e.target.closest('input.heatx'); if(!el) return; renderActive(); });
 window.__heat={calcSkin,nearTemp,clearFor,ui:HEAT_UI};
 
@@ -19673,7 +19684,7 @@ function mdSearch(q){
 function mdSection(p){
   const q=mdInputs(p), key=JSON.stringify(q), stale=MD.res&&MD.key!==key;
   const num=(k,lab,v,u,st)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="mdx" data-k="'+k+'" type="number" step="'+(st||'any')+'" inputmode="decimal" value="'+v+'"><em>'+u+'</em></span></label>';
-  let h='<p class="cap u-mt0">The smallest can that takes at least the dB you ask for off a band of frequencies, of the kinds this tab models (a plain chamber, the same chamber with Munjal’s double-tuned extended tubes at half and a quarter of its length, and a packed can): a packed straight-through (a perforated core the size of the pipe in packing, the hole size and wall above) and a plain expansion chamber. Inside sizes 3½ to 10 in across and 4 to 36 in long, within the space limits below if they are set ('+cdim(q.maxD)+' across, '+clen(q.maxL)+' long now). The band defaults to this tab’s target tone, 20 % below to 25 % above.</p>'+
+  let h='<p class="cap u-mt0">The smallest can that takes at least the dB you ask for off a band of frequencies, of the kinds this tab models (a plain chamber, the same chamber with Munjal’s double-tuned extended tubes at half and a quarter of its length, and a packed can): a packed straight-through (a perforated core the size of the pipe in packing, the hole size and wall above) and a plain expansion chamber. Inside sizes 3½ to 10 in (89 to 254 mm) across and 4 to 36 in (102 to 914 mm) long, within the space limits below if they are set ('+cdim(q.maxD)+' across, '+clen(q.maxL)+' long now). The band defaults to this tab’s target tone, 20 % below to 25 % above.</p>'+
     '<div class="grid2 u-w640">'+num('f0','Band from',Math.round(q.f0),'Hz',1)+num('f1','Band to',Math.round(q.f1),'Hz',1)+num('tl','Take off at least',q.tl,'dB',0.5)+
     '<label class="f"><span class="lab">Score each design</span><span class="inp"><select class="mdinst"><option value="0"'+(MD.inst?'':' selected')+'>By transmission loss</option><option value="1"'+(MD.inst?' selected':'')+'>Installed, with the tailpipe and open end</option></select></span></label>'+
     '<label class="f"><span class="lab">Kinds</span><span class="inp"><select class="mdsel"><option value="both"'+(MD.kinds==='both'?' selected':'')+'>Both</option><option value="packed"'+(MD.kinds==='packed'?' selected':'')+'>Packed straight-through</option><option value="chamber"'+(MD.kinds==='chamber'?' selected':'')+'>Plain chamber</option></select></span></label></div>'+
@@ -20198,7 +20209,7 @@ function augCalc(p){
 function augSection(p){
   const a=AUG, r=augCalc(p), sh=x=>U==='imp'?+(x/25.4).toFixed(3):+x.toFixed(1);
   const inp=(k,lab)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="augx" data-k="'+k+'" type="number" step="any" inputmode="decimal" data-kind="len" value="'+sh(a[k])+'"><em data-u="len">'+(U==='imp'?'in':'mm')+'</em></span></label>';
-  let h='<p class="cap u-mt0">An auger muffler, the Lobak and the Moroso Spiral Flow among them, is a round can with a helical baffle wound round a straight centre tube: some of the gas goes straight through the tube, the rest swirls round the spiral (the design of US 3,963,092, Soares, 1976). No packing, no chambers. To sound, it is two paths of different length side by side, and they cancel where the extra length of the spiral is half a wavelength. Lobak publishes nothing; one builder’s were 24 in long, and Moroso’s Spiral Flow is a 4 × 12 in can, so the sizes below are a starting point, not theirs.</p>'+
+  let h='<p class="cap u-mt0">An auger muffler, the Lobak and the Moroso Spiral Flow among them, is a round can with a helical baffle wound round a straight centre tube: some of the gas goes straight through the tube, the rest swirls round the spiral (the design of US 3,963,092, Soares, 1976). No packing, no chambers. To sound, it is two paths of different length side by side, and they cancel where the extra length of the spiral is half a wavelength. Lobak publishes nothing; one builder’s were 24 in (610 mm) long, and Moroso’s Spiral Flow is a 4 × 12 in (102 × 305 mm) can, so the sizes below are a starting point, not theirs.</p>'+
     '<div class="grid2 u-w640">'+inp('Ds','Shell inside diameter')+inp('L','Baffle length')+inp('Dc','Centre tube inside diameter')+inp('pitch','Spiral pitch (one turn)')+inp('t','Blade thickness')+
     '<label class="f"><span class="lab">Centre tube</span><span class="inp"><select class="augsel"><option value="0"'+(a.capped?'':' selected')+'>Open</option><option value="1"'+(a.capped?' selected':'')+'>Capped (all gas round the spiral)</option></select></span></label></div>';
   if(r.err) return sec('Auger muffler',h+'<div class="note bad">'+esc(r.err)+'</div>');
@@ -20244,7 +20255,7 @@ function ttTune(n,f0,c){   // lengths whose half-wave resonance sits on harmonic
 function ttSection(p){
   const fire=ttFire(), c=sosExh(p.tmain), rho=101325/(287*(p.tmain+273.15)), S=Math.PI*(p.dpipe/2000)**2;
   const bsec=boreOf('m-dp-shape'), fCut=crossModeHz(c,bsec.err?null:bsec)||1.8412*c/(Math.PI*p.dpipe/1000);   // first cross mode of the main pipe (c / 2W for a flat oval): plane waves hold below it
-  let h='<p class="cap u-mt0">Borla’s patented “timbre scaled exhaust system” (US 10,808,584 B2, David Borla, filed 2016, and its continuations) splits the flow into 3 to 5 parallel tubes, 1 to 1.5 in across and about 1 to 8 in long, between two collectors ahead of the muffler, each sized from the engine’s root note for a note of its own. The patents give no formula. Tubes that short resonate in the kilohertz range, so the bundle works on the harmonics above the engine note, its timbre: where the tubes’ waves meet out of phase at the outlet collector, that harmonic is taken out. This works out those dips from plane waves through the tubes you enter, and can size the tubes so their resonances land on chosen harmonics of the firing tone.</p>';
+  let h='<p class="cap u-mt0">Borla’s patented “timbre scaled exhaust system” (US 10,808,584 B2, David Borla, filed 2016, and its continuations) splits the flow into 3 to 5 parallel tubes, 1 to 1.5 in (25 to 38 mm) across and about 1 to 8 in (25 to 203 mm) long, between two collectors ahead of the muffler, each sized from the engine’s root note for a note of its own. The patents give no formula. Tubes that short resonate in the kilohertz range, so the bundle works on the harmonics above the engine note, its timbre: where the tubes’ waves meet out of phase at the outlet collector, that harmonic is taken out. This works out those dips from plane waves through the tubes you enter, and can size the tubes so their resonances land on chosen harmonics of the firing tone.</p>';
   if(!(p.dpipe>0&&c>0)) return sec('Timbre tube bundle',h+'<div class="note">Enter the main pipe size above.</div>');
   const n=Math.min(5,Math.max(3,Math.round(TT.n)||4));
   const f0=fire&&Number.isFinite(TT.rpm)&&TT.rpm>0?TT.rpm/60*fire.perRev:(fire?fire.cruise/60*fire.perRev:NaN), rpm0=fire?(Number.isFinite(TT.rpm)&&TT.rpm>0?TT.rpm:fire.cruise):NaN;
@@ -20260,7 +20271,7 @@ function ttSection(p){
     tubes.map((t,i)=>{ const fr=c/(2*(t.L+0.6*t.d)/1000), hn=f0>0?fr/f0:NaN;
       return '<tr><td>'+(i+1)+'</td><td><span class="inp">'+inp('L',i,t.L)+'<em data-u="len">'+(U==='imp'?'in':'mm')+'</em></span></td><td><span class="inp">'+inp('d',i,t.d)+'<em data-u="len">'+(U==='imp'?'in':'mm')+'</em></span></td><td>'+Math.round(fr)+' Hz</td><td>'+(Number.isFinite(hn)?hn.toFixed(2)+(Math.abs(hn-Math.round(hn))<0.05?' (on the '+Math.round(hn)+'th)':''):'—')+'</td></tr>'; }).join('')+'</tbody></table></div>';
   const out=tubes.filter(t=>t.L<25.4-0.5||t.L>203.2+0.5||t.d<25.4-0.5||t.d>38.1+0.5);
-  if(out.length) h+='<div class="note">'+out.length+' tube'+(out.length>1?'s are':' is')+' outside the patent’s range (about 1 to 8 in long, 1 to 1.5 in across). That is fine for the acoustics here; it is just not their design.</div>';
+  if(out.length) h+='<div class="note">'+out.length+' tube'+(out.length>1?'s are':' is')+' outside the patent’s range (about 1 to 8 in (25 to 203 mm) long, 1 to 1.5 in (25 to 38 mm) across). That is fine for the acoustics here; it is just not their design.</div>';
   h+='<div class="actions"><button type="button" class="btn" id="tt-tune"'+(f0>0?'':' disabled')+'>Size the tubes for harmonics '+TT.h.slice(0,n).join(', ')+' of the root</button></div>';
   h+='<figure class="card u-m10"><svg class="camp" id="tt-svg" role="img" aria-label="Sound taken out by the tube bundle against frequency, with the engine harmonics marked"></svg></figure>';
   // what each harmonic loses, at cruise and redline
@@ -20387,7 +20398,7 @@ function renderMuf(){
       const v=L(hot.L,'l'); return rowT('Start this long if the branch may run hot',v.n+' '+v.u,v.a+', tuned at '+tempStr(150)+'; the cut length above tunes to '+Math.round(p.f*hot.c/qw.c)+' Hz there'); })()+
     (()=>{ const bw2=val('m-bw')>0?val('m-bw'):1.651, dOD=p.db+2*bw2, DOD=p.dpipe+2*bw2; if(!(dOD<=DOD)||$('m-dp-shape').value!=='round') return ''; const c=copeTemplate(dOD,DOD,null,bw2);
       return rowT('Cope template for the tee',bothL(c.width)+' × '+bothL(c.H),'the fishmouth unrolled; the cut rises '+bothL(c.rise)+'. '+COPE_HOW+' <button type="button" class="btn" data-cope="'+DOD+'" data-d="'+dOD+'" data-wall="'+bw2+'" data-msg="m-cope-msg" style="padding:2px 10px;margin-left:6px">DXF</button> <button type="button" class="btn" data-cope="'+DOD+'" data-d="'+dOD+'" data-wall="'+bw2+'" data-fmt="svg" data-msg="m-cope-msg" style="padding:2px 10px">Print 1:1 (SVG)</button><span id="m-cope-msg" class="hint"></span>'); })()+
-    '<p class="cap">Tuned at '+tempStr(p.tres)+', because the branch holds still gas that runs near ambient (Stainless Headers measured about 90 to 110 °F at cruise). One truck build’s results point warmer: a 2.5 in J-pipe 28⅞ in long for a 117 Hz drone (a V8 at 1,750 RPM) worked best around 2,000 to 2,100 RPM, which puts its branch near 150 °C (300 °F). A hotter branch tunes higher, so start at the longer length and trim toward the cut length while you listen: trimming only raises the note. The cut length allows '+clen(qw.end)+' for the open end. Bends are fine: measure along the centerline.</p>');
+    '<p class="cap">Tuned at '+tempStr(p.tres)+', because the branch holds still gas that runs near ambient (Stainless Headers measured about 90 to 110 °F (32 to 43 °C) at cruise). One truck build’s results point warmer: a 2.5 in (64 mm) J-pipe 28⅞ in (733 mm) long for a 117 Hz drone (a V8 at 1,750 RPM) worked best around 2,000 to 2,100 RPM, which puts its branch near 150 °C (300 °F). A hotter branch tunes higher, so start at the longer length and trim toward the cut length while you listen: trimming only raises the note. The cut length allows '+clen(qw.end)+' for the open end. Bends are fine: measure along the centerline.</p>');
   if(!ch.err&&ch.rev) html+=sec('Reverse-flow chamber',
     rowT('Area ratio, chamber ÷ pipe',ch.m.toFixed(2))+rowT('Cuts most at',Math.round(ch.fPeak)+' Hz','and odd multiples: the chamber beyond the tube mouths ('+clen(ch.Lc)+') is a quarter wave long and loads the junction hard')+
     rowT('Passes at',Math.round(ch.fZero)+' Hz','and every multiple, where that length is a half wave'+(ch.fPocketIn?'; the ring behind the tube mouths adds a quarter-wave pocket at '+Math.round(ch.fPocketIn)+' Hz':''))+
@@ -20431,7 +20442,7 @@ function renderMuf(){
     html+=sec('Packed straight-through can',
       rowT('Removes at the '+Math.round(p.f)+' Hz target',tlTxt(p.f),'a '+cdim(p.dpipe)+' perforated core in the '+cdim(p.dch)+' × '+clen(p.lch)+' shell')+
       (rs?rowT('At the firing tone',tlTxt(rs.f.idle)+' · '+tlTxt(rs.f.cruise)+' · '+tlTxt(rs.f.red),'idle · cruise · redline, from the Sound tab'):'')+
-      rowT('Packing',val('m-pack')>0?Math.round(val('m-pack'))+' kg/m³, flow resistivity '+Math.round(ab.R).toLocaleString('en-US')+' Pa·s/m²':'none: bare perforated core','R = 1.316 × density^1.782 for texturized glass roving')+
+      rowT('Packing',val('m-pack')>0?Math.round(val('m-pack'))+' kg/m³ ('+(val('m-pack')*0.062428).toFixed(1)+' lb/ft³), flow resistivity '+Math.round(ab.R).toLocaleString('en-US')+' Pa·s/m²':'none: bare perforated core','R = 1.316 × density^1.782 for texturized glass roving')+
       rowT('Core',pct(val('m-por')/100)+' open, '+cdim(val('m-ph'))+' holes in a '+cdim(val('m-pw'))+' wall','gas at '+tempStr(p.tmain))+
       rowT('Curve holds up to about',hzs(ab.fCut),'the first cross mode of the shell; the core’s own limit is '+hzs(pipeCut>0?pipeCut:ab.fCore)+(bore.shape!=='round'?' (a '+bore.shape+' pipe cuts off at c ÷ 2 × its long side, lower than a round one of the same area)':''))+
       (rs?'<div class="tblwrap u-mt10"><table><thead><tr><th>Tone</th><th>Idle</th><th>Cruise</th><th>Redline</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'')+
@@ -20497,7 +20508,7 @@ function renderMuf(){
       html+=sec('Production muffler sizing check (Yasuda 2013)',
         rowT('Low-pass cut-off, this can plus the tailpipe',Math.round(ys.fTP)+' Hz','c ÷ 2π × √(S ÷ (V × l)); tones above it fall away, a longer tailpipe lowers it')+
         rowT('Split into two equal chambers with the return pipe',Math.round(ys.fRT)+' Hz','c ÷ 2π × √((1 ÷ V₁ + 1 ÷ V₂) × S ÷ l); equal volumes give the lowest cut-off for the same can')+
-        (ys.hole?rowT('Add a 400 mm² (0.62 in²) hole from the tailpipe into the can',Math.round(ys.hole.fsr)+' Hz dip','a Helmholtz dip; the cut-off moves to '+Math.round(ys.hole.fpa)+' Hz. Yasuda’s hole 1: 22.6 mm through a 1 mm wall, 200 mm along the tailpipe'):'')+
+        (ys.hole?rowT('Add a 400 mm² (0.62 in²) hole from the tailpipe into the can',Math.round(ys.hole.fsr)+' Hz dip','a Helmholtz dip; the cut-off moves to '+Math.round(ys.hole.fpa)+' Hz. Yasuda’s hole 1: 22.6 mm (0.89 in) through a 1 mm (0.04 in) wall, 200 mm (7.9 in) along the tailpipe'):'')+
         fireRow+
         rowT('End corrections used',clen(ys.e*1000)+' per open pipe end · '+clen(0.85*22.6)+' for the hole','0.61 × diameter unflanged, 0.85 × diameter for a hole in a wall')+
         (ys.k!=null?rowT('Can volume',litre(Vcan)+', '+(+ys.k.toFixed(1))+' × displacement','5 × would be '+litre(ys.vol5)+', 12 × '+litre(ys.vol12)+'; production cars went from about 5 × to about 12 × across all their mufflers'):'')+
@@ -20815,7 +20826,7 @@ function renderCat(){
       rowT('Total back pressure'+per,'<b>'+pres(m.total)+'</b>',presAlt(m.total))+
       rowT('Pumping power',powr(m.power),'back pressure × swept volume per second')+
       (r.dyno?rowT('Power lost in a dyno test at this back pressure',(r.dyno.beyond?'more than 7%':r.dyno.power.toFixed(1)+'%')+' of peak',(r.dyno.beyond?'more than 7%':r.dyno.torque.toFixed(1)+'%')+' of peak torque')+
-        '<p class="cap">Kevin Davis ran a modified 351 Cleveland on an engine dyno at set back pressures: with none it made 423 lb-ft and 441 hp; 1.5 psi cost 4% of peak torque and 5% of peak power, and 2.5 psi cost 7% of both. That is several times the pumping work alone, because back pressure also hurts blowdown and the scavenging during overlap. It is one engine, so read it as a guide, interpolated between the test points and not beyond 2.5 psi.</p>':''));
+        '<p class="cap">Kevin Davis ran a modified 351 Cleveland on an engine dyno at set back pressures: with none it made 423 lb-ft and 441 hp; 1.5 psi (10.3 kPa) cost 4% of peak torque and 5% of peak power, and 2.5 psi (17.2 kPa) cost 7% of both. That is several times the pumping work alone, because back pressure also hurts blowdown and the scavenging during overlap. It is one engine, so read it as a guide, interpolated between the test points and not beyond 2.5 psi (17.2 kPa).</p>':''));
     html+=sec('Sound',
       rowT('Firing rate through each converter',Math.round(r.fCruise)+' Hz cruise · '+Math.round(r.fPeak)+' Hz peak',(r.ppr).toFixed(1)+' pulses per turn: the rate the pulses arrive, not always the loudest tone')+
       (qd?rowT('Drone tone, from the Quick build',Math.round(qd.f)+' Hz at '+Math.round(qd.cruise)+' RPM','the strongest tone in each pipe ('+ordTxt(qd.order)+' crank), the one the Quick, Sound and Mufflers tabs name; the converter removes '+r.snd.fn(qd.f).toFixed(1)+' dB of it'):'')+
@@ -23636,7 +23647,7 @@ function renderQuick(){
 // field's value), in order, with the tabs it covers. (Usability round 1, 2026-11-23: was quickApply, which wrote the
 // fields straight away when "Fill in every tab" was pressed; the build link below now writes them, field by field, and
 // leaves the ones the builder changed by hand.) Reads only fields the build does not write.
-function quickTargets(Q){
+function quickTargets(Q,force){
   const {p,r}=Q, e=r.e, n=r.n, cyc=r.cyc, h=r.header, done=[], T=[];
   const setBase=(id,v)=>{ if($(id)&&Number.isFinite(v)) T.push({id,v}); };
   const put=(id,v)=>{ if($(id)) T.push({id,v:String(v)}); };
@@ -23645,8 +23656,15 @@ function quickTargets(Q){
   if(!(val('s-red')>val('s-idle'))||val('s-red')<p.rpm) setBase('s-red',Math.round(Math.max(p.rpm*1.05,p.rpm+300)/100)*100);
   // (job fixes 2026-11-21, P5) the Sound tab's induction: Quick's turbo, or else the Intake tab's turbo or centrifugal
   // supercharger (a Roots or twin-screw one is left for the builder to pick: the Intake tab does not say which)
-  const iInd=$('i-ind').value, sInd=p.ind==='turbo'?'turbo1':p.ind==='sc'?(iInd==='centri'?'centri':'na'):({turbo:'turbo1',centri:'centri'}[iInd]||'na');
-  opt('s-ind',sInd);
+  // (usability round 1) only when the builder presses "Reset every tab to this build": the automatic fill follows Quick's
+  // own induction, and the Sound tab keeps its note and button for the Intake tab's (P5: it changes nothing on its own)
+  const iInd=force?$('i-ind').value:'na', sInd=p.ind==='turbo'?'turbo1':p.ind==='sc'?(iInd==='centri'?'centri':'na'):({turbo:'turbo1',centri:'centri'}[iInd]||'na');
+  // the automatic fill keeps the Sound tab's own kind of turbo or supercharger (a vehicle preset's twin turbos or Roots
+  // blower) while it is the same class as Quick's; Quick's "Supercharger" does not say which kind, so a naturally
+  // aspirated Sound tab is left for the builder to pick
+  if(force) opt('s-ind',sInd);
+  else { const curS=$('s-ind').value, cls=v=>/^turbo/.test(v)?'turbo':/^(roots|screw|centri)$/.test(v)?'sc':'na';
+    if(cls(curS)===p.ind) put('s-ind',curS); else if(p.ind!=='sc') opt('s-ind',sInd); }
   const indFrom=p.ind!=='turbo'&&sInd!=='na'?' (the Sound tab’s induction follows the Intake tab: '+(sInd==='centri'?'centrifugal supercharger':'turbocharged')+')':'';
   if(p.sys>0&&$('s-lay').value==='one') setBase('s-len',p.sys);
   if(r.drone) setBase('s-hf',Math.round(r.drone.f));
@@ -23710,7 +23728,7 @@ function buildSync(mode,keep){
   let Q;
   try{ const p=quickParams(), r=calcQuick(p); if(r.err) return null; Q={p,r}; }catch(err){ return null; }
   QLAST=Q;
-  const {T,done,indFrom}=quickTargets(Q), last={};
+  const {T,done,indFrom}=quickTargets(Q,mode==='force'), last={};
   T.forEach(t=>{ last[t.id]=t.v; });   // a field written twice takes the last value
   const prev=BL.nb; BL.nb={};
   for(const id in last){
@@ -23753,9 +23771,8 @@ document.addEventListener('click',e=>{
   const res=buildSync('force');
   renderActive(); const el=$('q-applied'); if(el&&res) el.textContent='Every tab now uses this build: '+res.done.join(', ')+res.indFrom+'. Change anything you like there; your changes are kept and marked.';
 });
-// what the Quick tab reads (its own fields, the 2-Stroke tab's port and pipe for a two-stroke, the Intake tab's
-// induction) changes the build; a builder's edit of a field the build writes only moves its mark
-const BL_SRC=new Set(['i-ind','t-ed','t-egt','t-dh','t-shape','t-type']);
+// what the Quick tab reads (its own fields, the 2-Stroke tab's port and pipe for a two-stroke) changes the build; a builder's edit of a field the build writes only moves its mark
+const BL_SRC=new Set(['t-ed','t-egt','t-dh','t-shape','t-type']);
 function blEvt(e){ const t=e.target; if(!t||!t.id||BL.busy) return;
   if(/^q-/.test(t.id)||BL_SRC.has(t.id)){ buildSync(); return; }
   if(e.isTrusted) BL.touched.add(t.id);
@@ -25561,7 +25578,7 @@ function wamSection(q,sp){
     '<label class="f"><span class="lab">Cycles per run</span><span class="inp"><input class="wamx" data-k="cycles" type="number" step="1" min="5" max="200" inputmode="numeric" value="'+WAM_UI.cycles+'"></span></label>'+
     '<label class="f"><span class="lab">Case name</span><span class="inp"><input class="wamx" data-k="name" type="text" value="'+esc(WAM_UI.name||wamName(q))+'"></span></label></div>'+
     wamLineUi()+wamProfUi()+
-    '<p class="cap">About 25 cycles settle a naturally aspirated case; the results table shows how much the last five cycles still moved. Each run takes OpenWAM from a few seconds to a minute or two on a desktop. Every cylinder’s firing angle is written 45° later than the engine’s own clock (the firing intervals are unchanged): with the clock on cylinder 1’s TDC, an LS3 bank at 0/180/450/630° started one cylinder in a state OpenWAM could not integrate (the numbers blew up at 3,600 RPM, a mass-study crash at 6,400 RPM, with or without a finer mesh), while any shift of 10° to 90° ran clean at both speeds and agreed on torque within 1%. Sanity check: the C6 Corvette LS3 preset’s case (one bank, 1.875 in primaries into a 4-1), run on OpenWAM 2.2 for Windows, gave 440 lb-ft net at 4,600 RPM and 426 hp net at 5,300–5,900 RPM for the two banks together against GM’s 424 lb-ft at 4,600 and 430 hp at 5,900; net means friction is not taken off, so a real dyno would read a little lower, and the agreement is a check that the valves, cam and pipes are in the right range, not a calibration. The batch expects OpenWAM at <code>'+esc(WAMX.USER_EXE)+'</code>; edit the first line of run_all.bat if it lives elsewhere.</p>'+
+    '<p class="cap">About 25 cycles settle a naturally aspirated case; the results table shows how much the last five cycles still moved. Each run takes OpenWAM from a few seconds to a minute or two on a desktop. Every cylinder’s firing angle is written 45° later than the engine’s own clock (the firing intervals are unchanged): with the clock on cylinder 1’s TDC, an LS3 bank at 0/180/450/630° started one cylinder in a state OpenWAM could not integrate (the numbers blew up at 3,600 RPM, a mass-study crash at 6,400 RPM, with or without a finer mesh), while any shift of 10° to 90° ran clean at both speeds and agreed on torque within 1%. Sanity check: the C6 Corvette LS3 preset’s case (one bank, 1.875 in (47.6 mm) primaries into a 4-1), run on OpenWAM 2.2 for Windows, gave 440 lb-ft net at 4,600 RPM and 426 hp net at 5,300–5,900 RPM for the two banks together against GM’s 424 lb-ft at 4,600 and 430 hp at 5,900; net means friction is not taken off, so a real dyno would read a little lower, and the agreement is a check that the valves, cam and pipes are in the right range, not a calibration. The batch expects OpenWAM at <code>'+esc(WAMX.USER_EXE)+'</code>; edit the first line of run_all.bat if it lives elsewhere.</p>'+
     '<div class="actions u-mt8">'+(hostHas('openwam')?'<button type="button" class="btn" data-wam="run">Run in OpenWAM on this PC</button><button type="button" class="btn" data-wam="stop">Stop</button>':FUSION&&!window.exhaustTunerHost?'<button type="button" class="btn" data-findwam="1">Find OpenWAM.exe on this PC</button>':'')+'<button type="button" class="btn" data-wam="dl">'+(hostHas('openwam')?'Save the case files':'Download OpenWAM case (.zip)')+'</button></div>'+
     '<div class="note wammsg'+(WAM_UI.msg&&WAM_UI.msg.bad?' bad':'')+'"'+(WAM_UI.msg?'':' hidden')+'>'+(WAM_UI.msg?esc(WAM_UI.msg.t):'')+'</div>';
   h+='<p class="sub u-mt14">Read the results</p><p class="cap">'+(hostHas('openwam')?'“Run in OpenWAM on this PC” reads the results straight into the tables below and the Sound tab; nothing to save or load. ':'After the batch finishes, pick the <b>NAMEAVG.DAT</b> files from the run folders (several at once). ')+'The table takes the last cycle of each.</p>'+
@@ -30712,7 +30729,7 @@ function renderIntake(){
     rowT('Air speed in '+(n>1?'each ':'the ')+(itb?'stack':'tube'),spd(r.v),spdAlt(r.v))+
     rowL('Tube for 180 ft/s (55 m/s)',r.dRec,'d')+
     (r.tbRange?rowT('Tube for this throttle body',cdim(r.tbRange[0])+' to '+cdim(r.tbRange[1]),'1.25 to 1.33 × the throttle bore area'):'')+
-    '<p class="cap">Grape Ape Racing gives 180 ft/s as the most for an intake pipe; Dave Thompson sizes the tube 25 to 33% larger in area than the throttle bore. A tube much bigger than either only slows the air and weakens the tuning waves.</p>');
+    '<p class="cap">Grape Ape Racing gives 180 ft/s (55 m/s) as the most for an intake pipe; Dave Thompson sizes the tube 25 to 33% larger in area than the throttle bore. A tube much bigger than either only slows the air and weakens the tuning waves.</p>');
   // throttle body size
   if(r.tbRec||r.itbRec){
     const t=r.tbRec, it=r.itbRec;
@@ -30722,7 +30739,7 @@ function renderIntake(){
       th+=rowL('Bore for 140 ft/s (43 m/s, Ricardo’s best filling)',t.d140,'d')+rowL('Bore for 200 ft/s (61 m/s, Irving’s ceiling)',t.d200,'d')+rowL('Bore for 300 ft/s (91 m/s, Bell’s ceiling)',t.d300,'d')+
         (t.vNow!=null?rowT('Air speed through your '+cdim(p.tb)+' throttle',spd(t.vNow)+' ('+spdAlt(t.vNow)+')',t.vNow<140*0.3048?'below Ricardo’s best-VE speed, no restriction to speak of':t.vNow<300*0.3048?'between the two ceilings':'above Bell’s 300 ft/s: the throttle is a restriction at peak power'):'');
       const fits=fitTB(t.d200);
-      th+='<p class="cap">The bores are for the engine’s airflow at peak power through the open bore less an 8 mm shaft. Ricardo (1953) saw the best volumetric efficiency at about 140 ft/s and acceptable filling from 40 to 240 ft/s; Phil Irving kept intake air under about 200 ft/s; Corky Bell gives 300 ft/s as the most. HP Academy sizes by pressure drop instead: under about 5 kPa across the throttle at full load on a naturally aspirated engine, and pre- to post-throttle within about 0.5 psi on boost. Dyno tests agree that a bigger single throttle rarely pays on a near-stock engine: an LS3 went 90 to 103 mm with “no appreciable change” (Gwatney), 92 against 102 mm was “almost no difference” (HP Academy), a K20 gained 1 hp from a 70 mm body (Tegiwa) while a shorter intake pipe gained 6, and Ford shelved its 92 mm Coyote body because the gain was so small. A 90° bend right after the throttle cost an F20C about 12 kW (HP Academy). '+
+      th+='<p class="cap">The bores are for the engine’s airflow at peak power through the open bore less an 8 mm shaft. Ricardo (1953) saw the best volumetric efficiency at about 140 ft/s (43 m/s) and acceptable filling from 40 to 240 ft/s (12 to 73 m/s); Phil Irving kept intake air under about 200 ft/s (61 m/s); Corky Bell gives 300 ft/s (91 m/s) as the most. HP Academy sizes by pressure drop instead: under about 5 kPa (0.7 psi) across the throttle at full load on a naturally aspirated engine, and pre- to post-throttle within about 0.5 psi (3.4 kPa) on boost. Dyno tests agree that a bigger single throttle rarely pays on a near-stock engine: an LS3 went 90 to 103 mm with “no appreciable change” (Gwatney), 92 against 102 mm was “almost no difference” (HP Academy), a K20 gained 1 hp from a 70 mm body (Tegiwa) while a shorter intake pipe gained 6, and Ford shelved its 92 mm Coyote body because the gain was so small. A 90° bend right after the throttle cost an F20C about 12 kW (HP Academy). '+
         (fits.length?'Catalogue bodies near the 200 ft/s bore: '+fits.map(q=>esc(q.brand+' '+q.model)+' ('+q.boreD_mm+' mm'+(q.actuation?', '+esc(q.actuation):'')+')').join('; ')+'. More on the Parts tab under Throttle bodies.':'')+'</p>';
     } else if(it){
       th+=rowL('Rule of thumb 0.8·√(cylinder L × RPM)',it.d,'d')+rowL('Upper value, 0.9·√(cylinder L × RPM)',it.d9,'d')+
