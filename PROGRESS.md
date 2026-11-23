@@ -5,7 +5,7 @@ Scope: fusion-addin/ only (plus docs/ADDIN_RELIABILITY_2026-11-23.md). web/index
 | # | Item | State |
 |---|---|---|
 | 1 | Freeze fix: worker thread + custom events, chunked main-thread builds, no doEvents | done (tests/test_jobs.py) |
-| 2 | Print-file release gate | todo |
+| 2 | Print-file release gate | done (releasecheck.py, tests/test_releasecheck.py; print split + new exportPrint) |
 | 3 | Keep-outs and route data persist (attributes, revisionId) | todo |
 | 4 | Bend tables: header with sign convention, XYZ and YBC files | todo |
 | 5 | Jig defaults by material | todo |

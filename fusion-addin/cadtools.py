@@ -54,6 +54,7 @@ try:
     from . import mounts as MNT
     from . import turbomani as TMN
     from . import jobs as JB
+    from . import releasecheck as REL
 except ImportError:          # loaded as a top-level module (the add-in's folder is on sys.path)
     import router as RT
     import templates as TPL
@@ -68,6 +69,7 @@ except ImportError:          # loaded as a top-level module (the add-in's folder
     import mounts as MNT
     import turbomani as TMN
     import jobs as JB
+    import releasecheck as REL
 
 PALETTE_ID = 'exhaustTunerPalette'
 PANEL_CMD_ID = 'exhaustTunerPanelCmd'
@@ -4462,23 +4464,42 @@ def _ps_circle_edges(body, r_mm, centre_cm):
     return out
 
 
-def _ps_write_stl(path, body, base, axis, spin_deg, r_mm=None, centreline=None, skip=(), s_start=0.0, span=None, name=None):
-    """One print-ready binary STL (mm), stood on its end, meshed fine enough to print round (_fine_mesh with the
-    tube's outside radius r_mm), and measured: roundcheck slices the mesh as written square to centreline (model mm,
-    its first point at s_start along the tube), skipping the keep-out ranges. Returns the roundness report (or one
-    that says why it was not checked)."""
+def _ps_mesh(body, r_mm=None):
+    """Fusion half of an STL (main thread): the piece meshed fine enough to print round, in model mm."""
     calc = body.meshManager.createMeshCalculator()
     m, ms, mnotes = _fine_mesh(calc, r_mm)
     xyz, idx = m.nodeCoordinatesAsFloat, m.nodeIndices
     model = [(10.0 * xyz[3 * j], 10.0 * xyz[3 * j + 1], 10.0 * xyz[3 * j + 2]) for j in range(len(xyz) // 3)]
-    try:            # in the model's own frame: standing the piece up turns it and drops it, which changes no section
+    return model, list(idx), ms, mnotes
+
+
+def ps_roundness(model, idx, ms, mnotes, centreline=None, skip=(), s_start=0.0, span=None, name=None):
+    """Pure: roundcheck on the mesh as it will be written (in the model's own frame: standing the piece up turns it and
+    drops it, which changes no section)."""
+    try:
         rep = RND.check((model, idx), centreline=centreline, skip=skip, s_start=s_start, span=span, name=name)
     except Exception as ex:
         rep = {'verdict': 'not checked', 'ok': False, 'stations': [], 'triangles': len(idx) // 3,
                'summary': '%sRoundness NOT CHECKED (%s).' % ((name + ': ') if name else '', str(ex).splitlines()[0][:80] if str(ex) else type(ex).__name__)}
     rep['mesh'] = ms
     rep['mesh_notes'] = mnotes
-    pts = PS.stand_points(model, base, axis, spin_deg)
+    return rep
+
+
+def _ps_write_stl(path, body, base, axis, spin_deg, r_mm=None, centreline=None, skip=(), s_start=0.0, span=None, name=None):
+    """One binary STL (mm), stood on its end, meshed fine enough to print round (_fine_mesh with the tube's outside
+    radius r_mm), and measured: roundcheck slices the mesh as written square to centreline (model mm, its first point
+    at s_start along the tube), skipping the keep-out ranges. Returns the roundness report (or one that says why it
+    was not checked). This writes whatever it is given: the print split itself goes through the release check
+    (_release_job) and writes with _stl_write only what passes."""
+    model, idx, ms, mnotes = _ps_mesh(body, r_mm)
+    rep = ps_roundness(model, idx, ms, mnotes, centreline, skip, s_start, span, name)
+    _stl_write(path, PS.stand_points(model, base, axis, spin_deg), idx)
+    return rep
+
+
+def _stl_write(path, pts, idx):
+    """Binary STL of triangles idx over points pts (mm)."""
     import struct
     with open(path, 'wb') as fh:
         fh.write(b'Exhaust Tuner print split'.ljust(80, b' '))
@@ -4488,7 +4509,187 @@ def _ps_write_stl(path, body, base, axis, spin_deg, r_mm=None, centreline=None, 
             n = _cross(_sub(B, A), _sub(C, A))
             ln = math.sqrt(_dot(n, n)) or 1.0
             fh.write(struct.pack('<12fH', n[0] / ln, n[1] / ln, n[2] / ln, A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], 0))
-    return rep
+
+
+# --------------------------------------------------------------------------
+# The print-file release check (releasecheck.py judges; this reads Fusion, slices, takes the pictures)
+# --------------------------------------------------------------------------
+
+def _brep_facts(body):
+    """BRepBody.isSolid, lumps, and every shell's isClosed / isVoid (BRepShell)."""
+    f = {'is_solid': None, 'lumps': None, 'shells': []}
+    try:
+        f['is_solid'] = bool(body.isSolid)
+    except Exception:
+        pass
+    try:
+        f['lumps'] = body.lumps.count
+    except Exception:
+        pass
+    shells = None
+    try:
+        shells = [body.shells.item(i) for i in range(body.shells.count)]
+    except Exception:
+        try:
+            shells = [lp.shells.item(i) for lp in (body.lumps.item(k) for k in range(body.lumps.count)) for i in range(lp.shells.count)]
+        except Exception:
+            shells = None
+    if shells is not None:
+        f['shells'] = [(bool(sh.isClosed), bool(sh.isVoid)) for sh in shells]
+    return f
+
+
+def _brep_small(body):
+    """Every face's area (mm2) with a point on it, and every edge's length (mm) with a point on it."""
+    faces, edges = [], []
+    for i in range(body.faces.count):
+        fc = body.faces.item(i)
+        try:
+            faces.append((100.0 * fc.area, tuple(10.0 * v for v in _t(fc.pointOnFace))))
+        except Exception:
+            pass
+    for i in range(body.edges.count):
+        e = body.edges.item(i)
+        try:
+            edges.append((10.0 * e.length, tuple(10.0 * v for v in _t(e.pointOnEdge))))
+        except Exception:
+            pass
+    return faces, edges
+
+
+def _brep_slice(tbm, body, o_mm, n):
+    """The exact section of body by the plane through o_mm square to n (TemporaryBRepManager.planeIntersection: a
+    wire body), as 3-D polylines in mm (each edge stroked to 0.002 mm)."""
+    plane = adsk.core.Plane.create(adsk.core.Point3D.create(*(v / 10.0 for v in o_mm)), adsk.core.Vector3D.create(*n))
+    w = tbm.planeIntersection(body, plane)
+    polys = []
+    if w is None:
+        return polys
+    for i in range(w.edges.count):
+        ev = w.edges.item(i).evaluator
+        _ok, t0, t1 = ev.getParameterExtents()
+        ok2, pts = ev.getStrokes(t0, t1, 0.0002)
+        if ok2 and pts:
+            polys.append([tuple(10.0 * v for v in _t(q)) for q in pts])
+    return polys
+
+
+def _seam_joints(body, r_out_mm, declared=(), avoid=(), r_in_mm=None):
+    """Where to walk: the declared fused joints ({'o','n','label','declared'}, mm), then every circular edge of body
+    at the outside radius (a face boundary round the tube: a seam between two parts, or Pipe's own line/arc join)
+    not within 1 mm of one already listed and not inside an avoided stretch (o, n, half-length: a lap's machined
+    shoulder, which is meant to step)."""
+    out = [dict(j) for j in declared]
+    C3, A3 = adsk.core.Curve3DTypes.Circle3DCurveType, adsk.core.Curve3DTypes.Arc3DCurveType
+    for i in range(body.edges.count):
+        g = body.edges.item(i).geometry
+        try:
+            if g.curveType not in (C3, A3) or min(abs(10.0 * g.radius - r) for r in (r_out_mm, r_in_mm) if r) > 0.05:
+                continue
+        except Exception:
+            continue
+        c = tuple(10.0 * v for v in _t(g.center))
+        n = _unit(_t(g.normal))
+        if any(math.dist(c, j['o']) < 1.0 for j in out):
+            continue
+        if any(abs(_dot(_sub(c, a['o']), a['n'])) <= a['half'] and math.dist(c, a['o']) <= a['half'] + r_out_mm for a in avoid):
+            continue
+        out.append({'o': c, 'n': n, 'label': 'the seam at (%s) mm' % ', '.join('%.1f' % v for v in c)})
+    return out
+
+
+def _seam_pictures(joints, folder, name, r_out_mm):
+    """A close-up picture of each joint (Viewport.saveAsImageFile), the camera square to the tube beside the seam, in
+    the shaded-with-edges style so the seam's edges show; the camera and style are put back. Returns the words."""
+    if not joints:
+        return 'no seam to picture'
+    try:
+        vp = _app.activeViewport
+        cam0 = vp.camera
+        style0 = vp.visualStyle
+    except Exception as ex:
+        return 'not made (no viewport: %s)' % (str(ex).splitlines()[0][:60] if str(ex) else type(ex).__name__)
+    made = []
+    try:
+        try:
+            vp.visualStyle = adsk.core.VisualStyles.ShadedWithVisibleEdgesOnlyVisualStyle
+        except Exception:
+            pass
+        for k, j in enumerate(joints, 1):
+            u, _w = RND._basis(j['n'])
+            c = j['o']
+            eye = tuple(c[i] + u[i] * 4.0 * r_out_mm for i in range(3))
+            cam = vp.camera
+            cam.isSmoothTransition = False
+            cam.target = adsk.core.Point3D.create(*(v / 10.0 for v in c))
+            cam.eye = adsk.core.Point3D.create(*(v / 10.0 for v in eye))
+            cam.upVector = adsk.core.Vector3D.create(*j['n'])
+            vp.camera = cam
+            vp.refresh()
+            fn = os.path.join(folder, '%s seam %d.png' % (name, k))
+            if vp.saveAsImageFile(fn, 1200, 900):
+                made.append(os.path.basename(fn))
+    except Exception as ex:
+        made.append('stopped: %s' % (str(ex).splitlines()[0][:60] if str(ex) else type(ex).__name__))
+    finally:
+        try:
+            vp.visualStyle = style0
+            vp.camera = cam0
+            vp.refresh()
+        except Exception:
+            pass
+    return ('%d saved beside the file (%s); look at each before printing' % (len([m for m in made if m.endswith('.png')]), ', '.join(made))
+            if made else 'not made (Fusion saved no image)')
+
+
+def mesh_release(model, idx, joints, r_out_mm):
+    """Pure (worker): the mesh check and the mesh walk across every joint."""
+    T = [(idx[3 * t], idx[3 * t + 1], idx[3 * t + 2]) for t in range(len(idx) // 3)]
+    mc = REL.mesh_check(model, T)
+    walks = []
+    for j in joints:
+        rows = REL.mesh_walk(model, T, j, r_out_mm + 1.0)
+        w = REL.walk_check(j.get('label') or 'joint', dict(j), rows, j.get('declared'), source='mesh')
+        if not w.get('end'):
+            walks.append(w)
+    return mc, walks
+
+
+def _release_job(body, name, r_out_mm, model, idx, roundness, folder, declared=(), avoid=(), fit=(), pictures=True, r_in_mm=None):
+    """The release check of one piece (yield from it): B-rep facts and the exact walk here (one chunk per 15 slices),
+    the mesh check and mesh walk in the worker. Returns (ok, report lines)."""
+    solid = REL.solid_check(_brep_facts(body), name)
+    joints = _seam_joints(body, r_out_mm, declared, avoid, r_in_mm)
+    walks, tbm = [], None
+    try:
+        tbm = adsk.fusion.TemporaryBRepManager.get()
+    except Exception:
+        tbm = None
+    for j in joints:
+        n = _unit(j['n'])
+        rows = []
+        try:
+            for k, s_ in enumerate(REL.stations()):
+                o = tuple(j['o'][i] + n[i] * s_ for i in range(3))
+                rows.append((s_, REL.summarise(REL.loops_from_polylines(_brep_slice(tbm, body, o, n), o, n), r_out_mm + 1.0)))
+                if k % 15 == 14:
+                    yield JB.Step('Release check %s: slicing %s' % (name, j.get('label') or 'a joint'))
+        except JB.Cancelled:
+            raise
+        except Exception as ex:
+            walks.append({'ok': False, 'problems': ['%s: the exact slices could not be made (%s), so it is not checked' % (
+                j.get('label') or 'a joint', str(ex).splitlines()[0][:80] if str(ex) else type(ex).__name__)], 'source': 'exact B-rep'})
+            continue
+        w = REL.walk_check(name, dict(j), rows, j.get('declared'))
+        if not w.get('end'):
+            walks.append(w)
+    faces, edges = _brep_small(body)
+    sl = REL.sliver_check(faces, edges, joints, r_out_mm)
+    mc, mwalks = yield JB.Compute(mesh_release, model, idx, joints, r_out_mm, label='Release check %s: the mesh' % name)
+    lg = roundness.get('largest') if isinstance(roundness, dict) else None
+    fc = REL.facet_check(r_out_mm, lg['facets'] if lg else None, roundness)
+    pics = _seam_pictures(joints, folder, name, r_out_mm) if pictures else None
+    return REL.release(name, solid, walks + mwalks, sl, mc, fc, REL.fit_check(list(fit)), pics)
 
 
 def _ps_round_words(reps):
@@ -4508,6 +4709,85 @@ def _ps_round_words(reps):
 # Where the print split writes its STLs: None is the owner's Documents\Exhaust Tuner\prints\<design>. The live test
 # scripts set it to a temporary folder (and remove it) so a test run leaves nothing in the owner's documents.
 PRINT_DIR = None
+
+
+def act_export_print(data):
+    return JB.run_sync(_export_print_job(data, JB.SyncCtx(_status)), _status)
+
+
+def _export_print_job(data, ctx):
+    """Export the selected tube for printing, through the release check: written only when it passes. Select the tube
+    (its outside face); its Pipe path is found, or Ctrl+click the centreline curves; Ctrl+click circular edges to name
+    the seams to walk (else every circular edge at the outside radius is walked). data: format 'stl' (default),
+    '3mf' or 'both'; folder (else the print folder)."""
+    sels = _selected()
+    bodies = _bodies_of([e for e in sels if _kind(e) in ('BRepBody', 'BRepFace')])
+    C3, A3 = adsk.core.Curve3DTypes.Circle3DCurveType, adsk.core.Curve3DTypes.Arc3DCurveType
+    seam_edges, curves = [], []
+    for e in sels:
+        if _kind(e) == 'BRepEdge':
+            try:
+                if e.geometry.curveType == C3:
+                    seam_edges.append(e)
+                    continue
+            except Exception:
+                pass
+        if _kind(e) in ('sketch', 'BRepEdge'):
+            curves.append(e)
+    if not bodies:
+        raise ValueError('Select the tube to export (click its outside face). Ctrl+click circular edges to name the seams '
+                         'to check; if it was not made with Pipe, Ctrl+click its centreline curves too.')
+    body = bodies[0]
+    if _kind(body) != 'BRepBody':
+        raise ValueError('That is a mesh: the release check reads the solid (B-rep) to slice its seams exactly.')
+    body = _ps_native(body)
+    if not curves:
+        curves = _ps_find_path(body)
+    if not curves:
+        raise ValueError('No Pipe path found for this body: Ctrl+click its centreline sketch curves too (the roundness '
+                         'check slices square to it).')
+    chain = _ps_chain(curves)
+    pts, runs, _run_ent = _ps_stations(chain)
+    st = PS.stations_from_polyline(pts, runs)
+    r_in, r_out = _ps_radii(body, st)
+    declared = []
+    for e in seam_edges:
+        g = e.geometry
+        c = tuple(10.0 * v for v in _t(g.center))
+        declared.append({'o': c, 'n': _unit(_t(g.normal)), 'label': 'the seam you picked at (%s) mm' % ', '.join('%.1f' % v for v in c)})
+    name = str(data.get('name') or body.name)
+    fmt = str(data.get('format') or 'stl').lower()
+    doc = _app.activeDocument.name if _app.activeDocument else 'design'
+    base = data.get('folder') or PRINT_DIR or os.path.join(os.path.expanduser('~'), 'Documents', 'Exhaust Tuner', 'prints')
+    folder = os.path.join(base, ''.join(ch for ch in doc if ch not in '<>:"/\\|?*'))
+    os.makedirs(folder, exist_ok=True)
+    yield JB.Step('Meshing %s' % name)
+    model, idx, ms, mnotes = _ps_mesh(body, r_out)
+    rep = yield JB.Compute(ps_roundness, model, idx, ms, mnotes, [q['p'] for q in st] if len(st) > 1 else None, (), 0.0, None, name,
+                           label='Measuring %s' % name)
+    ok, lines = yield from _release_job(body, name, r_out, model, idx, rep, folder, declared if seam_edges else (),
+                                        fit=[(True, 'one piece, no joint to another piece in this file')], r_in_mm=r_in)
+    safe = ''.join(ch for ch in name if ch not in '<>:"/\\|?*')
+    written = []
+    paths = [(os.path.join(folder, safe + '.stl'), 'stl'), (os.path.join(folder, safe + '.3mf'), '3mf')]
+    for path, kind in paths:
+        if ok and (fmt == kind or fmt == 'both'):
+            if kind == 'stl':
+                _stl_write(path, model, idx)
+            else:
+                REL.write_3mf(path, name, model, [(idx[3 * t], idx[3 * t + 1], idx[3 * t + 2]) for t in range(len(idx) // 3)],
+                              {'Description': 'Passed the Exhaust Tuner release check'})
+            written.append(path)
+        elif not ok:
+            try:
+                if os.path.isfile(path):
+                    os.remove(path)
+            except Exception:
+                pass
+    msg = ('%s passed the release check and was written: %s.' % (name, ', '.join(written)) if ok else
+           '%s was REFUSED by the release check: no file was written. %s' % (name, ' '.join(l.strip() for l in lines[1:] if 'FAILED' in l or 'NOT CHECKED' in l)))
+    return {'ok': ok, 'msg': msg, 'release': {'ok': ok, 'report': '\n'.join(lines), 'files': written,
+                                               'od_mm': round(2 * r_out, 3), 'bore_mm': round(2 * r_in, 3)}}
 
 
 def act_print_split(data):
@@ -4703,19 +4983,49 @@ def _print_split_job(data, ctx):
     base = PRINT_DIR or os.path.join(os.path.expanduser('~'), 'Documents', 'Exhaust Tuner', 'prints')
     folder = os.path.join(base, ''.join(ch for ch in doc if ch not in '<>:"/\\|?*'))
     os.makedirs(folder, exist_ok=True)
-    rows, vol, rnds = [], 0.0, []
+    rows, vol, rnds, release_lines, refused = [], 0.0, [], [], []
+    cj = PS.check_joint(r_in, r_out, clr)
     for k, (b, pc) in enumerate(zip(pieces, pl['pieces']), 1):
         i = pc['i0'] if pc['base'] == 'start' else pc['i1']
         axis = st[i]['t'] if pc['base'] == 'start' else tuple(-x for x in st[i]['t'])
         fn = os.path.join(folder, b.name + '.stl')
         # the piece's stretch of centreline (with its tongues, a lap either side) for the roundness check
         cl = [q for q in st if pc['s0'] - L - 2.0 <= q['s'] <= pc['s1'] + L + 2.0]
-        rep = _ps_write_stl(fn, b, st[i]['p'], axis, pc['spin_deg'], r_mm=r_out, centreline=[q['p'] for q in cl] if len(cl) > 1 else None,
-                            skip=keep, s_start=cl[0]['s'] if cl else 0.0, span=(pc['s0'] - L, pc['s1'] + L), name=b.name)
+        model, idx, ms, mnotes = _ps_mesh(b, r_out)
+        rep = yield JB.Compute(ps_roundness, model, idx, ms, mnotes, [q['p'] for q in cl] if len(cl) > 1 else None, keep,
+                               cl[0]['s'] if cl else 0.0, (pc['s0'] - L, pc['s1'] + L), b.name, label='Measuring %s' % b.name)
+        # the release check: the fused joints are the tongue joins on the piece that grows the tongue (its bore steps
+        # from the tube's bore to the tongue's); the receiver's recess is cut, not fused, and its shoulder is meant to
+        # step, so the lap stretch is left out of the seam search on both pieces
+        declared, avoid = [], []
+        for n_, (plane, c, p) in enumerate(made, 1):
+            rl = roles[n_ - 1]
+            o_mm, t_ = tuple(10.0 * v for v in p), st[c['i']]['t']
+            if pl['pieces'][rl['grower']] is pc:
+                declared.append({'o': o_mm, 'n': t_, 'label': 'the tongue join at cut %d' % n_,
+                                 'declared': {1: (r_in, jr['tongue_out'])}})
+            avoid.append({'o': tuple(o_mm[q] - rl['sg'] * L * t_[q] / 2.0 for q in range(3)), 'n': t_, 'half': L / 2.0 + 3.0})
+        mine = [cc for cc in clash if b.name in cc]
+        fit = [(cj['ok'], 'lap tongues %s and %s thick with a %s gap per side%s' % (
+                    PS.mm_in(jr['inner_t']), PS.mm_in(jr['outer_t']), PS.mm_in(clr, 2), ('; ' + ' '.join(cj['notes'])) if cj['notes'] else '')),
+               (not mine, 'overlaps %s' % ', '.join(x for cc in mine for x in cc if x != b.name) if mine else 'no overlap with the other pieces')]
+        ok_rel, lines = yield from _release_job(b, b.name, r_out, model, idx, rep, folder, declared, avoid, fit, r_in_mm=r_in)
+        release_lines.extend(lines)
+        if ok_rel:
+            _stl_write(fn, PS.stand_points(model, st[i]['p'], axis, pc['spin_deg']), idx)
+        else:
+            refused.append(b.name)
+            try:
+                if os.path.isfile(fn):
+                    os.remove(fn)           # an older file of the same name must not be mistaken for this one
+            except Exception:
+                pass
+        yield JB.Step('%s %s' % (b.name, 'written' if ok_rel else 'REFUSED'), k, len(pieces))
         rnds.append(rep)
         vol += b.volume
         rows.append({'name': b.name, 'vol_cm3': round(b.volume, 1), 'height_mm': round(pc['height'], 1),
-                     'footprint_mm': [round(pc['w'], 1), round(pc['h'], 1)], 'base': pc['base'],
+                     'footprint_mm': [round(pc['w'], 1), round(pc['h'], 1)], 'base': pc['base'], 'written': ok_rel,
+                     'release': lines,
                      'length_mm': round(pc['s1'] - pc['s0'], 1), 'roundness': _round_brief(rep) if 'judged' in rep else
                      {'verdict': rep['verdict'], 'ok': False, 'summary': rep['summary']}})
     fil = PS.filament(vol, dens)
@@ -4740,7 +5050,14 @@ def _print_split_job(data, ctx):
     for r in rnds:
         mnotes.extend(n for n in r.get('mesh_notes') or [] if n not in mnotes)
     msg += ' ' + ' '.join([round_msg] + mnotes)
-    return {'ok': not clash, 'route_ok': round_ok, 'msg': msg, 'roundness_ok': round_ok, 'split': {'pieces': rows, 'cuts': [{'s_mm': round(c['s'], 1), 'grower': c['grower']} for c in pl['cuts']],
+    if refused:
+        msg += (' RELEASE CHECK: %d of %d STLs were REFUSED and not written (%s); see the report below for why. Do not '
+                'print from an older copy.' % (len(refused), len(pieces), ', '.join(refused)))
+    else:
+        msg += ' Release check passed for every STL (report below).'
+    return {'ok': not clash and not refused, 'route_ok': round_ok and not refused, 'msg': msg, 'roundness_ok': round_ok,
+            'release': {'ok': not refused, 'refused': refused, 'report': '\n'.join(release_lines)},
+            'split': {'pieces': rows, 'cuts': [{'s_mm': round(c['s'], 1), 'grower': c['grower']} for c in pl['cuts']],
                                                     'bore_mm': round(2 * r_in, 2), 'od_mm': round(2 * r_out, 2), 'lap_mm': L,
                                                     'keepouts_mm': [[round(a, 1), round(b, 1)] for a, b in keep],
                                                     'volume_cm3': round(vol, 1), 'mass_g': round(fil['mass_g']), 'filament_m': round(fil['length_m']),
@@ -4963,7 +5280,7 @@ def act_cfd_tube(data):
 
 ACTIONS = {'measure': act_measure, 'setKeepouts': act_set_keepouts, 'clearance': act_clearance,
            'pipe': act_pipe, 'build': act_build, 'centerlines': act_centerlines, 'boom': act_boom,
-           'route': act_route, 'chargeRoute': act_charge_route, 'chargeRouteBuild': act_charge_build, 'setHotKeepouts': act_set_hot, 'jig': act_jig, 'hang': act_hang, 'hangPick': act_hang_pick, 'mountPlace': act_mount_place, 'mountPick': act_mount_pick, 'mountBuild': act_mount_build, 'helmholtz': act_helmholtz, 'chamber': act_chamber, 'revchamber': act_revchamber, 'saveText': act_save_text, 'saveBase64': act_save_base64, 'saveFiles': act_save_files, 'exportCfdStl': act_export_cfd_stl, 'printSplit': act_print_split, 'cfdTube': act_cfd_tube,
+           'route': act_route, 'chargeRoute': act_charge_route, 'chargeRouteBuild': act_charge_build, 'setHotKeepouts': act_set_hot, 'jig': act_jig, 'hang': act_hang, 'hangPick': act_hang_pick, 'mountPlace': act_mount_place, 'mountPick': act_mount_pick, 'mountBuild': act_mount_build, 'helmholtz': act_helmholtz, 'chamber': act_chamber, 'revchamber': act_revchamber, 'saveText': act_save_text, 'saveBase64': act_save_base64, 'saveFiles': act_save_files, 'exportCfdStl': act_export_cfd_stl, 'printSplit': act_print_split, 'exportPrint': act_export_print, 'cfdTube': act_cfd_tube,
            'pageReady': _note('pageReady'), 'probeResult': _note('probeResult'),
            # the page's solver runs on this PC (hostrun.py): OpenWAM without leaving Fusion
            'hostInfo': HR.host_info, 'hostCall': HR.host_call, 'hostChunk': HR.host_chunk, 'hostCancel': HR.host_cancel,
@@ -5138,7 +5455,8 @@ def _post_main(fn):
 
 RUNNER = JB.Runner(_post_main)       # made at import, on Fusion's main thread
 JOB_ACTIONS = {'route': _route_job, 'chargeRoute': _charge_route_job, 'chargeRouteBuild': _charge_build_job,
-               'clearance': _clearance_job, 'jig': _jig_job, 'printSplit': _print_split_job}
+               'clearance': _clearance_job, 'jig': _jig_job, 'printSplit': _print_split_job,
+               'exportPrint': _export_print_job}
 
 
 def _job_starter(action):
