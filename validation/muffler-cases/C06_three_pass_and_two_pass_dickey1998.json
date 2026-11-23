@@ -1,0 +1,144 @@
+{
+ "id": "C06_three_pass_and_two_pass_dickey1998",
+ "what": "Second three-pass muffler and its two-pass cross-flow variant, no packing, no flow; modelled with a 1-D time-domain finite-difference solver",
+ "source": {
+  "authors": "N. S. Dickey, A. Selamet, J. M. Novak",
+  "title": "Multi-pass perforated tube silencers: a computational approach",
+  "journal": "J. Sound Vib. 211(3), 435-448",
+  "year": 1998,
+  "url": "https://mae.osu.edu/sites/default/files/2021-12/J24.pdf",
+  "where": "Fig. 3, text p. 443-445, Figs. 8-10"
+ },
+ "usability": "Author's copy on the Ohio State University MAE website (journal copyright with the publisher). Individual numbers cited; no figure or table copied.",
+ "geometry": {
+  "tube_od": {
+   "mm": 50.8,
+   "in": 2.0
+  },
+  "tube_wall": {
+   "mm": 0.8,
+   "in": 0.031
+  },
+  "casing_id": {
+   "mm": 165.1,
+   "in": 6.5
+  },
+  "central_cavity_length": {
+   "mm": 255.0,
+   "in": 10.039
+  },
+  "baffle_thickness": {
+   "mm": 12.7,
+   "in": 0.5
+  },
+  "end_volumes_cm3": [
+   831,
+   892
+  ],
+  "end_volumes_in3": [
+   50.7,
+   54.4
+  ],
+  "end_chamber_lengths_derived": [
+   {
+    "mm": 38.8,
+    "in": 1.528
+   },
+   {
+    "mm": 41.7,
+    "in": 1.642
+   }
+  ],
+  "end_length_basis": "derived: volume / casing area, tubes ignored (with two tubes subtracted 47.9 and 51.4 mm); the paper gives volumes only",
+  "porosity": 0.048,
+  "holes_per_tube": 400,
+  "hole_d": {
+   "mm": 2.49,
+   "in": 0.098
+  },
+  "two_pass_variant": "pass tube removed, its baffle holes sealed, inlet and exit tube ends sealed: inlet and exit communicate through the central cavity only (m 11.27, length 255 mm)"
+ },
+ "conditions": {
+  "mean_flow_Mach": 0,
+  "medium": "room air",
+  "c_m_s": 344
+ },
+ "measured": {
+  "three_pass": [
+   {
+    "f_Hz": 100,
+    "value_dB": 10,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 200,
+    "value_dB": 17,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 300,
+    "value_dB": 18,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 375,
+    "value_dB": 8,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 458,
+    "value_dB": 47,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 535,
+    "value_dB": 6,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 630,
+    "value_dB": 13,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 820,
+    "value_dB": 2,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 1000,
+    "value_dB": 16,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   },
+   {
+    "f_Hz": 1025,
+    "value_dB": 22.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+   }
+  ],
+  "two_pass_cross_flow": [
+   {
+    "f_Hz": 330,
+    "value_dB": 15.5,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB above 900 Hz"
+   },
+   {
+    "f_Hz": 675,
+    "value_dB": 2,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB above 900 Hz"
+   },
+   {
+    "f_Hz": 1050,
+    "value_dB": 36,
+    "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB above 900 Hz"
+   }
+  ],
+  "stated_in_text": [
+   "three-pass: good agreement to ~1000 Hz; end chambers act as Helmholtz resonators at ~450 Hz",
+   "two-pass: domes of 15.1 dB repeating at 674 Hz (c/2le) below ~900 Hz",
+   "computed: lowering porosity 5 -> 1 % lowers the resonance and its peak"
+  ]
+ },
+ "solver_should_reproduce": "three-pass: resonance 455 +-15 Hz with peak >= 40 dB, troughs ~375 and ~820 Hz; two-pass: first dome 15 +-1.5 dB, trough 674 +-20 Hz",
+ "diagnoses": "proves a 1-D time-domain solver can do multi-pass mufflers if the perforates are modelled as distributed orifices into a shared cavity (not closed stubs)"
+}

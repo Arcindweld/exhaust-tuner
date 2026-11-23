@@ -1,0 +1,97 @@
+{
+ "id": "C12_pressure_drop_two_systems",
+ "what": "Measured pressure drop vs mass flow: a production two-silencer system vs a hybrid (packed straight-through + Helmholtz) replacement of the same outer size",
+ "source": {
+  "authors": "I. J. Lee, A. Selamet, N. T. Huff, M. Hrdlicka",
+  "title": "Design of a hybrid exhaust silencing system for a production engine",
+  "journal": "SAE 2005-01-2349",
+  "year": 2005,
+  "url": "https://mae.osu.edu/sites/default/files/2021-12/J67.pdf",
+  "where": "Fig. 9; prototype description p. 2-3"
+ },
+ "usability": "Author's copy on OSU website; SAE copyright. Numbers read from a figure.",
+ "geometry": {
+  "pipe_d": {
+   "mm": 39.0,
+   "in": 1.535
+  },
+  "packed_core_d": {
+   "mm": 49.0,
+   "in": 1.929
+  },
+  "core_porosity": 0.4,
+  "core_hole_d": {
+   "mm": 5.0,
+   "in": 0.197
+  },
+  "packing": "continuous glass fibre 100 kg/m3",
+  "helmholtz_tuning_Hz_room_temp": 90,
+  "engine": "1.2 L inline-3"
+ },
+ "measured": {
+  "production_Pa": [
+   {
+    "mdot_kg_s": 0.028,
+    "dp_Pa": 2400,
+    "tag": "read from figure, +-500 Pa"
+   },
+   {
+    "mdot_kg_s": 0.043,
+    "dp_Pa": 5200,
+    "tag": "read from figure, +-500 Pa"
+   },
+   {
+    "mdot_kg_s": 0.059,
+    "dp_Pa": 9900,
+    "tag": "read from figure, +-500 Pa"
+   },
+   {
+    "mdot_kg_s": 0.072,
+    "dp_Pa": 15000,
+    "tag": "read from figure, +-500 Pa"
+   },
+   {
+    "mdot_kg_s": 0.082,
+    "dp_Pa": 20100,
+    "tag": "read from figure, +-500 Pa"
+   }
+  ],
+  "prototype_Pa": [
+   {
+    "mdot_kg_s": 0.032,
+    "dp_Pa": 2000,
+    "tag": "read from figure, +-500 Pa"
+   },
+   {
+    "mdot_kg_s": 0.047,
+    "dp_Pa": 4200,
+    "tag": "read from figure, +-500 Pa"
+   },
+   {
+    "mdot_kg_s": 0.064,
+    "dp_Pa": 8200,
+    "tag": "read from figure, +-500 Pa"
+   },
+   {
+    "mdot_kg_s": 0.076,
+    "dp_Pa": 12000,
+    "tag": "read from figure, +-500 Pa"
+   },
+   {
+    "mdot_kg_s": 0.094,
+    "dp_Pa": 18900,
+    "tag": "read from figure, +-500 Pa"
+   }
+  ],
+  "gas_temperature": "not stated (flow laboratory)"
+ },
+ "derived": {
+  "K_at_0.07kg_s": {
+   "production": 9.8,
+   "prototype": 6.8,
+   "basis": "derived: dp / (0.5 rho V^2) in the 39 mm pipe, ASSUMING air at 1.2 kg/m3 (not stated): V 48.8 m/s, q 1.43 kPa"
+  }
+ },
+ "solver_should_reproduce": "the back-pressure row's loss coefficients for 'production multi-chamber' and 'packed straight-through + resonator' in this ratio (~1.4:1)",
+ "diagnoses": "flow restriction by construction type (the only traceable lab data found this round)"
+}

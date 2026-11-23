@@ -1,0 +1,219 @@
+{
+ "id": "C10_perforate_impedance_data",
+ "what": "Measured perforate impedance: in air and against fibre (no flow), and under grazing flow (orifice and two production louvers)",
+ "sources": [
+  {
+   "authors": "I. Lee, A. Selamet, N. T. Huff",
+   "title": "Acoustic impedance of perforations in contact with fibrous material",
+   "journal": "J. Acoust. Soc. Am. 119(5), 2785-2797",
+   "year": 2006,
+   "url": "https://mae.osu.edu/sites/default/files/2021-12/J68.pdf",
+   "where": "Tables I-III"
+  },
+  {
+   "authors": "N. S. Dickey, A. Selamet, M. S. Ciray",
+   "title": "An experimental study of the impedance of perforated plates with grazing flow",
+   "journal": "J. Acoust. Soc. Am. 110(5), 2360-2370",
+   "year": 2001,
+   "url": "https://mae.osu.edu/sites/default/files/2021-12/J46.pdf",
+   "where": "Table I, eq. 21"
+  },
+  {
+   "authors": "N. S. Dickey, A. Selamet, J. M. Novak",
+   "title": "The effect of high-amplitude sound on the attenuation of perforated tube silencers",
+   "journal": "J. Acoust. Soc. Am. 108(3), 1068-1081",
+   "year": 2000,
+   "url": "https://mae.osu.edu/sites/default/files/2021-12/J40.pdf",
+   "where": "eqs. 20-26, Sec. III-IV"
+  }
+ ],
+ "usability": "Author's copy on the Ohio State University MAE website (journal copyright with the publisher). Individual numbers cited; no figure or table copied.",
+ "hole_impedance_form": "zeta_h = R + i k0 (tw + alpha dh); perforate zeta_p = zeta_h / porosity (Lee et al. 2006 eqs. 3-6)",
+ "lee2006_tableIII": {
+  "columns": [
+   "sample",
+   "dh_mm",
+   "tw_mm",
+   "porosity",
+   "R_air",
+   "R_fibre100",
+   "R_fibre200",
+   "alpha_air",
+   "alpha_fibre100",
+   "alpha_fibre200"
+  ],
+  "rows": [
+   [
+    "A1",
+    2.49,
+    0.8,
+    0.021,
+    0.007624,
+    0.03054,
+    0.04935,
+    0.535,
+    0.6989,
+    0.7769
+   ],
+   [
+    "A2",
+    2.49,
+    0.8,
+    0.084,
+    0.005101,
+    0.02996,
+    0.04575,
+    0.4409,
+    0.6471,
+    0.7412
+   ],
+   [
+    "A3",
+    2.49,
+    0.8,
+    0.136,
+    0.004437,
+    0.02298,
+    0.0361,
+    0.2506,
+    0.4576,
+    0.4999
+   ],
+   [
+    "A4",
+    2.49,
+    0.8,
+    0.252,
+    0.0045,
+    0.02716,
+    0.04447,
+    0.1286,
+    0.4717,
+    0.459
+   ],
+   [
+    "B1",
+    2.49,
+    1.6,
+    0.021,
+    0.008429,
+    0.03313,
+    0.0577,
+    0.5179,
+    0.6514,
+    0.7663
+   ],
+   [
+    "B2",
+    2.49,
+    1.6,
+    0.084,
+    0.006074,
+    0.02793,
+    0.049,
+    0.4224,
+    0.6026,
+    0.6758
+   ],
+   [
+    "B3",
+    2.49,
+    1.6,
+    0.136,
+    0.005744,
+    0.02444,
+    0.04142,
+    0.2666,
+    0.4661,
+    0.5048
+   ],
+   [
+    "B4",
+    2.49,
+    1.6,
+    0.252,
+    0.005539,
+    0.02657,
+    0.05076,
+    0.1066,
+    0.3951,
+    0.398
+   ],
+   [
+    "C2",
+    4.98,
+    0.8,
+    0.084,
+    0.005318,
+    0.04728,
+    0.09015,
+    0.4707,
+    0.6206,
+    0.7167
+   ],
+   [
+    "C3",
+    4.98,
+    0.8,
+    0.136,
+    0.005013,
+    0.04598,
+    0.09308,
+    0.4473,
+    0.6269,
+    0.7142
+   ],
+   [
+    "C4",
+    4.98,
+    0.8,
+    0.252,
+    0.004395,
+    0.03973,
+    0.07604,
+    0.2471,
+    0.4504,
+    0.4926
+   ]
+  ],
+  "fibre": "texturized glass roving, 100 and 200 kg/m3, in contact with the plate (no air gap); 19 +-1 C; 100-3200 Hz"
+ },
+ "dickey2001_grazing_flow": {
+  "samples": [
+   {
+    "name": "circular orifice",
+    "dp_mm": 2.49,
+    "tw_mm": 0.91,
+    "porosity": 0.021
+   },
+   {
+    "name": "louver 1 (production)",
+    "dp_mm": 2.97,
+    "tw_mm": 1.0,
+    "porosity": 0.0383
+   },
+   {
+    "name": "louver 2 (production)",
+    "dp_mm": 2.25,
+    "tw_mm": 1.0,
+    "porosity": 0.0218
+   }
+  ],
+  "flow_range": "grazing 0-36.6 m/s; friction velocity u_tau 0-1.6 m/s",
+  "orifice_fit": "R/(rho omega dp) = -0.32 + 9.57 u_tau/(omega dp), valid for u_tau/(omega dp) >= 0.05 (eq. 21)",
+  "stated": [
+   "at high grazing flow the equivalent length falls by about one Rayleigh end correction (one side)",
+   "louver resistance is less flow-sensitive than the orifice; louver 2's grows slightly faster than linear"
+  ]
+ },
+ "dickey2000_high_level": {
+  "stated": [
+   "orifice nonlinearity seen from 120-130 dB with no flow",
+   "measured exhaust levels 167 to >180 dB before the catalysts; 164-166 dB at the resonator inlet and 154-161 dB at the muffler inlet (1992 3.0 L V6, WOT; Dickey 1998)",
+   "computed TL reductions of 10 dB or more near resonance at high level; at 160 dB incident one resonator's TL became broadband and under 6 dB over much of the range"
+  ],
+  "nonlinear_resistance_fit": "R[1] = -0.121 + 0.966 rho U_p[1] (eq. 26; Sullivan's high-level data within 5 %)"
+ },
+ "solver_should_reproduce": "perforated slices with the Table III R and alpha reproduce C04 and C08; with flow, R rising as eq. 21 / Kirby eq. 47",
+ "diagnoses": "perforate model constants and their flow and level dependence"
+}
