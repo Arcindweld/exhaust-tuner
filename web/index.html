@@ -15504,6 +15504,301 @@ function engCaption(S,E){ const fam=ENG_FAM_NAME[engFamily()]||'this engine';
     (E&&E.layerDb!=null?' Last played: the layer '+E.layerDb.toFixed(1)+' dB against the exhaust’s orders.':'')+' Measured for '+esc(fam)+'.</p>'; }
 function engRangeTxt(S){ return S.range[0]===S.range[1]?S.range[0].toLocaleString('en-US')+' RPM':S.range[0].toLocaleString('en-US')+' to '+S.range[1].toLocaleString('en-US')+' RPM'; }
 window.__wsndPrimRes=(x,o)=>wsndPrimRes(x,o);
+/* ===== SQM: standard sound-quality metrics (round three of "Design to a target sound": docs/SOUND_TARGET_2026-11-22.md,
+   "Round three"; recipes: docs/RESEARCH_OPEN_SOURCE_2026-11-23.md, P2.4 and pass 3; reference values and the 42-test plan:
+   validation/sound-metrics/) =====
+   Self-contained: it reads no page state and keeps everything in pascals and dB re 20 uPa, so any other code can call it
+   (window.__sqm). Tested without a browser by web/tests/sqm_unit.js against validation/sound-metrics/.
+   What each function is, and what it rests on:
+   - sqmLoudness: ISO 532-1:2017 stationary loudness (Zwicker's method, DIN 45631) from 28 third-octave levels, free or
+     diffuse field: N (sone), N'(z) (240 values, sone/Bark) and the loudness level (phon). The numeric tables (DLL, RAP, LTQ,
+     A0, DDF, DCB, ZUP, RNS, USL) are the standard's normative tables (its annex A program; Zwicker and Fastl, "Program for
+     calculating loudness according to DIN 45631 (ISO 532-1)", J. Acoust. Soc. Jpn (E) 12(1), 1991), read from MoSQITo
+     (Eomys, Apache-2.0, mosqito/sq_metrics/loudness/loudness_zwst; notice in licenses/NOTICE.txt). The procedure is the
+     porting note's, written here; no code is copied. Loudness level: 40 + 10 log2 N phon at 1 sone and over, 40 N^0.35 below
+     (MoSQITo's sone_to_phon as implemented).
+   - Third-octave levels: from lines (each line's power through every band's response: a six-pole Butterworth band-pass between the
+     base-10 edges, the order of the standard's own bank, whose coefficients are not in the notes) or from a signal (Welch
+     power spectrum, Hann, each bin through the same responses): a stationary sound reads as through a filter bank, a fast
+     change does not (no filter ringing, no time constants).
+   - sqmLoudTrack: stationary loudness on short frames (0.17 s, every 0.05 s) with Nmax, N5 (exceeded 5 % of the time) and
+     the mean. ISO 532-1's time-varying method (its filter bank, the non-linear decay and the temporal weighting) is not
+     implemented: its recipe in the notes is incomplete (the filter coefficients), so short pulses read as steady sound
+     (no temporal integration; test LT1 is therefore not run).
+   - sqmSharpness: DIN 45692:2009 (S = 0.11 sum N'(z) g(z) z dz / N acum, g = 1 to 15.8 Bark, 0.15 e^(0.42 (z - 15.8)) + 0.85
+     above; 0 under 0.1 sone).
+   - sqmModulation, sqmFluct, sqmRough: one excitation-envelope engine (the structure of Daniel and Weber 1997, "Psychoacoustical
+     roughness: implementation of an optimized model", Acustica 83, and of Osses, Garcia and Kohlrausch 2016, POMA 28 050005,
+     for fluctuation strength): each spectral component above the threshold in quiet (Terhardt 1979) excites 47 channels at
+     0.5 Bark (Zwicker and Terhardt's Bark formula) with Terhardt's slopes (27 dB/Bark below, min(-24 - 230/f + 0.2 L, 0) above);
+     each channel's envelope (|analytic signal|), its modulation weighted by a rate weighting H(fmod), the depth m = sqrt(2)
+     rms / (mean + the threshold's own excitation), neighbouring channels' correlation k. Fluctuation strength F = c sum g(z)
+     (m k)^1.7 (g: 1 to 13 Bark falling to 0.5 at 24, Osses' table; his depth compression above 0.7 is left out), 2 s frames;
+     roughness R = c sum g(z) (m k k)^2 (g: Aures' weighting as tabulated in MoSQITo's Daniel-Weber port), 0.2 s frames.
+     The rate weightings are NOT the published filters (the notes do not hold them): each is a smooth curve fitted to the
+     published reference points at 1 kHz (fluctuation: Osses et al. 2016, 1 / 2 / 4 / 8 / 16 / 32 Hz at 70 dB; roughness:
+     Zwicker and Fastl fig. 11.2 at 30-160 Hz), the way those models' own filters were designed; so the 1 kHz rate curves
+     check the implementation, and the level, the carrier frequency and the engine sounds are the model's own prediction.
+     c calibrates 1 vacil (1 kHz, 60 dB, 100 % AM at 4 Hz) and 1 asper (the same at 70 Hz).
+   - sqmTonality: ECMA-418-1 (3rd ed., 2024) tone-to-noise ratio and prominence ratio from a power spectrum (Hann, Welch),
+     with the standard's critical band and criteria; sqmPRLines the prominence ratio of one line among lines (a model's
+     orders, which carry no noise floor: the tone-to-noise ratio is not defined there).
+   - sqmLevels: dB (Z), dB(A) and dB(C) (IEC 61672-1 weightings) of lines.
+   - sqmAudible: Honda's audible-order rule (an order counts when within 7 dB(A) of the overall A-weighted level: Eich, Cox and
+     Yanagase, Honda R&D Technical Review 29-1, 2017). sqmBoom: a level more than 6 dB above the least-squares trend of level
+     against log2 RPM fitted without that point (Cerrato, Sound and Vibration 2009, 6-7 dB). sqmLope: the half-order beat
+     RPM / 120 Hz, heard as pulse up to 30 Hz (Honda R&D TR 30-2, 2018), fluctuation strength below 20 Hz, roughness above.
+   - sqmDominance: firing-order dominance D = L(firing order) - the loudest order below it (docs/SOUND_VIDEO_CHECK_2026-11-23.md;
+     validation/target-sounds/targets_draft.json); sqmHalf: the half orders' share.
+   - sqmKw / sqmLufs: ITU-R BS.1770 K-weighting (libebur128's analogue parameters, MIT, through the bilinear transform) and
+     gated integrated loudness (LUFS), for playback figures only, never a score.
+   - sqmIso226 / sqmPhonAt: ISO 226:2023 equal-loudness contours from the ten table points in validation/sound-metrics (the
+     formula as reconstructed there; between table points the parameters are interpolated in log frequency, an
+     approximation), for the "played quieter than real" note. */
+const SQM_P0=20e-6;
+// FFT: radix 2 in place; any other length by Bluestein's chirp transform on radix-2 transforms
+function sqmFFT2(re,im,inv){ const n=re.length;
+  for(let i=1,j=0;i<n;i++){ let b=n>>1; for(;j&b;b>>=1) j^=b; j^=b; if(i<j){ let t=re[i]; re[i]=re[j]; re[j]=t; t=im[i]; im[i]=im[j]; im[j]=t; } }
+  for(let len=2;len<=n;len<<=1){ const h=len>>1, a=(inv?2:-2)*Math.PI/len;
+    for(let k=0;k<h;k++){ const cr=Math.cos(a*k), ci=Math.sin(a*k);
+      for(let i=k;i<n;i+=len){ const v=i+h, xr=re[v]*cr-im[v]*ci, xi=re[v]*ci+im[v]*cr; re[v]=re[i]-xr; im[v]=im[i]-xi; re[i]+=xr; im[i]+=xi; } } }
+  if(inv) for(let i=0;i<n;i++){ re[i]/=n; im[i]/=n; } }
+function sqmFFT(re,im,inv){ const n=re.length; if(!(n&(n-1))){ sqmFFT2(re,im,inv); return; }
+  let m=1; while(m<2*n-1) m<<=1; const s=inv?1:-1, wr=new Float64Array(n), wi=new Float64Array(n);
+  for(let k=0;k<n;k++){ const a=s*Math.PI*((k*k)%(2*n))/n; wr[k]=Math.cos(a); wi[k]=Math.sin(a); }
+  const ar=new Float64Array(m), ai=new Float64Array(m), br=new Float64Array(m), bi=new Float64Array(m);
+  for(let k=0;k<n;k++){ ar[k]=re[k]*wr[k]-im[k]*wi[k]; ai[k]=re[k]*wi[k]+im[k]*wr[k]; }
+  br[0]=wr[0]; bi[0]=-wi[0]; for(let k=1;k<n;k++){ br[k]=br[m-k]=wr[k]; bi[k]=bi[m-k]=-wi[k]; }
+  sqmFFT2(ar,ai,false); sqmFFT2(br,bi,false); for(let k=0;k<m;k++){ const r=ar[k]*br[k]-ai[k]*bi[k], i=ar[k]*bi[k]+ai[k]*br[k]; ar[k]=r; ai[k]=i; } sqmFFT2(ar,ai,true);
+  for(let k=0;k<n;k++){ const r=ar[k]*wr[k]-ai[k]*wi[k], i=ar[k]*wi[k]+ai[k]*wr[k]; re[k]=inv?r/n:r; im[k]=inv?i/n:i; } }
+const sqmDb=p2=>10*Math.log10(p2/(SQM_P0*SQM_P0)+1e-30);   // a mean-square pressure (Pa^2) as dB re 20 uPa
+// IEC 61672-1 A- and C-weighting, dB (0 at 1 kHz)
+const sqmA=f=>{ const f2=f*f; return 20*Math.log10(12194*12194*f2*f2/((f2+20.6*20.6)*Math.sqrt((f2+107.7*107.7)*(f2+737.9*737.9))*(f2+12194*12194)))+2.0; };
+const sqmC=f=>{ const f2=f*f; return 20*Math.log10(12194*12194*f2/((f2+20.6*20.6)*(f2+12194*12194)))+0.0619; };
+/* ---- third-octave levels, 25 Hz to 12.5 kHz (28 bands; base-10 centres 1000 x 10^(k/10), edges x 10^(+-1/20)) ---- */
+const SQM_FC=Array.from({length:28},(_,i)=>1000*Math.pow(10,(i-16)/10));
+const SQM_FNOM=[25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500];
+// each band's power response at f: a third-order Butterworth band-pass (six poles, the order of ISO 532-1's own bank, three
+// biquads a band) between the base-10 edges, |H|^2 = 1 / (1 + x^6), x = (f^2 - fc^2) / (f B), B = fc (10^0.05 - 10^-0.05); a
+// line or bin feeds every band through it (the bank's skirts matter: a 1 kHz tone at 60 dB puts 41.6 dB into the 800 Hz band,
+// which the standard's 4.019 sone for that tone includes), so lines and signals read alike
+const SQM_BW=SQM_FC.map(fc=>fc*(Math.pow(10,0.05)-Math.pow(10,-0.05)));
+function sqmBandW(f){ const w=new Float64Array(28); for(let i=0;i<28;i++){ const fc=SQM_FC[i], x=(f*f-fc*fc)/(f*SQM_BW[i]); w[i]=1/(1+x*x*x*x*x*x); } return w; }
+// lines [{f (Hz), L (dB re 20 uPa, rms)}] -> 28 band levels (dB; -200 for an empty band)
+function sqmBandsLines(lines){ const P=new Float64Array(28);
+  for(const l of lines){ const f=+l.f, p=Math.pow(10,l.L/10); if(!(f>0)||!(p>0)) continue; const w=sqmBandW(f); for(let i=0;i<28;i++) P[i]+=w[i]*p; }
+  return Array.from(P,p=>p>1e-20?10*Math.log10(p):-200); }
+// a one-sided bin-power spectrum (pw[k]: Pa^2 in bin k, bin width df) -> 28 band levels, each bin through the bands' responses
+const SQM_BWC=new Map();
+function sqmBandMat(K,df){ const key=K+'|'+df; let M=SQM_BWC.get(key); if(M) return M; M=[];
+  for(let k=1;k<K;k++){ const w=sqmBandW(k*df), row=[]; for(let i=0;i<28;i++) if(w[i]>1e-7) row.push(i,w[i]); M.push(row); }
+  if(SQM_BWC.size>8) SQM_BWC.clear(); SQM_BWC.set(key,M); return M; }
+function sqmBandsPow(pw,df){ const P=new Float64Array(28), M=sqmBandMat(pw.length,df);
+  for(let k=1;k<pw.length;k++){ const r=M[k-1], p=pw[k]; if(!(p>0)) continue; for(let j=0;j<r.length;j+=2) P[r[j]]+=r[j+1]*p; } return P; }
+function sqmBandsSpec(pw,df){ return Array.from(sqmBandsPow(pw,df),p=>p>0?sqmDb(p):-200); }
+// Welch bin-power spectrum of x (Pa) from sample a to b: Hann frames of nfft, half overlap; {pw, df, n}
+function sqmWelch(x,sr,nfft,a,b){ a=a||0; b=b==null?x.length:b; const N=nfft, w=new Float64Array(N); let ws=0; for(let i=0;i<N;i++){ w[i]=0.5-0.5*Math.cos(2*Math.PI*i/N); ws+=w[i]*w[i]; }
+  const pw=new Float64Array(N/2+1), re=new Float64Array(N), im=new Float64Array(N); let n=0;
+  for(let o=a;o+N<=b;o+=N>>1){ for(let i=0;i<N;i++){ re[i]=x[o+i]*w[i]; im[i]=0; } sqmFFT(re,im,false);
+    for(let k=0;k<=N/2;k++) pw[k]+=(k===0||k===N/2?1:2)*(re[k]*re[k]+im[k]*im[k])/(N*ws); n++; }
+  if(n) for(let k=0;k<pw.length;k++) pw[k]/=n; return {pw,df:sr/N,n}; }
+// third-octave levels of a signal (stationary; the first 0.2 s left out, as MATLAB's acousticLoudness does)
+function sqmBandsSignal(x,sr,o){ o=o||{}; const sk=Math.round((o.skip==null?0.2:o.skip)*sr), nf=o.nfft||(1<<Math.round(Math.log2(0.5*sr))), S=sqmWelch(x,sr,Math.min(nf,1<<Math.floor(Math.log2(Math.max(64,x.length-sk)))),sk);
+  return sqmBandsSpec(S.pw,S.df); }
+/* ---- ISO 532-1 stationary loudness ---- */
+const SQM_RAP=[45,55,65,71,80,90,100,120];
+const SQM_DLL=[[-32,-24,-16,-10,-5,0,-7,-3,0,-2,0],[-29,-22,-15,-10,-4,0,-7,-2,0,-2,0],[-27,-19,-14,-9,-4,0,-6,-2,0,-2,0],[-25,-17,-12,-9,-3,0,-5,-2,0,-2,0],
+  [-23,-16,-11,-7,-3,0,-4,-1,0,-1,0],[-20,-14,-10,-6,-3,0,-4,-1,0,-1,0],[-18,-12,-9,-6,-2,0,-3,-1,0,-1,0],[-15,-10,-8,-4,-2,0,-3,-1,0,-1,0]];
+const SQM_LTQ=[30,18,12,8,7,6,5,4,3,3,3,3,3,3,3,3,3,3,3,3];
+const SQM_A0=[0,0,0,0,0,0,0,0,0,0,-0.5,-1.6,-3.2,-5.4,-5.6,-4,-1.5,2,5,12];
+const SQM_DDF=[0,0,0.5,0.9,1.2,1.6,2.3,2.8,3,2,0,-1.4,-2,-1.9,-1,0.5,3,4,4.3,4];
+const SQM_DCB=[-0.25,-0.6,-0.8,-0.8,-0.5,0,0.5,1.1,1.5,1.7,1.8,1.8,1.7,1.6,1.4,1.2,0.8,0.5,0,-0.5];
+const SQM_ZUP=[0.9,1.8,2.8,3.5,4.4,5.4,6.6,7.9,9.2,10.6,12.3,13.8,15.2,16.7,18.1,19.3,20.6,21.8,22.7,23.6,24];
+const SQM_RNS=[21.5,18,15.1,11.5,9,6.1,4.4,3.1,2.13,1.36,0.82,0.42,0.3,0.22,0.15,0.1,0.035,0];
+const SQM_USL=[[13,8.2,6.3,5.5,5.5,5.5,5.5,5.5],[9,7.5,6,5.1,4.5,4.5,4.5,4.5],[7.8,6.7,5.6,4.9,4.4,3.9,3.9,3.9],[6.2,5.4,4.6,4,3.5,3.2,3.2,3.2],
+  [4.5,3.8,3.6,3.2,2.9,2.7,2.7,2.7],[3.7,3,2.8,2.35,2.2,2.2,2.2,2.2],[2.9,2.3,2.1,1.9,1.8,1.7,1.7,1.7],[2.4,1.7,1.5,1.35,1.3,1.3,1.3,1.3],
+  [1.95,1.45,1.3,1.15,1.1,1.1,1.1,1.1],[1.5,1.2,0.94,0.86,0.82,0.82,0.82,0.82],[0.72,0.67,0.64,0.63,0.62,0.62,0.62,0.62],[0.59,0.53,0.51,0.5,0.42,0.42,0.42,0.42],
+  [0.4,0.33,0.26,0.24,0.24,0.22,0.22,0.22],[0.27,0.21,0.2,0.18,0.17,0.17,0.17,0.17],[0.16,0.15,0.14,0.12,0.11,0.11,0.11,0.11],[0.12,0.11,0.1,0.08,0.08,0.08,0.08,0.08],
+  [0.09,0.08,0.07,0.06,0.06,0.06,0.06,0.05],[0.06,0.05,0.03,0.02,0.02,0.02,0.02,0.02]];
+const sqmPhon=N=>N>=1?40+10*Math.log2(N):Math.max(3,40*Math.pow(Math.max(N,1e-9),0.35));
+const sqmSone=LN=>LN>=40?Math.pow(2,(LN-40)/10):Math.pow(LN/40,1/0.35);
+// the core loudness of the 20 critical bands (+ a 21st of 0) from the 28 band levels
+function sqmCore(T,field){ const Ti=new Array(11); let over=false;
+  for(let i=0;i<11;i++){ const L=T[i]; if(L>120) over=true; let j=0; while(j<7&&L>SQM_RAP[j]-SQM_DLL[j][i]) j++; Ti[i]=Math.pow(10,(L+SQM_DLL[j][i])/10); }
+  const g=[0,0,0]; for(let i=0;i<11;i++) g[i<6?0:i<9?1:2]+=Ti[i]; const NM=new Float64Array(21);
+  for(let i=0;i<20;i++){ let Le=(i<3?(g[i]>0?10*Math.log10(g[i]):-200):T[i+8])-SQM_A0[i]; if(field==='diffuse') Le+=SQM_DDF[i];
+    if(Le>SQM_LTQ[i]){ Le-=SQM_DCB[i]; const v=0.0635*Math.pow(10,0.025*SQM_LTQ[i])*(Math.pow(0.75+0.25*Math.pow(10,(Le-SQM_LTQ[i])/10),0.25)-1); NM[i]=v>0?v:0; } }
+  const k=0.4+0.32*Math.pow(NM[0],0.2); if(k<=1) NM[0]*=k;
+  return {NM,over}; }
+// the slopes: specific loudness on 0.1 Bark (z = 0.1 ... 24) and its integral, N (sone)
+function sqmSlopes(NM){ const Ns=new Float64Array(240); let N=0, z1=0, n1=0, iz=0, j=0;
+  const fill=(z2,fz)=>{ while(iz<240&&(iz+1)*0.1<=z2+1e-9){ Ns[iz]=fz((iz+1)*0.1); iz++; } };
+  for(let i=0;i<21;i++){ const zup=SQM_ZUP[i]+0.0001, ig=Math.min(7,Math.max(0,i-1)), nm=NM[i];
+    for(let guard=0;guard<64;guard++){
+      if(n1>nm+1e-12){ // a falling slope from the band before
+        const s=SQM_USL[j][ig]; let n2=Math.max(SQM_RNS[j],nm), dz=(n1-n2)/s, z2=z1+dz, end=false;
+        if(z2>zup){ z2=zup; dz=z2-z1; n2=n1-dz*s; end=true; }
+        N+=dz*(n1+n2)/2; const a=n1, za=z1; fill(z2,z=>a-(z-za)*s);
+        if(!end&&Math.abs(n2-SQM_RNS[j])<1e-12&&n2>nm+1e-12) j=Math.min(17,j+1);
+        n1=n2; z1=z2; if(end) break;
+      } else { // rising or flat: the band's own value to its upper edge
+        if(n1<nm-1e-12){ j=0; while(j<17&&SQM_RNS[j]>=nm) j++; }
+        const z2=zup; N+=nm*(z2-z1); fill(z2,()=>nm); n1=nm; z1=z2; break; } } }
+  return {N:Math.max(0,N),Ns}; }
+// T: 28 third-octave levels (dB re 20 uPa, 25 Hz ... 12.5 kHz); field 'free' (default) or 'diffuse'
+function sqmLoudness(T,field){ const C=sqmCore(T,field||'free'), S=sqmSlopes(C.NM); return {N:S.N,Ns:S.Ns,LN:sqmPhon(S.N),over:C.over}; }
+function sqmSharpness(L){ if(!L||!(L.N>=0.1)) return 0; let s=0; for(let i=0;i<240;i++){ const z=(i+1)*0.1, g=z<15.8?1:0.15*Math.exp(0.42*(z-15.8))+0.85; s+=L.Ns[i]*g*z*0.1; } return 0.11*s/L.N; }
+// loudness of lines at the listener: {N, LN, S, over}
+function sqmLoudLines(lines,field){ const L=sqmLoudness(sqmBandsLines(lines),field); return {N:L.N,LN:L.LN,S:sqmSharpness(L),over:L.over,Ns:L.Ns}; }
+/* ---- stationary loudness on short frames (Nmax, N5, the mean), and a gain that matches two signals' N5 ---- */
+function sqmLoudFrames(x,sr,o){ o=o||{}; const N=o.nfft||(1<<Math.round(Math.log2(0.17*sr))), hop=Math.round((o.hop||0.05)*sr), w=new Float64Array(N); let ws=0;
+  for(let i=0;i<N;i++){ w[i]=0.5-0.5*Math.cos(2*Math.PI*i/N); ws+=w[i]*w[i]; }
+  const df=sr/N, re=new Float64Array(N), im=new Float64Array(N), out=[];
+  const pw=new Float64Array(N/2);
+  for(let a=0;a+N<=x.length;a+=hop){ for(let i=0;i<N;i++){ re[i]=x[a+i]*w[i]; im[i]=0; } sqmFFT(re,im,false);
+    for(let k=1;k<N/2;k++) pw[k]=2*(re[k]*re[k]+im[k]*im[k])/(N*ws); out.push(sqmBandsPow(pw,df)); }
+  return out; }   // per frame the 28 band mean squares (Pa^2)
+function sqmLoudStats(F,g2,field){ const n=F.map(P=>sqmLoudness(Array.from(P,p=>p>0?sqmDb(p*(g2||1)):-200),field).N).sort((a,b)=>a-b);
+  if(!n.length) return {Nmax:0,N5:0,Nmean:0,n:0}; return {Nmax:n[n.length-1],N5:n[Math.min(n.length-1,Math.floor(0.95*n.length))],Nmean:n.reduce((a,b)=>a+b,0)/n.length,n:n.length}; }
+function sqmLoudTrack(x,sr,o){ const F=sqmLoudFrames(x,sr,o), s=sqmLoudStats(F,1,o&&o.field); return Object.assign(s,{LN5:sqmPhon(s.N5)}); }
+// the gain (dB) on b that gives it the N5 of a (bisection: loudness rises with level); {dB, Na, Nb}
+function sqmMatchGain(a,b,sr){ const Fa=sqmLoudFrames(a,sr), Fb=sqmLoudFrames(b,sr), Na=sqmLoudStats(Fa).N5, Nb0=sqmLoudStats(Fb).N5;
+  if(!(Na>0)||!(Nb0>0)) return {dB:0,Na,Nb:Nb0};
+  let lo=-60, hi=60; for(let it=0;it<40;it++){ const m=(lo+hi)/2, v=sqmLoudStats(Fb,Math.pow(10,m/10)).N5; if(v<Na) lo=m; else hi=m; }
+  return {dB:(lo+hi)/2,Na,Nb:Nb0}; }
+/* ---- levels of lines ---- */
+function sqmLevels(lines){ let z=0,a=0,c=0; for(const l of lines){ const p=Math.pow(10,l.L/10); z+=p; a+=p*Math.pow(10,sqmA(l.f)/10); c+=p*Math.pow(10,sqmC(l.f)/10); }
+  const d=v=>v>0?10*Math.log10(v):-200; return {Z:d(z),A:d(a),C:d(c)}; }
+function sqmLevelsSignal(x,sr){ const S=sqmWelch(x,sr,1<<Math.min(15,Math.floor(Math.log2(Math.max(64,x.length)))));
+  let z=0,a=0,c=0; for(let k=1;k<S.pw.length;k++){ const f=k*S.df; z+=S.pw[k]; a+=S.pw[k]*Math.pow(10,sqmA(f)/10); c+=S.pw[k]*Math.pow(10,sqmC(f)/10); }
+  return {Z:sqmDb(z),A:sqmDb(a),C:sqmDb(c)}; }
+/* ---- the modulation metrics: fluctuation strength and roughness ---- */
+const sqmBark=f=>13*Math.atan(0.00076*f)+3.5*Math.atan(Math.pow(f/7500,2));
+const sqmHz=z=>{ let lo=0, hi=25000; for(let i=0;i<60;i++){ const m=(lo+hi)/2; if(sqmBark(m)<z) lo=m; else hi=m; } return (lo+hi)/2; };
+const sqmTq=f=>{ const k=Math.max(f,20)/1000; return 3.64*Math.pow(k,-0.8)-6.5*Math.exp(-0.6*(k-3.3)*(k-3.3))+1e-3*Math.pow(k,4); };   // Terhardt 1979, dB re 20 uPa
+const sqmLin=(pts,x)=>{ if(x<=pts[0][0]) return pts[0][1]; for(let i=1;i<pts.length;i++) if(x<=pts[i][0]){ const [a,u]=pts[i-1], [b,v]=pts[i]; return u+(v-u)*(x-a)/(b-a); } return pts[pts.length-1][1]; };
+// rate weightings in log2 of the modulation rate: fitted through this model to the reference points at 1 kHz (fluctuation: Osses
+// et al. 2016 at 70 dB, its shape against 4 Hz; roughness: Zwicker and Fastl fig. 11.2 at 60 dB, 30-160 Hz); outside them a smooth
+// fall to 0 (0.25 and 128 Hz; 5 and 640 Hz), not from a source
+const SQM_HF=[[0.25,0],[0.5,0.25],[1,0.502],[2,0.789],[4,1],[8,1.055],[16,0.493],[32,0.185],[64,0.03],[128,0]].map(([f,h])=>[Math.log2(f),h]);
+const SQM_HR=[[5,0],[10,0.25],[20,0.45],[30,0.5],[50,0.826],[70,1],[100,0.969],[160,0.895],[250,0.55],[400,0.2],[640,0]].map(([f,h])=>[Math.log2(f),h]);
+const SQM_GF=[[0,1],[13,1],[15,0.9],[17.5,0.7],[24,0.5]];
+const SQM_GR=[0.15,0.26,0.38,0.47,0.54,0.65,0.76,0.83,0.9,0.98,0.98,0.9,0.8,0.7,0.62,0.54,0.49,0.43,0.39,0.35,0.3,0.3,0.3,0.3,0.3].map((g,z)=>[z,g]);
+const SQM_MOD={F:{T:2,M:8192,H:SQM_HF,G:SQM_GF,p:1.7,kk:false,c:null},R:{T:0.2,M:1024,H:SQM_HR,G:SQM_GR,p:2,kk:true,c:null}};
+const SQM_CH=Array.from({length:47},(_,i)=>{ const z=0.5*(i+1); return {z,f:sqmHz(z),thr:Math.SQRT2*SQM_P0*Math.pow(10,sqmTq(sqmHz(z))/20)}; });
+/* comps: [{f, re, im}] the components of one frame of length T s (complex peak amplitudes, Pa; f on the frame's own bins,
+   k / T); kind 'F' or 'R'. Returns {v (vacil or asper), spec (per channel), m, k} */
+function sqmModulation(comps,T,kind,raw){ const P=SQM_MOD[kind], M=P.M, cs=[];
+  for(const c of comps){ const a=Math.hypot(c.re,c.im); if(!(a>0)||!(c.f>20)) continue; const L=20*Math.log10(a/Math.SQRT2/SQM_P0); if(L<sqmTq(c.f)) continue;
+    cs.push({f:c.f,re:c.re,im:c.im,z:sqmBark(c.f),L,b:Math.round(c.f*T)}); }
+  // (the upper slope from the level within half a Bark of the component, its strongest neighbour's: a carrier's sidebands share its
+  // slope, as one auditory filter does, so their beat keeps its depth in the channels above)
+  for(const c of cs){ let Lm=c.L; for(const d of cs) if(Math.abs(d.z-c.z)<=0.5&&d.L>Lm) Lm=d.L; c.up=Math.min(-24-230/c.f+0.2*Lm,0); }
+  const env=[], h0=[], cr=new Float64Array(M), ci=new Float64Array(M);
+  for(const ch of SQM_CH){ cr.fill(0); ci.fill(0); const s=Math.round(ch.f*T); let any=false;
+    for(const c of cs){ const dz=ch.z-c.z, att=dz<0?27*dz:c.up*dz; if(att<-60) continue; const bin=c.b-s; if(bin<=-M/2||bin>=M/2) continue; const g=Math.pow(10,att/20), k=(bin+M)%M; cr[k]+=c.re*g; ci[k]+=c.im*g; any=true; }
+    if(!any){ env.push(null); h0.push(0); continue; }
+    sqmFFT(cr,ci,true); const e=new Float64Array(M); let mu=0; for(let n=0;n<M;n++){ e[n]=M*Math.hypot(cr[n],ci[n]); mu+=e[n]; } mu/=M; env.push(e); h0.push(mu); }
+  // each channel's envelope weighted by the rate weighting (by transform), its depth, and the correlation of channels i and i+2
+  const W=new Array(47).fill(null), m=new Float64Array(47), er=new Float64Array(M), ei=new Float64Array(M);
+  for(let i=0;i<47;i++){ const e=env[i]; if(!e) continue; for(let n=0;n<M;n++){ er[n]=e[n]-h0[i]; ei[n]=0; } sqmFFT(er,ei,false);
+    for(let k=0;k<M;k++){ const kk=k<=M/2?k:M-k, fm=kk/T, h=kk===0?0:sqmLin(P.H,Math.log2(fm)); er[k]*=h; ei[k]*=h; } sqmFFT(er,ei,true);
+    const w=Float64Array.from(er); let s2=0; for(let n=0;n<M;n++) s2+=w[n]*w[n]; W[i]=w; m[i]=Math.min(1,Math.SQRT2*Math.sqrt(s2/M)/(h0[i]+SQM_CH[i].thr)); }
+  const cor=(a,b)=>{ if(!W[a]||!W[b]) return null; let ab=0,aa=0,bb=0; for(let n=0;n<M;n++){ ab+=W[a][n]*W[b][n]; aa+=W[a][n]*W[a][n]; bb+=W[b][n]*W[b][n]; } return aa>0&&bb>0?Math.max(0,ab/Math.sqrt(aa*bb)):0; };
+  const spec=new Float64Array(47), kv=new Float64Array(47); let v=0;
+  for(let i=0;i<47;i++){ if(!(m[i]>0)) continue; const k1=i>=2?cor(i-2,i):null, k2=i+2<47?cor(i,i+2):null, g=sqmLin(P.G,SQM_CH[i].z);
+    let x; if(P.kk){ x=m[i]*(k1==null?1:k1)*(k2==null?1:k2); } else { const ks=[k1,k2].filter(z=>z!=null); x=m[i]*(ks.length?ks.reduce((a,b)=>a+b,0)/ks.length:1); }
+    kv[i]=P.kk?(k1==null?1:k1)*(k2==null?1:k2):x/m[i]; spec[i]=g*Math.pow(x,P.p); v+=spec[i]; }
+  if(raw) return {v,spec,m,k:kv};
+  const c=sqmModCal(kind); return {v:c*v,spec:spec.map(s=>c*s),m,k:kv}; }
+// the calibration: 1 kHz, 60 dB (rms of the modulated tone), 100 % AM at 4 Hz = 1 vacil; at 70 Hz = 1 asper
+function sqmAM(fc,fm,m,dB,T){ const A=Math.SQRT2*SQM_P0*Math.pow(10,dB/20)/Math.sqrt(1+m*m/2);   // carrier peak amplitude
+  return [{f:fc,re:A,im:0},{f:fc-fm,re:0,im:A*m/2},{f:fc+fm,re:0,im:-A*m/2}].map(c=>Object.assign(c,{f:Math.round(c.f*T)/T})); }
+function sqmModCal(kind){ const P=SQM_MOD[kind]; if(P.c==null){ const fm=kind==='F'?4:70; P.c=1/sqmModulation(sqmAM(1000,fm,1,60,P.T),P.T,kind,true).v; } return P.c; }
+// a signal's frames as components: frames of T s every hop s, each made periodic (its last 5 % cross-faded into its start)
+function sqmFrameComps(x,sr,T,hop,fMax){ const N=Math.round(T*sr), L=Math.round(0.05*N), out=[], re=new Float64Array(N), im=new Float64Array(N);
+  for(let a=0;a+N+L<=x.length||(out.length===0&&a+N<=x.length);a+=Math.max(1,Math.round(hop*sr))){ const xl=a+N+L<=x.length;
+    for(let n=0;n<N;n++){ let v=x[a+n]; if(xl&&n<L){ const u=n/L; v=u*x[a+n]+(1-u)*x[a+N+n]; } re[n]=v; im[n]=0; }
+    sqmFFT(re,im,false); const cs=[], kmax=Math.min(N/2-1,Math.floor((fMax||16000)*T)); let mx=0; for(let k=1;k<=kmax;k++) mx=Math.max(mx,Math.hypot(re[k],im[k]));
+    for(let k=1;k<=kmax;k++){ const a2=Math.hypot(re[k],im[k]); if(a2>mx*1e-4) cs.push({f:k/T,re:2*re[k]/N,im:2*im[k]/N}); }
+    out.push(cs); if(!xl) break; }
+  return out; }
+function sqmModSignal(x,sr,kind,o){ o=o||{}; const P=SQM_MOD[kind], T=P.T, F=sqmFrameComps(x,sr,T,o.hop||(kind==='F'?1:0.1),o.fMax); if(!F.length) return null;
+  const v=F.map(cs=>sqmModulation(cs,T,kind).v); return {v:v.reduce((a,b)=>a+b,0)/v.length,frames:v.length,each:v}; }
+const sqmFluct=(x,sr,o)=>sqmModSignal(x,sr,'F',o);
+const sqmRough=(x,sr,o)=>sqmModSignal(x,sr,'R',o);
+// fluctuation strength of a periodic sound given as lines with phase (an engine's averaged cycle: half order m/2 at
+// m rpm / 120 Hz), over a whole number of cycles near 2 s: {v (vacil)}; lines [{o (order), re, im}] (peak, Pa)
+function sqmFluctLines(lines,rpm){ const nc=Math.max(1,Math.round(2*rpm/120)), T=nc*120/rpm; return sqmModulation(lines.map(l=>({f:l.o*rpm/60,re:l.re,im:l.im})).map(c=>Object.assign(c,{f:Math.round(c.f*T)/T})),T,'F'); }
+/* ---- ECMA-418-1 tone-to-noise ratio and prominence ratio ---- */
+const sqmCbw=f=>25+75*Math.pow(1+1.4*Math.pow(f/1000,2),0.69);
+function sqmCbEdges(f){ const d=sqmCbw(f); if(f<500) return [f-d/2,f+d/2]; const f1=-d/2+Math.sqrt(d*d+4*f*f)/2; return [f1,f1+d]; }
+const sqmTnrCrit=f=>f<1000?8+8.33*Math.log10(1000/f):8;
+const sqmPrCrit=f=>f<1000?9+10*Math.log10(1000/f):9;
+function sqmPrBands(ft){ const [f1M,f2M]=sqmCbEdges(ft), q=(c,x)=>c[0]+c[1]*x+c[2]*x*x;
+  const lc=ft<=171.4?[20,0,0]:ft<=1600?[-149.5,1.001,-6.9e-5]:[6.8,0.806,-8.2e-6], uc=ft<=1600?[149.5,1.035,7.7e-5]:[3.3,1.215,2.16e-5];
+  return {L:[q(lc,ft),f1M],M:[f1M,f2M],U:[f2M,q(uc,ft)]}; }
+// from a bin-power spectrum pw (Pa^2 per bin, width df) and the tone's frequency f0 (the strongest bin within 2 % is taken)
+function sqmTonality(pw,df,f0){ const K=pw.length, kOf=f=>Math.max(1,Math.min(K-1,Math.round(f/df))), sum=(a,b)=>{ let s=0; for(let k=Math.ceil(a/df);k<=Math.floor(b/df)&&k<K;k++) if(k>0) s+=pw[k]; return s; };
+  let kp=kOf(f0); for(let k=kOf(0.98*f0);k<=kOf(1.02*f0);k++) if(pw[k]>pw[kp]) kp=k; const ft=kp*df, [f1,f2]=sqmCbEdges(ft), dfc=f2-f1;
+  // the tone's own bins: down to the lowest point within 15 % of the critical band on each side
+  const w=Math.max(1,Math.round(0.15*dfc/df)); let l1=kp, l2=kp; for(let k=kp-1;k>=Math.max(1,kp-w);k--) if(pw[k]<pw[l1]) l1=k; for(let k=kp+1;k<=Math.min(K-1,kp+w);k++) if(pw[k]<pw[l2]) l2=k;
+  let Lt1=0; for(let k=l1;k<=l2;k++) Lt1+=pw[k]; const nb=l2-l1+1, Pt=Math.max(1e-30,Lt1-(pw[l1]+pw[l2])/2*nb), Ptot=sum(f1,f2), Pn=Math.max(1e-30,Ptot-Pt), dtot=Math.max(df,(Math.min(K-1,Math.floor(f2/df))-Math.max(1,Math.ceil(f1/df))+1)*df);
+  const Lt=sqmDb(Pt), Ln=sqmDb(Pn)+10*Math.log10(dfc/dtot), TNR=Lt-Ln;
+  const B=sqmPrBands(ft), LM=sum(B.M[0],B.M[1]), LL=sum(B.L[0],B.L[1]), LU=sum(B.U[0],B.U[1]), dfL=B.L[1]-B.L[0];
+  const PR=10*Math.log10(LM/(ft<=171.4?((100/dfL)*LL+LU)/2:(LL+LU)/2));
+  return {f:ft,TNR,PR,tnrCrit:sqmTnrCrit(ft),prCrit:sqmPrCrit(ft),tnrProm:TNR>=sqmTnrCrit(ft),prProm:PR>=sqmPrCrit(ft),inRange:ft>=89.1&&ft<=11200}; }
+function sqmTonalitySignal(x,sr,f0){ const nf=1<<Math.min(Math.floor(Math.log2(x.length/4)),Math.ceil(Math.log2(sr/(0.0025*f0)))), S=sqmWelch(x,sr,nf); return sqmTonality(S.pw,S.df,f0); }
+// the prominence ratio of the line at f among lines [{f, L}] (no noise floor: neighbouring bands hold only other lines)
+function sqmPRLines(lines,f){ const B=sqmPrBands(f), s=(a,b)=>lines.reduce((u,l)=>u+(l.f>=a&&l.f<b?Math.pow(10,l.L/10):0),0), LM=s(B.M[0],B.M[1]), LL=s(B.L[0],B.L[1]), LU=s(B.U[0],B.U[1]), dfL=B.L[1]-B.L[0];
+  const den=f<=171.4?((100/dfL)*LL+LU)/2:(LL+LU)/2, PR=den>0?Math.min(60,10*Math.log10(LM/den)):60; return {f,PR,crit:sqmPrCrit(f),prom:PR>=sqmPrCrit(f),inRange:f>=89.1&&f<=11200}; }
+/* ---- order rules ---- */
+// Honda's audible orders: lines [{o, f, L}] at the listener; noise (dB(A), optional) adds to the overall level
+function sqmAudible(lines,noiseA){ let t=noiseA!=null?Math.pow(10,noiseA/10):0; const la=lines.map(l=>({o:l.o,f:l.f,LA:l.L+sqmA(l.f)})); la.forEach(l=>{ t+=Math.pow(10,l.LA/10); });
+  const all=10*Math.log10(t+1e-30), aud=la.filter(l=>l.LA>=all-7); return {overallA:all,n:aud.length,orders:aud.map(l=>l.o)}; }
+// boom: each point against the least-squares line of L on log2 RPM fitted without it; flagged at 6 dB or more over it
+function sqmBoom(rpm,L,lim){ lim=lim==null?6:lim; return rpm.map((r,i)=>{ const x=[],y=[]; rpm.forEach((q,j)=>{ if(j!==i&&Number.isFinite(L[j])){ x.push(Math.log2(q)); y.push(L[j]); } });
+    if(x.length<2) return {rpm:r,dev:0,boom:false}; const mx=x.reduce((a,b)=>a+b,0)/x.length, my=y.reduce((a,b)=>a+b,0)/y.length; let sxy=0,sxx=0; x.forEach((v,k)=>{ sxy+=(v-mx)*(y[k]-my); sxx+=(v-mx)*(v-mx); });
+    const b=sxx>0?sxy/sxx:0, dev=L[i]-(my+b*(Math.log2(r)-mx)); return {rpm:r,dev,boom:dev>=lim}; }); }
+// the lope window: the half-order beat RPM / 120 Hz
+const sqmLope=rpm=>{ const r=rpm/120; return {rate:r,pulse:r<=30,metric:r<20?'fluctuation strength':'roughness'}; };
+// firing-order dominance D (dB) from order levels {"0.5": dB, ...} and the firing order kf; the loudest lower order named
+function sqmDominance(lev,kf){ const Lf=lev[(+kf).toFixed(1)]; if(!Number.isFinite(Lf)) return null; let b=null;
+  for(const k in lev){ const o=+k; if(o>=0.5&&o<kf-1e-9&&Number.isFinite(lev[k])&&(!b||lev[k]>b.L)) b={o,L:lev[k]}; }
+  return b?{D:Lf-b.L,o:b.o}:null; }
+// the half orders' share of the power of the lines (from fLo to fHi Hz): fraction and dB re the whole orders
+function sqmHalf(lev,rpm,fLo,fHi){ let h=0,w=0; for(const k in lev){ const o=+k, f=o*rpm/60; if(f<(fLo||0)||f>(fHi||1e9)) continue; const p=Math.pow(10,lev[k]/10); if(Math.abs(o-Math.round(o))>0.25) h+=p; else w+=p; }
+  return h+w>0?{share:h/(h+w),dB:10*Math.log10((h||1e-30)/(w||1e-30))}:null; }
+/* ---- ITU-R BS.1770 K-weighting and gated loudness (playback figures only) ---- */
+function sqmKw(sr){ const sh=(()=>{ const f0=1681.974450955533, G=3.999843853973347, Q=0.7071752369554196, K=Math.tan(Math.PI*f0/sr), Vh=Math.pow(10,G/20), Vb=Math.pow(Vh,0.4996667741545416), a0=1+K/Q+K*K;
+    return {b:[(Vh+Vb*K/Q+K*K)/a0,2*(K*K-Vh)/a0,(Vh-Vb*K/Q+K*K)/a0],a:[1,2*(K*K-1)/a0,(1-K/Q+K*K)/a0]}; })();
+  const hp=(()=>{ const f0=38.13547087602444, Q=0.5003270373238773, K=Math.tan(Math.PI*f0/sr), d=1+K/Q+K*K; return {b:[1,-2,1],a:[1,2*(K*K-1)/d,(1-K/Q+K*K)/d]}; })();
+  return {shelf:sh,hp}; }
+function sqmBiquad(x,c){ const y=new Float64Array(x.length); let x1=0,x2=0,y1=0,y2=0; const [b0,b1,b2]=c.b, [,a1,a2]=c.a;
+  for(let i=0;i<x.length;i++){ const v=b0*x[i]+b1*x1+b2*x2-a1*y1-a2*y2; x2=x1; x1=x[i]; y2=y1; y1=v; y[i]=v; } return y; }
+const sqmKgain=(f,sr)=>{ const C=sqmKw(sr), H=c=>{ const w=2*Math.PI*f/sr, e1=[Math.cos(-w),Math.sin(-w)], e2=[Math.cos(-2*w),Math.sin(-2*w)], ev=v=>[v[0]+v[1]*e1[0]+v[2]*e2[0],v[1]*e1[1]+v[2]*e2[1]]; const n=ev(c.b), d=ev(c.a); return Math.hypot(n[0],n[1])/Math.hypot(d[0],d[1]); }; return 20*Math.log10(H(C.shelf)*H(C.hp)); };
+// channels: arrays of samples (full scale 1); integrated loudness (LUFS) with the absolute and relative gates; and the range (LRA)
+function sqmLufs(chs,sr){ const C=sqmKw(sr), y=chs.map(x=>sqmBiquad(sqmBiquad(x,C.shelf),C.hp)), blk=(len,hop)=>{ const N=Math.round(len*sr), H=Math.round(hop*sr), z=[];
+    for(let a=0;a+N<=y[0].length;a+=H){ let s=0; for(const c of y){ let q=0; for(let i=a;i<a+N;i++) q+=c[i]*c[i]; s+=q/N; } z.push(s); } return z; };
+  const ld=z=>-0.691+10*Math.log10(z+1e-30), gate=(z,rel)=>{ const a=z.filter(v=>ld(v)>-70); if(!a.length) return []; const g=ld(a.reduce((u,v)=>u+v,0)/a.length)+rel; return a.filter(v=>ld(v)>g); };
+  const z4=blk(0.4,0.1), zi=gate(z4,-10), I=zi.length?ld(zi.reduce((u,v)=>u+v,0)/zi.length):-Infinity;
+  const z3=gate(blk(3,0.1),-20).map(ld).sort((a,b)=>a-b), pc=p=>z3[Math.min(z3.length-1,Math.max(0,Math.round(p*(z3.length-1))))];
+  return {I,LRA:z3.length?pc(0.95)-pc(0.1):0}; }
+/* ---- ISO 226:2023 equal-loudness contours (the ten table points in validation/sound-metrics/reference_values.json) ---- */
+const SQM_226=[[20,0.635,-31.5,78.1],[31.5,0.569,-23.1,59.5],[50,0.509,-16.1,44.0],[63,0.482,-13.1,37.5],[80,0.456,-10.4,31.5],[100,0.433,-8.2,26.5],[125,0.412,-6.3,22.1],[200,0.373,-3.2,14.4],[500,0.32,0,4.4],[1000,0.3,0,2.4]];
+function sqm226par(f){ const x=Math.log10(Math.max(20,Math.min(1000,f))); let i=1; while(i<SQM_226.length-1&&Math.log10(SQM_226[i][0])<x) i++; const A=SQM_226[i-1], B=SQM_226[i], u=(x-Math.log10(A[0]))/(Math.log10(B[0])-Math.log10(A[0]));
+  return [1,2,3].map(j=>A[j]+(B[j]-A[j])*u); }
+// the sound pressure level (dB) of a tone at f (20 Hz - 1 kHz) that sounds as loud as LN phon
+function sqmIso226(f,LN){ const [a,LU,Tf]=sqm226par(f); return (10/a)*Math.log10(Math.pow(4e-10,0.3-a)*(Math.pow(10,0.03*LN)-Math.pow(10,0.072))+Math.pow(10,a*(Tf+LU)/10))-LU; }
+// the loudness level (phon) of a tone of L dB at f (the contour's inverse, by bisection)
+function sqmPhonAt(f,L){ let lo=0, hi=110; for(let i=0;i<50;i++){ const m=(lo+hi)/2; if(sqmIso226(f,m)<L) lo=m; else hi=m; } return (lo+hi)/2; }
+const SQM={MOD:SQM_MOD,P0:SQM_P0,FC:SQM_FC,FNOM:SQM_FNOM,fft:sqmFFT,db:sqmDb,A:sqmA,C:sqmC,bandsLines:sqmBandsLines,bandsSpec:sqmBandsSpec,bandsSignal:sqmBandsSignal,welch:sqmWelch,
+  loudness:sqmLoudness,sharpness:sqmSharpness,loudLines:sqmLoudLines,loudFrames:sqmLoudFrames,loudStats:sqmLoudStats,loudTrack:sqmLoudTrack,matchGain:sqmMatchGain,phon:sqmPhon,sone:sqmSone,
+  levels:sqmLevels,levelsSignal:sqmLevelsSignal,bark:sqmBark,hz:sqmHz,tq:sqmTq,modulation:sqmModulation,am:sqmAM,modCal:sqmModCal,fluct:sqmFluct,rough:sqmRough,fluctLines:sqmFluctLines,frameComps:sqmFrameComps,
+  cbw:sqmCbw,cbEdges:sqmCbEdges,prBands:sqmPrBands,tonality:sqmTonality,tonalitySignal:sqmTonalitySignal,prLines:sqmPRLines,tnrCrit:sqmTnrCrit,prCrit:sqmPrCrit,
+  audible:sqmAudible,boom:sqmBoom,lope:sqmLope,dominance:sqmDominance,half:sqmHalf,kw:sqmKw,kgain:sqmKgain,biquad:sqmBiquad,lufs:sqmLufs,iso226:sqmIso226,phonAt:sqmPhonAt};
+if(typeof window!=='undefined') window.__sqm=SQM;
+/* ===== SQM end ===== */
 /* ===== (2026-11-22, docs/SOUND_TARGET_2026-11-22.md) Design to a target sound =====
    A target is a set of numbers that describe a sound's character without its engine: the dominant pitch and which multiple
    of the firing frequency leads, the burble (the orders below the firing order against it), the brightness (the slope of
