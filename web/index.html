@@ -2241,8 +2241,12 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
       <div class="grid2 adv">
         <label class="f"><span class="lab">Packing density</span>
           <span class="inp"><input id="m-pack" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base="100"><em>kg/m³</em></span></label>
+        <label class="f"><span class="lab">Packing fibre</span>
+          <span class="inp"><select id="m-fibre"><option value="roving" selected>Texturized glass roving (muffler packing)</option><option value="eglass">E-glass (Kirby’s test silencers)</option><option value="aglass">A-glass (Kirby)</option><option value="basalt">Basalt or unknown fibre (roving figure, wide band)</option><option value="wool">Building glass wool (not muffler packing)</option></select></span></label>
+        <label class="f"><span class="lab">Core pattern</span>
+          <span class="inp"><select id="m-core"><option value="round" selected>Round holes</option><option value="louvre">Louvred (glasspack): 2 to 4 % open</option></select></span></label>
         <label class="f"><span class="lab">Core porosity, open area</span>
-          <span class="inp"><input id="m-por" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base="10"><em>%</em></span></label>
+          <span class="inp"><input id="m-por" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="1" data-base="10"><em>%</em></span></label>
         <label class="f"><span class="lab">Core hole diameter</span>
           <span class="inp"><input id="m-ph" type="number" step="any" inputmode="decimal" data-kind="len" data-base="3"><em data-u="len">in</em></span></label>
         <label class="f"><span class="lab">Core wall thickness</span>
@@ -9331,6 +9335,19 @@ function calcFlex(p){   // p: v m/s, groove mm
 // for the fibre’s impedance and wavenumber against X = f·ρ0/R. Time convention e^{jωt}, so the imaginary parts are negative.
 const PACK_A1=1.316074, PACK_A2=1.782163;
 const packR=rho=>rho>0?PACK_A1*Math.pow(rho,PACK_A2):0;
+// (corrections 2026-11-23, item 7; docs/RESEARCH_MUFFLERS_2026-11-23.md item 4 and follow-up M4) the packing's fibre, as a factor
+// on the roving fit at the same density, from validation/muffler-cases/absorbent_materials.csv: texturized E-glass roving
+// 4,896 Pa·s/m² at 100 kg/m³ (Selamet, Lee and Huff 2003; the fit gives 4,826); Kirby 2001 E glass 30,716 and A glass 5,976 at
+// 120 kg/m³ (the fit 6,679: ×4.6 and ×0.89); building glass wool 63,900 to 72,900 at 102 kg/m³ (Komatsu 2008; ×13.5); a basalt
+// or unknown fibre takes the roving figure with the 0.9 to 4.6 band shown. Passed as the packed can's Rk (no solver change).
+const PACK_FIBRE={roving:{k:1,name:'texturized glass roving',src:'Selamet, Lee and Huff 2003: 4,896 Pa·s/m² at 100 kg/m³'},eglass:{k:4.6,name:'E-glass',src:'Kirby 2001: 30,716 Pa·s/m² at 120 kg/m³'},
+  aglass:{k:0.89,name:'A-glass',src:'Kirby 2001: 5,976 Pa·s/m² at 120 kg/m³'},basalt:{k:1,band:[0.89,4.6],name:'basalt or unknown fibre',src:'no measurement found; the roving figure, and the glass rows give 0.89 to 4.6 times it'},
+  wool:{k:13.5,name:'building glass wool',src:'Komatsu 2008: 63,900 to 72,900 Pa·s/m² at 102 kg/m³, 9 to 15 times roving: never use insulation wool as packing'}};
+const packFibre=()=>PACK_FIBRE[($('m-fibre')||{}).value]||PACK_FIBRE.roving;
+// the perforate impedance (Rao-Munjal) is fitted for Mach 0.05-0.2, open area 3-10 %, wall 1-3 mm, holes 1.75-7 mm (follow-up M2)
+function perfRangeNote(por,dh,tw){ const out=[]; if(por<3||por>10) out.push('open area '+(+por.toFixed(1))+' % (fitted 3 to 10 %)');
+  if(dh<1.75||dh>7) out.push('holes '+dh.toFixed(2)+' mm (fitted 1.75 to 7 mm, 0.07 to 0.28 in)'); if(tw<1||tw>3) out.push('wall '+tw.toFixed(2)+' mm (fitted 1 to 3 mm, 0.04 to 0.12 in)');
+  return out.length?'<div class="note warn" id="m-perfrange"><b>The perforate model is used outside its fitted range:</b> '+out.join('; ')+'. The Rao–Munjal impedance was fitted for Mach 0.05 to 0.2 at 3 to 10 % open area (as restated in a 2020 review; docs/RESEARCH_MUFFLERS_2026-11-23.md, follow-up M2), so read the curve as a trend here.</div>':''; }
 function fibreProps(f,rho0,R){
   if(!(R>0)) return {Zm:C1,km:C1,X:Infinity};              // no packing: the cavity holds plain gas
   const X=f*rho0/R;
@@ -11559,6 +11576,7 @@ function bendK(deg,rd,f){
   const a=Math.max(0,deg), A1=a<=70?0.9*Math.sin(a*Math.PI/180):a>=100?0.7+0.35*a/90:(()=>{ const a70=0.9*Math.sin(70*Math.PI/180), a100=0.7+0.35*100/90; return a<=90?a70+(1-a70)*(a-70)/20:1+(a100-1)*(a-90)/10; })();
   return m*f*A1;
 }
+if(typeof window!=='undefined') window.__mufFix={PACK_FIBRE,perfRangeNote:(a,b,c)=>perfRangeNote(a,b,c)};
 if(typeof window!=='undefined') window.__designFix={alpha:{ss304_538:alphaAt('ss304',538)*1e6,ss409_100:alphaAt('ss409',100)*1e6,in625:alphaAt('in625',600)*1e6},lim:TMAX,grow1m304:heatGrowth('ss304',538,1000),g625:T=>heatGrowth('in625',T,1000),mfd625:T=>mfdStrain('625',T,20).eps*1e3,lim2:()=>ALLOY_LIM,nbs:bendNbsTxt(0.97)};   // for the tests
 function bendsOf(p){ const L=(p.bendAng||[]).filter(a=>a>0); return L.length?L:Array(Math.max(0,Math.round(p.bends||0))).fill(90); }
 const J1349=(tC,pdKpa)=>1.18*(99/pdKpa)*Math.sqrt((tC+273)/298)-0.18;
@@ -20478,7 +20496,7 @@ function renderMuf(){
   $('m-len-lab').textContent=FX.mufTurbo?'Pipe length, turbine outlet to tailpipe tip':'Pipe length, valve to tailpipe tip';
   const key=$('m-key'), det=$('m-details');
   const hm=calcHelm(p), qw=calcQW(p), ch=calcChamber(p), pl=calcPlace(p);
-  const AB=absorbKept({dpipe:p.dpipe,dsh:p.dch,len:p.lch,dh:val('m-ph'),tw:val('m-pw'),rho:val('m-pack'),sigma:val('m-por')/100,tC:p.tmain,M:val('m-mach')}), ab=AB.ab;
+  const AB=absorbKept({dpipe:p.dpipe,dsh:p.dch,len:p.lch,dh:val('m-ph'),tw:val('m-pw'),rho:val('m-pack'),sigma:val('m-por')/100,tC:p.tmain,M:val('m-mach'),Rk:packFibre().k}), ab=AB.ab;
   const abMemo=AB.tl, abTL=f=>{ const k=Math.round(f); if(abMemo[k]==null) abMemo[k]=Math.min(TLCAP,ab.tl(k)); return abMemo[k]; };
   const pipeCut=crossModeHz(sosExh(p.tmain),bore.err?null:bore);
   let engM=null;   // the pipe's Mach number at redline from the Sound tab's engine, when it can be worked out
@@ -20599,8 +20617,9 @@ function renderMuf(){
     html+=sec('Packed straight-through can',
       rowT('Removes at the '+Math.round(p.f)+' Hz target',tlTxt(p.f),'a '+cdim(p.dpipe)+' perforated core in the '+cdim(p.dch)+' × '+clen(p.lch)+' shell')+
       (rs?rowT('At the firing tone',tlTxt(rs.f.idle)+' · '+tlTxt(rs.f.cruise)+' · '+tlTxt(rs.f.red),'idle · cruise · redline, from the Sound tab'):'')+
-      rowT('Packing',val('m-pack')>0?Math.round(val('m-pack'))+' kg/m³ ('+(val('m-pack')*0.062428).toFixed(1)+' lb/ft³), flow resistivity '+Math.round(ab.R).toLocaleString('en-US')+' Pa·s/m²':'none: bare perforated core','R = 1.316 × density^1.782 for texturized glass roving')+
-      rowT('Core',pct(val('m-por')/100)+' open, '+cdim(val('m-ph'))+' holes in a '+cdim(val('m-pw'))+' wall','gas at '+tempStr(p.tmain))+
+      rowT('Packing',val('m-pack')>0?Math.round(val('m-pack'))+' kg/m³ ('+(val('m-pack')*0.062428).toFixed(1)+' lb/ft³) of '+packFibre().name+', flow resistivity '+Math.round(ab.R).toLocaleString('en-US')+' Pa·s/m²'+(packFibre().band?' (about '+Math.round(ab.R*packFibre().band[0]).toLocaleString('en-US')+' to '+Math.round(ab.R*packFibre().band[1]).toLocaleString('en-US')+')':''):'none: bare perforated core','R = 1.316 × density^1.782 for texturized glass roving'+(packFibre().k!==1?', × '+packFibre().k+' for '+packFibre().name:'')+' ('+esc(packFibre().src)+')')+
+      rowT('Core',($('m-core').value==='louvre'?'louvred, ':'round holes, ')+pct(val('m-por')/100)+' open, '+cdim(val('m-ph'))+(($('m-core').value==='louvre')?' effective louvre':' holes')+' in a '+cdim(val('m-pw'))+' wall','gas at '+tempStr(p.tmain)+($('m-core').value==='louvre'?'; production louvres measured 2.18 and 3.83 % open, effective 2.25 and 2.97 mm, 1.0 mm metal (Dickey, Selamet and Ciray 2001); the model treats them as round holes':''))+
+      perfRangeNote(val('m-por'),val('m-ph'),val('m-pw'))+
       rowT('Curve holds up to about',hzs(ab.fCut),'the first cross mode of the shell; the core’s own limit is '+hzs(pipeCut>0?pipeCut:ab.fCore)+(bore.shape!=='round'?' (a '+bore.shape+' pipe cuts off at c ÷ 2 × its long side, lower than a round one of the same area)':''))+
       (rs?'<div class="tblwrap u-mt10"><table><thead><tr><th>Tone</th><th>Idle</th><th>Cruise</th><th>Redline</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'')+
       '<figure class="card" style="margin:10px 0 0;padding:10px"><svg class="camp" id="m-abs" role="img" aria-label="Transmission loss of the packed can against frequency"></svg>'+
@@ -23423,6 +23442,10 @@ function vehNote(v,red,idle,cruise){
     (boosted?' Boost isn’t in the source; enter it on the Cats and Boom tubes tabs.':'')+' Change anything you like.');
   return lines.join('<br>');
 }
+// (corrections 2026-11-23, item 7) the core pattern sets realistic figures: a louvred glasspack core about 3 % open, 2.97 mm
+// effective louvre, 1.0 mm wall (Dickey, Selamet and Ciray 2001); round holes go back to the tab's 10 %, 3 mm, 1 mm
+$('m-core').addEventListener('change',()=>{ const l=$('m-core').value==='louvre'; setBase('m-por',l?3:10); setBase('m-ph',l?2.97:3); setBase('m-pw',1); renderActive(); });
+$('m-fibre').addEventListener('change',()=>renderActive());
 $('v-make').addEventListener('change',fillVehicles);
 $('v-mode').addEventListener('change',()=>{ $('v-make').value=''; $('v-pick').value=''; $('v-note').innerHTML=''; fillVehicles(); });
 $('v-class').addEventListener('change',()=>{ $('v-make').value=''; $('v-pick').value=''; $('v-note').innerHTML=''; fillVehicles(); });
