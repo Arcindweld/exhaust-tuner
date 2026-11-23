@@ -15753,7 +15753,7 @@ function tgtStop(){ TGT.tok++; (TGT.workers||[]).forEach(w=>{ try{ w.terminate()
    3. the best N on the full runs at idle, cruise and the top; they are ranked by those.
    Every run is cached: a new target or priority re-ranks the short and full runs at once; a second search reuses them. */
 const TGT_DEPTH={quick:['Quick',20],normal:['Normal',40],thorough:['Thorough',120]};   // short-run designs at most
-const TGT_KEXP=5, TGT_GAP=0.5, TGT_EST_MAX=2000;   // (the short runs are on the Sound tab's grid: on a 30 mm grid some designs' runs broke and the rest agreed less, "Round two")
+const TGT_KEXP=5, TGT_GAP=0.5, TGT_EST_MAX=2000, TGT_SMALL=150;   // (a space of at most TGT_SMALL designs is run whole: the local search on the RS 660's 111 found its design in 80 of 111 with 40, simsearch.js)   // (the short runs are on the Sound tab's grid: on a 30 mm grid some designs' runs broke and the rest agreed less, "Round two")
 let TGT_TIME_NOTE='How long it takes: the design you have now on full runs, then each searched design on short runs at the speeds the target scores, then the best on full runs at idle, cruise and the top, two runs at a time. The time left is shown as it goes; the best so far is shown while it runs, and Cancel keeps what was found. Runs are kept: a second search, a changed target or new priorities reuse them.';
 let TGT_SHORT_NOTE='Short runs: at the top and the cruise speed the full run itself; at idle (whose cycles are the longest) the page’s wave model on the same grid for 5 cycles from a cold start, up to 4 more to settle, 2 cycles recorded in place of 6, and only for designs that can still reach the best few. The full runs decide the ranking below.';   // the short runs' grid (a 30 mm grid broke some designs' runs and agreed less: "Round two", R2.3)
 function tgtDims(c,X){ const tune=X.q&&X.q.tune>0?X.q.tune:6000; return {lay:c.lay+(c.prim?(c.prim.rpm>tune?'~short':'~long'):''),xo:c.parts.xo,d:+(+c.W.d).toFixed(1),cone:!!c.W.cone,muf:c.parts.muf.k,res:c.parts.res.k+(c.parts.res.at?'@'+c.parts.res.at.toFixed(2):''),tail:c.parts.tailI}; }
@@ -15767,7 +15767,7 @@ function tgtSearch(){
   const X=tgtCtx(); if(X.err){ tgtSay(X.err,true); renderActive(); return; }
   const t0=Date.now(), tok=++TGT.tok, bail=()=>tok!==TGT.tok; TGT.busy=true; TGT.why=null; TGT.dx=WSND.dx||0.02;
   let C; try{ C=tgtCandidates(X); }catch(e){ TGT.busy=false; tgtSay('The designs could not be built: '+e.message,true); renderActive(); return; }
-  const lays=C.lays, cur=C.cur, list=C.list, N=[6,12,24].indexOf(+TGT.opt.n)>=0?+TGT.opt.n:6, dep=TGT_DEPTH[TGT.opt.depth]||TGT_DEPTH.normal, Bud0=TGT.lim&&TGT.lim.budget>0?TGT.lim.budget:dep[1], exh=list.length<=1.3*Bud0, Bud=exh?list.length:Math.min(list.length,Bud0);
+  const lays=C.lays, cur=C.cur, list=C.list, N=[6,12,24].indexOf(+TGT.opt.n)>=0?+TGT.opt.n:6, dep=TGT_DEPTH[TGT.opt.depth]||TGT_DEPTH.normal, Bud0=TGT.lim&&TGT.lim.budget>0?TGT.lim.budget:dep[1], exh=list.length<=Math.max(1.3*Bud0,TGT_SMALL), Bud=exh?list.length:Math.min(list.length,Bud0);
   const anS=tgtAnchFor(T), fams=[...new Set(list.map(c=>c.fam))];
   const SP=tgtSpace(list,X), nbrs=SP.nbrs;   // (kept on the results for Why)
   try{ cur.S=tgtSpec(cur,lays); }catch(e){ TGT.busy=false; tgtSay('The designs could not be built: '+e.message,true); renderActive(); return; }
