@@ -13,4 +13,4 @@ Scope: fusion-addin/ only (plus docs/ADDIN_RELIABILITY_2026-11-23.md). web/index
 
 Notes for the merge (page changes needed, not made here) are collected in docs/ADDIN_RELIABILITY_2026-11-23.md.
 
-Final offline run: 35 test files, all exit 0, 1046 PASS lines, 0 FAIL lines (live scripts not run).
+Final offline run: 33 test files, all exit 0, 903 PASS lines, no FAIL line (live scripts not run).
