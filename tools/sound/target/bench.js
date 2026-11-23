@@ -56,7 +56,8 @@ const have = new Set(); if (fs.existsSync(nd)) fs.readFileSync(nd, 'utf8').split
   meta.pIdle = cur.pIdle; meta.curRuns = cur.runs; fs.writeFileSync(metaF, JSON.stringify(meta));
   console.log(ENG + ': ' + meta.list.length + ' designs of ' + meta.nCand + ' (' + meta.nFam + ' families); idle ' + meta.X.idle + ', cruise ' + meta.X.cruise + ', top ' + meta.X.top + ' RPM; idle manifold ' + (cur.pIdle / 1000).toFixed(1) + ' kPa');
   for (const m of modes) {
-    const todo = meta.list.filter(d => (MODE[m].anch || ['idle', 'cruise', 'top']).some(a => !have.has(d.k + '|' + m + '|' + a)));
+    const pri = d => /^base/.test(d.why) ? 0 : /^oat/.test(d.why) ? 1 : d.why === 'rep' ? 2 : 3;   // (the one-at-a-time designs first: the physics checks read them)
+    const todo = meta.list.filter(d => (MODE[m].anch || ['idle', 'cruise', 'top']).some(a => !have.has(d.k + '|' + m + '|' + a))).sort((a, b) => pri(a) - pri(b));
     console.log('mode ' + m + ': ' + todo.length + ' designs to run');
     for (let i = 0; i < todo.length; i += 2) {
       const batch = todo.slice(i, i + 2), tb = Date.now();

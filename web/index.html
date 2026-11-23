@@ -15752,7 +15752,7 @@ function tgtStop(){ TGT.tok++; (TGT.workers||[]).forEach(w=>{ try{ w.terminate()
       searched around next, until the best two have been searched around (a local optimum) or the budget is spent;
    3. the best N on the full runs at idle, cruise and the top; they are ranked by those.
    Every run is cached: a new target or priority re-ranks the short and full runs at once; a second search reuses them. */
-const TGT_DEPTH={quick:['Quick',36],normal:['Normal',90],thorough:['Thorough',220]};   // short-run designs at most
+const TGT_DEPTH={quick:['Quick',20],normal:['Normal',40],thorough:['Thorough',120]};   // short-run designs at most
 const TGT_KEXP=5, TGT_GAP=0.5, TGT_EST_MAX=2000;   // (the short runs are on the Sound tab's grid: on a 30 mm grid some designs' runs broke and the rest agreed less, "Round two")
 let TGT_TIME_NOTE='How long it takes: the design you have now on full runs, then each searched design on short runs at the speeds the target scores, then the best on full runs at idle, cruise and the top, two runs at a time. The time left is shown as it goes; the best so far is shown while it runs, and Cancel keeps what was found. Runs are kept: a second search, a changed target or new priorities reuse them.';
 let TGT_SHORT_NOTE='Short runs: at the top and the cruise speed the full run itself; at idle (whose cycles are the longest) the page’s wave model on the same grid for 5 cycles from a cold start, up to 4 more to settle, 2 cycles recorded in place of 6, and only for designs that can still reach the best few. The full runs decide the ranking below.';   // the short runs' grid (a 30 mm grid broke some designs' runs and agreed less: "Round two", R2.3)
