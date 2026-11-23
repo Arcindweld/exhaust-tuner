@@ -11377,6 +11377,7 @@ function calcQuick(p){
   }
 
   if(!hpGiven) notes.push({k:'info',t:'Horsepower is estimated at about '+Math.round(hp)+' hp from the displacement and RPM. Enter the real figure in Expert mode for a better pipe size.'});
+  if(p.ind!=='na'&&header) notes.push({k:'warn',t:'The primary size here comes from a rule for engines without boost, worked from the peak torque RPM; a turbo or supercharger’s early torque peak makes it come out too small. It is not copied to the Headers and 4-Stroke tabs: size the primaries there (the Intake tab’s turbo plan sizes the turbo manifold).'});
   if(p.ind==='turbo'&&car) notes.push({k:'info',t:'The pipe sizing rule ignores turbos. Every psi after the turbine works against it, so the next size up is the safer pick.'});
   if(p.use==='street'&&p.loud>=5) notes.push({k:'warn',t:'Race-level loudness will not pass street noise limits.'});
   if(ranked.length&&main.od>0&&!partsFit) notes.push({k:'info',t:'The '+(bike?'silencers':'mufflers')+' listed below are '+partsSize+' in ('+Math.round(partsSize*MM)+' mm) at the inlet, so the '+(+pipeIn.toFixed(3))+' in ('+main.od.toFixed(1)+' mm) pipe needs a sleeve or reducer, or a '+(bike?'silencer':'muffler')+' made for that size.'});
@@ -23682,11 +23683,14 @@ function quickTargets(Q,force){
   if(cyc==='4'){
     setBase('f-rpm',r.tune); setBase('f-evo',r.evo); setBase('f-disp',p.cc); setBase('f-cyl',n); setBase('f-wall',WALL_STD);
     if(r.tqGiven) setBase('f-trq',r.tq); else setBase('f-trq',0.7*p.rpm);
-    if(h){ setBase('f-dp',h.dp); opt('f-n',h.separate?1:h.groups[0].cyls.length); put('f-gaps',h.separate?'':collGaps(p.eng,h.groups[0].cyls)); }
+    // (usability round 1) a boosted build's primary bore is left as the tab has it: Quick sizes it from the torque-peak RPM
+    // rule for engines without boost, which on a turbo's low torque peak gives a tube far too small (22 mm on a 400 hp
+    // 2.5 L five), and the wave simulation then fails; Quick says so in its notes
+    if(h){ if(p.ind==='na') setBase('f-dp',h.dp); opt('f-n',h.separate?1:h.groups[0].cyls.length); put('f-gaps',h.separate?'':collGaps(p.eng,h.groups[0].cyls)); }
     done.push('4-Stroke');
     opt('h-eng',p.eng); setBase('h-rpm',r.tune); setBase('h-evo',r.evo); setBase('h-disp',p.cc); setBase('h-wall',WALL_STD);
     setBase('h-trq',r.tqGiven?r.tq:0.7*p.rpm);
-    if(h){ setBase('h-dp',h.dp); if(!h.separate){ put('h-grp',h.mode); put('h-merge',h.merge); if(h.triy) setBase('h-first',h.segs[0].len); } }
+    if(h){ if(p.ind==='na') setBase('h-dp',h.dp); if(!h.separate){ put('h-grp',h.mode); put('h-merge',h.merge); if(h.triy) setBase('h-first',h.segs[0].len); } }
     done.push('Headers');
   } else if(cyc==='2'){ setBase('t-rpm',p.rpm); done.push('2-Stroke'); }
   else if(cyc==='r'){ opt('h-eng',p.eng); done.push('Headers'); }
