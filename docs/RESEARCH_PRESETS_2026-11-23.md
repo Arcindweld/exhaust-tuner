@@ -752,9 +752,9 @@ Nothing in `web/index.html` was edited.
 
 **Counts.** 46 new verified engine records. 35 cover presets the page already has (63 preset lines); 11 are data for
 proposed new presets (Acura TL J32/J35 in two years, 1JZ-GTE, G16E-GTS, EJ255, VW VR6 FSI 3.2/3.6, Audi 4.2 FSI,
-VW 1600, 997.1 Carrera S, Sportster 1200 Evolution, Africa Twin CRF1100L). Of the 46, 8 rest only on a magazine,
-enthusiast or vendor source (13B-REW, SR20DET, KA24E idle, 997.1 Carrera S, 690 Duke, 790 Duke, Sportster, VW 1600)
-and carry medium confidence.
+VW 1600, 997.1 Carrera S, Sportster 1200 Evolution, Africa Twin CRF1100L). Of the 46, 10 rest only on a magazine,
+enthusiast or vendor source (13B-REW, SR20DET, SR20DE and KA24DE firing order, KA24E idle, 997.1 Carrera S, 690 Duke,
+790 Duke, Sportster, VW 1600); most of their values carry medium confidence.
 - **Proposed corrections to existing presets: 28 preset lines.** 1 redline change, 2 missing redlines, 2 missing
   bore/stroke, 3 idle speeds, and compression ratios on 25 lines where the preset has none (some lines carry more
   than one). Plus 1 line to check (2023+ S 1000 RR compression).
