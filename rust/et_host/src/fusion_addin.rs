@@ -5,8 +5,11 @@ use crate::{obj, palette, HResult, HostError};
 use serde_json::Value;
 use std::path::Path;
 
-/// The add-in's own files; anything else in the target folder (the user's notes, layouts) is left alone.
-pub const FILES: &[&str] = &["ExhaustTuner.py", "ExhaustTuner.manifest", "cadtools.py", "router.py", "templates.py", "jig.py", "hangers.py", "merge.py", "native.py", "hostrun.py", "printsplit.py", "roundcheck.py", "tubecfd.py", "foamrun.py", "README.txt"];
+/// The add-in's own files; anything else in the target folder (the user's notes, layouts) is left alone. Every .py
+/// in fusion-addin/ (not tests/) is one: cadtools imports them unguarded, so a missing one stops the add-in loading. The
+/// test `files_list_matches_the_addin_folder` fails when a .py is added to the folder and not here (workshop round
+/// 2026-11-24: chargeroute, mounts, turbomani, jobs, releasecheck, persist and bendfiles were missing).
+pub const FILES: &[&str] = &["ExhaustTuner.py", "ExhaustTuner.manifest", "README.txt", "bendfiles.py", "cadtools.py", "chargeroute.py", "foamrun.py", "hangers.py", "hostrun.py", "jig.py", "jobs.py", "merge.py", "mounts.py", "native.py", "persist.py", "printsplit.py", "releasecheck.py", "roundcheck.py", "router.py", "templates.py", "tubecfd.py", "turbomani.py"];
 
 /// The Rust core the router loads when it is there (native.py falls back to Python without it). Copied when the
 /// bundle has it; a copy left in the add-in folder by an older install is removed when the bundle does not, so a
@@ -136,6 +139,20 @@ pub fn install(paths: &AppPaths) -> HResult<Value> {
 mod tests {
     use super::*;
     use std::fs;
+
+    #[test]
+    fn files_list_matches_the_addin_folder() {
+        // every .py at the top of fusion-addin/ is installed, and every listed file is there
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fusion-addin");
+        let mut py: Vec<String> = fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|n| n.ends_with(".py")).collect();
+        py.sort();
+        let missing: Vec<&String> = py.iter().filter(|n| !FILES.contains(&n.as_str())).collect();
+        assert!(missing.is_empty(), "add-in files not in the installer list FILES: {:?}", missing);
+        for f in FILES {
+            assert!(dir.join(f).is_file(), "{} is in FILES but not in fusion-addin/", f);
+        }
+    }
 
     #[test]
     fn installs_files_and_palette_and_reports_versions() {

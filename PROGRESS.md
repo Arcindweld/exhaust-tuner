@@ -1,0 +1,10 @@
+# Workshop round 2026-11-24 (branch agent95/shop1)
+
+| # | Item | State |
+|---|---|---|
+| 1 | Add-in wiring: job path (fxJob), Stop, Export print files + release report, bend-table header and bend files, savedState, jig.material; installer file list + tests | done (addinwire_ui, test_install_list, cargo test) |
+| 2 | Presets pass 3 + pass 4, Ford 6.2 revert | todo |
+| 3 | Durability checks | todo |
+| 4 | Job outputs: traveller, order list prices, estimate, consumables | todo |
+| 5 | Motorcycle gaps | todo |
+| 6 | Source-audit fixes outside Sound | todo |

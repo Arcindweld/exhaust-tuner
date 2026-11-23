@@ -17056,8 +17056,49 @@ const FHOST=(()=>{ const pend={}; let n=0;
       for(;;){ const c=await fusionCall('hostChunk',{id:d.id,i}); if(!c||!c.ok){ p.rej(new Error((c&&c.msg)||'Could not read the result.')); return; } t+=c.text; i++; if(c.last) break; }
       try{ p.res(JSON.parse(t)); }catch(e){ p.rej(e); } } }; })();
 function fusionHostSetup(){ if(!FUSION||window.exhaustTunerHost) return;
-  fusionCall('hostInfo',{}).then(i=>{ if(i&&i.ok&&i.engines){ HOST_INFO=i; HOST=FHOST; if(typeof renderActive==='function') renderActive(); } }); }
+  fusionCall('hostInfo',{}).then(i=>{ if(i&&i.ok&&i.engines){ HOST_INFO=i; HOST=FHOST; if(typeof renderActive==='function') renderActive(); } fxSavedState(); }); }
+/* what the design remembers (add-in 4.25.0 savedState, persist.py): keep-outs and hot marks read back after a restart, the
+   last route request, and what is out of date (a tube changed since it was built, a keep-out changed since a tube was
+   routed past it or since a clearance check). Asked when the panel opens, and again from its button. */
+const FX_SAVED={st:null,at:0};
+function fxSavedState(){ if(!FUSION) return Promise.resolve(null);
+  return fusionCall('savedState',{}).then(r=>{ FX_SAVED.st=r&&r.ok?r:null;   // an older add-in answers with an error: nothing shown FX_SAVED.at=Date.now();
+    document.querySelectorAll('.fx-saved').forEach(el=>{ el.outerHTML=fxSavedHtml(); }); return r; }); }
+function fxSavedHtml(){ const S=FX_SAVED.st; if(!S) return '<div class="fx-saved" hidden></div>';
+  const K=S.keepouts||[], st=S.stale||[], hot=K.filter(k=>k.hot).length;
+  return '<div class="fx-saved note '+(st.length?'warn':'')+'"><b>Kept in this design:</b> '+(K.length?K.length+' keep-out'+(K.length===1?'':'s')+(hot?' ('+hot+' marked hot)':'')+': '+esc(K.map(k=>k.name).slice(0,8).join(', '))+(K.length>8?'…':''):'no keep-outs')+'.'+
+    (S.route_inputs?' The last route request is kept too.':'')+
+    (st.length?'<br><b>Out of date ('+st.length+'):</b><ul class="list u-m0">'+st.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>Route or check clearance again for those.':' Nothing is out of date.')+
+    ' <button type="button" class="btn" data-fxsaved="1">Check again</button></div>'; }
+document.addEventListener('click',e=>{ if(e.target.closest('button[data-fxsaved]')) fxSavedState(); });
+window.__fxsaved={get:()=>FX_SAVED,html:fxSavedHtml,ask:fxSavedState};
 const inFusionHost=()=>!!(HOST_INFO&&HOST_INFO.where==='fusion');
+/* ===== Add-in jobs (add-in 4.25.0, docs/ADDIN_RELIABILITY_2026-11-23.md; wired in docs/WORKSHOP_ROUND_2026-11-24.md) =====
+   The long panel actions (route, chargeRoute, chargeRouteBuild, clearance, jig, printSplit, exportPrint) run as jobs when
+   the add-in lists them in hostInfo.jobs: the thinking in a background thread, the building one tube (or one jig part,
+   one cut) per Fusion event, so Fusion keeps answering while it works. The page calls them like an OpenWAM run
+   (HOST.call through hostRun): the add-in's progress lines move the progress bar, and Stop stops this run only (the
+   add-in removes what it had half built). An add-in without the jobs list (before 4.25) gets the old direct call, which
+   gives the same answer in one go. */
+const FX_JOB_ACTIONS=['route','chargeRoute','chargeRouteBuild','clearance','jig','printSplit','exportPrint'];
+const fxJobOk=a=>inFusionHost()&&!!HOST&&!!HOST_INFO&&Array.isArray(HOST_INFO.jobs)&&HOST_INFO.jobs.includes(a);
+const FXJOB={on:null,n:0};
+function fxJob(action,data,at){
+  if(!fxJobOk(action)) return fusionCall(action,data);
+  FXJOB.on=action; FXJOB.n++;
+  const p=hostRun('fxjob',action,data||{},null,PROG_WAIT[action]||(action==='clearance'?'measuring the clearance':'working in Fusion'));
+  if(at) progSet('fxjob',0,0,null,{at});
+  const end=()=>{ FXJOB.on=null; fxJobRefresh(); };
+  return p.then(r=>{ end(); if(r&&r.stopped){ progEnd('fxjob','stop'); return Object.assign({},r,{msg:'Stopped. The add-in removed what it had half built, so nothing partial is left in the design.'}); }
+      return r||{ok:false,msg:'Fusion did not answer.'}; },
+    e=>{ end(); const m=String(e&&e.message||e), st=/stop|cancel/i.test(m); if(st) progEnd('fxjob','stop');
+      return {ok:false,stopped:st,msg:st?'Stopped. The add-in removed what it had half built, so nothing partial is left in the design.':m}; });
+}
+// the Stop button beside a job's status line (only while that job runs)
+const fxStopBtn=a=>fxJobOk(a)?' <button type="button" class="btn" data-fxstop="1">Stop</button>':'';
+function fxJobRefresh(){ document.querySelectorAll('button[data-fxstop]').forEach(b=>{ if(!FXJOB.on) b.hidden=true; }); }
+document.addEventListener('click',e=>{ if(e.target.closest('button[data-fxstop]')&&HOST&&FXJOB.on) hostStop('fxjob'); });
+window.__fxjob={ok:fxJobOk,call:(...a)=>fxJob(...a),state:FXJOB};
 // where OpenWAM is not on hand: in the Fusion panel a button to point to OpenWAM.exe, elsewhere where it runs
 const wamNeed=lead=>FUSION&&!window.exhaustTunerHost?'<span class="cap">'+lead+' on this PC: OpenWAM was not found here.</span> <button type="button" class="btn" data-findwam="1">Find OpenWAM.exe</button>':
   '<span class="cap">'+lead+' on your PC, so it needs the Exhaust Tuner program or the Fusion panel.</span>';
@@ -17288,17 +17329,19 @@ function jigBlock(tab){
   }
   // (corrections 2026-11-23, item 6) the gap by the jig's plastic: 15 mm a side for ASA or PC, 12 mm for CF nylons
   // (validation/parts-data/jig_heat_distance_pass2_derived.csv), calculated from a thin-plate heat-flow estimate
-  h+='<label class="f"><span class="lab">Jig plastic</span>'+sel('jmat',[['asa','ASA or PC: 15 mm (0.59 in) each side of a joint'],['cf','PAHT-CF, PA6-CF or PPS-CF: 12 mm (0.47 in) each side']])+'</label>'+
+  h+='<label class="f"><span class="lab">Jig plastic</span>'+sel('jmat',[['asa','ASA: 15 mm (0.59 in) each side of a joint'],['pc','PC: 15 mm (0.59 in) each side'],['cf','PAHT-CF: 12 mm (0.47 in) each side'],['pa6cf','PA6-CF: 12 mm (0.47 in) each side'],['ppscf','PPS-CF: 12 mm (0.47 in) each side']])+'</label>'+
     '<p class="cap span2 u-m0" id="jig-gapnote">Weld gap '+(U==='imp'?(J.gap/25.4).toFixed(2)+' in ('+J.gap+' mm)':J.gap+' mm ('+(J.gap/25.4).toFixed(2)+' in)')+' in all'+(J.gapOwn?' (your figure)':'')+': calculated, confirm with temperature crayons. A 5 mm tack on 16 ga stainless puts ASA’s 98 °C limit 11 to 16 mm (0.44 to 0.62 in) from the joint, PC’s 107 °C 10 to 15 mm, PAHT-CF’s 170 °C 8 to 11 mm; a full girth weld needs 50 to 100 mm (2 to 4 in). <b>Tack only in a printed jig</b>, then take the part out to finish the welds (The Fabricator / Markforged, 2018).</p>';
   h+=len('gap','Weld gap at each joint')+len('clear','Clearance round the tube, per side',0.05)+len('spacing','Cradle spacing on long straights')+len('bed','Printer bed (largest side)')+'</div>'+
     '<p class="cap">On a fixture table the grid is laid from one of its holes placed at the X, Y given, in the model’s units; set it to a hole under your part (measure in Fusion). Bolt holes go only where a foot, rib or tab has room round them and a bolt head clears the blocks; parts with fewer than two (three for a base frame) get tabs out to the nearest holes. Weld gaps keep saddles and cradles off the joints between pieces so the torch reaches the tack. Parts bigger than the bed are listed.</p></details>';
   return h;
 }
+// the plastic as the add-in names it (jig.py JIG_MATERIALS): it widens a narrower gap to the plastic's own and says so
+const JIG_MATNAME={asa:'ASA',pc:'PC',cf:'PAHT-CF',pa6cf:'PA6-CF',ppscf:'PPS-CF'}, JIG_CF=new Set(['cf','pa6cf','ppscf']);
 function jigPayload(){
   const J=JIG_UI, T=JIG_TABLES[J.table]||{}, pitch=J.table==='custom'?J.pitch:T.pitch, hole=J.table==='custom'?J.hole:T.hole;
   return {style:J.style,layout:J.layout,mount:J.mount,grid_pitch_mm:pitch,grid_hole_mm:hole,grid_x_mm:J.gx,grid_y_mm:J.gy,grid_angle_deg:J.gang,free_holes:J.free_holes,
     flange_ends:J.flange,flange_size_mm:J.fsize>0?J.fsize:null,flange_thick_mm:J.fthick,flange_n:J.fn,flange_pcd_mm:J.fpcd,flange_hole_mm:J.fhole,flange_angle_deg:J.fang,
-    weld_gap_mm:J.gap,clearance_mm:J.clear,spacing_mm:J.spacing,bed_mm:J.bed,gussets:J.gussets,table_feet:J.tfeet,
+    weld_gap_mm:J.gap,material:JIG_MATNAME[J.jmat]||'ASA',clearance_mm:J.clear,spacing_mm:J.spacing,bed_mm:J.bed,gussets:J.gussets,table_feet:J.tfeet,
     flange_shape:J.fshape,flange_w_mm:J.fw||null,flange_h_mm:J.fh||null,flange_holes:jigHoles(J.fholes),
     flange_seat:J.seat!=='none'?{kind:J.seat,d_mm:J.seatd,depth_mm:J.seatdep}:null,flange_spigot:J.spigd>0?{d_mm:J.spigd,len_mm:J.spigl||15}:null};
 }
@@ -17308,7 +17351,7 @@ function jigApplyPreset(i){ const f=FLANGE_PRESETS[+i]; if(!f) return; const J=J
   Object.assign(J,{fshape:f.shape||'square',fsize:f.size||0,fw:f.w||0,fh:f.h||0,fthick:f.thick||10,fholes:(f.holes||[]).map(h=>h.join(',')).join('; '),
     fn:f.n||0,fpcd:f.pcd||0,fhole:f.hole||0,fang:f.ang||0,seat:f.seat||'none',seatd:f.seatd||0,seatdep:f.seatdep||0,spigd:0,spigl:0}); }
 function jigRerender(){ document.querySelectorAll('.jigopts').forEach(el=>{ const tab=el.id.replace('jigopts-',''); el.outerHTML=jigBlock(tab); }); }
-document.addEventListener('change',e=>{ const el=e.target.closest('select.jigsel'); if(!el) return; const k=el.dataset.k; JIG_UI[k]=k==='free_holes'?el.value==='true':el.value; if(k==='jmat'&&!JIG_UI.gapOwn) JIG_UI.gap=el.value==='cf'?24:30; if(k==='fpreset') jigApplyPreset(el.value); JIG_UI.open=true; jigRerender(); });
+document.addEventListener('change',e=>{ const el=e.target.closest('select.jigsel'); if(!el) return; const k=el.dataset.k; JIG_UI[k]=k==='free_holes'?el.value==='true':el.value; if(k==='jmat'&&!JIG_UI.gapOwn) JIG_UI.gap=JIG_CF.has(el.value)?24:30; if(k==='fpreset') jigApplyPreset(el.value); JIG_UI.open=true; jigRerender(); });
 document.addEventListener('input',e=>{ const el=e.target.closest('input.jigt'); if(!el) return; JIG_UI[el.dataset.k]=el.value; });
 document.addEventListener('change',e=>{ if(e.target.closest('input.jigx[data-k="spigd"]')) jigRerender(); });
 document.addEventListener('input',e=>{ const el=e.target.closest('input.jigx'); if(!el) return; readInput(el); const v=el._b; if(Number.isFinite(v)){ JIG_UI[el.dataset.k]=v; if(el.dataset.k==='gap') JIG_UI.gapOwn=true; } });
@@ -17316,7 +17359,7 @@ document.addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classLis
 window.__jig={JIG_UI,jigPayload};
 function fusionTools(tab,buttons){
   return '<div class="fx"><h3>Fusion</h3><p class="cap u-mt0">Select geometry in the model first, then pick an action. Results stay here until the next action.</p>'+
-    (FX_TIPS[tab]?'<p class="cap">'+FX_TIPS[tab]+'</p>':'')+
+    (FX_TIPS[tab]?'<p class="cap">'+FX_TIPS[tab]+'</p>':'')+fxSavedHtml()+
     '<div class="actions u-mt10">'+buttons.map(b=>fxBtn(b[0],b[1],tab)).join('')+'</div>'+
     (buttons.some(b=>b[0]==='clearance')?'<div class="grid2" style="margin-top:12px;max-width:360px"><label class="f"><span class="lab">Minimum clearance</span><span class="inp"><input class="fxgap" type="number" step="any" inputmode="decimal" data-kind="len" data-base="12.7"><em data-u="len">in</em></span></label></div>':'')+
     (ROUTE_TABS[tab]?routeBlock():'')+
@@ -17343,10 +17386,12 @@ FX_BUTTONS.headers.splice(4,0,['routeHeader','Auto-route primaries through the s
 ['headers','intake','muf','parts'].forEach(t=>FX_BUTTONS[t].push(['jig','Build fabrication jig for the routed tubes']));
 // a tube too big for the printer, cut into pieces that print standing up and bond with flush lap joints (printsplit.py)
 ['intake','headers','muf','parts','boom'].forEach(t=>FX_BUTTONS[t].push(['printSplit','Split the selected tube for printing']));
+// (workshop round 2026-11-24) one finished tube to a print file, through the add-in's release check (exportPrint)
+['intake','headers','muf','parts','boom'].forEach(t=>FX_BUTTONS[t].push(['exportPrint','Export print files (release check)']));
 const PS_PRINTERS={x1c:['Bambu Lab X1 Carbon / X1E / P1S / P1P / P2S',256,256,256],a1:['Bambu Lab A1',256,256,256],a1m:['Bambu Lab A1 mini',180,180,180],
   h2d:['Bambu Lab H2D (one nozzle)',325,320,325],mk4:['Prusa MK4S / Core One',250,210,220],xl:['Prusa XL',360,360,360],
   k1max:['Creality K1 Max',300,300,300],ender3v3:['Creality Ender-3 V3',220,220,250],voron350:['Voron 2.4 350',350,350,350],custom:['Custom size',256,256,256]};
-const PS_UI={open:false,printer:'x1c',bx:256,by:256,bz:256,lap:20,clr:0.15,mat:'sy_ppacfcore'};
+const PS_UI={open:false,printer:'x1c',bx:256,by:256,bz:256,lap:20,clr:0.15,mat:'sy_ppacfcore',fmt:'stl'};
 function psBlock(){
   const P=PS_UI, fdm=PRINT_MATS.filter(m=>m.proc==='fdm'), mat=fdm.find(m=>m.id===P.mat)||fdm[0];
   const len=(k,lab,step)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="psx" data-k="'+k+'" type="number" step="'+(step||'any')+'" inputmode="decimal" data-kind="len" value="'+(U==='imp'?+(P[k]/25.4).toFixed(3):+(+P[k]).toFixed(2))+'"><em data-u="len">'+(U==='imp'?'in':'mm')+'</em></span></label>';
@@ -17356,7 +17401,8 @@ function psBlock(){
     (P.printer==='custom'?len('bx','Bed X')+len('by','Bed Y')+len('bz','Build height'):'')+
     len('lap','Lap length (bonded overlap)')+len('clr','Epoxy gap per side')+
     '<label class="f span2"><span class="lab">Material (for the weight and filament)</span><span class="inp"><select class="pssel" data-k="mat">'+fdm.map(m=>'<option value="'+m.id+'"'+(m.id===mat.id?' selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></span></label>'+
-    '</div></details>';
+    '<label class="f span2"><span class="lab">Export print files as</span><span class="inp"><select class="pssel" data-k="fmt">'+[['stl','STL (millimetres)'],['3mf','3MF (millimetres)'],['both','STL and 3MF']].map(([k,t])=>'<option value="'+k+'"'+(k===(P.fmt||'stl')?' selected':'')+'>'+t+'</option>').join('')+'</select></span></label>'+
+    '</div><p class="cap">Export print files: select a finished tube (its outside face; Ctrl+click the seams to check if you know them), then press Export print files. The add-in writes the file only if the release check passes: the piece is one closed solid, every seam is walked in 0.1 mm (0.004 in) slices 3 mm (0.12 in) each side looking for a gap, groove or step, the joints fit, the mesh is watertight and the tube has enough facets to print round. If any check fails, no file is written and an older file of the same name is deleted, so it cannot be printed by mistake. The report says which check and where, in mm and inches (add-in 4.25.0 and later).</p></details>';
 }
 function psPayload(){
   const P=PS_UI, pr=PS_PRINTERS[P.printer], fdm=PRINT_MATS.filter(m=>m.proc==='fdm'), mat=fdm.find(m=>m.id===P.mat)||fdm[0];
@@ -17871,7 +17917,8 @@ async function crRecommend(){
   const q=crRequest(); if(q.err){ crSay(q.err,true); return; }
   CR_UI.plan=null; CR_UI.pick={}; CR_UI.build=null; CR_UI.sent=q; { const s=$('cr-stock'); if(s) s.innerHTML=crStockLine(); }
   crSay('Routing '+q.legs.length+' leg'+(q.legs.length===1?'':'s')+' in Fusion on each stocked bend radius… this can take a few minutes.');
-  const res=await fusionCall('chargeRoute',q);
+  { const o=$('cr-out'); if(o&&fxJobOk('chargeRoute')) o.insertAdjacentHTML('beforeend','<div class="actions">'+fxStopBtn('chargeRoute')+'</div>'); }
+  const res=await fxJob('chargeRoute',q,$('cr-out'));
   if(!res||!res.ok){ crSay((res&&res.msg)||'Fusion did not answer.',true); return; }
   CR_UI.plan=res.plan; crSay(res.msg,false,res.route_ok===false);
 }
@@ -17879,7 +17926,8 @@ async function crBuild(){
   const P=CR_UI.plan; if(!P) return;
   const choice=P.legs.map((L,li)=>{ if(!L.ok) return null; const ok=L.candidates.filter(c=>c.ok); return CR_UI.pick[li]??ok[0].id; });
   CR_UI.build={ok:true,msg:'Building in Fusion…'}; crRender();
-  const res=await fusionCall('chargeRouteBuild',{choice,title:'Charge pipes'});
+  { const o=$('cr-out'); if(o&&fxJobOk('chargeRouteBuild')) o.insertAdjacentHTML('beforeend','<div class="actions">'+fxStopBtn('chargeRouteBuild')+'</div>'); }
+  const res=await fxJob('chargeRouteBuild',{choice,title:'Charge pipes'},$('cr-out'));
   CR_UI.build=res||{ok:false,msg:'Fusion did not answer.'}; crRender();
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('button[data-cr]'); if(!b) return; const a=b.dataset.cr;
@@ -17903,7 +17951,7 @@ window.__cr={CR_UI,crRequest,crFlows,crStock,crLoss,crUseInIntake,crRender,crBlo
 const cmToMm=v=>v*10;
 function fxRender(tab,res){
   const out=$('fx-out-'+tab); if(!out) return;
-  if(!res||!res.ok){ out.innerHTML='<div class="note bad">'+esc((res&&res.msg)||'Fusion did not answer.')+'</div>'; return; }
+  if(!res||!res.ok){ out.innerHTML='<div class="note bad">'+esc((res&&res.msg)||'Fusion did not answer.')+'</div>'+(res&&res.release?fxReleaseHtml(res.release):''); return; }
   let h=res.msg?'<div class="note '+(res.route_ok===false?'warn':'ok')+'">'+esc(res.msg)+'</div>':'';
   if(res.jig&&res.jig.parts&&res.jig.parts.length){
     const both=mm=>(mm/25.4).toFixed(2)+' in ('+Math.round(mm)+' mm)', bed=JIG_UI.bed;
@@ -17957,7 +18005,8 @@ function fxRender(tab,res){
       if(it.lra&&it.lra.length){
         lra='<div class="tblwrap u-mt8"><table><thead><tr><th>#</th><th>Straight</th><th>Rotate</th><th>Bend</th><th>CLR</th></tr></thead><tbody>'+
           it.lra.map((q,j)=>'<tr><td>'+(j+1)+'</td><td>'+inMm(cmToMm(q.L))+'</td><td>'+(q.R==null?'':(+q.R.toFixed(1))+'°')+'</td><td>'+(q.A==null?'':q.A.toFixed(1)+'°')+'</td><td>'+(q.CLR==null?'':cdim(cmToMm(q.CLR)))+'</td></tr>').join('')+'</tbody></table></div>'+
-          '<p class="cap">Bend schedule in feed order: run the straight, rotate the tube, then bend. Rotation is measured from the previous bend plane, right-hand rule about the feed direction (first row to last); straights are tangent to tangent, inches to the nearest '+inRoundTxt(' and ')+'.</p>';
+          (it.lra_header&&it.lra_header.length?'<div class="cap lrahead"><b>How to read this table</b> (from the add-in, as it heads every bend file):<ul class="list u-m0">'+it.lra_header.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>':
+          '<p class="cap">Bend schedule in feed order: run the straight, rotate the tube, then bend. Rotation is measured from the previous bend plane, right-hand rule about the feed direction (first row to last); straights are tangent to tangent, inches to the nearest '+inRoundTxt(' and ')+'.</p>');
       }
       // the same schedule as pieces cut from stock mandrel bends; a measured path takes the tab's tube OD
       const odCm=it.od&&it.od.length?it.od[0]:tab==='headers'&&val('h-dp')>0?(val('h-dp')+2*(val('h-wall')>0?val('h-wall'):1.651))/10:tab==='four'&&val('f-dp')>0?(val('f-dp')+2*(val('f-wall')>0?val('f-wall'):1.651))/10:null;
@@ -17999,6 +18048,7 @@ function fxRender(tab,res){
         rowL('Spread, longest minus shortest',Math.max(...lens.map(q=>q.mm))-Math.min(...lens.map(q=>q.mm)),'l'));
     }
   }
+  if(res.release) h+=fxReleaseHtml(res.release);
   if(res.rows&&res.rows.length){
     const gap=FX.gap!=null?FX.gap:12.7;
     h+=sec('Clearance','<div class="tblwrap"><table><thead><tr><th>Part</th><th>Keep-out</th><th>Gap</th><th></th></tr></thead><tbody>'+
@@ -18006,12 +18056,34 @@ function fxRender(tab,res){
   }
   // cut files the build sent back (a merge's plate, its cone and sleeve as flat patterns): one save button each
   FX.files=FX.files||{}; FX.files[tab]=(res.files||[]).filter(f=>f&&f.name&&f.text);
-  if(FX.files[tab].length) h+=sec('Cut files','<p class="cap">DXF in millimetres, every line on the CUT layer, ready for a laser or waterjet service. One file per sheet thickness.</p>'+
-    '<div class="actions">'+FX.files[tab].map((f,i)=>'<button type="button" class="btn" data-fxfile="'+i+'" data-tab="'+tab+'">Save '+esc(f.name)+'</button>').join('')+'</div>'+
-    '<ul class="cap">'+FX.files[tab].map(f=>'<li>'+esc(f.what||f.name)+'</li>').join('')+'</ul><p class="cap" id="fx-files-msg-'+tab+'"></p>');
+  // (workshop round 2026-11-24) the add-in 4.25 bend files (LRA table, YBC and XYZ in mm and in) beside the merge's DXF cut files
+  const fxIsBend=f=>!/\.dxf$/i.test(f.name), fxList=pick=>FX.files[tab].map((f,i)=>[f,i]).filter(([f])=>pick(f));
+  const fxBtns=L=>'<div class="actions">'+L.map(([f,i])=>'<button type="button" class="btn" data-fxfile="'+i+'" data-tab="'+tab+'">Save '+esc(f.name)+'</button>').join('')+'</div>'+
+    '<ul class="cap">'+L.map(([f])=>'<li>'+esc(f.name)+': '+esc(f.what||f.name)+'</li>').join('')+'</ul>';
+  const fxD=fxList(f=>!fxIsBend(f)), fxB=fxList(fxIsBend);
+  if(fxD.length) h+=sec('Cut files','<p class="cap">DXF in millimetres, every line on the CUT layer, ready for a laser or waterjet service. One file per sheet thickness.</p>'+fxBtns(fxD));
+  if(fxB.length) h+=sec('Bend files','<p class="cap">For a bend shop or a CNC bender, one set per routed tube: the LRA table (length, rotation, angle, in mm with inches), a YBC file in millimetres and one in inches, and the XYZ intersection points in millimetres and in inches. Each file starts with its sign rule: +R is counter-clockwise seen from the bender front, looking back along the tube as it feeds toward you; on a left-hand machine change every R’s sign. Run one part on scrap first (add-in 4.25.0, bendfiles.py).</p>'+fxBtns(fxB));
+  if(FX.files[tab].length) h+='<p class="cap" id="fx-files-msg-'+tab+'"></p>';
   out.innerHTML=h;
 }
 window.__fxRender=fxRender;   // test hook: render an add-in answer
+/* the add-in's release check (releasecheck.py, add-in 4.25.0): its report, one line per check, each with what it asks in
+   plain words. The add-in writes the lines (in mm with inches); the page only labels them and says what a refusal means. */
+const FX_REL_WORDS=[[/^1 One closed shell/,'Is the piece one closed solid, with no hole and no hidden void?'],[/^2 Slivers/,'Are there tiny faces or edges near a joint (slicer trouble)?'],
+  [/^2 Seams/,'Where parts or faces were joined, is there a gap, groove, step or missing contour?'],[/^3 Joint/,'Do the lap tongues print as solid walls, and does no piece overlap another?'],
+  [/^Mesh/,'Is the triangle mesh watertight, every triangle the right way out?'],[/^Round/,'Are there enough facets round the tube for it to print round?'],[/^4 Seam pictures/,'Close-up pictures of each seam: look at them, a picture cannot pass or fail a file.']];
+function fxReleaseHtml(R){
+  const lines=String(R.report||'').split('\n').map(t=>t.trim()).filter(Boolean); if(!lines.length&&R.ok==null) return '';
+  const head=lines[0]&&/^RELEASE CHECK/.test(lines[0])?lines.shift():'';
+  const rows=lines.map(t=>{ const w=FX_REL_WORDS.find(x=>x[0].test(t)), bad=/FAILED|NOT CHECKED/.test(t), pic=/^4 Seam pictures/.test(t);
+    return '<tr><td>'+(w?esc(w[1]):'')+'</td><td class="'+(bad?'st-bad':pic?'st-warn':'st-ok')+'">'+(bad?'refused':pic?'look':'passed')+'</td><td>'+esc(t)+'</td></tr>'; }).join('');
+  const refused=R.ok===false||(R.refused&&R.refused.length);
+  return sec('Release check',(refused?'<div class="note bad"><b>Refused: no print file was written'+(R.refused&&R.refused.length?' for '+esc(R.refused.join(', ')):'')+'.</b> An older file of the same name was deleted, so it cannot be printed by mistake. Fix what the failed line says (a gap, a groove, an open shell…) in Fusion and export again. Do not print from an older copy.</div>':
+      '<div class="note ok"><b>Passed: the file was written.</b> '+(R.files&&R.files.length?esc(R.files.join(', ')):'')+'</div>')+
+    (head?'<p class="cap">'+esc(head)+'</p>':'')+
+    (rows?'<div class="tblwrap"><table class="relrep"><thead><tr><th>The check asks</th><th>Result</th><th>What the add-in found (mm and inches)</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'')+
+    '<p class="cap">Thresholds (add-in releasecheck.py, the research brief’s proposals, not measured on your printer): a radius step over 0.02 mm (0.0008 in) or an area step over 0.5 % is a step; faces under 1 mm² (0.0016 in²) or edges under 0.1 mm (0.004 in) within 5 mm (0.20 in) of a joint are slivers; 0.02 mm (0.0008 in) chord error sets the facet count. A deliberate step at a seam (a bead, a flange shoulder) is refused unless you pick the seam edges.</p>');
+}
 // save a text file the way this page can: through Fusion or the desktop host, the artifact's save capability, or a download
 async function saveTextFile(name,text,type,say){
   if(FUSION||HOST){ const res=await saveCall('saveText',{filename:name,text,title:'Save the cut file'}); say(res&&res.ok?res.msg:((res&&res.msg)||'Not saved.'),!(res&&res.ok)&&!(res&&res.msg==='Not saved.')); return; }
@@ -18026,7 +18098,7 @@ document.addEventListener('click',e=>{
   const tab=b.dataset.tab, f=((FX.files||{})[tab]||[])[+b.dataset.fxfile]; if(!f) return;
   const msg=$('fx-files-msg-'+tab), say=(t,bad)=>{ if(msg){ msg.textContent=t; msg.className='cap'+(bad?' st-bad':''); } };
   window.__fxFile={name:f.name,text:f.text};
-  saveTextFile(f.name,f.text,'application/dxf',say);
+  saveTextFile(f.name,f.text,/\.dxf$/i.test(f.name)?'application/dxf':'text/plain',say);
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-fx]'); if(!b) return;
@@ -18044,8 +18116,8 @@ document.addEventListener('click',e=>{
       pay.mode='bundle180'; pay.title='180-degree headers'; pay.order=e.order.slice();
       const segs=(base.segs||[]), col=segs.find(s=>/collector merge/i.test(s[0]));
       if(!(R.collector_len_mm>0)&&col){ pay.collector_len_mm=col[1]; pay.collector_out_mm=col[3]+2*(base.wall_mm||1.651); }
-      if(out) out.innerHTML='<div class="note">Laying out eight primaries from the template in Fusion: select the eight port markers in cylinder order (1 to 8), then the two collector markers. Every tube comes out the same length; the middle tubes cross under the bellhousing.</div>';
-      fusionCall('route',pay).then(res=>fxRender(tab,res));
+      if(out) out.innerHTML='<div class="note">Laying out eight primaries from the template in Fusion: select the eight port markers in cylinder order (1 to 8), then the two collector markers. Every tube comes out the same length; the middle tubes cross under the bellhousing.'+fxStopBtn('route')+'</div>';
+      fxJob('route',pay,out).then(res=>fxRender(tab,res));
       return;
     }
     if(act==='routeTriY'){   // two stages: primaries into Y merges at their markers, secondaries into the collector (add-in: route_triy)
@@ -18090,8 +18162,8 @@ document.addEventListener('click',e=>{
         else delete pay.target_mm;
       }
     }
-    if(out) out.innerHTML=(preNote?'<div class="note">'+esc(preNote)+'</div>':'')+'<div class="note">Reading the scan and routing in Fusion… a header can take a minute or two.</div>';
-    fusionCall('route',pay).then(res=>fxRender(tab,res));
+    if(out) out.innerHTML=(preNote?'<div class="note">'+esc(preNote)+'</div>':'')+'<div class="note">Reading the scan and routing in Fusion… a header can take a minute or two.'+(fxJobOk('route')?' Fusion stays usable while it routes.':'')+fxStopBtn('route')+'</div>';
+    fxJob('route',pay,out).then(res=>fxRender(tab,res));
     return;
   }
   if(act==='helmholtz'&&!(FX.helm&&FX.helm.vol_cm3>0)){ if(out) out.innerHTML='<div class="note bad">Fill in the Helmholtz resonator above first: the tab shows the problem.</div>'; return; }
@@ -18101,7 +18173,10 @@ document.addEventListener('click',e=>{
   const pay=Object.assign({},((act==='helmholtz'?FX.helm:act==='chamber'?FX.chamber:act==='revchamber'?FX.revchamber:FX[tab])||{}),{gap_cm:(FX.gap!=null?FX.gap:12.7)/10});
   if(act==='printSplit'){ Object.assign(pay,psPayload()); if(out) out.innerHTML='<div class="note">Planning the cuts and building the lap joints in Fusion… a long tube can take a minute.</div>'; }
   if(act==='jig'){ pay.title='Fabrication jig'; pay.jig=jigPayload(); if(out) out.innerHTML='<div class="note">Building the fabrication jig in Fusion under the tubes the last auto-route built, or the centrelines you selected…</div>'; }
-  fusionCall(act,pay).then(res=>fxRender(tab,res));
+  if(out&&fxJobOk(act)&&out.firstElementChild) out.firstElementChild.insertAdjacentHTML('beforeend',fxStopBtn(act));
+  if(act==='exportPrint'){ pay.format=PS_UI.fmt||'stl'; pay.name=PS_UI.ename||undefined; if(out) out.innerHTML='<div class="note">Meshing the selected tube and running the release check (one closed shell, every seam walked in 0.1 mm (0.004 in) steps, joint fit, mesh, roundness) before anything is written…'+fxStopBtn(act)+'</div>'; }
+  FX.lastAct=FX.lastAct||{}; FX.lastAct[tab]=act;
+  fxJob(act,pay,out).then(res=>fxRender(tab,res));
 });
 
 const COLL_EXT_TXT='Measured (BangShift, Westech dyno, a 372 cu in small-block with 1-3/4 in (44.5 mm) headers): taking off the 18 in (457 mm) × 3 in (76.2 mm) collector extensions left the peaks almost unchanged but lost nearly 30 hp and more than 50 lb-ft between 3,600 and 4,300 rpm; cut to 9 in (229 mm) they still gave a serious dip from 3,100 to 4,500 rpm; 16 in (406 mm) was within 1 hp and 1 lb-ft of 18 in at the peaks. The largest exhaust-geometry effect the research found, and it is in the mid-range.';
@@ -30647,7 +30722,8 @@ function mfdFxHtml(X,o){
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('button[data-mfdfx]'); if(!b||!MFD_LAST) return;
   MFD_UI.fx={ok:true,msg:'Routing in Fusion…'}; const pay=mfdFxPayload(MFD_LAST,MFD_LAST.o); window.__mfdPay=pay;
-  fusionCall('route',pay).then(res=>{ MFD_UI.fx=res||{ok:false,msg:'No answer from Fusion: check the Exhaust Tuner add-in is running (Utilities, Add-Ins) and try again.'}; renderActive(); }); });
+  { const a=b.closest('.actions'); if(a&&fxJobOk('route')) a.insertAdjacentHTML('beforeend',fxStopBtn('route')); }
+  fxJob('route',pay,b.closest('.actions')).then(res=>{ MFD_UI.fx=res||{ok:false,msg:'No answer from Fusion: check the Exhaust Tuner add-in is running (Utilities, Add-Ins) and try again.'}; renderActive(); }); });
 const L_mfd=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>';
 if(typeof window!=='undefined') window.__mfd={calc:mfdCalc,overlap:mfdOverlap,layout:mfdLayout,smin:mfdSmin,strain:mfdStrain,cands:mfdCands,inputs:mfdInputs,flange:mfdFlange,last:()=>MFD_LAST,ELS:MFD_ELS,MAT:MFD_MAT,UI:MFD_UI,stock:()=>bendStock(),eng:()=>engineFrom('i'),presets:()=>FLANGE_PRESETS,payload:()=>MFD_LAST?mfdFxPayload(MFD_LAST,MFD_LAST.o):null};
 /* ----- Turbo build, step by step (2026-11-12, the owner's "usable without learning a bunch of stuff") -----
@@ -31763,7 +31839,7 @@ const PROG_DEF={sim:{n:'Wave simulation',at:'#sim-status',stop:'button[data-sim=
   cfd:{n:'Intake CFD in OpenFOAM',at:'#cfd-msg'},autocfd:{n:'Intake test in OpenFOAM',at:'#cfd-auto,#cfd-msg'},
   exh:{n:'Exhaust part CFD in OpenFOAM',at:'#exh-msg'},fxcfd:{n:'Tube CFD in OpenFOAM',at:'#fxcfd-msg'},
   tgt:{n:'Sound target search',at:'#tgt-msg',keep:1},tgtrec:{n:'Reading the target',at:'#tgt-read'},
-  upd:{n:'Update download',at:'#hm-upd-msg'},fx:{n:'Waiting for Fusion'},host:{n:'Waiting for the program'}};
+  upd:{n:'Update download',at:'#hm-upd-msg'},fx:{n:'Waiting for Fusion'},fxjob:{n:'Fusion job'},host:{n:'Waiting for the program'}};
 const PROG=new Map(); let PROG_RAF=0, PROG_TICK=0;
 const progNow=()=>performance.now();
 function progSet(k,done,total,label,o){ o=o||{}; let s=PROG.get(k); const now=progNow();
@@ -31840,7 +31916,7 @@ let PROG_CLICK=null, PROG_CLICK_T=0;
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button'); if(b){ PROG_CLICK=b; PROG_CLICK_T=Date.now(); } },true);
 const PROG_WAIT={route:'building the route',chargeRoute:'routing the charge pipes',chargeRouteBuild:'building the charge pipes',setHotKeepouts:'marking the keep-outs',
   hang:'building the hanger',mountPlace:'placing the stand-in',mountBuild:'building the brackets',cfdTube:'reading the tube',exportCfdStl:'exporting the STL',
-  printSplit:'planning the cuts and building the lap joints',jig:'building the fabrication jig',helmholtz:'building the can and its neck',chamber:'building the chamber',
+  printSplit:'planning the cuts and building the lap joints',exportPrint:'meshing and running the release check',jig:'building the fabrication jig',helmholtz:'building the can and its neck',chamber:'building the chamber',
   revchamber:'building the reverse-flow chamber',build:'building the part',pipe:'building the pipe along the path',boom:'building the boom tube',installFusionAddIn:'installing the Fusion add-in',updateInstall:'starting the update'};
 function progWait(p,kind,action){ let l, b; try{ l=PROG_WAIT[action]; b=PROG_CLICK&&Date.now()-PROG_CLICK_T<1500&&PROG_CLICK.isConnected?PROG_CLICK:null; }catch(e){ return p; }   // (a call while the page starts)
   if(!l||!b) return p; const at=b.closest('.actions')||b; let over=false;
