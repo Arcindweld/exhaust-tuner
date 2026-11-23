@@ -3,5 +3,5 @@
 - [x] read rules, prior briefs, grepped tool
 - [x] searches/fetches (~33 searches)
 - [x] data files
-- [ ] brief
-- [ ] final commit
+- [x] brief
+- [x] final commit
