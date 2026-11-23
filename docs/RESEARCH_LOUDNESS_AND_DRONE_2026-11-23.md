@@ -46,7 +46,8 @@ Full table: `validation/loudness/legal_tests.csv` (21 rows, each with URL and da
   *verified.*
 - **Which SAE method.** Searches return J1169 with the title "Cancelled Jul 2007" (search-result title only; the SAE page
   rendered empty) and J1492 "engine speed sweep method" revisions 1992–2023. The statute names neither. *unverified
-  which one the Referee uses.*
+  which one the Referee uses.* (corrected 2026-11-23: BAR states referee exhaust-noise tests follow SAE J1492; see
+  Follow-up pass 2, § F3.1.)
 - **What the tool does today (checked).** Caption at line ≈ 15910: "95 dBA limit (California's stationary test, measured
   20 in (0.5 m) from the tip, SAE J1169)"; line ≈ 15933 reports the 0.5 m level at **full throttle on the top run** "by the
   same point-source reckoning (the 95 dBA test is at idle-to-¾-redline, so this is the top of the range)".
@@ -106,7 +107,7 @@ Target speed examples (derived, `stationary_target_rpm.csv`): rated 5,900 RPM �
 | Laguna Seca | event limits 90 or 92 dB (method not on the page) | | organiser's event pages (organiser's claim); track's own policy not retrieved |
 | SCCA Solo | 108 dB(C) at 50 ft (15.2 m) | | SCCA, 4 May 2026 (verified) |
 
-**Proposed change.** Replace the J1169 wording with "SAE J1492 (current California referee method not confirmed)"; add
+**Proposed change.** Replace the J1169 wording with "SAE J1492 (current California referee method not confirmed)" (corrected 2026-11-23: confirmed J1492 by BAR, § F3.1); add
 the stationary mode of Part 0 #1; add track presets from the table, each labelled with its geometry and "check the
 event". **Validate:** for a model engine with S = 5,900 the mode must run at 3,750 ± 3 %; the reported level is the
 maximum over hold plus snap-off.
@@ -435,16 +436,250 @@ and Apple developer pages; MLIT R59/R92 copies (allowlist); MDPI booming CNN pap
 
 ## Could not find or verify
 
-- Which SAE method the California Referee actually runs (J1492 assumed); the legislature's own text of VC 27150/27151.
-- ISO 5130 (paid); EPA 40 CFR 205 Appendix I test details; Laguna Seca's own sound policy (distance, weighting).
+(Updated in follow-up pass 2, 2026-11-23: closed items struck through, with where they were closed.)
+
+- ~~Which SAE method the California Referee actually runs (J1492 assumed)~~ — closed: J1492 per BAR (§ F3.1); ~~the
+  legislature's own text of VC 27150/27151~~ — partly closed: 27151 read on Justia; leginfo itself still not reachable.
+- ISO 5130 (paid); ~~EPA 40 CFR 205 Appendix I test details~~ (closed, § F3.2); Laguna Seca's own sound policy (distance,
+  weighting) — still open: only day-type limits and the monitor location found (§ F3.3).
 - Any published dB error of 1-D tailpipe noise prediction against a microphone.
 - A measured 45° against 90° directivity correction for a car tailpipe; hot-jet refraction effect at the 0.5 m point.
 - Open stationary-test datasets by vehicle with geometry and RPM (the UNECE correlation study and an in-use survey failed to
-  load); tailpipe SPL against RPM and load for named engines.
-- Cabin first-mode frequencies measured by body style (only one small hatch, one EV SUV and one demo model); a generic
-  body attenuation; which path (hanger or airborne) dominates in general; OEM numeric boom targets.
-- ISO 226 contour values; BS.1770 weighting below 100 Hz; smartphone speaker cut-off frequencies; earbud, studio
-  headphone and car-speaker low-frequency responses.
-- Phone microphone overload SPL; Android unprocessed-audio documentation; Apple measurement-mode documentation.
-- The search budget for this session ran out during §§ 5–6; a follow-up session could close the device-response and
-  platform-documentation gaps.
+  load; Australia's NTC procedure also failed); tailpipe SPL against RPM and load for named engines.
+- Cabin first-mode frequencies measured by body style — partly closed: a measured minivan with and without seats and a
+  simulated hatchback added (§ F4); sedans, coupes and pickups still unmeasured. A generic body attenuation; which path
+  (hanger or airborne) dominates in general — partly: one car, airborne dominant at ~80 Hz (§ F4); OEM numeric boom
+  targets — still open.
+- ISO 226 contour values; ~~BS.1770 weighting below 100 Hz~~ (closed, derived from coefficients, § F2); smartphone speaker
+  cut-off frequencies — partly: one micro-speaker resonance near 1 kHz, no per-phone table; ~~earbud~~ (one leak figure,
+  § F2), studio headphone — still open; ~~car-speaker low-frequency responses~~ (one five-car study, § F2).
+- Phone microphone overload SPL — bracketed, not per model (110–133 dB maker range; one phone + external mic 120–123 dB;
+  Android unprocessed digital clip 127 dB derived, § F1); ~~Android unprocessed-audio documentation~~ (closed, § F1);
+  Apple measurement-mode documentation — still only secondary (Acoustics Today) plus Apple's general guide.
+- New in pass 2: whether a phone browser's request to turn off processing reaches the OS path on iOS/Android; ELM327
+  / OBD app poll rates; per-model phone mic low-frequency curves beyond the four phones in § F1; a measured exhaust
+  crest factor (the 10 dB peak margin in the protocol is an assumption).
+
+---
+
+## Follow-up 2026-11-23 pass 2
+
+Closing the gaps of the first pass. Same rules: reading and writing only; every item tagged **verified** (read in an
+opened source), **maker's claim**, **secondary**, **derived** (arithmetic shown) or **unverified**. New data files:
+`validation/loudness/recording_chain.csv`, `recording_distance.csv`, `playback_weighting.csv`, `playback_devices.csv`;
+rows appended to `legal_tests.csv` and `measured_levels.csv`. The owner's protocol is now its own page:
+`docs/RECORDING_PROTOCOL_2026-11-23.md` (it replaces the § 6 list for use; § 6 stays as the first-pass record).
+
+### F0. Summary for the fabricator (what changed, ranked)
+
+| # | Change | Tag | Benefit | Effort |
+|---|---|---|---|---|
+| 1 | **Phone choice matters more than any setting.** An iPhone with a measurement-mode app read within about 1 dB to 100 dBA and was flat to 63 Hz; two 2023–24 Android flagships read 15–17 dB low at 100 dBA and 4–45 dB low at 63 Hz. Android's own "unprocessed" rule only holds the drone band (5–100 Hz) to ±20 dB. In the tool's recording card: ask which phone; for Android, show "levels and anything under 100 Hz unreliable without a meter check". | rule change + new check | H | S |
+| 2 | **Distance rule for loud cars** (table in the protocol): keep the meter level at the mic under 100 dB (iPhone), 85 dB (Android) or 110 dB (external mic); move back 6 dB per doubling; prove it with a second take at twice the distance. | new feature (protocol) | H | S |
+| 3 | **California: the referee runs SAE J1492** (BAR, 2019). The older state procedure, 13 CCR 1036, is the same 20 in / 45° geometry but at a steady ¾ of maximum RPM, and 3,000 RPM at muffler stations for pre-1972 cars without maximum-RPM data. Offer both in the stationary mode: "J1492 (referee)" and "13 CCR 1036 (¾ max RPM)". | rule change | M | S |
+| 4 | **Cabin modes are lower with seats in.** A measured minivan: 42.9 Hz first mode empty, 38.6 Hz with seats (−10 %), and seats spoil the box fit. Shift the default cabin flag band down by 10 % for a furnished car. | rule change | M | S |
+| 5 | **At about 80 Hz the tailpipe's airborne path dominated cabin boom** in the one published path analysis found (structure-borne paths much smaller). Keeps the tool's "tip-to-cabin speaker test" (§ 4.6) as the right owner measurement. | new data | M | — |
+| 6 | **Playback warning by device**: phone micro-speakers resonate near 1 kHz, so almost nothing of a 40–120 Hz drone comes out; a leaky earbud fit loses ~15 dB at 50 Hz; good car systems hold ±6 dB from 40 Hz up. Show "your device cannot play the drone" for phone/laptop; "check earbud seal" for earbuds. | new feature | M | S |
+| 7 | **Loudness matching: use ISO 532-1, not LUFS.** BS.1770's weighting is only 6 dB down at 40 Hz (A-weighting 34.5 dB), so it does count bass, but ITU says it is not meant for tonal sounds, and engine orders are tonal. | rule change (confirms first pass) | L | S |
+| 8 | **RPM from the sound itself** is good to about 2 % on steady holds (published tracker), weaker on fast revs; OBD at 10 Hz is the reference; a dash tach can be 5 % off. Cars without OBD can rely on the audio and a filmed tach. | new feature | M | M |
+
+### F1. Recording: what phones really do
+
+**Findings.**
+- **Android "unprocessed" capture** (Android Compatibility Definition, § 5.11; all MUST for devices that report
+  `PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED`): flat within ±10 dB at 100 Hz–7 kHz; 5–100 Hz within ±20 dB of that; 7–22
+  kHz within ±30 dB; a 94 dB SPL, 1 kHz tone gives −36 dBFS (RMS 520 in 16-bit); SNR ≥ 60 dB; THD < 1 % at 90 dB SPL; no
+  AGC, high-pass or echo cancelling beyond a level multiplier. Devices without it must return null for the property, and
+  the source then "behaves like DEFAULT" (developer reference; added API 24). *verified.*
+  - Derived: a sine clips the 16-bit path at 94 + 20·log10(23,170 / 520) = **127 dB SPL RMS**; a sound with crest factor
+    CF dB clips at about 130 − CF dB SPL. Nothing in the rule covers levels above 90 dB.
+- **iOS measurement mode**: added in iOS 6; turns off AGC and the extra input processing (Faber, *Acoustics Today* 2017,
+  an app developer; *secondary*). Apple's own reference page for the mode was not retrievable (allowlist); Apple's guide
+  says only that "a mode specifies the digital signal processing (DSP) used for input" and how sample-rate preferences
+  work (Apple, *Audio Session Programming Guide*, "Configuring Device Hardware"; *verified*). A developer-forum thread
+  confirms other modes add processing the poster wanted to avoid (*forum, not Apple documentation*).
+- **What the tool does today (checked).** The in-browser recorder caption (line ≈ 13076) says the browser's echo
+  cancelling, noise suppression and gain control are turned off, and that laptop mics roll off the low end; `recGuide()`
+  (≈ 13163) asks for locked gain, 3 ft behind / 1.5 ft to the side on the ground, 5 s holds, WAV 48 kHz 24-bit. Whether a
+  phone browser's "processing off" request also bypasses the OS processing on iOS or Android: **unverified**.
+- **Measured phones** (*verified*):
+  - Wu and Chen (Acoustics 2024, Class 1 reference): iPhone 13 Pro (Decibel X) −0.9 dB uncalibrated, +0.1 calibrated at
+    100 dBA; NIOSH app at 63 Hz +0.5/+0.7 dB (80/100 dB). Samsung S23 Ultra −17.2 dB and OnePlus 12 −15.3 dB at 100 dBA;
+    at 63 Hz the Samsung read −24.8 / −29.6 / −44.5 dB at 60 / 80 / 100 dB. None met Class 2.
+  - Celestina, Hrovat, Kardous (Appl. Acoust. 2018), iPhone 6 + MicW i436 external mic + NoiSee: linear within 0.1 dB from
+    94 to 117 dB; overload indicated at 120.0 dB (continuous) and 123.1 dB (half-sine); **below 63 Hz out of Class 2
+    tolerance even with the external mic** (the phone's input path); "performs well, given an external measurement
+    microphone is used".
+  - Kardous and Shaw (JASA 2016): with a calibrator, external mics (Dayton iMM-6, 127 dB max; MicW i436, 128 dB max, Class 2
+    claimed) read −0.02 ± 0.53 dB from a Type 1 reference at 65–95 dB; built-in mics 1.6 ± 3.8 dB (range −14 to +11). They
+    prefer a calibrator over app sensitivity profiles.
+  - Roberts, Kardous, Neitzel (JOEH 2016): one app on a built-in mic could not read above 90 dBA.
+  - Fosalau et al. (IMEKO 2022): a Galaxy A52's built-in mic limited engine recordings to above about 30 Hz.
+- **MEMS microphones (maker's claims).** AOP is the level at 10 % THD; typical 120 dB, up to 133 dB on the maker's range;
+  low-frequency roll-off is first order, 6 dB/octave, below its −3 dB point (InvenSense AN-1112). Consumer-device mics were
+  110–120 dB AOP until recently; ~130 dB is now advised (Arrow Electronics). The general range 30–130 dB (Faber 2017).
+  The **phone-microphone overload point** is therefore bracketed, not known per model.
+- **External options by class** (maker's claims): headset-jack electret (iMM-6) 127 dB; Class-2-claimed headset mic (i436)
+  128 dB; USB measurement mic (miniDSP UMIK-1) 133 dB at 1 % THD, 20 Hz–20 kHz ±1 dB with its calibration file, 24-bit
+  48 kHz; a Class 1 meter with a ½-inch mic is the reference used in every study above (its own max SPL not checked).
+  NIOSH's app meets Type 2 only with a calibrated external mic, iOS only (CDC page; *verified*).
+- **Calibrators.** 94 dB = 1 Pa, 114 dB = 10 Pa (derived, 20·log10(p / 20 µPa)). Example Class 2 calibrator: 94/114 dB at
+  1 kHz ±0.5 dB, fits 1 in and ½ in (Testo; *maker's claim*). Built-in phone mics do not fit a coupler, so the comparison
+  method (borrowed meter + pink noise, first pass § 6) is the route for them.
+- **Wind.** Commercial foam windscreens cut wind-induced noise by 15–25 dB, with 0.1–0.6 dB insertion loss; at 14 m/s (31
+  mph) the wind noise peaks in the 16 Hz band — right in the drone range (Hosier and Donavan, NBS 1979; *verified*). A 60 mm
+  foam loses under 2.5 dB at 20 kHz (DPA; *maker's claim*). Keep the < 5 m/s (11 mph) rule.
+- **Reflections.** 13 CCR 1036: no reflecting surface within 10 ft (3 m) of any part of the vehicle; R51: 3 m (first pass).
+- **RPM.** OBD-II at 10 samples/s was the reference in an audio-RPM study, with the authors putting OBD under 2 % and a
+  dash tachometer about 5 % (Fosalau et al.). An audio order tracker on 4/6/8-cylinder engines (dyno, engine-bay,
+  exhaust and cabin mics, 48 kHz) reached 2.4 % mean error and 93–97 % of frames within 2 %, falling to 0.67 within 5 % on
+  revs faster than 1,500 RPM/s and weaker below 1,250 RPM (Doerfler and Rossmy, SonoDyno, arXiv 2611.06262). Derived: the
+  R51 ramp (idle to 3,750 in 10–15 s) is 200–300 RPM/s, well inside the good range. ELM327 poll rates: not found.
+- **Distance worked example** (derived, `recording_distance.csv`): r = 0.5 m · 10^((L₀.₅ − T)/20). For 125 dB at 0.5 m
+  and a 110 dB ceiling (external mic with ~10 dB peak margin, an assumption): 2.8 m (9 ft); for a built-in iPhone (100 dB
+  ceiling, the highest verified level): 8.9 m (29 ft). A compact source's pressure falls as 1/r at any distance, so the
+  rule holds close in; ground reflection (up to +6 dB) and the car body make it approximate.
+
+**Proposed change.** In the Sound tab's recording card: (1) a phone question (iPhone / Android / external mic) that sets
+the level ceiling and the low-frequency trust flag; (2) a two-distance clipping check that reads both WAVs and reports
+the drop; (3) a calibration-offset field; (4) an RPM source choice (OBD log, filmed tach, from the audio) with the audio
+tracker used to check the log; (5) link the one-page protocol. **Validate:** a known-clean recording at 2× distance drops
+6 ± 2 dB; an Android take of a pink-noise speaker against a meter shows its 63 Hz offset.
+
+### F2. Playback
+
+- **Phone and tablet speakers.** One reference micro-speaker module has its fundamental resonance near 1 kHz (Jiang et
+  al., Appl. Sci. 2023; *verified*); below resonance a closed micro-speaker falls at about 12 dB/octave (textbook, *not
+  verified here*), so a 60 Hz drone would be roughly 50 dB down from a 1 kHz tone (derived, 4 octaves × 12 dB; rough).
+  A published per-phone cut-off table: **not found** (GSMArena's test publishes curves without a cut-off figure).
+- **Laptops**: first pass (best two roll off from ~100 Hz).
+- **Earbuds.** A leak about 0.5 mm across and 2.5 mm long cuts 50 Hz by about 15 dB; a sealed insert reaches 20 Hz and
+  below (AES e-library 18445 abstract; *verified*, title and authors not shown on the page read).
+- **Car systems.** At the driver's position the better of five measured cars held about ±6 dB from 40 Hz to 16 kHz; one
+  car's loudness control added up to 8 dB at low frequency (Cross, Proc. IOA 1997; *verified*). A closed cabin adds gain
+  "in the first three octaves" (Rieder, SAE 950181 abstract; no figure).
+- **Studio headphones / measurement databases** (e.g. published headphone curves): not opened this pass (Rtings pages
+  return no body text to the fetcher).
+- **BS.1770 against ISO 532-1.** Computed from BS.1770-5's 48 kHz coefficients (derived, `playback_weighting.csv`):
+  K-weighting is −14.0 dB at 20 Hz, −6.3 at 40, −3.4 at 63, −1.8 at 100, +3.3 dB above 4 kHz, against A-weighting's −50.4 /
+  −34.5 / −26.2 / −19.1 dB. So LUFS does count bass, unlike dBA. But ITU validated it on 336 broadcast items (r = 0.977)
+  and states it is not generally suitable for pure tones (*verified*); engine orders are tonal and sit where loudness
+  depends on level (equal-loudness contours), which a fixed filter cannot follow. Keep ISO 532-1 for A/B; show LUFS only
+  as a broadcast-style figure.
+- **What the tool does today (checked by grep).** No headphone or speaker warning text found ("headphone": 0 matches);
+  one "LUFS" mention.
+- **Proposed change.** A device picker on the playback card (phone speaker / laptop / earbuds / headphones / car / studio
+  monitors) with fixed warnings: phone and laptop "cannot play below ~100–300 Hz: the drone and burble are missing";
+  earbuds "push them in for a seal: a small leak loses ~15 dB at 50 Hz"; car "the car's own cabin adds bass; turn off
+  loudness/bass boost". **Validate:** a user test with the 40–120 Hz band muted should be judged "same" on phone speakers
+  and "different" on sealed headphones.
+
+### F3. Stationary and track tests
+
+#### F3.1 California
+- **Referee method: SAE J1492** — BAR's own update (B. Clark, H. O'Connor, 17 Jan 2019): exhaust noise testing at referee
+  centres is done in compliance with SAE J1492; AB 1824 allows fines for 27150(a)/27151(a) violations; BAR does not enforce
+  AB 1824 (*verified*). SEMA's 2019 news item agrees (J1492, "formerly J1169"), adds the $108 fee and that BAR does not
+  test motorcycles (*secondary*).
+- **Statute**: VC 27151(b) — 95 dbA or less "when tested in accordance with the most current SAE International standard",
+  vehicles under 6,000 lb GVWR other than motorcycles, non-original exhaust included (Justia copy of the 2024 code, amended
+  Stats. 2022 ch. 295; *verified*; leginfo itself still not on the allowlist).
+- **13 CCR 1036** (the state's own stationary procedure, read on Cornell LII; *verified*): 20 ± 1 in (508 ± 24 mm) from
+  the nearest edge of the outlet; 45 ± 10° from the outlet axis, outboard for outlets within 45° of the car's axis, else on
+  the rear side; outlet-centre height, not below 8 in (0.2 m); neutral, normal temperature, steady ¾ of maximum RPM
+  (exhaust-system maker certification) or **3,000 RPM at licensed muffler stations for pre-1972 cars with no maximum-RPM
+  data**; outlets under 12 in (0.3 m) apart: measure the one nearest the side or rear; no reflector within 10 ft (3 m);
+  95 dB(A); cars built after 1967 may exceed it if no louder than original equipment and the car meets VC 27205.
+- **CHP driving tests** (13 CCR 1041/1046, effective 1 Jan 2023): light vehicles by SAE J1470 (Aug 2018) or J2805 (May
+  2020); motorcycles by 40 CFR 205 or SAE J331a; these are moving tests for the VC 27200+ limits, not the 95 dBA test
+  (CHP adopted text; *verified*).
+- **Tool today (checked):** caption at line 15910 still says "SAE J1169". **Change:** "SAE J1492 (BAR referee)"; add the
+  13 CCR 1036 option at ¾ maximum RPM and the 3,000 RPM pre-1972 case.
+
+#### F3.2 Federal motorcycle test (40 CFR 205 App. I-1; GPO 2012 CFR; *verified*)
+Microphone 15 m (49.2 ft) from the target point, 1.2 m (3.9 ft) high; approach in 2nd gear at 50 % of maximum rated RPM
+(or closing RPM − 10 %), full throttle from the acceleration point to closing RPM at the end point 7.5 m (24.6 ft) past
+the microphone; closing RPM 95 % of maximum (≤ 175 cc), 109 − 0.08 × cc percent (176–675 cc), 55 % (≥ 676 cc); A-weighted,
+fast; at least four readings on a side within 2 dB, mean of the four, louder side reported; ambient ≥ 10 dB below; wind
+< 20 km/h (12.4 mph); no reflectors within 30 m (98 ft). App. I-2 (mopeds) allows 7.5 m with −6 dB. No stationary
+procedure in Appendix I.
+
+#### F3.3 US tracks
+- Laguna Seca: 36 "unlimited" days a year; other days limited to 105, 103, 92 or 90 dB; monitored from a hut after Turn 5;
+  not measured on unlimited days for at least 25 years (Road & Track, 2024; *secondary, press*). Distance and weighting:
+  **not found** on any page read. An enthusiast article places the monitor between Turns 5 and 6 (*no source given*).
+- Sonoma and Laguna open-track events: 103 dB on SpeedSF pages (*organiser's claim*, method not stated).
+- **Change:** list these as "event limit, method not published; ask the organiser"; do not convert them to a 0.5 m figure.
+
+#### F3.4 ISO 5130 and directivity
+- ISO 5130 itself: still paid; R51 Annex 3 (first pass) remains the free carrier of the geometry. Australia's NTC national
+  stationary procedure was found but not retrieved (robots error).
+- **Measured 45° vs 90° tailpipe directivity: not found.** The only related numbers: a lab orifice rig radiated 8–15 dB(A)
+  more to the front than the rear (first pass); for tyres, 45°–90° differ by only 2 dB (Sandberg and Ejsmont as cited by
+  Braun et al.; *secondary*).
+
+### F4. Cabin
+
+- **Measured minivan** (Sanderson and Onsay, SAE 2007-01-2167; *verified*): seats out 42.9 Hz (first longitudinal),
+  85.8, 101.4 (vertical), 103.0, 126.9, 138.5, 144.3, 159.5 Hz; a rectangular box was within 1.5–6.4 % (42.9 vs 44.2 Hz).
+  Seats in: 38.6, 40.7, 49.4, 74.9, 94.2 Hz …, damping 4–8 % (mainly seats), and "rather poor" agreement with the box.
+  Derived: seats lowered f1 by 10 % (38.6 / 42.9).
+- **Hatchback** (Liao et al., Materials 2022; *verified*): simulated first modes 50.0 Hz (longitudinal) and 94.6 Hz
+  (lateral); measured road boom at 35 Hz from the tailgate panel, 50.4 dB(A) at the driver's ear at 30 km/h — about
+  88 dB unweighted (derived: A-weighting at 35 Hz is −37.3 dB). Another case of boom below the first cavity mode.
+- **Paths**: Genuit and Bray (SAE 2001-01-1474; *verified*): for an annoying ~80 Hz component "the airborne noise
+  transfer paths are much more significant" than structure-borne; the exhaust beat the engine; the left tailpipe was the
+  main source; −10 dB on that path would probably remove it. One car, no percentages. Hanger-path shares: still **not
+  found** (a TPA thesis and an SAE exhaust-target paper could not be opened).
+- **OEM boom targets**: still **not found**. An NVH blog gives 56 dB(A) at 150 Hz / 2,200 RPM before a bracket fix
+  (−3 dB after) but cites nothing; not used.
+- **Proposed change.** Default cabin band: box f1 × 0.90 for a furnished cabin (one minivan; ±10 % assumed around it), in
+  addition to the ±15 % box error; keep the "boom can sit below f1" note (Metro 49 Hz, EV SUV 28 Hz, hatch 35 Hz).
+  Update `cabin_mode_default.csv` only after a second measured furnished cabin agrees (not changed now).
+
+### F5. Sources opened in pass 2
+1. Android CDD 5.11 Capture for Unprocessed (android-9.0.0_r9). https://android.googlesource.com/platform/compatibility/cdd/+/refs/tags/android-9.0.0_r9/5_multimedia/5_11_unprocessed-audio.md
+2. Android developer reference, MediaRecorder.AudioSource. https://developer.android.com/reference/android/media/MediaRecorder.AudioSource
+3. Apple, Audio Session Programming Guide: Categories and Modes; Configuring Device Hardware. https://developer.apple.com/library/ios/documentation/Audio/Conceptual/AudioSessionProgrammingGuide/AudioSessionCategoriesandModes/AudioSessionCategoriesandModes.html ; https://developer.apple.com/library/content/documentation/Audio/Conceptual/AudioSessionProgrammingGuide/OptimizingForDeviceHardware/OptimizingForDeviceHardware.html
+4. Apple Developer Forums thread 695892 (measurement mode). https://developer.apple.com/forums/thread/695892
+5. B. M. Faber, Acoustical measurements with smartphones: possibilities and limitations, Acoustics Today 13(2), 2017. https://acousticstoday.org/wp-content/uploads/2017/06/2-faber.pdf
+6. C. A. Kardous, P. B. Shaw, smartphone apps with external microphones, a follow-up study, JASA 2016 (NIOSH copies). https://stacks.cdc.gov/view/cdc/203482/cdc_203482_DS1.pdf ; https://stacks.cdc.gov/view/cdc/43156/cdc_43156_DS1.pdf
+7. B. Roberts, C. Kardous, R. Neitzel, Improving the accuracy of smart devices to measure noise exposure, JOEH 13(11), 2016. https://pmc.ncbi.nlm.nih.gov/articles/PMC5017896
+8. M. Celestina, J. Hrovat, C. A. Kardous, compliance with SLM standards, Appl. Acoust. 139, 2018. https://stacks.cdc.gov/view/cdc/211440/cdc_211440_DS1.pdf
+9. M. Celestina, C. A. Kardous, A. Trost, directional response, Appl. Acoust. 171, 2021. https://stacks.cdc.gov/view/cdc/224802/cdc_224802_DS1.pdf
+10. C. Wu, K. Chen, Investigation of the viability of mobile smartphones as sound level meters, Acoustics 2024 p56. https://www.acoustics.asn.au/conference_proceedings/AAS2024/papers/p56.pdf
+11. InvenSense AN-1112, Microphone specifications explained. https://www.mouser.lt/pdfDocs/AN-1112-v11-3.pdf
+12. Arrow Electronics, Why you need high performance, ultra-high SNR MEMS microphones. https://www.arrow.com/en/research-and-events/articles/why-you-need-high-performance-ultra-high-snr-mems-microphones
+13. JUCE forum, SPL range for mobile phone microphones (no sourced figure; not used). https://forum.juce.com/t/recording-spl-operating-range-for-mobile-phone-microphones/28283
+14. miniDSP UMIK-1 datasheet. https://cdn.shopify.com/s/files/1/0809/2387/files/miniDSP-Umik-1-datasheet.pdf
+15. CDC NIOSH, Sound Level Meter app. https://www.cdc.gov/niosh/noise/about/app.html
+16. Testo 0554 0452 sound calibrator. https://www.testo.com/en-NZ/p/0554-0452
+17. R. N. Hosier, P. R. Donavan, Microphone windscreen performance, NBSIR 79-1599, 1979. https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nbsir79-1599.pdf
+18. DPA Mic University, wind, rain and virus protection. https://www.dpamicrophones.com/mic-university/the-audio-consequences-of-using-wind-rain-and-virus-protection-on-microphones
+19. C. Fosalau, G. Maties, C. Zet, engine speed from audio, IMEKO TC4 2022 paper 16. https://www.imeko.org/publications/tc4-2022/IMEKO-TC4-2022-16.pdf
+20. R. Doerfler, B. Rossmy, SonoDyno, arXiv 2611.06262. https://arxiv.org/pdf/2611.06262
+21. ELM327 quick summary (Elm Electronics) — no timing figures. https://cdn.sparkfun.com/assets/learn_tutorials/8/3/datasheet.pdf ; Wikipedia, ELM327 https://en.wikipedia.org/wiki/ELM327 ; python-OBD command tables https://python-obd.readthedocs.io/en/latest/Command%20Tables/
+22. Z.-X. Jiang et al., microspeaker mid-high peak, Appl. Sci. 13(2) 1018, 2023. https://www.mdpi.com/2076-3417/13/2/1018/htm
+23. AES E-Library elib 18445 (insert-earphone leakage). https://www.aes.org/e-lib/browse.cfm?elib=18445
+24. GSMArena lab tests (loudspeaker method). https://m.gsmarena.com/gsmarena_lab_tests-review-751p7.php
+25. R. C. Cross, driver-position response of car audio, Proc. IOA 19(6), 1997. https://www.ioa.org.uk/system/files/proceedings/rc_cross_driver_position_and_frequency_response_information_for_a_range_of_car_and_audio_equipment_combin.pdf
+26. R. W. Rieder, SAE 950181 (abstract). https://saemobilus.sae.org/papers/low-frequency-design-considerations-automotive-audio-systems-950181
+27. ITU-R BS.1770-5 (11/2023). https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1770-5-202311-I!!PDF-E.pdf
+28. Justia, California Vehicle Code 27151 (2024). https://law.justia.com/codes/california/code-veh/division-12/chapter-5/article-2/section-27151
+29. Cornell LII, 13 CCR 1036. https://law.cornell.edu/regulations/california/13-CCR-1036
+30. CHP, adopted text 13 CCR 1041/1046. https://www.chp.ca.gov/AdministrativeServicesDivisionSite/Documents/CHP-R-2019-06211%20Adopted%20Text.pdf
+31. BAR, Legislation/Regulations Update, 17 Jan 2019. https://bar.ca.gov/pdf/legislation-and-regulations-update-1.17.19.pdf
+32. SEMA News, California's new exhaust noise law, May 2019. https://www.sema.org/news-media/enews/2019/05/new-information-truth-regarding-californias-new-exhaust-noise-law
+33. 40 CFR 205 App. I (GPO, 2012). https://www.gpo.gov/fdsys/pkg/CFR-2012-title40-vol26/pdf/CFR-2012-title40-vol26-sec205-174-appI.pdf
+34. L. Ulrich, Road & Track via Yahoo Autos, Laguna Seca noise feud, 2024. https://autos.yahoo.com/inside-legal-feud-over-noise-180600948.html
+35. Rennlist, "Laguna pipe" article (no sources given). https://rennlist.com/articles/laguna-pipe-lives-on-as-premier-workaround-to-laguna-secas-db-restrictions
+36. SpeedSF event pages (Laguna 103 dB; Sonoma 103 dB). https://speedsf.motorsportreg.com/index.cfm/event/event.requirements/uidEvent/E77A3D36-C7E8-630A-17C888A748FC7D32 ; https://speedsf.motorsportreg.com/events/11-19-sonoma-raceway-speedsf-com-832223
+37. M. A. Sanderson, T. Onsay, SAE 2007-01-2167. https://cdn.mediavalet.com/usva/roush/--HHbNQdD0uJED_AFqazIA/-ZCJLpegHEuv-aov-CXbbw/Original/CAEInteriorCavityModelVal.pdf
+38. Y. Liao et al., Materials 15(9) 3261, 2022. https://pmc.ncbi.nlm.nih.gov/articles/PMC9099554/
+39. K. Genuit, W. R. Bray, Prediction of sound and vibration in a virtual automobile, Sound and Vibration, July 2002. http://www.sandv.com/downloads/0207genu.pdf
+40. aiecoev blog, HEV booming (uncited; not used). https://aiecoev.com/2025/11/18/diagnosis-and-optimization-of-acceleration-booming-noise-in-hybrid-electric-vehicles/
+
+Opened but empty or refused in pass 2: Apple measurement-mode reference page (allowlist); Celestina 2018 Semantic Scholar
+page; UNCO impact-noise capstone; NTC Australia stationary procedure (robots); Wiley EV road-noise paper; ScienceDirect
+booming paper (download error); MDPI booming CNN paper (allowlist); SAE 2016-01-1826 page (empty); TUM OTPA thesis (bot
+wall); KTH/DiVA TPA thesis (robots); Rtings speaker test page (no body text).

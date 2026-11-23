@@ -309,22 +309,27 @@ a tip recording at 3 ft.
 
 ## 10. What I could not find or verify
 
+(Updated in follow-up pass 2, 2026-11-23: closed items struck through; see "Follow-up 2026-11-23 pass 2".)
+
 - A numerical structural-attenuation curve (pressure level to sound level by third octave) for any SI engine.
   Austen and Priede (1958/1965), Russell and Haworth (SAE 850973) and Anderton (SAE 790270) were not opened; SAE is
-  paywalled.
-- The ISVR petrol law's distance, load and averaging. The DI diesel constant's sign was taken from arithmetic, not from
-  the original (Grover and Lalor 1973 not opened).
-- Mechanical-noise level laws against RPM; pushrod against OHC; timing-drive, accessory and gear levels.
-- Piston-slap crank angles; DI injection angle; pump lobe count.
-- Intake orifice spectra (airbox, open filter, ITB) and intake against exhaust at a rear position. Knutsson (KTH 2009)
-  was not retrieved (connection closed twice); van der Walt (ISVR 2002) was refused (403).
-- Car pass-by source rankings with numbers. Braun, Walsh, Horner 2013 (Loughborough repository) was not retrieved
-  (browser check).
-- Catalytic-converter and turbo whine levels.
+  paywalled. Still open after pass 2 (the AVL generic curve is only plotted, P1).
+- The ISVR petrol law's distance, load and averaging — partly closed: the period's measurement convention (1 m, four
+  positions, full-load comparisons) verified for diesel test cells, so "1 m, loaded" is the likely reading (P2). The DI
+  diesel constant's sign was taken from arithmetic, not from the original (Grover and Lalor 1973 not opened).
+- Mechanical-noise level laws against RPM; pushrod against OHC; timing-drive, accessory and gear levels. Still open (one
+  two-point slap level pair only, P3).
+- ~~Piston-slap crank angles~~ — partly closed: a measured window around firing TDC and a measured SI band (P4); exact
+  onset angle still not printed. DI injection angle — open; ~~pump lobe count~~ — not stated in the patent found, but the
+  event structure (separate pump-valve and injector peaks, most audible below ~1,000 RPM) is now sourced (P5).
+- Intake orifice spectra (airbox, open filter, ITB) and intake against exhaust at a rear position. Still open; two minor
+  sources give the band of concern (< 500 Hz) and the orders analysed (P6).
+- Car pass-by source rankings with numbers — partly closed: a sourced qualitative ranking and one Volvo sensitivity figure
+  (P7); no per-source dB split.
+- Catalytic-converter and turbo whine levels. Not searched in pass 2.
 - Production V8 and four exhaust-manifold runner-length inequalities; a measured fixed timing spread between cylinders.
-- The web-search budget ran out before searches for piston-slap timing and for Russell's attenuation curve were made.
-  Not retrieved for other reasons: core.ac.uk (403), PMC (captcha, so I read Nature's copy instead), the SkAT-VG
-  deliverable, Springer EURASIP (client error).
+  Not searched in pass 2.
+- First-pass retrieval failures (core.ac.uk 403, PMC captcha, SkAT-VG, Springer EURASIP) not retried.
 
 ## Sources opened
 
@@ -353,3 +358,108 @@ a tip recording at 3 ft.
 23. R. Doerfler, L. Wyse, arXiv 2603.07584, https://arxiv.org/abs/2603.07584v1
 24. engine-sim listing, https://awesome.ecosyste.ms/projects/github.com%2Fange-yaghi%2Fengine-sim
 25. enginesound, https://github.com/DasEtwas/enginesound/
+
+---
+
+## Follow-up 2026-11-23 pass 2
+
+Closing gaps from section 10. Reading and writing only. Tags as above. Data added to `validation/engine-noise/`
+(`events_and_bands.json`: three measured events and one band; `source_levels_and_asymmetry.csv`: the 1 m measurement
+convention and two pass-by ranking rows). Recording guidance for the owner's V8 (summary item 7) is now the one-page
+`docs/RECORDING_PROTOCOL_2026-11-23.md`, which includes the engine-bay (1 m beside the open hood) and intake positions.
+
+### P0. Summary for the fabricator (what changed)
+
+| # | Change | Kind | Benefit | Effort |
+|---|---|---|---|---|
+| 1 | **Piston slap band for gasoline engines: 0.5–3.5 kHz, most energy 0.5–1.5 kHz**, not the review's 2.3–8 kHz. Measured on a single-cylinder SI engine under load. Timing: a measured window from about 10° before to 50° after firing TDC (Honda), so the layer's "TDC + 0–20°" placeholder sits inside measured data. | rule change (generic layer component M) | Slap "knock" in the right band instead of hiss-like ticking. | S |
+| 2 | **GDI pump and injector ticks are separate events per cycle** and are most audible below about 1,000 RPM (Hitachi patent), and at low part load around 1,250–1,750 RPM (first pass). Keep them separate in the layer; no lobe count or angle was found, so keep "3 lobes" as a labelled assumption. | new data | Correct idle rhythm for DI engines. | S |
+| 3 | **Engine level laws are 1 m, mean-of-four-microphone, usually full-load figures** (the convention of the ISVR-era engine test cells: front, top, two sides at 1 m; sound power ≈ mean SPL + 12 dB). Use them only as "1 m, loaded" values; the first pass's no-load slopes remain the stationary-rev rule. | rule change (labelling) | Stops a 1 m loaded figure being read as a phone 3 ft behind a parked car. | S |
+| 4 | **Pass-by ranking** for the drive-by view: engine first, tyre/road second, exhaust third under ISO 362 acceleration; the exhaust orifice dominates once the car has passed the microphone; at higher gears and steady speed rear tyres beat the powertrain. No per-source dB split for cars was found. | new data | Honest caption on the drive-by: "after the car passes, you mostly hear the tips". | S |
+
+Still not found (section 10 updated): a numerical SI structure-attenuation curve, mechanical-noise level laws, intake orifice
+spectra by airbox type, numeric pass-by source splits for cars.
+
+### P1. Structure attenuation (gap 1)
+- The AVL "generic" attenuation curve is used in Sandia's HCCI work and plotted only (axis about −170 to −80 dB), with
+  combustion noise level computed per cycle: FFT of the pressure, attenuation filter, A-weighting, integration, then
+  ensemble average; gasoline HCCI levels 84–97 dB on that metric (Dernotte, Dec, Ji, SAE 2014-01-1272; *verified*). The
+  curve's values are not printed in any source opened. **Not closed.** The first pass's "−10 dB(A) falling from 500 Hz to
+  5 kHz" stays as the low-confidence placeholder.
+
+### P2. Conditions of the classic level laws (gap 2)
+- Grover and Lalor (1973) not opened. What could be verified is the measurement convention of British engine-noise work
+  of the period: microphones 1 m from the engine surface at four positions (front, top, two sides), 16 averaged spectra
+  per microphone, crankshaft 1 m above the floor, in a 200 m³ semi-anechoic cell that matched free field within 0.25 dBA;
+  repeatability SD 0.2 dBA; production spread SD 0.59 dBA (±1.2 dBA covers 95 % of nominally identical engines); sound
+  power ≈ mean 1 m SPL + 12.1 dB (81 engines, SE 0.6); the SAE J1074 method read about 2 dBA lower on one engine; the
+  procedure comparisons ran at full load, 2,000 RPM (Aspinall and Pettitt, MIRA / Perkins, Proc. IOA, about 1980;
+  *verified*, diesel engines). **Derived consequence:** reading the petrol law as "1 m, four-position mean, full load" is the
+  most likely interpretation, not a verified one; label it so.
+
+### P3. Mechanical noise against RPM (gap 3)
+- No level law found. One study measured piston-slap noise of 106.0 dB at 3,500 RPM / 40 N·m and 109.5 dB at 4,250 RPM /
+  42 N·m on a 450 cc single (+3.4 dB for +21 % speed, derived ≈ 12 dB per doubling if extrapolated; two points only, load
+  also changed) (Dolatabadi et al., J. Sound Vib. 352, 2015; *verified*). **Not closed.**
+
+### P4. Piston-slap timing and band (gap 4)
+- Honda R&D (Kamiya et al., Technical Review April 2007; *verified*): 2.0 L four (86 × 86 mm), no-load firing, 0 °C coolant,
+  2,000 and 3,500 RPM; slap analysed in a 170–230° window with compression TDC at 180°; at 3,500 RPM skirt oil-film
+  pressure and liner acceleration in phase (R² = 0.98), side force about −700 N at onset; a larger pin offset (1.3 against
+  0.8 mm) pushed the piston to the anti-thrust side and raised liner acceleration. Exact onset angle: not printed.
+- Dolatabadi et al. 2015 (*verified*): Honda CRF 450 single on a dynamometer; six lateral-force reversals (possible slaps)
+  per cycle at 3,500 RPM; the most severe thrust-side impacts during combustion; highest-energy slap content 500–1,500 Hz
+  within a 450–3,500 Hz analysis band; valve contributions near 1 kHz at 4,250 RPM. Event times were given in seconds,
+  not crank angles.
+- **Proposed change.** Component M: main slap burst at firing TDC + 0–20° (unchanged, now inside the measured −10…+50°
+  window), band 0.5–3.5 kHz with the peak at 0.5–1.5 kHz; optional weaker secondary slaps (anti-thrust side) at other
+  reversals, each 10 dB down (assumption). Keep "2.3–8 kHz" only as the review's band for diesels.
+
+### P5. DI injector and pump timing (gap 4 continued)
+- Hitachi, US 9,309,849 (Tanabe and McCune; *verified as a patent's description*): total DI noise has separate peaks for
+  injector opening, pump outlet-valve opening and pump inlet-valve opening; shifting cam phase so a pump valve event
+  coincides with an injector opening merges peaks (a six-cylinder example removes three peaks per revolution); applied
+  below a threshold of about 1,000 RPM, where the noise is "particularly noticeable"; the pump runs from a multi-lobe cam
+  (count not stated). Derived: a V6 fires three times per crank revolution, matching "three peaks per revolution".
+- Injection angle: **not found.** Keep the assumption (end of injection in the intake stroke for homogeneous GDI) labelled.
+
+### P6. Intake orifice (gap 5)
+- Kwon and Song (Kia, Internoise 96; *verified*): intake noise of concern lies "mostly below 500 Hz"; the air-cleaner
+  element mainly matters above 500 Hz (checked experimentally); a smaller air-cleaner duct cross-section gives more
+  reduction. No levels in the text.
+- Dahlan et al. (IJAME 16(1), 2019; *verified*): 1-D intake model with the SPL taken 10 cm (4 in) in front of the snorkel;
+  orders analysed: total, 2nd, 4th and 4.5th (a four-cylinder); quarter-wave resonators tuned near 300–500 Hz; no dB
+  values in the text.
+- Airbox against open filter against ITB spectra: **still not found.** Knutsson (KTH) and van der Walt (ISVR) not
+  retried (both failed in the first pass; the DiVA host failed again in pass 2 for another thesis).
+
+### P7. Pass-by source ranking (gap 6)
+- Braun, Walsh, Horner (Proc. IOA, *Prediction of vehicle pass-by noise*; *verified*, citing older work as *secondary*):
+  ranking engine > tyre/road > exhaust (Biermann 2004); exhaust orifice can dominate and does once the car has passed
+  the microphone (Taylor 2007); shell noise hardly contributes; ISO 362 second gear runs at about 3,000–4,500 RPM and third
+  at 2,000–3,000 RPM on a regular car (Phillips and Orchard 2001); engine orders below 500 Hz, tyre/road 500 Hz–2 kHz, flow
+  noise about 1–3 kHz broadband (Alt 2006; Wang 2010); radiated level rises up to 5 dB(A) within 3 m on acceleration in 2nd
+  gear; average ISO 362 (1998) result 72 dB(A) in 2008–10 tests (De Roo 2011). The same authors' 2013 review (Appl. Acoust.
+  74) lists four major sources (engine, intake, exhaust, tyre/road) but its numbers are behind a paywall.
+- Volvo pilot (trade article, *verified as reported*): cutting all six powertrain sources by 6 dB(A) between 300 and
+  3,000 Hz cut pass-by by only about 1.25 dB(A); the tailpipe stayed below the powertrain in all tests; at constant speed
+  in higher gears the rear tyres mattered more than the powertrain.
+- **Proposed change.** On the drive-by playback, caption the time course: "approach: engine and tyres; just after the car
+  passes: mostly the tips". No dB split is invented.
+
+### P8. Sources opened in pass 2
+1. J. Dernotte, J. E. Dec, C. Ji, Sources of combustion noise in HCCI engines, SAE 2014-01-1272 (OSTI). https://www.osti.gov/servlets/purl/1123537
+2. D. T. Aspinall, R. Pettitt (MIRA / Perkins), Appraisal of test procedures applicable to the measurement of diesel engine noise, Proc. IOA. https://www.ioa.org.uk/system/files/publications/DT%20ASPINALL%20R%20PETTITT%20APPRAISAL%20OF%20TEST%20PROCEDURES%20APPLICABLE%20TO%20THE%20MEASUREMENT%20OF%20DIESEL%20ENGINE%20NOISE.pdf
+3. DTIC ADA071439 (aero-engine jet noise; nothing usable). https://apps.dtic.mil/sti/pdfs/ADA071439.pdf
+4. N. Dolatabadi et al., A transient tribodynamic approach for piston slap noise, J. Sound Vib. 352 (2015). https://knowledge.lancashire.ac.uk/id/eprint/32183/1/32183%201-s2.0-S0022460X15003466-main.pdf
+5. M. Kamiya et al., Piston skirt oil-film pressure when piston slap noise occurs, Honda R&D Technical Review, April 2007. https://global.honda/en/technical-review/PDF/019-1/19-1_149e.pdf
+6. Y. Tanabe, D. J. McCune (Hitachi), US 9,309,849. https://patents.google.com/patent/US9309849
+7. O. Kwon, J. Song (Kia), intake noise of a passenger car, Internoise 96 (IOA). https://www.ioa.org.uk/system/files/proceedings/o_kwon_j_song_a_theoretical_and_experimental_study_of_the_intake_noise_of_a_passenger_car.pdf
+8. A. A. Dahlan et al., Acoustic study of an air intake system of an SI engine using a 1-D approach, IJAME 16(1), 2019. https://journal.ump.edu.my/ijame/article/download/257/298
+9. M. E. Braun, S. J. Walsh, J. L. Horner, Prediction of vehicle pass-by noise, Proc. IOA. https://www.ioa.org.uk/system/files/proceedings/me_braun_sj_walsh_jl_horner_prediction_of_vehicle_pass-by_noise.pdf
+10. M. E. Braun et al., Noise source characteristics in the ISO 362 pass-by test: literature review, Appl. Acoust. 74(11), 2013 (abstract). https://www.sciencedirect.com/science/article/abs/pii/S0003682X13000790
+11. Automotive Testing Technology International, Keep it on the hush. https://www.automotivetestingtechnologyinternational.com/features/keep-it-on-the-hush.html
+12. W. H. Close, J. E. Wesler, TRB SR 152 (re-read for car data: none). https://onlinepubs.trb.org/Onlinepubs/sr/sr152/sr152-003.pdf
+
+Not retrieved in pass 2: ISMA 2012 pass-by TPA paper (robots); ScienceDirect engine-noise paper S2352146522000898 (client
+error).
