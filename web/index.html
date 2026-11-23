@@ -10945,9 +10945,10 @@ function runSpeed(eng,opts){
     if(!TB.acc||TB.acc.nE!==ents.length) TB.acc=turbAcc(ents.length); }
   const AC=TB?TB.acc:eng.src?(st.acc=st.acc||turbAcc(0)):null;   // per-cycle sums (the boosted intake's air; the turbine's)
   const nCyc=opts.cycles||6, recN=Math.min(nCyc,Math.max(2,opts.recordCycles||2)), rec=opts.record?{angle:[],time:[],outs:outs.map(()=>({mdot:[],u:[],T:[],rho:[]}))}:null; let tRec=0;
-  // (2026-11-23, the sound's rasp indicator) with opts.record, each exhaust pipe's first cell: the steepest pressure rise
+  // (2026-11-23, the sound's rasp indicator) with opts.record, each exhaust pipe's first cell (not a primary's first pipe:
+  // its first cell is the valve's jet, where the front is made, not a wave travelling down a pipe): the steepest pressure rise
   // (dp/dt, Pa/s) over the recorded cycles, its mean pressure and sound speed, the pipe's length and bores; read only
-  const exP=rec?[].concat(...prims,coll||[],...(st.xl||[]),...(nets||[]).map(n=>[].concat(...n.lines)),TB?TB.down:[]):null;
+  const exP=rec?[].concat(...prims.map(ch=>ch.slice(1)),coll||[],...(st.xl||[]),...(nets||[]).map(n=>[].concat(...n.lines)),TB?TB.down:[]):null;
   if(rec){ rec.steep=exP.map(P=>({L:P.n*P.dx,d0:P.D[0],d1:P.D[P.n-1],dpdt:0,p:0,c:0,t:0})); rec._p0=exP.map(P=>P.p[0]); }
   const rhoRef=PATM/((G?G.Rair:RG)*TATM), out=[];   // VE: trapped air against dry air at 298.15 K and 1 atm
   // opts.trace (2026-11-15, the knock estimate): cylinder 1's state at the start of every step of the last two cycles,

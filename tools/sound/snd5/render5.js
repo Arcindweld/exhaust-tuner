@@ -33,6 +33,7 @@ const ROOT = path.resolve(__dirname, '..', '..', '..'), [out, jobsF] = process.a
           const P = Object.assign({}, X.WSND.play, { rpm: J.rpm || E[0].rpm, ft: J.where === 'mic' ? 3 : 25, seconds: J.seconds, listen: L, eng: Eset, engCyc: true });
           X.SND_Q.on = 'off';
           if (J.how === 'blip') { const ok = E.slice().sort((a, b) => a.rpm - b.rpm), R0 = ok.map(w => X.sndPrep(w, C.dx, { fine: L.fine, shell: L.shell, flow: L.flow })); R = X.sndBlip3(ok, R0, P, L, X.sndListenFt(P, L) * 0.3048, J.blip); }
+          else if (J.how === 'blip') R = X.wsndRender(E, 'blip', P);
           else R = X.wsndRender(E.filter(e => e.rpm === P.rpm && (!J.mode || (e.mode || 'idle') === J.mode)), 'hold', P);
           X.SND_Q.on = 'auto'; }
         X.SND_L.src = 'volume'; const inf = R.info; if (inf.blip && inf.blip.track) inf.blip.track = inf.blip.track.filter((_, i) => i % 8 === 0);
