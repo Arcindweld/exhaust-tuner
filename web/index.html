@@ -10046,6 +10046,7 @@ function stepPipe(P,dt){
     hllc(ra,ua,pa,xa,rb,ub,pb,xb,G);
     const af=Af[j]; f1[j]=HF[0]*af; f2[j]=HF[1]*af; f3[j]=HF[2]*af; f4[j]=HF[3]*af;
   }
+  P.dtS=dt;   // (2026-11-23, opt.endRad) the step, for a radiating open end's filter
   P.left(P); P.right(P);
   const k=dt/dx;
   for(let i=0;i<n;i++){
@@ -10061,7 +10062,31 @@ function stepPipe(P,dt){
     if(q4[i]<0) q4[i]=0; else if(q4[i]>q1[i]) q4[i]=q1[i];
   }
 }
-function openEnd(side,pa,Ta,xa){
+/* ---------- a radiating open end (2026-11-23, docs/SOUND_ROUND5_2026-11-23.md; opt.endRad, JavaScript only) ----------
+   openState alone is a pressure-release end: the face sits at the outside pressure, so every frequency reflects fully
+   (|R| = 1, no end correction, nothing radiated out of the pipe's energy). A real unflanged pipe reflects
+   R(ka) -> -(1 - (ka)^2/2) exp(-2i 0.6133 ka) at low ka and less and less above (Levine and Schwinger 1948). The causal
+   fit of Silva, Guillemain, Kergomard, Mallaroni and Norris, "Approximation formulae for the acoustic radiation impedance
+   of a cylindrical pipe" (arXiv:0811.3625, eq. for R with the exact low-frequency |R| and end correction; relative error
+   of |R| and of the end correction under 8 % for ka <= 2):
+     R = -(1 + n1 s) / (1 + d1 s + d2 s^2),  s = i omega a / c (time factor exp(i omega t)),
+     unflanged n1 0.167, d1 1.393, d2 0.457; flanged 0.182, 1.825, 0.649.
+   Here it is applied as the radiation impedance it implies, Z = p' / (rho c u') = (1 + R) / (1 - R) = 1 - H(s),
+     H(s) = (2 + 2 n1 s) / (2 + (d1 + n1) s + d2 s^2)   (H(0) = 1: Z(0) = 0, so a steady flow leaves at the outside pressure),
+   on the face's outward gas speed u: the face pressure that openState is solved against is pa + rho c (u - H*u) (rho, c
+   of the end cell, a = sqrt(face area / pi)). H is two complex poles; it is integrated exactly over each solver step with
+   u taken linear across the step (first-order hold), its new value implicit and the whole solved by Newton on u (3
+   steps; the derivative by a difference). For small waves this gives Silva's R(ka) (tests/endrad_ui.js); everything
+   nonlinear stays openState's: outflow into the (now radiating) near field, inflow from still air, choking, the
+   supersonic exit. Mass and energy leave by the end state's own fluxes, as before. Its filter's state lives on the pipe
+   (P.radL, P.radR). Without opt.endRad nothing here runs and the end is the one before, to the last digit. */
+const ENDRAD={unflanged:[0.167,1.393,0.457],flanged:[0.182,1.825,0.649]};
+function endRadOf(kind){ const c=ENDRAD[kind===true?'unflanged':kind]; if(!c) return null; const [n1,d1,d2]=c, b=d1+n1;
+  // poles of d2 s^2 + b s + 2 (complex for both sets) and the residue of H at the upper one
+  const re=-b/(2*d2), im=Math.sqrt(Math.max(0,8*d2-b*b))/(2*d2), nr=2+2*n1*re, ni=2*n1*im, dr=0, di=d2*2*im;   // r = (2 + 2 n1 p) / (d2 (p - conj p))
+  return {n1,d1,d2,pr:re,pi:im,rr:(nr*dr+ni*di)/(dr*dr+di*di),ri:(ni*dr-nr*di)/(dr*dr+di*di)}; }
+function openEnd(side,pa,Ta,xa,rad){
+  if(rad) return radEnd(side,pa,Ta,xa,rad);
   return P=>{
     const i=side>0?P.n-1:0, j=side>0?P.n:0;
     const G=P.G, g=openState(P.r[i],P.u[i],P.p[i],P.x[i],side,typeof pa==='function'?pa():pa,Ta,xa,P.g[i],G?gasR(G,xa):RG);
@@ -10069,6 +10094,35 @@ function openEnd(side,pa,Ta,xa){
     // energy: the end state's h + u^2/2; with the engine's gas, gas coming in carries the still outside air's own enthalpy
     // h(Ta, xa) exactly (adiabatic, no entrance loss: what the closed form above gives with one gamma, kept exact when the
     // cell's frozen gamma is not the outside air's)
+    const h0=G?(side*g.u<0?gasH(G,Ta,xa):gasH(G,g.p/(g.r*gasR(G,g.x)),g.x)+0.5*g.u*g.u):GAM/G1*g.p/g.r+0.5*g.u*g.u;
+    P.f1[j]=m; P.f2[j]=m*g.u+g.p*af; P.f3[j]=m*h0; P.f4[j]=m*g.x;
+  };
+}
+// the radiating open end (see ENDRAD above): kind 'unflanged' (true) or 'flanged'
+function radEnd(side,pa,Ta,xa,kind){
+  const K=endRadOf(kind); if(!K) throw new Error('opt.endRad: unflanged or flanged');
+  return P=>{
+    const i=side>0?P.n-1:0, j=side>0?P.n:0, G=P.G, key=side>0?'radR':'radL';
+    const S=P[key]||(P[key]={wr:0,wi:0,u0:null,dp:0});
+    const r=P.r[i], u=P.u[i], p=P.p[i], x=P.x[i], gm=P.g[i], Ra=G?gasR(G,xa):RG, pa0=typeof pa==='function'?pa():pa;
+    const af=P.Af[j], c=Math.sqrt(gm*p/r), rc=r*c, tau=Math.sqrt(af/Math.PI)/c, dt=P.dtS>0?P.dtS:0;
+    // exact step of w' = (p/tau) w + (r/tau) u over dt, u linear from u0 to u1: w1 = E w0 + B1 u0 + B2 (u1 - u0)
+    const zr=K.pr*dt/tau, zi=K.pi*dt/tau, ex=Math.exp(zr), Er=ex*Math.cos(zi), Ei=ex*Math.sin(zi);
+    let Ar, Ai, Br, Bi;                 // A = (E - 1) / z, B = (E - 1 - z) / z^2 (series for a small step)
+    const zz=zr*zr+zi*zi;
+    if(zz<1e-6){ Ar=1+zr/2; Ai=zi/2; Br=0.5+zr/6; Bi=zi/6; }
+    else { const nr=Er-1, ni=Ei; Ar=(nr*zr+ni*zi)/zz; Ai=(ni*zr-nr*zi)/zz; const mr=nr-zr, mi=ni-zi, z2r=zr*zr-zi*zi, z2i=2*zr*zi, z4=z2r*z2r+z2i*z2i; Br=(mr*z2r+mi*z2i)/z4; Bi=(mi*z2r-mr*z2i)/z4; }
+    // B1 = r (E - 1) / p = r A dt / tau;  B2 = r B dt / tau  (dt / tau = z / p)
+    const sc=dt/tau, B1r=sc*(K.rr*Ar-K.ri*Ai), B1i=sc*(K.rr*Ai+K.ri*Ar), B2r=sc*(K.rr*Br-K.ri*Bi), B2i=sc*(K.rr*Bi+K.ri*Br);
+    const un0=side*u, u0=S.u0==null?un0:S.u0;
+    const wr=Er*S.wr-Ei*S.wi+(B1r-B2r)*u0, wi=Er*S.wi+Ei*S.wr+(B1i-B2i)*u0, ye=2*wr, gg=2*B2r;
+    // the face's outward speed u1 with the face pressure pa + rho c ((1 - g) u1 - ye): Newton on F(u1) = u1 - openState(...).u
+    const face=v=>{ const q=openState(r,u,p,x,side,pa0+rc*((1-gg)*v-ye),Ta,xa,gm,Ra); return side*q.u; };
+    let v=u0;
+    for(let it=0;it<3;it++){ const f0=v-face(v), h=1e-4*c+1e-9, f1=v+h-face(v+h), d=(f1-f0)/h; if(!(Math.abs(d)>1e-6)) break; const nv=v-f0/d; if(!Number.isFinite(nv)) break; if(Math.abs(nv-v)<1e-9*c){ v=nv; break; } v=nv; }
+    const dp=rc*((1-gg)*v-ye), g=openState(r,u,p,x,side,pa0+dp,Ta,xa,gm,Ra), u1=side*g.u;
+    S.wr=wr+B2r*u1; S.wi=wi+B2i*u1; S.u0=u1; S.dp=dp;
+    const m=g.r*g.u*af;
     const h0=G?(side*g.u<0?gasH(G,Ta,xa):gasH(G,g.p/(g.r*gasR(G,g.x)),g.x)+0.5*g.u*g.u):GAM/G1*g.p/g.r+0.5*g.u*g.u;
     P.f1[j]=m; P.f2[j]=m*g.u+g.p*af; P.f3[j]=m*h0; P.f4[j]=m*g.x;
   };
@@ -10214,6 +10268,7 @@ function jsOnly(spec){
   if(spec&&spec.e&&spec.e.dead&&spec.e.dead.length) w.push('e.dead');
   if(spec&&spec.e&&spec.e.cyc) w.push('e.cyc');   // (2026-11-22) the sound's cycle-by-cycle combustion
   if(spec&&spec.intake&&spec.intake.idleMan) w.push('intake.idleMan');   // (2026-11-22) the sound's idle intake manifold
+  if(o.endRad) w.push('opt.endRad');   // (2026-11-23) the radiating open end (radEnd)
   return w;
 }
 /* (2026-11-22, docs/SOUND_IDLE_PHYSICS_2026-11-22.md; the sound's idle runs only, JavaScript only) intake.idleMan:
@@ -10376,7 +10431,8 @@ function makeEngine(e,intake,exhaust,opt){
   return {e,Ap,Vd,Vc,vol,dvol,evo,evdur,ivo,ivdur,ivc,ign,phases,gas,gasIn,collector:phases.length>1||o.collector?o.collector:null,
     collectors:o.collectors&&o.collectors.length?o.collectors:null,crossover:o.crossover||null,merge:o.merge||null,
     CdAin:th=>area(th,ivo,ivdur,e.liftIn,e.dIn,e.nIn,tIn),CdAex:th=>area(th,evo,evdur,e.liftEx,e.dEx,e.nEx,tEx),intake,exhaust,plenum:intake&&intake.idleMan?null:plenumOf(intake),im:imOf(intake,phases.length),
-    src:sourceOf(intake),pOut:exhaust&&exhaust.pOut>0?+exhaust.pOut:null,turbine:turbineOf(exhaust),port:portLaw(e),portIn:portInLaw(e)};
+    src:sourceOf(intake),pOut:exhaust&&exhaust.pOut>0?+exhaust.pOut:null,turbine:turbineOf(exhaust),port:portLaw(e),portIn:portInLaw(e),
+    endRad:o.endRad?(endRadOf(o.endRad)?(o.endRad===true?'unflanged':o.endRad):(()=>{ throw new Error('opt.endRad: unflanged or flanged'); })()):null};   // (2026-11-23) radiating open ends
 }
 /* ---------- intake plenum, throttle and air filter (2026-11-12, part 3) ----------
    intake.plenum (the OpenWAM writer's form, which this model now also runs): {V_m3, inlet: [segs] from the air filter to
@@ -10798,6 +10854,7 @@ const localTh=(th,ph)=>((th-ph)%720+720)%720;
 /* Simulate engine cycles at one speed, starting and ending where cylinder 1's intake valve closes.
    opts: {rpm, cycles, dx, state (to warm-start from the previous speed)}. Results average the cylinders on the collector. */
 function runSpeed(eng,opts){
+  const RAD=eng.endRad||null;   // (2026-11-23) opt.endRad: every open end radiates (radEnd); else pressure-release, as before
   const e=eng.e, w=opts.rpm*6, dx=opts.dx||0.01, N=eng.phases.length, G=eng.gas||null, GI=eng.gasIn||null, VAP=!!(G&&G.vap);
   const st=opts.state||freshState(eng,dx), {ins,prims,coll,nets,chambers,cyls}=st, cEnd=st.ctail||coll;
   // the intake mouth's pressure (opts.pIn, behind a part-open throttle; else the atmosphere). Run on from a state left at
@@ -10818,30 +10875,30 @@ function runSpeed(eng,opts){
   for(let k=0;k<N;k++){
     vIn.push({m:0,h:GI?gasH(GI,TATM,1):CP*TATM,x:1,uj:0}); vInC.push(vIn[k]); vEx.push({m:0,h:G?gasH(G,700,0):CP*700,x:0,uj:0}); exFlow.push({m:0,h:0,x:0,uj:0});
     const ip=ins[k][ins[k].length-1], ep=prims[k][0];
-    ins[k][0].left=openEnd(-1,mouthP,TaM,1);   // opts.pIn: the manifold pressure behind a part-open throttle (Pa)
+    ins[k][0].left=openEnd(-1,mouthP,TaM,1,RAD);   // opts.pIn: the manifold pressure behind a part-open throttle (Pa)
     ip.right=fedEnd(+1,()=>vIn[k]);
     ep.left=fedEnd(-1,()=>{ const f=exFlow[k], v=vEx[k]; f.m=-v.m; f.h=v.h; f.x=v.x; f.uj=v.uj; return f; });
     if(PL) ins[k][0].left=plenEnd(-1,PL);         // the runner's mouth on the plenum
     if(IM) ins[k][0].left=plenEnd(-1,IM.g[IM.of[k]]);   // (the sound's idle) the runner's mouth on its idle manifold volume
   }
   // the plenum's inlet (filter and throttle steps inside it): open to the air at its mouth, open on the plenum at its end
-  if(PL){ PL.inlet[0].left=openEnd(-1,mouthP,TaM,1); PL.inlet[PL.inlet.length-1].right=plenEnd(+1,PL); }
+  if(PL){ PL.inlet[0].left=openEnd(-1,mouthP,TaM,1,RAD); PL.inlet[PL.inlet.length-1].right=plenEnd(+1,PL); }
   const pTail=eng.pOut>0?eng.pOut:PATM;   // exhaust.pOut: the pressure the open tail ends discharge into
   if(nets){
     const on=new Set();
-    nets.forEach(n=>{ n.cyls.forEach(c=>on.add(c)); if(n.main) n.main[n.main.length-1].right=openEnd(+1,pTail,TATM,1); });
-    prims.forEach((ch,k)=>{ if(!on.has(k)) ch[ch.length-1].right=openEnd(+1,pTail,TATM,1); });
+    nets.forEach(n=>{ n.cyls.forEach(c=>on.add(c)); if(n.main) n.main[n.main.length-1].right=openEnd(+1,pTail,TATM,1,RAD); });
+    prims.forEach((ch,k)=>{ if(!on.has(k)) ch[ch.length-1].right=openEnd(+1,pTail,TATM,1,RAD); });
   } else if(coll){
     st.jn.ends=prims.map(ch=>({P:ch[ch.length-1],side:+1})).concat([{P:coll[0],side:-1}]);
-    cEnd[cEnd.length-1].right=openEnd(+1,pTail,TATM,1);
-  } else prims.forEach(ch=>{ ch[ch.length-1].right=openEnd(+1,pTail,TATM,1); });
+    cEnd[cEnd.length-1].right=openEnd(+1,pTail,TATM,1,RAD);
+  } else prims.forEach(ch=>{ ch[ch.length-1].right=openEnd(+1,pTail,TATM,1,RAD); });
   // opts.record: the open ends' last cell over the last opts.recordCycles cycles (2 unless set) (crank angle of the firing frame; mass flow out, gas
   // speed, temperature, density), what OpenWAM's outlet columns hold, for the sound reading without a file
   let outs=nets?nets.filter(n=>n.main).map(n=>n.main[n.main.length-1]).concat(prims.filter((ch,k)=>!nets.some(n=>n.cyls.indexOf(k)>=0)).map(ch=>ch[ch.length-1])):coll?[cEnd[cEnd.length-1]]:prims.map(ch=>ch[ch.length-1]);
   // the turbine (exhaust.turbine): every open tail end above becomes one of its entries, and the downpipe's end the tail
   const ents=TB?outs:null;
   if(TB){ ents.forEach(P=>{ P.right=NOOP; }); const D=TB.down;
-    D[0].left=fedEnd(-1,()=>TB.fd); D[D.length-1].right=openEnd(+1,TS.pOut,TATM,1); outs=[D[D.length-1]];
+    D[0].left=fedEnd(-1,()=>TB.fd); D[D.length-1].right=openEnd(+1,TS.pOut,TATM,1,RAD); outs=[D[D.length-1]];
     if(!TB.acc||TB.acc.nE!==ents.length) TB.acc=turbAcc(ents.length); }
   const AC=TB?TB.acc:eng.src?(st.acc=st.acc||turbAcc(0)):null;   // per-cycle sums (the boosted intake's air; the turbine's)
   const nCyc=opts.cycles||6, recN=Math.min(nCyc,Math.max(2,opts.recordCycles||2)), rec=opts.record?{angle:[],time:[],outs:outs.map(()=>({mdot:[],u:[],T:[],rho:[]}))}:null; let tRec=0;
@@ -11025,7 +11082,7 @@ function sweep(eng,rpms,opts,onStep){
   });
   return res;
 }
-return {cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
+return {ENDRAD,endRadOf,radEnd,openState,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
   tfmep,friction:{name:'Heywood (1988) total motored fmep of SI engines, 0.97 + 0.15 (N/1000) + 0.05 (N/1000)^2 bar, taken off the gross indicated work',basis:'gross'},
   port:{PORT_NU,portLaw,portH,muAir,kAir,PORT_IN_NU,PORT_IN_TW,portInLaw},
   gas:{RU,TREF,SPEC,AFR_ST,K_WGS,LHV_F,ETA_C,HFORM,HF_FUEL,F_GAS,LV_GAS,LV_ETH,LV_METH,AIR_M,fuelOf,heatRelease,burnedMoles,gasPoly,makeGas,at:(G,T,x)=>{ gasAt(G,T,x); return {cp:GV.cp,h:GV.h,R:GV.R,e:GV.h-GV.R*T,gamma:GV.cp/(GV.cp-GV.R)}; },
