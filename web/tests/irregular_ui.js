@@ -8,10 +8,16 @@
 //   6. the switch off = the sound before, sample for sample (the base commit's page, the same run); on: a different idle
 //   7. the switch and cycles in the Hear my exhaust controls, the project key, an old project's defaults
 //   8. progress while the sequence runs, and cancel
+// (2026-11-22, docs/SOUND_IDLE_PHYSICS_2026-11-22.md) the sound's idle engine:
+//   9. the idle manifold (intake.idleMan): refused for WebAssembly; mass and burned gas conserved in the volume and in the
+//      whole intake (runners and volume) against the valves' fluxes; burned gas pushed out of a runner is returned, not lost
+//  10. the page V8: the long-overlap cam rougher than the stock cam (more burned gas returned, more trapped, larger spread),
+//      the stock idle's plenum within the cited 25-40 kPa, the cylinder above the exhaust's pressure at exhaust opening
+//  11. a weak cycle makes a weaker tip pulse at the idle (the RS 660 estimate)
 // node tests/irregular_ui.js   (from web/)
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 const fails = []; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
-const T0 = Date.now(), BASE = 'a023a74';
+const T0 = Date.now(), BASE = 'a023a74', BASE6 = 'a786ac9';
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const cut = h => h.slice(h.indexOf('function wsFactory(){'), h.indexOf('\nconst WS=wsFactory();'));
 const W = new Function(cut(html) + '\nreturn wsFactory();')();
@@ -20,7 +26,7 @@ const wsndSpeedRun = new Function('return ' + grab(html, 'wsndSpeedRun'))(), wsn
 const SND_SEQ = new Function(html.slice(html.indexOf('const SND_SEQ='), html.indexOf('\n', html.indexOf('const SND_SEQ='))) + '\nreturn SND_SEQ;')();
 const { spec: rsSpec } = require(path.join(__dirname, '..', '..', 'tools', 'sound', 'rs660_stock.js'));
 const mean = a => a.reduce((p, q) => p + q, 0) / a.length;
-let baseHtml = null; try { baseHtml = cp.execSync('git show ' + BASE + ':web/index.html', { cwd: path.join(__dirname, '..'), maxBuffer: 1 << 28 }).toString(); } catch (e) { }
+let baseHtml = null, base6 = null; try { baseHtml = cp.execSync('git show ' + BASE + ':web/index.html', { cwd: path.join(__dirname, '..'), maxBuffer: 1 << 28 }).toString(); base6 = cp.execSync('git show ' + BASE6 + ':web/index.html', { cwd: path.join(__dirname, '..'), maxBuffer: 1 << 28 }).toString(); } catch (e) { }
 (async () => {
   // ---- 1. no e.cyc: the base commit's solver to the last bit
   if (baseHtml) { const W0 = new Function(cut(baseHtml) + '\nreturn wsFactory();')(), s = rsSpec(false);
@@ -71,7 +77,7 @@ let baseHtml = null; try { baseHtml = cp.execSync('git show ' + BASE + ':web/ind
 
   // ---- 5. stock cam against a long-overlap cam (25 degrees more opening and closing overlap), the same seed
   const J = 0.255 / 2.5e-3 * Math.PI / 4 * s.e.bore * s.e.bore * s.e.stroke * 2, seqOf = (sp, n) => { const e = W.makeEngine(sp.e, sp.intake, sp.exhaust, sp.opt), o = sp === s ? o0 : wsndSpeedRun(W, e, 1442, { dx, load: 'none' }, null); const t = Date.now();
-    const Q = wsndSeqRun(W, sp === s ? e0 : e, { state: o.y.state, pIn: o.pIn, rpm: 1442, n, seed: 777, dx, J, M: SND_SEQ }, null); Q.wall = Date.now() - t; return Q; };
+    const Q = wsndSeqRun(W, sp === s ? e0 : e, { state: o.y.state, pIn: o.pIn, ve: o.y.ve, resid: o.y.resid, rpm: 1442, n, seed: 777, dx, J, M: SND_SEQ }, null); Q.wall = Date.now() - t; return Q; };
   const big = JSON.parse(JSON.stringify(s)); big.e.cam = Object.assign({}, big.e.cam, { ivo: s.e.cam.ivo + 25, evc: s.e.cam.evc + 25 });
   const n5 = 12, Qs = seqOf(s, n5), Qb = seqOf(big, n5);
   const st5 = Q => { const c = Q.cyl.filter(z => z.i >= Q.xf), im = c.map(z => z.imep), m = mean(im); return { xb: mean(c.map(z => z.xb)), pred: mean(c.map(z => z.cov)), cov: Math.sqrt(mean(im.map(x => (x - m) ** 2))) / Math.abs(m), weak: c.filter(z => z.ce < 1).length / c.length, n: c.length, p: mean(c.map(z => z.p)) }; };
@@ -79,10 +85,47 @@ let baseHtml = null; try { baseHtml = cp.execSync('git show ' + BASE + ':web/ind
   ok(B5.xb > S5.xb + 0.02 && B5.pred > S5.pred && B5.cov > S5.cov, 'a long-overlap cam (intake opening and exhaust closing 25 degrees wider) traps ' + (100 * B5.xb).toFixed(1) + ' % burned gas against ' + (100 * S5.xb).toFixed(1) + ' %; predicted spread ' + (100 * B5.pred).toFixed(1) + ' against ' + (100 * S5.pred).toFixed(1) + ' %, simulated ' + (100 * B5.cov).toFixed(1) + ' against ' + (100 * S5.cov).toFixed(1) + ' % (' + n5 + ' cycles, seed 777, no knob turned)');
   const bw = (q, n) => q + 4 * Math.sqrt(Math.max(q, 0.01) * (1 - q) / n) + 1 / n;
   ok(S5.weak <= bw(S5.p, S5.n) && B5.weak <= bw(B5.p, B5.n), 'weak firings drawn ' + (100 * S5.weak).toFixed(1) + ' / ' + (100 * B5.weak).toFixed(1) + ' % within the bounds of the share predicted for their dilution (' + (100 * S5.p).toFixed(1) + ' / ' + (100 * B5.p).toFixed(1) + ' %)');
-  const per = Qs.wall / (n5 + SND_SEQ.xf + 1 + 8) / 1000;
-  ok(per < 4, 'run time: ' + per.toFixed(2) + ' s a simulated cycle of the twin on the 30 mm grid (the sequence and its 8 cycles of response runs), under 4 s');
+  const per = Qs.wall / (n5 + SND_SEQ.xf + 1 + 10 + Qs.settled) / 1000;
+  ok(per < 4, 'run time: ' + per.toFixed(2) + ' s a simulated cycle of the twin on the 30 mm grid (' + Qs.settled + ' settling cycles, 10 of response runs and the sequence), under 4 s');
   // the same seed, the same sequence
   const Qs2 = seqOf(s, 4); ok(JSON.stringify(Qs2.cyl.slice(0, 6).map(z => [z.ce, z.dur, z.imep])) === JSON.stringify(Qs.cyl.slice(0, 6).map(z => [z.ce, z.dur, z.imep])), 'deterministic: the same seed gives the same cycles');
+
+  // ---- 9. the idle manifold: refusal, conservation of mass and burned gas, burned gas returned not lost
+  { let thr9 = null; try { W.rustSpec({ e: {}, intake: { idleMan: { vols: [] } } }); } catch (e) { thr9 = e.jsOnly; }
+    ok(thr9 === true && W.jsOnly({ intake: { idleMan: {} } }).indexOf('intake.idleMan') >= 0, 'rustSpec refuses intake.idleMan (the sound\'s idle manifold, JavaScript only)');
+    const hooked = cut(html).replace('      st.th+=dth;\n', '      if(opts.hook) opts.hook({st,all,dt,dth,cyls,ins,outs,chambers});\n      st.th+=dth;\n'), WH = new Function(hooked + '\nreturn wsFactory();')();
+    const bg = JSON.parse(JSON.stringify(rsSpec(false))); bg.e.cam = Object.assign({}, bg.e.cam, { ivo: bg.e.cam.ivo + 35, evc: bg.e.cam.evc + 35 });
+    const e9 = WH.makeEngine(bg.e, bg.intake, bg.exhaust, bg.opt), o9 = wsndSpeedRun(WH, e9, 1442, { dx: 0.03, load: 'none' }, null);
+    const A9 = WH.orificeFlow(1, 101325, WH.TATM, o9.pIn, 287.05, 1.4), mA = o9.y.ve * 101325 / (e9.gas.Rair * WH.TATM) * e9.Vd * 2 * 1442 / 120;
+    const run9 = man => { const sp = man ? Object.assign({}, bg.intake, { idleMan: { vols: [{ cyls: [0, 1], V: 2 * e9.Vd, CdA: mA / A9 }] } }) : bg.intake, e = WH.makeEngine(bg.e, sp, bg.exhaust, bg.opt);
+      const st = clone(o9.y.state); st.plen = null; const B = { valve: 0, mouthBurnedOut: 0, mouthOut: 0, valveM: 0 }; let b0 = null, m0 = null, last = null;
+      const burned = s => { let b = 0, m = 0; for (const L of s.ins) for (const P of L) for (let i = 0; i < P.n; i++) { b += (P.q1[i] - P.q4[i]) * P.dx; m += P.q1[i] * P.dx; } if (s.im) s.im.g.forEach(g => { b += g.m * (1 - g.x); m += g.m; }); return { b, m }; };
+      const r = WH.runSpeed(e, { rpm: 1442, cycles: 3, dx: 0.03, state: st, pIn: o9.pIn, hook: c => { const now = burned(c.st); if (b0 === null) { b0 = now; c.st.im && (c.st.im.a0 = JSON.parse(JSON.stringify(c.st.im.g.map(g => g.acc)))); return; }
+        for (const L of c.ins) { const P = L[L.length - 1], j = P.n, M = L[0]; B.valve += (P.f1[j] - P.f4[j]) * c.dt; B.valveM += P.f1[j] * c.dt; if (!c.st.im && M.f1[0] < 0) { B.mouthOut -= M.f1[0] * c.dt; B.mouthBurnedOut -= (M.f1[0] - M.f4[0]) * c.dt; } } last = now; } });
+      const g = r.state.im ? r.state.im.g : null, d = g ? g.map((v, i) => { const a = r.state.im.a0[i]; return { air: v.acc.air - a.air, airOut: v.acc.airOut - a.airOut, bOut: v.acc.bOut - a.bOut, bIn: v.acc.bIn - a.bIn }; }) : null;
+      return { B, dB: last.b - b0.b, dM: last.m - b0.m, d, h: r.history }; };
+    const P9 = run9(true), F9 = run9(false), sumd = k => P9.d.reduce((a, v) => a + v[k], 0);
+    const resB = (P9.dB + P9.B.valve) / Math.max(1e-12, sumd('bOut')), resM = (P9.dM - (sumd('air') - sumd('airOut') - P9.B.valveM)) / sumd('air');
+    ok(Math.abs(resB) < 1e-6 && Math.abs(resM) < 1e-6, 'the idle manifold (a shared plenum, the RS 660 estimate with 35 degrees more overlap at each end, 3 cycles): the intake\'s burned gas (runners and plenum) changes by what the valves pass, residual ' + resB.toExponential(2) + ' of the burned gas pushed into the plenum; its mass by the throttle\'s air less what the valves take, residual ' + resM.toExponential(2));
+    ok(sumd('bOut') > 1e-6 && Math.abs(sumd('bIn') - sumd('bOut')) < 0.35 * sumd('bOut') && sumd('airOut') < 1e-3 * sumd('air') && F9.B.mouthBurnedOut > 0, 'burned gas pushed out of the runners into the plenum (' + (1e6 * sumd('bOut') / 3).toFixed(1) + ' mg a cycle) is breathed again (' + (1e6 * sumd('bIn') / 3).toFixed(1) + ' mg a cycle back into the runners, ' + (1e6 * sumd('airOut') / 3).toFixed(2) + ' mg out through the throttle); with the fixed-pressure manifold the same run loses ' + (1e6 * F9.B.mouthBurnedOut / 3).toFixed(1) + ' mg a cycle at the mouths'); }
+
+  // ---- 10. the page V8 (fixtures from the page's default design and its auto system): stock cam against the long-overlap cam
+  { const fx = n => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', n), 'utf8')), d10 = 0.03;
+    const seqV8 = sp => { const e = W.makeEngine(sp.e, sp.intake, sp.exhaust, sp.opt), o = wsndSpeedRun(W, e, 750, { dx: d10, load: 'none' }, null), Vd = e.Vd * 8;
+      const Q = wsndSeqRun(W, e, { state: o.y.state, pIn: o.pIn, ve: o.y.ve, resid: o.y.resid, rpm: 750, n: 8, seed: 777, dx: d10, J: 0.255 / 2.5e-3 * Vd, M: SND_SEQ }, null);
+      const c = Q.cyl.filter(z => z.i >= Q.xf), im = c.map(z => z.imep), m = mean(im), b = Q.bud.slice(Q.xf);
+      return { xb: mean(c.map(z => z.xb)), cov: Math.sqrt(mean(im.map(x => (x - m) ** 2))) / Math.abs(m), pred: mean(c.map(z => z.cov)), ret: mean(b.map(z => z.bIn)), lost: mean(b.map(z => z.airOut)), p: Q.p0, pEvo: mean(c.map(z => z.pEvo)), pEvoOld: o.y.pEvo, ms: Q.ms }; };
+    const S10 = seqV8(fx('idle_v8_stock.json')), B10 = seqV8(fx('idle_v8_big.json'));
+    ok(B10.ret > 3 * S10.ret && B10.xb > S10.xb + 0.05 && B10.pred >= S10.pred && B10.cov > S10.cov, 'page V8 at idle, long-overlap cam (45/80/85/45) against stock (20/60/60/20): burned gas returned from the plenum ' + (1e3 * B10.ret).toFixed(2) + ' against ' + (1e3 * S10.ret).toFixed(2) + ' g a cycle, trapped burned gas ' + (100 * B10.xb).toFixed(1) + ' against ' + (100 * S10.xb).toFixed(1) + ' %, predicted spread ' + (100 * B10.pred).toFixed(1) + ' against ' + (100 * S10.pred).toFixed(1) + ' %, simulated ' + (100 * B10.cov).toFixed(1) + ' against ' + (100 * S10.cov).toFixed(1) + ' % (8 cycles, 30 mm grid): the big cam idles rougher because its overlap backflow stays in the intake');
+    ok(S10.p > 25e3 && S10.p < 40e3 && S10.pEvo > 1.0e5 && S10.pEvoOld < 1.0e5, 'stock V8 idle: plenum ' + (S10.p / 1e3).toFixed(1) + ' kPa (published warm idles 25-40 kPa: Pico Technology AGT-785, Sandquist et al. SAE 972936); cylinder at exhaust opening ' + (S10.pEvo / 1e5).toFixed(2) + ' bar, above the exhaust\'s, where the averaged idle with the page\'s burn had ' + (S10.pEvoOld / 1e5).toFixed(2) + ' bar'); }
+
+  // ---- 11. a weak cycle at the idle makes a weaker tip pulse (the RS 660 estimate, settled idle engine)
+  { const Qk = wsndSeqRun(W, e0, { state: o0.y.state, pIn: o0.pIn, ve: o0.y.ve, resid: o0.y.resid, rpm: 1442, n: 0, seed: 777, dx, J, M: Object.assign({}, SND_SEQ, { xf: 0 }), keep: true }, null);
+    const ek = Qk.eng, U = Array.from({ length: 8 }, () => [0.5, 0.5, 1, 0.5]);
+    const tipE = R => { const t = R.time, out = []; let E = 0; for (let i = 1; i < t.length; i++) { if (R.angle[i] < R.angle[i - 1] - 180) { out.push(E); E = 0; } let d = 0; R.outs.forEach(q => { d += (q.mdot[i] - q.mdot[i - 1]) / ((t[i] - t[i - 1]) || 1e-12); }); E += d * d * (t[i] - t[i - 1]); } out.push(E); return out; };
+    const run11 = ce => { ek.e.cyc = [{ u: U, ce: [1, ce, 1, 1] }, { u: U }]; ek.e.cycM = { nov: true, th: Qk.idle.th, xlim: SND_SEQ.xlim }; const r = W.runSpeed(ek, { rpm: 1442, cycles: 4, dx, state: clone(Qk.state), pIn: o0.pIn, imK: Qk.ctl.K, cycAt: 0, record: true, recordCycles: 4 }); return { E: tipE(r.rec), z: r.history.map(h => h.perCyl[0]) }; };
+    const R0 = run11(1), R3 = run11(0.3), ch = R3.E.map((v, i) => v / R0.E[i] - 1), big = ch.reduce((a, v) => Math.abs(v) > Math.abs(a) ? v : a, 0);
+    ok(big < -0.05 && R3.z[1].pEvo < R0.z[1].pEvo, 'at the idle a cycle burning 30 % of its charge makes a weaker pulse at the tip: the cycle\'s tip energy ' + (100 * big).toFixed(0) + ' % (cycles: ' + ch.map(v => (100 * v).toFixed(0)).join(' / ') + ' %), its pressure at exhaust opening ' + (R3.z[1].pEvo / 1e5).toFixed(2) + ' against ' + (R0.z[1].pEvo / 1e5).toFixed(2) + ' bar (the previous round: +105 %)'); }
 
   // ---- 6-8. the page
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }), errs = [];
@@ -92,14 +135,14 @@ let baseHtml = null; try { baseHtml = cp.execSync('git show ' + BASE + ':web/ind
     if (!window.__t6) { const e = X.WS.makeEngine(s.e, s.intake, s.exhaust, s.opt), o = X.wsndSpeedRun(X.WS, e, 1442, { dx: 0.03, load: 'none' }, null);
       const m = { rec: o.y.rec, rpm: 1442, pIn: o.pIn, imep: o.y.imep, Vd: e.Vd, ve: o.y.ve, mode: 'idle' }, S = { nIn: 2, whole: true, pack: null, spec: { opt: { phases: [0, 270] } } };
       window.__t6 = { w: X.wsndEntry(m, { cyl: 2 }, S, 'RS 660'), e, o, S }; }
-    const T = window.__t6; if (withSeq && !T.w.seq && X.wsndSeqRun) { const Q = X.wsndSeqRun(X.WS, T.e, { state: T.o.y.state, pIn: T.o.pIn, rpm: 1442, n: 6, seed: 777, dx: 0.03, J: 0.067, M: X.SND_SEQ }, null); T.w.seq = X.sndSeqBuild(Q, { cyl: 2 }, T.S, T.w); }
+    const T = window.__t6; if (withSeq && !T.w.seq && X.wsndSeqRun) { const Q = X.wsndSeqRun(X.WS, T.e, { state: T.o.y.state, pIn: T.o.pIn, ve: T.o.y.ve, resid: T.o.y.resid, rpm: 1442, n: 6, seed: 777, dx: 0.03, J: 0.067, M: X.SND_SEQ }, null); T.w.seq = X.sndSeqBuild(Q, { cyl: 2 }, T.S, T.w); }
     if (X.SND_Q) X.SND_Q.on = on; const P = Object.assign({}, X.WSND.play, { rpm: 1442, seconds: 2, listen: Object.assign({}, X.SND_L), eng: null, seq: true });
     const R = X.wsndRender([T.w], 'hold', P); if (X.SND_Q) X.SND_Q.on = 'auto'; return { x: Array.from(R.x), seq: R.info.seq || null }; }, [withSeq, on]);
   await pg.evaluate(sp => { window.__t6s = sp; }, s);
   const A0 = await play(pg, false, 'auto'), Aoff = await play(pg, true, 'off'), Aon = await play(pg, true, 'auto');
   const maxd = (a, c) => { let m = 0; for (let i = 0; i < Math.max(a.length, c.length); i++) m = Math.max(m, Math.abs((a[i] || 0) - (c[i] || 0))); return m; };
-  if (baseHtml) { const f = path.join(os.tmpdir(), 'irregular_base_index.html'); fs.writeFileSync(f, baseHtml); const pb = await open(f); await pb.evaluate(sp => { window.__t6s = sp; }, s); const Ab = await play(pb, false, 'auto'); await pb.close(); fs.unlinkSync(f);
-    ok(Ab.x.length === A0.x.length && maxd(Ab.x, A0.x) === 0 && maxd(Ab.x, Aoff.x) === 0, 'switch off (and no sequence): the idle hold is the base commit\'s sample for sample (' + A0.x.length + ' samples, largest difference ' + maxd(Ab.x, Aoff.x) + ')'); }
+  if (base6) { const f = path.join(os.tmpdir(), 'irregular_base_index.html'); fs.writeFileSync(f, base6); const pb = await open(f); await pb.evaluate(sp => { window.__t6s = sp; }, s); const Ab = await play(pb, false, 'auto'); await pb.close(); fs.unlinkSync(f);
+    ok(Ab.x.length === A0.x.length && maxd(Ab.x, A0.x) === 0 && maxd(Ab.x, Aoff.x) === 0, 'switch off (and no sequence): the idle hold is the base commit\'s (' + BASE6 + ') sample for sample (' + A0.x.length + ' samples, largest difference ' + maxd(Ab.x, Aoff.x) + ')'); }
   ok(Aon.seq && Aon.seq.cycles === 6 && maxd(Aon.x, A0.x) > 0, 'switch on: the idle is played from the sequence run (' + (Aon.seq ? Aon.seq.loop + ' cycles looped, ' + Aon.seq.fLim + ' Hz limit' : 'none') + ')');
   // 7. the controls and the project key
   await pg.evaluate(() => { location.hash = 'sound'; }); await pg.waitForTimeout(700);
