@@ -9,7 +9,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
-const [out, kase] = argv, dx = +opt('--dx', 0.01);
+const [out, kase] = argv, dx = +opt('--dx', 0.01), endK = opt('--end', 'ideal');   // --end rad: the radiating open ends (2026-11-23, opt.endRad); ideal: as before
 const { spec: rsSpec } = require('../rs660_stock.js'), { mustang } = require('../ablate.js');
 // the Outback: validation/outback-2004/model/outback04.py's build_spec('noload') written to a JSON file first:
 //   cd validation/outback-2004/model && python3 -c "import json,outback04; s=outback04.build_spec('noload'); s.pop('notes'); json.dump(s,open('SPEC.json','w'))"
@@ -26,14 +26,14 @@ if (require.main === module) (async () => {
   await pg.goto('file://' + path.join(ROOT, 'web', 'index.html') + '#four-stroke'); await pg.waitForTimeout(900);
   if (kase === 'mustang' || kase === 'v8muf') await mustang(pg, chg);
   const t0 = Date.now();
-  const R = await pg.evaluate(([kase, dx, rs, ob]) => {
-    const X = window.__wsnd; X.WSND.dx = dx;
+  const R = await pg.evaluate(([kase, dx, rs, ob, endK]) => {
+    const X = window.__wsnd; X.WSND.dx = dx; X.SND_Q.end = endK; const ER = s => { if (endK === 'rad' && s) s.opt = Object.assign({}, s.opt, { endRad: 'unflanged' }); return s; }; ER(rs); ER(ob);
     const plain = o => { if (o == null) return o; if (ArrayBuffer.isView(o)) return Array.from(o, v => +v.toPrecision(7)); if (Array.isArray(o)) return o.map(plain); if (typeof o === 'object') { const r = {}; for (const k in o) r[k] = plain(o[k]); return r; } return typeof o === 'number' ? +o.toPrecision(7) : o; };
     const raw = (o, rpm, mode, eng) => ({ rec: plain(o.y.rec), rpm, pIn: o.pIn, imep: o.y.imep, Vd: eng.Vd, ve: o.y.ve, mode });
     const seq = (eng, list, j) => { let st = null; const r = []; for (const rpm of list) { const o = X.wsndSpeedRun(X.WS, eng, rpm, Object.assign({ dx }, j), st); st = o.y.state; r.push(raw(o, rpm, j.mode, eng)); } return r; };
     if (kase === 'rs660') { const mk = dead => { const s = JSON.parse(JSON.stringify(rs)); if (dead) s.e.dead = [0, 1]; return X.WS.makeEngine(s.e, s.intake, s.exhaust, s.opt); };
       const e = mk(false), idle = seq(e, [1442, 5460], { load: 'none', mode: 'idle' }), ref = { rpm: 1442, p: idle[0].pIn };
-      return { kase, dx, runs: idle.concat(seq(e, [2800, 4200, 5500], { load: 'wot', mode: 'wot' }), seq(mk(true), [3500, 5500], { load: 'motor', mode: 'motor', pRef: ref }), seq(e, [2800, 4200, 5500], { load: 'fixed', pFix: X.SND_B.pMid * 101325, mode: 'part' })) }; }
+      return { kase, dx, end: endK, runs: idle.concat(seq(e, [2800, 4200, 5500], { load: 'wot', mode: 'wot' }), seq(mk(true), [3500, 5500], { load: 'motor', mode: 'motor', pRef: ref }), seq(e, [2800, 4200, 5500], { load: 'fixed', pFix: X.SND_B.pMid * 101325, mode: 'part' })) }; }
     if (kase === 'outback') { const e = X.WS.makeEngine(ob.e, ob.intake, ob.exhaust, ob.opt); return { kase, dx, phases: ob.opt.phases, runs: seq(e, [735, 1980], { load: 'none', mode: 'idle' }) }; }
     const q = X.simInp(), A = X.wsndAutoSys(q), W = A.W, cp = o => Object.assign(JSON.parse(JSON.stringify(W)), o);
     const variant = (parts, list, j) => { const S = X.wsndSpec(q, parts), s = JSON.parse(JSON.stringify(S.spec)); if (j.dead) s.e.dead = j.dead; return seq(X.WS.makeEngine(s.e, s.intake, s.exhaust, s.opt), list, j); };
@@ -42,6 +42,6 @@ if (require.main === module) (async () => {
     if (kase === 'v8muf') { const revR = [X.wsndListenRpms(q)[0], 1500, 2500, 4000], M = W.mufDims, GP = cp({ mufKind: 'packed', mufDims: { D: 101.6, L: 584.2, la: 0, lb: 0, rev: false, w: 101.6, h: 101.6, type: 'glasspack', says: 'Thrush 24214: 4 in round body, 23 in long (JEGS listing)' } });
       const v = [['chambered', cp({})], ['glasspack', GP || cp({ mufKind: 'packed', mufDims: Object.assign({}, M, { type: 'straight' }) })]];
       return { kase, dx, sets: v.map(([k, sys]) => ({ key: k, sys, runs: variant({ sys, whole: true }, revR, { load: 'none', mode: 'idle' }) })) }; }
-    return { err: 'unknown case' }; }, [kase, dx, rsSpec(false), kase === 'outback' ? outbackSpec(opt('--spec', path.join(path.dirname(out), 'outback_spec.json'))) : null]);
+    return { err: 'unknown case' }; }, [kase, dx, rsSpec(false), kase === 'outback' ? outbackSpec(opt('--spec', path.join(path.dirname(out), 'outback_spec.json'))) : null, endK]);
   fs.writeFileSync(out, JSON.stringify(R)); console.log(kase, 'done in', ((Date.now() - t0) / 1000).toFixed(0), 's', (fs.statSync(out).size / 1e6).toFixed(1), 'MB'); await b.close();
 })();

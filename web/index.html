@@ -13530,6 +13530,9 @@ function wsndSpec(q,parts){
   if(!whole&&q.cyl>nIn) notes.push('This is one collector’s exit, '+nIn+' of the '+q.cyl+' cylinders (the 4-Stroke tab models one). The Headers tab with unequal lengths runs every cylinder and every exit.');
   if(mgWhat){ for(let i=0;i<notes.length;i++) notes[i]=notes[i].replace(', both exits heard',', both banks into the Y'); }
   const extWhat=mgWhat&&W.cone&&W.cone.L>0&&W.merge&&W.merge.pos>=W.cone.L?ext.what.replace(/^(megaphone|reducer) [^,]*, /,''):ext.what;
+  // (2026-11-23, docs/SOUND_ROUND5_2026-11-23.md) every open end of the sound's runs radiates (radEnd: Levine-Schwinger's
+  // reflection and end correction, Silva et al.'s causal fit) unless the Sound tab's "Pipe ends" is set to the ideal end
+  if((SND_Q.end||'rad')==='rad') spec.opt=Object.assign({},spec.opt||{},{endRad:'unflanged'});
   return {spec,notes,whole,nIn,what:(mgWhat?mgWhat+'; then ':'')+extWhat+(xoWhat?', '+xoWhat:''),pack:ext.pack,xo:!!xoWhat,merge:!!mgWhat,shell:ext.shell||null,flow:ext.flow||[]};
 }
 // (round 3) a list of segments cut at x m from its start: [before, after], a cone split where it is cut; null past the end
@@ -13781,7 +13784,7 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
 const SND_SEQ={settle:60,tdC:2,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},sparkLoop:true,ignMax:7,pmS:50}};
-const SND_Q={on:'auto',n:20,seed:777,man:'auto',cache:new Map(),last:null};
+const SND_Q={on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
 // one sequence run (also in the sound's worker): from the converged idle state o.state (at o.pIn and o.rpm, its VE o.ve and
 // burned-gas share o.resid), o.n cycles (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the
 // raw tip recording on the global crank angle, the cylinders' records, the speed, manifold and burned-gas budget of every
@@ -14152,7 +14155,8 @@ function wsndPart(sp){
     '<div class="grid2 u-w640"><label class="f span2"><span class="lab">System to hear</span><span class="inp"><select id="wsnd-sys"><option value="auto"'+(WSND.sysMode==='open'?'':' selected')+'>'+(AS.W?'The exhaust you set up ('+esc(AS.from)+')':'Nothing is set after the headers: open headers')+'</option><option value="open"'+(WSND.sysMode==='open'?' selected':'')+'>Open headers, no system (a race engine on open pipes)</option></select></span></label>'+
       '<label class="f"><span class="lab">Simulate uneven combustion (cycle by cycle)</span><span class="inp"><select id="wsnd-seq"><option value="auto"'+(SND_Q.on==='auto'?' selected':'')+'>On for “Hear my exhaust” at idle, off for A / B</option><option value="on"'+(SND_Q.on==='on'?' selected':'')+'>On for every play that has it</option><option value="off"'+(SND_Q.on==='off'?' selected':'')+'>Off (one averaged cycle, as before)</option></select></span></label>'+
       '<label class="f"><span class="lab">Idle cycles simulated</span><span class="inp"><select id="wsnd-seqn">'+[20,40,80].map(v=>'<option value="'+v+'"'+(SND_Q.n===v?' selected':'')+'>'+v+(v===SND_Q.n?' (about '+wsndSeqMin(q,v)+')':'')+'</option>').join('')+'</select></span></label>'+
-      '<label class="f"><span class="lab">Idle intake (for the uneven-combustion run)</span><span class="inp"><select id="wsnd-seqman">'+[['auto','Automatic: a throttle per cylinder for one or two cylinders, else a shared plenum'],['plenum','A shared plenum behind one throttle (most cars)'],['itb','A throttle body per cylinder (ITBs, most sport bikes)']].map(o=>'<option value="'+o[0]+'"'+((SND_Q.man||'auto')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></span></label></div>'+
+      '<label class="f"><span class="lab">Idle intake (for the uneven-combustion run)</span><span class="inp"><select id="wsnd-seqman">'+[['auto','Automatic: a throttle per cylinder for one or two cylinders, else a shared plenum'],['plenum','A shared plenum behind one throttle (most cars)'],['itb','A throttle body per cylinder (ITBs, most sport bikes)']].map(o=>'<option value="'+o[0]+'"'+((SND_Q.man||'auto')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></span></label>'+
+      '<label class="f"><span class="lab">Pipe ends (tips, intake mouths, open headers)</span><span class="inp"><select id="wsnd-end">'+[['rad','Radiating: high notes leave the pipe, as a real open end (Levine-Schwinger)'],['ideal','Ideal: every note reflects fully (the model before 2026-11-23)']].map(o=>'<option value="'+o[0]+'"'+((SND_Q.end||'rad')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></span></label></div>'+
     wsndSeqCapNow()+
     (AS.W&&WSND.sysMode!=='open'?'<div class="actions">'+wsndCmpKinds(q,AS).map(k=>'<button type="button" class="btn" data-wsnd="cmp-'+k[0]+'"'+(WSND.busy?' disabled':'')+'>Compare: '+esc(k[1])+'</button>').join('')+'</div>':'')+
     '<p class="cap">“Hear my exhaust” runs every cylinder with '+(WSND.sysMode!=='open'&&AS.W?'the exhaust from '+esc(AS.from):'open headers')+' at '+lr.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM with no load (a rev in the driveway), which takes a while on a slow computer (the progress shows below), then plays idle, a rev and back to idle. The system is used for the sound only: nothing on the other tabs changes.</p>'+
@@ -14954,6 +14958,7 @@ document.addEventListener('change',e=>{ const t=e.target, P=WSND.play;
   if(t.id==='wsnd-seq'){ if(['auto','on','off'].indexOf(t.value)>=0) SND_Q.on=t.value; renderActive(); return; }
   if(t.id==='wsnd-seqn'){ const v=+t.value; if(v===20||v===40||v===80) SND_Q.n=v; renderActive(); return; }
   if(t.id==='wsnd-seqman'){ if(['auto','plenum','itb'].indexOf(t.value)>=0) SND_Q.man=t.value; renderActive(); return; }
+  if(t.id==='wsnd-end'){ if(['rad','ideal'].indexOf(t.value)>=0) SND_Q.end=t.value; renderActive(); return; }
   if(t.id==='wsnd-inertia'){ const v=+t.value; SND_B.J=t.value!==''&&v>0&&v<=5?v:null; renderActive(); return; }
   if(t.id==='wsnd-vary'||t.id==='wsnd-band'||t.id==='wsnd-fine'||t.id==='wsnd-idle'||t.id==='wsnd-shell'||t.id==='wsnd-blip3'||t.id==='wsnd-cyc3'||t.id==='wsnd-flow'){ SND_L[t.id.slice(5)]=t.value==='1'; renderActive(); return; }
   if(t.id==='wsnd-path'){ SND_L.path=t.value!=='0'; if(t.value!=='0') SND_L.pos=t.value; renderActive(); return; }
@@ -31533,7 +31538,7 @@ function projSnapshot(name){
   const ui={}; for(const k in PROJ_UI) ui[k]=projUiCopy(PROJ_UI[k][0],PROJ_UI[k][1],PROJ_UI[k][2]);
   return {exhaustTunerProject:1,name:String(name||'').trim()||'Untitled build',saved:new Date().toISOString(),
     units:U,mode:document.body.classList.contains('simple')?'simple':'expert',tab:(location.hash||'').slice(1),
-    vals,ui,huel:{c:HUEL.c,g:HUEL.g,n:HUEL.n,pg:HUEL.pg,pr:HUEL.pr,T:Number.isFinite(HUEL.T)?HUEL.T:null,route:HUEL.route},hpPreset:HP_PRESET!==null?{hp:HP_PRESET,name:HP_PRESET_NAME,na:HP_PRESET_NA}:undefined,mufFrom:{turbo:!!FX.mufTurbo,note:FX.mufNote||''},tw:twSave(),jig:Object.assign({},JIG_UI,{open:undefined}),build:JSON.parse(JSON.stringify(BUILD.items)),engSets:ENG.mine.length?ENG.mine.map(engClean):undefined,sndSeq:SND_Q.on!=='auto'||SND_Q.n!==20||(SND_Q.man||'auto')!=='auto'?Object.assign({on:SND_Q.on,n:SND_Q.n},(SND_Q.man||'auto')!=='auto'?{man:SND_Q.man}:{}):undefined};
+    vals,ui,huel:{c:HUEL.c,g:HUEL.g,n:HUEL.n,pg:HUEL.pg,pr:HUEL.pr,T:Number.isFinite(HUEL.T)?HUEL.T:null,route:HUEL.route},hpPreset:HP_PRESET!==null?{hp:HP_PRESET,name:HP_PRESET_NAME,na:HP_PRESET_NA}:undefined,mufFrom:{turbo:!!FX.mufTurbo,note:FX.mufNote||''},tw:twSave(),jig:Object.assign({},JIG_UI,{open:undefined}),build:JSON.parse(JSON.stringify(BUILD.items)),engSets:ENG.mine.length?ENG.mine.map(engClean):undefined,sndSeq:SND_Q.on!=='auto'||SND_Q.n!==20||(SND_Q.man||'auto')!=='auto'||(SND_Q.end||'rad')!=='rad'?Object.assign({on:SND_Q.on,n:SND_Q.n},(SND_Q.man||'auto')!=='auto'?{man:SND_Q.man}:{},(SND_Q.end||'rad')!=='rad'?{end:SND_Q.end}:{}):undefined};
 }
 function projApply(d){
   // the cam-library rule of an engine preset (camLibOnPreset) does not run while a project loads: every saved field is set
@@ -31587,7 +31592,7 @@ function projApply0(d){
     HUEL.T=Number.isFinite(d.huel.T)?d.huel.T:NaN; HUEL.route=Number.isInteger(d.huel.route)?d.huel.route:0; }
   if(d.tw) twLoad(d.tw);
   ENG.mine=Array.isArray(d.engSets)?d.engSets.filter(engSetOk).map(engClean):[];
-  { const z=d.sndSeq||{}; SND_Q.on=['auto','on','off'].indexOf(z.on)>=0?z.on:'auto'; SND_Q.n=[20,40,80].indexOf(z.n)>=0?z.n:20; SND_Q.man=['auto','plenum','itb'].indexOf(z.man)>=0?z.man:'auto'; }   // (2026-11-22) uneven combustion; older projects: the defaults   // (round 4) engine layers learned from the builder's recordings
+  { const z=d.sndSeq||{}; SND_Q.on=['auto','on','off'].indexOf(z.on)>=0?z.on:'auto'; SND_Q.n=[20,40,80].indexOf(z.n)>=0?z.n:20; SND_Q.man=['auto','plenum','itb'].indexOf(z.man)>=0?z.man:'auto'; SND_Q.end=['rad','ideal'].indexOf(z.end)>=0?z.end:'rad'; }   // (2026-11-22) uneven combustion; older projects: the defaults   // (round 4) engine layers learned from the builder's recordings
   // the Mufflers tab's "From the Sound tab" state: the pipe's start (valve or turbine outlet) and its note (saved since 2026-11-16)
   if(d.mufFrom){ FX.mufTurbo=!!d.mufFrom.turbo; FX.mufNote=String(d.mufFrom.note||''); }
   if(d.jig) Object.keys(JIG_UI).forEach(k=>{ if(d.jig[k]!==undefined&&k!=='open') JIG_UI[k]=d.jig[k]; });
