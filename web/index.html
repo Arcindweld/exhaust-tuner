@@ -824,6 +824,7 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
       <li data-step="pick"><span class="st-n" aria-hidden="true">1</span><div><b>Pick your engine or car</b><span class="st-why">From the list just below, or describe the engine under Engine on this tab.</span><div class="st-do"><button type="button" class="btn" data-start="pick">Choose from the list</button></div></div></li>
       <li data-step="build"><span class="st-n" aria-hidden="true">2</span><div><b>Say what you are building</b><span class="st-why">Each one opens the tab that works it out.</span><div class="st-do" role="group" aria-label="What you are building"><button type="button" class="btn" data-start="exhaust" aria-pressed="false">Exhaust</button><button type="button" class="btn" data-start="intake" aria-pressed="false">Intake</button><button type="button" class="btn" data-start="turbo" aria-pressed="false">Turbo build</button></div></div></li>
       <li data-step="sheet"><span class="st-n" aria-hidden="true">3</span><div><b>Read your build sheet</b><span class="st-why">Every part and size in flow order: what to order and what to cut.</span><div class="st-do"><button type="button" class="btn primary" data-start="sheet">Open the build sheet</button></div></div></li>
+      <li data-step="hear"><span class="st-n" aria-hidden="true">4</span><div><b>Hear it</b><span class="st-why">A short preview of your build at full throttle, worked out in under a minute on most computers. The full idle-and-rev run is on the Sound tab.</span><div class="st-do"><button type="button" class="btn" data-start="hear">Hear a quick preview</button></div></div></li>
     </ol>
     <p class="cap st-foot">Hide this when you know your way round; Start here under Settings brings it back.</p>
   </section>
@@ -23803,6 +23804,28 @@ function evoCls(p){ const sel=$(p+'-evocls'), el=$(p+'-evo'); if(!sel||!el) retu
   sel.addEventListener('change',()=>{ if(sel.value==='typ'){ const el=$(p+'-evo'); setBase(p+'-evo',QUICK_EVO); readInput(el); el.dispatchEvent(new Event('input',{bubbles:true})); } evoCls(p); });
   $(p+'-evo').addEventListener('input',()=>evoCls(p)); });
 document.addEventListener('change',()=>{ evoCls('f'); evoCls('h'); }); document.addEventListener('input',()=>{ evoCls('f'); evoCls('h'); });
+// (usability round 1) Start here, step 4: a quick preview of the Quick build. The fastest honest path the Sound tab
+// already has: one steady full-throttle run at the build's cruise RPM (the run "Compare: …" makes per design), played as a
+// hold, with what it leaves out said plainly and "Hear my exhaust" (idle, a rev, the fuel cut, uneven combustion) next to
+// it. No new physics: the same wave model, system (wsndAutoSys) and playback as the Sound tab's buttons.
+function startHear(){
+  buildSync(); simInpRefresh();
+  if(location.hash!=='#sound') location.hash='sound';
+  const q=SIM.inp;
+  try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
+  const near=()=>setTimeout(()=>{ const m=$('wsnd-msg'); if(m) m.scrollIntoView({block:'center'}); },60);
+  if(!q){ wsndJob([],()=>{}); near(); return; }
+  const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true};
+  // the speed the headers are tuned for: a pull, and the quickest steady run (the model's time step is fixed by the pipe
+  // grid, so a cycle at a higher speed takes fewer steps); a two-stroke or rotary build has no tuned header on the 4-Stroke tab
+  const rp=Math.max(1500,Math.round((q.tune>0?q.tune:QLAST&&QLAST.r.tune>0?QLAST.r.tune:wsndListenRpms(q)[1])/100)*100);
+  const full=wsndSeqMin(q,SND_Q.n);
+  wsndJob([{key:'full',label:'Your exhaust, quick preview',parts,notIn:A.notIn}],sets=>{ sets.forEach(s=>{ s.notIn=A.notIn; s.sys=A; s.what+='; quick preview, full throttle at '+rp.toLocaleString('en-US')+' RPM only'; });
+    WSND.sets=sets; WSND.A=0; WSND.B=null; const n=wsndSetRuns(sets); WSND.play.how='hold'; WSND.play.rpm=rp;
+    WSND.msg={t:n?'Quick preview: your build held at full throttle at '+rp.toLocaleString('en-US')+' RPM (the speed the headers are tuned for, a pull), from one steady run of the wave model. It leaves out idle, the rev and the fuel cut, the uneven firing a real idle has, and the parts listed under “Playing”. For those, press “Hear my exhaust” (the idle part takes about '+full+').':'The simulation did not finish the preview run.',bad:!n};
+    renderActive(); near(); if(n){ ENG.via=true; wsndPlay('playA'); } },{rpms:[rp],load:'wot'});
+  near();
+}
 function quickApply(){ const res=buildSync('force'); return res?'Filled in on '+res.done.join(', ')+res.indFrom+'.':''; }
 window.__blink={state:BL,sync:buildSync,own:()=>[...blOwn()],targets:()=>QLAST?quickTargets(QLAST).T:[]};   // for the tests
 // editing the engine by hand drops the preset's extra figures, so the estimates take over
@@ -31785,7 +31808,7 @@ const inDefault=el=>el.tagName==='SELECT'&&el.dataset.default?el.value===el.data
 function startUsed(){ for(const el of PROJ_STATIC) if(!inDefault(el)) return true; return false; }
 function startShow(on,focus){ if(!START) return; START.hidden=!on; if(on) startMark(); if(on&&focus){ if(cur!=='quick') location.hash='quick'; setTimeout(()=>{ const h=$('start-h'); START.scrollIntoView({block:'nearest'}); h.focus({preventScroll:true}); },60); } }
 function startMark(){ if(!START||START.hidden) return;
-  const done={pick:!!($('v-pick').value)||!inDefault($('q-eng'))||!inDefault($('q-disp')), build:!!START_ST.build, sheet:!!START_ST.sheet};
+  const done={pick:!!($('v-pick').value)||!inDefault($('q-eng'))||!inDefault($('q-disp')), build:!!START_ST.build, sheet:!!START_ST.sheet, hear:!!START_ST.hear};
   START.querySelectorAll('.st-steps>li').forEach(li=>{ const d=!!done[li.dataset.step], n=li.querySelector('.st-n'), t=d?'✓':String([...li.parentElement.children].indexOf(li)+1);
     if(li.classList.contains('done')!==d) li.classList.toggle('done',d); if(n.textContent!==t) n.textContent=t;
     let v=li.querySelector('b .vh'); if(d&&!v){ v=document.createElement('span'); v.className='vh'; v.textContent=' (done)'; li.querySelector('b').appendChild(v); } else if(!d&&v) v.remove(); });
@@ -31799,6 +31822,7 @@ function startDo(k){
     const ind=$('i-ind'); if(k==='turbo'&&ind.value!=='turbo'){ ind.value='turbo'; ind.dispatchEvent(new Event('change',{bubbles:true})); }
     if(location.hash!=='#intake') location.hash='intake'; else renderActive();
     setTimeout(()=>{ const g=k==='turbo'?$('tg-glance'):null; if(g){ g.scrollIntoView({block:'start'}); const h=g.querySelector('h3'); if(h){ h.tabIndex=-1; h.focus({preventScroll:true}); } } else goTo('i-rpm'); },80); return; }
+  if(k==='hear'){ START_ST.hear=1; startMark(); startHear(); return; }
   if(k==='sheet'){ START_ST.sheet=1;
     if(START_ST.build==='turbo'||START_ST.build==='intake'&&$('i-ind').value!=='na'){ if(location.hash!=='#intake') location.hash='intake'; setTimeout(()=>{ const x=document.querySelector('#panel-intake .sec[data-sec="build-sheet"],#tg-glance'); if(x) x.scrollIntoView({block:'start'}); },80); return; }
     if(location.hash!=='#quick') location.hash='quick';
