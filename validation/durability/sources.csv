@@ -1,0 +1,72 @@
+id,author_or_publisher,title,year,url,what_was_read
+S_EUROINOX_HT,"Euro Inox (A. Kosmač)",Stainless Steels at High Temperatures (Materials and Applications Series Vol. 18),2012,https://www.edelstahl-rostfrei.de/fileadmin/user_upload/ISER/downloads/StainlessSteels_at_HighTemperatures_EN.pdf,full text: tables 7 8 12 13 14 and embrittlement text
+S_EUROINOX_CONTACT,Euro Inox,Stainless Steel in Contact with Other Metallic Materials (Vol. 10),2009,https://www.edelstahl-rostfrei.de/fileadmin/user_upload/ISER/downloads/Contact_with_Other_EN.pdf,full text
+S_SM625,Special Metals Corporation,INCONEL alloy 625 (bulletin; copy hosted by hgpauction.com),2013,https://www.hgpauction.com/wp-content/uploads/2020/03/inconel-alloy-625.pdf,tables 2-6 and text; strength-vs-temperature curves are figures only
+S_SM718,Special Metals Corporation,INCONEL alloy 718 (SMC-045),2007,https://www.specialmetals.com/documents/technical-bulletins/inconel/inconel-alloy-718.pdf,tables 5 20 31 33 and text
+S_RA321,Rolled Alloys,321 data sheet (rev 09/16),2016,https://www.rolledalloys.com/wp-content/uploads/321_Data-sheet-rolled-alloys.pdf,elevated tensile; creep table (extraction looked column-shifted: see doc)
+S_JACQUET,Jacquet,Technical Sheet 321 321H 347 347H,n.d. (file dated 2025-08),https://usa.myjacquet.com/wp-content/uploads/sites/55/2025/08/Technical_Sheet_321_321H_347_347H.pdf,elevated tensile; A262 test; oxidation; sigma range
+S_CLF321,Cleveland-Cliffs,Stainless 321 product data,2021,https://d1io3yog0oux5.cloudfront.net/_7ce3a04c09e74bf31ff5f89fc888db25/clevelandcliffs/db/1190/10535/file/CLF_ProductData_Stainless-321_052021.pdf,expansion conductivity welding
+S_ATI441,ATI,ATI 441 technical data sheet v1,2014,https://www.atimaterials.com/Products/Documents/datasheets/stainless-specialty-steel/ferritic/ati_441_tds_en_v2.pdf,elevated tensile expansion oxidation projection
+S_ATLAS439,Atlas Steels,Stainless Steel 439 grade data sheet,2021,https://atlassteels.com.au/wp-content/uploads/2021/08/Stainless-Steel-439-Grade-Data-Sheet-11-08-21.pdf,full
+S_ATLAS_HB,Atlas Steels,Technical Handbook of Stainless Steels,2021,https://atlassteels.com.au/wp-content/uploads/2021/08/Atlas-Steels-Technical-Handbook-of-Stainless-Steels-12-08-21.pdf,service temps; sensitisation; sigma; SCC; appendix 3 conductivity; pickling/passivation tables
+S_APERAM441,Aperam,K41X 1.4509 product page,n.d.,https://www.aperam.com/product/k41x-1-4509/,page text (datasheet PDF not on allowlist: not retrieved)
+S_AMETEK304L,Superior Tube (Ametek),Alloy 304L technical data V2.12.22,n.d.,https://www.ametek.com/-/media/ameteksuperiortube/files/downloads/alloy-data-sheets/alloy304l.pdf,room-temperature data only
+S_TIMET64,TIMET,TIMETAL 6-4 data sheet TMC-0150,2000,https://www.timet.com/documents/datasheets/alpha-and-beta-alloys/timetal-6-4.pdf,text tables (strength curve is a figure)
+S_CRS_TI2,CRS Holdings (Carpenter),CP Titanium Grade 2 data sheet (LBL copy),2000/2006,https://www-eng.lbl.gov/~shuman/NEXT/MATERIALS&COMPONENTS/Pressure_vessels/CP_Titanium_Grade_2.pdf,text
+S_AFRL_ALPHA,K. S. McReynolds and S. Tamirisakandala (AFRL),A Study on Alpha Case Depth in Ti-6Al-2Sn-4Zr-2Mo (AFRL-RX-WP-TP-2011-4294),2011,https://apps.dtic.mil/sti/pdfs/ADA550860.pdf,abstract and results text
+S_KYUSHU_TI,Y. Yang (Kyushu University),Alloying Effects and Temperature Dependency of Oxidation Behavior in Near-α Titanium Alloys (thesis),2017,https://api.lib.kyushu-u.ac.jp/opac_download_md/1866306/eng2703.pdf,first 100k characters
+S_NSC88,"Y. Inoue, M. Kikuchi (Nippon Steel)",Present and Future Trends of Stainless Steel for Automotive Exhaust System (Tech. Report 88),2003,https://www.nipponsteel.com/en/tech/report/nsc/pdf/n8814.pdf,full text (figure values not readable)
+S_NSC135,"H. Takebe et al. (Nippon Steel)",Applications of Titanium and Its Alloys for Weight Reduction and Enhanced Functionality of Automobiles (Tech. Report 135),2026,https://www.nipponsteel.com/en/tech/report/pdf/135-18s.pdf,full text
+S_SSINA_SCC,SSINA,Chloride Stress Corrosion Cracking,n.d.,https://www.ssina.com/education/corrosion/chloride-stress-corrosion-cracking/,page
+S_TWI_TINT,TWI,FAQ: What is heat tint and how do I avoid it,n.d.,https://www.twi-global.com/technical-knowledge/faqs/faq-what-is-heat-tint-and-how-do-i-avoid-it-during-welding-of-stainless-steels,page
+S_TWI_TINTREM,TWI,FAQ: How do I remove heat tint,n.d.,https://www.twi-global.com/technical-knowledge/faqs/faq-how-do-i-remove-heat-tint-formed-during-welding-or-improper-heat-treatment-of-stainless-steels,page
+S_PFI_ES50,"Pipe Fabrication Institute (W. J. Sperko)",PFI ES-50 Internal Oxidation for Piping Welds,n.d.,https://www.mcaa.org/ncpwb/wp-content/uploads/sites/4/2021/04/PFI-ES-50.pdf,text
+S_ISPE2024,ISPE Pharmaceutical Engineering,Acceptable Discoloration Levels in Pharmaceutical Welds,2024,https://ispe.org/pharmaceutical-engineering/july-august-2024/acceptable-discoloration-levels-pharmaceutical-weld,article
+S_TWI_NI108,TWI,Job Knowledge 108: Welding of nickel alloys part 2,n.d.,https://www.twi-global.com/technical-knowledge/job-knowledge/welding-of-nickel-alloys-part-2-108,page
+S_TWI_TIHB,TWI and Titanium Information Group,Welding Titanium: A Designers and Users Handbook,1999,https://www.twi-global.com/pdfs/pdfs-public/bpweldti.pdf,first 100k characters
+S_FAB_TI,"J. Fulcer, The Fabricator / Tube & Pipe Journal",Critical steps for TIG welding titanium tubing,2008 (upd. 2023),https://www.thefabricator.com/tubepipejournal/article/arcwelding/tig-for-titanium-tubing,article
+S_BURNS_TURBO,Burns Stainless,Everything You Need to Know About Turbo Headers,n.d.,https://burnsstainless.com/blogs/articles-1/everything-you-need-to-know-about-turbo-headers,article
+S_BURNS_TUBE,Burns Stainless,Exhaust header tubing (Vince in Shorts 3),n.d.,https://burnsstainless.com/blogs/articles-1/exhaust-header-tubing-vince-in-shorts-3,article
+S_BURNS_BUILD,Burns Stainless,Detailed Header Construction Insights and Tips,n.d.,https://burnsstainless.com/blogs/articles-1/detailed-header-construction-insights-and-tips,article
+S_ENGTIPS_THICK,Eng-Tips forum,Tubing thickness and fatigue cracking in exhaust systems,n.d.,https://eng-tips.com/threads/tubing-thickness-and-fatigue-cracking-in-exhaust-systems.432163,thread (opinions)
+S_ENGTIPS_MAN,Eng-Tips forum,Comments on stainless steel exhaust manifold,n.d.,https://eng-tips.com/threads/comments-on-stainless-steel-exhaust-manifold.237585,thread (opinions; Plymouth Tube reply)
+S_MDPI_321,Applied Sciences (MDPI) 15(19):10410,XFEM fatigue study of a cracked 321 exhaust manifold,2025,https://mdpi.com/2076-3417/15/19/10410,first 100k characters
+S_SAE_2007_0564,"G. Chinouilh, P. O. Santacreu, J. M. Herbelin (Ugine & Alz)",Thermal Fatigue Design of Stainless Steel Exhaust Manifolds (SAE 2007-01-0564),2007,https://saemobilus.sae.org/papers/thermal-fatigue-design-stainless-steel-exhaust-manifolds-2007-01-0564,abstract only
+S_SAE_2026_0488,K. S. Gopala Krishnan et al. (Maruti Suzuki),Investigating Thermal Fatigue Cracks in Exhaust Manifolds (SAE 2026-26-0488),2026,https://saemobilus.sae.org/papers/investigating-thermal-fatigue-cracks-exhaust-manifolds-longitudinally-mounted-12l-4-cylinder-engines-2026-26-0488,abstract only
+S_SAE_2003_1649,SAE 2003-01-1649,Exhaust System Robustness Analysis Due to Flex Decoupler Stiffness Variation,2003,https://saemobilus.sae.org/papers/exhaust-system-robustness-analysis-due-flex-decoupler-stiffness-variation-2003-01-1649,abstract only
+S_SAE_2004_0858,"J. R. Crum, N. C. Eisinger, R. S. Parsons (Special Metals)",Failure Mechanisms in Automotive Exhaust Decouplers (SAE 2004-01-0858),2004,https://saemobilus.sae.org/content/2004-01-0858,abstract only
+S_SAE_973123,"J. T. Meier et al.",An empirical approach to evaluating high temperature heat shields (SAE 973123),1997,https://saemobilus.sae.org/content/973123/,abstract only
+S_JUSTAUTO,just-auto (bcusack),exhaust manifold materials article,2000,https://www.just-auto.com/?p=131,article
+S_US6378645,US patent 6378645,Exhaust pipe layout structure for vehicles,n.d.,https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6378645,claims/description
+S_US5463194,US patent 5463194,Exhaust system (spring-loaded ball joint at engine roll centre),n.d.,https://patents.google.com/patent/US5463194,description
+S_NEWFLYER,New Flyer (via NHTSA),ITS 5158 exhaust flex connector replacement,2012,https://static.nhtsa.gov/odi/tsbs/2012/MC-10110458-9999.pdf,full
+S_DONALDSON,Donaldson,Exhaust Product Guide p.22 (sliding clamp joints),n.d.,https://ecatalog.donaldson.com/view/478072621/22,page
+S_NORMA,NORMA Group,V-clamps catalogue,2016,https://mobility.normagroup.com/sites/mne/files/qbank/documents/V-clamps%20Catalogue_A4_LOW_160811.pdf,text (torque table partly unreadable)
+S_OETIKER,Oetiker,V-Clamps 280 technical data sheet,n.d.,https://eu-assets.contentstack.com/v3/assets/bltbc4004bca00989b0/bltaa7d5416100bdf5d/691e07e8784e609f81a95a52/Oetiker_TDS_V-Clamps_280_EN.pdf,full
+S_ACE_VBAND,Ace Race Parts,V-Band Clamp Installation,n.d.,https://support.aceraceparts.com/en-US/v-band-clamp-installation-42198,page
+S_CARPENTER_FAST,Carpenter Technology,Selecting High Temperature Alloys for Fasteners in Automotive Exhaust Systems,c. 2008-2011,https://carpentertechnology.com/blog/selecting-high-temperature-alloys-for-fasteners,page
+S_MACLEAN,MacLean-Fogg Component Solutions,High Temperature Joint Fastening Considerations and Solutions,n.d.,https://www.macleanfoggcs.com/from-our-experts/high-temperature-joint-fastening-considerations-and-solutions/?print=y,page
+S_TAYLOR,EngineLabs (Taylor Cable),Not All Gaskets Are Created Equal,n.d.,https://www.enginelabs.com/?p=257436,article (maker claims)
+S_GM2000P,General Motors,2000 LD P12 chassis body builder / upfitter manual,2000,https://www.gmupfitter.com/wp-content/uploads/2021/07/2000_LD_P12Chassis.pdf,sections 1 5 8
+S_HSP_ARMOR,Heatshield Products,Heatshield Armor Stealth Shield and Sticky Shield Test,n.d.,https://heatshieldproducts.com/blog/heatshield-armor-stealth-shield-and-sticky-shield-test/,article (maker test)
+S_HSP_FLOOR,Heatshield Products,Sticky Shield and Stealth Shield Floor Pan Heat Simulation Test,n.d.,https://heatshieldproducts.com/blog/sticky-shield-and-stealth-shield-floor-pan-heat-simulation-test/,article (maker test)
+S_TRELLEBORG,Trelleborg,Outboard circular TPE CV boot,n.d.,https://www.trelleborg.com/en/boots/products-and-solutions/constant-velocity-joint-boots/outboard-circular-tpe-boot,page
+S_KOOKS,Kooks Headers,Warranty information,n.d.,https://kooksheaders.com/pages/kooks-headers-exhaust-warranty-information,page
+S_HOOKER,Holley / Hooker (via JEGS help centre),Holley-Hooker Products Warranty,n.d.,https://helpcenter.jegs.com/hc/en-us/articles/360056721934-Holley-Hooker-Products-Warranty,page
+S_SW_WARR,Stainless Works (via JEGS help centre),Stainless Works Warranty,n.d.,https://helpcenter.jegs.com/hc/en-us/articles/1500006713482-Stainless-Works-Warranty,page
+S_CENTURY,Century Performance Center,Why Header Wraps Destroy Headers,n.d.,https://centuryperformance.com/tech-zone/exhaust-header-wraps-destroy-headers/,article (dealer opinion)
+S_GRM_WRAP,Classic Motorsports / GRM forum,Learn me: header life expectancy decrease with wrap?,n.d.,https://classicmotorsports.com/forum/grm/learn-me-header-life-expectancy-decrease-with-wrap/256665/page1,thread (owner reports)
+S_CLF_ALT1,Cleveland-Cliffs,Aluminized Type 1 product data,2025,https://www.clevelandcliffs.com/_assets/_eb15314af477616a40b17eafbaeabe27/clevelandcliffs/db/1190/10427/file/CLF_ProductData_AluminizedType1_032025.pdf,full
+S_CLF_AL409,Cleveland-Cliffs,Aluminized Type 1 Stainless 409 and 439,2021,https://d1io3yog0oux5.cloudfront.net/_464c1f648dd1e0c96c45d68cdce1cf31/clevelandcliffs/db/1190/10526/file/CLF_ProductData_Aluminized409439_052021.pdf,full
+S_LIGO_AL,"D. Coyne (LIGO, citing MMPDS-01)",T1000564 bake temperatures for aluminum alloys,2010,https://dcc-llo.ligo.org/public/0021/T1000564/001/T1000564-v1%20bake%20temperatures%20for%20aluminum%20alloys.pdf,full
+S_WERMAC,wermac.org,Pipe supports spacing,n.d.,https://wermac.org/steel/pipesupports_spacing.html,page
+S_HPM_INCONEL,"W. Ward, High Power Media",Inconel exhaust systems in motorcycle racing,2010,https://www.highpowermedia.com/Archive/inconel-exhaust-systems-in-motorcycle-racing,article
+S_TWI_TEMPIL,TWI,FAQ: What is a Tempil stick,n.d.,https://www.twi-global.com/technical-knowledge/faqs/faq-what-is-a-tempil-stick,page
+S_DRAPER,Wikipedia (citing Draper 1847; Mahan 2002),Draper point,n.d.,https://en.wikipedia.org/wiki/Draper_point,page
+S_REDHEAT,Wikipedia (citing Chapman Workshop Technology; Stirling 1905),Red heat,n.d.,https://en.wikipedia.org/wiki/Red_heat,page
+S_UNIMORE,Unimore (Eng. Failure Analysis 2023) [already in repo],turbo V8 cast manifold durability,2023,https://iris.unimore.it/retrieve/42a3774a-399b-4012-8464-a1d9e41cf9f2/1-s2.0-S1350630723004806-main.pdf,cited from docs/research/header_skin_temperature.md (not re-opened)
+S_NICHOL1980,"T. J. Nichol, A. Datta, G. Aggen",Embrittlement of ferritic stainless steels (Met. Trans. A 11:573),1980,https://link.springer.com/10.1007/BF02670694,abstract
+S_SOUZA2005,J. A. Souza et al.,Effects of low-temperature aging on AISI 444 steel (JMEP 14:367),2005,https://dx.doi.org/10.1361/10599490524020,abstract
+S_ENGTIPS_ROLL,Eng-Tips forum,engine installation angle thread,n.d.,https://www.eng-tips.com/viewthread.cfm?qid=469518,thread
+S_MAGNAFLOW,MagnaFlow,installation instructions 106-0513 (SEMA data),n.d.,https://sdda.semadata.org/Standard/MagnaFlow Exhaust Products/106-0513.pdf,full
+TOOL_MATS,this repo,web/index.html MATS / ETAB tables (ASME B31.1 modulus; mill densities),2026,web/index.html ~7430,grep

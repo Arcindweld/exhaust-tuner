@@ -1,0 +1,33 @@
+material,item,value,unit,value_alt,source_id,tag,note
+titanium,purge O2 before welding,<20,ppm,,S_TWI_TIHB,verified,chamber <20-30 ppm; use cylinder argon only down to ~25 bar (360 psi)
+titanium,argon purity,>=99.995% (<=20 ppm O2),,,S_FAB_TI,maker's claim,some jobs 99.999%
+titanium,purge volume changes,10,volume changes,,S_FAB_TI,maker's claim,stainless guidance in repo: ~7 for 0.25% O2 (AWS)
+titanium 0.030 in (0.76 mm) TIG no filler,torch / trailing / backing argon,15 / 20 / 4,cfh,7.1 / 9.4 / 1.9 L/min,S_TWI_TIHB,verified,25-30 A; 10 ipm (254 mm/min)
+titanium 0.060 in (1.52 mm) TIG no filler,torch / trailing / backing argon,15 / 30 / 4,cfh,7.1 / 14.2 / 1.9 L/min,S_TWI_TIHB,verified,90-100 A
+titanium 0.060 in (1.52 mm) TIG with filler,torch / trailing / backing,15 / 40 / 5,cfh,7.1 / 18.9 / 2.4 L/min,S_TWI_TIHB,verified,120-130 A; 12 ipm
+titanium 0.090 in (2.29 mm) TIG no filler,torch / trailing / backing argon,20 / 50 / 5,cfh,9.4 / 23.6 / 2.4 L/min,S_TWI_TIHB,verified,190-200 A
+titanium,torch and trailing shield (tube article),20,cfh,9.4 L/min,S_FAB_TI,maker's claim,
+titanium,postflow / shield until,below 800 F (427 C); some codes 500 F (260 C),,,S_FAB_TI,maker's claim,TWI JK109 (repo): shield until below 520 C
+titanium,interpass temperature,up to 500,C,932 F,S_TWI_TIHB,verified,CP and Ti-6Al-4V depending on circumstances
+titanium,filler,same grade as parent (Gr 2 with Gr 2); Gr 1 for softer joints; Ti-6Al-4V ELI filler for 6-4,,,S_TWI_TIHB,verified,filler needed above 0.010 in (0.25 mm) wall (S_FAB_TI)
+titanium,joint prep,square butt to 1 mm (0.039 in); 90 deg V with 0.6 mm root face thicker,,,S_TWI_TIHB,verified,
+titanium,degrease,acetone or IPA; never methanol,,,S_TWI_TIHB,verified,
+titanium,pickle,HF(48%):HNO3(70%) 1:5 to 1:9 (e.g. 5% HF / 35% HNO3) room temp 1-5 min,,,S_TWI_TIHB,verified,highly toxic; HF
+titanium,colour acceptance (TWI),silver OK; light/dark straw acceptable; dark blue maybe; light blue unlikely; grey-blue/grey/white reject,,,S_TWI_TIHB,verified,
+titanium,colour acceptance (AWS-based table in article),bright silver to brown acceptable; violet / blue / green / grey / white reject; HAZ violet-blue-green >0.03 in (0.76 mm) beyond weld reject if more welding planned,,,S_FAB_TI,maker's claim,
+titanium,tungsten,2% ceriated; 1/16 in to 90 A; 3/32 in 90-200 A,,,S_FAB_TI,maker's claim,
+nickel alloys,interpass temperature,<=250,C,482 F,S_TWI_NI108,verified,some suppliers 100 C for C276
+nickel alloys,heat input,<=2 (718 / C22 / C276 <=1),kJ/mm,<=50.8 / <=25.4 kJ/in,S_TWI_NI108,verified,too fast gives centreline cracking
+nickel alloys,preheat,none (40-50 C only if ambient <=5 C or condensation),,,S_TWI_NI108,verified,
+nickel alloys,contamination,remove S P Pb B Bi sources: oils grease cutting fluid paint marker ink fuel gas,,,S_TWI_NI108,verified,TWI: do not use thermal crayons to measure interpass (hot cracking)
+Inconel 625,filler,INCONEL Filler Metal 625 (GTAW/GMAW),,,S_SM625,verified,TWI: for dissimilar joints 625 filler has given Nb-rich fusion-line precipitates; alloy 59 or C22 preferred
+Inconel 625,stress relief,about 790 C for 4 h,,1454 F,S_TWI_NI108,verified,note 625 loses ductility after long exposure at 649-760 C (S_SM625)
+Inconel 718,filler,INCONEL Filler Metal 718 (ERNiFeCr-2),,,S_SM718,verified,slow ageing response: weld and direct-age; re-anneal before ageing gives better properties
+321,filler,ER347 (or ER321),,,S_RA321; S_CLF321,verified,weld deposit must contain ferrite (hot cracking)
+321,stabilising anneal,1550-1650 F then air cool,F,843-899 C,S_RA321,maker's claim,for service to ~1600 F (871 C): resists IGC and polythionic SCC
+321 vs 347,welding,321 loses Ti across the arc; 347 keeps Nb better; Nb-stabilised more prone to hot cracking,,,S_JACQUET,maker's claim,
+aluminized steel,GTAW,not recommended without enough filler (excess Al in weld); no carbon-steel or low-Cr filler on aluminized stainless,,,S_CLF_AL409,maker's claim,
+stainless heat tint,removal,grind 360 grit or finer then pickle 10-15% HNO3 + 0.5-3% HF; brushing / blasting do not remove Cr-depleted layer,,,S_TWI_TINTREM,verified,
+stainless pickling (Atlas),>=16% Cr,15-25% HNO3 + 1-8% HF at 20-60 C for 5-30 min,,,S_ATLAS_HB,verified,<16% Cr (409): 10-15% HNO3 + 0.5-1.5% HF
+stainless passivation (Atlas),>=16% Cr / <16% Cr,20-50% HNO3 RT-40 C 30-60 min / 60 min,,,S_ATLAS_HB,verified,
+stainless back purge,hold,until root and hot pass done or root below ~250 C (482 F),,,S_TWI_TINT,verified,pure argon
