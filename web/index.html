@@ -23719,7 +23719,7 @@ function quickTargets(Q,force){
    the build had never given it one and nobody has typed in it (BL.touched); left alone otherwise. A loaded project keeps
    every saved value (mode 'load'); picking a vehicle keeps the fields that were the builder's own before the pick
    ('keep'); "Fill in every tab with this build" puts the build's value in every field ('force'). ----- */
-const BL={nb:{},touched:new Set(),busy:false};
+const BL={nb:{},touched:new Set(),busy:false,init:{}};   // init: each field's value before the build first wrote it (tests: BL_EXAMPLES)
 // the base value of a number field (mm, °C, cc, as the page keeps them), or a select's or text field's value
 const blCur=el=>el.dataset.kind?el._b:el.value;
 const blEq=(el,a,b)=>el.dataset.kind?(Number.isFinite(+a)&&Number.isFinite(+b)&&Math.abs(a-b)<=Math.max(1e-6,1e-3*Math.abs(b))):String(a)===String(b);
@@ -23742,6 +23742,7 @@ function buildSync(mode,keep){
   const prev=BL.nb; BL.nb={};
   for(const id in last){
     const el=$(id), v=last[id], cur=blCur(el);
+    if(!(id in BL.init)) BL.init[id]=cur;
     const write=mode==='force'?true:mode==='load'?false:keep?!keep.has(id):(id in prev?blEq(el,cur,prev[id]):!BL.touched.has(id));
     if(write&&!blEq(el,cur,v)) blWrite(el,v);
     BL.nb[id]=v;
@@ -23789,8 +23790,11 @@ function blEvt(e){ const t=e.target; if(!t||!t.id||BL.busy) return;
 document.addEventListener('input',blEvt); document.addEventListener('change',blEvt);
 ['u-imp','u-met'].forEach(id=>{ const b=$(id); if(b) b.addEventListener('click',()=>setTimeout(blMarks,0)); });
 // a vehicle picked: its figures go in, then the build, except where the builder had a value of their own
-{ const av=applyVehicle; applyVehicle=function(v){ const keep=blOwn(), kv={}; keep.forEach(id=>{ kv[id]=blCur($(id)); });
-  BL.busy=true; try{ av(v); } finally{ BL.busy=false; } keep.forEach(id=>blWrite($(id),kv[id])); if(buildSync('keep',keep)) renderActive(); }; }
+{ const av=applyVehicle; applyVehicle=function(v){ const keep=blOwn(), kv={}, pre={}; keep.forEach(id=>{ kv[id]=blCur($(id)); });
+  Object.keys(BL.nb).forEach(id=>{ pre[id]=blCur($(id)); });
+  BL.busy=true; try{ av(v); } finally{ BL.busy=false; }
+  BL.veh={}; Object.keys(pre).forEach(id=>{ const c=blCur($(id)); if(!blEq($(id),c,pre[id])) BL.veh[id]=c; });   // what the preset itself wrote (BL_EXAMPLES)
+  keep.forEach(id=>blWrite($(id),kv[id])); if(buildSync('keep',keep)) renderActive(); }; }
 // a project loaded: every saved value stays; the marks show where it differs from its Quick build
 { const pa=projApply; projApply=function(d){ BL.busy=true; try{ pa(d); } finally{ BL.busy=false; } BL.touched.clear(); buildSync('load'); }; }
 // (usability round 1) the cam pick-list on the 4-Stroke and Headers tabs: "Not sure" puts in the typical street cam's
@@ -23827,7 +23831,13 @@ function startHear(){
   near();
 }
 function quickApply(){ const res=buildSync('force'); return res?'Filled in on '+res.done.join(', ')+res.indFrom+'.':''; }
-window.__blink={state:BL,sync:buildSync,own:()=>[...blOwn()],targets:()=>QLAST?quickTargets(QLAST).T:[]};   // for the tests
+// for the tests only: the fields the build writes put back to what the page held before the build link (each field's
+// value when the page opened, or what the last vehicle preset wrote), so ui_ui's text comparisons with older pages compare like with like
+function BL_EXAMPLES(){ BL.busy=true; try{ for(const id in BL.nb){ const el=$(id); if(!el) continue;
+    if(BL.veh&&id in BL.veh){ blWrite(el,BL.veh[id]); continue; }
+    if(id in BL.init){ const v=BL.init[id]; if(el.dataset.kind){ el._b=v; if(Number.isFinite(v)) showInput(el); else el.value=''; } else el.value=v; } } } finally{ BL.busy=false; }
+  if(typeof INPUT_GEN==='number') INPUT_GEN++; evoCls('f'); evoCls('h'); blMarks(); renderActive(); }
+window.__blink={state:BL,sync:buildSync,own:()=>[...blOwn()],targets:()=>QLAST?quickTargets(QLAST).T:[],examples:BL_EXAMPLES};   // for the tests
 // editing the engine by hand drops the preset's extra figures, so the estimates take over
 ['q-eng','q-disp','q-rpm'].forEach(id=>$(id).addEventListener(id==='q-eng'?'change':'input',()=>{
   ['q-hp','q-tq','q-cruise'].forEach(k=>{ const el=$(k); el._b=NaN; el.value=''; });
@@ -31298,7 +31308,9 @@ function keepAfter(pan,k){
 // Reserved space (pass three): while a run has no results yet, a box of the size its results will take holds its status,
 // so nothing below moves when they arrive. The size is the one the results took the last time on a window this wide
 // (measured when the page is idle after a render that shows them; a read, never a render), else a typical size.
-const RESV_DEF={sim:[1320,1450,1640],tsim:[1500,1700,2100],wsnd:[620,700,900]}, RESV_H={};
+// (usability round 1) sim: +140 px, the 4-Stroke tab's default now being the Quick build's V8 (its results run taller than
+// the tab's old example's)
+const RESV_DEF={sim:[1460,1590,1780],tsim:[1500,1700,2100],wsnd:[620,700,900]}, RESV_H={};
 const resvB=()=>innerWidth>=900?0:innerWidth>=700?1:2;
 function resvHtml(k,inner){ const h=RESV_H[k+resvB()]||RESV_DEF[k][resvB()];
   return '<div class="resv" data-resv="'+k+'" style="--resv-h:'+Math.round(h)+'px">'+(inner||'<p class="cap runstat" style="font-weight:600">Working it out: the results will show here.</p>')+'<div class="resv-sk" aria-hidden="true"></div></div>'; }
