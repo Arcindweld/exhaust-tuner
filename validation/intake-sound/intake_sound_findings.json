@@ -1,0 +1,410 @@
+{
+ "about": "Numbers and citations behind docs/RESEARCH_INTAKE_SOUND_2026-11-23.md. Lengths mm (inches in brackets in the doc). Levels dB re 20 uPa unless dB(A). Tags: verified, secondary, maker's claim, derived, assumption.",
+ "levels": [
+  {
+   "item": "intake orifice, 6-cyl NA car, monopole and FEM/BEM fit measured 9th order",
+   "value": "75-600 Hz fit band",
+   "position": "100 mm from orifice",
+   "tag": "verified",
+   "source": "https://kth.diva-portal.org/smash/get/diva2:219077/FULLTEXT01"
+  },
+  {
+   "item": "linear acoustics limit",
+   "value": 150,
+   "unit": "dB (about 1% of 1 bar)",
+   "tag": "verified",
+   "source": "https://kth.diva-portal.org/smash/get/diva2:219077/FULLTEXT01"
+  },
+  {
+   "item": "shock-forming distance, 3rd order 4400 rpm",
+   "value": 14,
+   "unit": "m",
+   "tag": "verified",
+   "source": "https://kth.diva-portal.org/smash/get/diva2:219077/FULLTEXT01"
+  },
+  {
+   "item": "racing single (F1 V10 cylinder) runner pressure peak before IVC at 13000 rpm",
+   "value": 0.6,
+   "unit": "bar",
+   "note": "0.35 bar inertial ram; 0.25 bar depression at ~90 deg ATDC",
+   "tag": "verified",
+   "source": "https://core.ac.uk/download/137278.pdf"
+  },
+  {
+   "item": "plenum attenuation away from resonance / near resonance",
+   "value": [
+    12,
+    0
+   ],
+   "unit": "dB",
+   "tag": "verified",
+   "source": "https://core.ac.uk/download/137278.pdf"
+  },
+  {
+   "item": "hybrid model accuracy, first ten cycle harmonics",
+   "value": 5,
+   "unit": "dB",
+   "tag": "verified",
+   "source": "https://core.ac.uk/download/137278.pdf"
+  },
+  {
+   "item": "valve Mach average / port / pipe, Ricardo E6 at 1921 rpm",
+   "value": [
+    0.25,
+    0.15,
+    0.07
+   ],
+   "tag": "verified",
+   "source": "https://core.ac.uk/download/137277.pdf"
+  },
+  {
+   "item": "4A-GE motored, WAVE mean level at 3500 rpm",
+   "value": 114.8,
+   "unit": "dB",
+   "position": "100 mm from intake opening",
+   "tag": "verified (model, motored)",
+   "source": "https://core.ac.uk/download/72776269.pdf"
+  },
+  {
+   "item": "NA car post-filter SPL idle 1000 rpm / 75% pedal",
+   "value": [
+    93.9,
+    "94.5-95"
+   ],
+   "unit": "dB",
+   "tag": "verified",
+   "source": "https://repository.lboro.ac.uk/articles/Air_induction_noise_investigation_during_turbocharger_surge_events_in_petrol_engines/9219035/files/16795913.pdf"
+  },
+  {
+   "item": "Honda pass-by example source shares",
+   "value": {
+    "engine": 69,
+    "tyre": 15,
+    "exhaust": 11,
+    "exhaust_shell": 3,
+    "intake": 2
+   },
+   "unit": "% energy",
+   "position": "ISO 362, 7.5 m, 1.2 m high",
+   "tag": "verified (one example)",
+   "source": "https://global.honda/jp/technical-review/PDF/014-2/014-2_189.pdf"
+  },
+  {
+   "item": "125 cc MX sound power by source",
+   "value": {
+    "total": 124,
+    "silencer": 123,
+    "cylinder": 115,
+    "intake": 111,
+    "residual": 110,
+    "pipe": 106
+   },
+   "unit": "dB(A) LWA",
+   "note": "intake dominant <500 Hz; PU filter in ~6 L box",
+   "tag": "verified",
+   "source": "https://www.ioa.org.uk/system/files/publications/T%20ASTRUP%20REDUCTION%20OF%20NOISE%20FROM%20A%20125%20CC%20MOTO-CROSS%20MOTORCYCLE.pdf"
+  },
+  {
+   "item": "ACEM 900 cc: intake+exhaust energy -37% / -75% -> Lurban change",
+   "value": [
+    -0.9,
+    -2.0
+   ],
+   "unit": "dB",
+   "note": "source change -2.0 / -6.0 dB (derived 10 log 0.63, 10 log 0.25)",
+   "tag": "verified + derived",
+   "source": "https://circabc.europa.eu/sd/a/53ceb694-c86a-4217-a045-f90ea7c6147c/Sound%20Level%20Euro%205_ACEM_14Mar2018.pdf"
+  },
+  {
+   "item": "400 cc single: intake dominant up to",
+   "value": 125,
+   "unit": "Hz",
+   "tag": "verified",
+   "source": "https://www.acoustics.asn.au/conference_proceedings/INTERNOISE2014/papers/p70.pdf"
+  }
+ ],
+ "throttle_acoustics": {
+  "source": "https://core.ac.uk/download/137264.pdf",
+  "tag": "verified (measured 1.0 L four, 1200-3200 rpm)",
+  "peak_impedance_rho_c": {
+   "WOT": 15,
+   "5deg": 9.5,
+   "closed": ">20"
+  },
+  "statement": "above 5 deg opening resonant and anti-resonant frequencies barely change",
+  "acoustic_length_fraction_of_LE": "0.20-0.30",
+  "geometry_table": [
+   {
+    "deg": 90,
+    "R2_mm": 19,
+    "LE_mm": 24.1
+   },
+   {
+    "deg": 67.5,
+    "R2_mm": 14.9,
+    "LE_mm": 22.3
+   },
+   {
+    "deg": 45,
+    "R2_mm": 10.3,
+    "LE_mm": 17.1,
+    "best_fit_acoustic_mm": 5.5
+   },
+   {
+    "deg": 30,
+    "R2_mm": 7.0,
+    "LE_mm": 12.6,
+    "best_fit_acoustic_mm": 3
+   },
+   {
+    "deg": 15,
+    "R2_mm": 3.5,
+    "LE_mm": 6.2,
+    "best_fit_acoustic_mm": 1.3
+   },
+   {
+    "deg": 5,
+    "R2_mm": 1.2,
+    "LE_mm": 2.1,
+    "best_fit_acoustic_mm": 0.7
+   },
+   {
+    "deg": 0,
+    "R2_mm": 0,
+    "LE_mm": 0
+   }
+  ],
+  "bore_mm_derived": 38,
+  "low_torque_point": "1400 rpm runner pressure amplitude about 1/3 of peak torque (-9.5 dB derived), torque -20%"
+ },
+ "filter": [
+  {
+   "item": "paper element extra TL at first box resonance",
+   "value": ">5 dB at ~350 Hz",
+   "tag": "verified",
+   "source": "https://kth.diva-portal.org/smash/get/diva2:219077/FULLTEXT01"
+  },
+  {
+   "item": "element matters mainly above",
+   "value": 500,
+   "unit": "Hz",
+   "tag": "verified",
+   "source": "https://www.ioa.org.uk/system/files/proceedings/o_kwon_j_song_a_theoretical_and_experimental_study_of_the_intake_noise_of_a_passenger_car.pdf"
+  },
+  {
+   "item": "foam / oiled cotton TL",
+   "value": null,
+   "tag": "not found"
+  }
+ ],
+ "open_end": [
+  {
+   "item": "end correction with mean flow, low / high Strouhal",
+   "value": [
+    0.19,
+    0.61
+   ],
+   "unit": "x radius",
+   "tag": "verified (abstract)",
+   "source": "https://core-prod.cambridgecore.org/core/journals/journal-of-fluid-mechanics/article/damping-and-reflection-coefficient-measurements-for-an-open-pipe-at-low-mach-and-low-helmholtz-numbers/176F64F8EDC5D7B2E8C2777D6FAA6FE2"
+  },
+  {
+   "item": "horn end with flow can act as a sound source over a critical Strouhal range",
+   "tag": "verified (abstract)",
+   "source": "https://core-prod.cambridgecore.org/core/journals/journal-of-fluid-mechanics/article/damping-and-reflection-coefficient-measurements-for-an-open-pipe-at-low-mach-and-low-helmholtz-numbers/176F64F8EDC5D7B2E8C2777D6FAA6FE2"
+  },
+  {
+   "item": "reflection coefficient falls with inflow, rises with coaxial external flow; airbox 3-D modes lower it; fuelling lowers c by 10%",
+   "tag": "verified (abstract)",
+   "source": "https://dspace.lib.cranfield.ac.uk/items/5211e261-092a-447e-bf3c-88a74642a5f4"
+  },
+  {
+   "item": "cold mouth vs 500 C tailpipe, same in-pipe wave and frequency",
+   "value": 4.0,
+   "unit": "dB",
+   "how": "20 log(545/343); c_hot = sqrt(1.34*287*773)",
+   "tag": "derived"
+  }
+ ],
+ "turbo": [
+  {
+   "item": "turbo attenuation of combustion-range intake sound, NSX twin-turbo V6",
+   "value": 15,
+   "unit": "dB(A)",
+   "tag": "maker's paper, verified",
+   "source": "https://global.honda/en/technical-review/PDF/029-1/29-1_74e.pdf"
+  },
+  {
+   "item": "compressor suppresses intake valve pulsation (housing as reactive silencer)",
+   "tag": "verified statement, no dB",
+   "source": "https://repository.lboro.ac.uk/articles/Air_induction_noise_investigation_during_turbocharger_surge_events_in_petrol_engines/9219035/files/16795913.pdf"
+  },
+  {
+   "item": "whoosh / constant tone / unbalance whistle bands",
+   "value": [
+    "1500-3000",
+    "500-1000",
+    "1200-4500"
+   ],
+   "unit": "Hz",
+   "tag": "verified (literature review in thesis)",
+   "source": "https://repository.lboro.ac.uk/articles/Air_induction_noise_investigation_during_turbocharger_surge_events_in_petrol_engines/9219035/files/16795913.pdf"
+  },
+  {
+   "item": "rig surge peak",
+   "value": 3250,
+   "unit": "Hz",
+   "tag": "verified",
+   "source": "https://repository.lboro.ac.uk/articles/Air_induction_noise_investigation_during_turbocharger_surge_events_in_petrol_engines/9219035/files/16795913.pdf"
+  },
+  {
+   "item": "surge noise with cross-ribbed pipe",
+   "value": [
+    116,
+    106
+   ],
+   "unit": "dB",
+   "tag": "verified (116 implied)",
+   "source": "https://core.ac.uk/download/288375143.pdf"
+  },
+  {
+   "item": "compressor TL regimes by Helmholtz number ka",
+   "value": "<0.2 flat (loss, rises with flow); 0.2-0.35 rising; >0.35 peaks",
+   "tag": "verified (no dB in text)",
+   "source": "https://digikogu.taltech.ee/en/Download/f817b3ba-f185-4a4d-aeff-f059e315c995"
+  }
+ ],
+ "oem_sound_design": [
+  {
+   "who": "Honda coupe 2002",
+   "what": "order 3 intake at high rpm +20 dB vs sedan (target met)",
+   "how": "mouth to left front fender; tube 80x1000 mm + 7 L resonator + branches -> 90x700 mm + 195 Hz branch",
+   "tag": "verified",
+   "source": "https://global.honda/jp/technical-review/PDF/014-2/014-2_175.pdf"
+  },
+  {
+   "who": "Honda NSX 2017",
+   "what": "ISC quarter-wave pipes on 450 Hz, valve 0-90 deg by rpm/pedal; active orders 1.5,3,3.5,4.5; audible order within 7 dB(A) of overall",
+   "tag": "verified",
+   "source": "https://global.honda/en/technical-review/PDF/029-1/29-1_74e.pdf"
+  },
+  {
+   "who": "Mazda ND MX-5 2015",
+   "what": "ISE 300-400 Hz, opens through dash panel into cabin; throttle 55 mm, runner 365 mm",
+   "tag": "verified",
+   "source": "https://www.mazda.com/contentassets/c8bdee142bcb4b3b8da1a0f9b4a46785/files/2015_no021.pdf"
+  },
+  {
+   "who": "Ford Focus ST 2012",
+   "what": "symposer paddle on intake manifold, 200-450 Hz, electronic valve by rpm, pedal, gear",
+   "tag": "maker's claim",
+   "source": "https://ophelia.sdsu.edu:8443/ford/06-03-2012/news-center/press-releases-detail/pr-the-sound-of-science2658-ford-36499.html"
+  },
+  {
+   "who": "FEV Internoise 96",
+   "what": "500 Hz octave down over range, 250 Hz octave up above 4000 rpm -> powerful",
+   "tag": "verified",
+   "source": "https://www.ioa.org.uk/system/files/proceedings/n_alt_m_wilhelm_t_wagner_composition_of_characteristic_vehicle_interior_sound_-_development_process_with_r.pdf"
+  },
+  {
+   "who": "Lu & Jen 2014 (bike)",
+   "what": "+6 to +10 dB on orders 1 and 2 of intake and exhaust",
+   "tag": "verified",
+   "source": "https://www.acoustics.asn.au/conference_proceedings/INTERNOISE2014/papers/p70.pdf"
+  },
+  {
+   "who": "Lexus LFA",
+   "what": "equal-length intake, sound transfer into cabin, half orders added on intake side at high rpm",
+   "tag": "maker's description",
+   "source": "https://toyotatimes.jp/en/series/sound/004_1.html"
+  },
+  {
+   "who": "Yamaha MT-09 2024",
+   "what": "airbox top opening -> passage -> two grilles facing rider; tank wall tuned",
+   "tag": "maker's description via press",
+   "source": "https://motorcyclenews.com/news/new-tech/2023/december/yamaha-mt-09-gets-air-intake-amplifier"
+  }
+ ],
+ "resonator_tunings_Hz": [
+  {
+   "who": "Ford 3.0 V6 (Selamet 2001)",
+   "f": 89,
+   "note": ">40 dB on order 3 at 1780 rpm; 16 dB overall at neck; negative off tune",
+   "source": "https://www.mustang6g.com/forums/attachments/helmholtz-resonator-pdf.735891/"
+  },
+  {
+   "who": "Hanyang (Oh & Han 1997)",
+   "f": [
+    87,
+    75
+   ],
+   "source": "https://www.acoustics.asn.au/conference_proceedings/ICSVS-1997/pdf/scan/sv970168.pdf"
+  },
+  {
+   "who": "Honda coupe",
+   "f": 195,
+   "source": "https://global.honda/jp/technical-review/PDF/014-2/014-2_175.pdf"
+  },
+  {
+   "who": "Dahlan 2019 1.6 L",
+   "f": [
+    300,
+    360,
+    380,
+    500
+   ],
+   "source": "https://journal.ump.edu.my/ijame/article/download/257/298"
+  },
+  {
+   "who": "NSX ISC",
+   "f": 450,
+   "source": "https://global.honda/en/technical-review/PDF/029-1/29-1_74e.pdf"
+  },
+  {
+   "who": "US 7,441,532 air cleaner chamber",
+   "f": "300-700",
+   "note": "up to ~5 dB(A)",
+   "source": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7441532"
+  }
+ ],
+ "mic_positions_used": [
+  {
+   "what": "intake near field",
+   "pos": "100 mm from orifice",
+   "source": "https://kth.diva-portal.org/smash/get/diva2:219077/FULLTEXT01"
+  },
+  {
+   "what": "intake near field",
+   "pos": "100 mm from opening",
+   "source": "https://core.ac.uk/download/72776269.pdf"
+  },
+  {
+   "what": "intake near field",
+   "pos": "0.1 m, 45 deg",
+   "source": "https://www.acoustics.asn.au/conference_proceedings/ICSVS-1997/pdf/scan/sv970168.pdf"
+  },
+  {
+   "what": "intake near field",
+   "pos": "10 cm before snorkel",
+   "source": "https://journal.ump.edu.my/ijame/article/download/257/298"
+  },
+  {
+   "what": "exhaust",
+   "pos": "0.5 m, 45 deg",
+   "source": "https://www.acoustics.asn.au/conference_proceedings/INTERNOISE2014/papers/p70.pdf"
+  },
+  {
+   "what": "source isolation",
+   "pos": "intake ducted away through added silencers; airbox encapsulated with fibrous material",
+   "source": "https://www.acoustics.asn.au/conference_proceedings/INTERNOISE2014/papers/p70.pdf"
+  }
+ ],
+ "aftermarket": [
+  {
+   "item": "Mishimoto WRX/STI CAI vs OEM",
+   "value": "gain mostly 40-160 Hz, large at 125 and 250 Hz; dB only in chart",
+   "tag": "maker's claim",
+   "source": "https://www.mishimoto.com/engineering/2014/02/2008-subaru-wrxsti-performance-air-intake-part-5-sound-testing"
+  }
+ ]
+}

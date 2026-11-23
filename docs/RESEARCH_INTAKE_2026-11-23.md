@@ -759,3 +759,25 @@ with inlet drag and better atomisation. **verified (secondary compilation)**. Th
 * S. Z. Gebrehiwot et al., *Composites Part C* 15:100530, 2024 (CC BY). https://acris.aalto.fi/ws/portalfiles/portal/164003634/1-s2.0-S2666682024000999-main.pdf
 * S. Dimitrellou et al., *J. Mater. Eng. Perform.* 33(7), 2024 (CC BY). https://link.springer.com/content/pdf/10.1007/s11665-024-09144-9.pdf
 * Also opened, no usable data: Ford patent US 4,501,235 (OSTI record and PDF); UVic 2020 report; EngrXiv buckling note; Polymer Testing 2023 PA12 abstract (DOAJ).
+
+## Follow-up 2026-11-23 pass 4 (intake sound)
+
+The intake-sound deep dive is written up separately in `docs/RESEARCH_INTAKE_SOUND_2026-11-23.md`, with data in
+`validation/intake-sound/`. Headline points for this brief:
+
+- **Knutsson (KTH 2009), opened.** This closes "not retrieved" from pass 1 and the engine-noise brief.
+  - Filter paper adds more than 5 dB only around the box's first resonance (about 350 Hz).
+  - The intake is linear upstream of the manifold (a 3rd-order shock would need 14 m / 46 ft).
+  - A monopole mouth model fits the measured orifice level at 75–600 Hz.
+- **Throttle acoustics, measured** (Harrison, De Soto, Rubio 2004).
+  - Above 5° open, the throttle barely changes the intake resonances.
+  - Model it as a neck 20–30 % as long as its geometric equivalent.
+  - Part-throttle quiet comes from the weaker valve source, not from the blade reflecting the sound.
+- **Section 6's Selamet item stands.** New tunings come from Honda: a coupe's 195 Hz branch, with the mouth moved to the
+  fender for +20 dB on order 3, and the NSX's 450 Hz quarter-wave pipes.
+- **Turbo.** About −15 dB(A) on intake sound through the compressor (Honda NSX). Compressor noise bands are from
+  Pai (Loughborough 2015).
+
+Could-not-verify update (section 11): **closed** "intake orifice noise spectra in dB from an open source", but only
+partly. Knutsson's levels are in plots; the anchors that do have numbers are listed in the new brief. Still open:
+airbox / open filter / ITB levels on one engine, TL by filter type, ITB sound in dB.
