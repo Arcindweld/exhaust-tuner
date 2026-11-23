@@ -39,8 +39,9 @@ steepest pressure rise it says whether pulses sharpen into weak shocks before th
 rasp under throttle). It is a warning only; no rasp is synthesised.
 
 **What you will hear.** Fewer and softer pipe "rings": the upper resonances of a straight pipe lose 2-7 dB against the
-fundamental; at the tip the 0.5-4 kHz content falls 1-8 dB depending on the system (biggest on the V8 at full
-throttle, -5 to -8 dB above 1 kHz), the total 1-2.5 dB. The V8's order-9 primary ring at 2,500 RPM stays the strongest
+fundamental; at the tip the 0.5-4 kHz content mostly falls, 1-8 dB depending on the system (biggest on the V8 at
+full throttle, -5 to -8 dB above 1 kHz), the total 1-2.5 dB; the RS 660's idle is the exception (+2 to +4 dB at
+0.5-4 kHz: the solver's numerical loss was hiding upper content there). The V8's order-9 primary ring at 2,500 RPM stays the strongest
 order but its lead over the firing order shrinks from 6.9 to 4.9 dB. The C5 drone stays where it was (2,827 against 2,803 rpm, 0.5 dB lower). Idle character is
 nearly unchanged (the ring-down of the pipes matters little at idle).
 
@@ -227,7 +228,7 @@ this drone than the pipe acoustics, another reason it needs the owner's decision
 ### 1.7 Power and torque
 
 Single cylinder, 2 m pipe, 10 mm (endrad_ui.js check 7): radiating ends VE -2.0 / -2.2 %, IMEP -2.2 / -2.4 % at 3,000 /
-6,000 RPM; with all three round-five options POWERPLACEHOLDER. The 4-Stroke tab's runs do not use them (Rust parity),
+6,000 RPM; with all three round-five options VE -1.9 / -2.7 %, IMEP -2.0 / -2.9 %. The 4-Stroke tab's runs do not use them (Rust parity),
 so its power and torque do not move; the wave validation tests run unchanged (section 6).
 
 ## 2. Why the tip pulse ignores combustion variation (item 2)
@@ -268,15 +269,40 @@ wsndSeqRun, 20 mm; cylinder 1's second cycle burning 100 / 70 / 30 / 0 % of its 
   primaries (RS 660 575 / 625 mm; Outback 430 / 600 mm), which make the model's order 0.5: -35 dB re the strongest on the
   RS 660 idle (recording -44 to -58 dB) and -50 dB on the Outback (recording -47 to -49 dB). The two-cycle pattern is the
   residual-gas coupling the solver already has (cycDraw from each cycle's own trapped burned gas); its played lag-2
-  correlation was +0.35 against +0.59 recorded (SOUND_IDLE_PHYSICS 5). SEQPLACEHOLDER
+  correlation was +0.35 against +0.59 recorded (SOUND_IDLE_PHYSICS 5). Played idle (the sequence run, 20 cycles, layer off, heard
+where the recording's microphone was; analyze.py): RS 660 cycle / firing spread 3.99 / 6.40 % before, 3.99 / 6.43 % with
+round five, 4.51 / 7.58 % with the volume source; half-cycle envelope depth 1.04 / 1.04 / 1.16 % (recording 10-11 %, its
+cycle-locked part 2.5-4.6 %); skewness of cycle energy -0.62 / -0.67 / -0.62 (recording -0.95 / -0.43). Outback 5.11 /
+8.89 % before, 5.23 / 9.04 % after, half-cycle depth 3.88 / 3.92 %. Round five does not change the idle's statistics.
+
+**From the coordinator's follow-up (research brief, pass 2), folded in as notes and next steps:**
+- Idle manifold pressure decides whether the cylinder is above or below the pipe at exhaust opening (normal warm idle
+  18-22 inHg vacuum, 27-40 kPa absolute; 0.67-1.8 bar at opening). In the sound's idle run the manifold pressure is an
+  outcome, not an input: the throttle (idle-air) is trimmed until the net work meets the friction law (SOUND_IDLE_PHYSICS
+  4), with the cited 13 deg spark and burn angles. This round's settled idles: RS 660 38.1 kPa (pEVO 1.26 bar), V8 stock
+  cam 28.5 kPa, Outback 19.3 kPa (below the cited range: too little friction or too efficient a burn in its model). The
+  "0.77 bar" figure was the V8 before the idle-intake round (22 kPa). Next (not done): an "idle vacuum (inHg / kPa)"
+  input the owner reads off a gauge; with it the trim would hold that manifold pressure and the friction law would
+  become the output to compare (a change to wsndSeqRun's loops).
+- Throttle-body sync: a bike's service limit between bodies at idle is 1.33 kPa (3-4 % of a 30-45 kPa idle), which near
+  the exhaust-pressure line moves the blowdown's driving pressure 10-31 %. That is a legitimate per-cylinder offset for
+  ITB engines (the RS 660 idles on two ITBs in the model: intake.idleMan's per-cylinder volumes, each with its own CdA).
+  It repeats every cycle, so it makes the order-0.5 line, not the recording's two-cycle (6.5 Hz) throb. Next: a
+  "throttle-body balance (kPa)" input, default 0, range 0-1.33 kPa, applied as one body's CdA offset.
+- The lift curve (`liftAt`) is a symmetric sin^2; a gentler opening ramp would lower the pulse's high-frequency content
+  (note only).
 
 ## 3. Flow noise (item 3)
 
 Found and checked: the played audio already contains (a) the tip's jet noise, Lighthill's W = K rho U^8 D^2 / c^5,
 K = 6e-5, a hot-jet density exponent, spectrum peaking at fD/U = 0.2, its envelope following the outflow U(t)^4 through
 each cycle (`jetPower`, `jetNoise`, `sndSynth`'s `jx`), on by default; (b) the muffler openings' flow noise (U^5 dipole
-law, `sndFlowPrep`, "Flow noise" select, on). Nothing new was added: no source with constants for a pipe-exit or valve
-flow-noise law was opened in this round (the research brief lists Davies and Holland's n 4.3-5.3 for chambers with no
+law, `sndFlowPrep`, "Flow noise" select, on). Nothing new was added. The coordinator's follow-up (research pass 2) adds two
+leads, written up as next: Gordon's pressure-drop law W = 2.5e-4 dP^3 D^2 / (rho^2 c^3) (English 2010 eq. 4.21, originals
+Gordon JASA 1968-69 not opened), which has a constant and would give the muffler elements' flow noise peaked on the
+pulse (W ~ dP^3); and that low-Mach tailpipe data follow U^6, not the jet law's U^8 (no constant found), so the tip's
+jet term likely underestimates idle and low-RPM flow noise relative to high RPM. Before this, no source with constants for a pipe-exit or valve
+flow-noise law was opened (the research brief lists Davies and Holland's n 4.3-5.3 for chambers with no
 spectrum, and Mak et al.'s spoiler law, neither for a plain exit), and the existing laws already modulate with the flow.
 
 The recordings' floor between the orders above 1 kHz (`tools/sound/snd5/floor.py`: Welch 0.5 s, the median order peak
@@ -289,9 +315,14 @@ and the median minimum in the middle half of each gap):
 | RS 660 5,460 hold | 6.1 | -45.4 | 5.9 | -47.5 | 5.2 | -53.3 |
 | Outback idle (14.2-26.3 s) | 0.8 | -59.8 | 0.8 | -64.3 | 0.9 | -70.2 |
 | Outback 1,980 hold | 2.3 | -62.2 | 2.9 | -66.8 | 2.4 | -70.4 |
-| model, engine layer off | FLOORPLACEHOLDER |
+| model RS 660 idle, layer off, before / after | 2.5 / 2.3 | -58.5 / -58.4 | (nothing played above the 2.3 kHz limit but the jet: floor -128) | | | |
+| model RS 660 5,460, layer off | 9.6 / 10.1 | -56.6 / -56.5 | 2.5 / 6.1 | -101.8 / -103.7 | | |
+| model Outback idle | 1.5 / 1.5 | -59.3 / -59.7 | | -130 | | |
+| model Outback 1,980 | 4.5 / 5.3 | -56.4 / -55.7 | 2.6 / 2.4 | -113 / -111 | | |
 
-Above 1 kHz both recordings are broadband: the orders stand only 1-6 dB over the floor. Round four already found that
+The model's own floor between orders (jet noise and the muffler-opening flow noise, no layer) sits 14-16 dB under the
+recordings' at 1-2 kHz relative to the total (RS 660 idle -58.5 against -42 to -43 dB) and is absent above the grid's
+limit (the 2-8 kHz rows are the jet alone, 50-80 dB under). Round five does not change it. Above 1 kHz both recordings are broadband: the orders stand only 1-6 dB over the floor. Round four already found that
 floor's rise with speed is rpm^1.1 at 2-8 kHz, not a jet's rpm^8, so it is mostly engine and room; the learned engine
 layer is what supplies it, and the exhaust's flow laws are not tuned to fill it.
 
@@ -302,7 +333,12 @@ pipe's own steepest rise at its first cell over the recorded cycles (`runSpeed`'
 pressure and sound speed; judged on straight pipes of one bore at least 0.3 m long (`sndRasp`, `sndRaspHtml`, shown as
 "Rasp (wave steepening): likely / unlikely" under "Playing"). RS 660, 5,500 RPM full throttle: primaries' first part
 x_s 0.07-0.09 m (the blowdown front at the port is already near a shock), the 350-400 mm second parts 0.43-0.51 m (just
-longer than the pipe), the outlet 2.2 m. RASPPLACEHOLDER Nothing is synthesised; Jones and Brown's 1.3 m pipe (a weak
+longer than the pipe), the outlet 2.2 m. Judged on the round-five runs (primaries' valve-fed first pipes excluded: the front is made there, it does not travel):
+RS 660: nearest the 400 mm x 48 mm second primary at 5,500 RPM full throttle, x_s 0.57 m (1.4 times its length):
+unlikely. Outback: its 2.4 m line at 1,980 RPM no load, x_s 3.5 m: unlikely. Mustang GT chambered at 2,500 full
+throttle: the 2 m x 60 mm line, x_s 5.8 m: unlikely. **The glasspack system (3.25 m x 60 mm straight-through line):
+likely at 4,000 RPM full throttle (x_s 2.5 m) and 5,500 (1.2 m)**, the published rasp situation (a long straight-through
+system under throttle). Nothing is synthesised; Jones and Brown's 1.3 m pipe (a weak
 shock by 1.12 m) is in validation/jones-brown-1981 as the reference case, but the solver is four-stroke only and cannot
 run it.
 
@@ -322,7 +358,19 @@ TESTPLACEHOLDER
 
 ## 7. Listening files
 
-LISTENPLACEHOLDER
+Not in the repository: /tmp/claude-0/-home-claude/edc59f9c-4fbd-54e8-940b-111545c463b9/scratchpad/snd5_ab/ (levels.txt
+there; made by tools/sound/snd5/render5.js with one gain per pair). Pairs, before = "ideal" pipe acoustics, after = round
+five, both with the mass-flow source; 6 ft behind on asphalt; RS 660 and Outback with their learned engine layers:
+
+| pair | after - before |
+|---|---|
+| rs660_idle (sequence run, 10 s) | 0.0 dB |
+| rs660_blip (idle, rev and back) | -0.9 |
+| outback_idle (sequence run) | 0.0 |
+| v8_idle (Mustang GT, averaged idle) | -2.4 |
+| v8_2500_wot | -1.5 |
+| v8_glasspack_wot_2500 / _4000 | -1.0 / -1.0 |
+| rs660_idle_volume_source (round five, mass against volume source) | -1.5 |
 
 ## 8. Files
 
