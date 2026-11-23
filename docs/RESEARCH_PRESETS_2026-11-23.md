@@ -394,7 +394,7 @@ Ranked changes:
 | 2 | **Ford 6.2 Boss firing order.** Two presets (the 6.2 Boss engine and the 2010-14 SVT Raptor) use `f351` (1-3-7-2-6-5-4-8). F150 Hub and ReRev both give **1-5-4-8-6-3-7-2**: key `coy`. Medium confidence, because no Ford document was found. | new data (fix) | Same as #1, for the Raptor and Super Duty. | S |
 | 3 | **Revolution Max 1250 (Pan America) firing interval.** The preset uses `mv60` (300-420 deg). The engine has 30 deg offset crankpins in a 60 deg V. Motorcycle.com calls the result a "90-degree firing order". Derived: 360 - (60 + 30) = 270 and 360 + 90 = 450, so the gaps are **270-450**, the `mv90` rhythm. Add a key `mv60o30` with `gaps:[270,450]`, or point the preset at `mv90`. | new data (fix) | The twin's beat, which carries most of its sound. | S |
 | 4 | **Per-preset idle, 33 lines with a source.** Examples: B58 660; 2JZ-GE 700 and 2JZ-GTE 650; K20A2/A3 700; FA20 650 (MT); EJ257 700; 4G63 850; 4B11 700; NA Miata 1.8 850 (MT); 997.2 680; 996.2 700; 964 880; ZX-10R 2011-15 1,100; R1 2015+ 1,300. The page uses one class default (JDM/Euro 800, bikes 1,200). The full list is in `preset_check.csv`. | new feature (the `idle` key from pass 1 item 5) | Idle sound and the idle-firing frequency. For example, a 964 at 880 against the default 800 is a 10 % error in the idle firing tone. | S |
-| 5 | **Redlines.** Fill: Z3 M Euro (S54) 8,000; 997.2 Carrera and S 7,500; 1199 Panigale 12,000; 350Z Rev-up 7,000; 350Z HR 7,500; Pan America 9,500 (medium). Check: the VQ35DE presets carry 6,600, but Haltech gives a 6,500 limit (medium). The M2 Competition (S55) carries 7,000, but BMW's S55 manual says the engine runs to 7,600 (medium; the M2 tune was not checked). | new data | Sweep range and the drone screen. | S |
+| 5 | **Redlines.** Fill: Z3 M Euro (S54) 8,000; 997.2 Carrera and S 7,500; 1199 Panigale 12,000; 350Z Rev-up 7,000; 350Z HR 7,500; Pan America 9,500 (medium). Check: the VQ35DE presets carry 6,600, but Haltech gives a 6,500 limit (medium; corrected 2026-11-23 pass 3: Nissan's 2006 press kit gives 6,600 for the non-Rev-up DE, so keep 6,600). The M2 Competition (S55) carries 7,000, but BMW's S55 manual says the engine runs to 7,600 (medium; corrected 2026-11-23 pass 3: BMW's M2 Competition release gives a 7,600 redline, so change the preset to 7,600). | new data | Sweep range and the drone screen. | S |
 | 6 | **Bore and stroke for the 7 presets missing them**: 2JZ-GE (86 x 86 mm, 3.386 x 3.386 in), 4B11 (86 x 86), NA Miata 1.8 (83.0 x 85.0 mm, 3.268 x 3.346 in). | new data | Piston speed and the wave model. | S |
 | 7 | **Valve, VANOS, catalyst and exhaust data for the BMW M and turbo sixes** (S54, S65, S85, N54, N55, S55, S58), from BMW's own technical-training manuals. Examples: S54 valves 35 / 30.5 mm with 12 mm lift and stainless manifolds with an integral catalyst on each bank; S65 4-into-1 per bank with a metal catalyst about 20 cm (7.9 in) downstream and a 35 L final muffler; N55 catalyst 2.7 L in two 125 mm (4.92 in) bricks. | new data (`kd`, `exStock`) | Wave-model inputs and the stock-exhaust starting point for the most common Euro presets. | S-M |
 | 8 | **Cam events and port timing** where the maker publishes them: 4G63 (Evo VIII) 17/59/57/15; 4B11 MIVEC ranges; 9A1 3.6 19 ATDC / 62 / 40 / 3 BTDC; L24 16/52/54/14; RENESIS port timing for both the 6-port and 4-port engines. | new data (`cam` key) | Valve-timing lookup without typing EVO (RESEARCH_TOOLS B5). | S |
@@ -483,7 +483,7 @@ same 180 deg spacing. It is not a change.
 - **S58** (84 x 90 mm / 3.307 x 3.543 in, 9.3:1).
   - Valves 30.1 / 28.5 mm, lift 9.9 / 9.7 mm, opening period 273.5 / 262.3 deg.
   - Two mono-scroll turbos, one close-coupled catalyst per bank, flaps in the outer tailpipes.
-  - "Rated engine speed 7,500" appears once, but the presets carry 7,200. Not resolved, so not used.
+  - "Rated engine speed 7,500" appears once, but the presets carry 7,200. Not resolved, so not used. (corrected 2026-11-23 pass 3: BMW's M3/M4 release and the G80/G82 training manual both give 7,200 as the maximum engine speed; the presets are right.)
 - **B58 (B58B30M1, TU).** Idle 660 rpm. Maximum 6,500 rpm, 7,000 for 15 s on overboost. Exhaust manifold integrated in
   the head. 335 hp. The idle is applied to all B58 presets at medium confidence.
 
@@ -696,7 +696,7 @@ Still open:
 - **Firing orders:**
   - Honda CBX: two candidates, and the collector timing is the same for both.
   - 1982-84 5.0 HO.
-  - Gen 4 Coyote.
+  - ~~Gen 4 Coyote~~ (closed in pass 3: 1-5-4-8-6-3-7-2, Ford Performance Dark Horse R manual).
   - Harley V-Rod Revolution 1130 crank offset.
   - Later Audi/Lamborghini 5.2 even-fire.
 - **Idle speeds still not found:**
@@ -707,20 +707,20 @@ Still open:
   - 2JZ engine presets in the swap class already use 700. The Supra vehicle presets do not.
   - Ford, GM and Mopar engines (as in pass 1).
 - **Not reached:**
-  - Toyota 3S-GE/GTE, 2GR, 1JZ, G16E.
-  - Nissan VR38 idle, SR20, KA24.
-  - Honda J-series and L15 turbo.
-  - Subaru EJ205/207/255.
-  - Mazda 13B-REW, Skyactiv, MZR.
-  - VW/Audi EA888 generations, VR6, 2.5 TFSI, 4.2 V8.
-  - Porsche M97 and the 9A2 GT3 4.0 beyond pass 1.
-  - Air-cooled VW (the OCR was unusable).
-  - Harley Milwaukee-Eight, Evolution and Sportster.
-  - Yamaha MT-07/MT-09.
-  - Suzuki GSX-R and SV650 (the service manual pages did not render).
-  - Honda Africa Twin.
-  - KTM 690.
-  - BMW boxers and S1000RR.
+  - Toyota ~~3S-GE/GTE~~ (partly), 2GR (only Lotus ratings), ~~1JZ~~ (partly), ~~G16E~~. See pass 3.
+  - Nissan VR38 idle (still open), ~~SR20, KA24~~ (firing order, KA24E idle; bore/stroke still open).
+  - ~~Honda J-series and L15 turbo~~ (J32/J35 from Acura sheets; L15B7).
+  - Subaru EJ205/207 (still open), ~~EJ255~~ (ratings only).
+  - ~~Mazda 13B-REW, Skyactiv 2.0~~; Skyactiv 2.5 and MZR still open.
+  - ~~VW/Audi EA888 generations, VR6 FSI, 2.5 TFSI, 4.2 V8 FSI~~; the 15 deg R32 VR6 (BFH/BUB) and the 4.2 BBK still open.
+  - ~~Porsche M97 and the GT3 4.0~~ (997.1 Carrera S from a magazine; 997.2 GT3, 991.2 GT3 RS, 992 GT3 from Porsche).
+  - Air-cooled VW: bore and displacement only (magazine); compression, timing and idle still open.
+  - ~~Harley Milwaukee-Eight~~ (idle, throttle, geometry), Sportster 1200 Evo (geometry, carb); Evolution 1340 still open.
+  - ~~Yamaha MT-07/MT-09~~ (890 only; 847 still open).
+  - ~~Suzuki GSX-R600/750/1000R and SV650~~ (spec pages; idle still open).
+  - ~~Honda Africa Twin~~ (CRF1100L).
+  - ~~KTM 690~~ (2016 690 Duke, medium).
+  - ~~BMW boxers and S1000RR~~ (R 1250, S 1000 RR current model).
 - **Not retrieved or empty:**
   - Audi media pages for the R8 and TT RS before a search surfaced them.
   - archive.org BMW mirrors (redirect not allowed).
@@ -733,10 +733,235 @@ Still open:
   - 2017 CBR1000RR owner's manual (numbers dropped by a font encoding).
   - Street Triple handbook idle (not in the handbook).
 - **Conflicts left open:**
-  - S58: "rated engine speed 7,500" against the presets' 7,200.
+  - ~~S58: "rated engine speed 7,500" against the presets' 7,200~~ (closed in pass 3: 7,200).
   - B58 variants other than the M1.
-  - S55 in the M2 Competition (7,000 in the preset, 7,600 for the engine).
-  - VQ35DE: 6,600 in the preset, 6,500 from Haltech.
+  - ~~S55 in the M2 Competition~~ (closed in pass 3: 7,600 redline).
+  - ~~VQ35DE: 6,600 in the preset, 6,500 from Haltech~~ (closed in pass 3: 6,600, Nissan).
   - S85 compression ratio: 12:1 in the statistics table; the garbled M5 table may read 11:1.
 
 Search use in pass 2: 48 web searches, about 80 pages opened, 67 sources cited.
+
+## Follow-up 2026-11-23 pass 3
+
+Data: the same files. `build_presets.py` has a new block, "Follow-up pass 3", with 50 records: 46 new engine records
+and 4 records ending in `-p3` that settle open conflicts. The JSON now holds 133 records and 182 sources.
+`check_presets.py` was rerun, unchanged: 298 preset lines are matched (235 before), 97 with a flag (89 before).
+Nothing in `web/index.html` was edited.
+
+### Summary for the fabricator (pass 3)
+
+**Counts.** 46 new verified engine records. 35 cover presets the page already has (63 preset lines); 11 are data for
+proposed new presets (Acura TL J32/J35 in two years, 1JZ-GTE, G16E-GTS, EJ255, VW VR6 FSI 3.2/3.6, Audi 4.2 FSI,
+VW 1600, 997.1 Carrera S, Sportster 1200 Evolution, Africa Twin CRF1100L). Of the 46, 10 rest only on a magazine,
+enthusiast or vendor source (13B-REW, SR20DET, SR20DE and KA24DE firing order, KA24E idle, 997.1 Carrera S, 690 Duke,
+790 Duke, Sportster, VW 1600); most of their values carry medium confidence.
+- **Proposed corrections to existing presets: 28 preset lines.** 1 redline change, 2 missing redlines, 2 missing
+  bore/stroke, 3 idle speeds, and compression ratios on 25 lines where the preset has none (some lines carry more
+  than one). Plus 1 line to check (2023+ S 1000 RR compression).
+- **Conflicts settled: 4** (S58, M2 Competition, VQ35DE, Gen 4 Coyote firing order). Still open: S85 compression,
+  Ford 6.2 firing order from a Ford document.
+
+The pass 1 and pass 2 counts are separate and unchanged.
+
+Ranked changes:
+
+| # | Change | Kind | Benefit | Effort |
+|---|---|---|---|---|
+| 1 | **2019-21 M2 Competition (S55): redline 7,000 to 7,600.** BMW's own release says "a redline of 7,600 rpm". The S55 engine preset already has 7,600. | new data (fix) | Sweep range and drone screen on a common Euro car. | S |
+| 2 | **Conflicts settled, no change needed:** S58 7,200 is right (BMW M3/M4 release and the G80/G82 training manual both say 7,200; the 7,500 in ST1926 is not the limit). VQ35DE 6,600 is right (Nissan 2006 kit: 6,600 for the non-Rev-up DE, 7,000 Rev-up manual). Gen 4 Coyote 1-5-4-8-6-3-7-2 (key `coy`) is right (Ford Performance Dark Horse R manual). | new data | Removes three "medium" flags from the brief. | S |
+| 3 | **Per-preset idle**: Milwaukee-Eight 107 **850 rpm** (H-D tech brief; the page uses the bike default 1,200, a 41 % error in the idle firing tone); KA24E 750 +/- 50 (medium); Royal Enfield 650 1,200 +/- 100 (same as the default, now sourced). | new feature (the `idle` key) | Idle sound of the most common big-twin preset. | S |
+| 4 | **Compression ratios on 25 lines that have none**: VR38DETT 9.0 (3 lines); 13B-REW 9.0 (medium); ND2 2.0 13.0; 2.5 TFSI 10.0 (3 lines); EA888 Gen 1-2 9.6 (Mk6 GTI US); EA888 Gen 3 9.6 (Mk7 GTI, medium) and 9.3 (Golf R, S3 8V, Gen 3 engine preset, medium); 991.2 GT3 / Speedster / 4.0 engine 13.3; GSX-R750 K8 12.5; GSX-R1000R 13.2; 790 Duke 12.7; S 1000 RR 2019+ 13.3 (medium); RE 650 9.5. Check: the 2023+ S 1000 RR preset has 13.5, BMW's current page gives 13.3. | new data | Compression sets the cylinder pressure at exhaust opening, so the blowdown pulse strength. | S |
+| 5 | **Bore and stroke** for the 2009-14 TT RS 8J (82.5 x 92.8 mm, 3.248 x 3.654 in) and the 2010-14 Mk6 GTI US (82.5 x 92.8 mm). **Redlines** where none: GSX-R1000R 14,500 (medium, Suzuki page wording), 790 Duke 9,500 (medium, magazine). | new data | Piston speed and sweep range. | S |
+| 6 | **Throttle bores into `kd`**: M8 107 55 mm (2.17 in); Ninja 650 2 x 36 mm (1.42 in); Ninja 400 2 x 32 mm (1.26 in); SV650 39 mm (1.54 in); CBR600RR 40 mm (1.57 in); CBR1000RR 2008-11 46 mm (1.81 in); 790 Duke 42 mm (1.65 in); RS 4 B7 90 mm (3.54 in). **Valve heads**: CBR1000RR 30.5 / 24 mm (1.201 / 0.945 in); GSX-R1000R 31.5 / 24 mm (1.240 / 0.945 in). | new data (`kd`) | The wave model stops scaling these from the bore. | S |
+| 7 | **Stock exhaust layout fields** for the bikes: GSX-R600 and 750 4-into-1 stainless, titanium muffler, SET valve; GSX-R1000R SET plus SET-A butterflies in the balance tubes; SV650 2-into-1 with catalyser; CBR1000RR low-mount with catalyst and valve; T120 and Bobber 2-into-2; 790 Duke stainless primary and secondary silencers. Cars: S58 near-engine plus underbody catalyst per bank, centre and rear silencer, flaps in the outer tailpipes; GT-R titanium dual, four outlets; TT RS flap in the left tailpipe; 991.2 GT3 RS two catalysts, two front mufflers, titanium rear silencer; RS 4 B7 4-2-1 fan manifolds, metal catalysts, flaps after the rear silencers. | new feature (`exStock`) | A "stock exhaust" starting point for each preset. | M |
+| 8 | **Cam and port data**: 2.5 TFSI EVO cam phasing 50 / 42 deg crank (in / ex) and exhaust valvelift 200 / 270 deg; first 2.5 TFSI 42 deg; VR6 FSI 52 / 42 deg; 4.2 FSI 42 deg with RS 4 durations 230 / 220 deg; 13B-REW port timing (primary 45 ATDC / 50 ABDC, secondary 32 ATDC / 50 ABDC, exhaust 75 BBDC / 48 ATDC, medium). | new data (`cam`) | Valve-timing lookup without typing events. | S |
+| 9 | **VR6 exhaust grouping, check before changing.** VW's FSI SSP calls bank 1 cylinders 1, 3, 5 and bank 2 cylinders 2, 4, 6. The tool's `vr6` key groups the manifolds 1-3 and 4-6 (from gasket listings). The SSP wording may be the lambda-bank naming only. | needs an owner measurement (look at a VR6 manifold) | Which cylinders share a collector on a VR6 header build. | S |
+| 10 | **New presets** with full sourced geometry: Africa Twin CRF1100L (92.0 x 81.5 mm, 270 deg, 75 kW at 7,500); Acura TL Type-S J35 (89 x 93 mm, 11.0:1, 6,800); GR Corolla / GR Yaris G16E-GTS (87.5 x 89.7 mm, 10.5:1); RS 4 B7 4.2 FSI (84.5 x 92.8 mm, 12.5:1, 1-5-4-8-6-3-7-2). Partial: Sportster 1200 Evo, 997.1 Carrera S, VW 1600, VR6 FSI 3.6, 1JZ-GTE, EJ255. | new data | Platforms a fab shop sees. | S each |
+
+Checked and right as they are (firing rhythm keys): Milwaukee-Eight and Sportster 45 deg (derived 315 / 405, key
+`mv45`); SV650 90 deg (derived 270 / 450, key `mv90`); 790 Duke 435 deg (Cycle News; same rhythm as `p2_435`
+[285, 435]); T120, Bobber, Africa Twin 270 deg crank (maker; key `p2_270`); 2.5 TFSI 1-2-4-5-3 at 144 deg (Audi; key
+`i5`); EA888 1-3-4-2 (VW/Audi; key `i4`); KA24 and SR20 1-3-4-2 (Haltech).
+
+### Findings by family
+
+**Settled conflicts**
+- **S58.** BMW of North America: "rev to a redline of 7,200 rpm" (core and Competition). ST2108 table: maximum engine
+  speed 7,200; launch control runs to the 7,200 limiter. 473 hp at 6,250 / 406 lb-ft at 2,650-6,130 (S58B30O0); 503 hp
+  at 6,250 / 479 lb-ft at 2,750-5,500 (S58B30T0). Exhaust per bank: near-engine catalyst (two ceramic monoliths) and
+  underbody catalyst (metal monolith); no GPF on US cars; centre silencer; rear silencer with bypass and absorption
+  section; flaps in the outer tailpipes (PWM 10 % open, 90 % closed); 100 mm (3.94 in) tailpipe trims.
+- **S55, M2 Competition.** BMW Canada release: 405 hp at 5,230-7,000, 406 lb-ft at 2,350-5,230, "a redline of
+  7,600 rpm", two electric flaps. (The Drive reports BMW's later 410 hp US figure.)
+- **VQ35DE.** Nissan 2006 350Z kit: "The redline is 7,000 rpm for manual transmission models" (Rev-up), 6,600 for the
+  automatic (plain DE, 287 hp / 274 lb-ft). The 2003 kit gives no redline. Medium for the 2003 manual car.
+- **Gen 4 Coyote.** Ford Performance Dark Horse R manual: firing order "1-5-4-8-6-3-7-2", 93.0 x 92.7 mm
+  (3.661 x 3.650 in), 12:1. Ford's Gen 4 power module: 480 hp at 7,150, 415 lb-ft at 4,900.
+
+**Nissan**
+- **VR38DETT** (2023 press kit): 95.5 x 88.4 mm (3.760 x 3.480 in), 9.0:1, max engine speed 7,100; CVTCS; 565 hp at
+  6,800 and 467 lb-ft at 3,300-5,800 (Premium); 600 hp / 481 lb-ft (NISMO); titanium dual exhaust, four outlets.
+  The 2007-11 presets' 7,000 was not checked against a period sheet.
+- **KA24E** (NICOclub capacities page, factory-style, not attributed): 1-3-4-2, idle 750 +/- 50, 15 +/- 2 deg BTDC.
+- **KA24DE, SR20DE/DET** (Haltech): 1-3-4-2, cylinder 1 at the front. **SR20DET** (AutoSpeed): S13 8.5:1, T25G,
+  150 kW at 6,000, 275 Nm at 4,000; S14 162 kW, intake cam phasing; S15 Spec-R 184 kW at 6,000. Bore and stroke were
+  not in any opened source, so the KA24 and SR20DE presets still lack them.
+
+**Honda / Acura**
+- **L15B7** (2017 Civic Si): 73.0 x 89.5 mm (2.874 x 3.524 in), 10.3:1, redline 6,500 (preset right), MHI TD03
+  single-scroll, 20.3 psi, dual VTC, exhaust ports cast into the head (no separate manifold), 205 hp at 5,700,
+  192 lb-ft at 2,100-5,000.
+- **J32 / J35** (2007 Acura TL sheet): 89 x 86 mm (3.504 x 3.386 in, 3,210 cc) and 89 x 93 mm (3.504 x 3.661 in,
+  3,471 cc), both 11.0:1, redline 6,800; 258 hp and 286 hp at 6,200. 2003 TL: 9.8:1, 6,300; Type-S 10.5:1, 6,900.
+
+**Toyota / Lotus**
+- **3S-GTE / 3S-GE in the 1989 MR2** (Toyota release): 3S-GTE 225 PS net, twin-entry ceramic turbo, air-cooled
+  intercooler, two separate exhaust routes to the turbine, metal manifold-type catalyst. 3S-GE 165 PS net, 10:1,
+  variable intake, stainless tube manifold. No bore/stroke.
+- **G16E-GTS** (Toyota GB sheet; Toyota USA release): 87.5 x 89.7 mm (3.445 x 3.531 in), 1,618 cc, 10.5:1, Dual VVT-i,
+  turbo integrated into the manifold; GR Yaris 280 PS at 6,500, 390 Nm at 3,250-4,600; GR Corolla 300 hp at 6,500,
+  273 lb-ft at 3,000-5,500, triple outlet with a valve.
+- **1JZ-GTE** (Toyota 1990 release): twin ceramic turbos, 45 deg valve angle, twin ports; the numbers are in an image.
+- **Lotus Evora 400** (Lotus sheet): 400 hp at 7,000, 410 Nm (302 lb-ft) at 3,500, Edelbrock supercharger, active
+  exhaust valve. No Toyota or Lotus document with 2GR bore/stroke was found.
+
+**Mazda / Subaru**
+- **13B-REW** (JDM 1992 data on an enthusiast site, medium): 654 cc x 2, 9.0:1, 255 bhp at 6,500, 217 lb-ft at 5,000,
+  sequential Hitachi HT12 turbos (turbine 51 mm / 2.0 in, compressor 57 mm / 2.2 in), port timing as in ranked item 8.
+- **SKYACTIV-G 2.0, ND2** (Mazda USA sheet): 83.5 x 91.2 mm (3.287 x 3.591 in), 13:1, 181 hp at 7,000, 151 lb-ft at
+  4,000, redline 7,500 (preset right).
+- **EJ255** (2008 Subaru Canada brochure): 224 hp at 5,200, 226 lb-ft at 2,800, DOHC with AVCS. No bore/stroke.
+
+**VW / Audi**
+- **2.5 TFSI, first version** (Audi media, TT RS): 82.5 x 92.8 mm, bore spacing 88 mm (3.46 in), 10.0:1, 1-2-4-5-3 at
+  144 deg, 250 kW at 5,400-6,500, 450 Nm at 1,600-5,300, 1.2 bar, compressor outlet 64 mm (2.52 in), cam phasing 42 deg,
+  sodium exhaust valves, sound flap in the left tailpipe.
+- **2.5 TFSI EVO, DAZA** (Audi SSP 920273): same geometry, 10.0:1, 400 hp at 5,850-7,000, 480 Nm at 1,700-5,850,
+  1.35 bar, close-coupled pre-catalyst, cam adjustment 50 / 42 deg, exhaust valvelift 200 / 270 deg. The 7,200 rpm in
+  the SSP is the oil pump limit, so the presets' 7,100 is not confirmed. RS 3 8Y (2021): 500 Nm, 1.5 bar, two GPFs.
+- **EA888 gen 1-2** (VW SSP 436): 2.0 82.5 x 92.8 mm, 1.8 82.5 x 84.1 mm, 9.6:1, 1-3-4-2; 147 kW version (Mk6 GTI US)
+  280 Nm at 1,700-5,000. Exhaust valvelift on the Audi 155 kW engine: 6.35 mm (0.250 in) / 180 deg and 10 mm
+  (0.394 in) / 215 deg.
+- **EA888 gen 3** (Audi SSP 920243): 1,983 cc, 9.6:1 (CNTA) and 9.3:1 (CYFB), exhaust manifold integrated in the
+  head, mono-scroll turbo with a twin-scroll inlet, exhaust valvelift 10 mm, drumble flaps.
+- **VR6 FSI** (VW SSP 823603): 10.6 deg V, cylinder offset 22 mm (0.87 in); 3.6 89 x 96.4 mm (3.504 x 3.795 in),
+  12:1, 280 hp at 6,200; 3.2 FSI 86 x 90.9 mm (3.386 x 3.579 in), 250 hp at 6,250 (not the 15 deg R32 engine);
+  intake 52 deg and exhaust 42 deg cam adjustment; two-length intake. See ranked item 9 for the bank naming.
+- **4.2 V8 FSI** (Audi service training): 84.5 x 92.8 mm (3.327 x 3.654 in), 12.5:1, 90 deg, 1-5-4-8-6-3-7-2, bore
+  spacing 90 mm (3.54 in), bank offset 18.5 mm (0.73 in), lift 11 mm (0.433 in), RS 4 420 bhp at 7,800, 90 mm throttle,
+  4-2-1 fan manifolds, metal catalysts, flaps after the rear silencers.
+- **VW 1600** (Automotive Tech Info magazine): 85.5 mm bore, 69 mm stroke carried over (3.366 x 2.717 in), 1,584 cc,
+  Solex 34 PICT-3 on a dual-port manifold (1971-74).
+
+**Porsche**
+- **997.2 GT3 3.8** (PCNA sheet, scrambled text): 3,797 cc, 4.04 x 3.01 in, 12.0:1 (GT3) and 12.2:1 (RS), 435 hp at
+  7,600 and 317 lb-ft at 6,250; the table reads 8,400 rpm maximum against the presets' 8,500 (low, not used).
+- **991.2 GT3 RS 4.0** (PCNA 2019 sheet): 102.0 x 81.5 mm (4.016 x 3.209 in), 13.3:1, 9,000 rpm, 520 hp at 8,250,
+  plastic resonance intake with two flaps, two catalysts, two front mufflers, titanium rear silencer.
+- **992.1 GT3** (Porsche press kit): 510 PS at 8,400, 470 Nm, 9,000 electronic limit, individual throttle per
+  cylinder (central throttle kept as a backup), two GPFs, flaps.
+- **997.1 Carrera S** (Excellence magazine): 99 x 82.8 mm (3.898 x 3.260 in), 11.8:1, 355 hp at 6,600, 7,300 rpm.
+
+**Motorcycles**
+- **Milwaukee-Eight** (H-D brief on Motorcycle.com): 107 is 3.937 x 4.375 in (100.0 x 111.125 mm); 114 is 4.0 x 4.5 in
+  (101.6 x 114.3 mm); 45 deg; four valves; single cam; 55 mm throttle; idle 850 (Twin Cam 1,050).
+- **Sportster 1200 Evo** (Cycle World 1987): 3.5 x 3.812 in (88.9 x 96.8 mm), four cams, 40 mm Keihin CV.
+- **Kawasaki:** Ninja 650 / Z650 83.0 x 60.0 mm, 10.8:1, 2 x 36 mm, 67.0 hp at 8,000 (ISO); Ninja 400 70.0 x 51.8 mm,
+  11.5:1, 2 x 32 mm.
+- **Yamaha:** CP3 890 78.0 x 62.1 mm, 11.5:1; CP2 80.0 x 68.6 mm, 11.5:1, 54.0 kW at 8,750, 67 Nm at 6,500.
+- **Suzuki:** GSX-R600 67.0 x 42.5 mm, 12.9:1; GSX-R750 70.0 x 48.7 mm, 12.5:1; GSX-R1000R 76.0 x 55.1 mm, 13.2:1,
+  SR-VVT; SV650 81.0 x 62.6 mm, 11.2:1.
+- **Honda:** CBR600RR 67 x 42.5 mm, 12.2:1; CBR1000RR 2008-11 76 x 55.1 mm, 12.3:1, 9.7 L ram-air airbox; Africa
+  Twin 1100 (Honda R&D Technical Review) 92.0 x 81.5 mm (3.622 x 3.209 in), 270 deg, two plugs per cylinder, catalyst
+  next to the port, muffler 85 mm (3.35 in) further forward.
+- **KTM:** 790 Duke 88 x 65.7 mm, 12.7:1, 105 hp at 9,000, 87 Nm at 8,000; 690 Duke 2016 105 x 80 mm, 12.6:1
+  (spec database), intake cam doubles as a balancer.
+- **BMW:** R 1250 102.5 x 76 mm (4.035 x 2.992 in), 12.5:1, 136 hp at 7,750; S 1000 RR 80 x 49.7 mm, 13.3:1,
+  210 hp at 13,750.
+- **Triumph 1200 HT:** 97.6 x 80 mm, 10.0:1, 270 deg; T120 79 hp at 6,550, Bobber 76.9 hp at 6,100.
+- **Royal Enfield 650:** 78 x 67.8 mm, 9.5:1, 34.9 kW at 7,250, 52.3 Nm at 5,150, idle 1,200 +/- 100. The 270 deg
+  crank is not in the maker's sheet.
+
+### What the tool does today (checked)
+
+- ENGLIB keys read at web/index.html lines 8725-8773 and 21594-22361: `mv45` [315, 405], `mv90` [270, 450],
+  `p2_270` [270, 450], `p2_435` [285, 435], `i5` 1-2-4-5-3, `coy` 1-5-4-8-6-3-7-2, and the `vr6` comment that the
+  two manifolds serve cylinders 1-3 and 4-6.
+- Presets with no `cr`, `bore` or `red` were read from `tools/validation/presets/worklist.json` (not from the page).
+
+### How to validate
+
+- Rerun `build_presets.py` and `check_presets.py` (both run in about a second); the pass-3 rows are the records listed
+  in the README's pass-3 section.
+- After applying item 1, the M2 Competition row loses its flag. After applying the idle key, the M8 107 sweep should
+  start its idle firing tone at 850 / 60 x 2 / 2 = 14.2 Hz for the 2nd order (one firing per cylinder per two revs,
+  two cylinders), against 20.0 Hz today.
+- Item 9 (VR6 manifold grouping) needs a look at a VR6 exhaust manifold or an ETKA picture.
+
+### Sources opened in pass 3
+
+All opened 2026-11-23. Quality in brackets.
+
+- Nissan North America, 2023 GT-R press kit, https://usa.nissannews.com/releases/2023-nissan-gt-r-press-kit (maker)
+- Nissan North America, 2006 350Z press kit, https://usa.nissannews.com/en-US/releases/2006-nissan-350z-coupe-and-roadster-press-kit (maker)
+- American Honda, 2017 Civic Si specifications, https://hondanews.com/releases/2017-civic-si-specifications-features (maker)
+- American Honda, Civic Si powertrain, https://hondanews.com/releases/honda-civic-si-powertrain (maker)
+- American Honda, 2007 Acura TL specifications; 2003 Acura 3.2 TL and Type-S specifications (hondanews.com, URLs in the JSON) (maker)
+- Toyota Motor Corporation, MR2 release 17 Oct 1989, https://global.toyota/en/detail/7838423 (maker)
+- Toyota Motor Corporation, Supra release 9 Aug 1990, https://global.toyota/en/detail/7875528 (maker)
+- Toyota (GB), GR Yaris technical specifications 2024, https://media.toyota.co.uk/wp-content/uploads/sites/5/pdf/240704-GR-Yaris-Tech-Specs.pdf (maker)
+- Toyota Motor North America, GR Corolla debut, https://pressroom.toyota.com/heat-for-the-streets-toyota-debuts-first-ever-gr-corolla/ (maker)
+- NICOclub, 1990 240SX capacities and specifications (secondary); Haltech, KA24DE and SR20 pages (vendor); AutoSpeed, SR20DET guide (magazine)
+- rx7.net.nz, 1992 RX-7 JDM specifications, https://www.rx7.net.nz/jpnspc.htm (secondary)
+- Mazda NA, 2019 MX-5 features and specifications PDF (maker)
+- Subaru Canada, 2008 Impreza brochure (maker)
+- AUDI AG, TT RS engine media page; RS 3 2021 engine page (maker)
+- Audi of America, SSP 920273 (2.5 TFSI EVO) and SSP 920243 (EA888 gen 3), hosted by NHTSA (maker manual)
+- Volkswagen of America, SSP 436 (EA888) and SSP 823603 (VR6 FSI), hosted by vaglinks (maker manual, hosted)
+- Audi of America, 4.2 V8 FSI service training, hosted by ManualMachine (maker manual, hosted)
+- PCNA, 2010-11 911 GT3 / GT3 RS specifications; 2019 911 GT3 RS technical specifications (maker)
+- Porsche AG, 992 GT3 press kit (German) (maker)
+- Excellence magazine, 2005 911 Carrera S specs (magazine)
+- BMW of North America, 2021 M3/M4 release; BMW Group, ST2108 G80/G82 training manual; BMW Group Canada, M2 Competition release (maker)
+- The Drive, M2 Competition 410 hp (magazine; used only to note the later US figure)
+- Ford Performance, 2024 Dark Horse R manual; Ford, Gen 4 Coyote power module page; Ford Performance chain-drive kit sheet M-6004-A50D (no engine data) (maker)
+- Lotus, Evora 400 technical specification (dealer-hosted) (maker)
+- Motorcycle.com, Milwaukee-Eight tech brief (magazine reprinting the maker); Cycle World, 1988 Sportster 1200 (magazine)
+- Kawasaki USA, Ninja 650 (2021, 2025) and Ninja 400 (2022) spec sheets (maker)
+- Yamaha USA, 2024 MT-09 and 2025 YZF-R7 specs; Yamaha Europe, 2022 MT-07 factsheet (maker)
+- Cycle News, 2019 KTM 790 Duke full test (magazine); KTM press, 790 Adventure technical data (maker)
+- Motorcycle.com spec database, 2016 KTM 690 Duke (secondary); Visordown, 690 Duke announcement (magazine)
+- BMW Motorrad USA, R 1250 R technical data; BMW Motorrad UK, S 1000 RR technical data (maker)
+- Triumph, Bonneville T120 and Bobber specification pages (maker)
+- Royal Enfield, Interceptor 650 technical specifications PDF (maker)
+- American Honda, 2008 and 2024 CBR600RR specifications; 2009 CBR1000RR specifications; 2008 CBR1000RR features (maker)
+- Honda R&D Technical Review 32-2, CRF1100L engine (maker, engineering paper)
+- Suzuki USA, 2023 GSX-R600 and 2024 SV650 ABS; Suzuki global, 2024 GSX-R750 and 2022 GSX-R1000R (maker)
+- Ralph Birnbaum, "The little engine that could", Automotive Tech Info (magazine)
+
+Opened but empty, refused or not usable: Harley-Davidson service information pages (access denied, twice); BMW press
+pages for the S85 and R 1250 GS (redirected to a host not allowed); Toyota 75-year engine table (navigation only);
+Toyota global engine index (not allowed); Ross-Tech EA888 page (stub); TheSamba VW bulletin index (images only);
+JEGS Gen 4 crate page (client error); kfz-tech R32 page (redirect not followed); SELOC 2GR page (cites Wikipedia,
+not used); SAE Evora page (empty).
+
+### Could not verify (after pass 3)
+
+Closed in pass 3: ~~S58 rated speed~~, ~~M2 Competition redline~~, ~~VQ35DE redline~~, ~~Gen 4 Coyote firing
+order~~, and the families struck through in the pass-2 list above.
+
+Still open:
+- **Firing orders:** Ford 6.2 Boss from a Ford document; 1982-84 5.0 HO; CBX; V-Rod crank offset; later Audi 5.2.
+- **S85 compression** (12:1 against a possible 11:1): BMW press pages redirect to a host this session may not open.
+- **Bore/stroke still missing** on presets: KA24DE/KA24E, SR20DE, 3S-GTE SW20, the seven Lotus 2GR presets (no
+  Toyota or Lotus source with numbers was found), 2GR-FE engine preset compression.
+- **Idle speeds:** VR38, SR20, 13B-REW, all Japanese and European sport bikes in this pass, EA888, 2.5 TFSI,
+  Porsche GT3s, Milwaukee-Eight 114/117 (H-D site denied).
+- **Not reached:** Skyactiv-G 2.5, MZR, EJ205/EJ207, 15 deg VR6 2.8/3.2 (R32 BFH/BUB), Audi 4.2 BBK (B6 S4), Harley
+  Evolution 1340 and Sportster cam/compression, CP3 847 (2014-20 MT-09), KTM 890 twins, Ninja 650R 2006-16 (older
+  engine), cam timing for every bike in this pass.
+- **Low-confidence values to recheck:** 997.2 GT3 8,400 against 8,500 (scrambled PCNA table); 13B-REW exhaust close
+  "48 STDC" read as ATDC; EA888 CYFB power line (206 kW stated beside 285 hp); GSX-R1000R 14,500 redline wording;
+  2023+ S 1000 RR compression (13.5 in the preset, 13.3 on BMW's current page); VR6 bank naming (ranked item 9).
+
+Search use in pass 3: 60 web searches (the full allowance), about 95 pages opened, 61 new sources cited.
