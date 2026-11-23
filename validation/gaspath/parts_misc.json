@@ -1,0 +1,53 @@
+{
+ "junction_linear_constant_pressure": {
+  "tag": "derived (continuity + one pressure at a compact node, linear plane waves): incident wave p+ from pipe i of area A_i; node pressure p_J = 2 A_i p+ / sum(A); transmitted into every other pipe = p_J; reflected into pipe i = p_J - p+",
+  "T_formula": "T = 2 A_i / sum(A)", "R_formula": "R = 2 A_i / sum(A) - 1",
+  "cases": [
+   {"case": "X, four equal pipes", "T_each": 0.5, "R": -0.5},
+   {"case": "H node, from a main pipe, balance tube 0.8 D (area 0.64)", "T_each": 0.758, "R": -0.242},
+   {"case": "H node, from the balance tube into the two main legs", "T_each": 0.485, "R": -0.515},
+   {"case": "Y, two pipes into one of the summed area", "T_each": 0.5, "R": -0.5}
+  ],
+  "compactness_kl_for_0p25m_X": {"note": "kl = 2 pi f l / c, l = 0.25 m (9.8 in) crossing length; a node is a fair model for kl well under 1", "50Hz": [0.14, 0.17], "100Hz": [0.29, 0.35], "200Hz": [0.57, 0.70], "400Hz": [1.14, 1.40], "800Hz": [2.28, 2.79], "c_range_m_s": [550, 450]}
+ },
+ "tee_loss_christian_2003": {
+  "source": "A. M. Christian, The Effect of Interface Geometry on Flow Losses in Right-angled Tee Junctions, MS thesis, Ohio State University, 2003, https://mae.osu.edu/media/document/2021-11-24/a_christian_thesis.pdf",
+  "tag": "verified (text)",
+  "findings": ["dividing flow, 90 deg tees, air; Ac/As = 1, 2.124, 3.117; interface radius 0, 0.1, 0.2 Ds; tapered branches",
+               "Kcs -> 1 as Qs/Qc -> 0, Kcst -> 0; second-order fits; Kcs intercept about 0.95 at Ac/As 1, r 0.2 Ds",
+               "turbulent loss coefficients independent of through-duct Re (6.19e4 to 3.75e5), except Ac/As 1 r 0.2 Ds levels off above about 2e5",
+               "interface radius and branch taper significantly reduce losses"]
+ },
+ "valve_honda_nsx": {
+  "source": "S. Eich, J. Cox, H. Yanagase, Development of Sports Car Sound for Hybrid Super Sports Cars, Honda R&D Technical Review 29-1, 2017, https://global.honda/jp/technical-review/PDF/029-1/29-1_74.pdf",
+  "tag": "verified (text); effective areas derived",
+  "measured": {"silencer_L": 18, "flow_closed_L_per_s_at_600mmH2O": 134, "flow_open_L_per_s_at_600mmH2O": 444, "attenuation_100Hz_closed_dB": 48, "attenuation_100Hz_open_dB": 34, "main_order_change_dBA": 25},
+  "derived": {"dp_Pa": 5884, "air_density_assumed": 1.20, "CdA_closed_mm2": 1353, "CdA_closed_in2": 2.10, "CdA_open_mm2": 4484, "CdA_open_in2": 6.95, "equiv_orifice_d_closed_mm": 41.5, "equiv_orifice_d_open_mm": 75.6},
+  "control": "quiet: closed; sport: map of pedal, rpm, gear with hysteresis; sport+/track: open; opens briefly for start-up flare",
+  "turbo_note": "the paper's 15 dB(A) is the turbocharger's reduction of INTAKE noise in the combustion-noise range during acceleration, not exhaust; compensated with an intake sound diaphragm and 450 Hz quarter-wave pipes"
+ },
+ "wastegate_cordalonga_2025": {
+  "source": "C. Cordalonga, S. Marelli, V. Usai, Performance Analysis of a Waste-Gated Turbine for Automotive Engines: An Experimental and Numerical Study, Machines 13(1) 54, 2025, https://www.mdpi.com/2075-1702/13/1/54/xml",
+  "tag": "verified (text; Cd values only in figures, not read)",
+  "findings": ["wastegate as orifice: m = Cd A_ref rho_is u_is; flow parameter m sqrt(T3)/p3", "turbine flow parameter at 100% gate opening 65% higher than gate shut", "single-flow sum vs measured parallel flow deviates 3.4-8%, most at full opening; parallel model about 2%", "mass flow sensitive at small openings, nearly insensitive at large ones"]
+ },
+ "butterfly_full_open_crane": {
+  "source": "Crane TP-410 (2009) as coded in fluids.fittings.K_butterfly_valve_Crane, https://raw.githubusercontent.com/CalebBell/fluids/master/fluids/fittings.py",
+  "tag": "verified (code)", "K": "N x fT; N = 45 (centric), 74 (double offset), 218 (triple offset) for 2-8 in valves",
+  "note": "fully open only; no partial-angle data opened this session"
+ },
+ "legal_us_federal": {
+  "source": "US EPA, Tampering Policy: The EPA Enforcement Policy on Vehicle and Engine Tampering and Aftermarket Defeat Devices, Nov 2020, https://www.epa.gov/sites/production/files/2020-12/documents/epatamperingpolicy-enforcementpolicyonvehicleandenginetampering.pdf",
+  "tag": "verified (text); not legal advice",
+  "facts": ["replacement catalysts for light-duty gasoline vehicles beyond warranty: 1986 policy, 51 Fed. Reg. 28,114 and 28,132 (Aug. 5, 1986)",
+            "straight pipes replacing catalysts or filters named as prohibited hardware",
+            "replacement after-treatment of the same kind beyond warranty: reasonable basis if tested for at least 50% of useful life and permanently labelled",
+            "penalties up to $48,192 per act (manufacturers/dealers), $4,819 (individuals); $4,819 per defeat device (inflation-adjusted)",
+            "vehicles built and used exclusively for competition are outside the policy"]
+ },
+ "legal_california": {
+  "source": "CARB, Aftermarket, Performance, and Add-On Parts: About, https://ww2.arb.ca.gov/our-work/programs/aftermarket-performance-and-add-parts/about",
+  "tag": "verified (text)", "facts": ["Vehicle Code 27156 and the federal Clean Air Act prohibit modifications that increase emissions; parts proven by the maker and CARB not to increase emissions are allowed"],
+  "not_retrieved": "CARB's aftermarket catalytic converter page and EO lookup (no URL reachable this session)"
+ }
+}

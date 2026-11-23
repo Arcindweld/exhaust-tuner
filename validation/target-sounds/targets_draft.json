@@ -542,10 +542,10 @@
     }
    },
    "basis": [
-    "about 15 dB(A) in the combustion-noise range: Honda R&D Technical Review 29-1 (2017)",
+    "CORRECTED 2026-11-23: the Honda R&D Technical Review 29-1 (2017) figure of about 15 dB(A) is for INTAKE noise, not exhaust; no measured exhaust attenuation across a turbine was found, so the -15 below is unsupported for exhaust and must not be scored",
     "burble cap is a reasoned guess"
    ],
-   "confidence": "medium (attenuation), low (cap)"
+   "confidence": "unsupported (attenuation), low (cap)"
   },
   {
    "name": "sporty_four_cylinder",

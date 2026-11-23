@@ -1,0 +1,115 @@
+{
+ "measured_verified": [
+  {
+   "source": "H. Tiikoja, Experimental Acoustic Characterization of Automotive Inlet and Exhaust System, PhD thesis, Tallinn Univ. of Technology, 2014 (Paper III = Lavrentjev, Rammal, Tiikoja, SAE 2011-24-0219), https://digikogu.taltech.ee/en/Download/f817b3ba-f185-4a4d-aeff-f059e315c995",
+   "sample": "76 mm long, 400 cpsi, ceramic and metal cores, in a 42 mm duct",
+   "result": "ceramic TL up to about 7-8 dB around 1000-1200 Hz, higher than metal; flow up to 60 m/s raises TL across the band; 200 C shifts the ceramic peak up in frequency; reflection small",
+   "tag": "verified (thesis text as summarised by the fetch; figure values not seen)"
+  }
+ ],
+ "tool_model_derived": {
+  "how": "Stinson narrow-tube model as web/index.html narrowTube/catTL, r = 0.530 w, monolith filling a 42 mm duct, 20 C, no flow, no wall porosity",
+  "rows": [
+   {
+    "sub": "400/4",
+    "f_Hz": 100,
+    "TL_dB": 0.48
+   },
+   {
+    "sub": "400/4",
+    "f_Hz": 250,
+    "TL_dB": 0.68
+   },
+   {
+    "sub": "400/4",
+    "f_Hz": 500,
+    "TL_dB": 0.92
+   },
+   {
+    "sub": "400/4",
+    "f_Hz": 750,
+    "TL_dB": 1.1
+   },
+   {
+    "sub": "400/4",
+    "f_Hz": 1000,
+    "TL_dB": 1.23
+   },
+   {
+    "sub": "400/4",
+    "f_Hz": 1200,
+    "TL_dB": 1.3
+   },
+   {
+    "sub": "400/4",
+    "f_Hz": 1500,
+    "TL_dB": 1.38
+   },
+   {
+    "sub": "400/4",
+    "f_Hz": 2000,
+    "TL_dB": 1.52
+   },
+   {
+    "sub": "400/4",
+    "f_Hz": 2500,
+    "TL_dB": 1.72
+   },
+   {
+    "sub": "400/4",
+    "f_Hz": 3000,
+    "TL_dB": 1.93
+   },
+   {
+    "sub": "400/6.5",
+    "f_Hz": 100,
+    "TL_dB": 0.57
+   },
+   {
+    "sub": "400/6.5",
+    "f_Hz": 250,
+    "TL_dB": 0.81
+   },
+   {
+    "sub": "400/6.5",
+    "f_Hz": 500,
+    "TL_dB": 1.13
+   },
+   {
+    "sub": "400/6.5",
+    "f_Hz": 750,
+    "TL_dB": 1.36
+   },
+   {
+    "sub": "400/6.5",
+    "f_Hz": 1000,
+    "TL_dB": 1.51
+   },
+   {
+    "sub": "400/6.5",
+    "f_Hz": 1200,
+    "TL_dB": 1.57
+   },
+   {
+    "sub": "400/6.5",
+    "f_Hz": 1500,
+    "TL_dB": 1.59
+   },
+   {
+    "sub": "400/6.5",
+    "f_Hz": 2000,
+    "TL_dB": 1.65
+   },
+   {
+    "sub": "400/6.5",
+    "f_Hz": 2500,
+    "TL_dB": 1.91
+   },
+   {
+    "sub": "400/6.5",
+    "f_Hz": 3000,
+    "TL_dB": 2.22
+   }
+  ]
+ }
+}
