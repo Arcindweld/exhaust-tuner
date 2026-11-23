@@ -15347,8 +15347,8 @@ function tgtDrone(lev,rpm,ft){ const r=ft*0.3048; let b=null; for(const k in lev
 // a design's card from its runs at idle, cruise and the top ({idle, cruise, top}: run entries); kf the engine's firing order
 function tgtModelCard(runs,kf,dx,ft){
   const out={src:'model',kf,anchors:{},la:{},drone:null};
-  for(const a of TGT_ANCH){ const x=runs[a]; if(!x||x.err) continue; const L=tgtLines(x,dx), q=tgtQuant(L.lev,x.rpm,kf,L.fMax); if(!q) continue;
-    q.lev=L.lev; out.anchors[a]=q; out.la[a]=wsndLA(x,ft);
+  for(const a of TGT_ANCH){ const x=runs[a]; if(!x||x.err) continue; const L=x.slim?{lev:x.lev,fMax:x.fMax}:tgtLines(x,dx), q=tgtQuant(L.lev,x.rpm,kf,L.fMax); if(!q) continue;
+    q.lev=L.lev; out.anchors[a]=q; out.la[a]=x.slim?x.la:wsndLA(x,ft);
     if(a==='cruise') out.drone=tgtDrone(L.lev,x.rpm,ft); }
   const I=out.anchors.idle, T=out.anchors.top; out.lvl=I&&T&&Number.isFinite(out.la.idle)&&Number.isFinite(out.la.top)?(out.la.top-out.la.idle)/Math.log2(T.rpm/I.rpm):null;
   return out;
@@ -15598,9 +15598,9 @@ function tgtCardShift(rep,runs,c,X){
 // the runs of one design at the three speeds: idle at the manifold pressure the design now idles at with no load (one no-load
 // run of the design now), a steady cruise at half an atmosphere in the manifold (assumed road load), the top at full throttle
 const TGT_PCRUISE=0.5*101325;
-function tgtJobsFor(c,X,lays,which,pIdle,dx){ const S=c.S||(c.S=tgtSpec(c,lays)); const J=[]; dx=dx||TGT.dx||0.02;
+function tgtJobsFor(c,X,lays,which,pIdle,dx,short){ const S=c.S||(c.S=tgtSpec(c,lays)); const J=[]; dx=dx||TGT.dx||0.02;
   (which||TGT_ANCH).forEach(a=>{ const rpm=X[a], load=a==='top'?'wot':'fixed', pFix=a==='idle'?pIdle:a==='cruise'?TGT_PCRUISE:null; if(a==='idle'&&!(pIdle>0)) return;
-    J.push({c,a,rpm,load,pFix,dx,key:JSON.stringify([S.spec,rpm,load,pFix?Math.round(pFix):0,dx,WAM_MIC])}); });
+    J.push({c,a,rpm,load,pFix,dx,short:!!short,key:JSON.stringify([S.spec,rpm,load,pFix?Math.round(pFix):0,dx,WAM_MIC].concat(short?['short']:[]))}); });
   return J; }
 // runs jobs [{key, c, a, rpm, load, pFix}] on up to two background workers (the page's own sound worker: the same solver
 // and speed loop as "Hear my exhaust"), the cache first; each(job, entry) as one finishes, done() at the end
@@ -15619,6 +15619,63 @@ function tgtRun(jobs,X,each,done,tok){
   // no background worker allowed: the same on the page, one run at a time
   const step=()=>{ if(tok!==TGT.tok) return; if(next>=todo.length){ done(); return; } const j=todo[next++], s=j.c.S.spec, eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt);
     const o=wsndSpeedRun(WS,eng,j.rpm,{dx:j.dx||TGT.dx||0.02,load:j.load,pFix:j.pFix},null); fin(j,{rpm:j.rpm,ve:o.y.ve,imep:o.y.imep,Vd:eng.Vd,rec:o.y.rec,pIn:o.pIn,mode:null}); setTimeout(step,0); };
+  setTimeout(step,0);
+}
+/* ---- (round two, docs/SOUND_TARGET_2026-11-22.md "Round two") runs grouped by design: a design's speeds go to one worker
+   in one message, each speed starting from the previous speed's converged state (as "Hear my exhaust" runs its speeds), so
+   only the first starts cold; and short runs for the screen: fewer cycles (from cold 5, from warm 3, at most two more pairs
+   to converge the volumetric efficiency within 1 %, two recorded cycles in place of six), optionally on a coarser grid.
+   The solver is the page's own (wsFactory) and is not changed; only how many cycles it is asked for. */
+function tgtShortRun(WS,eng,rpm,j,st){
+  const pIn=j.load==='wot'?0:j.load==='none'?null:j.pFix; if(pIn==null) return wsndSpeedRun(WS,eng,rpm,j,st);
+  let r=WS.runSpeed(eng,{rpm:rpm,cycles:st?(j.warmC||3):(j.coldC||5),dx:j.dx,state:st,pIn:pIn});
+  for(let k=0;k<(j.convC==null?2:j.convC);k++){ const h=r.history,n=h.length; if(n>=2&&Math.abs(h[n-1].ve-h[n-2].ve)<0.01*h[n-1].ve) break; r=WS.runSpeed(eng,{rpm:rpm,cycles:2,dx:j.dx,state:r.state,pIn:pIn}); }
+  const nr=j.recC||2; let y=WS.runSpeed(eng,{rpm:rpm,cycles:nr+1,dx:j.dx,state:r.state,record:true,recordCycles:nr,pIn:pIn});
+  if(!(isFinite(y.state.th)&&y.rec&&y.rec.angle.length)) return wsndSpeedRun(WS,eng,rpm,j,null);
+  return {y:y,pIn:pIn};
+}
+function tgtWorkerSrc(){
+  return 'const WS=('+wsFactory.toString()+')();\nconst wsndSpeedRun='+wsndSpeedRun.toString()+';\nconst tgtShortRun='+tgtShortRun.toString()+';\n'+
+    'self.onmessage=function(ev){var j=ev.data,s=j.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null;\n'+
+    ' j.runs.forEach(function(q,i){var t0=Date.now(),o=q.short?tgtShortRun(WS,eng,q.rpm,q,st):wsndSpeedRun(WS,eng,q.rpm,q,st),y=o.y; st=j.chain===false?null:y.state;\n'+
+    '  self.postMessage({type:"speed",i:i,rpm:q.rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:null,ms:Date.now()-t0});});\n'+
+    ' self.postMessage({type:"done"});};';
+}
+// what a short (screen) run keeps: the lines and levels its card needs, not the playback cycle (it is never played)
+function tgtSlim(e,ft){ if(!e||e.err) return e; const L=tgtLines(e,e._dx||0.02), v=wamLevels(e,ft||25,null);
+  return {rpm:e.rpm,src:'wave',slim:true,short:!!e._short,_dx:e._dx,_ms:e._ms,pMap:e.pMap,lev:L.lev,fMax:L.fMax,la:wsndLA(e,ft||25),jetLa:v&&v.jet?v.jet.La:null,T:e.jet&&e.jet.T&&e.jet.T.length?e.jet.T.reduce((u,w)=>u+w,0)/e.jet.T.length:700,
+    cx:tgtCx(e,L.fMax)}; }
+// the tip's lines as complex amplitudes (the playback cycle's transform, phase on the cycle's crank angle): half-order m/2 -> [re, im]
+function tgtCx(e,fMax){ const out={}; if(!e||!e.cycF||e.cycF.length<1024) return out; const N=e.cycF.length, re=Float64Array.from(e.cycF), im=new Float64Array(N); fftIP(re,im,false);
+  for(let m=1;m<N/2;m++){ if(m*e.rpm/120>fMax*1.05) break; out[(m/2).toFixed(1)]=[+(re[m]/N).toPrecision(5),+(im[m]/N).toPrecision(5)]; } return out; }
+// TGT_CACHE_MAX: how many runs the session keeps (a fine run is about 0.1 MB with its playback cycle, a short one about 10 kB);
+// past it the oldest fine runs are dropped first
+const TGT_CACHE_MAX=600;
+function tgtCachePut(k,e){ TGT.cache.set(k,e); if(TGT.cache.size<=TGT_CACHE_MAX) return; for(const [kk,v] of TGT.cache){ if(TGT.cache.size<=TGT_CACHE_MAX) break; if(!v||!v.slim) TGT.cache.delete(kk); } for(const kk of TGT.cache.keys()){ if(TGT.cache.size<=TGT_CACHE_MAX) break; TGT.cache.delete(kk); } }
+// runs jobs [{key, c, a, rpm, load, pFix, dx, short}] grouped by design, in the order given (the most promising first), on up to
+// two background workers; each(job, entry, cached) as each run finishes, done() at the end
+const TGT_AORD={idle0:0,idle:1,cruise:2,top:3};
+function tgtRunG(jobs,X,each,done,tok){
+  const groups=[], gk=new Map(), seen={};
+  jobs.forEach(j=>{ const hit=TGT.cache.get(j.key); if(hit){ each(j,hit,true); return; } if(seen[j.key]){ seen[j.key].push(j); return; } seen[j.key]=[j];
+    const k=(j.c.id)+'|'+(j.dx||0.02)+'|'+(j.short?1:0); let g=gk.get(k); if(!g){ g={c:j.c,dx:j.dx,short:!!j.short,jobs:[]}; gk.set(k,g); groups.push(g); } g.jobs.push(j); });
+  groups.forEach(g=>g.jobs.sort((a,b)=>(TGT_AORD[a.a0||a.a]||0)-(TGT_AORD[b.a0||b.a]||0)));
+  if(!groups.length){ done(); return; }
+  const fin=(g,j,m)=>{ let e; try{ e=wsndEntry(m,X.q,g.c.S,'Target search'); }catch(err){ e={name:'Target search '+m.rpm,rpm:m.rpm,err:err.message,src:'wave'}; }
+    e.mode=null; e._dx=j.dx||0.02; e._ms=m.ms||0; e._short=!!j.short; if(j.short) e=tgtSlim(e,X.ft); tgtCachePut(j.key,e); seen[j.key].forEach(z=>each(z,e,false)); };
+  let next=0, live=0; const nW=Math.max(1,Math.min(2,(navigator.hardwareConcurrency||2),groups.length));
+  const msg=g=>({spec:g.c.S.spec,runs:g.jobs.map(j=>({rpm:j.rpm,load:j.load,pFix:j.pFix,dx:j.dx||0.02,short:!!j.short,coldC:j.coldC,warmC:j.warmC,convC:j.convC,recC:j.recC}))});
+  const send=w=>{ if(tok!==TGT.tok) return; if(next>=groups.length){ w.terminate(); live--; if(!live){ TGT.workers=[]; done(); } return; } const g=groups[next++]; w._g=g; w._i=0; w.postMessage(msg(g)); };
+  let ws=[]; try{ for(let i=0;i<nW;i++) ws.push(new Worker(URL.createObjectURL(new Blob([tgtWorkerSrc()],{type:'text/javascript'})))); }catch(e){ ws.forEach(w=>w.terminate()); ws=[]; }
+  if(ws.length){ TGT.workers=ws; live=ws.length;
+    ws.forEach(w=>{ w.onmessage=ev=>{ if(tok!==TGT.tok){ w.terminate(); return; } const d=ev.data; if(d.type==='speed'){ const g=w._g; fin(g,g.jobs[d.i],d); w._i=d.i+1; } else if(d.type==='done') send(w); };
+      w.onerror=()=>{ if(tok!==TGT.tok) return; const g=w._g; for(let i=w._i;i<g.jobs.length;i++) fin(g,g.jobs[i],{rpm:g.jobs[i].rpm,rec:null,err:true}); send(w); }; send(w); });
+    return; }
+  // no background worker allowed: the same on the page, one run at a time
+  const flat=[].concat(...groups.map(g=>g.jobs.map(j=>[g,j]))); let i=0, st=null, lastG=null;
+  const step=()=>{ if(tok!==TGT.tok) return; if(i>=flat.length){ done(); return; } const [g,j]=flat[i++], s=g.c.S.spec; if(g!==lastG){ g.eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt); st=null; lastG=g; }
+    const t0=Date.now(), o=j.short?tgtShortRun(WS,g.eng,j.rpm,j,st):wsndSpeedRun(WS,g.eng,j.rpm,{dx:j.dx||0.02,load:j.load,pFix:j.pFix},st); st=o.y.state;
+    fin(g,j,{rpm:j.rpm,ve:o.y.ve,imep:o.y.imep,Vd:g.eng.Vd,rec:o.y.rec,pIn:o.pIn,mode:null,ms:Date.now()-t0}); setTimeout(step,0); };
   setTimeout(step,0);
 }
 
@@ -15964,7 +16021,7 @@ document.addEventListener('change',e=>{ const t=e.target;
   if(t.id==='tgt-n'){ TGT.opt.n=+t.value; return; } if(t.id==='tgt-cruise'){ const v=+t.value; if(v>=800&&v<=8000) TGT.opt.cruise=v; return; }
   if(t.id==='tgt-refine'){ TGT.opt.refine=t.value==='1'; return; } if(t.id==='tgt-scope'){ TGT.opt.scope=t.value; renderActive(); return; }
   if(t.id==='tgt-match'){ TGT.opt.match=t.checked; return; } });
-window.__tgt={TGT,TGT_MAP,TGT_PRESETS,TGT_ACC,tgtReadAudio,tgtQuant,tgtLines,tgtModelCard,tgtFromDesc,tgtFromCard,tgtScore,tgtFluctRough,tgtCoarse,tgtFrames,tgtCtx,tgtLayouts,tgtCandidates,tgtSpec,tgtTm,tgtShift,tgtCardShift,tgtRun,tgtJobsFor,tgtSearch,tgtRank,tgtWhy,tgtEngine,tgtPlay,tgtClip,tgtUse,tgtUndo,tgtLoad,tgtFind,tgtStop,tgtWords};
+window.__tgt={tgtRep,TGT_PCRUISE,tgtRunG,tgtShortRun,tgtWorkerSrc,tgtSlim,tgtCx,TGT_CACHE_MAX,TGT,TGT_MAP,TGT_PRESETS,TGT_ACC,tgtReadAudio,tgtQuant,tgtLines,tgtModelCard,tgtFromDesc,tgtFromCard,tgtScore,tgtFluctRough,tgtCoarse,tgtFrames,tgtCtx,tgtLayouts,tgtCandidates,tgtSpec,tgtTm,tgtShift,tgtCardShift,tgtRun,tgtJobsFor,tgtSearch,tgtRank,tgtWhy,tgtEngine,tgtPlay,tgtClip,tgtUse,tgtUndo,tgtLoad,tgtFind,tgtStop,tgtWords};
 /* ===== (sound target) end of the core ===== */
 window.__wsnd={SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
 
