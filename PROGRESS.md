@@ -1,3 +1,3 @@
 # PROGRESS (agent66/r2cad)
-- worktree made; read rules, README, module list, STATUS live-run notes, prior research summaries
-- next: web research on Fusion API, tube routing, scanning, print prep
+- done: docs/RESEARCH_FUSION_ADDIN_2026-11-23.md (Fusion API, routing, scan, print checks, comparables, ranked recs)
+- web search budget ran out mid-way; gaps listed at end of the doc
