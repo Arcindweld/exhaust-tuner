@@ -658,7 +658,11 @@ Listening files (scratch folder `target2_ab/`, as 5.3: idle, a slow rev to 5,900
 pipe, a 3.2 L Helmholtz can at a third, the Spintech Pro Street case), re-run now on the full runs, scores **0.55** (loudest
 line order 11, 1,082 Hz at the top; the multiple on target at cruise): better than the Normal search's 1.41. The local search did
 not reach it: its loudest-order effect is a resonance of that primary length with that muffler, found by neither one part at a
-time from the families' first designs nor by recombining the best. LS2T_PENDING
+time from the families' first designs nor by recombining the best.
+
+The same case with Thorough (120) was **not completed**: stopped after 13,373 s (3.7 hours on the shared machine) with 233
+designs tried and 107 of its 120 designs' worth of screen runs spent, before its final full runs, so it has no result to
+report (the run saves its list only at the end). Whether Thorough reaches the 0.55 design is open.
 
 ### R2.6 Round trips: 15 cases (`roundtrip.js`)
 
@@ -708,3 +712,34 @@ ran before the check was added). What the two tests together show:
   default V8 search does not fit in 10 minutes on this machine. The cost is the V8's idle (each idle cycle about nine top
   cycles) and its 20 families; Quick (20) spends half the screen's budget, but neither its time nor its accuracy was measured
   on the V8 here, so no claim is made for it. Thorough (120) on the LS3 race case: R2.10.
+
+### R2.11 Tests
+
+`web/tests/target_ui.js` (39 checks, 135 s alone, 213 s in the suite): the preset's numbers and words; the engine panel; a
+synthetic V8 recording read; the search on a tiny space (two families, two mufflers, 40 mm grid): the bar's name and per cent,
+the best so far shown and re-ranked while it runs, Cancel keeps what was found (list and cache), a second run repeats no
+cached run, the small space run whole then its best on full runs, ranked; a new priority and an edited target re-rank the
+short and full runs from the cache (2 ms, no new runs); **a round trip on the small space** (a design played, read back,
+searched for, found first, from the cache); **the local search on a constructed case** (288 designs, a step in the score:
+the best found in 55 tries, none twice, settled); **the lower bound** on a constructed case (never above the full score);
+**the screen against the full runs** on the benchmark fixture `web/tests/fixtures/target_bench.json` (numbers only, 166 kB:
+every benchmark design's full-run and screen card, RS 660 111, four 65, V8 22) with floors: the idle's loudest order in 60 %,
+its burble within 2 dB, its level within 2.5 dB, each design as the target in the screen's top 3 in 85 % (measured: 91 / 86 /
+68 %, 0.1 / 0.0 / 1.5 dB, 0.2 / 2.0 / 0.9 dB, 100 / 100 / 95 %); the score's parts, trust notes, Why (now from the wave runs),
+Play, A/B, Use this design and Undo, the project key, 400 px, the keyboard, as before.
+
+Then one at a time on this code (logs in the scratch folder `target2_ab/tests/`, the machine shared): `rec_ui` 0 failures
+(48 s), `jobs_ui` all pass (35 s), `progress_ui` 34 (136 s), `wsnd_ui` 26 (135 s), `staleness_ui` 12 (148 s),
+`incremental_ui` all passed, no difference between the in-place and full writes (337 s), `wsndreal_ui` 51 (1,092 s),
+`ui_ui` 312 (669 s; a first run had its page closed under load in the field-edit timing part). The full suite was started once
+and stopped at the coordinator's request after 136 of 153 tests: 124 passed, the rest skipped as in round one, one failed:
+`wave_wasm` timed out at 900 s (the solver's WebAssembly check, untouched by this round, with three other jobs on the cores).
+
+### R2.12 Files (round two)
+
+- `web/index.html`, the `tgt*` block only (listed at the top of this section), plus the reader's `tgtFixTrack` and two notes;
+  the engine panel's and the missing notes' advice now say what the wave model found part by part.
+- `web/tests/target_ui.js`, `web/tests/fixtures/target_bench.json`.
+- `tools/sound/target/bench.js`, `analyze.js`, `simsearch.js`, `roundtrip.js`, `physics.js` (new); `lib.js`, `validate.js`
+  (`ls2`, `ls2t`), `report.py` (a prefix) changed.
+- Scratch, not in the repository: the benchmark (`bench/`), round trips (`rt/`), `ls2_*.wav`, `ls2_report.txt`.
