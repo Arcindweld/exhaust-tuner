@@ -10231,7 +10231,7 @@ function imOf(intake,N){ const q=intake&&intake.idleMan; if(!q) return null;
   if(of.some(i=>i<0)) throw new Error('intake.idleMan: every cylinder needs a volume');
   return {vols:q.vols.map(v=>({V:+v.V,CdA:+v.CdA,cyls:v.cyls.slice()})),of}; }
 function imFresh(eng,p0){ const GI=eng.gasIn||null, Ra=GI?gasR(GI,1):RG;
-  return {n:eng.im.vols.length,of:eng.im.of.slice(),g:eng.im.vols.map(v=>({V:v.V,CdA:v.CdA,m:p0*v.V/(Ra*TATM),T:TATM,x:1,p:p0,R:Ra,acc:{air:0,airOut:0,mOut:0,bOut:0,mIn:0,bIn:0,clip:0}}))}; }
+  return {n:eng.im.vols.length,of:eng.im.of.slice(),g:eng.im.vols.map(v=>({V:v.V,CdA:v.CdA,m:p0*v.V/(Ra*TATM),T:TATM,x:1,p:p0,R:Ra,acc:{air:0,airOut:0,mOut:0,bOut:0,mIn:0,bIn:0,clip:0,pt:0,t:0}}))}; }
 // the mass flow through a compressible restriction of effective area A from p0, T0 (gas R, gamma g) down to p (kg/s)
 function orificeFlow(A,p0,T0,p,R,g){ const pr=Math.max(0,Math.min(1,p/p0)), cr=Math.pow(2/(g+1),g/(g-1));
   const psi=pr<=cr?Math.sqrt(g)*Math.pow(2/(g+1),(g+1)/(2*(g-1))):Math.sqrt(2*g/(g-1)*Math.max(0,Math.pow(pr,2/g)-Math.pow(pr,(g+1)/g)));
@@ -10262,8 +10262,16 @@ function cycNinv(u){ u=Math.min(1-1e-12,Math.max(1e-12,u)); const a=[-39.6968302
   if(u<pl){ const q=Math.sqrt(-2*Math.log(u)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
   if(u>1-pl){ const q=Math.sqrt(-2*Math.log(1-u)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
   const q=u-0.5, r=q*q; return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1); }
-function cycDraw(M,xb,u,dur0){ const r=Math.min(1,Math.max(0,xb/M.xlim)), sd=M.sd0*(1+2*r*r), si=M.si;
-  const dur=Math.exp(sd*cycNinv(u[1])-0.5*sd*sd), ign=si*cycNinv(u[0]);
+// (2026-11-22, the sound's idle) M.th {a0, a1, x0, x1, xr, kI}: the burn's angles lengthen with the trapped dilution, theta(xb)
+// = a0 + (a1 - a0) (xb - x0) / (x1 - x0) (at least a0, at most amax, the longest Brown measured) for both the 0-10 % and the 10-90 % burn (Brown 2009, 6.2: each
+// about doubling from about 20-22 to 40-45 degrees over the stable range), against theta(xr) that e.burn holds: the Wiebe's
+// duration times theta(xb) / theta(xr), its start kI (theta(xb) - theta(xr)) later at a fixed spark. M.nov: no random part
+// (the settling cycles), only this law
+function cycTh(T,xb){ return Math.min(T.amax>0?T.amax:1e9,T.a0+(T.a1-T.a0)*Math.max(0,(xb-T.x0)/(T.x1-T.x0))); }
+function cycDraw(M,xb,u,dur0){ const r=Math.min(1,Math.max(0,xb/M.xlim)), sd=M.nov?0:M.sd0*(1+2*r*r), si=M.nov?0:M.si;
+  const fT=M.th?cycTh(M.th,xb)/cycTh(M.th,M.th.xr):1, gT=M.th?M.th.kI*(cycTh(M.th,xb)-cycTh(M.th,M.th.xr)):0;
+  if(M.nov) return {dur:fT,ign:gT,ce:1,p:0,c:0};
+  const dur=fT*Math.exp(sd*cycNinv(u[1])-0.5*sd*sd), ign=gT+si*cycNinv(u[0]);
   const c=Math.min(M.cmax,M.c0*Math.exp(M.k*(xb-M.x0))), cn2=(M.sD*sd)*(M.sD*sd)+(M.sI*si)*(M.sI*si), p=Math.min(M.pmax,Math.max(0,c*c-cn2)/M.E2);
   let ce=1; if(u[2]<p) ce=u[2]<p*M.fmis?0.05*u[3]:0.05+0.65*u[3];
   return {dur,ign,ce,p,c}; }
@@ -10907,7 +10915,7 @@ function runSpeed(eng,opts){
           let mt, ht, xt;
           if(g.p<=PATM){ mt=orificeFlow(g.CdA,PATM,TATM,g.p,Ra,1.4); ht=ha; xt=1; A.air+=mt*dt; }
           else { mt=-orificeFlow(g.CdA,g.p,g.T,PATM,g.R,1.4); ht=GI?gasH(GI,g.T,g.x):CP*g.T; xt=g.x; A.airOut-=mt*dt; }
-          dm+=mt; dU+=mt*ht; dX+=mt*xt;
+          dm+=mt; dU+=mt*ht; dX+=mt*xt; A.pt+=g.p*dt; A.t+=dt;
           const U=(GI?g.m*gasE(GI,g.T,g.x):g.m*CV*g.T)+dt*dU, m2=Math.max(1e-9,g.m+dt*dm), xr=(g.m*g.x+dt*dX)/m2, xc=Math.min(1,Math.max(0,xr));
           if(xc!==xr) A.clip+=(xr-xc)*m2;
           g.x=xc; g.m=m2; g.T=Math.max(200,GI?gasT(GI,U/m2,g.x,g.T,false):U/(m2*CV)); });
@@ -11014,7 +11022,7 @@ function sweep(eng,rpms,opts,onStep){
   });
   return res;
 }
-return {imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
+return {cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
   tfmep,friction:{name:'Heywood (1988) total motored fmep of SI engines, 0.97 + 0.15 (N/1000) + 0.05 (N/1000)^2 bar, taken off the gross indicated work',basis:'gross'},
   port:{PORT_NU,portLaw,portH,muAir,kAir,PORT_IN_NU,PORT_IN_TW,portInLaw},
   gas:{RU,TREF,SPEC,AFR_ST,K_WGS,LHV_F,ETA_C,HFORM,HF_FUEL,F_GAS,LV_GAS,LV_ETH,LV_METH,AIR_M,fuelOf,heatRelease,burnedMoles,gasPoly,makeGas,at:(G,T,x)=>{ gasAt(G,T,x); return {cp:GV.cp,h:GV.h,R:GV.R,e:GV.h-GV.R*T,gamma:GV.cp/(GV.cp-GV.R)}; },
@@ -13564,8 +13572,8 @@ function wsndSeqCapNow(){ if(SND_Q.on==='off') return '<p class="cap" id="wsnd-s
 // a rough run time for the caption: about 1.7 s a cycle per two cylinders on the 20 mm grid (measured, tools/sound/irregular)
 function wsndSeqMin(q,n){ const c=q&&q.cyl?q.cyl:4, t=(n+SND_SEQ.xf+9)*0.85*c*(WSND.dx===0.01?2.5:1); return t<90?Math.round(t/10)*10+' s':Math.round(t/60)+' min'; }
 function wsndSeqWant(q,parts,rpm){ if(SND_Q.on==='off') return null;
-  const J=SND_B.J>0?+SND_B.J:sndJDefault(); let key=null; try{ key=JSON.stringify([wsndSpec(q,parts).spec,rpm,SND_Q.n,SND_Q.seed,J,WSND.dx||0.02,SND_SEQ,typeof WAM_MIC!=='undefined'?WAM_MIC:null]); }catch(e){}
-  const C=key&&SND_Q.cache.get(key); return {rpm,n:SND_Q.n,seed:SND_Q.seed,J,key,cached:C?C.Q:null,cachedBuilt:C?C.B:null}; }
+  const J=SND_B.J>0?+SND_B.J:sndJDefault(); let key=null; try{ key=JSON.stringify([wsndSpec(q,parts).spec,rpm,SND_Q.n,SND_Q.seed,J,WSND.dx||0.02,SND_SEQ,SND_Q.man,typeof WAM_MIC!=='undefined'?WAM_MIC:null]); }catch(e){}
+  const C=key&&SND_Q.cache.get(key); return {rpm,n:SND_Q.n,seed:SND_Q.seed,J,key,idle:{man:SND_Q.man||'auto'},cached:C?C.Q:null,cachedBuilt:C?C.B:null}; }
 function wsndListen(){
   const q=SIM.inp; if(!q){ wsndJob([],()=>{}); return; }
   const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true};
@@ -13705,76 +13713,120 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
      runs used 1 % and 30; the V8's pulse moves 1-2 % from cycle to cycle by itself, so 1 % never stopped it early).
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
-const SND_SEQ={settle:20,settleTol:0.02,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,Tm:320,vmK:1.45,xf:2,NF:2048};
-const SND_Q={on:'auto',n:20,seed:777,cache:new Map(),last:null};
-// one sequence run (also in the sound's worker): from the converged idle state o.state at o.pIn and o.rpm, o.n cycles
-// (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the raw tip recording on the global crank
-// angle, the cylinders' records and the speed and manifold of every cycle
-function wsndSeqRun(WS,eng,o,post){
-  const t0=Date.now(), e=eng.e, N=eng.phases.length, PA=101325, Rg=287, T0=293.15, Q=o.M, dx=o.dx, ncyc=o.n+Q.xf+1, Vd=eng.Vd;
+const SND_SEQ={settle:60,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},sparkLoop:true,ignMax:7,pmS:50}};
+const SND_Q={on:'auto',n:20,seed:777,man:'auto',cache:new Map(),last:null};
+// one sequence run (also in the sound's worker): from the converged idle state o.state (at o.pIn and o.rpm, its VE o.ve and
+// burned-gas share o.resid), o.n cycles (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the
+// raw tip recording on the global crank angle, the cylinders' records, the speed, manifold and burned-gas budget of every
+// cycle. (2026-11-22, docs/SOUND_IDLE_PHYSICS_2026-11-22.md) The idle is run on its own idle engine (SND_SEQ.idle, o.idle):
+// the runners end on a shared plenum behind one throttle (man 'plenum') or each on its own throttle body ('itb'; 'auto':
+// ITBs for one or two cylinders, a plenum for more), the mixture stoichiometric, the burn at the idle's spark with angles
+// that lengthen with each cycle's own dilution; it settles at the held speed with the throttle trimmed until the work meets
+// the friction law and the tip's pulse and the exhaust's gas temperatures are steady; then the speed runs free under an
+// idle-air loop on the throttle and a fast spark loop
+function wsndSeqRun(WS,eng0,o,post){
+  const t0=Date.now(), N=eng0.phases.length, PA=101325, Q=o.M, dx=o.dx, ncyc=o.n+Q.xf+1, Vd=eng0.Vd, ID=Object.assign({},Q.idle||{},o.idle||{});
   let s=(o.seed>>>0)%2147483647||12345; const ur=()=>{ s=(s*16807)%2147483647; return s/2147483647; }, gn=()=>Math.sqrt(-2*Math.log(ur()))*Math.cos(2*Math.PI*ur());
   const clone=(x,seen)=>{ if(x===null||typeof x!=='object') return x; if(seen.has(x)) return seen.get(x); if(ArrayBuffer.isView(x)){ const y=x.slice(); seen.set(x,y); return y; }
     if(x instanceof Map){ const y=new Map(); seen.set(x,y); x.forEach((v,k)=>y.set(k,clone(v,seen))); return y; }
     const y=Array.isArray(x)?[]:Object.create(Object.getPrototypeOf(x)); seen.set(x,y); for(const k of Object.keys(x)) y[k]=typeof x[k]==='function'?x[k]:clone(x[k],seen); return y; };
-  const psi=pr=>{ const g=1.4; pr=Math.max(1e-4,Math.min(1,pr)); return pr<=0.5283?Math.sqrt(g)*Math.pow(2/(g+1),(g+1)/(2*(g-1))):Math.sqrt(2*g/(g-1)*(Math.pow(pr,2/g)-Math.pow(pr,(g+1)/g))); };
-  const flowA=p=>PA/Math.sqrt(Rg*T0)*psi(p/PA), fmep=r=>(0.5+0.012*r/60)*1e5;
-  const nom=()=>Array.from({length:N},()=>({}));
-  const mean=a=>a.reduce((p,q)=>p+q,0)/a.length;
-  // settle first: the no-load search converges the volumetric efficiency, not the tip's pulse (a large side volume's gas, the
-  // runner's burned gas: the Outback's pulse grew 40 % over 20 cycles at a constant IMEP); nominal cycles until the tip's
-  // energy changes under Q.settleTol three cycles running (at most Q.settle)
-  let S0=clone(o.state,new Map()), nset=0; { delete e.cyc; delete e.cycM; let last=null, calm=0;
-    for(;nset<Q.settle&&calm<3;nset++){ const y=WS.runSpeed(eng,{rpm:o.rpm,cycles:1,dx,state:S0,record:true,recordCycles:1,pIn:o.pIn}); if(!(isFinite(y.state.th)&&y.rec)) break; S0=y.state;
-      const R=y.rec, t=R.time; let E=0; for(let i=1;i<t.length;i++){ let d=0; R.outs.forEach(q=>{ d+=(q.mdot[i]-q.mdot[i-1])/((t[i]-t[i-1])||1e-12); }); E+=d*d*(t[i]-t[i-1]); }
-      calm=last!=null&&Math.abs(E/last-1)<Q.settleTol?calm+1:0; last=E; if(post) post({type:'seqprog',c:0,n:ncyc,settle:nset+1}); } }
-  o=Object.assign({},o,{state:S0});
-  // the design's own IMEP response to the burn (for the weak-cycle share) and to the manifold (for the controller)
-  const pre=(cyc,p)=>{ e.cyc=cyc; delete e.cycM; const r=WS.runSpeed(eng,{rpm:o.rpm,cycles:2,dx,state:clone(o.state,new Map()),pIn:p,cycAt:0}), h=r.history[r.history.length-1];
+  const fmep=r=>(0.5+0.012*r/60)*1e5, mean=a=>a.reduce((p,q)=>p+q,0)/a.length;
+  // the idle engine: the mixture stoichiometric (a warm closed-loop port-injected idle), the burn at the idle spark with the
+  // dilution law (cycDraw M.th), the runners on the idle manifold (intake.idleMan)
+  const e=Object.assign({},eng0.e); delete e.cyc; delete e.cycM;
+  const F=WS.gas.fuelOf(e.blend,e.evap), afrSt=F&&F.afrSt>0?F.afrSt:WS.gas.AFR_ST; if(ID.stoich&&eng0.gas) e.afr=afrSt;
+  const xr=Math.min(0.6,Math.max(0.02,o.resid>0?o.resid:0.15)), TH=ID.burn?Object.assign({},ID.th,{xr,kI:ID.kI}):null;
+  if(TH){ const th=WS.cycTh(TH,xr); e.burn=Object.assign({},e.burn,{start:ID.spark-ID.kI*th,dur:th/ID.k1090}); }
+  const man=ID.man==='auto'||!ID.man?(N<=2?'itb':'plenum'):ID.man, G0=eng0.gasIn||eng0.gas, Ra=G0?WS.gas.at(G0,WS.TATM,1).R||287:WS.RG;
+  const rhoRef=WS.PATM/((eng0.gas?eng0.gas.Rair:WS.RG)*WS.TATM), ve0=o.ve>0?o.ve:0.15, mAir0=ve0*rhoRef*Vd*N*o.rpm/120, A0=mAir0/WS.orificeFlow(1,PA,WS.TATM,o.pIn,287.05,1.4);
+  const ip=eng0.intake&&eng0.intake.plenum, Vpl=ip&&ip.V_m3>0?+ip.V_m3:ID.Vk*Vd*N, all=eng0.phases.map((_,k)=>k);
+  const vols=man==='itb'?all.map(k=>({cyls:[k],V:ID.Vitb,CdA:A0/N})):[{cyls:all,V:Vpl,CdA:A0}];
+  const intake=Object.assign({},eng0.intake,{idleMan:{vols}}); delete intake.plenum;
+  const eng=WS.makeEngine(e,intake,eng0.exhaust,{phases:eng0.phases,collector:eng0.collector||undefined,collectors:eng0.collectors||undefined,crossover:eng0.crossover||undefined,merge:eng0.merge||undefined});
+  // the state: the averaged idle's, its gas taken as the idle mixture's (an initial condition only), no plenum of the power runs
+  const gm=new Map(); if(eng0.gas&&eng.gas){ gm.set(eng0.gas,eng.gas); if(eng0.gasIn&&eng0.gasIn!==eng0.gas) gm.set(eng0.gasIn,eng.gasIn); }
+  let S0=clone(o.state,gm); S0.plen=null; S0.im=null;
+  // the tip's pulse energy (d mdot / dt squared over the cycle) and the exhaust's gas temperature, pipe by pipe
+  const tipE=R=>{ const t=R.time; let E=0; for(let i=1;i<t.length;i++){ let d=0; R.outs.forEach(q=>{ d+=(q.mdot[i]-q.mdot[i-1])/((t[i]-t[i-1])||1e-12); }); E+=d*d*(t[i]-t[i-1]); } return E; };
+  const exP=st=>[].concat(...st.prims,st.coll||[],...(st.xl||[]),...(st.nets||[]).map(n=>[].concat(...n.lines)));
+  const exT=st=>exP(st).map(P=>{ let a=0; for(let i=0;i<P.n;i++) a+=P.p[i]/(P.Rm[i]*P.r[i]); return a/P.n; });
+  // the slow part: the gas in the exhaust's large volumes is replaced over tens of cycles at idle. Once the work has met the
+  // friction law, each pipe whose mean gas temperature still moves the same way, by shrinking steps (a geometric approach),
+  // with a steady ratio (three three-cycle steps, ratios under 0.85 and within 0.25 of each other) is taken to the limit of
+  // that sequence (Aitken's extrapolation, at most 300 K): every cell's
+  // density scaled by T / T_limit at its pressure and velocity (its energy and fresh share with it). At most Q.jumps times
+  const exJump=(st,T3,T2,T1,T0)=>{ let nJ=0; exP(st).forEach((P,j)=>{ const d2=T3[j]-T2[j], d1=T2[j]-T1[j], d0=T1[j]-T0[j], q=d2/d1, q0=d1/d0;
+      if(!(d2*d1>0&&d1*d0>0&&q<0.85&&q0<0.85&&Math.abs(q-q0)<0.25&&Math.abs(d2)>=Q.settleT)) return;
+      const dT=Math.max(-300,Math.min(300,d1*q/(1-q))), Gp=P.G; nJ++;
+      for(let i=0;i<P.n;i++){ const T=P.p[i]/(P.Rm[i]*P.r[i]), Tn=Math.max(250,T+dT), r=P.r[i]*T/Tn, u=P.u[i], x=P.x[i], A=P.A[i];
+        const ei=Gp?WS.gas.at(Gp,Tn,x).e:P.p[i]/(r*(1.35-1)); P.q1[i]=r*A; P.q2[i]=r*u*A; P.q3[i]=Gp?r*(ei+0.5*u*u)*A:(P.p[i]/0.35+0.5*r*u*u)*A; P.q4[i]=r*x*A; }
+      WS.prim(P); }); return nJ; };
+  const imNow=st=>{ const g=st.im.g; return {p:mean(g.map(v=>v.acc.t>0?v.acc.pt/v.acc.t:v.p)),x:mean(g.map(v=>v.x)),T:mean(g.map(v=>v.T)),acc:g.map(v=>Object.assign({},v.acc))}; };
+  const dAcc=(a,b)=>{ const o={}; Object.keys(a[0]).forEach(k=>{ o[k]=a.reduce((s,v,i)=>s+v[k]-(b?b[i][k]:0),0); }); return o; };
+  const U3=Array.from({length:Q.settle+4},()=>[0.5,0.5,1,0.5]), nomC=x=>Array.from({length:N},()=>Object.assign({u:U3},x||{})), Mn={nov:true,th:TH,xlim:Q.xlim};
+  // settle at the held speed: the throttle trimmed (a damped integral on the work's relative error) until the work meets the
+  // friction law within 0.03 bar, the tip's pulse energy within settleTol and every exhaust pipe's mean gas temperature
+  // within settleT K of three cycles before, two cycles running (at most Q.settle cycles)
+  let lnK=0, nset=0, calm=0, nJ=0, lastJ=0; const SH=[]; const fm0=fmep(o.rpm);
+  for(;nset<Q.settle&&calm<2;nset++){ e.cyc=nomC(); e.cycM=Mn; const a0=S0.im?imNow(S0).acc:null;
+    const y=WS.runSpeed(eng,{rpm:o.rpm,cycles:1,dx,state:S0,record:true,recordCycles:1,pIn:o.pIn,imK:Math.exp(lnK),cycAt:0});
+    if(!(isFinite(y.state.th)&&y.rec)) break; S0=y.state;
+    const h=y.history[0], im=h.imep, E=tipE(y.rec), T=exT(S0), M=imNow(S0), d=dAcc(M.acc,a0);
+    SH.push({im,E,T,k:Math.exp(lnK),p:d.t>0?d.pt/d.t:M.p,x:M.x,xb:h.resid,pEvo:h.pEvo,d});
+    const L=SH.length, ok=L>=4&&Math.abs(im-fm0)<0.03e5&&Math.abs(E/SH[L-4].E-1)<Q.settleTol&&T.every((v,i)=>Math.abs(v-SH[L-4].T[i])<Q.settleT);
+    calm=ok?calm+1:0;
+    if(!ok&&nJ<Q.jumps&&L>=10&&L-lastJ>=10&&SH.slice(L-6).every(z=>Math.abs(z.im-fm0)<0.03e5)){ const n=exJump(S0,T,SH[L-4].T,SH[L-7].T,SH[L-10].T); if(n){ nJ++; lastJ=L; SH[L-1].jump=n; } }
+    lnK=Math.max(-4,Math.min(3,lnK-Math.max(-Q.trimMax,Math.min(Q.trimMax,Q.trim*(im-fm0)/Math.max(0.3e5,fm0)))));
+    if(post) post({type:'seqprog',c:0,n:ncyc,settle:nset+1}); }
+  const K=Math.exp(lnK);
+  // the design's own IMEP response to the burn (the weak-cycle share), to the throttle (the idle-air loop) and to the spark
+  const pre=(cyc,k)=>{ e.cyc=cyc; e.cycM=Mn; const r=WS.runSpeed(eng,{rpm:o.rpm,cycles:2,dx,state:clone(S0,new Map()),pIn:o.pIn,imK:k,cycAt:0}), h=r.history[r.history.length-1];
     return {imep:mean(h.perCyl.map(z=>z.imep)),ve:h.ve}; };
-  const all=f=>Array.from({length:N},()=>f());
-  const B=pre(nom(),o.pIn), Bd=pre(all(()=>({dur:[1.1,1.1,1.1]})),o.pIn), Bi=pre(all(()=>({ign:[3,3,3]})),o.pIn), Bc=pre(all(()=>({ce:[0.6,0.6,0.6]})),o.pIn), Bp=pre(nom(),o.pIn*1.05);
+  const all3=v=>[v,v,v];
+  const B=pre(nomC(),K), Bd=pre(nomC({dur:all3(1.1)}),K), Bi=pre(nomC({ign:all3(3)}),K), Bc=pre(nomC({ce:all3(0.6)}),K), Bk=pre(nomC(),K*1.05);
   if(post) post({type:'seqprog',c:0,n:ncyc});
-  const fr=Math.abs(B.imep)>1e3?B.imep:1e3, sD=Math.abs((Bd.imep-B.imep)/fr/0.1), sI=Math.abs((Bi.imep-B.imep)/fr/3), dIdp=(Bp.imep-B.imep)/(0.05*o.pIn);
-  // a weak cycle's loss of IMEP per unit of charge not burned (lam; at a light idle about 2: the pumping loop stays when
-  // the burn's work goes), so the weak cycles' share is set on the IMEP they really lose
+  const fr=Math.abs(B.imep)>1e3?B.imep:1e3, sD=Math.abs((Bd.imep-B.imep)/fr/0.1), sI=Math.abs((Bi.imep-B.imep)/fr/3), dIdk=(Bk.imep-B.imep)/(0.05*K), dIdg=(Bi.imep-B.imep)/3;
   const lam=Math.max(0.5,(B.imep-Bc.imep)/fr/0.4), E2=lam*lam*((1-Q.fmis)*(0.625*0.625+0.65*0.65/12)+Q.fmis*(0.975*0.975+0.05*0.05/12));
-  const M={sd0:Q.sd0,si:Q.siK*e.burn.dur,xlim:Q.xlim,c0:Q.c0,x0:Q.x0,k:Q.k,cmax:Q.cmax,sD,sI,E2,fmis:Q.fmis,pmax:Q.pmax};
+  const Mv={sd0:Q.sd0,si:Q.siK*e.burn.dur,xlim:Q.xlim,c0:Q.c0,x0:Q.x0,k:Q.k,cmax:Q.cmax,sD,sI,E2,fmis:Q.fmis,pmax:Q.pmax,th:TH};
   // each cylinder's fixed fuel offset (its heat at the shifted mixture, the model's own chemistry) and its random numbers
   const G=eng.gas, qx=afr=>G?WS.gas.makeGas(afr,e.fuel!=='air',WS.gas.fuelOf(e.blend,e.evap)).qx:1/afr, off=Array.from({length:N},()=>Q.fuelSd*gn());
-  const cyc=off.map(d=>({q0:qx(e.afr/(1+d))/qx(e.afr),fuel:d,u:[]}));
+  const cyc=off.map(d=>({q0:qx(e.afr/(1+d))/qx(e.afr),fuel:d,u:[],ign:[]}));
   for(let c=0;c<ncyc+2;c++) cyc.forEach(C=>{ C.u.push([ur(),ur(),ur(),ur()]); });   // cycle by cycle, so a shorter run is the start of a longer one
-  // the idle-air controller (PI on the bypass area), set for the loop crossover wc on the linearised plant
-  const rhoRef=WS.PATM/((G?G.Rair:WS.RG)*WS.TATM), mAir0=B.ve*rhoRef*Vd*N*o.rpm/120, A0=mAir0/flowA(o.pIn), Vm=Q.vmK*Vd*N, J=o.J;
-  const dfa=(flowA(o.pIn*1.001)-flowA(o.pIn*0.999))/(0.002*o.pIn), beta=mAir0/o.pIn-A0*dfa, tau=Vm/(Rg*Q.Tm*beta), gA=flowA(o.pIn)/beta, KT=Vd*N/(4*Math.PI)*dIdp, ws=o.rpm*Math.PI/30, Td=120/o.rpm;
-  // the crossover: wc (4.5 rad/s) unless the manifold's lag and the cycle's delay leave less than Q.pm of phase margin there
-  // (the integral's zero at wc / 4 takes 14 degrees): then the highest crossover that keeps it
+  // the loops, designed on the linearised plant: speed error -> throttle (PI; the plenum's lag tau and one cycle's delay)
+  // and -> spark (proportional, one cycle's delay: the fast path; US 7418943: the speed error times a constant as a torque
+  // request, met by the spark within the torque reserve). Crossovers: the spark loop's where one cycle's delay leaves pmS
+  // degrees of phase margin; the air loop's wc (4.5 rad/s, Wang et al. 2001) lowered where the lag and delay leave less than
+  // pm, and to a third of the spark loop's when that runs
+  const J=o.J, ws=o.rpm*Math.PI/30, Td=120/o.rpm, M0=imNow(S0), pS=SH.length?SH[SH.length-1].p:o.pIn, Vm=vols.reduce((a,v)=>a+v.V,0), beta=Math.max(1e-9,mAir0/Math.max(1e3,pS));
+  const tau=Vm/(Ra*M0.T*beta), KTk=Vd*N/(4*Math.PI)*dIdk, KTg=Vd*N/(4*Math.PI)*dIdg;
+  const spk=!!ID.sparkLoop&&KTg<0, wcs=spk?(90-ID.pmS)*Math.PI/180/Td:0, Kw=J*wcs;
   const pmAt=x=>180-90-Math.atan(x*tau)*180/Math.PI-x*Td*180/Math.PI-Math.atan(0.25)*180/Math.PI;
-  let wc=Q.wc; if(pmAt(wc)<Q.pm){ let lo=0.05, hi=Q.wc; for(let it=0;it<50;it++){ const m=(lo+hi)/2; if(pmAt(m)>=Q.pm) lo=m; else hi=m; } wc=lo; }
-  // bypass area A = A0 + Kp (ws - w) + Ki int (ws - w) dt; |L(j wc)| = 1 for L = Kp (1 + wc / 4 s) gA / (1 + tau s) KT / (J s)
-  const Kp=KT>0&&gA>0?J*wc*Math.sqrt(1+wc*wc*tau*tau)/(gA*KT*Math.sqrt(1+1/16)):0, Ki=Kp*wc/4;
-  e.cyc=cyc; e.cycM=M;
-  // st: a copy, so the job's next speed starts from the idle's own state, as without the sequence
-  let st=clone(o.state,new Map()), r=o.rpm, p=o.pIn, I=0, A=A0, w=ws; const G0=Math.ceil(st.th/720)*720, raw={g:[],t:[],outs:null}, cyl=[], per=[]; let tT=0;
+  let wc=Q.wc; if(spk) wc=Math.min(wc,wcs/3); if(pmAt(wc)<Q.pm){ let lo=0.05, hi=wc; for(let it=0;it<50;it++){ const m=(lo+hi)/2; if(pmAt(m)>=Q.pm) lo=m; else hi=m; } wc=lo; }
+  const Kp=KTk>0?J*wc*Math.sqrt(1+wc*wc*tau*tau)/(KTk*Math.sqrt(1+1/16)):0, Ki=Kp*wc/4;
+  e.cyc=cyc; e.cycM=Mv;
+  let st=clone(S0,new Map()), r=o.rpm, I=0, k=K, w=ws, dg=0; const Gg=Math.ceil(st.th/720)*720, raw={g:[],t:[],outs:null}, cyl=[], per=[], bud=[]; let tT=0;
   for(let c=0;c<ncyc+1;c++){
-    const th0=st.th, y=WS.runSpeed(eng,{rpm:r,cycles:1,dx,state:st,record:true,recordCycles:1,pIn:p,cycAt:c===0?0:undefined});
+    cyc.forEach(C=>{ C.ign[c]=dg; });
+    const th0=st.th, a0=imNow(st).acc, y=WS.runSpeed(eng,{rpm:r,cycles:1,dx,state:st,record:true,recordCycles:1,pIn:o.pIn,imK:k,cycAt:c===0?0:undefined});
     if(!(isFinite(y.state.th)&&y.rec&&y.rec.angle.length)){ if(post) post({type:'seqprog',c:ncyc+1,n:ncyc}); break; }
     st=y.state; const R=y.rec; if(!raw.outs) raw.outs=R.outs.map(()=>({mdot:[],u:[],T:[],rho:[]}));
     for(let i=0;i<R.angle.length;i++){ raw.g.push(th0+R.angle[i]); raw.t.push(tT+R.time[i]); R.outs.forEach((q,j)=>{ const O=raw.outs[j]; O.mdot.push(q.mdot[i]); O.u.push(q.u[i]); O.T.push(q.T[i]); O.rho.push(q.rho[i]); }); }
     tT+=R.time.length?R.time[R.time.length-1]+(R.time.length>1?R.time[1]-R.time[0]:0):120/r;
-    const h=y.history[0], pc=h.perCyl||[]; pc.forEach((z,k)=>{ if(z.seq) cyl.push({k,i:z.seq.i,imep:z.imep,pEvo:z.pEvo,tEvo:z.tEvo,ovp:z.overlapPort,xb:z.seq.xb,p:z.seq.p,cov:z.seq.cov,ce:z.seq.ce,q:z.seq.q,dur:z.seq.dur,ign:z.seq.ign,m:z.seq.m,xEx:z.xEx}); });
-    // the crank: the cycle's net indicated work less the load into the rotating inertia. The load is the converged idle's own
-    // work (the no-load search meets the friction law only within 0.04 bar, so the sequence starts in balance) plus the
-    // friction law's change with speed
+    const h=y.history[0], pc=h.perCyl||[], Mi=imNow(st), d=dAcc(Mi.acc,a0);
+    pc.forEach((z,kk)=>{ if(z.seq) cyl.push({k:kk,i:z.seq.i,imep:z.imep,pEvo:z.pEvo,tEvo:z.tEvo,mEvo:z.mEvo,ovp:z.overlapPort,xb:z.seq.xb,p:z.seq.p,cov:z.seq.cov,ce:z.seq.ce,q:z.seq.q,dur:z.seq.dur,ign:z.seq.ign,m:z.seq.m,xEx:z.xEx}); });
+    const pm=d.t>0?d.pt/d.t:Mi.p; bud.push({c,air:d.air,mOut:d.mOut,bOut:d.bOut,mIn:d.mIn,bIn:d.bIn,airOut:d.airOut,clip:d.clip,p:pm,x:Mi.x});
+    // the crank: the cycle's net indicated work less the load (the settled idle's own work, plus the friction law's change
+    // with speed) into the rotating inertia
     const W=pc.reduce((a,z)=>a+z.imep*Vd,0)-(B.imep+fmep(r)-fmep(o.rpm))*Vd*N; w=Math.sqrt(Math.max(0.25*w*w,w*w+2*W/J));
-    // the manifold over the cycle (its air as the cycle took it, in proportion to the pressure) and the controller
-    const dt=120/r, m1=h.ve*rhoRef*Vd*N*r/120, pCall=p, nsub=20;
-    for(let k=0;k<nsub;k++){ I+=(ws-w)*dt/nsub; A=Math.min(4*A0,Math.max(0.2*A0,A0+Kp*(ws-w)+Ki*I));
-      p+=Rg*Q.Tm/Vm*(A*flowA(p)-m1*p/pCall)*dt/nsub; p=Math.max(0.1*PA,Math.min(0.95*PA,p)); }
-    per.push({c,g0:th0,rpm:r,pIn:pCall,p,A:A/A0,W,imep:mean(pc.map(z=>z.imep))});
+    const dt=120/r; I+=(ws-w)*dt; k=Math.min(4*K,Math.max(0.2*K,K+Kp*(ws-w)+Ki*I));
+    dg=spk?Math.max(-ID.ignMax,Math.min(ID.ignMax,Kw*(ws-w)/KTg)):0;
+    per.push({c,g0:th0,rpm:r,pIn:pm,p:pm,A:k/K,ign:dg,W,imep:mean(pc.map(z=>z.imep))});
     r=w*30/Math.PI;
     if(post) post({type:'seqprog',c:c+1,n:ncyc}); }
   delete e.cyc; delete e.cycM;
-  return {n:o.n,seed:o.seed,settled:nset,xf:Q.xf,G0,raw,cyl,per,sens:{sD,sI,lam,dIdp,imep0:B.imep},ctl:{Kp,Ki,A0,tau,gA,KT,wc,pm:pmAt(wc),Td,J},fuel:off,M,ms:Date.now()-t0,rpm0:o.rpm,p0:o.pIn,state:null};
+  const s0=SH.length?SH[SH.length-1]:null;
+  return {n:o.n,seed:o.seed,settled:nset,xf:Q.xf,G0:Gg,raw,cyl,per,bud,sens:{sD,sI,lam,dIdk,dIdg,imep0:B.imep},ctl:{Kp,Ki,K,A0,tau,KTk,KTg,wc,wcs,Kw,spk,pm:pmAt(wc),Td,J},fuel:off,M:Mv,ms:Date.now()-t0,rpm0:o.rpm,p0:s0?s0.p:o.pIn,
+    idle:{man,V:Vpl,vols:vols.map(v=>({cyls:v.cyls,V:v.V,CdA:v.CdA*K})),afr:e.afr,burn:e.burn,th:TH,spark:ID.spark,settle:SH.map(z=>({im:z.im,E:z.E,k:z.k,p:z.p,x:z.x,xb:z.xb,pEvo:z.pEvo,T:z.T,d:z.d,jump:z.jump||0}))},state:null};
 }
 // (2026-11-22) the sequence run as played: the tip's outflow of every simulated cycle on one crank grid (SND_SEQ.NF points a
 // cycle), the exits joined as wsndEntry joins them, looped over n cycles with the last xf cycles cross-faded into the xf
@@ -13865,7 +13917,7 @@ function wsndWorkerSrc(){
     'self.onmessage=function(ev){var j=ev.data,ref=null; j.variants.forEach(function(v,vi){var s=v.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null,jj=Object.assign({},j,{load:v.load||j.load,pFix:v.pFix||j.pFix});\n'+
     ' (v.rpms||j.rpms).forEach(function(rpm,i){jj.pRef=ref; var o=wsndSpeedRun(WS,eng,rpm,jj,st),y=o.y; st=y.state; if(jj.load==="none"&&!ref) ref={rpm:rpm,p:o.pIn};\n'+
     '  self.postMessage({type:"speed",v:vi,i:i,rpm:rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:v.mode||null});\n'+
-    '  if(v.seq&&rpm===v.seq.rpm&&Math.max(0,Math.min(1,(1-o.pIn/101325)/0.8))*Math.max(0,Math.min(1,(2500-rpm)/1500))>=0.5){ var Q=wsndSeqRun(WS,eng,{state:y.state,pIn:o.pIn,rpm:rpm,n:v.seq.n,seed:v.seq.seed,dx:jj.dx,J:v.seq.J,M:SND_SEQ},function(m){ m.v=vi; self.postMessage(m); }); self.postMessage({type:"seq",v:vi,rpm:rpm,seq:Q}); }});});\n'+
+    '  if(v.seq&&rpm===v.seq.rpm&&Math.max(0,Math.min(1,(1-o.pIn/101325)/0.8))*Math.max(0,Math.min(1,(2500-rpm)/1500))>=0.5){ var Q=wsndSeqRun(WS,eng,{state:y.state,pIn:o.pIn,ve:y.ve,resid:y.resid,rpm:rpm,n:v.seq.n,seed:v.seq.seed,dx:jj.dx,J:v.seq.J,M:SND_SEQ,idle:v.seq.idle||null},function(m){ m.v=vi; self.postMessage(m); }); self.postMessage({type:"seq",v:vi,rpm:rpm,seq:Q}); }});});\n'+
     ' self.postMessage({type:"done"});};';
 }
 // The solver's open end varies from cycle to cycle (10-20 % RMS between cycles, at either grid size, without settling
@@ -13950,7 +14002,7 @@ function wsndJob(variants,done,o){ o=o||{};
     sets.forEach((st,k)=>{ const Q=seqGot[k]||(Ss[k].seq&&Ss[k].seq.cached)||null; if(!Q) return; const w=st.runs.find(x=>!x.err&&x.rpm===Q.rpm0); if(!w) return;
       try{ w.seq=Ss[k].seq.cached&&!seqGot[k]?Ss[k].seq.cachedBuilt:sndSeqBuild(Q,q,Ss[k],w); if(seqGot[k]&&Ss[k].seq.key) sndSeqKeep(Ss[k].seq.key,Q,w.seq); }catch(e){ w.seqErr=e.message; } });
     WSND.ran=ran; done(sets); };
-  const job={variants:Ss.map(S=>({spec:S.spec,rpms:S.rpms||null,load:S.load||null,mode:S.mode||null,pFix:S.pFix||null,seq:S.seq&&!S.seq.cached?{rpm:S.seq.rpm,n:S.seq.n,seed:S.seq.seed,J:S.seq.J}:null})),rpms,dx:WSND.dx||0.02,load:(o.load||WSND.load)==='none'?'none':'wot',pFix:o.pFix||null};
+  const job={variants:Ss.map(S=>({spec:S.spec,rpms:S.rpms||null,load:S.load||null,mode:S.mode||null,pFix:S.pFix||null,seq:S.seq&&!S.seq.cached?{rpm:S.seq.rpm,n:S.seq.n,seed:S.seq.seed,J:S.seq.J,idle:S.seq.idle||null}:null})),rpms,dx:WSND.dx||0.02,load:(o.load||WSND.load)==='none'?'none':'wot',pFix:o.pFix||null};
   say('Simulating '+total+' run'+(total>1?'s':'')+(job.load==='none'?' with no load (a free-rev hold)':' at full throttle')+(Ss.length>1?' ('+Ss.length+' designs × '+rpms.length+' speeds)':'')+'…');
   const prog=d=>{ if(tok!==WSND.tok) return;
     if(d.type==='seqprog'||d.type==='seq'){ if(d.type==='seq') seqGot[d.v]=d.seq; else { const add=Math.max(0,Math.min(seqN[d.v],d.c+1)-seqAt[d.v]); seqAt[d.v]+=add; n+=add; }
@@ -13964,7 +14016,7 @@ function wsndJob(variants,done,o){ o=o||{};
   const step=()=>{ if(tok!==WSND.tok) return; if(vi>=Ss.length){ finish(); return; } if(!eng){ const s=Ss[vi].spec; eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt); st=null; }
     const V=job.variants[vi], rr=V.rpms||rpms, jj=Object.assign({},job,{load:V.load||job.load,pFix:V.pFix||job.pFix,pRef:ref}), rpm=rr[i], o=wsndSpeedRun(WS,eng,rpm,jj,st), y=o.y; st=y.state; if(jj.load==='none'&&!ref) ref={rpm,p:o.pIn};
     prog({v:vi,i,rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:V.mode||null});
-    if(V.seq&&rpm===V.seq.rpm&&sndIdleW(o.pIn/101325,rpm)>=0.5){ const Q=wsndSeqRun(WS,eng,{state:y.state,pIn:o.pIn,rpm,n:V.seq.n,seed:V.seq.seed,dx:jj.dx,J:V.seq.J,M:SND_SEQ},m=>{ m.v=vi; m.type='seqprog'; prog(m); }); prog({type:'seq',v:vi,seq:Q}); }
+    if(V.seq&&rpm===V.seq.rpm&&sndIdleW(o.pIn/101325,rpm)>=0.5){ const Q=wsndSeqRun(WS,eng,{state:y.state,pIn:o.pIn,ve:y.ve,resid:y.resid,rpm,n:V.seq.n,seed:V.seq.seed,dx:jj.dx,J:V.seq.J,M:SND_SEQ,idle:V.seq.idle||null},m=>{ m.v=vi; m.type='seqprog'; prog(m); }); prog({type:'seq',v:vi,seq:Q}); }
     i++; if(i>=rr.length){ i=0; vi++; eng=null; } setTimeout(step,0); };
   setTimeout(step,0);
 }
