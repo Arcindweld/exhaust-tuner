@@ -19,6 +19,9 @@ fs.mkdirSync(OUT, { recursive: true });
     await pg.fill('#f-cyl', String(cyl)); await pg.dispatchEvent('#f-cyl', 'input');
     const u = await pg.$eval('#f-disp', e => e.nextElementSibling.textContent);
     await pg.fill('#f-disp', String(/cu/.test(u) ? +(cc / 16.387064).toFixed(3) : cc)); await pg.dispatchEvent('#f-disp', 'input');
+    // (usability round 1) the Quick build's V8 now fills the collector's firing gaps (270, 180, 90, 180): this test types its
+    // own engine, so the gaps go back to blank (even firing), as the tab had them before
+    await pg.evaluate(() => { const g = document.getElementById('f-gaps'); g.value = ''; g.dispatchEvent(new Event('input', { bubbles: true })); });
     await pg.selectOption('#f-n', String(n)); await pg.waitForTimeout(120);
   };
   // the page carries the Node module's code unchanged (the two copies drifted once: the page lacked exhaust.grouping)
