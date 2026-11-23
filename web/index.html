@@ -7704,6 +7704,24 @@ function calcLayout(p){
 
 /* ----- primary diameter from the engine ----- */
 const STD_OD_IN=[1.5,1.625,1.75,1.875,2,2.125,2.25,2.375,2.5];
+// a boosted engine's primary (turbo runner) bore (corrections 2026-11-23, item 3b; RESEARCH_EXHAUST_DESIGN follow-up P3.1):
+// the exhaust port exit when known (p.portEx, mm), else the valves' full-lift opening (Humphries: runner area not much
+// larger than the valve's geometric area at full lift; n valves x pi d L, L the lift or 0.25 d), else the 88,200 bore rule
+// at the rated-power RPM (derived fallback). Gas speed: Garrett's 10 hp per lb/min of air, AFR 12, p3 = atmosphere +
+// 1.5 x boost (gauge), 900 C, R 291 J/kg K, the flow period a third of the cycle.
+function boostPrimary(p,n,hp){
+  let basis='rated', id, nv=0, vd=0, lift=0, liftEst=false;
+  if(p.portEx>0){ basis='port'; id=p.portEx; }
+  else if(p.vEx>0){ basis='valve'; nv=Math.max(1,Math.round((p.valves||2)/2)); vd=p.vEx; lift=p.lEx>0?p.lEx:0.25*vd; liftEst=!(p.lEx>0); id=Math.sqrt(4*nv*Math.PI*vd*Math.min(lift,0.25*vd)/Math.PI); }
+  else { const r=calcPrimarySize({cc:p.cc,cyl:n,rpm:p.rpm,wall:WALL_STD}); if(r.err) return {sz:r}; id=r.id; }
+  const od=id+2*WALL_STD, odIn=od/MM; let lo=null, hi=null;
+  STD_OD_IN.forEach(x=>{ if(x<=odIn+1e-9) lo=x; }); for(const x of STD_OD_IN){ if(x>=odIn-1e-9){ hi=x; break; } }
+  const i=STD_OD_IN.indexOf(lo!=null?lo:hi), band=[STD_OD_IN[Math.max(0,i-1)],STD_OD_IN[Math.min(STD_OD_IN.length-1,(hi!=null?STD_OD_IN.indexOf(hi):i)+1)]].map(x=>x*MM);
+  const std=x=>x==null?null:{od:x*MM,id:x*MM-2*WALL_STD};
+  const pr=Math.max(1,hp/(estHp(Object.assign({},p,{ind:'na'}))||hp)), boost=101325*(pr-1), p3=101325+1.5*boost;
+  const mdot=(hp>0?hp/10:0)*0.00756*(1+1/12)/n, rho=p3/(291*1173.15), a=Math.sqrt(1.33*291*1173.15), A=Math.PI*(id/2000)**2, mach=A>0?3*mdot/rho/A/a:0;
+  return {basis,id,nv,vd,lift,liftEst,band,mach,mdot,p3,sz:{id,od,lo:std(lo),hi:std(hi)}};
+}
 function calcPrimarySize(p){
   if(!fin(p.cc,p.cyl,p.rpm,p.wall)||p.cc<=0||p.cyl<1||p.rpm<=0||p.wall<0)
     return {err:'Fill in displacement, cylinders, peak torque RPM and tube wall to size the primaries.'};
@@ -11298,7 +11316,10 @@ function calcQuick(p){
   let header=null, two=null, rotary=cyc==='r';
 
   if(cyc==='4'){
-    const sz=calcPrimarySize({cc:p.cc,cyl:n,rpm:tqGiven?tq:0.7*p.rpm,wall:WALL_STD});
+    // (corrections 2026-11-23, item 3b) a boosted engine's runners are sized to the exhaust port, never from the torque
+    // peak: boostPrimary (docs/RESEARCH_EXHAUST_DESIGN_2026-11-23.md, follow-up pass 3, P3.1)
+    const bz=p.ind!=='na'?boostPrimary(p,n,hp):null;
+    const sz=bz?bz.sz:calcPrimarySize({cc:p.cc,cyl:n,rpm:tqGiven?tq:0.7*p.rpm,wall:WALL_STD});
     if(sz.err) return {err:sz.err};
     const near=o=>o&&Math.abs(o.id-sz.id)/sz.id<=0.08?o:null;
     const lo=near(sz.lo), hi=near(sz.hi);
@@ -11312,7 +11333,7 @@ function calcQuick(p){
     if(separate){
       const f=calcFour({n:1,rpm:tune,evo:QUICK_EVO,egt:704.444,dp,cr:0.8,cs:1.5,place:'collector',tail:0,ang:8,er:2,port:0});
       if(f.err) return {err:f.err};
-      header={separate:true,dp,od:dp+2*WALL_STD,std,sizeId:sz.id,tube:f.tube,total:f.lp,segs:[{tag:'A',name:'Header pipe',len:f.tube,d0:dp,d1:dp}],pipesEach:n};
+      header={separate:true,dp,od:dp+2*WALL_STD,std,sizeId:sz.id,bz,tube:f.tube,total:f.lp,segs:[{tag:'A',name:'Header pipe',len:f.tube,d0:dp,d1:dp}],pipesEach:n};
     } else {
       const banks=e.banks&&e.banks.length?e.banks:[e.order.slice()];
       const mode=n>=6&&banks.length===2&&banks[0].length>=3?'bank':'all';
@@ -11326,7 +11347,7 @@ function calcQuick(p){
       // past about 42 in the length barely matters and rarely fits, so cars get capped there
       const LMAX=42*MM, long=grp==='car'&&lay.tube>LMAX, formulaTube=lay.tube, formulaRpm=tune;
       if(long){ tune=850*(180+QUICK_EVO)/(LMAX/MM+3); lay=layAt(tune); if(lay.err) return {err:lay.err}; }
-      header={separate:false,dp,od:dp+2*WALL_STD,std,sizeId:sz.id,tube:lay.tube,total:lay.total,mode,merge,lay,dc:lay.dc,segs:lay.segs,long,formulaTube,formulaRpm,
+      header={separate:false,dp,od:dp+2*WALL_STD,std,sizeId:sz.id,bz,tube:lay.tube,total:lay.total,mode,merge,lay,dc:lay.dc,segs:lay.segs,long,formulaTube,formulaRpm,
         nColl:lay.nColl,groups:lay.groups,even:lay.allEven,minGap:lay.minGap,triy:lay.triy,altEven:lay.altEven};
     }
   } else if(cyc==='2'){
@@ -11402,7 +11423,10 @@ function calcQuick(p){
   }
 
   if(!hpGiven) notes.push({k:'info',t:'Horsepower is estimated at about '+Math.round(hp)+' hp from the displacement and RPM. Enter the real figure in Expert mode for a better pipe size.'});
-  if(p.ind!=='na'&&header) notes.push({k:'warn',t:'The primary size here comes from a rule for engines without boost, worked from the peak torque RPM; a turbo or supercharger’s early torque peak makes it come out too small. It is not copied to the Headers and 4-Stroke tabs: size the primaries there (the Intake tab’s turbo plan sizes the turbo manifold).'});
+  if(p.ind!=='na'&&header&&header.bz){ const B=header.bz, dl=x=>(x/MM).toFixed(2)+' in ('+x.toFixed(1)+' mm)';
+    notes.push({k:'info',t:'Boosted engine: the primaries (turbo runners) are sized '+(B.basis==='port'?'to the exhaust port, '+dl(B.id)+' (the port-match rule: MacInnes 1978 and Allard 1982 as quoted by AutoSpeed; the manifold maker Hotside)':B.basis==='valve'?'to the exhaust valves, '+dl(B.id)+': the runner no larger than the valves’ opening at full lift ('+B.nv+' × '+B.vd.toFixed(1)+' mm valve, lift '+B.lift.toFixed(1)+' mm'+(B.liftEst?', taken as a quarter of the head':'')+'; Humphries 1992 as quoted by AutoSpeed)':'by the bore rule for engines without boost, evaluated at the rated-power RPM '+Math.round(p.rpm).toLocaleString('en-US')+' (not the torque peak): '+dl(B.id)+'; a derived fallback until the exhaust port size is entered (Intake tab, header flange port)')+
+      '. Shown as port match ± one tube size ('+B.band.map(x=>(x/MM).toFixed(3)+' in').join(' to ')+' OD): no measured error band exists for turbo runner diameter; on naturally aspirated V8s one tube size moved peak output 1 to 2 %; manifold type and volume matter more (a tubular against a cast log manifold +6.5 % at matched boost, Holdener 2019).'});
+    if(B.mach>0.6) notes.push({k:'warn',t:'Gas speed in each runner while its valve is open: about Mach '+B.mach.toFixed(2)+' (estimate: '+(B.mdot*1000).toFixed(0)+' g/s per runner from Garrett’s 10 hp per lb/min of air, at '+(B.p3/1000).toFixed(0)+' kPa ('+(B.p3/6894.757).toFixed(1)+' psi) absolute and 900 °C (1,652 °F) before the turbine, three times the cycle mean). Above Mach 0.6 the runner starts to choke the flow: a larger runner is worth a look. The 0.6 is this tool’s own threshold, not from a source.'}); }
   if(p.ind==='turbo'&&car) notes.push({k:'info',t:'The pipe sizing rule ignores turbos. Every psi after the turbine works against it, so the next size up is the safer pick.'});
   if(p.use==='street'&&p.loud>=5) notes.push({k:'warn',t:'Race-level loudness will not pass street noise limits.'});
   if(ranked.length&&main.od>0&&!partsFit) notes.push({k:'info',t:'The '+(bike?'silencers':'mufflers')+' listed below are '+partsSize+' in ('+Math.round(partsSize*MM)+' mm) at the inlet, so the '+(+pipeIn.toFixed(3))+' in ('+main.od.toFixed(1)+' mm) pipe needs a sleeve or reducer, or a '+(bike?'silencer':'muffler')+' made for that size.'});
@@ -23329,6 +23353,8 @@ const MUF_WHY={turbo:'Turbo-style mufflers are usually the quietest of the commo
 const BAND_TXT={low:'low-end torque',mid:'all-round pull',top:'top-end power'};
 function quickParams(){
   return {eng:$('q-eng').value,cc:val('q-disp'),rpm:val('q-rpm'),hp:val('q-hp'),tq:val('q-tq'),cruise:val('q-cruise'),sys:val('q-sys'),ind:$('q-ind').value,
+    // (corrections 2026-11-23, item 3b) the exhaust port and valves, for a boosted build's runner size (the preset's kd figures)
+    portEx:val('i-mport'),vEx:val('f-vde'),lEx:val('f-lex'),valves:+$('f-valves').value||2,
     loud:+$('q-loud').value,tone:$('q-tone').value,band:$('q-band').value,use:$('q-use').value,pipes:$('q-pipes').value,scope:$('q-scope')?$('q-scope').value:'full',
     // with Blair's design picked, the 2-Stroke tab holds the port diameter; the header ends K1 times larger
     ted:val('t-ed'),tegt:val('t-egt'),tdh:val('t-dh')*($('t-shape').value==='blair'&&BLAIR_TYPES[$('t-type').value]?BLAIR_TYPES[$('t-type').value].K1:1)};
@@ -23734,14 +23760,13 @@ function quickTargets(Q,force){
   if(cyc==='4'){
     setBase('f-rpm',r.tune); setBase('f-evo',r.evo); setBase('f-disp',p.cc); setBase('f-cyl',n); setBase('f-wall',WALL_STD);
     if(r.tqGiven) setBase('f-trq',r.tq); else setBase('f-trq',0.7*p.rpm);
-    // (usability round 1) a boosted build's primary bore is left as the tab has it: Quick sizes it from the torque-peak RPM
-    // rule for engines without boost, which on a turbo's low torque peak gives a tube far too small (22 mm on a 400 hp
-    // 2.5 L five), and the wave simulation then fails; Quick says so in its notes
-    if(h){ if(p.ind==='na') setBase('f-dp',h.dp); opt('f-n',h.separate?1:h.groups[0].cyls.length); put('f-gaps',h.separate?'':collGaps(p.eng,h.groups[0].cyls)); }
+    // (corrections 2026-11-23, item 3b) a boosted build's primary is sized to the port (boostPrimary), so it is copied
+    // again; the usability round had held it back while Quick sized it from the torque peak (22 mm on a 400 hp 2.5 L five)
+    if(h){ setBase('f-dp',h.dp); opt('f-n',h.separate?1:h.groups[0].cyls.length); put('f-gaps',h.separate?'':collGaps(p.eng,h.groups[0].cyls)); }
     done.push('4-Stroke');
     opt('h-eng',p.eng); setBase('h-rpm',r.tune); setBase('h-evo',r.evo); setBase('h-disp',p.cc); setBase('h-wall',WALL_STD);
     setBase('h-trq',r.tqGiven?r.tq:0.7*p.rpm);
-    if(h){ if(p.ind==='na') setBase('h-dp',h.dp); if(!h.separate){ put('h-grp',h.mode); put('h-merge',h.merge); if(h.triy) setBase('h-first',h.segs[0].len); } }
+    if(h){ setBase('h-dp',h.dp); if(!h.separate){ put('h-grp',h.mode); put('h-merge',h.merge); if(h.triy) setBase('h-first',h.segs[0].len); } }
     done.push('Headers');
   } else if(cyc==='2'){ setBase('t-rpm',p.rpm); done.push('2-Stroke'); }
   else if(cyc==='r'){ opt('h-eng',p.eng); done.push('Headers'); }
@@ -23985,7 +24010,7 @@ function legalHtml(){
   return sec('Street-legal loudness (stationary test)',h);
 }
 document.addEventListener('click',e=>{ if(e.target&&e.target.id==='legal-run') legalRun(); });
-window.__legal={LEGAL,target:legalTarget,twoRay:legalTwoRay,cWeight,level:legalLevel,verdict:legalVerdict,ctx:legalCtx,run:legalRun,html:legalHtml};
+window.__legal={job:(rpms,load)=>new Promise(res=>{ simInpRefresh(); if(!SIM.inp) return res({err:'no 4-Stroke inputs'}); wsndJob([{key:'t',label:'test',parts:{line:false,whole:true}}],sets=>{ const r=sets[0]&&sets[0].runs[0]; res(r?{err:r.err||null,spl:!!r.spl24,rpm:r.rpm}:{err:'no run'}); },{rpms,load}); }),LEGAL,target:legalTarget,twoRay:legalTwoRay,cWeight,level:legalLevel,verdict:legalVerdict,ctx:legalCtx,run:legalRun,html:legalHtml};
 function quickApply(){ const res=buildSync('force'); return res?'Filled in on '+res.done.join(', ')+res.indFrom+'.':''; }
 // for the tests only: the fields the build writes put back to what the page held before the build link (each field's
 // value when the page opened, or what the last vehicle preset wrote), so ui_ui's text comparisons with older pages compare like with like
