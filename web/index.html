@@ -13766,14 +13766,16 @@ function wsndSeqRun(WS,eng0,o,post){
   const U3=Array.from({length:Q.settle+4},()=>[0.5,0.5,1,0.5]), nomC=x=>Array.from({length:N},()=>Object.assign({u:U3},x||{})), Mn={nov:true,th:TH,xlim:Q.xlim};
   // settle at the held speed: the throttle trimmed (a damped integral on the work's relative error) until the work meets the
   // friction law within 0.03 bar, the tip's pulse energy within settleTol and every exhaust pipe's mean gas temperature
-  // within settleT K of three cycles before, two cycles running (at most Q.settle cycles)
+  // within settleT K, each as the mean of the last three cycles against the three before, two cycles running (at most Q.settle)
   let lnK=0, nset=0, calm=0, nJ=0, lastJ=0; const SH=[]; const fm0=fmep(o.rpm);
   for(;nset<Q.settle&&calm<2;nset++){ e.cyc=nomC(); e.cycM=Mn; const a0=S0.im?imNow(S0).acc:null;
     const y=WS.runSpeed(eng,{rpm:o.rpm,cycles:1,dx,state:S0,record:true,recordCycles:1,pIn:o.pIn,imK:Math.exp(lnK),cycAt:0});
     if(!(isFinite(y.state.th)&&y.rec)) break; S0=y.state;
     const h=y.history[0], im=h.imep, E=tipE(y.rec), T=exT(S0), M=imNow(S0), d=dAcc(M.acc,a0);
     SH.push({im,E,T,k:Math.exp(lnK),p:d.t>0?d.pt/d.t:M.p,x:M.x,xb:h.resid,pEvo:h.pEvo,d});
-    const L=SH.length, ok=L>=4&&Math.abs(im-fm0)<0.03e5&&Math.abs(E/SH[L-4].E-1)<Q.settleTol&&T.every((v,i)=>Math.abs(v-SH[L-4].T[i])<Q.settleT);
+    // the solver's tip varies by itself from cycle to cycle (wsndAvg: 10-20 % at an open end), so three-cycle means are compared
+    const L=SH.length, m3=(a,f)=>a.reduce((p,z)=>p+f(z),0)/a.length, A3=SH.slice(L-3), B3=SH.slice(Math.max(0,L-6),L-3);
+    const ok=L>=6&&Math.abs(m3(A3,z=>z.im)-fm0)<0.03e5&&Math.abs(m3(A3,z=>z.E)/m3(B3,z=>z.E)-1)<Q.settleTol&&T.every((v,i)=>Math.abs(m3(A3,z=>z.T[i])-m3(B3,z=>z.T[i]))<Q.settleT);
     calm=ok?calm+1:0;
     if(!ok&&nJ<Q.jumps&&L>=10&&L-lastJ>=10&&SH.slice(L-6).every(z=>Math.abs(z.im-fm0)<0.03e5)){ const n=exJump(S0,T,SH[L-4].T,SH[L-7].T,SH[L-10].T); if(n){ nJ++; lastJ=L; SH[L-1].jump=n; } }
     lnK=Math.max(-4,Math.min(3,lnK-Math.max(-Q.trimMax,Math.min(Q.trimMax,Q.trim*(im-fm0)/Math.max(0.3e5,fm0)))));
