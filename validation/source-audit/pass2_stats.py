@@ -83,7 +83,7 @@ def main():
             bm.append({'id': base, 'class': c, 'hp': round(hp, 1), 'hp_rpm': max(hp_rpm), 'cc': cc, 'bmep_bar': round(bmep, 2)})
     for name, rows in (('pass2_torque_ratio.csv', tr), ('pass2_bmep.csv', bm)):
         with open(os.path.join(HERE, name), 'w', newline='') as f:
-            w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            w = csv.DictWriter(f, fieldnames=list(rows[0].keys()), lineterminator='\n')
             w.writeheader()
             w.writerows(rows)
     for key, rows in (('ratio_mid', tr), ('ratio_lo', tr), ('bmep_bar', bm)):
