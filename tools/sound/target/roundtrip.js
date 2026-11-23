@@ -28,7 +28,7 @@ const AS = {
 (async () => {
   const cases = CASE === 'all' ? [1, 2, 3, 4, 5] : [+CASE];
   for (const ci of cases) {
-    const out = { eng: ENG, case: ci, want: AS[ci - 1], depth: DEPTH || 'normal' }, t0 = Date.now(), f = path.join(OUT, 'rt2_' + ENG + '_' + ci + '.json');
+    const out = { eng: ENG, case: ci, want: AS[ci - 1], depth: DEPTH || 'normal' }, t0 = Date.now(), f = path.join(OUT, 'rt2_' + ENG + '_' + ci + (process.env.BUDGET ? '_b' + process.env.BUDGET : '') + (DEPTH ? '_' + DEPTH : '') + '.json');
     if (fs.existsSync(f)) { console.log('have', f); continue; }
     const { b, pg } = await L.open(); await L.vehicle(pg, V[0], V[1], V[2]);
     // A: the nearest candidate to the wanted parts
@@ -49,7 +49,7 @@ const AS = {
       return { self: sc.total, parts: sc.parts, q: T.TGT.target.q, model: { top: Cm.anchors.top && { o: Cm.anchors.top.dom.o, f: Cm.anchors.top.dom.f, slope: Cm.anchors.top.slope, hf: Cm.anchors.top.hf }, idleBurble: Cm.anchors.idle && Cm.anchors.idle.burble } }; }, [b64, V[3]]);
     console.log('  read back: A against its own target ' + out.back.self.toFixed(2) + ' steps');
     // the search, from the design now, nothing cached (A's runs are not reused)
-    await pg.evaluate(d => { const T = window.__tgt.TGT; T.cache.clear(); T.res = null; T.lim = null; T.opt.depth = d; T.opt.n = 6; T.opt.refine = true; }, DEPTH || 'normal');
+    await pg.evaluate(d => { const T = window.__tgt.TGT; T.cache.clear(); T.res = null; T.lim = d.b ? { budget: d.b } : null; T.opt.depth = d.d; T.opt.n = 6; T.opt.refine = true; }, { d: DEPTH || 'normal', b: +process.env.BUDGET || 0 });
     const ts = Date.now(); await pg.evaluate(() => window.__tgt.tgtSearch()); let last = '';
     for (;;) { await pg.waitForTimeout(5000); const s = await pg.evaluate(() => ({ busy: window.__tgt.TGT.busy, msg: window.__tgt.TGT.msg && window.__tgt.TGT.msg.t, bar: (document.querySelector('.prog[data-prog="tgt"]') || {}).innerText || '' }));
       if (s.msg !== last) { console.log('  [' + ((Date.now() - ts) / 1000).toFixed(0) + ' s] ' + s.msg + ' | ' + s.bar.replace(/\n/g, ' ')); last = s.msg; } if (!s.busy) break; }

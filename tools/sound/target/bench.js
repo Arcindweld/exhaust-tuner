@@ -13,7 +13,7 @@ if (!V) { console.error('ENGINE: v8 | four | rs'); process.exit(2); }
 // grid; q20 shorter still (4 cold / 2 warm, at most one pair more, one recorded); r20 as s20 with the speeds run top first and
 // the idle last (its long cycles start from the top's state)
 const MODE = { f20: { dx: 0.02, short: false }, s20: { dx: 0.02, short: true }, s30: { dx: 0.03, short: true }, s40: { dx: 0.04, short: true },
-  q20: { dx: 0.02, short: true, o: { coldC: 4, warmC: 2, convC: 1, recC: 1 } }, r20: { dx: 0.02, short: true, rev: true } };
+  q20: { dx: 0.02, short: true, o: { coldC: 4, warmC: 2, convC: 1, recC: 1 } }, r20: { dx: 0.02, short: true, rev: true }, rq20: { dx: 0.02, short: true, rev: true, o: { coldC: 4, warmC: 2, convC: 1, recC: 2 } } };
 const modes = (MODES || 'f20,s20,s30').split(',');
 const nd = path.join(OUT, 'bench_' + ENG + '.ndjson'), metaF = path.join(OUT, 'bench_' + ENG + '_meta.json');
 const have = new Set(); if (fs.existsSync(nd)) fs.readFileSync(nd, 'utf8').split('\n').filter(Boolean).forEach(l => { try { const o = JSON.parse(l); have.add(o.k + '|' + o.m + '|' + o.a); } catch (e) {} });
@@ -37,9 +37,9 @@ const have = new Set(); if (fs.existsSync(nd)) fs.readFileSync(nd, 'utf8').split
         { lay: [...vals.lay].map(JSON.parse).find(l => /~long/.test(l)) || 'cur', xo: vals.xo.has('"y"') ? 'y' : 'none', d: ds[ds.length - 1], cone: false, muf: 'ch3', res: 'jpipe@0.33', tail: 1 }];
       // the nearest design that exists to each wanted base (fewest dimensions different)
       bases = want.map(w => { let bst = null, bd = 1e9; Ls.forEach(c => { const d = dim(c); let n = 0; for (const k in w) if (JSON.stringify(d[k]) !== JSON.stringify(w[k])) n++; if (n < bd) { bd = n; bst = c; } }); return bst; });
-      bases.forEach((B, bi) => { add(B, 'base' + bi); const d0 = dim(B); for (const k in vals) for (const v of vals[k]) { const d = Object.assign({}, d0, { [k]: JSON.parse(v) }); if (JSON.stringify(d[k]) === JSON.stringify(d0[k])) continue; add(by.get(JSON.stringify(d)), 'oat' + bi + ':' + k); } });
+      (eng === 'v8' ? bases.slice(0, 2) : bases).forEach((B, bi) => { add(B, 'base' + bi); const d0 = dim(B); for (const k in vals) for (const v of vals[k]) { const d = Object.assign({}, d0, { [k]: JSON.parse(v) }); if (JSON.stringify(d[k]) === JSON.stringify(d0[k])) continue; add(by.get(JSON.stringify(d)), 'oat' + bi + ':' + k); } });
       // and a few more at random (a fixed seed) to fill the space between
-      let s = 12345; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; for (let i = 0; i < (eng === 'v8' ? 10 : 16); i++) add(Ls[Math.floor(r() * Ls.length)], 'rand');
+      let s = 12345; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; for (let i = 0; i < (eng === 'v8' ? 4 : 12); i++) add(Ls[Math.floor(r() * Ls.length)], 'rand');
     }
     const list = [...pick.entries()].map(([id, why]) => { const c = Ls.find(z => z.id === id); return { id, why, fam: c.fam, dim: dim(c), W: c.W, prim: c.prim || null, words: T.tgtWords(c, C.lays) }; });
     return { X: { idle: X.idle, cruise: X.cruise, top: X.top, kf: X.kf, cyl: X.q.cyl, ft: X.ft, scope: X.scope }, nCand: Ls.length, nFam: fams.length, fams, list, cur: { fam: C.cur.fam, W: C.cur.W, dim: dim(C.cur) } };

@@ -15794,7 +15794,7 @@ function tgtSearchR1(){
    3. the best N on the full runs at idle, cruise and the top; they are ranked by those.
    Every run is cached: a new target or priority re-ranks the short and full runs at once; a second search reuses them. */
 const TGT_DEPTH={quick:['Quick',36],normal:['Normal',90],thorough:['Thorough',220]};   // short-run designs at most
-const TGT_SH={dx:0.02};
+const TGT_KEXP=5, TGT_GAP=1.0;   // (the short runs are on the Sound tab's grid: on a 30 mm grid some designs' runs broke and the rest agreed less, "Round two")
 let TGT_TIME_NOTE='How long it takes: the design you have now on full runs, then each searched design on short runs at the speeds the target scores, then the best on full runs at idle, cruise and the top, two runs at a time. The time left is shown as it goes; the best so far is shown while it runs, and Cancel keeps what was found. Runs are kept: a second search, a changed target or new priorities reuse them.';
 let TGT_SHORT_NOTE='Short runs: the page’s wave model on the same grid, 5 cycles from a cold start (3 from the previous speed), up to 4 more to settle, 2 cycles recorded in place of 6. The full runs decide the ranking below.';   // the short runs' grid (a 30 mm grid broke some designs' runs and agreed less: "Round two", R2.3)
 function tgtDims(c,X){ const tune=X.q&&X.q.tune>0?X.q.tune:6000; return {lay:c.lay+(c.prim?(c.prim.rpm>tune?'~short':'~long'):''),xo:c.parts.xo,d:+(+c.W.d).toFixed(1),cone:!!c.W.cone,muf:c.parts.muf.k,res:c.parts.res.k+(c.parts.res.at?'@'+c.parts.res.at.toFixed(2):''),tail:c.parts.tailI}; }
@@ -15808,11 +15808,9 @@ function tgtSearch(){
   const X=tgtCtx(); if(X.err){ tgtSay(X.err,true); renderActive(); return; }
   const t0=Date.now(), tok=++TGT.tok, bail=()=>tok!==TGT.tok; TGT.busy=true; TGT.why=null; TGT.dx=WSND.dx||0.02;
   let C; try{ C=tgtCandidates(X); }catch(e){ TGT.busy=false; tgtSay('The designs could not be built: '+e.message,true); renderActive(); return; }
-  const lays=C.lays, cur=C.cur, list=C.list, N=[6,12,24].indexOf(+TGT.opt.n)>=0?+TGT.opt.n:6, dep=TGT_DEPTH[TGT.opt.depth]||TGT_DEPTH.normal, Bud=Math.min(list.length,TGT.lim&&TGT.lim.budget>0?TGT.lim.budget:dep[1]);
+  const lays=C.lays, cur=C.cur, list=C.list, N=[6,12,24].indexOf(+TGT.opt.n)>=0?+TGT.opt.n:6, dep=TGT_DEPTH[TGT.opt.depth]||TGT_DEPTH.normal, Bud0=TGT.lim&&TGT.lim.budget>0?TGT.lim.budget:dep[1], exh=list.length<=1.3*Bud0, Bud=exh?list.length:Math.min(list.length,Bud0);
   const anS=tgtAnchFor(T), fams=[...new Set(list.map(c=>c.fam))];
-  // the designs by their parts, for the one-part-at-a-time neighbours
-  const byKey=new Map(), vals={}; list.forEach(c=>{ c.dim=tgtDims(c,X); const k=JSON.stringify(c.dim); if(!byKey.has(k)) byKey.set(k,c); for(const d in c.dim){ (vals[d]=vals[d]||new Set()).add(JSON.stringify(c.dim[d])); } });
-  const nbrs=c=>{ const out=[]; for(const d in vals) for(const v of vals[d]){ if(v===JSON.stringify(c.dim[d])) continue; const z=byKey.get(JSON.stringify(Object.assign({},c.dim,{[d]:JSON.parse(v)}))); if(z) out.push({c:z,d}); } return out; };
+  const SP=tgtSpace(list,X), nbrs=SP.nbrs;
   try{ cur.S=tgtSpec(cur,lays); }catch(e){ TGT.busy=false; tgtSay('The designs could not be built: '+e.message,true); renderActive(); return; }
   const R=TGT.res={X:{idle:X.idle,cruise:X.cruise,top:X.top,kf:X.kf,cyl:X.q.cyl,ft:X.ft,scope:X.scope},lays,cur,list:[],short:[],screen:[],nCand:list.length,nFam:fams.length,t:{},stage:'run',anS,budget:Bud,N,expanded:0,conv:false,nShort:0,depth:TGT.opt.depth||'normal'};
   // the time left: each kind of run's mean time on this machine so far (a first guess before any has run), the plan's runs left
@@ -15822,8 +15820,8 @@ function tgtSearch(){
   let doneMs=0; const left=()=>{ const sL=Math.max(0,Bud-R.nShort)*anS.reduce((u,a)=>u+guess(true,a),0), fL=Math.max(0,(R.fineWant||N)-R.list.length)*TGT_ANCH.reduce((u,a)=>u+guess(false,a),0); return (sL+fL)/nW; };
   const prog=lab=>{ const L=left(), fr=doneMs/nW/((doneMs/nW)+L||1); progSet('tgt',Math.round(1000*Math.min(0.999,fr)),1000,lab,{name:'Sound target search',pct:true}); };
   const runP=jobs=>new Promise(res=>tgtRunG(jobs,X,(j,e,hit)=>{ (j.c[j.short?'sruns':'runs']=j.c[j.short?'sruns':'runs']||{})[j.a]=e; if(!hit&&e&&e._ms){ tAdd((j.short?'s':'f')+j.a,e._ms); doneMs+=e._ms; } if(j.each) j.each(j,e,hit); },res,tok));
-  const shortJobs=(c,pIdle)=>{ c.S=c.S||tgtSpec(c,lays); return tgtJobsFor(c,X,lays,anS,pIdle,TGT_SH.dx,true).map(j=>Object.assign(j,{ord:{top:1,cruise:2,idle:3}[j.a]})); };
-  const scoreShort=c=>{ c.scard=tgtModelCard(c.sruns||{},X.kf,TGT_SH.dx,X.ft); c.sscore=tgtScore(c.scard,T,TGT.w); return c.sscore.total; };
+  const shortJobs=(c,pIdle)=>{ c.S=c.S||tgtSpec(c,lays); return tgtJobsFor(c,X,lays,anS,pIdle,TGT.dx,true).map(j=>Object.assign(j,{ord:{top:1,cruise:2,idle:3}[j.a]})); };
+  const scoreShort=c=>{ c.scard=tgtModelCard(c.sruns||{},X.kf,TGT.dx,X.ft); c.sscore=tgtScore(c.scard,T,TGT.w); return c.sscore.total; };
   const ranked=()=>R.short.filter(c=>c.sscore&&c.sscore.total!=null).sort((a,b)=>a.sscore.total-b.sscore.total||a.id-b.id);
   // the screen's estimate of a design from its family's short runs (a source fitted to them, the line's transfer matrix)
   const famRuns={}, fitCache={};
@@ -15831,10 +15829,28 @@ function tgtSearch(){
     if(!fits){ fits={}; for(const a of anS){ const xs=F.filter(z=>z.sruns&&z.sruns[a]&&!z.sruns[a].err&&z.sruns[a].cx).slice(-4).map(z=>({ext:z._ext||(z._ext=tgtExt(z.W)),x:z.sruns[a]})); if(!xs.length) continue; const Tg=xs.reduce((u,z)=>u+z.x.T,0)/xs.length; fits[a]={fit:tgtSrcFit(xs,X[a],Tg),T:Tg,jetLa:xs[0].x.jetLa,fMax:xs[0].x.fMax}; } fitCache[key]=fits; }
     try{ const e=tgtSrcCard(fits,c._ext||(c._ext=tgtExt(c.W)),X); return tgtScore(e,T,TGT.w).total; }catch(e){ return null; } };
   const seen=new Set();   // designs given short runs (by spec)
-  const evalShort=(cs,lab,pIdle)=>{ cs=cs.filter(c=>{ try{ c.S=c.S||tgtSpec(c,lays); }catch(e){ return false; } const k=JSON.stringify(c.S.spec); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,Math.max(0,Bud-R.nShort));
-    if(!cs.length) return Promise.resolve(0); R.nShort+=cs.length;
-    const jobs=[].concat(...cs.map(c=>shortJobs(c,pIdle).map(j=>Object.assign(j,{each:()=>{ if(anS.every(a=>c.sruns&&c.sruns[a])){ scoreShort(c); if(R.short.indexOf(c)<0) R.short.push(c); (famRuns[c.fam]=famRuns[c.fam]||[]).push(c); R.best=ranked().slice(0,5); prog(lab); if(!bail()) tgtLive(); } }}))));
-    return runP(jobs).then(()=>cs.length); };
+  /* short runs in two stages: the faster speeds first (top, then cruise, one chain), and the idle (whose cycles are the
+     longest: about 9 times a top cycle on a V8) only for a design whose score so far can still put it among the best K:
+     what is known is a lower bound (tgtLB). The budget counts runs by their nominal cost (a cycle's length, idle RPM over
+     the run's RPM), in designs' worth of all the speeds the target scores. */
+  const unit=a=>X.idle/X[a], stA=anS.filter(a=>a!=='idle'), hasI=anS.indexOf('idle')>=0, full=anS.reduce((u,a)=>u+unit(a),0), u1=stA.reduce((u,a)=>u+unit(a),0)/full, u2=hasI?unit('idle')/full:0;
+  const K=Math.max(N+(TGT.opt.refine?2:0),TGT_KEXP), thr=()=>{ const rk=ranked(); return rk.length>=K?rk[K-1].sscore.total:Infinity; };
+  R.pruned=[]; R.nTried=0;
+  const complete=c=>{ scoreShort(c); if(R.short.indexOf(c)<0) R.short.push(c); (famRuns[c.fam]=famRuns[c.fam]||[]).push(c); R.best=ranked().slice(0,5); };
+  const evalShort=(cs,lab,pIdle)=>{ cs=cs.filter(c=>{ try{ c.S=c.S||tgtSpec(c,lays); }catch(e){ return false; } const k=JSON.stringify(c.S.spec); if(seen.has(k)) return false; return true; });
+    const take=[]; for(const c of cs){ if(R.nShort+(take.length+1)*(stA.length?u1:u2)>Bud+1e-9) break; take.push(c); seen.add(JSON.stringify(c.S.spec)); } cs=take;
+    if(!cs.length) return Promise.resolve(0); R.nTried+=cs.length;
+    const jobsOf=(c,as)=>shortJobs(c,pIdle).filter(j=>as.indexOf(j.a)>=0);
+    const s1=()=>{ if(!stA.length) return Promise.resolve(cs); R.nShort+=cs.length*u1; const need=[];
+      const jobs=[].concat(...cs.map(c=>jobsOf(c,stA).map(j=>Object.assign(j,{each:()=>{ if(!stA.every(a=>c.sruns&&c.sruns[a])) return;
+        if(!hasI){ complete(c); } else { const lb=tgtLB(tgtModelCard(c.sruns,X.kf,TGT.dx,X.ft),T,TGT.w); c.sLB=lb; if(lb<thr()) need.push(c); else { c.pruned=true; R.pruned.push(c); } }
+        prog(lab); if(!bail()) tgtLive(); }}))));
+      return runP(jobs).then(()=>need); };
+    const s2=need=>{ need=need.filter(c=>!(c.sLB>=thr())); cs.filter(c=>need.indexOf(c)<0&&!c.pruned&&hasI).forEach(c=>{ c.pruned=true; R.pruned.push(c); });
+      if(!hasI||!need.length) return Promise.resolve(); R.nShort+=need.length*u2;
+      const jobs=[].concat(...need.sort((a,b)=>(a.sLB||0)-(b.sLB||0)||a.id-b.id).map(c=>jobsOf(c,['idle']).map(j=>Object.assign(j,{each:()=>{ if(anS.every(a=>c.sruns&&c.sruns[a])){ complete(c); prog(lab); if(!bail()) tgtLive(); } }}))));
+      return runP(jobs); };
+    return s1().then(s2).then(()=>cs.length); };
   progEnd('tgt'); prog('the design you have now');
   tgtSay('Searching '+list.length.toLocaleString('en-US')+' designs in '+fams.length+' families on the wave model: first the design you have now.'); renderActive();
   (async()=>{
@@ -15844,32 +15860,73 @@ function tgtSearch(){
     await runP(tgtJobsFor(cur,X,lays,['cruise','top'],pIdle,TGT.dx)); if(bail()) return; tgtCard(cur,X); R.t.cur=Date.now()-t0;
     // 2. one design of each family, then the families' best estimates (one each, the best few families)
     const reps=fams.map(F=>tgtRep(F,list,cur.W)).filter(Boolean);
-    tgtSay('Short runs of one design of each of the '+reps.length+' families'+(Bud<list.length?' (at most '+Bud+' designs on short runs in all; '+dep[0].toLowerCase()+' search)':', then every design (the space is small)')+'.'); renderActive();
-    if(Bud>=list.length){ await evalShort(reps,'one design of each family',pIdle); if(bail()) return; const es=new Map(list.map(c=>[c,estimate(c)])); await evalShort(list.slice().sort((a,b)=>(es.get(a)??99)-(es.get(b)??99)||a.id-b.id),'every design',pIdle); }
-    else { await evalShort(reps,'one design of each family',pIdle); if(bail()) return;
-      const est=list.filter(c=>R.short.indexOf(c)<0).map(c=>({c,s:estimate(c)})).filter(z=>z.s!=null).sort((a,b)=>a.s-b.s||a.c.id-b.c.id); R.screen=est.map(z=>z.c); R.t.screen=Date.now()-t0;
-      const seeds=[], fs=new Set(); for(const z of est){ if(seeds.length>=3) break; if(fs.has(z.c.fam)) continue; fs.add(z.c.fam); seeds.push(z.c); }
-      await evalShort(seeds,'the screen’s best estimates',pIdle);
-      // 3. the local search: around the best design not yet searched around, every one-part change, most promising first
-      const done=new Set();
-      while(!bail()&&R.nShort<Bud){ const rk=ranked(); const top2=rk.slice(0,2); if(top2.length&&top2.every(c=>done.has(c.id))){ R.conv=true; break; }
-        const b=rk.find(c=>!done.has(c.id)); if(!b) break; done.add(b.id); R.expanded++;
-        const nb=nbrs(b).filter(z=>{ try{ z.c.S=z.c.S||tgtSpec(z.c,lays); }catch(e){ return false; } return !seen.has(JSON.stringify(z.c.S.spec)); }).map(z=>({c:z.c,d:z.d,s:estimate(z.c)})).sort((p,q)=>(p.s??99)-(q.s??99)||p.c.id-q.c.id);
-        if(!nb.length) continue;
-        tgtSay('Searching around #'+(rk.indexOf(b)+1)+' of the short runs ('+tgtWords(b,lays).slice(0,2).join('; ')+'): each of its parts changed one at a time, '+nb.length+' designs. '+R.nShort+' of at most '+Bud+' designs run so far.'); renderActive();
-        await evalShort(nb.map(z=>z.c),'searching around the best so far ('+R.expanded+')',pIdle); }
+    tgtSay('Short runs of one design of each of the '+reps.length+' families'+(!exh?' (at most '+Bud+' designs on short runs in all; '+dep[0].toLowerCase()+' search)':', then every design (the space is small)')+'.'); renderActive();
+    if(exh){ await evalShort(reps,'one design of each family',pIdle); if(bail()) return; const es=new Map(list.map(c=>[c,estimate(c)])); await evalShort(list.slice().sort((a,b)=>(es.get(a)??99)-(es.get(b)??99)||a.id-b.id),'every design',pIdle); }
+    else { const P=tgtPolicy({list,nbrs,fams,rep:F=>reps.find(r=>r.fam===F),est:estimate,scoreOf:c=>c.sscore&&c.sscore.total!=null&&R.short.indexOf(c)>=0?c.sscore.total:null,tried:c=>{ try{ c.S=c.S||tgtSpec(c,lays); }catch(e){ return true; } return seen.has(JSON.stringify(c.S.spec)); },byKey:SP.byKey,near:SP.near});
+      while(!bail()&&R.nShort<Bud){ const nx=tgtPolicyNext(P,R.short); if(!nx){ R.conv=P.conv; break; } R.expanded=P.expanded; if(nx.screen){ R.screen=nx.screen; R.t.screen=Date.now()-t0; }
+        if(!nx.cs.length) continue; tgtSay(nx.say+' '+R.nTried+' designs tried so far ('+tgtF0(R.nShort)+' of at most '+Bud+' designs’ worth of short runs).'); renderActive();
+        await evalShort(nx.cs,nx.lab,pIdle); }
     }
     if(bail()) return; R.t.short=Date.now()-t0;
     // 4. the best N on the full runs at the three speeds, ranked by them
-    const rk=ranked(), pick=[], sp=new Set(); for(const c of rk){ if(pick.length>=N+(TGT.opt.refine?2:0)) break; const k=JSON.stringify(c.S.spec); if(sp.has(k)) continue; sp.add(k); pick.push(c); }
+    // (at least three; past them only designs within TGT_GAP steps of the best on the short runs, which agree with the full runs
+    // to a tenth of a step on the benchmark, so one further behind cannot come first)
+    const rk=ranked(), pick=[], sp=new Set(), b0=rk.length?rk[0].sscore.total:0; for(const c of rk){ if(pick.length>=N+(TGT.opt.refine?2:0)) break; if(pick.length>=3&&c.sscore.total>b0+TGT_GAP) break; const k=JSON.stringify(c.S.spec); if(sp.has(k)) continue; sp.add(k); pick.push(c); }
     R.fineWant=pick.length; R.stage='fine';
-    tgtSay((R.conv?'The local search settled (the best two designs found had every one-part change tried) after ':'Short runs done: ')+R.nShort+' designs. Now the best '+pick.length+' on the full runs at idle, '+tgtF0(X.cruise)+' and '+tgtF0(X.top)+' RPM.'); renderActive();
+    tgtSay((R.conv?'The local search settled (the best '+TGT_KEXP+' designs found had every one-part change tried) after ':'Short runs done: ')+R.nTried+' designs tried ('+R.short.length+' run at every speed the target scores, '+R.pruned.length+' left at the faster speeds: they could no longer reach the best '+K+'). Now the best '+pick.length+(pick.length<N?' (the rest are more than '+TGT_GAP.toFixed(1)+' steps behind on the short runs)':'')+' on the full runs at idle, '+tgtF0(X.cruise)+' and '+tgtF0(X.top)+' RPM.'); renderActive();
     const fj=[].concat(...pick.map(c=>tgtJobsFor(c,X,lays,TGT_ANCH,pIdle,TGT.dx).map(j=>Object.assign(j,{each:()=>{ if(TGT_ANCH.every(a=>c.runs&&c.runs[a])){ tgtCard(c,X); if(R.list.indexOf(c)<0) R.list.push(c); tgtRank(); prog('the best '+pick.length+' on full runs'); if(!bail()) tgtLive(); } }}))));
     await runP(fj); if(bail()) return;
     R.t.all=Date.now()-t0; R.stage='done'; TGT.busy=false; progEnd('tgt','done'); tgtRank();
-    tgtSay('Done in '+Math.round(R.t.all/1000)+' s: '+R.nShort+' designs on short runs'+(R.conv?' (the local search settled)':' (the budget was reached)')+', the best '+R.list.length+' on full runs. Change the target or the priorities and the ranking follows at once (the runs are kept).');
+    tgtSay('Done in '+Math.round(R.t.all/1000)+' s: '+R.nTried+' designs on short runs'+(exh?' (every design)':R.conv?' (the local search settled)':' (the budget was reached)')+', the best '+R.list.length+' on full runs. Change the target or the priorities and the ranking follows at once (the runs are kept).');
     renderActive(); })().catch(e=>{ if(bail()) return; TGT.busy=false; progEnd('tgt','err',e.message); tgtSay('The search stopped: '+e.message,true); renderActive(); });
 }
+/* the search's guide (not the score shown): the score with its pitch and multiple parts made continuous. The loudest line is a
+   step quantity: a design whose wanted order is 1 dB under the loudest scores as far off as one where it is 30 dB under, so
+   one-part changes see no slope towards it. Here, where the loudest line is outside the target's band, that part is how far
+   the strongest line inside the band is under the loudest (3 dB a step), if that is less than the hard distance. */
+function tgtGuide(C,T,w){ const S=tgtScore(C,T,w), q=T.q||{}, A=C.anchors||{}; if(S.total==null) return null; const soft={};
+  const band=(a,k)=>{ const z=A[a], b=q[k]&&q[k][a]; if(!z||!b||!z.lev) return null; let best=null; const Ld=z.lev[z.dom.o.toFixed(1)];
+    for(const o in z.lev){ const f=+o*z.rpm/60, v=k==='pitch'?f:+o/z.kf; if(+o<0.5||f>(z.fMax||TGT_FMAX)) continue; const lo=k==='pitch'?b.lo:b.lo-1e-9, hi=k==='pitch'?b.hi:b.hi+1e-9; if(v>=lo*0.97&&v<=hi*1.03&&(best==null||z.lev[o]>best)) best=z.lev[o]; }
+    return best==null?null:Math.max(0,Ld-best)/TGT_STEP.la; };
+  for(const k of ['pitch','emph']){ const rows=S.rows.filter(r=>r.key===k); if(!rows.length) continue; soft[k]=rows.reduce((u,r)=>{ const s=band(r.a,k); return u+(s==null?r.steps:Math.min(r.steps,s)); },0)/rows.length; }
+  let t=0, ws=0; for(const k in S.parts){ const wk=w&&Number.isFinite(w[k])?w[k]:1; t+=wk*(k in soft?soft[k]:S.parts[k]); ws+=wk; } return ws>0?t/ws:null; }
+// a lower bound of a design's score from the speeds run so far: each part's known distances over the number of figures the
+// target will score for it (the ones not yet run count as on target)
+function tgtLB(C,T,w){ const S=tgtScore(C,T,w), q=T.q||{}, n={}, cnt=k=>{ n[k]=(n[k]||0)+1; };
+  for(const a of ['cruise','top']){ if(q.pitch&&q.pitch[a]) cnt('pitch'); if(q.emph&&q.emph[a]) cnt('emph'); if(q.slope&&q.slope[a]) cnt('bright'); }
+  for(const a of ['idle','cruise']) if(q.burble&&q.burble[a]) cnt('burble'); if(q.hf&&q.hf.top) cnt('bright');
+  for(const a of TGT_ANCH) if(q.la&&q.la[a]) cnt('loud'); if(q.lvl) cnt('loud'); if(q.drone) cnt('drone');
+  let t=0, ws=0; for(const k in n){ const wk=w&&Number.isFinite(w[k])?w[k]:1; t+=wk*S.rows.filter(r=>r.key===k).reduce((u,r)=>u+r.steps,0)/n[k]; ws+=wk; } return ws>0?t/ws:0; }
+// the designs by their parts: one-part-at-a-time neighbours (where the exact change does not exist, e.g. a cone that the new
+// pipe size does not need, the design with the new value and the fewest other parts different, at most two, stands in)
+function tgtSpace(list,X){ const byKey=new Map(), vals={}; list.forEach(c=>{ c.dim=c.dim||tgtDims(c,X); const k=JSON.stringify(c.dim); if(!byKey.has(k)) byKey.set(k,c); for(const d in c.dim){ (vals[d]=vals[d]||new Set()).add(JSON.stringify(c.dim[d])); } });
+  const near=(c,d,v)=>{ let b=null, bn=1e9; for(const z of list){ if(JSON.stringify(z.dim[d])!==v) continue; let n=0; for(const k in c.dim) if(k!==d&&JSON.stringify(z.dim[k])!==JSON.stringify(c.dim[k])) n++; if(n<bn||(n===bn&&z.id<b.id)){ bn=n; b=z; } } return bn<=2?b:null; };
+  const get=dim=>byKey.get(JSON.stringify(dim));
+  const nbrs=c=>{ const out=[]; for(const d in vals) for(const v of vals[d]){ if(v===JSON.stringify(c.dim[d])) continue; const z=get(Object.assign({},c.dim,{[d]:JSON.parse(v)}))||near(c,d,v); if(z) out.push({c:z,d}); } return out; };
+  return {byKey,vals,near,nbrs,get}; }
+const TGT_FAMD=['lay','xo'], TGT_LINED=['d','cone','muf','res','tail'];
+/* the search's policy (pure: the page runs it on short runs, tools/sound/target/simsearch.js on the benchmark's cached runs):
+   which designs to run next. o: {list, nbrs, fams, rep(F), est(c) (the screen's estimate or null), scoreOf(c) (null: not
+   run), tried(c), byKey, near, kexp, recomb, seeds}. Returns {cs, lab, say} or null (settled). Steps: one design of each family;
+   the screen's best few (from different families); then in turn: around the best design not yet searched around, every
+   one-part change, most promising first; and the top designs recombined (the header and crossover of one with the line of
+   another: the source and the filter), until the best kexp have all been searched around. */
+function tgtPolicy(o){ return Object.assign({o,step:0,done:new Set(),rec:new Set(),expanded:0,conv:false},{kexp:o.kexp||TGT_KEXP,recomb:o.recomb!==false,seeds:o.seeds==null?3:o.seeds}); }
+function tgtPolicyNext(P,pool){ const o=P.o, sc=c=>o.scoreOf(c), rk=pool.filter(c=>sc(c)!=null).sort((a,b)=>sc(a)-sc(b)||a.id-b.id), fresh=cs=>{ const u=new Set(); return cs.filter(c=>c&&!o.tried(c)&&!u.has(c.id)&&(u.add(c.id),true)); };
+  const byEst=cs=>cs.map(c=>({c,s:o.est?o.est(c):null})).sort((p,q)=>(p.s??99)-(q.s??99)||p.c.id-q.c.id).map(z=>z.c);
+  if(P.step===0){ P.step=1; return {cs:fresh(o.fams.map(o.rep)),lab:'one design of each family',say:'Short runs of one design of each of the '+o.fams.length+' families.'}; }
+  if(P.step===1){ P.step=2; if(!P.seeds||!o.est) return {cs:[],lab:'',say:''}; const est=o.list.filter(c=>!o.tried(c)).map(c=>({c,s:o.est(c)})).filter(z=>z.s!=null).sort((a,b)=>a.s-b.s||a.c.id-b.c.id), seeds=[], fs=new Set();
+    for(const z of est){ if(seeds.length>=P.seeds) break; if(fs.has(z.c.fam)) continue; fs.add(z.c.fam); seeds.push(z.c); }
+    return {cs:fresh(seeds),lab:'the screen’s best estimates',say:'The screen’s best estimates, one from each of the best '+seeds.length+' families.',screen:est.map(z=>z.c)}; }
+  if(P.recomb&&P.step%2===1){ P.step++; const top=rk.slice(0,4), kids=[];
+    top.forEach(a=>top.forEach(b=>{ if(a===b) return; const key=a.id+'|'+b.id; if(P.rec.has(key)) return; P.rec.add(key); const dim=Object.assign({},b.dim); TGT_FAMD.forEach(k=>{ dim[k]=a.dim[k]; });
+      let z=o.byKey.get(JSON.stringify(dim)); if(!z&&o.near){ for(const k of TGT_FAMD){ if(JSON.stringify(dim[k])!==JSON.stringify(b.dim[k])){ z=o.near(Object.assign({},b,{dim}),k,JSON.stringify(dim[k])); if(z) break; } } } if(z) kids.push(z); }));
+    const cs=fresh(byEst(kids)); if(cs.length) return {cs,lab:'recombining the best',say:'Recombining the best so far: the header and crossover of one with the line of another, '+cs.length+' designs.'}; }
+  P.step+=P.step%2===0?1:2;
+  const top=rk.slice(0,P.kexp); if(top.length&&top.every(c=>P.done.has(c.id))){ P.conv=true; return null; }
+  const b=rk.find(c=>!P.done.has(c.id)); if(!b){ P.conv=true; return null; } P.done.add(b.id); P.expanded++;
+  const cs=fresh(byEst(o.nbrs(b).map(z=>z.c)));
+  return {cs,lab:'searching around the best so far ('+P.expanded+')',say:'Searching around #'+(rk.indexOf(b)+1)+' of the short runs: each of its parts changed one at a time, '+cs.length+' designs.'}; }
 // redraw the results while the search runs (best so far), at most twice a second
 function tgtLive(){ if(TGT._lv) return; TGT._lv=setTimeout(()=>{ TGT._lv=0; const el=$('tgt-live'); if(el) el.outerHTML=tgtLiveHtml(); else renderActive(); },500); }
 // the target as the screen scores it: the screen has no idle run, so a band given at idle only stands for cruise there
@@ -16000,7 +16057,7 @@ function tgtResHtml(){
   const R=TGT.res; if(!R) return ''; const T=TGT.target; if(!T) return '';
   const all=[R.cur].concat(R.list).filter(c=>c.card), X=R.X;
   let h='<p class="sub u-mt14" id="tgt-results">'+(R.stage==='done'?'The designs, closest to the target first':'Designs run so far')+'</p>'+tgtLiveHtml();
-  if(R.stage==='done'||R.list.length) h+='<p class="cap">'+(R.short?'Searched '+(R.nCand||0).toLocaleString('en-US')+' designs in '+(R.nFam||0)+' families: '+R.nShort+' on short wave runs (the local search'+(R.conv?' settled':' stopped at its budget')+'), ':'Screened '+(R.screen||[]).length.toLocaleString('en-US')+' of '+(R.nCand||0).toLocaleString('en-US')+' designs in '+(R.nFam||0)+' families; ')+R.list.length+' run on the full wave model at idle ('+tgtF0(X.idle)+' RPM, the manifold where the design now idles with no load), a steady cruise ('+tgtF0(X.cruise)+' RPM, half an atmosphere in the manifold, assumed) and full throttle at '+tgtF0(X.top)+' RPM. The score is the distance to the target in steps (2 semitones, 3 dB or 2 dB per octave each), weighted by your priorities; its parts are shown, not a percentage. '+(R.t.all?'This search took '+Math.round(R.t.all/1000)+' s.':'')+'</p>';
+  if(R.stage==='done'||R.list.length) h+='<p class="cap">'+(R.short?'Searched '+(R.nCand||0).toLocaleString('en-US')+' designs in '+(R.nFam||0)+' families: '+R.nTried+' on short wave runs (the local search'+(R.conv?' settled':' stopped at its budget')+'), ':'Screened '+(R.screen||[]).length.toLocaleString('en-US')+' of '+(R.nCand||0).toLocaleString('en-US')+' designs in '+(R.nFam||0)+' families; ')+R.list.length+' run on the full wave model at idle ('+tgtF0(X.idle)+' RPM, the manifold where the design now idles with no load), a steady cruise ('+tgtF0(X.cruise)+' RPM, half an atmosphere in the manifold, assumed) and full throttle at '+tgtF0(X.top)+' RPM. The score is the distance to the target in steps (2 semitones, 3 dB or 2 dB per octave each), weighted by your priorities; its parts are shown, not a percentage. '+(R.t.all?'This search took '+Math.round(R.t.all/1000)+' s.':'')+'</p>';
   const acc=k=>'<details class="tgt-acc"><summary>How far to trust it</summary><p class="cap">'+esc(TGT_ACC[k])+'</p></details>';
   const comp=c=>c.score?Object.keys(c.score.parts).map(k=>TGT_QN[k]+' '+c.score.parts[k].toFixed(1)).join(' · '):'';
   h+='<div class="tgt-list">'+all.map((c,i)=>{ const rank=c.isCur?'Now':String(i), S=c.score; const id=String(c.id);
@@ -16027,7 +16084,7 @@ function tgtResHtml(){
 function tgtLiveHtml(){ const R=TGT.res; if(!R||!R.short) return '<div id="tgt-live"></div>';
   const rk=R.short.filter(c=>c.sscore&&c.sscore.total!=null).sort((a,b)=>a.sscore.total-b.sscore.total||a.id-b.id).slice(0,5);
   const st=R.stage==='done'?'':R.stage==='fine'?' Now the best on the full runs.':R.stage==='stopped'?' Stopped: what was found is kept.':' Still searching: this list re-ranks as runs finish.';
-  return '<div class="card" id="tgt-live"><p class="u-mt0"><b>Best so far on the short runs</b> ('+R.nShort+' of at most '+R.budget+' designs, '+R.expanded+' searched around one part at a time'+(R.conv?', settled':'')+(R.list.length?'; '+R.list.length+' of '+(R.fineWant||R.N)+' on full runs':'')+').'+st+'</p>'+
+  return '<div class="card" id="tgt-live"><p class="u-mt0"><b>Best so far on the short runs</b> ('+R.nTried+' designs tried, '+R.short.length+' at every speed the target scores, '+(R.pruned||[]).length+' stopped early as out of reach; '+tgtF0(R.nShort)+' of at most '+R.budget+' designs’ worth of runs; '+R.expanded+' searched around one part at a time'+(R.conv?', settled':'')+(R.list.length?'; '+R.list.length+' of '+(R.fineWant||R.N)+' on full runs':'')+').'+st+'</p>'+
     (rk.length?'<ol class="list">'+rk.map(c=>'<li>'+esc((c.words||(c.words=tgtWords(c,R.lays))).join('; '))+' · <b>'+c.sscore.total.toFixed(2)+'</b> steps on short runs'+(R.list.indexOf(c)>=0&&c.score?', '+c.score.total.toFixed(2)+' on full runs':'')+'</li>').join('')+'</ol>':'<p class="cap">No design has finished its short runs yet.</p>')+
     '<p class="cap">'+esc(TGT_SHORT_NOTE)+'</p></div>'; }
 function tgtMissingHtml(c,X){
@@ -16163,7 +16220,7 @@ document.addEventListener('change',e=>{ const t=e.target;
   if(t.id==='tgt-n'){ TGT.opt.n=+t.value; return; } if(t.id==='tgt-cruise'){ const v=+t.value; if(v>=800&&v<=8000) TGT.opt.cruise=v; return; }
   if(t.id==='tgt-refine'){ TGT.opt.refine=t.value==='1'; return; } if(t.id==='tgt-depth'){ if(TGT_DEPTH[t.value]) TGT.opt.depth=t.value; return; } if(t.id==='tgt-scope'){ TGT.opt.scope=t.value; renderActive(); return; }
   if(t.id==='tgt-match'){ TGT.opt.match=t.checked; return; } });
-window.__tgt={tgtDims,tgtAnchFor,tgtLiveHtml,TGT_DEPTH,tgtExt,tgtSrcFit,tgtSrcLev,tgtSrcCard,tgtPackFn,tgtGas,tgtRep,TGT_PCRUISE,tgtRunG,tgtShortRun,tgtWorkerSrc,tgtSlim,tgtCx,TGT_CACHE_MAX,TGT,TGT_MAP,TGT_PRESETS,TGT_ACC,tgtReadAudio,tgtQuant,tgtLines,tgtModelCard,tgtFromDesc,tgtFromCard,tgtScore,tgtFluctRough,tgtCoarse,tgtFrames,tgtCtx,tgtLayouts,tgtCandidates,tgtSpec,tgtTm,tgtShift,tgtCardShift,tgtRun,tgtJobsFor,tgtSearch,tgtRank,tgtWhy,tgtEngine,tgtPlay,tgtClip,tgtUse,tgtUndo,tgtLoad,tgtFind,tgtStop,tgtWords};
+window.__tgt={tgtLB,tgtLA,tgtGuide,tgtSpace,tgtPolicy,tgtPolicyNext,tgtDims,tgtAnchFor,tgtLiveHtml,TGT_DEPTH,tgtExt,tgtSrcFit,tgtSrcLev,tgtSrcCard,tgtPackFn,tgtGas,tgtRep,TGT_PCRUISE,tgtRunG,tgtShortRun,tgtWorkerSrc,tgtSlim,tgtCx,TGT_CACHE_MAX,TGT,TGT_MAP,TGT_PRESETS,TGT_ACC,tgtReadAudio,tgtQuant,tgtLines,tgtModelCard,tgtFromDesc,tgtFromCard,tgtScore,tgtFluctRough,tgtCoarse,tgtFrames,tgtCtx,tgtLayouts,tgtCandidates,tgtSpec,tgtTm,tgtShift,tgtCardShift,tgtRun,tgtJobsFor,tgtSearch,tgtRank,tgtWhy,tgtEngine,tgtPlay,tgtClip,tgtUse,tgtUndo,tgtLoad,tgtFind,tgtStop,tgtWords};
 /* ===== (sound target) end of the core ===== */
 window.__wsnd={SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
 

@@ -20,14 +20,29 @@ const runs = {}; fs.readFileSync(path.join(OUT, 'bench_' + ENG + '.ndjson'), 'ut
     const fitsOf = loads => { const F = {}; for (const a of ['idle', 'cruise', 'top']) { const xs = loads.map(l => ({ ext: l.ext, x: runs[l.k].f20[a] })); const Tg = xs.reduce((u, z) => u + z.x.T, 0) / xs.length;
       F[a] = { fit: T.tgtSrcFit(xs, X[a], Tg), T: Tg, jetLa: xs[0].x.jetLa, fMax: xs[0].x.fMax }; } return F; };
     const pred = {};
-    const S = ['old', 'v1', 'z2', 'z3', 's20', 's30', 's40', 'q20', 'r20']; S.forEach(s => { pred[s] = {}; });
+    const S = ['old', 'v1', 'z2', 'z3', 's20', 's30', 's40', 'q20', 'r20', 'rq20']; S.forEach(s => { pred[s] = {}; });
     D.forEach(d => { const F = fam[d.fam], rep = F.find(z => z.why === 'rep') || F[0], others = F.filter(z => z !== rep && z !== d).sort((a, b) => nd(b, rep) - nd(a, rep) || (a.k < b.k ? -1 : 1));
       d.isRep = d === rep;
       try { pred.old[d.k] = T.tgtCardShift(Object.assign({}, rep, { anch: ['cruise', 'top'] }), runs[rep.k].f20, { W: d.W }, X); } catch (e) {}
       try { pred.v1[d.k] = T.tgtSrcCard(fitsOf([rep]), d.ext, X); } catch (e) {}
       if (!d.isRep && others.length >= 1) try { pred.z2[d.k] = T.tgtSrcCard(fitsOf([rep, others[0]]), d.ext, X); } catch (e) {}
       if (!d.isRep && others.length >= 2) try { pred.z3[d.k] = T.tgtSrcCard(fitsOf([rep, others[0], others[1]]), d.ext, X); } catch (e) {}
-      for (const m of ['s20', 's30', 's40', 'q20', 'r20']) { const r = runs[d.k][m]; if (r && ['idle', 'cruise', 'top'].every(a => r[a] && !r[a].err && r[a].la != null)) pred[m][d.k] = T.tgtModelCard(r, X.kf, +m.slice(1) / 1000, X.ft); } });
+      for (const m of ['s20', 's30', 's40', 'q20', 'r20', 'rq20']) { const r = runs[d.k][m]; if (r && ['idle', 'cruise', 'top'].every(a => r[a] && !r[a].err && r[a].la != null)) pred[m][d.k] = T.tgtModelCard(r, X.kf, +m.slice(1) / 1000, X.ft); } });
+    // the empirical main-effects model (a factorial design's main effects, per half order in dB): each line part's change
+    // measured once against the family's own run (the one-at-a-time designs around it), added up for any other line; 'addx'
+    // the same changes measured in one other family only (the family with the most of them), each family's own run as base
+    const LD = ['d', 'cone', 'muf', 'res', 'tail'], keyOf = dim => JSON.stringify(dim), byK = new Map(D.map(d => [keyOf(d.dim), d]));
+    const effects = r => { const E = {}; for (const k of LD) { E[k] = {}; D.forEach(o => { if (o.fam !== r.fam || o === r) return; let n = 0; for (const j in o.dim) if (JSON.stringify(o.dim[j]) !== JSON.stringify(r.dim[j])) n++; if (n === 1 && JSON.stringify(o.dim[k]) !== JSON.stringify(r.dim[k])) {
+      const dl = {}; for (const a of ['idle', 'cruise', 'top']) { const L1 = runs[o.k].f20[a].lev, L0 = runs[r.k].f20[a].lev, z = {}; for (const q in L0) if (q in L1) z[q] = L1[q] - L0[q]; dl[a] = z; } E[k][JSON.stringify(o.dim[k])] = dl; } }); } return E; };
+    const addCard = (r, E, c) => { const card = { src: 'screen', kf: X.kf, anchors: {}, la: {}, drone: null }; for (const a of ['idle', 'cruise', 'top']) { const x = runs[r.k].f20[a], lev = Object.assign({}, x.lev); let okk = true;
+        for (const k of LD) { const v = JSON.stringify(c.dim[k]); if (v === JSON.stringify(r.dim[k])) continue; const dl = E[k] && E[k][v]; if (!dl) { okk = false; break; } for (const q in lev) lev[q] += dl[a][q] != null ? dl[a][q] : 0; }
+        if (!okk) return null; const qq = T.tgtQuant(lev, X[a], X.kf, x.fMax); if (!qq) return null; qq.lev = lev; card.anchors[a] = qq; card.la[a] = T.tgtLA ? T.tgtLA(lev, X[a], X.ft, x.jetLa) : null; } return card; };
+    pred.add = {}; pred.addx = {}; const repOf = F => (fam[F].find(z => z.why === 'rep') || fam[F][0]), Ef = {}; Object.keys(fam).forEach(F => { Ef[F] = effects(repOf(F)); });
+    const nEff = F => Object.values(Ef[F]).reduce((u, z) => u + Object.keys(z).length, 0), refF = Object.keys(fam).sort((a, b) => nEff(b) - nEff(a))[0];
+    D.forEach(d => { const r = repOf(d.fam); let n = 0; for (const j in d.dim) if (JSON.stringify(d.dim[j]) !== JSON.stringify(r.dim[j])) n++; if (d === r) return;
+      if (n > 1) { const c1 = addCard(r, Ef[d.fam], d); if (c1) pred.add[d.k] = c1; }   // (held out: not the family's own run nor a one-at-a-time design)
+      if (d.fam !== refF) { const c2 = addCard(r, Ef[refF], d); if (c2) pred.addx[d.k] = c2; } });
+    S.push('add', 'addx');
     // quantity by quantity on the designs each surrogate did not run (not its family's own run(s))
     const Q = {}, med = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
     const qs = (c) => { const o = {}; for (const a of ['idle', 'cruise', 'top']) { const z = c.anchors[a]; if (!z) continue; o['o_' + a] = z.dom.o; o['bu_' + a] = z.burble; o['sl_' + a] = z.slope; o['hf_' + a] = z.hf; o['la_' + a] = c.la[a]; } return o; };
@@ -47,19 +62,22 @@ const runs = {}; fs.readFileSync(path.join(OUT, 'bench_' + ENG + '.ndjson'), 'ut
     // round trips on the benchmark: each design's own card (as a recording gives it: the top's pitch, multiple, slope and
     // share above 1 kHz, the idle's burble) as the target; where each surrogate ranks it among the benchmark's designs
     const rank = {}, w = T.TGT.w, spear = (a, b) => { const r = v => { const i = v.map((x, j) => [x, j]).sort((p, q) => p[0] - q[0]), o = new Array(v.length); i.forEach(([, j], k) => { o[j] = k; }); return o; }; const ra = r(a), rb = r(b), n = a.length, m = (n - 1) / 2; let s = 0, sa = 0, sb = 0; for (let i = 0; i < n; i++) { s += (ra[i] - m) * (rb[i] - m); sa += (ra[i] - m) ** 2; sb += (rb[i] - m) ** 2; } return s / Math.sqrt(sa * sb); };
-    for (const s of S) { const P = pred[s], fb = d => P[d.k] || (s[0] === 's' ? null : d.isRep ? d.truth : pred.v1[d.k]); const pool = D.filter(d => fb(d)); if (pool.length < 5) continue;
+    for (const s of S) { const P = pred[s], fb = d => P[d.k] || (s[0] === 's' ? null : (d.isRep || s === 'add' || s === 'addx') ? d.truth : pred.v1[d.k]); const pool = D.filter(d => fb(d)); if (pool.length < 5) continue;
       const pct = [], sp = [];
       pool.forEach(A => { const tg = T.tgtFromCard(A.truth, 'A'); const tru = pool.map(d => T.tgtScore(d.truth, tg, w).total), est = pool.map(d => T.tgtScore(fb(d), tg, w).total);
         const ia = pool.indexOf(A), better = est.filter((v, i) => i !== ia && v < est[ia]).length; pct.push(better / (pool.length - 1)); sp.push(spear(tru, est)); });
       pct.sort((a, b) => a - b); rank[s] = { n: pool.length, medPct: pct[Math.floor(pct.length / 2)], p90: pct[Math.floor(0.9 * (pct.length - 1))], top3: pct.filter(p => p * (pool.length - 1) < 3).length, spear: sp.reduce((u, v) => u + v, 0) / sp.length }; }
     // the descriptions' presets: rank correlation of each surrogate's scores with the wave model's over the benchmark
     const pre = {}; for (const pk of ['race', 'muscle', 'exotic', 'quiet']) { const tg = T.tgtFromDesc(Object.assign({}, T.TGT.desc, T.TGT_PRESETS[pk], { preset: pk })); pre[pk] = {};
-      for (const s of S) { const P = pred[s], fb = d => P[d.k] || (s[0] === 's' ? null : d.isRep ? d.truth : pred.v1[d.k]); const pool = D.filter(d => fb(d)); if (pool.length < 5) continue; pre[pk][s] = +spear(pool.map(d => T.tgtScore(d.truth, tg, w).total), pool.map(d => T.tgtScore(fb(d), tg, w).total)).toFixed(2); } }
+      for (const s of S) { const P = pred[s], fb = d => P[d.k] || (s[0] === 's' ? null : (d.isRep || s === 'add' || s === 'addx') ? d.truth : pred.v1[d.k]); const pool = D.filter(d => fb(d)); if (pool.length < 5) continue; pre[pk][s] = +spear(pool.map(d => T.tgtScore(d.truth, tg, w).total), pool.map(d => T.tgtScore(fb(d), tg, w).total)).toFixed(2); } }
     // the cost: mean time of one run per mode and anchor
-    const cost = {}; for (const m of ['f20', 's20', 's30', 's40', 'q20', 'r20']) { const t = {}; for (const a of ['idle', 'cruise', 'top']) { const v = D.map(d => runs[d.k][m] && runs[d.k][m][a] && runs[d.k][m][a]._ms).filter(Number.isFinite); if (v.length) t[a] = +(v.reduce((u, x) => u + x, 0) / v.length / 1000).toFixed(1); } const nc = {}; for (const a of ['idle', 'cruise', 'top']) { const v = D.map(d => runs[d.k][m] && runs[d.k][m][a] && runs[d.k][m][a]._nc).filter(x => x > 0); if (v.length) nc[a] = +(v.reduce((u, x) => u + x, 0) / v.length).toFixed(1); } if (Object.keys(t).length) cost[m] = Object.assign(t, Object.keys(nc).length ? { cycles: nc } : {}); }
-    return { n: D.length, Q, dims, rank, pre, cost, why: D.map(d => d.why) };
+    const cost = {}; for (const m of ['f20', 's20', 's30', 's40', 'q20', 'r20', 'rq20']) { const t = {}; for (const a of ['idle', 'cruise', 'top']) { const v = D.map(d => runs[d.k][m] && runs[d.k][m][a] && runs[d.k][m][a]._ms).filter(Number.isFinite); if (v.length) t[a] = +(v.reduce((u, x) => u + x, 0) / v.length / 1000).toFixed(1); } const nc = {}; for (const a of ['idle', 'cruise', 'top']) { const v = D.map(d => runs[d.k][m] && runs[d.k][m][a] && runs[d.k][m][a]._nc).filter(x => x > 0); if (v.length) nc[a] = +(v.reduce((u, x) => u + x, 0) / v.length).toFixed(1); } if (Object.keys(t).length) cost[m] = Object.assign(t, Object.keys(nc).length ? { cycles: nc } : {}); }
+    // a compact copy of the full-run and short-run cards (numbers only) for the test's fixture
+    const slim = c => c && { la: Object.fromEntries(Object.entries(c.la).map(([a, v]) => [a, v == null ? null : +v.toFixed(2)])), anchors: Object.fromEntries(Object.entries(c.anchors).map(([a, z]) => [a, { rpm: z.rpm, kf: z.kf, fF: +z.fF.toFixed(2), dom: { o: z.dom.o, f: +z.dom.f.toFixed(2), ratio: +z.dom.ratio.toFixed(4) }, burble: z.burble == null ? null : +z.burble.toFixed(2), slope: z.slope == null ? null : +z.slope.toFixed(3), hf: z.hf == null ? null : +z.hf.toFixed(2) }])), drone: c.drone && { o: c.drone.o, f: +c.drone.f.toFixed(1), L: +c.drone.L.toFixed(2) }, lvl: c.lvl == null ? null : +c.lvl.toFixed(3) };
+    const fix = D.filter(d => pred.r20[d.k]).map(d => ({ k: d.k, fam: d.fam, why: d.why, dim: d.dim, full: slim(d.truth), short: slim(pred.r20[d.k]), old: d.isRep || !pred.old[d.k] || !pred.old[d.k].anchors.top ? null : { anchors: { top: { dom: { o: pred.old[d.k].anchors.top.dom.o } } } } }));
+    return { n: D.length, Q, dims, rank, pre, cost, why: D.map(d => d.why), fix };
   }, [meta, runs]);
-  fs.writeFileSync(path.join(OUT, 'analysis_' + ENG + '.json'), JSON.stringify(res, null, 1));
+  const fix = res.fix; delete res.fix; fs.writeFileSync(path.join(OUT, 'analysis_' + ENG + '.json'), JSON.stringify(res, null, 1)); fs.writeFileSync(path.join(OUT, 'fixture_' + ENG + '.json'), JSON.stringify({ X: meta.X, designs: fix }));
   const f = v => v == null ? '-' : typeof v === 'number' ? v.toFixed(1) : v;
   console.log(ENG + ': ' + res.n + ' designs with wave runs; mean run time (s) ' + JSON.stringify(res.cost));
   console.log('surrogate | n | loudest order right idle/cruise/top | burble err idle/cruise | slope err cruise/top | share>1k err top | level err idle/cruise/top | round trip: median pct, p90, top3, spearman');
