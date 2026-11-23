@@ -533,3 +533,22 @@ of the speed read (`tgtFixTrack`; a hold that fits both, as 2,400 does for 800 a
 second before it). (Tried and dropped: a list of fixed ratios from 1/4 to 4, which read the 180-degree V8's idle, tracked at 8
 times its speed, as its top; and raising the tracker's range to the given top, which let that idle lock at 8 times.) A recording whose top is still not followed says so ("the top of the revs is left out of the
 target: only the idle is scored"), where it used to score the idle alone without a word.
+
+### R2.8 Speed and feel
+
+- **Progress and time left.** One bar ("Sound target search"), in per cent: the work done is the time of the runs finished;
+  the work left is the screen's budget still unspent at the rate it has been spent so far (designs stopped early cost less)
+  plus the final full runs at each kind of run's mean time on this machine so far. Because the local search may settle before
+  its budget, the time left is an upper bound and can drop.
+- **Best so far.** While it runs, "Best so far on the short runs" lists the five closest designs found, re-ranked as each run
+  finishes (redrawn at most twice a second), with how many designs were tried, run at every speed, stopped early, and how much
+  of the budget is spent; the full-run results appear below it one by one in the final stage.
+- **Cancel** stops the workers at once and keeps everything found: the list, the full-run results and every run in the cache;
+  running it again repeats nothing already run.
+- **A changed target or weights** re-ranks the short-run list and the full-run results from the cache (2 ms in the test); a
+  new search with the new target reuses every cached run (a changed target can steer the local search to designs not yet
+  run, which then cost their runs).
+- **The cache** holds at most 600 runs a session (`TGT_CACHE_MAX`; about 0.1 MB a full run with its playback cycle, 10 kB a
+  short one): past it the oldest full runs are dropped first, then the oldest short ones.
+- **Robustness.** A run whose state goes non-finite returns at once as failed (on a 30 mm grid one used to hang); a run that
+  sends nothing for 7 minutes (`TGT_WD`) is given up, its worker replaced, and the search goes on.

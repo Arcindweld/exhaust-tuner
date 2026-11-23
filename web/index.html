@@ -15808,7 +15808,9 @@ function tgtSearch(){
         if(!hasI){ complete(c); } else { const lb=tgtLB(tgtModelCard(c.sruns,X.kf,TGT.dx,X.ft),T,TGT.w); c.sLB=lb; if(lb<thr()) need.push(c); else { c.pruned=true; R.pruned.push(c); } }
         prog(lab); if(!bail()) tgtLive(); }}))));
       return runP(jobs).then(()=>need); };
-    const s2=need=>{ need=need.filter(c=>!(c.sLB>=thr())); cs.filter(c=>need.indexOf(c)<0&&!c.pruned&&hasI).forEach(c=>{ c.pruned=true; R.pruned.push(c); });
+    // (the bound is also held against the batch's own: before K designs are complete the threshold is the K-th best of the
+    // complete scores and the batch's bounds together, so a first batch of 20 family designs does not run 20 idles)
+    const s2=need=>{ const pool=ranked().map(c=>c.sscore.total).concat(need.map(c=>c.sLB)).sort((a,b)=>a-b), tb=Math.min(thr(),pool.length>=K?pool[K-1]:Infinity); need=need.filter(c=>!(c.sLB>tb)&&!(c.sLB>=thr())); cs.filter(c=>need.indexOf(c)<0&&!c.pruned&&hasI).forEach(c=>{ c.pruned=true; R.pruned.push(c); });
       if(!hasI||!need.length) return Promise.resolve(); R.nShort+=need.length*u2;
       const jobs=[].concat(...need.sort((a,b)=>(a.sLB||0)-(b.sLB||0)||a.id-b.id).map(c=>jobsOf(c,['idle']).map(j=>Object.assign(j,{each:()=>{ if(anS.every(a=>c.sruns&&c.sruns[a])){ complete(c); prog(lab); if(!bail()) tgtLive(); } }}))));
       return runP(jobs); };

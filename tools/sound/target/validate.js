@@ -1,6 +1,8 @@
 // The sound-target validation (docs/SOUND_TARGET_2026-11-22.md, section 5). Not a test: long runs on the page's wave model.
 //   node ../tools/sound/target/validate.js CASE OUTDIR    (from web/; CASE: ls | ls2 (round two's search) | rt-v8 | rt-4 | rt-rs | xeng)
-// Writes OUTDIR/CASE.json and, for "ls", the listening files and ls_target_report.txt. Recordings are read in place.
+// Writes OUTDIR/CASE.json and, for "ls" / "ls2", the listening files (ls2_*.wav for round two). Recordings are read in place.
+// (rt-*, mono and xeng were round one's; mono reads round one's screen estimates and does not apply to round two's search,
+// whose round trips are tools/sound/target/roundtrip.js)
 const L = require('./lib.js'); const fs = require('fs'); const path = require('path');
 const [, , CASE, OUT] = process.argv;
 const RS660 = '/home/claude/exhaust-tuner/validation/rs660-2026/recordings/idle_to_5500.wav';
