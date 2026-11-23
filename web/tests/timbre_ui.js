@@ -8,7 +8,10 @@ const { uiClick } = require('./settle');
   const ok = (c, m) => { if (!c) fails.push(m); console.log((c ? 'PASS ' : 'FAIL ') + m); };
   for (const vp of [{ width: 1280, height: 900, n: 'desk' }, { width: 390, height: 844, n: 'phone' }]) {
     const p = await b.newPage({ viewport: vp }); p.on('pageerror', e => errs.push(e.message));
-    await p.goto('file://' + process.cwd() + '/index.html#mufflers'); await p.waitForTimeout(800); await uiClick(p, '#u-met'); await p.waitForTimeout(300);
+    // (usability round 1) the Quick build now fills every tab on load (the Sound tab feeds one bank per pipe on the dual V8, a
+    // 73 Hz root, whose low harmonics would need tubes past the patent's 8 in); this test's figures are for the tabs' own
+    // example values, so those come back and the tubes are sized again
+    await p.goto('file://' + process.cwd() + '/index.html#mufflers'); await p.waitForTimeout(800); await p.evaluate(() => { if (window.__blink) { window.__tt.TT.L = []; window.__blink.examples(); } }); await p.waitForTimeout(300); await uiClick(p, '#u-met'); await p.waitForTimeout(300);
     const r = await p.evaluate(() => { const T = window.__tt, c = 343, rho = 1.2, D = 76.2, S = Math.PI * (D / 2000) ** 2, dh = D / Math.SQRT2, fN = c / 0.4;
       return { one: Math.max(...[100, 500, 1500, 3000].map(f => T.ttMatrix([{ L: 300, d: D }], c, rho, S, f))),
         same: Math.max(...[200, 900, 2500].map(f => T.ttMatrix([{ L: 250, d: dh }, { L: 250, d: dh }], c, rho, S, f))),
