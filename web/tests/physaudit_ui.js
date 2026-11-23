@@ -11,7 +11,8 @@ const { uiClick } = require('./settle');
 (async () => {
   const b = await chromium.launch(); const fails = []; const ok = (c, m) => { if (!c) fails.push(m); console.log((c ? 'PASS ' : 'FAIL ') + m); };
   const pg = await b.newPage({ viewport: { width: 1280, height: 900 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto('file://' + process.cwd() + '/index.html#mufflers'); await pg.waitForTimeout(1200);
+  // (usability round 1) the Quick build now fills every tab on load; this test's figures are for the tabs' own example values
+  await pg.goto('file://' + process.cwd() + '/index.html#mufflers'); await pg.waitForTimeout(1200); await pg.evaluate(() => window.__blink && window.__blink.examples()); await pg.waitForTimeout(300);
   const near = (a, want, tol, m) => ok(Number.isFinite(a) && Math.abs(a - want) <= tol * Math.abs(want), m + ': page ' + (+a.toPrecision(6)) + ', independent ' + (+want.toPrecision(6)) + ' (within ' + (tol * 100) + '%)');
   const v = await pg.evaluate(() => {
     const P = window.__physAudit, o = {};

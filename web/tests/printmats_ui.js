@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
   ok(!nan.length, 'every material renders the Printing it section cleanly ' + nan.join(','));
   await setv('i-pmat', 'pm_ppscf10'); await pg.waitForTimeout(100);
   const t = await pg.$eval('#i-details', e => e.innerText);
-  ok(/cannot be printed on the X1 Carbon/.test(t) && /310–350/.test(t), 'PPS-CF10 flagged with its own nozzle range');
+  ok(/cannot be printed on a 300 °C desktop printer/.test(t) && /310–350/.test(t), 'PPS-CF10 flagged with its own nozzle range');
   await setv('i-pmat', 'su_pa6cf'); await pg.waitForTimeout(100);
   const tbl = await pg.$eval('#i-details', e => e.textContent);
   ok(/74 \* \/ 203/.test(tbl), 'SUNLU’s assumed HDT is starred in the table');

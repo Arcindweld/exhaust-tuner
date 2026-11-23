@@ -7,7 +7,8 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const pg = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   const errs = []; pg.on('pageerror', e => errs.push(e.message)); const fails = [];
   const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
-  await pg.goto('file://' + process.cwd() + '/index.html#four-stroke'); await pg.waitForTimeout(900);
+  // (usability round 1) the Quick build now fills every tab on load; this test's figures are for the tabs' own example values
+  await pg.goto('file://' + process.cwd() + '/index.html#four-stroke'); await pg.waitForTimeout(900); await pg.evaluate(() => window.__blink && window.__blink.examples()); await pg.waitForTimeout(300);
   await pg.evaluate(() => { location.hash = 'sound'; }); await pg.waitForTimeout(600);
   const opts = await pg.evaluate(() => [...document.getElementById('wsnd-dead').options].map(o => o.value));
   ok(opts[0] === 'c1', 'the misfire choice offers cylinder 1 (' + opts.join(', ') + ')');

@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
   const pick = code => pg.evaluate(code => { const set = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
     set('v-mode', 'eng'); const o = [...document.getElementById('v-pick').options].find(o => o.text.startsWith(code + ' ')); if (!o) return null; set('v-pick', o.value);
     const B = id => { const el = document.getElementById(id); return el._b; };
-    return { name: o.text, cc: B('s-disp'), red: B('s-red'), eng: document.getElementById('s-eng').value, cyl: B('s-cyl'), hpRpm: B('h-rpm'), tqRpm: B('h-trq'), hp: B('q-hp'),
+    return { name: o.text, cc: B('s-disp'), red: B('s-red'), eng: document.getElementById('s-eng').value, cyl: B('s-cyl'), hpRpm: B('q-rpm'), tqRpm: B('h-trq'), hp: B('q-hp'),
       bore: B('f-bore'), stroke: B('f-stroke'), cr: B('f-cratio'), valves: document.getElementById('f-valves').value, vdi: B('f-vdi'), vde: B('f-vde'), boreTxt: document.getElementById('f-bore').value,
       note: document.getElementById('v-note').textContent }; }, code);
   const want = {
@@ -58,6 +58,9 @@ const { chromium } = require('playwright');
   r = await pick('K24A2');
   ok(/Exhaust on the rear of the engine \(toward the firewall/.test(r.note) && /5 × M10 × 1.25 studs/.test(r.note) && /1\.771 in \(45\.0 mm\)/.test(r.note), 'K24A2: rear exhaust, M10 studs, flange port in both units');
   ok(/3\.425/.test(r.boreTxt), 'K24A2 bore shown in inches on the 4-Stroke tab: ' + r.boreTxt);
+  // (usability round 1) the checks below are of the preset's own figures on each tab (Headers at its 6,800 RPM peak power,
+  // the default split): the build-written fields as the preset left them, not the Quick build's
+  await pg.evaluate(() => window.__blink && window.__blink.examples()); await pg.waitForTimeout(300);
   // every tab for the K24A2
   const tabs = ['quick', 'headers', 'crossover', 'mufflers', 'cats', 'sound', 'boom-tubes', 'intake', 'four-stroke', 'hangers', 'parts'];
   const tabText = async t => { await pg.click('[data-tab="' + t + '"]'); await pg.waitForTimeout(500);

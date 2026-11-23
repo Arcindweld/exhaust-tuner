@@ -15,7 +15,8 @@ const path = require('path');
     if (a === 'hang') return Promise.resolve(JSON.stringify({ ok: true, msg: 'Built the weld-on pipe tab square to the tube: Pipe tab.' }));
     return Promise.resolve(JSON.stringify({ ok: true })); } }; });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + process.cwd() + '/index.html#hangers'); await p.waitForTimeout(1200); await uiClick(p, '#u-met'); await p.waitForTimeout(200);
+  // (usability round 1) the Quick build now fills every tab on load; this test's figures are for the tabs' own example values
+  await p.goto('file://' + process.cwd() + '/index.html#hangers'); await p.waitForTimeout(1200); await p.evaluate(() => window.__blink && window.__blink.examples()); await p.waitForTimeout(300); await uiClick(p, '#u-met'); await p.waitForTimeout(200);
   const sel = (id, v) => p.evaluate(([id, v]) => { const s = document.getElementById(id); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); }, [id, v]);
   const put = (id, mm) => p.evaluate(([id, mm]) => window.__hang.set(id, mm), [id, mm]);
   ok(await p.evaluate(() => !!document.getElementById('tab-hang') && !document.getElementById('panel-hang').hidden), 'a Hangers tab under Exhaust parts, open at #hangers');

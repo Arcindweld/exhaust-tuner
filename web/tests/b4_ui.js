@@ -7,7 +7,8 @@ const file = path.resolve(process.argv[2] || 'exhaust-calculator.b4base.html');
   const badText = t => (t.match(/.{0,40}(\bNaN\b|\bundefined\b|\[object|Infinity).{0,40}/) || [null])[0];
   for (const vp of [{ width: 1280, height: 900, n: 'desk' }, { width: 390, height: 844, n: 'phone' }]) {
   const pg = await b.newPage({ viewport: vp }); const errs=[]; pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto('file://' + file);
+  // (usability round 1) the Quick build now fills every tab on load; this test's figures are for the tabs' own example values
+  await pg.goto('file://' + file); await pg.waitForTimeout(600); await pg.evaluate(() => window.__blink && window.__blink.examples());
   await pg.waitForTimeout(600);
   const setv = (id, v) => pg.evaluate(([id, v]) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, v]);
   const txt = sel => pg.$eval(sel, el => el.innerText);

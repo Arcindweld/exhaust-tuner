@@ -63,6 +63,20 @@ const BASE = '5000fb8', BASE2 = '6f0c694', BASE3 = '7de9e49';   // before the UI
 const MOTO_TEXT = () => { const p = document.querySelector('[role=tabpanel]:not([hidden])'); if (!p) return '';
   return [...p.querySelectorAll('.pcard, li[data-part^="Muffler"], li[data-item="Mufflers"]')].filter(c => /Motorcycle Pre-Fabricated|Cone Engineering Cone/.test(c.textContent)).map(c => c.innerText)
     .concat([...p.querySelectorAll('.cap')].map(c => (c.textContent.match(/^(\d+) match(?:es)?\. Closest/) || [])[1]).filter(Boolean)).join('\n'); };   // and the finder's count of matches
+// usability round 1 (2026-11-23, docs/USABILITY_ROUND1_2026-11-23.md): the Quick build now fills every tab on load and on
+// a vehicle pick, so before comparing text with an older page the new page's build-written fields are put back to what
+// the page held before the build link (window.__blink.examples: each field's value when the page opened, or what the
+// vehicle preset wrote); and these words went on purpose: Quick's cam note and its button (now "Reset every tab to this
+// build"), the exhaust-opening field (hidden in Simple mode behind the Cam pick-list's "Not sure"), the engine-sim fork's
+// account name, Sound's "Main tone", "Lowest resonance" and "Flat panel" (plain words now), the printer model, and the skin
+// section's "Temperatures in °C, as entered" and CAF list (Expert only)
+// ("Primary": textContent only, where the length tile's new "tuned for 4,760 RPM" meets the next tile's label as "RPMPrimary")
+const ROUND1_GONE = { quick: ['Fill', 'differs', 'enter', 'it', 'with', 'yours', 'Primary'], 'four-stroke': ['Exhaust', 'BBDC', 'Arcindweld'],
+  sound: ['Main', 'main', 'Lowest', 'Flat'], intake: ['on', 'the', 'shop', 'Bambu', 'X1', 'Carbon'],
+  headers: ['Exhaust', 'BBDC', 'Temperatures', 'as', 'entered', 'C', 'Flow', 'enhancement', 'pulsing', 'gas', 'CAF', 'whole', 'Konstantinidis', '1997', 'Wendland', '1993', 'manifold', 'or', 'primaries', 'takedown', 'pipe', 'tailpipe', '2'],
+  k24: ['on', 'the', 'shop', 'Bambu', 'X1', 'Carbon'] };
+const round1Ok = t => e => (ROUND1_GONE[t] || []).includes(e.replace(/^[^:]*: /, '').replace(/^sheet: /, '').split(' ×')[0]);
+const examples = async g => { await g.evaluate(() => window.__blink && window.__blink.examples()); await settle(g); };
 const BASE4 = 'dc31cea';   // before the field-edit speed work (docs/PERF_2026-11-18.md)
 const FAST = { mufflers: 0.7, intake: 0.85, hangers: 0.7 };   // budgets as a share of the time before: Mufflers and Hangers measure 39-45 %, Intake 61-76 % (noisy on a shared machine), so Intake's guard is 85 %: it catches a regression to the old time, not a few points of noise
 const ONLY3 = process.env.UI_ONLY === '3';   // (development) pass three's checks alone
@@ -154,6 +168,9 @@ async function timeEdits(b, file, font) {
     await pg.addStyleTag({ content: font }); await settle(pg);
     if (t === 'intake') { await pg.evaluate(() => { const s = (i, v) => { const e = document.getElementById(i); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); };
       s('v-mode', 'eng'); s('v-pick', [...document.getElementById('v-pick').options].find(o => /^K24A2 /.test(o.text)).value); s('i-ind', 'turbo'); }); await settle(pg); }
+    // (usability round 1) the same workload on every page: the build-written fields as an older page holds them (a no-op there);
+    // the build link's own listeners are still timed with each edit
+    await examples(pg);
     const ms = [];
     for (let i = 0; i < 15; i++) {
       ms.push(await pg.evaluate(([id, v, i]) => { const el = document.getElementById(id); el.value = v ? v[i % 2] : String((parseFloat(el.value) || 1) * (i % 2 ? 1 / 1.01 : 1.01));
@@ -203,7 +220,7 @@ async function passThree(b, ok, list, errs) {
     const ctx = await b.newContext({ viewport: { width, height: width < 600 ? 860 : 900 }, hasTouch: width < 600 });
     let pg = await fresh(width, '', ctx);
     const s0 = await pg.evaluate(() => { const s = document.getElementById('start'), r = s.getBoundingClientRect(); return { shown: !s.hidden && r.height > 0, top: Math.round(r.top), n: s.querySelectorAll('.st-steps>li').length, btns: s.querySelectorAll('button[data-start]').length, tab: location.hash || '#quick' }; });
-    ok(s0.shown && s0.n === 3 && s0.btns === 5 && s0.top < (width < 600 ? 260 : 200), width + ': a cold page shows Start here near the top of Quick: three steps, five controls ' + JSON.stringify(s0));
+    ok(s0.shown && s0.n === 4 && s0.btns === 6 && s0.top < (width < 600 ? 260 : 200), width + ': a cold page shows Start here near the top of Quick: four steps (round 1 added "Hear it"), six controls ' + JSON.stringify(s0));
     await pg.click('#start [data-start="pick"]'); const f1 = await pg.evaluate(() => document.activeElement.id);
     await pg.click('#start [data-start="turbo"]'); await settle(pg); await pg.waitForTimeout(200);
     const t1 = await pg.evaluate(() => { const g = document.getElementById('tg-glance'), r = g && g.getBoundingClientRect(); return { hash: location.hash, ind: document.getElementById('i-ind').value, glance: !!r && r.top < innerHeight && r.bottom > 0 }; });
@@ -354,12 +371,12 @@ async function passThree(b, ok, list, errs) {
     const words = t => { const m = new Map(); for (const w of t.replace(/([a-z])([A-Z])/g, '$1 $2').match(/[\p{L}\p{N}]+/gu) || []) m.set(w, (m.get(w) || 0) + 1); return m; };
     const miss = [];
     for (const t of TABS.concat(['k24'])) {
-      for (const g of [pn, po]) { if (t === 'k24') await k24(g); else { await g.evaluate(t => { location.hash = t; }, t); await settle(g); } await expandAll(g); }
+      for (const g of [pn, po]) { if (t === 'k24') await k24(g); else { await g.evaluate(t => { location.hash = t; }, t); await settle(g); } if (g === pn) await examples(g); await expandAll(g); }
       const a = await po.evaluate(TEXT), n = await pn.evaluate(TEXT);
       const A = words(t === 'quick' ? a.all.replace(a.sheet, '') : a.all), A2 = t === 'quick' ? words(a.sheet) : new Map(), B = words(n.all);
       const MW = words(await po.evaluate(MOTO_TEXT));   // job fixes 2026-11-21, P1: the motorcycle-sheet part cards may go
-      for (const [w, k] of A) if ((B.get(w) || 0) + (MW.get(w) || 0) < k) miss.push(t + ': ' + w + ' ×' + (k - (B.get(w) || 0)));
-      for (const [w, k] of A2) if (/\p{L}/u.test(w) && (B.get(w) || 0) + (MW.get(w) || 0) < k + (A.get(w) || 0)) miss.push(t + ' sheet: ' + w);
+      for (const [w, k] of A) if ((B.get(w) || 0) + (MW.get(w) || 0) < k && !round1Ok(t)(w)) miss.push(t + ': ' + w + ' ×' + (k - (B.get(w) || 0)));
+      for (const [w, k] of A2) if (/\p{L}/u.test(w) && (B.get(w) || 0) + (MW.get(w) || 0) < k + (A.get(w) || 0) && !round1Ok(t)(w)) miss.push(t + ' sheet: ' + w);
     }
     ok(!miss.length, 'every word and figure of the page before pass three is still there on every tab and the K24 journey (the Quick build sheet: every word; its lengths now read to the inch fraction)' + list(miss, 12));
     await pn.context().close(); await ctxO.close(); fs.rmSync(dir, { recursive: true, force: true });
@@ -435,11 +452,11 @@ async function passThree(b, ok, list, errs) {
   {
     const ctxN = await b.newContext({ viewport: { width: 1440, height: 900 } }), pn = await ctxN.newPage();
     pn.on('pageerror', e => errs.push('pass two: ' + e.message));
-    await pn.goto('file://' + process.cwd() + '/index.html#quick'); await pn.waitForTimeout(800); await settle(pn);
+    await pn.goto('file://' + process.cwd() + '/index.html#quick'); await pn.waitForTimeout(800); await settle(pn); await examples(pn);
     let po = null; if (old2) { const ctxO = await b.newContext({ viewport: { width: 1440, height: 900 } }); po = await ctxO.newPage(); await po.goto('file://' + f2 + '#quick'); await po.waitForTimeout(800); await settle(po); }
     else skipPart('ui_ui: the full-text comparison needs the page before pass two from git (commit ' + BASE2 + ')');
     for (const t of TABS.concat(['k24'])) {
-      if (t === 'k24') { await k24(pn); if (po) await k24(po); } else { for (const g of po ? [pn, po] : [pn]) { await g.evaluate(t => { location.hash = t; }, t); await settle(g); } }
+      if (t === 'k24') { await k24(pn); await examples(pn); if (po) await k24(po); } else { for (const g of po ? [pn, po] : [pn]) { await g.evaluate(t => { location.hash = t; }, t); await settle(g); } }
       // warnings never folded by default (nothing stored in this context)
       const w = await pn.evaluate(() => { const p = document.querySelector('[role=tabpanel]:not([hidden])');
         const hotFolded = [...p.querySelectorAll('.sec.fc')].filter(x => /warn|bad|stale/.test(x.dataset.st || '')).map(x => x.dataset.sec);
@@ -472,6 +489,7 @@ async function passThree(b, ok, list, errs) {
         { const MW = words(await po.evaluate(MOTO)), OW = words(oldText);
           const okM = e => { const [w, k] = e.split(' ×'); return (MW.get(w) || 0) >= +k; };
           m1 = m1.filter(e => !okM(e)); m2 = m2.filter(e => !okM(e) && OW.has(e.split(' ×')[0])); }
+        m1 = m1.filter(e => !round1Ok(t)(e)); m2 = m2.filter(e => !round1Ok(t)(e));
         ok(!m1.length && !m2.length, t + ': every word of the page before pass two is still there (' + words(oldText).size + ' distinct words drawn with everything open; textContent too' + (t === 'quick' ? '; the build sheet\'s figures read to the inch fraction since pass three' : '') + ')' + list(m1.concat(m2), 12));
       }
     }

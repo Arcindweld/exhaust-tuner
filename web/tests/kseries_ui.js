@@ -27,7 +27,8 @@ const { specsOf } = require('./kseries_specs');
   const b = await chromium.launch(); const fails = []; const ok = (c, m) => { if (!c) fails.push(m); console.log((c ? 'PASS ' : 'FAIL ') + m); };
   const errs = [];
   const open = async () => { const pg = await b.newPage({ viewport: { width: 1280, height: 900 } }); pg.on('pageerror', e => errs.push(e.message));
-    await pg.goto('file://' + path.join(__dirname, '..', 'index.html')); await pg.waitForTimeout(700); return pg; };
+    // (usability round 1) the Quick build now fills every tab on load; this test's figures are for the tabs' own example values
+    await pg.goto('file://' + path.join(__dirname, '..', 'index.html')); await pg.waitForTimeout(700); await pg.evaluate(() => window.__blink && window.__blink.examples()); await pg.waitForTimeout(300); return pg; };
   const pick = (pg, code) => pg.evaluate(code => { const set = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
     set('v-mode', 'eng'); const o = [...document.getElementById('v-pick').options].find(o => o.text.startsWith(code + ' ')); if (!o) return null; set('v-pick', o.value);
     const B = id => document.getElementById(id)._b;

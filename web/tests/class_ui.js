@@ -26,7 +26,9 @@ const {chromium}=require('playwright');
   const duc=await p.$$eval('#v-pick option',os=>{ const x=os.find(o=>/Panigale/.test(o.textContent)); return x&&x.value; });
   await set('v-pick',duc);
   ok(/Panigale/.test(await p.$eval('#v-note',e=>e.textContent)), 'bikes: picking a Panigale fills the note');
-  ok((await p.inputValue('#m-size'))==='2', 'bikes: muffler size set to bike');
+  // (usability round 1) the Mufflers tab now takes the Quick build's parts size (a bike pipe: 2 to 2.5 in), not a fixed 2 in
+  { const ms = await p.inputValue('#m-size'), nb = await p.evaluate(() => window.__blink.state.nb['m-size']);
+    ok(ms === nb && +ms <= 2.5, 'bikes: muffler size set to the bike build\'s (' + ms + ' in)'); }
   // maker filter inside bikes
   await set('v-make','Ducati'); o=await opts();
   ok(o.length>5&&o.every(x=>/Ducati/.test(x)), 'bikes: Ducati filter ('+o.length+')');

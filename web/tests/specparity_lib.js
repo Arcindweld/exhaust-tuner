@@ -228,6 +228,7 @@ function cases(seed, n) {
     const nP = Math.min(cyl, pick([1, 2, 3, 4, 4, 8].filter(x => x <= cyl)));
     ui.push(['f-n', String(nP)]);
     if (nP > 1 && R() < 0.3) { const g = nP === 4 ? [90, 270, 180, 180] : Array(nP).fill(720 / nP); ui.push(['f-gaps', g.join(', ')]); }
+    else ui.push(['f-gaps', '']);   // (usability round 1) even firing: the Quick build's V8 now fills the gaps on load
     ui.push(['f-evo', String(num(40, 75, 0))], ['f-port', String(R() < 0.6 ? num(60, 150, 0) : 0)], ['f-dp', String(num(32, 52))]);
     if (R() < 0.3) { const sh = pick(['round', 'ellipse', 'stadium', 'rrect']); ui.push(['f-pshape', sh], ['f-pw', String(num(30, 50))], ['f-ph', String(num(25, 40))], ['f-pr', String(num(2, 8))]); }
     if (R() < 0.25) { ui.push(['f-ch', pick(['can', 'wrap', 'bulge'])], ['f-chx', String(num(100, 300, 0))]); }

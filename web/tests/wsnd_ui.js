@@ -10,6 +10,9 @@ const { uiClick } = require('./settle');
   const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
   await pg.addInitScript(() => { window.__played = []; const AC = window.AudioContext; if (AC) { const o = AC.prototype.createBufferSource; AC.prototype.createBufferSource = function () { const s = o.call(this); const st = s.start.bind(s); s.start = (...a) => { if (s.buffer) { const d = s.buffer.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i])); window.__played.push({ n: s.buffer.length, sr: s.buffer.sampleRate, pk }); } else window.__played.push(null); try { st(...a); } catch (e) {} }; return s; }; } });
   await pg.goto('file://' + process.cwd() + '/index.html#four-stroke'); await pg.waitForTimeout(900); await uiClick(pg, '#u-met'); await pg.waitForTimeout(200);
+  // (usability round 1) the Quick build now fills the Mufflers tab, so the Sound tab would play the build's whole V8 with its
+  // H-pipe (cross-plane half orders on top); this test is about one 4-into-1 into the Mufflers tab's line: the fields as before
+  await pg.evaluate(() => window.__blink && window.__blink.examples()); await pg.waitForTimeout(300);
   await pg.evaluate(() => { location.hash = 'sound'; }); await pg.waitForTimeout(600);
   const sec = () => pg.evaluate(() => { const h = [...document.querySelectorAll('.sec h3')].find(x => /Hear the model/.test(x.textContent)); return h ? h.parentElement.innerText : ''; });
   ok(/no recording needed/i.test(await sec()) && /Estimate the sound/.test(await sec()), 'the Sound tab offers the estimate with no file loaded');
