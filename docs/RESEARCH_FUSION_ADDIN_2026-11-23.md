@@ -553,15 +553,114 @@ growth), docs/RESEARCH_INTAKE_2026-11-23.md (printed-tube roundness, materials).
 - **Search budget**: the session's web-search limit was reached during part 2; later items rely on Autodesk's help
   search and pages already found. A follow-up session could close the gaps below.
 - **Engine roll / rock numbers** under torque (degrees or mm at the flange): not found; two sources opened gave no
-  figures in the readable parts.
-- **Handheld structured-light scanner accuracy by class** and the VDI/VDE 2634-3 test definitions: pages not
-  reachable (not on the fetch allowlist); no numbers kept.
-- **Makers' FDM fit tolerances** (slip fit, press fit, keys, dovetails, pin sizes): not retrieved.
-- **Offline Python mesh-validation libraries and licences** (trimesh, manifold3d, others): not retrieved.
-- **numpy in Fusion's Python**: four Autodesk forum threads refused the fetch.
+  figures in the readable parts. *Pass 2: still not found (two mount patents opened, no displacement).*
+- ~~**Handheld structured-light scanner accuracy by class** and the VDI/VDE 2634-3 test definitions~~ (closed in pass
+  2 for objects ≤ 0.4 m; a measured test over 1–2 m is still missing).
+- ~~**Makers' FDM fit tolerances**~~ (pass 2: slip/snug/press ranges found; FDM dovetail and pin dimensions still
+  open).
+- ~~**Offline Python mesh-validation libraries and licences**~~ (closed in pass 2; PyMeshLab/Open3D check lists not
+  read).
+- ~~**numpy in Fusion's Python**~~ (pass 2: Autodesk's help says only standard modules ship and others must be
+  vendored; whether a compiled numpy loads in the current Fusion build is still untested — no runs allowed).
 - **SweepFeatureInput reference** (orientation, twist, guide rail options): not on the fetch allowlist.
 - **Earlier API "What's New" pages** (2024–mid 2026): only the November 2026 page was read.
 - **Whether transient-B-rep measuring shipped** (planned in 2021) and whether `measureMinimumDistance` returns a
   documented accuracy: not confirmed.
 - **Viewport.saveAsImageFile** and visual-style control for the seam pictures: not re-opened this session.
 - No measurement was made of the GIL effect on Fusion's UI with a pure-Python worker (machine rules: no runs).
+
+---
+
+## Follow-up 2026-11-23 pass 2
+
+Closes part of §3, §4.2, §4.4 and §2.3 gaps. Tags as above. Data: `validation/parts-data/scanner_accuracy.csv`,
+`mesh_libraries.csv`, `tolerances.csv` (FDM fits), `printed_material_heat.csv`. No code changed.
+
+### Summary (pass 2, ranked)
+
+| # | Change | Kind | Benefit | Effort |
+|---|---|---|---|---|
+| 1 | **Scan uncertainty by scanner class, from published tests.** Default u per class: high-end handheld structured light with targets 0.05 + 0.15 to 0.1 + 0.3 mm per metre (maker's claims that held in an independent test), so 0.35–0.70 mm (0.014–0.028 in) over a 2 m (79 in) underbody (derived); low-cost handheld: flat-plate deviations SD 0.3–1.0 mm, maxima 1.4–3.9 mm, and a systematic undersize the testers read as scale error. Use u ≥ 2 mm (0.08 in) for a low-cost unit until the owner's artefact test gives a smaller figure. | rule change | Clearances that mean what they say | S |
+| 2 | **Make the scale check compulsory and length-based.** VDI/VDE 2634-3's sphere-spacing error is exactly the "known length in the scan minus calibrated length" test proposed in §3; the low-cost result shows scale error is the dominant term. Use a bar or two-sphere artefact at least half the scan's length if possible, store measured/true ratio on the scan. | new check | Catches the error that dominates long scans | S |
+| 3 | **Do the release check in the add-in's own code; keep third-party mesh libraries for an offline checker.** Autodesk: Fusion's Python has only the standard library; extra modules must be copied into the add-in folder and imported relatively. trimesh is pure Python but needs numpy (compiled); manifold3d, PyMeshLab and Open3D are compiled wheels tied to one Python version; Fusion has changed its Python version before and broken add-ins. PyMeshLab is GPL-3. | rule change | No add-in that breaks on a Fusion update | S |
+| 4 | **Clearance after decimation = measured gap − decimation tolerance − u.** Fusion's Reduce by Tolerance bounds the deviation, so a reduced mesh can be closer than the true surface by up to that tolerance (derived). Show the three terms. | new check | Honest gap figure | S |
+| 5 | **Engine motion stays an owner input.** No numeric engine roll or flange displacement under torque was found from mount makers, patents or open papers in this pass either. | needs owner measurement | — | — |
+
+### P2.1 Scanner accuracy by class (VDI/VDE 2634-3, verified)
+
+* Definitions (Kalinowski, Hindmarch, Luhmann 2022): probing error form PF = range of radial deviations from a fitted
+  sphere (noise); probing error size PS = fitted minus calibrated sphere diameter; sphere-spacing error SD = measured
+  minus calibrated centre distance (scale/length). Volumetric accuracy is quoted as a base plus a per-metre term.
+* Three high-end handheld structured-light units (named in the paper): stated 0.05 + 0.15 mm/m, 0.1 + 0.3 mm/m,
+  0.05 + 0.3 mm/m. On a 124 mm dumbbell, SD mean 0.02–0.03 mm for two units (within spec), 0.30 mm for the third
+  (outside its 0.087 mm spec). PF 0.2–0.36 mm for the best unit, 0.4–0.95 mm for others, worst on metal.
+* Low-cost versus high-end (Kersten, Marsmann, Przybilla 2026): on a 300 × 300 mm granite plate, deviation SD 0.29–0.96
+  mm and maxima 1.4–3.9 mm for three low-cost handheld units against 0.08 mm SD (0.25 mm max) for a high-end unit
+  and 0.03 mm for an arm; on a 100 mm stepped cube averages −0.41 to +0.09 mm, with consistent negative values the
+  authors attribute to scale error. Objects ≤ 0.4 m: **no published test over 1–2 m was found**, so the 2 m figures
+  are derived from the per-metre specification only.
+* What this means for the tool (derived): for a scan of a whole underbody the per-metre term dominates; targets
+  (markers) are what the high-end specifications assume. Proposed u per gap: √(u_class² + u_scale² + d²) with
+  u_scale from the owner's artefact and d the decimation tolerance; print "gap g ± u (inch and mm)".
+
+### P2.2 Alignment and scale verification (practice)
+
+No scanner maker's page with numbers was readable (one maker's page had no figures). The pass-1 ReCap overlap and
+balance rules stand. The VDI SD test is the published basis for the scale check (item 2).
+
+### P2.3 Mesh-validation libraries and Fusion's Python (verified)
+
+| Library | Licence | Wheel | numpy | Stated checks |
+|---|---|---|---|---|
+| trimesh 5.2.2 (2026-11-22) | MIT | py3-none-any | required | watertight, convex, winding/normal/hole repair, ray queries, cross sections and slicing, nearest point, signed distance; booleans through manifold3d or Blender |
+| manifold3d 3.5.5 (2026-11-13) | Apache-2.0 | compiled, CPython 3.9–3.15, Windows/macOS/Linux | not stated | guaranteed manifold output; error status on non-manifold input; `Merge` repairs slightly non-manifold meshes |
+| PyMeshLab 2025.7.post1 | GPL-3.0 | compiled, CPython 3.10–3.14 | not stated | filter list in separate docs (not read) |
+| Open3D 0.20.0 (2026-09-16) | MIT | compiled, CPython 3.10–3.14, Windows wheel 77.5 MB | yes | not on the PyPI page (docs not read) |
+
+Autodesk's "Python Specific Issues" page: Fusion's Python includes only the core modules; put a local copy of any
+other module in the add-in's folder or a subfolder and import it relatively, rather than installing it or editing
+`sys.path`. An Autodesk support article records an earlier Fusion Python upgrade (to 3.7.3) that stopped App Store
+add-ins until they were rebuilt. The same page restates that Python runs on Fusion's main thread (pass-1 §1.1).
+Conclusion (derived): a compiled wheel shipped inside the add-in would need rebuilding on each Fusion Python change;
+the repo's pure-Python plus native-DLL approach avoids that. Use trimesh or manifold3d in a separate offline check
+script on exported files (outside Fusion), not inside the add-in.
+
+### P2.4 Decimation and clearance (derived)
+
+Reduce by Tolerance (pass 1, verified) caps the deviation from the original at d. A reduced surface can therefore
+sit up to d closer to the route than the real one, so the safe statement is gap_true ≥ gap_measured − d − u. With
+d = 0.5 mm (0.02 in) on a high-end scan (u ≈ 0.7 mm over 2 m), a measured 6.35 mm (1/4 in) gap is at least about
+5.0 mm (0.20 in) (worked here: 6.35 − 0.5 − √(0.7² + 0.2²) ≈ 5.1). With a low-cost class at u = 2 mm it is about
+3.8 mm (0.15 in).
+
+### P2.5 Engine movement under torque
+
+Searched mount makers, SAE/academic powertrain-mount work and two Ford/OEM mount patents (US6588534, US7575088): the
+patents give geometry (isolator angles 20–27°, spacing 220–240 mm, compression-to-shear ratio > 4:1) but no
+displacement; the academic sources are on ResearchGate (refused). **Still not found.** Keep the owner measurement.
+
+### P2.6 Print fits (cross-reference)
+
+Fit numbers with sources are in docs/RESEARCH_FABRICATION_2026-11-23.md "Follow-up pass 2" item 7 and
+`tolerances.csv`: sliding 0.3–0.5 mm, snug 0.1–0.2 mm, press 0 to −0.05 mm (printer maker), FDM about 0.5 mm
+(Formlabs), measured vertical-hole error 0.20 mm before compensation. The add-in's 0.15 mm per side epoxy gap
+(0.3 mm on diameter) and 0.25 mm cradle clearance fall inside those ranges; label them "shop setting within the
+published 0.1–0.5 mm range". The fit-coupon proposal (§4.4) stands.
+
+### Sources opened in pass 2
+
+1. P. Kalinowski, J. Hindmarch, T. Luhmann, Accuracy investigations of hand-held scanning systems using different dumbbell artefacts, ISPRS Archives XLIII-B2-2022. https://isprs-archives.copernicus.org/articles/XLIII-B2-2022/401/2022/isprs-archives-XLIII-B2-2022-401-2022.pdf
+2. T. P. Kersten, M. Marsmann, H.-J. Przybilla, Geometrical accuracy investigations of handheld 3D scanners: low-cost vs high-end, ISPRS Archives XLIX-B1-2026. https://isprs-archives.copernicus.org/articles/XLIX-B1-2026/263/2026/isprs-archives-XLIX-B1-2026-263-2026.pdf
+3. A scanner maker's page on scanning large objects (no figures). https://www.shining3d.com/?p=2567
+4. PyPI: trimesh. https://pypi.org/project/trimesh/ ; trimesh README. https://raw.githubusercontent.com/mikedh/trimesh/6c158cce226500fc64b12acd265af0cf01d1c212/README.md
+5. PyPI: manifold3d. https://pypi.org/project/manifold3d/
+6. PyPI: pymeshlab. https://pypi.org/project/pymeshlab/
+7. PyPI: open3d. https://pypi.org/project/open3d/
+8. Autodesk, Fusion API User Manual: Python Specific Issues. https://help.autodesk.com/view/NINVFUS/ENU/?guid=GUID-743C88FB-CA3F-44B0-B0B9-FCC378D0D782
+9. Autodesk support, Scripts and Add-Ins do not run after the September update of Fusion. https://www.autodesk.com/support/technical/article/caas/sfdcarticles/sfdcarticles/Scripts-and-Add-Ins-do-not-run-after-the-September-update-of-Fusion-360.html
+10. Ford, Transverse engine mounting arrangement, US6588534B1. https://patents.google.com/patent/US6588534B1/en
+11. Powertrain mounting system, US7575088. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7575088
+(Fit sources: see the fabrication brief's pass-2 list, items 21–25.)
+
+Not retrieved: Autodesk forum threads on installing numpy (two more refused), VDI 2634 contents PDF (redirect),
+ResearchGate powertrain-mount papers.
