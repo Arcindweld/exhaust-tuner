@@ -1,7 +1,7 @@
 // the sequence run with the idle engine (this round's wsndSeqRun) in Node, its statistics and budget; also caches its raw
 // recording for seqrender.js (the same JSON form as irregular/seqcache.js)
 //   node tools/sound/idle/seq.js OUT.json CASE n [man auto|plenum|itb] [extra idle options as JSON]
-//   CASE: rs660 | outback | a spec JSON (dumpspec.js / mkspec.js)
+//   CASE: rs660 | outback | a spec JSON (dumpspec.js / mkspec.js); SEQ_OPT='{...}' adds opt fields (round 5)
 const fs = require('fs'), path = require('path');
 const { WS, wsndSpeedRun, wsndSeqRun, SND_SEQ } = require('../irregular/lib.js');
 const [out, kase, nS, manS, extraS] = process.argv.slice(2), n = +(nS || 40), dx = 0.02, seed = 777;
@@ -9,6 +9,7 @@ let s, rpm;
 if (kase === 'rs660') { s = require('../rs660_stock.js').spec(false); rpm = 1442; }
 else if (kase === 'outback') { s = require('../round4/runcache.js').outbackSpec('/tmp/claude-0/-home-claude/edc59f9c-4fbd-54e8-940b-111545c463b9/scratchpad/irr/outback_spec.json'); rpm = 735; }
 else { s = JSON.parse(fs.readFileSync(kase, 'utf8')); rpm = s.idle || 750; }
+if (process.env.SEQ_OPT) s.opt = Object.assign({}, s.opt, JSON.parse(process.env.SEQ_OPT));   // (round 5) e.g. {"endRad":"unflanged","wallLoss":true,"limiter":"mc"}
 const N = s.opt.phases.length, e = s.e, Vd = Math.PI / 4 * e.bore * e.bore * e.stroke * N, J = 0.255 / 2.5e-3 * Vd * (process.env.SEQ_FIX_SPEED ? 1e6 : 1);
 const idle = Object.assign({ man: manS || 'auto' }, extraS ? JSON.parse(extraS) : {});
 const eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt), t0 = Date.now();
