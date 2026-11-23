@@ -75,7 +75,18 @@ const ROUND1_GONE = { quick: ['Fill', 'differs', 'enter', 'it', 'with', 'yours',
   sound: ['Main', 'main', 'Lowest', 'Flat'], intake: ['on', 'the', 'shop', 'Bambu', 'X1', 'Carbon'],
   headers: ['Exhaust', 'BBDC', 'Temperatures', 'as', 'entered', 'C', 'Flow', 'enhancement', 'pulsing', 'gas', 'CAF', 'whole', 'Konstantinidis', '1997', 'Wendland', '1993', 'manifold', 'or', 'primaries', 'takedown', 'pipe', 'tailpipe', '2'],
   k24: ['on', 'the', 'shop', 'Bambu', 'X1', 'Carbon'] };
-const round1Ok = t => e => (ROUND1_GONE[t] || []).includes(e.replace(/^[^:]*: /, '').replace(/^sheet: /, '').split(' ×')[0]);
+// corrections round (2026-11-23, docs/CORRECTIONS_2026-11-23.md): the engine pick-lists gained the UZ and Revolution Max orders,
+// and textContent runs option texts together ("...5-7-2BMW S65"), so 'BMW', '25', '46', '64' and '74' lose one token each on
+// every tab though no word left; the Intake tab's cone caption ("Treat 7° per side as the limit and 3 to 4° as the low-loss
+// choice", now by direction) and the turbine-inlet label and glossary ("Bell: about 2 to 2.5", "usually 2 to 2.5 × boost
+// (Bell). Measure it", now the measured 1.3 to 1.8) went on purpose
+const FIX_GONE = ['BMW', '25', '46', '64', '74', 'between', 'Treat', 'low', 'choice', 'Bell', '8', 'face', 'Measure', 'usually'];
+// and the figures the corrections changed on purpose: the Intake tab's printed walls (the vacuum-collapse check), the Cats
+// tab's back pressure and open area (Corning's open areas), and the K24 turbo journey's wastegate and turbine figures (the
+// pressure before the turbine now 1.5 × boost, gauge): numbers there may change; words may not ('as' left with the cone caption)
+const FIX_NUM_TABS = { intake: 1, cats: 1, k24: 1 };
+const round1Ok = t => e => { const w = e.replace(/^[^:]*: /, '').replace(/^sheet: /, '').split(' ×')[0];
+  return (ROUND1_GONE[t] || []).includes(w) || FIX_GONE.includes(w) || (FIX_NUM_TABS[t] && /^\d+$/.test(w)) || (t === 'intake' && w === 'as'); };
 const examples = async g => { await g.evaluate(() => window.__blink && window.__blink.examples()); await settle(g); };
 const BASE4 = 'dc31cea';   // before the field-edit speed work (docs/PERF_2026-11-18.md)
 const FAST = { mufflers: 0.7, intake: 0.85, hangers: 0.7 };   // budgets as a share of the time before: Mufflers and Hangers measure 39-45 %, Intake 61-76 % (noisy on a shared machine), so Intake's guard is 85 %: it catches a regression to the old time, not a few points of noise

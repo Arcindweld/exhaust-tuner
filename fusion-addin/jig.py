@@ -267,8 +267,12 @@ def summary(p):
 # tabs out to the nearest grid holes where a part has too few under it). Every part is returned as primitives to add
 # and to cut, all in world cm, so the add-in builds them with one routine; plain Python, tested in tests/test_jig.py.
 
+# weld_gap 3.0 cm: 15 mm (0.59 in) of plastic kept off each side of a joint, the tack figure for ASA and PC (corrections
+# 2026-11-23, item 6; validation/parts-data/jig_heat_distance_pass2_derived.csv: a 5 mm tack on 16 ga 300-series puts ASA's
+# limit 11 to 16 mm out at 100 to 200 J/mm net). CF nylons (PAHT-CF, PA6-CF, PPS-CF): 2.4 cm (12 mm a side). Calculated, not
+# measured: confirm with temperature crayons. Tack only in a printed jig; a full girth weld needs 50 to 100 mm.
 FAB_DEFAULTS = {'style': 'cradles', 'mount': 'free', 'layout': 'model', 'beam_h': 3.0, 'free_end': 16.0, 'grid_pitch': 5.0, 'grid_hole': 1.65, 'grid_origin': (0.0, 0.0),
-                'grid_angle_deg': 0.0, 'free_holes': True, 'weld_gap': 2.0, 'bed': 25.6, 'saddle_step': 1.5,
+                'grid_angle_deg': 0.0, 'free_holes': True, 'weld_gap': 3.0, 'bed': 25.6, 'saddle_step': 1.5,
                 'rib_w': 3.0, 'flange_ends': 'none', 'flange_size': 0.0, 'flange_thick': 1.0, 'flange_n': 0,
                 'flange_pcd': 0.0, 'flange_hole': 0.0, 'flange_angle_deg': 0.0, 'tab_rim': 1.0, 'min_holes': 2,
                 'flange_shape': 'square', 'flange_w': 0.0, 'flange_h': 0.0, 'flange_holes': None, 'flange_bore': 0.0,

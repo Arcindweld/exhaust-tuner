@@ -1,0 +1,53 @@
+// Corrections 2026-11-23, item 2 (docs/CORRECTIONS_2026-11-23.md): the street-legal loudness figure is the stationary test
+// (SAE J1492 as the California referee runs it), not full throttle at the top. Checks the target-speed rule, the motorcycle
+// J2825 rule and the pre-1972 3,000 RPM rule; the two-ray ground against validation/loudness/ground_tworay.csv; the
+// uncertainty and the likelihood words (no pass/fail); C-weighting; then one no-load wave run at the target speed on the
+// default build and the panel it fills (range, likelihood, dB(C), the old full-throttle figure labelled "Not the test").
+//   cd web && node tests/legalnoise_ui.js        (one wave run: about 30 s to 2 min on a slow 2-core machine)
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+(async () => {
+  const b = await chromium.launch(); const fails = []; const ok = (c, m) => { if (!c) fails.push(m); console.log((c ? 'PASS ' : 'FAIL ') + m); };
+  const p = await b.newPage({ viewport: { width: 1200, height: 900 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + __dirname + '/../index.html'); await p.waitForTimeout(800);
+  // the target speed (SGI/J1492, UN R51.03 Annex 3; stationary_target_rpm.csv)
+  const csv = fs.readFileSync(path.join(__dirname, '..', '..', 'validation', 'loudness', 'stationary_target_rpm.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(',').map(Number));
+  const tg = await p.evaluate(rows => rows.map(([S]) => window.__legal.target(S, false, 8, false).rpm), csv);
+  ok(csv.every(([S, t], i) => Math.abs(tg[i] - t) <= 1), 'car target speed matches stationary_target_rpm.csv for ' + csv.length + ' rated speeds (' + tg.join(', ') + ')');
+  const t59 = await p.evaluate(() => window.__legal.target(5900, false, 8, false));
+  ok(t59.rpm === 3750 && /J1492|5,000 and 7,500/.test(t59.rule + t59.src.join()), 'S 5,900 -> 3,750 RPM (the brief\'s validation case)');
+  ok(await p.evaluate(() => window.__legal.target(5900, false, 8, true).rpm) === 3000, 'pre-1972, no maximum-RPM data: 3,000 RPM (13 CCR 1036)');
+  ok(await p.evaluate(() => [window.__legal.target(12000, true, 4, false).rpm, window.__legal.target(9000, true, 2, false).rpm, window.__legal.target(2400, true, 2, false).rpm].join()) === '5000,2000,1800',
+    'motorcycles (J2825): 4 cyl 5,000; twin 2,000; twin with a 2,400 maximum 75 % = 1,800');
+  // two-ray ground against the CSV (0.5 m, 45 deg, tip and mic 0.35 m)
+  const gr = fs.readFileSync(path.join(__dirname, '..', '..', 'validation', 'loudness', 'ground_tworay.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(','))
+    .filter(r => r[0] === 'stationary_0.5m_45deg_tip0.35m').map(r => [+r[6], +r[7]]);
+  const gm = await p.evaluate(rows => rows.map(([f]) => window.__legal.twoRay(f, 0.35)), gr);
+  const worst = Math.max(...gr.map(([, g], i) => Math.abs(g - gm[i])));
+  ok(gr.length >= 15 && worst < 0.05, 'two-ray ground = ground_tworay.csv at ' + gr.length + ' frequencies (worst ' + worst.toFixed(3) + ' dB); +' + gm[3].toFixed(2) + ' dB at 50 Hz');
+  ok(await p.evaluate(() => { const g = window.__legal.twoRay; return g(476, 0.35) < -7 && g(100, 0.35) < 4.1 && g(100, 0.35) > 3.4; }), 'two-ray: null near 476 Hz, about +3.5 to +4 dB low down (not the old +6); the null is -7.6 dB for a 0.58 reflected/direct ratio');
+  ok(await p.evaluate(() => Math.abs(window.__legal.cWeight(1000)) < 0.05 && Math.abs(window.__legal.cWeight(50) + 1.3) < 0.2 && Math.abs(window.__legal.cWeight(31.5) + 3.0) < 0.2), 'C-weighting: 0 at 1 kHz, -1.3 at 50 Hz, -3.0 at 31.5 Hz (IEC 61672)');
+  ok(await p.evaluate(() => { const v = window.__legal.verdict; return v(85, 95, 5.6).word === 'well under' && v(92, 95, 5.6).word === 'near' && v(101, 95, 5.6).word === 'likely over'; }), 'likelihood: well under / near / likely over, no pass/fail');
+  ok(await p.evaluate(() => window.__legal.LEGAL.unc) === 5.6, 'uncertainty +/- 5.6 dB before calibration (uncertainty_budget.csv)');
+  // the panel on the Sound tab
+  await p.evaluate(() => { location.hash = 'sound'; }); await p.waitForTimeout(800);
+  let t = await p.$eval('#legal-sound', e => e.textContent);
+  ok(/stationary/.test(t) && /J1492/.test(t) && /Test speed for this build: [\d,]+ RPM/.test(t) && !/J1169 \)|SAE J1169\)/.test(t), 'Sound tab: the street test panel names J1492 and the test speed');
+  ok(/both|in/.test(await p.$eval('#s-tiph', e => e.closest('label').textContent)), 'tip height field present');
+  const tgt = await p.evaluate(() => window.__legal.ctx().T.rpm);
+  // one no-load run at the target speed
+  const t0 = Date.now();
+  await p.evaluate(() => window.__legal.run());
+  await p.waitForFunction(() => !window.__legal.LEGAL.busy, null, { timeout: 480000 });
+  await p.waitForTimeout(500);
+  t = await p.$eval('#legal-sound', e => e.textContent);
+  const res = await p.evaluate(() => { const L = window.__legal.LEGAL; return L.res ? { rpm: L.res.run.rpm, spl: !!L.res.run.spl24 } : { msg: L.msg && L.msg.t }; });
+  ok(res.rpm === tgt && res.spl, 'no-load run at the test speed ' + tgt + ' RPM in ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s ' + JSON.stringify(res));
+  ok(/Likely range\s*\d+ to \d+/.test(t) && /(Well under|Near the limit|Likely over)/.test(t) && /dB\(C\)/.test(t) && !/\bpass\b|\bfail\b/i.test(t.replace(/passes|failed/g, '')), 'panel: range, likelihood word, dB(C), no pass/fail');
+  ok(/two-ray/.test(t) && /snap-off is not simulated/.test(t) && /±5 to 6 dB before calibration/.test(t), 'caption: two-ray ground, snap-off not simulated, ±5 to 6 dB');
+  const la = await p.evaluate(() => { const C = window.__legal.ctx(), r = window.__legal.LEGAL.res.run, a = window.__legal.level(r.spl24, r.rpm, C.h), o = window.__legal.level(r.spl24, r.rpm, C.h, true); return [a.la, o.la, a.lc]; });
+  ok(la[1] - la[0] > 0.5 && la[1] - la[0] < 12, 'two-ray level ' + la[0].toFixed(1) + ' dB(A) is below the old flat +6 dB reckoning ' + la[1].toFixed(1) + '; dB(C) ' + la[2].toFixed(1));
+  ok(la[0] > 60 && la[0] < 125, 'level in a wide band (60-125 dB(A) at 0.5 m)');
+  ok((la[0] > 100) === /Check the model/.test(t), 'over 100 dB(A) with no load gives the "check the model" note (measured_levels.csv), and only then');
+  ok(errs.length === 0, 'no page errors ' + errs.join(' | '));
+  console.log(fails.length ? 'FAILS ' + fails.length : 'all passed'); await b.close(); process.exitCode = fails.length ? 1 : 0;
+})();

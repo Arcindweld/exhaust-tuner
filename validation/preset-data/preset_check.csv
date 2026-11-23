@@ -1,30 +1,31 @@
 record,arr,preset,eng,cc,bore,stroke,red,flags
 ford-coyote-gen1,MOTORS,Gen 1 Coyote 5.0 V8 (2011–14 Mustang GT),coy,4951,92.2,92.7,7000,
-ford-coyote-gen1,VEH,2011–14 Ford Mustang GT (Coyote 5.0),coy,4951,,,7000,no bore/stroke in preset; source gives 92.2 x 92.7
-ford-coyote-gen1,VEH,2013–14 Ford Mustang GT (Coyote 5.0),coy,4951,,,7000,no bore/stroke in preset; source gives 92.2 x 92.7
+ford-coyote-gen1,VEH,2011–14 Ford Mustang GT (Coyote 5.0),coy,4951,92.2,92.7,7000,
+ford-coyote-gen1,VEH,2013–14 Ford Mustang GT (Coyote 5.0),coy,4951,92.2,92.7,7000,
 ford-coyote-gen1,VEH,2011–14 Ford F-150 (Coyote 5.0),coy,4951,92.2,92.71,,red null; source rev limit 7000
-ford-coyote-gen2,MOTORS,Gen 2 Coyote 5.0 V8 (2015–17 Mustang GT),coy,4951,92.2,92.7,,red null; source rev limit 7000
-ford-coyote-gen2,VEH,2015–17 Ford Mustang GT (Coyote 5.0),coy,4951,92.2,92.7,,red null; source rev limit 7000
+ford-coyote-gen2,MOTORS,Gen 2 Coyote 5.0 V8 (2015–17 Mustang GT),coy,4951,92.2,92.7,7000,
+ford-coyote-gen2,VEH,2015–17 Ford Mustang GT (Coyote 5.0),coy,4951,92.2,92.7,7000,
 ford-coyote-gen3,MOTORS,"Gen 3 Coyote 5.0 V8 (2018–23 Mustang GT, M-6007-M50C crate)",coy,5038,93,92.7,7500,
-ford-coyote-gen3,VEH,2018–20 Ford Mustang GT (Coyote 5.0),coy,4951,,,7400,cc 4951 vs 5038 from the sourced bore x stroke; no bore/stroke in preset; source gives 93.0 x 92.7; red 7400 vs source 7500
+ford-coyote-gen3,VEH,2018–20 Ford Mustang GT (Coyote 5.0),coy,5038,93,92.7,7500,
 ford-coyote-gen3,VEH,2022–23 Ford Mustang GT (Coyote 5.0),coy,5038,93,92.7,7500,
 ford-coyote-gen3,VEH,2019–20 Ford Mustang Bullitt (Coyote 5.0),coy,5038,93,92.7,7500,
-ford-coyote-gen3,VEH,2021 Ford Mustang Mach 1 (Coyote 5.0),coy,5038,,,7500,no bore/stroke in preset; source gives 93.0 x 92.7
+ford-coyote-gen3,VEH,2021 Ford Mustang Mach 1 (Coyote 5.0),coy,5038,93,92.7,7500,
 ford-coyote-gen4,MOTORS,Gen 4 Coyote 5.0 V8 (2024+ Mustang GT),coy,5037,93,92.7,,
 ford-coyote-gen4,VEH,2024+ Ford Mustang GT (Coyote 5.0),coy,5037,93,92.7,,
 ford-coyote-gen4,VEH,2024+ Ford Mustang GT with active exhaust (Coyote 5.0),coy,5037,93,92.7,,
 ford-coyote-gen4,VEH,2024+ Ford Mustang Dark Horse (Coyote 5.0),coy,5037,93,92.7,,
 ford-37-cyclone,MOTORS,"3.7 Cyclone (Duratec 37) V6 (Mustang, F-150)",fv6,3726,95.5,86.7,,
 ford-37-cyclone,VEH,2011–14 Ford Mustang V6 (3.7 Cyclone),fv6,3726,95.5,86.7,,
+ford-37-cyclone,VEH,2015–17 Ford Mustang V6 (3.7 Cyclone),fv6,3727,95.5,86.7,,
 ford-23-ecoboost-s550,VEH,2015–17 Ford Mustang EcoBoost (2.3 L),i4,2261,87.55,94,,
 ford-23-ecoboost-s550,VEH,2018–23 Ford Mustang EcoBoost (2.3 L),i4,2261,87.55,94,,
 ford-23-ecoboost-s650,VEH,2024+ Ford Mustang EcoBoost (2.3 L),i4,2253,83.82,101.6,,
-ford-50-ho-roller,MOTORS,"5.0 HO 302 V8 (1985 Mustang GT, carbureted roller-cam)",sbf,4942,101.6,76.2,,"firing order 1-5-4-2-6-3-7-8 (key sbf), source 1-3-7-2-6-5-4-8"
-ford-50-ho-roller,VEH,"1985 Ford Mustang GT 5.0 HO (4-bbl, roller cam)",sbf,4942,101.6,76.2,,"firing order 1-5-4-2-6-3-7-8 (key sbf), source 1-3-7-2-6-5-4-8"
-ford-50-ho-roller,VEH,1986 Ford Mustang GT 5.0 HO (SEFI),sbf,4942,101.6,76.2,,"firing order 1-5-4-2-6-3-7-8 (key sbf), source 1-3-7-2-6-5-4-8"
-ford-50-ho-roller,VEH,1993 Ford Mustang SVT Cobra (5.0 GT-40),sbf,4942,101.6,76.2,,"firing order 1-5-4-2-6-3-7-8 (key sbf), source 1-3-7-2-6-5-4-8"
-ford-50-ho-roller,VEH,1994–95 Ford Mustang GT (5.0),sbf,4942,101.6,76.2,,"firing order 1-5-4-2-6-3-7-8 (key sbf), source 1-3-7-2-6-5-4-8"
-ford-50-ho-roller,VEH,1994–95 Ford Mustang SVT Cobra (5.0),sbf,4942,101.6,76.2,,"firing order 1-5-4-2-6-3-7-8 (key sbf), source 1-3-7-2-6-5-4-8"
+ford-50-ho-roller,MOTORS,"5.0 HO 302 V8 (1985 Mustang GT, carbureted roller-cam)",f351,4942,101.6,76.2,,
+ford-50-ho-roller,VEH,"1985 Ford Mustang GT 5.0 HO (4-bbl, roller cam)",f351,4942,101.6,76.2,,
+ford-50-ho-roller,VEH,1986 Ford Mustang GT 5.0 HO (SEFI),f351,4942,101.6,76.2,,
+ford-50-ho-roller,VEH,1993 Ford Mustang SVT Cobra (5.0 GT-40),f351,4942,101.6,76.2,,
+ford-50-ho-roller,VEH,1994–95 Ford Mustang GT (5.0),f351,4942,101.6,76.2,,
+ford-50-ho-roller,VEH,1994–95 Ford Mustang SVT Cobra (5.0),f351,4942,101.6,76.2,,
 ford-302-nonHO,VEH,1965–67 Ford Mustang 289 Hi-Po (K-code),sbf,4736,101.6,72.9,,
 ford-302-nonHO,VEH,1969–70 Ford Mustang Boss 302,sbf,4949,101.6,76.2,6150,
 ford-fe-385,VEH,1967 Shelby GT500 (428 Police Interceptor),sbf,7014,,,,
@@ -67,23 +68,26 @@ gm-ls6,MOTORS,"LS6 5.7 V8 (Corvette Z06, CTS-V)",ls,5665,99,92,,
 gm-ls6,VEH,2001 Chevrolet Corvette Z06 (LS6),ls,5665,99.06,91.95,,
 gm-ls6,VEH,2002–04 Chevrolet Corvette Z06 (LS6),ls,5665,99.06,91.95,,
 gm-ls6,VEH,2004–05 Cadillac CTS-V (LS6),ls,5665,99.06,91.95,,
-gm-ls2,MOTORS,"LS2 6.0 V8 (Corvette C6, GTO, TrailBlazer SS)",ls,5967,101.6,92,,red null; source rev limit 6600
-gm-ls2,VEH,2005–07 Chevrolet Corvette C6 (LS2),ls,5967,101.6,92,,red null; source rev limit 6600
-gm-ls2,VEH,2005–06 Pontiac GTO (LS2),ls,5967,101.6,92,,red null; source rev limit 6600
+gm-ls2,MOTORS,"LS2 6.0 V8 (Corvette C6, GTO, TrailBlazer SS)",ls,5967,101.6,92,6600,
+gm-ls2,VEH,2005–07 Chevrolet Corvette C6 (LS2),ls,5967,101.6,92,6600,
+gm-ls2,VEH,2005–06 Pontiac GTO (LS2),ls,5967,101.6,92,6600,
 gm-ls3,MOTORS,LS3 6.2 V8 crate / Corvette C6 (430 hp),ls,6162,103.25,92,6600,
 gm-ls3,VEH,2008–13 Chevrolet Corvette C6 (LS3),ls,6162,103.25,92,6600,
-gm-ls3,VEH,2010–15 Chevrolet Camaro SS manual (LS3),ls,6162,103,92,6600,bore 103 vs 103.25
+gm-ls3,VEH,2010–15 Chevrolet Camaro SS manual (LS3),ls,6162,103.25,92,6600,
 gm-ls7,MOTORS,"LS7 7.0 V8 (Corvette Z06, Camaro Z/28, crate)",ls,7011,104.8,101.6,7000,
 gm-ls7,VEH,2006–13 Chevrolet Corvette Z06 (LS7),ls,7011,104.8,101.6,7000,
 gm-ls7,VEH,2014–15 Chevrolet Camaro Z/28 (LS7),ls,7011,104.8,101.6,7000,
 gm-ls9,MOTORS,"LS9 6.2 supercharged V8 (Corvette ZR1, crate)",ls,6162,103.25,92,,
 gm-ls9,VEH,2009–13 Chevrolet Corvette ZR1 (LS9),ls,6162,103.25,92,,
-gm-lt2,MOTORS,LT2 6.2 V8 (Corvette C8 Stingray),ls,6162,103.25,92,6500,red 6500 vs source 6600
-gm-lt2,VEH,2020+ Chevrolet Corvette C8 Stingray (LT2),ls,6144,103.3,92,6500,red 6500 vs source 6600
+gm-lt2,MOTORS,LT2 6.2 V8 (Corvette C8 Stingray),ls,6162,103.25,92,6600,
+gm-lt2,VEH,2020+ Chevrolet Corvette C8 Stingray (LT2),ls,6162,103.25,92,6600,
+gm-lt2,VEH,"2020+ Chevrolet Corvette C8 Stingray, standard exhaust (LT2)",ls,6162,103.25,92,6600,
 gm-lt4,MOTORS,"LT4 6.2 supercharged V8 (Corvette Z06, ZL1, CTS-V, crate)",ls,6162,103.25,92,,
 gm-lt4,VEH,2015–19 Chevrolet Corvette Z06 (LT4),ls,6162,103.25,92,,
 gm-lt4,VEH,2017–24 Chevrolet Camaro ZL1 (LT4),ls,6162,103.25,92,,
 gm-lt4,VEH,2016–19 Cadillac CTS-V (LT4),ls,6162,103.25,92,,
+gm-lsx-crate,MOTORS,LSX376-B15 6.2 V8 crate engine,ls,6162,103.25,92,6600,
+gm-lsx-crate,MOTORS,LSX454 7.4 V8 crate engine,ls,7439,106.3,104.78,7100,
 gm-sbc-classic,MOTORS,"L98 5.7 Tuned Port Injection V8 (Corvette, IROC-Z)",sbc,5733,,,,
 gm-sbc-classic,VEH,1967–69 Chevrolet Camaro SS 350 (L48),sbc,5735,101.6,88.39,,
 gm-sbc-classic,VEH,1967–69 Chevrolet Camaro SS 396 (L78),sbc,6489,103.99,95.5,,
@@ -94,14 +98,16 @@ gm-sbc-classic,VEH,1989–92 Chevrolet Camaro Z28/IROC-Z (5.7 TPI L98),sbc,5733,
 gm-sbc-classic,VEH,1970 Chevrolet Corvette 454 (LS5),sbc,7440,107.95,101.6,,
 gm-sbc-classic,VEH,1985–86 Chevrolet Corvette (L98 TPI),sbc,5733,,,,
 gm-sbc-classic,VEH,1987–89 Chevrolet Corvette (L98 TPI),sbc,5733,,,,
-mopar-57-hemi,MOTORS,"5.7 Hemi V8 (Charger R/T, Challenger R/T)",sbc,5654,99.5,90.9,,red null; source rev limit 5800
-mopar-57-hemi,VEH,2011–23 Dodge Charger R/T (5.7 Hemi),sbc,5654,99.5,90.9,,red null; source rev limit 5800
-mopar-64-392,MOTORS,"6.4 Hemi 392 V8 (Scat Pack, SRT 392, Durango SRT, 392 crate)",sbc,6417,103.9,94.5,,red null; source rev limit 6400
+mopar-57-hemi,MOTORS,"5.7 Hemi V8 (Charger R/T, Challenger R/T)",sbc,5654,99.5,90.9,5800,
+mopar-57-hemi,VEH,2011–23 Dodge Charger R/T (5.7 Hemi),sbc,5654,99.5,90.9,5800,
+mopar-57-hemi,VEH,2020 Dodge Challenger R/T manual (5.7 Hemi),sbc,5654,99.5,90.9,5800,
+mopar-57-hemi,VEH,2020 Dodge Challenger R/T automatic (5.7 Hemi),sbc,5654,99.5,90.9,5800,
+mopar-64-392,MOTORS,"6.4 Hemi 392 V8 (Scat Pack, SRT 392, Durango SRT, 392 crate)",sbc,6417,103.9,94.5,6400,
 mopar-64-392,VEH,2020 Dodge Challenger or Charger Scat Pack 392,sbc,6417,103.9,94.5,6400,
 mopar-64-392,VEH,2012–14 Chrysler 300 SRT8 / Charger & Challenger SRT8 392 (6.4 Hemi),sbc,6424,103.9,94.5,6400,
-mopar-64-392,VEH,2018–24 Dodge Durango SRT 392 (6.4 Hemi),sbc,6417,103.9,94.5,,red null; source rev limit 6400
-mopar-64-392,VEH,2012–21 Jeep Grand Cherokee SRT (6.4 Hemi),sbc,6417,,,,no bore/stroke in preset; source gives 103.9 x 94.6; red null; source rev limit 6400
-mopar-64-392,VEH,2023 Chrysler 300C (6.4 Hemi),sbc,6424,103.9,94.5,,red null; source rev limit 6400
+mopar-64-392,VEH,2018–24 Dodge Durango SRT 392 (6.4 Hemi),sbc,6417,103.9,94.5,6400,
+mopar-64-392,VEH,2012–21 Jeep Grand Cherokee SRT (6.4 Hemi),sbc,6417,103.9,94.6,6400,
+mopar-64-392,VEH,2023 Chrysler 300C (6.4 Hemi),sbc,6424,103.9,94.5,6400,
 mopar-62-sc,MOTORS,"6.2 Hellcat supercharged V8 (Hellcat, Trackhawk, TRX, Hellcrate)",sbc,6166,103.9,90.9,,
 mopar-62-sc,MOTORS,"6.2 Hellcat Redeye supercharged V8 (Redeye, Super Stock, Hellcrate Redeye)",sbc,6166,103.9,90.9,,
 mopar-62-sc,MOTORS,6.2 Demon supercharged V8 (Challenger SRT Demon),sbc,6166,103.9,90.9,,
@@ -111,19 +117,20 @@ mopar-62-sc,VEH,2019–23 Dodge Charger / Challenger SRT Hellcat Redeye (6.2 SC 
 mopar-62-sc,VEH,"2018 Dodge Challenger SRT Demon (6.2 SC Hemi, 91 octane)",sbc,6166,103.9,90.9,,
 mopar-62-sc,VEH,"2018 Dodge Challenger SRT Demon (6.2 SC Hemi, 100 octane)",sbc,6166,103.9,90.9,,
 mopar-62-sc,VEH,2021–24 Dodge Durango SRT Hellcat (6.2 SC Hemi),sbc,6166,103.9,90.9,,
-mopar-62-sc,VEH,2018–21 Jeep Grand Cherokee Trackhawk (6.2 SC Hemi),sbc,6166,,,,no bore/stroke in preset; source gives 103.9 x 90.9
+mopar-62-sc,VEH,2018–21 Jeep Grand Cherokee Trackhawk (6.2 SC Hemi),sbc,6166,103.9,90.9,,
 mopar-62-sc,VEH,2021–24 Ram 1500 TRX (6.2 SC Hemi),sbc,6166,103.9,90.9,,
-mopar-36-pentastar,MOTORS,"3.6 Pentastar V6 (Challenger, Charger, Wrangler, Ram)",v6a,3604,96,83,,red null; source rev limit 6400
-mopar-36-pentastar,VEH,2011–23 Dodge Charger / Challenger SXT (3.6 Pentastar),v6a,3604,96,83,,red null; source rev limit 6400
-porsche-9a2-30,VEH,"2016–19 Porsche 911 Carrera (991.2, 3.0 twin-turbo)",f6,2981,,,,no bore/stroke in preset; source gives 91.0 x 76.4; red null; source rev limit 7500
-porsche-9a2-30,VEH,"2016–19 Porsche 911 Carrera S (991.2, 3.0 twin-turbo)",f6,2981,,,,no bore/stroke in preset; source gives 91.0 x 76.4; red null; source rev limit 7500
-porsche-9a2-30,VEH,"2017–19 Porsche 911 Carrera GTS (991.2, 3.0 twin-turbo)",f6,2981,,,,no bore/stroke in preset; source gives 91.0 x 76.4; red null; source rev limit 7500
+mopar-36-pentastar,MOTORS,"3.6 Pentastar V6 (Challenger, Charger, Wrangler, Ram)",v6a,3604,96,83,6400,
+mopar-36-pentastar,VEH,2011–23 Dodge Charger / Challenger SXT (3.6 Pentastar),v6a,3604,96,83,6400,
+porsche-9a2-30,VEH,"2016–19 Porsche 911 Carrera (991.2, 3.0 twin-turbo)",f6,2981,91,76.4,7500,
+porsche-9a2-30,VEH,"2016–19 Porsche 911 Carrera S (991.2, 3.0 twin-turbo)",f6,2981,91,76.4,7500,
+porsche-9a2-30,VEH,"2017–19 Porsche 911 Carrera GTS (991.2, 3.0 twin-turbo)",f6,2981,91,76.4,7500,
+porsche-9a2-30,VEH,"2018–19 Porsche 911 Carrera T (991.2, 3.0 twin-turbo)",f6,2981,91,76.4,7500,
 honda-cbx,VEH,1979–80 Honda CBX (inline six),m6,1047,64.5,53.4,,idle comes from class default 1000; source 700
-aprilia-660,VEH,"2025+ Aprilia RS 660 (US 2026, Euro 5+, 270° parallel twin)",p2_270,659,81,63.93,,idle comes from class default 1200; source 1400 +/- 100
-aprilia-660,VEH,2021–24 Aprilia RS 660 / Tuono 660 (270° parallel twin),p2_270,659,81,63.93,,idle comes from class default 1200; source 1400 +/- 100
-subaru-ej251,VEH,2004 Subaru Outback 2.5i (EJ251 SOHC),f4,2457,,,6500,no bore/stroke in preset; source gives 99.5 x 79.0
-ford-62-boss,MOTORS,"6.2 Boss SOHC V8 (Raptor, F-150, Super Duty)",f351,6210,102.11,95,,"firing order 1-3-7-2-6-5-4-8 (key f351), source 1-5-4-8-6-3-7-2"
-ford-62-boss,VEH,2010–14 Ford F-150 SVT Raptor (6.2 Boss),f351,6210,102.11,95,,"firing order 1-3-7-2-6-5-4-8 (key f351), source 1-5-4-8-6-3-7-2"
+aprilia-660,VEH,"2025+ Aprilia RS 660 (US 2026, Euro 5+, 270° parallel twin)",p2_270,659,81,63.93,,
+aprilia-660,VEH,2021–24 Aprilia RS 660 / Tuono 660 (270° parallel twin),p2_270,659,81,63.93,,
+subaru-ej251,VEH,2004 Subaru Outback 2.5i (EJ251 SOHC),f4,2457,99.5,79,6500,
+ford-62-boss,MOTORS,"6.2 Boss SOHC V8 (Raptor, F-150, Super Duty)",coy,6210,102.11,95,,
+ford-62-boss,VEH,2010–14 Ford F-150 SVT Raptor (6.2 Boss),coy,6210,102.11,95,,
 ford-23-ecoboost-p2,MOTORS,2.3 EcoBoost turbo I4 (Mustang EcoBoost),i4,2261,87.55,94,,
 ford-23-ecoboost-p2,VEH,2015–17 Ford Mustang EcoBoost (2.3 L),i4,2261,87.55,94,,
 ford-23-ecoboost-p2,VEH,2018–23 Ford Mustang EcoBoost (2.3 L),i4,2261,87.55,94,,
@@ -136,7 +143,7 @@ ford-coyote-gen4-p2,VEH,2024+ Ford Mustang Dark Horse (Coyote 5.0),coy,5037,93,9
 honda-cbx-p2,VEH,1979–80 Honda CBX (inline six),m6,1047,64.5,53.4,,
 bmw-s54,MOTORS,"S54B32 3.2 I6 (M3 E46, Z4 M, Z3 M)",i6,3246,87,91,8000,
 bmw-s54,VEH,2001–06 BMW M3 E46 (S54),i6,3246,87,91,8000,
-bmw-s54,VEH,"2001–02 BMW Z3 M Coupe / Roadster (S54, Europe)",i6,3246,87,91,,red null; source rev limit 8000
+bmw-s54,VEH,"2001–02 BMW Z3 M Coupe / Roadster (S54, Europe)",i6,3246,87,91,8000,
 bmw-s54,VEH,2006–08 BMW Z4 M Coupe / Roadster (S54),i6,3246,87,91,8000,
 bmw-s65,MOTORS,S65B40 4.0 V8 (M3 E90/E92/E93),bmw8,3999,92,75.2,8400,
 bmw-s65,VEH,2008–13 BMW M3 E92 coupe (S65 V8),bmw8,3999,92,75.2,8400,
@@ -158,21 +165,21 @@ bmw-s58,MOTORS,"S58B30 3.0 twin-turbo I6 (M3 G80, M4 G82, M2 G87, X3 M)",i6,2993
 bmw-s58,VEH,2023–24 BMW M2 G87 (S58),i6,2993,84,90,7200,
 bmw-s58,VEH,2021+ BMW M3 G80 / M4 G82 (S58),i6,2993,84,90,7200,
 bmw-s58,VEH,"2021+ BMW M3 / M4 Competition (S58, 510 PS)",i6,2993,84,90,7200,
-bmw-b58,MOTORS,"B58 3.0 turbo I6 (GR Supra 3.0, 2021+)",i6,2998,82,94.6,,idle comes from class default 700; source 660
-bmw-b58,MOTORS,"B58B30M0 3.0 turbo I6 (340i, 440i, 540i, M240i, X3 M40i)",i6,2998,82,94.6,7000,idle comes from class default 700; source 660
-bmw-b58,VEH,2021+ Toyota GR Supra 3.0 (B58),i6,2998,82,94.6,,idle comes from class default 800; source 660
-bmw-b58,VEH,"2020 Toyota GR Supra 3.0 (B58, launch rating)",i6,2998,82,94.6,,idle comes from class default 800; source 660
-bmw-b58,VEH,2019+ BMW M340i G20 (B58B30O1),i6,2998,82,94.6,7000,idle comes from class default 800; source 660
-bmw-b58,VEH,2016–19 BMW 340i / 440i F30/F32 (B58B30M0),i6,2998,82,94.6,7000,idle comes from class default 800; source 660
-bmw-b58,VEH,"2016–21 BMW M140i / M240i (B58B30M0, 340 PS)",i6,2998,82,94.6,7000,idle comes from class default 800; source 660
-toy-2jz-ge,MOTORS,"2JZ-GE 3.0 I6 (Supra NA, GS 300, IS 300)",i6,2997,,,,no bore/stroke in preset; source gives 86.0 x 86.0; idle comes from class default 700; source 700 +/- 50
-toy-2jz-ge,VEH,"1993–98 Toyota Supra (2JZ-GE, naturally aspirated)",i6,2997,,,,no bore/stroke in preset; source gives 86.0 x 86.0; idle comes from class default 800; source 700 +/- 50
-toy-2jz-gte,MOTORS,"2JZ-GTE 3.0 twin-turbo I6 (Supra Turbo, US)",i6,2997,86,86,,idle comes from class default 700; source 650 +/- 50
-toy-2jz-gte,VEH,1993–98 Toyota Supra Turbo (2JZ-GTE),i6,2997,86,86,,idle comes from class default 800; source 650 +/- 50
-toy-uz,MOTORS,"1UZ-FE 4.0 V8 VVT-i (LS 400, GS 400, SC 400)",toyv8,3969,,,,"firing order 1-8-7-3-6-5-4-2 (key toyv8), source 1-8-4-3-6-5-7-2"
-toy-uz,MOTORS,"3UZ-FE 4.3 V8 (GS 430, LS 430, SC 430)",toyv8,4292,91,82.5,,"firing order 1-8-7-3-6-5-4-2 (key toyv8), source 1-8-4-3-6-5-7-2"
-toy-uz,VEH,1998–2000 Lexus GS 400 (1UZ-FE VVT-i),toyv8,3969,,,,"firing order 1-8-7-3-6-5-4-2 (key toyv8), source 1-8-4-3-6-5-7-2"
-toy-uz,VEH,2001–05 Lexus GS 430 (3UZ-FE),toyv8,4292,,,,"firing order 1-8-7-3-6-5-4-2 (key toyv8), source 1-8-4-3-6-5-7-2"
+bmw-b58,MOTORS,"B58 3.0 turbo I6 (GR Supra 3.0, 2021+)",i6,2998,82,94.6,,
+bmw-b58,MOTORS,"B58B30M0 3.0 turbo I6 (340i, 440i, 540i, M240i, X3 M40i)",i6,2998,82,94.6,7000,
+bmw-b58,VEH,2021+ Toyota GR Supra 3.0 (B58),i6,2998,82,94.6,,
+bmw-b58,VEH,"2020 Toyota GR Supra 3.0 (B58, launch rating)",i6,2998,82,94.6,,
+bmw-b58,VEH,2019+ BMW M340i G20 (B58B30O1),i6,2998,82,94.6,7000,
+bmw-b58,VEH,2016–19 BMW 340i / 440i F30/F32 (B58B30M0),i6,2998,82,94.6,7000,
+bmw-b58,VEH,"2016–21 BMW M140i / M240i (B58B30M0, 340 PS)",i6,2998,82,94.6,7000,
+toy-2jz-ge,MOTORS,"2JZ-GE 3.0 I6 (Supra NA, GS 300, IS 300)",i6,2997,86,86,,
+toy-2jz-ge,VEH,"1993–98 Toyota Supra (2JZ-GE, naturally aspirated)",i6,2997,86,86,,
+toy-2jz-gte,MOTORS,"2JZ-GTE 3.0 twin-turbo I6 (Supra Turbo, US)",i6,2997,86,86,,
+toy-2jz-gte,VEH,1993–98 Toyota Supra Turbo (2JZ-GTE),i6,2997,86,86,,
+toy-uz,MOTORS,"1UZ-FE 4.0 V8 VVT-i (LS 400, GS 400, SC 400)",toyuz,3969,,,,
+toy-uz,MOTORS,"3UZ-FE 4.3 V8 (GS 430, LS 430, SC 430)",toyuz,4292,91,82.5,,
+toy-uz,VEH,1998–2000 Lexus GS 400 (1UZ-FE VVT-i),toyuz,3969,,,,
+toy-uz,VEH,2001–05 Lexus GS 430 (3UZ-FE),toyuz,4292,,,,
 toy-ur-p2,MOTORS,"2UR-GSE 5.0 V8 (IS F, RC F, GS F, LC 500)",toyv8,4969,94,89.5,6800,
 toy-ur-p2,VEH,2008–14 Lexus IS F (2UR-GSE),toyv8,4969,94,89.5,6800,
 toy-ur-p2,VEH,2015–19 Lexus RC F (2UR-GSE),toyv8,4969,94,89.5,,
@@ -190,9 +197,9 @@ hon-k20a-family,VEH,2002–05 Honda Civic Si EP3 (K20A3),i4,1998,86,86,6800,
 hon-k20a-family,VEH,"2001–06 Honda Civic Type R EP3 (K20A, JDM)",i4,1998,86,86,8400,
 hon-k20a-family,VEH,2007–11 Honda Civic Type R FD2 (K20A),i4,1998,86,86,8400,
 hon-k20a-family,VEH,2002–04 Acura RSX Type-S (K20A2),i4,1998,86,86,7900,
-hon-k20a2,MOTORS,"K20A2 2.0 i-VTEC (RSX Type-S, Euro Civic Type R)",i4,1998,86,86,7900,idle comes from class default 700; source 700 +/- 50
-hon-k20a2,VEH,2002–04 Acura RSX Type-S (K20A2),i4,1998,86,86,7900,idle comes from class default 800; source 700 +/- 50
-hon-k20a3,VEH,2002–05 Honda Civic Si EP3 (K20A3),i4,1998,86,86,6800,idle comes from class default 800; source 700 +/- 50
+hon-k20a2,MOTORS,"K20A2 2.0 i-VTEC (RSX Type-S, Euro Civic Type R)",i4,1998,86,86,7900,
+hon-k20a2,VEH,2002–04 Acura RSX Type-S (K20A2),i4,1998,86,86,7900,
+hon-k20a3,VEH,2002–05 Honda Civic Si EP3 (K20A3),i4,1998,86,86,6800,
 hon-k20z1,VEH,2005–06 Acura RSX Type-S (K20Z1),i4,1998,86,86,8100,
 hon-f20c,MOTORS,F20C 2.0 VTEC (S2000 AP1),i4,1997,87,84,9000,
 hon-f20c,VEH,2000–03 Honda S2000 (F20C),i4,1997,87,84,9000,
@@ -204,48 +211,50 @@ hon-b18c1,VEH,1994–2001 Acura Integra GS-R (B18C1),i4,1797,81,87.2,,
 hon-c30a-c32b,MOTORS,C32B 3.2 V6 (1997–2005 NSX manual),v6b,3179,93,78,8000,"firing order 1-6-5-4-3-2 (key v6b), source 1-4-2-5-3-6"
 hon-c30a-c32b,VEH,"1990–96 Honda NSX (C30A, manual)",v6b,2977,90,78,8000,"firing order 1-6-5-4-3-2 (key v6b), source 1-4-2-5-3-6"
 hon-c30a-c32b,VEH,"1997–2005 Honda NSX (C32B, manual)",v6b,3179,93,78,8000,"firing order 1-6-5-4-3-2 (key v6b), source 1-4-2-5-3-6"
-hon-cbr1000rr-sc57,VEH,2006–07 Honda CBR1000RR Fireblade (inline-four),m4,998,75,56.5,,idle comes from class default 1200; source 1200 +/- 100
+hon-cbr1000rr-sc57,VEH,2006–07 Honda CBR1000RR Fireblade (inline-four),m4,998,75,56.5,,
 sub-fa24f,MOTORS,"FA24DIT 2.4 turbo boxer (2022+ WRX, Ascent, Outback XT, WRX S4)",f4,2387,94,86,,
 sub-fa24f,VEH,2022+ Subaru WRX (FA24F),f4,2387,94,86,,
 sub-fa20dit,MOTORS,"FA20DIT 2.0 turbo boxer (2015–21 WRX, Forester XT, Levorg)",f4,1998,86,86,,
 sub-fa20dit,VEH,2015–21 Subaru WRX (FA20F),f4,1998,86,86,,
-sub-ej257-p2,MOTORS,"EJ257 2.5 turbo boxer (WRX STI, US)",f4,2457,99.5,79,,idle comes from class default 700; source 700 +/- 100
-sub-ej257-p2,VEH,2004 Subaru Impreza WRX STI (EJ257),f4,2457,99.5,79,7000,idle comes from class default 800; source 700 +/- 100
-sub-ej257-p2,VEH,2015–21 Subaru WRX STI (EJ257),f4,2457,99.5,79,,idle comes from class default 800; source 700 +/- 100
-sub-fa20-brz,MOTORS,"FA20 / 4U-GSE 2.0 boxer (86, BRZ, FR-S)",f4,1998,86,86,,"idle comes from class default 700; source {'MT': '650 +/- 100', 'AT': '700 +/- 100'}"
-sub-fa20-brz,VEH,2013–16 Toyota 86 / Subaru BRZ (FA20),f4,1998,86,86,,"idle comes from class default 800; source {'MT': '650 +/- 100', 'AT': '700 +/- 100'}"
-sub-fa20-brz,VEH,"2017–20 Toyota 86 / Subaru BRZ (FA20, 205 hp)",f4,1998,86,86,,"idle comes from class default 800; source {'MT': '650 +/- 100', 'AT': '700 +/- 100'}"
+sub-ej257-p2,MOTORS,"EJ257 2.5 turbo boxer (WRX STI, US)",f4,2457,99.5,79,,
+sub-ej257-p2,VEH,2004 Subaru Impreza WRX STI (EJ257),f4,2457,99.5,79,7000,
+sub-ej257-p2,VEH,2015–21 Subaru WRX STI (EJ257),f4,2457,99.5,79,,
+sub-fa20-brz,MOTORS,"FA20 / 4U-GSE 2.0 boxer (86, BRZ, FR-S)",f4,1998,86,86,,
+sub-fa20-brz,VEH,2013–16 Toyota 86 / Subaru BRZ (FA20),f4,1998,86,86,,
+sub-fa20-brz,VEH,"2017–20 Toyota 86 / Subaru BRZ (FA20, 205 hp)",f4,1998,86,86,,
 sub-fa24d,MOTORS,"FA24D 2.4 boxer (GR86, BRZ)",f4,2387,94,86,,
 sub-fa24d,MOTORS,"FA24DIT 2.4 turbo boxer (2022+ WRX, Ascent, Outback XT, WRX S4)",f4,2387,94,86,,
 sub-fa24d,VEH,2022+ Toyota GR86 / Subaru BRZ (FA24D),f4,2387,94,86,,
-mit-4g63-evo,MOTORS,"4G63T 2.0 turbo I4 (Lancer Evolution IX, Eclipse GSX)",i4,1997,85,88,,idle comes from class default 700; source 850 +/- 100
-mit-4g63-evo,VEH,2006–07 Mitsubishi Lancer Evolution IX (4G63),i4,1997,85,88,,idle comes from class default 800; source 850 +/- 100
-mit-4g63-evo,VEH,1996–98 Mitsubishi Lancer Evolution IV (4G63T),i4,1997,,,,idle comes from class default 800; source 850 +/- 100
-mit-4g63-evo,VEH,1998–2001 Mitsubishi Lancer Evolution V / VI (4G63T),i4,1997,,,,idle comes from class default 800; source 850 +/- 100
-mit-4b11,MOTORS,"4B11T 2.0 turbo I4 (Lancer Evolution X, Ralliart)",i4,1998,,,,no bore/stroke in preset; source gives 86.0 x 86.0; idle comes from class default 700; source 700 +/- 100
-mit-4b11,VEH,"2008–15 Mitsubishi Lancer Evolution X (4B11T, US)",i4,1998,,,,no bore/stroke in preset; source gives 86.0 x 86.0; idle comes from class default 800; source 700 +/- 100
-mit-4b11,VEH,"2009 Mitsubishi Lancer Evolution X FQ-400 (4B11T, UK)",i4,1998,,,,no bore/stroke in preset; source gives 86.0 x 86.0; idle comes from class default 800; source 700 +/- 100
+mit-4g63-evo,MOTORS,"4G63T 2.0 turbo I4 (Lancer Evolution IX, Eclipse GSX)",i4,1997,85,88,,
+mit-4g63-evo,VEH,2006–07 Mitsubishi Lancer Evolution IX (4G63),i4,1997,85,88,,
+mit-4g63-evo,VEH,1996–98 Mitsubishi Lancer Evolution IV (4G63T),i4,1997,,,,
+mit-4g63-evo,VEH,1998–2001 Mitsubishi Lancer Evolution V / VI (4G63T),i4,1997,,,,
+mit-4b11,MOTORS,"4B11T 2.0 turbo I4 (Lancer Evolution X, Ralliart)",i4,1998,86,86,,
+mit-4b11,VEH,"2008–15 Mitsubishi Lancer Evolution X (4B11T, US)",i4,1998,86,86,,
+mit-4b11,VEH,"2009 Mitsubishi Lancer Evolution X FQ-400 (4B11T, UK)",i4,1998,86,86,,
 maz-renesis-6p,MOTORS,"13B-MSP Renesis 1.3 twin-rotor (RX-8, 6-port)",r2,1308,,,9000,
 maz-renesis-6p,VEH,"2009–11 Mazda RX-8 R3 (Renesis 6-port, manual)",r2,1308,,,9000,
 maz-renesis-4p,VEH,"2004–08 Mazda RX-8 (Renesis 4-port, automatic)",r2,1308,,,7500,
-maz-bp-18,VEH,1994–95 Mazda MX-5 Miata NA (1.8 BP-ZE),i4,1839,,,7000,"no bore/stroke in preset; source gives 83.0 x 85.0; idle comes from class default 800; source {'MT': '850 +/- 50', 'AT': '800 +/- 50'}"
-maz-bp-18,VEH,1996–97 Mazda MX-5 Miata NA (1.8 BP-ZE),i4,1839,,,7000,"no bore/stroke in preset; source gives 83.0 x 85.0; idle comes from class default 800; source {'MT': '850 +/- 50', 'AT': '800 +/- 50'}"
-por-9a1-9972,VEH,"2009–11 Porsche 911 Carrera (997.2, 3.6 DFI)",f6,3614,97,81.5,,"red null; source rev limit 7500; idle comes from class default 800; source {'3.6': '680 +/- 80', '3.8': '680 +/- 40'}"
-por-9a1-9972,VEH,"2009–12 Porsche 911 Carrera S / GTS (997.2, 3.8 DFI)",f6,3800,102,77.5,,"red null; source rev limit 7500; idle comes from class default 800; source {'3.6': '680 +/- 80', '3.8': '680 +/- 40'}"
-por-m96-9962,VEH,"2002–04 Porsche 911 Carrera (996.2, 3.6)",f6,3596,96,82.8,,idle comes from class default 800; source 700 +/- 40
-por-m64-964,MOTORS,M64/01 3.6 air-cooled flat-six (911 Carrera 964),f6,3600,100,76.4,,idle comes from class default 700; source 880 +/- 40
-por-m64-964,VEH,"1989–94 Porsche 911 Carrera 2/4 (964, 3.6 M64)",f6,3600,100,76.4,,idle comes from class default 800; source 880 +/- 40
+maz-bp-18,VEH,1994–95 Mazda MX-5 Miata NA (1.8 BP-ZE),i4,1839,83,85,7000,
+maz-bp-18,VEH,1996–97 Mazda MX-5 Miata NA (1.8 BP-ZE),i4,1839,83,85,7000,
+por-9a1-9972,VEH,"2009–11 Porsche 911 Carrera (997.2, 3.6 DFI)",f6,3614,97,81.5,7500,
+por-9a1-9972,VEH,"2009–12 Porsche 911 Carrera S / GTS (997.2, 3.8 DFI)",f6,3800,102,77.5,7500,
+por-m96-9962,VEH,"2002–04 Porsche 911 Carrera (996.2, 3.6)",f6,3596,96,82.8,,
+por-m64-964,MOTORS,M64/01 3.6 air-cooled flat-six (911 Carrera 964),f6,3600,100,76.4,,
+por-m64-964,VEH,"1989–94 Porsche 911 Carrera 2/4 (964, 3.6 M64)",f6,3600,100,76.4,,
 audi-52fsi-v10-gen1,VEH,2009–12 Audi R8 V10 5.2 FSI (525 PS),v10b,5204,84.5,92.8,8700,
 duc-v4-1103,VEH,2018 Ducati Panigale V4 (1103),mv4d,1103,81,53.5,,
 duc-v4-1103,VEH,"2018–24 Ducati Panigale V4 / V4 S (1,103 cc)",mv4d,1103,81,53.5,,
 duc-v4-1103,VEH,"2020–23 Ducati Streetfighter V4 (1,103 cc)",mv4d,1103,81,53.5,,
 duc-1199,VEH,2012–14 Ducati 1199 Panigale,mv90,1198,112,60.8,,red null; source rev limit 12000
-hd-revmax-1250,VEH,"2021+ Harley-Davidson Pan America 1250 (60° V-twin, Revolution Max)",mv60,1252,105,72.3,,red null; source rev limit 9500
-kaw-zx10r-2011,VEH,2011–15 Kawasaki Ninja ZX-10R (inline-four),m4,998,76,55,,idle comes from class default 1200; source 1050-1150
-yam-r1-2015,VEH,2015+ Yamaha YZF-R1 (crossplane inline-four),m4x,998,79,50.9,,idle comes from class default 1200; source 1200-1400
+hd-revmax-1250,VEH,"2021+ Harley-Davidson Pan America 1250 (60° V-twin, Revolution Max)",mv60o30,1252,105,72.3,,red null; source rev limit 9500
+kaw-zx10r-2011,VEH,2011–15 Kawasaki Ninja ZX-10R (inline-four),m4,998,76,55,,
+yam-r1-2015,VEH,2015+ Yamaha YZF-R1 (crossplane inline-four),m4x,998,79,50.9,,
 yam-r6-2017,VEH,2017+ Yamaha YZF-R6,m4,599,67,42.5,,
 tri-765-660,VEH,2020–23 Triumph Daytona Moto2 765 (inline-three),m3,765,78,53.38,,
 tri-765-660,VEH,2024 Triumph Street Triple 765 R (Cycle World dyno),m3,765,78,53.4,,
+datsun-l24,VEH,1970–73 Datsun 240Z (L24),i6,2393,83,73.7,,idle comes from class default 800; source 750-800
+porsche-32-carrera,VEH,1987–89 Porsche 911 Carrera 3.2 (US),f6,3164,95,74.4,,red null; source rev limit 6560
 bmw-s58-p3,MOTORS,"S58B30 3.0 twin-turbo I6 (M3 G80, M4 G82, M2 G87, X3 M)",i6,2993,84,90,7200,
 bmw-s58-p3,VEH,2023–24 BMW M2 G87 (S58),i6,2993,84,90,7200,
 bmw-s58-p3,VEH,2021+ BMW M3 G80 / M4 G82 (S58),i6,2993,84,90,7200,

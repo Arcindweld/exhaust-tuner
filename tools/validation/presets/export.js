@@ -17,7 +17,7 @@ const PAGE = path.join(ROOT, 'web', 'index.html');
       return { arr, name: v.name, code: arr === 'MOTORS' ? v.code : vehCode(v), maker: arr === 'MOTORS' ? (v.maker || vehMaker(v)) : vehMaker(v),
         family: v.family || null, years: v.years || null, g: v.g, eng: v.eng, engName: e.name || null, cyc: e.cyc, cyl: (e.order || []).length,
         cc: v.cc, hp: v.hp, hpRpm: v.hpRpm, red: v.red || null, ind: v.ind, bore: v.bore || null, stroke: v.stroke || null, cr: v.cr || null,
-        valves: v.valves || null, src: v.src || null, src2: v.src2 || null, note: v.note || null }; };
+        valves: v.valves || null, idle: v.idle || null, src: v.src || null, src2: v.src2 || null, note: v.note || null }; };
     const all = MOTORS.map(v => pick(v, 'MOTORS')).concat(VEH.map(v => pick(v, 'VEH')));
     const list = motorList().map(m => ({ name: m.name, from: m.fitted ? m.fitted : m.name, motor: !!m.motor, code: m.code, cc: m.cc, cyc: (ENGLIB[m.eng] || {}).cyc, bore: m.bore || null }));
     return { all, list };

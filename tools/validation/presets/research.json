@@ -7573,21 +7573,21 @@
    "names": [
     "2020+ Chevrolet Corvette C8 Stingray (LT2)"
    ],
-   "bore": 103.3,
+   "bore": 103.25,
    "stroke": 92,
-   "src": "https://www.wardsauto.com/news/archive-wards-c8-corvette-s-small-but-mighty-lt2-v-8/793805/",
-   "says": "LT2: 4.0-in. (103.3-mm) bore and 3.6-in. (92.0-mm) stroke, carried over from the LT1; 6.2L",
-   "q": "magazine test",
-   "seen": "2026-11-20",
-   "note": "WardsAuto, C8 Corvette Small But Mighty LT2 V-8 (Nov 2019); its 103.3 mm is the LT1 103.25 rounded. The engine-only LT2 preset keeps its own 103.25 x 92 (not targeted). The preset gives 6,144 cc against the 6,162 cc of the LT2 engine preset",
+   "src": "https://corvetteactioncenter.com/specs/c8-corvette/2020-corvette/press-release-2020-corvette-preliminary-specifications.html",
+   "says": "GM 2020 Corvette preliminary specifications: 4.06 x 3.62 in, 103.25 x 92 mm, 11.5:1",
+   "q": "maker data",
+   "seen": "2026-11-23",
+   "note": "Corrections 2026-11-23 (docs/RESEARCH_PRESETS_2026-11-23.md item 3): GM's own 103.25 mm replaces WardsAuto's rounded 103.3; the preset's cc is now 6,162.",
    "targets": [
     {
      "name": "2020+ Chevrolet Corvette C8 Stingray (LT2)",
      "arr": "VEH",
-     "cc": 6144,
+     "cc": 6162,
      "cyl": 8,
-     "geo": 6168.3,
-     "dPct": 0.4,
+     "geo": 6162.4,
+     "dPct": 0.0,
      "had": null
     }
    ]
