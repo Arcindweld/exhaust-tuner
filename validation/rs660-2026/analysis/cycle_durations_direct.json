@@ -1,0 +1,102 @@
+{
+ "idle_A_0p5_11p5": {
+  "cycles": 136,
+  "mean_cycle_ms": 79.66152052265468,
+  "rpm": 1506.3734562519878,
+  "match_quality_median": 0.54517598062416,
+  "duration_acf_lag1to4": [
+   -0.232,
+   -0.001,
+   -0.315,
+   0.031
+  ],
+  "duration_alternating_part_ms": 0.5581841338008918,
+  "duration_sd_after_detrend_ms": 2.9111845028858103,
+  "duration_sd_after_detrend_pct": 3.6544425511661034,
+  "alternation_amp_ms_8cycle_blocks": [
+   0.56,
+   0.13,
+   0.78,
+   1.93,
+   1.47,
+   2.59,
+   0.2,
+   2.47,
+   0.22,
+   0.27,
+   0.9,
+   1.05,
+   0.41,
+   0.69,
+   3.03
+  ]
+ },
+ "idle_A_0p5_2p3_before_alternation": {
+  "cycles": 22,
+  "mean_cycle_ms": 76.73384004311161,
+  "rpm": 1563.8471883145694,
+  "match_quality_median": 0.6559641961003416,
+  "duration_acf_lag1to4": [
+   -0.069,
+   -0.059,
+   -0.596,
+   -0.378
+  ],
+  "duration_alternating_part_ms": 0.4151282102071193,
+  "duration_sd_after_detrend_ms": 1.1345274242992733,
+  "duration_sd_after_detrend_pct": 1.478522935463491,
+  "alternation_amp_ms_8cycle_blocks": [
+   0.56
+  ]
+ },
+ "idle_A_2p3_11p5": {
+  "cycles": 113,
+  "mean_cycle_ms": 80.1718307943694,
+  "rpm": 1496.7850778883274,
+  "match_quality_median": 0.6066750228445353,
+  "duration_acf_lag1to4": [
+   -0.458,
+   0.454,
+   -0.559,
+   0.206
+  ],
+  "duration_alternating_part_ms": 0.040663820047349385,
+  "duration_sd_after_detrend_ms": 2.7495637380561013,
+  "duration_sd_after_detrend_pct": 3.4295883115210186,
+  "alternation_amp_ms_8cycle_blocks": [
+   2.05,
+   1.17,
+   2.67,
+   0.01,
+   0.58,
+   0.9,
+   2.2,
+   0.97,
+   1.23,
+   2.43,
+   0.64,
+   2.5,
+   2.7
+  ]
+ },
+ "idle_after_28_31": {
+  "cycles": 37,
+  "mean_cycle_ms": 78.27438104697742,
+  "rpm": 1533.0686540718907,
+  "match_quality_median": 0.7162089362342017,
+  "duration_acf_lag1to4": [
+   -0.545,
+   0.457,
+   -0.474,
+   0.321
+  ],
+  "duration_alternating_part_ms": 1.3507016088505182,
+  "duration_sd_after_detrend_ms": 3.0929311235250263,
+  "duration_sd_after_detrend_pct": 3.9513964622329776,
+  "alternation_amp_ms_8cycle_blocks": [
+   1.73,
+   3.62,
+   0.52
+  ]
+ }
+}
