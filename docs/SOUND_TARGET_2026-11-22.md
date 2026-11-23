@@ -359,3 +359,387 @@ The full suite once: `python3 tools/run_all_tests.py --suite web,parity --no-bui
 - `web/tests/target_ui.js`.
 - `tools/sound/target/lib.js`, `validate.js`, `report.py`.
 - `docs/SOUND_TARGET_2026-11-22.md` (this note), `PROGRESS.md`.
+
+## Round two (2026-11-23): making the search find the right design
+
+Round one's validation failed where it matters: in round trips (a design A synthesised, its sound read back as the target,
+the search run from another design) A was not recovered on the V8 (A 121st of 7,712 in the screen) or the RS 660 (105th of
+111), and the cause measured was the screen (one coarse wave run a family plus the line's transfer matrix). This round
+measured the screen against the wave model on a benchmark, tried the options the brief lists, and replaced the screen with
+the wave model itself: full runs at the top and cruise (their cycles are short), a short run at idle, chosen by a local search
+with a lower bound so that the expensive idle is run only where it can matter. Code: the `tgt*` block (new: `tgtRunG`,
+`tgtShortRun`, `tgtWorkerSrc`, `tgtSlim`, `tgtCx`, `tgtCachePut`, `tgtSrcFit`, `tgtSrcLev`, `tgtSrcCard`, `tgtPackFn`,
+`tgtDims`, `tgtAnchFor`, `tgtSpace`, `tgtPolicy`, `tgtPolicyNext`, `tgtLB`, `tgtGuide`, `tgtLiveHtml`, the new `tgtSearch`
+in place of round one's), tools `tools/sound/target/bench.js`, `analyze.js`, `simsearch.js`,
+`roundtrip.js`, `physics.js`. Every number below was run on this machine (two cores, shared through this round with another
+job that kept both cores busy: times are as measured, not best case). No calculation, default, input id, project key, URL hash
+or host call of the rest of the page changed; the solver is untouched (the search asks it for fewer cycles at idle).
+
+### R2.1 The benchmark (`bench.js`, cached on disk, keyed by design)
+
+For each engine the designs of the search's own candidate set (`tgtCandidates`, unchanged): each family's representative
+(the one round one's screen ran), three base designs and each of them changed one dimension at a time through every value
+the search has (header layout and primary length, crossover, pipe, cone, muffler, resonator and its place, tailpipe; two
+bases on the V8, to save time), and a few at random; on the RS 660 (111 candidates) every design. Each is run on the wave
+model at the search's idle (the design now's no-load manifold pressure), a steady cruise (2,000 RPM, half an atmosphere) and
+full throttle at 0.9 x redline, on the Sound tab's 20 mm grid ("full runs": the ground truth), and as short runs in several
+recipes. One line per run in `bench_ENGINE.ndjson` in the scratch folder: the run's lines (levels and complex amplitudes),
+levels, gas temperature, solver cycles and time. Engines: the LS3 Camaro (cross-plane V8, Quick tab, 180 in head to tip; 7,712
+candidates in 20 families), the Civic Si K20Z3 (inline four, 150 in; 1,200 in 4 families), the RS 660 (270-degree twin, 80 in;
+111 in 3 families).
+
+| | RS 660 | four | V8 |
+|---|---|---|---|
+| designs with full runs | 111 (all) | 65 | 32 (one base: its 22 one-at-a-time designs, families' own, two cone pairs) |
+| full run: idle / cruise / top, s (solver cycles) | 6.1 / 2.9 / 1.4 | 39.7 / 17.9 / 6.7 (15 / 13 / 11) | 205 / 92 / 32 (15 / 14 / 11) |
+| short idle run (5 cycles cold, up to 4 more, 2 recorded), s (cycles) | 5.0 | 16.0 (6, warm from cruise) | 105 (8) |
+
+### R2.2 What the round-one screen gets wrong, and why
+
+Each surrogate's card against the design's own full runs, on the designs it did not run itself (medians of the absolute
+error; "loudest order right": the same strongest half order as the full runs):
+
+| engine, surrogate | loudest order right idle / cruise / top | burble error idle / cruise, dB | slope error cruise / top, dB/oct | share above 1 kHz error, dB | level error idle / cruise / top, dB | round trip on the benchmark: each design as the target, its place (median, 90th percentile), in the top 3, rank correlation |
+|---|---|---|---|---|---|---|
+| RS 660, round one's screen | - / 5 of 108 / 15 of 108 | - / 6.0 | 1.1 / 2.6 | 4.0 | - / 11.7 / 7.8 | 45 %, 83 %, 10 of 111, 0.17 |
+| RS 660, two-load source (z2) | 38 / 19 / 14 of 108 | 1.3 / 4.2 | 1.9 / 2.2 | 3.3 | 6.2 / 4.3 / 3.6 | 40 %, 84 %, 16 of 111, 0.24 |
+| RS 660, three-load least squares (z3) | 28 / 24 / 11 of 108 | 2.3 / 2.2 | 1.4 / 2.1 | 3.4 | 7.0 / 4.6 / 4.1 | 35 %, 83 %, 6 of 111, 0.20 |
+| RS 660, the new screen | 101 / 111 / 111 of 111 | 0.1 / 0.0 | 0.0 / 0.0 | 0.0 | 0.2 / 0.0 / 0.0 | 0 %, 0 %, 111 of 111, 1.00 |
+| four, round one's screen | - / 5 of 61 / 35 of 61 | - / 0.0 | 4.6 / 2.8 | 6.5 | - / 17.2 / 10.6 | 16 %, 69 %, 16 of 65, 0.62 |
+| four, two-load source (z2) | 26 / 10 / 40 of 61 | 0.0 / 0.0 | 2.1 / 3.0 | 5.7 | 15.9 / 7.1 / 3.2 | 19 %, 67 %, 13 of 65, 0.62 |
+| four, the new screen | 56 / 65 / 65 of 65 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 | 2.0 / 0.0 / 0.0 | 0 %, 0 %, 65 of 65, 1.00 |
+| V8, round one's screen | - / 3 of 21 / 13 of 21 | - / 12.6 | 1.8 / 1.3 | 2.8 | - / 11.3 / 6.4 | 10 %, 84 %, 16 of 32, 0.56 |
+| V8, two-load source (z2) | 2 / 10 / 11 of 17 | 7.6 / 7.4 | 1.9 / 2.2 | 4.1 | 24.2 / 6.3 / 4.6 | 3 %, 87 %, 20 of 32, 0.65 |
+| V8, three-load least squares (z3) | 3 / 11 / 14 of 17 | 7.1 / 5.4 | 1.8 / 2.8 | 4.1 | 27.5 / 5.3 / 2.6 | 0 %, 48 %, 21 of 32, 0.73 |
+| V8, the new screen | 15 / 22 / 22 of 22 | 1.5 / 0.0 | 0.0 / 0.0 | 0.0 | 0.9 / 0.0 / 0.0 | 0 %, 0 %, 21 of 22, 0.97 |
+| V8, the new screen with 4 idle cycles recorded (tried) | 15 / 24 / 24 of 24 | 1.1 / 0.0 | 0.0 / 0.0 | 0.0 | 0.7 / 0.0 / 0.0 | 0 %, 4 %, 24 of 24, 0.98 |
+
+(The four fires evenly: its burble sits at the -30 dB floor in every design, so its burble errors are 0 by construction. The
+new screen's cruise and top are the full runs themselves, so their errors are 0 by construction; what it adds is the idle's
+short run, and what it costs is in R2.4.)
+
+Per search dimension, from the one-at-a-time pairs (the change the wave model gives against the change the surrogate
+estimates; the four, round one's screen): the muffler is the worst (22 pairs: the loudest order right after the change in
+11 of 44 (pair, speed), the share above 1 kHz off by a median 9.7 dB, the level by 9.2 dB; the new screen: 61 of 66, 1.7 dB,
+0.8 dB), then the header layout and primaries (9 of 18; 26 of 27), the pipe size (3 of 12; 15 of 18), the resonator (4 of 12;
+18 of 18), the cone (1 of 4; 6 of 6). On the V8 (one base, round one's screen): the muffler again worst (the loudest order
+right in 2 of 16, the level off by 14.9 dB), then the resonator (3 of 6; the burble off by 14.2 dB, the share above 1 kHz by
+11.8), the pipe (2 of 4; the burble off by 18.8 dB), the crossover (3 of 6; the burble change's sign right in 1 of 3) and the
+tailpipe (0 of 2); the header layout and primaries came out best (8 of 8): each is a family of its own, run on the wave model.
+
+Why the round-one screen fails, from these numbers:
+
+1. **The loudest order is a step quantity.** It is the strongest of lines that are often within a few dB of each other; the
+   screen's line levels are off by 4 to 17 dB (median, per design), so the winner flips. Every quantity the targets score
+   most (the pitch and which multiple leads) rests on it.
+2. **The source is not a constant velocity.** The screen moves each line by the ratio of the two lines' transfer matrices with
+   the source held fixed; the level errors (8 to 17 dB) fall to 3 to 7 dB when a source impedance is fitted from two or three
+   runs of the family (the two-load method, R2.3 a), so much of the level error is the load's effect on the source. But the
+   loudest order hardly improves: what is left is the line's own response.
+3. **The line's response in the wave model is not the plane-wave transfer matrix.** The worst parts are the mufflers (the
+   wave model's chambers, baffle holes and perforated slices with the flow through them, and the packing's loss at the
+   run's own gas and flow) and the primaries and header layout (they change the source itself: a separate family, but each
+   family has one run): the transfer matrix has no mean flow, no losses at the area changes, one gas temperature for the
+   whole line, and lumped side branches.
+4. **No idle run.** The screen ran cruise and the top only and scored the idle's burble with the cruise's; a recording's target
+   scores the idle only.
+5. **The six designs run on the wave model were chosen by those estimates**, so a design the screen ranks 100th never got a
+   wave run (round one's round trips).
+
+The crossover's half-order content (both banks' phases) is in the V8's per-dimension line above; in the new screen both banks
+are in the wave run by construction.
+
+### R2.3 The options tried, their accuracy and cost
+
+- **(a) A source with an impedance from two or more runs of a family** (`tgtSrcFit`: at each half order u = Ps / (Zs D + B),
+  Ps and Zs complex, fitted by least squares to the runs' complex tip lines; the multi-load method for an acoustic one-port:
+  H. Bodén, "On multi-load methods for determination of the source data of acoustic one-port sources", J. Sound Vib., 1995;
+  L. Desmons, J. Hardy, Y. Aurégan, "Determination of source impedance of internal combustion engines", Institute of
+  Acoustics proceedings; the engine-exhaust source as Munjal's Acoustics of Ducts and Mufflers treats it. The two papers'
+  titles were looked up for this note, not read in full; the fit here is the textbook linear one-port). Two runs a family (z2) or three (z3): the level
+  error falls from 8-17 dB to 3-7 dB, the loudest order improves a little (RS 660 top 15 to 14 of 108; the four top 35 to 40 of
+  61), the round trip's rank correlation stays 0.2-0.6. Cost: one or two more runs a family and speed. Not enough; kept only
+  to order a design's neighbours in the local search (it costs nothing there: the runs are the search's own).
+- **(b) Per-bank sources with phase.** Not built: the model's tip line already sums both banks, the failures above are as bad
+  on the single-collector twin and four as on the V8, and the new screen runs both banks in the wave model itself.
+- **(c) Coarse-grid wave runs as the screen.** 30 mm, short: on the RS 660 6 of the first 20 designs' runs broke (the state
+  went non-finite; one never returned, which is why the runs now have a watchdog, `TGT_WD`, and a broken state is not carried
+  on); on the 14 that ran the loudest order agreed in 14 / 13 / 12 of 14, the slope at the top within 1.5 dB per octave and the
+  share above 1 kHz within 1.6 dB, at about a third of the time. Not adopted (round one's 40 mm screen had put its own design
+  1,168th). The search's runs are on the Sound tab's grid.
+- **(d) Successive halving.** Adopted, as two stages per design: the top (and cruise) on full runs first; a lower bound of the
+  score from them (`tgtLB`: what is known, the rest counted as on target); the idle (the costly run: an idle cycle of the V8 is
+  about 9 times a top cycle) only if the bound can still put the design among the best K (the final N plus 2, at least 5).
+  Then the best on full runs at every speed. How many designs it stopped early is in each round trip below.
+- **(e) A local surrogate over continuous lengths.** The search has no continuous dimension (the resonator at a third or two
+  thirds, the tailpipe as is or 12 in longer, the primaries 12 % either way). Tried instead: an empirical main-effects model
+  (each line part's change measured once against its family's own run, in dB per half order, added up for the others): on
+  the RS 660's 18 designs it could predict, the loudest order right in 3 / 6 / 2 of 18. Not adopted.
+- **(f) Warm starts.** A neighbouring design's converged state belongs to its own pipes (another pipe, muffler or cone is
+  another mesh), so it cannot start another design without a solver change. Within a design the speeds are chained (the top,
+  then cruise, from its state, on one worker). Tried for the idle from cruise's state (r20): 3.5 s against 5.0 s cold on the
+  RS 660, but the idle's loudest order agreed with the full run in 80 of 111 against 101 of 111 cold, so the idle starts cold.
+- **(g) Two workers and a cache.** Two runs at a time (the machine's two cores); every run kept for the session in `TGT.cache`
+  (at most `TGT_CACHE_MAX` = 600 runs, about 0.1 MB for a full run with its playback cycle and 10 kB for a short one; past
+  it the oldest full runs go first). A changed target or priority re-ranks both the short and the full runs at once.
+
+The short-run recipes measured against the full runs (RS 660, all 111 designs; the loudest order right at idle / cruise /
+top, burble at idle, level at idle; time of the idle run):
+
+| recipe | loudest order | burble, dB | level, dB | idle run, s |
+|---|---|---|---|---|
+| s20: 5 cycles cold, up to 2 x 2 more, 2 recorded | 101 / 101 / 106 | 0.1 | 0.2 | 5.0 |
+| q20: 4 cold, up to 2 more, 1 recorded | 96 / 91 / 99 (of 108) | 0.1 | 0.3 | 5.0 |
+| r20: s20 run top first, the idle last from cruise's state | 80 / 99 / 110 | 0.4 | 0.5 | 3.5 |
+| full run | (the truth) | | | 6.1 |
+
+On the four, r20's top read the slope 2.8 dB per octave off the full run (two recorded cycles do not average out the open
+end's cycle-to-cycle variation in the high lines) at no saving (7.5 s against 6.7 s for the full run), so the screen runs the
+top and cruise as full runs (then cached for the last stage) and only the idle short (s20, cold): "the new screen" above.
+
+### R2.4 The new search (`tgtSearch`, `tgtPolicy`, `tgtPolicyNext`, `tgtLB`)
+
+1. The design now on full runs: its no-load idle (as "Hear my exhaust" finds it; its manifold pressure is every design's
+   idle), then cruise and the top.
+2. The screen of a design is the wave model: the speeds the target scores (`tgtAnchFor`: a recording's target scores the idle
+   and the top; a description's all three), the top and cruise as full runs, chained on one worker; then, if the lower bound
+   from them can still put the design among the best K (the final N plus 2, at least 5), the idle as a short run (5 cycles
+   from cold, up to 4 more until the volumetric efficiency settles within 1 %, 2 cycles recorded: `tgtShortRun`). A design
+   stopped there keeps its bound and is not searched around.
+3. Which designs: a space of at most 150 designs (or 1.3 x the budget) is run whole (the RS 660: 111 designs). A larger one by a local search
+   (`tgtPolicyNext`, pure, so that `simsearch.js` plays it on the benchmark's cached runs): one design of each family; the
+   transfer-matrix estimate's best three from different families (spaces of up to 2,000 designs: past that the estimate of
+   every design would hold the page up); then in turn (i) the best design not yet searched around has each of its parts
+   changed one at a time through every value the search has (`tgtSpace`: where the exact change does not exist, e.g. a cone the
+   new pipe does not need, the design with the new value and the fewest other parts different, at most two), the most
+   promising first by the family's fitted source (R2.3 a), and (ii) the best four recombined (the header and crossover of one
+   with the line of another: source and filter). It stops when the best 5 have all been searched around (settled) or the
+   budget is spent. The budget counts runs by their nominal cost (a cycle's length: idle RPM over the run's RPM), in designs'
+   worth of all the speeds the target scores: Quick 20, Normal 40, Thorough 120 (`TGT_DEPTH`, the new select "How hard to
+   search"; the four's first three round trips below ran with an earlier Normal of 90).
+4. The best on full runs at every speed (for the ranking and for Play): at least 3, then up to N (6, 12 or 24, as before) plus
+   2 with "Two more on full runs" (the old "Refine" select, kept with its project key), but only those within 0.5 steps of the
+   best on the screen (`TGT_GAP`), which agrees with the full runs to a tenth of a step on the benchmark. They are ranked by the
+   full runs.
+
+The local search on the benchmark (`simsearch.js`, RS 660, every one of its 111 designs as A, A's full-run card as the target,
+success A or a design within 0.1 steps of it in the top 3 of the final 8): one-part changes alone found it in 68 of 111 with a
+budget of 25 designs, 80 with 40, 88 with 60; adding the recombination step changed nothing on this space (three families,
+so little to recombine), and searching around the best 8 in place of 5 brought 88 to 100 of 111 at 60 (the search keeps 5:
+each more costs a neighbourhood, 15 to 22 designs). A "guide" that makes the pitch parts continuous (`tgtGuide`: how far the wanted order is under the loudest, in
+3 dB steps) helped at 40 (89 against 80) and hurt at 25 (62 against 68): not used. The loudest order is a step quantity, and
+one-part changes can be trapped; that is why small spaces are run whole.
+
+### R2.5 Reading a recording: two fixes found by the round trips
+
+Two of the four's round trips read back a target with no top of the revs: quiet designs (a Helmholtz can and a chambered
+case) whose 1.5 s hold at 7,200 RPM the tracker followed as 2,400 RPM (a third: every line of the true speed under the comb's
+top order is also a line of a third of it), which the octave check then put at 600 RPM. With the idle and top given, the
+reader now puts each hold on the nearest of the given speeds by an octave (as before) or an octave of three times or a third
+of the speed read (`tgtFixTrack`; a hold that fits both, as 2,400 does for 800 and 7,200, goes with the speed read in the
+second before it); before the first hold and after the last, where the speed expected is the given one, a frame is put the
+same way (a third design held its 7,200 RPM top for 1.2 s, too short to count as a hold, and was read at two thirds of it);
+on the rise between them only octaves, as before. (Tried and dropped: a list of fixed ratios from 1/4 to 4, which read the 180-degree V8's idle, tracked at 8
+times its speed, as its top; and raising the tracker's range to the given top, which let that idle lock at 8 times.) A recording whose top is still not followed says so ("the top of the revs is left out of the
+target: only the idle is scored"), where it used to score the idle alone without a word.
+
+### R2.8 Speed and feel
+
+- **Progress and time left.** One bar ("Sound target search"), in per cent: the work done is the time of the runs finished;
+  the work left is the screen's budget still unspent at the rate it has been spent so far (designs stopped early cost less)
+  plus the final full runs at each kind of run's mean time on this machine so far. Because the local search may settle before
+  its budget, the time left is an upper bound and can drop.
+- **Best so far.** While it runs, "Best so far on the short runs" lists the five closest designs found, re-ranked as each run
+  finishes (redrawn at most twice a second), with how many designs were tried, run at every speed, stopped early, and how much
+  of the budget is spent; the full-run results appear below it one by one in the final stage.
+- **Cancel** stops the workers at once and keeps everything found: the list, the full-run results and every run in the cache;
+  running it again repeats nothing already run.
+- **A changed target or weights** re-ranks the short-run list and the full-run results from the cache (2 ms in the test); a
+  new search with the new target reuses every cached run (a changed target can steer the local search to designs not yet
+  run, which then cost their runs).
+- **The cache** holds at most 600 runs a session (`TGT_CACHE_MAX`; about 0.1 MB a full run with its playback cycle, 10 kB a
+  short one): past it the oldest full runs are dropped first, then the oldest short ones.
+- **Robustness.** A run whose state goes non-finite returns at once as failed (on a 30 mm grid one used to hang); a run that
+  sends nothing for 7 minutes (`TGT_WD`) is given up, its worker replaced, and the search goes on.
+
+### R2.9 What is still unreliable
+
+- **The wave model's order balance** is unchanged and is still the figure everything rests on (7 to 14 dB RMS against the
+  owner's recordings, round one): the search now finds what the model says is closest, reliably; whether a real car sounds
+  that way is as uncertain as before. Nobody has listened to the files.
+- **Reading a recording back** limits the round trips more than the search does: A's own distance to its read-back target
+  was 0.0 to 1.2 steps (a very dark design's top end reads at the played sound's noise floor; a 180-degree V8's idle has
+  almost no half orders to track), and an "equivalent" design within that distance is counted a success. The tracker can
+  still lock onto a sub-multiple of the speed where the idle and top are not given.
+- **Local search on a large space** can be trapped: the loudest order is a step quantity, and the round trips' A itself was
+  found less often than an equivalent design (table above). Thorough (120) searches around more designs; the small spaces
+  (up to 150 designs) are run whole.
+- **Time.** On this machine, shared with another job through the round, a V8 search took far longer than 10 minutes (table
+  above): the V8's 180 in system at 650 RPM is the slowest run the page makes (an idle cycle about nine top cycles). Quick
+  (20) is for a first look; its accuracy was not measured separately on the V8.
+- **The screen's estimate** (the transfer matrix with a fitted source) only orders a design's neighbours; it is not shown as
+  any design's sound. Why now shows the wave runs of the in-between designs the search ran, and says where one was not run.
+
+### R2.7 The physics-direction checks: the wave model, part by part, against the literature the page cites
+
+Round one found that in its screen smaller pipes and megaphones went with the deeper settings and 180-degree headers never
+reached the top 20 for "higher". The screen was too coarse to say (R2.2), so here is the wave model itself, one part changed
+at a time from one V8 base design (the LS3 Camaro: per-bank 4-1 headers, H-pipe 12 in after the collectors, 2.37 in pipe,
+the muffler now, no resonator), full runs at idle 650, cruise 2,000 and the top 5,900 RPM (`physics.js`; the loudest line at
+the top is the firing tone, order 4, 393 Hz, in the base):
+
+| part changed | loudest line at the top | burble idle / cruise, dB | slope at the top, dB/oct | share above 1 kHz, dB | level top / cruise, dB(A) |
+|---|---|---|---|---|---|
+| 180-degree headers | unchanged (393 Hz) | -9.0 / -18.5 | +14.9 | -2.9 | +3.6 / +5.6 |
+| Tri-Y on each bank | unchanged | -2.3 / +13.5 | -2.8 | -3.7 | -0.5 / +1.8 |
+| primaries 12 % shorter | unchanged | +1.5 / -1.0 | -0.9 | -1.9 | +1.2 / +6.5 |
+| primaries 12 % longer | unchanged | +2.3 / -4.4 | -1.1 | -5.1 | +1.7 / -2.2 |
+| smaller pipe, 1.87 in (47.5 mm) | unchanged | -3.9 / -15.5 | -0.3 | -4.1 | +6.6 / -14.5 |
+| bigger pipe, 2.87 in (72.9 mm) | unchanged | -1.9 / -5.5 | -3.1 | -1.0 | +7.6 / +3.5 |
+| a cone into the pipe (seven pairs on the benchmark) | unchanged in all | -7.1 to +3.9 / -0.9 to +13.3 | -0.9 to +1.5 | -0.1 to +7.5 | -2.7 to +0.6 / -6.7 to -0.8 |
+| no muffler | down an octave (197 Hz) | +12.3 / +2.8 | +3.2 | +7.9 | +12.7 / +0.1 |
+| straight-through packed (glasspack) | down an octave | +8.3 / -2.9 | -19.3 | -20.0 | +5.3 / -0.8 |
+| three-pass | down an octave | -9.0 / -13.3 | +8.4 | +11.0 | +1.6 / -1.1 |
+| three-chamber | unchanged | +6.8 / +0.9 | -8.8 | -16.1 | -1.7 / -10.1 |
+| H-pipe to X-pipe | unchanged | +9.6 / +1.6 | +0.1 | -0.5 | +0.6 / -2.0 |
+| H-pipe to none | unchanged | +12.2 / +0.9 | -2.0 | -2.3 | +3.0 / +0.6 |
+| H-pipe to a Y into one pipe | unchanged | -9.0 / +4.5 | +4.5 | +4.8 | +14.0 / -12.2 |
+| Helmholtz can / J-pipe | unchanged | -5.8 to +2.6 / +13.0 to +23.6 | -1.7 to +0.5 | -2.5 to -1.5 | about 0 / -10.3 to -8.2 |
+| tailpipe 12 in longer | down to order 3 (295 Hz) | +7.1 / +10.4 | -0.8 | -2.3 | -0.8 / -10.7 |
+
+Against the sources the page cites (the Headers and Crossover tabs: a 180-degree header evens each collector's pulses;
+an X joins the banks more than an H; smaller pipes, megaphones and straight-through mufflers are the brighter, raspier,
+"higher" choices in the common telling):
+
+- **Agrees:** 180-degree headers smooth the burble (-9 dB at idle, -18.5 dB at cruise) and brighten the top hard (+14.9 dB per
+  octave); joining the banks (H to none adds 12 dB of burble at idle); no muffler and a cone brighten the top; the Y into one
+  pipe smooths the idle.
+- **Disagrees:** **no single part moves the loudest line at the top above the firing tone**: the "higher pitch" that the
+  literature credits to 180-degree headers and small pipes is, in this model, brightness (the slope and the share above
+  1 kHz), not a new loudest line; a smaller pipe makes the top *darker* (-4.1 dB above 1 kHz); a straight-through packed
+  muffler is the *darkest* change of all (-19.3 dB per octave, -20 dB above 1 kHz: the packing's loss, applied to the run at
+  its gas and flow, takes the high lines down; the rasp people hear from straight-throughs is largely flow noise above the
+  model's 2.5 kHz, which it does not predict); on this base the X-pipe has more burble at idle than the H (+9.6 dB), where
+  round one's Tri-Y pair had it smoother (-24.7 against -17.9 dB): the X's effect depends on the base in this model.
+- These are findings for the sound model, not for the ranking: the search ranks by the model, and its rankings follow the
+  model's answers. Not checked against recordings of the same parts; the order balance under them is the model's weakest
+  figure.
+
+The slider, on the benchmark's 32 V8 designs ranked by their full runs with only the pitch weighted: the mean loudest line at
+the top of the closest ten is 285 / 393 / 393 / 393 / 393 Hz at -2 to +2. No benchmark design puts the loudest line above the
+firing tone at 5,900 RPM, so "high" and "very high" cannot separate them on pitch; at -2 the closest ten include the designs
+whose muffler drops it an octave. (The LS3 race search below searched far more designs.)
+
+### R2.10 The owner's example again: LS3 toward "high-pitched race", with the new search
+
+The same case as 5.3 (2010-15 Camaro SS manual, Quick tab, 180 in head to tip, the "high-pitched race" preset), the default
+search (Normal, 40): 70 designs tried on the screen (27 run at every speed, 43 stopped at the faster speeds), the best 8 on full
+runs, 5,945 s on this machine (with two other jobs of this round and another agent's on the two cores).
+
+| # | design | total | pitch | multiple | burble | brightness | loudness | loudest line at 5,900 RPM |
+|---|---|---|---|---|---|---|---|---|
+| now | Quick's system (5.3) | 4.75 | 8.1 | 3.0 | 2.4 | 5.8 | 4.5 | order 4, 393 Hz |
+| 1 | **180-degree headers**; Y into one 2.37 in (60.2 mm) pipe 12 in (305 mm) after the collectors; reducer cone 4.41 to 2.37 in (112 to 60 mm) x 14.6 in (371 mm); three-pass case 9.75 x 4 x 19 in; 26.4 in tail | 1.41 | 0.0 | 3.0 | 2.0 | 0.8 | 1.2 | order 12, 1,180 Hz (3 x firing) |
+| 2 | per-bank 4-1; Y; reducer cone to 2.87 in (72.9 mm); three-pass | 1.44 | 0.0 | 3.0 | 1.5 | 2.6 | 0.1 | order 12, 1,180 Hz |
+| 3 | per-bank 4-1; Y; reducer cone to 2.37 in; three-pass | 1.50 | 0.1 | 3.0 | 0.6 | 1.8 | 1.9 | order 10, 983 Hz |
+| 4 | per-bank 4-1; X-pipe; reducer cone to 2.37 in; three-pass | 1.50 | 0.1 | 2.0 | 1.0 | 1.7 | 2.7 | order 10, 983 Hz |
+| 5 | per-bank 4-1; H-pipe; reducer cone to 2.37 in; three-pass | 1.51 | 0.0 | 2.0 | 1.0 | 1.8 | 2.7 | order 12, 1,180 Hz |
+
+All five put the loudest line at the top inside the target's 1,000-1,800 Hz band or just under it (983 Hz), at 2.5 to 3 x the
+firing tone; what keeps them from 0 is the multiple at cruise (the target asks for 2-4 x there too; every design keeps the
+firing tone on top at 2,000 RPM) and the burble. **180-degree headers come first.** The three-pass case and the reducer cone
+are in all five, with the banks joined (a Y, X or H): in this model it is that combination that lifts the emphasis (one part
+at a time, none did: R2.7).
+
+Listening files (scratch folder `target2_ab/`, as 5.3: idle, a slow rev to 5,900 RPM; 48 kHz, peak-normalised):
+`ls2_current.wav`, `ls2_best_1.wav`, `ls2_best_2.wav`, `ls2_best_3.wav` (#1-#3 above), and `ls2_report.txt`.
+
+**Not the best design in the space.** Round one's #1 for this case (4-1 per bank, primaries 12 % shorter, Y into one 2.37 in
+pipe, a 3.2 L Helmholtz can at a third, the Spintech Pro Street case), re-run now on the full runs, scores **0.55** (loudest
+line order 11, 1,082 Hz at the top; the multiple on target at cruise): better than the Normal search's 1.41. The local search did
+not reach it: its loudest-order effect is a resonance of that primary length with that muffler, found by neither one part at a
+time from the families' first designs nor by recombining the best.
+
+The same case with Thorough (120) was **not completed**: stopped after 13,373 s (3.7 hours on the shared machine) with 233
+designs tried and 107 of its 120 designs' worth of screen runs spent, before its final full runs, so it has no result to
+report (the run saves its list only at the end). Whether Thorough reaches the 0.55 design is open.
+
+### R2.6 Round trips: 15 cases (`roundtrip.js`)
+
+Design A, one of the search's own candidates, run on the full wave model; its sound played as idle and a slow rev to the top
+with no listening path, read back as the target with its cylinders, idle and top RPM given (a recording's target: the
+loudest line and its multiple at the top, the slope and the share above 1 kHz at the top, the burble at idle); the search run
+from the design now, nothing cached (A's own runs dropped), the default budget (Normal, 40). **A's own distance** is A's
+full-run card scored against its read-back target: how far the reading moves it. **Success (the brief's test):** A, or a
+design whose full-run card is within A's own distance (+0.05 steps) of the target ("acoustically equivalent" to A *as read
+back*), in the top 3 of the full-run results. **Stricter, free of the reading:** the full-run results re-ranked against A's
+exact card (what a perfect reading would give): one of that top 3 is A or within 0.15 steps of A's card. Times are the
+search's own, on this machine shared through the round with other jobs (the load average was 3 to 8 on two cores).
+
+| engine, case | design A | A's own distance | A in the full runs / the screen | first equivalent | success | stricter (A's exact card) | designs tried (all speeds / stopped early) | best found, steps | search time |
+|---|---|---|---|---|---|---|---|---|---|
+| V8 1 | 180-degree headers, true duals, two-chamber | 1.06 | not run / not tried | #1 | yes | n/a (run before this check) | 92 (37 / 55) | 0.09 | 5157 s (86 min) |
+| V8 2 | X-pipe, megaphone into a smaller pipe, glasspack | 2.94 | not run / not tried | #1 | yes | n/a (run before this check) | 115 (33 / 82) | 1.07 | 3099 s (52 min) |
+| V8 3 | H-pipe, Helmholtz resonator, the muffler now | 0.23 | not run / not tried | #1 | yes | no (0.16 / 0.26 / 0.26) | 97 (36 / 61) | 0.15 | 5911 s (99 min) |
+| V8 4 | single exit (Y into one pipe), three-chamber, longer tail | 1.36 | not run / not tried | #1 | yes | no (1.05 / 1.08 / 1.23) | 94 (38 / 56) | 0.19 | 5873 s (98 min) |
+| V8 5 | shorter primaries, true duals, no muffler, J-pipe | 0.10 | not run / not tried | #- | NO | yes (0.11 / 0.15 / 0.16) | 91 (37 / 54) | 0.15 | 4573 s (76 min) |
+| four 1 | the header now, glasspack (round one A) | 0.91 | not run / not tried | #1 | yes | no (0.63 / 0.73 / 0.79) | 100 (27 / 73) | 0.36 | 1976 s (33 min) |
+| four 2 | 4-into-1, two-chamber, Helmholtz resonator | 0.51 | #2 / #2 | #1 | yes | yes (0.07 / 0.07 / 0.13) | 114 (28 / 86) | 0.31 | 1681 s (28 min) |
+| four 3 | cone into a smaller pipe, no muffler | 0.58 | not run / not tried | #1 | yes | no (0.47 / 0.51 / 0.53) | 116 (27 / 89) | 0.11 | 2110 s (35 min) |
+| four 4 | three-pass, J-pipe, bigger pipe, longer tail | 0.10 | not run / not tried | #1 | yes | yes (0.09 / 0.14 / 0.18) | 92 (30 / 62) | 0.12 | 1359 s (23 min) |
+| four 5 | 4-into-1, three-chamber, resonator, cone | 0.76 | not run / not tried | #1 | yes | no (0.19 / 0.23 / 0.23) | 90 (25 / 65) | 0.36 | 1539 s (26 min) |
+| RS 660 1 | the header now, two-chamber (round one A) | 0.04 | #1 / #1 | #1 | yes | yes (0.00 / 0.04 / 0.06) | 111 (11 / 100) | 0.04 | 526 s (9 min) |
+| RS 660 2 | shorter primaries, straight-through | 0.33 | #2 / #2 | #1 | yes | yes (0.01 / 0.23 / 1.62) | 111 (11 / 100) | 0.24 | 379 s (6 min) |
+| RS 660 3 | longer primaries, no muffler, resonator | 0.03 | #2 / #2 | #1 | yes | yes (0.00 / 0.00 / 0.09) | 111 (11 / 100) | 0.03 | 422 s (7 min) |
+| RS 660 4 | cone into a smaller pipe, two-chamber | 0.04 | #1 / #1 | #1 | yes | yes (0.00 / 0.24 / 0.25) | 111 (11 / 100) | 0.04 | 361 s (6 min) |
+| RS 660 5 | bigger pipe, straight-through, J-pipe | 0.09 | #3 / #4 | #1 | yes | yes (0.00 / 0.00 / 0.01) | 111 (11 / 100) | 0.09 | 289 s (5 min) |
+
+Summary. **By the brief's test: the V8 4 of 5, the four 5 of 5, the RS 660 5 of 5** (round one: none of three). The V8's
+fifth (shorter primaries, true duals, no muffler, a J-pipe) fails by a hair: the best found is 0.15 steps from the read-back
+target against A's own 0.10 + 0.05; against A's exact card that same list passes (0.11). **By the stricter test, free of the
+reading: the RS 660 5 of 5 (A itself in the top 3 every time), the four 2 of 5, the V8 1 of 3 measured** (its first two cases
+ran before the check was added). What the two tests together show:
+
+- On the RS 660 (111 designs, run whole) the search finds A itself, first to third, in 5 to 9 minutes.
+- On the four (1,200) and the V8 (7,712) the local search finds designs at least as close to the **read-back** target as A
+  is, but A itself was found once (four 2, at #2) and never tried in most cases. Where A's own distance is large (0.5 to 2.9
+  steps: dark designs whose top end reads at the played sound's noise floor, the 180-degree V8, the single exit), the
+  "equivalent" it finds can be far from A's real card (four 1: 0.63 steps from A's exact card; V8 4: 1.05). So the reading,
+  not the search, limits those round trips; and when the reading is near exact (V8 3, 0.23; four 4, 0.10) the search lands
+  within 0.1 to 0.16 steps of A's own card without finding A.
+- Time: the RS 660 5 to 9 minutes; the four 23 to 35; the V8 52 to 99 minutes, with the machine shared (load average 3 to 8 on
+  two cores; the V8's full idle run took 205 s on average here, against 20 to 60 s a run for this car in round one, 5.6). A
+  default V8 search does not fit in 10 minutes on this machine. The cost is the V8's idle (each idle cycle about nine top
+  cycles) and its 20 families; Quick (20) spends half the screen's budget, but neither its time nor its accuracy was measured
+  on the V8 here, so no claim is made for it. Thorough (120) on the LS3 race case: R2.10.
+
+### R2.11 Tests
+
+`web/tests/target_ui.js` (39 checks, 135 s alone, 213 s in the suite): the preset's numbers and words; the engine panel; a
+synthetic V8 recording read; the search on a tiny space (two families, two mufflers, 40 mm grid): the bar's name and per cent,
+the best so far shown and re-ranked while it runs, Cancel keeps what was found (list and cache), a second run repeats no
+cached run, the small space run whole then its best on full runs, ranked; a new priority and an edited target re-rank the
+short and full runs from the cache (2 ms, no new runs); **a round trip on the small space** (a design played, read back,
+searched for, found first, from the cache); **the local search on a constructed case** (288 designs, a step in the score:
+the best found in 55 tries, none twice, settled); **the lower bound** on a constructed case (never above the full score);
+**the screen against the full runs** on the benchmark fixture `web/tests/fixtures/target_bench.json` (numbers only, 166 kB:
+every benchmark design's full-run and screen card, RS 660 111, four 65, V8 22) with floors: the idle's loudest order in 60 %,
+its burble within 2 dB, its level within 2.5 dB, each design as the target in the screen's top 3 in 85 % (measured: 91 / 86 /
+68 %, 0.1 / 0.0 / 1.5 dB, 0.2 / 2.0 / 0.9 dB, 100 / 100 / 95 %); the score's parts, trust notes, Why (now from the wave runs),
+Play, A/B, Use this design and Undo, the project key, 400 px, the keyboard, as before.
+
+Then one at a time on this code (logs in the scratch folder `target2_ab/tests/`, the machine shared): `rec_ui` 0 failures
+(48 s), `jobs_ui` all pass (35 s), `progress_ui` 34 (136 s), `wsnd_ui` 26 (135 s), `staleness_ui` 12 (148 s),
+`incremental_ui` all passed, no difference between the in-place and full writes (337 s), `wsndreal_ui` 51 (1,092 s),
+`ui_ui` 312 (669 s; a first run had its page closed under load in the field-edit timing part). The full suite was started once
+and stopped at the coordinator's request after 136 of 153 tests: 124 passed, the rest skipped as in round one, one failed:
+`wave_wasm` timed out at 900 s (the solver's WebAssembly check, untouched by this round, with three other jobs on the cores).
+
+### R2.12 Files (round two)
+
+- `web/index.html`, the `tgt*` block only (listed at the top of this section), plus the reader's `tgtFixTrack` and two notes;
+  the engine panel's and the missing notes' advice now say what the wave model found part by part.
+- `web/tests/target_ui.js`, `web/tests/fixtures/target_bench.json`.
+- `tools/sound/target/bench.js`, `analyze.js`, `simsearch.js`, `roundtrip.js`, `physics.js` (new); `lib.js`, `validate.js`
+  (`ls2`, `ls2t`), `report.py` (a prefix) changed.
+- Scratch, not in the repository: the benchmark (`bench/`), round trips (`rt/`), `ls2_*.wav`, `ls2_report.txt`.

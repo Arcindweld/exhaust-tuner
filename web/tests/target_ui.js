@@ -42,28 +42,80 @@ const { settle } = require('./settle');
   ok(S.top && S.top.o === 8 && Math.abs(S.top.ratio - 2) < 1e-9 && Math.abs(S.top.burble - S.want) < 1.5 && Math.abs(S.top.bal['0.5'] - (-13)) < 1.5, 'its character: the loudest line is order 8 (2 × firing), the burble (orders 0.5-3.5 against 4) ' + (S.top && S.top.burble.toFixed(1)) + ' dB (' + S.want.toFixed(1) + ' put in), order 2 against the loudest ' + (S.top && S.top.bal['0.5']) + ' dB (−13)');
   ok(/Pitch: /.test(S.card || '') && /2\.00 × the firing tone/.test(S.card || '') && /a V8, as set|a V8\)/.test(S.card || ''), 'the card says it plainly: ' + (S.card || '').split('\n').slice(1, 3).join(' | ').slice(0, 160));
 
-  // 4. the search on a tiny set: two families (true duals, X-pipe), two mufflers (yours, none); the 40 mm grid to keep it short
+  // 4. the search on a tiny set: two families (true duals, X-pipe), two mufflers (yours, none); the 40 mm grid to keep it short.
+  // (round two: short wave runs at every design of a small space, then the best on full runs; the best so far shown as it goes)
   await pg.evaluate(() => { const T = window.__tgt; T.TGT.target = T.tgtFromDesc(Object.assign({}, T.TGT.desc, T.TGT_PRESETS.race, { preset: 'race' })); window.__wsnd.WSND.dx = 0.04;
     T.TGT.lim = { fams: ['cur/none', 'cur/x'], muf: ['cur', 'none'], res: ['none'], cone: false, tail: 1, pipes: 1 }; T.TGT.opt.n = 6; T.TGT.opt.refine = false; });
   await settle(pg);
   await pg.click('button[data-tgt="run"]');
-  await pg.waitForFunction(() => { const p = document.querySelector('.prog[data-prog="tgt"]'); return p && /step [1-9]\d* of \d+/.test(p.innerText); }, null, { timeout: 300000 });
+  await pg.waitForFunction(() => { const p = document.querySelector('.prog[data-prog="tgt"]'); return p && /[1-9]\d* %/.test(p.innerText); }, null, { timeout: 300000 });
   const bar = await pg.evaluate(() => document.querySelector('.prog[data-prog="tgt"]').innerText.replace(/\n/g, ' '));
-  ok(/Sound target search/.test(bar) && /step \d+ of \d+/.test(bar), 'the progress bar names the search and counts its steps: “' + bar + '”');
+  ok(/Sound target search/.test(bar) && /\d+ %/.test(bar), 'the progress bar names the search and how far it has got: “' + bar + '”');
+  await pg.waitForFunction(() => { const R = window.__tgt.TGT.res; return R && R.short && R.short.length >= 1 && window.__tgt.TGT.busy; }, null, { timeout: 300000 }); await pg.waitForTimeout(700);
+  const live = await pg.evaluate(() => ({ li: document.querySelectorAll('#tgt-live li').length, t: (document.getElementById('tgt-live') || {}).innerText || '', busy: window.__tgt.TGT.busy }));
+  ok(live.busy && live.li >= 1 && /Best so far on the short runs/.test(live.t) && /re-ranks as runs finish/.test(live.t), 'while it runs, the best so far is shown and re-ranks as runs finish (' + live.li + ' listed)');
   await pg.click('button[data-tgt="cancel"]'); await settle(pg);
-  const st = await pg.evaluate(() => ({ busy: window.__tgt.TGT.busy, msg: window.__tgt.TGT.msg.t, n: window.__tgt.TGT.cache.size, bar: (document.querySelector('.prog[data-prog="tgt"]') || {}).innerText || '' }));
-  ok(!st.busy && /Stopped/.test(st.msg) && /cancelled/.test(st.bar) && st.n >= 1, 'Cancel stops it, says so, and keeps the runs done (' + st.n + ' cached)');
+  const st = await pg.evaluate(() => ({ busy: window.__tgt.TGT.busy, msg: window.__tgt.TGT.msg.t, n: window.__tgt.TGT.cache.size, bar: (document.querySelector('.prog[data-prog="tgt"]') || {}).innerText || '', kept: window.__tgt.TGT.res.short.length, li: document.querySelectorAll('#tgt-live li').length, t: (document.getElementById('tgt-live') || {}).innerText || '' }));
+  ok(!st.busy && /Stopped/.test(st.msg) && /cancelled/.test(st.bar) && st.n >= 1 && st.kept >= 1 && st.li === Math.min(5, st.kept) && /Stopped: what was found is kept/.test(st.t), 'Cancel stops it, says so, and keeps what was found (' + st.kept + ' on the list, ' + st.n + ' runs cached)');
   await pg.click('button[data-tgt="run"]'); await settle(pg);
-  const m1 = await pg.evaluate(() => window.__tgt.TGT.msg.t);
   await pg.waitForFunction(() => !window.__tgt.TGT.busy, null, { timeout: 600000 }); await settle(pg);
-  const R = await pg.evaluate(() => { const R = window.__tgt.TGT.res; return { stage: R.stage, n: R.list.length, nScreen: R.screen.length, t: R.t, list: R.list.map(c => ({ id: c.id, fam: c.fam, tot: c.score.total, parts: c.score.parts })), cur: R.cur.score && R.cur.score.total, size: window.__tgt.TGT.cache.size }; });
-  ok(/\((\d+) runs\)/.test(m1) && +/\((\d+) runs\)/.exec(m1)[1] < 7, 'run again, the cached runs are not repeated: “' + m1.slice(0, 120) + '”');
-  ok(R.stage === 'done' && R.nScreen === 4 && R.n === 4 && R.list.every(c => Number.isFinite(c.tot)), 'the screen estimated the 4 designs and the wave stage ran all 4 at three speeds, each scored (' + R.list.map(c => c.fam + ' ' + c.tot.toFixed(2)).join(', ') + ')');
+  const R = await pg.evaluate(() => { const R = window.__tgt.TGT.res; return { stage: R.stage, n: R.list.length, nShort: R.short.length, nCand: R.nCand, t: R.t, list: R.list.map(c => ({ id: c.id, fam: c.fam, tot: c.score.total, parts: c.score.parts })), cur: R.cur.score && R.cur.score.total, size: window.__tgt.TGT.cache.size, fresh: R.t.all }; });
+  ok(R.size - st.n < 19 && R.size - st.n >= 0, 'run again, the cached runs are not repeated (' + (R.size - st.n) + ' new runs of the 19 the search needs: the design now 3, each design’s top and cruise full runs and idle short run 12, their idle full runs 4)');
+  ok(R.stage === 'done' && R.nCand === 4 && R.nShort === 4 && R.n >= 3 && R.n <= 4 && R.list.every(c => Number.isFinite(c.tot)), 'a small space is searched whole: the 4 designs on the screen’s runs, then the best ' + R.n + ' (at least 3; a fourth only within 0.5 steps of the best) on full runs at three speeds, each scored (' + R.list.map(c => c.fam + ' ' + c.tot.toFixed(2)).join(', ') + ')');
   ok(R.list.every((c, i) => i === 0 || R.list[i - 1].tot <= c.tot), 'the designs are ranked closest first');
   const size0 = R.size; await pg.selectOption('#tgt-pri', 'loud'); await settle(pg);
   const R2 = await pg.evaluate(() => ({ list: window.__tgt.TGT.res.list.map(c => c.score.total), size: window.__tgt.TGT.cache.size, w: window.__tgt.TGT.w.loud }));
   ok(R2.size === size0 && R2.w === 3 && R2.list.every((v, i) => i === 0 || R2.list[i - 1] <= v), 'a new priority re-ranks at once with no new runs (' + R2.list.map(v => v.toFixed(2)).join(', ') + ')');
   await pg.selectOption('#tgt-pri', 'balanced'); await settle(pg);
+  // an edited target re-ranks the short and the full runs from the cache, at once
+  const RR = await pg.evaluate(() => { const T = window.__tgt, R = T.TGT.res, t0 = performance.now(); T.TGT.target.q.pitch.top = { lo: 100, hi: 200 }; T.tgtRank(); const ms = performance.now() - t0;
+    const shortOk = R.short.every((c, i) => i === 0 || R.short[i - 1].sscore.total <= c.sscore.total), sameT = R.short.every(c => Math.abs(c.sscore.total - T.tgtScore(c.scard, T.TGT.target, T.TGT.w).total) < 1e-9);
+    T.TGT.target.q.pitch.top = { lo: 1000, hi: 1800 }; T.tgtRank(); return { ms, shortOk, sameT, size: T.TGT.cache.size }; });
+  ok(RR.ms < 300 && RR.shortOk && RR.sameT && RR.size === size0, 'an edited target re-ranks the short and the full runs from the cache in ' + RR.ms.toFixed(0) + ' ms, with no new runs');
+  // a round trip on the small space: one of its designs played, read back as the target, searched for (all cached) -> first
+  const RT = await pg.evaluate(async () => { const T = window.__tgt, R = T.TGT.res, A = R.list[R.list.length - 1], W = window.__wsnd, X = R.X;
+    const sv = W.SND_L.path; W.SND_L.path = false; let x; try { x = T.tgtClip(A); } finally { W.SND_L.path = sv; } let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v));
+    const f = new File([W.wavPcm16(Float32Array.from(x, v => 0.9 * v / pk), 48000)], 'A.wav', { type: 'audio/wav' }); T.TGT.opt.refCyl = X.cyl; T.TGT.opt.refIdle = X.idle; T.TGT.opt.refTop = X.top; await T.tgtLoad(f);
+    const self = T.tgtScore(A.card, T.TGT.target, T.TGT.w).total, n0 = T.TGT.cache.size, k0 = new Set(T.TGT.cache.keys()); T.tgtSearch(); await new Promise(r => { const k = setInterval(() => { if (!T.TGT.busy) { clearInterval(k); r(); } }, 200); });
+    const L = T.TGT.res.list, i = L.findIndex(c => c.id === A.id); // (the new target can rank a design into the final stage that the first search's final stage left out: its idle full run is
+    // then new; every screen run must come from the cache)
+    const nk = [...T.TGT.cache.keys()].filter(k => !k0.has(k)), screenNew = nk.filter(k => { const K = JSON.parse(k); return !(K[1] === T.TGT.res.X.idle && K[2] === 'fixed' && K[K.length - 1] !== 'short' && k0.has(JSON.stringify(K.concat(['short'])))); }).length;
+    return { i, self, best: L[0].score.total, n: L.length, newRuns: nk.length, screenNew, src: T.TGT.target.src }; });
+  ok(RT.src === 'rec' && RT.i >= 0 && RT.i < 3 && RT.screenNew === 0, 'a round trip on the small space: a design played and read back as the target is found again, #' + (RT.i + 1) + ' (its own distance ' + RT.self.toFixed(2) + ' steps, the best ' + RT.best.toFixed(2) + '), every screen run from the cache (' + RT.newRuns + ' new idle full run' + (RT.newRuns === 1 ? '' : 's') + ' for designs the new target brought into the final stage)');
+  await pg.evaluate(() => { const T = window.__tgt; T.TGT.target = T.tgtFromDesc(Object.assign({}, T.TGT.desc, T.TGT_PRESETS.race, { preset: 'race' })); T.tgtRank(); });
+
+  // 4b. the local search on a constructed case (no wave runs): 288 designs in six parts, a score that is a sum over the parts
+  // with a step in it (the loudest line jumps); from one design of each family the policy finds the best within its budget,
+  // never tries a design twice, and settles
+  const PL = await pg.evaluate(() => { const T = window.__tgt, list = [], V = { lay: ['a', 'b', 'c'], xo: ['n', 'x'], d: [1, 2, 3], muf: ['m1', 'm2', 'm3', 'm4'], res: ['none', 'h'], tail: [0, 1] }; let id = 0;
+    for (const lay of V.lay) for (const xo of V.xo) for (const d of V.d) for (const muf of V.muf) for (const res of V.res) for (const tail of V.tail) list.push({ id: id++, fam: lay + '/' + xo, dim: { lay, xo, d, cone: false, muf, res, tail } });
+    const f = c => (c.dim.lay === 'b' ? 0 : 1) + (c.dim.xo === 'x' ? 0 : 0.7) + Math.abs(c.dim.d - 2) * 0.5 + (c.dim.muf === 'm3' ? 0 : 0.8) + (c.dim.res === 'h' ? 0 : 0.3) + c.dim.tail * 0.2 + (c.dim.lay === 'b' && c.dim.muf === 'm3' ? 0 : 1.5);
+    const SP = T.tgtSpace(list, { q: { tune: 6000 } }), fams = [...new Set(list.map(c => c.fam))], s = new Map(), pool = [], twice = [];
+    const P = T.tgtPolicy({ list, nbrs: SP.nbrs, fams, rep: F => list.find(c => c.fam === F), est: null, scoreOf: c => s.has(c.id) ? s.get(c.id) : null, tried: c => s.has(c.id), byKey: SP.byKey, near: SP.near });
+    let settled = false; while (pool.length < 80) { const nx = T.tgtPolicyNext(P, pool); if (!nx) { settled = true; break; } nx.cs.forEach(c => { if (s.has(c.id)) twice.push(c.id); s.set(c.id, f(c)); pool.push(c); }); }
+    const best = pool.slice().sort((a, b) => s.get(a.id) - s.get(b.id))[0]; return { n: pool.length, best: s.get(best.id), dim: best.dim, twice: twice.length, settled }; });
+  ok(PL.best === 0 && PL.twice === 0 && PL.n <= 80, 'the local search on a constructed case finds the best of 288 designs (' + JSON.stringify(PL.dim) + ') after ' + PL.n + ' tries, none twice' + (PL.settled ? ', and settles' : ''));
+  // the lower bound that decides which designs get their idle run: never above the full score; a design out of reach is
+  // stopped at the faster speeds (the constructed target: the loudest line wanted at 800 Hz at the top, the burble at idle)
+  const LB = await pg.evaluate(() => { const T = window.__tgt, tgt = { q: { pitch: { top: { lo: 800, hi: 800 } }, burble: { idle: { lo: -20, hi: -10 } }, la: {} } }, w = { pitch: 1, burble: 1 };
+    const top = f => ({ dom: { f, ratio: 2 }, burble: null, slope: null }), full = (f, bu) => ({ anchors: { top: top(f), idle: { dom: { f: 100, ratio: 1 }, burble: bu } }, la: {} }), part = f => ({ anchors: { top: top(f) }, la: {} });
+    const a = T.tgtLB(part(800 / Math.pow(2, 4 / 12)), tgt, w), b = T.tgtScore(full(800 / Math.pow(2, 4 / 12), -4), tgt, w).total, c = T.tgtScore(full(800 / Math.pow(2, 4 / 12), -15), tgt, w).total; return { a, b, c }; });
+  ok(Math.abs(LB.a - 1) < 1e-9 && LB.a <= LB.b && LB.a <= LB.c + 1e-9, 'the lower bound from the top alone (4 semitones low: 2 pitch steps over the two parts the target scores, 1.0) is never above the full score (' + LB.b.toFixed(2) + ' with 6 dB too much burble, ' + LB.c.toFixed(2) + ' with the burble on target)');
+
+  // 4c. the short runs against the full runs on the benchmark (web/tests/fixtures/target_bench.json: every design's card from
+  // its full runs and from its short runs, numbers only), with the page's own scoring: the floors the doc states
+  const FX = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'fixtures', 'target_bench.json'), 'utf8'));
+  const AC = await pg.evaluate(FX => { const T = window.__tgt, out = {};
+    for (const eng in FX) { const D = FX[eng].designs, o = {}, med = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+      o.o_idle = D.filter(d => d.short.anchors.idle.dom.o === d.full.anchors.idle.dom.o).length / D.length;
+      o.bu = med(D.map(d => Math.abs(d.short.anchors.idle.burble - d.full.anchors.idle.burble))); o.la = med(D.map(d => Math.abs(d.short.la.idle - d.full.la.idle)));
+      let hit = 0; D.forEach(A => { const tg = T.tgtFromCard(A.full, 'A'), sc = D.map(d => ({ d, s: T.tgtScore(d.short, tg, T.TGT.w).total })).sort((p, q) => p.s - q.s); const top3 = sc.slice(0, 3).map(z => z.d); if (top3.some(d => d === A || T.tgtScore(d.full, tg, T.TGT.w).total <= 0.1)) hit++; });
+      o.rt = hit / D.length; o.n = D.length; const old = D.filter(d => d.old); o.oldTop = old.length ? old.filter(d => d.old.anchors.top && d.old.anchors.top.dom.o === d.full.anchors.top.dom.o).length / old.length : null; out[eng] = o; }
+    return out; }, FX);
+  // (the screen's cards: the full runs at cruise and the top, a short run at idle; the floors: the idle's loudest order in 60 %,
+  // its burble within 2 dB and its level within 2.5 dB (medians), each design as the target in the screen's top 3 in 85 %;
+  // measured: RS 660 91 %, 0.1, 0.2, 100 %; four 86 %, 0.0, 2.0, 100 %; V8 68 %, 1.5, 0.9, 95 %)
+  for (const eng in AC) { const o = AC[eng]; ok(o.o_idle >= 0.6 && o.bu <= 2 && o.la <= 2.5 && o.rt >= 0.85, eng + ': the screen against the full runs on ' + o.n + ' designs of the benchmark: the idle’s short run has the loudest order of the full run in ' + (100 * o.o_idle).toFixed(0) + ' %, its burble within ' + o.bu.toFixed(2) + ' dB and its level within ' + o.la.toFixed(2) + ' dB (medians); each design as the target is in the screen’s top 3 in ' + (100 * o.rt).toFixed(0) + ' % (round one’s screen had the top’s loudest order right in ' + (o.oldTop == null ? '–' : (100 * o.oldTop).toFixed(0) + ' %') + ')'); }
 
   // 5. the ranking on a constructed case: a card on the target scores 0, one 4 semitones low scores 2 pitch steps
   const K = await pg.evaluate(() => { const T = window.__tgt, tgt = { q: { pitch: { top: { lo: 800, hi: 800 } }, burble: { idle: { lo: -20, hi: -10 } }, la: {} } };

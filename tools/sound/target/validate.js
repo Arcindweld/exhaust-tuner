@@ -1,6 +1,8 @@
 // The sound-target validation (docs/SOUND_TARGET_2026-11-22.md, section 5). Not a test: long runs on the page's wave model.
-//   node ../tools/sound/target/validate.js CASE OUTDIR    (from web/; CASE: ls | rt-v8 | rt-4 | rt-rs | xeng)
-// Writes OUTDIR/CASE.json and, for "ls", the listening files and ls_target_report.txt. Recordings are read in place.
+//   node ../tools/sound/target/validate.js CASE OUTDIR    (from web/; CASE: ls | ls2 (round two's search) | rt-v8 | rt-4 | rt-rs | xeng)
+// Writes OUTDIR/CASE.json and, for "ls" / "ls2", the listening files (ls2_*.wav for round two). Recordings are read in place.
+// (rt-*, mono and xeng were round one's; mono reads round one's screen estimates and does not apply to round two's search,
+// whose round trips are tools/sound/target/roundtrip.js)
 const L = require('./lib.js'); const fs = require('fs'); const path = require('path');
 const [, , CASE, OUT] = process.argv;
 const RS660 = '/home/claude/exhaust-tuner/validation/rs660-2026/recordings/idle_to_5500.wav';
@@ -16,7 +18,7 @@ async function wav(pg, id, pathOff) {
 const feat = c => ({ lay: c.parts.lay, xo: c.parts.xo, cone: !!c.W.cone, d: +c.W.d.toFixed(1), muf: c.parts.muf.k, res: c.parts.res.k });
 async function screenStats(pg, desc) {
   return pg.evaluate(desc => { const T = window.__tgt, R = T.TGT.res, out = [];
-    for (const D of desc) { const tg = T.tgtFromDesc(Object.assign({}, T.TGT.desc, D)); const s = R.screen.map(c => ({ c, s: T.tgtScore(c.scr, tg, T.TGT.w).total })).filter(z => z.s != null).sort((a, b) => a.s - b.s || a.c.id - b.c.id);
+    for (const D of desc) { const tg = T.tgtFromDesc(Object.assign({}, T.TGT.desc, D)); const s = (R.short && R.short.length ? R.short.map(c => ({ c, s: T.tgtScore(c.scard, tg, T.TGT.w).total })) : R.screen.map(c => ({ c, s: T.tgtScore(c.scr, tg, T.TGT.w).total }))).filter(z => z.s != null).sort((a, b) => a.s - b.s || a.c.id - b.c.id);
       const top = s.slice(0, 20).map(z => z.c), fr = f => top.filter(f).length / top.length, mean = (f, k) => { const a = s.filter(z => f(z.c)).map(z => z.s); return a.length ? a.reduce((u, v) => u + v, 0) / a.length : null; };
       const d0 = [...new Set(R.screen.map(c => +c.W.d.toFixed(1)))].sort((a, b) => a - b);
       out.push({ D, top3: top.slice(0, 3).map(c => T.tgtWords(c, R.lays).join('; ')), frac: { alt: fr(c => c.parts.lay === 'alt-direct'), triy: fr(c => c.parts.lay === 'bank-triy'), x: fr(c => c.parts.xo === 'x'), h: fr(c => c.parts.xo === 'h'), y: fr(c => c.parts.xo === 'y'), none: fr(c => c.parts.xo === 'none'), cone: fr(c => !!c.W.cone), small: fr(c => +c.W.d.toFixed(1) === d0[0]), big: fr(c => +c.W.d.toFixed(1) === d0[d0.length - 1]), res: fr(c => c.parts.res.k !== 'none'), pk: fr(c => c.parts.muf.k === 'pk'), nomuf: fr(c => c.parts.muf.k === 'none') },
@@ -46,14 +48,14 @@ async function roundTrip(pg, pick, cyl, name) {
 }
 (async () => {
   const { b, pg } = await L.open(); const t0 = Date.now(); let out = { case: CASE };
-  if (CASE === 'ls') {
+  if (CASE === 'ls' || CASE === 'ls2' || CASE === 'ls2t') { const P = CASE;   // (ls2t: round two's search, Thorough)
     await L.vehicle(pg, 'car', ...LS);
     await pg.evaluate(() => { const T = window.__tgt; T.TGT.target = T.tgtFromDesc(Object.assign({}, T.TGT.desc, T.TGT_PRESETS.race, { preset: 'race' })); });
-    const r = await L.search(pg, { n: 6 }); out.search = r;
+    const r = await L.search(pg, { n: 6, depth: CASE === 'ls2t' ? 'thorough' : undefined }); out.search = r;
     const eng = await pg.evaluate(() => document.getElementById('tgt-engine').innerText); out.engine = eng;
     out.screen = await screenStats(pg, [-2, -1, 0, 1, 2].map(p => ({ pitch: p, smooth: -1, bright: 2, lIdle: null, lCruise: null, lTop: 100, droneOn: false, preset: '' })).concat([{ pitch: 2, smooth: -1, bright: 2, lTop: 100, droneOn: true, droneRpm: 2000, droneMax: 70, preset: '' }]));
     const ids = [String(r.cur.id)].concat(r.list.slice(0, 3).map(c => String(c.id)));
-    const names = ['ls_current.wav', 'ls_best_1.wav', 'ls_best_2.wav', 'ls_best_3.wav'];
+    const names = [P + '_current.wav', P + '_best_1.wav', P + '_best_2.wav', P + '_best_3.wav'];
     for (let i = 0; i < ids.length; i++) fs.writeFileSync(path.join(OUT, names[i]), Buffer.from(await wav(pg, ids[i], false), 'base64'));
     out.missing = await pg.evaluate(() => (document.getElementById('tgt-missing') || {}).innerText || '');
   } else if (CASE === 'mono') {

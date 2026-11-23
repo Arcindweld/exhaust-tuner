@@ -1,9 +1,11 @@
 """The owner's listening report for the LS case (docs/SOUND_TARGET_2026-11-22.md): reads OUTDIR/ls.json written by
-validate.js and writes OUTDIR/ls_target_report.txt. Not a test.   python3 report.py OUTDIR"""
+validate.js and writes OUTDIR/ls_target_report.txt; with PREFIX ls2 (round two) OUTDIR/ls2.json to OUTDIR/ls2_report.txt.
+Not a test.   python3 report.py OUTDIR [PREFIX]"""
 import json, sys, os, textwrap
 
 out = sys.argv[1]
-d = json.load(open(os.path.join(out, 'ls.json')))
+P = sys.argv[2] if len(sys.argv) > 2 else 'ls'
+d = json.load(open(os.path.join(out, P + '.json')))
 s = d['search']
 W = lambda t: textwrap.fill(t, 110, subsequent_indent='    ')
 L = []
@@ -11,8 +13,8 @@ L.append('LS3 (2010-15 Camaro SS manual, Quick tab, 180 in head to tip) toward "
 L.append('=' * 100)
 L.append('Files (48 kHz, 16-bit mono, peak-normalised to 0.9, standing 6 ft (1.8 m) behind the tips on asphalt, ears 5.25 ft (1.6 m) up, reverb off,')
 L.append('the engine layer off): idle %d RPM, then a slow rev to %d RPM over 5 s, held 1.5 s (9 s each).' % (s['X']['idle'], s['X']['top']))
-L.append('  ls_current.wav  your design now (the Quick build: H-pipe, Flowmaster 40 case, the build sheet\'s resonator)')
-L.append('  ls_best_1/2/3.wav  the three closest designs below')
+L.append('  ' + P + '_current.wav  your design now (the Quick build: H-pipe, Flowmaster 40 case, the build sheet\'s resonator)')
+L.append('  ' + P + '_best_1/2/3.wav  the three closest designs below')
 L.append('')
 L.append('THE TARGET (the "high-pitched race" description, its numbers)')
 q = s['target']['q']
@@ -52,6 +54,9 @@ L.append('')
 L.append('How far to trust it: the firing tone is exact; which multiple is loudest rests on the order balance, which the wave')
 L.append('model gets within 7-14 dB RMS against recordings; lines above about 2.5 kHz (the rasp) are not predicted; the level')
 L.append('is within 4-10 dB of OpenWAM and unchecked against a calibrated microphone. Nobody has listened to these files yet.')
-L.append('Search: %d designs screened in %d families, %d run on the wave model, %.0f s on this two-core machine.' % (s['nCand'], s['nFam'], len(s['list']), s['ms'] / 1000))
-open(os.path.join(out, 'ls_target_report.txt'), 'w').write('\n'.join(L) + '\n')
+if s.get('nTried') is not None:
+    L.append('Search (round two): %d designs in %d families; %d tried on short wave runs (%d at every speed the target scores), the best %d on full runs; %.0f s on this two-core machine (shared with another job).' % (s['nCand'], s['nFam'], s['nTried'], s['nShortDone'], len(s['list']), s['ms'] / 1000))
+else:
+    L.append('Search: %d designs screened in %d families, %d run on the wave model, %.0f s on this two-core machine.' % (s['nCand'], s['nFam'], len(s['list']), s['ms'] / 1000))
+open(os.path.join(out, 'ls_target_report.txt' if P == 'ls' else P + '_report.txt'), 'w').write('\n'.join(L) + '\n')
 print('\n'.join(L))
