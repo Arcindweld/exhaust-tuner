@@ -495,3 +495,200 @@ fetch summary, verified as restated):
 13. Acoustical analysis of exhaust mufflers for earth-moving machinery, MSc thesis, METU (skimmed). https://open.metu.edu.tr/bitstream/handle/11511/19024/index.pdf
 14. M. Meissner, T. G. Zieliński, Vibrations in Physical Systems 33(2), 2022 (checked; no D-B constants). https://www.ippt.pan.pl/repository/open/o8049.pdf
 15. X. Yu et al., "On the retrofitted design of a truck muffler with cascaded sub-chambers", Noise Control Eng. J., 2016 (skimmed). https://www.polyu.edu.hk/researchgrp/chengli/assets/pdf/175.pdf
+
+---
+
+## Follow-up 2026-11-23 pass 3
+
+Reading and writing only; small arithmetic in a scratch script (seconds), no solver runs. New data:
+`validation/muffler-cases/C14_perforate_nonlinear_and_hot_absorbent_pass3.json`,
+`C15_flow_noise_sources_pass3.json`, `C16_construction_presets_pass3.json`, and five derived rows in
+`absorbent_materials.csv`. About 52 web searches and 42 opened sources (list at the end of this section).
+
+### Summary for the fabricator (this pass)
+
+| # | Change | Kind | Why (evidence) | Benefit | Effort |
+|---|---|---|---|---|---|
+| P3-1 | **Perforate holes lose far more at real exhaust levels than the linear model says.** In the Mufflers-tab transfer matrices add the high-level resistance 1.15 v_h / (c σ) (v_h the hole velocity amplitude) on top of 0.006/σ, driven by the level the Sound tab predicts at the can. | new feature | Bauer's 1.15 equals the quasi-steady orifice law with a contraction coefficient of 0.61 (derived: (8/3π)/(2 × 0.61²) = 1.14); Cummings measured 1.6 mm holes at 120-150 dB and matched this law. For 3 mm (0.118 in) holes in 1 mm (0.039 in) wall at 500 K and 500 Hz the hole resistance is **7-14 × the linear value at 150 dB and 13-36 × at 160-166 dB** (derived, C14). Measured levels at production resonator / muffler inlets are 154-166 dB (Dickey 1998). | Resonator and three-pass peaks stop being over-promised (expect 10 dB or more off a sharp peak) | M |
+| P3-2 | **Wave solver: put the hole contraction coefficient into the perforated slices' exit loss.** Today the neck loss is ρQ\|Q\|/(2 CdA²) with CdA = open area (Cc = 1). Use Cc ≈ 0.61-0.65 in the loss term (loss 2.4-2.7 × larger) and keep the geometric area for the slug's inertia. | rule change | The solver already carries the right quasi-steady non-linearity (web/index.html side-volume step, line about 10,711) but with Cc = 1; sharp-edged holes measure 0.61-0.65 (Cummings). | Makes the time-domain packed can, resonators and three-pass lose the right amount at high level | S |
+| P3-3 | **Hot packing: scale resistivity by (T/293 K)^0.6, not by Sutherland viscosity.** | rule change | Williams, Kirby, Malecki and Hill (2014) measured rock wool, basalt and E-glass to 500 °C (932 °F): the 0.6 law collapses all the data. The tool's Sutherland ratio is 6-10 % higher at 200-700 °C (derived). Small effect; aligns the tool with measurement. | Consistency | S |
+| P3-4 | **Packing choice: basalt wool is about twice as resistive as E-glass at the same density; offer fibre type with a measured fit.** Williams 2014 fits: glass σ₀ = 0.616 ρ^1.946 (4,804 Pa·s/m² at 100 g/L, within 2 % of texturized roving's measured 4,896), basalt 1.939 ρ^1.850 (9,718), rock 0.164 ρ^2.748 (51,386). | new data | Verified table, derived values. Also the Bies-Hansen fibre-diameter law σ = 3.18×10⁻⁹ ρ^1.53/d² reproduces roving within +29 % (100 g/L) and +5 % (200 g/L), and puts Kirby's E-glass at 12.5 µm fibre. | Packing input that means something | S |
+| P3-5 | **Low-X packing fix: use the Williams 2014 hot-fitted coefficients for basalt/glass in hot gas,** and keep the X < 0.01 warning (already shown on the Mufflers tab at the target and cruise tones). Mechel and Allard-Champoux constants still not found. | rule change | Their fits were made on hot data (ξ = ρ₀(T) f/σ(T)), the regime where Selamet's room-temperature fit is extrapolated. | Honest hot packing | S-M |
+| P3-6 | **Perforate model by range** (upgrade plan below): σ ≤ 0.10 unpacked → Sullivan-Crocker (no flow) / Rao-Munjal (flow, plus signs confirmed by a second restatement); packed 0.08-0.30 → Lee-Selamet measured fibre-backed R and α; σ > 0.30 → treat as open; louvres → 2-4 % with Dickey's lower flow sensitivity. | rule change | UKy muffler-design guidance: above 30 % the perforate can be ignored; Rao-Munjal stated range 3-10 %. | Right model in each preset | S |
+| P3-7 | **Whistle risk flag for perforated cores**, St = f d_h / U 0.2-0.35, flagged when open area ≤ about 25 %, holes not backed by packing and core speed above about 30 m/s (98 ft/s); show the band, not a level. | new check | Production muffler whistle at 6.5-8 kHz, 2,000-4,000 rpm (SAE 2013-26-0099); 25 % open fibre-backed plates showed negative resistance in flow (I. Lee dissertation); level law not published. | Explains a real complaint ("it whistles at cruise") | S |
+| P3-8 | **Regenerated broadband noise: chamber flow noise ∝ M^4.3-5.3 (13-16 dB per doubling of flow speed).** Use as a check on the Gordon source of pass 2. | new data | Davies and Holland (2004), chamber D/d = 3, M < 0.4; +25 dB when the chamber locks on. | Flow noise that rises the right way with rpm | M |
+| P3-9 | **Packing blow-out line: fibre erosion above about 30 m/s (6,000 ft/min) gas speed past the fill.** Warn when a packed core has no mesh/louvre protection and the core speed exceeds it. | new check | NASA GRC gas-flow design guide (industrial silencers). Core speeds at power are 50-100 m/s. | Explains short packing life | S |
+| P3-10 | **Shell construction matters little to the outside level in the one measured case** (0.6 dB(A) pass-by between best and worst of four shells on one truck muffler), but a thin single shell booms. Keep breakout as a warning, not a dB term. | new data | Biswas, SAE 2020-28-0478 (abstract). An oval shell can radiate up to 30 dB more power than a round one of the same area (model, Banerjee 2015). | Avoids over-modelling | S |
+
+### G6. Perforate impedance: what was closed
+
+- **Sullivan and Crocker (no flow):** ζ = [0.006 + j k₀ (t_w + 0.75 d_h)]/σ, from a plate of σ = 0.042 (verified as restated in I. Lee's
+  OSU dissertation, eq. 6.2). The 0.006 matches Lee's measured still-air R of 0.0044-0.0084 (pass 1, C10).
+- **Rao and Munjal, reactance sign:** the University of Kentucky Vibro-Acoustics Consortium slides (2020) print the
+  reactance as 2.2245×10⁻⁵ f (1 + 51 t)(1 + 204 d_h)/σ, with plus signs, as pass 2 assumed. Two restatements now
+  agree; the minus form in the MATEC copy is an extraction error. Original still not opened. Derived check (t 1 mm,
+  d_h 3 mm, 500 Hz): 0.0188 per hole against Sullivan-Crocker's 0.0232 at c = 440 m/s (1,444 ft/s): same order. Note
+  Rao-Munjal is written in f, not k₀, so it does not move with gas temperature; prefer the k₀ form in hot gas
+  (inference).
+- **Fok interaction function:** ψ = 1 − 1.40925 ξ + 0.33818 ξ³ + 0.06793 ξ⁵ − 0.02287 ξ⁶ + … (I. Lee eq. 6.4; a 2004
+  Korean Acoustical Society paper gives the same first coefficients). The tool's F(σ) uses the first three terms: matches.
+- **Allam and Åbom (2011):** δ = 0.85 d_h per side and an edge resistance factor of 2 (rounded) or 4 (sharp) (UKy
+  slides; full form not legible).
+- **Kirby and Cummings 1996/98 original** (Internoise 96 copy on the IOA site): OCR-garbled; legible parts confirm the
+  u\*/(f d) resistance form with −20 and −4.055 constants, δ₀ = 0.849 d, and the end-correction cut-off at
+  u\*/(f t) = 0.18 d/t; tested t/d 0.29-0.54, σ 0.20-0.27, u\* 0.48-2.19 m/s with A-glass, E-glass and basalt
+  backing. Use Kirby 2001 (C10) as the clean restatement.
+- **Fibre-backed plates in flow (I. Lee dissertation, ch. 6):** at Ma 0.05 resistance is below the no-flow value; at
+  Ma 0.10 above it for two of three plate groups; end correction within about 10 % at Ma 0.05 and strongly reduced at
+  Ma 0.10 for low open area. **Plates of 25.2 % open area gave negative resistance with flow** (they make sound) and
+  were dropped from the fits. Numbers are only in figures.
+- **High level (non-linear), with numbers:** quasi-steady Δp = ρ₀ v_h |v_h|/(2 Cc²), Cc = 0.61-0.65 for sharp holes;
+  fundamental resistance about ρ₀|V₁|/(2.46 Cc²) (Cummings, IOA, 120-150 dB on 1.6 mm holes, theory matched with a pipe
+  termination). Melling (IOA 1971): resistance rises with particle velocity, falls as 1/Cc², Cc depends on hole
+  Reynolds number, porosity and edge shape. Bellucci's form (as restated in a 2022 TUM dissertation): loss coefficient
+  1/Cd² in the quasi-steady regime. **Derived for 3 mm holes** (C14 table): the non-linear term overtakes the hole
+  reactance near 135-140 dB and is 7-36 × the linear 0.006 over 150-166 dB. So a linear transfer-matrix model
+  understates hole resistance by about an order of magnitude at real in-pipe levels.
+- **What the solver does today (read):** the side-volume neck momentum includes the exit loss ρQ|Q|/(2 A²) with A =
+  the slice's open area, i.e. Cc = 1; the transfer matrices (`perfZ`) are linear (0.006 + Rao-Munjal flow term).
+- **Still not retrieved:** Lee and Ih (2003) constants; Elnady's thesis (KTH DiVA link found, fetch refused by the
+  allowlist); Bauer 1977 original; Dickey/Selamet louvre impedance beyond pass 1.
+
+### G7. Absorbent models: what was closed
+
+- **Hot gas, measured:** Williams, Kirby, Malecki, Hill (Applied Acoustics 77, 2014): rock wool, basalt wool, E-glass at
+  60-130 kg/m³, 20-500 °C (68-932 °F), up to 1,951 Hz cold and 3,120 Hz at 500 °C. σ(T) = σ₀ (T/T₀)^0.6 (Christie)
+  plus hot-gas ρ₀ and c₀ collapses all data in ξ = ρ₀f/σ. Fitted eight-coefficient Delany-Bazley-type sets per
+  material and σ₀ = b₁ρ^b₂ fits are in C14 (the pairing of coefficients to Re/Im must be checked in the paper before
+  coding). Derived: at 600 °C (1,112 °F) the 0.6 law gives ×1.93 against the tool's Sutherland ×2.11, so ρ₀f/σ = 0.01
+  falls at 233 Hz instead of 255 Hz for 100 g/L roving, 827 instead of 906 Hz at 200 g/L.
+- **Which model holds at low X in hot gas:** no source opened gives Mechel's or Allard-Champoux's constants (COMSOL's
+  documentation confirms Mechel's split at X = 0.025 and Champoux-Allard's 45-11,000 Hz range, coefficients as images
+  only). Practical answer: use the Williams hot fits (made on hot data) for basalt and glass; keep the X < 0.01 warning.
+- **Fibre diameter law:** Bies-Hansen σ = 3.18×10⁻⁹ ρ^1.53 / d² (fibreglass, d < 15 µm) (restated in Hurrell et al.
+  2018). Checks in C14. Garai-Pompoli σ = 25.989 ρ^1.404 is for polyester (not an exhaust fill).
+- **Anisotropy:** flow across fibres sees about half the permeability (about twice the resistivity) of flow along them
+  (Lafarge, Lemarinier, Allard, Tarnow 1997). For wound roving, radial sound crosses the fibres, axial runs along them:
+  model the annulus with the measured σ radially and about σ/2 axially (inference; the tool uses one isotropic σ).
+- **Low-frequency limit of physical fibre models:** Voronina's model needs f > (c₀/4πd)×10⁻⁴, about 275 Hz for 10 µm
+  fibre (Alba et al. 2011): physical fibre models are not automatically safe at low frequency either.
+- **Mean flow along the absorbent:** Kirby 2001 (C07) remains the only measured case (M 0.15 cost 3-8 dB mid-band); no
+  newer measured source was opened.
+
+### G8. Flow-induced tones and regenerated noise
+
+- **Perforate whistle:** St 0.2-0.35 (Donkin 2024, pass 2 of the sound-accuracy brief). New: a production muffler with
+  perforated pipes whistled at 6.5-8.0 kHz between 2,000 and 4,000 rpm; the fixes studied were perforation pattern,
+  hole size and shape, and a glass-fibre mat (SAE 2013-26-0099, abstract). With 3 mm holes that band needs 56-120 m/s
+  (184-394 ft/s) core speed (derived). Eberspächer studied the same with Strouhal correlation (SAE 2005-01-2361,
+  abstract only). Tonon (TU/e thesis 2011, abstract): perforations produce sound at high Strouhal numbers and their
+  behaviour depends on perforation shape. Dequand et al. 2003 (abstract): some neck shapes suppress Helmholtz whistling;
+  sharp edges and rounded edges behave differently. **Onset velocities and whistle levels: not found** (full texts
+  closed).
+- **Broadband:** expansion chamber D/d = 3: power ∝ M^n, n 4.3-5.3 for M < 0.4, about 25 dB louder when locked on
+  (Davies and Holland, IOA 2004). Industrial silencer self-noise 55 log₁₀ U (16.6 dB per doubling; NASA GRC guide).
+  English 2010 (Southampton thesis) cites U⁴ (Nelson-Morfey, below cut-on), U⁶/U⁸ (Gordon, below/above cut-on).
+- **Source recipe for the time-domain code** (C15): broadband from Gordon's law using the solver's instantaneous ΔP at
+  each area change and perforated core; check its rpm scaling against M^4.3-5.3; perforate whistle as a narrow band at
+  St 0.27 × U/d_h within 0.2-0.35, raised only as a **risk flag** with a user gain (the level is not published).
+
+### G9. Product internals (C16)
+
+- **Borla-type multi-core** (US 5,198,625, 1993; US 8,439,159, 2013; maker's claims): seven nested equal perforated tubes,
+  optional crimps, packing optional; perforation 20-40 % of tube wall preferred, about 29.6 % typical. No hole size.
+- **AutoSpeed "Giant Muffler Comparison"** (Edgar and Pring, exterior description, one unit cut open): turbo (tri-flow)
+  units with internal tubes reduced to 40-45 mm (1.57-1.77 in); resonators with inward louvres plus absorption or outward
+  punching over half the tube and no absorption; a factory muffler with four chambers and fibreglass between two skins.
+  The measured flow and dB pages exist but could not be reached (links not exposed; guessed URLs refused).
+- **Packed straight-through length:** Burns 22 in vs 17 in (559 vs 432 mm), 4.5 in (114 mm) body, 2.25 in (57 mm) inlet:
+  1.3 dB(A) quieter, about 1 % more power on a track test with ±6 dB meter scatter between events (Grassroots
+  Motorsports 2010). Weak but real.
+- **Glasspack louvre direction:** only forum opinion found; **no measurement** (not used).
+- Defaults by type with confidence tags: C16.
+
+### G10. Plug, reverse flow, breakout
+
+- Plug muffler: Kimura, Walber and Gerges, SAE 962394 (1996) measured four plug-muffler configurations against FEM and
+  transfer matrix (abstract; numbers not public). A Michigan State thesis on cross-flow mufflers exists (repository access
+  limited). **No open measured plug TL with dimensions.**
+- Reverse flow: Panicker and Munjal (J. Indian Inst. Sci. 63A, 1981) measured noise reduction (not TL) of two flow-
+  reversal mufflers, end chamber 300 mm (11.8 in); model within about 1 dB except near peaks/troughs (up to 5 dB); OCR
+  of the dimensions is not reliable. Karlsson, Åbom and Glav (SAE 2011-24-0218, abstract): quasi-steady T-junction
+  models with grazing/bias flow; a resonator made by short-circuiting the inlet and outlet ducts of a reversal chamber
+  matched tests.
+- Breakout: Biswas SAE 2020-28-0478 (four shells, 0.6 dB(A) pass-by spread, thin single shell booms, full double shell
+  with ceramic blanket best); Banerjee UIUC 2015 (elliptic e = 0.6 up to 30 dB more radiated power than round, model);
+  NASA GRC guide (doubling pipe wall about 3-5 dB(A) more attenuation, industrial piping).
+
+### G11. Model upgrade plan for a build round
+
+| Element | Use | Range | Test that proves it |
+|---|---|---|---|
+| Unpacked perforate, no flow | Sullivan-Crocker 0.006 + j k₀(t + 0.75 d_h), Fok-corrected | σ 0.02-0.10 | C04 long: 690 Hz trough, peaks 1,440/2,020/2,720 Hz within 3 %, 4 dB; C05/C06 three-pass to 900 Hz |
+| Unpacked perforate, grazing flow | Rao-Munjal resistance 7.337×10⁻³(1 + 72.23 M) (today) plus its reactance in k₀ form | M 0.05-0.2, σ 0.03-0.10 | C10 Dickey grazing rows; flag outside range (pass 2 M2) |
+| Packed perforate | Lee-Selamet measured R 0.023-0.093 and α 0.40-0.78 by density (C10 Table III), or today's Antebas form if it lands inside those bands | σ 0.08-0.30 | C08: order of the eight curves, 3 kHz level vs open area within 4 dB |
+| Packed perforate with flow | Kirby (2001) u\* model | σ about 0.26, u\* to 2.6 m/s | C07 M 0.15 within 4 dB to 1.2 kHz |
+| Very open core | treat as open | σ > 0.30 | C08 25.7 % core vs open: difference small at low f |
+| Louvred core | σ 0.022-0.038, d_eff 2.25-2.97 mm, Dickey's flow law | glasspacks | owner bench test (no published TL) |
+| High level | add 1.15 v_h/(c σ) (transfer matrix); Cc 0.61-0.65 in the solver's neck loss | above about 130 dB at the holes | C04 at 150-160 dB loses ≥ 10 dB at its peak (Dickey 2000, computed); C03 off-tuning attenuation should not get worse |
+| Packing, cold | Selamet/Nice fit (today) | ρ₀f/σ 0.01-1 | C07, C08 |
+| Packing, hot | σ × (T/293)^0.6; Williams hot fits for basalt/glass | 20-500 °C measured | C07 geometry at 500 °C: result within 1 dB of today's Sutherland version (check) |
+| Flow noise | Gordon ΔP³ source per element; M^4.3-5.3 check; perforate whistle flag | M < 0.4 | C11 side-branch whistle; no measured muffler flow-noise case with dimensions yet |
+
+Order: P3-2 (one line, S) → P3-1 → P3-6 → P3-3/P3-4 → P3-7/P3-9 flags → P3-8.
+
+### Could not find or verify (updated list for this brief)
+
+- ~~Rao-Munjal reactance sign~~ (plus, two restatements; original still unopened). Lee and Ih 2003 constants: **open**.
+  Elnady thesis (KTH DiVA, link known, fetch refused): **open**. Bauer 1977 original: open.
+- ~~High-level resistance formula with numbers~~ (quasi-steady law, Cc 0.61-0.65, derived 3 mm check).
+- ~~Temperature scaling of packing resistivity~~ (0.6 law, measured to 500 °C). Mechel 1976 and Allard-Champoux 1992
+  coefficients: **open**.
+- Louvre impedance beyond Dickey 2001; louvre direction (forward vs backward) measured: **open**.
+- Whistle onset velocities and levels for perforates; any measured muffler regenerated-noise level with dimensions:
+  **open** (laws only).
+- Any measured plug-muffler TL; measured reverse-flow TL with dimensions: **open** (abstracts only).
+- Measured breakout oval vs round, wall thickness: open (one shell-design abstract, one model).
+- AutoSpeed's measured muffler flow and dB results: page exists, not reached.
+- Measured TL or dB of any commercial muffler; packing mass from any maker: open.
+- Left for the next pass: Kirby-Cummings 1999 low-X model; Huff 2005 full text; full texts of SAE 2005-01-2361 and
+  2013-26-0099; Tonon thesis chapter on perforations (TU/e PDF, fetch refused).
+
+### Sources opened in pass 3
+
+1. I. Lee, "Acoustic characteristics of perforated dissipative and hybrid silencers", PhD dissertation, Ohio State Univ. https://mae.osu.edu/media/document/2021-11-24/i_lee_thesis.pdf
+2. Univ. of Kentucky Vibro-Acoustics Consortium, "Muffler design" webinar slides, 2020. https://vac.engr.uky.edu/sites/vac/files/Webinars/06_VAC_Muffler_Design.pdf
+3. R. Kirby, A. Cummings, "The acoustic impedance of perforated plates subjected to grazing flow and backed by porous media", Internoise 96. https://www.ioa.org.uk/system/files/proceedings/r_kirby_a_cummings_the_acoustic_impedance_of_perforated_plates_subjected_to_grazing_flow_and_backed_by_por.pdf
+4. A. Cummings, "Attenuation of high amplitude acoustic waves in perforated structures", Proc. IOA. https://www.ioa.org.uk/system/files/publications/A%20CUMMINGS%20ATTENUATION%20OF%20HIGH%20AMPLITUDE%20ACOUSTIC%20WAVES%20IN%20PERFORATED%20STRUCTURES.pdf
+5. T. H. Melling, "Some aspects of the parametric dependence of the non-linear impedance of perforated plates", IOA 1971. https://www.ioa.org.uk/system/files/publications/TH%20MELLING%20SOME%20ASPECTS%20OF%20THE%20PARAMETRIC%20DEPENDENCE%20OF%20THE%20NON-LINEAR%20IMPEDANCE%20OF%20PERFORATED%20PLATES.pdf
+6. A. Javareshkian, PhD dissertation, TU München, 2022 (impedance-model review). https://www.epc.ed.tum.de/fileadmin/w00cgc/td/Forschung/Dissertationen/javareshkian2022.pdf
+7. Korean Acoustical Society 2004 conference paper (perforate impedance, Fok coefficients). https://koreascience.kr/article/CFKO200420828501360.pdf
+8. X. Zhang, L. Cheng, "Acoustic impedance of micro-perforated panels in a grazing flow", JASA 145(4), 2019. https://www.polyu.edu.hk/researchgrp/chengli/assets/pdf/219.pdf
+9. Rao and Munjal 1986 record, IAS repository (no full text). https://repository.ias.ac.in/73641
+10. T. Elnady, "Modelling and characterization of perforates in lined ducts and mufflers", KTH 2004 (record). https://www.avhandlingar.se/avhandling/d31b7b5774/
+11. S. Shah, "Experimental acoustic characterisation of perforates", KTH 2024 (defence page). https://www.kth.se/en/om/upptack/kalender/disputationer/experimental-acoustic-characterisation-of-perforates-1.1374003
+12. COMSOL Acoustics Module docs, "Interior perforated plate models" and "About the poroacoustics models". https://doc.comsol.com/6.3/doc/com.comsol.help.aco/aco_ug_pressure.05.178.html ; https://doc.comsol.com/6.4/doc/com.comsol.help.aco/aco_ug_pressure.05.185.html
+13. T. L. Parrott, W. R. Watson, M. G. Jones, NASA TP-2679, 1987 (checked; not relevant). https://ntrs.nasa.gov/api/citations/19870011365/downloads/19870011365.pdf
+14. H. Huang, Z. Chen, Z. Ji, Advances in Mech. Eng. 2019 (DOAJ abstract). https://doaj.org/article/372f9b998a3a4fe782f2bee56fb0183a
+15. P. Williams, R. Kirby, C. Malecki, J. Hill, "Measurement of the bulk acoustic properties of fibrous materials at high temperatures", Applied Acoustics 77, 2014. https://opus.lib.uts.edu.au/bitstream/10453/114502/1/AA%2077%202014.pdf
+16. A. I. Hurrell, K. V. Horoshenkov, M. T. Pelegrinis, "The accuracy of some models for the airflow resistivity of nonwoven materials", Applied Acoustics 130, 2018. https://core.ac.uk/download/132212295.pdf
+17. J. Alba, R. del Rey, J. Ramis, J. P. Arenas, Archives of Acoustics 36(3), 2011. https://www.czasopisma.pan.pl//Content/104435/PDF/06_paper.pdf
+18. D. Lafarge, P. Lemarinier, J. F. Allard, V. Tarnow, JASA 102(4), 1997. https://backend.orbit.dtu.dk/ws/files/5335549/Tarnow.pdf
+19. arXiv 2309.09388, polydisperse fibrous structures (checked). https://arxiv.org/html/2309.09388v4
+20. D. Tonon, PhD thesis TU Eindhoven 2011 (record); Tonon, Moers, Golliard, Hirschberg, AIAA 2012-2054 (record). https://research.tue.nl/en/publications/ed43a80f-3795-48e9-a6b8-8168820dcd2e ; https://research.tue.nl/en/publications/aeroacoustics-of-a-wall-perforation-in-the-pure-grazing-flow-regi/
+21. S. Dequand, X. Luo, J. Willems, A. Hirschberg, AIAA J. 41(3), 2003 (record). https://research.utwente.nl/en/publications/helmholtz-like-resonator-self-sustained-oscillations-part-1-acous/
+22. SAE abstracts: 2005-01-2361 (Jebasinski et al.), 2013-26-0099, 2016-01-1820 (Karlsson et al.), 2011-24-0218 (Karlsson, Åbom, Glav), 962394 (Kimura et al.), 2020-28-0478 (Biswas). https://saemobilus.sae.org/content/2005-01-2361 ; https://saemobilus.sae.org/content/2013-26-0099/ ; https://saemobilus.sae.org/papers/predicting-fluid-driven-whistles-automotive-intake-exhaust-systems-2016-01-1820 ; https://saemobilus.sae.org/content/2011-24-0218 ; https://saemobilus.sae.org/papers/acoustical-modelling-experimental-measurement-plug-type-muffler-962394 ; https://saemobilus.sae.org/papers/experimental-investigation-effect-shell-design-noise-quality-performance-automotive-exhaust-muffler-2020-28-0478
+23. T. Yamada et al., JASA 133(5) 2013 (record). https://petit.lib.yamaguchi-u.ac.jp/22139
+24. A. Borla, US 5,198,625 and US 8,439,159. https://uspto.report/patent/grant/5198625 ; https://uspto.report/patent/grant/8,439,159
+25. J. Edgar, G. Pring, "Giant Muffler Comparison - The Mufflers!", AutoSpeed. https://autospeed.com.au/a_0381/article ; also https://autospeed.com.au/a_1296/page1 and https://blog.autospeed.com/category/automotive-technologies/mufflers/ (checked)
+26. A. Hollis, "How to build an inexpensive, quiet exhaust that doesn't cost horsepower", Grassroots Motorsports, 2010. https://www.grassrootsmotorsports.com/articles/how-build-inexpensive-quiet-exhaust-doesnt-cost-ho
+27. S. Banerjee, "Study of sound attenuation in elliptic ducts", PhD, UIUC 2015. https://core.ac.uk/download/158301807.pdf
+28. S. Mang, MSc thesis, Univ. of Pittsburgh 2013 (checked). https://core.ac.uk/download/16751888.pdf
+29. V. B. Panicker, M. L. Munjal, J. Indian Inst. Sci. 63(A), 1981. https://journal.iisc.ac.in/index.php/iisc/article/download/3712/3750
+30. D. A. Nelson, NASA GRC "Reduced-Noise Gas Flow Design Guide", rev. 2005. https://files.engineering.com/files/420f7771-11a8-41fe-9cae-314e8d629c49/Reduced-Noise_Gas_Flow_Design_Guide_6_copy.pdf
+31. P. O. A. L. Davies, K. R. Holland, "Flow noise generation in expansion chambers", Proc. IOA 26(2), 2004. https://www.ioa.org.uk/system/files/proceedings/poal_davies_kr_holland_flow_noise_generation_in_expansion_chambers.pdf
+32. E. J. English, PhD thesis, Southampton 2010 (literature section). https://eprints.soton.ac.uk/198723/1/P2673.pdf
+
+Not retrieved (fetch refused or failed): KTH DiVA full texts (Elnady 2004, Shah 2024), TU/e Tonon PDF, SAGE (Huang 2019),
+Cambridge J. Mech. (perforated-tube flow noise), ResearchGate (two whistle papers), Michigan State thesis, Chalmers
+breakout thesis, Reading (bot check), AutoSpeed results pages.
