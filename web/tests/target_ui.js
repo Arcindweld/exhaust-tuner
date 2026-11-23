@@ -76,9 +76,12 @@ const { settle } = require('./settle');
   const RT = await pg.evaluate(async () => { const T = window.__tgt, R = T.TGT.res, A = R.list[R.list.length - 1], W = window.__wsnd, X = R.X;
     const sv = W.SND_L.path; W.SND_L.path = false; let x; try { x = T.tgtClip(A); } finally { W.SND_L.path = sv; } let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v));
     const f = new File([W.wavPcm16(Float32Array.from(x, v => 0.9 * v / pk), 48000)], 'A.wav', { type: 'audio/wav' }); T.TGT.opt.refCyl = X.cyl; T.TGT.opt.refIdle = X.idle; T.TGT.opt.refTop = X.top; await T.tgtLoad(f);
-    const self = T.tgtScore(A.card, T.TGT.target, T.TGT.w).total, n0 = T.TGT.cache.size; T.tgtSearch(); await new Promise(r => { const k = setInterval(() => { if (!T.TGT.busy) { clearInterval(k); r(); } }, 200); });
-    const L = T.TGT.res.list, i = L.findIndex(c => c.id === A.id); return { i, self, best: L[0].score.total, n: L.length, newRuns: T.TGT.cache.size - n0, src: T.TGT.target.src }; });
-  ok(RT.src === 'rec' && RT.i >= 0 && RT.i < 3 && RT.newRuns === 0, 'a round trip on the small space: a design played and read back as the target is found again, #' + (RT.i + 1) + ' (its own distance ' + RT.self.toFixed(2) + ' steps, the best ' + RT.best.toFixed(2) + '), from the cache');
+    const self = T.tgtScore(A.card, T.TGT.target, T.TGT.w).total, n0 = T.TGT.cache.size, k0 = new Set(T.TGT.cache.keys()); T.tgtSearch(); await new Promise(r => { const k = setInterval(() => { if (!T.TGT.busy) { clearInterval(k); r(); } }, 200); });
+    const L = T.TGT.res.list, i = L.findIndex(c => c.id === A.id); // (the new target can rank a design into the final stage that the first search's final stage left out: its idle full run is
+    // then new; every screen run must come from the cache)
+    const nk = [...T.TGT.cache.keys()].filter(k => !k0.has(k)), screenNew = nk.filter(k => { const K = JSON.parse(k); return !(K[1] === T.TGT.res.X.idle && K[2] === 'fixed' && K[K.length - 1] !== 'short' && k0.has(JSON.stringify(K.concat(['short'])))); }).length;
+    return { i, self, best: L[0].score.total, n: L.length, newRuns: nk.length, screenNew, src: T.TGT.target.src }; });
+  ok(RT.src === 'rec' && RT.i >= 0 && RT.i < 3 && RT.screenNew === 0, 'a round trip on the small space: a design played and read back as the target is found again, #' + (RT.i + 1) + ' (its own distance ' + RT.self.toFixed(2) + ' steps, the best ' + RT.best.toFixed(2) + '), every screen run from the cache (' + RT.newRuns + ' new idle full run' + (RT.newRuns === 1 ? '' : 's') + ' for designs the new target brought into the final stage)');
   await pg.evaluate(() => { const T = window.__tgt; T.TGT.target = T.tgtFromDesc(Object.assign({}, T.TGT.desc, T.TGT_PRESETS.race, { preset: 'race' })); T.tgtRank(); });
 
   // 4b. the local search on a constructed case (no wave runs): 288 designs in six parts, a score that is a sum over the parts
