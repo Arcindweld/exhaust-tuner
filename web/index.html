@@ -10210,8 +10210,32 @@ function jsOnly(spec){
   if(o.merge&&o.merge.branches&&o.merge.branches.length) w.push('opt.merge branches');
   if(spec&&spec.e&&spec.e.dead&&spec.e.dead.length) w.push('e.dead');
   if(spec&&spec.e&&spec.e.cyc) w.push('e.cyc');   // (2026-11-22) the sound's cycle-by-cycle combustion
+  if(spec&&spec.intake&&spec.intake.idleMan) w.push('intake.idleMan');   // (2026-11-22) the sound's idle intake manifold
   return w;
 }
+/* (2026-11-22, docs/SOUND_IDLE_PHYSICS_2026-11-22.md; the sound's idle runs only, JavaScript only) intake.idleMan:
+   {vols: [{cyls: [cylinder indices], V (m3), CdA (m2)}]}: every runner's mouth opens on one of these well-mixed volumes
+   (each cylinder in exactly one) in place of the fixed-pressure manifold: one volume for every cylinder is a shared plenum
+   behind one throttle; one per cylinder is a throttle body per cylinder (ITBs). Each volume keeps its own mass, energy and
+   fresh share (so burned gas a runner pushes into it during the overlap is breathed again, by that or the other cylinders,
+   instead of being replaced by fresh air) and fills from the still outside air (PATM, TATM) through its throttle, a
+   compressible restriction of effective area CdA (Heywood 1988, App. C: choked below 0.53 of the upstream pressure), the
+   jet's head dissipated in the volume (its stagnation enthalpy kept). The runner mouths are the plenum's own boundary
+   (plenEnd), so mass, energy and the fresh share move by the same end fluxes the pipes were given. opts.imK scales every
+   throttle's CdA (the idle-air controller). The plenum, its throttle and inlet line of intake.plenum (the power runs) are
+   not used with it. Bookkeeping per volume in st.im.g[i].acc (kg, read only). */
+function imOf(intake,N){ const q=intake&&intake.idleMan; if(!q) return null;
+  if(!(q.vols&&q.vols.length)) throw new Error('intake.idleMan.vols needs at least one volume');
+  const of=new Array(N).fill(-1);
+  q.vols.forEach((v,i)=>{ if(!(v.V>0&&v.CdA>0)) throw new Error('intake.idleMan: every volume needs V and CdA'); (v.cyls||[]).forEach(k=>{ if(!(k>=0&&k<N)||of[k]>=0) throw new Error('intake.idleMan: cylinder '+k+' twice or out of range'); of[k]=i; }); });
+  if(of.some(i=>i<0)) throw new Error('intake.idleMan: every cylinder needs a volume');
+  return {vols:q.vols.map(v=>({V:+v.V,CdA:+v.CdA,cyls:v.cyls.slice()})),of}; }
+function imFresh(eng,p0){ const GI=eng.gasIn||null, Ra=GI?gasR(GI,1):RG;
+  return {n:eng.im.vols.length,of:eng.im.of.slice(),g:eng.im.vols.map(v=>({V:v.V,CdA:v.CdA,m:p0*v.V/(Ra*TATM),T:TATM,x:1,p:p0,R:Ra,acc:{air:0,airOut:0,mOut:0,bOut:0,mIn:0,bIn:0,clip:0}}))}; }
+// the mass flow through a compressible restriction of effective area A from p0, T0 (gas R, gamma g) down to p (kg/s)
+function orificeFlow(A,p0,T0,p,R,g){ const pr=Math.max(0,Math.min(1,p/p0)), cr=Math.pow(2/(g+1),g/(g-1));
+  const psi=pr<=cr?Math.sqrt(g)*Math.pow(2/(g+1),(g+1)/(2*(g-1))):Math.sqrt(2*g/(g-1)*Math.max(0,Math.pow(pr,2/g)-Math.pow(pr,(g+1)/g)));
+  return A*p0/Math.sqrt(R*T0)*psi; }
 function rustSpec(spec){
   const j=jsOnly(spec); if(j.length){ const er=new Error('the WebAssembly model has no '+j.join(', ')+': run the JavaScript model'); er.jsOnly=true; throw er; }
   const c=spec&&spec.e&&spec.e.cam; if(!c||!(+c.checkLift_mm>0)) return spec;
@@ -10340,7 +10364,7 @@ function makeEngine(e,intake,exhaust,opt){
   const gas=e.gas==='const'?null:makeGas(e.afr,e.fuel!=='air',fuel), gasIn=gas&&gas.vap?makeGas(e.afr,false,fuel):gas;
   return {e,Ap,Vd,Vc,vol,dvol,evo,evdur,ivo,ivdur,ivc,ign,phases,gas,gasIn,collector:phases.length>1||o.collector?o.collector:null,
     collectors:o.collectors&&o.collectors.length?o.collectors:null,crossover:o.crossover||null,merge:o.merge||null,
-    CdAin:th=>area(th,ivo,ivdur,e.liftIn,e.dIn,e.nIn,tIn),CdAex:th=>area(th,evo,evdur,e.liftEx,e.dEx,e.nEx,tEx),intake,exhaust,plenum:plenumOf(intake),
+    CdAin:th=>area(th,ivo,ivdur,e.liftIn,e.dIn,e.nIn,tIn),CdAex:th=>area(th,evo,evdur,e.liftEx,e.dEx,e.nEx,tEx),intake,exhaust,plenum:intake&&intake.idleMan?null:plenumOf(intake),im:imOf(intake,phases.length),
     src:sourceOf(intake),pOut:exhaust&&exhaust.pOut>0?+exhaust.pOut:null,turbine:turbineOf(exhaust),port:portLaw(e),portIn:portInLaw(e)};
 }
 /* ---------- intake plenum, throttle and air filter (2026-11-12, part 3) ----------
@@ -10772,6 +10796,9 @@ function runSpeed(eng,opts){
   const mouthP=pOld===pNew?pNew:()=>{ const f=Math.min(1,Math.max(0,((st.th||0)-thM)/720)); return pOld+(pNew-pOld)*f; };
   st.pMouth=pNew;
   const PL=st.plen||null;
+  // (2026-11-22, the sound's idle runs only) the idle intake manifold (imOf): its volumes, made at the run's pressure
+  const IM=eng.im&&!PL?(st.im&&st.im.n===eng.im.vols.length?st.im:(st.im=imFresh(eng,pNew))):null;
+  if(IM) IM.g.forEach((g,i)=>{ g.CdA=eng.im.vols[i].CdA*(opts.imK>0?opts.imK:1); });
   const TB=st.turb||null, TS=eng.turbine;
   const all=[].concat(...ins,...prims,coll||[],...(st.xl||[]).map(L=>L),...(nets||[]).map(n=>[].concat(...n.lines)),PL?PL.inlet:[],TB?TB.down:[]);
   all.forEach(P=>{ P.left=NOOP; P.right=NOOP; });
@@ -10784,6 +10811,7 @@ function runSpeed(eng,opts){
     ip.right=fedEnd(+1,()=>vIn[k]);
     ep.left=fedEnd(-1,()=>{ const f=exFlow[k], v=vEx[k]; f.m=-v.m; f.h=v.h; f.x=v.x; f.uj=v.uj; return f; });
     if(PL) ins[k][0].left=plenEnd(-1,PL);         // the runner's mouth on the plenum
+    if(IM) ins[k][0].left=plenEnd(-1,IM.g[IM.of[k]]);   // (the sound's idle) the runner's mouth on its idle manifold volume
   }
   // the plenum's inlet (filter and throttle steps inside it): open to the air at its mouth, open on the plenum at its end
   if(PL){ PL.inlet[0].left=openEnd(-1,mouthP,TaM,1); PL.inlet[PL.inlet.length-1].right=plenEnd(+1,PL); }
@@ -10835,6 +10863,7 @@ function runSpeed(eng,opts){
         if(GI){ gasAt(GI,PL.T,PL.x); PL.R=GV.R; }
         PL.p=PL.m*PL.R*PL.T/PL.V;
       }
+      if(IM) for(const g of IM.g){ if(GI){ gasAt(GI,g.T,g.x); g.R=GV.R; } g.p=g.m*g.R*g.T/g.V; }
       let dt=0.8*dmin/Math.max(smax,sj);
       const dth=Math.min(dt*w,0.5); dt=dth/w;
       for(let k=0;k<N;k++){ for(let q=1;q<ins[k].length;q++) junction(ins[k][q-1],ins[k][q]); for(let q=1;q<prims[k].length;q++) junction(prims[k][q-1],prims[k][q]); }
@@ -10867,6 +10896,21 @@ function runSpeed(eng,opts){
         const I1=PL.inlet[PL.inlet.length-1], j=I1.n; dm+=I1.f1[j]; dU+=I1.f3[j]; dX+=I1.f4[j];
         const U=(GI?PL.m*gasE(GI,PL.T,PL.x):PL.m*CV*PL.T)+dt*dU, m2=Math.max(1e-9,PL.m+dt*dm);
         PL.x=Math.min(1,Math.max(0,(PL.m*PL.x+dt*dX)/m2)); PL.m=m2; PL.T=Math.max(200,GI?gasT(GI,U/m2,PL.x,PL.T,false):U/(m2*CV));
+      }
+      if(IM){
+        // each idle volume takes its runner mouths' end fluxes and its throttle's flow (from the outside air; back out of it
+        // when the volume is above the atmosphere): mass, energy, fresh share
+        const Ra=GI?gasR(GI,1):RG, ha=GI?gasH(GI,TATM,1):CP*TATM;
+        IM.g.forEach((g,gi)=>{ let dm=0, dU=0, dX=0; const A=g.acc;
+          for(let k=0;k<N;k++){ if(IM.of[k]!==gi) continue; const P=ins[k][0], f1=P.f1[0], f4=P.f4[0]; dm-=f1; dU-=P.f3[0]; dX-=f4;
+            if(f1<0){ A.mOut-=f1*dt; A.bOut-=(f1-f4)*dt; } else { A.mIn+=f1*dt; A.bIn+=(f1-f4)*dt; } }
+          let mt, ht, xt;
+          if(g.p<=PATM){ mt=orificeFlow(g.CdA,PATM,TATM,g.p,Ra,1.4); ht=ha; xt=1; A.air+=mt*dt; }
+          else { mt=-orificeFlow(g.CdA,g.p,g.T,PATM,g.R,1.4); ht=GI?gasH(GI,g.T,g.x):CP*g.T; xt=g.x; A.airOut-=mt*dt; }
+          dm+=mt; dU+=mt*ht; dX+=mt*xt;
+          const U=(GI?g.m*gasE(GI,g.T,g.x):g.m*CV*g.T)+dt*dU, m2=Math.max(1e-9,g.m+dt*dm), xr=(g.m*g.x+dt*dX)/m2, xc=Math.min(1,Math.max(0,xr));
+          if(xc!==xr) A.clip+=(xr-xc)*m2;
+          g.x=xc; g.m=m2; g.T=Math.max(200,GI?gasT(GI,U/m2,g.x,g.T,false):U/(m2*CV)); });
       }
       for(let k=0;k<N;k++){
         const cy=cyls[k], tk=cy.th, ep=prims[k][0];
@@ -10970,7 +11014,7 @@ function sweep(eng,rpms,opts,onStep){
   });
   return res;
 }
-return {branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
+return {imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
   tfmep,friction:{name:'Heywood (1988) total motored fmep of SI engines, 0.97 + 0.15 (N/1000) + 0.05 (N/1000)^2 bar, taken off the gross indicated work',basis:'gross'},
   port:{PORT_NU,portLaw,portH,muAir,kAir,PORT_IN_NU,PORT_IN_TW,portInLaw},
   gas:{RU,TREF,SPEC,AFR_ST,K_WGS,LHV_F,ETA_C,HFORM,HF_FUEL,F_GAS,LV_GAS,LV_ETH,LV_METH,AIR_M,fuelOf,heatRelease,burnedMoles,gasPoly,makeGas,at:(G,T,x)=>{ gasAt(G,T,x); return {cp:GV.cp,h:GV.h,R:GV.R,e:GV.h-GV.R*T,gamma:GV.cp/(GV.cp-GV.R)}; },
