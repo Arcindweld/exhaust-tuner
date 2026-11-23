@@ -9945,6 +9945,13 @@ function makePipe(spec){
     left:null,right:null};
 }
 const minmod=(a,b)=>a*b<=0?0:(Math.abs(a)<Math.abs(b)?a:b);
+/* (2026-11-23, docs/SOUND_ROUND5_2026-11-23.md 4; opt.limiter, JavaScript only) the MUSCL slope limiter: minmod (the
+   default, the model's since it was written), van Leer's harmonic mean 2ab/(a+b), or the monotonised central
+   min(2|a|, 2|b|, |a+b|/2) (both TVD; LeVeque, Finite Volume Methods for Hyperbolic Problems, 2002, 6.12, eqs. 6.39-6.40;
+   Toro, Riemann Solvers and Numerical Methods for Fluid Dynamics, ch. 13-14). minmod is the most dissipative of the three. */
+const vanLeer=(a,b)=>a*b<=0?0:2*a*b/(a+b);
+const mcLim=(a,b)=>{ if(a*b<=0) return 0; const m=Math.min(2*Math.abs(a),2*Math.abs(b),0.5*Math.abs(a+b)); return a>0?m:-m; };
+const LIMITERS={minmod,vanleer:vanLeer,mc:mcLim};
 function prim(P){
   const {n,A,q1,q2,q3,q4,r,u,p,x,G}=P;
   if(G){ const {g,cp,Rm,T}=P;
@@ -10028,11 +10035,11 @@ function openState(r,u,p,x,dir,pa,Ta,xa,gm,Ra){
 }
 // one MUSCL-Hancock step; the boundary functions P.left and P.right fill the end fluxes
 function stepPipe(P,dt){
-  const {n,dx,A,Af,D,q1,q2,q3,q4,r,u,p,x,dr,du,dp,dxs,f1,f2,f3,f4,g,cp,Rm,G,np,npa}=P;
+  const {n,dx,A,Af,D,q1,q2,q3,q4,r,u,p,x,dr,du,dp,dxs,f1,f2,f3,f4,g,cp,Rm,G,np,npa}=P, SL=P.slope||minmod;
   for(let i=0;i<n;i++){
     if(i===0||i===n-1){ dr[i]=du[i]=dp[i]=dxs[i]=0; continue; }
-    dr[i]=minmod(r[i]-r[i-1],r[i+1]-r[i]); du[i]=minmod(u[i]-u[i-1],u[i+1]-u[i]);
-    dp[i]=minmod(p[i]-p[i-1],p[i+1]-p[i]); dxs[i]=minmod(x[i]-x[i-1],x[i+1]-x[i]);
+    dr[i]=SL(r[i]-r[i-1],r[i+1]-r[i]); du[i]=SL(u[i]-u[i-1],u[i+1]-u[i]);
+    dp[i]=SL(p[i]-p[i-1],p[i+1]-p[i]); dxs[i]=SL(x[i]-x[i-1],x[i+1]-x[i]);
   }
   const h=0.5*dt/dx;
   for(let j=1;j<n;j++){
@@ -10268,7 +10275,8 @@ function jsOnly(spec){
   if(spec&&spec.e&&spec.e.dead&&spec.e.dead.length) w.push('e.dead');
   if(spec&&spec.e&&spec.e.cyc) w.push('e.cyc');   // (2026-11-22) the sound's cycle-by-cycle combustion
   if(spec&&spec.intake&&spec.intake.idleMan) w.push('intake.idleMan');   // (2026-11-22) the sound's idle intake manifold
-  if(o.endRad) w.push('opt.endRad');   // (2026-11-23) the radiating open end (radEnd)
+  if(o.endRad) w.push('opt.endRad');
+  if(o.limiter&&o.limiter!=='minmod') w.push('opt.limiter');   // (2026-11-23) the MUSCL slope limiter   // (2026-11-23) the radiating open end (radEnd)
   return w;
 }
 /* (2026-11-22, docs/SOUND_IDLE_PHYSICS_2026-11-22.md; the sound's idle runs only, JavaScript only) intake.idleMan:
@@ -10432,6 +10440,7 @@ function makeEngine(e,intake,exhaust,opt){
     collectors:o.collectors&&o.collectors.length?o.collectors:null,crossover:o.crossover||null,merge:o.merge||null,
     CdAin:th=>area(th,ivo,ivdur,e.liftIn,e.dIn,e.nIn,tIn),CdAex:th=>area(th,evo,evdur,e.liftEx,e.dEx,e.nEx,tEx),intake,exhaust,plenum:intake&&intake.idleMan?null:plenumOf(intake),im:imOf(intake,phases.length),
     src:sourceOf(intake),pOut:exhaust&&exhaust.pOut>0?+exhaust.pOut:null,turbine:turbineOf(exhaust),port:portLaw(e),portIn:portInLaw(e),
+    limiter:o.limiter&&o.limiter!=='minmod'?(LIMITERS[o.limiter]?o.limiter:(()=>{ throw new Error('opt.limiter: minmod, vanleer or mc'); })()):null,
     endRad:o.endRad?(endRadOf(o.endRad)?(o.endRad===true?'unflanged':o.endRad):(()=>{ throw new Error('opt.endRad: unflanged or flanged'); })()):null};   // (2026-11-23) radiating open ends
 }
 /* ---------- intake plenum, throttle and air filter (2026-11-12, part 3) ----------
@@ -10869,7 +10878,8 @@ function runSpeed(eng,opts){
   if(IM) IM.g.forEach((g,i)=>{ g.CdA=eng.im.vols[i].CdA*(opts.imK>0?opts.imK:1); });
   const TB=st.turb||null, TS=eng.turbine;
   const all=[].concat(...ins,...prims,coll||[],...(st.xl||[]).map(L=>L),...(nets||[]).map(n=>[].concat(...n.lines)),PL?PL.inlet:[],TB?TB.down:[]);
-  all.forEach(P=>{ P.left=NOOP; P.right=NOOP; });
+  const SLOPE=eng.limiter?LIMITERS[eng.limiter]:null;   // (2026-11-23) opt.limiter; else minmod
+  all.forEach(P=>{ P.left=NOOP; P.right=NOOP; P.slope=SLOPE; });
   (st.walls||[]).forEach(w=>{ if(w.side>0) w.P.right=wallEnd(+1); else w.P.left=wallEnd(-1); });   // dead-end stubs (a reverse-flow can's chamber)
   const vIn=[], vEx=[], exFlow=[], vInC=[];   // vInC: the intake valve's flow as the cylinder sees it (portFuel; else vIn)
   for(let k=0;k<N;k++){
@@ -10902,6 +10912,10 @@ function runSpeed(eng,opts){
     if(!TB.acc||TB.acc.nE!==ents.length) TB.acc=turbAcc(ents.length); }
   const AC=TB?TB.acc:eng.src?(st.acc=st.acc||turbAcc(0)):null;   // per-cycle sums (the boosted intake's air; the turbine's)
   const nCyc=opts.cycles||6, recN=Math.min(nCyc,Math.max(2,opts.recordCycles||2)), rec=opts.record?{angle:[],time:[],outs:outs.map(()=>({mdot:[],u:[],T:[],rho:[]}))}:null; let tRec=0;
+  // (2026-11-23, the sound's rasp indicator) with opts.record, each exhaust pipe's first cell: the steepest pressure rise
+  // (dp/dt, Pa/s) over the recorded cycles, its mean pressure and sound speed, the pipe's length and bores; read only
+  const exP=rec?[].concat(...prims,coll||[],...(st.xl||[]),...(nets||[]).map(n=>[].concat(...n.lines)),TB?TB.down:[]):null;
+  if(rec){ rec.steep=exP.map(P=>({L:P.n*P.dx,d0:P.D[0],d1:P.D[P.n-1],dpdt:0,p:0,c:0,t:0})); rec._p0=exP.map(P=>P.p[0]); }
   const rhoRef=PATM/((G?G.Rair:RG)*TATM), out=[];   // VE: trapped air against dry air at 298.15 K and 1 atm
   // opts.trace (2026-11-15, the knock estimate): cylinder 1's state at the start of every step of the last two cycles,
   // flat [crank angle in its frame, p, T, x, ...]; read only, it changes no arithmetic
@@ -11054,7 +11068,8 @@ function runSpeed(eng,opts){
         for(const Pt of outs) AC.bm[b]+=Pt.f1[Pt.n]*dt;   // the tail's flow (the downpipe's end; else every open tail end)
         if(PL) AC.mAir+=PL.inlet[0].f1[0]*dt; else for(let k=0;k<N;k++) AC.mAir+=ins[k][0].f1[0]*dt; }
       if(rec&&c>=nCyc-recN){ rec.angle.push((st.th-th0)%720); rec.time.push(tRec); tRec+=dt;
-        outs.forEach((P,j)=>{ prim(P); const i=P.n-1, R=rec.outs[j], md=P.f1[P.n]; R.mdot.push(md); R.u.push(P.u[i]); R.T.push(P.p[i]/(P.Rm[i]*P.r[i])); R.rho.push(P.r[i]); }); }   // the open end's face flux (kg/s, out positive), as its boundary set it this step
+        outs.forEach((P,j)=>{ prim(P); const i=P.n-1, R=rec.outs[j], md=P.f1[P.n]; R.mdot.push(md); R.u.push(P.u[i]); R.T.push(P.p[i]/(P.Rm[i]*P.r[i])); R.rho.push(P.r[i]); });
+        exP.forEach((P,j)=>{ const S=rec.steep[j], p0=P.p[0], d=(p0-rec._p0[j])/dt; if(S.t>0&&d>S.dpdt) S.dpdt=d; S.p+=p0*dt; S.c+=Math.sqrt(P.g[0]*p0/P.r[0])*dt; S.t+=dt; rec._p0[j]=p0; }); }   // (the cells' p is the step's start: stepPipe's prim)   // the open end's face flux (kg/s, out positive), as its boundary set it this step
       st.th+=dth;
     }
     // average the cylinders' last finished cycles
@@ -11064,6 +11079,7 @@ function runSpeed(eng,opts){
         perCyl:d.map(x=>e.cyc?Object.assign({},x):({ve:x.ve,imep:x.imep}))}); }
     if(AC){ if(d.length) out[out.length-1].turb=turbSum(AC,G); accZero(AC); }
   }
+  if(rec&&rec.steep){ rec.steep.forEach(S=>{ if(S.t>0){ S.p/=S.t; S.c/=S.t; } delete S.t; }); delete rec._p0; }
   if(!out.length) out.push({ve:NaN,imep:NaN,gimep:NaN,pmax:NaN,resid:NaN,pEvo:NaN,tEx:NaN,overlapPort:NaN,perCyl:[]});
   return Object.assign({rpm:opts.rpm,history:out,state:st,rec},out[out.length-1],TR?{trace:TR}:null);
 }
@@ -11082,7 +11098,7 @@ function sweep(eng,rpms,opts,onStep){
   });
   return res;
 }
-return {ENDRAD,endRadOf,radEnd,openState,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
+return {ENDRAD,endRadOf,radEnd,openState,LIMITERS,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
   tfmep,friction:{name:'Heywood (1988) total motored fmep of SI engines, 0.97 + 0.15 (N/1000) + 0.05 (N/1000)^2 bar, taken off the gross indicated work',basis:'gross'},
   port:{PORT_NU,portLaw,portH,muAir,kAir,PORT_IN_NU,PORT_IN_TW,portInLaw},
   gas:{RU,TREF,SPEC,AFR_ST,K_WGS,LHV_F,ETA_C,HFORM,HF_FUEL,F_GAS,LV_GAS,LV_ETH,LV_METH,AIR_M,fuelOf,heatRelease,burnedMoles,gasPoly,makeGas,at:(G,T,x)=>{ gasAt(G,T,x); return {cp:GV.cp,h:GV.h,R:GV.R,e:GV.h-GV.R*T,gamma:GV.cp/(GV.cp-GV.R)}; },
@@ -13613,6 +13629,22 @@ function wsndAutoSys(q){
   out.change.unshift(['the pipe and its length','mufflers']);
   return out;
 }
+/* (2026-11-23, docs/SOUND_ROUND5_2026-11-23.md 4) the rasp indicator: a compression steepens into a weak shock after
+   x_s = 2 gamma p0 c0 / ((gamma + 1) dp/dt)  (Rienstra and Hirschberg, An Introduction to Acoustics, 2006, 4.2.4,
+   eqs. 4.25-4.26), here with each exhaust pipe's own steepest rise at its first cell over the recorded cycles (runSpeed's
+   rec.steep), its mean pressure and sound speed; gamma 1.35. Only straight pipes of one bore (within 5 %) and at least
+   0.3 m long are judged. "Likely" where x_s is shorter than the pipe: the published origin of the metallic rasp of car
+   exhausts under throttle (Ayadi et al., J. Sound Vib. 2001: the intermediate pipe; Jones 1978: a weak shock by 1.12 m
+   in a 1.3 m pipe). Nothing is synthesised for it: the 20 mm grid smears a front over two or three cells and the play
+   stops near 2.3-3 kHz, so the sound has the steepening's low part only. */
+function sndRasp(runs){ const g=1.35, out=[];
+  (runs||[]).forEach(w=>{ (w.steep||[]).forEach(S=>{ if(!(S.L>=0.3&&S.dpdt>0&&S.p>0&&S.c>0&&Math.abs(S.d1/S.d0-1)<0.05)) return;
+    const xs=2*g*S.p*S.c/((g+1)*S.dpdt); out.push({rpm:w.rpm,mode:w.mode||null,L:S.L,d:S.d0,xs,r:xs/S.L}); }); });
+  if(!out.length) return null; out.sort((a,b)=>a.r-b.r); return {worst:out[0],likely:out.filter(o=>o.r<1)}; }
+function sndRaspHtml(runs){ const R=sndRasp(runs); if(!R) return '';
+  const w=R.worst, m=x=>x.mode==='wot'?' full throttle':x.mode==='part'?' part throttle':x.mode==='motor'?' fuel cut':' no load', at=x=>x.rpm.toLocaleString('en-US')+' RPM'+m(x), pipe=x=>clen(x.L*1000)+' × '+cdim(x.d*1000)+' pipe';
+  return '<p class="cap" id="wsnd-rasp"><b>Rasp (wave steepening):</b> '+(R.likely.length?'likely: at '+at(w)+' the pulse entering the '+pipe(w)+' sharpens into a weak shock after about '+clen(w.xs*1000)+(R.likely.length>1?' ('+R.likely.length+' pipe and speed cases in this set)':'')+'.':'unlikely in this set: the nearest is the '+pipe(w)+' at '+at(w)+', where a pulse would need '+clen(w.xs*1000)+' to sharpen.')+
+    ' From the model’s own steepest pressure rise at each pipe’s start, x = 2γ p c / ((γ + 1) dp/dt) (Rienstra and Hirschberg 2006); a sharpened front is the published source of the metallic rasp under throttle. It is a warning only: the rasp itself is not played (the grid smears the front, and nothing above the stated limit is made up).</p>'; }
 // what is played, in one sentence: "Playing: ..." from a set's description
 function wsndPlayingHtml(s,A){
   if(!s) return '';
@@ -13622,6 +13654,7 @@ function wsndPlayingHtml(s,A){
   h+='</p>';
   const ES=engCurrent(), ni=(A&&!open?A.notIn:[]).concat(s.notIn||[],(WSND.notes||[]).filter(t=>/left out|: no muffler|not in this model|are not in/.test(t)).map(t=>t.replace(/\.$/,''))).map(t=>ES&&ENG.on!=='off'&&/^the engine’s own mechanical, combustion and intake noise/.test(t)?'the engine’s own mechanical, combustion and intake noise from the model (only the exhaust is modelled; with “Hear my exhaust” it is played as the layer learned from '+ES.name+', see below)':t);
   if(ni.length) h+='<p class="cap" id="wsnd-notin"><b>Not in the sound:</b> '+esc([...new Set(ni)].join('; '))+'.</p>';
+  h+=sndRaspHtml(s.runs);   // (2026-11-23) the rasp indicator
   if(open) h+='<div class="note warn" id="wsnd-openwarn">This is open headers with no exhaust system; it will sound like a race engine on open pipes.'+
     (A&&A.W?' <button type="button" class="btn" data-wsnd="listen">Hear it with your exhaust system</button>':' <button type="button" class="btn" data-goto="mufflers">Set the pipe and muffler on the Mufflers tab</button>')+'</div>';
   return h;
@@ -13916,7 +13949,7 @@ function sndSeqBuild(Q,q,S,w){
   const vd1=(w.vd||5e-3)/(S.nIn||1), E=wsndEntry({rec:fake,rpm:w.rpm,ve:w.ve,imep:Q.sens.imep0,Vd:vd1,pIn:Q.p0,mode:w.mode||null},q,S,S.label);
   const Av=wsndAvg(fake,0), pk=sndPackAt(S.pack,Av.outs[0]);
   // the exits joined at the listener (as wsndEntry: the second exit's distance and delay)
-  const Mc=WAM_MIC, r1=Mc.r, r2=Mc.layout==='side'?Math.hypot(Mc.r,0)+Mc.sep:Mc.r, outs=raw.outs.map(o=>grid(o.mdot,NF)), y=Float64Array.from(outs[0]);
+  const Mc=WAM_MIC, r1=Mc.r, r2=Mc.layout==='side'?Math.hypot(Mc.r,0)+Mc.sep:Mc.r, outs=raw.outs.map(o=>grid(sndSrcOf(o),NF)), y=Float64Array.from(outs[0]);
   outs.slice(1).forEach(o=>{ const sh=(r2-r1)/343*6*w.rpm/720*NF, g=r1/r2, Nn=y.length; for(let i=0;i<Nn;i++){ const x=Math.min(Nn-1,Math.max(0,i-sh)), k=Math.floor(x), u=x-k; y[i]+=g*(o[k]*(1-u)+o[Math.min(Nn-1,k+1)]*u); } });
   const U=grid(raw.outs[0].u,360), T=grid(raw.outs[0].T,360);
   // each grid cycle's speed: the simulated cycle (the solver's call) holding its middle
@@ -13998,6 +14031,14 @@ function wsndWorkerSrc(){
 // The solver's open end varies from cycle to cycle (10-20 % RMS between cycles, at either grid size, without settling
 // further), so the run's periodic part is the average of its recorded cycles, each resampled to 720 points, and the
 // spread between them is kept as its cycle-to-cycle variation.
+/* (2026-11-23, docs/SOUND_ROUND5_2026-11-23.md 2) the monopole's source. Since round one the sound has been the tip's
+   d(mdot)/dt / (4 pi r) with mdot the face's MASS flow of the hot gas. Jones and Brown (NASA TM-84061, 1981, eq. 26,
+   checked 2026-11-23: "p, c = atmospheric conditions") radiate rho0 A du/dt, the ATMOSPHERIC density times the outlet's
+   VOLUME flow: the air outside is what is pushed. The two differ by rho_tip / rho0 (a level: 3-9 dB at 400-800 K tip gas)
+   and by the tip gas's own density swing (hot and cool slugs of gas leaving at the flow's pace, not a sound wave in the
+   pipe). SND_L.src 'volume': rho0 mdot / rho (rho the end cell's density, rho0 the atmosphere at 298.15 K); 'mass': as before. */
+const SND_RHO0=101325/(287.05*298.15);
+function sndSrcOf(o){ if((SND_L.src||'mass')!=='volume'||!o.rho||!o.rho.length) return o.mdot; const y=new Array(o.mdot.length); for(let i=0;i<y.length;i++) y[i]=SND_RHO0*o.mdot[i]/o.rho[i]; return y; }
 function wsndAvg(R,NF){
   const a=R.angle, st=[0]; for(let i=1;i<a.length;i++) if(a[i]<a[i-1]-180) st.push(i);
   const cyc=st.map((s0,k)=>[s0,k+1<st.length?st[k+1]:a.length]).filter(([s0,e])=>e-s0>=36&&a[e-1]-a[s0]>=600), N=720;
@@ -14010,8 +14051,8 @@ function wsndAvg(R,NF){
   // (about 1,100 to 6,000 a cycle at 4,000 to 750 RPM on the 20 mm grid), so the 720-point cycle's 359th harmonic no longer
   // sets the highest frequency played; the tables keep the 720-point averages above
   let fine=null; if(NF>720&&cyc.length){ const rsN=([s0,e],y)=>{ const o=new Float64Array(NF); let j=s0; for(let i=0;i<NF;i++){ const th=i*720/NF; while(j<e-2&&a[j+1]<=th) j++; const d=a[j+1]-a[j]; o[i]=d>0?y[j]+(th-a[j])/d*(y[j+1]-y[j]):y[j]; } return o; };
-    fine=R.outs.map(o=>{ const v=new Float64Array(NF); cyc.forEach(c=>{ const r=rsN(c,o.mdot); for(let i=0;i<NF;i++) v[i]+=r[i]/cyc.length; }); return v; }); }
-  return {n:cyc.length,spread,fine,outs:R.outs.map(o=>({angle:ang,mdot:twice(avg(o.mdot)),u:twice(avg(o.u)),T:twice(avg(o.T)),rho:twice(avg(o.rho))}))};
+    fine=R.outs.map(o=>{ const v=new Float64Array(NF), y=sndSrcOf(o); cyc.forEach(c=>{ const r=rsN(c,y); for(let i=0;i<NF;i++) v[i]+=r[i]/cyc.length; }); return v; }); }
+  return {n:cyc.length,spread,fine,outs:R.outs.map(o=>{ const y=sndSrcOf(o), v={angle:ang,mdot:twice(avg(o.mdot)),u:twice(avg(o.u)),T:twice(avg(o.T)),rho:twice(avg(o.rho))}; if(y!==o.mdot) v.src=twice(avg(y)); return v; })};
 }
 // one run's entry, the shape wamReadIns makes from an INS.DAT
 // the packing's extra loss on one averaged cycle of outflow (720 points, twice over): each harmonic m of the 720-degree
@@ -14049,7 +14090,7 @@ function sndPackAt(pk,o){ if(!pk||!pk.r3||!o||!o.T||!o.T.length) return pk;
   const mu=t=>Math.pow(t,1.5)/(t+110.4), M=Math.min(0.3,Math.max(0,md/(rho*A*c)));
   return Object.assign({},pk,{tC:+(T-273.15).toFixed(1),M:+M.toFixed(4),Rk:+(mu(T)/mu(293.15)).toFixed(4)}); }
 function wsndEntry(m,q,sp,label){
-  const A=wsndAvg(m.rec,SND_NF), pk=sndPackAt(sp.pack,A.outs[0]), outs=pk?A.outs.map(o=>wsndPackFilter(o,pk,m.rpm)):A.outs;
+  const A=wsndAvg(m.rec,SND_NF), pk=sndPackAt(sp.pack,A.outs[0]), O=A.outs.map(o=>o.src?Object.assign({},o,{mdot:o.src}):o), outs=pk?O.map(o=>wsndPackFilter(o,pk,m.rpm)):O;   // (2026-11-23) o.src: the volume source (sndSrcOf)
   const M=WAM_MIC, r1=M.r, r2=M.layout==='side'?Math.hypot(M.r,0)+M.sep:M.r;
   const more=outs.slice(1).map(o=>({mdot:o.mdot,g:r1/r2,dDeg:(r2-r1)/343*6*m.rpm}));
   let cycF=null; if(A.fine){ const NF=SND_NF, fo=pk?A.fine.map(y=>sndPackN(y,pk,m.rpm)):A.fine; cycF=Float64Array.from(fo[0]);
@@ -14057,7 +14098,7 @@ function wsndEntry(m,q,sp,label){
   const base=outs[0], o24=wamInsOrders(base,24,more,m.rpm);
   return Object.assign({name:(label||'Wave model')+' '+m.rpm+(m.mode==='motor'?' fuel cut':m.mode==='wot'?' full throttle':m.mode==='part'?' part throttle':m.pIn>0?' no load':''),rpm:m.rpm,exits:outs.length,src:'wave',pMap:m.pIn>0?m.pIn:null,tq:m.imep*m.Vd/(4*Math.PI)*(sp.nIn||1),vd:m.Vd*(sp.nIn||1)},wamInsOrders(base,12,more,m.rpm),
     {db24:o24.db,spl24:o24.spl1,per:A.spread,spread:A.spread,nAvg:A.n,kf:Math.max(1,Math.round((sp.whole?q.cyl:sp.nIn)/2)),phases:sp.spec&&sp.spec.opt&&sp.spec.opt.phases?sp.spec.opt.phases.slice():null,
-     cycF,shell:sp.shell||null,mode:m.mode||null,ve:m.ve,flow:sp.flow&&sp.flow.length?sp.flow:null,packAt:pk&&pk.r3?{tC:pk.tC,M:pk.M,Rk:pk.Rk}:null});
+     cycF,shell:sp.shell||null,mode:m.mode||null,ve:m.ve,flow:sp.flow&&sp.flow.length?sp.flow:null,packAt:pk&&pk.r3?{tC:pk.tC,M:pk.M,Rk:pk.Rk}:null,steep:m.rec&&m.rec.steep?m.rec.steep:null});
 }
 // runs variants [{key,label,parts}] at the speeds; done(sets) with sets [{key,label,what,runs,notes}]
 function wsndJob(variants,done,o){ o=o||{};
@@ -14453,7 +14494,9 @@ const SND_L={vary:true,band:true,path:true,earFt:5.25,tipFt:1.0,seed:12345,
   // (round 3) blip3: the blip with the manifold, throttle and inertia (sndBlip3); cyc3: the idle's measured cycle sequence (sndCycZ)
   blip3:true,cyc3:true,
   // (round 3) flow: the flow noise of the muffler's openings (sndFlowPrep)
-  flow:true};   // shell off by default: an upper bound (see SND_SHELL)
+  flow:true,
+  // (2026-11-23) src: the monopole's source, 'mass' (d(mdot)/dt, as before) or 'volume' (rho0 d(Q)/dt, Jones and Brown 1981): sndSrcOf
+  src:'mass'};   // shell off by default: an upper bound (see SND_SHELL)
 function wsndRender(runs,how,P){
   const sr=48000, ok=runs.filter(x=>!x.err&&x.cyc).sort((a,b)=>a.rpm-b.rpm); if(!ok.length) return null;
   const L=Object.assign({},SND_L,P.listen||{}), d=sndListenFt(P,L)*0.3048, dRoad=(P.ft||25)*0.3048, R0=ok.map(w=>sndPrep(w,WSND.dx,{fine:L.fine,shell:L.shell,flow:L.flow})), load=!ok.some(w=>w.pMap>0);
@@ -16141,7 +16184,7 @@ document.addEventListener('change',e=>{ const t=e.target;
   if(t.id==='tgt-match'){ TGT.opt.match=t.checked; return; } });
 window.__tgt={TGT,TGT_MAP,TGT_PRESETS,TGT_ACC,tgtReadAudio,tgtQuant,tgtLines,tgtModelCard,tgtFromDesc,tgtFromCard,tgtScore,tgtFluctRough,tgtCoarse,tgtFrames,tgtCtx,tgtLayouts,tgtCandidates,tgtSpec,tgtTm,tgtShift,tgtCardShift,tgtRun,tgtJobsFor,tgtSearch,tgtRank,tgtWhy,tgtEngine,tgtPlay,tgtClip,tgtUse,tgtUndo,tgtLoad,tgtFind,tgtStop,tgtWords};
 /* ===== (sound target) end of the core ===== */
-window.__wsnd={SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
+window.__wsnd={sndSrcOf,SND_RHO0,sndRasp,sndRaspHtml,SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
 
 /* ===== primary size, headers and crossover ===== */
 const cdim=mm=>{const v=L(mm,'d');return v.n+' '+v.u+' ('+v.a+')';};
