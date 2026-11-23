@@ -704,6 +704,7 @@ ran before the check was added). What the two tests together show:
   not the search, limits those round trips; and when the reading is near exact (V8 3, 0.23; four 4, 0.10) the search lands
   within 0.1 to 0.16 steps of A's own card without finding A.
 - Time: the RS 660 5 to 9 minutes; the four 23 to 35; the V8 52 to 99 minutes, with the machine shared (load average 3 to 8 on
-  two cores; the V8's full idle run alone took 205 s here against 40 s quoted for this car in round one). A default V8 search
-  does not fit in 10 minutes on this machine. The cost is the V8's idle (each idle cycle about nine top cycles) and its family
-  count (20); Quick (20) roughly halves the screen's share of the time, its accuracy on the V8 not measured here.
+  two cores; the V8's full idle run took 205 s on average here, against 20 to 60 s a run for this car in round one, 5.6). A
+  default V8 search does not fit in 10 minutes on this machine. The cost is the V8's idle (each idle cycle about nine top
+  cycles) and its 20 families; Quick (20) spends half the screen's budget, but neither its time nor its accuracy was measured
+  on the V8 here, so no claim is made for it. Thorough (120) on the LS3 race case: R2.10.
