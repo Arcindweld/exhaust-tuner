@@ -168,6 +168,9 @@ async function timeEdits(b, file, font) {
     await pg.addStyleTag({ content: font }); await settle(pg);
     if (t === 'intake') { await pg.evaluate(() => { const s = (i, v) => { const e = document.getElementById(i); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); };
       s('v-mode', 'eng'); s('v-pick', [...document.getElementById('v-pick').options].find(o => /^K24A2 /.test(o.text)).value); s('i-ind', 'turbo'); }); await settle(pg); }
+    // (usability round 1) the same workload on every page: the build-written fields as an older page holds them (a no-op there);
+    // the build link's own listeners are still timed with each edit
+    await examples(pg);
     const ms = [];
     for (let i = 0; i < 15; i++) {
       ms.push(await pg.evaluate(([id, v, i]) => { const el = document.getElementById(id); el.value = v ? v[i % 2] : String((parseFloat(el.value) || 1) * (i % 2 ? 1 / 1.01 : 1.01));
