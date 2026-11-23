@@ -1,0 +1,87 @@
+{
+ "id": "valve_cases",
+ "note": "Measured or stated open/closed results for valved exhaust systems, 2026-11-23. Tags: verified (read in the named source), maker's claim, derived (arithmetic shown), unverified (forum or secondary, not usable as a validation target). Lengths mm with inches in brackets; flows L/s; pressures Pa or kPa.",
+ "cases": [
+  {
+   "case": "honda_nsx_aev",
+   "source": "Eich, Cox, Yanagase, Development of Sports Car Sound for Hybrid Super Sports Cars, Honda R&D Technical Review 29-1, 2017, Table 4, Table 5, Fig. 13, Fig. 14. https://global.honda/jp/technical-review/PDF/029-1/29-1_74.pdf",
+   "engine": "3.5 L twin-turbo V6 hybrid",
+   "layout": "post-catalyst; 18 L silencer; valve closed = pass-through silencer route, valve open = side-branch silencer route; pipe and valve diameters not given",
+   "flow_at_600mmH2O_5.88kPa": {"closed_L_s": 134, "open_L_s": 444, "tag": "verified"},
+   "effective_area_derived": {"closed_CdA_mm2": 1353, "closed_CdA_in2": 2.10, "open_CdA_mm2": 4484, "open_CdA_in2": 6.95, "formula": "CdA = Q / sqrt(2 dp / rho), rho = 1.20 kg/m3", "note": "whole system, not a valve leak", "tag": "derived"},
+   "back_pressure_ratio_same_flow_derived": {"value": 11.0, "formula": "(444/134)^2", "tag": "derived"},
+   "attenuation_100Hz_dB": {"closed": 48, "open": 34, "tag": "verified"},
+   "main_order_tailpipe_full_throttle": {"open_minus_closed_dBA": 25, "rpm_range": "1100-7300 (figure)", "tag": "verified (read as stated in text; per-rpm values only in a figure)"},
+   "interior": "AEV share shown only in figures 26 and 28; no number in text: not used",
+   "control": "Quiet closed; Sport map of pedal 0-100 %, rpm 0-5000, gear with hysteresis band; Sport+ and Track open; start-up flare open then closed after several seconds in Sport; actuator type not stated",
+   "use_as": "validation target for the open/closed main-order difference (about 25 dB(A)) and the flow ratio; geometry missing, so only differences"
+  },
+  {
+   "case": "faurecia_electric_tailpipe_valve_4cyl",
+   "source": "Boennen, Poullard, Egan, Yuan (Faurecia Clean Mobility), Acoustic Valve Integration in Exhaust Line Systems, J. Mechanics Engineering and Automation 8 (2018) 132-139. https://www.davidpublisher.com/Public/uploads/Contribute/5b6d4b2068dbc.pdf",
+   "layout": "rear silencer with two tailpipes; electric valve on OUTLET 1; OUTLET 2 long and small-diameter; valve closed to about 3,000 RPM then open",
+   "result": "13 L silencer with valve open has the same overall tailpipe noise as an 18 L silencer without valve (4-cylinder); same back pressure before the catalyst at rated speed; closing raises back pressure at low RPM",
+   "volume_saving_derived": {"value_pct": 27.8, "formula": "(18 - 13) / 18"},
+   "tag": "verified (qualitative curves; no absolute dB or kPa in text)"
+  },
+  {
+   "case": "faurecia_electric_tailpipe_valve_2cyl",
+   "source": "as above",
+   "result": "valve closed: 13 L with valve matches or beats 18 L without valve in overall noise; first engine order significantly reduced above 2,500 RPM",
+   "tag": "verified (qualitative)"
+  },
+  {
+   "case": "faurecia_in_muffler_passive_valve",
+   "source": "as above",
+   "layout": "spring-loaded valve on a single baffle inside the silencer; baffle holes cut from 80 to 50 (diameter 3.5 mm [0.138 in]); Gen 1 coil spring, Gen 2 two leaf springs (up to 50 % more back pressure than Gen 1 before opening)",
+   "result": "10 L silencer with valve matches a 14 L passive silencer in overall noise across the RPM range; low-RPM second order unchanged; system back pressure at nominal RPM slightly higher",
+   "volume_saving_derived": {"value_pct": 28.6, "formula": "(14 - 10) / 14"},
+   "tag": "verified (qualitative)"
+  },
+  {
+   "case": "faurecia_adaptive_inline_passive_valve",
+   "source": "as above",
+   "layout": "vane on shaft, torsion spring, in the inter-pipe after the front muffler, rear muffler downstream to clean up flow noise; first standing wave about 120 Hz; best position about 15 % along the pipe from its inlet end",
+   "result": "TL highest at low flow, drops as the valve opens, no resonances 0-1,000 Hz; about 1.5 dB more effective at 1,000 Hz than at 100 Hz; back pressure rises at low flow",
+   "tag": "verified (qualitative; broadband source rig)"
+  },
+  {
+   "case": "arai_600cc_race_muffler_butterfly",
+   "source": "Talegaonkar, Agrewale, Vora, Design and Development of Tunable Exhaust Muffler for Race Car, SAE 2016-28-0193 (abstract). https://saemobilus.sae.org/papers/design-development-tunable-exhaust-muffler-race-car-2016-28-0193",
+   "engine": "4-cylinder 600 cc (Formula Student type), limit 110 dB(A)",
+   "result": {"back_pressure_open_vs_closed_at_11000rpm": "about 40 % lower open", "STL_closed_minus_open_dB": "15-20"},
+   "geometry": "not in abstract",
+   "tag": "verified (abstract only)"
+  },
+  {
+   "case": "tata_cng_bus_acoustic_valve",
+   "source": "Singh, Khandagale, Choudhari, Kalsule, Petale (Tata Motors), A Study on the Effect of an Acoustic Valve in the Exhaust Silencer for Noise Reduction in Automotive Application, SAE 2024-26-0220 (abstract). https://saemobilus.sae.org/papers/a-study-effect-acoustic-valve-exhaust-silencer-noise-reduction-automotive-application-2024-26-0220",
+   "engine": "inline six CNG bus",
+   "result": {"tailpipe_orifice_dB": "-4 to -5 across RPM", "in_cab_driver_ear_dB": "-2 except 1,200-1,400 RPM", "pass_by_dB": "-1 in 3rd gear, -3 in 4th"},
+   "compared_with": "same silencer without the valve (valve type not given in abstract)",
+   "tag": "verified (abstract only)"
+  },
+  {
+   "case": "kth_flow_reversal_resonator_rod_valve",
+   "source": "Svanberg, Analysis and design of a semi-active muffler, MSc thesis KTH 2011, Tables 1-2. https://kth.diva-portal.org/smash/get/diva2:509618/FULLTEXT01",
+   "geometry": "test pipes 56 mm [2.20 in]; prototype 1 short-circuit duct 40 mm [1.57 in] dia x 60 mm [2.36 in]; prototype 2 duct 20 mm [0.79 in] x 140 mm [5.51 in], rod 18 mm [0.71 in]",
+   "pressure_drop_Pa": {"mach": [0.025, 0.05, 0.1, 0.15, 0.2], "prototype1": [10.5, 42.2, 86.6, 195.0, 261.7], "prototype2": [10.5, 42.1, 127.9, 257.4, 346.3]},
+   "result": "rod position shifts the TL peak smoothly by about 15-25 Hz for 20-120 mm closed; flow strongly reduces peak attenuation at small openings; full-scale truck version not built",
+   "note": "ordinary ball/butterfly/diaphragm valves simulated as constrictions and judged unsuitable for tuning a short-circuit duct",
+   "tag": "verified"
+  },
+  {
+   "case": "ljubljana_adaptive_valve_muffler_rig",
+   "source": "Steblaj, Cudina, Lipar, Prezelj, A Muffler with Adaptive Acoustic Properties, Strojniski vestnik 61(10) 2015 553-560. https://www.dlib.si/stream/URN:NBN:SI:doc-FH9PNCMY/9250a773-c013-4294-9119-5a3f01813a2a/PDF",
+   "geometry": "48 mm [1.89 in] pipes, rig 3,400 mm [133.9 in]; chamber/resonator dimensions not given",
+   "result": "four valves switch one housing between expansion chamber, Helmholtz + quarter-wave, chamber + quarter-wave and Herschel-Quincke; up to 50 dB TL over 10-1,200 Hz; best option per tone: 30 Hz -> 3, 50 Hz -> 5, 150 Hz -> 4, 250 Hz -> 1, 520 Hz -> 2; loudspeaker rig, no flow, no engine",
+   "tag": "verified"
+  }
+ ],
+ "not_validation_grade": [
+  {"case": "ls1_3in_cutout_chassis_dyno", "source": "ls1tech forum thread 1120477", "claim": "+8.6 rwhp, +12.8 rwtq peak with 3 in [76 mm] cutout mid-pipe open; baseline graph from another year; retuned", "tag": "unverified"},
+  {"case": "c6_z06_npp_open_closed_dyno", "source": "corvetteforum thread 3792282", "claim": "full closed noticeably lower than open/OEM; numbers only in an image", "tag": "unverified"},
+  {"case": "turbo_buick_3in_cutout", "source": "turbobuick thread 330921", "claim": "gains 3-6 whp on free-flowing systems, one 36 hp claim disputed", "tag": "unverified"},
+  {"case": "corvette_c8_z51_exhaust", "source": "EngineLabs 2020 LT2 article", "claim": "495 hp / 470 lb-ft with the performance exhaust vs 490 hp / 465 lb-ft without; system difference, not valve open vs closed", "tag": "maker's claim via press"}
+ ]
+}
