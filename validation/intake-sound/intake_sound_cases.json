@@ -164,6 +164,47 @@
    },
    "tag": "verified",
    "source": "https://www.ioa.org.uk/system/files/publications/T%20ASTRUP%20REDUCTION%20OF%20NOISE%20FROM%20A%20125%20CC%20MOTO-CROSS%20MOTORCYCLE.pdf"
+  },
+  {
+   "id": "veerababu_air_filter_box_2023",
+   "engine": "automotive air-filter box (engine not stated), rig test without flow",
+   "geometry": {
+    "box_volume_L": 7.7,
+    "box_volume_cu_in": 470,
+    "box_max_diameter_mm": 195,
+    "box_max_diameter_in": 7.68,
+    "inlet_cone_mm": {
+     "r_up": 15,
+     "l_up": 30,
+     "l_cone": 65,
+     "l_down": 30,
+     "r_down": 35
+    },
+    "outlet_cone_mm": {
+     "r_up": 30,
+     "l_up": 30,
+     "l_cone": 68,
+     "l_down": 30,
+     "r_down": 15
+    },
+    "filter": "pleated paper, 119 pleats, thickness 0.3 mm, permeability 1e-12 m2"
+   },
+   "expect": "box resonance about 400 Hz; TL good around 450 Hz without element; element negligible below about 350 Hz, damps the 350-450 Hz TL peak, raises TL moderately above 450 Hz; plane-wave model valid to about 1080 Hz",
+   "check": "frequencies and trends only (TL in dB only in plots)",
+   "tag": "verified",
+   "source": "D. Veerababu et al., Acoustic Modeling and Analysis of Automotive Air-Filters, Int. J. Acoustics and Vibration 28(4), 2023. https://iiav.org/ijav/content/volumes/28_2023_777961679948577/vol_4/1959_fullpaper_1516041703703174.pdf"
+  },
+  {
+   "id": "compressor_tones_broatch_2018",
+   "engine": "passenger-car turbocharger compressor on anechoic gas-stand, 160 krpm, 6 main blades",
+   "geometry": {
+    "inlets": "straight (reference), tapered duct, 90 deg sharp elbow, reservoir",
+    "mic": "free-field, 10 mm [0.4 in] from inlet opening; plus 4 radiated-noise mics"
+   },
+   "expect": "BPF = 160000*6/60 = 16 kHz tone; rotation order 2.67 kHz; whoosh broadband; near surge tapered inlet orifice level 128 dB = straight + 3 dB (plane-wave part about +10 dB); reservoir -2 dB orifice and up to -4 dB radiated; 90 deg elbow about neutral (-2 dB at one point)",
+   "check": "tone frequency formula exact; level differences within 1-2 dB",
+   "tag": "verified",
+   "source": "A. Broatch, X. Margot, J. Garcia-Tiscar, F. Roig-Villanueva, Impact of simple surge-enhancing inlet geometries on the acoustic behaviour of a turbocompressor, Int. J. Engine Research, 2018 (author version). https://riunet.upv.es/bitstream/10251/123501/3/version_autor.pdf"
   }
  ]
 }
