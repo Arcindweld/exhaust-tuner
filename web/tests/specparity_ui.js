@@ -117,12 +117,12 @@ const PRESET_KEEPS = /^(f-(ivo|ivc|evc|evo|camat|camlib|lin|lex|vcd|ceff|intl|pi
       const mod = { crossover: s => { s.opt = { phases: [0, 360], collectors: [{ cyls: [0], segs: s.exhaust.segs }, { cyls: [1], segs: s.exhaust.segs }], crossover: { type: 'x', pos: [0.1, 0.1] } }; },
         pieces: s => { s.opt = { phases: [0], collector: { segs: [{ L: 0.5, d0: 0.05, d1: 0.05 }], Tw: 650, pieces: [{ x: 0.2, paths: [[{ L: 0.1, d0: 0.03, d1: 0.03 }], [{ L: 0.1, d0: 0.03, d1: 0.03 }]] }] } }; },
         branches: s => { s.opt = { phases: [0], collector: { segs: [{ L: 0.5, d0: 0.05, d1: 0.05 }], Tw: 650, branches: [{ x: 0.2, V: 1e-4, CdA: 1e-4, Le: 0.02 }] } }; },
-        dead: s => { s.e.dead = [0]; }, cyc: s => { s.e.cyc = [{ ce: [1, 0.5] }]; } };
+        dead: s => { s.e.dead = [0]; }, cyc: s => { s.e.cyc = [{ ce: [1, 0.5] }]; }, idleMan: s => { s.intake = Object.assign({}, s.intake, { idleMan: { vols: [{ cyls: [0], V: 1e-3, CdA: 1e-5 }] } }); } };
       for (const k in mod) { const s = JSON.parse(JSON.stringify(c.spec)); mod[k](s); let thr = null; try { TL.rustBackend(s, 0.03).drop(); } catch (e) { thr = e.jsOnly ? 'jsOnly' : e.message; } out[k] = [WS.jsOnly(s).length > 0, thr]; }
       out.plain = [WS.jsOnly(c.spec).length, (() => { try { TL.rustBackend(c.spec, 0.03).drop(); return 'ran'; } catch (e) { return e.message; } })()];
       return out; });
-    ok(['crossover', 'pieces', 'branches', 'dead', 'cyc'].every(k => r[k][0] && r[k][1] === 'jsOnly') && r.plain[0] === 0 && r.plain[1] === 'ran',
-      'JavaScript-only parts (crossover, pieces, branches, cylinders not firing, cycle-by-cycle combustion) are refused by rustSpec, never run without them; the page\'s own spec is not: ' + JSON.stringify(r));
+    ok(['crossover', 'pieces', 'branches', 'dead', 'cyc', 'idleMan'].every(k => r[k][0] && r[k][1] === 'jsOnly') && r.plain[0] === 0 && r.plain[1] === 'ran',
+      'JavaScript-only parts (crossover, pieces, branches, cylinders not firing, cycle-by-cycle combustion, the idle intake manifold) are refused by rustSpec, never run without them; the page\'s own spec is not: ' + JSON.stringify(r));
     const src = await pg.evaluate(() => [window.__sim.WS.jsOnly.toString().length > 0, /RW&&!WS\.jsOnly\(v\.spec\)\.length/.test(document.documentElement.innerHTML)]);
     ok(src[1], 'the sweep worker checks WS.jsOnly before the WebAssembly');
     await pg.close(); }

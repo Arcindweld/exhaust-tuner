@@ -82,6 +82,7 @@ const ALLOW = [
   ['spec.opt.merge.branches', 'refused: side branches on a Y-merge\'s one pipe: JavaScript-only, as opt.collector.branches'],
   ['spec.e.dead', 'refused: cylinders that do not fire (the sound prediction\'s misfire comparison) are JavaScript-only'],
   ['spec.e.cyc', 'refused: cycle-by-cycle combustion (the sound prediction\'s uneven-combustion run, 2026-11-22) is JavaScript-only'],
+  ['spec.intake.idleMan', 'refused: the sound\'s idle intake manifold (a shared plenum or a throttle body per cylinder for the uneven-combustion run, 2026-11-22) is JavaScript-only'],
 ];
 const allowed = p => ALLOW.find(([a]) => p === a || p.startsWith(a + '.') || p.startsWith(a + '['));
 function coverage(jsPaths, rust) {
