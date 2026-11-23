@@ -7444,10 +7444,11 @@ const MATS={
 // Mean thermal expansion from the mills (corrections 2026-11-23, item 5; RESEARCH_EXHAUST_DESIGN section 6), µm/m·°C against
 // the upper end of its range (°C), the replacement for the nsxprime FAQ table: 304 Atlas 17.2 (0-100), 17.8 (0-315), 18.4
 // (0-538); 409 Atlas 11.0, 11.7, 12.4; Inconel 625 High Temp Metals 15.1 (20-649), 15.7 (20-760), 16.6 (20-871); CP titanium
-// grade 2 Rolled Alloys 8.6 (20-100, the only range given); low-carbon (aluminized type 1) steel Cleveland-Cliffs 12.4 (20-100,
+// grade 2 Rolled Alloys 8.6 (20-100, the only range given); Inconel 625 replaced (coordinator, docs/RESEARCH_DURABILITY_2026-11-23.md
+// item 3): Special Metals 2013 12.8 at 93 °C rising to 16.2 at 927 °C, Rolled Alloys' table (MFD_MAT['625'], µin/in·°F × 1.8) between; low-carbon (aluminized type 1) steel Cleveland-Cliffs 12.4 (20-100,
 // the only range given, so an underestimate when hot). The coefficient at the wall temperature is interpolated.
-const ALPHA_T={mild:[[100,12.4]],ss409:[[100,11.0],[315,11.7],[538,12.4]],ss304:[[100,17.2],[315,17.8],[538,18.4]],ti2:[[100,8.6]],in625:[[649,15.1],[760,15.7],[871,16.6]]};
-const ALPHA_SRC={mild:'Cleveland-Cliffs aluminized type 1, 20 to 100 °C (an underestimate hot)',ss409:'Atlas Steels 409',ss304:'Atlas Steels 304 (321: 16.6 to 18.6, Atlas)',ti2:'Rolled Alloys, 20 to 100 °C only',in625:'High Temp Metals'};
+const ALPHA_T={mild:[[100,12.4]],ss409:[[100,11.0],[315,11.7],[538,12.4]],ss304:[[100,17.2],[315,17.8],[538,18.4]],ti2:[[100,8.6]],in625:[[93,12.8],[204,13.1],[316,13.3],[427,13.7],[538,14.0],[649,14.8],[760,15.3],[871,15.8],[927,16.2]]};
+const ALPHA_SRC={mild:'Cleveland-Cliffs aluminized type 1, 20 to 100 °C (an underestimate hot)',ss409:'Atlas Steels 409',ss304:'Atlas Steels 304 (321: 16.6 to 18.6, Atlas)',ti2:'Rolled Alloys, 20 to 100 °C only',in625:'Special Metals 2013, 12.8 at 93 °C to 16.2 at 927 °C, with Rolled Alloys’ table between (the turbo manifold tab’s MFD_MAT)'};
 function alphaAt(mat,T){ const t=ALPHA_T[mat]; if(!t) return NaN; if(T<=t[0][0]||t.length===1) return t[0][1]*1e-6; for(let i=1;i<t.length;i++) if(T<=t[i][0]) return (t[i-1][1]+(t[i][1]-t[i-1][1])*(T-t[i-1][0])/(t[i][0]-t[i-1][0]))*1e-6; return t[t.length-1][1]*1e-6; }
 const ALPHA=Object.fromEntries(Object.keys(ALPHA_T).map(k=>[k,alphaAt(k,315)]));   // the 0-315 °C figure, for a quick read
 // Alloy temperature limits in air from mill and association data (°C), replacing the forum figures: continuous and
@@ -7455,9 +7456,12 @@ const ALPHA=Object.fromEntries(Object.keys(ALPHA_T).map(k=>[k,alphaAt(k,315)]));
 // to 677 °C (1,250 °F); aluminized 409 resists oxidation to 843 °C (1,550 °F), aluminized 439 to 927 °C (1,700 °F)), CP
 // titanium below 650 °C as a guideline (Kobe Steel). Inconel 625: no service limit stated, only rupture strength.
 const ALLOY_LIM={mild:{cont:677,txt:'aluminized type 1 steel is rated to '+'677 °C (1,250 °F) and reflects heat well only below 427 °C (800 °F) (Cleveland-Cliffs); plain mild steel has no mill figure, and Burns limits mild steel and 304 on turbo headers above about 760 °C (1,400 °F) gas'},
-  ss409:{cont:675,inter:815,txt:'409: 675 °C (1,247 °F) continuous, 815 °C (1,499 °F) intermittent against scaling (Atlas Steels); aluminized 409 to 843 °C (1,550 °F), aluminized 439 to 927 °C (1,700 °F) (Cleveland-Cliffs); 400-series embrittle after long exposure at 371 to 510 °C (700 to 950 °F) (SSINA)'},
+  ss409:{cont:675,inter:815,txt:'409: 675 °C (1,247 °F) continuous, 815 °C (1,499 °F) intermittent against scaling (Atlas Steels); aluminized 409 to 843 °C (1,550 °F), aluminized 439 to 927 °C (1,700 °F) (Cleveland-Cliffs); hotter ferritics: 439 870 °C (1,598 °F) continuous and 920 °C (1,688 °F) intermittent (Atlas 439), 441 about 950 °C (1,742 °F) (Aperam, maker’s claim); 400-series embrittle after long exposure at 371 to 510 °C (700 to 950 °F) (SSINA)'},
   ss304:{cont:925,inter:870,txt:'304: 925 °C (1,700 °F) continuous, 870 °C (1,600 °F) intermittent (SSINA; Atlas); 321: 925 continuous, 900 °C (1,652 °F) intermittent (Atlas)'},
-  ti2:{cont:650,txt:'CP titanium grade 2: below 650 °C (1,202 °F) as a guideline (Kobe Steel)'},in625:null};
+  ti2:{cont:650,txt:'CP titanium grade 2: below 650 °C (1,202 °F) as a guideline (Kobe Steel); Ti-6Al-4V keeps its properties only to about 350 °C (662 °F) (TIMET 2000)'},in625:null,
+  // (docs/RESEARCH_DURABILITY_2026-11-23.md item 5) grades the pipe-material list does not offer yet, for the text
+  ss439:{cont:870,inter:920,txt:'439: 870 °C (1,598 °F) continuous, 920 °C (1,688 °F) intermittent (Atlas Steels 439, 2021)'},
+  ss441:{cont:950,txt:'441: about 950 °C (1,742 °F), the maker’s claim (Aperam)'},ti64:{cont:350,txt:'Ti-6Al-4V: properties to about 350 °C (662 °F) (TIMET 2000)'}};
 const TMAX={mild:677,ss409:675,ss304:925,ti2:650};
 const heatGrowth=(mat,tWall,len)=>alphaAt(mat,tWall)*(tWall-20)*len;   // mm of growth over len mm, from 20 °C
 const ETAB={ // modulus, 10^6 psi, against °F (ASME B31.1)
@@ -11555,7 +11559,7 @@ function bendK(deg,rd,f){
   const a=Math.max(0,deg), A1=a<=70?0.9*Math.sin(a*Math.PI/180):a>=100?0.7+0.35*a/90:(()=>{ const a70=0.9*Math.sin(70*Math.PI/180), a100=0.7+0.35*100/90; return a<=90?a70+(1-a70)*(a-70)/20:1+(a100-1)*(a-90)/10; })();
   return m*f*A1;
 }
-if(typeof window!=='undefined') window.__designFix={alpha:{ss304_538:alphaAt('ss304',538)*1e6,ss409_100:alphaAt('ss409',100)*1e6,in625:alphaAt('in625',600)*1e6},lim:TMAX,grow1m304:heatGrowth('ss304',538,1000),nbs:bendNbsTxt(0.97)};   // for the tests
+if(typeof window!=='undefined') window.__designFix={alpha:{ss304_538:alphaAt('ss304',538)*1e6,ss409_100:alphaAt('ss409',100)*1e6,in625:alphaAt('in625',600)*1e6},lim:TMAX,grow1m304:heatGrowth('ss304',538,1000),g625:T=>heatGrowth('in625',T,1000),mfd625:T=>mfdStrain('625',T,20).eps*1e3,lim2:()=>ALLOY_LIM,nbs:bendNbsTxt(0.97)};   // for the tests
 function bendsOf(p){ const L=(p.bendAng||[]).filter(a=>a>0); return L.length?L:Array(Math.max(0,Math.round(p.bends||0))).fill(90); }
 const J1349=(tC,pdKpa)=>1.18*(99/pdKpa)*Math.sqrt((tC+273)/298)-0.18;
 const CFM=2118.88;                                      // cfm per m³/s
@@ -23463,7 +23467,7 @@ const tubeSz=(od,w)=>{ w=w>0?w:1.651; const i=v=>String(+(v/MM).toFixed(3)), m=v
 const tubBoth=mm=>U==='imp'?String(+(mm/MM).toFixed(3))+' in ('+mm.toFixed(1)+' mm)':mm.toFixed(1)+' mm ('+(+(mm/MM).toFixed(3))+' in)';
 // a length to cut: inches to the inch-fraction setting with mm, as the cut lists give it
 const cutLen=mm=>U==='imp'?inMm(mm):clen(mm);
-function weldFacts(){ return 'Welding facts (validation/parts-data/welding_buildsheet.csv): filler 304 to 304 ER308L, 321 ER347 (321 filler’s titanium does not cross the arc), 316 316L, stainless to mild steel ER309L, 409 a matching stabilised ferritic filler (409Ti; 439Ti at the hot end), CP titanium ERTi-2 (The Fabricator 2014; Atlas 321; ESAB; Hobart; Lincoln; Inweld). Back purge: stainless to 0.1 % oxygen (1,000 ppm) or less at the root, titanium under 20 ppm, at about 10 L/min (21 CFH) for small volumes (Huntingdon Fusion Techniques). Torch gas: stainless 12 L/min (25 CFH), cup #12 or larger; titanium 14 L/min (30 CFH), cup #18 or larger with a trailing shield (HP Academy). Fit-up: square ends, zero visible gap, high-low no more than 15 % of the wall (0.010 in, 0.25 mm, on 16 ga). Tack in a printed jig only; finish the welds out of it.'; }
+function weldFacts(){ return 'Welding facts (validation/parts-data/welding_buildsheet.csv): filler 304 to 304 ER308L, 321 ER347 (321 filler’s titanium does not cross the arc), 316 316L, stainless to mild steel ER309L, 409 a matching stabilised ferritic filler (409Ti; 439Ti at the hot end), CP titanium ERTi-2 (The Fabricator 2014; Atlas 321; ESAB; Hobart; Lincoln; Inweld). Back purge: stainless to 0.1 % oxygen (1,000 ppm) or less at the root, titanium under 20 ppm, at about 10 L/min (21 CFH) for small volumes (Huntingdon Fusion Techniques). Torch gas: stainless 12 L/min (25 CFH), cup #12 or larger; titanium 14 L/min (30 CFH), cup #18 or larger with a trailing shield (HP Academy). Fit-up: square ends, zero visible gap, high-low no more than 15 % of the wall (0.010 in, 0.25 mm, on 16 ga). Tack in a printed jig only; finish the welds out of it. Clamps: standard-profile V-band clamps are rated to 400 °C (752 °F) (NORMA), below a header’s wall temperature, so put them where the wall is cooler or use a high-temperature band.'; }
 function quickSheet(p,r){
   let neckOut=null;   // the resonator neck the sheet settles on (its diameter and length, mm), for quickApply
   const h=r.header, m=r.main, f0=x=>Math.round(x).toLocaleString('en-US'), W=WALL_STD;

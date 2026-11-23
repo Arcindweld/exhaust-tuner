@@ -21,7 +21,12 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   ok(/18 in \(457 mm\)/.test(t) && /9 in \(229 mm\)/.test(t), 'both units in the evidence');
   // alloy limits and growth on the Sound tab's pipe section
   const A = await p.evaluate(() => window.__designFix);
-  ok(A && A.alpha.ss304_538 > 18.3 && A.alpha.ss304_538 < 18.5 && Math.abs(A.alpha.ss409_100 - 11.0) < 1e-9 && Math.abs(A.alpha.in625 - 15.1) < 1e-9, 'expansion from the mills: 304 18.4 at 538 °C, 409 11.0 at 100 °C, Inconel 625 15.1 (was 9.9 from the forum table)');
+  ok(A && A.alpha.ss304_538 > 18.3 && A.alpha.ss304_538 < 18.5 && Math.abs(A.alpha.ss409_100 - 11.0) < 1e-9 && Math.abs(A.alpha.in625 - 14.4) < 0.1, 'expansion from the mills: 304 18.4 at 538 °C, 409 11.0 at 100 °C, Inconel 625 14.4 at 600 °C (was 9.9 from the forum table)');
+  const g = await p.evaluate(() => [300, 600, 850].map(T => [window.__designFix.g625(T), window.__designFix.mfd625(T)]));
+  ok(g.every(([a, m]) => Math.abs(a - m) / m < 0.04), 'Inconel 625 growth per metre matches the turbo manifold tab\'s MFD_MAT within 4 %: ' + g.map(([a, m]) => a.toFixed(2) + ' / ' + m.toFixed(2) + ' mm').join(', '));
+  const L2 = await p.evaluate(() => { const L = window.__designFix.lim2(); return [L.ss439.cont, L.ss439.inter, L.ss441.cont, L.ti64.cont]; });
+  ok(L2.join() === '870,920,950,350', 'new limits: 439 870/920, 441 about 950 (maker), Ti-6Al-4V 350 °C');
+  ok(/V-band clamps are rated to 400 °C \(752 °F\) \(NORMA\)/.test(html), 'build sheet: V-band 400 °C note');
   ok(A.lim.mild === 677 && A.lim.ss409 === 675 && A.lim.ss304 === 925 && A.lim.ti2 === 650, 'continuous limits: aluminized type 1 677, 409 675, 304/321 925, CP Ti 650 °C');
   ok(/aluminized 409 to 843 °C \(1,550 °F\), aluminized 439 to 927 °C \(1,700 °F\)/.test(html) && /677 °C \(1,250 °F\)/.test(html) && !/generally used up to \(Potente/.test(html), 'aluminized rows (Cleveland-Cliffs) in; the Potente "generally used up to" table out');
   ok(Math.abs(A.grow1m304 - 18.4e-6 * 518 * 1000) < 0.05, '1 m of 304 heated to 538 °C grows ' + A.grow1m304.toFixed(1) + ' mm (the brief: about 9.5 mm from 20 °C with the 0-538 coefficient is 9.5)');
