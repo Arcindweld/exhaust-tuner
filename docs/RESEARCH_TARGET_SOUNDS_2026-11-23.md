@@ -262,14 +262,16 @@ and 6 higher in A-weighted level, less energy below 100 Hz and more in 100-450 H
 
 - SAE J1492 geometry (page did not load); SAE J2825 motorcycle limits; ISO 5130 target engine speeds (sample cut off).
 - Any published order-level spectrum for flat-plane V8, V12, V10 (even or odd), inline-6, flat-6, inline-5, VR6, inline-3,
-  rotary, two-stroke or F1 engines. Every order balance for those rows is derived from the firing pattern (D), not
+  rotary, two-stroke or F1 engines (still open after pass 2; OEM statements added for LFA V10, CX-90 I6, Gold Wing flat-6). Every order balance for those rows is derived from the firing pattern (D), not
   measured.
 - Harley 45 / Aprilia 60 / Ducati 90 V-twin intervals as published numbers: the 360 +- V-angle rule is derived; Motorcycle
   Mojo confirms only the 90 degree = 270 parallel equivalence.
 - The flat-plane Voodoo's redline (EngineLabs: unconfirmed 8,000-8,200); the F1 V10s' 90-degree firing pattern; the
-  2.4 L F1 V8's crank (inferred flat-plane); whether the 18,000 RPM cap began in 2009 or 2010 (sources differ).
+  2.4 L F1 V8's crank (inferred flat-plane); ~~whether the 18,000 RPM cap began in 2009 or 2010 (sources differ)~~
+  (closed pass 2: 2009 per Honda R&D, in the FIA texts from 2011; see P2-5).
 - Catalytic-converter and turbine transmission-loss numbers (abstracts without figures).
-- Any measured titanium-against-steel exhaust sound comparison; megaphone / reverse-cone "honk"; X against H pitch.
+- Any measured titanium-against-steel exhaust sound comparison; megaphone / reverse-cone "honk"; X against H pitch
+  (X against H partly closed pass 2: one measured V6, P2-3).
 - The drone-fix size claimed in the owner's video A (3-5 dB) and the "5 ft without a resonator" rule.
 - Lexus LFA's tuning authorship (Jalopnik says the exhaust supplier, not Yamaha; secondhand).
 - Phone speaker limits beyond one tablet paper; no published smartphone low-frequency cut-off in Hz was found.
@@ -332,3 +334,250 @@ docs/SOUND_REALISM_2026-11-21.md, docs/research/v8_header_comparisons.md.
 Opened with no usable content: SAE J1492 standard page (empty), GSMArena speaker test (no Hz figures). Refused or failed:
 Wikipedia "Firing order" and "V10" (not on the allowlist), Burns Stainless 180-degree article (not on the allowlist),
 f1-fansite (site error), BMW press (redirect), kfz-tech V6 (redirect). No video site was fetched.
+
+---
+
+## Follow-up 2026-11-23 pass 2
+
+Reading and writing only; no solver or sound runs. About 45 web searches and 60 page fetches. Tags as in the first pass
+(**M** measured, **S** statement without numbers, **D** derived with arithmetic shown, **L** lore) plus **J** = a
+number from a listening (jury) study, and **P** = a patent or maker's claim. New data files:
+`validation/target-sounds/measured/jury_metrics.json`, `.../measured/exhaust_only_character_changes.json`,
+`.../measured/f1_regulations.json` (README in that folder); `targets_draft.json` updated (every goal now carries a
+`number_basis` tag; 4 new targets; a `scoring_rules` block).
+
+### Summary for the fabricator (this pass)
+
+The short version: nobody has published order-level tables of exhaust sound for flat-plane V8, V10, V12, inline-5,
+inline-6, flat-6, VR6, triples or rotaries in an open source I could reach. Those rows stay derived from the firing
+pattern. What this pass did find is (a) listening-test numbers that tell the tool how big a change has to be before
+anyone hears it or calls it "sporty", (b) four more measured or OEM-published cases of changing an engine's character
+with the exhaust alone, and (c) the F1 rule texts that fix the rev caps.
+
+| # | Change | Kind | Why (evidence) | Effort |
+|---|---|---|---|---|
+| T1 | **Score in steps people can hear.** Treat 2 dB as the smallest level change an expert notices, 5 dB as "most people hardly notice", 6-7 dB departure from the rpm trend as "boom". Ignore smaller differences in the target search. | rule change | Mazda 2020 (2 dB detectable by expert drivers, J); Cerrato 2009 (boom > 6-7 dB from the mean, S with number); first pass (Vice: 5 dB). | S |
+| T2 | **"Power" score from three things that trade 1 : 1 : 1**: +4 dB overall, one more audible harmonic, or the energy centre 50 Hz lower each raise perceived force by the same one point. | new feature | Mazda Technical Review 37, 2020: regression, R² 0.835, 10 listeners (J). One study, synthetic sounds; use as a starting weight. | S |
+| T3 | **Lope / pulse window**: a half-order beat is heard as "pulse" only while its rate is 30 Hz or less; one maker found 25 Hz the best feel for a single. Show the rpm range over which the beat (RPM / 120 Hz) stays under 30 Hz, i.e. up to 3,600 RPM. | new check | Honda Gold Wing 2018 (≤ 30 Hz, S with number); Honda CB350 2022 (25 Hz best of 12.5/25/50/100, 3 testers, J). Arithmetic D: 30 Hz × 120 = 3,600 RPM. | S |
+| T4 | **Offer "sporty" and "refined" as separate targets, never one scale.** Listeners split by market: sporty preferred by 59 % (Japan), 43 % (US), 0 % (Germany, 86 % chose luxury). Drivers react 74 % more than passengers to level changes in sportiness. | rule change | Honda R&D 2002 (21 cars, J); Kim & Altinsoy 2021 (15 listeners, J). | S |
+| T5 | **New validation case: an even-fire flat six made "lumpier" by exhaust alone.** Honda narrowed the inner pipes of cylinders 2 and 3 only, by 20 % in area: a 0.5-order beat appeared (16 Hz at 2,000 RPM), "pulse feeling" +2.5 and "deepness" +1.2 points on their scale. Helmholtz chamber retuned from about 150 to 350 Hz so the < 200 Hz band is not damped. | new data + new check | Honda R&D Technical Review 30-2, 2018 (M for the frequencies and the points; no dB in text). The reverse of the V8 "exotic" move, and proof that per-cylinder pipe area is a lever, not only length. | M |
+| T6 | **Half-order control inside the muffler**: matching path lengths inside a V6 muffler cut order 1.5 by 15-25 dB(A) at part throttle and 10-15 dB(A) at full throttle (1,500-3,300 RPM) against a conventional muffler; sizing it the other way raises it for "sport". | new data | US patent 11,391,195 (P). Same physics as the Selamet Y-pipe (gaspath pass 2), at a place a cat-back can reach. | M |
+| T7 | **H against X: one measured car.** On a 330 hp V6, the H-pipe put the exterior full-load 1/3-octave peak at 630 Hz where the X and Y gave 2 kHz, and was 1.0 dB(A) louder than the Y (77.4 against 76.4). At idle the H was 3.3 dB(A) louder outside (55.3 against 52.0). | new data | Kang & Yang 2019 (M; microphone position not stated, one car). Supports "H deeper" in direction only. | S |
+| T8 | **Shell construction is a small lever on level**: four muffler shells on one truck, best to worst 0.6 dB(A) pass-by; the thin single shell added booming shell noise. No titanium-against-steel test found. | new data | Biswas SAE 2020-28-0478 (M, abstract). | – |
+| T9 | **F1 caps fixed from the rule text**: 2007-08 19,000 RPM (FIA 2008 art. 5.1.3); 18,000 RPM in the 2011 and 2013 texts, from 2009 per Honda R&D. 2006 engines reached about 20,000. The rules set 90° V8, 2,400 cc, 106.5 mm (4.193 in) bore spacing, and no crank layout. | corrects data | FIA technical regulations (verified); Honda R&D F1 special 2009. | S |
+| T10 | **4-1 against 4-2-1 high band**: a 4-1 collector was about 8 dB louder above 4 kHz than a 4-2-1 (flow noise at the merge); port shaping and a mesh cut 5-6 dB. | new data | Honda R&D Technical Review 17-2, 2005 (M). Use for the "brightness" score of 4-1 merges. | S |
+
+**Targets that remain derived** (order balance from the firing pattern only): flat-plane V8, V10 even and odd, V12,
+inline-5, inline-6 / flat-6 (dominance number), VR6, V6 60°, inline-3, V-twin 45° and 60°, rotary, all F1 references
+for balance. Gained OEM statements (not levels): LFA V10, CX-90 inline-6, Gold Wing flat-6 (below).
+
+### P2-1. Measured order content by engine type (gap 1): what was found
+
+No open order-level table was found for the rows in A.1 marked D. What was found, by engine:
+
+- **V10 even (Lexus LFA)** (S with numbers): Yamaha states the intake sound has a harmonic structure centred on 250 Hz
+  at about 3,000 RPM and 500 Hz at about 6,000 RPM, calls it the primary combustion tone, and confirms the even firing
+  interval. D: 10 × 3,000 / 120 = 250 Hz, so the centre is the firing order 5. A cabin side duct was tuned to a 500 Hz
+  resonance. This is intake sound; Yamaha's release says nothing about the exhaust.
+- **Inline-6 (Mazda CX-90, 2023)** (S): the sound pressure peaks near 100 Hz but the pitch people hear sits in
+  300-400 Hz; order 3 is the base of the rising-pitch target with 6, 9 and 12; orders 6.5 and 7 are excited in the
+  mid-torque range and their balance against the half orders is checked; targets set for orders 1 to 13. No dB values.
+  So even a smooth six has half orders the OEM tunes; `inline6_smooth`'s "no lower orders" is idealised.
+- **Flat-6 (Honda Gold Wing, 2018)** (M): order 3 at 100 Hz at 2,000 RPM; idle 730 RPM. See P2-4.
+- **V6 / I6 with an equal Y** (S): Ford (Pang, Rebandt, Qatu 2003): an equal-length Y keeps the firing order and its
+  harmonics and suppresses half orders; for a six the 3rd and 6th dominate; the half orders grow with the branch length
+  difference. Selamet et al. 2004 (gaspath pass 2) gives the numbers: tailpipe order 1.5 at 0.5 m, 45°, WOT 95.5-101 dB
+  unequal against 73.5-86.5 dB equalised, 2,000-4,500 RPM (read from figure ±2 dB).
+- **V6 sedan, ISO 5130 position** (M, no levels in text): Jung et al. 2015 found orders 1.5 and 4.5 beside the main
+  order 3 at 0.5 m / 45°, 2,000-4,000 RPM.
+- **Inline-3 and inline-4, interior, 77 cars** (M, no levels in text): Ulz 2014: dominant orders 1.5, 3, 4.5, 6, 7.5
+  (three) and 2, 4, 6, 8 (four); listeners' main discriminating word between them was "bass-heavy".
+- **Single against twin motorcycle** (M): Lu & Jen 2014: a 400 cc single's main orders 0.5, 1, 1.5, 2 against the
+  twin's 1, 2, 3; the single was "too low at the lower integer orders and too high at the half orders"; the target was
+  +6 to +10 dB on orders 1 and 2. Exhaust microphone 0.5 m, 45°.
+- **F1 V8**: FIA estimate about 145 dB for 2013 and about 134 dB for 2014 (RaceFans 2014), no distance or weighting
+  given. Not comparable with Mercedes' 129.5 dB(A) simulated / 124-128 dB(A) measured (Vice, first pass). No spectrum.
+
+### P2-2. Listening-test numbers for "sporty / powerful / refined / rumbly" (gap 2)
+
+| Finding | Number | Engine / test | Source | Tag |
+|---|---|---|---|---|
+| Perceived force +1 point = | +4 dB, or +1 harmonic, or centre 50 Hz lower | synthetic engine sounds, 10 listeners, R² 0.835 (frequency count alone R 0.848) | Mazda TR 37, 2020 | J |
+| Smallest change expert drivers detect | 2 dB | same | Mazda 2020 | J |
+| Sound lag judged "not delayed" / "late" | 0.4 s / 0.8 s (over 1 s clearly delayed) | 5 expert drivers | Mazda 2020 | J |
+| "Linearity index" target | ratio of pedal change to level change = 1 | design goal | Mazda 2020 | S |
+| Boom | level departs > 6-7 dB from its mean / trend | review | Cerrato 2009 | S |
+| Integer vs half orders 200-800 Hz | balance gives "sporty, aggressive"; the difference drives roughness | review | Cerrato 2009 | S |
+| Louder at equal everything else | sportier, less comfortable; 122 sone sample beat 67 and 98 sone | 10 sounds (I4, V6, diesel), 101 listeners, art. head 2 m behind, levels equalised at 3,500 RPM | Krüger, Castor, Müller 2004 | J |
+| Order 3 rising +5 dB per 1,000 RPM (from 102 dB at 1,000) | this variant (122 sone) was rated sportier than the 67 and 98 sone sounds; the comparison with its own original is not stated in the text read | V6 variant B1 | Krüger 2004 | J |
+| Order 4.5 added to dominant 3 | sportier, less comfortable | V6 | Krüger 2004 | J |
+| Orders 4 and 6 dominant (I4 variant, +10 dB) | more comfort, less sporty | I4 turbo | Krüger 2004 | J |
+| Orders 2 lower, 4 and 6 higher | sportier (+0.63 points after a muffler change) | I4 economy car | Yang 2024 (abstract) | J |
+| Sharpness | high sharpness lowered comfort, did not add sportiness; negative correlation with sportiness | I4 / V6; V6 sedan | Krüger 2004; Jung 2015 | J |
+| Roughness range in real exhaust sounds | 0.12-0.16 asper, too narrow to rank | 10 sounds | Krüger 2004 | M |
+| Harmonics "fused" with the tone | about 3-7 dB below the fundamental heard as one harmonious tone; louder (level 4 of 4) heard as a separate tone | V6 sedan, 30 listeners | Jung et al. 2015 | J (threshold wording ambiguous) |
+| Orders that read as | 3.5, 4, 4.5, 5 consecutive: rough / sporty; 2, 3, 4: power; 4, 6, 8: sharp; 3, 6, 9, 12 on a four: "six-cylinder" | design practice, four-cylinder example | Orange & Boussard 2012 | S |
+| Hyundai I4 sports sedan | main order emphasised below 2,500 RPM, half orders raised above; Preference = 4.601 + 1.101 × Powerfulness + 0.447 × Comfort (R² 0.96, 7 cars) | interior, ASD | Kim, Jo, Kim, Park (Hyundai) | J |
+| Market split | sporty preferred: Japan 59 %, US 43 %, Germany 0 % (86 % luxury) | 21 cars, 3-8 cyl, interior | Noumura & Yoshida, Honda 2002 | J |
+| Driver vs passenger | drivers 74 % more sensitive to level for sportiness; passengers more annoyed by 11-24 points (0-100) | 6-cyl 370 PS sedan, 74 dB(A) ±3 dB steps, 15 listeners | Kim & Altinsoy 2021 | J |
+| Pulse perceived | amplitude fluctuation ≤ 30 Hz | flat-6 | Honda 2018 | S |
+| Best 0.5-order feel | 25 Hz (of 12.5, 25, 50, 100 Hz) | single, 3 testers | Honda 2022 | J |
+| In-car "sportiness" follows the car | road vs lab ratings R 0.82, R 0.97 after correcting for weight/power | 12 cars, 22 + 31 + 32 listeners | Ishii, Yamashita, Brandl et al., Honda/AVL 2001 | J |
+| Motorcycle single to twin-like | +6 to +10 dB on orders 1 and 2 | 400 cc single | Lu & Jen 2014 | target |
+| Order decay ratio (ODR) | fit a line through the target order and its next two multiples (I4: 2, 4, 6; V6: 3, 6, 9); ODR = |slope| × target order | definition | Lee & Lee, Inter-Noise 2019 | S |
+
+**Conflict kept open.** Yang 2024 (orders 4 and 6 up = sportier on a four) and Krüger 2004 (orders 4 and 6 up = more
+comfort, less sporty on a four) disagree. Different cars, positions and juries. `sporty_four_cylinder` stays
+direction-only and its confidence is lowered to low.
+
+**Proposed scoring rules** (in the JSON as `scoring_rules`): (1) dead band: ignore level differences under 2 dB above
+1 kHz and under 5 dB below 200 Hz (with the first pass's Bavonese figures); (2) boom flag at a 6 dB departure from a
+straight-line fit of level against RPM; (3) "power" = harmonic count within 7 dB of the firing order, level, and
+spectral centre, equal weights per Mazda's trade; (4) lope window: report the RPM range where RPM / 120 ≤ 30 Hz; (5)
+sharpness as a penalty only, never a reward; (6) never merge "sporty" and "refined" into one slider.
+
+### P2-3. Character claims (gap 3)
+
+- **Titanium against steel**: still no measured comparison. The only measured shell result (Biswas 2020): four shell
+  designs on one truck muffler, 0.6 dB(A) pass-by between best and worst; the thinner single shell produced booming
+  shell noise. So shell effects are real but small in level; the "tinny" claim stays L. (Vendor pages found in search
+  were not used.)
+- **H against X pitch**: Kang & Yang 2019 (V6, 95.5 × 86.0 mm = 3.76 × 3.39 in bore × stroke, 330 hp at 7,000 RPM):
+  full-load exterior dominant 1/3-octave band 630 Hz with the H, 2 kHz with the X and the Y; interior 160 Hz for all;
+  idle exterior 31.5 Hz (X, H) and 40 Hz (Y). Levels in the table of P2-4 below. One car, microphone position not
+  stated, so the direction "H darker" is supported once, not proven. Backpressure rose least with the X at the second
+  sensor (0.40 to 1.72 kPa, 0.058 to 0.249 psi).
+- **Maker statements on crossovers** (P): Porsche (Cayenne GTS coupé V8) keeps the banks fully separate because each
+  cross-talk point damps the sound. US 10,605,133 (EP priority 2015, V8 biturbo): a valved X-junction; open, it lets
+  lower orders (1.5, 2) and the whole-engine firing order through; separate tracts sound higher-pitched; the patent's
+  figure captions contradict each other, so only the direction is kept.
+- **Tip, megaphone, tailpipe length, diameter**: no measured spectrum found. Idrees 2023 (1-D parametric study): pipe
+  resonances fall with length; diameter and bends had no significant effect on the spectrum (Mo-type, not a car). The
+  "honk" claim stays L.
+- **Resonator (J-pipe) beyond the drone band** (D): a closed quarter-wave branch of length L stops f = (2n - 1) c / 4L,
+  so a branch tuned to an 80 Hz drone at c = 500 m/s (L = 1.56 m, 61.5 in) also notches 240, 400 and 560 Hz. At
+  2,000 RPM on a V8 those are orders 7.2, 12 and 16.8 (33.3 Hz per order): it trims the "growl" band too. With
+  c = 343 m/s (cold) L = 1.07 m (42.2 in). Textbook arithmetic, no measured exhaust case found.
+
+### P2-4. Changing character with the exhaust alone (gap 5)
+
+All in `measured/exhaust_only_character_changes.json`.
+
+| Case | Change | Effect | Tag |
+|---|---|---|---|
+| GM 4.3 L even-fire V6 (Selamet et al. 2004) | Y-pipe branches equalised (540 mm / 21.25 in difference removed) | tailpipe order 1.5 down 5-25 dB, fundamental unchanged, power unchanged | M (already in gaspath) |
+| Honda Gold Wing 1,833 cc flat-6 (2018) | inner pipe area of cylinders 2 and 3 only cut 20 %; resonator 150 → 350 Hz (3 mm / 0.118 in holes at 5 mm / 0.197 in pitch, 2.57 L / 157 in³, neck 26 × 100 mm / 1.02 × 3.94 in, was 40.7 × 171 mm / 1.60 × 6.73 in); two tailpipes | a 0.5-order beat (16 Hz at 2,000 RPM, below 30 Hz up to 3,600 RPM); pulse feeling +2.5, deepness +1.2 points | M |
+| V6 muffler, US 11,391,195 | path lengths matched inside the muffler, (LP1 - LP2) ≈ (L2 + L3) - L1 | order 1.5 down 15-25 dB(A) part throttle, 10-15 dB(A) WOT, 1,500-3,300 RPM; reversed sizing raises it | P |
+| V6, valved Y (US 10,161,287, Korean priority 2016) | valve selects confluence point | "rough, 3-cylinder-like" at ≤ 750 RPM or ≥ 3,000 RPM with ≥ 75 % load; "quiet, 6-cylinder-like" at 750-3,000 RPM below 50 % load | P |
+| 330 hp V6, Y / X / H (Kang & Yang 2019) | junction type | exterior idle 52.0 / - / 55.3 dB(A) (Y / X / H: X idle not in the summary), exterior full output 76.4 / - / 77.4 dB(A); dominant band 2 kHz / 2 kHz / 630 Hz | M |
+| Flat-plane 4.0 L V8 (Mercedes WO2025168533, via CarBuzz 2025; patent not opened) | firing 1-5-4-8-3-7-2-6; pulses paired 1+3, 2+5, 6+8, 7+4 into two turbo groups (1, 2, 3, 5) and (4, 6, 7, 8) | D: each group fires at 90-270-180-180° (and 90-180-180-270°), uneven like a cross-plane bank but not the same pattern: an ideal equal-pulse train gives sub-orders 0.5-3.5 at -6 to -14 dB re order 4 including integer orders 1, 2, 3, where a cross-plane bank (90-180-270-180) gives only half orders, at -3.7 to -11.4 dB. Arithmetic in the JSON | P + D |
+| 4-cylinder 4-1 vs 4-2-1 (Honda 2005) | collector type | 4-1 about 8 dB louder above 4 kHz | M |
+| Owner LS3 (first pass) | cross-bank paired header vs long tubes + X | firing dominance 11-19 dB vs -3..+3 dB | M |
+
+No published V8 measurement with numbers was found for 180° headers, 8-into-1 or flat-plane conversions; the owner's
+LS3 / LS7 readings remain the only V8 numbers. No new file was added under `v8-video-2026` style signatures for that
+reason; the cases above go in `measured/` instead.
+
+**Note on `muscle_crossplane` (no number changed).** docs/SOUND_VIDEO_CHECK_2026-11-23.md re-read the same clip and
+favours "reading B", under which the lines called orders 1, 1.5, 2 here are orders 2, 3, 4 at 2,700-2,900 RPM. The
+firing dominance and burble figures (sub-orders about as loud as the firing order) hold under both readings; the order
+keys in `order_balance_dB_re_firing` may be off by a factor of two. The JSON carries this as a note.
+
+### P2-5. F1 facts (gap 4)
+
+| Item | Value | Source | Tag |
+|---|---|---|---|
+| 2008 (and 2007) rev cap | 19,000 RPM, art. 5.1.3 | FIA 2008 F1 technical regulations (22 Feb 2008) | verified |
+| 2009 rules as first published | 19,000 RPM (editions of 22 Dec 2006 and 11 Jul 2008) | FIA | verified |
+| 18,000 RPM cap | in the 30 Jun 2011 and 25 Sep 2012 (2013) texts; "from 2009" per Honda | FIA; Tanaka, Honda R&D F1 special 2009 | verified; the 2009 start rests on Honda (the amending text was not opened) |
+| 2006 peak | about 20,000 RPM (Honda); Cosworth 20,000 in testing, most over 19,000 (Autosport) | Honda 2009; Autosport 2006 | verified |
+| 2.4 L V8 layout | 8 cylinders, 90° V, 2,400 cc, bore spacing 106.5 ± 0.2 mm (4.193 in) | FIA 2008 art. 5.1.5, 5.3.2 | verified |
+| Crank | rules require iron-based alloy and no welding between the main journals; no plane is prescribed | FIA 2013 art. 5.17.4 | verified (flat-plane still unverified) |
+| Exhaust | no variable geometry (2008-09); at most two exits (2011); two rearward-facing tailpipes (2013) | FIA | verified |
+| 3.0 L era | 3,000 cc; rev limits only "significantly above" the power peak (2000 art. 5.10). Max cylinders: the 2000 text as read says 12, Honda says 10 from 2000 | FIA 2000; Honda 2009 | conflict, not resolved |
+| F1 levels | about 145 dB (2013 V8) and 134 dB (2014 V6), FIA estimates, no distance | RaceFans 2014 | S, unusable for a target |
+
+Corrections to A.1 (no earlier text rewritten): the F1 V8 row's "1,200 at 18,000 (2009/2010-13 cap; sources differ on
+the year)" → 2009-13 per Honda, confirmed in the 2011 and 2013 rule texts. The 4-into-1 per-bank lengths and any
+measured F1 spectrum were not found.
+
+### P2-6. Section D after this pass
+
+| # | Name | Change this pass | Basis now | Conf. |
+|---|---|---|---|---|
+| 1-4 | V8 muscle / exotic / 180 / slider | note on order keys (P2-4) | M (owner) | unchanged |
+| 5 | `f1_v8_2400` | caps from FIA text; 2009 start per Honda | rpm verified; balance D | rpm high, balance low |
+| 6 | `f1_v10_3000` | rev limits unregulated in 2000 text | rpm M (Wikipedia, first pass) | unchanged |
+| 8 | `f1_v6_turbo_hybrid` | FIA 134 dB estimate added as context | S | unchanged |
+| 9 | `v10_even_72_lfa` | even firing and 250 / 500 Hz centres verified (Yamaha, intake) | S with numbers; D for dominance | medium (was medium/low) |
+| 12 | `inline6_smooth` | Mazda: half orders 6.5 / 7 are tuned even on a six; perceived pitch 300-400 Hz | D + S | low |
+| 19 | `turbo_muted_note` | unchanged (pass-1 correction stands) | unsupported | - |
+| 20 | `sporty_four_cylinder` | conflict with Krüger 2004 | J (conflicting) | low (was medium) |
+| 21 | **`v6_even_equal_y`** (new) | tailpipe order 1.5 14-23 dB below the unequal case at 2,000-4,500 RPM (D from the figure readings); fundamental unchanged | M (Selamet) | high (one engine) |
+| 22 | **`flat6_pulse_added`** (new) | add a 0.5-order beat ≤ 30 Hz by narrowing two cylinders' pipes | M (Honda) | medium |
+| 23 | **`v6_sporty_half_order`** (new) | order 4.5 present beside dominant 3, sharpness not raised | J (Krüger) | medium (direction) |
+| 24 | **`lope_window`** (new, check) | beat rate RPM / 120 ≤ 30 Hz for "pulse" | S (Honda) + D | medium |
+
+Still derived (no measured levels): 6, 7, 10, 11, 12 (dominance), 15, 16, and the balance part of 5 and 9.
+
+### P2-7. Could not find or verify (this pass)
+
+- Any open measured order-level table for flat-plane V8, V10, V12, inline-5, inline-6, flat-6, VR6, inline-3, 45°/60°
+  V-twin or rotary exhaust sound. SAE / ATZ / JSAE papers that likely hold them were abstract-only: Aston Martin V8
+  Vantage 2008-01-0895, Tenneco three-cylinder ATZ 2010, Yan et al. 2019 (Proc. IMechE D, site error), Tata 2024-26-0207,
+  Tanaka et al. 2014-32-0121, Hirakawa et al. 978459, Kwon et al. 2018, Park & Kang 2020, Lee et al. 2020.
+- Yang 2024 full text (publisher not on the allowlist); Chalmers thesis on shell noise (fetch failed); Ulz 2014 per-group
+  values (tables not in the extracted text).
+- F1: crank plane of the 2.4 L V8s; 72° firing of the 3.0 L V10s; per-bank 4-1 / 5-1 / 6-1 lengths; any spectrum; any
+  level with distance. The FIA amendment that moved 2009 to 18,000 RPM. The 2000 cylinder-count conflict.
+- Titanium vs steel radiated sound; megaphone / tip "honk"; tip diameter; measured J-pipe effect above the drone band.
+- Wikipedia "V10 engine" (refused in pass 1; not re-tried through mirrors).
+
+### P2-8. Sources opened this pass (usable content)
+
+1. Y. Hattori et al., "Development of engine sound with information that a person gets from sound...", Mazda Technical Review 37, 2020, https://origin.wwwmazdacom.mazda.com/globalassets/en/assets/innovation/technology/gihou/2020/files/2020_no008.pdf
+2. Y. Hattori et al., "Engine sound development for CX-90", Mazda Technical Review 40, 2023, https://origin.wwwmazdacom.mazda.com/globalassets/en/assets/innovation/technology/gihou/2023/files/2023_no005.pdf
+3. I. S. Jung et al., "A study on sound quality of exhaust tail-pipe noise of vehicle", Trans. KSNVE 25(2), 2015, https://koreascience.or.kr/article/JAKO201507158233997.pdf
+4. J. Krüger, F. Castor, A. Müller, "Psychoacoustic investigation on sport sound of automotive tailpipe noise", CFA/DAGA 2004, https://pub.dega-akustik.de/DAGA_1999-2008/data/articles/001540.pdf
+5. F. Orange, P. Boussard, "Vehicle engine sound design", KSNVE 2012, https://www.koreascience.or.kr/article/CFKO201230533382282.pdf
+6. K. Noumura, J. Yoshida, "Quantification of luxury and sporty car interior sounds...", Honda R&D Technical Review 14-1, 2002, https://global.honda/jp/technical-review/PDF/014-1/014-1_237.pdf
+7. N. Cerrato, "Automotive sound quality: powertrain, road and wind noise", Sound & Vibration, April 2009, http://www.sandv.com/downloads/0904cerr.pdf
+8. S. M. Lee, S. K. Lee, "Active design of a target sound...", Inter-Noise 2019, https://www.sea-acustica.es/INTERNOISE_2019/Fchrs/Proceedings/1928.pdf
+9. M.-H. Lu, M. U. Jen, "Target setting and source contribution for sound quality of a motorcycle", Inter-Noise 2014, https://www.acoustics.asn.au/conference_proceedings/INTERNOISE2014/papers/p70.pdf
+10. H. Yokota et al., "Development of horizontally-opposed six-cylinder engine for 2018 Gold Wing", Honda R&D Technical Review 30-2, 2018, https://global.honda/jp/technical-review/PDF/030-2/30-2_15.pdf
+11. K. Yamamoto et al., "Development of 2020 H'ness CB350", Honda R&D Technical Review 34-1, 2022, https://global.honda/en/technical-review/PDF/034-1/34-1_10e.pdf
+12. H. Oouchi, M. Aguro, T. Hisanaga, "Research of low heat-mass 4 in 1 exhaust manifold noise reduction technology", Honda R&D Technical Review 17-2, 2005, https://global.honda/jp/technical-review/PDF/017-2/017-2_84.pdf
+13. Y. Ishii, T. Yamashita, F. K. Brandl et al., "Development of a new software for objective evaluation of interior sound of sports cars", Honda R&D Technical Review 13-1, 2001, https://global.honda/jp/technical-review/PDF/013-1/013-1_131.pdf
+14. S. Kim, M. E. Altinsoy, "Annoyance and sportiness perception of the acceleration sound by the driver and passengers", J. Acoust. Soc. Korea 40(6), 2021, https://koreascience.kr/article/JAKO202105360045766.pdf
+15. S. Kim, E. Jo, J. Kim, D. C. Park (Hyundai), "Development of driving sound quality using active sound design based on emotional preference", KSNVE proceedings, https://koreascience.kr/article/CFKO201431749164573.pdf
+16. I.-S. Kang, S.-M. Yang, "Influence of back pressure of an exhaust system on quietness at low-speed rotation", J. KSMPE 18(6), 2019, https://koreascience.kr/article/JAKO201924155913316.pdf
+17. A. Ulz, "Untersuchung der Klangcharakteristik von Fahrzeugen mit Motoren kleiner Zylinderzahlen", MSc thesis, KUG / TU Graz, 2014, https://phaidra.kug.ac.at/api/object/o:61527/download
+18. Yamaha Corporation, "Yamaha creates acoustic design for engine of the Lexus LFA", 2009, https://archive.yamaha.com/en/news_release/2009/20091021.html
+19. Toyota Times, "Sound" series no. 5 (Lexus LC500), https://toyotatimes.jp/en/series/sound/005.html
+20. Porsche Christophorus 396, "Getrennte Tonleitern", 2020, https://newsroom.porsche.com/christophorus/de/2020/396/technology.html
+21. US 10,605,133, exhaust system for an internal combustion automotive engine (EP priority 2015), https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10605133
+22. US 11,391,195, exhaust system and muffler, https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11391195
+23. US 10,161,287, exhaust pipe structure having variable confluence portion (KR priority 2016), https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10161287
+24. E. Williams, CarBuzz, "Mercedes-Benz engine patent showcases flat-plane crank V8 that sounds like a cross-plane", 2025, https://carbuzz.com/mercedes-benz-flat-plane-v8-cross-plane-noise-patent/
+25. S. Biswas, "Experimental investigation of effect of shell design on noise quality and performance of automotive exhaust muffler", SAE 2020-28-0478 (abstract), https://saemobilus.sae.org/papers/experimental-investigation-effect-shell-design-noise-quality-performance-automotive-exhaust-muffler-2020-28-0478
+26. J. Pang, R. Rebandt, M. Qatu, "Influence of vehicle exhaust Y-pipe on tailpipe noise", SAE 2003-01-1657 (abstract), https://saemobilus.sae.org/content/2003-01-1657
+27. M. D. Idrees, "Acoustic analysis of engine exhaust ducts", MSc thesis, University of Vaasa, 2023, https://osuva.uwasa.fi/bitstream/10024/16842/2/Uwasa_2023_Idrees_Muhammad-Danish.pdf
+28. FIA, 2008 F1 technical regulations (22 Feb 2008), https://argent.fia.com/web/fia-public.nsf/115F0A1E47E0A282C12573FB0042CB0D/$FILE/1-2008%20F1%20TECHNICAL%20REGULATIONS%2022-02-2008.pdf
+29. FIA, 2009 F1 technical regulations (22 Dec 2006), https://argent.fia.com/web/fia-public.nsf/C5F0793AC322A70CC125732900339466/$FILE/04F1_TECHNICAL_REGULATIONS.pdf
+30. FIA, 2009 F1 technical regulations (11 Jul 2008), https://argent.fia.com/web/fia-public.nsf/90D889BE20961303C1257483004B8AC0/$FILE/1-2009%20F1%20TECHNICAL%20REGULATIONS%2011-07-2008.pdf
+31. FIA, 2011 F1 technical regulations (30 Jun 2011), https://argent.fia.com/web/fia-public.nsf/2B2B158DE64879C7C12578C0004B1DF6/%24FILE/2011_F1__TECHNICAL_REGULATIONS_30-06-2011.pdf
+32. FIA, 2013 F1 technical regulations (25 Sep 2012), https://argent.fia.com/web/fia-public.nsf/7EE7D5392A94A532C1257A850051A2C9/$FILE/2013%20TECHNICAL%20REGULATIONS.pdf
+33. FIA, Formula One technical regulations 2000, https://historicdb.fia.com/sites/default/files/regulations/1728484300/formula_one_techical_regulations_2000.pdf
+34. H. Tanaka, "Transition of regulation and technology in Formula One", Honda R&D Technical Review F1 special 2, 2009, https://global.honda/en/technical-review/PDF/F1-SP2/F1-SP_4e.pdf
+35. Autosport, "The 2006 technical preview, part I", 2006, https://www.autosport.com/general/news/the-2006-technical-preview-part-i-5076815/5076815/
+36. K. Collantine, RaceFans, "New engines are not much quieter than V8s - FIA", 2014, https://www.racefans.net/?p=251541
+37. Umweltbundesamt, "Analyse der Auswirkungen von Klappenauspuffanlagen, Teil 1", Texte 116/2022 (flap +6 dB(A) in "Race" on one car; up to 10 dB(A)), https://www.umweltbundesamt.de/sites/default/files/medien/479/publikationen/texte_116-2022_analyse_der_auswirkungen_von_klappenauspuffanlagen.pdf
+
+Opened with little or nothing usable (abstract or no numbers): Honda TR 33-1 (Shepard-tone ASC), Honda TR 22-2 (1-D
+prediction, singles), Tata SAE 2024-26-0207, Tenneco ATZ 2010 three-cylinder, Lee et al. IJAT 2020, Park & Kang IJAT
+2020, Hyundai KSNVE 2011 luxury index, Kang KSNVE 2017, Lee et al. IJAT 2005, Tanaka SAE 2014-32-0121, Hirakawa SAE
+978459, Rana SAE 2013-01-0116, Fu et al. Appl. Sci. 2023, Alt et al. Inter-Noise 1996, Autopian 2025, carnoise substack,
+HBK Ferrari brochure, Yamaha technical review index, RaceFans 2014 spectators, Autosport 2014 (Rencken), BYU resonator
+abstract, UPB muffler paper, Canadian Audiologist 2022, US 10,837,333 (no text layer). Refused or failed: SAGE (Yan
+2019, site error; Yang 2024, not on the allowlist), ResearchGate, Chalmers ODR, DiVA (robots), Hiroshima CU repository
+(redirect to signed storage, not followed), Wikipedia V10 (redirect to the refused domain, not followed).

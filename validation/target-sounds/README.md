@@ -9,7 +9,9 @@ every number carries its source and a confidence tag. It holds numbers only: no 
 - `status`: draft marker. `date`, `source_doc`.
 - `conventions`: definitions of the quantities (below).
 - `unsourced_metrics_left_null`: metrics that no source gives for any named character, so no target uses them.
-- `targets`: the list.
+- `targets`: the list (24 after pass 2).
+- `followup`: pass-2 marker and the meaning of each `number_basis` value.
+- `scoring_rules`: (pass 2, draft) dead bands, boom flag, the power trade, lag, sharpness as penalty, sporty vs refined, order decay ratio, each with source and basis.
 
 ## A target
 
@@ -24,6 +26,7 @@ every number carries its source and a confidence tag. It holds numbers only: no 
 | `basis` | where each number comes from: owner measurement file, a source in the doc's list, or "derived" / "reasoned guess" |
 | `confidence` | high = measured on that engine type (owner's recordings); medium = an OEM statement or one clip; low = derived only |
 | `notes` | optional |
+| `number_basis` | (pass 2) per goal key: `measured`, `derived`, `jury-preference`, `statement`, `law`, `tool preset`, `reasoned guess` or `unsupported` |
 
 ## Goal quantities
 
@@ -51,3 +54,10 @@ Bands are `{"min": a, "max": b}` inclusive; a lone `min` or `max` is one-sided. 
 The owner's measurements behind the high-confidence targets are numbers only. They are kept in
 `validation/outback-2004/recording_orders.json`, `validation/rs660-2026/recording_orders.json` and
 `validation/f100-302/recording_orders.json`, and in the owner's video notes, which the doc quotes as numbers.
+
+## Pass 2 (2026-11-23)
+
+New targets: `v6_even_equal_y` (measured), `flat6_pulse_added` (OEM measured), `v6_sporty_half_order` (jury),
+`lope_window` (check). The published inputs behind pass 2 are in `measured/` (see its README). Targets still resting on
+derived order balance: `f1_v8_2400` (balance), `f1_v10_3000`, `f1_v12_1995`, `v10_even_72_lfa` (dominance),
+`v10_odd_90`, `inline5_warble`, `inline6_smooth`, `vtwin_45_potato`, `rotary_clean`.

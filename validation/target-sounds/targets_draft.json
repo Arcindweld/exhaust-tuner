@@ -14,7 +14,7 @@
  "unsourced_metrics_left_null": [
   "spectral slope",
   "share above 1 kHz",
-  "roughness",
+  "roughness (real exhaust sounds span only 0.12-0.16 asper in Krueger 2004; no target value published)",
   "fluctuation strength"
  ],
  "targets": [
@@ -56,7 +56,13 @@
    "basis": [
     "owner measurement: same LS3, 1-7/8 in long tubes + 3 in X-pipe + chambered-style cat-back (video B, exhaust 2); burble arithmetic in docs/RESEARCH_TARGET_SOUNDS_2026-11-23.md section D"
    ],
-   "confidence": "high (one car, phone audio, rpm inferred)"
+   "confidence": "high (one car, phone audio, rpm inferred)",
+   "number_basis": {
+    "firing_dominance_dB": "measured",
+    "burble_dB": "measured",
+    "order_balance_dB_re_firing": "measured"
+   },
+   "notes": "pass 2: docs/SOUND_VIDEO_CHECK_2026-11-23.md favours 'reading B' for this clip, under which the keys 1, 1.5, 2 would be orders 2, 3, 4 at 2,700-2,900 RPM; firing_dominance_dB and burble_dB hold under both readings, the order keys may be off by a factor of two. No number changed."
   },
   {
    "name": "exotic_crossplane_paired",
@@ -96,7 +102,12 @@
    "basis": [
     "owner measurement: same LS3, cross-bank paired header into one 4 in then two 3 in, no mufflers (video B, exhaust 1)"
    ],
-   "confidence": "high (one car, phone audio, rpm inferred)"
+   "confidence": "high (one car, phone audio, rpm inferred)",
+   "number_basis": {
+    "firing_dominance_dB": "measured",
+    "burble_dB": "measured",
+    "order_balance_dB_re_firing": "measured"
+   }
   },
   {
    "name": "clean_180_v8",
@@ -127,7 +138,12 @@
    "basis": [
     "owner measurement: LS7 drive-by clip with 180-degree headers; D floor-limited (sub-orders not seen above the noise)"
    ],
-   "confidence": "medium (one clip, no tach)"
+   "confidence": "medium (one clip, no tach)",
+   "number_basis": {
+    "firing_dominance_dB": "measured (floor-limited)",
+    "order_balance_dB_re_firing": "measured"
+   },
+   "notes": "pass 2: no published V8 measurement of 180-degree headers, 8-into-1 or flat-plane conversion found; the owner clip remains the only number"
   },
   {
    "name": "muscle_to_exotic",
@@ -157,7 +173,10 @@
    "basis": [
     "endpoints = the two owner measurements above"
    ],
-   "confidence": "high at the endpoints, linear in between is a choice"
+   "confidence": "high at the endpoints, linear in between is a choice",
+   "number_basis": {
+    "slider": "measured endpoints, linear map is a choice"
+   }
   },
   {
    "name": "f1_v8_2400",
@@ -188,9 +207,16 @@
    "basis": [
     "rpm caps: Wikipedia Formula One engines; 20,000 RPM in 2006: f1technical Cosworth CA",
     "500-2,500 Hz band: Mercedes via Vice 2016",
-    "firing_dominance: derived (flat-plane per-bank even firing), not measured"
+    "firing_dominance: derived (flat-plane per-bank even firing), not measured",
+    "pass 2: 19,000 RPM in FIA 2008 art. 5.1.3 and in the 2009 texts of Dec 2006 and Jul 2008; 18,000 RPM in the FIA 2011 and 2013 texts; '18,000 from 2009' per Honda R&D F1 special 2009; ~20,000 in 2006 per Honda; rules prescribe 90-degree V8, 2,400 cc, 106.5 mm bore spacing, no crank plane"
    ],
-   "confidence": "rpm high; balance low"
+   "confidence": "rpm high (FIA text + Honda); balance low (derived)",
+   "number_basis": {
+    "firing_Hz_top": "derived from verified rpm caps",
+    "dominant_band_Hz": "statement",
+    "firing_dominance_dB": "derived"
+   },
+   "notes": "pass 2: FIA estimate about 145 dB for 2013 (RaceFans 2014), no distance or weighting; not usable as a level target"
   },
   {
    "name": "f1_v10_3000",
@@ -212,9 +238,13 @@
     }
    },
    "basis": [
-    "Wikipedia Ferrari V10 engine (Tipo 049-055 rpm)"
+    "Wikipedia Ferrari V10 engine (Tipo 049-055 rpm)",
+    "pass 2: FIA 2000 text: 3,000 cc; rev limit only 'significantly above' the power peak (art. 5.10); max cylinders 12 in the text as read vs 10 from 2000 per Honda (conflict, unresolved)"
    ],
-   "confidence": "rpm high"
+   "confidence": "rpm high",
+   "number_basis": {
+    "firing_Hz_top": "derived from verified rpm"
+   }
   },
   {
    "name": "f1_v12_1995",
@@ -232,7 +262,10 @@
    "basis": [
     "Auto Motor und Sport on the Tipo 044 (17,000 RPM race trim)"
    ],
-   "confidence": "rpm high"
+   "confidence": "rpm high",
+   "number_basis": {
+    "firing_Hz_top": "derived from verified rpm"
+   }
   },
   {
    "name": "f1_v6_turbo_hybrid",
@@ -265,7 +298,12 @@
     "15,000 cap and 100 kg/h at 10,500 RPM: Wikipedia",
     "124 / 128 dB(A), V8 simulated 129.5: Mercedes via Vice 2016"
    ],
-   "confidence": "medium"
+   "confidence": "medium",
+   "number_basis": {
+    "firing_Hz_top": "derived",
+    "level_dBA": "statement (maker's figure, position not given)"
+   },
+   "notes": "pass 2: FIA estimate about 134 dB for 2014 vs about 145 dB for 2013 V8 (RaceFans 2014), no distance; Mercedes' 124-128 dB(A) uses another position/weighting"
   },
   {
    "name": "v10_even_72_lfa",
@@ -281,14 +319,25 @@
     "firing_Hz_top": 750,
     "firing_dominance_dB": {
      "min": 12
+    },
+    "harmonic_centre_Hz": {
+     "at_3000rpm": 250,
+     "at_6000rpm": 500,
+     "where": "intake sound into the cabin (Yamaha), not exhaust"
     }
    },
    "basis": [
     "72-degree even firing and stated sound goals: Toyota Times sound series 4",
     "9,000 RPM: Jalopnik",
-    "firing_dominance: derived, not measured"
+    "firing_dominance: derived, not measured",
+    "pass 2: Yamaha 2009 press release: even firing interval confirmed; harmonic structure centred on 250 Hz at about 3,000 RPM and 500 Hz at about 6,000 RPM (= firing order 5: 10 x 3000/120 = 250); cabin side duct tuned to 500 Hz"
    ],
-   "confidence": "medium for rpm, low for balance"
+   "confidence": "medium (rpm, firing, harmonic centre stated); low for dominance",
+   "number_basis": {
+    "firing_Hz_top": "derived",
+    "firing_dominance_dB": "derived",
+    "harmonic_centre_Hz": "statement"
+   }
   },
   {
    "name": "v10_odd_90",
@@ -317,7 +366,11 @@
     "intervals and 8,700 RPM: Audi R8 press",
     "order 2.5 from the 144-degree repeat: derived; the -6..0 dB band is a reasoned guess"
    ],
-   "confidence": "low"
+   "confidence": "low",
+   "number_basis": {
+    "firing_Hz_top": "derived",
+    "order_balance_dB_re_firing": "reasoned guess"
+   }
   },
   {
    "name": "inline5_warble",
@@ -339,7 +392,11 @@
    "basis": [
     "Audi 50 years of the five-cylinder press release (firing order, 144 degrees); 7,000 RPM end of the RS 3 power band"
    ],
-   "confidence": "low (balance derived)"
+   "confidence": "low (balance derived)",
+   "number_basis": {
+    "firing_Hz_top": "derived",
+    "loudest_order": "derived"
+   }
   },
   {
    "name": "inline6_smooth",
@@ -363,9 +420,15 @@
    },
    "basis": [
     "GT3 9,000 RPM: Porsche press kit",
-    "dominance derived (even 120-degree firing, 240-degree even per collector/bank)"
+    "dominance derived (even 120-degree firing, 240-degree even per collector/bank)",
+    "pass 2: Mazda Technical Review 40 (2023, CX-90 inline-6): order 3 base with 6, 9, 12; orders 6.5 and 7 excited mid-torque and balanced against the half orders; perceived pitch 300-400 Hz while SPL peaks near 100 Hz; Ford SAE 2003-01-1657: equal Y on a six keeps 3rd and 6th dominant"
    ],
-   "confidence": "low"
+   "confidence": "low",
+   "number_basis": {
+    "firing_dominance_dB": "derived",
+    "firing_Hz_top_example": "derived"
+   },
+   "notes": "pass 2: 'no lower / half orders' is idealised; an OEM tunes half orders 6.5 and 7 on a production six"
   },
   {
    "name": "boxer_rumble_uel",
@@ -403,7 +466,11 @@
     "owner recordings, validation/outback-2004/recording_orders.json",
     "unequal runners: Toyota Times sound series 2"
    ],
-   "confidence": "high (one car)"
+   "confidence": "high (one car)",
+   "number_basis": {
+    "order_balance_dB_re_firing": "measured",
+    "burble_dB": "measured"
+   }
   },
   {
    "name": "twin_270_staccato",
@@ -433,7 +500,12 @@
     "owner recording, validation/rs660-2026/recording_orders.json (o1.5 0, o2.5 -2.8, o1 -4.9, o0.5 -12 re loudest)",
     "270/450 = 90-degree V-twin spacing: Motorcycle Mojo"
    ],
-   "confidence": "high (one bike)"
+   "confidence": "high (one bike)",
+   "number_basis": {
+    "loudest_order": "measured",
+    "order_balance_dB_re_firing": "measured",
+    "burble_dB": "measured"
+   }
   },
   {
    "name": "vtwin_45_potato",
@@ -461,7 +533,10 @@
     "intervals 360 +- 45: derived",
     "the 0.5 band is a reasoned guess, no measurement"
    ],
-   "confidence": "low"
+   "confidence": "low",
+   "number_basis": {
+    "order_balance_dB_re_firing": "reasoned guess"
+   }
   },
   {
    "name": "rotary_clean",
@@ -484,7 +559,11 @@
     "9,000 RPM: Mazda Technical Review 2003",
     "dominance number derived"
    ],
-   "confidence": "medium (statement), low (number)"
+   "confidence": "medium (statement), low (number)",
+   "number_basis": {
+    "firing_Hz_top": "derived",
+    "firing_dominance_dB": "derived"
+   }
   },
   {
    "name": "street_cap_95",
@@ -504,7 +583,12 @@
     "microphone 0.5 m, 45 degrees: ISO 5130:2019 sample",
     "conversion: 95 - 20 log10(7.62/0.5) = 95 - 23.7; hard ground +6 (derived, rough near the tip)"
    ],
-   "confidence": "law high; conversion low"
+   "confidence": "law high; conversion low",
+   "number_basis": {
+    "max_dBA_at_0p5m_45deg": "law",
+    "equivalent_max_dBA_at_7p6m_free_field": "derived",
+    "equivalent_max_dBA_at_7p6m_hard_ground": "derived"
+   }
   },
   {
    "name": "no_drone_cruise",
@@ -525,7 +609,10 @@
    "basis": [
     "the tool's own preset numbers (docs/SOUND_TARGET_2026-11-22.md); no published cabin-drone limit found"
    ],
-   "confidence": "low"
+   "confidence": "low",
+   "number_basis": {
+    "max_line_below_200Hz_dB_at_7p6m": "tool preset"
+   }
   },
   {
    "name": "turbo_muted_note",
@@ -545,7 +632,11 @@
     "CORRECTED 2026-11-23: the Honda R&D Technical Review 29-1 (2017) figure of about 15 dB(A) is for INTAKE noise, not exhaust; no measured exhaust attenuation across a turbine was found, so the -15 below is unsupported for exhaust and must not be scored",
     "burble cap is a reasoned guess"
    ],
-   "confidence": "unsupported (attenuation), low (cap)"
+   "confidence": "unsupported (attenuation), low (cap)",
+   "number_basis": {
+    "expected_attenuation_dBA_vs_na": "unsupported",
+    "burble_dB": "reasoned guess"
+   }
   },
   {
    "name": "sporty_four_cylinder",
@@ -566,9 +657,210 @@
     }
    },
    "basis": [
-    "Yang et al. 2024, JLFNVAC 43 (abstract; no dB values)"
+    "Yang et al. 2024, JLFNVAC 43 (abstract; no dB values)",
+    "pass 2 CONFLICT: Krueger, Castor, Mueller, CFA/DAGA 2004: an I4 turbo variant with orders 4 and 6 +10 dB was rated MORE comfortable and LESS sporty (101 listeners); Hyundai (Kim, Jo, Kim, Park): main order emphasised below 2,500 RPM, half orders raised above, preference = 4.601 + 1.101 Powerfulness + 0.447 Comfort (R2 0.96)"
    ],
-   "confidence": "medium (direction only)"
+   "confidence": "low (direction only; studies disagree)",
+   "number_basis": {
+    "direction": "jury-preference (conflicting studies)"
+   }
+  },
+  {
+   "name": "v6_even_equal_y",
+   "description": "Even-fire V6 with equal-length Y (or equalizer loop): half orders well below the unequal case, fundamental unchanged.",
+   "engine": {
+    "cylinders": 6,
+    "kf": 3,
+    "intervals_deg": [
+     120
+    ],
+    "header": "Y with equal branches"
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "half_order_reduction_vs_unequal_dB": {
+     "order": 1.5,
+     "min": 14,
+     "max": 23,
+     "note": "2,000-4,500 RPM; 4.5 dB at 1,000 and 14 dB at 1,500 RPM; paper states 5-15 dB for orders 1.5, 4.5, 7.5 overall"
+    },
+    "fundamental_change_dB": {
+     "min": -2,
+     "max": 2
+    },
+    "anchor": "tailpipe 0.5 m, 45 deg, WOT, 2,000-4,500 RPM; unequal case 540 mm (21.25 in) branch difference"
+   },
+   "number_basis": {
+    "half_order_reduction_vs_unequal_dB": "measured (read from figure +-2 dB)",
+    "fundamental_change_dB": "statement (fundamental unchanged)"
+   },
+   "basis": [
+    "Selamet, Kothamasu, Jones, Lim, J. Sound Vib. 275 (2004); numbers in validation/gaspath/junction_y_pipe_equalizer_selamet2004.json: tailpipe o1.5 95.5-101 dB unequal vs 73.5-86.5 dB equalised, 2,000-4,500 RPM; difference (D) 14.5-22.5 dB",
+    "Ford SAE 2003-01-1657: half orders grow with branch length difference"
+   ],
+   "confidence": "high (one engine, dyno)"
+  },
+  {
+   "name": "flat6_pulse_added",
+   "description": "Even-fire flat six given a slow half-order pulse by narrowing two cylinders' pipes (exhaust-only change).",
+   "engine": {
+    "cylinders": 6,
+    "layout": "flat",
+    "kf": 3,
+    "intervals_deg": [
+     120
+    ]
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "half_order_beat_Hz": {
+     "max": 30
+    },
+    "beat_rpm_range": {
+     "max_rpm": 3600
+    },
+    "pipe_area_change_pct_on_two_cylinders": -20,
+    "low_band_Hz_keep_undamped": {
+     "max": 200
+    },
+    "helmholtz_tuning_Hz": 350
+   },
+   "number_basis": {
+    "half_order_beat_Hz": "statement (perception limit)",
+    "beat_rpm_range": "derived (0.5 x RPM/60 <= 30)",
+    "pipe_area_change_pct_on_two_cylinders": "measured design value",
+    "low_band_Hz_keep_undamped": "statement",
+    "helmholtz_tuning_Hz": "measured design value"
+   },
+   "basis": [
+    "Honda R&D Technical Review 30-2 (2018), Gold Wing 1,833 cc: inner pipe area of #2 and #3 cut 20 %; 0.5 order 16 Hz at 2,000 RPM; pulse perceived when fluctuation <= 30 Hz; pulse feeling +2.5, deepness +1.2 points (Tanaka index, SAE 2014-32-0121); resonator 150 -> 350 Hz"
+   ],
+   "confidence": "medium (OEM, levels not in text)"
+  },
+  {
+   "name": "v6_sporty_half_order",
+   "description": "V6 with order 4.5 present beside the dominant order 3: sportier, less comfortable; sharpness must not rise.",
+   "engine": {
+    "cylinders": 6,
+    "kf": 3
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "direction": {
+     "order_4_5": "present / higher",
+     "order_3": "dominant",
+     "sharpness": "not higher",
+     "loudness": "higher = sportier"
+    },
+    "order_3_growth_dB_per_1000rpm_example": 5
+   },
+   "number_basis": {
+    "direction": "jury-preference",
+    "order_3_growth_dB_per_1000rpm_example": "jury-preference (one variant rated sporty)"
+   },
+   "basis": [
+    "Krueger, Castor, Mueller, CFA/DAGA 2004 (101 listeners, artificial head 2 m behind, full-load roller-dyno accelerations, equalised at 3,500 RPM)",
+    "Jung et al., Trans. KSNVE 25(2) 2015: sharpness correlates negatively with sportiness; half orders 1.5 and 4.5 present on the sportier V6"
+   ],
+   "confidence": "medium (direction)"
+  },
+  {
+   "name": "lope_window",
+   "description": "Check: the RPM range over which a half-order beat is slow enough to be heard as pulse / lope.",
+   "engine": {
+    "any": true
+   },
+   "reference_only": false,
+   "constraint": true,
+   "goals": {
+    "beat_Hz_max_for_pulse": 30,
+    "best_beat_Hz_single_cyl": 25,
+    "fluctuation_peak_Hz": 4,
+    "rule": "beat = RPM/120 Hz (half order); pulse while beat <= 30 Hz, i.e. RPM <= 3,600"
+   },
+   "number_basis": {
+    "beat_Hz_max_for_pulse": "statement",
+    "best_beat_Hz_single_cyl": "jury-preference (3 testers)",
+    "fluctuation_peak_Hz": "statement (Zwicker/Fastl via Siemens, pass 1)",
+    "rule": "derived"
+   },
+   "basis": [
+    "Honda R&D TR 30-2 2018 (<= 30 Hz)",
+    "Honda R&D TR 34-1 2022 CB350 (25 Hz best of 12.5/25/50/100)",
+    "Siemens fluctuation strength summary (pass 1)"
+   ],
+   "confidence": "medium"
   }
- ]
+ ],
+ "followup": {
+  "date": "2026-11-23",
+  "pass": 2,
+  "section": "docs/RESEARCH_TARGET_SOUNDS_2026-11-23.md, 'Follow-up 2026-11-23 pass 2'",
+  "number_basis_values": {
+   "measured": "published or owner measurement on that engine type",
+   "derived": "arithmetic from firing pattern / physics, not measured",
+   "jury-preference": "from a listening (jury) study",
+   "statement": "OEM or paper statement, number given but not a measured level",
+   "law": "legal limit",
+   "reasoned guess": "no source; placeholder",
+   "tool preset": "the tool's own number"
+  }
+ },
+ "scoring_rules": {
+  "basis": "docs/RESEARCH_TARGET_SOUNDS_2026-11-23.md P2-2; draft, not used by the tool",
+  "dead_band_dB": {
+   "above_1kHz": 2,
+   "below_200Hz": 5,
+   "source": "Mazda TR 37 2020 (2 dB expert detection); Bavonese & Gibian SAE 850980 via RESEARCH_SOUND_ACCURACY (5-7 dB at 63-125 Hz, 2-3 dB at 2-4 kHz)",
+   "basis": "jury-preference"
+  },
+  "boom_flag_dB_departure_from_rpm_trend": {
+   "value": 6,
+   "source": "Cerrato, Sound & Vibration 2009 (6-7 dB)",
+   "basis": "statement"
+  },
+  "power_trade": {
+   "one_point_equals": {
+    "overall_dB": 4,
+    "extra_harmonics": 1,
+    "centre_shift_Hz": -50
+   },
+   "source": "Mazda TR 37 2020, R2 0.835, 10 listeners, synthetic sounds",
+   "basis": "jury-preference"
+  },
+  "harmonic_counted_if_within_dB_of_firing": {
+   "value": 7,
+   "source": "Honda NSX paper 'audible orders within 7 dB(A)' (pass 1); Jung 2015 3-7 dB 'harmonious'",
+   "basis": "statement / jury-preference"
+  },
+  "sound_lag_s": {
+   "ok": 0.4,
+   "late": 0.8,
+   "source": "Mazda TR 37 2020",
+   "basis": "jury-preference"
+  },
+  "sharpness": {
+   "use": "penalty only",
+   "source": "Krueger 2004; Jung 2015",
+   "basis": "jury-preference"
+  },
+  "sporty_vs_refined": {
+   "rule": "separate targets, never one slider",
+   "market_share_preferring_sporty_pct": {
+    "JP": 59,
+    "US": 43,
+    "DE": 0
+   },
+   "source": "Honda R&D TR 14-1 2002",
+   "basis": "jury-preference"
+  },
+  "order_decay_ratio": {
+   "definition": "fit a line through the level of the target order and its next two multiples (I4: 2,4,6; V6: 3,6,9); ODR = |slope| x target order",
+   "source": "Lee & Lee, Inter-Noise 2019",
+   "basis": "statement (no thresholds published)"
+  }
+ }
 }
