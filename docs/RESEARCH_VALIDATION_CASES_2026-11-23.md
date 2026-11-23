@@ -281,9 +281,13 @@ Nothing behind a paywall or a bot check was worked around.
 - Not retrieved: Hahlin 2013 single-cylinder exhaust thesis (DiVA, robots unreachable, second attempt); IAS Sādhanā
   1993 exhaust paper (site error); Shami restrictor-engine thesis on CORE (error); two Deep Blue data-set pages
   (error); RiuNet author copy (bot check); CVUT thesis PDF (server error); MSU thesis (access limited).
-- Searches not made because the shared web-search limit was reached partway through: Smith and Morrison, engine-sim
+  ~~Shami restrictor-engine thesis~~ (read from Duke in pass 2: case f2).
+- ~~Searches not made because the shared web-search limit was reached partway through: Smith and Morrison, engine-sim
   community data, Lotus/Ricardo/GT tutorial cases, V8 tri-Y vs 4-1 and 180° header dyno articles, Subaru equal vs
-  unequal header dyno numbers, HAL (French) and Polish/Czech open journals. A follow-up session can take these.
+  unequal header dyno numbers, HAL (French) and Polish/Czech open journals.~~ All searched in pass 2 (see "Follow-up
+  2026-11-23 pass 2", P2.4-P2.5). Still not found: Smith and Morrison data, a tutorial case with measured data, a V8 or
+  Subaru header test with lengths. Engine-sim community data: see the open-source note's pass 2 (no licence, values
+  partly guessed, not usable as data).
 
 ## Sources (opened this session)
 
@@ -319,3 +323,162 @@ Nothing behind a paywall or a bot check was worked around.
   JPL TM 33-760.
 
 Sources opened with content read: 40. Not retrieved: 8 (listed in section 6).
+
+---
+
+## Follow-up 2026-11-23 pass 2
+
+Scope of this pass: the gaps listed in section 6 (Formula SAE / Student theses in six languages, V8 header comparisons,
+Subaru equal vs unequal headers, motorcycle theses, Smith and Morrison, HAL and other national repositories, Lotus /
+Ricardo / GT tutorial cases). 30 web searches were used; everything below was read in a source opened in this pass.
+Evidence tags as at the top of this note. New data files: `validation/open-cases/mariucci-2006-osu-single-intake.json`,
+`shami-2014-duke-cbr600f4i-intake.json`, `devalve-2016-triumph-t20-single.json`, `vitto-2020-ucs-inline6-header.json`,
+`cavalcanti-2025-ufpe-duratec-intake.json`, `deshons-1993-renault-tailpipe-source.json`,
+`ramasamy-2024-modenas-115-header.json` (ranks f1-f7; the README lists them).
+
+### Summary for the fabricator (pass 2)
+
+The honest answer has not changed: **no open source was found with a fired multi-cylinder engine, a fully dimensioned
+header and muffler, and measured dyno or sound numbers.** Formula SAE theses either measure without giving the geometry
+or give the geometry and only simulate. One new case is good enough to test the part of the tool the shop uses most for
+printed parts, the intake runner.
+
+1. **Printed intake runners: bellmouth radius, taper and bend radius, measured (Mariucci 2006, Ohio State).** One
+   cylinder (89.0 × 79.5 mm, 3.50 × 3.13 in, CR 10.5) with 18 runners changed one thing at a time: a 264.5 mm (10.41 in)
+   straight 42.0 mm (1.65 in) baseline, tapers with area ratios 1.5-3, bellmouths with lip radius 0.05-1.0 × D, and 135°
+   bends and S-bends at R/D 2.0, 1.5 and 1.0. Volumetric efficiency was measured at full throttle 2,500-5,500 rpm.
+   Measured: a tight bend (R/D 1.0) cost about 4 % VE at every tuning peak; R/D 1.5 and 2.0 cost 2-3 % and were within
+   1 % of each other; an almost sharp entry (lip radius 0.05 D) cost 3-4 %. The author's own 1-D code matched VE to
+   about 1 % on average. *New check (bend and bellmouth rules on the Intake tab and in the wave solver); effort S-M.*
+   Geometry score 4 for the intake; the exhaust is a muffler the author modelled as a simple chamber.
+2. **A plain long pipe on a small single (DeValve 2016, Princeton).** A 200 cc Triumph single with a 695 mm (27.4 in)
+   pipe, full valve events and port sizes, on a home-built inertial dyno: about 10 hp near 7,000 rpm, torque peaks at
+   about 1,000, 2,000, 3,900 and 6,700 rpm. The pipe bore is not stated, so it is a resonance-rpm check only.
+   *New check; S.*
+3. **How far a 1-D model sits above an uncorrected inertial dyno (Shami 2014, Duke).** A restricted CBR600 F4i
+   (20 mm, 0.79 in restrictor; 1.08 L, 65.9 in³ plenum; 151 mm, 5.95 in runners): GT-Power 69 hp, the team's
+   uncorrected inertial dyno 64.3 hp. A reminder that a shop dyno number and a model number are not the same quantity.
+   *Rule change (documentation only); S.*
+4. **Inline six truck header (Vitto 2020, Caxias do Sul).** A carburetted 4.1 L inline six went from the stock manifold
+   to long primaries joined in threes into two pipes: +6.7 % peak wheel power (103.7 to 110.7 hp), torque peak -1.4 %,
+   gains at 3,000-4,000 rpm, back pressure 0.12 bar (1.7 psi) lower. Only the abstract could be read, so there are no
+   dimensions yet. *Needs an owner action: download the PDF by hand from the record and score it.*
+
+Nothing new was found for a V8 (tri-Y vs 4-1, 180° headers) or a Subaru equal vs unequal header with dimensions and
+numbers: the articles found give peak numbers without lengths (listed in "trend only" below).
+
+### P2.1 New cases, ranked
+
+| # | File | Engine | Geometry score | Measured | How | Licence |
+|---|---|---|---|---|---|---|
+| f1 | mariucci-2006-osu-single-intake | 1-cyl SI 89.0 × 79.5 mm, CR 10.5, WOT | 4 (intake) | VE at tuning peaks, VE deltas per shape, intake pressure deltas at 3,750 rpm, brake power deltas | text | thesis copyright |
+| f2 | shami-2014-duke-cbr600f4i-intake | CBR600 F4i four, restricted | 2 | uncorrected inertial-dyno peaks and range averages, 2013 vs 2014 intake | text | thesis copyright |
+| f3 | devalve-2016-triumph-t20-single | 200 cc single, 63 × 64 mm, CR 7 | 3 | peak power, resonance rpm | text | thesis copyright |
+| f4 | vitto-2020-ucs-inline6-header | 4.1 L inline six | 1 (PDF not read) | wheel power and torque peaks, back pressure | abstract | all rights reserved (site) |
+| f5 | cavalcanti-2025-ufpe-duratec-intake | Ford Duratec 2.0, full cam data | 2 | chassis dyno table (stock), peaks (ITB) | table + text | none stated |
+| f6 | deshons-1993-renault-tailpipe-source | Renault F3P four on a bench | 2 | source impedance, radiated pressure, six tail pipes 3-5.5 m | OCR, figures | IOA proceedings |
+| f7 | ramasamy-2024-modenas-115-header | 115 cc single | 2 | baseline brake power 2,500-6,000 rpm | table | not stated |
+
+Caveats recorded in the files: Cavalcanti's ITB run is confounded (the gain from 158.5 to 203.5 hp cannot be put on
+the intake alone, and the stock torque peak is given as both 196.0 and 173.4 N·m); Shami's numbers are uncorrected;
+Deshons is OCR text with the numbers only in figures.
+
+### P2.2 Mariucci 2006: how to set it up (rank f1)
+
+*Geometry (verified, thesis text).* Bore 89.0 mm (3.50 in), stroke 79.5 mm (3.13 in), rod 138.1 mm (5.44 in), CR 10.5,
+clearance 47.10 cm³. Maximum lift 9.14 mm (0.360 in) intake, 9.37 mm (0.369 in) exhaust. Intake opens at 308.0 CAD
+with 286.0 CAD duration and exhaust opens at 86.5 CAD with 326.0 CAD duration, in the thesis's own crank-angle origin
+(check it before entry; these durations are far longer than 0.050 in figures, so they are probably at zero lift).
+Runner from the back of the valve to the flange 622.6 mm (24.51 in); baseline area 13.85 cm². AFR 12.5, full throttle,
+ambient about 302 K (84 °F).
+
+*Expected values (verified).* Baseline VE peaks: 111.7 % at 3,750 rpm, with tuning peaks at 3,000, 3,750 and 4,750
+rpm. Shape deltas at those peaks: bend R/D 2.0 -3.3/-1.7/-2.1 %; R/D 1.0 -4.3/-4.1/-3.6 %; S-bend R/D 1.0
+-5.1/-3.1/-2.6 %; bellmouth lip 0.05 D -3.1/-3.8/-3.5 % (at 3,000/3,750/4,750 rpm). Taper #8 (area ratio 3) peaks at
+107.5 % at 4,375 rpm. A full lip (R/D 1.0) moves the peaks down about 100 rpm (3,750 to 3,650 and 4,750 to 4,650).
+
+*What the tool has today.* The Intake tab and the gas path use a bend loss of n × the tube's friction factor against
+bend R/D (20 at R/D 1, 14 at 1.5, 12 at 2 and 3), and the inlet's vena contracta loss (1/Cd − 1)² with Blair and
+Cahoon's Cd fit (grep in web/index.html). Mariucci is not cited (grep: 0 hits).
+
+*Proposed check.* Run the wave solver on the baseline and on bends #13 and #15 and bellmouths #9 and #12 at the three
+tuning speeds. Pass if (a) the baseline tuning peaks land within ±5 % of 3,000 / 3,750 / 4,750 rpm, (b) the VE
+ordering is baseline > R/D 2.0 ≈ R/D 1.5 > R/D 1.0 at every peak, and (c) the R/D 1.0 loss is 3-6 % and the R/D
+1.5-2.0 loss 1-4 %. The thesis's own 1-D code averaged 0.9-1.7 % VE error, which is the target for (a). Missing for a
+full run: the exhaust header (not in the text read), the valve diameters and lift curves, and the pressure-station
+distances (in figures). *Owner relevance:* the printed-runner rules (bellmouth lip at least 0.2 D, centreline radius at
+least 1.5 D) can quote these measured numbers instead of steady-flow loss tables alone.
+
+### P2.3 Trend-only items found (not made into files)
+
+| Source | What it gives | Why only trend |
+|---|---|---|
+| EngineLabs, Coyote 5.0 header test (Westech) | 1-5/8, 1-3/4, 1-7/8 in long tubes: 527.6 / 531.6 / 531.2 hp, 412.3 / 406.2 / 406.5 lb-ft | no lengths or collectors; probably the EngineLabs primary-diameter case already in RESEARCH_EXHAUST_DESIGN s8 |
+| Speedmaster newsroom, 350 SBC street stock | 1-5/8 vs 1-3/4 in primaries: 383 vs 382 hp, 409 vs 399 lb-ft (2-bbl); 417 vs 418 hp, 424 vs 421 lb-ft (4-bbl) | no lengths, dyno not named; maker's article |
+| Perrin, BRZ/FR-S (flat four) header tests | stock 4-2-1 (1.625 / 1.75 in) about +3 whp catless; 4-1 catless 5-8 whp at 5,000-7,000 rpm | maker's claim, no lengths, no absolute numbers |
+| Racing Beat, Miata 4-1 development | tri-Y peaked about 6,200 rpm; final 4-1 better everywhere; over 129 chassis-dyno runs | qualitative; charts are separate files not read |
+| Bober et al. 2024 (Combustion Engines, CC BY 4.0) | six-cylinder, sport manifolds + cats + X-pipe: 155.0 to 170.5 kW (DIN 70020), 285.2 to 317.3 N·m | several parts changed at once; wheel power fell while "engine" power rose, so the drivetrain-loss step is suspect |
+| Tan et al. 2020 (IJIE) | Honda EX5 97 cc stock muffler: 68.9 dB idle, 87.7 dB 0-30 km/h 2nd gear, at 0.5 m / 45° / 0.2 m high | no muffler dimensions, no rpm |
+| Horikawa et al. 2010 (Honda R&D Technical Review) | three small singles, 3-pass mufflers 4.7 / 3.6 / 2.2 L; 1-D predicted max power fit Y = 1.01X, R² 0.99; noise within about 0.5 dB | no internal dimensions; levels in figures |
+| Bourgana 2016 (Sherbrooke) | snowmobile two-stroke muffler, perforate porosity 0-50 %: outlet noise 4-5 dB lower at 50 % | dimensions only in a figure |
+| Gajula 2017 (UNC Charlotte) | KTM 500 EXC full valve data (same engine family as Sawant 2018) | dyno curve only in a figure; the rest simulated |
+| Piton 2011 (Centrale Nantes, HAL tel-01212351) | Renault 1.6 L valve Cd on steady and unsteady benches | no pipe lengths in the parts read |
+| Subroto et al. 2024 (JTTM, CC BY-NC 4.0) | a 250 mm "torque expansion chamber" at 40/50/60 % of the manifold length | no engine, no numbers; NC licence |
+
+Not usable: Bevan and Wheatley 2021 (JCU; CFD only), the WPI 2013 MQP (design values only), Mohamad et al. 2020
+(Miskolc; dyno numbers only in figures), Lontos and Gregoriou 2025 (no measurements), the UPS Ecuador FZR600 thesis
+(dyno numbers only in figures), Adámek 2011 (VUT; simulation only), Folador 2016 (Padova; FIAT FIRE bench table but no
+geometry), Ahmedov et al. 2018 (Loughborough; mufflers simulated, one engine point measured), Jamshidi et al. 2025
+(CFD only), the Linköping 2018 temperature-model thesis (no dimensions).
+
+### P2.4 Classics (update to section 5)
+
+| Classic | Pass 2 result |
+|---|---|
+| Smith and Morrison | One targeted search; no open source reproduces their measured data. A 1930 Minnesota bulletin (DeJuhasz, *Manifold Phenomena in Internal Combustion Engines*) was found instead: OCR-degraded intake-pressure numbers for a Willys-Knight four and a Packard twelve, no power data. Still open. |
+| Lotus / Ricardo / GT tutorial cases with measured data | One search; none found in open form. The OpenWAM examples on SourceForge are two `.PCS` project files for a turbocharged HSDI diesel (2010) that the OpenWAM forum says "does not represent a real engine"; no measured data, no licence stated, not downloaded. |
+| HAL (France) | Piton 2011 (valve Cd) and Bourgana 2016 (Sherbrooke, a Canadian *mémoire*) only; nothing with an engine, a dimensioned exhaust and measured power. |
+| Czech, Polish theses | VUT (dspace.vut.cz) and theses.cz now sit behind a bot check: "Vliv výfukového potrubí na vnější otáčkovou charakteristiku motocyklového čtyřdobého motoru" (VUT) looks directly on topic but was **not retrieved**; nothing was worked around. Polish: only Bober 2024 (trend). |
+| Korean 1993 four-cylinder exhaust-length study (J. Korean Soc. Safety 8(3)) | the record says measured exhaust pressure agrees with the authors' 1-D code; the PDF is blocked by robots.txt, **not retrieved**. |
+
+### P2.5 What could not be found or verified (pass 2)
+
+- Still none: a fired multi-cylinder engine with full header, collector and muffler dimensions and measured pressure,
+  power or tailpipe sound in open form; a V8 tri-Y vs 4-1 or 180° header test with lengths; a Subaru equal vs unequal
+  header test with lengths and numbers; Smith and Morrison data; any Lotus / Ricardo / GT tutorial with measured data.
+- Not retrieved: the Vitto 2020 PDF (no direct link on the record page); VUT and theses.cz theses (bot check); the
+  Korean 1993 PDF (robots); the US patent 6564767 PDF (no text layer); the Mariucci exhaust and station dimensions (in
+  figures or the unread last third of the thesis).
+- Not checked: Mariucci's crank-angle origin for the valve events; DeValve's exhaust pipe bore.
+
+Sources opened in pass 2 (content read): Mariucci 2006, https://mae.osu.edu/media/document/2021-11-24/v_mariucci_thesis.pdf ;
+Shami 2014, https://dukespace.lib.duke.edu/server/api/core/bitstreams/8b4dd896-0774-4975-95c7-4db40287db95/content ;
+DeValve 2016, https://commons.princeton.edu/motorcycle-s22/wp-content/uploads/sites/310/2022/02/Thesis_Final_Seth_DeValve_Advisors_copy.pdf ;
+Vitto 2020, https://repositorio.ucs.br/11338/6470 ; Cavalcanti da Costa 2025,
+https://attena.ufpe.br/bitstream/123456789/64565/5/TCC%20-%20Ronaldo%20Cavalcanti%20-%20Final3.pdf ; Deshons, Hardy,
+Auregan 1993, https://www.ioa.org.uk/system/files/publications/L%20DESMONS%20J%20HARDY%20Y%20AUREGAN%20DETERMINATION%20OF%20SOURCE%20IMPEDANCEOF%20INTERNAL%20COMBUSTION%20ENGINES.pdf ;
+Ramasamy et al. 2024, https://semarakilmu.com.my/journals/index.php/fluid_mechanics_thermal_sciences/article/download/6449/3792/39538 ;
+EngineLabs Coyote, https://www.enginelabs.com/?p=7302 ; Speedmaster, https://www.speedmaster79.com/blog/winning-is-exhausting ;
+Perrin, https://perrin.com/blog/post/brz-fr-s-part-proving-all-bolt-ons-part-2-header-tests ; Racing Beat,
+https://www.racingbeat.com/mazda/performance/headers/4-1-header-development.html ; Bober et al. 2024,
+https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-a18c6e73-c285-4f4a-a75f-249b61e83397/c/Bober_Andrych-Zalewska_Bogus_Influence_1_2024.pdf ;
+Tan et al. 2020, https://core.ac.uk/download/480425173.pdf ; Horikawa et al. 2010,
+https://global.honda/en/technical-review/PDF/022-2/22-2_158e.pdf ; Bourgana 2016, https://core.ac.uk/download/79874027.pdf ;
+Gajula 2017, https://ninercommons.charlotte.edu/record/3333/files/Gajula_uncc_0694N_11581.pdf ; Piton 2011,
+https://core.ac.uk/download/46813358.pdf ; Subroto et al. 2024, https://doi.org/10.37373/jttm.v5i1.818 ; DeJuhasz 1930,
+https://conservancy.umn.edu/bitstreams/d0a6e700-58dc-4c6c-9bc0-bb1d9df3f9c4/download ; Bevan and Wheatley 2021,
+https://researchonline.jcu.edu.au/67049/7/67049_Bevan_and_Wheatley_2021.pdf ; WPI MQP 2013,
+https://digital.wpi.edu/downloads/d504rm900?locale=en ; Mohamad et al. 2020, https://core.ac.uk/download/233076282.pdf ;
+Lontos and Gregoriou 2025, https://www.mdpi.com/2673-4591/119/1/48 ; UPS Ecuador FZR600 thesis,
+https://dspace.ups.edu.ec/bitstream/123456789/7207/1/UPS-CT004057.pdf ; Adámek 2011,
+https://dspace.vut.cz/server/api/core/bitstreams/ad12a11f-a092-48b4-a3e9-1f4c68ffc5a2/content ; Folador 2016,
+https://thesis.unipd.it/bitstream/20.500.12608/25871/1/Folador_Giacomo_tesi.pdf ; Ahmedov et al. 2018,
+https://core.ac.uk/download/327067382.pdf ; Jamshidi et al. 2025,
+https://www.preprints.org/frontend/manuscript/bfa2e7fe3dcc28d17639f8f9213bfe6d/download_pub ; Malm 2018,
+https://www.fs.isy.liu.se/Publications/MSc/18_EX_5156_LM.pdf ; Bari 2019 record,
+https://digital.library.adelaide.edu.au/items/ab540a4d-fec3-4703-981e-b660ed50c0e8 ; UTHM record,
+https://oarr.uitm.edu.my/search/Record/uthm-1378/Description ; Korean 1993 record,
+https://koreascience.or.kr/article/JAKO199311922387862.do ; OpenWAM SourceForge examples folder and forum
+(https://www.sourceforge.net/projects/openwam/files/OpenWAM%20Beta%20v.1.0/Examples ; https://openwam.webs.upv.es/docs/?p=327 ;
+https://openwam.webs.upv.es/docs/wp-content/uploads/2014/09/Exemple-dutilisation.pdf). Opened with content read: 37.
+Not retrieved: 5 (VUT motorcycle thesis, theses.cz, Korean PDF, patent PDF, Vitto PDF).
