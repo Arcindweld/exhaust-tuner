@@ -1,0 +1,44 @@
+{
+ "note": "Order signatures read from three public videos (numbers only; no audio or frames are kept). Levels are dB relative to the strongest line in a 0.25 s frame (B, C as first read) or a 2.5-9 s window (idle re-reads). Engine speed was never read from a tachometer: it is inferred from the line spacing, so every order number carries the ambiguity stated with it. Phone or camera audio with automatic level control, music under parts of B, mic position unknown and different between takes. See README.md.",
+ "sources": {
+  "A": "https://www.youtube.com/watch?v=nuwCZkAaJBY (C5 Corvette LS1, packed straight-through mufflers, drone; claims checked in docs/SOUND_VIDEO_CHECK_2026-11-23.md, no order data used)",
+  "B": "https://www.youtube.com/watch?v=yKvi0-UiZ6Y (C6 Corvette LS3, two exhausts back to back)",
+  "C": "https://www.youtube.com/watch?v=Zm-rGAuopSM (7.0 L LS7 with 180-degree headers, drive-by, 37 s, no speech)"
+ },
+ "B_paired_180_header": {
+  "system": "titanium cross-bank header, four-into-two-into-one (the presenter: '8 to 1 sound'), one 4 in section split into two 3 in over the axle, no mufflers",
+  "frames": [
+   {"t_s": 712, "lines_Hz_dB": [[199, 0], [298, -13], [398, -14], [100, -15], [74, -17], [148, -20], [174, -23]], "reading": "199 Hz = order 4 (about 2,985 rpm)"},
+   {"t_s": 668, "lines_Hz_dB": [[296, 0], [590, -18], [148, -19], [444, -22]], "reading": "296 Hz = order 4 (about 4,440 rpm)"},
+   {"t_s": 719, "lines_Hz_dB": [[198, 0], [99, -11], [396, -13]], "reading": "198 Hz = order 4"}
+  ],
+  "idle_reread": {"t_s": [642, 651], "rpm": 1034, "orders_dB": {"0.5": -50.7, "1": -45.6, "1.5": -44.3, "2": -44.3, "2.5": -39.8, "3": -32.0, "3.5": -25.1, "4": 0.0, "5": -26.8, "6": -22.5, "7": -11.0, "8": -7.2}, "caveat": "the clip's floor is about -37 dB here and a phone mic loses level below about 60 Hz, so the lowest orders are floor, not measurement"},
+  "signature": {"order4_leads_every_suborder_dB": [11, 19], "order2_dB": [-19, -11], "orders_1_1p5_3_dB_max": -17, "firing_order_dominance_dB": [11, 19]}
+ },
+ "B_long_tubes_X": {
+  "system": "1-7/8 in equal-length long tubes, 3 in X-pipe 'a couple of feet down the line', round mufflers (the presenter names a straight-through performance cat-back; the notes first said chambered-style)",
+  "frames": [
+   {"t_s": 928, "lines_Hz_dB": [[136, 0], [364, -1], [91, -2], [182, -11], [227, -13], [272, -16]]},
+   {"t_s": 931, "lines_Hz_dB": [[98, 0], [389, 0], [194, -4], [146, -6], [292, -7], [244, -10]]},
+   {"t_s": 915.5, "lines_Hz_dB": [[366, 0], [136, -2], [92, -3], [184, -9]]}
+  ],
+  "two_readings": {
+   "A_top_is_order4": {"meaning": "line spacing 45-49 Hz = order 0.5: orders 1 and 1.5 within 0-6 dB of order 4, order 2 at -4 to -11", "firing_order_dominance_dB": [-1, 2]},
+   "B_spacing_is_order1": {"meaning": "the same lines are orders 2, 3, 4, 5, 6, 8 at 2,700-2,900 rpm: orders 2 and 3 as loud as or louder than order 4, no half orders", "firing_order_dominance_dB": [-11, -4]}
+  },
+  "idle_reread": {"t_s": [880, 882.5], "rpm": 956, "orders_dB": {"0.5": -46.1, "1": -45.1, "1.5": -43.6, "2": -42.6, "2.5": -35.5, "3": -33.3, "3.5": -23.8, "4": 0.0, "5": -10.4, "6": -5.5, "7": -7.0, "8": -10.8}, "caveat": "floor about -24 dB; a 2-second idle at the same speed as the paired header's idle (1,034 rpm), which anchors the order numbers: whole orders 4-8 are present and no half-order line rises above the floor"},
+  "signature": {"suborders_within_dB_of_order4": [0, 6], "firing_order_dominance_dB": [-11, 2], "note": "the two readings agree that the sub-orders are as loud as the firing order; they disagree on which sub-orders (1 and 1.5, or 2 and 3)"}
+ },
+ "C_LS7_180_header": {
+  "system": "7.0 L LS7 in a rear-engined car, maker's 180-degree headers; the rest of the system is not shown",
+  "frames": [
+   {"t_s": 9, "lines_Hz_dB": [[176, 0], [263, -7], [351, -6], [306, -9]]},
+   {"t_s": 19, "lines_Hz_dB": [[385, 0], [578, -6], [771, -8], [192, -13]]},
+   {"t_s": 17, "lines_Hz_dB": [[758, 0], [190, -5], [570, -6], [954, -6], [381, -10]], "note": "closest pass"},
+   {"t_s": 25, "lines_Hz_dB": [[308, 0], [618, -6], [269, -14]]},
+   {"t_s": [33, 35], "lines_Hz_dB": [[200, 0]], "note": "driving away, 200 -> 182 Hz, everything else <= -5 dB and broadband"}
+  ],
+  "rpm_ambiguity": "without a tach the lowest strong line is either order 4 (2,600-4,600 rpm) or order 2 at twice that; the slow drive-away reads more naturally as order 4 at about 3,000 -> 2,700 rpm",
+  "signature": {"assertion": "no order 1 or 1.5 lines; a clean harmonic series of the lowest strong line (its 1.5x multiple at -7 to -13 dB)"}
+ }
+}
