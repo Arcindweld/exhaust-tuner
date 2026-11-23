@@ -1,0 +1,30 @@
+{
+  "_about": "Frequency bands, timing and per-cycle structure of engine sound components other than the tailpipe pulse, for docs/RESEARCH_ENGINE_NOISE_2026-11-23.md. tag as in level_laws.json; 'assumption' = not sourced, a placeholder the doc says it is.",
+  "bands_Hz": [
+    {"source": "combustion (structure-radiated)", "band": [500, 8000], "tag": "secondary", "ref": "Singh, Bharadwaj, Narayan, Tehnicki glasnik 10 (2016) Table 1, https://hrcak.srce.hr/file/238919"},
+    {"source": "combustion, dominant range", "band": [800, 4000], "tag": "secondary", "ref": "Narayan PhD 2016 s. 4.11 citing Austen and Priede SAE 1965"},
+    {"source": "piston slap", "band": [2300, 8000], "factor": "skirt-liner clearance", "tag": "secondary", "ref": "Singh et al. 2016 Table 1"},
+    {"source": "valve train", "band": [500, 2000], "factor": "acceleration, valve seat gap (lash)", "tag": "secondary", "ref": "Singh et al. 2016 Table 1"},
+    {"source": "cooling fan", "band": [200, 2000], "tag": "secondary", "ref": "Singh et al. 2016 Table 1"},
+    {"source": "intake", "band": [50, 5000], "tag": "secondary", "ref": "Singh et al. 2016 Table 1"},
+    {"source": "GDI high-pressure rail / pump impacts (idle, structure-borne through the head)", "band": [1000, 3000], "tag": "verified", "ref": "A. Watanabe et al. (Hitachi), Noise reduction in gasoline DI engines by isolating the fuel system, ISMA 2010, https://past.isma-isaac.be/downloads/isma2010/papers/isma2010_0514.pdf"},
+    {"source": "GDI injector ticking", "band": [5000, 20000], "note": "'above 5 kHz' in Watanabe; 4-12 kHz overlap of injector and pump in Schneider et al.", "tag": "verified", "ref": "Watanabe 2010; S. Schneider, T. Luft, H. Rottengruber, Automotive and Engine Technology 6 (2021) 261-274, doi:10.1007/s41104-021-00091-4 (CC BY 4.0)"}
+  ],
+  "measured_events": [
+    {"what": "valve seating impact", "crank_angle_deg_of_720": 630, "per_cycle": "one per valve set (cylinder 1 cam shown)", "engine": "1.8 L turbo GDI four, DOHC, end-pivot rockers, dual VVT, hot idle", "tag": "verified", "ref": "Xu Zheng et al., Investigation and optimization of valve train abnormal noise under idle condition, J. Low Freq. Noise Vib. Active Control 2020, doi:10.1177/1461348419857546"},
+    {"what": "VVT phaser knock (a fault case, not normal)", "crank_angle_deg_of_720": 445, "bands_Hz": [1000, 2100], "rhythm": "half order, 0.17 s interval", "idle_rpm_derived": 706, "derivation": "one cycle per 0.17 s: 120 / 0.17 = 706 rpm", "tag": "verified (rpm derived)", "ref": "Xu Zheng et al. 2020"},
+    {"what": "GDI idle test condition for fuel-system noise", "values": {"crank_rpm": 750, "rail_MPa": 5, "injector_pulse_ms": 0.8, "mics": "4 at 1 m from the surface, 1/3-octave average"}, "effects_dBA": {"rail isolation, 1-3 kHz": -5, "injector suspension, above 5 kHz": -3, "rubber isolator at 1.6 kHz": -5.5, "spring-washer isolator at 1.6 kHz": -3, "laminated-steel isolator at 1.6 kHz": 5}, "time_structure": "strong 1-3 kHz impact noise lasting through each pump pressurisation event (cam-driven pump)", "tag": "verified", "ref": "Watanabe et al. 2010"},
+    {"what": "GDI ticking: where it is worst", "rpm": [1250, 1750], "torque_Nm": [25, 50], "rail_pressure_effect": "x3 pressure about x2 structure-borne amplitude (+6 dB); x5 about x3 (+9.5 dB, derived 20 log 3)", "tag": "verified (dB derived)", "ref": "Schneider et al. 2021"}
+  ],
+  "timing_placeholders": [
+    {"what": "combustion noise pulse per cylinder", "rule": "from the solver's own cylinder pressure trace: 300-2000 Hz content follows dp/dtheta, above 2 kHz follows d2p/dtheta2", "tag": "secondary (rule); timing comes from the model, not from a constant"},
+    {"what": "valve seating per cylinder", "rule": "at each cylinder's intake and exhaust closing angle from the cam inputs", "tag": "assumption supported by one measured seating impact (Xu Zheng 2020) placed at the closing event"},
+    {"what": "piston slap", "rule": "near each cylinder's firing TDC (thrust reversal)", "tag": "assumption: no crank-angle numbers were found in an opened source"},
+    {"what": "DI injection tick per cylinder and pump strokes per cam turn", "tag": "assumption: injection angle and pump lobe count not found in an opened source"}
+  ],
+  "synthesis_findings": [
+    {"what": "concatenated sample units must span a full 720 deg cycle starting at the same cylinder, or the cycle-order (half-order) harmonics vanish", "tag": "verified", "ref": "J. Jagla, J. Maillard, N. Martin, Sample-based engine noise synthesis using an enhanced pitch-synchronous overlap-and-add method, JASA 132(5) 2012 3098-3108, hal-00730614"},
+    {"what": "slightly asymmetric cylinder phase gives an oscillating character at low speed and a 'growl' at high speed; validated only by spectrogram against one idle recording", "tag": "verified", "ref": "S. Baldan, H. Lachambre, S. Delle Monache, P. Boussard, IEEE SIVE 2015, doi:10.1109/SIVE.2015.7361287, https://air.iuav.it/bitstream/11578/264484/1/SIVE15_submission_4.pdf"},
+    {"what": "waveguide end feedback used: -0.5 intakes, 0.1 exhaust extractors; intake turbulence = low-passed white noise gated by the intake valve function", "tag": "verified (their tuning, not measured physics)", "ref": "Baldan et al. 2015"}
+  ]
+}
