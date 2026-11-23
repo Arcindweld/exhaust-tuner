@@ -9,7 +9,7 @@ for (const kind of [null, 'unflanged']) {
   const P = WS.makePipe({ L: Lp, dx, area: () => A, T0, Tw: T0 }), h = P.dx;
   for (let i = 0; i < P.n; i++) { const x = (i + 0.5) * h, pp = 100 * Math.exp(-0.5 * (x / (2 * h)) ** 2), p = P0 + pp, r = rho0 * Math.pow(p / P0, 1 / gm);
     P.q1[i] = r * A; P.q2[i] = 0; P.q3[i] = p / (gm - 1) * A; P.q4[i] = r * A; }
-  P.left = WS.wallEnd(-1); P.right = WS.openEnd(+1, P0, 298.15, 1, kind); P.slope = WS.LIMITERS[lim];
+  P.left = WS.wallEnd(-1); P.right = WS.openEnd(+1, P0, 298.15, 1, kind); P.slope = WS.LIMITERS[lim]; P.wallLoss = !!process.env.WL;   // WL=1: opt.wallLoss
   const dt = 0.8 * h / c0, Tt = +(process.env.TT || 4), ns = Math.ceil(Tt / dt), m = new Float64Array(ns);
   for (let s = 0; s < ns; s++) { WS.prim(P); WS.stepPipe(P, dt); m[s] = P.f1[P.n]; }
   // resample to 2^k points over the record

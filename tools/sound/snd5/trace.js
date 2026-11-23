@@ -38,7 +38,7 @@ for (let k = 0; k < ces.length; k++) { const r = runs[k], W = windows(r), h = r.
   // the hook series over the affected cycle: valve mass out and the swings (cylinder 1's cycle 1 ends at its IVC: the exhaust event of that cycle falls in the record's third cycle window)
   const T = r.T, T0 = ref.T, nT = Math.min(T.t.length, T0.t.length), seg = (a, b) => { let mo = 0, pmx = -1e9, pmn = 1e9, tmx = -1e9, tmn = 1e9; for (let i = a; i < b && i < T.t.length; i++) { const dt = T.t[i] - (i ? T.t[i - 1] : 0); if (T.mv[i] > 0) mo += T.mv[i] * dt; pmx = Math.max(pmx, T.pport[i]); pmn = Math.min(pmn, T.pport[i]); tmx = Math.max(tmx, T.ptip0[i]); tmn = Math.min(tmn, T.ptip0[i]); } return { mo, port: pmx - pmn, tip0: tmx - tmn }; };
   const iCh = W.findIndex((w, i) => Math.abs(w.E1 / W0[i].E1 - 1) > 1e-6);
-  rows.push({ ce, pEvo_bar: z.pEvo ? +(z.pEvo / 1e5).toFixed(3) : null, tEvo: z.tEvo ? Math.round(z.tEvo) : null, imep: z.imep ? +(z.imep / 1e5).toFixed(3) : null, firstChanged: iCh,
+  rows.push({ ce: ces[k], pEvo_bar: z.pEvo ? +(z.pEvo / 1e5).toFixed(3) : null, tEvo: z.tEvo ? Math.round(z.tEvo) : null, imep: z.imep ? +(z.imep / 1e5).toFixed(3) : null, firstChanged: iCh,
     win: W.map((w, i) => ({ c: w.c, j: w.j, dE_mdot: +(w.E1 / W0[i].E1 - 1).toFixed(3), dE_rho0Q: +(w.E2 / W0[i].E2 - 1).toFixed(3), dSwing_mdot: +(w.mdotSwing / W0[i].mdotSwing - 1).toFixed(3), dSwing_Q: +(w.qSwing / W0[i].qSwing - 1).toFixed(3) })).slice(Math.max(0, iCh - 1), iCh + 3) }); }
 // the reference: share of the tip pulse from blowdown and from displacement (valve mass EVO..BDC and BDC..EVC), the mean tip gas density and its swing
 const zr = ref.history.map(z => z.perCyl[0]).find(q => q.seq && q.seq.i === 1) || {};

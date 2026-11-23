@@ -8,6 +8,7 @@
 //   4. choked outflow from 3 bar through 40 mm: A p0 psi* / sqrt(R T0) within 0.1 %
 //   5. a +-10 kPa pulse and a steady outflow with a strong pulse: finite, the face back at the outside pressure after
 //   6. the option is JavaScript-only: rustSpec refuses opt.endRad; an unknown kind throws
+//   8. the wall loss against Kirchhoff (250-1000 Hz, 20 %), its D^1/2 fit; 9. the limiters' loss at 1 kHz and Sod
 //   7. one engine (single cylinder, 2 m pipe, 3,000 and 6,000 RPM, 10 mm): VE and IMEP with and without the option within
 //      3 % (measured 2.0-2.4 % lower: the end correction lengthens the pipe acoustically by 0.61 a; the 4-Stroke tab's power
 //      runs keep the pressure-release end, the Rust model's, so their results do not move)
@@ -81,5 +82,31 @@ for (const amp of [1e4, -1e4]) { const r = pulseRun('unflanged', 298.15, 0, 0.01
       const y = W.runSpeed(eng, { rpm, cycles: 8, dx: 0.01 }); res[on] = { ve: y.ve, imep: y.imep }; }
     const dv = res.true.ve / res.false.ve - 1, di = res.true.imep / res.false.imep - 1;
     ok(Number.isFinite(dv) && Math.abs(dv) < 0.03 && Math.abs(di) < 0.03, 'single cylinder, 2 m pipe, ' + rpm + ' RPM: VE ' + (100 * res.false.ve).toFixed(2) + ' -> ' + (100 * res.true.ve).toFixed(2) + ' %, IMEP ' + (res.false.imep / 1e5).toFixed(3) + ' -> ' + (res.true.imep / 1e5).toFixed(3) + ' bar with the radiating ends (' + (100 * dv).toFixed(2) + ' / ' + (100 * di).toFixed(2) + ' %)'); } }
+// 8. the wall loss (opt.wallLoss) against Kirchhoff's attenuation, 800 K, 2 in, 10 mm: within 20 % at 250-1000 Hz; the fit
+{ const mu = T => 1.716e-5 * Math.pow(T / 273, 1.5) * (273 + 111) / (T + 111), kA = T => 0.0241 * Math.pow(T / 273, 1.5) * (273 + 194) / (T + 194), T0 = 800, D = 0.0508, dx = 0.01;
+  const run = on => { const A = Math.PI * D * D / 4, rho0 = PATM / (R * T0), c0 = Math.sqrt(G * PATM / rho0), P = W.makePipe({ L: 7, dx, area: () => A, T0, Tw: T0 }), h = P.dx;
+    for (let i = 0; i < P.n; i++) { const x = (i + 0.5) * h, pp = 100 * Math.exp(-0.5 * ((x - 1) / 0.01) ** 2), p = PATM + pp, r = rho0 * Math.pow(p / PATM, 1 / G), u = pp / (rho0 * c0); P.q1[i] = r * A; P.q2[i] = r * u * A; P.q3[i] = (p / (G - 1) + 0.5 * r * u * u) * A; P.q4[i] = r * A; }
+    P.left = W.wallEnd(-1); P.right = W.wallEnd(+1); P.wallLoss = on; const dt = 0.8 * h / c0, i1 = Math.floor(2 / h), i2 = Math.floor(4 / h), s1 = [], s2 = [], ns = Math.ceil(4.8 / c0 / dt);
+    for (let s = 0; s < ns; s++) { W.prim(P); s1.push(P.p[i1] - PATM); s2.push(P.p[i2] - PATM); W.stepPipe(P, dt); } return { s1, s2, dt, dist: (i2 - i1) * h, c0, rho0 }; };
+  const a = run(false), b = run(true), gdb = (r, f) => { const w = 2 * Math.PI * f; let A = [0, 0], B = [0, 0]; for (let i = 0; i < r.s1.length; i++) { const t = i * r.dt; A[0] += r.s1[i] * Math.cos(w * t); A[1] -= r.s1[i] * Math.sin(w * t); B[0] += r.s2[i] * Math.cos(w * t); B[1] -= r.s2[i] * Math.sin(w * t); } return 20 * Math.log10(Math.hypot(B[0], B[1]) / Math.hypot(A[0], A[1])) / r.dist; };
+  const nu = mu(T0) / a.rho0, Pr = mu(T0) * CP / kA(T0);
+  for (const f of [250, 500, 1000]) { const al = Math.sqrt(2 * Math.PI * f * nu / 2) * (1 + (G - 1) / Math.sqrt(Pr)) / (D / 2 * a.c0) * 8.686, m = gdb(a, f) - gdb(b, f);
+    ok(Math.abs(m / al - 1) < 0.2, 'wall loss, ' + f + ' Hz: ' + m.toFixed(3) + ' dB/m against Kirchhoff ' + al.toFixed(3) + ' dB/m'); }
+  ok(W.WL_FIT < 0.01 && W.WL.w.every(v => v > 0), 'wall loss: D^1/2 by ' + W.WL.M + ' positive-weight lags, largest relative error 10 Hz - 10 kHz ' + (100 * W.WL_FIT).toFixed(3) + ' %');
+  let thr = null; try { W.rustSpec({ e: {}, opt: { wallLoss: true, limiter: 'mc' } }); } catch (e) { thr = e.jsOnly; } ok(thr === true && W.jsOnly({ opt: { wallLoss: true, limiter: 'mc' } }).join() === 'opt.limiter,opt.wallLoss', 'rustSpec refuses opt.wallLoss and opt.limiter'); }
+// 9. limiters: at 20 mm and 1 kHz in 800 K gas the monotonised central limiter loses less than minmod; Sod with each: no
+// overshoot over the left state, star pressure within 2 % of the exact 30,526 Pa (friction on: the plain model)
+{ const loss = lim => { const D = 0.0508, A = Math.PI * D * D / 4, T0 = 800, rho0 = PATM / (R * T0), c0 = Math.sqrt(G * PATM / rho0), P = W.makePipe({ L: 6, dx: 0.02, area: () => A, T0, Tw: T0 }), h = P.dx;
+    for (let i = 0; i < P.n; i++) { const x = (i + 0.5) * h, pp = 100 * Math.exp(-0.5 * ((x - 1) / 0.01) ** 2), p = PATM + pp, r = rho0 * Math.pow(p / PATM, 1 / G), u = pp / (rho0 * c0); P.q1[i] = r * A; P.q2[i] = r * u * A; P.q3[i] = (p / (G - 1) + 0.5 * r * u * u) * A; P.q4[i] = r * A; }
+    P.left = W.wallEnd(-1); P.right = W.wallEnd(+1); P.slope = W.LIMITERS[lim]; const dt = 0.8 * h / c0, i1 = Math.floor(2 / h), i2 = Math.floor(4 / h), s1 = [], s2 = [], ns = Math.ceil(4.5 / c0 / dt);
+    for (let s = 0; s < ns; s++) { W.prim(P); s1.push(P.p[i1] - PATM); s2.push(P.p[i2] - PATM); W.stepPipe(P, dt); }
+    const w = 2 * Math.PI * 1000; let a = [0, 0], b = [0, 0]; for (let i = 0; i < ns; i++) { const t = i * dt; a[0] += s1[i] * Math.cos(w * t); a[1] -= s1[i] * Math.sin(w * t); b[0] += s2[i] * Math.cos(w * t); b[1] -= s2[i] * Math.sin(w * t); }
+    return -20 * Math.log10(Math.hypot(b[0], b[1]) / Math.hypot(a[0], a[1])) / ((i2 - i1) * h); };
+  const lm = loss('minmod'), lc = loss('mc'); ok(lc < 0.6 * lm, 'limiters, 1 kHz at 20 mm, 800 K: minmod loses ' + lm.toFixed(2) + ' dB/m, monotonised central ' + lc.toFixed(2) + ' dB/m');
+  for (const lim of ['minmod', 'vanleer', 'mc']) { const P = W.makePipe({ L: 1, dx: 1 / 400, area: () => 1e-3, T0: 300, Tw: 300 });
+    for (let i = 0; i < P.n; i++) { const x = (i + 0.5) / 400, st = x < 0.5 ? { r: 1, p: 1e5 } : { r: 0.125, p: 1e4 }; P.q1[i] = st.r * 1e-3; P.q2[i] = 0; P.q3[i] = st.p / (G - 1) * 1e-3; P.q4[i] = st.r * 1e-3; }
+    P.left = W.wallEnd(-1); P.right = W.wallEnd(+1); P.slope = W.LIMITERS[lim]; let t = 0; const tE = 0.2 / Math.sqrt(1e5);
+    while (t < tE) { W.prim(P); const dt = Math.min(0.8 * P.dx / W.maxSpeed(P), tE - t); W.stepPipe(P, dt); t += dt; } W.prim(P);
+    const rmax = Math.max(...P.r), pst = P.p[Math.round(0.62 * 400)]; ok(rmax <= 1 + 1e-6 && Math.abs(pst / 30526 - 1) < 0.02, 'Sod with ' + lim + ': largest density ' + rmax.toFixed(6) + ' (left state 1), star pressure ' + pst.toFixed(0) + ' Pa'); } }
 console.log(fails.length ? 'FAILED ' + fails.length : 'ALL PASS');
 process.exit(fails.length ? 1 : 0);
