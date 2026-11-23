@@ -431,114 +431,114 @@ Inconel 625,8440,S_SM625,5.0,127.0,0.065,1.651,16 ga,5.487,3.687,derived: rho*pi
 Inconel 625,8440,S_SM625,5.0,127.0,0.083,2.108,14 ga,6.981,4.691,derived: rho*pi*(OD-t)*t
 Inconel 625,8440,S_SM625,5.0,127.0,0.109,2.769,sch 10 / 12 ga,9.12,6.128,derived: rho*pi*(OD-t)*t
 Inconel 625,8440,S_SM625,5.0,127.0,0.12,3.048,11 ga,10.018,6.731,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.5,38.1,0.02,0.508,0.5 mm,0.493,0.331,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.5,38.1,0.028,0.711,0.7 mm,0.687,0.461,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.5,38.1,0.035,0.889,20 ga,0.854,0.574,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.5,38.1,0.039,0.991,1.0 mm,0.949,0.638,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.5,38.1,0.049,1.245,18 ga,1.185,0.796,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.5,38.1,0.065,1.651,16 ga,1.554,1.044,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.5,38.1,0.083,2.108,14 ga,1.959,1.317,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.5,38.1,0.109,2.769,sch 10 / 12 ga,2.526,1.697,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.5,38.1,0.12,3.048,11 ga,2.759,1.854,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.625,41.27,0.02,0.508,0.5 mm,0.535,0.359,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.625,41.27,0.028,0.711,0.7 mm,0.745,0.501,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.625,41.27,0.035,0.889,20 ga,0.927,0.623,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.625,41.27,0.039,0.991,1.0 mm,1.031,0.692,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.625,41.27,0.049,1.245,18 ga,1.287,0.865,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.625,41.27,0.065,1.651,16 ga,1.689,1.135,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.625,41.27,0.083,2.108,14 ga,2.132,1.433,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.625,41.27,0.109,2.769,sch 10 / 12 ga,2.753,1.85,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.625,41.27,0.12,3.048,11 ga,3.009,2.022,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.75,44.45,0.02,0.508,0.5 mm,0.576,0.387,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.75,44.45,0.028,0.711,0.7 mm,0.803,0.54,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.75,44.45,0.035,0.889,20 ga,1.0,0.672,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.75,44.45,0.039,0.991,1.0 mm,1.112,0.747,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.75,44.45,0.049,1.245,18 ga,1.389,0.933,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.75,44.45,0.065,1.651,16 ga,1.825,1.226,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.75,44.45,0.083,2.108,14 ga,2.305,1.549,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.75,44.45,0.109,2.769,sch 10 / 12 ga,2.98,2.003,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.75,44.45,0.12,3.048,11 ga,3.259,2.19,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.875,47.62,0.02,0.508,0.5 mm,0.618,0.415,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.875,47.62,0.028,0.711,0.7 mm,0.862,0.579,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.875,47.62,0.035,0.889,20 ga,1.073,0.721,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.875,47.62,0.039,0.991,1.0 mm,1.193,0.802,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.875,47.62,0.049,1.245,18 ga,1.491,1.002,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.875,47.62,0.065,1.651,16 ga,1.96,1.317,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.875,47.62,0.083,2.108,14 ga,2.478,1.665,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.875,47.62,0.109,2.769,sch 10 / 12 ga,3.207,2.155,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,1.875,47.62,0.12,3.048,11 ga,3.509,2.358,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.0,50.8,0.02,0.508,0.5 mm,0.66,0.443,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.0,50.8,0.028,0.711,0.7 mm,0.92,0.618,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.0,50.8,0.035,0.889,20 ga,1.146,0.77,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.0,50.8,0.039,0.991,1.0 mm,1.274,0.856,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.0,50.8,0.049,1.245,18 ga,1.593,1.07,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.0,50.8,0.065,1.651,16 ga,2.095,1.408,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.0,50.8,0.083,2.108,14 ga,2.651,1.781,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.0,50.8,0.109,2.769,sch 10 / 12 ga,3.434,2.308,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.0,50.8,0.12,3.048,11 ga,3.759,2.526,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.25,57.15,0.02,0.508,0.5 mm,0.743,0.499,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.25,57.15,0.028,0.711,0.7 mm,1.037,0.697,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.25,57.15,0.035,0.889,20 ga,1.292,0.868,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.25,57.15,0.039,0.991,1.0 mm,1.437,0.965,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.25,57.15,0.049,1.245,18 ga,1.797,1.207,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.25,57.15,0.065,1.651,16 ga,2.366,1.59,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.25,57.15,0.083,2.108,14 ga,2.997,2.014,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.25,57.15,0.109,2.769,sch 10 / 12 ga,3.888,2.613,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.25,57.15,0.12,3.048,11 ga,4.258,2.862,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.5,63.5,0.02,0.508,0.5 mm,0.826,0.555,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.5,63.5,0.028,0.711,0.7 mm,1.153,0.775,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.5,63.5,0.035,0.889,20 ga,1.437,0.966,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.5,63.5,0.039,0.991,1.0 mm,1.599,1.075,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.5,63.5,0.049,1.245,18 ga,2.001,1.345,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.5,63.5,0.065,1.651,16 ga,2.637,1.772,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.5,63.5,0.083,2.108,14 ga,3.342,2.246,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.5,63.5,0.109,2.769,sch 10 / 12 ga,4.342,2.918,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.5,63.5,0.12,3.048,11 ga,4.758,3.197,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.75,69.85,0.02,0.508,0.5 mm,0.91,0.611,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.75,69.85,0.028,0.711,0.7 mm,1.27,0.853,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.75,69.85,0.035,0.889,20 ga,1.583,1.064,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.75,69.85,0.039,0.991,1.0 mm,1.762,1.184,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.75,69.85,0.049,1.245,18 ga,2.205,1.482,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.75,69.85,0.065,1.651,16 ga,2.908,1.954,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.75,69.85,0.083,2.108,14 ga,3.688,2.478,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.75,69.85,0.109,2.769,sch 10 / 12 ga,4.796,3.223,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,2.75,69.85,0.12,3.048,11 ga,5.258,3.533,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.0,76.2,0.02,0.508,0.5 mm,0.993,0.667,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.0,76.2,0.028,0.711,0.7 mm,1.386,0.932,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.0,76.2,0.035,0.889,20 ga,1.729,1.162,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.0,76.2,0.039,0.991,1.0 mm,1.924,1.293,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.0,76.2,0.049,1.245,18 ga,2.409,1.619,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.0,76.2,0.065,1.651,16 ga,3.178,2.136,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.0,76.2,0.083,2.108,14 ga,4.034,2.711,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.0,76.2,0.109,2.769,sch 10 / 12 ga,5.25,3.528,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.0,76.2,0.12,3.048,11 ga,5.758,3.869,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.5,88.9,0.02,0.508,0.5 mm,1.16,0.779,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.5,88.9,0.028,0.711,0.7 mm,1.62,1.088,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.5,88.9,0.035,0.889,20 ga,2.021,1.358,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.5,88.9,0.039,0.991,1.0 mm,2.249,1.511,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.5,88.9,0.049,1.245,18 ga,2.817,1.893,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.5,88.9,0.065,1.651,16 ga,3.72,2.5,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.5,88.9,0.083,2.108,14 ga,4.725,3.175,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.5,88.9,0.109,2.769,sch 10 / 12 ga,6.158,4.138,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,3.5,88.9,0.12,3.048,11 ga,6.758,4.541,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,4.0,101.6,0.02,0.508,0.5 mm,1.326,0.891,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,4.0,101.6,0.028,0.711,0.7 mm,1.853,1.245,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,4.0,101.6,0.035,0.889,20 ga,2.312,1.554,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,4.0,101.6,0.039,0.991,1.0 mm,2.574,1.729,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,4.0,101.6,0.049,1.245,18 ga,3.225,2.167,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,4.0,101.6,0.065,1.651,16 ga,4.261,2.863,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,4.0,101.6,0.083,2.108,14 ga,5.417,3.64,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,4.0,101.6,0.109,2.769,sch 10 / 12 ga,7.066,4.748,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,4.0,101.6,0.12,3.048,11 ga,7.757,5.213,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,5.0,127.0,0.02,0.508,0.5 mm,1.659,1.115,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,5.0,127.0,0.028,0.711,0.7 mm,2.319,1.559,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,5.0,127.0,0.035,0.889,20 ga,2.895,1.945,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,5.0,127.0,0.039,0.991,1.0 mm,3.223,2.166,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,5.0,127.0,0.049,1.245,18 ga,4.042,2.716,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,5.0,127.0,0.065,1.651,16 ga,5.344,3.591,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,5.0,127.0,0.083,2.108,14 ga,6.799,4.569,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,5.0,127.0,0.109,2.769,sch 10 / 12 ga,8.882,5.968,derived: rho*pi*(OD-t)*t
-Inconel 718,8220,S_SM718,5.0,127.0,0.12,3.048,11 ga,9.756,6.556,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.5,38.1,0.02,0.508,0.5 mm,0.491,0.33,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.5,38.1,0.028,0.711,0.7 mm,0.684,0.46,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.5,38.1,0.035,0.889,20 ga,0.851,0.572,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.5,38.1,0.039,0.991,1.0 mm,0.946,0.636,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.5,38.1,0.049,1.245,18 ga,1.18,0.793,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.5,38.1,0.065,1.651,16 ga,1.548,1.04,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.5,38.1,0.083,2.108,14 ga,1.952,1.312,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.5,38.1,0.109,2.769,sch 10 / 12 ga,2.517,1.691,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.5,38.1,0.12,3.048,11 ga,2.749,1.847,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.625,41.27,0.02,0.508,0.5 mm,0.533,0.358,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.625,41.27,0.028,0.711,0.7 mm,0.742,0.499,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.625,41.27,0.035,0.889,20 ga,0.924,0.621,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.625,41.27,0.039,0.991,1.0 mm,1.027,0.69,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.625,41.27,0.049,1.245,18 ga,1.282,0.861,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.625,41.27,0.065,1.651,16 ga,1.683,1.131,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.625,41.27,0.083,2.108,14 ga,2.125,1.428,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.625,41.27,0.109,2.769,sch 10 / 12 ga,2.743,1.843,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.625,41.27,0.12,3.048,11 ga,2.998,2.015,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.75,44.45,0.02,0.508,0.5 mm,0.574,0.386,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.75,44.45,0.028,0.711,0.7 mm,0.8,0.538,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.75,44.45,0.035,0.889,20 ga,0.996,0.67,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.75,44.45,0.039,0.991,1.0 mm,1.108,0.744,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.75,44.45,0.049,1.245,18 ga,1.384,0.93,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.75,44.45,0.065,1.651,16 ga,1.818,1.222,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.75,44.45,0.083,2.108,14 ga,2.297,1.543,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.75,44.45,0.109,2.769,sch 10 / 12 ga,2.969,1.995,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.75,44.45,0.12,3.048,11 ga,3.247,2.182,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.875,47.62,0.02,0.508,0.5 mm,0.616,0.414,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.875,47.62,0.028,0.711,0.7 mm,0.858,0.577,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.875,47.62,0.035,0.889,20 ga,1.069,0.718,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.875,47.62,0.039,0.991,1.0 mm,1.189,0.799,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.875,47.62,0.049,1.245,18 ga,1.485,0.998,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.875,47.62,0.065,1.651,16 ga,1.953,1.312,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.875,47.62,0.083,2.108,14 ga,2.469,1.659,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.875,47.62,0.109,2.769,sch 10 / 12 ga,3.195,2.147,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,1.875,47.62,0.12,3.048,11 ga,3.496,2.349,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.0,50.8,0.02,0.508,0.5 mm,0.657,0.442,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.0,50.8,0.028,0.711,0.7 mm,0.917,0.616,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.0,50.8,0.035,0.889,20 ga,1.142,0.767,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.0,50.8,0.039,0.991,1.0 mm,1.27,0.853,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.0,50.8,0.049,1.245,18 ga,1.587,1.066,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.0,50.8,0.065,1.651,16 ga,2.088,1.403,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.0,50.8,0.083,2.108,14 ga,2.641,1.775,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.0,50.8,0.109,2.769,sch 10 / 12 ga,3.422,2.299,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.0,50.8,0.12,3.048,11 ga,3.745,2.516,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.25,57.15,0.02,0.508,0.5 mm,0.74,0.497,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.25,57.15,0.028,0.711,0.7 mm,1.033,0.694,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.25,57.15,0.035,0.889,20 ga,1.287,0.865,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.25,57.15,0.039,0.991,1.0 mm,1.431,0.962,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.25,57.15,0.049,1.245,18 ga,1.79,1.203,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.25,57.15,0.065,1.651,16 ga,2.358,1.584,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.25,57.15,0.083,2.108,14 ga,2.986,2.006,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.25,57.15,0.109,2.769,sch 10 / 12 ga,3.874,2.603,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.25,57.15,0.12,3.048,11 ga,4.243,2.851,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.5,63.5,0.02,0.508,0.5 mm,0.823,0.553,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.5,63.5,0.028,0.711,0.7 mm,1.149,0.772,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.5,63.5,0.035,0.889,20 ga,1.432,0.962,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.5,63.5,0.039,0.991,1.0 mm,1.593,1.071,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.5,63.5,0.049,1.245,18 ga,1.994,1.34,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.5,63.5,0.065,1.651,16 ga,2.627,1.765,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.5,63.5,0.083,2.108,14 ga,3.33,2.238,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.5,63.5,0.109,2.769,sch 10 / 12 ga,4.326,2.907,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.5,63.5,0.12,3.048,11 ga,4.741,3.186,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.75,69.85,0.02,0.508,0.5 mm,0.906,0.609,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.75,69.85,0.028,0.711,0.7 mm,1.265,0.85,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.75,69.85,0.035,0.889,20 ga,1.577,1.06,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.75,69.85,0.039,0.991,1.0 mm,1.755,1.179,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.75,69.85,0.049,1.245,18 ga,2.197,1.476,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.75,69.85,0.065,1.651,16 ga,2.897,1.947,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.75,69.85,0.083,2.108,14 ga,3.675,2.469,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.75,69.85,0.109,2.769,sch 10 / 12 ga,4.779,3.211,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,2.75,69.85,0.12,3.048,11 ga,5.239,3.52,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.0,76.2,0.02,0.508,0.5 mm,0.989,0.665,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.0,76.2,0.028,0.711,0.7 mm,1.381,0.928,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.0,76.2,0.035,0.889,20 ga,1.723,1.158,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.0,76.2,0.039,0.991,1.0 mm,1.917,1.288,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.0,76.2,0.049,1.245,18 ga,2.4,1.613,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.0,76.2,0.065,1.651,16 ga,3.167,2.128,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.0,76.2,0.083,2.108,14 ga,4.019,2.701,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.0,76.2,0.109,2.769,sch 10 / 12 ga,5.231,3.515,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.0,76.2,0.12,3.048,11 ga,5.737,3.855,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.5,88.9,0.02,0.508,0.5 mm,1.155,0.776,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.5,88.9,0.028,0.711,0.7 mm,1.614,1.084,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.5,88.9,0.035,0.889,20 ga,2.013,1.353,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.5,88.9,0.039,0.991,1.0 mm,2.241,1.506,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.5,88.9,0.049,1.245,18 ga,2.807,1.886,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.5,88.9,0.065,1.651,16 ga,3.706,2.491,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.5,88.9,0.083,2.108,14 ga,4.708,3.164,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.5,88.9,0.109,2.769,sch 10 / 12 ga,6.136,4.123,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,3.5,88.9,0.12,3.048,11 ga,6.733,4.524,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,4.0,101.6,0.02,0.508,0.5 mm,1.321,0.888,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,4.0,101.6,0.028,0.711,0.7 mm,1.846,1.241,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,4.0,101.6,0.035,0.889,20 ga,2.304,1.548,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,4.0,101.6,0.039,0.991,1.0 mm,2.564,1.723,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,4.0,101.6,0.049,1.245,18 ga,3.214,2.16,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,4.0,101.6,0.065,1.651,16 ga,4.246,2.853,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,4.0,101.6,0.083,2.108,14 ga,5.397,3.626,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,4.0,101.6,0.109,2.769,sch 10 / 12 ga,7.04,4.731,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,4.0,101.6,0.12,3.048,11 ga,7.729,5.194,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,5.0,127.0,0.02,0.508,0.5 mm,1.653,1.111,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,5.0,127.0,0.028,0.711,0.7 mm,2.311,1.553,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,5.0,127.0,0.035,0.889,20 ga,2.885,1.938,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,5.0,127.0,0.039,0.991,1.0 mm,3.212,2.158,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,5.0,127.0,0.049,1.245,18 ga,4.027,2.706,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,5.0,127.0,0.065,1.651,16 ga,5.325,3.578,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,5.0,127.0,0.083,2.108,14 ga,6.775,4.552,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,5.0,127.0,0.109,2.769,sch 10 / 12 ga,8.85,5.947,derived: rho*pi*(OD-t)*t
+Inconel 718,8190,S_SM718 0.296 lb/in3,5.0,127.0,0.12,3.048,11 ga,9.721,6.532,derived: rho*pi*(OD-t)*t
 Ti grade 2,4510,S_NSC135,1.5,38.1,0.02,0.508,0.5 mm,0.271,0.182,derived: rho*pi*(OD-t)*t
 Ti grade 2,4510,S_NSC135,1.5,38.1,0.028,0.711,0.7 mm,0.377,0.253,derived: rho*pi*(OD-t)*t
 Ti grade 2,4510,S_NSC135,1.5,38.1,0.035,0.889,20 ga,0.469,0.315,derived: rho*pi*(OD-t)*t
