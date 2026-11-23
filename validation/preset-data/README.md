@@ -9,7 +9,8 @@ What is here:
 - `check_presets.py` compares the page's presets with the records. It reads `tools/validation/presets/worklist.json`
   and writes `preset_check.csv`, one row per preset line a record matches, with the differences it finds. It runs in
   under a second: `python3 -I validation/preset-data/check_presets.py`
-- `preset_check.csv` is the output of the last run: 123 preset lines matched, 35 of them with a flag.
+- `preset_check.csv` is the output of the last run: 235 preset lines matched by 83 records, 89 of them with a flag
+  (pass 1: 123 lines, 35 flagged; pass 2 of 2026-11-23 added 53 records, see the brief's "Follow-up 2026-11-23 pass 2").
 
 Write-up: `docs/RESEARCH_PRESETS_2026-11-23.md`.
 
@@ -69,3 +70,19 @@ Each number is an object `{v, unit?, src, tag, conf, note?}`:
 | `eng` | the preset's ENGLIB key, which sets its firing order |
 | `cc`, `bore`, `stroke`, `red` | the preset's own values (empty = none) |
 | `flags` | each difference: a firing order that differs from a verified one; cc more than 1 % from the sourced bore and stroke; bore or stroke more than 0.1 mm off; a missing bore/stroke the source has; a redline missing or more than 50 rpm off; an idle the page takes from the class default (`VTYP`) where the source gives one |
+
+## Pass 2 additions (2026-11-23)
+
+- Records whose `id` ends in `-p2` add fields to an engine that already has a pass-1 record; both rows appear in
+  `preset_check.csv`.
+- New keys used by pass-2 records (all with the usual `{v, src, tag, conf, note}` form):
+  - `firing_order_maker`: the order as the maker numbers it, where it is the tool's order run in reverse (not checked
+    against the page, so it raises no flag), e.g. Kawasaki 1-2-4-3.
+  - `firing_order_candidates`: orders that fit the evidence when none is stated (CBX).
+  - `cam.vanos_spread_deg`, `cam.vanos_range_deg`, `cam.opening_period_deg`: BMW cam spread limits and ranges in crank
+    degrees; `cam.events_deg` uses the `ivo_btdc`/`ivc_abdc`/`evo_bbdc`/`evc_atdc` naming (a string such as "10-35" is
+    a phaser range); `cam.lobe_height_mm`, `cam.vtec_rpm`, `cam.vtc_range_deg`.
+  - `port_timing_deg`, `port_area_cm2`: rotary port events (RENESIS).
+  - `rev_note`: a maker speed figure that conflicts with the preset and is not used as a rev limit.
+  - `idle_rpm` may be a dict by transmission or engine size; the checker prints it as written.
+  - `ignition`, `bore_spacing_mm`, `fuel`, `lubrication`: as written in the source.

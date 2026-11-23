@@ -336,6 +336,9 @@ Each line gives the id used in the JSON, the author, the title, the year, the qu
   `tools/validation/presets/research.json` (BMW press attachments, Subaru media PDFs, Honda news, Nissan news, Audi
   media, the Toyota UK Supra sheet). Re-opening those for valves, rev limit, exhaust and intake is the fastest next
   step.
+  *Pass 2 (2026-11-23): reached BMW, Toyota/Lexus, Nissan, Honda/Acura, Subaru, Mitsubishi, Mazda, Porsche 9A1/M96/M64,
+  Audi 5.2 V10, Ducati, Harley Revolution Max, Triumph, Yamaha, Kawasaki and Datsun L24; still not reached are listed
+  in the follow-up section at the end.*
 - **Not retrieved:**
   - Ford's 2021 Mustang tech specs (robots.txt unreadable).
   - Summit Racing (bot wall).
@@ -355,8 +358,385 @@ Each line gives the id used in the JSON, the author, the title, the year, the qu
   - The CBX firing order (two orders fit the coil pairs).
   - The 1982-84 5.0 HO firing order.
   - The Gen 4 Coyote firing order (Ford's reference stops at Gen 3).
-  - The 2.3 EcoBoost firing order (assumed 1-3-4-2).
-  - The 6.2 Boss order (the preset uses `f351`; no source opened).
+  - ~~The 2.3 EcoBoost firing order (assumed 1-3-4-2).~~ Closed in pass 2 at medium confidence: 1-3-4-2.
+  - ~~The 6.2 Boss order (the preset uses `f351`; no source opened).~~ Closed in pass 2 at medium confidence:
+    1-5-4-8-6-3-7-2 (key `coy`), two secondary sources.
   - The bank angle of the Windsor and LS (90 deg, not restated in an opened source).
 - **Rated power:** the LS3's 430 hp at 5,900 / 424 lb-ft at 4,600 was not re-checked against a GM sheet (Holley says
   436 / 428).
+
+---
+
+## Follow-up 2026-11-23 pass 2
+
+Data: the same files. `build_presets.py` has a new block, "Follow-up pass 2", with 53 records. 48 of them are new
+engine records. The other 5 end in `-p2` and add only new fields to an engine that pass 1 already covered (2.3
+EcoBoost, Gen 4 Coyote, CBX, UR V8, EJ257). The JSON now holds 83 records and 121 sources. `check_presets.py` was
+rerun, unchanged: 235 preset lines are matched, 89 of them with a flag. Pass 1 matched 123 lines and flagged 35.
+Nothing in `web/index.html` was edited.
+
+### Summary for the fabricator (pass 2)
+
+**Counts.** 48 new verified engine records. 45 of them cover presets the page already has. 3 are data for proposed
+new presets (Datsun 240Z L24, Porsche 911 Carrera 3.2, third-generation KTM 1290 Super Duke R).
+- **Proposed corrections to existing presets: 51 preset lines.** That is 10 key changes (9 firing order, 1 firing
+  interval), 10 redlines, 7 missing bore/stroke and 33 per-preset idle speeds. Some lines carry more than one.
+- **New presets proposed: 2 complete** (Datsun 240Z, Carrera 3.2) **and 2 partial** (Street Triple S 660, KTM 1290
+  Super Duke R 2020+).
+
+The pass 1 counts (35 lines, 7 new presets) are separate and unchanged.
+
+Ranked changes:
+
+| # | Change | Kind | Benefit | Effort |
+|---|---|---|---|---|
+| 1 | **Toyota UZ V8 firing order.** The four 1UZ/3UZ presets (1UZ-FE and 3UZ-FE engines, GS 400, GS 430) use key `toyv8`, which is the UR order 1-8-7-3-6-5-4-2. The UZ order is **1-8-4-3-6-5-7-2** (Toyota's 2UZ-FE New Car Features page and Haltech's 1UZ page). Add a key `toyuz` with that order and the same banks [[1,3,5,7],[2,4,6,8]]. The 2UR presets are right as they are (Toyota 1UR-FE document, medium for the 2UR). | new data (fix) | Pulse order into each 4-into-1 collector of a popular swap engine. | S |
+| 2 | **Ford 6.2 Boss firing order.** Two presets (the 6.2 Boss engine and the 2010-14 SVT Raptor) use `f351` (1-3-7-2-6-5-4-8). F150 Hub and ReRev both give **1-5-4-8-6-3-7-2**: key `coy`. Medium confidence, because no Ford document was found. | new data (fix) | Same as #1, for the Raptor and Super Duty. | S |
+| 3 | **Revolution Max 1250 (Pan America) firing interval.** The preset uses `mv60` (300-420 deg). The engine has 30 deg offset crankpins in a 60 deg V. Motorcycle.com calls the result a "90-degree firing order". Derived: 360 - (60 + 30) = 270 and 360 + 90 = 450, so the gaps are **270-450**, the `mv90` rhythm. Add a key `mv60o30` with `gaps:[270,450]`, or point the preset at `mv90`. | new data (fix) | The twin's beat, which carries most of its sound. | S |
+| 4 | **Per-preset idle, 33 lines with a source.** Examples: B58 660; 2JZ-GE 700 and 2JZ-GTE 650; K20A2/A3 700; FA20 650 (MT); EJ257 700; 4G63 850; 4B11 700; NA Miata 1.8 850 (MT); 997.2 680; 996.2 700; 964 880; ZX-10R 2011-15 1,100; R1 2015+ 1,300. The page uses one class default (JDM/Euro 800, bikes 1,200). The full list is in `preset_check.csv`. | new feature (the `idle` key from pass 1 item 5) | Idle sound and the idle-firing frequency. For example, a 964 at 880 against the default 800 is a 10 % error in the idle firing tone. | S |
+| 5 | **Redlines.** Fill: Z3 M Euro (S54) 8,000; 997.2 Carrera and S 7,500; 1199 Panigale 12,000; 350Z Rev-up 7,000; 350Z HR 7,500; Pan America 9,500 (medium). Check: the VQ35DE presets carry 6,600, but Haltech gives a 6,500 limit (medium). The M2 Competition (S55) carries 7,000, but BMW's S55 manual says the engine runs to 7,600 (medium; the M2 tune was not checked). | new data | Sweep range and the drone screen. | S |
+| 6 | **Bore and stroke for the 7 presets missing them**: 2JZ-GE (86 x 86 mm, 3.386 x 3.386 in), 4B11 (86 x 86), NA Miata 1.8 (83.0 x 85.0 mm, 3.268 x 3.346 in). | new data | Piston speed and the wave model. | S |
+| 7 | **Valve, VANOS, catalyst and exhaust data for the BMW M and turbo sixes** (S54, S65, S85, N54, N55, S55, S58), from BMW's own technical-training manuals. Examples: S54 valves 35 / 30.5 mm with 12 mm lift and stainless manifolds with an integral catalyst on each bank; S65 4-into-1 per bank with a metal catalyst about 20 cm (7.9 in) downstream and a 35 L final muffler; N55 catalyst 2.7 L in two 125 mm (4.92 in) bricks. | new data (`kd`, `exStock`) | Wave-model inputs and the stock-exhaust starting point for the most common Euro presets. | S-M |
+| 8 | **Cam events and port timing** where the maker publishes them: 4G63 (Evo VIII) 17/59/57/15; 4B11 MIVEC ranges; 9A1 3.6 19 ATDC / 62 / 40 / 3 BTDC; L24 16/52/54/14; RENESIS port timing for both the 6-port and 4-port engines. | new data (`cam` key) | Valve-timing lookup without typing EVO (RESEARCH_TOOLS B5). | S |
+| 9 | **NSX C30A/C32B firing order label.** Service data gives 1-4-2-5-3-6. The presets use `v6b` (Buick numbering, 1-6-5-4-3-2). Both fire alternate banks every 120 deg, so the collector timing per bank is the same. Only the cylinder labels in the Headers tab change. | new data (label fix) | Correct cylinder numbers on Honda builds. | S |
+| 10 | **New presets.** Datsun 240Z L24 (FIA homologation form: 83 x 73.7 mm, 9.0:1, valves 42 / 33 mm, lift 10.5 mm, twin side-draught carburettors, cast-iron manifold, 150 PS JIS at 6,500). Porsche 911 Carrera 3.2 (enthusiast source only, medium). | new data | Two classic platforms the shop is likely to see. | S |
+
+Checked and right as they are:
+- S65 1-5-4-8-7-2-6-3 (`bmw8`).
+- S85 and first-generation R8 5.2 V10 at 90/54. BMW states 72 deg common pins; Audi states a common-pin crank with
+  ignition at alternating 54 and 90 deg.
+- RB26 1-5-3-6-2-4.
+- VQ35 1-2-3-4-5-6 at 60 deg.
+- FA20 1-3-2-4.
+- 4G63 and 4B11 1-3-4-2.
+- 9A1 1-6-2-4-3-5.
+- Desmosedici Stradale Twin Pulse 90-200-90-340. This is derived from the 70 deg pin offset, the 90 deg V and the
+  second pin firing 290 deg after the first.
+- Street Triple 765 1-2-3.
+
+On the Kawasaki ZX-10R, Kawasaki's 1-2-4-3 is the tool's 1-3-4-2 run backwards: the same pairs (1&4, 2&3) and the
+same 180 deg spacing. It is not a change.
+
+### Findings by family (numbers, both units where they are dimensions)
+
+**Ford (open questions from pass 1)**
+- **6.2 Boss.**
+  - Firing order 1-5-4-8-6-3-7-2 (f150hub62, rerev62; medium).
+  - 4.015 x 3.74 in (102 x 95 mm), 9.8:1.
+  - SOHC, 2 valves per cylinder, two plugs per cylinder.
+  - 411 hp at 5,500 and 434 lb-ft at 4,500 (Raptor).
+  - ReRev's text on cylinder numbering reads like GM boilerplate. ReRev's Mustang page also gives the Coyote as
+    1-3-7-2-6-5-4-8, which Ford's reference contradicts. ReRev is therefore treated as low quality on its own.
+- **2.3 EcoBoost.** 1-3-4-2 (ReRev Mustang page; the 2008 Fusion 2.3 Duratec service data). Medium. No change needed.
+- **Gen 4 Coyote.**
+  - Firing order: still no source. aa1car's Coyote line covers 2011-2022, Haltech covers Gen 1, and Ford's Gen 4
+    media page and SAE's 2023 article do not state it.
+  - New: the Gen 4X crate has a single 80 mm (3.15 in) throttle and 460 hp at 7,000 rpm. The Gen 4 has twin 80 mm
+    throttles.
+  - The left-hand exhaust flange now has the 5.2 pattern; the right-hand one is as Gen 3.
+  - The Dark Horse uses GT500 forged rods.
+- **1982-84 5.0 HO.** Not found. aa1car, ReRev and Haltech do not cover it, and the forum pages failed to load. It
+  remains an owner question: a flat-tappet HO keeps the 1-5-4-2-6-3-7-8 order unless it was converted.
+
+**Honda CBX.**
+- Pazon's ignition sheet confirms three pickups and three coils, for cylinders 1&6, 2&5 and 3&4. It gives 10 deg BTDC
+  at idle and 41 deg full advance at 8,000 rpm.
+- No source opened states the order. A CBXpress forum member gives 1-5-3-6-2-4 but says he "can't confirm"
+  how it was derived. Two owners say it is not in the service manual. ManualsLib's shop manual shows only its table of
+  contents.
+- Derived: with the stock six-into-two exhaust (1-2-3 left, 4-5-6 right), both candidate orders (1-5-3-6-2-4 and
+  1-4-2-6-3-5) put a pulse into each collector every 240 deg. So the open question does not change the stock-exhaust
+  sound prediction. It matters only for a 6-into-1 layout.
+
+**BMW** (training manuals, maker manual quality)
+- **S54** (3,246 cc, 87 x 91 mm / 3.425 x 3.583 in, 11.5:1).
+  - Valves 35 / 30.5 mm (1.378 / 1.201 in), lift 12 mm (0.472 in).
+  - VANOS spread: intake 70-130 deg, exhaust 83-128 deg.
+  - 8,000 rpm. Six individual throttles.
+  - Two stainless manifolds with integral catalysts (US). Dual channel to a 40 L muffler with 4 outlets.
+  - 333 bhp at 7,900, 355 Nm at 4,900.
+- **S65.**
+  - Firing order 1-5-4-8-7-2-6-3, cross-plane crank, bore spacing 98 mm (3.86 in).
+  - 8,400 rpm (7,000 at a standstill).
+  - VANOS: intake 72-130, exhaust 81-129. Eight individual throttles.
+  - 4-into-1 per bank. A close-coupled metal catalyst about 20 cm (7.9 in) behind each manifold, then a main catalyst.
+  - Shared front silencer, 35 L final muffler.
+- **S85.**
+  - 90 deg V, five pins at 72 deg.
+  - 92 x 75.2 mm (3.622 x 2.961 in), 8,250 rpm, ten throttles.
+  - Stainless hydroformed equal-length 5-into-1 manifolds, 0.8 mm (0.031 in) wall, one near-engine catalyst per bank.
+  - 500 bhp at 7,750, 520 Nm at 6,100.
+- **N54 and N55** (both 84 x 89.6 mm / 3.307 x 3.528 in, 10.2:1).
+
+  | | Valves (in / ex) | Lift (in / ex) | VANOS range (in / ex) | Turbo |
+  |---|---|---|---|---|
+  | N54 | 31.4 / 28 mm | 9.7 / 9.7 mm | 55 / 45 deg | two parallel turbos (cylinders 1-3 and 4-6), 0.8 bar |
+  | N55 | 32 / 28 mm | 9.9 / 9.7 mm | 70 / 55 deg | one twin-scroll turbo, cylinders 1-3 and 4-6 to separate scrolls |
+
+  The N55 has a single near-engine catalyst of 2.7 L (1.2 + 1.5 L bricks, 125 mm / 4.92 in diameter) and no underbody
+  catalyst.
+- **S55.**
+  - Valves 32 / 28 mm, lift 9.9 / 9.7 mm, opening period 255 / 261 deg.
+  - Two mono-scroll turbos, one per three cylinders. Close-coupled and underbody catalysts on each bank.
+  - PWM flaps, centre and rear silencers.
+  - 425 hp at 5,500-7,300, 406 lb-ft at 1,850-5,500.
+- **S58** (84 x 90 mm / 3.307 x 3.543 in, 9.3:1).
+  - Valves 30.1 / 28.5 mm, lift 9.9 / 9.7 mm, opening period 273.5 / 262.3 deg.
+  - Two mono-scroll turbos, one close-coupled catalyst per bank, flaps in the outer tailpipes.
+  - "Rated engine speed 7,500" appears once, but the presets carry 7,200. Not resolved, so not used.
+- **B58 (B58B30M1, TU).** Idle 660 rpm. Maximum 6,500 rpm, 7,000 for 15 s on overboost. Exhaust manifold integrated in
+  the head. 335 hp. The idle is applied to all B58 presets at medium confidence.
+
+**Toyota / Lexus**
+- **2JZ-GE.**
+  - 86 x 86 mm (3.386 x 3.386 in), 10.0:1, 220 hp at 5,800, 210 lb-ft at 4,800.
+  - Idle 700 +/- 50, 10 deg BTDC.
+  - Cam lobe height: intake 44.57-44.67 mm, exhaust 44.77-44.87 mm.
+- **2JZ-GTE.** 8.5:1, 320 hp at 5,600, 315 lb-ft at 4,000, idle 650 +/- 50, two-way twin turbo.
+- **UZ.** 1-8-4-3-6-5-7-2, 90 deg V, bank offset 21 mm, bore pitch 105.5 mm. Compression ratio by 1UZ generation:
+  10.0 / 10.4 / 10.5:1.
+- **UR (1UR-FE document).** 1-8-7-3-6-5-4-2. Its valve-timing ranges belong to the 4.6 truck engine and are not
+  applied to the 2UR.
+
+**Nissan**
+- **VQ35DE / HR.**
+  - 60 deg V, 1-2-3-4-5-6, 95.5 x 81.4 mm (3.760 x 3.205 in).
+  - Haltech limits: 6,500 (DE), 7,000 (Rev-up), 7,500 (HR). The HR has twin throttles.
+  - The owner's manuals refer the idle to the hood label, so no idle number.
+- **RB26DETT.** 1-5-3-6-2-4, six individual throttles, 8.5:1 (R34).
+
+**Honda / Acura**
+- **F20C.**
+  - 87 x 84 mm (3.425 x 3.307 in), 11.0:1, 9,000 limit.
+  - VTEC at about 6,000 rpm (the release also says 5,850).
+  - 5.5 L intake chamber. 4-2-1 stainless header, one metal catalyst, pre-chamber and two silencers.
+  - 240 hp at 8,300, 153 lb-ft at 7,500.
+- **F22C1.** 87 x 90.7 mm (3.425 x 3.571 in), redline 8,000, limit 8,200, 237 hp at 7,800, 162 lb-ft at 6,800.
+- **K20Z1.** VTEC at 5,800, intake cam phasing range 50 deg, 70 mm (2.76 in) tailpipe, 201 hp at 7,800.
+- **K20A2/K20A3.**
+  - Idle 700 +/- 50 with no electrical load. With load: 780 (K20A2) and 720 (K20A3).
+  - The K20A paper gives valves of 35 / 30 mm (1.378 / 1.181 in).
+- **B18C1 (1998).** VTEC at 4,400, dual-stage intake opening above 5,800, 170 hp at 7,600.
+- **NSX.** 1-4-2-5-3-6.
+- **CBR1000RR 2006-07.** Idle 1,200 +/- 100.
+
+**Subaru**
+- **FA24F (2022 WRX).** 94 x 86 mm (3.701 x 3.386 in), 10.6:1, twin-scroll turbo at 12.0 psi, 271 hp at 5,600,
+  258 lb-ft at 2,000-5,200.
+- **FA20DIT.** 15.9 psi, 268 hp at 5,600.
+- **EJ257 (2020 STI).** 16.2 psi, 310 hp at 6,000, 290 lb-ft at 4,000-5,200, quad outlets. Idle 700 +/- 100
+  (2007 STI service data).
+- **FA20 (2012 BRZ service manual).** 1-3-2-4, 12.5:1, idle 650 (MT) / 700 (AT), 200 hp at 7,000.
+- **FA24D.** 12.5:1, 228 hp at 7,000, direct and port injection.
+- Subaru's spec sheets give no redlines.
+
+**Mitsubishi**
+- **4G63 (Evo VIII workshop manual).**
+  - 1-3-4-2, idle 850 +/- 100, 5 deg BTDC.
+  - Valve timing 17 BTDC / 59 ABDC / 57 BBDC / 15 ATDC.
+  - Applied to the IV-IX presets at medium confidence; the IX has MIVEC.
+- **4B11 (Evo X workshop manual).**
+  - 86 x 86 mm, 9.0:1, 1-3-4-2, idle 700 +/- 100.
+  - MIVEC ranges: IVO 10-35 BTDC, IVC 62-37 ABDC, EVO 44-9 BBDC, EVC 0-35 ATDC.
+
+**Mazda**
+- **RENESIS (Mazda Technical Review 2003).** 654 cc x 2, 10.0:1, side exhaust ports, dual-wall exhaust manifold.
+
+  | Version | Primary intake | Secondary intake | Auxiliary intake | Exhaust |
+  |---|---|---|---|---|
+  | 6-port | 3 ATDC / 65 ABDC | 45 ATDC / 36 ABDC | 38 ATDC / 50 ABDC | 50 BBDC / 3 ATDC |
+  | 4-port | 3 ATDC / 60 ABDC | 12 ATDC / 45 ABDC | none | 40 BBDC / 3 ATDC |
+
+  - The text extraction of the table was garbled, so the columns were matched by pattern (medium).
+  - The 6-port primary port area is 10.11 cm2 (1.567 sq in).
+  - The 2011 US sheet gives 9,000 (manual, 232 hp at 8,500) and 7,500 (automatic, 212 hp at 7,500).
+- **NA Miata 1.8 (BP).**
+  - 83.0 x 85.0 mm (3.268 x 3.346 in), 9.0:1.
+  - Idle 850 +/- 50 (MT) and 800 +/- 50 (AT), 10 deg BTDC.
+  - Cam lobe height: intake 44.094 mm, exhaust 44.600 mm.
+
+**Porsche**
+- **9A1 (997.2 Carrera / S data sheet).**
+  - Firing order 1-6-2-4-3-5. Fuel cut-off at 7,500.
+  - Idle 680 +/- 80 (3.6) and 680 +/- 40 (3.8).
+  - Valves 39.5 / 34.2 mm (3.6) and 41.8 / 36.1 mm (3.8).
+  - Intake lift 10.5 / 3.6 mm (two-stage), exhaust lift 10.35 mm. VarioCam Plus, 40 deg.
+  - 3.6 timing 19 ATDC / 62 ABDC / 40 BBDC / 3 BTDC.
+- **996.2 3.6.** Idle 700 +/- 40.
+- **964 3.6.** Idle 880 +/- 40 (warm).
+- **Carrera 3.2.** 95 x 74.4 mm (3.740 x 2.929 in), 9.5:1, US 207/217 bhp at 5,900. Enthusiast site only.
+
+**Audi 5.2 FSI (2009 R8).**
+- Common-pin crank firing at 54/90, banks offset 18.5 mm.
+- 12.5:1, 8,700 rpm (26.9 m/s piston speed).
+- Cam phasing 42 deg on each of the four cams. Tumble flaps, two vacuum-operated exhaust sound flaps, dry sump.
+- 525 PS at 8,000, 530 Nm at 6,500.
+
+**Motorcycles**
+- **Desmosedici Stradale 1103.**
+  - 70 deg pin offset, engine rotated back 42 deg, 81 x 53.5 mm, 14.0:1.
+  - Elliptical throttles, two injectors per cylinder, variable-length intake.
+  - 4-2-1-2 exhaust with two catalysts.
+- **1199 Panigale.** 112 x 60.8 mm, 12.5:1, 195 hp at 10,750, maximum 12,000 rpm.
+- **Revolution Max 1250.** 105 mm (4.13 in) bore, 13:1, VVT on both cams with a 40 deg range, "peak RPM" 9,500,
+  150 hp.
+- **ZX-10R 2011-15.** 76 x 55 mm, 13.0:1, idle 1,050-1,150.
+- **YZF-R1 2015+.** Idle 1,200-1,400.
+- **YZF-R6 2017.** 13.1:1 (EU).
+- **Street Triple 765.** 77.99 x 53.38 mm, 12.54:1, 1-2-3 with cylinder 1 on the left. The 660 is 76 x 48.48 mm.
+- **KTM 1290 Super Duke R 2022.** Two catalysts, stainless primary and secondary silencers, 140 Nm.
+
+**Classics**
+- **Datsun L24 (FIA form 3023).** See ranked item 10. The idle of 750-800 rpm is a forum figure (low confidence).
+- **Air-cooled VW (Type 2 1200/1600 shop manual).**
+  - The OCR is too garbled to use for the 1600.
+  - The 1500 (51 bhp) valve timing reads 7.5 BTDC / 37 ABDC / 44.5 BBDC / 4 ATDC.
+  - Kept out of the JSON as unreliable.
+
+### What the tool does today (checked)
+
+- ENGLIB keys read at web/index.html lines 8708-8758 and 21560-22327.
+- `toyv8` is the UR order and is used by the UZ presets.
+- `v6b` is the Buick 90 deg order and is used by the NSX.
+- `mv60` is 300/420 and is used by the Pan America.
+- `f351` is used by the 6.2 Boss.
+- `v10b` is 90/54, used by the S85 and the R8 V10. Correct for the BMW and the first R8. The later Huracan/R8 even-fire
+  question was not checked.
+
+### How to validate
+
+- Apply through `research.json` and `apply.js`, as in pass 1 section 6. Rerun `check_presets.py`: the
+  firing-order, redline and bore flags of applied lines should clear.
+- After adding `toyuz`, `hnsx` and the Revolution Max gaps, check the Headers tab collector groups on the GS 400 and
+  NSX presets.
+- Idle: once the `idle` key exists, pin B58 = 660, 964 = 880 and ZX-10R = 1,100 in `presetdata_ui.js`.
+
+### Sources opened in pass 2
+
+All were opened on 2026-11-23; quality is in brackets. Pages opened that gave nothing usable are listed under "could
+not verify" below.
+
+- `pazon_cbx` Pazon Ignition, "Honda CBX electronic ignition fitting instructions (HONDACBX.pdf)", n.d. (reputable vendor (ignition maker)). https://pazon.com/media/com_eshop/attachments/HONDACBX.pdf
+- `cbxpress` CBXpress forum, "Firing order thread (viewtopic p=10775)", n.d. (secondary (forum; no source given)). https://cbxpress.com/forum/viewtopic.php?p=10775
+- `ml_cbx79` ManualsLib, "Honda 1979 CBX shop manual (table of contents only rendered)", n.d. (maker manual (pages not readable)). https://www.manualslib.com/manual/1052059/Honda.html
+- `rerev62` ReRev, "Ford 6.2L firing order", n.d. (secondary (same site gives a wrong Coyote order on its Mustang page)). https://rerev.com/firing-orders/ford/6-2l/
+- `rerevmust` ReRev, "Ford Mustang firing orders", n.d. (secondary (lists the Coyote as 1-3-7-2-6-5-4-8, which Ford's reference contradicts)). https://www.rerev.com/firing-orders/ford/mustang/
+- `f150hub62` F150 Hub, "Ford 6.2L V-8 specs and information", n.d. (secondary (enthusiast site)). https://www.f150hub.com/specs/ford-6.2.html
+- `haltech_coy` Haltech, "Coyote V8 5.0L engine (knowledge base)", n.d. (reputable vendor (ECU maker)). https://support.haltech.com/portal/en/kb/articles/coyote-engine
+- `wm_fusion23` workshop-manuals.com (ALLDATA-type data), "2008 Ford Fusion AWD L4-2.3L firing order specification", n.d. (secondary (service-data copy; 2.3 Duratec, not EcoBoost)). https://workshop-manuals.com/ford/fusion_awd/l4-2.3l/maintenance/tune-up_and_engine_performance_checks/firing_order/component_information/specifications/
+- `fp_gen4` Ford Performance, "Ford Performance Parts Gen 4 Coyote engines (media room, April 2024)", 2024 (maker data). https://www.fordracing.com/articles/enthusiasts/media-room/2024/4/ford-performance-parts-gen-4-coyote-engines
+- `sae_s650` SAE Automotive Engineering, "Automotive Engineering, September 2023, p. 20 (2024 Mustang)", 2023 (engineering magazine). https://nxtbook.com/smg/sae/23AE09/index.php?startid=20
+- `audi_r8_09` Audi AG (media center), "The Audi R8 5.2 FSI quattro: engine", 2009 (maker data). https://www.audi-mediacenter.com/en/the-audi-r8-5-dot-2-fsi-quattro-2559/engine-2602
+- `bmw_st709` BMW of North America, "ST709 4th Generation M3 Complete Vehicle (technical training)", 2007 (maker manual). https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST709%204th%20Generation%20M3%20Complete%20Vehicle.pdf
+- `bmw_m3press` BMW Group PressClub, "The new V8 power unit for the BMW M3", 2007 (maker data (EU figures)). https://www.press.bmwgroup.com/usa/article/detail/T0017778EN_US/the-new-v8-power-unit-for-the-bmw-m3
+- `bmw_st1926` BMW of North America, "ST1926 S58 Engine (reference manual)", 2019 (maker manual). https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST1926%20S58%20Engine.pdf
+- `bmw_st1404` BMW of North America, "ST1404 S55 Engine", 2014 (maker manual). https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST1404%20S55%20Engine.pdf
+- `bmw_st1853` BMW of North America, "ST1853 B58TU Engine", 2018 (maker manual). https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST1853%20B58TU%20Engine.pdf
+- `bmw_st916` BMW of North America, "ST916 N55 Engine (with N54 comparison tables)", 2009 (maker manual). https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST916%20N55%20Engine.pdf
+- `bmw_st613` BMW of North America, "ST613 2007 NG6 Engines (N54)", 2006 (maker manual). https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST613%202007%20NG6%20Engines.pdf
+- `bmw_st041` BMW of North America, "ST041 E46 M Complete Vehicle (S54)", 2000 (maker manual). https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST041%20E46%20M%20Complete%20Vehicle.pdf
+- `bmw_st505` BMW of North America, "ST505 E60 M5 Complete Vehicle (S85)", 2005 (maker manual). https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST505%20E60%20M5%20Complete%20Vehicle.pdf
+- `toy_ncf97` Toyota Motor Corp. (hosted copy), "1997 Supra New Car Features, appendix specification tables", 1996 (maker manual (hosted copy)). https://personal.tcu.edu/blucas/carstuff/supra/misc/Supra1997Manual/1997%20New%20Car%20Features.pdf
+- `toy_rm97` Toyota Motor Corp. (hosted copy), "1997 Supra repair manual: torque and service specifications", 1996 (maker manual (hosted copy)). https://personal.tcu.edu/blucas/carstuff/supra/misc/Supra1997Manual/Torque%20&%20Service%20Specifications.pdf
+- `toy_ml_gte` Toyota NCF page on ManualsLib, "Supra: Engine - 2JZ-GTE engine (page 78)", n.d. (maker manual (hosted copy)). https://www.manualslib.com/manual/788055/Toyota-Supra.html?page=78
+- `haltech_1uz` Haltech, "1UZ-FE engine (knowledge base; 1UZ/2UZ/3UZ)", n.d. (reputable vendor (ECU maker)). https://support.haltech.com/portal/en/kb/articles/1uz-fe-engine
+- `toy_ncf2uz` Toyota Motor Corp. (hosted copy), "Land Cruiser 100 New Car Features: 2UZ-FE engine proper, p. 66", n.d. (maker manual (hosted copy)). https://lc100e.github.io/pdf/ncf/ncf147e/m_eg_0066.pdf
+- `toy_1ur` Toyota Motor Corp. (training material, forum attachment), "1UR-FE technical info: engine general", n.d. (maker manual (hosted on a forum)). https://clublexus.com/forums/attachments/gx-2nd-gen-2010-2023/478116d1558982761-1ur-fe-technical-info-1ur-fe-engine-general.pdf
+- `nis_om03` Nissan (via ManualOwl), "2003 Nissan 350Z owner's manual, p. 203 (specifications)", 2002 (maker manual). https://www.manualowl.com/am/Nissan/2003-350Z/Manual/861?page=203
+- `nis_om08` Nissan (via ManualOwl), "2008 Nissan 350Z owner's manual, p. 282 (specifications)", 2007 (maker manual). https://www.manualowl.com/am/Nissan/2008-350Z/Manual/912?page=282
+- `haltech_vq` Haltech, "VQ35DE engine (knowledge base)", n.d. (reputable vendor (ECU maker)). https://support.haltech.com/portal/en/kb/articles/vq35de-engine
+- `haltech_rb` Haltech, "RB20/25/26 engine (knowledge base)", n.d. (reputable vendor (ECU maker)). https://support.haltech.com/portal/en/kb/articles/rb-engine
+- `hon_tr12` Honda R&D, "Honda R&D Technical Review vol. 12 no. 2: K20A i-VTEC engine", 2000 (maker data (engineering paper)). https://global.honda/en/technical-review/PDF/012-2/012-2_45e.pdf
+- `hon_s2k00` American Honda, "Honda S2000 powertrain (press release)", 1999 (maker data). https://hondanews.com/en-US/releases/release-5cf69ff7f30a01d81cc648004c34c870-honda-s2000-powertrain
+- `hon_s2k08` American Honda, "2008 Honda S2000 powertrain (press release)", 2007 (maker data). https://hondanews.com/en-US/releases/release-07a7799dcde4e371e483d2004c34be71-2008-honda-s2000-powertrain
+- `acu_int98` American Honda, "1998 Acura Integra powertrain (press release)", 1997 (maker data). https://hondanews.com/en-US/releases/release-438ef13b4299374e27316c004c34c98a-1998-acura-integra-powertrain
+- `acu_rsx06` American Honda, "2006 Acura RSX powertrain (press release)", 2005 (maker data). https://hondanews.com/en-US/releases/release-156d5d1a7637acd0dcfdc2004c34c192-2006-acura-rsx-powertrain
+- `arhq_rsx04` autorepairshq (service-data copy), "2004 Acura RSX L4-2.0L idle speed testing and inspection", n.d. (secondary (service-data copy)). https://manuals.autorepairshq.com/Acura/2004/RSX%20L4-2.0L/Repair%20and%20Diagnosis/Maintenance/Tune-up%20and%20Engine%20Performance%20Checks/Idle%20Speed/Testing%20and%20Inspection
+- `wm_nsx91` workshop-manuals.com (service-data copy), "1991 Acura NSX V6-3.0L DOHC firing order", n.d. (secondary (service-data copy)). https://workshop-manuals.com/acura/nsx/v6-3.0l_dohc/powertrain_management/ignition_system/firing_order/component_information/specifications/
+- `hon_om06cbr` American Honda, "2006 CBR1000RR owner's manual", 2005 (maker manual). https://owners.honda.com/assets/OWNERLINK/model/own_man/powersports/2006/2006_CBR1000RR.pdf
+- `sub_wrx22` Subaru of America, "2022 WRX specifications", 2021 (maker data). https://s3.amazonaws.com/subarumedia.iconicweb.com/mediasite/attachments/2022_WRX_Specs-FINAL.pdf
+- `sub_brz25` Subaru of America, "2025 BRZ specifications", 2024 (maker data). https://s3.amazonaws.com/subarumedia.iconicweb.com/mediasite/specs/2025_BRZ_Specs_-_FINAL.pdf
+- `sub_wrx20tc` Subaru of America, "2020 WRX trim comparison (subaru.com)", 2019 (maker data). https://www.subaru.com/services/vehicles/pdf/trimComparison/2020/WRX
+- `sub_wrx18` Subaru of America, "2018 WRX specifications", 2017 (maker data). https://s3.amazonaws.com/subarumedia.iconicweb.com/mediasite/specs/2018_WRX_specs-FINAL15112017.pdf
+- `wm_sti07` workshop-manuals.com (service-data copy), "2007 Impreza WRX STI F4-2.5L DOHC turbo idle speed", n.d. (secondary (service-data copy)). https://workshop-manuals.com/subaru/impreza_wrx_sti/f4-2.5l_dohc_turbo/maintenance/tune-up_and_engine_performance_checks/idle_speed/system_information/specifications/
+- `sub_brz12sm` Subaru (service manual overview, FT86CLUB copy), "2012 BRZ service manual overview", 2012 (maker manual (hosted copy)). https://www.slideshare.net/slideshow/2012-brz-service-manual-overview/16751192
+- `mit_wsm_e8` Mitsubishi Motors (hosted by EvoScan), "Workshop manual group 11A engine mechanical, 4G63 (Evolution VIII)", n.d. (maker manual (hosted copy)). https://evoscan.com/wp-content/uploads/simple-file-list/Manuals/Evo8/GR00003800-11A.pdf
+- `mit_wsm_ex` Mitsubishi Motors (hosted by EvoScan), "Workshop manual group 11A engine mechanical, 4B11 (Evolution X)", n.d. (maker manual (hosted copy)). https://evoscan.com/manuals/EvoX/10_GS41EVO_MMNA_SM/GR00003000-11A.pdf
+- `maz_tr03` Mazda Motor Corp., "Mazda Technical Review 2003 no. 2: RENESIS", 2003 (maker data (engineering paper)). https://origin.wwwmazdacom.mazda.com/globalassets/en/assets/innovation/technology/gihou/2003/files/2003_no002.pdf
+- `maz_rx811` Mazda North American Operations, "2011 RX-8 specifications", 2010 (maker data). https://insidemazda.mazdausa.com/wp-content/uploads/2017/02/2011-RX-8-Specifications.pdf
+- `bofi_mx596` Mazda (hosted by BOFI Racing), "1996 MX-5 Miata engine workshop manual with tolerances, 1.8", 1995 (maker manual (hosted copy)). https://media.bofiracing.com/uploads/2020/04/MX5-Miata1996_engine_workshop-manual-including-tolerances-1.8.pdf
+- `wm_mx596` workshop-manuals.com (service-data copy), "1996 MX-5 Miata L4-1.8L DOHC idle speed", n.d. (secondary (service-data copy)). https://workshop-manuals.com/mazda/mx-5_miata/l4-1.8l_dohc/powertrain_management/fuel_delivery_and_air_induction/idle_speed/system_information/specifications/
+- `chrisar_mx594` chrisar.neocities.org (service-data copy), "1994 MX-5 Miata service adjustment specifications", n.d. (secondary (service-data copy)). https://chrisar.neocities.org/Manuals/specs.pdf
+- `wm_996_02` workshop-manuals.com (service-data copy), "2002 911 Carrera (996) F6-3.6L idle speed", n.d. (secondary (service-data copy)). https://workshop-manuals.com/porsche/911_carrera_coupe_(996)/f6-3.6l/maintenance/tune-up_and_engine_performance_checks/idle_speed/system_information/specifications/
+- `wm_964_90` workshop-manuals.com (service-data copy), "1990 911 Carrera 2 F6-3600cc idle speed", n.d. (secondary (service-data copy)). https://workshop-manuals.com/porsche/911_carrera_2_coupe/f6-3600cc_3.6l_sohc/powertrain_management/tune-up_and_engine_performance_checks/idle_speed/system_information/specifications/
+- `por_9a1sheet` Porsche AG (technical data sheet, forum attachment), "997 (MA1.02) and 997 S (MA1.01) engine technical data", n.d. (maker data (hosted on a forum)). https://rennlist.com/forums/attachments/997-turbo-forum/542670d1307479630-i-give-up-need-an-expert-9a1-vs-9a1-turbo-997carrera-specs.pdf
+- `stutt_32` Stuttcars (N. Dellis), "Porsche 911 Carrera 3.2 (1984-1989) specifications", 2021 (secondary (enthusiast site)). https://stuttcars.com/?p=447181
+- `duc_ds` Ducati Motor Holding, "Desmosedici Stradale (engine page)", n.d. (maker data). https://www.ducati.com/us/en/company/product-innovation/engines/desmosedici-stradale
+- `duc_om1199r` Ducati (via ManualOwl), "2014 Superbike 1199 Panigale R owner's manual, technical data p. 283", 2013 (maker manual). https://manualowl.com/am/Ducati/2014-Superbike%201199%20Panigale%20R/Manual/10293?page=283
+- `mc_revmax` Motorcycle.com, "More than you probably wanted to know about the Harley-Davidson 1250 Revolution Max engine", 2020 (magazine). https://www.motorcycle.com/features/more-than-you-probably-wanted-to-know-about-the-harley-davidson-1250-revolution-max-engine.html
+- `kaw_om13` Kawasaki (hosted by CycleChaos), "2013 Ninja ZX-10R ABS owner's manual", 2012 (maker manual (hosted copy)). https://www.cyclechaos.com/images/3/3d/2013_Kawasaki_Ninja_ZX-10R_ABS_owners_manual.pdf
+- `kaw_om15` Kawasaki (via ManualOwl), "2015 Ninja ZX-10R owner's manual, p. 11", 2014 (maker manual). https://www.manualowl.com/am/Kawasaki/2015-NINJA%20ZX-10R/Manual/10142?page=11
+- `yam_om15r1m` Yamaha (via ManualMachine), "2015 YZF-R1M owner's manual", 2014 (maker manual (hosted copy)). https://manualmachine.com/yamaha/yzfr1m2015/15771486-user-manual
+- `yam_r6eu17` Yamaha Motor Europe (hosted by ZA Bikers), "2017 YZF-R6 technical specifications (EU)", 2017 (maker data (hosted copy)). https://www.zabikers.co.za/wp-content/uploads/2017/07/2017_YAM_YZF600R6_EU_TECHNSPECS_final.pdf
+- `tri_oh_st` Triumph Motorcycles, "Street Triple owner's handbook 3855672-EN (12.2019)", 2019 (maker manual). https://cdn.shopify.com/s/files/1/0345/2492/1988/files/Street_Triple_Owners_Handbook_3855672EN.pdf
+- `ktm_1290_22` KTM, "1290 Super Duke R 2022 technical specifications", 2022 (maker data). https://www.ktm.com/en-nz/models/naked-bike/ktm-1290-super-duker2022/technical-specifications.html
+- `fia_3023` FIA (Nissan homologation), "Recognition form no. 3023, group 3: Datsun Sports 240Z (L24)", 1970 (maker data (homologation form, OCR)). https://historicdb.fia.com/sites/default/files/car_attachment/1601076601/homologation_form_number_3023_group_3.pdf
+- `czc_l24` Classic Z Car Club forum, "Need 240 (L24) tune up specs", n.d. (secondary (forum, unattributed)). https://www.classiczcars.com/forums/topic/19613-need-240-l24-tune-up-specs-please
+- `samba_t2` Volkswagen (hosted by TheSamba), "Type 2 1200/1600 shop manual (OCR)", n.d. (maker manual (OCR garbled)). https://www.thesamba.com/vw/archives/manuals/type2_1200_1600_shop_manual/type2_1200_1600_shop_manual.pdf
+
+### Could not verify (after pass 2)
+
+Closed in pass 2:
+- ~~6.2 Boss firing order~~ (medium).
+- ~~2.3 EcoBoost firing order~~ (medium).
+- ~~families not reached: BMW, Toyota, Nissan, Honda, Subaru, Mitsubishi, Mazda, Porsche 9A1/M96/M64, Audi V10, Ducati,
+  Harley Revolution Max, Triumph triples, Yamaha R1/R6, Kawasaki ZX-10R, Datsun L~~ (partly; see below).
+
+Still open:
+- **Firing orders:**
+  - Honda CBX: two candidates, and the collector timing is the same for both.
+  - 1982-84 5.0 HO.
+  - Gen 4 Coyote.
+  - Harley V-Rod Revolution 1130 crank offset.
+  - Later Audi/Lamborghini 5.2 even-fire.
+- **Idle speeds still not found:**
+  - All Nissan engines (the owner's manuals refer to the hood label).
+  - RB26.
+  - S54/S65/S85/N5x/S5x (the BMW manuals refer to TIS).
+  - Ducati, Harley Milwaukee-Eight (the H-D service site denied access), Triumph, KTM, BMW S1000RR.
+  - 2JZ engine presets in the swap class already use 700. The Supra vehicle presets do not.
+  - Ford, GM and Mopar engines (as in pass 1).
+- **Not reached:**
+  - Toyota 3S-GE/GTE, 2GR, 1JZ, G16E.
+  - Nissan VR38 idle, SR20, KA24.
+  - Honda J-series and L15 turbo.
+  - Subaru EJ205/207/255.
+  - Mazda 13B-REW, Skyactiv, MZR.
+  - VW/Audi EA888 generations, VR6, 2.5 TFSI, 4.2 V8.
+  - Porsche M97 and the 9A2 GT3 4.0 beyond pass 1.
+  - Air-cooled VW (the OCR was unusable).
+  - Harley Milwaukee-Eight, Evolution and Sportster.
+  - Yamaha MT-07/MT-09.
+  - Suzuki GSX-R and SV650 (the service manual pages did not render).
+  - Honda Africa Twin.
+  - KTM 690.
+  - BMW boxers and S1000RR.
+- **Not retrieved or empty:**
+  - Audi media pages for the R8 and TT RS before a search surfaced them.
+  - archive.org BMW mirrors (redirect not allowed).
+  - Ford F-150 firing-order pages on ricksfreeautorepairadvice (client error).
+  - JEGS spec PDF (client error).
+  - Stangnet threads (client error).
+  - The H-D service information site (access denied).
+  - The Ducati Polska PDF (no text layer).
+  - The CBX shop manual (ManualsLib page 33 shows only the table of contents).
+  - 2017 CBR1000RR owner's manual (numbers dropped by a font encoding).
+  - Street Triple handbook idle (not in the handbook).
+- **Conflicts left open:**
+  - S58: "rated engine speed 7,500" against the presets' 7,200.
+  - B58 variants other than the M1.
+  - S55 in the M2 Competition (7,000 in the preset, 7,600 for the engine).
+  - VQ35DE: 6,600 in the preset, 6,500 from Haltech.
+  - S85 compression ratio: 12:1 in the statistics table; the garbled M5 table may read 11:1.
+
+Search use in pass 2: 48 web searches, about 80 pages opened, 67 sources cited.
