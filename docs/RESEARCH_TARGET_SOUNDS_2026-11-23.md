@@ -203,7 +203,7 @@ only):
 | 9 | `v10_even_72_lfa` | 10 cyl | firing 750 Hz at 9,000; strong integer multiples, octave harmonics; D >= 12 (L) | Toyota Times, Jalopnik | M |
 | 10 | `v10_odd_90` | 10 cyl | order 2.5 within -6..0 dB of firing (L), firing 725 Hz at 8,700 | Audi press + D | L |
 | 11 | `inline5_warble` | 5 cyl | firing order 2.5 leads; fF 292 Hz at 7,000 | Audi + D | L |
-| 12 | `inline6_smooth` / `flat6_gt` | 6 cyl | firing order 3 leads, D >= 12 (L); GT3 450 Hz at 9,000 | Porsche + D | L |
+| 12 | `inline6_smooth` (also flat 6) | 6 cyl | firing order 3 leads, D >= 12 (L); GT3 450 Hz at 9,000 | Porsche + D | L |
 | 13 | `boxer_rumble_uel` | flat 4 | o1.5 -11..-24, o1 -24..-35 re o2 at 1,900-3,550 RPM; burble -11..-23 | owner Outback | H |
 | 14 | `twin_270_staccato` | 2 cyl, 270 / 90 V | o1.5 leads; o2.5 -3, o1 -5, o0.5 -12 dB; burble about -7 | owner RS 660 | H |
 | 15 | `vtwin_45_potato` | 2 cyl, 45 V | o0.5 and o1 strong (L); intervals 315 / 405 | Hagerty + D | L |
