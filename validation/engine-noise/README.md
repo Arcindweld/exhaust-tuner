@@ -16,3 +16,8 @@ row), **owner** (measured in this repo's own recordings or video checks), **assu
 The two derived tables are pulse-train (source) levels only: the pipes filter each line, and the wave solver already
 handles per-cylinder primaries. They show orders of magnitude, not a prediction for a given car. The formula for the
 first table is in the doc (section 6.3): sub-order power / firing power = (sigma_a^2 + (k sigma_phi)^2) / n.
+
+Follow-up pass 2 (2026-11-23): `events_and_bands.json` gained three measured events (piston-slap onset window from a
+Honda skirt-pressure study, a measured slap band on a single-cylinder SI engine, GDI pump/injector peak alignment from a
+Hitachi patent) and one band; `source_levels_and_asymmetry.csv` gained the 1 m engine-noise measurement convention and
+two pass-by ranking rows.
