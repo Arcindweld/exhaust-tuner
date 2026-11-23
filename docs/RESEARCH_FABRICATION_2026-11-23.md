@@ -307,16 +307,19 @@ measuring method uses the inside/outside faces) and print the machine-zero note 
 ## What could not be found or verified
 
 * Any measured temperature at a distance from a manual TIG weld on thin stainless or titanium tube (the jig figures
-  are a derived model).
-* A numeric weld-shrinkage or angular-change figure for thin-wall TIG butt joints in tube.
+  are a derived model). *Pass 2: still open for thin sheet/tube; thick-plate (6.35 mm) thermocouple data found and the
+  model checked against it (conservative at 12.7 mm); see Follow-up pass 2, P2.1.*
+* A numeric weld-shrinkage or angular-change figure for thin-wall TIG butt joints in tube. *Pass 2: angular change
+  closed for one case (0.02–0.26° on 0.9 mm tube, Mróz 2023); shrinkage still open.*
 * Bend ovality, wall-thinning or CLR tolerances from any exhaust bend maker; TPA cold-bending standard numbers.
-* 409 stainless bend catalogues (titles seen in search, pages not opened); any Inconel 180° bend.
+* ~~409 stainless bend catalogues~~ (pass 2: two 409 bends read; full MagnaFlow range still not opened); any Inconel
+  180° bend (still not found).
 * Mild-steel TIG filler (ER70S-2/-6) and 409-to-304 filler from a source opened; AWS D18.1/D18.2 and D17.1 colour
   charts (not opened); AWS A5.16 itself.
 * Exhaust flex axial/lateral movement ratings; slip-joint radial clearance.
-* 3-2-1 locating / datum guidance, FDM hole and arc accuracy data, high-temperature filament data beyond what the
-  page already holds, ASME Y14.5 dual dimensioning, NIST SP 811 / SI 10 rounding: the session's web-search budget ran
-  out before these, and their pages could not be fetched without a search result.
+* ~~3-2-1 locating / datum guidance~~, ~~FDM hole accuracy data~~ (vertical holes only; arc/horizontal still open),
+  ~~high-temperature filament Tg/HDT~~, ~~ASME Y14.5 dual dimensioning~~ (closed in pass 2: Y14.5 has no dual rules;
+  ISO 370 conversion method found), NIST SP 811 / SI 10 rounding (still open).
 * Not retrieved (site refused or not on the allowlist): JMD Tubes product page; PMC Inconel 718 tube-welding paper;
   OSTI pipe-shrinkage abstract and OSTI GTAW strain report (robots); Taylor & Francis railcar TIG heat paper;
   NIST SP 811 page; a SlideShare welding-lecture deck (redirect not followed).
@@ -376,3 +379,209 @@ measuring method uses the inside/outside faces) and print the machine-zero note 
 51. Xometry, Top tube bending design tips, 2022 (upd. 2026). https://www.xometry.com/resources/tube/tube-bending-design-tips/
 
 Sources opened with content read: 51. Not retrieved: 7 (listed above).
+
+---
+
+## Follow-up 2026-11-23 pass 2
+
+Gaps from the list above, worked in priority order. Same tags. New and extended data files are listed in
+`validation/parts-data/README.md` ("Added in follow-up pass 2"). No tool code was changed.
+
+### Summary for the fabricator (pass 2, ranked)
+
+1. **Judge printed jigs by the loaded softening point, not HDT at 0.45 MPa** — *rule change*, S. Makers' data sheets
+   show the nylons and PPS that look "200 °C class" at 0.45 MPa have a glass transition of only 70–98 °C and an
+   HDT at 1.8 MPa of 133–173 °C (PA6-CF Tg 74, HDT 215/173; PAHT-CF Tg 70, 194/170; PPS-CF Tg 98, 252/133). ASA
+   and PC are flat (ASA Tg 98, 103/100; PC Tg 113, 111/107). A cradle under clamp load should use HDT at 1.8 MPa
+   (and Tg as the worst case for the nylons). With that limit the derived tack keep-out on 16 ga 304 becomes
+   10–16 mm (0.41–0.62 in) for ASA/PC, 8–13 mm (0.31–0.51 in) for PAHT-CF/PPS-CF, and up to 20 mm (0.77 in) for a
+   nylon judged at Tg (`jig_heat_distance_pass2_derived.csv`). The pass-1 rule (15 mm per side for ASA/PC) holds;
+   the 10 mm allowance for the carbon-fibre nylons should become **12 mm (0.5 in)**. The page's intake code already
+   derates by Tg − 20 °C and HDT₁.₈ (web/index.html help text ~2794); the jig generator should read the same column.
+2. **Manual heat input on thin tube is at the top of the assumed range** — *new data*, S. A measured manual TIG girth
+   weld on 0.9 mm (0.035 in) stainless tube ran 37 A, 8.1 V, 65 mm/min (2.6 in/min): 277 J/mm gross, 185–213 J/mm
+   net (derived with arc efficiency 0.67–0.77). Default the jig sheet's H to 200 J/mm, not 150, unless the owner
+   measures his own.
+3. **Tack in the jig, finish off it, and keep the plastic 2 in (51 mm) away for full welds** — *rule confirmed*, S.
+   The Fabricator (Matusky 2024) recommends tacking in the fixture, removing the part and finishing ("geo-set and
+   re-weld"), and notes this protects printed fixture parts. NASA's aerospace welding spec keeps anything that could
+   contaminate the weld out of a 2 in (51 mm) zone round the joint (MSFC-SPEC-3679 §5.2). The derived full-weld
+   distance for ASA/PC at 200 J/mm (91–102 mm, 3.6–4.0 in) says the same thing more strongly.
+4. **Print a tack plan per joint** — *new feature*, S. Four fusion tacks at 90° on primaries, the first two opposite
+   each other, then re-check (Burns Stainless, maker's practice); stainless tacks at about half the carbon-steel
+   spacing, as short as 3 mm (0.12 in) (Nickel Development Institute); tacks must be consumed by the final weld
+   (NASA; orbital handbook: tack smaller than the final bead). Tack layout alone changed angular distortion about 4×
+   (5.4° vs 1.4°) on 2.5 mm ferritic stainless fillet joints (Tomków 2020).
+5. **Shrinkage and angular change: still no thin-tube butt figure; measured angle on one thin tube is tiny** —
+   *needs an owner measurement*, S. One girth weld on 0.9 mm 17-4 PH tube, 150 mm (5.9 in) diameter, gave angular
+   strain 0.02–0.26° (Mróz 2023); its shrinkage values were not in the readable text. Keep the per-joint allowance
+   field and the coupon test from §3; a default of 0 mm and 0.25° per joint is defensible from this one source.
+6. **Cut-list rounding against a tolerance** — *rule change*, S. ISO 370 (withdrawn 2000, the only free statement
+   of the method) converts each limit exactly and rounds by the size of the tolerance: a ±1/8 in (±3.2 mm) length
+   (0.25 in tolerance) rounds to 0.1 mm; converted limits should not overshoot by more than about 2 % of the
+   tolerance. The page rounds mm to 0.5 mm when inches are in sixteenths (`inMm`, web/index.html ~17120): up to
+   0.25 mm, 4 % of that tolerance (derived). Fine for reference lengths; where a tolerance is printed, round mm to
+   0.1 and use Method B (round both limits inward) when parts are checked against inch limits.
+7. **Printed fit defaults with sources** — *new data*, S. Sliding 0.3–0.5 mm, snug 0.1–0.2 mm, press 0 to −0.05 mm
+   (printer maker); FDM assemblies about 0.5 mm (Formlabs); measured: an uncalibrated vertical Ø45 mm hole printed
+   0.20 mm (0.008 in) small, after slicer hole compensation of 0.13 mm the hole was within 0.005 mm with roundness
+   0.04–0.09 mm (Grgić 2023). The add-in's 0.25 mm radial cradle clearance (0.5 mm on diameter) sits at the loose end
+   of "snug" to "sliding": keep it, labelled as a shop choice inside the published range.
+8. **409 and UK stock bends exist** — *new data*, S. Two 409 bends (3 in 16 ga 90° at 5 in CLR; 2.5 in 18 ga 90° at
+   2.5 in radius), an aluminized 3 in J-bend (4 in CLR, 6 and 15 in legs), a mild 1-5/8 in U-bend (3 in CLR, 6 in
+   legs) and ten UK 1.5D/2D bends 1.5–5 in were added to `bend_catalogue_additions.csv`. No Inconel 180° bend was
+   found from any supplier.
+9. **Rotation sign in bend data** — *new check*, S. CNC benders do not share a positive rotation direction:
+   right-hand rule (counter-clockwise positive, seen from the front of the machine) is the American norm, many
+   European and Asian machines are left-hand; mixing them mirrors the part (Cone, Advanced Tubular, 2026). The tool
+   already states right-hand about the feed; print "+R = counter-clockwise viewed from the bender front (right-hand
+   rule)" in every LRA/YBC header.
+
+### P2.1 Temperature versus distance (gap 1)
+
+* **Measured** (verified, Pollard 2009, MS thesis): 304 plate 6.35 mm (1/4 in), TIG bead at 100 and 130 A, 62.7
+  mm/min (2.47 in/min), thermocouples at 2.54, 5.08 and 12.7 mm (0.1, 0.2, 0.5 in) from the weld line: peaks
+  731–951 °C, 687–858 °C and 415–592 °C (12 readings each, `measured_temperature_vs_distance.csv`). Voltage not given.
+* **Model check** (derived): the pass-1 far-field thin-plate formula with an assumed 10–12 V and efficiency 0.67–0.77
+  gives 512–898 °C at 12.7 mm: 8–90 % above the measured mean of about 473 °C, so conservative at that distance; at
+  2.5–5 mm it predicts above melting, i.e. it is not valid close in (expected for a far-field form). No thin-sheet
+  (≤ 2 mm) thermocouple numbers were found in a readable source: a 1.5 mm 304 GTA paper (Welding Journal 74(11),
+  OSTI 131640) reports only "excellent agreement" in its abstract; three MDPI papers opened had thermocouples only in
+  figures or were 4–10 mm plate (Machado 2025, 9.5 mm GMAW, peaks within 1–4.4 % of model at 4/8/12 mm, values not in
+  text; Jeng 2020, 10 mm; Karganroudi 2021, 4 mm, no thermocouples).
+* **Heat input on thin tube** (verified + derived): Mróz et al. 2023, 0.9 mm 17-4 PH tube, Ø150 mm: manual 37 A,
+  8.1 V, 65 mm/min = 2.8 kJ/cm gross (277 J/mm; 185–213 J/mm net); automated 34 A, 8.3 V, 170 mm/min = 1.0 kJ/cm.
+  Tomków 2020 used 0.20–0.26 kJ/mm on 2.5 mm sheet.
+* **Material limit** (maker's claim, `printed_material_heat.csv`): see summary item 1. One maker's PPS-CF claims
+  235 °C at 1.8 MPa where another's is 133 (already noted in the page's intake help); use the lower. Formlabs' blog
+  gives its glass-filled resin 238 °C at 0.45 MPa where its support page (pass 1) said 218: use 218.
+* **Fixture makers on plastic near welds** (verified): Formlabs case study (2024): jigs "not in direct contact" with
+  the weld, mostly MIG on steel, 2–3 mm walls, no distance given; Markforged: printed parts can carry metal hardware as
+  a heat buffer, no numbers; 3D Systems (glass-filled nylon 12 SLS for TIG fixtures): no numbers; Raise3D guide:
+  gated, not read. AMD Machines (robotic cells, 2025): a 200 A MIG weld can take a thin panel above 300 °C, copper or
+  ceramic-coated surfaces near the weld, clamps "minimum force needed". NASA MSFC-SPEC-3679: 2 in (51 mm) clean zone,
+  no aluminium chill bars on non-aluminium joints.
+* **Proposed rule (final)**: tack only in printed jigs; plastic face ≥ 15 mm (0.6 in) from a joint for ASA/PC and
+  ≥ 12 mm (0.5 in) for PAHT-CF/PPS-CF at H ≤ 200 J/mm; metal pads where a locator must be closer; full welds off the
+  jig. Owner check (unchanged): temperature crayons at 10/15/25 mm from a tack on 16 ga scrap.
+
+### P2.2 Shrinkage, distortion and tacks (gap 2)
+
+* Thin-tube girth weld angular strain 0.02–0.26° (Mróz 2023; manual vs automated similar; manual joints "more
+  corrugated"). Transverse shrinkage was measured on three lines but the values were not in the readable text.
+* Tack layout effect (Tomków, Sobota, Krajewski 2020; 100 × 50 × 2.5 mm AISI 441, TIG fillet, 80–160 A, CMM
+  measured): mean angular distortion 5.39° (5 tacks, progressive), 5.23°, 3.99° (5, step), 1.86° (4, step-back),
+  2.52° (4, progressive), 1.38° (2, progressive), 1.78° (4 outside the groove). Fillet joints on sheet, not tube.
+* Tacks (verified): Nickel Development Institute 11 007 — half the carbon-steel spacing, tacks from 3 mm, ends then
+  middle on sheet; stainless expands about 50 % more than carbon steel (9.8 vs 6.5 × 10⁻⁶ /°F) and conducts heat at
+  about 28 % of carbon steel's rate at 212 °F (100 °C). Burns Stainless — 2 opposing tacks, then 4 at 90°, fusion
+  only, witness lines; equal-length primaries to ±1/4 in (6.4 mm). Miller/Covell 2025 — sheet tacks ≤ 1 in (25 mm)
+  apart, 1 in segments. TWI FAQ (2015) and Job Knowledge 036 (Lucas 2015) — sequence options (tack through, tack one
+  end and back-step, tack centre and back-step), no numbers.
+* Shrinkage per joint: one forum practitioner quotes about 1 mm per hoop weld on vessels (unverified); the US Navy
+  weld-shrinkage study (DTIC ADA457049) refused the fetch. **Still no thin-wall tube butt-joint shrinkage figure.**
+* Compensation in practice (verified, qualitative): rigid flange plate, sub-assemblies welded first, draft jigs
+  expected to need adjustment (HP Academy forum, non-expert); sliding locators for thermal growth, alternate sides,
+  copper chill bars (AMD Machines).
+
+### P2.3 Printed-part accuracy and fit (gap 3)
+
+Covered in summary item 7 and `tolerances.csv`. Also: Protolabs/Hubs — vertical holes print undersize (drill if
+critical), horizontal bridges under 5 mm (0.2 in) generally do not sag, pins under 5 mm may fail; a university FDM
+handout (desktop printer, PLA, 0.4 mm nozzle, citing Hubs) gives size-dependent accuracy ±0.10 mm at ≤ 20 mm,
+±0.20 mm at about 100 mm, ±0.32 mm at about 200 mm (rules of thumb, no test method). Formlabs gives a 0.2 mm
+dovetail gap for SLS. **Not found**: dovetail or pin dimensions specifically for FDM from a maker, measured
+horizontal-versus-vertical cylinder roundness (Grgić 2023 tested vertical only), dimensional change on annealing
+other than the PPS-CF sheet's 40 mm coupon (≤ 0.1 mm).
+
+### P2.4 Fixture design basics (gap 4)
+
+* 3-2-1 (verified, NIMS study guide): three non-collinear base pads spread wide, two on a side face, one end stop;
+  clamps push the part into its locators and must not set a different position; a fourth rigid support on an uneven
+  face competes with the three; locate by one round pin and one diamond pin, not two round pins.
+* Datums (verified, Matusky 2024): pick datum features that show how the part is held and assembled, tolerance any
+  feature used for location, document pin/clamp/pad positions and weld sequence; tack-and-remove protects printed
+  parts.
+* For a tube assembly (derived from the above): the flange face is the primary datum (3 points: the flange plate),
+  the two flange bolt holes are round-pin and diamond-pin, and the tube cradles are supports, not locators (they
+  should not over-constrain the tube). The collector or outlet flange is the end stop.
+* Torch access: no published number. AMD Machines: check the whole torch body, not the tip; slim clamps or clamps
+  farther from the joint. The pass-1 suggestion (window ≥ cup diameter all round) stays unverified.
+
+### P2.5 Drawing conventions (gap 5)
+
+* Dual dimensioning (verified): ASME Y14.5 has had no dual-dimension rules since the 1982 edition (Lorono 2012,
+  SolidWorks blog); SAE J390 (1999) is the dual-dimensioning practice (scope read, rules not); forum practice is
+  primary value then secondary in brackets, e.g. `.250 [6.35]`, with a note naming primary and secondary units, and
+  the secondary tolerance range inside the primary's (eng-tips, unverified practice). Recommendation: keep mm primary
+  in the add-in and inches in brackets, add a note "[ ] = inch, reference", which is what the page's `inMm` text
+  already does in the other order.
+* Conversion of toleranced values: ISO 370 Methods A and B, rounding tables in `tolerances.csv`.
+* Bend data: LRA/YBC sign conventions (summary item 9). Springback and elongation: no new numbers (Euro Inox 2–10°
+  stands).
+* Not found: fractional-inch versus decimal practice in fabrication from a standard; ASME Y14.5 §1.5 text (preview
+  refused); NIST SP 811 rounding.
+
+### P2.6 Stock bends (gap 6)
+
+Rows added to `bend_catalogue_additions.csv` (summary item 8). Not found: any Inconel 180°; MagnaFlow's 409 range
+(Summit and JEGS product pages refused; one MagnaFlow part read via a reseller); EU suppliers other than eBay listings
+(not used: not maker or supplier pages).
+
+### Sources opened in pass 2
+
+1. W. N. Pollard, Non-contact temperature measurement of stainless steel in a TIG welding process, MS thesis, Virginia Tech, 2009. https://vtechworks.lib.vt.edu/server/api/core/bitstreams/f4d1c2d9-113a-4db6-8b3a-d2b6fc7d2add/content
+2. T. da S. Machado et al., Computational modeling of the temperature distribution in a butt weld of AISI 304L, Metals 15(12) 1371, 2025. https://www.mdpi.com/2075-4701/15/12/1371
+3. S.-L. Jeng et al., The impact of EMS on GTA stainless welds, Metals 10(1) 118, 2020. https://www.mdpi.com/2075-4701/10/1/118
+4. S. Sattarpanah Karganroudi et al., Experimental and numerical analysis on TIG arc welding of stainless steel using RSM, Metals 11 1659, 2021. https://www.mdpi.com/2075-4701/11/10/1659
+5. M. Mróz, B. Kucel, P. Rąb, S. Olszewska, TIG welding of thin-walled components of 17-4 PH steel and weld distortion, Materials 16 4854, 2023. https://www.mdpi.com/1996-1944/16/13/4854
+6. Surface temperature distribution of GTA weld pools on thin-plate 304 (abstract), Welding Journal 74(11). https://www.osti.gov/biblio/131640
+7. E. D. S. Magalhães et al., A GTA welding cooling rate analysis using inverse problems, Applied Sciences 7 122, 2017. https://mdpi.com/2076-3417/7/2/122/htm
+8. Formlabs, Metal fabrication company 3D prints welding jigs with Rigid 10K resin, 2024. https://formlabs.com/global/blog/sla-welding-jigs/
+9. Markforged, Welding fixtures. https://markforged.com/applications/welding-fixtures/
+10. 3D Systems, TIG welding fixtures with SLS (customer story). https://3dsystems.com/customer-stories/production-time-cost-tig-welding-fixtures-reduced-sls-3d-printing
+11. Raise3D, Application guide: welding jigs and fixtures (landing page only). https://www.raise3d.com/?p=47184
+12. TWI, FAQ: How can tack welding be used to minimise distortion?, 2015. https://www.twi-global.com/technical-knowledge/faqs/faq-how-can-tack-welding-be-used-to-minimise-distortion
+13. B. Lucas et al., Distortion – prevention by fabrication techniques, TWI Job Knowledge 036, 2015. https://www.twi-global.com/technical-knowledge/job-knowledge/distortion-control-prevention-by-fabrication-techniques-036
+14. J. Tomków, K. Sobota, S. Krajewski, Influence of tack welds distribution and welding sequence on angular distortion of TIG welded joint, Facta Universitatis ME 18(4), 2020. https://core.ac.uk/download/351948315.pdf
+15. Polysoude, The art of welding: orbital welding handbook. https://www.polysoude.com/wp-content/uploads/2017/01/DOC_Orbital-welding-Handbook_EN.pdf
+16. NASA MSFC, MSFC-SPEC-3679 Rev A, Process specification – welding aerospace hardware, 2018. https://standards.nasa.gov/sites/default/files/standards/MSFC/A/0/msfc-spec-3679.pdf
+17. AWS forum thread on hoop weld shrinkage. https://app.aws.org/forum/topic_show.pl?pid=19930
+18. Nickel Development Institute, Guidelines for the welded fabrication of nickel-containing stainless steels, Ref. Book 11 007. https://www-eng.lbl.gov/~shuman/NEXT/MATERIALS&COMPONENTS/Pressure_vessels/welding_ss__guide.pdf
+19. R. Covell, How to MIG and TIG weld auto body sheet metal, Miller, 2025. https://www.millerwelds.com/en-US/resources/knowledge-hub/automotive-welding/how-to-mig-and-tig-weld-auto-body-sheet-metal-with-ron-covell
+20. Miller, Aerospace manufacturer reduces weld distortion with Dynasty TIG welders. https://www.millerwelds.com/resources/article-library/aerospace-manufacturer-reduces-weld-distortion-with-dynasty-tig-welders
+21. Formlabs, How to 3D print interlocking joints. https://formlabs.com/blog/how-to-3d-print-interlocking-joints/
+22. Snapmaker, 3D printing tolerances explained, 2026. https://www.snapmaker.com/blog/3d-printing-tolerances
+23. University of Michigan Deep Blue, ME250 FDM design guidelines handout. https://deepblue.lib.umich.edu/data/downloads/8s45qb25h?locale=fr
+24. Protolabs Network (Hubs), How to design parts for FDM 3D printing. https://www.hubs.com/knowledge-base/how-design-parts-fdm-3d-printing/?action/
+25. I. Grgić et al., Accuracy of FDM PLA polymer 3D printing based on tolerance fields, Processes 11 2810, 2023. https://mdpi-res.com/d_attachment/processes/processes-11-02810/article_deploy/processes-11-02810.pdf
+26. Polymaker, PolyMide PA6-CF TDS V5.4. https://polymaker.com/wp-content/uploads/lana-downloads/PolyMide_PA6_CF_TDS_V5.4.pdf
+27. Polymaker, Fiberon PPS-CF10 TDS V1.1. https://fiberon.polymaker.com/wp-content/uploads/TDS_FIBERON-PPS-CF10_V1.1_EN-1.pdf
+28. PAHT-CF technical data sheet V3.0 (filament maker; hosted by U. Waterloo). https://uwaterloo.ca/rapid-prototyping-centre/sites/default/files/uploads/documents/bambu_paht-cf_technical_data_sheet_v2.pdf
+29. Polymaker, PolyLite ASA TDS V5.4. https://polymaker.com/wp-content/uploads/lana-downloads/PolyLite_ASA_TDS_EN_V5.4.pdf
+30. Polymaker, PolyLite PC TDS V5.4. https://polymaker.com/wp-content/uploads/lana-downloads/PolyLite-PC_TDS_EN_V5.4.pdf
+31. NIMS CNC study guide, Workpiece location and clamping. https://open-exam-prep.com/study-guides/nims-cnc/workholding-systems-fixture-design/workpiece-location-clamping
+32. M. Matusky, Is GD&T included in the designs of component parts?, The Fabricator, 2024. https://thefabricator.com/thewelder/article/arcwelding/is-gdt-included-in-the-designs-of-component-parts
+33. AMD Machines, Welding fixture design for robotic cells, 2025. https://amd-site.pages.dev/blog/welding-fixture-design-for-robotic-cells
+34. Burns Stainless, Detailed header construction insights and tips. https://burnsstainless.com/blogs/articles-1/detailed-header-construction-insights-and-tips
+35. HP Academy forum, Turbo manifold jigs/fixtures and warping. https://www.hpacademy.com/forum/general-engine-building-discussion/show/turbo-manifold-jigsfixtures-and-warping-how-to-manage-and-prevent-questions/
+36. M. Lorono, Discussion about dual dimensions, SolidWorks blog, 2012. https://blogs.solidworks.com/products/solidworks/discussion-about-dual-dimensions/
+37. Eng-Tips, Dual unit dimensioning thread. https://www.eng-tips.com/threads/dual-unit-dimensioning.354286
+38. Genium Drafting Manual K6, Dimensioning and tolerancing, 1997. https://www.staff.city.ac.uk/~ra600/Drafting/Drawing%20manual.pdf
+39. ASME Y14.5-2009 table of contents. https://asme.org/getmedia/da2ff89e-067b-4160-8e2e-53e6c7da1d3b/17707.pdf
+40. iTeh, ISO 370:1975 catalogue page. https://standards.iteh.ai/catalog/standards/iso/daeaf63b-d4fb-4bee-ade4-2fc45fe54630/iso-370-1975
+41. SIST ISO 370:1999 preview. https://cdn.standards.iteh.ai/samples/4346/c81b57bc27b348f1aea3957c5f8c838b/SIST-ISO-370-1999.pdf
+42. ISO, ISO 370:1975 status page. https://committee.iso.org/standard/4346.html?browse=ics
+43. SAE J390 Dual dimensioning engineering drawings, 1999 (abstract). https://saemobilus.sae.org/content/J390_199905
+44. M. Cone, The importance of understanding CNC bender rotation directions, Advanced Tubular, 2026. https://advancedtubular.helpjuice.com/bending-terminology/the-importance-of-understanding-cnc-bender-rotation-directions
+45. G. Winton, From the CAD station to the production floor, The Fabricator, 2008. https://www.thefabricator.com/thefabricator/article/tubepipefabrication/from-the-cad-station-to-the-production-floor
+46. Summit Racing, 409 mandrel bend 2.5 in SUM-622154-409. https://www.summitracing.com/parts/sum-622154-409
+47. MagnaFlow 10709 (reseller). https://www.automotivefittings.co.nz/en-au/products/magnaflow-smooth-transition-mandrel-bends-10709
+48. JEGS, 555-319050 aluminized J-bend. https://www.jegs.com/i/JEGS/555/319050/10002/-1
+49. Speedway Motors, mild steel U-bend 1-5/8 in. https://www.speedwaymotors.com/Mild-Steel-Exhaust-Pipe-Mandrel-U-Bend-1-5-8-,28638.html
+50. Longlife, dealer webshop mandrel bends page 5. https://longlife.co.uk/dealer-webshop/mandrel-bends?page=5
+
+Not retrieved in pass 2 (refused, redirect off the allowlist, captcha or gated): PMC thin-plate TIG distortion
+(PMC6337268, captcha), PMC11084677, DTIC ADA457049 (Navy weld shrinkage study), ResearchGate (two), academia.edu,
+science.gov, Summit MPE-10739 and product-line page, JEGS MagnaFlow and 319145 pages, MISUMI locating blog (redirect),
+ASME Y14.5-2018 preview, ISO 370:1975 English sample (allowlist), mail-archive SI conversion doc (binary).
