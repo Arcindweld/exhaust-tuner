@@ -17,6 +17,7 @@ for (const ce of [0.7, 0.3, 0]) { const r = run(ce), F = fe(r);
   // cylinder 1's cycle with index 1 (the second cycle): its firing's window is the j=0 window of the cycle after (EVO follows IVC by about 600 deg)
   const z = r.history.map(h => h.perCyl[0]), z0 = ref.history.map(h => h.perCyl[0]);
   const ii = F.findIndex((f, i) => f.j === 0 && f.c >= 1 && Math.abs(F0[i].e - f.e) / F0[i].e > 1e-6);
-  out.push({ ce, imep: +(z[1].imep / z0[1].imep - 1).toFixed(3), pEvo_bar: +(z[1].pEvo / 1e5).toFixed(3), pEvo0_bar: +(z0[1].pEvo / 1e5).toFixed(3), tEvo: Math.round(z[1].tEvo), tEvo0: Math.round(z0[1].tEvo),
+  const zz = z.find(q => q.seq && q.seq.i === 1), z1 = z0.find(q => q.seq && q.seq.i === 1);
+  out.push({ ce, imep: +(zz.imep / z1.imep - 1).toFixed(3), pEvo_bar: +(zz.pEvo / 1e5).toFixed(3), pEvo0_bar: +(z1.pEvo / 1e5).toFixed(3), tEvo: Math.round(zz.tEvo), tEvo0: Math.round(z1.tEvo), windows: F.map((f, i) => [f.c, f.j, +(f.e / F0[i].e - 1).toFixed(3)]),
     firstChangedWindow: ii, itsFiring: ii >= 0 ? +(F[ii].e / F0[ii].e - 1).toFixed(3) : null, next: ii >= 0 ? +(F[ii + 1].e / F0[ii + 1].e - 1).toFixed(3) : null, after: ii >= 0 ? +(F[ii + 2].e / F0[ii + 2].e - 1).toFixed(3) : null }); }
 console.log(JSON.stringify({ kase, man: Q.idle.man, pMan: Math.round(Q.p0), burn: Q.idle.burn, xb: Q.idle.settle.length ? Q.idle.settle[Q.idle.settle.length - 1].xb : null, settled: Q.settled, out }));
