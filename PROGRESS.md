@@ -19,3 +19,6 @@ hints and labels, README. Not touched: the tgt* "Design to a target sound" block
 - Build link done (quickTargets + buildSync); Cats relabelled; tuned-for tiles. jobfix_ui RPM expectation updated.
 - Units, cam pick-list (two choices only: no sourced per-class EVO in the page), Sound wording, Hear it (about 30 s here),
   neutral labels, add-in README order, three new tests, doc. Test runs in progress.
+- Full web suite run (5 shards plus the listed tests one at a time). Default-dependent tests moved onto the example values
+  through window.__blink.examples(). Final: all pass except ui_ui's 4-Stroke field-edit timing (machine load; a
+  like-for-like check shows no difference). Done.
