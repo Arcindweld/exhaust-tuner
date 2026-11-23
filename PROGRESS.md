@@ -1,5 +1,6 @@
 # PROGRESS agent61/r2eng (engine noise research)
 
 - [x] worktree, rules, prior docs read
-- [ ] sources: combustion, mechanical, intake, total laws, shell/cat/turbo, cyl asymmetry, source ranking, synthesis
-- [ ] doc + data files
+- [x] sources (25 opened; search budget ran out)
+- [x] data files validation/engine-noise/
+- [x] docs/RESEARCH_ENGINE_NOISE_2026-11-23.md
