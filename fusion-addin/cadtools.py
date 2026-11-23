@@ -4850,12 +4850,14 @@ def _brep_slice(tbm, body, o_mm, n):
     return polys
 
 
-def _seam_joints(body, r_out_mm, declared=(), avoid=(), r_in_mm=None):
+def _seam_joints(body, r_out_mm, declared=(), avoid=(), r_in_mm=None, auto=True):
     """Where to walk: the declared fused joints ({'o','n','label','declared'}, mm), then every circular edge of body
     at the outside radius (a face boundary round the tube: a seam between two parts, or Pipe's own line/arc join)
     not within 1 mm of one already listed and not inside an avoided stretch (o, n, half-length: a lap's machined
     shoulder, which is meant to step)."""
     out = [dict(j) for j in declared]
+    if not auto:
+        return out
     C3, A3 = adsk.core.Curve3DTypes.Circle3DCurveType, adsk.core.Curve3DTypes.Arc3DCurveType
     for i in range(body.edges.count):
         g = body.edges.item(i).geometry
@@ -4931,11 +4933,12 @@ def mesh_release(model, idx, joints, r_out_mm):
     return mc, walks
 
 
-def _release_job(body, name, r_out_mm, model, idx, roundness, folder, declared=(), avoid=(), fit=(), pictures=True, r_in_mm=None):
+def _release_job(body, name, r_out_mm, model, idx, roundness, folder, declared=(), avoid=(), fit=(), pictures=True, r_in_mm=None,
+                 auto=True):
     """The release check of one piece (yield from it): B-rep facts and the exact walk here (one chunk per 15 slices),
     the mesh check and mesh walk in the worker. Returns (ok, report lines)."""
     solid = REL.solid_check(_brep_facts(body), name)
-    joints = _seam_joints(body, r_out_mm, declared, avoid, r_in_mm)
+    joints = _seam_joints(body, r_out_mm, declared, avoid, r_in_mm, auto)
     walks, tbm = [], None
     try:
         tbm = adsk.fusion.TemporaryBRepManager.get()
@@ -5041,8 +5044,10 @@ def _export_print_job(data, ctx):
     model, idx, ms, mnotes = _ps_mesh(body, r_out)
     rep = yield JB.Compute(ps_roundness, model, idx, ms, mnotes, [q['p'] for q in st] if len(st) > 1 else None, (), 0.0, None, name,
                            label='Measuring %s' % name)
-    ok, lines = yield from _release_job(body, name, r_out, model, idx, rep, folder, declared if seam_edges else (),
-                                        fit=[(True, 'one piece, no joint to another piece in this file')], r_in_mm=r_in)
+    # seams named by the user are the ones walked; else every circular edge at the outside or bore radius
+    ok, lines = yield from _release_job(body, name, r_out, model, idx, rep, folder, declared,
+                                        fit=[(True, 'one piece, no joint to another piece in this file')], r_in_mm=r_in,
+                                        auto=not seam_edges)
     safe = ''.join(ch for ch in name if ch not in '<>:"/\\|?*')
     written = []
     paths = [(os.path.join(folder, safe + '.stl'), 'stl'), (os.path.join(folder, safe + '.3mf'), '3mf')]
