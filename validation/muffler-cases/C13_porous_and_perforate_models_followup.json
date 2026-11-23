@@ -1,0 +1,91 @@
+{
+ "id": "C13_porous_and_perforate_models_followup",
+ "what": "Constants and validity ranges of empirical models for fibrous packing and perforates, collected in the 2026-11-23 follow-up pass (pass 3)",
+ "porous_models": {
+  "form": "Zc = rho0 c0 [1 + a X^-b - j c X^-d]; k = (omega/c0)[1 + r X^-s - j p X^-q]",
+  "delany_bazley_1970": {
+   "X": "rho0 f / sigma",
+   "a": 0.0571,
+   "b": 0.754,
+   "c": 0.087,
+   "d": 0.732,
+   "r": 0.0978,
+   "s": 0.7,
+   "p": 0.189,
+   "q": 0.595,
+   "tag": "derived consistency check: Komatsu 2008 Table 1 prints the model with X = f/sigma as a 0.0497, c 0.0758, p 0.169, r 0.0858 (same exponents). Converting with rho0 = 1.205 kg/m3: 0.0571 x 1.205^-0.754 = 0.0496, 0.087 x 1.205^-0.732 = 0.0759, 0.189 x 1.205^-0.595 = 0.1692, 0.0978 x 1.205^-0.700 = 0.0858. Kirby 2014's '0.089' would give 0.0781, so it is a misprint. The 1970 original was still not opened.",
+   "validity": "Kirby 2014: equivalent density becomes non-physical below rho0 f/sigma = 0.01 (see main brief)"
+  },
+  "miki_1990": {
+   "X": "f / sigma (m3/kg)",
+   "a": 0.0699,
+   "b": 0.632,
+   "c": 0.107,
+   "d": 0.632,
+   "r": 0.109,
+   "s": 0.618,
+   "p": 0.16,
+   "q": 0.618,
+   "tag": "verified as printed in Komatsu 2008 Table 2 (original not opened)"
+  },
+  "komatsu_2008": {
+   "X": "f / sigma (m3/kg)",
+   "R": "rho0 c0 [1 + 0.00027 (2 - log10 X)^6.2]",
+   "X_reactance": "-rho0 c0 0.0047 (2 - log10 X)^4.1 (sign as the impedance convention of the paper)",
+   "alpha": "(omega/c0) 0.0069 (2 - log10 X)^4.1",
+   "beta": "(omega/c0) [1 + 0.0004 (2 - log10 X)^6.2]",
+   "fitted_on": "15 glass wools 20-102 kg/m3 (6,000-72,900 Pa s/m2) and 9 rock wools 30-97 kg/m3, 100-5,000 Hz, ISO 10534-2 two-cavity method",
+   "claimed_better": "f/sigma < 0.01 and > 0.1 m3/kg",
+   "caution": "Kirby 2014 finds the Komatsu fix behaves worse than Delany-Bazley below rho0 f/sigma 0.01 (main brief)",
+   "tag": "verified (Komatsu 2008 eqs. 15-18)"
+  },
+  "allard_champoux_1992": {
+   "tag": "not retrieved (coefficients not found in any opened source)"
+  },
+  "mechel_1976": {
+   "tag": "not retrieved"
+  }
+ },
+ "perforate_models": {
+  "rao_munjal_1986": {
+   "z": "[7.337e-3 (1 + 72.23 M) + j 2.2245e-5 f (1 + 51 t)(1 + 204 d)] / sigma, t and d in metres (signs inside the reactance as usually quoted; the reproduction opened prints them as minus, probably an extraction error)",
+   "validity": "0.05 <= M <= 0.2; 0.03 <= sigma <= 0.1; t 1-3 mm (0.039-0.118 in); d 1.75-7 mm (0.069-0.276 in)",
+   "source": "as restated in 'Acoustic impedance of orifices with grazing flow', MATEC Web Conf. (ASO 2020) 00015, eq. 6",
+   "tag": "verified as restated; original not opened"
+  },
+  "bauer": {
+   "z": "[sqrt(8 mu rho0 omega)/(rho0 c0 sigma) (1 + t/d) + 0.3 M / sigma + 1.15 (U0/c0)/sigma] + j k (t + 0.25 d)/sigma",
+   "note": "U0 = acoustic (particle) velocity amplitude in the holes: the 1.15 term is the high-level, non-linear resistance",
+   "tag": "verified as restated in MATEC 2020 eq. 3"
+  },
+  "sullivan": {
+   "z": "[2.57 U0/c0 + j k (t + 0.75 d)]/sigma",
+   "tag": "verified as restated in MATEC 2020 eq. 4"
+  },
+  "garrison": {
+   "z": "(1 + 1.9 M) R0 + j (1 - 1.65 M) I0",
+   "tag": "verified as restated (MATEC 2020 eq. 2)"
+  },
+  "kirby_cummings_1998": {
+   "R": "Rf/(rho0 c0) = (26.16 (t/d)^-0.17 - 20) u_tau/c0 - 4.06 (as restated; Kirby 2001 eq. 45 prints -0.169 and a -0.6537 k0 d term: use Kirby 2001, see C10)",
+   "tag": "verified as restated; the two restatements differ"
+  },
+  "kooi_sarin": {
+   "R": "Rf/(rho0 c0) = (5 - t/d)(9.9 u_tau/c0 - 3.2)/4 ; delta/delta0 = 0.92 - 0.75 u + 0.11 u^2 for 0.2 <= u <= 3.5",
+   "tag": "verified as restated (MATEC 2020 eqs. 10-12; the dimensionless u definition is garbled in the copy)"
+  },
+  "lee_ih_2003": {
+   "tag": "not retrieved: the MATEC review says it has five constants in each of the real and imaginary parts but does not list them"
+  },
+  "elnady_boden": {
+   "tag": "not retrieved"
+  }
+ },
+ "wall_shear_for_grazing_models": "u_tau = sqrt(tau_w/rho0), tau_w = rho0 U^2 lambda_D / 8, lambda_D = 0.316 Re^-0.25 (Blasius, 1e4 < Re < 1e5) (MATEC 2020 eqs. 7-8)",
+ "tool_check_derived": "The tool applies Rao-Munjal's (1 + 72.23 M) to every perforate. Its stated range is sigma 3-10 % and M 0.05-0.2: Kirby's 26.3 % core and Lee-Selamet's 25.7 % core are outside it, and so is the tool's own packed-can default of 10 % at the top edge.",
+ "sources": [
+  "T. Komatsu, 'Improvement of the Delany-Bazley and Miki models for fibrous sound-absorbing materials', Acoust. Sci. & Tech. 29(2) 121-129, 2008. https://www.jstage.jst.go.jp/article/ast/29/2/29_2_121/_pdf/-char/en",
+  "'Acoustic impedance of orifices with grazing flow', MATEC Web of Conferences, ASO 2020, paper 00015. https://www.matec-conferences.org/articles/matecconf/pdf/2020/16/matecconf_aso2020_00015.pdf (read through a fetch summary; authors not recorded)",
+  "R. Kirby, 'On the modification of Delany and Bazley formulae', Applied Acoustics 86, 2014 (already in the main brief)"
+ ]
+}

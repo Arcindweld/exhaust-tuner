@@ -1,0 +1,534 @@
+{
+ "id": "junction_y_pipe_equalizer_selamet2004",
+ "what": "Measured effect of equal vs unequal Y-pipe branch lengths on half orders, even-firing 4.3 L V6 on an engine dynamometer, full production exhaust (one catalyst per bank, one muffler)",
+ "source": {
+  "authors": "A. Selamet, V. Kothamasu, Y. Jones, T. C. Lim",
+  "title": "Effect of unequal Y-pipes on sound propagation in the exhaust system of V-engines",
+  "journal": "J. Sound Vib. 275 (2004) 151-175",
+  "url": "https://mae.osu.edu/sites/default/files/2021-12/J60.pdf",
+  "where": "Sec. 2, Table 1 (App. A), Figs. 14 and 18"
+ },
+ "usability": "Author's copy on the Ohio State University MAE website. Individual numbers cited; no figure copied. Figure values digitised by eye.",
+ "engine": {
+  "type": "GM Vortec 4300 V6, even firing 1-6-5-4-3-2",
+  "bore": {
+   "mm": 101.6,
+   "in": 4.0
+  },
+  "stroke": {
+   "mm": 88.39,
+   "in": 3.48
+  },
+  "compression": 9.21
+ },
+ "configurations": {
+  "baseline": "production Y-pipe, right (short) bank 21.25 in (539.8 mm) shorter than left",
+  "equalized": "equalizer loop on the short bank; right bank then 0.75 in (19 mm) longer than left"
+ },
+ "geometry_table1": {
+  "note": "Lengths and diameters as printed (cm converted). Which letter is which bank and the order of the ducts are only in Fig. 22 (drawing, not transcribed). Catalysts and muffler: lengths only.",
+  "segments": [
+   {
+    "duct": "a",
+    "length": {
+     "mm": 203.2,
+     "in": 8.0
+    },
+    "diameter": {
+     "mm": 38,
+     "in": 1.496
+    }
+   },
+   {
+    "duct": "b",
+    "length": {
+     "mm": 76.2,
+     "in": 3.0
+    },
+    "diameter": {
+     "mm": 38,
+     "in": 1.496
+    }
+   },
+   {
+    "duct": "c",
+    "length": {
+     "mm": 101.6,
+     "in": 4.0
+    },
+    "diameter": {
+     "mm": 38,
+     "in": 1.496
+    }
+   },
+   {
+    "duct": "d",
+    "length": {
+     "mm": 177.8,
+     "in": 7.0
+    },
+    "diameter": {
+     "mm": 38,
+     "in": 1.496
+    }
+   },
+   {
+    "duct": "e",
+    "length": {
+     "mm": 50.8,
+     "in": 2.0
+    },
+    "diameter": {
+     "mm": 38,
+     "in": 1.496
+    }
+   },
+   {
+    "duct": "f",
+    "length": {
+     "mm": 330.2,
+     "in": 13.0
+    },
+    "diameter": {
+     "mm": 38,
+     "in": 1.496
+    }
+   },
+   {
+    "duct": "g",
+    "length": {
+     "mm": 76.2,
+     "in": 3.0
+    },
+    "diameter": {
+     "mm": 38,
+     "in": 1.496
+    }
+   },
+   {
+    "duct": "h",
+    "length": {
+     "mm": 101.6,
+     "in": 4.0
+    },
+    "diameter": {
+     "mm": 38,
+     "in": 1.496
+    }
+   },
+   {
+    "duct": "i",
+    "length": {
+     "mm": 101.6,
+     "in": 4.0
+    },
+    "diameter": {
+     "mm": 38,
+     "in": 1.496
+    }
+   },
+   {
+    "duct": "j",
+    "length": {
+     "mm": 50.8,
+     "in": 2.0
+    },
+    "diameter": {
+     "mm": 38,
+     "in": 1.496
+    }
+   },
+   {
+    "duct": "k",
+    "length": {
+     "mm": 304.8,
+     "in": 12.0
+    },
+    "diameter": {
+     "mm": 57,
+     "in": 2.244
+    }
+   },
+   {
+    "duct": "l",
+    "length": {
+     "mm": 292.1,
+     "in": 11.5
+    },
+    "diameter": "catalyst"
+   },
+   {
+    "duct": "m",
+    "length": {
+     "mm": 939.8,
+     "in": 37.0
+    },
+    "diameter": {
+     "mm": 59.6,
+     "in": 2.346
+    }
+   },
+   {
+    "duct": "n",
+    "length": {
+     "mm": 381.0,
+     "in": 15.0
+    },
+    "diameter": {
+     "mm": 57,
+     "in": 2.244
+    }
+   },
+   {
+    "duct": "o",
+    "length": {
+     "mm": 292.1,
+     "in": 11.5
+    },
+    "diameter": "catalyst"
+   },
+   {
+    "duct": "p",
+    "length": {
+     "mm": 323.9,
+     "in": 12.752
+    },
+    "diameter": {
+     "mm": 59.6,
+     "in": 2.346
+    }
+   },
+   {
+    "duct": "q",
+    "length": {
+     "mm": 101.6,
+     "in": 4.0
+    },
+    "diameter": {
+     "mm": 61,
+     "in": 2.402
+    }
+   },
+   {
+    "duct": "r",
+    "length": {
+     "mm": 1206,
+     "in": 47.48
+    },
+    "diameter": {
+     "mm": 61,
+     "in": 2.402
+    }
+   },
+   {
+    "duct": "s",
+    "length": {
+     "mm": 635,
+     "in": 25.0
+    },
+    "diameter": "muffler"
+   },
+   {
+    "duct": "t",
+    "length": {
+     "mm": 1676,
+     "in": 65.984
+    },
+    "diameter": {
+     "mm": 66,
+     "in": 2.598
+    }
+   }
+  ]
+ },
+ "conditions": {
+  "load": "WOT (main data) and 35 % throttle",
+  "speeds_rpm": [
+   1000,
+   1500,
+   2000,
+   2500,
+   3000,
+   3500,
+   4000,
+   4500
+  ],
+  "in_duct_sensor": "water-cooled piezoresistive transducer at the end of the Y (start of the single pipe), called 'connector'",
+  "external": "binaural head 0.5 m from the tailpipe outlet at 45 degrees"
+ },
+ "measured_in_duct_connector_WOT": {
+  "tag": "read from figure (Fig. 14), +-2 dB",
+  "order_1_5": [
+   {
+    "rpm": 1000,
+    "baseline_dB": 144,
+    "equalized_dB": 135
+   },
+   {
+    "rpm": 1500,
+    "baseline_dB": 139,
+    "equalized_dB": 129
+   },
+   {
+    "rpm": 2000,
+    "baseline_dB": 159,
+    "equalized_dB": 145
+   },
+   {
+    "rpm": 2500,
+    "baseline_dB": 162,
+    "equalized_dB": 145.5
+   },
+   {
+    "rpm": 3000,
+    "baseline_dB": 164,
+    "equalized_dB": 145.5
+   },
+   {
+    "rpm": 3500,
+    "baseline_dB": 165,
+    "equalized_dB": 146
+   },
+   {
+    "rpm": 4000,
+    "baseline_dB": 166,
+    "equalized_dB": 146
+   },
+   {
+    "rpm": 4500,
+    "baseline_dB": 167,
+    "equalized_dB": 146.5
+   }
+  ],
+  "order_4_5": [
+   {
+    "rpm": 1000,
+    "baseline_dB": 157,
+    "equalized_dB": 142
+   },
+   {
+    "rpm": 1500,
+    "baseline_dB": 157.5,
+    "equalized_dB": 141
+   },
+   {
+    "rpm": 2000,
+    "baseline_dB": 154.5,
+    "equalized_dB": 140
+   },
+   {
+    "rpm": 2500,
+    "baseline_dB": 151,
+    "equalized_dB": 139.5
+   },
+   {
+    "rpm": 3000,
+    "baseline_dB": 150,
+    "equalized_dB": 138.5
+   },
+   {
+    "rpm": 3500,
+    "baseline_dB": 152,
+    "equalized_dB": 136.5
+   },
+   {
+    "rpm": 4000,
+    "baseline_dB": 155.5,
+    "equalized_dB": 146
+   },
+   {
+    "rpm": 4500,
+    "baseline_dB": 155.5,
+    "equalized_dB": 150
+   }
+  ],
+  "order_7_5": [
+   {
+    "rpm": 1000,
+    "baseline_dB": 145,
+    "equalized_dB": 132
+   },
+   {
+    "rpm": 1500,
+    "baseline_dB": 137,
+    "equalized_dB": 129
+   },
+   {
+    "rpm": 2000,
+    "baseline_dB": 134,
+    "equalized_dB": 130
+   },
+   {
+    "rpm": 2500,
+    "baseline_dB": 145,
+    "equalized_dB": 140
+   },
+   {
+    "rpm": 3000,
+    "baseline_dB": 148,
+    "equalized_dB": 137
+   },
+   {
+    "rpm": 3500,
+    "baseline_dB": 143,
+    "equalized_dB": 130
+   },
+   {
+    "rpm": 4000,
+    "baseline_dB": 149,
+    "equalized_dB": 139
+   },
+   {
+    "rpm": 4500,
+    "baseline_dB": 146,
+    "equalized_dB": 144
+   }
+  ]
+ },
+ "measured_tailpipe_0p5m_WOT": {
+  "tag": "read from figure (Fig. 18), +-2 dB, right-ear channel, order tracking",
+  "order_1_5": [
+   {
+    "rpm": 1000,
+    "baseline_dB": 81,
+    "equalized_dB": 76.5
+   },
+   {
+    "rpm": 1500,
+    "baseline_dB": 92,
+    "equalized_dB": 78
+   },
+   {
+    "rpm": 2000,
+    "baseline_dB": 101,
+    "equalized_dB": 86.5
+   },
+   {
+    "rpm": 2500,
+    "baseline_dB": 100,
+    "equalized_dB": 84
+   },
+   {
+    "rpm": 3000,
+    "baseline_dB": 100,
+    "equalized_dB": 83
+   },
+   {
+    "rpm": 3500,
+    "baseline_dB": 97,
+    "equalized_dB": 77
+   },
+   {
+    "rpm": 4000,
+    "baseline_dB": 96,
+    "equalized_dB": 73.5
+   },
+   {
+    "rpm": 4500,
+    "baseline_dB": 95.5,
+    "equalized_dB": 75.5
+   }
+  ],
+  "order_4_5": [
+   {
+    "rpm": 1000,
+    "baseline_dB": 87,
+    "equalized_dB": 71
+   },
+   {
+    "rpm": 1500,
+    "baseline_dB": 87,
+    "equalized_dB": 69
+   },
+   {
+    "rpm": 2000,
+    "baseline_dB": 86.5,
+    "equalized_dB": 77
+   },
+   {
+    "rpm": 2500,
+    "baseline_dB": 84,
+    "equalized_dB": 70
+   },
+   {
+    "rpm": 3000,
+    "baseline_dB": 95,
+    "equalized_dB": 76
+   },
+   {
+    "rpm": 3500,
+    "baseline_dB": 100,
+    "equalized_dB": 80
+   },
+   {
+    "rpm": 4000,
+    "baseline_dB": 99.5,
+    "equalized_dB": 82
+   },
+   {
+    "rpm": 4500,
+    "baseline_dB": 95,
+    "equalized_dB": 86
+   }
+  ],
+  "order_7_5": [
+   {
+    "rpm": 1000,
+    "baseline_dB": 80,
+    "equalized_dB": 68
+   },
+   {
+    "rpm": 1500,
+    "baseline_dB": 58,
+    "equalized_dB": 50
+   },
+   {
+    "rpm": 2000,
+    "baseline_dB": 81,
+    "equalized_dB": 73
+   },
+   {
+    "rpm": 2500,
+    "baseline_dB": 83.5,
+    "equalized_dB": 77
+   },
+   {
+    "rpm": 3000,
+    "baseline_dB": 87,
+    "equalized_dB": 77
+   },
+   {
+    "rpm": 3500,
+    "baseline_dB": 85,
+    "equalized_dB": 69
+   },
+   {
+    "rpm": 4000,
+    "baseline_dB": 84.5,
+    "equalized_dB": 73.5
+   },
+   {
+    "rpm": 4500,
+    "baseline_dB": 80,
+    "equalized_dB": 70
+   }
+  ]
+ },
+ "stated_in_text": [
+  "Equalizer: half orders 1.5, 4.5, 7.5 significantly reduced, fundamental (3rd order) unchanged (paraphrase).",
+  "Tailpipe half orders reduced by about 5-15 dB; 1.5 and 4.5 more than 7.5 (paraphrase).",
+  "Integer orders slightly stronger with the equalizer.",
+  "With the equalizer the in-duct half orders come together near 140 dB (paraphrase).",
+  "Engine torque and power unchanged within repeatability.",
+  "At 35 % throttle no clear trend in half orders with the equalizer."
+ ],
+ "derived": {
+  "path_difference_delay": "0.540 m / 550 m/s (assumed hot-gas sound speed) = 0.98 ms = 26.5 crank degrees at 4,500 rpm against a 120 degree firing interval",
+  "residual_half_order_floor": "even with branch lengths equal within 19 mm, the in-duct 1.5 order stays about 145 dB, 13-21 dB under the unequal case (from the figure values above): a real engine has a half-order floor that an ideal model with identical cylinders and equal paths would put at zero"
+ },
+ "solver_should_reproduce": [
+  "Unequal case: 1.5, 4.5, 7.5 orders present at the connector and the tailpipe at the measured relative levels (within 3 dB of the measured equalized-minus-baseline difference at 2,000-4,500 rpm).",
+  "Equalized case: an ideal solver gives far lower half orders than measured; report the gap rather than tune it away (it measures cylinder-to-cylinder variation, which the tool models separately)."
+ ],
+ "diagnoses": "junction timing (path length) model; whether the solver's half-order floor needs cylinder variation to match real engines"
+}

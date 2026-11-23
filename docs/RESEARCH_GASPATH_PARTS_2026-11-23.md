@@ -404,3 +404,172 @@ Not retrieved (site refused, blocked or not on the fetch allowlist): installuniv
 - The web-search budget ran out during section 4. A follow-up session could chase the items above, starting with the
   two SAE figures (converter TL, turbine TL) and Bassett's junction losses.
 
+
+---
+
+## Follow-up 2026-11-23 pass 2
+
+Reading and writing only; no solver, sound or CFD runs. Small arithmetic only (shown). New data files in
+`validation/gaspath/`: `junction_y_pipe_equalizer_selamet2004.json`, `junction_models_followup.json`,
+`dpf_tl_torregrosa2017.json`, `flow_losses_followup.json`, `turbo_tl_followup.json` (README updated).
+Tags as above: **verified**, **maker's claim**, **derived**, **read from figure** (digitised by eye, tolerance given),
+**unverified**.
+
+### Summary for the fabricator (this pass)
+
+| # | Change | Kind | Why (evidence) | Effort |
+|---|---|---|---|---|
+| P1 | **Validate the tool's junction timing against a measured Y-pipe**: an even-firing 4.3 L V6 with a production Y whose short bank was 21.25 in (540 mm) shorter, and the same Y with an equalizer loop. Half orders at the tailpipe fell about 5–15 dB with the loop, the fundamental did not move, power did not change. All pipe lengths and diameters are published. | new check (validation case) | Selamet, Kothamasu, Jones, Lim 2004 (verified, figure values ±2 dB). The first measured "crossover geometry vs half orders" case found; it tests exactly the path-length physics the X/H/Y models rely on. | M |
+| P2 | **Expect a half-order floor even with perfect symmetry.** With branch lengths equal to 19 mm (0.75 in), the in-duct 1.5 order still sat near 145 dB, only 13–21 dB below the unequal case. An ideal model with identical cylinders puts it at zero. When comparing X/H/Y results with a recording, add the tool's cylinder-variation model before blaming the junction. | rule change | Same paper (read from figure). Explains part of "the recorded X car kept its half orders". | S |
+| P3 | **For the X-pipe, model the finite crossing length first, not loss coefficients.** Measured equal-pipe T-junction transmission is 0.63–0.65 against 0.667 for an ideal compact node (3–6 % low) above 200 Hz, and directional only below 200 Hz. The momentum (Bassett) junction makes an X directional by roughly M × (1 − cos(¾δ)) of the wave: about 6 % at Mach 0.2 and a 60° crossing (derived). Both are small next to the compactness effect (kl 0.6–1.4 at 200–400 Hz, pass 1 § 4). | rule change + new data | Torregrosa et al. 2017 (verified text); Bassett/Winterbone formula and Bingham–Blair line (verified as restated in a 2022 thesis); arithmetic derived. | M |
+| P4 | **Two junction-loss formulas with constants**, for the pressure-loss junction when it is coded: Bingham–Blair C = 1.6 − 1.6 θ/167 (θ in degrees between branches, 0 above 167°); Winterbone–Bassett p_dat − p_j = ρu_j² − ρ u_dat u_j cos[¾(π − θ)]. | new data | Baig 2022 (Politecnico di Milano thesis, Gasdyn documentation) restating both originals. | S |
+| P5 | **Particulate filter: first measured TL numbers.** A 200 cpsi wall-flow DPF, 132 × 200 mm (5.2 × 7.9 in): clean about 5 dB at 100 Hz rising to about 14 dB at 1 kHz, amplitude-independent; soot-loaded (22 g/L) about 15–35 dB, rising with amplitude. | new data + validation case | Torregrosa, Serrano, Piqueras, García-Afonso 2017 (read from figure ±2–4 dB). Gives the GPF/DPF row in the tool something better than "noticeably muted". | S–M |
+| P6 | **Exhaust valve part-open and shut-leak losses**: round butterfly damper C₀ on the duct head 0.19 (open), 0.67 (10°), 1.8 (20°), 4.4 (30°), 11 (40°), 32 (50°), 113 (60° from open); a disc 10 % under the bore shut at 85° still has C₀ about 50 (effective area about 14 %, derived). | new data | ASHRAE fitting 6-1 from Idelchik Diagram 9-16 / Zolotov 1967 (verified individual values). Fills the "no part-open data" gap for the valve element (pass 1 item 8). | S |
+| P7 | **Unlined flex (bellows) friction**: f = α Re^β with α = 0.02202 (λ − σ)/ε − 0.00287 and β = 0.2987 σε/λ² − 0.0313 (air, annular), bend factor 1 + 7.898 (D/R_B)^0.896, 1/2–3 in hose. | new data | NASA contract report (LSU, 1966), read from page images. Interlock-lined exhaust flex: still no data. | S |
+| P8 | **Turbo TL regime check**: the CCGEx compressor data put low-frequency TL (He = ka < 0.2) at about 1–15 dB depending on the unit and flow, rising to 20–31 dB by ka 0.35–0.5. For a 2.5 in (63.5 mm) duct in 550 m/s gas, ka 0.2 is about 550 Hz (derived): firing orders sit in the loss-dominated regime the tool's nozzle models. Still no turbine (exhaust-side) values in text. | confirms current model | Tiikoja poster 2012 (read from figure, compressors, upstream direction). | – |
+| P9 | **Gas temperature under wrap: still no measurement.** The only new figures are a vendor's skin readings (669 °F bare on one car against about 357 °F on the wrap surface of another car), which are not gas temperatures and not one car. | needs an owner measurement | HSP blog (maker's claim). Keep pass 1 item 11. | S (owner) |
+
+### F1. Junctions: measured evidence and models (closes most of gap "X vs H vs none")
+
+**Measured Y-pipe, equal against unequal branches (verified; figure values read ±2 dB).** Selamet, Kothamasu, Jones and
+Lim (J. Sound Vib. 275, 2004) ran a GM 4.3 L even-firing V6 (bore 101.60 mm / 4.000 in, stroke 88.39 mm / 3.480 in) on a
+dynamometer with its full production exhaust: one catalyst per bank, a Y, a muffler. Baseline: the right bank is 21.25 in
+(540 mm) shorter. Modified: an equalizer loop leaves it 0.75 in (19 mm) longer. In-duct pressure at the Y outlet and a
+binaural head 0.5 m (20 in) from the tailpipe at 45°, 1,000–4,500 rpm, WOT and 35 % throttle. Table 1 lists every duct
+(1.5 in / 38 mm primaries to a 2.6 in / 66 mm tailpipe); the order of the ducts is in a drawing, so the JSON keeps the
+table as printed.
+- The fundamental (order 3) is unchanged; integer orders rise slightly with the loop. Engine torque and power did not
+  change (stated).
+- In the duct at WOT, order 1.5 goes from about 159–167 dB to about 145–147 dB above 2,000 rpm; order 4.5 from about
+  150–157 dB to 137–150 dB (read from figure).
+- At the tailpipe, orders 1.5, 4.5 and 7.5 drop about 5–15 dB (stated), up to about 25 dB for order 1.5 at 4,000 rpm
+  (96 against 73.5 dB, read from figure). At 35 % throttle there was no clear trend in the half orders (stated).
+- **Derived.** The 540 mm path difference at an assumed 550 m/s is 0.98 ms, 26.5 crank degrees at 4,500 rpm, against a
+  120° firing interval. **The half-order floor**: with the paths equal, the in-duct 1.5 order still sits 13–21 dB under
+  the unequal case, not at zero. Cylinder-to-cylinder variation and junction asymmetry are the likely causes; the paper
+  does not separate them.
+
+**Measured junction transmission (verified, text).** Torregrosa, Broatch, García-Cuevas and Hernández (Applied
+Sciences 7, 480, 2017) measured a T- and a Y-junction of three 51 mm (2.01 in) branches with an impulse rig. T-junction,
+above 200 Hz: |T12| 0.65, |T13| 0.64, |T31| 0.64, |T32| 0.63 (means). Below 200 Hz the straight path transmits more than
+the branch. Y-junction: the path with the smaller turn transmits significantly more, and the difference grows with the
+turn (no numbers in the text). The authors excluded the constant-pressure model because it cannot show these effects.
+The conventional 1-D pressure-loss junction gave the best reflection errors; no model reproduced everything.
+**Derived:** a compact constant-pressure node predicts 2/3 = 0.667, so the measured values are 3–6 % lower.
+
+**Junction loss models with constants** (verified as restated in Baig, "1-D fluid dynamic modelling and analysis of pipe
+junctions in IC engines", MSc thesis, Politecnico di Milano 2022, ch. 4; the originals were not opened):
+- Benson constant pressure: all ducts at one static pressure; no angle, no loss (the tool's `junctionN`).
+- Bingham and Blair (Proc. IMechE D, 1985): C = 1.6 − 1.6 θ_d/167, C = 0 for θ_d > 167°, θ_d the angle between the two
+  branches (eq. 4.69). The junction must be classed collector or supplier; inflow ducts share one pressure. Derived:
+  θ 150° → 0.16, 120° → 0.45, 90° → 0.74, 60° → 1.03.
+- Winterbone, Bassett and Pearson (SAE 2003 World Congress, "A multi-pipe junction model for one-dimensional gas-dynamic
+  simulations"): datum duct = largest inflow; for each outflow duct p_dat − p_j = ρu_j² − ρ u_dat u_j cos[¾(π − θ)]
+  (eq. 4.81), from Hager's θ/4 flow-deflection rule. Needs no flushing-test data and accepts any angle and area.
+- The thesis also states that the constant-pressure model is a good approximation when the angles are small and the
+  ducts similar (paraphrase), which is the shallow-X case.
+- Three-pipe models with six flow types and 12 coefficients (Winterbone–Bassett; Daneshyar–Pearson with 14) and the
+  Decorte–Deprez measured T-junction losses are in figures only.
+
+**Derived: what momentum does to a shallow X.** Equal areas, bank A splits equally to the straight outlet (turn 0) and
+the crossing outlet (turn δ). The Bassett form gives p_straight − p_cross = (ρu_A²/2)(1 − cos(3δ/4)): 0.08 dynamic heads at
+δ = 30°, 0.29 at 60°, 0.62 at 90°. So steady flow prefers the straight path. Linearised for a small wave on a mean flow
+of Mach M, the directional part is of order M (1 − cos(3δ/4)) of the wave pressure: about 6 % at M 0.2 and δ 60°.
+That matches the size of the measured T-junction departure. **Conclusion (derived, medium confidence):** the X's loss of
+mixing at 200–400 Hz comes mainly from its finite size (pass 1 § 4), and only a few per cent from momentum. Code the
+finite X first; add a Bassett-type loss only if the two-tip owner recording still disagrees.
+
+**Not found this pass:** any measured X against H against no crossover on one car with method stated. Two magazine/
+maker dyno write-ups were opened and give no usable numbers: Mishimoto (S550 Mustang GT, DynaPack) says neither its X
+nor its H changed power against the stock resonator; Fordmuscle on Steeda's HX gives one figure, about 10 lb-ft at
+2,800 rpm for the HX, with no method (maker's claims). Holley's crossover note gives no numbers (maker's claim). Hosomi's
+V8 junction paper (SAE 1999-01-1651) abstract: a volume at the junction adds the first engine order; causes are the
+uneven bank firing intervals and the phase delay at the junction (abstract only).
+
+### F2. Particulate filters (closes "DPF/GPF TL numbers", partly)
+
+Torregrosa, Serrano, Piqueras and García-Afonso (Energy 119, 2017; author manuscript, verified text and Table 1): wall-
+flow DPF 200 mm long × 132 mm (7.87 × 5.20 in), 200 cpsi, 4,246 channels, cell 1.486 mm, wall porosity 41.5 %, mean pore
+12 µm, permeability 2.49 × 10⁻¹³ m², 2.5 m² filtration area, cones 500 and 450 cm³ (30.5 and 27.5 in³). Impulse rig,
+60–200 mbar pulses of 8–20 ms, clean and 22 g/L soot.
+- Measured TL at 200 mbar (read from Fig. 4a): clean about 5, 8, 9.5, 8, 8, 9, 11, 12, 14 dB at 100, 200, …, 800,
+  1,000 Hz; loaded about 15, 22, 35, 27, 25, 28, 35 dB at 100–700 Hz, then 30–45 dB with sharp features.
+- Clean TL does not depend on amplitude; loaded TL rises with amplitude (stated: non-linear, tied to filtration
+  velocity). The canning's reactive features show at and above 700 Hz; the 300 Hz peak grows with soot (stated).
+- A GPF (118.1 × 118.4 mm, 150/300 cpsi, 0.2032 mm wall; Torregrosa et al., Proc. IMechE D 2022) was measured only as
+  power ratios in figures; no dB in the text.
+
+**The tool today (checked in pass 1):** GPF listed as "noticeably muted" (≈ line 21100), no model.
+**Proposed:** a DPF/GPF element as a two-port fitted to the clean curve (≈ 5–14 dB, 100–1,000 Hz), plus the shell's
+area change; label the loaded case as a range. **Validate:** `dpf_tl_torregrosa2017.json`, within 3 dB (clean).
+
+### F3. Turbine and compressor TL (gap 6, partly)
+
+The CCGEx poster (Tiikoja 2012, read from figure) gives the Helmholtz number as **ka** (closes the "which length"
+question as far as the poster labels it; a is the duct radius by the usual convention, **unverified** in text).
+Upstream TL of three compressors: below ka 0.2 about 1–2, 5–7 and 9–15 dB depending on unit and mass flow; 20–31 dB at
+ka 0.35–0.5 for two units; peaks to about 37–41 dB. Turbine values in text: still none. Derived ka for a 2.5 in
+(63.5 mm) duct at 550 m/s: 0.2 at about 550 Hz, 0.35 at about 965 Hz. Exhaust spectra measured before and after a
+turbine: **not found**.
+
+### F4. Valves, flex sections (gap 5, partly)
+
+- **Butterfly at part angles and shut leakage** (verified, individual values from ASHRAE's online supplement, fitting 6-1,
+  citing Idelchik et al. 1986 Diagram 9-16 and Zolotov 1967). C₀ on the duct velocity head, θ from fully open, disc the
+  full bore (D/D₀ = 1): 0.19, 0.67, 1.8, 4.4, 11, 32, 113 at 0–60°. With D/D₀ 0.9 at 85° (near shut): about 50; 0.8: 10;
+  0.7: 4.1. Derived rough open area A_eff/A between 1/√(1 + C₀) and 1/√C₀: 30° 0.43–0.48, 60° about 0.094, shut with a
+  10 % undersize disc about 0.14. Exhaust valves add a shaft, stops and often a bypass hole: not covered.
+  Note (derived): the NSX "closed" C_dA of 1,353 mm² (pass 1) is the whole system with the gas routed through the
+  silencer, not the leak of a shut disc; it equals a 41.5 mm hole, about 0.3–0.5 of a 2.5–3 in pipe's bore area. Do not
+  use it as a valve leak figure.
+- **Corrugated (bellows) hose** (verified from page images): NASA contract NAS 9-4630, LSU, 1966, 1/2–3 in hose, air and
+  water. f = α Re^β (Darcy f on the minimum ID); air annular α = 0.02202 (λ − σ)/ε − 0.00287, helical α = 0.04306 (λ − σ)/ε
+  − 0.01318, β = 0.2987 σε/λ² − 0.0313; bends f/f₀ = 1.0 + 7.898 (D/R_B)^0.896. λ is the pitch, ε the convolution height,
+  σ a convolution width defined only in the report's drawing. Interlock-lined exhaust flex: **no data**.
+- **Muffler dyno comparison** (unverified, secondary): a forum relay of a 1996 magazine test of 11 mufflers on one
+  supercharged 302 at 5,000 rpm; the article itself was not opened, so it is not used.
+- Cutouts, closed-valve acoustic leakage: **not found**.
+
+### F5. Heat (gap 7): no change
+
+Opened this pass: HSP's wrap blog (skin, not gas; two different cars, maker's claim); a Turkish exhaust CFD paper with
+cold-start idle gas temperatures (no insulation comparison); Wikipedia's exhaust-heat-management page (no measured gas
+temperatures). Still no measured effect of wrap, coating or double wall on gas temperature.
+
+### Could not verify (updated list for this brief)
+
+- ~~Bingham & Blair, Bassett–Pearson–Winterbone loss tables for acute junctions~~ (formulas found as restated, pass 2;
+  originals still not opened); ~~measured wave transmission ratios through Y, T or X junctions~~ (T-junction found;
+  Y only qualitative; X still none); any measured X against H against none on one car: **still open**.
+- ~~DPF TL~~ (one DPF, pass 2); GPF TL in dB, wall-flow pressure drop (Konstandopoulos): still open.
+- Turbine TL values in text (SAE 2011-01-1525 / 2011-24-0221 figures): still open (compressor values from a poster only).
+- Measured exhaust spectrum before and after a turbine; screamer against recirculated gate; blow-off; wastegate C_D: open.
+- ~~Butterfly-valve loss at part-open angles; closed-valve leakage~~ (damper data, pass 2; exhaust-valve-specific data
+  still open); cutout flow or sound: open.
+- Flex: ~~unlined bellows friction~~ (pass 2); interlock/braid loss, acoustic leakage, life: open.
+- Measured effect of wraps, coatings or double wall on gas temperature: open.
+- Stock vs high-flow converter on-car pressures; hot washcoated brick dp; Quadri oblique-entry equation layout;
+  CARB converter page; converter TL figure (SAE 2011-24-0219): open (not attempted this pass).
+- Not retrieved this pass: UPCT repository (robots), a core.ac.uk T-junction paper (HTML wall), Google Books (robots),
+  KTH DiVA high-frequency-resonator thesis (connection reset), a JEGS listing (client error).
+
+### Sources opened in pass 2
+
+1. A. Selamet, V. Kothamasu, Y. Jones, T. C. Lim, "Effect of unequal Y-pipes on sound propagation in the exhaust system of V-engines", J. Sound Vib. 275, 2004. https://mae.osu.edu/sites/default/files/2021-12/J60.pdf
+2. M. F. A. Baig, "1-D fluid dynamic modelling and analysis of pipe junctions in IC engines", MSc thesis, Politecnico di Milano, 2022. https://www.politesi.polimi.it/retrieve/cff9e570-579c-426f-a232-ff25824797db/2022_07_Baig_MirzaFaizanAli_01.pdf
+3. A. J. Torregrosa, A. Broatch, L. M. García-Cuevas, M. Hernández, "A Study of the Transient Response of Duct Junctions…", Applied Sciences 7, 480, 2017 (riunet copy, via fetch). https://riunet.upv.es/bitstream/10251/148864/1/
+4. A. J. Torregrosa, J. R. Serrano, P. Piqueras, O. García-Afonso, "Experimental and computational approach to the transient behaviour of wall-flow diesel particulate filters", Energy 119, 2017. https://riunet.upv.es/bitstream/10251/104021/2/Manuscript_author.pdf
+5. A. J. Torregrosa, J. de la Morena, E. Sanchis, Á. Redondo, E. Servetto, "A study of the early life of Gasoline Particulate Filters: reactive and dissipative acoustic effects", Proc. IMechE D, 2022 (riunet copy, via fetch).
+6. H. Tiikoja, "Acoustics of Automotive Turbocharger", KTH CCGEx poster, 2012. https://www.ccgex.kth.se/polopoly_fs/1.386107!/Menu/general/column-content/attachment/Heiki%20Tiikoja%20CCGEx%20Poster%202012.pdf
+7. ASHRAE, Principles of HVAC 9th ed., online supplement "Fitting Loss Coefficients" (fitting 6-1). https://xp20.ashrae.org/SupplementalFiles/PHVAC9/Fitting_Loss_Coefficients.pdf
+8. K. L. Riley, C. A. Whitehurst, "Flow losses in flexible hose", NASA contract NAS 9-4630 final report, LSU, 1966. https://ntrs.nasa.gov/api/citations/19680012628/downloads/19680012628.pdf
+9. M. Hosomi, SAE 1999-01-1651 (abstract). https://saemobilus.sae.org/content/1999-01-1651
+10. Experimental Thermal and Fluid Science 33(2), T-junction compressible loss correlations (OSTI abstract). https://www.osti.gov/scitech/biblio/21137941
+11. Mishimoto, "Mustang GT exhaust component R&D part 4: test results", 2016. https://www.mishimoto.com/engineering/2016/05/mishimotos-mustang-gt-exhaust-component-rd-part-4-test-results
+12. Fordmuscle, "Steeda's HX-pipe exhaust yields interesting S650 results". https://www.fordmuscle.com/tech-stories/exhaust/steedas-hx-pipe-exhaust-yields-interesting-s650-results/
+13. Holley, "Do I need to install an H pipe in my dual exhaust?". https://documents.holley.com/d54964a5f950b4c06930afcd445cb19eccb75361.pdf
+14. G. C. Y. Lam, R. C. K. Leung, S. K. Tang, "Aeroacoustics of T-junction merging flow", JASA 2013 (via fetch; no junction coefficients). https://core.ac.uk/download/61028451.pdf
+15. Heatshield Products, "Lava exhaust wrap install and test". https://heatshieldproducts.com/blog/lava-exhaust-wrap-install-and-test/
+16. M. Durat et al., "CFD and experimental analysis on thermal performance of exhaust system of a spark ignition engine", J. Thermal Sci. Tech. 33(2), 2013. https://dergipark.org.tr/en/download/article-file/400727
+17. Wikipedia, "Exhaust heat management". https://en.wikipedia.org/wiki/Exhaust_heat_management
+18. turboford.org forum thread relaying a 1996 MM&FF muffler dyno test (unverified). https://turboford.org/thread-an-interesting-comparison-of-mufflers-results-may-surprise-you

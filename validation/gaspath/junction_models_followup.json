@@ -1,0 +1,45 @@
+{
+ "id": "junction_models_followup",
+ "note": "Follow-up 2026-11-23 pass 3. Junction loss models and measured junction transmission. Tags: verified (read in the named source), derived (arithmetic shown), unverified.",
+ "constant_pressure_benson": {
+  "T": "2 A_i / sum(A)",
+  "R": "T - 1",
+  "tag": "derived (see docs/RESEARCH_GASPATH_PARTS Appendix A)",
+  "equal_three_pipes_T": 0.667
+ },
+ "bingham_blair_1985": {
+  "formula": "C = 1.6 - 1.6 * theta_deg / 167 ; C = 0 for theta > 167 deg; theta = angle between the two branches (180 = straight through)",
+  "use": "pressure loss between reference (fastest inflow) duct and each other duct, junction classed as collector or supplier",
+  "tag": "verified as restated in Baig 2022 (Politecnico di Milano MSc thesis, eq. 4.69); original (Proc. IMechE D, 1985) not opened",
+  "derived_values": {
+   "150": 0.163,
+   "135": 0.307,
+   "120": 0.45,
+   "90": 0.738,
+   "60": 1.025,
+   "45": 1.169
+  }
+ },
+ "winterbone_bassett_pearson_2003": {
+  "formula": "p_dat - p_j = rho u_j^2 - rho u_dat u_j cos[3/4 (pi - theta)] ; equivalently C_j = 1 - cos[3/4 (pi - theta)] / (q_j psi_j), with q_j = m_j / m_dat, psi_j = F_dat / F_j",
+  "assumptions": "datum = duct with greatest inflow; all inflow ducts at the datum pressure; flow into branch deflects by theta/4 (Hager 1984); applies to ducts with outflow only",
+  "tag": "verified as restated in Baig 2022 eqs. 4.60-4.81; original SAE 2003-01-0370 not opened",
+  "derived_X_example": "Equal areas, bank A splits equally to the straight outlet (deflection 0) and the crossing outlet (deflection delta): p_straight - p_cross = (rho u_dat^2 / 2)(1 - cos(3 delta / 4)) with u_dat the bank velocity. delta 30 deg: 0.076; 60 deg: 0.293; 90 deg: 0.617 bank dynamic heads. For a small acoustic disturbance on a mean flow of Mach M the directional part scales as about M (1 - cos(3 delta / 4)) of the acoustic pressure: at M 0.2 and delta 60 deg about 6 % (derived, linearised, order of magnitude only)."
+ },
+ "measured_T_and_Y_junction_torregrosa2017": {
+  "source": "A. J. Torregrosa, A. Broatch, L. M. Garcia-Cuevas, M. Hernandez, 'A Study of the Transient Response of Duct Junctions: Measurements and Gas-Dynamic Modeling with a Staggered Mesh Finite Volume Approach', Applied Sciences 7 (2017) 480, doi:10.3390/app7050480 (author copy on riunet.upv.es)",
+  "rig": "impulse method, electrovalve discharging a tank, 15 m ducts, all branches 51 mm (2.01 in) ID, no mean flow stated",
+  "T_junction": {
+   "T12_mean_above_200Hz": 0.65,
+   "T13_mean_above_200Hz": 0.64,
+   "T31_mean": 0.64,
+   "T32_mean": 0.63,
+   "below_200Hz": "|T12| > |T13| (directional)",
+   "tag": "verified (text)"
+  },
+  "Y_junction": "path with the smaller change of direction transmits significantly more; effect grows with the turn (no numbers in text)",
+  "constant_pressure_comparison_derived": "measured 0.63-0.65 against 0.667 for a compact constant-pressure node: 3-6 % lower above 200 Hz",
+  "model_conclusion": "no 1-D model reproduced all measured behaviour; the conventional pressure-loss 1-D junction gave the best reflection errors"
+ },
+ "pearson_2000": "directional transmission in a 180 deg three-pipe junction, no ratios (see docs/RESEARCH_GASPATH_PARTS sec. 4)"
+}
