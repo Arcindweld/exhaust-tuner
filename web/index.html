@@ -7441,12 +7441,25 @@ const MATS={
   ti2:{name:'Titanium grade 2',E:105,rho:4510,nu:0.37,t:'ti'},
   in625:{name:'Inconel 625',E:207,rho:8440,nu:0.31,t:'aus'}   // 30 × 10⁶ psi, 0.305 lb/in³ (nsxprime Exhaust Theory table); its modulus is scaled with temperature like the austenitic steels, which is close for a nickel alloy
 };
-// Mean thermal expansion per °C: mild steel, 304/321 and titanium from the material table in the nsxprime Exhaust Theory FAQ (7.228, 9.9 and 4.8 × 10⁻⁶ per °F),
-// 409 from Atlas Steels (11.7 µm/m per °C, 0 to 315 °C). Hotter walls grow a few percent more than these room-range values.
-const ALPHA={mild:13.0e-6,ss409:11.7e-6,ss304:17.8e-6,ti2:8.6e-6,in625:9.9e-6};   // Inconel 625: 5.5 × 10⁻⁶ per °F (nsxprime table), about the lowest of the exhaust metals
-// Wall temperature each steel is generally used up to, °C (Potente, Acoustics 2005); 321 stainless suits hotter parts
-const TMAX={mild:500,ss409:700};
-const heatGrowth=(mat,tWall,len)=>ALPHA[mat]*(tWall-20)*len;   // mm of growth over len mm, from 20 °C
+// Mean thermal expansion from the mills (corrections 2026-11-23, item 5; RESEARCH_EXHAUST_DESIGN section 6), µm/m·°C against
+// the upper end of its range (°C), the replacement for the nsxprime FAQ table: 304 Atlas 17.2 (0-100), 17.8 (0-315), 18.4
+// (0-538); 409 Atlas 11.0, 11.7, 12.4; Inconel 625 High Temp Metals 15.1 (20-649), 15.7 (20-760), 16.6 (20-871); CP titanium
+// grade 2 Rolled Alloys 8.6 (20-100, the only range given); low-carbon (aluminized type 1) steel Cleveland-Cliffs 12.4 (20-100,
+// the only range given, so an underestimate when hot). The coefficient at the wall temperature is interpolated.
+const ALPHA_T={mild:[[100,12.4]],ss409:[[100,11.0],[315,11.7],[538,12.4]],ss304:[[100,17.2],[315,17.8],[538,18.4]],ti2:[[100,8.6]],in625:[[649,15.1],[760,15.7],[871,16.6]]};
+const ALPHA_SRC={mild:'Cleveland-Cliffs aluminized type 1, 20 to 100 °C (an underestimate hot)',ss409:'Atlas Steels 409',ss304:'Atlas Steels 304 (321: 16.6 to 18.6, Atlas)',ti2:'Rolled Alloys, 20 to 100 °C only',in625:'High Temp Metals'};
+function alphaAt(mat,T){ const t=ALPHA_T[mat]; if(!t) return NaN; if(T<=t[0][0]||t.length===1) return t[0][1]*1e-6; for(let i=1;i<t.length;i++) if(T<=t[i][0]) return (t[i-1][1]+(t[i][1]-t[i-1][1])*(T-t[i-1][0])/(t[i][0]-t[i-1][0]))*1e-6; return t[t.length-1][1]*1e-6; }
+const ALPHA=Object.fromEntries(Object.keys(ALPHA_T).map(k=>[k,alphaAt(k,315)]));   // the 0-315 °C figure, for a quick read
+// Alloy temperature limits in air from mill and association data (°C), replacing the forum figures: continuous and
+// intermittent service (SSINA Table 2; Atlas Steels 304, 321, 409), aluminized steel (Cleveland-Cliffs data sheets: type 1
+// to 677 °C (1,250 °F); aluminized 409 resists oxidation to 843 °C (1,550 °F), aluminized 439 to 927 °C (1,700 °F)), CP
+// titanium below 650 °C as a guideline (Kobe Steel). Inconel 625: no service limit stated, only rupture strength.
+const ALLOY_LIM={mild:{cont:677,txt:'aluminized type 1 steel is rated to '+'677 °C (1,250 °F) and reflects heat well only below 427 °C (800 °F) (Cleveland-Cliffs); plain mild steel has no mill figure, and Burns limits mild steel and 304 on turbo headers above about 760 °C (1,400 °F) gas'},
+  ss409:{cont:675,inter:815,txt:'409: 675 °C (1,247 °F) continuous, 815 °C (1,499 °F) intermittent against scaling (Atlas Steels); aluminized 409 to 843 °C (1,550 °F), aluminized 439 to 927 °C (1,700 °F) (Cleveland-Cliffs); 400-series embrittle after long exposure at 371 to 510 °C (700 to 950 °F) (SSINA)'},
+  ss304:{cont:925,inter:870,txt:'304: 925 °C (1,700 °F) continuous, 870 °C (1,600 °F) intermittent (SSINA; Atlas); 321: 925 continuous, 900 °C (1,652 °F) intermittent (Atlas)'},
+  ti2:{cont:650,txt:'CP titanium grade 2: below 650 °C (1,202 °F) as a guideline (Kobe Steel)'},in625:null};
+const TMAX={mild:677,ss409:675,ss304:925,ti2:650};
+const heatGrowth=(mat,tWall,len)=>alphaAt(mat,tWall)*(tWall-20)*len;   // mm of growth over len mm, from 20 °C
 const ETAB={ // modulus, 10^6 psi, against °F (ASME B31.1)
   carbon:{F:[70,200,300,400,500,600,700,800,900,1000,1100],E:[29.5,28.8,28.3,27.7,27.3,26.7,25.5,24.2,22.4,20.4,18.0]},
   chrome:{F:[70,200,300,400,500,600,700,800,900,1000,1100,1200],E:[29.2,28.5,27.9,27.3,26.7,26.1,25.6,24.7,23.2,21.5,19.1,16.6]},
@@ -11530,6 +11543,11 @@ function craneEntryK(rd){ const T=CRANE_ENTRY; if(!(rd>0)) return T[0][1]; if(rd
    tract ends before the flow re-develops; see ALPHA_DEV). The CFD breakdown on the owner's tube, bend by bend and with a
    plain cut or a 3.5 mm lip, is in cfd/NOTES.md 4(h): no published correction in hand closes it, so none is applied. */
 const CRANE_BEND=[[1,20],[1.5,14],[2,12],[3,12],[4,14],[6,17],[8,24],[10,30]];
+// (corrections 2026-11-23, item 5; RESEARCH_EXHAUST_DESIGN item 7) a measured cross-check on Crane's bend K: Beij, NBS 1938,
+// 90 deg bends in 4 in (102 mm) pipe, K 0.36 at R/d 0.97, 0.21 at 1.47, 0.145 at 3.35, about the same from Re 2e4 to 4e5.
+const BEND_NBS=[[0.97,0.36],[1.47,0.21],[3.35,0.145]];
+function bendNbsTxt(rd){ const T=BEND_NBS, x=Math.min(Math.max(rd,T[0][0]),T[2][0]); let k=T[2][1]; for(let i=1;i<3;i++) if(x<=T[i][0]){ k=T[i-1][1]+(T[i][1]-T[i-1][1])*(x-T[i-1][0])/(T[i][0]-T[i-1][0]); break; }
+  return 'Cross-check: a 90° bend at '+(+rd.toFixed(2))+' D measured K about '+k.toFixed(2)+' (Beij, NBS 1938, 4 in (102 mm) pipe; 0.36 at 0.97 D, 0.21 at 1.47 D, 0.145 at 3.35 D), against Crane’s '+bendK(90,rd,0.015).toFixed(2)+' at a fully rough f of 0.015'+(rd<1.2?'; a bend this tight costs about 1.7 × a 1.5 D bend, so keep it out of the fastest gas':'')+'.'; }
 function bendK(deg,rd,f){
   const T=CRANE_BEND, x=Math.min(Math.max(rd,T[0][0]),T[T.length-1][0]);
   let m=T[T.length-1][1]; for(let i=1;i<T.length;i++) if(x<=T[i][0]){ m=T[i-1][1]+(T[i][1]-T[i-1][1])*(x-T[i-1][0])/(T[i][0]-T[i-1][0]); break; }
@@ -11537,6 +11555,7 @@ function bendK(deg,rd,f){
   const a=Math.max(0,deg), A1=a<=70?0.9*Math.sin(a*Math.PI/180):a>=100?0.7+0.35*a/90:(()=>{ const a70=0.9*Math.sin(70*Math.PI/180), a100=0.7+0.35*100/90; return a<=90?a70+(1-a70)*(a-70)/20:1+(a100-1)*(a-90)/10; })();
   return m*f*A1;
 }
+if(typeof window!=='undefined') window.__designFix={alpha:{ss304_538:alphaAt('ss304',538)*1e6,ss409_100:alphaAt('ss409',100)*1e6,in625:alphaAt('in625',600)*1e6},lim:TMAX,grow1m304:heatGrowth('ss304',538,1000),nbs:bendNbsTxt(0.97)};   // for the tests
 function bendsOf(p){ const L=(p.bendAng||[]).filter(a=>a>0); return L.length?L:Array(Math.max(0,Math.round(p.bends||0))).fill(90); }
 const J1349=(tC,pdKpa)=>1.18*(99/pdKpa)*Math.sqrt((tC+273)/298)-0.18;
 const CFM=2118.88;                                      // cfm per m³/s
@@ -11656,6 +11675,7 @@ function calcIntake(p){
     maf={D,gmTB,gmUp,gmDn,gmStr,up5,dn2,minTube,minTube5:Math.max(gmTB,dn2)+up5,areaVs4,fits:p.lt>=minTube,fits5:p.lt>=Math.max(gmTB,dn2)+up5};
   }
   const notes=[];
+  if(bendList.length) notes.push({k:'info',t:bendNbsTxt(clrD)});
   if(maf&&!maf.fits) notes.push({k:'warn',t:'The tube is too short for GM’s MAF placement: the sensor needs to sit at least 10 in from the throttle body in the middle of at least 6 in of straight tube.'});
   if(v>vmax) notes.push({k:'warn',t:'Air speed in the tube is above the 180 ft/s (55 m/s) Grape Ape Racing gives as the most for an intake pipe. A bigger tube flows easier.'});
   if(tbRange&&(p.dt<tbRange[0]*0.97)) notes.push({k:'warn',t:'The tube is smaller than the throttle body calls for: Dave Thompson’s rule is a tube area about 1.25 to 1.33 times the throttle bore area.'});
@@ -12048,7 +12068,7 @@ function renderFour(){
     rowT('Collector ID ÷ primary ID',(r.dc/p.dp).toFixed(2))+
     (p.n===4?(()=>{const w=val('f-wall')>0?val('f-wall'):0, od=p.dp+2*w;
       return rowT('Rule of thumb collector size',cdim(1.75*od)+' to '+cdim(2*od),'1.75 to 2.00 × primary OD')+rowT('Your collector, outside',cdim(r.dc+2*w))+
-        rowL('Rule of thumb collector length (0.5 × primary)',0.5*r.lp,'l');})():''));
+        rowL('Rule of thumb collector length (0.5 × primary)',0.5*r.lp,'l')+collShortNote(r.lstr,0.5*r.lp);})():''));
   html+=sec(r.mTag+' · Megaphone',
     rowT('Placement',where)+rowL('Inlet starts, from the valve',r.mStart,'l')+rowL('Cone midpoint, from the valve',r.mMid,'l')+
     rowL('Inlet inside diameter',r.dc,'d')+rowL('Exit inside diameter',r.dex,'d')+rowL('Cone length',r.lm,'l')+
@@ -12683,10 +12703,13 @@ function renderSound(){
       rowT('Bar wave speed, √(E ÷ density)',Math.round(sh.cbar)+' m/s ('+Math.round(sh.cbar*3.28084).toLocaleString('en-US')+' ft/s)')+
       rowT('Tube weight',(sh.ml*0.671969).toFixed(2)+' lb/ft',sh.ml.toFixed(2)+' kg/m');
     const matK=$('s-mat').value, tw=val('s-twall'), grow=heatGrowth(matK,tw,r.len), tmax=TMAX[matK];
-    if(grow>0) out+=rowT('Heat growth, '+(turbo?'turbine outlet':'valve')+' to tip',cdim(grow),'at a '+tempStr(tw)+' wall over '+clen(r.len)+', '+(ALPHA[matK]*1e6).toFixed(1)+' µm per m per °C');
+    if(grow>0) out+=rowT('Heat growth, '+(turbo?'turbine outlet':'valve')+' to tip',(grow).toFixed(1)+' mm ('+(grow/25.4).toFixed(2)+' in)','at a '+tempStr(tw)+' wall over '+clen(r.len)+', '+(alphaAt(matK,tw)*1e6).toFixed(1)+' µm per m per °C ('+esc(ALPHA_SRC[matK])+')');
+    // (corrections 2026-11-23, item 5) a run fixed at both ends with no flex: the growth has nowhere to go
+    if(grow>1&&$('s-sup').value==='fix'&&$('s-flex').value==='none') out+='<div class="note warn" id="s-slip"><b>Fixed at both ends with no flex: '+grow.toFixed(1)+' mm ('+(grow/25.4).toFixed(2)+' in) of growth has nowhere to go.</b> Add a slip joint, a U-bend or a flex section, or hang one end on a hanger that slides (Burns: double-slip collectors, a floating 180° bend, the turbo on its own support). Thin walls restrained this way buckle: a restrained 0.6 mm ferritic tube buckled in 40 thermal cycles (Honda R&D 2002).</div>';
     if(matK==='ss304'&&tw>=427&&tw<=866) out+='<div class="note">At '+tempStr(tw)+' an unstabilised austenitic steel (304, 316) sits in the sensitisation window, '+tempStr(427)+' to '+tempStr(866)+', where chromium carbides form at the grain boundaries and the metal can corrode along them; 321 and 347 are stabilised (titanium or niobium) and 316L’s 0.03% carbon is low enough, so pick those for a header or turbo part that lives there (nsxprime Exhaust Theory FAQ, materials section).</div>';
-    if(tmax&&tw>tmax) out+='<div class="note warn"><b>Too hot for '+(matK==='mild'?'mild or aluminized steel':'409 stainless')+'.</b> At '+tempStr(tw)+' the wall is above the '+tempStr(tmax)+' it is generally used up to (Potente, Acoustics 2005). '+
-      (matK==='mild'?'409 stainless suits walls to about '+tempStr(700)+', and 321 stainless hotter parts.':'Atlas Steels rates 409 against scaling to '+tempStr(675)+' in continuous service and '+tempStr(815)+' in intermittent service; 321 stainless suits hotter parts.')+'</div>';
+    const AL=ALLOY_LIM[matK];
+    if(tmax&&tw>tmax) out+='<div class="note warn"><b>Too hot for '+esc(MATS[matK].name)+'.</b> At '+tempStr(tw)+' the wall is above its '+tempStr(tmax)+' continuous limit: '+esc(AL.txt)+'.'+(matK==='mild'||matK==='ss409'?' 321 stainless suits hotter parts.':'')+'</div>';
+    else if(AL&&(matK==='ss409')&&tw>=371&&tw<=510) out+='<div class="note">At '+tempStr(tw)+' a 400-series steel held for long periods embrittles (371 to 510 °C, 700 to 950 °F; SSINA).</div>';
     out+='<div class="tblwrap u-mt10"><table><thead><tr><th>Mode</th><th>Frequency</th><th>Meets tone at RPM</th></tr></thead><tbody>'+
       modes.map(m=>'<tr><td>'+m.name+'</td><td>'+hz(m.f)+'</td><td>'+list(m)+'</td></tr>').join('')+'</tbody></table></div>';
     let adv='';
@@ -17649,6 +17672,8 @@ document.addEventListener('click',e=>{
   fusionCall(act,pay).then(res=>fxRender(tab,res));
 });
 
+const COLL_EXT_TXT='Measured (BangShift, Westech dyno, a 372 cu in small-block with 1-3/4 in (44.5 mm) headers): taking off the 18 in (457 mm) × 3 in (76.2 mm) collector extensions left the peaks almost unchanged but lost nearly 30 hp and more than 50 lb-ft between 3,600 and 4,300 rpm; cut to 9 in (229 mm) they still gave a serious dip from 3,100 to 4,500 rpm; 16 in (406 mm) was within 1 hp and 1 lb-ft of 18 in at the peaks. The largest exhaust-geometry effect the research found, and it is in the mid-range.';
+const collShortNote=(have,rule)=>have>0&&rule>0&&have<rule-0.5?'<div class="note warn coll-short"><b>Collector straight shorter than the rule of thumb.</b> '+clen(have)+' against '+clen(rule)+' (0.5 × the primary, Stainless Headers). '+COLL_EXT_TXT+'</div>':'';
 function sizeSection(pref,cyl,target){
   const s=calcPrimarySize({cc:val(pref+'-disp'),cyl,rpm:val(pref+'-trq'),wall:val(pref+'-wall')});
   if(s.err) return sec('Primary size','<div class="note">'+esc(s.err)+'</div>');
@@ -17666,7 +17691,8 @@ function sizeSection(pref,cyl,target){
     (s.lo?rowT('Next size down',sz(s.lo)):'')+
     (s.hi?rowT('Next size up',sz(s.hi)):'')+
     '<div class="actions u-mt12">'+b+'</div>'+
-    '<p class="cap">Between two sizes, the smaller one favors torque and street manners and the larger one leans toward upper-RPM power.</p>');
+    rowT('Band the dyno tests support','± one tube size','peak power and torque moved only 1 to 2 % across 1-5/8, 1-3/4 and 1-7/8 in (41.3, 44.5, 47.6 mm) primaries')+
+    '<p class="cap">Between two sizes, the smaller one favors torque and street manners and the larger one leans toward upper-RPM power. Read this size as a band, not an exact optimum: two like-for-like dyno sweeps of primary diameter on V8s found peak power and torque within 1 to 2 % across three tube sizes (Engine Masters, 400 cu in; EngineLabs on a Coyote: 527.6, 531.6 and 531.2 hp, 412.3, 406.2 and 406.5 lb-ft). Length and the collector matter more (docs/RESEARCH_EXHAUST_DESIGN_2026-11-23.md, item 1).</p>');
 }
 
 function drawPulses(svg,groups){
@@ -19188,7 +19214,7 @@ function clearFor(TsC,DoMm,TaC,limC,Lmm,epsS){   // the smallest gap that keeps 
 }
 const NEAR_PARTS=[
   {name:'PVC wire insulation (GPT, HDT)',lim:80,src:'Sycor'},{name:'Engine computer and modules',lim:85,src:'GM upfitter guide: under 185 °F at all times'},
-  {name:'Nylon fuel line, long-term (SAE J2260)',lim:90,src:'SAE J2260: 115 °C peak, 90 °C continuous',rule:127,ruleTxt:'GM: 5 in (127 mm) from the exhaust, or a metal shield'},
+  {name:'Nylon fuel line, long-term (SAE J2260)',lim:90,src:'SAE J2260: 115 °C peak, 90 °C continuous',rule:305,ruleTxt:'12 in (305 mm) from the exhaust, or a metal shield: the stricter figure, from GM’s 2003 medium-duty upfitter guide (non-metallic fuel lines); another GM guide gives 5 in (127 mm)'},
   {name:'Brake fluid, kept under boiling water',lim:100,src:'GM: below the boiling point of water at all times',rule:51,ruleTxt:'GM: brake hoses 2 in (51 mm) from all exhaust parts'},
   {name:'Neoprene CV or steering boot',lim:110,src:'SAE 880311'},{name:'XLPE wire insulation (GXL, TXL)',lim:125,src:'Sycor'},
   {name:'Rubber fuel hose (SAE J30R9)',lim:150,src:'one maker’s rating'},{name:'Silicone wire insulation',lim:200,src:'Hi-Line'}];
@@ -19330,7 +19356,7 @@ function renderHeaders(){
     rowL('Collector inside diameter',r.dc,'d')+rowL('Merge cone (15° included)',r.cmerge,'l')+rowL('Straight length',r.cstraight,'l')+
     rowT('Collector ID ÷ '+(r.triy?'secondary':'primary')+' ID',(r.dc/r.dEnd).toFixed(2));
   if(r.ruleDc) col+=rowT('Rule of thumb collector size',cdim(r.ruleDc[0])+' to '+cdim(r.ruleDc[1]),'1.75 to 2.00 × primary OD')+rowT('Your collector, outside',cdim(r.dcOd))+
-    rowL('Rule of thumb collector length (0.5 × primary)',r.ruleLen,'l');
+    rowL('Rule of thumb collector length (0.5 × primary)',r.ruleLen,'l')+collShortNote(r.cstraight,r.ruleLen);
   if(r.triy) col=rowL('Secondary inside diameter',r.dsec,'d')+col;
   { const nIn=r.groups[0].cyls.length, bikeH=e.grp==='moto';
     const gTxt=g=>(g>=0?'+':'')+Math.round(g*100)+'%';
@@ -29633,7 +29659,7 @@ function tsExhSection(ind,p){
   const row=x=>{ let size='', how='';
     if(x.k==='cone'){ const t=x.t; size=cdim(t.d)+' → '+cdim(t.D)+', '+(t.exp?'widening':'narrowing')+' cone '+t.alpha.toFixed(1)+'° included, '+clen(t.len)+' long'; how='Rennels and Hudson’s conical '+(t.exp?'diffuser':'contraction')+' with its wall friction, K '+t.Kcone.toFixed(3)+' at the least-loss angle, a loss of total pressure '+F.pD(x.dp0)+'; the static pressure '+(x.dp<0?'rises':'falls')+' '+F.pD(Math.abs(x.dp))+' through it as the gas '+(x.dp<0?'slows':'speeds up'); }
     else if(x.k==='step'){ size=cdim(x.d1)+' → '+cdim(x.d2)+(x.y?'':', '+(x.cone?'cone':'abrupt')); how=x.y?'where the pipes meet (or split): the Y is not counted (no coefficient for a symmetric Y was read)':(x.exp&&!x.cone?'sudden widening, compressible Borda-Carnot momentum balance':x.cone?'Rennels’ cone at its least-loss angle, K '+x.K.toFixed(3):'Rennels’ sharp contraction, K '+x.K.toFixed(3))+'; total-pressure loss '+F.pD(x.dp0); }
-    else if(x.k==='dp'||x.k==='tail'){ size='ID '+cdim(x.d)+', '+clen(x.L)+' long, '+(x.n90>0?(+x.n90.toFixed(1))+' × 90° bends':'no bends'); how='friction with the heat loss, 1-D compressible (f '+x.f.toFixed(4)+', Haaland, drawn tube)'+(x.dpB>0?'; bends '+F.pD(x.dpB)+' of total pressure (Crane TP-410 at 1.5 D)':'')+(x.Q>0?'; sheds '+F.kw(x.Q):''); }
+    else if(x.k==='dp'||x.k==='tail'){ size='ID '+cdim(x.d)+', '+clen(x.L)+' long, '+(x.n90>0?(+x.n90.toFixed(1))+' × 90° bends':'no bends'); how='friction with the heat loss, 1-D compressible (f '+x.f.toFixed(4)+', Haaland, drawn tube)'+(x.dpB>0?'; bends '+F.pD(x.dpB)+' of total pressure (Crane TP-410 at 1.5 D; measured: Beij, NBS 1938, K 0.21 at 1.47 D in 4 in pipe, Crane 0.21)':'')+(x.Q>0?'; sheds '+F.kw(x.Q):''); }
     else if(x.k==='cat'){ size=esc(G.cat.what); how='catDp (Shah and London channels, faces, Rennels cones) at the gas’s own density, as the Cats tab works it'; }
     else if(x.k==='muf'){ size=esc(G.muf.what)+', pipe '+cdim(x.d); how=esc(G.muf.how)+', H '+F.pD(x.H)+(x.hole?', holes at Mach '+x.hole.M.toFixed(2):'')+'; the Mufflers tab’s own elements'; }
     else if(x.k==='tip'){ size='ID '+cdim(x.d); how='free jet, 0.4 H (Munjal 1987, 8.3), the exit at the outside pressure'; }
