@@ -86,8 +86,8 @@ const TABS = { quick: 'quick', 'four-stroke': 'four', 'two-stroke': 'two', sound
     const boost = (it.match(/Boost worked out\s*([\d.]+) psi/) || [])[1];
     ok(boost && +boost > 20 && +boost < 35, W + ': job 3 the boost for 450 hp is worked out (' + boost + ' psi)');
     const sheet = await pg.evaluate(() => { const d = window.__tg.doc(), x = document.createElement('div'); x.innerHTML = d.replace(/<svg[\s\S]*?<\/svg>/g, ''); return x.textContent; });
-    const p3 = (sheet.match(/page takes 2 × boost, ([\d.]+) psi/) || [])[1];
-    ok(p3 && Math.abs(+p3 - 2 * +boost) < 0.06 && /boost [\d.]+ psi \([\d.]+ kPa\) at /.test(sheet), W + ': F8 the measurement list\'s 2 × boost is ' + p3 + ' psi, twice the build\'s ' + boost + ' psi (was twice the typed 8 psi)');
+    const p3 = (sheet.match(/page takes 1\.5 × boost, ([\d.]+) psi/) || [])[1];   // (corrections 2026-11-23, item 3: the default was 2 × boost)
+    ok(p3 && Math.abs(+p3 - 1.5 * +boost) < 0.06 && /boost [\d.]+ psi \([\d.]+ kPa\) at /.test(sheet), W + ': F8 the measurement list\'s 1.5 × boost is ' + p3 + ' psi, 1.5 × the build\'s ' + boost + ' psi (was twice the typed 8 psi)');
     ok(/Downpipe/.test(sheet) && /Intercooler/.test(sheet), W + ': job 3 the turbo build sheet lists the downpipe and the intercooler');
     ok(/\d+ ft\/s \(\d+ m\/s\)/.test(it) && /cfm<?\/?b?>? \(\d+ L\/s\)|cfm \(\d+ L\/s\)/.test(it) && /°F \(\d+ °C\) instead of/.test(it), W + ': F7 the Intake summary gives airflow, air speed and temperatures in both units');
     if (/above the 180 ft\/s/.test(it)) ok(/turbo sections size by Garrett’s at most 300 ft\/s/.test(it), W + ': F7 a turbo inlet tube over 180 ft/s is explained against Garrett\'s 300 ft/s');
