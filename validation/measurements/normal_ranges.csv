@@ -1,0 +1,34 @@
+measurement,condition,low,high,unit,tag,source
+idle manifold vacuum,warm idle at sea level,18,22,inHg,verified,Motor magazine "Mastering the basics - reading a vacuum gauge"
+idle manifold vacuum (some normal engines),warm idle at sea level,15,17,inHg,verified,Motor magazine (same)
+idle manifold vacuum,warm idle,17,21,inHg,verified,Motor magazine "Vacuum gauge & transducer testing" July 2006
+idle manifold vacuum altitude correction,per 1000 ft (305 m) above sea level,-1,-1,inHg,verified,Motor magazine (same)
+cranking vacuum,steady cranking about 200 rpm,3,6,inHg,verified,Motor July 2006 (3-6); Motor basics (about 5)
+snap-throttle rise,after 15 s at 2500 rpm then release,2,,inHg rise at least,verified,Motor magazine basics
+leaky valve,needle pattern at idle,2,2,inHg regular drop,unverified (hobby compilation),IH8MUD "Vacuum 101" (J. Conrad)
+burned or warped valve,needle pattern at idle,4,4,inHg regular drop,unverified (hobby compilation),IH8MUD "Vacuum 101"
+worn valve guides,needle pattern at idle,-2,2,inHg oscillation,unverified (hobby compilation),IH8MUD "Vacuum 101"
+late ignition timing,steady at idle,2,2,inHg below normal,unverified (hobby compilation),IH8MUD "Vacuum 101"
+idle mixture off,slow float,1.5,2.5,inHg +/-,unverified (hobby compilation),IH8MUD "Vacuum 101"
+ITB / multi-throttle sync,difference between cylinders at idle,0,1.33,kPa (10 mmHg),maker's claim,Yamaha YZF-R25 and FZ8 service manuals (via RESEARCH_SOUND_ACCURACY pass 2)
+compression,minimum per cylinder (one maker),100,,psi (689 kPa),maker's claim,Chrysler/Jeep JK service page (hosted copy; maker inferred)
+compression,maximum variation between cylinders (one maker),0,25,percent,maker's claim,same
+leak-down,great to good,5,10,percent,verified (guide),Mobil / automedia "How to do a leakdown test"
+leak-down,run acceptably; monitor,10,20,percent,verified (guide),same
+leak-down,teardown likely,20,,percent,verified (guide),same; G. Raven 1992 (2-10 ok; 10-20 marginal; 20+ no good)
+leak-down supply,regulated input,90,100,psi,verified (guide),G. Raven 1992
+cam events vs card,opening and closing points,-1,1,crank degrees,maker's claim,Kelford Cams "Sole purpose to degree camshaft"
+cam checking lift,pushrod engines,0.050,0.050,in cam (lifter) lift,maker's claim,Kelford Cams
+cam checking lift,OHC engines,1.0,1.0,mm valve lift,maker's claim,Kelford Cams
+manifold gas temperature,minivan 900 rpm idle 11 min,802,802,degF (428 degC),verified (relayed),Univ. of Washington vehicle fire page citing test [4]
+manifold gas temperature,minivan 34 mph,1134,1134,degF (612 degC),verified (relayed),same
+manifold runner surface (welded TC),high idle 1500-1800 rpm about 1 h; three cars,514,970,degF (268-521 degC),verified (relayed),same (Explorer Accord Camaro)
+OBD-II single PID rate,rpm only Bluetooth adapter one car,11,24,Hz,verified,R. G. Birch "Data refresh rates from OBD-II" v5.8 2022
+OBD-II PID rate,several PIDs Bluetooth to USB adapters 2006 car,23,200,PIDs per second,verified,same
+type K tolerance standard limits,greater of,2.2,0.75,degC or percent,verified,REOTEMP "Thermocouple accuracies"
+type K tolerance special limits,greater of,1.1,0.4,degC or percent,verified,same
+EGT probe position non-turbo,distance from cylinder head,1,2,in (25-51 mm),maker's claim,Auto Meter EGT kit manual 2650-1088
+EGT probe tip depth,clamp method,middle two-thirds of the stream,,,maker's claim,same
+EGT probe tip depth,compression fitting,centre of pipe,,,maker's claim,Alliance Sensors EGT probe mounting instructions
+structured-light scanner sphere-spacing error,one industrial scanner ball bar 240 mm,0.69,0.76,mm (0.3 percent),verified,Fabris et al. 2022 ISPRS archives XLVIII-2/W2
+temperature crayon accuracy,stated temperature,-1,1,percent,maker's claim,Markal Thermomelt product page (Airgas)
