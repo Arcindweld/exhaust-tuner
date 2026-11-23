@@ -1,277 +1,6 @@
 EXHAUST TUNER (Fusion add-in), version 4.24.1
 
-4.24.1 (November 21, 2026)
-- Mounts: a bracket with nothing hot within the search distance now says "more than" that distance on a real
-  scan too. A scan's distances are measured less its mesh tolerance, so the capped distance came back a tolerance
-  under the cap and was shown as the gap (253.0 mm for a turbo 593 mm away). Found in the live run of 4.24.0; the
-  route's "at least" gaps had the same comparison and are fixed with it.
-
-4.24.0 (November 16, 2026)
-  Fixes from the first live Fusion run of the turbo tools (Fusion 2706.1.17, add-in 4.23.0; docs/STATUS.md).
-  Mounts: a bracket with no hot body within the search radius (4 hot clearances + 50 mm, 253.2 mm at the default
-  50.8 mm) reported that radius as its distance (Fusion measured 593 mm, the add-in said 253 mm). Now hot_gap_mm is
-  None and hot_gap_over_mm gives the radius, to be shown as "more than 253.2 mm"; the same for the ordinary gap
-  (gap_mm / gap_over_mm). The clear/not-clear flags were right and are unchanged.
-  Turbo manifold: in the live scene the runners came out 275 and 335 mm against 380 mm. Not a turbo-glue defect: the
-  stand-in reproduces Fusion's lengths to the micrometre, and with 71.4 mm (2.81 in) bends between ends only 216 to
-  237 mm (8.5 to 9.3 in) apart no runner that does not loop is longer than about 307 to 354 mm there (a whole loop
-  adds 449 mm). The router now also tries whole-route shapes (a bow, a bump, an S, at the target length) when its
-  zig-zags fail, and when a runner misses its target because of this says so in its row, and the manifold's message
-  says it in one line with what to change (move the turbine flange marker further out, a tighter bend, a shorter
-  length). Each route row now carries its clearance slacks and what the length stage tried.
-  Test this intake (CFD): a mouth lip whose face is not a torus is read from the probed section as the radius it is
-  (a 3.5 mm lip read as 3.5 mm); a straight flare whose fitted rim radius is under 0.5 mm (0.02 in) is said as a
-  chamfer with a square rim, with its measured section points, instead of "a 0.26 mm lip radius"; the reply carries
-  the mouth's measured section and the body's face types by position along the tube.
-  Print split: the folder the STLs go to can be set by a script (cadtools.PRINT_DIR); the live test scripts now write
-  to a temporary folder and remove it.
-
-4.23.0 (November 13, 2026)
-  Turbo manifold: "Route the manifold in Fusion" routes equal-length runners from the port markers (in cylinder
-  order) to one turbine-flange marker, or one per scroll for a divided housing, with the page's tube, bend radius
-  and hot clearance. The wastegate branch is not routed. Not run in live Fusion yet:
-  tests/fusion_live_turbomani.py is the check to run first.
-
-4.22.0 (November 12, 2026)
-  Charge piping from a scan: mark the scan as a keep-out (and hot bodies), select a marker at each pipe end, and
-  "Recommend piping" ranks routes built from stocked bend radii by estimated pressure loss; "Build the chosen pipes"
-  builds them with a cut list. Mounts: place a part (or a stand-in box or cylinder), pick pairs of points on the part
-  and the chassis, and "Build" makes the brackets the page's Mounts designer sized, with clearance and socket-access
-  checks. "Test this intake (CFD)" has a mouth choice: flange, free-standing or auto. Neither new tool has been run
-  in live Fusion yet: tests/fusion_live_chargeroute.py and tests/fusion_live_mounts.py are the checks to run first.
-
-4.21.0 (November 11, 2026)
-  "Test this intake (CFD)" takes more real intakes as they are: a bore that changes size more than once (a reducer
-  mid-run and the cone to the throttle bore, or any number of cones one after the other) goes to the CFD case as the
-  generator's list of diameter changes, each from the bore before it, with measuring planes at each reducer's ends
-  and at the throttle cone; a mouth flare that none of the fitted shapes (lip, elliptical bellmouth, straight flare)
-  matches within 0.15 mm (0.006 in), or 5 % of the flare's height, is sent as its measured profile (the probed
-  points); and the mouth can be tested standing in open air (data mount: 'free') as well as flush in a plenum wall
-  ('flange', the default; 'auto' picks free when no other body is against the mouth face). A cone that runs into a
-  bend (the throttle cone starting in the last bend, say) is now read and run as it is instead of refused.
-  See TEST AN INTAKE TUBE IN CFD below.
-
-4.20.0 (November 11, 2026)
-  Round parts come out round. A printed reducer came out "not perfectly round" in its taper: Fusion's 'high' mesh
-  preset sets the surface tolerance from the part's bounding box (box diameter / 8192), which leaves about 80 flat
-  facets round a 100 mm (3.94 in) tube 300 mm (11.8 in) long, and about 60 round a 95 mm circle on a bigger part.
-  Every STL the add-in writes is now meshed to a 0.01 mm (0.0004 in) chord error (surface tolerance 0.001 cm, and
-  for the print split's pieces the largest angle between adjacent vertex normals that holds the tube's outside to
-  the facets it needs: 158 round a 100 mm circle), and is then measured by roundcheck.py: the verdict, and any
-  section that fails (where along the tube, its size, its facets, its deviation and chord error, in mm and inches),
-  is in the result. A piece that fails says "Do not print this file as it is" and the panel shows the note as a
-  warning. The CFD STL export (Export the STL from Fusion) is meshed to 0.01 mm too (it was 0.05 mm) and its note
-  gives the same measurement for anyone who prints it. A boom tube piece between two round sections is now revolved
-  (exactly round) instead of lofted; flat-oval pieces are lofted as before, and the loft is kept as the fallback if
-  Fusion refuses the revolve. roundcheck.py also runs on its own on any STL: see ROUNDNESS CHECK below.
-  "Test this intake (CFD)" reads real intakes: the bore is probed from the centreline (so beads, hose barbs and a
-  filter cuff on the outside do not matter) and the tube may end in a cone to the throttle bore (even one joined on
-  past the Pipe path), have a reducer mid-run, and have a rolled lip, an elliptical bellmouth or a straight flare at
-  the mouth. With a throttle cone the panel gives the loss at the end of the constant tube, at the throttle face and
-  at the tract end (half a tube bore past the throttle face, as the Intake tab's own CFD case measures), and "Use this
-  tube in the Intake tab" also fills the throttle bore and the mouth. See TEST AN INTAKE TUBE IN CFD below.
-
-4.18.0 (November 10, 2026)
-  "Test this intake (CFD)" on the Intake tab: select an intake tube in the model, click once, and the pressure drop
-  at its far end comes back in the panel (inH2O, Pa and kPa, the loss coefficient, the tab's own 1-D figure for the
-  same tube beside it, the mesh size and the run time). The tube is read from the model (tubecfd.py) and run on the
-  Exhaust Tuner program's own OpenFOAM (foamrun.py); "Use this tube in the Intake tab" fills the tab from it. See
-  TEST AN INTAKE TUBE IN CFD below.
-
-4.15.1 (November 6, 2026)
-  The Sound tab's "Save the last sound (WAV)" saves through Fusion's file dialog (saveBase64). The panel's sound
-  estimate also runs at no load (a free-rev hold), and "Hear a misfire" can stop any cylinder on a Headers layout.
-
-4.15.0 (November 5, 2026)
-  The panel runs OpenWAM itself (hostrun.py): "Run in OpenWAM on this PC" on the 4-Stroke and Two-Stroke tabs,
-  the Muffler designer's check, the dyno fit and the header optimiser now work inside Fusion, and the results go
-  straight into the tables and the Sound tab, with no case to save, run by hand or load back. Runs go to
-  Documents\Exhaust Tuner\runs. OpenWAM is taken from engines\openwam\OpenWAM.exe in this folder, else the Exhaust
-  Tuner program's copy, else one on the Desktop, in Downloads or in Documents; "Find OpenWAM.exe" in the panel
-  points to any other. The Sound tab's estimate and "Hear a misfire" need no OpenWAM at all.
-
-4.14.1 (November 5, 2026)
-  Chamber baffles are cut to the chamber's bore (a line-on-line fit for welding in) instead of reaching
-  0.5 mm into the shell wall, and the gas volume the chamber reports now takes the baffles off. Checked
-  live in Fusion (tests/fusion_live_chambers.py): the plain, baffled and reverse-flow chambers, every
-  body's volume against its section, the tubes and baffles clear of each other and the gas reported.
-
-4.14.0 (November 5, 2026)
-  Build the reverse-flow chamber: a round or flat-oval case with both tubes through one end plate
-  (the Mufflers tab's reverse-flow layout), as a shelled extrusion, two cut holes and two revolves.
-  Build the expansion chamber: an inline chamber with extended inlet and outlet tubes from the
-  Mufflers tab (Munjal's double-tuned layout with the tab's Set button), three sketch-driven
-  revolves along one marker on the pipe's centreline; clearance against the keep-outs.
-
-4.13.1 (November 3, 2026)
-- Starts with Fusion: the add-in is set to run on startup, so after the Windows program installs it
-  there is nothing to switch on. (Untick "Run on Startup" in Utilities > Add-Ins to stop that.)
-
-4.13.0 (November 2, 2026)
-- Faster: the router runs in a Rust core, et_core.dll, which the Windows program installs next to
-  the add-in. It is the router's own search, fit and clearance check rewritten line for line, and
-  it gives the same routes to the last digit (tests/test_native.py checks every query, fit, search
-  and whole route both ways), as long as the Python run is not stopped by the route's time limit
-  (40 s a tube unless set): the 75 cm pipe below takes the Python 77 s, so at the default limit the
-  Python router stops early with the best route it has by then, where the core finishes the search.
-  On the test scenes, Python before and now:
-    a pipe round a block                      2.4 s    0.05 s
-    a 75 cm pipe off a port, under a shelf     77 s    0.8 s
-    a four-primary header with a collector    137 s    1.0 s
-    the scan fit under a J-pipe or Helmholtz   0.6 s    0.02 s
-  Placing parts along a route, the collector check and the scan-to-tube gap check send their points
-  to the core in one call too. Without the DLL (on a Mac, or a folder copied without it) the add-in
-  runs its Python as before: the same answers, slower. The route report ends with which ran: "Rust router
-  core", or "Python router" and why.
-  Windows keeps a loaded DLL open until Fusion quits, so the add-in loads a copy of et_core.dll (in
-  the "native" folder beside it) and an update can always replace the installed one. After an
-  update, restart Fusion to load the new core; if an older one is still loaded the route report says
-  so and the Python router runs.
-  The core checks what it is given, and a fault inside it comes back to the add-in as an error
-  instead of stopping Fusion. If one of its calls ever fails, that work and everything after it
-  runs in the add-in's Python instead (a tube that was part way through is laid out again from the
-  start, all in Python), with the same answers, and the route report says "Python router (the Rust
-  core failed: ...)" with the reason until Fusion is restarted.
-- Fixed: a pipe with a length target could fail ("Length is ... the target is ...") when the widest
-  corridor's clear route came out longer than the target: only that route was fitted to length, and
-  the fit can add length but not take it away. A route too long for the target now leads on to the
-  narrower corridors; the clear routes no longer than the target are fitted to length first (the
-  longest of them, needing the least added), the next only when one does not fit. The choice no
-  longer depends on how long a search took, so a slow computer and a fast one give the same route.
-- Fixed: a trial centreline that folded back on itself during the fit (no length, so no points to
-  check along it) gave the fit a shorter list of numbers than the trial before; the fit then compared
-  numbers that did not belong together, or stopped with an error. Zeros now stand in for the missing
-  points, in the Python router and the core alike.
-- The core's sin, cos, tan and acos come from the same C library Python's math module uses (on
-  Windows the Universal C Runtime), also when the DLL is built with MinGW or zig instead of Visual
-  C++: MinGW's own maths differ from it by a unit in the last place now and then, which was enough
-  for a route through the block scene to come out a little different from the Python one.
-  tests/test_native.py passes with such a build on Windows, run in Fusion's own Python.
-- Fixed (found running the drone parts in Fusion itself): a J-pipe whose route had no room for its
-  bends, so they overlapped, made a centreline that folded back through itself, and Fusion stopped
-  with a sweep error; the router can also leave a bend a fraction of a millimetre long at a corner,
-  which Fusion will not sketch. A bend that small is now part of the straight around it, and a route
-  whose bends overlap is refused with how far, and what to change (end marker farther away, a smaller
-  bend radius or a shorter target length).
-- Fixed (also found in Fusion): a J-pipe the same size as a main pipe read from the scan was left
-  square ("the branch is wider than the main pipe"). The cylinder fitted to a scan is never exactly
-  square to the marker, so one side of a same-size branch passed a hair beside the main pipe. A side
-  that passes within the same-size allowance (1 % of the radius, at least 0.5 mm) is taken as
-  touching it; one leaning farther across is left square with that reason, not "wider".
-
-4.12.0 (November 2, 2026)
-- New: drone-fix parts, all from the Mufflers tab.
-  J-pipes (built along a path or auto-routed) get a flat cap plate on the far end (the J-pipe
-  cap plate on the tab, 1/8 in by default; its inside face sits on the tube's end, so the inside
-  length stays the cut length) and their tee end coped to the main pipe: the fishmouth is cut
-  to the main pipe's outside and joined to the tube, and a hidden "tee hole (cut tool)" body is
-  left for the hole: Combine > Cut the main pipe with it, Keep Tools off. The report gives how
-  deep the fishmouth runs at its sides and the tube's cut length at its longest side.
-  "Build the Helmholtz can": draw a short sketch line on the main pipe's outside where the neck
-  tees in, pointing the way the neck goes, select it and press the button. It builds the neck
-  (the tab's ID, length and wall, coped to the main pipe the same way) and the can along it: the
-  tab's can (inside diameter) with its wall and end plates, its inside length set so the gas
-  round the neck is exactly the tab's volume, also when the neck runs into the can (the can
-  grows by the neck's outside area times that length, over the can's area). With the scan set
-  as a keep-out it checks the can's clearance. The panel reads the built can back as the
-  frequency it tunes to, with the tab's own formula.
-  The main pipe comes from its outside face (Ctrl+click it with the marker or path), else from
-  a solid the marker sits on, else from the scan: a cylinder fitted to the keep-out scan round
-  the marker (all five numbers of the cylinder, so a marker a little off the surface or off
-  square is fine; it is refused, and the end left square, when the scan there is not a round
-  pipe or shows too little of the way round it). A marker drawn off square, or a lateral, is
-  fine: the tube's first part, which runs inside the main pipe, is cut to it too, and the hole
-  tool runs as far up as the wall does. A branch wider than the main pipe, one running along it,
-  or a marker pointing into the main pipe is left square (the Helmholtz can is refused) with the
-  reason. A branch the size of the main pipe (the tab's default J-pipe) meets it tangentially at
-  the tips of the fishmouth, and its bore meets the main pipe's bore the same way at the sides of
-  the hole; the last 2.5 mm of those tips is left off, ending in a small flat: finish them by
-  hand. A size read from a scan a hair under the branch's is taken as the same size.
-  The main pipe is the round face the marker sits on: a flange or slip-joint end on the same
-  axis is not taken for it, and a selected face away from the marker is not used.
-  The can, the neck and the cap are sketch-driven revolves; the coped piece and the hole tool
-  are fixed bodies cut from the main pipe's shape.
-- Fixed: two fallbacks that were called but never written. When Fusion refused the parametric
-  merge collector or a part's outline, the route stopped with an error after building the
-  tubes; now the collector and the part outlines are added as fixed bodies, as the message
-  always said. A part's outline now keeps an offset inlet or outlet on its own port (the
-  outlet stub was centred on the case), and a half-made part is removed before its outline is
-  added. Bodies added as fixed bodies are now named after the base feature is closed (a name set
-  while it is open came back as "BodyN").
-- Tests: tests/test_drone_parts.py (the geometry against closed-form and brute-force answers,
-  the scan fit), tests/test_drone_fusion_mock.py (the builders against a stand-in for Fusion's
-  API that records what they ask for) and tests/fusion_live_drone_parts.py, to run inside
-  Fusion: it builds each part in a throw-away design and checks it in Fusion's own numbers.
-
-  "Build the expansion chamber": draw one sketch line along the pipe's centreline where the chamber's
-  near end plate goes, pointing the way the gas flows. Sizes come from the Mufflers tab (pipe inside
-  diameter and wall, chamber inside diameter and length, the inlet and outlet tube extensions, the
-  chamber wall, and the Mufflers tab's baffle count and hole); sketch-driven revolves in one component
-  (shell with end plates, inlet tube, outlet tube, a washer per baffle spaced evenly between the tube
-  mouths), each stub 2 in past the plates. The straight-through layout only: the reverse-flow
-  chamber's pipes sit side by side and are not a revolve.
-
-  "Build the reverse-flow chamber": the layout of most chambered street mufflers, inlet and outlet
-  side by side through one end plate, the far plate blank. Draw one sketch line along the case's
-  axis from the middle of the pipe end plate's outside face, pointing into the case; the tubes sit
-  either side of it across the case's width (the longer way of a flat oval). Sizes from the Mufflers
-  tab with the reverse-flow layout: the case is round (the chamber bore) or a flat oval of the same
-  inside area at the cut-file height, the tubes run in by the tab's inlet figure at OD + 12 mm
-  centres. Built as a shell (outer extrusion, inside cut away between the plates), two holes cut
-  through the pipe plate, and the two tubes as revolves. Gussets are yours to add.
-
-4.11.1 (November 2, 2026)
-- Fixed: "Auto-route the J-pipe through the scan" (Mufflers tab) dropped the J-pipe's cut
-  length, so the tube came out at whatever length fit between the two markers and missed the
-  drone frequency. The route now comes out at the cut length (pipe wall to cap). Put the start
-  marker on the main pipe wall where the branch tees in, pointing away from the pipe, and the
-  end marker where the cap goes, closer than the cut length in a straight line. If the markers
-  are too far apart for that length, it says so and flags the route instead of passing it.
-  It still builds an open tube: weld a cap on the far end.
-- New: on the Mufflers tab, a measured or built path shows how far it is from the cut length
-  and the frequency it tunes to as a J-pipe (the tab's own quarter-wave formula, inverted).
-
-4.11.0 (October 31, 2026)
-- New: "Export the STL from Fusion" in the Headers tab's exhaust component CFD section. Model
-  the gas space inside the part as one solid body with every opening capped by a flat face,
-  select the caps in the order the page lists (inlet1, inlet2 ... then outlet) with
-  Ctrl+click, press the button and save the file next to design.json. Every face of that
-  body is written from Fusion's own triangulation (0.05 mm surface tolerance), the caps
-  under their names and all other faces as wall, as one ASCII STL in millimetres - the form
-  the case generator (intake_cfd.py) reads. The Windows program takes the same file
-  ("STL of the part, to run on this PC"). Earlier page text said the add-in already did
-  this; it did not until now.
-
-4.10.0 (October 30, 2026)
-- New: "Lay out 180-degree headers (V8 template)" on the Headers tab (route mode 'bundle180',
-  templates.py). Select the eight port markers in cylinder order (1 to 8), then the two
-  collector markers (either order). The template is the LS3 plan built by hand on October
-  30: each collector takes the cylinders that fire 180 degrees apart (alternate cylinders in
-  the firing order), the front and rear tube of each bank stay on their side, the two middle
-  tubes cross under the bellhousing on two levels, and every tube is trimmed to one length
-  (the longest minimum, or the target you enter). Checked numerically against the keep-outs
-  and tube to tube; bends overlapping, gaps under your rule and near pairs are reported.
-  Tubes into one collector close to touching over the jog into the slots (tack them). The
-  bay frame comes from the markers (front = cylinders 1-2 side, up = the model's up axis),
-  so the engine can sit anywhere in the model. The template fits a 90-degree cross-plane V8
-  in a front-engine bay; other orders raise a clear error.
-- Unequal-length headers: the header route accepts targets_mm, one centreline length per
-  port marker in selection order (router.route_header spec['targets']); each primary is
-  routed to its own length and the result lists the lengths and the largest miss.
-- saveFiles now writes sub-folders (a CFD case: name/system/controlDict) and the exec bit
-  for Allrun/Allclean, so the page's "Save in Fusion" works for OpenFOAM cases.
-
-4.9.1 (October 30, 2026)
-- Fix: building a route inside a new component failed in the current Fusion build
-  (Path.create wanted the curve in its occurrence context: "InternalValidationError
-  getObjectPath", after which TemporaryBRepManager also failed until the command ended).
-  The sketch path and the wire fallback now use the occurrence proxy.
-- Fix: a CAD-library model imported for a fitting came back named "BodyN" (the name set
-  while the base feature was open did not stick); it is named after finishEdit now.
-- When the real CAD model is imported, the round footprint outline is hidden (turn it on in
-  the browser to see the clearance it was checked with) and the MAF note keeps the import note.
-- Router: route_header() can share one tube set between headers (spec['tubes'],
-  spec['owner_base']) and take a routing order (spec['order']), for 180-degree pairs.
+How to install it and a first-run checklist come first; the change log, newest first, is at the end.
 
 INSTALL
 The Windows program installs and updates the add-in for you (Add-in menu). By hand:
@@ -561,3 +290,278 @@ WHAT IS SOLID AND WHAT IS A RULE OF THUMB
   Fusion's API, not in Fusion itself. The first-run checklist above is the real test.
   To try auto-routing: import a scan as a mesh body, Set keep-outs with it selected, sketch
   the two end lines and press Auto-route on the Intake tab.
+
+CHANGE LOG (newest first)
+
+4.24.1 (November 21, 2026)
+- Mounts: a bracket with nothing hot within the search distance now says "more than" that distance on a real
+  scan too. A scan's distances are measured less its mesh tolerance, so the capped distance came back a tolerance
+  under the cap and was shown as the gap (253.0 mm for a turbo 593 mm away). Found in the live run of 4.24.0; the
+  route's "at least" gaps had the same comparison and are fixed with it.
+
+4.24.0 (November 16, 2026)
+  Fixes from the first live Fusion run of the turbo tools (Fusion 2706.1.17, add-in 4.23.0; docs/STATUS.md).
+  Mounts: a bracket with no hot body within the search radius (4 hot clearances + 50 mm, 253.2 mm at the default
+  50.8 mm) reported that radius as its distance (Fusion measured 593 mm, the add-in said 253 mm). Now hot_gap_mm is
+  None and hot_gap_over_mm gives the radius, to be shown as "more than 253.2 mm"; the same for the ordinary gap
+  (gap_mm / gap_over_mm). The clear/not-clear flags were right and are unchanged.
+  Turbo manifold: in the live scene the runners came out 275 and 335 mm against 380 mm. Not a turbo-glue defect: the
+  stand-in reproduces Fusion's lengths to the micrometre, and with 71.4 mm (2.81 in) bends between ends only 216 to
+  237 mm (8.5 to 9.3 in) apart no runner that does not loop is longer than about 307 to 354 mm there (a whole loop
+  adds 449 mm). The router now also tries whole-route shapes (a bow, a bump, an S, at the target length) when its
+  zig-zags fail, and when a runner misses its target because of this says so in its row, and the manifold's message
+  says it in one line with what to change (move the turbine flange marker further out, a tighter bend, a shorter
+  length). Each route row now carries its clearance slacks and what the length stage tried.
+  Test this intake (CFD): a mouth lip whose face is not a torus is read from the probed section as the radius it is
+  (a 3.5 mm lip read as 3.5 mm); a straight flare whose fitted rim radius is under 0.5 mm (0.02 in) is said as a
+  chamfer with a square rim, with its measured section points, instead of "a 0.26 mm lip radius"; the reply carries
+  the mouth's measured section and the body's face types by position along the tube.
+  Print split: the folder the STLs go to can be set by a script (cadtools.PRINT_DIR); the live test scripts now write
+  to a temporary folder and remove it.
+
+4.23.0 (November 13, 2026)
+  Turbo manifold: "Route the manifold in Fusion" routes equal-length runners from the port markers (in cylinder
+  order) to one turbine-flange marker, or one per scroll for a divided housing, with the page's tube, bend radius
+  and hot clearance. The wastegate branch is not routed. Not run in live Fusion yet:
+  tests/fusion_live_turbomani.py is the check to run first.
+
+4.22.0 (November 12, 2026)
+  Charge piping from a scan: mark the scan as a keep-out (and hot bodies), select a marker at each pipe end, and
+  "Recommend piping" ranks routes built from stocked bend radii by estimated pressure loss; "Build the chosen pipes"
+  builds them with a cut list. Mounts: place a part (or a stand-in box or cylinder), pick pairs of points on the part
+  and the chassis, and "Build" makes the brackets the page's Mounts designer sized, with clearance and socket-access
+  checks. "Test this intake (CFD)" has a mouth choice: flange, free-standing or auto. Neither new tool has been run
+  in live Fusion yet: tests/fusion_live_chargeroute.py and tests/fusion_live_mounts.py are the checks to run first.
+
+4.21.0 (November 11, 2026)
+  "Test this intake (CFD)" takes more real intakes as they are: a bore that changes size more than once (a reducer
+  mid-run and the cone to the throttle bore, or any number of cones one after the other) goes to the CFD case as the
+  generator's list of diameter changes, each from the bore before it, with measuring planes at each reducer's ends
+  and at the throttle cone; a mouth flare that none of the fitted shapes (lip, elliptical bellmouth, straight flare)
+  matches within 0.15 mm (0.006 in), or 5 % of the flare's height, is sent as its measured profile (the probed
+  points); and the mouth can be tested standing in open air (data mount: 'free') as well as flush in a plenum wall
+  ('flange', the default; 'auto' picks free when no other body is against the mouth face). A cone that runs into a
+  bend (the throttle cone starting in the last bend, say) is now read and run as it is instead of refused.
+  See TEST AN INTAKE TUBE IN CFD below.
+
+4.20.0 (November 11, 2026)
+  Round parts come out round. A printed reducer came out "not perfectly round" in its taper: Fusion's 'high' mesh
+  preset sets the surface tolerance from the part's bounding box (box diameter / 8192), which leaves about 80 flat
+  facets round a 100 mm (3.94 in) tube 300 mm (11.8 in) long, and about 60 round a 95 mm circle on a bigger part.
+  Every STL the add-in writes is now meshed to a 0.01 mm (0.0004 in) chord error (surface tolerance 0.001 cm, and
+  for the print split's pieces the largest angle between adjacent vertex normals that holds the tube's outside to
+  the facets it needs: 158 round a 100 mm circle), and is then measured by roundcheck.py: the verdict, and any
+  section that fails (where along the tube, its size, its facets, its deviation and chord error, in mm and inches),
+  is in the result. A piece that fails says "Do not print this file as it is" and the panel shows the note as a
+  warning. The CFD STL export (Export the STL from Fusion) is meshed to 0.01 mm too (it was 0.05 mm) and its note
+  gives the same measurement for anyone who prints it. A boom tube piece between two round sections is now revolved
+  (exactly round) instead of lofted; flat-oval pieces are lofted as before, and the loft is kept as the fallback if
+  Fusion refuses the revolve. roundcheck.py also runs on its own on any STL: see ROUNDNESS CHECK below.
+  "Test this intake (CFD)" reads real intakes: the bore is probed from the centreline (so beads, hose barbs and a
+  filter cuff on the outside do not matter) and the tube may end in a cone to the throttle bore (even one joined on
+  past the Pipe path), have a reducer mid-run, and have a rolled lip, an elliptical bellmouth or a straight flare at
+  the mouth. With a throttle cone the panel gives the loss at the end of the constant tube, at the throttle face and
+  at the tract end (half a tube bore past the throttle face, as the Intake tab's own CFD case measures), and "Use this
+  tube in the Intake tab" also fills the throttle bore and the mouth. See TEST AN INTAKE TUBE IN CFD below.
+
+4.18.0 (November 10, 2026)
+  "Test this intake (CFD)" on the Intake tab: select an intake tube in the model, click once, and the pressure drop
+  at its far end comes back in the panel (inH2O, Pa and kPa, the loss coefficient, the tab's own 1-D figure for the
+  same tube beside it, the mesh size and the run time). The tube is read from the model (tubecfd.py) and run on the
+  Exhaust Tuner program's own OpenFOAM (foamrun.py); "Use this tube in the Intake tab" fills the tab from it. See
+  TEST AN INTAKE TUBE IN CFD below.
+
+4.15.1 (November 6, 2026)
+  The Sound tab's "Save the last sound (WAV)" saves through Fusion's file dialog (saveBase64). The panel's sound
+  estimate also runs at no load (a free-rev hold), and "Hear a misfire" can stop any cylinder on a Headers layout.
+
+4.15.0 (November 5, 2026)
+  The panel runs OpenWAM itself (hostrun.py): "Run in OpenWAM on this PC" on the 4-Stroke and Two-Stroke tabs,
+  the Muffler designer's check, the dyno fit and the header optimiser now work inside Fusion, and the results go
+  straight into the tables and the Sound tab, with no case to save, run by hand or load back. Runs go to
+  Documents\Exhaust Tuner\runs. OpenWAM is taken from engines\openwam\OpenWAM.exe in this folder, else the Exhaust
+  Tuner program's copy, else one on the Desktop, in Downloads or in Documents; "Find OpenWAM.exe" in the panel
+  points to any other. The Sound tab's estimate and "Hear a misfire" need no OpenWAM at all.
+
+4.14.1 (November 5, 2026)
+  Chamber baffles are cut to the chamber's bore (a line-on-line fit for welding in) instead of reaching
+  0.5 mm into the shell wall, and the gas volume the chamber reports now takes the baffles off. Checked
+  live in Fusion (tests/fusion_live_chambers.py): the plain, baffled and reverse-flow chambers, every
+  body's volume against its section, the tubes and baffles clear of each other and the gas reported.
+
+4.14.0 (November 5, 2026)
+  Build the reverse-flow chamber: a round or flat-oval case with both tubes through one end plate
+  (the Mufflers tab's reverse-flow layout), as a shelled extrusion, two cut holes and two revolves.
+  Build the expansion chamber: an inline chamber with extended inlet and outlet tubes from the
+  Mufflers tab (Munjal's double-tuned layout with the tab's Set button), three sketch-driven
+  revolves along one marker on the pipe's centreline; clearance against the keep-outs.
+
+4.13.1 (November 3, 2026)
+- Starts with Fusion: the add-in is set to run on startup, so after the Windows program installs it
+  there is nothing to switch on. (Untick "Run on Startup" in Utilities > Add-Ins to stop that.)
+
+4.13.0 (November 2, 2026)
+- Faster: the router runs in a Rust core, et_core.dll, which the Windows program installs next to
+  the add-in. It is the router's own search, fit and clearance check rewritten line for line, and
+  it gives the same routes to the last digit (tests/test_native.py checks every query, fit, search
+  and whole route both ways), as long as the Python run is not stopped by the route's time limit
+  (40 s a tube unless set): the 75 cm pipe below takes the Python 77 s, so at the default limit the
+  Python router stops early with the best route it has by then, where the core finishes the search.
+  On the test scenes, Python before and now:
+    a pipe round a block                      2.4 s    0.05 s
+    a 75 cm pipe off a port, under a shelf     77 s    0.8 s
+    a four-primary header with a collector    137 s    1.0 s
+    the scan fit under a J-pipe or Helmholtz   0.6 s    0.02 s
+  Placing parts along a route, the collector check and the scan-to-tube gap check send their points
+  to the core in one call too. Without the DLL (on a Mac, or a folder copied without it) the add-in
+  runs its Python as before: the same answers, slower. The route report ends with which ran: "Rust router
+  core", or "Python router" and why.
+  Windows keeps a loaded DLL open until Fusion quits, so the add-in loads a copy of et_core.dll (in
+  the "native" folder beside it) and an update can always replace the installed one. After an
+  update, restart Fusion to load the new core; if an older one is still loaded the route report says
+  so and the Python router runs.
+  The core checks what it is given, and a fault inside it comes back to the add-in as an error
+  instead of stopping Fusion. If one of its calls ever fails, that work and everything after it
+  runs in the add-in's Python instead (a tube that was part way through is laid out again from the
+  start, all in Python), with the same answers, and the route report says "Python router (the Rust
+  core failed: ...)" with the reason until Fusion is restarted.
+- Fixed: a pipe with a length target could fail ("Length is ... the target is ...") when the widest
+  corridor's clear route came out longer than the target: only that route was fitted to length, and
+  the fit can add length but not take it away. A route too long for the target now leads on to the
+  narrower corridors; the clear routes no longer than the target are fitted to length first (the
+  longest of them, needing the least added), the next only when one does not fit. The choice no
+  longer depends on how long a search took, so a slow computer and a fast one give the same route.
+- Fixed: a trial centreline that folded back on itself during the fit (no length, so no points to
+  check along it) gave the fit a shorter list of numbers than the trial before; the fit then compared
+  numbers that did not belong together, or stopped with an error. Zeros now stand in for the missing
+  points, in the Python router and the core alike.
+- The core's sin, cos, tan and acos come from the same C library Python's math module uses (on
+  Windows the Universal C Runtime), also when the DLL is built with MinGW or zig instead of Visual
+  C++: MinGW's own maths differ from it by a unit in the last place now and then, which was enough
+  for a route through the block scene to come out a little different from the Python one.
+  tests/test_native.py passes with such a build on Windows, run in Fusion's own Python.
+- Fixed (found running the drone parts in Fusion itself): a J-pipe whose route had no room for its
+  bends, so they overlapped, made a centreline that folded back through itself, and Fusion stopped
+  with a sweep error; the router can also leave a bend a fraction of a millimetre long at a corner,
+  which Fusion will not sketch. A bend that small is now part of the straight around it, and a route
+  whose bends overlap is refused with how far, and what to change (end marker farther away, a smaller
+  bend radius or a shorter target length).
+- Fixed (also found in Fusion): a J-pipe the same size as a main pipe read from the scan was left
+  square ("the branch is wider than the main pipe"). The cylinder fitted to a scan is never exactly
+  square to the marker, so one side of a same-size branch passed a hair beside the main pipe. A side
+  that passes within the same-size allowance (1 % of the radius, at least 0.5 mm) is taken as
+  touching it; one leaning farther across is left square with that reason, not "wider".
+
+4.12.0 (November 2, 2026)
+- New: drone-fix parts, all from the Mufflers tab.
+  J-pipes (built along a path or auto-routed) get a flat cap plate on the far end (the J-pipe
+  cap plate on the tab, 1/8 in by default; its inside face sits on the tube's end, so the inside
+  length stays the cut length) and their tee end coped to the main pipe: the fishmouth is cut
+  to the main pipe's outside and joined to the tube, and a hidden "tee hole (cut tool)" body is
+  left for the hole: Combine > Cut the main pipe with it, Keep Tools off. The report gives how
+  deep the fishmouth runs at its sides and the tube's cut length at its longest side.
+  "Build the Helmholtz can": draw a short sketch line on the main pipe's outside where the neck
+  tees in, pointing the way the neck goes, select it and press the button. It builds the neck
+  (the tab's ID, length and wall, coped to the main pipe the same way) and the can along it: the
+  tab's can (inside diameter) with its wall and end plates, its inside length set so the gas
+  round the neck is exactly the tab's volume, also when the neck runs into the can (the can
+  grows by the neck's outside area times that length, over the can's area). With the scan set
+  as a keep-out it checks the can's clearance. The panel reads the built can back as the
+  frequency it tunes to, with the tab's own formula.
+  The main pipe comes from its outside face (Ctrl+click it with the marker or path), else from
+  a solid the marker sits on, else from the scan: a cylinder fitted to the keep-out scan round
+  the marker (all five numbers of the cylinder, so a marker a little off the surface or off
+  square is fine; it is refused, and the end left square, when the scan there is not a round
+  pipe or shows too little of the way round it). A marker drawn off square, or a lateral, is
+  fine: the tube's first part, which runs inside the main pipe, is cut to it too, and the hole
+  tool runs as far up as the wall does. A branch wider than the main pipe, one running along it,
+  or a marker pointing into the main pipe is left square (the Helmholtz can is refused) with the
+  reason. A branch the size of the main pipe (the tab's default J-pipe) meets it tangentially at
+  the tips of the fishmouth, and its bore meets the main pipe's bore the same way at the sides of
+  the hole; the last 2.5 mm of those tips is left off, ending in a small flat: finish them by
+  hand. A size read from a scan a hair under the branch's is taken as the same size.
+  The main pipe is the round face the marker sits on: a flange or slip-joint end on the same
+  axis is not taken for it, and a selected face away from the marker is not used.
+  The can, the neck and the cap are sketch-driven revolves; the coped piece and the hole tool
+  are fixed bodies cut from the main pipe's shape.
+- Fixed: two fallbacks that were called but never written. When Fusion refused the parametric
+  merge collector or a part's outline, the route stopped with an error after building the
+  tubes; now the collector and the part outlines are added as fixed bodies, as the message
+  always said. A part's outline now keeps an offset inlet or outlet on its own port (the
+  outlet stub was centred on the case), and a half-made part is removed before its outline is
+  added. Bodies added as fixed bodies are now named after the base feature is closed (a name set
+  while it is open came back as "BodyN").
+- Tests: tests/test_drone_parts.py (the geometry against closed-form and brute-force answers,
+  the scan fit), tests/test_drone_fusion_mock.py (the builders against a stand-in for Fusion's
+  API that records what they ask for) and tests/fusion_live_drone_parts.py, to run inside
+  Fusion: it builds each part in a throw-away design and checks it in Fusion's own numbers.
+
+  "Build the expansion chamber": draw one sketch line along the pipe's centreline where the chamber's
+  near end plate goes, pointing the way the gas flows. Sizes come from the Mufflers tab (pipe inside
+  diameter and wall, chamber inside diameter and length, the inlet and outlet tube extensions, the
+  chamber wall, and the Mufflers tab's baffle count and hole); sketch-driven revolves in one component
+  (shell with end plates, inlet tube, outlet tube, a washer per baffle spaced evenly between the tube
+  mouths), each stub 2 in past the plates. The straight-through layout only: the reverse-flow
+  chamber's pipes sit side by side and are not a revolve.
+
+  "Build the reverse-flow chamber": the layout of most chambered street mufflers, inlet and outlet
+  side by side through one end plate, the far plate blank. Draw one sketch line along the case's
+  axis from the middle of the pipe end plate's outside face, pointing into the case; the tubes sit
+  either side of it across the case's width (the longer way of a flat oval). Sizes from the Mufflers
+  tab with the reverse-flow layout: the case is round (the chamber bore) or a flat oval of the same
+  inside area at the cut-file height, the tubes run in by the tab's inlet figure at OD + 12 mm
+  centres. Built as a shell (outer extrusion, inside cut away between the plates), two holes cut
+  through the pipe plate, and the two tubes as revolves. Gussets are yours to add.
+
+4.11.1 (November 2, 2026)
+- Fixed: "Auto-route the J-pipe through the scan" (Mufflers tab) dropped the J-pipe's cut
+  length, so the tube came out at whatever length fit between the two markers and missed the
+  drone frequency. The route now comes out at the cut length (pipe wall to cap). Put the start
+  marker on the main pipe wall where the branch tees in, pointing away from the pipe, and the
+  end marker where the cap goes, closer than the cut length in a straight line. If the markers
+  are too far apart for that length, it says so and flags the route instead of passing it.
+  It still builds an open tube: weld a cap on the far end.
+- New: on the Mufflers tab, a measured or built path shows how far it is from the cut length
+  and the frequency it tunes to as a J-pipe (the tab's own quarter-wave formula, inverted).
+
+4.11.0 (October 31, 2026)
+- New: "Export the STL from Fusion" in the Headers tab's exhaust component CFD section. Model
+  the gas space inside the part as one solid body with every opening capped by a flat face,
+  select the caps in the order the page lists (inlet1, inlet2 ... then outlet) with
+  Ctrl+click, press the button and save the file next to design.json. Every face of that
+  body is written from Fusion's own triangulation (0.05 mm surface tolerance), the caps
+  under their names and all other faces as wall, as one ASCII STL in millimetres - the form
+  the case generator (intake_cfd.py) reads. The Windows program takes the same file
+  ("STL of the part, to run on this PC"). Earlier page text said the add-in already did
+  this; it did not until now.
+
+4.10.0 (October 30, 2026)
+- New: "Lay out 180-degree headers (V8 template)" on the Headers tab (route mode 'bundle180',
+  templates.py). Select the eight port markers in cylinder order (1 to 8), then the two
+  collector markers (either order). The template is the LS3 plan built by hand on October
+  30: each collector takes the cylinders that fire 180 degrees apart (alternate cylinders in
+  the firing order), the front and rear tube of each bank stay on their side, the two middle
+  tubes cross under the bellhousing on two levels, and every tube is trimmed to one length
+  (the longest minimum, or the target you enter). Checked numerically against the keep-outs
+  and tube to tube; bends overlapping, gaps under your rule and near pairs are reported.
+  Tubes into one collector close to touching over the jog into the slots (tack them). The
+  bay frame comes from the markers (front = cylinders 1-2 side, up = the model's up axis),
+  so the engine can sit anywhere in the model. The template fits a 90-degree cross-plane V8
+  in a front-engine bay; other orders raise a clear error.
+- Unequal-length headers: the header route accepts targets_mm, one centreline length per
+  port marker in selection order (router.route_header spec['targets']); each primary is
+  routed to its own length and the result lists the lengths and the largest miss.
+- saveFiles now writes sub-folders (a CFD case: name/system/controlDict) and the exec bit
+  for Allrun/Allclean, so the page's "Save in Fusion" works for OpenFOAM cases.
+
+4.9.1 (October 30, 2026)
+- Fix: building a route inside a new component failed in the current Fusion build
+  (Path.create wanted the curve in its occurrence context: "InternalValidationError
+  getObjectPath", after which TemporaryBRepManager also failed until the command ended).
+  The sketch path and the wire fallback now use the occurrence proxy.
+- Fix: a CAD-library model imported for a fitting came back named "BodyN" (the name set
+  while the base feature was open did not stick); it is named after finishEdit now.
+- When the real CAD model is imported, the round footprint outline is hidden (turn it on in
+  the browser to see the clearance it was checked with) and the MAF note keeps the import note.
+- Router: route_header() can share one tube set between headers (spec['tubes'],
+  spec['owner_base']) and take a routing order (spec['order']), for 180-degree pairs.
