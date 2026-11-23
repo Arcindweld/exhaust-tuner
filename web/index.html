@@ -23794,6 +23794,8 @@ document.addEventListener('input',blEvt); document.addEventListener('change',blE
   Object.keys(BL.nb).forEach(id=>{ pre[id]=blCur($(id)); });
   BL.busy=true; try{ av(v); } finally{ BL.busy=false; }
   BL.veh={}; Object.keys(pre).forEach(id=>{ const c=blCur($(id)); if(!blEq($(id),c,pre[id])) BL.veh[id]=c; });   // what the preset itself wrote (BL_EXAMPLES)
+  // a library cam the preset set aside (CAM_SWAP, 2026-11-16 A3): its fields go back as the preset gives them, not kept
+  if(typeof CAM_SWAP!=='undefined'&&CAM_SWAP&&!CAM_SWAP.kept) CAM_LIB_RESET.forEach(id=>keep.delete(id));
   keep.forEach(id=>blWrite($(id),kv[id])); if(buildSync('keep',keep)) renderActive(); }; }
 // a project loaded: every saved value stays; the marks show where it differs from its Quick build
 { const pa=projApply; projApply=function(d){ BL.busy=true; try{ pa(d); } finally{ BL.busy=false; } BL.touched.clear(); buildSync('load'); }; }
