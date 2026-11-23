@@ -60,7 +60,7 @@ const { settle } = require('./settle');
   await pg.click('button[data-tgt="run"]'); await settle(pg);
   await pg.waitForFunction(() => !window.__tgt.TGT.busy, null, { timeout: 600000 }); await settle(pg);
   const R = await pg.evaluate(() => { const R = window.__tgt.TGT.res; return { stage: R.stage, n: R.list.length, nShort: R.short.length, nCand: R.nCand, t: R.t, list: R.list.map(c => ({ id: c.id, fam: c.fam, tot: c.score.total, parts: c.score.parts })), cur: R.cur.score && R.cur.score.total, size: window.__tgt.TGT.cache.size, fresh: R.t.all }; });
-  ok(R.size - st.n < 27 && R.size - st.n >= 0, 'run again, the cached runs are not repeated (' + (R.size - st.n) + ' new runs of the 27 the search needs)');
+  ok(R.size - st.n < 19 && R.size - st.n >= 0, 'run again, the cached runs are not repeated (' + (R.size - st.n) + ' new runs of the 19 the search needs: the design now 3, each design’s top and cruise full runs and idle short run 12, their idle full runs 4)');
   ok(R.stage === 'done' && R.nCand === 4 && R.nShort === 4 && R.n === 4 && R.list.every(c => Number.isFinite(c.tot)), 'a small space is searched whole: the 4 designs on short runs, then on full runs at three speeds, each scored (' + R.list.map(c => c.fam + ' ' + c.tot.toFixed(2)).join(', ') + ')');
   ok(R.list.every((c, i) => i === 0 || R.list[i - 1].tot <= c.tot), 'the designs are ranked closest first');
   const size0 = R.size; await pg.selectOption('#tgt-pri', 'loud'); await settle(pg);
@@ -104,12 +104,14 @@ const { settle } = require('./settle');
   const FX = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'fixtures', 'target_bench.json'), 'utf8'));
   const AC = await pg.evaluate(FX => { const T = window.__tgt, out = {};
     for (const eng in FX) { const D = FX[eng].designs, o = {}, med = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
-      for (const a of ['cruise', 'top']) o['o_' + a] = D.filter(d => d.short.anchors[a].dom.o === d.full.anchors[a].dom.o).length / D.length;
-      o.bu = med(D.map(d => Math.abs(d.short.anchors.idle.burble - d.full.anchors.idle.burble))); o.la = med(D.map(d => Math.abs(d.short.la.top - d.full.la.top)));
+      o.o_idle = D.filter(d => d.short.anchors.idle.dom.o === d.full.anchors.idle.dom.o).length / D.length;
+      o.bu = med(D.map(d => Math.abs(d.short.anchors.idle.burble - d.full.anchors.idle.burble))); o.la = med(D.map(d => Math.abs(d.short.la.idle - d.full.la.idle)));
       let hit = 0; D.forEach(A => { const tg = T.tgtFromCard(A.full, 'A'), sc = D.map(d => ({ d, s: T.tgtScore(d.short, tg, T.TGT.w).total })).sort((p, q) => p.s - q.s); const top3 = sc.slice(0, 3).map(z => z.d); if (top3.some(d => d === A || T.tgtScore(d.full, tg, T.TGT.w).total <= 0.1)) hit++; });
       o.rt = hit / D.length; o.n = D.length; const old = D.filter(d => d.old); o.oldTop = old.length ? old.filter(d => d.old.anchors.top && d.old.anchors.top.dom.o === d.full.anchors.top.dom.o).length / old.length : null; out[eng] = o; }
     return out; }, FX);
-  for (const eng in AC) { const o = AC[eng]; ok(o.o_cruise >= 0.8 && o.o_top >= 0.85 && o.bu <= 1 && o.la <= 1 && o.rt >= 0.85, eng + ': short runs against full runs on ' + o.n + ' designs: the loudest order agrees in ' + (100 * o.o_cruise).toFixed(0) + ' % at cruise, ' + (100 * o.o_top).toFixed(0) + ' % at the top (round one’s screen: ' + (o.oldTop == null ? '–' : (100 * o.oldTop).toFixed(0) + ' %') + '), burble within ' + o.bu.toFixed(2) + ' dB, level ' + o.la.toFixed(2) + ' dB (medians); each design as the target is in the short runs’ top 3 in ' + (100 * o.rt).toFixed(0) + ' %'); }
+  // (the screen's cards: the full runs at cruise and the top, a short run at idle; the floors: the idle's loudest order in 80 %,
+  // its burble within 1 dB and its level within 2.5 dB (medians), each design as the target in the screen's top 3 in 85 %)
+  for (const eng in AC) { const o = AC[eng]; ok(o.o_idle >= 0.8 && o.bu <= 1 && o.la <= 2.5 && o.rt >= 0.85, eng + ': the screen against the full runs on ' + o.n + ' designs of the benchmark: the idle’s short run has the loudest order of the full run in ' + (100 * o.o_idle).toFixed(0) + ' %, its burble within ' + o.bu.toFixed(2) + ' dB and its level within ' + o.la.toFixed(2) + ' dB (medians); each design as the target is in the screen’s top 3 in ' + (100 * o.rt).toFixed(0) + ' % (round one’s screen had the top’s loudest order right in ' + (o.oldTop == null ? '–' : (100 * o.oldTop).toFixed(0) + ' %') + ')'); }
 
   // 5. the ranking on a constructed case: a card on the target scores 0, one 4 semitones low scores 2 pitch steps
   const K = await pg.evaluate(() => { const T = window.__tgt, tgt = { q: { pitch: { top: { lo: 800, hi: 800 } }, burble: { idle: { lo: -20, hi: -10 } }, la: {} } };

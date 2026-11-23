@@ -39,7 +39,7 @@ const have = new Set(); if (fs.existsSync(nd)) fs.readFileSync(nd, 'utf8').split
         { lay: [...vals.lay].map(JSON.parse).find(l => /~long/.test(l)) || 'cur', xo: vals.xo.has('"y"') ? 'y' : 'none', d: ds[ds.length - 1], cone: false, muf: 'ch3', res: 'jpipe@0.33', tail: 1 }];
       // the nearest design that exists to each wanted base (fewest dimensions different)
       bases = want.map(w => { let bst = null, bd = 1e9; Ls.forEach(c => { const d = dim(c); let n = 0; for (const k in w) if (JSON.stringify(d[k]) !== JSON.stringify(w[k])) n++; if (n < bd) { bd = n; bst = c; } }); return bst; });
-      (eng === 'v8' ? bases.slice(0, 2) : bases).forEach((B, bi) => { add(B, 'base' + bi); const d0 = dim(B); for (const k in vals) for (const v of vals[k]) { const d = Object.assign({}, d0, { [k]: JSON.parse(v) }); if (JSON.stringify(d[k]) === JSON.stringify(d0[k])) continue; add(by.get(JSON.stringify(d)), 'oat' + bi + ':' + k); } });
+      (eng === 'v8' ? bases.slice(0, +(process.env.BASES || 2)) : bases).forEach((B, bi) => { add(B, 'base' + bi); const d0 = dim(B); for (const k in vals) for (const v of vals[k]) { const d = Object.assign({}, d0, { [k]: JSON.parse(v) }); if (JSON.stringify(d[k]) === JSON.stringify(d0[k])) continue; add(by.get(JSON.stringify(d)), 'oat' + bi + ':' + k); } });
       // and a few more at random (a fixed seed) to fill the space between
       let s = 12345; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; for (let i = 0; i < (eng === 'v8' ? 4 : 12); i++) add(Ls[Math.floor(r() * Ls.length)], 'rand');
     }

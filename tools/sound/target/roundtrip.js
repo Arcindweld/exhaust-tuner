@@ -46,8 +46,9 @@ const AS = {
     out.back = await pg.evaluate(async ([b64, cyl]) => { const T = window.__tgt, { c, X } = window.__A; const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
       T.TGT.opt.refCyl = cyl; T.TGT.opt.refIdle = X.idle; T.TGT.opt.refTop = X.top; await T.tgtLoad(new File([u], 'design A.wav', { type: 'audio/wav' }));
       const Cm = T.tgtModelCard(c.runs, X.kf, 0.02, X.ft), sc = T.tgtScore(Cm, T.TGT.target, T.TGT.w); window.__Aself = sc.total;
-      return { self: sc.total, parts: sc.parts, q: T.TGT.target.q, model: { top: Cm.anchors.top && { o: Cm.anchors.top.dom.o, f: Cm.anchors.top.dom.f, slope: Cm.anchors.top.slope, hf: Cm.anchors.top.hf }, idleBurble: Cm.anchors.idle && Cm.anchors.idle.burble } }; }, [b64, V[3]]);
-    console.log('  read back: A against its own target ' + out.back.self.toFixed(2) + ' steps');
+      return { self: sc.total, parts: sc.parts, q: T.TGT.target.q, msg: T.TGT.readMsg && T.TGT.readMsg.t, readAnch: Object.keys(window.__tgtCard.anchors), readTop: window.__tgtCard.anchors.top && { rpm: window.__tgtCard.anchors.top.rpm, o: window.__tgtCard.anchors.top.dom.o }, model: { top: Cm.anchors.top && { o: Cm.anchors.top.dom.o, f: Cm.anchors.top.dom.f, slope: Cm.anchors.top.slope, hf: Cm.anchors.top.hf }, idleBurble: Cm.anchors.idle && Cm.anchors.idle.burble } }; }, [b64, V[3]]);
+    console.log('  read back: A against its own target ' + out.back.self.toFixed(2) + ' steps; anchors read ' + out.back.readAnch.join(', ') + '; ' + (out.back.msg || '').slice(0, 200));
+    if (!out.back.q.pitch || !out.back.q.pitch.top) { out.invalid = 'the read-back target has no top-of-the-revs figures'; console.log('  INVALID: ' + out.invalid); }
     // the search, from the design now, nothing cached (A's runs are not reused)
     await pg.evaluate(d => { const T = window.__tgt.TGT; T.cache.clear(); T.res = null; T.lim = d.b ? { budget: d.b } : null; T.opt.depth = d.d; T.opt.n = 6; T.opt.refine = true; }, { d: DEPTH || 'normal', b: +process.env.BUDGET || 0 });
     const ts = Date.now(); await pg.evaluate(() => window.__tgt.tgtSearch()); let last = '';
@@ -60,7 +61,7 @@ const AS = {
       const eq = list.findIndex(c => c.same || c.total <= self + 0.05);
       return { nShort: R.nShort, nTried: R.nTried, nDone: R.short.length, nPruned: (R.pruned || []).length, budget: R.budget, conv: R.conv, expanded: R.expanded, t: R.t, nCand: R.nCand, top: list.slice(0, 5), rankA: iA >= 0 ? iA + 1 : null, rankAshort: iS >= 0 ? iS + 1 : null, firstEquiv: eq >= 0 ? eq + 1 : null, self, ok: eq >= 0 && eq < 3, cur: R.cur.score && R.cur.score.total }; });
     out.ms = Date.now() - t0;
-    console.log('  ' + (out.res.ok ? 'OK' : 'FAIL') + ': A at ' + out.res.rankA + ' of the full runs (' + out.res.rankAshort + ' of ' + out.res.nDone + ' completed short, ' + out.res.nTried + ' tried), first equivalent at ' + out.res.firstEquiv + '; best ' + (out.res.top[0] && out.res.top[0].total.toFixed(2)) + ' steps against A self ' + out.res.self.toFixed(2) + '; search ' + (out.searchMs / 1000).toFixed(0) + ' s');
+    console.log('  ' + (out.invalid ? 'INVALID' : out.res.ok ? 'OK' : 'FAIL') + ': A at ' + out.res.rankA + ' of the full runs (' + out.res.rankAshort + ' of ' + out.res.nDone + ' completed short, ' + out.res.nTried + ' tried), first equivalent at ' + out.res.firstEquiv + '; best ' + (out.res.top[0] && out.res.top[0].total.toFixed(2)) + ' steps against A self ' + out.res.self.toFixed(2) + '; search ' + (out.searchMs / 1000).toFixed(0) + ' s');
     fs.writeFileSync(f, JSON.stringify(out, null, 1)); await b.close();
   }
 })().catch(e => { console.error(e); process.exit(1); });

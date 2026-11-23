@@ -359,3 +359,18 @@ The full suite once: `python3 tools/run_all_tests.py --suite web,parity --no-bui
 - `web/tests/target_ui.js`.
 - `tools/sound/target/lib.js`, `validate.js`, `report.py`.
 - `docs/SOUND_TARGET_2026-11-22.md` (this note), `PROGRESS.md`.
+
+## Round two (2026-11-23): making the search find the right design
+
+Round one's validation failed where it matters: in round trips (a design A synthesised, its sound read back as the target,
+the search run from another design) A was not recovered on the V8 (A 121st of 7,712 in the screen) or the RS 660 (105th of
+111), and the cause measured was the screen (one coarse wave run a family plus the line's transfer matrix). This round
+measured the screen against the wave model on a benchmark, tried the options the brief lists, and replaced the screen with
+the wave model itself: full runs at the top and cruise (their cycles are short), a short run at idle, chosen by a local search
+with a lower bound so that the expensive idle is run only where it can matter. Code: the `tgt*` block (new: `tgtRunG`,
+`tgtShortRun`, `tgtWorkerSrc`, `tgtSlim`, `tgtCx`, `tgtCachePut`, `tgtSrcFit`, `tgtSrcLev`, `tgtSrcCard`, `tgtPackFn`,
+`tgtDims`, `tgtAnchFor`, `tgtSpace`, `tgtPolicy`, `tgtPolicyNext`, `tgtLB`, `tgtGuide`, `tgtLiveHtml`, the new `tgtSearch`
+in place of round one's), tools `tools/sound/target/bench.js`, `analyze.js`, `simsearch.js`,
+`roundtrip.js`, `physics.js`. Every number below was run on this machine (two cores, shared through this round with another
+job that kept both cores busy: times are as measured, not best case). No calculation, default, input id, project key, URL hash
+or host call of the rest of the page changed; the solver is untouched (the search asks it for fewer cycles at idle).
