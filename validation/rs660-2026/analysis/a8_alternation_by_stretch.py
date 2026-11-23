@@ -37,6 +37,13 @@ for name, spec in STRETCHES.items():
             Eb, dvb = E, dv
     ac, dvt = acf_detrended(tau); d['duration_acf_lag1to4'] = ac
     d['corr_energy_vs_duration_same_cycle'] = round(float(np.corrcoef(dvb, dvt)[0, 1]), 3)
+    # signed alternation (demodulated at half the cycle rate, 5-cycle smoothing): if energy and duration alternate
+    # from one engine cause, their signed alternations track each other through every phase slip
+    sgn = (-1) ** np.arange(len(dvb)); k5 = np.ones(5) / 5
+    aE = np.convolve(sgn * dvb, k5, mode='valid'); aT = np.convolve(sgn * dvt, k5, mode='valid')
+    d['corr_signed_alternation_energy_vs_duration'] = round(float(np.corrcoef(aE, aT)[0, 1]), 3)
+    d['signed_alternation_sign_changes_energy'] = int(np.sum(np.diff(np.sign(aE)) != 0))
+    d['signed_alternation_sign_changes_duration'] = int(np.sum(np.diff(np.sign(aT)) != 0))
     out[name] = d
     if name.startswith('idle_A'):
         Ed = dvb / np.convolve(Eb, np.ones(9) / 9, mode='same')[4:-4]

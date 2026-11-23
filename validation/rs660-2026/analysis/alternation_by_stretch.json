@@ -1,0 +1,208 @@
+{
+ "idle_A_0p5_2p3_1560rpm": {
+  "cycles": 22,
+  "rpm": 1563.852563826658,
+  "match_quality_median": 0.6559641961003416,
+  "energy_broad_acf_lag1to4": [
+   0.476,
+   0.238,
+   0.151,
+   -0.14
+  ],
+  "energy_b30_200_acf_lag1to4": [
+   0.218,
+   0.409,
+   0.077,
+   -0.083
+  ],
+  "energy_b1k_5k_acf_lag1to4": [
+   0.0,
+   -0.368,
+   -0.08,
+   -0.184
+  ],
+  "duration_acf_lag1to4": [
+   -0.069,
+   -0.059,
+   -0.596,
+   -0.377
+  ],
+  "corr_energy_vs_duration_same_cycle": 0.184,
+  "corr_signed_alternation_energy_vs_duration": 0.114,
+  "signed_alternation_sign_changes_energy": 2,
+  "signed_alternation_sign_changes_duration": 3
+ },
+ "idle_A_2p3_11p5_1500rpm": {
+  "cycles": 113,
+  "rpm": 1496.7851151487223,
+  "match_quality_median": 0.6066750228445353,
+  "energy_broad_acf_lag1to4": [
+   -0.35,
+   0.324,
+   -0.532,
+   0.098
+  ],
+  "energy_b30_200_acf_lag1to4": [
+   -0.255,
+   0.249,
+   -0.479,
+   -0.002
+  ],
+  "energy_b1k_5k_acf_lag1to4": [
+   -0.49,
+   0.248,
+   -0.309,
+   0.097
+  ],
+  "duration_acf_lag1to4": [
+   -0.458,
+   0.454,
+   -0.559,
+   0.206
+  ],
+  "corr_energy_vs_duration_same_cycle": -0.684,
+  "corr_signed_alternation_energy_vs_duration": -0.84,
+  "signed_alternation_sign_changes_energy": 15,
+  "signed_alternation_sign_changes_duration": 9
+ },
+ "hold_2310rpm_12p6_14p0": {
+  "cycles": 25,
+  "rpm": 2290.5173730878355,
+  "match_quality_median": 0.8522052738702156,
+  "energy_broad_acf_lag1to4": [
+   0.143,
+   -0.426,
+   -0.089,
+   0.212
+  ],
+  "energy_b30_200_acf_lag1to4": [
+   0.115,
+   -0.573,
+   0.004,
+   0.159
+  ],
+  "energy_b1k_5k_acf_lag1to4": [
+   -0.377,
+   0.228,
+   -0.129,
+   -0.02
+  ],
+  "duration_acf_lag1to4": [
+   0.012,
+   -0.167,
+   -0.44,
+   -0.334
+  ],
+  "corr_energy_vs_duration_same_cycle": 0.418,
+  "corr_signed_alternation_energy_vs_duration": -0.337,
+  "signed_alternation_sign_changes_energy": 3,
+  "signed_alternation_sign_changes_duration": 2
+ },
+ "idle_B_15p6_18p2_1470rpm": {
+  "cycles": 30,
+  "rpm": 1464.115171336571,
+  "match_quality_median": 0.8508633787258162,
+  "energy_broad_acf_lag1to4": [
+   0.009,
+   0.101,
+   -0.34,
+   -0.249
+  ],
+  "energy_b30_200_acf_lag1to4": [
+   0.095,
+   0.101,
+   -0.364,
+   -0.327
+  ],
+  "energy_b1k_5k_acf_lag1to4": [
+   -0.043,
+   -0.246,
+   -0.241,
+   0.129
+  ],
+  "duration_acf_lag1to4": [
+   0.344,
+   -0.129,
+   -0.399,
+   -0.188
+  ],
+  "corr_energy_vs_duration_same_cycle": -0.235,
+  "corr_signed_alternation_energy_vs_duration": -0.174,
+  "signed_alternation_sign_changes_energy": 3,
+  "signed_alternation_sign_changes_duration": 7
+ },
+ "hold_5460rpm_23p8_25p3": {
+  "cycles": 66,
+  "rpm": 5395.599462653611,
+  "match_quality_median": 0.9535433991963214,
+  "energy_broad_acf_lag1to4": [
+   0.386,
+   -0.227,
+   -0.476,
+   -0.378
+  ],
+  "energy_b30_200_acf_lag1to4": [
+   0.008,
+   -0.12,
+   -0.328,
+   -0.139
+  ],
+  "energy_b1k_5k_acf_lag1to4": [
+   -0.21,
+   -0.1,
+   -0.154,
+   -0.097
+  ],
+  "duration_acf_lag1to4": [
+   -0.296,
+   0.17,
+   -0.385,
+   0.237
+  ],
+  "corr_energy_vs_duration_same_cycle": -0.115,
+  "corr_signed_alternation_energy_vs_duration": -0.049,
+  "signed_alternation_sign_changes_energy": 11,
+  "signed_alternation_sign_changes_duration": 4
+ },
+ "idle_after_28_31": {
+  "cycles": 37,
+  "rpm": 1533.0686540718907,
+  "match_quality_median": 0.7162089362342017,
+  "energy_broad_acf_lag1to4": [
+   -0.608,
+   0.642,
+   -0.594,
+   0.352
+  ],
+  "energy_b30_200_acf_lag1to4": [
+   -0.601,
+   0.633,
+   -0.582,
+   0.334
+  ],
+  "energy_b1k_5k_acf_lag1to4": [
+   -0.623,
+   0.573,
+   -0.639,
+   0.417
+  ],
+  "duration_acf_lag1to4": [
+   -0.545,
+   0.457,
+   -0.474,
+   0.321
+  ],
+  "corr_energy_vs_duration_same_cycle": -0.68,
+  "corr_signed_alternation_energy_vs_duration": -0.838,
+  "signed_alternation_sign_changes_energy": 1,
+  "signed_alternation_sign_changes_duration": 1
+ },
+ "idle_A_blocks": {
+  "corr_alternation_amp_vs_block_rpm": 0.228698897915838,
+  "corr_alternation_amp_vs_time": 0.39107170861074636,
+  "corr_energy_alt_vs_duration_alt": 0.7734897837568719,
+  "mean_alt_pct_blocks_rpm_below_1500": 5.7500544177309,
+  "mean_alt_pct_blocks_rpm_above_1540": 9.067472307737628,
+  "n_blocks": 27
+ }
+}
