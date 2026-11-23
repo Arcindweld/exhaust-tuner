@@ -1,0 +1,80 @@
+{
+ "slug": "tcc3-motored-umich",
+ "rank": 1,
+ "title": "TCC-III transparent-combustion-chamber engine, motored, five crank-resolved pressures",
+ "engine": {
+  "type": "single-cylinder 4-stroke SI optical research engine (motored)",
+  "cylinders": 1,
+  "bore": {
+   "mm": 92.0,
+   "in": 3.622
+  },
+  "stroke": {
+   "mm": 86.0,
+   "in": 3.386
+  },
+  "conrod": {
+   "mm": 231.0,
+   "in": 9.094
+  },
+  "swept_cc": 571.7,
+  "cr_geometric": 10.0,
+  "cr_effective_ivc": 8.0,
+  "valves": "2-valve pancake head; valve lift curves supplied as files",
+  "timing_deg_atdc_exhaust": {
+   "EVC": 12.8,
+   "intake_peak_lift": 114.8,
+   "IVC": 240.8,
+   "EVO": 484.8,
+   "exhaust_peak_lift": 606.8,
+   "IVO": 712.8
+  },
+  "firing_order": "n/a (single, motored)"
+ },
+ "intake": {
+  "described": "intake plenum and runner; plenum dimensions 609.6 mm and 133.4 mm listed in README slides (mapping to length/diameter not certain); 5.1 cm ID x 150 cm intake bypass; 2.3 cm ID x 15 cm flame arrestor",
+  "files": "IGES/STL CAD and a 1-D model file in a commercial format (.gtm/.gdx) in the data set"
+ },
+ "exhaust": {
+  "described": "exhaust port, exhaust plenum, then 5.1 cm (2.0 in) ID x 170 cm (66.9 in) exhaust run to a 102 cm ID lab exhaust",
+  "note": "README slide text partly scrambled in the fetched copy; take dimensions from the CAD/1-D files"
+ },
+ "fuel": "none (motored)",
+ "test_conditions": "motored, about 300-1400 rpm; published reference points 800 rpm/95 kPa MAP, 1300 rpm/95 kPa, 1300 rpm/40 kPa; hundreds of contiguous cycles",
+ "measured": [
+  {
+   "quantity": "pressure vs crank angle every 0.5 deg",
+   "locations": [
+    "intake plenum inlet",
+    "intake port",
+    "cylinder (Kistler 6125C)",
+    "exhaust port",
+    "exhaust plenum outlet"
+   ],
+   "values": "Excel files per test (ensemble average and per cycle)",
+   "how": "data files (numbers, not figure reading)"
+  },
+  {
+   "quantity": "thermocouples at port and plenum locations; cylinder surface temperature",
+   "how": "data files"
+  }
+ ],
+ "geometry": {
+  "score": 4,
+  "missing": [
+   "confirm pipe/plenum dimensions from CAD rather than README slide text",
+   "valve CD (not stated; derive from lift files + bench assumption)",
+   "motored only: no combustion, small waves (low-amplitude acoustic test, not blowdown)"
+  ]
+ },
+ "numbers_obtained": "README of data set read (verified); data files themselves not downloaded in this session",
+ "citation": "Schiffmann P. et al., TCC-III Motored Full View data set, Univ. of Michigan Deep Blue Data, 2016; Sick V., Reuss D., Yang X., Kuo T.-W., TCC-III CFD Input Dataset, Deep Blue 2014 (handle 2027.42/108382); benchmark overview: Schiffmann et al., TCC-III engine benchmark for LES of IC engine flows",
+ "url": [
+  "https://deepblue.lib.umich.edu/data/downloads/hm50ts048",
+  "https://deepblue.lib.umich.edu/handle/2027.42/108382",
+  "https://pdfs.semanticscholar.org/630c/8c77ebd3248b42baae9f7d07d63a1fb1faca.pdf"
+ ],
+ "licence": "no licence named on the pages read; acknowledgement of GM / GM-UM Automotive Cooperative Research Laboratory funding requested for any published use. Check the Deep Blue record before redistributing files.",
+ "evidence": "verified (README and record read); data values not yet downloaded",
+ "owner_relevance": "low directly (single, motored), high for proving the valve-flow + port + plenum acoustics with real geometry"
+}

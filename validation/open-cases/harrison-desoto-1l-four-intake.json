@@ -1,0 +1,47 @@
+{
+ "slug": "harrison-desoto-1l-four-intake",
+ "rank": 11,
+ "title": "Harrison, De Soto, Rubio 2004: 1.0 L four, end-feed intake manifold, runner pressures 1,200-3,200 rpm",
+ "engine": {
+  "type": "1.0 L inline-4 4-stroke petrol (small car)",
+  "cylinders": 4,
+  "bore_stroke": "not given"
+ },
+ "intake": {
+  "figure_dims_mm": "intake pipe 269 x 35 ID; plenum 500 x 65 ID; runner section 140 x 47 ID; a 340 x 50 ID section (mapping uncertain)",
+  "port_spacing": {
+   "mm": 660,
+   "in": 25.984
+  },
+  "tappings": "two at 100 mm from plenum junction, one at 250 mm in each runner"
+ },
+ "exhaust": null,
+ "fuel": "petrol",
+ "test_conditions": "WOT and 15% throttle, 1200-3200 rpm in 200 rpm steps; WOT torque peak 2000 rpm",
+ "measured": [
+  {
+   "quantity": "runner pressure; amplitude at 1400 rpm about 1/3 of 2000 rpm with torque -20%",
+   "how": "text"
+  },
+  {
+   "quantity": "port-to-port phase delay 0.032 cycle (1.9 ms)",
+   "how": "text"
+  }
+ ],
+ "geometry": {
+  "score": 2,
+  "missing": [
+   "engine data",
+   "valve timing",
+   "dimension mapping"
+  ]
+ },
+ "numbers_obtained": "text",
+ "citation": "Harrison M.F., De Soto I., Rubio Unzueta P.L., A linear acoustic model for multi-cylinder IC engine intake manifolds including the effects of the intake throttle, J. Sound Vib. 278 (2004) 975-1011 (accepted manuscript)",
+ "url": [
+  "https://core.ac.uk/download/137264.pdf"
+ ],
+ "licence": "accepted manuscript; no licence stated",
+ "evidence": "verified",
+ "owner_relevance": "low"
+}

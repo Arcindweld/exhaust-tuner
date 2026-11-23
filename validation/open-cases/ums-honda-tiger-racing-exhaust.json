@@ -1,0 +1,70 @@
+{
+ "slug": "ums-honda-tiger-racing-exhaust",
+ "rank": 16,
+ "title": "Honda Tiger 200 class single: stock vs racing exhaust on a chassis dyno, exhaust section dimensions",
+ "engine": {
+  "type": "single-cylinder 4-stroke motorcycle",
+  "cylinders": 1,
+  "bore_stroke": "not stated in source"
+ },
+ "intake": null,
+ "exhaust": {
+  "stock": {
+   "header_sections_cm": [
+    58,
+    37
+   ],
+   "diameters_cm": "2.8/3.5 and 4.0/4.8 in/out",
+   "silencer_length_cm": 40,
+   "silencer_d_cm": "2.4/9.6"
+  },
+  "racing": {
+   "header_sections_cm": [
+    60,
+    20,
+    25
+   ],
+   "diameters_cm": [
+    3.3,
+    3.8,
+    4.3
+   ],
+   "silencer_length_cm": 20,
+   "silencer_d_cm": "4.5/8.3"
+  }
+ },
+ "fuel": "petrol",
+ "test_conditions": "Dynojet 250i, SAE CF 1.02, about 33.6 C",
+ "measured": [
+  {
+   "quantity": "peak power/torque",
+   "values": {
+    "stock": "17.00 hp, 11.35 lbf ft (15.38 N m)",
+    "racing": "17.08 hp, 11.46 lbf ft (15.53 N m)"
+   }
+  },
+  {
+   "quantity": "5000 rpm",
+   "values": {
+    "stock": "8.5 hp, 9 lbf ft",
+    "racing": "about 10 hp, 10.5 lbf ft"
+   }
+  }
+ ],
+ "geometry": {
+  "score": 2,
+  "missing": [
+   "engine data",
+   "silencer internals",
+   "source has internal inconsistencies"
+  ]
+ },
+ "numbers_obtained": "text/table",
+ "citation": "Prakosa B.S., Comparison of standard exhaust and racing exhaust on machine performance, Univ. Muhammadiyah Surakarta, 2017",
+ "url": [
+  "https://eprints.ums.ac.id/56267/16/PUBLICATION.pdf"
+ ],
+ "licence": "not stated",
+ "evidence": "verified",
+ "owner_relevance": "low (trend: stepped racing header moves mid-range, not peak)"
+}

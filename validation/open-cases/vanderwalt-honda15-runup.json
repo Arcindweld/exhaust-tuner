@@ -1,0 +1,79 @@
+{
+ "slug": "vanderwalt-honda15-runup",
+ "rank": 9,
+ "title": "ISVR PhD (van der Walt 2002): Honda 1.5 L four, chassis-dyno run-up, in-pipe stations and tail-pipe mic at 200 mm",
+ "engine": {
+  "type": "Honda 1.5 L inline-4 4-stroke (vehicle)",
+  "cylinders": 4,
+  "bore_stroke": "not given",
+  "firing_order": "not given (inline-4, 180 deg intervals assumed by type)"
+ },
+ "intake": null,
+ "exhaust": {
+  "pipe_id": {
+   "mm": 40,
+   "in": 1.575
+  },
+  "silencer_oval_mm": [
+   146,
+   96
+  ],
+  "expansion_chamber_area_ratio": 9,
+  "other": "front packed perforated silencer and flexible coupling; full layout in fig. 5.3 (not read)"
+ },
+ "fuel": "petrol",
+ "test_conditions": "3rd gear full throttle run-up 1500-5400 rpm at 30 rpm/s (and 15 rpm/s); half throttle run",
+ "measured": [
+  {
+   "quantity": "gas temperature",
+   "values": {
+    "inlet C": [
+     311,
+     599
+    ],
+    "outlet C": [
+     242,
+     490
+    ]
+   },
+   "how": "table 5.1/5.2 range"
+  },
+  {
+   "quantity": "peak mass flow",
+   "values": "0.072 kg/s at 5357 rpm; peak inlet Mach 0.247"
+  },
+  {
+   "quantity": "order levels at in-pipe station 1",
+   "values": "all orders peaked above 165 dB (3556 Pa)"
+  },
+  {
+   "quantity": "tail-pipe resonances",
+   "values": {
+    "4E": "2580 rpm (172 Hz)",
+    "6E": "1620 rpm (162 Hz)",
+    "2E half throttle": "5220 rpm",
+    "8E third resonance": "3650 rpm (half) / 4000 rpm (full)"
+   }
+  },
+  {
+   "quantity": "mic 200 mm from tail-pipe centre, perpendicular",
+   "values": "figures"
+  }
+ ],
+ "geometry": {
+  "score": 2,
+  "missing": [
+   "pipe lengths (figure)",
+   "engine data",
+   "manifold"
+  ]
+ },
+ "numbers_obtained": "text",
+ "citation": "van der Walt D.C., Rapid acoustic assessment of exhaust systems during engine acceleration, PhD thesis, ISVR, Univ. of Southampton, 2002",
+ "url": [
+  "https://eprints.soton.ac.uk/465030/1/905545.pdf"
+ ],
+ "licence": "thesis, author copyright (no notice seen in excerpt)",
+ "evidence": "verified",
+ "owner_relevance": "low-medium: run-up order tracking like the owner's recordings; useful for the tail-pipe resonance rpm check"
+}

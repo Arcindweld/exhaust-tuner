@@ -1,0 +1,38 @@
+{
+ "slug": "pearson-2006-junction-shocktube",
+ "rank": 14,
+ "title": "Pearson, Bassett et al. 2006 (Lotus/Renault F1): measured shock-tube pressures through a Y junction and an F1 5-into-1",
+ "engine": {
+  "type": "shock-tube rigs (no engine)"
+ },
+ "intake": null,
+ "exhaust": {
+  "y_junction": "170 deg Y; transducers P1-P3",
+  "five_into_one": "140 deg between primaries and secondary",
+  "dimensions": "not given in text"
+ },
+ "fuel": "air",
+ "test_conditions": "shock-tube",
+ "measured": [
+  {
+   "quantity": "pressure vs time",
+   "values": "figures: Y junction 1.0-2.0e5 Pa over 1 ms; 5-1 pipe A 0.8-1.6e5 Pa",
+   "how": "figure axes only"
+  }
+ ],
+ "geometry": {
+  "score": 1,
+  "missing": [
+   "rig dimensions",
+   "initial conditions"
+  ]
+ },
+ "numbers_obtained": "text",
+ "citation": "Pearson R., Bassett M., Virr P., Lever S., Early A., Exhaust system gas-dynamics in internal combustion engines, ASME ICES2006-1444 (draft on CORE)",
+ "url": [
+  "https://core.ac.uk/download/357383576.pdf"
+ ],
+ "licence": "ASME copyright",
+ "evidence": "verified",
+ "owner_relevance": "low (junction behaviour); the simulated twin (360 deg) and 4-1 secondary-length studies are model-only"
+}

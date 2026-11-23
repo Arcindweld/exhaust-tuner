@@ -1,0 +1,70 @@
+{
+ "slug": "capetti-naca-tm501-fiat-intake",
+ "rank": 15,
+ "title": "Capetti 1927 (NACA TM-501): Fiat 53B four, intake pipe length vs VE gain",
+ "engine": {
+  "type": "inline-4 side-valve 4-stroke",
+  "cylinders": 4,
+  "bore": {
+   "mm": 80,
+   "in": 3.15
+  },
+  "stroke": {
+   "mm": 140,
+   "in": 5.512
+  },
+  "cr": 4.2,
+  "timing": "intake closes about 60 deg late"
+ },
+ "intake": {
+  "pipe_diameter": {
+   "mm": 35,
+   "in": 1.378
+  },
+  "block_passages": {
+   "mm": 400,
+   "in": 15.748
+  },
+  "added_lengths_m": [
+   0.85,
+   1.1,
+   1.2,
+   1.5
+  ],
+  "max_length_m": 4
+ },
+ "exhaust": null,
+ "fuel": "petrol (Zenith carburettor)",
+ "test_conditions": "WOT hydraulic dyno",
+ "measured": [
+  {
+   "quantity": "VE increase with the longer pipe",
+   "values": {
+    "0.85 m at 7 m/s piston speed": "+8.5 %",
+    "1.1 m at 6 m/s": "+10.5 %",
+    "1.2 m at 5 m/s": "+19.5 %",
+    "1.5 m at 4 m/s": "+24 %"
+   },
+   "derived_rpm": "n = 30 v / stroke: about 1500, 1290, 1070, 860 rpm (derived)",
+   "how": "text"
+  },
+  {
+   "quantity": "bmep gain peaked about 11 %"
+  }
+ ],
+ "geometry": {
+  "score": 2,
+  "missing": [
+   "valve sizes",
+   "absolute VE (figures)"
+  ]
+ },
+ "numbers_obtained": "text",
+ "citation": "Capetti A., Effect of intake pipe on the volumetric efficiency of an internal combustion engine, NACA TM-501 (translation, 1927/1929)",
+ "url": [
+  "https://ntrs.nasa.gov/api/citations/19930090861/downloads/19930090861.pdf?attachment=true"
+ ],
+ "licence": "NACA, US government work (translation)",
+ "evidence": "verified (already used in RESEARCH_INTAKE)",
+ "owner_relevance": "low"
+}

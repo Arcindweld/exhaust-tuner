@@ -1,0 +1,131 @@
+{
+ "slug": "naca-tn935-inlet-pipe-sweep",
+ "rank": 5,
+ "title": "NACA TN-935 (Boden and Schecter 1944): single-cylinder inlet pipe length sweep, IMEP tables",
+ "engine": {
+  "type": "NACA universal single-cylinder test engine, 4-stroke, direct fuel injection",
+  "cylinders": 1,
+  "bore": {
+   "mm": 127.0,
+   "in": 5.0
+  },
+  "stroke": {
+   "mm": 177.8,
+   "in": 7.0
+  },
+  "bore_in_given": 5.0,
+  "stroke_in_given": 7.0,
+  "cr": 5.0,
+  "valve_lift": {
+   "inlet": {
+    "mm": 7.92,
+    "in": 0.312
+   },
+   "exhaust": {
+    "mm": 6.99,
+    "in": 0.275
+   },
+   "given_in": {
+    "inlet": 0.312,
+    "exhaust": 0.275
+   }
+  },
+  "timing": "standard inlet opens 25 BTC, closes 25 ABC; variable 15-45 BTC / 15-45 ABC at 1600 rpm; exhaust closes 25 ATC (EVO garbled)",
+  "valve_diameters": "not read"
+ },
+ "intake": {
+  "pipe_diameters": [
+   {
+    "mm": 65.0,
+    "in": 2.559
+   },
+   {
+    "mm": 47.8,
+    "in": 1.882
+   }
+  ],
+  "pipe_diameters_in_given": [
+   2.56,
+   1.88
+  ],
+  "lengths_in": "9 to 247 in (229 to 6274 mm); tabulated 44-118 in"
+ },
+ "exhaust": {
+  "described": "not dimensioned"
+ },
+ "fuel": "87-octane gasoline",
+ "test_conditions": "1000-1600 rpm; cooling water about 175-185 F",
+ "measured": [
+  {
+   "quantity": "IMEP (psi) vs inlet length, 1600 rpm, 2.56 in pipe, standard timing",
+   "values": {
+    "44": 147.5,
+    "49": 155,
+    "54": 152,
+    "59": 160.5,
+    "64": 153,
+    "69": 154.5,
+    "76": 155,
+    "81": 149,
+    "86": 141
+   },
+   "how": "table (OCR; check against scan)"
+  },
+  {
+   "quantity": "IMEP (psi) vs inlet length, 1220 rpm, 2.56 in pipe",
+   "values": {
+    "58": 155,
+    "63": 160,
+    "68": 158,
+    "73": 151.5,
+    "78": 170,
+    "83": 165.5,
+    "93": 155,
+    "98": 159.5,
+    "103": 169,
+    "108": 166,
+    "113": 156,
+    "118": 152.5
+   },
+   "how": "table (OCR)"
+  },
+  {
+   "quantity": "IMEP (psi) vs rpm, 63 in pipe",
+   "values": {
+    "1220": 160,
+    "1310": 164,
+    "1420": 162,
+    "1530": 161,
+    "1630": 156
+   },
+   "how": "table (OCR)"
+  },
+  {
+   "quantity": "inlet pressure near the inlet valve",
+   "values": "figures",
+   "how": "figure"
+  },
+  {
+   "quantity": "multi-cylinder (Chrysler 6, three cylinders motored on a common pipe) VE vs speed",
+   "values": "figures only"
+  }
+ ],
+ "geometry": {
+  "score": 3,
+  "missing": [
+   "valve diameters",
+   "exhaust system",
+   "inlet temperature/plenum",
+   "OCR-uncertain table digits"
+  ]
+ },
+ "numbers_obtained": "tables via OCR text of the NTRS scan",
+ "citation": "Boden R.H., Schecter H., Dynamics of the inlet system of a four-stroke engine, NACA TN-935, 1944",
+ "url": [
+  "https://ntrs.nasa.gov/citations/19930084998",
+  "https://ntrs.nasa.gov/api/citations/19930084998/downloads/19930084998.pdf"
+ ],
+ "licence": "NACA report, US government work (public domain in the US)",
+ "evidence": "verified (OCR)",
+ "owner_relevance": "medium: intake runner-length ram tuning with numbers on a dyno; the two-peak structure at 1220 rpm (78 and 103 in) is a sharp test of the solver's runner harmonics"
+}
