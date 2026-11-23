@@ -53,7 +53,18 @@ for e in V["engines"]:
             elif abs(p["red"] - rev) >= 50:
                 flags.append("red %s vs source %s" % (p["red"], rev))
         if idle:
-            flags.append("idle comes from class default %s; source %s" % (VTYP_IDLE.get(p.get("g"), "?"), idle))
+            # (corrections 2026-11-23) presets now carry their own warm idle (key idle); flagged only while missing or different
+            iv = idle if isinstance(idle, (int, float)) else None
+            if isinstance(idle, str):
+                m = re.findall(r"\d+", idle.replace(",", ""))
+                iv = (int(m[0]) + int(m[1])) / 2 if re.fullmatch(r"\d+-\d+", idle.strip()) else int(m[0]) if m else None
+            elif isinstance(idle, dict):
+                first = list(idle.values())[0]
+                iv = int(re.findall(r"\d+", first)[0])
+            if not p.get("idle"):
+                flags.append("idle comes from class default %s; source %s" % (VTYP_IDLE.get(p.get("g"), "?"), idle))
+            elif iv and abs(p["idle"] - iv) >= 25:
+                flags.append("idle %s vs source %s" % (p["idle"], idle))
         rows.append({"record": e["id"], "arr": p["arr"], "preset": p["name"], "eng": p.get("eng"), "cc": p.get("cc"),
                      "bore": p.get("bore"), "stroke": p.get("stroke"), "red": p.get("red"), "flags": "; ".join(flags)})
 
