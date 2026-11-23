@@ -227,6 +227,12 @@ body[data-tab]:not([data-tab="quick"]) .tabcap .q-only{display:none}
 body:not(.simple)[data-tab]:not([data-tab="quick"]) p.tabcap{display:none}
 /* the vehicle or engine preset's note: three lines, the rest (sources, what was filled in) one click away */
 #v-note.clamp:not(.open){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+/* the build link (usability round 1): a field the builder changed from the Quick build's value, and each tab's line */
+label.bov .inp{box-shadow:0 0 0 2px var(--accent-line);border-radius:var(--r-sm,6px)}
+.bovx{font-size:var(--fs-xs);line-height:1.35;color:var(--warn)}
+.bovx .linkbtn{min-height:24px;font-size:var(--fs-xs);margin-left:4px}
+.bovbar{margin:0 0 10px}
+.bovbar .linkbtn{min-height:24px;margin-left:4px}
 .linkbtn{justify-self:start;display:inline-flex;align-items:center;min-height:32px;padding:2px 0;border:0;background:none;color:var(--accent);
   font:600 var(--fs-sm)/1.2 var(--f-ui);cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .vbar .linkbtn{grid-column:1/-1;margin-top:-6px}
@@ -11675,6 +11681,8 @@ const U2_RE=/ \(([-−~≈]?\d[\d.,]*(?:\s?[×x–-]\s?[\d.,]+)*\s?(?:mm²|in²|
 const unit2=h=>typeof h==='string'&&h.indexOf(' (')>=0?h.replace(U2_RE,' <small class="u2">($1)</small>'):h;
 const rowT=(label,main,alt)=>'<div class="r"><dt>'+label+'</dt><dd><b>'+unit2(main)+'</b>'+(alt?'<span'+(String(alt).replace(/<[^>]*>/g,'').length>64?' class="rx"':'')+'>'+alt+'</span>':'')+'</dd></div>';
 const figL=(label,mm,kind)=>{const v=L(mm,kind||'l');return '<div class="fig"><span class="fl">'+label+'</span><span class="fv">'+v.n+'<small>'+v.u+'</small></span><span class="fa">'+v.a+'</span></div>';};
+// a primary-length tile that also says the RPM it is tuned for (usability round 1: the same figure on Quick, Headers and 4-Stroke)
+const figLR=(label,mm,rpm)=>{const v=L(mm,'l');return '<div class="fig"><span class="fl">'+label+'</span><span class="fv">'+v.n+'<small>'+v.u+'</small></span><span class="fa">'+v.a+(rpm>0?' · tuned for '+Math.round(rpm).toLocaleString('en-US')+' RPM':'')+'</span></div>';};
 const figT=(label,num,unit,alt,cls)=>'<div class="fig"><span class="fl">'+label+'</span><span class="fv '+(cls||'')+'">'+num+(unit?'<small>'+unit+'</small>':'')+'</span><span class="fa">'+(alt||'&nbsp;')+'</span></div>';
 const notesHtml=n=>n.map(x=>'<div class="note '+(x.k==='info'?'':x.k)+'">'+esc(x.t)+'</div>').join('');
 const sec=(title,body)=>'<div class="sec" data-sec="'+String(title).replace(/<[^>]*>/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'"><h3>'+title+'</h3>'+body+'</div>';
@@ -11957,7 +11965,7 @@ function renderFour(){
     ch=calcHdrChamber({type:chType,x:val('f-chx')+r.port,dp:p.dp,wall:val('f-wall'),dc:val('f-chd'),lc:val('f-chl'),nh:val('f-chn'),dh:val('f-chh'),tch,len:r.lp,ft:val('f-chf')});
   }
   const chFig=!ch||ch.err?'':ch.type==='bulge'?figT('Bulge cuts most at',Math.round(ch.fPeak),'Hz',ch.peakTL.toFixed(1)+' dB at most'):figT('Chamber tunes to',Math.round(ch.f0),'Hz',Math.round(ch.lo)+' to '+Math.round(ch.hi)+' Hz');
-  key.innerHTML='<div class="figs">'+figL(r.port>0?(r.one?'Header tube length':'Primary tube length'):(r.one?'Header length':'Primary length'),r.tube,'l')+(r.one?figL('Header ID',p.dp,'d'):figL('Collector ID',r.dc,'d'))+figL('Megaphone length',r.lm,'l')+chFig+'</div>'+notesHtml(r.notes)+rpmNoteFH('f');
+  key.innerHTML='<div class="figs">'+figLR(r.port>0?(r.one?'Header tube length':'Primary tube length'):(r.one?'Header length':'Primary length'),r.tube,p.rpm)+(r.one?figL('Header ID',p.dp,'d'):figL('Collector ID',r.dc,'d'))+figL('Megaphone length',r.lm,'l')+chFig+'</div>'+notesHtml(r.notes)+rpmNoteFH('f');
   const k=drawProfile(svg,r.segs,ch&&!ch.err?[{x:Math.min(val('f-chx'),r.tube),label:'Chamber'}]:[]);
   $('four-cap').textContent=exagg(k)+(r.one?'The header pipe is shown running into the megaphone.':'One primary is shown running into the collector and megaphone.')+' The left edge is the exhaust valve.';
   const where=p.place==='tail'?'at the open tailpipe end':'right behind the collector';
@@ -19161,7 +19169,7 @@ function renderHeaders(){
   if(uelOn) uelTable(r,p);
   const uel=uelOn?uelCompute(r,p):null, ur=uel&&!uel.err?Object.fromEntries(uel.rows.map(x=>[x.c,x])):null;
 
-  key.innerHTML='<div class="figs">'+figL('Runner length',r.tube,'l')+figL('Collector ID',r.dc,'d')+
+  key.innerHTML='<div class="figs">'+figLR('Runner length',r.tube,p.rpm)+figL('Collector ID',r.dc,'d')+
     figT('Closest pulses',Math.round(r.minGap),'°',r.allEven?'Even spacing':'Uneven spacing',r.allEven?'st-ok':'st-warn')+'</div>'+notesHtml(r.notes)+rpmNoteFH('h');
   drawPulses($('h-pulse'),r.groups);
   const k=drawProfile($('h-svg'),r.segs,[]);
@@ -20770,7 +20778,11 @@ function renderCat(){
   const figs=none?figT('Back pressure added','0','', 'no converter')+figT('Power cost','0','','')+figT('Quieter at cruise','0','dB','no converter')
     :figT('Back pressure added',(U==='imp'?(r.main.total/6894.757).toFixed(2):(r.main.total/1000).toFixed(1)),U==='imp'?'psi':'kPa',presAlt(r.main.total)+', at '+Math.round(p.rpm)+' RPM, full throttle')+
      figT('Power cost',(U==='imp'?(r.main.power/745.7).toFixed(1):(r.main.power/1000).toFixed(1)),U==='imp'?'hp':'kW','pumping work, about')+
-     figT('Quieter at cruise',r.snd.cruise.toFixed(1),'dB','at the '+Math.round(r.fCruise)+' Hz firing tone');
+     figT('Quieter at cruise',r.snd.cruise.toFixed(1),'dB','at '+Math.round(r.fCruise)+' Hz, each pipe’s firing rate');
+  // (usability round 1) the firing rate into each converter is not the drone tone the Quick, Sound and Mufflers tabs name
+  // (the strongest tone in the pipe, which on an uneven bank such as a cross-plane V8's is 1.5× crank, not 2×): when this
+  // tab holds the Quick build's engine and cruise, that tone is given too, with what the converter takes off it
+  const qd=QLAST&&QLAST.r.drone&&QLAST.r.cyc===cyc&&Math.abs(val('c-cyl')-QLAST.r.n)<1e-9&&Math.abs(val('c-cruise')-QLAST.r.cruise)<0.5&&(+$('c-count').value>=2)===(QLAST.r.nPipes>=2)?QLAST.r.drone:null;
   key.innerHTML='<div class="figs">'+figs+'</div>'+notesHtml(r.notes);
   // charts
   const fmax=4000, cmpKeys=['oem600','hf200','race100'], cols=['--t3','--t4','--t2'];
@@ -20805,7 +20817,8 @@ function renderCat(){
       (r.dyno?rowT('Power lost in a dyno test at this back pressure',(r.dyno.beyond?'more than 7%':r.dyno.power.toFixed(1)+'%')+' of peak',(r.dyno.beyond?'more than 7%':r.dyno.torque.toFixed(1)+'%')+' of peak torque')+
         '<p class="cap">Kevin Davis ran a modified 351 Cleveland on an engine dyno at set back pressures: with none it made 423 lb-ft and 441 hp; 1.5 psi cost 4% of peak torque and 5% of peak power, and 2.5 psi cost 7% of both. That is several times the pumping work alone, because back pressure also hurts blowdown and the scavenging during overlap. It is one engine, so read it as a guide, interpolated between the test points and not beyond 2.5 psi.</p>':''));
     html+=sec('Sound',
-      rowT('Firing tone through each converter',Math.round(r.fCruise)+' Hz cruise · '+Math.round(r.fPeak)+' Hz peak',(r.ppr).toFixed(1)+' pulses per turn')+
+      rowT('Firing rate through each converter',Math.round(r.fCruise)+' Hz cruise · '+Math.round(r.fPeak)+' Hz peak',(r.ppr).toFixed(1)+' pulses per turn: the rate the pulses arrive, not always the loudest tone')+
+      (qd?rowT('Drone tone, from the Quick build',Math.round(qd.f)+' Hz at '+Math.round(qd.cruise)+' RPM','the strongest tone in each pipe ('+ordTxt(qd.order)+' crank), the one the Quick, Sound and Mufflers tabs name; the converter removes '+r.snd.fn(qd.f).toFixed(1)+' dB of it'):'')+
       rowT('Removed at cruise tone',r.snd.cruise.toFixed(1)+' dB')+rowT('Removed at peak-power tone',r.snd.peak.toFixed(1)+' dB')+rowT('Removed across 1 to 4 kHz',r.snd.band.toFixed(1)+' dB','power average')+
       '<p class="cap">Transmission loss of the converter on its own, with the substrate as a bundle of narrow channels and the cones as short pipe steps. It is a guide to how much quieter, not a promise: the rest of the system and the gas flow move the real number.</p>');
   }
@@ -23520,7 +23533,7 @@ function renderQuick(){
 
   /* key figures */
   let figs='';
-  if(h){ figs+=figL(h.separate?'Header pipe length':'Primary length',h.tube,'l')+figL(h.separate?'Header pipe ID':'Primary ID',h.dp,'d'); if(!h.separate) figs+=figL('Collector ID',h.dc,'d'); }
+  if(h){ figs+=figLR(h.separate?'Header pipe length':'Primary length',h.tube,r.tune)+figL(h.separate?'Header pipe ID':'Primary ID',h.dp,'d'); if(!h.separate) figs+=figL('Collector ID',h.dc,'d'); }
   else if(r.two){ figs+=figL('Header length',r.two.hl,'l')+figL('Belly ID',r.two.db,'d')+figL('Pipe total',r.two.total,'l'); }
   if(m.rule||m.stock) figs+=figT('Main pipe',(r.nPipes>1?r.nPipes+' × ':'')+(U==='imp'?m.pick:Math.round(m.od)),U==='imp'?'in':'mm','tube outside, '+(U==='imp'?Math.round(m.od)+' mm':m.pick+' in'));
   key.innerHTML='<div class="figs">'+figs+'</div>'+notesHtml(r.notes);
@@ -23606,7 +23619,7 @@ function renderQuick(){
   if(sh) html+=sec('Build sheet',sheetHtml(sh));
   html+=sec('Before you build','<ul class="list">'+B.map(t=>'<li>'+t+'</li>').join('')+'</ul>');
 
-  html+='<div class="actions"><button type="button" class="btn primary" data-qapply="1">Fill in every tab with this build</button>'+
+  html+='<div class="actions"><button type="button" class="btn primary" data-qapply="1" title="Every tab already follows this build; this also puts it back in the fields you changed by hand">Reset every tab to this build</button>'+
     (h||r.rotary?'<button type="button" class="btn" data-qgo="headers">Refine the headers</button>':'')+(r.two?'<button type="button" class="btn" data-qgo="two-stroke">Refine the chamber</button>':'')+
     (r.cyc!=='2'?'<button type="button" class="btn" data-qgo="sound">Check drone in detail</button><button type="button" class="btn" data-qgo="mufflers">Mufflers and resonators</button>':'')+
     (r.cross?'<button type="button" class="btn" data-qgo="crossover">Lay out the '+XNAME[r.cross.type]+'</button>':'')+
@@ -23619,12 +23632,16 @@ function renderQuick(){
     .concat(r.drone?['Cruise tone: '+Math.round(r.drone.f)+' Hz at '+f0(r.drone.cruise)+' RPM'+(r.drone.lengths.length?'; drone lengths '+r.drone.lengths.map(x=>plain(x,'l')).join(', '):'')]:[]).join('\n'),
     sheet:sh?'QUICK BUILD · '+e2name(r.e)+'\n'+sheetText(sh):''};
 }
-// push the Quick build into the detailed tabs
-function quickApply(){
-  if(!QLAST) return '';
-  const {p,r}=QLAST, e=r.e, n=r.n, cyc=r.cyc, h=r.header, done=[];
-  const opt=(id,v)=>{ const el=$(id); if(el&&[...el.options].some(o=>o.value===String(v))) el.value=String(v); };
-  opt('s-eng',p.eng); $('s-cyc').value=cyc; setBase('s-cyl',n); setBase('s-cruise',r.cruise); setBase('s-disp',p.cc);
+// what the Quick build puts in the detailed tabs: a list of {id, v} (a number field's base value, or a select's or text
+// field's value), in order, with the tabs it covers. (Usability round 1, 2026-11-23: was quickApply, which wrote the
+// fields straight away when "Fill in every tab" was pressed; the build link below now writes them, field by field, and
+// leaves the ones the builder changed by hand.) Reads only fields the build does not write.
+function quickTargets(Q){
+  const {p,r}=Q, e=r.e, n=r.n, cyc=r.cyc, h=r.header, done=[], T=[];
+  const setBase=(id,v)=>{ if($(id)&&Number.isFinite(v)) T.push({id,v}); };
+  const put=(id,v)=>{ if($(id)) T.push({id,v:String(v)}); };
+  const opt=(id,v)=>{ const el=$(id); if(el&&[...el.options].some(o=>o.value===String(v))) put(id,v); };
+  opt('s-eng',p.eng); put('s-cyc',cyc); setBase('s-cyl',n); setBase('s-cruise',r.cruise); setBase('s-disp',p.cc);
   if(!(val('s-red')>val('s-idle'))||val('s-red')<p.rpm) setBase('s-red',Math.round(Math.max(p.rpm*1.05,p.rpm+300)/100)*100);
   // (job fixes 2026-11-21, P5) the Sound tab's induction: Quick's turbo, or else the Intake tab's turbo or centrifugal
   // supercharger (a Roots or twin-screw one is left for the builder to pick: the Intake tab does not say which)
@@ -23633,23 +23650,23 @@ function quickApply(){
   const indFrom=p.ind!=='turbo'&&sInd!=='na'?' (the Sound tab’s induction follows the Intake tab: '+(sInd==='centri'?'centrifugal supercharger':'turbocharged')+')':'';
   if(p.sys>0&&$('s-lay').value==='one') setBase('s-len',p.sys);
   if(r.drone) setBase('s-hf',Math.round(r.drone.f));
-  $('s-feed').value=r.nPipes===2&&e.banks&&e.banks.length===2&&!(r.cross&&r.cross.type==='x')?'a':'all';
+  put('s-feed',r.nPipes===2&&e.banks&&e.banks.length===2&&!(r.cross&&r.cross.type==='x')?'a':'all');
   done.push('Sound');
   if(cyc==='4'){
     setBase('f-rpm',r.tune); setBase('f-evo',r.evo); setBase('f-disp',p.cc); setBase('f-cyl',n); setBase('f-wall',WALL_STD);
     if(r.tqGiven) setBase('f-trq',r.tq); else setBase('f-trq',0.7*p.rpm);
-    if(h){ setBase('f-dp',h.dp); opt('f-n',h.separate?1:h.groups[0].cyls.length); $('f-gaps').value=h.separate?'':collGaps(p.eng,h.groups[0].cyls); }
+    if(h){ setBase('f-dp',h.dp); opt('f-n',h.separate?1:h.groups[0].cyls.length); put('f-gaps',h.separate?'':collGaps(p.eng,h.groups[0].cyls)); }
     done.push('4-Stroke');
     opt('h-eng',p.eng); setBase('h-rpm',r.tune); setBase('h-evo',r.evo); setBase('h-disp',p.cc); setBase('h-wall',WALL_STD);
     setBase('h-trq',r.tqGiven?r.tq:0.7*p.rpm);
-    if(h){ setBase('h-dp',h.dp); if(!h.separate){ $('h-grp').value=h.mode; $('h-merge').value=h.merge; if(h.triy) setBase('h-first',h.segs[0].len); } }
+    if(h){ setBase('h-dp',h.dp); if(!h.separate){ put('h-grp',h.mode); put('h-merge',h.merge); if(h.triy) setBase('h-first',h.segs[0].len); } }
     done.push('Headers');
   } else if(cyc==='2'){ setBase('t-rpm',p.rpm); done.push('2-Stroke'); }
   else if(cyc==='r'){ opt('h-eng',p.eng); done.push('Headers'); }
-  if(r.cross){ $('x-type').value=r.cross.type; $('x-shape').value='round'; setBase('x-d',r.cross.d); setBase('x-pos',r.cross.pos); done.push('Crossover'); }
+  if(r.cross){ put('x-type',r.cross.type); put('x-shape','round'); setBase('x-d',r.cross.d); setBase('x-pos',r.cross.pos); done.push('Crossover'); }
   if(cyc!=='2'){
-    $('m-size').value=String(r.partsSize); $('m-loud').value=String(p.loud); $('m-street').value=p.use==='street'?'1':'0'; $('m-kind').value='muffler';
-    if(r.main.id>0){ $('m-dp-shape').value='round'; setBase('m-dp',r.main.id); }
+    put('m-size',String(r.partsSize)); put('m-loud',String(p.loud)); put('m-street',p.use==='street'?'1':'0'); put('m-kind','muffler');
+    if(r.main.id>0){ put('m-dp-shape','round'); setBase('m-dp',r.main.id); }
     if(r.drone) setBase('m-f',Math.round(r.drone.f));
     // (jobs QA 2026-11-20) the rest the Quick build already settled: the head-to-tip length the user typed, the build
     // sheet's resonator neck, the Sound tab's resonator target, and the pipe size on the Hangers tab's tab designer
@@ -23657,20 +23674,101 @@ function quickApply(){
     const shQ=quickSheet(p,r); if(shQ&&shQ.neck){ setBase('m-dn',shQ.neck.dn); setBase('m-ln',shQ.neck.ln); }
     done.push('Mufflers');
   }
-  $('c-cyc').value=cyc; setBase('c-cyl',n); setBase('c-disp',p.cc); setBase('c-rpm',p.rpm); setBase('c-cruise',r.cruise);
-  if(r.main.id>0){ $('c-pshape').value='round'; setBase('c-pd',r.main.id); }
-  $('c-count').value=r.nPipes>=2?'2':'1';
-  $('b-cyc').value=cyc; setBase('b-cyl',n); setBase('b-disp',p.cc); setBase('b-rpm',p.rpm);
+  put('c-cyc',cyc); setBase('c-cyl',n); setBase('c-disp',p.cc); setBase('c-rpm',p.rpm); setBase('c-cruise',r.cruise);
+  if(r.main.id>0){ put('c-pshape','round'); setBase('c-pd',r.main.id); }
+  put('c-count',r.nPipes>=2?'2':'1');
+  put('b-cyc',cyc); setBase('b-cyl',n); setBase('b-disp',p.cc); setBase('b-rpm',p.rpm);
   done.push('Cats','Boom tubes');
   if(r.main.od>0&&$('hg-for').value==='exh'){ setBase('hg-od',r.main.od); done.push('Hangers'); }
-  return 'Filled in on '+done.join(', ')+indFrom+'.';
+  return {T,done,indFrom};
 }
+/* ----- the build link (usability round 1, 2026-11-23, docs/USABILITY_ROUND1_2026-11-23.md). Before, every tab opened on
+   its own example values until "Fill in every tab" was pressed, so the default V8 read a 39.9 in primary on Quick and
+   28.4 in on Headers. Now the Quick build (the picked vehicle, or what is typed on Quick) is written into every tab's
+   fields as soon as it changes, on page load too. A field the builder changes by hand keeps the builder's value: it is
+   marked, with the build's value one click away, and each tab says how many of its fields are the builder's own.
+   BL.nb holds the value the build last gave each field it writes; a field reads as the builder's own while its value
+   differs from that. Rules for a new build value: written when the field still holds the build's last value, or when
+   the build had never given it one and nobody has typed in it (BL.touched); left alone otherwise. A loaded project keeps
+   every saved value (mode 'load'); picking a vehicle keeps the fields that were the builder's own before the pick
+   ('keep'); "Fill in every tab with this build" puts the build's value in every field ('force'). ----- */
+const BL={nb:{},touched:new Set(),busy:false};
+// the base value of a number field (mm, °C, cc, as the page keeps them), or a select's or text field's value
+const blCur=el=>el.dataset.kind?el._b:el.value;
+const blEq=(el,a,b)=>el.dataset.kind?(Number.isFinite(+a)&&Number.isFinite(+b)&&Math.abs(a-b)<=Math.max(1e-6,1e-3*Math.abs(b))):String(a)===String(b);
+function blWrite(el,v){ if(el.dataset.kind){ el._b=+v; showInput(el); el.classList.remove('oor'); el.removeAttribute('aria-invalid'); } else el.value=v; }
+// the build's value as the field would show it, in the units now chosen
+function blText(el,v){
+  if(el.dataset.kind){ const t=document.createElement('input'); t.dataset.kind=el.dataset.kind; if(el.dataset.dp) t.dataset.dp=el.dataset.dp; t._b=+v; showInput(t);
+    const u=el.parentElement&&el.parentElement.querySelector('em'); return t.value+(u?' '+u.textContent:''); }
+  if(el.tagName==='SELECT'){ const o=[...el.options].find(o=>o.value===String(v)); return o?o.textContent.trim():String(v); }
+  return v===''?'blank':String(v);
+}
+const blOwn=()=>new Set(Object.keys(BL.nb).filter(id=>{ const el=$(id); return el&&!blEq(el,blCur(el),BL.nb[id]); }));
+function buildSync(mode,keep){
+  if(BL.busy) return null;
+  let Q;
+  try{ const p=quickParams(), r=calcQuick(p); if(r.err) return null; Q={p,r}; }catch(err){ return null; }
+  QLAST=Q;
+  const {T,done,indFrom}=quickTargets(Q), last={};
+  T.forEach(t=>{ last[t.id]=t.v; });   // a field written twice takes the last value
+  const prev=BL.nb; BL.nb={};
+  for(const id in last){
+    const el=$(id), v=last[id], cur=blCur(el);
+    const write=mode==='force'?true:mode==='load'?false:keep?!keep.has(id):(id in prev?blEq(el,cur,prev[id]):!BL.touched.has(id));
+    if(write&&!blEq(el,cur,v)) blWrite(el,v);
+    BL.nb[id]=v;
+  }
+  if(typeof INPUT_GEN==='number') INPUT_GEN++;   // results other tabs keep (Headers, Crossover, Intake) are worked again
+  blMarks();
+  return {done,indFrom};
+}
+// the marks: on each field that is the builder's own, and a line at the top of each tab's inputs
+const BL_TABS=['panel-four','panel-two','panel-sound','panel-headers','panel-cross','panel-muf','panel-cat','panel-boom','panel-hang'];
+function blMarks(){
+  const own=blOwn(), per={};
+  document.querySelectorAll('label.bov').forEach(l=>{ const el=l.querySelector('input[id],select[id]'); if(!el||!own.has(el.id)){ l.classList.remove('bov'); const x=l.querySelector(':scope>.bovx'); if(x) x.remove(); } });
+  own.forEach(id=>{ const el=$(id), l=el.closest('label'), pan=el.closest('section[role=tabpanel]'); if(pan) (per[pan.id]=per[pan.id]||[]).push(id); if(!l) return;
+    l.classList.add('bov'); let x=l.querySelector(':scope>.bovx');
+    if(!x){ x=document.createElement('span'); x.className='bovx'; l.appendChild(x); }
+    const t=blText(el,BL.nb[id]), h='Your value. The build gives '+esc(t)+'. <button type="button" class="linkbtn" data-bovuse="'+id+'">Use '+esc(t)+'</button>';
+    if(x.innerHTML!==h) x.innerHTML=h; });
+  const name=QLAST?e2name(QLAST.r.e)+', '+blF0(QLAST.p.rpm)+' RPM peak power':'';
+  BL_TABS.forEach(pid=>{ const pan=$(pid), form=pan&&pan.querySelector('form.area-inputs'); if(!form) return;
+    let bar=form.querySelector(':scope>.bovbar'); if(!bar){ bar=document.createElement('p'); bar.className='cap bovbar'; form.prepend(bar); }
+    const ids=per[pid]||[], linked=Object.keys(BL.nb).some(id=>{ const el=$(id); return el&&el.closest('section[role=tabpanel]')===pan; });
+    const h=!linked?'':ids.length?'<b>'+ids.length+' field'+(ids.length>1?'s':'')+' here '+(ids.length>1?'are':'is')+' your own</b>, not the Quick build’s ('+esc(name)+'); '+(ids.length>1?'each is':'it is')+' marked. <button type="button" class="linkbtn" data-bovall="'+pid+'">Use the build’s values here</button>':
+      'Filled in from the Quick build ('+esc(name)+'). Change any field: your value is kept and marked.';
+    if(bar.innerHTML!==h) bar.innerHTML=h; bar.hidden=!h; });
+}
+const blF0=x=>Math.round(x).toLocaleString('en-US');
+function blUse(ids){ ids.forEach(id=>{ const el=$(id); if(el&&id in BL.nb){ blWrite(el,BL.nb[id]); BL.touched.delete(id); } }); if(typeof INPUT_GEN==='number') INPUT_GEN++; blMarks(); renderActive(); }
 document.addEventListener('click',e=>{
+  const u=e.target.closest('button[data-bovuse],button[data-bovall]');
+  if(u){ e.preventDefault(); if(u.dataset.bovuse) blUse([u.dataset.bovuse]); else { const pan=$(u.dataset.bovall); blUse([...blOwn()].filter(id=>$(id).closest('section[role=tabpanel]')===pan)); } return; }
   const b=e.target.closest('button[data-qapply],button[data-qgo]'); if(!b) return;
-  const msg=quickApply();
-  if(b.dataset.qgo){ location.hash=b.dataset.qgo; return; }
-  renderActive(); const el=$('q-applied'); if(el) el.textContent=msg+' Change anything you like there.';
+  // "Fill in every tab" puts the build's value back in every field; the "Refine…" buttons only open the tab, which the
+  // build already fills (fields the builder changed stay as they are)
+  if(b.dataset.qgo){ buildSync(); location.hash=b.dataset.qgo; return; }
+  const res=buildSync('force');
+  renderActive(); const el=$('q-applied'); if(el&&res) el.textContent='Every tab now uses this build: '+res.done.join(', ')+res.indFrom+'. Change anything you like there; your changes are kept and marked.';
 });
+// what the Quick tab reads (its own fields, the 2-Stroke tab's port and pipe for a two-stroke, the Intake tab's
+// induction) changes the build; a builder's edit of a field the build writes only moves its mark
+const BL_SRC=new Set(['i-ind','t-ed','t-egt','t-dh','t-shape','t-type']);
+function blEvt(e){ const t=e.target; if(!t||!t.id||BL.busy) return;
+  if(/^q-/.test(t.id)||BL_SRC.has(t.id)){ buildSync(); return; }
+  if(e.isTrusted) BL.touched.add(t.id);
+  if(t.id in BL.nb) blMarks(); }
+document.addEventListener('input',blEvt); document.addEventListener('change',blEvt);
+['u-imp','u-met'].forEach(id=>{ const b=$(id); if(b) b.addEventListener('click',()=>setTimeout(blMarks,0)); });
+// a vehicle picked: its figures go in, then the build, except where the builder had a value of their own
+{ const av=applyVehicle; applyVehicle=function(v){ const keep=blOwn(), kv={}; keep.forEach(id=>{ kv[id]=blCur($(id)); });
+  BL.busy=true; try{ av(v); } finally{ BL.busy=false; } keep.forEach(id=>blWrite($(id),kv[id])); if(buildSync('keep',keep)) renderActive(); }; }
+// a project loaded: every saved value stays; the marks show where it differs from its Quick build
+{ const pa=projApply; projApply=function(d){ BL.busy=true; try{ pa(d); } finally{ BL.busy=false; } BL.touched.clear(); buildSync('load'); }; }
+function quickApply(){ const res=buildSync('force'); return res?'Filled in on '+res.done.join(', ')+res.indFrom+'.':''; }
+window.__blink={state:BL,sync:buildSync,own:()=>[...blOwn()],targets:()=>QLAST?quickTargets(QLAST).T:[]};   // for the tests
 // editing the engine by hand drops the preset's extra figures, so the estimates take over
 ['q-eng','q-disp','q-rpm'].forEach(id=>$(id).addEventListener(id==='q-eng'?'change':'input',()=>{
   ['q-hp','q-tq','q-cruise'].forEach(k=>{ const el=$(k); el._b=NaN; el.value=''; });
@@ -31707,6 +31805,7 @@ let raf=0;
 // would then draw the page again, replacing every control under the pointer, for as long as the two kept disagreeing
 let rafW=-1;
 if(window.ResizeObserver){ new ResizeObserver(es=>{ const w=Math.round(es[es.length-1].contentRect.width); if(w===rafW) return; rafW=w; cancelAnimationFrame(raf);raf=requestAnimationFrame(renderActive);}).observe(document.querySelector('.wrap')); }
+buildSync();   // the Quick build into every tab (usability round 1): fields a loaded project set stay as saved
 showTab();
 })();
 </script>
