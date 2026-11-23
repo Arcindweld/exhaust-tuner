@@ -3861,6 +3861,8 @@ def _jig_opts(data):
          'flange_angle_deg': float(j['flange_angle_deg']) if j.get('flange_angle_deg') not in (None, '') else None,
          'grid_angle_deg': float(j['grid_angle_deg']) if j.get('grid_angle_deg') not in (None, '') else None,
          'free_holes': bool(j['free_holes']) if 'free_holes' in j else None}
+    o['material'] = j.get('material') or data.get('material') or None     # a generic plastic name (jig.JIG_MATERIALS)
+    o['enforce_gap'] = True             # the page's gap is widened to what the material needs (jig.jig_gap)
     o['gussets'] = j.get('gussets') or None
     o['table_feet'] = j.get('table_feet') or None
     o['flange_shape'] = j.get('flange_shape') or None
@@ -3920,7 +3922,10 @@ def _jig_job(data, ctx):
            'pieces in and tack.' % (src, kinds, what, mount, 10 * plan['opts']['min_below'], 10 * sm['tallest']))
     if plan['notes']:
         msg += ' ' + ' '.join(plan['notes'])
+    po = plan['opts']
     return {'ok': True, 'msg': msg, 'jig': {'count': sm['count'], 'kinds': sm['kinds'], 'holes': sm['holes'],
+                                             'material': po.get('material'), 'weld_gap_mm': round(10 * po['weld_gap'], 1),
+                                             'gap_per_side_mm': round(5 * po['weld_gap'], 1), 'gap_label': po.get('gap_label'),
                                              'tallest_mm': 10 * sm['tallest'], 'style': style, 'mount': plan['opts']['mount'],
                                              'parts': [{'name': q['name'], 'size_mm': [round(10 * x, 1) for x in q['size']],
                                                         'holes': len(q['holes'])} for q in plan['parts']],
