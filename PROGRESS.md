@@ -7,4 +7,4 @@ Follow-up pass on docs/RESEARCH_SOUND_ACCURACY_2026-11-23.md (gaps 1-7 from brie
 - [ ] gap5 flow-noise constants
 - [ ] gap6 transients
 - [ ] gap7 open recordings
-Searches used: 0/60
+Searches used: ~24/60 (notes in scratchpad p6/notes.md)
