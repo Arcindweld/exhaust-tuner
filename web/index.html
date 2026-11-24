@@ -28501,7 +28501,9 @@ function wamLevels(x,rFt,target){
   // the tip's jet (realism.py's Lighthill law on the run's own gas speed): its mean power as a broadband floor at the roadside,
   // A-weighted at its spectrum's peak St 0.2 U / d
   let jet=null;
-  if(!x.intake&&x.jet&&x.jet.u&&x.jet.u.length){ const N=x.jet.u.length, wj=x.jet.u.map((U,i)=>jetPower(U,x.jet.T[i],x.jet.d)), W=wj.reduce((a,b)=>a+b,0)/N;
+  // (round eight) every wave run carries its intake mouth (W.intake) since round six, and the test here was !x.intake, so the
+  // tip's jet had dropped out of every level; the intake's playback twin has no jet speeds (jet.u), so it needs no test
+  if(!x.isIntake&&x.jet&&x.jet.u&&x.jet.u.length){ const N=x.jet.u.length, wj=x.jet.u.map((U,i)=>jetPower(U,x.jet.T[i],x.jet.d)), W=wj.reduce((a,b)=>a+b,0)/N;
     const Ue=Math.pow(x.jet.u.reduce((a,U)=>a+Math.pow(Math.abs(U),8),0)/N,1/8), fp=JET_ST*Ue/x.jet.d;
     if(W>0){ const L=10*Math.log10(1.2*343*W/(4*Math.PI*r*r)/(20e-6)**2)+6; jet={W,fp,L,La:L+aWeight(fp)}; } }
   const tot=10*Math.log10(rows.reduce((a,q)=>a+Math.pow(10,q.La/10),0)+(jet?Math.pow(10,jet.La/10):0)), totZ=10*Math.log10(rows.reduce((a,q)=>a+Math.pow(10,q.L/10),0)+(jet?Math.pow(10,jet.L/10):0));
