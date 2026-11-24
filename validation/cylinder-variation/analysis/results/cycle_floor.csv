@@ -1,0 +1,4 @@
+n_cyl,sigma_c_pct,floor_per_bin_numeric_dB,floor_per_bin_closed_dB,floor_integrated_over_f_fire_dB
+8,2,-69.1,-69.0,-34.0
+8,5,-60.9,-61.1,-26.0
+8,10,-55.1,-55.1,-20.0
