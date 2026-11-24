@@ -4,7 +4,29 @@ Branch agent122/snd8 (from windows-app at 9ef9a9c). Not pushed. Nobody has liste
 "estimate" or "assumed" are not measured. Every result below was measured on this branch on the shared 2-core machine;
 tests ran one at a time from web/.
 
-DRAFT - filled in at the end of the round.
+## In plain language
+
+1. **The target search now hears what it plays.** A design played and read back as a target was found second, 5.5 steps
+   from itself; the cause was the intake mouth (played, but left out of the design's card) and two different listening
+   distances. One listener now serves both (6 ft, 1.83 m, behind, free field), and a recording's "loudest line" counts
+   any line within 3 dB of it. Measured round trips: see Tests (target_ui, targettwin_ui).
+2. **Why the street test reads high.** Not the source and not the arithmetic: the default build's muffler is a small
+   generic can that takes 1-5 dB out below 250 Hz (the solver agrees with the textbook matrix within 0.04-2.3 dB). A
+   stock-like dual system (two converters, a packed resonator, a large three-pass muffler on each side) reads 79.5 dB(A)
+   on this model against about 86 (81-94) measured on such cars: 1.5 dB under the band now, not 16 over.
+3. **The exhaust valve.** It now works round any muffler. Round a real three-pass muffler the open-minus-closed swing at
+   full throttle is +7.8 dB(A) at the test point and +7.7 at 25 ft, inside the measured +6 to +9.
+4. **Bikes.** "How loud" now changes the silencer a bike plays (sized by the volume rule): Race 81.7, Moderate 79.6, Stock
+   quiet 75.5 dB(A) on the 660 twin's test. The street panel opens with the motorcycle rule for the region. The twin's
+   top-end power reads about 25 % low against the maker; the burn law is at most 8 % of that and is left as it is.
+5. **The Sound tab** says "not checked" for drone while the pipe length is an example, lists the fixes under "Likely
+   over", never shows an old build's street result, has a cruise preview, puts the expected time on "Hear my exhaust",
+   and stops calling a fuel cut "a misfire" or a twin's pipes "banks".
+6. **Mufflers.** A catalogue turbo (three-pass) muffler now plays as a real perforated three-pass (it matches the published
+   test within about 1 dB away from its peak). Packing as part of the solver is still off (3.4 dB from its target).
+
+Also fixed on the way: the tip's jet noise had dropped out of every Sound-tab level since round six; the converter's
+channels sat a cone's length early when a cone led the line.
 
 ## 1. The target search hears what it plays
 
