@@ -314,7 +314,7 @@ off in tl3.js). The mouths and end chambers are only 2-6 cells long at 5 mm, whe
 resonance. At 2.5 mm the curve near the peak is ragged (a 5 Hz step moves it up to 7 dB), which is the test's own
 window: the pulse window is a few tenths of a second, so a resonance this sharp is not resolved; a longer window is the
 next step before calling the 2.5 mm figure. The Sound tab plays on 20 mm cells (10 mm with "fine"); the three-pass's peak
-there is lower still, which errs quiet at the peak frequency only.
+there is lower still, so the model passes a little more sound than a real three-pass at the peak frequency only.
 
 ## 7. Not done, and what remains
 
