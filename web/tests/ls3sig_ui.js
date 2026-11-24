@@ -61,7 +61,12 @@ const lead = r => { const L = k => r.spl24[2 * k - 1], s = [0.5, 1, 1.5, 2, 2.5,
     ok(d0 >= 25 && d0 - dLT >= 10, RPM[i] + ' rpm, paired header, equal legs: dominance ' + d0.toFixed(1) + ' dB, ' + (d0 - dLT).toFixed(1) + ' dB over the long tubes’ (measured 11 to 19 dB, at least 9 over; the model has no engine noise and no unevenness between the collectors, so it is cleaner)');
     ok(lead(pr) === 2 && dP < d0 - 8, RPM[i] + ' rpm, the second leg to the Y 0.3 m longer: order 2 becomes the loudest sub-order (as measured) and the dominance falls to ' + dP.toFixed(1) + ' dB (the leg difference of the clip’s header is not known: its size is not asserted)');
     const half = Math.max(...[0.5, 1.5, 2.5, 3.5].map(k => lt.spl24[2 * k - 1])) - Math.max(...lt.spl24);
-    ok(half < -40, RPM[i] + ' rpm, long tubes + X: no half orders behind the X (' + half.toFixed(0) + ' dB): a compact X gives both tips the same flow, as the clip’s idle shows (whole orders only)');
+    // (round seven, changed expectation: was half < -40 with the X as one constant-pressure point, which gives both tips the
+    // same flow) the X now carries each bank's gas straight on (the momentum-carrying junction, the default), and at full
+    // throttle each tip keeps some of its own bank's half orders: docs/RESEARCH_JUNCTION_MODELS_2026-11-24.md estimates
+    // 24-27 dB under one bank's own level (an estimate; at idle about 50 dB under, as the clip's idle shows). Asserted: present
+    // but well under the loudest order, -15 to -40 dB
+    ok(half < -15 && half > -40, RPM[i] + ' rpm, long tubes + X at full throttle: half orders ' + half.toFixed(0) + ' dB under the loudest order (-15 to -40; the momentum X lets part of each bank straight through, an estimate)');
   }
 
   // 3. the LS7 on 180-degree headers, each collector to its own pipe, heard from beside the car

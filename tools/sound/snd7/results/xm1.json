@@ -1,0 +1,263 @@
+[
+ {
+  "case": "none",
+  "model": "point",
+  "load": "idle",
+  "rpm": 800,
+  "err": null,
+  "exits": 2,
+  "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), 500 mm (19.7 in) tailpipe",
+  "tips": [
+   {
+    "o4": 75.6,
+    "half": 83.9,
+    "half_re4": 8.3,
+    "o15": 83.9,
+    "o25": 78.6,
+    "half_re_oneBank": 0,
+    "o15_re_oneBank": 0
+   },
+   {
+    "o4": 75.6,
+    "half": 83.8,
+    "half_re4": 8.2,
+    "o15": 83.8,
+    "o25": 78.6,
+    "half_re_oneBank": 0,
+    "o15_re_oneBank": 0
+   }
+  ]
+ },
+ {
+  "case": "none",
+  "model": "point",
+  "load": "cruise",
+  "rpm": 2000,
+  "err": null,
+  "exits": 2,
+  "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), 500 mm (19.7 in) tailpipe",
+  "tips": [
+   {
+    "o4": 96.8,
+    "half": 98.2,
+    "half_re4": 1.5,
+    "o15": 76.9,
+    "o25": 98.2,
+    "half_re_oneBank": 0,
+    "o15_re_oneBank": 0
+   },
+   {
+    "o4": 96.8,
+    "half": 98.2,
+    "half_re4": 1.3,
+    "o15": 76.5,
+    "o25": 98.2,
+    "half_re_oneBank": 0,
+    "o15_re_oneBank": 0
+   }
+  ]
+ },
+ {
+  "case": "none",
+  "model": "point",
+  "load": "wot",
+  "rpm": 4000,
+  "err": null,
+  "exits": 2,
+  "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), 500 mm (19.7 in) tailpipe",
+  "tips": [
+   {
+    "o4": 105.8,
+    "half": 112.5,
+    "half_re4": 6.6,
+    "o15": 111,
+    "o25": 112.5,
+    "half_re_oneBank": 0,
+    "o15_re_oneBank": 0
+   },
+   {
+    "o4": 105.8,
+    "half": 112.5,
+    "half_re4": 6.6,
+    "o15": 111,
+    "o25": 112.5,
+    "half_re_oneBank": 0,
+    "o15_re_oneBank": 0
+   }
+  ]
+ },
+ {
+  "case": "x",
+  "model": "point",
+  "load": "idle",
+  "rpm": 800,
+  "err": null,
+  "exits": 2,
+  "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), 500 mm (19.7 in) tailpipe, X-pipe 305 mm (12.0 in) from the collectors",
+  "tips": [
+   {
+    "o4": 70.7,
+    "half": 38.1,
+    "half_re4": -32.6,
+    "o15": 30,
+    "o25": 38.1,
+    "half_re_oneBank": -45.8,
+    "o15_re_oneBank": -53.9
+   },
+   {
+    "o4": 70.7,
+    "half": 38.1,
+    "half_re4": -32.6,
+    "o15": 30,
+    "o25": 38.1,
+    "half_re_oneBank": -45.7,
+    "o15_re_oneBank": -53.8
+   }
+  ]
+ },
+ {
+  "case": "x",
+  "model": "point",
+  "load": "cruise",
+  "rpm": 2000,
+  "err": null,
+  "exits": 2,
+  "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), 500 mm (19.7 in) tailpipe, X-pipe 305 mm (12.0 in) from the collectors",
+  "tips": [
+   {
+    "o4": 84.4,
+    "half": 52.9,
+    "half_re4": -31.5,
+    "o15": 45.6,
+    "o25": 52.9,
+    "half_re_oneBank": -45.3,
+    "o15_re_oneBank": -31.3
+   },
+   {
+    "o4": 84.4,
+    "half": 52.9,
+    "half_re4": -31.5,
+    "o15": 45.6,
+    "o25": 52.9,
+    "half_re_oneBank": -45.3,
+    "o15_re_oneBank": -30.9
+   }
+  ]
+ },
+ {
+  "case": "x",
+  "model": "point",
+  "load": "wot",
+  "rpm": 4000,
+  "err": null,
+  "exits": 2,
+  "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), 500 mm (19.7 in) tailpipe, X-pipe 305 mm (12.0 in) from the collectors",
+  "tips": [
+   {
+    "o4": 109.4,
+    "half": 46.6,
+    "half_re4": -62.8,
+    "o15": 41.6,
+    "o25": 34.3,
+    "half_re_oneBank": -65.9,
+    "o15_re_oneBank": -69.4
+   },
+   {
+    "o4": 109.4,
+    "half": 46.6,
+    "half_re4": -62.8,
+    "o15": 41.6,
+    "o25": 34.3,
+    "half_re_oneBank": -65.9,
+    "o15_re_oneBank": -69.4
+   }
+  ]
+ },
+ {
+  "case": "x",
+  "model": "mom",
+  "load": "idle",
+  "rpm": 800,
+  "err": null,
+  "exits": 2,
+  "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), 500 mm (19.7 in) tailpipe, X-pipe 305 mm (12.0 in) from the collectors",
+  "tips": [
+   {
+    "o4": 70.2,
+    "half": 32.5,
+    "half_re4": -37.7,
+    "o15": 26.9,
+    "o25": 32.5,
+    "half_re_oneBank": -51.4,
+    "o15_re_oneBank": -57
+   },
+   {
+    "o4": 71.8,
+    "half": 35.3,
+    "half_re4": -36.5,
+    "o15": 31.3,
+    "o25": 35.3,
+    "half_re_oneBank": -48.5,
+    "o15_re_oneBank": -52.5
+   }
+  ]
+ },
+ {
+  "case": "x",
+  "model": "mom",
+  "load": "cruise",
+  "rpm": 2000,
+  "err": null,
+  "exits": 2,
+  "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), 500 mm (19.7 in) tailpipe, X-pipe 305 mm (12.0 in) from the collectors",
+  "tips": [
+   {
+    "o4": 94.2,
+    "half": 61.3,
+    "half_re4": -32.9,
+    "o15": 40.8,
+    "o25": 53,
+    "half_re_oneBank": -36.9,
+    "o15_re_oneBank": -36.1
+   },
+   {
+    "o4": 88.7,
+    "half": 62.6,
+    "half_re4": -26.1,
+    "o15": 53.6,
+    "o25": 62.6,
+    "half_re_oneBank": -35.6,
+    "o15_re_oneBank": -22.9
+   }
+  ]
+ },
+ {
+  "case": "x",
+  "model": "mom",
+  "load": "wot",
+  "rpm": 4000,
+  "err": null,
+  "exits": 2,
+  "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), 500 mm (19.7 in) tailpipe, X-pipe 305 mm (12.0 in) from the collectors",
+  "tips": [
+   {
+    "o4": 110.1,
+    "half": 88.3,
+    "half_re4": -21.8,
+    "o15": 88.3,
+    "o25": 79.8,
+    "half_re_oneBank": -24.2,
+    "o15_re_oneBank": -22.7
+   },
+   {
+    "o4": 110.1,
+    "half": 88.3,
+    "half_re4": -21.8,
+    "o15": 88.3,
+    "o25": 79.7,
+    "half_re_oneBank": -24.2,
+    "o15_re_oneBank": -22.7
+   }
+  ]
+ }
+]

@@ -9,8 +9,9 @@
 // Prints JSON: per case the model TL at the case file's frequencies against the measured values and the tolerance.
 const L = require('../irregular/lib.js'), WS = L.WS, fs = require('fs'), path = require('path');
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
-const DX = +opt('--dx', 0.01), AMP = +opt('--amp', 10), CC = opt('--cc', null);
+const DXG = +opt('--dx', 0.01), AMP = +opt('--amp', 10), CC = opt('--cc', null);
 function run(M, o) {
+  const DX = o.dx || DXG;   // (round seven) o.dx: this run's cell (else --dx)
   const d = M.d, T0 = M.T0 || 293.15, Lu = o.Lu || 40, Ld = o.Ld || 40, Lm = (M.segs || []).reduce((a, s) => a + s.L, 0);
   const segs = [{ L: Lu, d0: d, d1: d }].concat(o.ref ? (Lm > 0 ? [{ L: Lm, d0: d, d1: d }] : []) : M.segs || []).concat([{ L: Ld, d0: d, d1: d }]);
   // pieces (a closed stub off a node: the 1-D axial side branch) through the page's lineWithPieces and junctionN
@@ -20,6 +21,9 @@ function run(M, o) {
   pipes[0].left = WS.wallEnd(-1); pipes[pipes.length - 1].right = WS.wallEnd(+1); LP.walls.forEach(w => { w.P.right = WS.wallEnd(+1); });
   const R0 = WS.RG, at = X => { let q = pipes.findIndex(P => X >= P.start && X < P.start + P.n * P.dx); if (q < 0) q = pipes.length - 1; const P = pipes[q]; return { P, i: Math.min(P.n - 1, Math.max(0, Math.floor((X - P.start) / P.dx))) }; };
   const ch = o.ref ? [] : (M.branches || []).map(b => { const s = at(Lu + b.x); return WS.branchOf({ P: s.P, cell: s.i, V: b.V, CdA: b.CdA, Le: b.Le, Rp: b.Rp || 0, cc: CC != null ? +CC : b.cc }, T0, null, R0); });
+  // (round seven) perforated cores as coupled annulus lines (the page's perfOf / perfStep): M.perfs [{x (m from the element's start), L, D, d, tw, dh, por, ...}]
+  const pf = o.ref ? [] : (M.perfs || []).map(q => WS.perfOf(Object.assign({}, q, { x: q.x + Lu }), pipes, DX, T0, null));
+  pf.forEach(f => { f.Pa.slope = WS.LIMITERS.mc; f.Pa.left = WS.wallEnd(-1); f.Pa.right = WS.wallEnd(+1); every.push(f.Pa); });
   const P0 = WS.PATM, gm = WS.GAM, rho0 = P0 / (R0 * T0), c0 = Math.sqrt(gm * P0 / rho0), xP = Lu * 0.4, sg = o.sg || 1.5 * DX;
   every.forEach(P => { const main = pipes.indexOf(P) >= 0; for (let i = 0; i < P.n; i++) { const X = main ? P.start + (i + 0.5) * P.dx : -1e9, pp = AMP * Math.exp(-0.5 * ((X - xP) / sg) ** 2), p = P0 + pp, r = rho0 * Math.pow(p / P0, 1 / gm), uu = pp / (rho0 * c0);
     P.q1[i] = r * P.A[i]; P.q2[i] = r * uu * P.A[i]; P.q3[i] = (p / (gm - 1) + 0.5 * r * uu * uu) * P.A[i]; P.q4[i] = r * P.A[i]; } });
@@ -31,8 +35,9 @@ function run(M, o) {
     for (const Ln of LP.lines) for (let q = 1; q < Ln.length; q++) WS.junction(Ln[q - 1], Ln[q]);
     for (const J of LP.juncs) WS.junctionN(J);
     for (const b of ch) WS.branchStep(b, b.P, b.cell, dt, null);
+    for (const f of pf) WS.perfStep(f, dt);
     every.forEach(P => WS.stepPipe(P, dt)); }
-  return { p1, p3, pb, pq, dt, c0, tEnd, ch };
+  return { p1, p3, pb, pq, dt, c0, tEnd, ch, pf };
 }
 function dft(x, dt, f) { let re = 0, im = 0; for (let i = 0; i < x.length; i++) { const w = -2 * Math.PI * f * i * dt; re += x[i] * Math.cos(w); im += x[i] * Math.sin(w); } return [re, im]; }
 const mag = a => Math.hypot(a[0], a[1]);
@@ -47,5 +52,5 @@ if (require.main === module) {
   for (const k of Object.keys(CASES)) { if (want !== 'all' && want !== k) continue; const C = CASES[k], t0 = Date.now();
     const r = tl(C.model, C.f, C.opt || {}); out.push({ case: k, what: C.what, f: C.f, model: r.tl, measured: C.meas, tol: C.tol, theory: C.theory ? C.f.map(f => +C.theory(f, r.c0).toFixed(2)) : null, within: C.meas ? C.f.map((f, i) => C.meas[i] == null ? null : Math.abs(r.tl[i] - C.meas[i]) <= C.tol) : null, window_s: r.window_s, s: (Date.now() - t0) / 1000, note: C.note || '' });
     console.error(k, ((Date.now() - t0) / 1000).toFixed(0) + ' s'); }
-  console.log(JSON.stringify({ dx: DX, amp: AMP, cc: CC, cases: out }, null, 1));
+  console.log(JSON.stringify({ dx: DXG, amp: AMP, cc: CC, cases: out }, null, 1));
 }

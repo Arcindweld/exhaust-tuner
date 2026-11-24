@@ -544,6 +544,10 @@ struct Engine {
     eta: f64,
     eta_c: f64, // e.etaC, else ETA_C (the engine's gas only)
     burn_dur: f64,
+    burn_n: f64,   // (round seven) e.burnN: the duration grows as (rpm / burn_ref)^burn_n; 0 fixed
+    burn_ref: f64,
+    cap_in: f64,   // (round seven) e.capIn / e.capEx: seat-area caps of the valve law (default 0.85)
+    cap_ex: f64,
     woschni: bool,
     twall: f64,
     ap: f64,
@@ -781,22 +785,22 @@ impl Engine {
         self.ap * cr * (s + cr * s * c / (rod * rod - cr * cr * s * s).sqrt())
     }
     #[allow(clippy::too_many_arguments)]
-    fn area(&self, th: f64, open: f64, dur: f64, lift: f64, d: f64, nv: f64, t: &Option<FlowTab>) -> f64 {
+    fn area(&self, th: f64, open: f64, dur: f64, lift: f64, d: f64, nv: f64, t: &Option<FlowTab>, cap: f64) -> f64 {
         let l = lift_at(th, open, dur, lift);
         if l > 0.0 {
             match t {
                 Some(t) => nv * flow_tab(t, l),
-                None => nv * self.cd * jmin(PI * d * l, 0.85 * PI / 4.0 * d * d),
+                None => nv * self.cd * jmin(PI * d * l, cap * PI / 4.0 * d * d),
             }
         } else {
             0.0
         }
     }
     fn cda_in(&self, th: f64) -> f64 {
-        self.area(th, self.ivo, self.ivdur, self.lift_in, self.d_in, self.n_in, &self.flow_in)
+        self.area(th, self.ivo, self.ivdur, self.lift_in, self.d_in, self.n_in, &self.flow_in, self.cap_in)
     }
     fn cda_ex(&self, th: f64) -> f64 {
-        self.area(th, self.evo, self.evdur, self.lift_ex, self.d_ex, self.n_ex, &self.flow_ex)
+        self.area(th, self.evo, self.evdur, self.lift_ex, self.d_ex, self.n_ex, &self.flow_ex, self.cap_ex)
     }
 }
 
@@ -933,6 +937,10 @@ fn make_engine(spec: &Value) -> Result<Engine, String> {
         eta: num(&e["eta"]),
         eta_c: if e["etaC"].is_null() { ETA_C } else { num(&e["etaC"]) },
         burn_dur: num(&e["burn"]["dur"]),
+        burn_n: if e["burnN"].as_f64().unwrap_or(0.0) > 0.0 { num(&e["burnN"]) } else { 0.0 },
+        burn_ref: if e["burnRef"].as_f64().unwrap_or(0.0) > 0.0 { num(&e["burnRef"]) } else { 4000.0 },
+        cap_in: if e["capIn"].as_f64().unwrap_or(0.0) > 0.0 { num(&e["capIn"]) } else { 0.85 },
+        cap_ex: if e["capEx"].as_f64().unwrap_or(0.0) > 0.0 { num(&e["capEx"]) } else { 0.85 },
         woschni: e["woschni"] != Value::Bool(false),
         twall: or(&e["Twall"], 450.0),
         ap,
@@ -2707,6 +2715,8 @@ pub struct Res {
 /// tr: the page's opts.trace (cylinder 1's state at the start of every step of the last two cycles, flat [crank angle in
 /// its frame, p, T, x, ...]), cleared first; read only, it changes no arithmetic.
 fn run_speed(eng: &Engine, rpm: f64, cycles: f64, dx: f64, state: &mut Option<State>, mut tr: Option<&mut Vec<f64>>) -> Result<Vec<Res>, String> {
+    // (round seven) the burn's duration at this speed (e.burnN; the page's runSpeed BDUR)
+    let bdur = if eng.burn_n > 0.0 { eng.burn_dur * powf(rpm / eng.burn_ref, eng.burn_n) } else { eng.burn_dur };
     if let Some(t) = tr.as_mut() {
         t.clear();
     }
@@ -3125,9 +3135,9 @@ fn run_speed(eng: &Engine, rpm: f64, cycles: f64, dx: f64, state: &mut Option<St
                 let a = ((tk - eng.ign) % 720.0 + 720.0) % 720.0;
                 let mut xb = cy.xb;
                 if !cy.burnt {
-                    if a <= eng.burn_dur && (cy.burning || a < 3.0) {
+                    if a <= bdur && (cy.burning || a < 3.0) {
                         cy.burning = true;
-                        xb = wiebe(a, eng.burn_dur);
+                        xb = wiebe(a, bdur);
                     } else if cy.burning {
                         xb = 1.0;
                         cy.burnt = true;
