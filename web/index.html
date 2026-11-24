@@ -7910,9 +7910,10 @@ function mufBackPressureH(H,items){
     else if(it.kind==='reversal_expansion') k=1; else if(it.kind==='reversal_contraction') k=0.5; else if(it.kind==='tail') k=0; else if(it.kind==='turndown') k=0.45;
     else if(it.kind==='crossflow') k=2.25+(it.n<1?2*((1-it.n)**2+(1-it.n)/2):0);
     // a sharp-edged hole in a plate (a baffle hole), on the hole's own head: the page's orificeK (Idelchik's thin-orifice form,
-    // (1 + 0.707 sqrt(1 - n) - n)^2 / n^2 on the approach head) times n^2, n = hole area / chamber area. It agrees within 3 %
-    // with Idelchik 2006 diag. 4-15, ASHRAE fitting 6-8 and the ISO 5167 permanent loss for n 0.1 to 0.56 (docs/SOURCE_CHECK_TIP
-    // _AND_ORIFICE_2026-11-24.md, section 2). Until 2026-11-24 a baffle hole was a contraction plus an expansion,
+    // (1 + 0.707 sqrt(1 - n) - n)^2 / n^2 on the approach head) times n^2, n = hole area / chamber area. It reads 1 to 8 %
+    // under Idelchik 2006 diag. 4-15 (thin plate) and within about 3 % of ASHRAE fitting 6-8 at n 0.25 to 0.56; the four
+    // steady-flow references (with the ISO 5167 permanent loss) agree within about ±10 % (docs/SOURCE_CHECK_TIP_AND_ORIFICE
+    // _2026-11-24.md, section 2). Until 2026-11-24 a baffle hole was a contraction plus an expansion,
     // (1 - n)/2 + (1 - n)^2, about half of every steady-flow reference: it leaves out the vena contracta's faster jet.
     else if(it.kind==='orifice') k=(1+0.707*Math.sqrt(1-it.n)-it.n)**2;
     // measured cross-flow elements (Munjal, Vijayasree and Chaitanya, Int. J. Acoust. Vib. 18 (2013), as given in eqs. 4b and 5b of
@@ -22783,7 +22784,7 @@ const orificeK=n=>(1+0.707*Math.sqrt(1-n)-n)**2/(n*n);
 // the same with the plate's thickness, Idelchik 2006 diag. 4-15 (tau from diag. 4-12), as the Modelica.Fluid.Dissipation
 // documentation writes it out: K = [0.5 (1 - n)^0.75 + tau (1 - n)^1.375 + (1 - n)^2 + 0.02 lt] / n^2 on the approach head,
 // lt = thickness / hole diameter, tau = (2.4 - lt) 10^-phi, phi = 0.25 + 0.535 lt^8 / (0.05 + lt^8); valid Re > 1e3,
-// lt > 0.015 (tau held at 0 past lt 2.4, a short tube). Thin plate: within 3 % of orificeK for n 0.1 to 0.56.
+// lt > 0.015 (tau held at 0 past lt 2.4, a short tube). Thin plate: orificeK reads 1 to 8 % under it at n 0.1 to 0.56.
 function orificeKthick(n,lt){ const l=Math.max(0,lt||0), phi=0.25+0.535*l**8/(0.05+l**8), tau=Math.max(0,(2.4-l)*Math.pow(10,-phi)), a=1-n;
   return (0.5*a**0.75+tau*a**1.375+a*a+0.02*l)/(n*n); }
 // the vena contracta's area share for a sharp hole, Rennels and Hudson 2012 (as python-fluids contraction_sharp encodes it):
@@ -22801,7 +22802,7 @@ var MFR_UI={cfm:'',inhg:1.5};
 function mufBudgetParts(p,M){ const H=1.4*101325*M*M/2, T=p.tmain, c=sosExh(T), v=M*c, D=p.dpipe/1000, A=Math.PI*D*D/4, rho=rhoGas(T), Re=rho*v*D/visc(T), f=fSmooth(Re,D), Lm=(p.len>0?p.len:0)/1000;
   const parts=[{k:'pipe',what:'pipe friction, '+clen(p.len)+' at '+cdim(p.dpipe)+' (f '+f.toFixed(4)+', Haaland, drawn tube)',dp:f*Lm/D*H}];
   const q=mufInputs(), kind=q.nbaf>=1&&!q.rev?'baffle':q.plugL>0?'plug':'chamber', E=mufElems(kind,q);
-  if(E&&!E.err) parts.push({k:'muf',what:'muffler: '+E.what,dp:mufElemLoss(E,H).total});
+  if(E&&!E.err) parts.push({k:'muf',what:'muffler: '+E.what,dp:mufElemLoss(E,H).total}); else parts.push({k:'muf',what:'muffler: not counted ('+(E&&E.err?E.err:'no muffler set')+')',dp:0});
   const C=$('c-type')?xCats():null;
   if(C&&!C.none&&!C.err){ const Q=v*A/C.count, r=catDp(Q,Object.assign({},C.g,{tC:T,p:101325})); if(r&&Number.isFinite(r.dp)) parts.push({k:'cat',what:'converters (Cats tab): '+C.what,dp:r.dp*C.series}); }
   const down=$('m-tip')&&$('m-tip').value==='down';
@@ -22849,6 +22850,8 @@ function mufFlowRateHtml(dpipe){
   return h+'<p class="cap">Sourced arithmetic (docs/RESEARCH_GASPATH_PARTS_2026-11-23.md, F8). One maker sheet claims 841 cfm at 1.5 inHg on a 2.5 in (63.5 mm) part, against a ceiling of about 554 cfm.</p>'; }
 document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('input.mfrx'); if(!el) return; MFR_UI[el.dataset.k]=el.value; renderActive(); });
 window.__adv=Object.assign(window.__adv||{},{bpPowerBand,flowCeiling,flowKbench,orificeK,pieK,MFR_UI});
+// (flow-fix round 2026-11-24) test hooks
+if(typeof window!=='undefined') window.__flowfix={bendPairF,bendRunK,bendCountK,bendOneK,orificeKthick,orificeCc,coneHiRatio,tsStep:o=>tsStep(o),portFlowFor,pfYear,PORT_FLOW_PRESET,CAM_LIB,esSeatCheck,mufBudgetParts,mufBP:(M,items)=>mufBackPressure(M,101325,items),mufElems,mufInputs};
 
 // (usability round two, audit 2 finding 3) the tone and the pipe length this tab designs for, with what each rests on; a
 // length nobody entered is said to be an assumption, with the way to replace it
