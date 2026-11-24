@@ -70,7 +70,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
     X.wsndJob([{ key: 's', label: 's', parts: { sys, whole: true } }], sets => { const r = sets[0].runs[0]; res(r && !r.err ? { la: Lg.level(Lg.spl(r), r.rpm, C.h).la, rpm: r.rpm, what: sets[0].what } : { err: r ? r.err : 'no run' }); }, { rpms: [C.T.rpm], load: 'none' }); }));
   ok(!SL.err && /catalytic converter/.test(SL.what || '') && /second converter/.test(SL.what || '') && /packed resonator/.test(SL.what || '') && /three-pass/.test(SL.what || ''), 'the stock-like system runs with both converters, the resonator and the three-pass muffler' + (SL.err ? ': ' + SL.err : ''));
   if (!SL.err) { if (SL.la >= 81 && SL.la <= 94) ok(true, 'stock-like system: ' + SL.la.toFixed(1) + ' dB(A) at ' + SL.rpm + ' RPM, inside the measured 81-94 (about 86)');
-    else console.log('   MISS (documented) stock-like system: ' + SL.la.toFixed(1) + ' dB(A) at ' + SL.rpm + ' RPM against the measured 81-94 (about 86): ' + (SL.la - 94).toFixed(1) + ' dB above the band (docs/SOUND_ROUND8_2026-11-24.md item 2)'); }
+    else console.log('   MISS (documented) stock-like system: ' + SL.la.toFixed(1) + ' dB(A) at ' + SL.rpm + ' RPM against the measured 81-94 (about 86): ' + (SL.la > 94 ? (SL.la - 94).toFixed(1) + ' dB above' : (81 - SL.la).toFixed(1) + ' dB below') + ' the band (docs/SOUND_ROUND8_2026-11-24.md item 2)'); }
   ok(errs.length === 0, 'no page errors ' + errs.join(' | '));
   console.log(fails.length ? 'FAILS ' + fails.length : 'all passed'); await b.close(); process.exitCode = fails.length ? 1 : 0;
 })();
