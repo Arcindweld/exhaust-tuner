@@ -1,0 +1,811 @@
+transmission,top_gear_ratio,ratio_source,axle_ratio,tire_diameter_in,tire_diameter_mm,speed_mph,speed_kmh,engine_rpm_locked,f_fire_I4_Hz,f_fire_V6_Hz,f_fire_V8_Hz,f_V8_in_V4_mode_Hz,f_V6_in_3cyl_mode_Hz,tag
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,55,89,2190,73.0,109.5,146.0,73.0,54.8,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,65,105,2588,86.3,129.4,172.5,86.3,64.7,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,75,121,2986,99.5,149.3,199.1,99.5,74.7,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,55,89,2034,67.8,101.7,135.6,67.8,50.8,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,65,105,2403,80.1,120.2,160.2,80.1,60.1,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,75,121,2773,92.4,138.7,184.9,92.4,69.3,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,55,89,1837,61.2,91.8,122.5,61.2,45.9,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,65,105,2171,72.4,108.5,144.7,72.4,54.3,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,75,121,2505,83.5,125.2,167.0,83.5,62.6,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,55,89,2297,76.6,114.8,153.1,76.6,57.4,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,65,105,2714,90.5,135.7,180.9,90.5,67.9,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,75,121,3132,104.4,156.6,208.8,104.4,78.3,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,55,89,2133,71.1,106.6,142.2,71.1,53.3,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,65,105,2520,84.0,126.0,168.0,84.0,63.0,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,75,121,2908,96.9,145.4,193.9,96.9,72.7,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,55,89,1926,64.2,96.3,128.4,64.2,48.2,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,65,105,2276,75.9,113.8,151.8,75.9,56.9,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,75,121,2627,87.6,131.3,175.1,87.6,65.7,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,55,89,2432,81.1,121.6,162.1,81.1,60.8,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,65,105,2874,95.8,143.7,191.6,95.8,71.8,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,75,121,3316,110.5,165.8,221.1,110.5,82.9,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,55,89,2258,75.3,112.9,150.5,75.3,56.5,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,65,105,2669,89.0,133.4,177.9,89.0,66.7,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,75,121,3079,102.6,154.0,205.3,102.6,77.0,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,55,89,2040,68.0,102.0,136.0,68.0,51.0,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,65,105,2410,80.3,120.5,160.7,80.3,60.3,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,75,121,2781,92.7,139.1,185.4,92.7,69.5,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,55,89,2524,84.1,126.2,168.3,84.1,63.1,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,65,105,2983,99.4,149.2,198.9,99.4,74.6,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,75,121,3442,114.7,172.1,229.5,114.7,86.1,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,55,89,2344,78.1,117.2,156.3,78.1,58.6,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,65,105,2770,92.3,138.5,184.7,92.3,69.3,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,75,121,3196,106.5,159.8,213.1,106.5,79.9,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,55,89,2117,70.6,105.9,141.1,70.6,52.9,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,65,105,2502,83.4,125.1,166.8,83.4,62.5,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,75,121,2887,96.2,144.3,192.5,96.2,72.2,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,55,89,2652,88.4,132.6,176.8,88.4,66.3,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,65,105,3134,104.5,156.7,209.0,104.5,78.4,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,75,121,3617,120.6,180.8,241.1,120.6,90.4,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,55,89,2463,82.1,123.1,164.2,82.1,61.6,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,65,105,2911,97.0,145.5,194.0,97.0,72.8,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,75,121,3358,111.9,167.9,223.9,111.9,84.0,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,55,89,2224,74.1,111.2,148.3,74.1,55.6,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,65,105,2629,87.6,131.4,175.3,87.6,65.7,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,75,121,3033,101.1,151.7,202.2,101.1,75.8,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,55,89,2915,97.2,145.8,194.4,97.2,72.9,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,65,105,3445,114.8,172.3,229.7,114.8,86.1,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,75,121,3975,132.5,198.8,265.0,132.5,99.4,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,55,89,2707,90.2,135.4,180.5,90.2,67.7,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,65,105,3199,106.6,160.0,213.3,106.6,80.0,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,75,121,3691,123.0,184.6,246.1,123.0,92.3,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,55,89,2445,81.5,122.3,163.0,81.5,61.1,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,65,105,2890,96.3,144.5,192.6,96.3,72.2,derived
+"TH350 / TH400 (3-speed, no overdrive)",1.0,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,75,121,3334,111.1,166.7,222.3,111.1,83.4,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.08,26,660,55,89,2190,73.0,109.5,146.0,73.0,54.8,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.08,26,660,65,105,2588,86.3,129.4,172.5,86.3,64.7,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.08,26,660,75,121,2986,99.5,149.3,199.1,99.5,74.7,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.08,28,711,55,89,2034,67.8,101.7,135.6,67.8,50.8,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.08,28,711,65,105,2403,80.1,120.2,160.2,80.1,60.1,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.08,28,711,75,121,2773,92.4,138.7,184.9,92.4,69.3,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.08,31,787,55,89,1837,61.2,91.8,122.5,61.2,45.9,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.08,31,787,65,105,2171,72.4,108.5,144.7,72.4,54.3,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.08,31,787,75,121,2505,83.5,125.2,167.0,83.5,62.6,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.23,26,660,55,89,2297,76.6,114.8,153.1,76.6,57.4,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.23,26,660,65,105,2714,90.5,135.7,180.9,90.5,67.9,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.23,26,660,75,121,3132,104.4,156.6,208.8,104.4,78.3,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.23,28,711,55,89,2133,71.1,106.6,142.2,71.1,53.3,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.23,28,711,65,105,2520,84.0,126.0,168.0,84.0,63.0,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.23,28,711,75,121,2908,96.9,145.4,193.9,96.9,72.7,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.23,31,787,55,89,1926,64.2,96.3,128.4,64.2,48.2,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.23,31,787,65,105,2276,75.9,113.8,151.8,75.9,56.9,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.23,31,787,75,121,2627,87.6,131.3,175.1,87.6,65.7,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.42,26,660,55,89,2432,81.1,121.6,162.1,81.1,60.8,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.42,26,660,65,105,2874,95.8,143.7,191.6,95.8,71.8,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.42,26,660,75,121,3316,110.5,165.8,221.1,110.5,82.9,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.42,28,711,55,89,2258,75.3,112.9,150.5,75.3,56.5,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.42,28,711,65,105,2669,89.0,133.4,177.9,89.0,66.7,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.42,28,711,75,121,3079,102.6,154.0,205.3,102.6,77.0,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.42,31,787,55,89,2040,68.0,102.0,136.0,68.0,51.0,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.42,31,787,65,105,2410,80.3,120.5,160.7,80.3,60.3,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.42,31,787,75,121,2781,92.7,139.1,185.4,92.7,69.5,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.55,26,660,55,89,2524,84.1,126.2,168.3,84.1,63.1,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.55,26,660,65,105,2983,99.4,149.2,198.9,99.4,74.6,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.55,26,660,75,121,3442,114.7,172.1,229.5,114.7,86.1,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.55,28,711,55,89,2344,78.1,117.2,156.3,78.1,58.6,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.55,28,711,65,105,2770,92.3,138.5,184.7,92.3,69.3,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.55,28,711,75,121,3196,106.5,159.8,213.1,106.5,79.9,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.55,31,787,55,89,2117,70.6,105.9,141.1,70.6,52.9,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.55,31,787,65,105,2502,83.4,125.1,166.8,83.4,62.5,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.55,31,787,75,121,2887,96.2,144.3,192.5,96.2,72.2,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.73,26,660,55,89,2652,88.4,132.6,176.8,88.4,66.3,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.73,26,660,65,105,3134,104.5,156.7,209.0,104.5,78.4,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.73,26,660,75,121,3617,120.6,180.8,241.1,120.6,90.4,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.73,28,711,55,89,2463,82.1,123.1,164.2,82.1,61.6,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.73,28,711,65,105,2911,97.0,145.5,194.0,97.0,72.8,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.73,28,711,75,121,3358,111.9,167.9,223.9,111.9,84.0,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.73,31,787,55,89,2224,74.1,111.2,148.3,74.1,55.6,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.73,31,787,65,105,2629,87.6,131.4,175.3,87.6,65.7,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",3.73,31,787,75,121,3033,101.1,151.7,202.2,101.1,75.8,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",4.1,26,660,55,89,2915,97.2,145.8,194.4,97.2,72.9,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",4.1,26,660,65,105,3445,114.8,172.3,229.7,114.8,86.1,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",4.1,26,660,75,121,3975,132.5,198.8,265.0,132.5,99.4,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",4.1,28,711,55,89,2707,90.2,135.4,180.5,90.2,67.7,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",4.1,28,711,65,105,3199,106.6,160.0,213.3,106.6,80.0,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",4.1,28,711,75,121,3691,123.0,184.6,246.1,123.0,92.3,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",4.1,31,787,55,89,2445,81.5,122.3,163.0,81.5,61.1,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",4.1,31,787,65,105,2890,96.3,144.5,192.6,96.3,72.2,derived
+Muncie M20/M21/M22 4-speed (direct top gear; assumed),1.0,"unverified: direct 4th assumed, not read in a source",4.1,31,787,75,121,3334,111.1,166.7,222.3,111.1,83.4,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,55,89,1467,48.9,73.4,97.8,48.9,36.7,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,65,105,1734,57.8,86.7,115.6,57.8,43.4,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,75,121,2001,66.7,100.0,133.4,66.7,50.0,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,55,89,1363,45.4,68.1,90.8,45.4,34.1,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,65,105,1610,53.7,80.5,107.3,53.7,40.3,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,75,121,1858,61.9,92.9,123.9,61.9,46.4,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,55,89,1231,41.0,61.5,82.0,41.0,30.8,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,65,105,1454,48.5,72.7,97.0,48.5,36.4,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,75,121,1678,55.9,83.9,111.9,55.9,42.0,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,55,89,1539,51.3,76.9,102.6,51.3,38.5,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,65,105,1819,60.6,90.9,121.2,60.6,45.5,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,75,121,2098,69.9,104.9,139.9,69.9,52.5,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,55,89,1429,47.6,71.4,95.3,47.6,35.7,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,65,105,1689,56.3,84.4,112.6,56.3,42.2,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,75,121,1948,64.9,97.4,129.9,64.9,48.7,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,55,89,1291,43.0,64.5,86.0,43.0,32.3,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,65,105,1525,50.8,76.3,101.7,50.8,38.1,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,75,121,1760,58.7,88.0,117.3,58.7,44.0,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,55,89,1629,54.3,81.5,108.6,54.3,40.7,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,65,105,1926,64.2,96.3,128.4,64.2,48.1,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,75,121,2222,74.1,111.1,148.1,74.1,55.5,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,55,89,1513,50.4,75.6,100.9,50.4,37.8,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,65,105,1788,59.6,89.4,119.2,59.6,44.7,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,75,121,2063,68.8,103.2,137.5,68.8,51.6,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,55,89,1366,45.5,68.3,91.1,45.5,34.2,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,65,105,1615,53.8,80.7,107.7,53.8,40.4,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,75,121,1863,62.1,93.2,124.2,62.1,46.6,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,55,89,1691,56.4,84.6,112.7,56.4,42.3,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,65,105,1999,66.6,99.9,133.2,66.6,50.0,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,75,121,2306,76.9,115.3,153.7,76.9,57.7,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,55,89,1570,52.3,78.5,104.7,52.3,39.3,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,65,105,1856,61.9,92.8,123.7,61.9,46.4,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,75,121,2141,71.4,107.1,142.8,71.4,53.5,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,55,89,1418,47.3,70.9,94.6,47.3,35.5,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,65,105,1676,55.9,83.8,111.8,55.9,41.9,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,75,121,1934,64.5,96.7,128.9,64.5,48.4,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,55,89,1777,59.2,88.8,118.5,59.2,44.4,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,65,105,2100,70.0,105.0,140.0,70.0,52.5,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,75,121,2423,80.8,121.2,161.5,80.8,60.6,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,55,89,1650,55.0,82.5,110.0,55.0,41.3,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,65,105,1950,65.0,97.5,130.0,65.0,48.8,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,75,121,2250,75.0,112.5,150.0,75.0,56.3,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,55,89,1490,49.7,74.5,99.4,49.7,37.3,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,65,105,1761,58.7,88.1,117.4,58.7,44.0,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,75,121,2032,67.7,101.6,135.5,67.7,50.8,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,55,89,1953,65.1,97.7,130.2,65.1,48.8,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,65,105,2308,76.9,115.4,153.9,76.9,57.7,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,75,121,2664,88.8,133.2,177.6,88.8,66.6,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,55,89,1814,60.5,90.7,120.9,60.5,45.3,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,65,105,2143,71.4,107.2,142.9,71.4,53.6,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,75,121,2473,82.4,123.7,164.9,82.4,61.8,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,55,89,1638,54.6,81.9,109.2,54.6,41.0,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,65,105,1936,64.5,96.8,129.1,64.5,48.4,derived
+200-4R,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,75,121,2234,74.5,111.7,148.9,74.5,55.8,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,55,89,1533,51.1,76.7,102.2,51.1,38.3,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,65,105,1812,60.4,90.6,120.8,60.4,45.3,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,75,121,2090,69.7,104.5,139.4,69.7,52.3,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,55,89,1424,47.5,71.2,94.9,47.5,35.6,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,65,105,1682,56.1,84.1,112.2,56.1,42.1,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,75,121,1941,64.7,97.1,129.4,64.7,48.5,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,55,89,1286,42.9,64.3,85.7,42.9,32.1,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,65,105,1520,50.7,76.0,101.3,50.7,38.0,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,75,121,1753,58.4,87.7,116.9,58.4,43.8,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,55,89,1608,53.6,80.4,107.2,53.6,40.2,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,65,105,1900,63.3,95.0,126.7,63.3,47.5,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,75,121,2192,73.1,109.6,146.2,73.1,54.8,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,55,89,1493,49.8,74.6,99.5,49.8,37.3,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,65,105,1764,58.8,88.2,117.6,58.8,44.1,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,75,121,2036,67.9,101.8,135.7,67.9,50.9,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,55,89,1348,44.9,67.4,89.9,44.9,33.7,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,65,105,1594,53.1,79.7,106.2,53.1,39.8,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,75,121,1839,61.3,91.9,122.6,61.3,46.0,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,55,89,1702,56.7,85.1,113.5,56.7,42.6,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,65,105,2012,67.1,100.6,134.1,67.1,50.3,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,75,121,2321,77.4,116.1,154.7,77.4,58.0,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,55,89,1581,52.7,79.0,105.4,52.7,39.5,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,65,105,1868,62.3,93.4,124.5,62.3,46.7,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,75,121,2155,71.8,107.8,143.7,71.8,53.9,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,55,89,1428,47.6,71.4,95.2,47.6,35.7,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,65,105,1687,56.2,84.4,112.5,56.2,42.2,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,75,121,1947,64.9,97.3,129.8,64.9,48.7,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,55,89,1767,58.9,88.3,117.8,58.9,44.2,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,65,105,2088,69.6,104.4,139.2,69.6,52.2,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,75,121,2409,80.3,120.5,160.6,80.3,60.2,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,55,89,1641,54.7,82.0,109.4,54.7,41.0,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,65,105,1939,64.6,97.0,129.3,64.6,48.5,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,75,121,2237,74.6,111.9,149.2,74.6,55.9,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,55,89,1482,49.4,74.1,98.8,49.4,37.0,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,65,105,1751,58.4,87.6,116.8,58.4,43.8,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,75,121,2021,67.4,101.0,134.7,67.4,50.5,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,55,89,1857,61.9,92.8,123.8,61.9,46.4,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,65,105,2194,73.1,109.7,146.3,73.1,54.9,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,75,121,2532,84.4,126.6,168.8,84.4,63.3,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,55,89,1724,57.5,86.2,114.9,57.5,43.1,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,65,105,2037,67.9,101.9,135.8,67.9,50.9,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,75,121,2351,78.4,117.5,156.7,78.4,58.8,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,55,89,1557,51.9,77.9,103.8,51.9,38.9,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,65,105,1840,61.3,92.0,122.7,61.3,46.0,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,75,121,2123,70.8,106.2,141.6,70.8,53.1,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,55,89,2041,68.0,102.0,136.0,68.0,51.0,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,65,105,2412,80.4,120.6,160.8,80.4,60.3,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,75,121,2783,92.8,139.1,185.5,92.8,69.6,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,55,89,1895,63.2,94.7,126.3,63.2,47.4,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,65,105,2239,74.6,112.0,149.3,74.6,56.0,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,75,121,2584,86.1,129.2,172.3,86.1,64.6,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,55,89,1712,57.1,85.6,114.1,57.1,42.8,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,65,105,2023,67.4,101.1,134.8,67.4,50.6,derived
+700R4 / 4L60E,0.7,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,75,121,2334,77.8,116.7,155.6,77.8,58.3,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,55,89,1643,54.8,82.1,109.5,54.8,41.1,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,65,105,1941,64.7,97.1,129.4,64.7,48.5,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,75,121,2240,74.7,112.0,149.3,74.7,56.0,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,55,89,1525,50.8,76.3,101.7,50.8,38.1,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,65,105,1802,60.1,90.1,120.2,60.1,45.1,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,75,121,2080,69.3,104.0,138.7,69.3,52.0,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,55,89,1378,45.9,68.9,91.8,45.9,34.4,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,65,105,1628,54.3,81.4,108.5,54.3,40.7,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,75,121,1879,62.6,93.9,125.2,62.6,47.0,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,55,89,1723,57.4,86.1,114.8,57.4,43.1,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,65,105,2036,67.9,101.8,135.7,67.9,50.9,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,75,121,2349,78.3,117.4,156.6,78.3,58.7,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,55,89,1599,53.3,80.0,106.6,53.3,40.0,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,65,105,1890,63.0,94.5,126.0,63.0,47.3,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,75,121,2181,72.7,109.1,145.4,72.7,54.5,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,55,89,1445,48.2,72.2,96.3,48.2,36.1,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,65,105,1707,56.9,85.4,113.8,56.9,42.7,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,75,121,1970,65.7,98.5,131.3,65.7,49.3,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,55,89,1824,60.8,91.2,121.6,60.8,45.6,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,65,105,2155,71.8,107.8,143.7,71.8,53.9,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,75,121,2487,82.9,124.4,165.8,82.9,62.2,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,55,89,1694,56.5,84.7,112.9,56.5,42.3,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,65,105,2001,66.7,100.1,133.4,66.7,50.0,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,75,121,2309,77.0,115.5,154.0,77.0,57.7,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,55,89,1530,51.0,76.5,102.0,51.0,38.2,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,65,105,1808,60.3,90.4,120.5,60.3,45.2,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,75,121,2086,69.5,104.3,139.1,69.5,52.1,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,55,89,1893,63.1,94.7,126.2,63.1,47.3,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,65,105,2237,74.6,111.9,149.2,74.6,55.9,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,75,121,2582,86.1,129.1,172.1,86.1,64.5,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,55,89,1758,58.6,87.9,117.2,58.6,43.9,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,65,105,2078,69.3,103.9,138.5,69.3,51.9,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,75,121,2397,79.9,119.9,159.8,79.9,59.9,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,55,89,1588,52.9,79.4,105.9,52.9,39.7,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,65,105,1876,62.5,93.8,125.1,62.5,46.9,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,75,121,2165,72.2,108.3,144.3,72.2,54.1,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,55,89,1989,66.3,99.5,132.6,66.3,49.7,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,65,105,2351,78.4,117.5,156.7,78.4,58.8,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,75,121,2712,90.4,135.6,180.8,90.4,67.8,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,55,89,1847,61.6,92.4,123.1,61.6,46.2,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,65,105,2183,72.8,109.1,145.5,72.8,54.6,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,75,121,2519,84.0,125.9,167.9,84.0,63.0,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,55,89,1668,55.6,83.4,111.2,55.6,41.7,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,65,105,1972,65.7,98.6,131.4,65.7,49.3,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,75,121,2275,75.8,113.7,151.7,75.8,56.9,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,55,89,2186,72.9,109.3,145.8,72.9,54.7,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,65,105,2584,86.1,129.2,172.3,86.1,64.6,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,75,121,2982,99.4,149.1,198.8,99.4,74.5,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,55,89,2030,67.7,101.5,135.4,67.7,50.8,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,65,105,2399,80.0,120.0,160.0,80.0,60.0,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,75,121,2769,92.3,138.4,184.6,92.3,69.2,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,55,89,1834,61.1,91.7,122.3,61.1,45.8,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,65,105,2167,72.2,108.4,144.5,72.2,54.2,derived
+4L80E,0.75,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,75,121,2501,83.4,125.0,166.7,83.4,62.5,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,55,89,1467,48.9,73.4,97.8,48.9,36.7,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,65,105,1734,57.8,86.7,115.6,57.8,43.4,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,75,121,2001,66.7,100.0,133.4,66.7,50.0,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,55,89,1363,45.4,68.1,90.8,45.4,34.1,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,65,105,1610,53.7,80.5,107.3,53.7,40.3,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,75,121,1858,61.9,92.9,123.9,61.9,46.4,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,55,89,1231,41.0,61.5,82.0,41.0,30.8,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,65,105,1454,48.5,72.7,97.0,48.5,36.4,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,75,121,1678,55.9,83.9,111.9,55.9,42.0,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,55,89,1539,51.3,76.9,102.6,51.3,38.5,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,65,105,1819,60.6,90.9,121.2,60.6,45.5,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,75,121,2098,69.9,104.9,139.9,69.9,52.5,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,55,89,1429,47.6,71.4,95.3,47.6,35.7,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,65,105,1689,56.3,84.4,112.6,56.3,42.2,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,75,121,1948,64.9,97.4,129.9,64.9,48.7,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,55,89,1291,43.0,64.5,86.0,43.0,32.3,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,65,105,1525,50.8,76.3,101.7,50.8,38.1,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,75,121,1760,58.7,88.0,117.3,58.7,44.0,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,55,89,1629,54.3,81.5,108.6,54.3,40.7,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,65,105,1926,64.2,96.3,128.4,64.2,48.1,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,75,121,2222,74.1,111.1,148.1,74.1,55.5,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,55,89,1513,50.4,75.6,100.9,50.4,37.8,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,65,105,1788,59.6,89.4,119.2,59.6,44.7,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,75,121,2063,68.8,103.2,137.5,68.8,51.6,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,55,89,1366,45.5,68.3,91.1,45.5,34.2,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,65,105,1615,53.8,80.7,107.7,53.8,40.4,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,75,121,1863,62.1,93.2,124.2,62.1,46.6,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,55,89,1691,56.4,84.6,112.7,56.4,42.3,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,65,105,1999,66.6,99.9,133.2,66.6,50.0,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,75,121,2306,76.9,115.3,153.7,76.9,57.7,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,55,89,1570,52.3,78.5,104.7,52.3,39.3,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,65,105,1856,61.9,92.8,123.7,61.9,46.4,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,75,121,2141,71.4,107.1,142.8,71.4,53.5,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,55,89,1418,47.3,70.9,94.6,47.3,35.5,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,65,105,1676,55.9,83.8,111.8,55.9,41.9,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,75,121,1934,64.5,96.7,128.9,64.5,48.4,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,55,89,1777,59.2,88.8,118.5,59.2,44.4,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,65,105,2100,70.0,105.0,140.0,70.0,52.5,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,75,121,2423,80.8,121.2,161.5,80.8,60.6,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,55,89,1650,55.0,82.5,110.0,55.0,41.3,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,65,105,1950,65.0,97.5,130.0,65.0,48.8,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,75,121,2250,75.0,112.5,150.0,75.0,56.3,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,55,89,1490,49.7,74.5,99.4,49.7,37.3,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,65,105,1761,58.7,88.1,117.4,58.7,44.0,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,75,121,2032,67.7,101.6,135.5,67.7,50.8,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,55,89,1953,65.1,97.7,130.2,65.1,48.8,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,65,105,2308,76.9,115.4,153.9,76.9,57.7,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,75,121,2664,88.8,133.2,177.6,88.8,66.6,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,55,89,1814,60.5,90.7,120.9,60.5,45.3,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,65,105,2143,71.4,107.2,142.9,71.4,53.6,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,75,121,2473,82.4,123.7,164.9,82.4,61.8,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,55,89,1638,54.6,81.9,109.2,54.6,41.0,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,65,105,1936,64.5,96.8,129.1,64.5,48.4,derived
+6L80 / 6L90,0.67,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,75,121,2234,74.5,111.7,148.9,74.5,55.8,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.08,26,660,55,89,1424,47.5,71.2,94.9,47.5,35.6,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.08,26,660,65,105,1682,56.1,84.1,112.2,56.1,42.1,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.08,26,660,75,121,1941,64.7,97.1,129.4,64.7,48.5,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.08,28,711,55,89,1322,44.1,66.1,88.1,44.1,33.0,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.08,28,711,65,105,1562,52.1,78.1,104.1,52.1,39.1,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.08,28,711,75,121,1802,60.1,90.1,120.2,60.1,45.1,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.08,31,787,55,89,1194,39.8,59.7,79.6,39.8,29.8,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.08,31,787,65,105,1411,47.0,70.5,94.1,47.0,35.3,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.08,31,787,75,121,1628,54.3,81.4,108.5,54.3,40.7,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.23,26,660,55,89,1493,49.8,74.6,99.5,49.8,37.3,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.23,26,660,65,105,1764,58.8,88.2,117.6,58.8,44.1,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.23,26,660,75,121,2036,67.9,101.8,135.7,67.9,50.9,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.23,28,711,55,89,1386,46.2,69.3,92.4,46.2,34.7,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.23,28,711,65,105,1638,54.6,81.9,109.2,54.6,41.0,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.23,28,711,75,121,1890,63.0,94.5,126.0,63.0,47.3,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.23,31,787,55,89,1252,41.7,62.6,83.5,41.7,31.3,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.23,31,787,65,105,1480,49.3,74.0,98.6,49.3,37.0,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.23,31,787,75,121,1707,56.9,85.4,113.8,56.9,42.7,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.42,26,660,55,89,1581,52.7,79.0,105.4,52.7,39.5,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.42,26,660,65,105,1868,62.3,93.4,124.5,62.3,46.7,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.42,26,660,75,121,2155,71.8,107.8,143.7,71.8,53.9,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.42,28,711,55,89,1468,48.9,73.4,97.8,48.9,36.7,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.42,28,711,65,105,1735,57.8,86.7,115.6,57.8,43.4,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.42,28,711,75,121,2001,66.7,100.1,133.4,66.7,50.0,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.42,31,787,55,89,1326,44.2,66.3,88.4,44.2,33.1,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.42,31,787,65,105,1567,52.2,78.3,104.4,52.2,39.2,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.42,31,787,75,121,1808,60.3,90.4,120.5,60.3,45.2,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.55,26,660,55,89,1641,54.7,82.0,109.4,54.7,41.0,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.55,26,660,65,105,1939,64.6,97.0,129.3,64.6,48.5,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.55,26,660,75,121,2237,74.6,111.9,149.2,74.6,55.9,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.55,28,711,55,89,1524,50.8,76.2,101.6,50.8,38.1,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.55,28,711,65,105,1801,60.0,90.0,120.0,60.0,45.0,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.55,28,711,75,121,2078,69.3,103.9,138.5,69.3,51.9,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.55,31,787,55,89,1376,45.9,68.8,91.7,45.9,34.4,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.55,31,787,65,105,1626,54.2,81.3,108.4,54.2,40.7,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.55,31,787,75,121,1876,62.5,93.8,125.1,62.5,46.9,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.73,26,660,55,89,1724,57.5,86.2,114.9,57.5,43.1,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.73,26,660,65,105,2037,67.9,101.9,135.8,67.9,50.9,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.73,26,660,75,121,2351,78.4,117.5,156.7,78.4,58.8,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.73,28,711,55,89,1601,53.4,80.0,106.7,53.4,40.0,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.73,28,711,65,105,1892,63.1,94.6,126.1,63.1,47.3,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.73,28,711,75,121,2183,72.8,109.1,145.5,72.8,54.6,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.73,31,787,55,89,1446,48.2,72.3,96.4,48.2,36.1,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.73,31,787,65,105,1709,57.0,85.4,113.9,57.0,42.7,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",3.73,31,787,75,121,1972,65.7,98.6,131.4,65.7,49.3,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",4.1,26,660,55,89,1895,63.2,94.7,126.3,63.2,47.4,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",4.1,26,660,65,105,2239,74.6,112.0,149.3,74.6,56.0,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",4.1,26,660,75,121,2584,86.1,129.2,172.3,86.1,64.6,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",4.1,28,711,55,89,1760,58.7,88.0,117.3,58.7,44.0,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",4.1,28,711,65,105,2080,69.3,104.0,138.6,69.3,52.0,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",4.1,28,711,75,121,2399,80.0,120.0,160.0,80.0,60.0,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",4.1,31,787,55,89,1589,53.0,79.5,106.0,53.0,39.7,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",4.1,31,787,65,105,1878,62.6,93.9,125.2,62.6,47.0,derived
+8L80 / 8L90,0.65,"Holley blog, Everything you need to know about GM automatic transmissions; Chevrolet Performance, 8L90-E LT5 part page",4.1,31,787,75,121,2167,72.2,108.4,144.5,72.2,54.2,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,55,89,1402,46.7,70.1,93.4,46.7,35.0,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,65,105,1656,55.2,82.8,110.4,55.2,41.4,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,26,660,75,121,1911,63.7,95.6,127.4,63.7,47.8,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,55,89,1301,43.4,65.1,86.8,43.4,32.5,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,65,105,1538,51.3,76.9,102.5,51.3,38.5,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,28,711,75,121,1775,59.2,88.7,118.3,59.2,44.4,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,55,89,1176,39.2,58.8,78.4,39.2,29.4,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,65,105,1389,46.3,69.5,92.6,46.3,34.7,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.08,31,787,75,121,1603,53.4,80.2,106.9,53.4,40.1,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,55,89,1470,49.0,73.5,98.0,49.0,36.7,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,65,105,1737,57.9,86.9,115.8,57.9,43.4,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,26,660,75,121,2004,66.8,100.2,133.6,66.8,50.1,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,55,89,1365,45.5,68.2,91.0,45.5,34.1,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,65,105,1613,53.8,80.7,107.5,53.8,40.3,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,28,711,75,121,1861,62.0,93.1,124.1,62.0,46.5,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,55,89,1233,41.1,61.6,82.2,41.1,30.8,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,65,105,1457,48.6,72.8,97.1,48.6,36.4,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.23,31,787,75,121,1681,56.0,84.1,112.1,56.0,42.0,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,55,89,1556,51.9,77.8,103.8,51.9,38.9,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,65,105,1839,61.3,92.0,122.6,61.3,46.0,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,26,660,75,121,2122,70.7,106.1,141.5,70.7,53.1,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,55,89,1445,48.2,72.3,96.3,48.2,36.1,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,65,105,1708,56.9,85.4,113.9,56.9,42.7,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,28,711,75,121,1971,65.7,98.5,131.4,65.7,49.3,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,55,89,1305,43.5,65.3,87.0,43.5,32.6,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,65,105,1543,51.4,77.1,102.8,51.4,38.6,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.42,31,787,75,121,1780,59.3,89.0,118.7,59.3,44.5,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,55,89,1615,53.8,80.8,107.7,53.8,40.4,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,65,105,1909,63.6,95.5,127.3,63.6,47.7,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,26,660,75,121,2203,73.4,110.1,146.9,73.4,55.1,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,55,89,1500,50.0,75.0,100.0,50.0,37.5,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,65,105,1773,59.1,88.6,118.2,59.1,44.3,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,28,711,75,121,2046,68.2,102.3,136.4,68.2,51.1,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,55,89,1355,45.2,67.7,90.3,45.2,33.9,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,65,105,1601,53.4,80.1,106.8,53.4,40.0,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.55,31,787,75,121,1848,61.6,92.4,123.2,61.6,46.2,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,55,89,1697,56.6,84.9,113.2,56.6,42.4,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,65,105,2006,66.9,100.3,133.7,66.9,50.2,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,26,660,75,121,2315,77.2,115.7,154.3,77.2,57.9,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,55,89,1576,52.5,78.8,105.1,52.5,39.4,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,65,105,1863,62.1,93.1,124.2,62.1,46.6,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,28,711,75,121,2149,71.6,107.5,143.3,71.6,53.7,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,55,89,1424,47.5,71.2,94.9,47.5,35.6,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,65,105,1682,56.1,84.1,112.2,56.1,42.1,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",3.73,31,787,75,121,1941,64.7,97.1,129.4,64.7,48.5,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,55,89,1866,62.2,93.3,124.4,62.2,46.6,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,65,105,2205,73.5,110.3,147.0,73.5,55.1,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,26,660,75,121,2544,84.8,127.2,169.6,84.8,63.6,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,55,89,1733,57.8,86.6,115.5,57.8,43.3,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,65,105,2048,68.3,102.4,136.5,68.3,51.2,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,28,711,75,121,2363,78.8,118.1,157.5,78.8,59.1,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,55,89,1565,52.2,78.2,104.3,52.2,39.1,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,65,105,1849,61.6,92.5,123.3,61.6,46.2,derived
+10L80 / 10R80,0.64,"Holley blog, Everything you need to know about GM automatic transmissions",4.1,31,787,75,121,2134,71.1,106.7,142.3,71.1,53.3,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,26,660,55,89,1380,46.0,69.0,92.0,46.0,34.5,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,26,660,65,105,1631,54.4,81.5,108.7,54.4,40.8,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,26,660,75,121,1881,62.7,94.1,125.4,62.7,47.0,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,28,711,55,89,1281,42.7,64.1,85.4,42.7,32.0,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,28,711,65,105,1514,50.5,75.7,100.9,50.5,37.9,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,28,711,75,121,1747,58.2,87.4,116.5,58.2,43.7,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,31,787,55,89,1157,38.6,57.9,77.1,38.6,28.9,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,31,787,65,105,1368,45.6,68.4,91.2,45.6,34.2,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,31,787,75,121,1578,52.6,78.9,105.2,52.6,39.4,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,26,660,55,89,1447,48.2,72.3,96.5,48.2,36.2,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,26,660,65,105,1710,57.0,85.5,114.0,57.0,42.7,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,26,660,75,121,1973,65.8,98.7,131.5,65.8,49.3,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,28,711,55,89,1344,44.8,67.2,89.6,44.8,33.6,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,28,711,65,105,1588,52.9,79.4,105.9,52.9,39.7,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,28,711,75,121,1832,61.1,91.6,122.1,61.1,45.8,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,31,787,55,89,1214,40.5,60.7,80.9,40.5,30.3,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,31,787,65,105,1434,47.8,71.7,95.6,47.8,35.9,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,31,787,75,121,1655,55.2,82.7,110.3,55.2,41.4,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,26,660,55,89,1532,51.1,76.6,102.1,51.1,38.3,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,26,660,65,105,1811,60.4,90.5,120.7,60.4,45.3,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,26,660,75,121,2089,69.6,104.5,139.3,69.6,52.2,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,28,711,55,89,1423,47.4,71.1,94.8,47.4,35.6,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,28,711,65,105,1681,56.0,84.1,112.1,56.0,42.0,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,28,711,75,121,1940,64.7,97.0,129.3,64.7,48.5,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,31,787,55,89,1285,42.8,64.2,85.7,42.8,32.1,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,31,787,65,105,1519,50.6,75.9,101.2,50.6,38.0,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,31,787,75,121,1752,58.4,87.6,116.8,58.4,43.8,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,26,660,55,89,1590,53.0,79.5,106.0,53.0,39.8,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,26,660,65,105,1879,62.6,94.0,125.3,62.6,47.0,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,26,660,75,121,2169,72.3,108.4,144.6,72.3,54.2,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,28,711,55,89,1477,49.2,73.8,98.4,49.2,36.9,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,28,711,65,105,1745,58.2,87.3,116.3,58.2,43.6,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,28,711,75,121,2014,67.1,100.7,134.2,67.1,50.3,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,31,787,55,89,1334,44.5,66.7,88.9,44.5,33.3,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,31,787,65,105,1576,52.5,78.8,105.1,52.5,39.4,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,31,787,75,121,1819,60.6,90.9,121.3,60.6,45.5,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,26,660,55,89,1671,55.7,83.5,111.4,55.7,41.8,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,26,660,65,105,1975,65.8,98.7,131.6,65.8,49.4,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,26,660,75,121,2278,75.9,113.9,151.9,75.9,57.0,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,28,711,55,89,1552,51.7,77.6,103.4,51.7,38.8,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,28,711,65,105,1834,61.1,91.7,122.2,61.1,45.8,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,28,711,75,121,2116,70.5,105.8,141.0,70.5,52.9,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,31,787,55,89,1401,46.7,70.1,93.4,46.7,35.0,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,31,787,65,105,1656,55.2,82.8,110.4,55.2,41.4,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,31,787,75,121,1911,63.7,95.5,127.4,63.7,47.8,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,26,660,55,89,1837,61.2,91.8,122.4,61.2,45.9,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,26,660,65,105,2171,72.4,108.5,144.7,72.4,54.3,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,26,660,75,121,2504,83.5,125.2,167.0,83.5,62.6,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,28,711,55,89,1705,56.8,85.3,113.7,56.8,42.6,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,28,711,65,105,2016,67.2,100.8,134.4,67.2,50.4,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,28,711,75,121,2326,77.5,116.3,155.0,77.5,58.1,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,31,787,55,89,1540,51.3,77.0,102.7,51.3,38.5,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,31,787,65,105,1820,60.7,91.0,121.4,60.7,45.5,derived
+T5 (Tremec aftermarket),0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,31,787,75,121,2101,70.0,105.0,140.0,70.0,52.5,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,26,660,55,89,1489,49.6,74.5,99.3,49.6,37.2,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,26,660,65,105,1760,58.7,88.0,117.3,58.7,44.0,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,26,660,75,121,2031,67.7,101.5,135.4,67.7,50.8,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,28,711,55,89,1383,46.1,69.1,92.2,46.1,34.6,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,28,711,65,105,1634,54.5,81.7,109.0,54.5,40.9,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,28,711,75,121,1886,62.9,94.3,125.7,62.9,47.1,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,31,787,55,89,1249,41.6,62.5,83.3,41.6,31.2,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,31,787,65,105,1476,49.2,73.8,98.4,49.2,36.9,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,31,787,75,121,1703,56.8,85.2,113.5,56.8,42.6,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,26,660,55,89,1562,52.1,78.1,104.1,52.1,39.0,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,26,660,65,105,1846,61.5,92.3,123.0,61.5,46.1,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,26,660,75,121,2130,71.0,106.5,142.0,71.0,53.2,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,28,711,55,89,1450,48.3,72.5,96.7,48.3,36.3,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,28,711,65,105,1714,57.1,85.7,114.3,57.1,42.8,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,28,711,75,121,1978,65.9,98.9,131.8,65.9,49.4,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,31,787,55,89,1310,43.7,65.5,87.3,43.7,32.7,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,31,787,65,105,1548,51.6,77.4,103.2,51.6,38.7,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,31,787,75,121,1786,59.5,89.3,119.1,59.5,44.7,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,26,660,55,89,1654,55.1,82.7,110.2,55.1,41.3,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,26,660,65,105,1954,65.1,97.7,130.3,65.1,48.9,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,26,660,75,121,2255,75.2,112.7,150.3,75.2,56.4,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,28,711,55,89,1535,51.2,76.8,102.4,51.2,38.4,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,28,711,65,105,1815,60.5,90.7,121.0,60.5,45.4,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,28,711,75,121,2094,69.8,104.7,139.6,69.8,52.3,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,31,787,55,89,1387,46.2,69.3,92.5,46.2,34.7,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,31,787,65,105,1639,54.6,82.0,109.3,54.6,41.0,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,31,787,75,121,1891,63.0,94.6,126.1,63.0,47.3,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,26,660,55,89,1716,57.2,85.8,114.4,57.2,42.9,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,26,660,65,105,2029,67.6,101.4,135.2,67.6,50.7,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,26,660,75,121,2341,78.0,117.0,156.0,78.0,58.5,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,28,711,55,89,1594,53.1,79.7,106.3,53.1,39.8,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,28,711,65,105,1884,62.8,94.2,125.6,62.8,47.1,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,28,711,75,121,2173,72.4,108.7,144.9,72.4,54.3,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,31,787,55,89,1440,48.0,72.0,96.0,48.0,36.0,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,31,787,65,105,1701,56.7,85.1,113.4,56.7,42.5,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,31,787,75,121,1963,65.4,98.2,130.9,65.4,49.1,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,26,660,55,89,1803,60.1,90.2,120.2,60.1,45.1,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,26,660,65,105,2131,71.0,106.6,142.1,71.0,53.3,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,26,660,75,121,2459,82.0,123.0,164.0,82.0,61.5,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,28,711,55,89,1675,55.8,83.7,111.6,55.8,41.9,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,28,711,65,105,1979,66.0,99.0,131.9,66.0,49.5,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,28,711,75,121,2284,76.1,114.2,152.2,76.1,57.1,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,31,787,55,89,1513,50.4,75.6,100.8,50.4,37.8,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,31,787,65,105,1788,59.6,89.4,119.2,59.6,44.7,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,31,787,75,121,2063,68.8,103.1,137.5,68.8,51.6,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,26,660,55,89,1982,66.1,99.1,132.2,66.1,49.6,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,26,660,65,105,2343,78.1,117.1,156.2,78.1,58.6,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,26,660,75,121,2703,90.1,135.2,180.2,90.1,67.6,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,28,711,55,89,1841,61.4,92.0,122.7,61.4,46.0,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,28,711,65,105,2175,72.5,108.8,145.0,72.5,54.4,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,28,711,75,121,2510,83.7,125.5,167.3,83.7,62.8,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,31,787,55,89,1663,55.4,83.1,110.8,55.4,41.6,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,31,787,65,105,1965,65.5,98.2,131.0,65.5,49.1,derived
+TKX 0.68 set,0.68,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,31,787,75,121,2267,75.6,113.4,151.2,75.6,56.7,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,26,660,55,89,1577,52.6,78.8,105.1,52.6,39.4,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,26,660,65,105,1864,62.1,93.2,124.2,62.1,46.6,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,26,660,75,121,2150,71.7,107.5,143.3,71.7,53.8,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,28,711,55,89,1464,48.8,73.2,97.6,48.8,36.6,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,28,711,65,105,1730,57.7,86.5,115.4,57.7,43.3,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,28,711,75,121,1997,66.6,99.8,133.1,66.6,49.9,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,31,787,55,89,1322,44.1,66.1,88.2,44.1,33.1,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,31,787,65,105,1563,52.1,78.1,104.2,52.1,39.1,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,31,787,75,121,1803,60.1,90.2,120.2,60.1,45.1,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,26,660,55,89,1654,55.1,82.7,110.2,55.1,41.3,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,26,660,65,105,1954,65.1,97.7,130.3,65.1,48.9,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,26,660,75,121,2255,75.2,112.7,150.3,75.2,56.4,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,28,711,55,89,1535,51.2,76.8,102.4,51.2,38.4,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,28,711,65,105,1815,60.5,90.7,121.0,60.5,45.4,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,28,711,75,121,2094,69.8,104.7,139.6,69.8,52.3,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,31,787,55,89,1387,46.2,69.3,92.5,46.2,34.7,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,31,787,65,105,1639,54.6,82.0,109.3,54.6,41.0,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,31,787,75,121,1891,63.0,94.6,126.1,63.0,47.3,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,26,660,55,89,1751,58.4,87.5,116.7,58.4,43.8,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,26,660,65,105,2069,69.0,103.5,137.9,69.0,51.7,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,26,660,75,121,2388,79.6,119.4,159.2,79.6,59.7,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,28,711,55,89,1626,54.2,81.3,108.4,54.2,40.6,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,28,711,65,105,1921,64.0,96.1,128.1,64.0,48.0,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,28,711,75,121,2217,73.9,110.9,147.8,73.9,55.4,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,31,787,55,89,1468,48.9,73.4,97.9,48.9,36.7,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,31,787,65,105,1735,57.8,86.8,115.7,57.8,43.4,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,31,787,75,121,2002,66.7,100.1,133.5,66.7,50.1,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,26,660,55,89,1817,60.6,90.9,121.2,60.6,45.4,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,26,660,65,105,2148,71.6,107.4,143.2,71.6,53.7,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,26,660,75,121,2478,82.6,123.9,165.2,82.6,62.0,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,28,711,55,89,1688,56.3,84.4,112.5,56.3,42.2,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,28,711,65,105,1994,66.5,99.7,133.0,66.5,49.9,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,28,711,75,121,2301,76.7,115.1,153.4,76.7,57.5,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,31,787,55,89,1524,50.8,76.2,101.6,50.8,38.1,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,31,787,65,105,1801,60.0,90.1,120.1,60.0,45.0,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,31,787,75,121,2079,69.3,103.9,138.6,69.3,52.0,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,26,660,55,89,1910,63.7,95.5,127.3,63.7,47.7,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,26,660,65,105,2257,75.2,112.8,150.5,75.2,56.4,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,26,660,75,121,2604,86.8,130.2,173.6,86.8,65.1,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,28,711,55,89,1773,59.1,88.7,118.2,59.1,44.3,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,28,711,65,105,2096,69.9,104.8,139.7,69.9,52.4,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,28,711,75,121,2418,80.6,120.9,161.2,80.6,60.4,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,31,787,55,89,1602,53.4,80.1,106.8,53.4,40.0,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,31,787,65,105,1893,63.1,94.6,126.2,63.1,47.3,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,31,787,75,121,2184,72.8,109.2,145.6,72.8,54.6,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,26,660,55,89,2099,70.0,105.0,139.9,70.0,52.5,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,26,660,65,105,2481,82.7,124.0,165.4,82.7,62.0,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,26,660,75,121,2862,95.4,143.1,190.8,95.4,71.6,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,28,711,55,89,1949,65.0,97.5,129.9,65.0,48.7,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,28,711,65,105,2303,76.8,115.2,153.6,76.8,57.6,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,28,711,75,121,2658,88.6,132.9,177.2,88.6,66.4,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,31,787,55,89,1760,58.7,88.0,117.4,58.7,44.0,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,31,787,65,105,2081,69.4,104.0,138.7,69.4,52.0,derived
+TKX 0.72 set,0.72,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,31,787,75,121,2401,80.0,120.0,160.0,80.0,60.0,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,26,660,55,89,1774,59.1,88.7,118.3,59.1,44.3,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,26,660,65,105,2096,69.9,104.8,139.8,69.9,52.4,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,26,660,75,121,2419,80.6,120.9,161.3,80.6,60.5,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,28,711,55,89,1647,54.9,82.4,109.8,54.9,41.2,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,28,711,65,105,1947,64.9,97.3,129.8,64.9,48.7,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,28,711,75,121,2246,74.9,112.3,149.7,74.9,56.2,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,31,787,55,89,1488,49.6,74.4,99.2,49.6,37.2,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,31,787,65,105,1758,58.6,87.9,117.2,58.6,44.0,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.08,31,787,75,121,2029,67.6,101.4,135.3,67.6,50.7,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,26,660,55,89,1860,62.0,93.0,124.0,62.0,46.5,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,26,660,65,105,2199,73.3,109.9,146.6,73.3,55.0,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,26,660,75,121,2537,84.6,126.8,169.1,84.6,63.4,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,28,711,55,89,1727,57.6,86.4,115.2,57.6,43.2,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,28,711,65,105,2042,68.1,102.1,136.1,68.1,51.0,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,28,711,75,121,2356,78.5,117.8,157.0,78.5,58.9,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,31,787,55,89,1560,52.0,78.0,104.0,52.0,39.0,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,31,787,65,105,1844,61.5,92.2,122.9,61.5,46.1,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.23,31,787,75,121,2128,70.9,106.4,141.8,70.9,53.2,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,26,660,55,89,1970,65.7,98.5,131.3,65.7,49.2,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,26,660,65,105,2328,77.6,116.4,155.2,77.6,58.2,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,26,660,75,121,2686,89.5,134.3,179.1,89.5,67.2,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,28,711,55,89,1829,61.0,91.5,121.9,61.0,45.7,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,28,711,65,105,2162,72.1,108.1,144.1,72.1,54.0,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,28,711,75,121,2494,83.1,124.7,166.3,83.1,62.4,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,31,787,55,89,1652,55.1,82.6,110.1,55.1,41.3,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,31,787,65,105,1952,65.1,97.6,130.2,65.1,48.8,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.42,31,787,75,121,2253,75.1,112.6,150.2,75.1,56.3,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,26,660,55,89,2045,68.2,102.2,136.3,68.2,51.1,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,26,660,65,105,2416,80.5,120.8,161.1,80.5,60.4,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,26,660,75,121,2788,92.9,139.4,185.9,92.9,69.7,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,28,711,55,89,1899,63.3,94.9,126.6,63.3,47.5,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,28,711,65,105,2244,74.8,112.2,149.6,74.8,56.1,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,28,711,75,121,2589,86.3,129.4,172.6,86.3,64.7,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,31,787,55,89,1715,57.2,85.7,114.3,57.2,42.9,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,31,787,65,105,2027,67.6,101.3,135.1,67.6,50.7,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.55,31,787,75,121,2338,77.9,116.9,155.9,77.9,58.5,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,26,660,55,89,2148,71.6,107.4,143.2,71.6,53.7,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,26,660,65,105,2539,84.6,126.9,169.3,84.6,63.5,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,26,660,75,121,2929,97.6,146.5,195.3,97.6,73.2,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,28,711,55,89,1995,66.5,99.7,133.0,66.5,49.9,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,28,711,65,105,2358,78.6,117.9,157.2,78.6,58.9,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,28,711,75,121,2720,90.7,136.0,181.3,90.7,68.0,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,31,787,55,89,1802,60.1,90.1,120.1,60.1,45.0,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,31,787,65,105,2129,71.0,106.5,142.0,71.0,53.2,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",3.73,31,787,75,121,2457,81.9,122.8,163.8,81.9,61.4,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,26,660,55,89,2361,78.7,118.1,157.4,78.7,59.0,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,26,660,65,105,2791,93.0,139.5,186.0,93.0,69.8,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,26,660,75,121,3220,107.3,161.0,214.7,107.3,80.5,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,28,711,55,89,2193,73.1,109.6,146.2,73.1,54.8,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,28,711,65,105,2591,86.4,129.6,172.8,86.4,64.8,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,28,711,75,121,2990,99.7,149.5,199.3,99.7,74.8,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,31,787,55,89,1981,66.0,99.0,132.0,66.0,49.5,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,31,787,65,105,2341,78.0,117.0,156.0,78.0,58.5,derived
+TKX 0.81 set,0.81,"Malwood Auto, Tremec aftermarket manual transmission gear ratios",4.1,31,787,75,121,2701,90.0,135.0,180.0,90.0,67.5,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,26,660,55,89,1380,46.0,69.0,92.0,46.0,34.5,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,26,660,65,105,1631,54.4,81.5,108.7,54.4,40.8,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,26,660,75,121,1881,62.7,94.1,125.4,62.7,47.0,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,28,711,55,89,1281,42.7,64.1,85.4,42.7,32.0,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,28,711,65,105,1514,50.5,75.7,100.9,50.5,37.9,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,28,711,75,121,1747,58.2,87.4,116.5,58.2,43.7,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,31,787,55,89,1157,38.6,57.9,77.1,38.6,28.9,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,31,787,65,105,1368,45.6,68.4,91.2,45.6,34.2,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,31,787,75,121,1578,52.6,78.9,105.2,52.6,39.4,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,26,660,55,89,1447,48.2,72.3,96.5,48.2,36.2,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,26,660,65,105,1710,57.0,85.5,114.0,57.0,42.7,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,26,660,75,121,1973,65.8,98.7,131.5,65.8,49.3,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,28,711,55,89,1344,44.8,67.2,89.6,44.8,33.6,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,28,711,65,105,1588,52.9,79.4,105.9,52.9,39.7,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,28,711,75,121,1832,61.1,91.6,122.1,61.1,45.8,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,31,787,55,89,1214,40.5,60.7,80.9,40.5,30.3,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,31,787,65,105,1434,47.8,71.7,95.6,47.8,35.9,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,31,787,75,121,1655,55.2,82.7,110.3,55.2,41.4,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,26,660,55,89,1532,51.1,76.6,102.1,51.1,38.3,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,26,660,65,105,1811,60.4,90.5,120.7,60.4,45.3,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,26,660,75,121,2089,69.6,104.5,139.3,69.6,52.2,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,28,711,55,89,1423,47.4,71.1,94.8,47.4,35.6,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,28,711,65,105,1681,56.0,84.1,112.1,56.0,42.0,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,28,711,75,121,1940,64.7,97.0,129.3,64.7,48.5,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,31,787,55,89,1285,42.8,64.2,85.7,42.8,32.1,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,31,787,65,105,1519,50.6,75.9,101.2,50.6,38.0,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,31,787,75,121,1752,58.4,87.6,116.8,58.4,43.8,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,26,660,55,89,1590,53.0,79.5,106.0,53.0,39.8,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,26,660,65,105,1879,62.6,94.0,125.3,62.6,47.0,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,26,660,75,121,2169,72.3,108.4,144.6,72.3,54.2,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,28,711,55,89,1477,49.2,73.8,98.4,49.2,36.9,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,28,711,65,105,1745,58.2,87.3,116.3,58.2,43.6,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,28,711,75,121,2014,67.1,100.7,134.2,67.1,50.3,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,31,787,55,89,1334,44.5,66.7,88.9,44.5,33.3,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,31,787,65,105,1576,52.5,78.8,105.1,52.5,39.4,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,31,787,75,121,1819,60.6,90.9,121.3,60.6,45.5,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,26,660,55,89,1671,55.7,83.5,111.4,55.7,41.8,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,26,660,65,105,1975,65.8,98.7,131.6,65.8,49.4,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,26,660,75,121,2278,75.9,113.9,151.9,75.9,57.0,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,28,711,55,89,1552,51.7,77.6,103.4,51.7,38.8,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,28,711,65,105,1834,61.1,91.7,122.2,61.1,45.8,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,28,711,75,121,2116,70.5,105.8,141.0,70.5,52.9,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,31,787,55,89,1401,46.7,70.1,93.4,46.7,35.0,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,31,787,65,105,1656,55.2,82.8,110.4,55.2,41.4,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,31,787,75,121,1911,63.7,95.5,127.4,63.7,47.8,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,26,660,55,89,1837,61.2,91.8,122.4,61.2,45.9,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,26,660,65,105,2171,72.4,108.5,144.7,72.4,54.3,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,26,660,75,121,2504,83.5,125.2,167.0,83.5,62.6,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,28,711,55,89,1705,56.8,85.3,113.7,56.8,42.6,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,28,711,65,105,2016,67.2,100.8,134.4,67.2,50.4,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,28,711,75,121,2326,77.5,116.3,155.0,77.5,58.1,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,31,787,55,89,1540,51.3,77.0,102.7,51.3,38.5,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,31,787,65,105,1820,60.7,91.0,121.4,60.7,45.5,derived
+T56 Magnum / TR6060 0.63 6th,0.63,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,31,787,75,121,2101,70.0,105.0,140.0,70.0,52.5,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.08,26,660,55,89,1248,41.6,62.4,83.2,41.6,31.2,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.08,26,660,65,105,1475,49.2,73.8,98.4,49.2,36.9,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.08,26,660,75,121,1702,56.7,85.1,113.5,56.7,42.6,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.08,28,711,55,89,1159,38.6,58.0,77.3,38.6,29.0,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.08,28,711,65,105,1370,45.7,68.5,91.3,45.7,34.2,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.08,28,711,75,121,1581,52.7,79.0,105.4,52.7,39.5,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.08,31,787,55,89,1047,34.9,52.3,69.8,34.9,26.2,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.08,31,787,65,105,1237,41.2,61.9,82.5,41.2,30.9,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.08,31,787,75,121,1428,47.6,71.4,95.2,47.6,35.7,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.23,26,660,55,89,1309,43.6,65.5,87.3,43.6,32.7,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.23,26,660,65,105,1547,51.6,77.4,103.1,51.6,38.7,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.23,26,660,75,121,1785,59.5,89.3,119.0,59.5,44.6,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.23,28,711,55,89,1216,40.5,60.8,81.0,40.5,30.4,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.23,28,711,65,105,1437,47.9,71.8,95.8,47.9,35.9,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.23,28,711,75,121,1658,55.3,82.9,110.5,55.3,41.4,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.23,31,787,55,89,1098,36.6,54.9,73.2,36.6,27.4,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.23,31,787,65,105,1298,43.3,64.9,86.5,43.3,32.4,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.23,31,787,75,121,1497,49.9,74.9,99.8,49.9,37.4,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.42,26,660,55,89,1386,46.2,69.3,92.4,46.2,34.7,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.42,26,660,65,105,1638,54.6,81.9,109.2,54.6,41.0,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.42,26,660,75,121,1890,63.0,94.5,126.0,63.0,47.3,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.42,28,711,55,89,1287,42.9,64.4,85.8,42.9,32.2,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.42,28,711,65,105,1521,50.7,76.1,101.4,50.7,38.0,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.42,28,711,75,121,1755,58.5,87.8,117.0,58.5,43.9,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.42,31,787,55,89,1163,38.8,58.1,77.5,38.8,29.1,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.42,31,787,65,105,1374,45.8,68.7,91.6,45.8,34.3,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.42,31,787,75,121,1585,52.8,79.3,105.7,52.8,39.6,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.55,26,660,55,89,1439,48.0,71.9,95.9,48.0,36.0,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.55,26,660,65,105,1700,56.7,85.0,113.4,56.7,42.5,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.55,26,660,75,121,1962,65.4,98.1,130.8,65.4,49.0,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.55,28,711,55,89,1336,44.5,66.8,89.1,44.5,33.4,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.55,28,711,65,105,1579,52.6,78.9,105.3,52.6,39.5,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.55,28,711,75,121,1822,60.7,91.1,121.5,60.7,45.5,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.55,31,787,55,89,1207,40.2,60.3,80.4,40.2,30.2,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.55,31,787,65,105,1426,47.5,71.3,95.1,47.5,35.7,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.55,31,787,75,121,1646,54.9,82.3,109.7,54.9,41.1,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.73,26,660,55,89,1512,50.4,75.6,100.8,50.4,37.8,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.73,26,660,65,105,1787,59.6,89.3,119.1,59.6,44.7,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.73,26,660,75,121,2061,68.7,103.1,137.4,68.7,51.5,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.73,28,711,55,89,1404,46.8,70.2,93.6,46.8,35.1,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.73,28,711,65,105,1659,55.3,82.9,110.6,55.3,41.5,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.73,28,711,75,121,1914,63.8,95.7,127.6,63.8,47.9,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.73,31,787,55,89,1268,42.3,63.4,84.5,42.3,31.7,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.73,31,787,65,105,1498,49.9,74.9,99.9,49.9,37.5,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",3.73,31,787,75,121,1729,57.6,86.4,115.3,57.6,43.2,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",4.1,26,660,55,89,1662,55.4,83.1,110.8,55.4,41.5,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",4.1,26,660,65,105,1964,65.5,98.2,130.9,65.5,49.1,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",4.1,26,660,75,121,2266,75.5,113.3,151.1,75.5,56.6,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",4.1,28,711,55,89,1543,51.4,77.2,102.9,51.4,38.6,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",4.1,28,711,65,105,1824,60.8,91.2,121.6,60.8,45.6,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",4.1,28,711,75,121,2104,70.1,105.2,140.3,70.1,52.6,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",4.1,31,787,55,89,1394,46.5,69.7,92.9,46.5,34.8,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",4.1,31,787,65,105,1647,54.9,82.4,109.8,54.9,41.2,derived
+TR6060 0.57 6th (2010-15 Camaro SS),0.57,"HandWiki, Tremec TR-6060 transmission",4.1,31,787,75,121,1900,63.3,95.0,126.7,63.3,47.5,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,26,660,55,89,1095,36.5,54.8,73.0,36.5,27.4,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,26,660,65,105,1294,43.1,64.7,86.3,43.1,32.4,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,26,660,75,121,1493,49.8,74.7,99.5,49.8,37.3,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,28,711,55,89,1017,33.9,50.8,67.8,33.9,25.4,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,28,711,65,105,1202,40.1,60.1,80.1,40.1,30.0,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,28,711,75,121,1387,46.2,69.3,92.4,46.2,34.7,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,31,787,55,89,918,30.6,45.9,61.2,30.6,23.0,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,31,787,65,105,1085,36.2,54.3,72.4,36.2,27.1,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.08,31,787,75,121,1252,41.7,62.6,83.5,41.7,31.3,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,26,660,55,89,1148,38.3,57.4,76.6,38.3,28.7,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,26,660,65,105,1357,45.2,67.9,90.5,45.2,33.9,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,26,660,75,121,1566,52.2,78.3,104.4,52.2,39.1,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,28,711,55,89,1066,35.5,53.3,71.1,35.5,26.7,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,28,711,65,105,1260,42.0,63.0,84.0,42.0,31.5,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,28,711,75,121,1454,48.5,72.7,96.9,48.5,36.4,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,31,787,55,89,963,32.1,48.2,64.2,32.1,24.1,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,31,787,65,105,1138,37.9,56.9,75.9,37.9,28.5,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.23,31,787,75,121,1313,43.8,65.7,87.6,43.8,32.8,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,26,660,55,89,1216,40.5,60.8,81.1,40.5,30.4,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,26,660,65,105,1437,47.9,71.8,95.8,47.9,35.9,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,26,660,75,121,1658,55.3,82.9,110.5,55.3,41.5,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,28,711,55,89,1129,37.6,56.5,75.3,37.6,28.2,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,28,711,65,105,1334,44.5,66.7,89.0,44.5,33.4,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,28,711,75,121,1540,51.3,77.0,102.6,51.3,38.5,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,31,787,55,89,1020,34.0,51.0,68.0,34.0,25.5,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,31,787,65,105,1205,40.2,60.3,80.3,40.2,30.1,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.42,31,787,75,121,1391,46.4,69.5,92.7,46.4,34.8,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,26,660,55,89,1262,42.1,63.1,84.1,42.1,31.6,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,26,660,65,105,1492,49.7,74.6,99.4,49.7,37.3,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,26,660,75,121,1721,57.4,86.1,114.7,57.4,43.0,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,28,711,55,89,1172,39.1,58.6,78.1,39.1,29.3,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,28,711,65,105,1385,46.2,69.3,92.3,46.2,34.6,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,28,711,75,121,1598,53.3,79.9,106.5,53.3,40.0,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,31,787,55,89,1059,35.3,52.9,70.6,35.3,26.5,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,31,787,65,105,1251,41.7,62.5,83.4,41.7,31.3,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.55,31,787,75,121,1443,48.1,72.2,96.2,48.1,36.1,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,26,660,55,89,1326,44.2,66.3,88.4,44.2,33.2,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,26,660,65,105,1567,52.2,78.4,104.5,52.2,39.2,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,26,660,75,121,1808,60.3,90.4,120.6,60.3,45.2,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,28,711,55,89,1231,41.0,61.6,82.1,41.0,30.8,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,28,711,65,105,1455,48.5,72.8,97.0,48.5,36.4,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,28,711,75,121,1679,56.0,84.0,111.9,56.0,42.0,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,31,787,55,89,1112,37.1,55.6,74.1,37.1,27.8,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,31,787,65,105,1314,43.8,65.7,87.6,43.8,32.9,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",3.73,31,787,75,121,1517,50.6,75.8,101.1,50.6,37.9,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,26,660,55,89,1458,48.6,72.9,97.2,48.6,36.4,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,26,660,65,105,1723,57.4,86.1,114.8,57.4,43.1,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,26,660,75,121,1988,66.3,99.4,132.5,66.3,49.7,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,28,711,55,89,1354,45.1,67.7,90.2,45.1,33.8,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,28,711,65,105,1600,53.3,80.0,106.6,53.3,40.0,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,28,711,75,121,1846,61.5,92.3,123.0,61.5,46.1,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,31,787,55,89,1223,40.8,61.1,81.5,40.8,30.6,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,31,787,65,105,1445,48.2,72.2,96.3,48.2,36.1,derived
+T56 Magnum / TR6060 0.50 6th,0.5,"Malwood Auto, Tremec aftermarket manual transmission gear ratios; HandWiki, Tremec TR-6060 transmission",4.1,31,787,75,121,1667,55.6,83.4,111.1,55.6,41.7,derived
