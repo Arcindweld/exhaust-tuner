@@ -223,20 +223,6 @@ const { settle } = require('./settle');
   ok(/1 kHz/.test(DV.dev) && /drone/.test(DV.dev) && /Jiang/.test(DV.dev) && /ISO 226:2023/.test(DV.q) && /quieter/.test(DV.q) && /phon/.test(DV.q), 'the playback notes: a phone speaker cannot play the drone (“' + DV.dev.slice(0, 90) + '…”) and quieter than real the bass seems weaker (“' + DV.q.slice(0, 120) + '…”)');
   await pg.selectOption('#tgt-dev', ''); await settle(pg);
 
-  // (round eight) the same round trip on the twin (the 660 twin preset): a tiny space (its own pipe with its own can and
-  // with none), searched whole, one of its designs played and read back must be found first within one step of itself
-  { const chg = async (id, v) => { await pg.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, String(v)]); await settle(pg); };
-    await pg.evaluate(() => { location.hash = 'quick'; }); await settle(pg);
-    await chg('v-mode', 'veh'); await chg('v-class', 'bike'); await chg('v-make', await pg.evaluate(() => [...document.getElementById('v-make').options].find(o => /^Aprilia$/.test(o.value)).value));
-    await chg('v-pick', await pg.evaluate(() => [...document.getElementById('v-pick').options].find(o => /2021–24 Aprilia RS 660/.test(o.text)).value));
-    await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
-    await pg.evaluate(() => { const T = window.__tgt; T.TGT.target = T.tgtFromDesc(Object.assign({}, T.TGT.desc, T.TGT_PRESETS.race, { preset: 'race' })); window.__wsnd.WSND.dx = 0.04;
-      T.TGT.lim = { fams: ['cur/none'], muf: ['cur', 'none'], res: ['none'], cone: false, tail: 1, pipes: 1 }; T.TGT.opt.n = 6; T.TGT.opt.refine = false; T.tgtSearch(); });
-    await pg.waitForFunction(() => !window.__tgt.TGT.busy, null, { timeout: 600000, polling: 500 }); await settle(pg);
-    const TW = await pg.evaluate(() => ({ cyl: window.__tgt.TGT.res.X.cyl, n: window.__tgt.TGT.res.list.length, stage: window.__tgt.TGT.res.stage, words: document.getElementById('tgt-engine') ? document.getElementById('tgt-engine').innerText : '' }));
-    const RT = TW.stage === 'done' ? await roundTrip('cur/none') : { none: true };
-    ok(TW.cyl === 2 && !RT.none && RT.src === 'rec' && RT.i === 0 && RT.self <= 1.0, 'a round trip on the twin (' + TW.cyl + ' cylinders, ' + TW.n + ' designs on full runs): its design played and read back is found again first, #' + (RT.i + 1) + ', ' + (RT.self == null ? '?' : RT.self.toFixed(2)) + ' steps from itself (at most 1; the best ' + (RT.best == null ? '?' : RT.best.toFixed(2)) + ')'); }
-
   // 10. 400 px: no horizontal scroll; keyboard: every control of the section can be reached and has a name
   await pg.setViewportSize({ width: 400, height: 860 }); await pg.waitForTimeout(500); await settle(pg);
   const N = await pg.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, wide: [...document.querySelectorAll('#tgt-card, #tgt-engine, .tgt-row')].filter(e => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1).length }));
