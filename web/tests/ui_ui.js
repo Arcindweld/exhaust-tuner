@@ -101,9 +101,12 @@ const SHOP_GONE = ['39', '9in', '1012', '377', '760', '12', 'opens', 'An', 'rang
 // a card that changed with them; the Mufflers guide's "Generally the loudest" and "Packed straight-through mufflers are
 // generally the loudest" (the type is a +/-4 dB guide); 4-Stroke's "1 mm lift (Honda and Kelford K-series figures)" is now
 // "1 mm valve lift (most OHC cards)" ('K')
+// (usability round two, docs/USABILITY_ROUND2_2026-11-24.md item 2) Quick's cruise field is "Highway cruise RPM" in Simple
+// mode with a line under it saying where its value comes from; the old label "Cruise RPM, blank for typical" is gone
+const UX3_GONE = { quick: ['blank'] };
 const ADV_GONE = { options: ['Louder', 'smooth', 'Loud', 'raspier', 'beside', 'Street'], mufflers: ['Packed', 'generally'], 'four-stroke': ['K'] };
 const round1Ok = t => e => { const w = e.replace(/^[^:]*: /, '').replace(/^sheet: /, '').split(' ×')[0];
-  return (ROUND1_GONE[t] || []).includes(w) || FIX_GONE.includes(w) || SHOP_GONE.includes(w) || (FIX_NUM_TABS[t] && /^\d+$/.test(w)) || (t === 'intake' && w === 'as') || (t === 'cats' && CATS_GONE.includes(w)) || (ADV_GONE[t] || []).includes(w); };
+  return (ROUND1_GONE[t] || []).includes(w) || FIX_GONE.includes(w) || SHOP_GONE.includes(w) || (FIX_NUM_TABS[t] && /^\d+$/.test(w)) || (t === 'intake' && w === 'as') || (t === 'cats' && CATS_GONE.includes(w)) || (ADV_GONE[t] || []).includes(w) || (UX3_GONE[t] || []).includes(w); };
 const examples = async g => { await g.evaluate(() => window.__blink && window.__blink.examples()); await settle(g); };
 const BASE4 = 'dc31cea';   // before the field-edit speed work (docs/PERF_2026-11-18.md)
 const FAST = { mufflers: 0.7, intake: 0.85, hangers: 0.7 };   // budgets as a share of the time before: Mufflers and Hangers measure 39-45 %, Intake 61-76 % (noisy on a shared machine), so Intake's guard is 85 %: it catches a regression to the old time, not a few points of noise
@@ -443,7 +446,9 @@ async function passThree(b, ok, list, errs) {
       const f1 = await pg.evaluate(() => document.activeElement.id); await pg.keyboard.press('Enter'); await settle(pg);
       const h1 = await pg.evaluate(() => [location.hash, !document.getElementById('panel-two').hidden]);
       await pg.keyboard.press('End'); const f2 = await pg.evaluate(() => document.activeElement.id); await pg.keyboard.press('Home'); const f3 = await pg.evaluate(() => document.activeElement.id);
-      ok(f1 === 'tab-two' && h1[0] === '#two-stroke' && h1[1] && f2 === 'tab-opt' && f3 === 'tab-quick', width + ': tabs by keyboard: arrow to 2-Stroke (' + f1 + '), Enter opens it (' + h1 + '), End (' + f2 + '), Home (' + f3 + ')');
+      // (usability round two) the strip follows a job: Quick, Options, the exhaust parts in flow order, Sound, Parts and
+      // Hangers, then "More calculators" (4-Stroke, 2-Stroke, Intake, Boom tubes): End is now Boom tubes (was Options)
+      ok(f1 === 'tab-two' && h1[0] === '#two-stroke' && h1[1] && f2 === 'tab-boom' && f3 === 'tab-quick', width + ': tabs by keyboard: arrow to 2-Stroke (' + f1 + '), Enter opens it (' + h1 + '), End (' + f2 + '), Home (' + f3 + ')');
       const narrow = width < 1180;
       const all = await pg.evaluate(() => { const b = document.getElementById('tabsall'); return { shown: !!b.getClientRects().length }; });
       ok(all.shown === narrow, width + ': the "All" button ' + (narrow ? 'is on the narrow strip' : 'is not on the wide rail'));

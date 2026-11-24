@@ -12,7 +12,7 @@ is not ours. Screenshots in the session scratchpad ux3/ (not committed).
 | 4 | Motorcycles: wording, rule, loudness choice | done (bikeLoudTxt, qLegalBikeRule; ux3_ui moto) |
 | 5 | Legality in one place | done (legalOpen, emisCats, data-legal; ux3_ui legal) |
 | 6 | Finding your way: tab order, intros, picker, sizes | code in; tests pending (ui_ui run) |
-| 7 | Add-in answers | |
+| 7 | Add-in answers | done (fxAnswer, fxOffline; addinwire_ui round-two cases) |
 | 8 | Remaining audit items in my area | |
 
 ## Notes
@@ -22,3 +22,5 @@ is not ours. Screenshots in the session scratchpad ux3/ (not committed).
 - Item 4: cause of Moderate=Race on a bike: every bike silencer in the parts list at 2 in is the same (packed, rated Aggressive); Quick ranks by type, which is 'moto' for every loudness, so wsndAutoSys gets parts[0] = same can. Fixed visibly in Quick (can volume per loudness, said the model hears the same can); the sound-path fix (a can sized by the volume rule) is for the sound agent / owner.
 - Item 5: 'Is this legal?' buttons (Quick: Before you build + street test; Options: #o-legal). Model year from the preset into EMIS_UI.year; pre-1975 -> no converters (EPA timeline 1975 first-generation converters; web source added); 'Came with catalytic converters' select for <1976. Zone follows q-scope unless set on Cats. Screen i5_legal_1440.
 - Item 6: nav reordered (Start: Quick, Options; Exhaust parts in flow order: Headers, Crossover, Cats, Mufflers; Hear and check: Sound; Order and fit: Parts, Hangers; More calculators: 4-Stroke, 2-Stroke, Intake, Boom tubes); TABS object order unchanged. #tabintro line per tab (TAB_INTRO), #vsum summary + change on non-Quick tabs, tabcap on Quick only, Start step 2 link to Options, Parts filtered to build size (PARTS_SIZE_OWN), --hit 44 px at touch widths, small >= 12 px, .tag 12 px, .fv small >= 12 px. Screens after_*_{400,820,1440}.
+- ui_ui run 1: keyboard End now tab-boom (expectation updated), 'check it below' link made a 44 px linkbtn, picker words hidden behind 'change' -> __expandAll opens the picker (body.vopen); 'blank' (old cruise label) in UX3_GONE.
+- Item 7: FHOST resolves busy/design_intent/ended_by answers; fxAnswer words them; 'nothing partial' only after a Stop pressed here; .fx-off line on each fx-<tab> host, hanger and mount panels outside Fusion.

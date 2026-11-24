@@ -222,7 +222,7 @@ body[data-tab]:not([data-tab="quick"]) .lede{display:none}
 body[data-tab]:not([data-tab="quick"]) .vsum{display:flex}
 body[data-tab]:not([data-tab="quick"]):not(.vopen) #vbar>:not(.vsum){display:none}
 body[data-tab]:not([data-tab="quick"]):not(.vopen) #vbar{padding-block:10px}
-body[data-tab]:not([data-tab="quick"]) p.tabcap{display:none}
+body[data-tab]:not([data-tab="quick"]):not(.vopen) p.tabcap{display:none}
 body[data-tab="quick"] .tabintro{display:none}   /* Quick's first screen is Start here and the line under it */
 .st-opt{margin:8px 0 0;font-size:var(--fs-sm)}
 small{font-size:max(12px,.85em)}
@@ -18038,7 +18038,10 @@ const FHOST=(()=>{ const pend={}; let n=0;
   return {where:'fusion',
     call(action,data,onEvent){ const id=(++n)+'_'+Date.now();
       const p=new Promise((res,rej)=>{ pend[id]={res,rej,onEvent};
-        fusionCall('hostCall',{id,action,data:data||{}}).then(r=>{ if(!r||r.ok===false){ delete pend[id]; rej(new Error((r&&r.msg)||'Fusion did not answer.')); } else if(!r.started){ delete pend[id]; res(r); } }); });
+        // (usability round two) the add-in's round-two refusals (busy, an Assembly design, a job ended by its design or by
+        // stopping the add-in) are answers the page words itself (fxAnswer), so they keep their fields
+        fusionCall('hostCall',{id,action,data:data||{}}).then(r=>{ if(r&&r.ok===false&&(r.busy||r.design_intent||r.ended_by)){ delete pend[id]; res(r); }
+          else if(!r||r.ok===false){ delete pend[id]; rej(new Error((r&&r.msg)||'Fusion did not answer.')); } else if(!r.started){ delete pend[id]; res(r); } }); });
       if(HOST_INFO&&HOST_INFO.cancelsById){ p.id=id; p.cancel=()=>{ fusionCall('hostCancel',{id}); }; }   // an older add-in stops every run
       return p; },
     cancel(id){ fusionCall('hostCancel',id==null?{}:{id}); },
@@ -18077,22 +18080,37 @@ const inFusionHost=()=>!!(HOST_INFO&&HOST_INFO.where==='fusion');
 const FX_JOB_ACTIONS=['route','chargeRoute','chargeRouteBuild','clearance','jig','printSplit','exportPrint'];
 const fxJobOk=a=>inFusionHost()&&!!HOST&&!!HOST_INFO&&Array.isArray(HOST_INFO.jobs)&&HOST_INFO.jobs.includes(a);
 const FXJOB={on:null,n:0};
+/* (usability round two, item 7; add-in 4.26.0, fusion-addin/README.txt) the add-in's new answers in plain words:
+   busy: another job is running (which one); design_intent 'assembly': nothing was built, switch to a Hybrid or Part
+   design; ended_by 'document' or 'stopped': the job ended without the builder's Stop, so parts it built may still be in
+   the design (the ordinary Stop text, "nothing partial is left", is for a Stop pressed here). The add-in's own words
+   follow in each. */
+const FX_JOB_WORDS={route:'routing the tubes',chargeRoute:'working out the charge piping',chargeRouteBuild:'building the charge piping',clearance:'checking the clearance',
+  jig:'building the fabrication jig',printSplit:'splitting a tube for printing',exportPrint:'exporting print files'};
+const FX_STOP_TXT='Stopped. The add-in removed what it had half built, so nothing partial is left in the design.';
+function fxAnswer(r){ if(!r||r.ok!==false) return r; const add=r.msg?' (The add-in: '+r.msg+')':'';
+  if(r.busy) return Object.assign({},r,{msg:'Not started: Fusion is still busy with another job, '+(FX_JOB_WORDS[r.running]||'another job')+'. Wait for it to finish, or stop it with the button beside its progress bar, then press this button again.'+add});
+  if(r.design_intent==='assembly') return Object.assign({},r,{msg:'Nothing was built: this is an Assembly design, and Fusion builds no bodies in one. Switch to a Hybrid design (File > New Design; Document Settings should say Hybrid) or a Part design, then press the button again. Place the finished part in your assembly afterwards.'+add});
+  if(r.ended_by) return Object.assign({},r,{stopped:false,msg:'The job ended before it finished: '+(r.ended_by==='document'?'its design was closed, or another design became the active one':'the add-in was stopped')+'. Parts it had already built may still be in that design: check its timeline before you run it again.'+add});
+  return r; }
 function fxJob(action,data,at){
-  if(!fxJobOk(action)) return fusionCall(action,data);
-  FXJOB.on=action; FXJOB.n++;
+  if(!fxJobOk(action)) return fusionCall(action,data).then(fxAnswer);
+  FXJOB.on=action; FXJOB.n++; FXJOB.userStop=false;
   const p=hostRun('fxjob',action,data||{},null,PROG_WAIT[action]||(action==='clearance'?'measuring the clearance':'working in Fusion'));
   if(at) progSet('fxjob',0,0,null,{at});
   const end=()=>{ FXJOB.on=null; fxJobRefresh(); };
-  return p.then(r=>{ end(); if(r&&r.stopped){ progEnd('fxjob','stop'); return Object.assign({},r,{msg:'Stopped. The add-in removed what it had half built, so nothing partial is left in the design.'}); }
+  return p.then(r=>{ end(); if(r&&(r.busy||r.design_intent||r.ended_by)){ progEnd('fxjob',r.ended_by?'stop':'err',r.ended_by?'ended':'not started'); return fxAnswer(r); }
+      if(r&&r.stopped){ progEnd('fxjob','stop'); return Object.assign({},r,{msg:FX_STOP_TXT}); }
       return r||{ok:false,msg:'Fusion did not answer.'}; },
     e=>{ end(); const m=String(e&&e.message||e), st=/stop|cancel/i.test(m); if(st) progEnd('fxjob','stop');
-      return {ok:false,stopped:st,msg:st?'Stopped. The add-in removed what it had half built, so nothing partial is left in the design.':m}; });
+      // the "nothing partial" words only for a Stop pressed here; anything else that ended the job is said as it is
+      return {ok:false,stopped:st,msg:st?(FXJOB.userStop?FX_STOP_TXT:'The job ended before it finished: '+m+' Parts it had already built may still be in the design: check its timeline.'):m}; });
 }
 // the Stop button beside a job's status line (only while that job runs)
 const fxStopBtn=a=>fxJobOk(a)?' <button type="button" class="btn" data-fxstop="1">Stop</button>':'';
 function fxJobRefresh(){ document.querySelectorAll('button[data-fxstop]').forEach(b=>{ if(!FXJOB.on) b.hidden=true; }); }
-document.addEventListener('click',e=>{ if(e.target.closest('button[data-fxstop]')&&HOST&&FXJOB.on) hostStop('fxjob'); });
-window.__fxjob={ok:fxJobOk,call:(...a)=>fxJob(...a),state:FXJOB};
+document.addEventListener('click',e=>{ if(e.target.closest('button[data-fxstop]')&&HOST&&FXJOB.on){ FXJOB.userStop=true; hostStop('fxjob'); } });
+window.__fxjob={ok:fxJobOk,call:(...a)=>fxJob(...a),state:FXJOB,answer:fxAnswer};
 // where OpenWAM is not on hand: in the Fusion panel a button to point to OpenWAM.exe, elsewhere where it runs
 const wamNeed=lead=>FUSION&&!window.exhaustTunerHost?'<span class="cap">'+lead+' on this PC: OpenWAM was not found here.</span> <button type="button" class="btn" data-findwam="1">Find OpenWAM.exe</button>':
   '<span class="cap">'+lead+' on your PC, so it needs the Exhaust Tuner program or the Fusion panel.</span>';
@@ -18941,6 +18959,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('#u-imp,#u-met')) set
 // without Fusion: no scan to route through here (the page and the Windows program cannot read a mesh), so say where it runs
 function crStandalone(){ return '<div class="note u-mt12" id="cr-standalone"><b>Charge piping from a scan</b> runs in the Fusion add-in: open this page in Fusion’s Exhaust Tuner panel, set your scan as the keep-out, mark the pipe ends and press Recommend piping. This page and the Windows program cannot read a scan, so they size the pipes (above) but do not route them.</div>'; }
 { const h=$('fx-intake'); if(h&&!FUSION&&!h.innerHTML) h.innerHTML=crStandalone(); }
+setTimeout(fxOfflineFill,0);
 window.__cr={CR_UI,crRequest,crFlows,crStock,crLoss,crUseInIntake,crRender,crBlock,visc};
 const cmToMm=v=>v*10;
 function fxRender(tab,res){
@@ -20048,8 +20067,12 @@ function hgChecks(o,parts,mat){
     (fl.length?'<p class="cap">Flanged holes: cut each hole at the die’s punch size ('+[...new Set(fl.map(h=>bothL(2*h.r)))].join(', ')+'), then press the flare; the dashed ring is the finished flange ('+[...new Set(fl.map(h=>bothL(2*h.flange)))].join(', ')+'). The flare stands proud of one face (JMR: 0.176 in on 14 ga): put it on the side away from the grommet and the pipe. NACA’s tests on flanged lightening holes in shear webs (Kuhn 1942) found strength for the weight nearly the same whatever the hole size at the best spacing; the strength figures here count only the hole, not the stiffer flange.</p>':'')+
     '<p class="cap">SendCutSend’s guidelines: holes and bridges at least half the thickness at the very least, the thickness or more preferred; hole to edge at least the hole diameter is their general advice, which hanger tabs usually beat on strength alone (the table above), so it is not flagged here.</p>';
 }
+// (usability round two, item 7; audit 2 change 18) outside Fusion the add-in's tools say in one line why they are not here and what they do
+function fxOffline(what){ return '<p class="cap fx-off"><b>Fusion tools, not available here:</b> this page is not running inside Fusion. In Fusion’s Exhaust Tuner panel (the same page, opened by the add-in: fusion-addin/README.txt, INSTALL) this tab can also '+what+'.</p>'; }
+const FX_OFF_WHAT=t=>(FX_BUTTONS[t]||[]).map(b=>b[1].charAt(0).toLowerCase()+b[1].slice(1)).join(', ');
+function fxOfflineFill(){ if(FUSION) return; for(const t in FX_BUTTONS){ const h=$('fx-'+t); if(h&&!h.querySelector('.fx-off')) h.insertAdjacentHTML('beforeend',fxOffline(FX_OFF_WHAT(t))); } }
 function hgFusion(){
-  if(!FUSION) return '';
+  if(!FUSION) return fxOffline('read the tube and the reach from your model and build the hanger in place');
   return '<div class="fx"><h3>Fusion</h3><p class="cap u-mt0">Click the pipe’s outside face where the hanger goes'+
     ', then Ctrl+click a point, vertex or face on the body where it mounts, if you want the reach measured. The part is built square to the tube there, pointing at the mount, or straight out through the point you clicked.</p>'+
     '<div class="actions"><button type="button" class="btn" data-hg="pick">Read the tube and reach</button><button type="button" class="btn" data-hg="build">Build it in Fusion</button></div><div class="out" id="fx-out-hang">'+(HG_UI.fx?'<div class="note '+HG_UI.fx[0]+'">'+esc(HG_UI.fx[1])+'</div>':'')+'</div></div>';
@@ -20631,7 +20654,7 @@ function mtRender(){
   setHTML(out,h);
 }
 function mtFusion(){
-  if(!FUSION) return '';
+  if(!FUSION) return fxOffline('place a stand-in for the part, read its mounts against the chassis or scan, and build the brackets in place');
   return '<div class="fx"><h3>Fusion</h3><ol class="cap" style="padding-left:20px;margin-top:0"><li>No model of the part? Click a point where its centre goes and press <b>Place a stand-in</b>: a box or cylinder the size above. Move it into place.</li>'+
     '<li>Set the scan (and any solids) as keep-outs on this tab’s other tools; mark the turbo and exhaust hot on the Intake tab’s charge-piping block, so the brackets keep the hot clearance ('+bothL((typeof CR_UI!=='undefined'&&CR_UI.hot_gap)||50.8)+') from them.</li>'+
     '<li>Select the part (its body), then for each mount a point on the part and a point on the chassis or scan, in pairs, and press <b>Read the mounts</b>: the reach, offset and direction of each come back here.</li>'+
@@ -25975,7 +25998,7 @@ function qLegalState(){ qLegalSync(); const C=legalCtx(); if(!C.T) return {C}; c
   if(!mine) return {C,key,stale:!!(R&&R.run)};
   const lim=qLegalLim(C), L=legalLevel(legalSpl(R.run),R.run.rpm,C.h); return {C,key,L,lim,V:legalVerdict(L.la,lim,LEGAL.unc)}; }
 function qLegalTile(){ const S=qLegalState(), w=S.V&&S.V.word;
-  return figT('Street test',w?(w==='well under'?'Well under':w==='near'?'Near the limit':'Likely over'):LEGAL.busy?'Checking…':'Not checked','',w?Math.round(S.L.la)+' dB(A) against '+S.lim+' · model estimate':'<a href="#q-legal" data-qlegalgo="1">check it below</a>',w==='well under'?'st-ok':w==='near'?'st-warn':w?'st-bad':''); }
+  return figT('Street test',w?(w==='well under'?'Well under':w==='near'?'Near the limit':'Likely over'):LEGAL.busy?'Checking…':'Not checked','',w?Math.round(S.L.la)+' dB(A) against '+S.lim+' · model estimate':'<button type="button" class="linkbtn" data-qlegalgo="1">check it below</button>',w==='well under'?'st-ok':w==='near'?'st-warn':w?'st-bad':''); }
 function qLegalSec(r,p){
   const S=qLegalState(), C=S.C, f0=x=>Math.round(x).toLocaleString('en-US');
   if(!C.T) return sec('Street noise test','<div class="note" id="q-legal" data-verdict="unchecked">Not checked yet: enter the peak power RPM above. The test speed follows from it.</div>');
@@ -26006,7 +26029,7 @@ document.addEventListener('click',e=>{ const t=e.target; if(!t||!t.id) return;
   if(t.id==='legal-run'||t.id==='q-legal-run'){ simInpRefresh(); QLEG.pend=qLegalKey(legalCtx()); }
   if(t.id==='q-legal-run'){ legalRun(); renderActive(); } },true);
 document.addEventListener('click',e=>{
-  const g=e.target.closest('a[data-qlegalgo]'); if(g){ e.preventDefault(); const t=$('q-legal'); if(t){ const d=t.closest('details'); if(d) d.open=true; t.scrollIntoView({block:'center'}); } return; }
+  const g=e.target.closest('[data-qlegalgo]'); if(g){ e.preventDefault(); const t=$('q-legal'); if(t){ const d=t.closest('details'); if(d) d.open=true; t.scrollIntoView({block:'center'}); } return; }
   const a=e.target.closest('button[data-qloud],button[data-optcard],button[data-optgoal]'); if(!a) return;
   if(a.dataset.qloud){ const el=$('q-loud'); el.value=a.dataset.qloud; el.dispatchEvent(new Event('change',{bubbles:true})); return; }
   OPT_STATE.goals=a.dataset.optgoal?[a.dataset.optgoal]:[];   // a single card is found by its name: some fixes are not tagged Quieter (a turndown is tagged for clearance)
@@ -33966,7 +33989,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('button.hmore');
   const h=$(b.getAttribute('aria-controls')), pan=h&&h.closest('[role=tabpanel]'); if(!h||!pan) return;
   const st=foldStore(), hs=st._h=st._h||{}; if(h.classList.contains('hopen')) delete hs[h.dataset.hk]; else hs[h.dataset.hk]=1; foldSave(); hintPass(pan); });
 // for the page's tests (and anyone reading it all): every section and explanation open, not stored; __expandAll(false) undoes it
-window.__expandAll=(on)=>{ FOLD_ALL=on!==false; shOwn(()=>document.querySelectorAll('[role=tabpanel]').forEach(p=>{ foldPass(p); hintPass(p); })); shDecorated(); };
+window.__expandAll=(on)=>{ FOLD_ALL=on!==false; document.body.classList.toggle('vopen',FOLD_ALL); /* (usability round two) the vehicle picker opens too */ shOwn(()=>document.querySelectorAll('[role=tabpanel]').forEach(p=>{ foldPass(p); hintPass(p); })); shDecorated(); };
 // the page's own print: everything open while it prints, as it was after
 addEventListener('beforeprint',()=>{ if(!FOLD_ALL){ FOLD_ALL='print'; shOwn(()=>document.querySelectorAll('[role=tabpanel]').forEach(p=>{ foldPass(p); hintPass(p); })); shDecorated(); } });
 addEventListener('afterprint',()=>{ if(FOLD_ALL==='print'){ FOLD_ALL=false; shOwn(()=>document.querySelectorAll('[role=tabpanel]').forEach(p=>{ foldPass(p); hintPass(p); })); shDecorated(); } });
