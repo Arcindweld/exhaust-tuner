@@ -491,19 +491,19 @@ Add an "intake" row per target:
 - An open measured airbox / open filter / ITB / carburettor orifice spectrum on one engine. Knutsson's thesis is now
   open, but it covers one engine and has its levels in plots. van der Walt (ISVR 2002) was not retried after the earlier
   403.
-- Filter TL by element type: foam and oiled cotton not found; Kang and Ih numbers are not in their abstracts.
+- Filter TL by element type: foam and oiled cotton not found; Kang and Ih numbers are not in their abstracts. *(Pass 2: paper media data and frequency behaviour found, P2-3. Foam and cotton still open.)*
 - ITB "bark" or bellmouth flow-noise levels in dB.
 - Aftermarket cold-air-intake sound in dB (Mishimoto, SubiSpeed and forum tests have charts or videos only;
-  upownersclub and s14net pages failed).
+  upownersclub and s14net pages failed). *(Pass 2: partly closed. Golf R aftermarket intake gave +2 dB(A) on a regulation pass-by, P2-1. No spectrum.)*
 - Rider's-ear intake/exhaust split on a big bike: Kawasaki SAE 2013-32-9164, abstract only; MCN and HEAD acoustics give
-  no numbers.
-- Car airbox volume against displacement: no open OEM figure.
+  no numbers. *(Pass 2: the split is still open, but wind dominates above 60–70 km/h, P2-4.)*
+- Car airbox volume against displacement: no open OEM figure. *(Pass 2: bikes only, 7.4× and 8.6×, P2-2. Cars still open.)*
 - A numeric body-shielding loss for a front intake heard from behind.
-- Compressor TL in dB (figures only, Tiikoja); Pai's compressor-blocking statement has no dB.
+- Compressor TL in dB (figures only, Tiikoja); Pai's compressor-blocking statement has no dB. *(Pass 2: still open; compressor tone formulas and inlet-shape effects added, P2-5.)*
 - Inflow-specific reflection coefficient values: Peters et al. abstract only; the Cranfield racing-intake thesis gives
   only qualitative results (no PDF link on the record).
 - Novak's fired orifice levels (his tests were motored).
-- Racing Beat Miata intake shootout: not on the fetch allowlist this session, not retrieved.
+- ~~Racing Beat Miata intake shootout: not on the fetch allowlist this session, not retrieved.~~ (Pass 2: retrieved; no sound data.)
 
 ---
 
@@ -562,3 +562,110 @@ Opened with no usable content: Honda CB350 2022 review; Yamaha Technical Review 
 duct paper; Siano et al. ICSV26 (engine covers); OSU J60 (exhaust only); eng-tips airbox thread; SubiSpeed WRX
 shootout; CivicXI Tegiwa thread; KAIST record (JavaScript). Failed: eeworld (WAF), upownersclub, s14net, ResearchGate,
 pan.pl (browser check), Honda Australia (bot check), Racing Beat (not allowlisted).
+
+---
+
+## Follow-up 2026-11-23 pass 2
+
+Data: `validation/intake-sound/intake_sound_pass2.json` (new) and two cases appended to `intake_sound_cases.json`.
+Tags as above.
+
+### Summary for the fabricator (pass 2)
+
+**What was found.** Still no open source puts airbox, open cone, ITBs and carburettors on one engine with dB numbers. The
+nearest new hard number is a **type-approval-style pass-by of an aftermarket intake**. TÜV SÜD measured a VW Golf R
+(221 kW 2.0 T) with a larger-bore aftermarket intake module and the factory exhaust at **74 dB(A) against the 72 dB(A)
+type-approval value (+2 dB(A))**. The stationary level did not change, and the increase was heard only as intake noise at
+full-load acceleration. Makers give airbox sizes for two big bikes: about **7.4× and 8.6× the displacement** (KTM 1390:
+10 L; Hayabusa: 11.5 L). An automotive paper filter box: 7.7 L (470 cu in), resonance about 400 Hz. The paper element
+matters only above about 350 Hz. Its media data are now numbers a model can use: 0.3 mm thick, permeability 10⁻¹² m². A helmet-noise study
+shows wind noise overtakes the bike's own noise above **60–70 km/h (35–45 mph)**. So the intake-versus-exhaust
+split at the rider's ear only matters at low speed and standing still. An anechoic compressor study gives tone formulas and how inlet
+shape changes compressor noise (tapered +3 dB, reservoir −2 to −4 dB).
+
+**Ranked changes to the tool (pass 2)**
+
+| # | Change | Type | Evidence | Benefit | Effort |
+|---|---|---|---|---|---|
+| 1 | **Rider's-ear listener: add a wind-noise floor.** Use 78–90 dB(A) at 48 km/h (30 mph), +15.5 dB per doubling of speed above 25 m/s (56 mph), with energy peaking at 300–400 Hz. Show "wind dominates" above 60–70 km/h (35–45 mph) so the intake/exhaust split is judged at low speed. | new feature (small) | Lower et al. 1994 (verified) | High for bikes: stops the tool overstating intake and exhaust detail at speed | S |
+| 2 | **Validation anchor for an aftermarket intake**: +2 dB(A) on a regulation pass-by at 7.5 m (Golf R, full-load acceleration, factory exhaust). Stationary unchanged. The intake-mouth source should move the full-load pass-by by about +2 dB(A) when a bigger, straighter intake replaces a stock box on a turbo four. | new data | UBA 2022 (TÜV SÜD measurement, verified) | Medium: the first measured exterior number for an aftermarket intake | S |
+| 3 | **Airbox default size for bikes**: volume ≈ 7–9 × displacement for big sport bikes (KTM 1390: 7.4×; Hayabusa: 8.6×). Use it to seed the Helmholtz airbox when the owner leaves volume blank, and show "typical 7–9×; check yours". No open car figure was found. | new data | maker statements (ratio derived) | Medium | S |
+| 4 | **Filter element model (paper)**: resistive layer R = μh/q = 5,580 Pa·s/m per unit flat area (h = 0.3 mm, q = 10⁻¹² m²; derived). Divide by the pleated area ratio. Effect: nothing below about 350 Hz, damps the box resonance, small TL gain above 450 Hz. Foam and oiled cotton are still unknown. | new data | Veerababu et al. 2023 | Low to medium | S |
+| 5 | **Compressor tones** (the tool already shows shaft and blade-pass frequencies; add the rest): BPF = N·z/60 (z = main blades) and rotation order = N/60. Example: 160,000 RPM with 6 blades gives 16 kHz and 2.67 kHz. Inlet shape: a tapered inlet before the compressor adds about +3 dB orifice noise near surge (plane-wave part about +10 dB). A reservoir or plenum takes −2 dB at the orifice and up to −4 dB radiated. A 90° elbow is about neutral. | new data + caption | Broatch et al. 2018 (anechoic rig, verified) | Low to medium (turbo builds, charge-pipe layout) | S |
+| 6 | **Validation cases**: filter box (frequencies only) and compressor tones (JSON). | new data | as listed | Medium | S |
+
+### P2-1. Aftermarket intake measured on a regulation test (verified)
+UBA TEXTE 116/2022, section 4.1, measured by TÜV SÜD. The car is a VW Golf R (221 kW, 2.0 L turbo) with an aftermarket intake module
+(larger duct diameter, fewer bends) and the factory exhaust. The test is UN R51.02 pass-by in drive range D, standard mode. Measured
+74.2 / 74.8 dB(A) on the left and 75.1 / 75.0 dB(A) on the right. After the 1 dB(A) tolerance the result is 74 dB(A), against 72 dB(A) in the type approval
+and a 74 dB(A) limit. The stationary level did not rise, and the drive modes made no difference. The authors heard the increase only as louder
+intake noise during full-load acceleration. Duct sizes are not given, so this is a level anchor and not a geometry case.
+
+### P2-2. Airbox volume against displacement (maker statements; ratios derived)
+| Vehicle | Displacement | Airbox | Ratio |
+|---|---|---|---|
+| KTM 1390 Super Duke R (2024) | 1,350 cc | about 10 L (610 cu in) | 7.4 |
+| Suzuki Hayabusa (2026 page) | 1,340 cc | 11.5 L (702 cu in) | 8.6 |
+| Car paper-filter box (Veerababu et al.; engine not stated) | – | 7.7 L (470 cu in) | – |
+
+Suzuki also says the stiffer airbox lid and simpler inside "enhance the intake air sound quality" (maker's claim, no data).
+Honda's CBR1000RR-R release gives 52 mm (2.05 in) throttle bodies and a filter 25 % larger, but no volume. No open
+car airbox-to-displacement figure was found. A forum rule of thumb exists but was not used.
+
+### P2-3. Filter element (paper) in numbers
+Veerababu et al. (IJAV 2023) measured a 7.7 L box with a maximum diameter of 195 mm (7.68 in) in an impedance tube, without flow.
+The pleated paper element has 119 pleats, thickness 0.3 mm and permeability 1 × 10⁻¹² m². Inlet cone 15 → 35 mm radius over 65 mm,
+outlet cone 30 → 15 mm over 68 mm. Results: the box resonance is about 400 Hz. The element has a negligible effect below about 350 Hz. It acts as
+a damper on the 350–450 Hz TL peak and gives a moderate TL increase above 450 Hz. The plane-wave model holds to about 1,080 Hz. TL values in dB are
+in plots only. Derived: flat-sheet flow resistance R = μh/q = 1.86×10⁻⁵ × 3×10⁻⁴ / 10⁻¹² = 5,580 Pa·s/m. This agrees with
+pass 1 (Knutsson: more than 5 dB only near the box's first resonance; Kia: matters above 500 Hz).
+
+### P2-4. Rider's ear: when intake and exhaust stop mattering (verified)
+Lower, Hurst, Claughton and Thomas (Proc. IOA 1994) measured under helmets on BMW K100 and K1100LT motorcycles.
+Aerodynamic noise exceeds the bike's own noise above about **60–70 km/h (35–45 mph)**. On the open road they measured 78–90 dB(A) at 13 m/s
+(48 km/h, 30 mph) and 114–116 dB(A) at 54 m/s (193 km/h, 120 mph), about +15.5 dB per doubling of speed above 25 m/s (90 km/h). The A-weighted
+level is dominated by 300–400 Hz, which is also where intake and exhaust orders sit at mid RPM. Riding position changes it by
+4–9 dB. The paper does not split engine, intake and exhaust. For the tool: the rider's-ear mix should add a wind floor that depends on speed.
+The intake share proposed in pass 1 should be judged at standstill and at low speed.
+
+### P2-5. Compressor inlet (verified, anechoic gas stand)
+Broatch et al. (IJER 2018) tested a passenger-car turbo compressor at 160,000 RPM with 6 main blades. The orifice mic was 10 mm (0.4 in)
+from the inlet, plus 4 radiated-noise mics. The BPF is 16 kHz and the rotation order 2.67 kHz. Near surge the tapered inlet reached 128 dB at the orifice,
+3 dB above the straight duct, with its plane-wave content about 10 dB higher. The reservoir inlet reduced orifice noise by 2 dB and radiated
+noise by up to 4 dB. The 90° sharp elbow was practically neutral, or −2 dB at one condition. The companion paper (Exp. Therm. Fluid Sci.
+2018) collects whoosh bands from earlier work: 0.8–2 kHz and 4–12 kHz, and 1–2 kHz and 5–7 kHz in another study (secondary). For the tool: add these
+as compressor bands next to pass 1's whoosh and whistle bands. Placing a small plenum just ahead of the compressor is a −2 to −4 dB lever.
+Compressor TL in dB is still not available (KTH/SAE papers are paywalled, abstracts carry no numbers).
+
+### What the tool does today (pass 2)
+`web/index.html` has an intake-type selector ("Open air (individual runners, or a big airbox)" / plenum), the Helmholtz airbox
+note and the airbox/open-filter/ITB loudness-order text from pass 1. No rider's-ear wind floor was found (grep "wind noise": none). A turbo table with shaft whistle and full-/all-blade-pass
+frequencies already exists (around line 12782), so change 5 is only the inlet-shape caption and the whoosh bands. Not checked further while the
+build round edits the page.
+
+### Sources opened in pass 2
+1. F. Schneider et al., Analyse der Auswirkungen von Klappenauspuffanlagen, UBA TEXTE 116/2022 (section 4.1). https://www.umweltbundesamt.de/system/files/medien/479/publikationen/texte_116-2022_analyse_der_auswirkungen_von_klappenauspuffanlagen.pdf
+2. D. Veerababu et al., Acoustic modeling and analysis of automotive air-filters, IJAV 28(4), 2023. https://iiav.org/ijav/content/volumes/28_2023_777961679948577/vol_4/1959_fullpaper_1516041703703174.pdf
+3. M.C. Lower, D.W. Hurst, A.R. Claughton, A. Thomas, Sources and levels of noise under motorcyclists' helmets, Proc. IOA 16(2), 1994. https://generic.wordpress.soton.ac.uk/isvr-new/wp-content/uploads/sites/422/2022/07/mcyclesioa.pdf
+4. A. Broatch, X. Margot, J. García-Tíscar, F. Roig-Villanueva, Impact of simple surge-enhancing inlet geometries on the acoustic behaviour of a turbocompressor, IJER 2018 (author version). https://riunet.upv.es/bitstream/10251/123501/3/version_autor.pdf
+5. A. Broatch, S. Ruiz, J. García-Tíscar, F. Roig-Villanueva, On the influence of inlet elbow radius on recirculating backflow, whoosh noise and efficiency in turbocharger compressors, ETFS 96, 2018 (author version). https://riunet.upv.es/bitstream/10251/122871/2/broatch2018influence_autor.pdf
+6. A.J. Torregrosa, A. Broatch et al., Compact high-pressure intake silencer with multilayer porous material, SAE 2016-01-1819 (author version; TL only in plots). https://riunet.upv.es/bitstream/10251/84387/3/Autor_2016-01-1819%20.pdf
+7. A.J. Torregrosa et al., Local flow measurements in a turbocharger compressor inlet, ETFS 2017 (author version; flow only). https://riunet.upv.es/bitstream/handle/10251/102203/PR-2017-52%20manuscript.pdf?sequence=2
+8. KTM, 1390 Super Duke R 2024 model page. https://ktm.com/en-nl/models/naked-bike/2024-ktm-1390-superduker.html
+9. Suzuki, Hayabusa 2026 product page. https://www.globalsuzuki.com/motorcycle/smgs/products/2026hayabusa/
+10. Honda, 2020 CBR1000RR-R Fireblade press release (EU and CA). https://hondanews.eu/be/fr/motorcycles/media/pressreleases/198208/2020-honda-cbr1000rr-r-fireblade ; https://hondanews.ca/en-CA/hci-power/releases/release-b6701d6c6a3ec3934c67bf479d61e09a21b3cd41-2020-honda-cbr1000rr-r-fireblade-sp
+11. Ducati, New Panigale V4 news pages (variable horns 25/80 travel, no volume). https://www.ducati.com/se/sv/news/new-ducati-panigale-v4-wonder-engineered ; https://www.ducati.com/au/en/news/panigale-v4-2027-the-class-benchmark-evolves
+12. Racing Beat, The great Miata intake shootout (Sport Compact Car), retrieved this time: no sound data, dyno in charts only. https://www.racingbeat.com/mazda/performance/reviews/great-miata-intake-shootout.html
+13. Off Road Xtreme, 4-way cold-air-intake shootout (no sound data). https://www.offroadxtreme.com/?p=15010
+14. MotoIQ, Project S2000 part 20 (airbox mods; sound only described). https://motoiq.com/project-S2000-part-20-stock-air-box-modifications-and-not-going-faster/3/
+15. D. D'Agostino, Modelling and acoustic optimization of an intake system for an ICE, PhD, Naples, 2017 (record only; PDF not retrieved). https://www.fedoa.unina.it/11566/
+16. D. Siano, M. Costa, F. Bozza, Prediction and enhancement of the acoustic performance of a SI engine intake air filter box, Proc. IMechE D 227(4), 2012 (record; no open PDF). https://www.iris.unina.it/handle/11588/561905
+17. E.J. English, A measurement based study of the acoustics of pipe systems with flow, PhD, ISVR Southampton, 2010 (in-duct orifice flow noise; values in plots). https://eprints.soton.ac.uk/198723/1/P2673.pdf
+18. P.O.A.L. Davies, K.R. Holland, Intake and exhaust system orifice noise assessment, 2000 (record only, no file). https://eprints.soton.ac.uk/10136
+19. Mazda Technical Review no. 24, 2006 (Bose audio for the NC Roadster; nothing on intake). https://origin.wwwmazdacom.mazda.com/globalassets/en/assets/innovation/technology/gihou/2006/files/2006_no011.pdf
+20. Honda R&D Technical Review 34-1, H'ness CB350 (re-opened; nothing on intake). https://global.honda/en/technical-review/PDF/034-1/34-1_10e.pdf
+21. SAE abstracts 2011-01-1525 and 2009-01-2045 (KTH compressor two-port; no numbers in abstracts). https://saemobilus.sae.org/papers/sound-transmission-automotive-turbochargers-2011-01-1525 ; https://saemobilus.sae.org/papers/experimental-determination-sound-transmission-turbo-compressors-2009-01-2045
+
+Not retrieved in pass 2: KTH "Air Induction System (AIS) – Optimization" thesis (kth.diva-portal.org and diva-portal.org
+connections reset; robots unreachable); D'Agostino thesis PDF (not on the fetch allowlist, connection reset); Mazda Technical
+Review 2009 (proxy 502).
