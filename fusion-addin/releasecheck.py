@@ -242,7 +242,12 @@ def walk_check(name, joint, rows, declared=None, tol_r=TOL_R_MM, tol_area=TOL_AR
                     where, source, role, mm_in(abs(want[1] - want[0]), 3), mm_in(abs(rb - ra), 3)))
     joint.pop('_fits', None)
     facets = sorted(set(sm['loops'][0]['facets'] for _s, sm in good if sm['loops']))
-    return {'ok': not probs, 'problems': probs, 'gap_mm': gap, 'facets': facets, 'base_loops': base[0], 'source': source}
+    # round three: what was walked, for the report (a passing report used to say only how many walks there were, so
+    # nobody could tell from it that a lap tongue's declared bore step had been walked)
+    dw = ['the %s steps %s to %s as declared' % ('outside' if k == 0 else ('bore' if k == 1 else 'loop %d' % (k + 1)),
+                                                 mm_in(min(v), 3), mm_in(max(v), 3)) for k, v in sorted((declared or {}).items())]
+    return {'ok': not probs, 'problems': probs, 'gap_mm': gap, 'facets': facets, 'base_loops': base[0], 'source': source,
+            'label': where, 'declared_words': dw}
 
 
 def mesh_walk(V, T, joint, r_max, step=STEP_MM, reach=REACH_MM):
@@ -505,12 +510,20 @@ def release(name, solid=None, walks=(), slivers=None, mesh=None, facets=None, fi
             lines.append('2 Seams: no fused joint or seam edge in this piece, nothing to walk')
         elif not bad:
             fac = sorted(set(f for w in walks if w.get('source') == 'mesh' for f in (w.get('facets') or [])))
+            names = []
+            for w in walks:
+                lab = w.get('label')
+                if lab and lab not in [n[0] for n in names]:
+                    srcs = sorted(set(x.get('source') for x in walks if x.get('label') == lab))
+                    names.append((lab, srcs, w.get('declared_words') or []))
+            walked = '; walked: ' + ', '.join('%s (%s%s)' % (lab, ' and '.join('exact B-rep' if x != 'mesh' else 'mesh' for x in srcs),
+                                                           ('; ' + ', '.join(dw)) if dw else '') for lab, srcs, dw in names) if names else ''
             lines.append('2 Seams: %d joint walk%s on the exact B-rep and %d on the mesh, sliced every %s for %s either side: '
-                         'no gap, groove, step or missing contour%s' % (
+                         'no gap, groove, step or missing contour%s%s' % (
                              n_ex, '' if n_ex == 1 else 's', n_me, mm_in(STEP_MM, 1), mm_in(REACH_MM, 1),
                              ('; mesh facets round the outside at the seams: %s%s' % (', '.join(str(f) for f in fac),
                               ' (they differ from side to side: the new wall is not tessellated like its neighbour)' if len(fac) > 1 else ''))
-                             if fac else ''))
+                             if fac else '', walked))
         else:
             lines.append('2 Seams: FAILED: ' + ' | '.join(bad))
             ok = False

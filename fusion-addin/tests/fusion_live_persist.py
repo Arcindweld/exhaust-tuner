@@ -205,9 +205,20 @@ def run(_context=None):
             ui.activeSelections.add(turbo)
             ui.activeSelections.add(held)
             ct.dispatch('setKeepouts', '{}')
-            ha = hc.bRepBodies.item(0).attributes.itemByName('ExhaustTuner', 'keepout')
-            hv = json.loads(ha.value) if ha else {}
+            # read the record the way the add-in does (Design.findAttributes). Measured live (4.26.1 run): an attribute
+            # written through the occurrence proxy is found by findAttributes but NOT by the native body's
+            # attributes.itemByName, so reading it from the native body (as this check did) said None while the
+            # restore worked. The add-in never reads a keep-out from a body's own attributes collection.
+            hv = {}
+            for a in des.findAttributes('ExhaustTuner', 'keepout'):
+                try:
+                    if a.parent is not None and a.parent.name == 'Held scan':
+                        hv = json.loads(a.value)
+                except Exception:
+                    pass
             ok(hv.get('occ') == [hocc.fullPathName], 'the sub-component keep-out keeps its occurrence path: %s' % hv.get('occ'))
+            na = hc.bRepBodies.item(0).attributes.itemByName('ExhaustTuner', 'keepout')
+            lines.append('   (for the record: the native body\'s own attributes.itemByName gives %s for it)' % ('a value' if na else 'nothing'))
             ui.activeSelections.clear()
             ui.activeSelections.add(turbo)
             ct.dispatch('setHotKeepouts', '{}')

@@ -132,6 +132,12 @@ lap = tube(plain_o, [(0.0, RI), (50.0, RI), (50.0, 24.1), (100.0, 24.1)])
 ok(not walk(lap)['ok'], 'a bore step that nobody declared is refused')
 wl = walk(lap, declared={1: (RI, 24.1)})
 ok(wl['ok'], 'the same step declared as the lap tongue\'s (bore %.1f to %.1f mm) passes' % (RI, 24.1))
+ok_l, lines_l = REL.release('PIECE 2', REL.solid_check({'is_solid': True, 'lumps': 1, 'shells': [(True, False)]}),
+                            [dict(wl, label='the tongue join at cut 1')], REL.sliver_check([], [], [J], RO), REL.mesh_check(*lap),
+                            REL.facet_check(RO, N, None), REL.fit_check([(True, 'lap')]))
+seams_l = [l for l in lines_l if 'Seams' in l][0]
+ok(ok_l and 'walked: the tongue join at cut 1 (mesh; the bore steps 23.000 mm (0.90551 in) to 24.100 mm (0.94882 in) as declared)' in seams_l,
+   'round three: a passing report names each joint walked and the step declared at it: ' + seams_l.strip()[-150:])
 wl2 = walk(lap, declared={1: (RI, 23.5)})
 ok(not wl2['ok'] and 'should step' in wl2['problems'][0], 'declared 0.5 mm but stepping 1.1 mm: refused')
 t15 = math.tan(math.radians(15))

@@ -184,5 +184,37 @@ ok(r['route_inputs'] == {'mode': 'header', 'od_mm': 44.45} and r['stale'] and 'o
 ok(PST.stale({'a': 1, 'b': 2}, {'a': 1}) == [('b', 'is no longer in the design')] and PST.loads('not json') is None,
    'a body gone is stale; a bad value reads as nothing')
 
+# round three, live fact (d): an attribute written through an occurrence proxy is found by findAttributes, not by the
+# native body's attributes.itemByName. The add-in must read keep-outs and route records with find, never get.
+import re as _re                                    # noqa: E402
+src = open(os.path.join(os.path.dirname(HERE), 'cadtools.py'), encoding='utf-8').read()
+gets = _re.findall(r"\b(st_?)\.get\(([^,]+),\s*'(\w+)'", src)
+ok(gets and all(arg.strip() in ('r', 'r_', 'root', '_root()') and name in ('routeInputs', 'clearance') for _v, arg, name in gets),
+   'cadtools reads a record with get() only on the root component (routeInputs, clearance): %s' % gets)
+
+
+class ProxyStore(Store):
+    """Live fact (d): a write through a proxy stays with the proxy; the native body's get does not see it."""
+
+
+held_nat = Body('Held scan')
+held = Body('Held scan')
+held.nativeObject, held.assemblyContext, held.entityToken = held_nat, types.SimpleNamespace(fullPathName='Holder:1', name='Holder:1'), 'tok-proxy-held'
+pst = ProxyStore()
+pst.alive.update([id(held), id(held_nat)])
+STORES['Design C'] = pst
+DOC[0] = 'Design C'
+CT._KO_DOC[0] = None
+CT._keepouts[:] = []
+SEL[:] = [held]
+CT.dispatch('setKeepouts', '{}')
+ok(pst.get(held_nat, 'keepout') is None and any(e is held for e, _v, _h in pst.find('keepout')),
+   'stand-in: written through the proxy, findAttributes finds it and the native body\'s itemByName does not')
+CT._keepouts[:] = []
+CT._KO_DOC[0] = None
+CT._place_keepout = lambda ent, paths: [ent]
+CT._ensure_keepouts()
+ok([k[2] for k in CT._keepouts] == [held], 'after a restart the add-in reads it back (through find): %s' % [k[1] for k in CT._keepouts])
+
 print('test_persist: ' + ('%d FAIL' % len(FAILS) if FAILS else 'all pass'))
 sys.exit(1 if FAILS else 0)

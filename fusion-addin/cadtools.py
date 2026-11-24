@@ -757,8 +757,11 @@ def _save_keepouts():
         for ent, _v, h in st.find('keepout'):
             if ent is None or _token(ent) not in now:
                 st.drop(h)
-        # one record per native body (an attribute set through a proxy lands on the native body): the occurrence
-        # paths it was picked in go with it, so a restart puts it back where it was (round two)
+        # one record per native body, written through the first proxy it was picked as: the occurrence paths it was
+        # picked in go with it, so a restart puts it back where it was (round two). Measured live (round three): a
+        # record written through a proxy is found by Design.findAttributes (which is how the add-in reads keep-outs
+        # back: _AttrStore.find) but NOT by the native body's attributes.itemByName, so the add-in never reads a
+        # keep-out with get(); get() is only used on the root component (routeInputs, clearance).
         groups = []
         for tok, name, b in _keepouts:
             nat = _native(b)
