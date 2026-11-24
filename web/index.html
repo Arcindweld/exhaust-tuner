@@ -22505,6 +22505,7 @@ function renderCat(){
     '<li>Metal-foil substrates stand up to violent pressure pulses better than ceramic, which is why race and high-flow converters favour them.</li>'+
     '<li>On a tuned header, keep the converter downstream of the collector’s tuned length so the collector still sees a clean open end.</li></ul>');
   html+=sec('Street use (reference)','<p class="cap u-mt0">In California, a converter on a street car has to be an approved replacement for that vehicle, and other emissions parts need a CARB Executive Order number; removing a converter is tampering under federal law. Only vehicles built from new purely for competition are outside federal emissions law; a street-registered car stays covered even if it is raced or shown (EPA tampering policy, 2020). Information, not legal advice.</p>');
+  html+=sec('Legal check for this design',emisHtml());
   html+=guideHtml('cat');
   html+=actions('cat');
   FX.cat={title:'Catalytic converter'};
@@ -22515,6 +22516,94 @@ function renderCat(){
     none?'':'Back pressure at peak: '+pres(r.main.total)+', pumping power '+powr(r.main.power)+(r.dyno?', about '+(r.dyno.beyond?'more than 7':r.dyno.power.toFixed(1))+'% of peak power by one dyno test':''),
     none?'':'Sound removed: '+r.snd.cruise.toFixed(1)+' dB at cruise tone, '+r.snd.band.toFixed(1)+' dB across 1-4 kHz'].filter(Boolean).join('\n');
 }
+
+/* ===== Emissions-legal card (advice round 2026-11-24; docs/RESEARCH_EMISSIONS_LEGAL_BUILDS_2026-11-23.md, validation/emissions-legal/)
+   Information, not legal advice. The tool never advises removing or defeating emissions equipment. One line per design from
+   the "where is the change" rule (BAR Smog Check Manual, Apr 2025, App. C), the California replacement-converter position
+   check (13 CCR 2222(h) procedures: front face within 3 in (76 mm) of the factory one, sensors unchanged), the oxygen-sensor
+   placement check (makers' thresholds, sensor_placement.csv), the readiness note, the light-off delay estimate. */
+var EMIS_UI={zone:'after',where:'ca',year:2008,catOff:'',stock:'yes',ang:'',after:'',exit:'',bend:'no',joint:'no',ds:''};
+const EM_ZONES={after:'After the last converter or particulate filter (cat-back)',ahead:'Ahead of the last converter (headers, down-pipe, a mid-pipe holding converters)',conv:'The converters themselves (count, position or replacement)',tune:'The engine computer (a tune or a plug-in module)'};
+const EM_WHERE={ca:'California street car',fed:'Another US state',eu:'EU or UK'};
+function emisCard(u){
+  u=u||EMIS_UI; const yr=+u.year, z=u.zone, w=u.where, pre76=w==='ca'&&yr>0&&yr<1976, out={zone:z,where:w,line:'',word:'',src:[],checks:[],notes:[]};
+  const L={
+    ca:{after:['Not checked for emissions at a California Smog Check; noise law (95 dB(A)) still applies.','fine for emissions','BAR Smog Check Manual Apr 2025, App. C'],
+        ahead:['Needs a CARB Executive Order (EO) number for this exact vehicle; without one it fails the Smog Check visual as “Modified”.','needs an EO','BAR Smog Check Manual Apr 2025, App. C; 13 CCR 2222(e)'],
+        conv:['Only under an Executive Order: a replacement converter must be on the EO list for this vehicle, its front face within 3 in (76 mm) of the factory one, oxygen sensors in the same place, one for one. Moving, consolidating or removing a converter otherwise is tampering.','EO and position rule','13 CCR 2222(h); CARB evaluation procedures (h); BAR App. C'],
+        tune:['Needs a CARB Executive Order; a header EO is void if its instructions call for non-stock tuning.','needs an EO','BAR Smog Check Manual Apr 2025, App. C; EOs D-167-34, D-200-20']},
+    fed:{after:['Federal: fine if no emission part is touched. State noise and inspection rules still apply.','fine for emissions','EPA tampering policy 2020'],
+        ahead:['Federal: keep a documented reasonable basis before install (identical to certified, tested, EPA certified or a CARB EO). Without one it is an enforcement risk.','reasonable basis','EPA tampering policy 2020, pp. 6–9'],
+        conv:['Federal: a labelled replacement converter is allowed on a car past its warranty (1986 aftermarket converter policy); removing one, or a straight pipe in its place, is tampering.','labelled replacement only','EPA tampering policy 2020, p. 4; 1986 policy'],
+        tune:['Federal: a tune that changes emissions controls is a defeat-device risk unless it has a reasonable basis.','defeat-device risk','CAA 203(a)(3)(B); EPA tampering policy 2020']},
+    eu:{after:['A replacement silencer needs UN R59 approval: noise within +1 dB(A) drive-by and +2 dB(A) stationary of the original, back pressure at most 125 % of it.','R59 approval','UN R59 6.3.3'],
+        ahead:['Type approval or individual approval for the vehicle.','type approval','national approval rules'],
+        conv:['A replacement converter must be type approved and e-marked (UK: cars first registered on or after 1 March 2001); missing or obviously modified emission equipment is an MOT major defect.','type approved only','UK MOT; EU type approval'],
+        tune:['Needs type approval; a change to the emissions calibration is not allowed without it.','type approval','EU type approval']}};
+  const r=(L[w]||L.ca)[z]||L.ca.after;
+  out.line=EM_ZONES[z]+': '+r[0]; out.word=r[1]; out.src.push(r[2]);
+  if(pre76){ out.line=EM_ZONES[z]+': a 1975 or older gasoline car is exempt from the Smog Check, but tampering law (VC 27156) still applies; keep every emissions part it came with.'; out.word='no Smog Check'; out.src=['BAR Smog Check Reference Guide rev. 6.0, 1.1.5']; }
+  // converter position (California replacement rule, 3 in / 76 mm)
+  const off=parseFloat(u.catOff);
+  if(Number.isFinite(off)){
+    const ok=Math.abs(off)<=76.2, inch=off/MM;
+    out.checks.push({k:ok?'ok':'bad',t:'Converter front face '+(off===0?'at':Math.abs(inch).toFixed(1)+' in ('+Math.round(Math.abs(off))+' mm) '+(off>0?'behind':'ahead of'))+' the factory position: '+(ok?'within':'outside')+' the 3 in (76 mm) California replacement rule'+(w==='ca'?'':' (shown for reference; the rule is California’s)')+'.',src:'CARB evaluation procedures (h)'});
+    if(off>0) out.checks.push({k:'info',t:'Light-off later by about '+Math.round(off*0.09)+' s (estimate: about 2 s per inch, 0.09 s per mm, from one engine, where moving the converter from 5.9 to 35.4 in (150 to 900 mm) moved CO light-off from 44 to 109 s). A converter further back also runs cooler and can be slower to set its readiness monitor.',src:'Mahadevan and Sendilvelan 2017 (one engine; estimate)'});
+  }
+  // oxygen sensors
+  if(u.stock==='yes') out.checks.push({k:'ok',t:'Oxygen sensors at the factory position and orientation: what CARB converter and header EOs require on a street car.',src:'EO D-193-155; EO D-167-34'});
+  else {
+    if(w==='ca'&&(z==='ahead'||z==='conv')) out.checks.push({k:'bad',t:'A street car keeps its oxygen sensors in the factory location, position and orientation; the makers’ rules below are for tuning sensors.',src:'CARB evaluation procedures (h); EO D-193-155'});
+    const a=parseFloat(u.ang), af=parseFloat(u.after), ex=parseFloat(u.exit);
+    if(Number.isFinite(a)) out.checks.push({k:a>=10?'ok':'bad',t:'Sensor '+a+'° above horizontal: '+(a>=10?'at least 10°, so condensate drains off the tip.':'below 10°: water collects on the tip and can crack it. Clock it into the top half (9 to 3 o’clock, 12 ideal).'),src:'14point7; MSD 2931; Innovate (maker’s claim)'});
+    if(Number.isFinite(af)) out.checks.push({k:af>=50.8?'ok':'bad',t:'Sensor '+(af/MM).toFixed(1)+' in ('+Math.round(af)+' mm) after the collector: '+(af>=50.8?'past the full merge, so it sees every cylinder (MSD says 2 to 4 in, 51 to 102 mm).':'too close: put it after the full merge of the bank, 2 to 4 in (51 to 102 mm) past the collector.'),src:'MSD 2931 (maker’s claim)'});
+    if(Number.isFinite(ex)) out.checks.push({k:ex>457.2?'ok':'bad',t:'Sensor '+(ex/MM).toFixed(1)+' in ('+Math.round(ex)+' mm) ahead of the tailpipe exit: '+(ex>457.2?'more than 18 in (457 mm), clear of air drawn back in at the exit.':'less than 18 in (457 mm): outside air drawn back in reads false lean.'),src:'MSD 2931 (maker’s claim)'});
+    if(u.bend==='yes') out.checks.push({k:'bad',t:'On the outside of a bend: move it to a straight run.',src:'MSD 2931 (maker’s claim)'});
+    if(u.joint==='yes') out.checks.push({k:'bad',t:'A slip joint or leak ahead of the sensor draws air in between pulses: the sensor reads lean and the computer richens. Weld it or use a band clamp.',src:'Bosch lambda brochure 2018; Innovate'});
+    out.checks.push({k:'info',t:'Sensor hex below 570 °C (1,058 °F) and element above 350 °C (662 °F): check both on the Sound tab’s gas temperature along the pipe.',src:'Bosch LSM 11 data sheet; NGK/NTK'});
+  }
+  const ds=parseFloat(u.ds);
+  if(Number.isFinite(ds)) out.checks.push({k:ds>=381?'ok':'warn',t:'Downstream (catalyst-monitor) sensor: '+(ds/MM).toFixed(1)+' in ('+Math.round(ds)+' mm) of leak-free pipe ahead of it '+(ds>=381?'(at least 15 in, 381 mm).':'(less than 15 in, 381 mm: a leak this close is a named cause of catalyst-efficiency codes).'),src:'Vehicle Service Pros, Aug 2025 (secondary)'});
+  out.notes.push('Readiness: clearing codes or unplugging a sensor resets the monitors. A 2000 or newer California gasoline car may show only the evaporative monitor incomplete at a Smog Check; on 2010 and newer a permanent code fails until 15 warm-ups and 200 mi (322 km). Finish a drive cycle and confirm the monitors are ready before the car leaves.');
+  out.notes.push('If the factory manifold had secondary-air (AIR) or EGR ports, the header must keep them: both are on the Smog Check visual list.');
+  out.notes.push('Never: a straight pipe in place of a converter, spacers or simulators on the downstream sensor, or a tune that deletes monitors.');
+  return out;
+}
+const EM_CHECKLIST=['Vehicle: year, make, model, engine family or test group (photo of the emission label), state of registration, OBD I or II.',
+  'Photos of the original system: manifolds or headers, each converter (with its part and EO marks), each oxygen sensor position (clock angle and distance from a fixed point), AIR and EGR ports, hangers.',
+  'Zone of the change: after the last converter / ahead of it / the converter itself / the engine computer.',
+  'Parts ahead of the converter: EO number(s) and the listed application checked in CARB’s database (print it).',
+  'Replacement converter: EO number, part number, date, flow arrow; front face within 3 in (76 mm) of the factory one; one for one; warranty card signed; vehicle over 7 years or 70,000 mi (112,700 km) and out of factory warranty.',
+  'Oxygen sensors: same location, position and orientation as the factory; M18 × 1.5 torqued 26–33 ft-lb (35–45 N·m).',
+  'No leaks ahead of any sensor (smoke or pressure test); the downstream sensor leak-free for at least 15 in (381 mm) ahead of it.',
+  'AIR and EGR ports and pipes refitted.',
+  'Noise check at 20 in (508 mm), 45°, ¾ of maximum rpm, loudest mode.',
+  'Drive cycle done; monitors ready (2000 and newer California: all but evaporative); no pending or permanent codes; fuel trims recorded.',
+  'Records kept 4 years (13 CCR 2222(f), (h)).',
+  'Customer signed the “information, not legal advice” sheet.'];
+function emisHtml(){
+  const u=EMIS_UI, c=emisCard(u), sel=(k,opts,lab)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><select class="emx" data-k="'+k+'">'+Object.entries(opts).map(([v,t])=>'<option value="'+v+'"'+(u[k]===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></span></label>',
+    num=(k,lab,unit,len)=>{ const v=u[k]; const shown=v===''||v==null?'':(len?(U!=='imp'?Math.round(+v):+(+v/MM).toFixed(2)):v); return '<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="emx" data-k="'+k+'"'+(len?' data-len="1"':'')+' type="number" step="any" inputmode="decimal" value="'+shown+'" placeholder="blank: skip"><em>'+(len?(U!=='imp'?'mm':'in'):unit)+'</em></span></label>'; };
+  const yn={yes:'Yes',no:'No'};
+  let h='<p class="cap u-mt0"><b>What to do first:</b> pick where the change is. <b>Why:</b> that one choice decides the paperwork. Information, not legal advice; this tool never advises removing or defeating emissions equipment.</p>'+
+    '<div class="grid2 u-w640">'+sel('zone',EM_ZONES,'Where is the change?')+sel('where',EM_WHERE,'Registered in')+num('year','Model year','')+num('catOff','Converter front face behind the factory one (minus: ahead)','',1)+
+    sel('stock',{yes:'Yes, factory position',no:'No, a new bung'},'Oxygen sensors at the factory position?')+
+    (u.stock==='no'?num('ang','Sensor angle above horizontal','°')+num('after','Sensor distance after the collector','',1)+num('exit','Sensor distance ahead of the tailpipe exit','',1)+sel('bend',yn,'On the outside of a bend?')+sel('joint',yn,'A slip joint or leak ahead of it?'):'')+
+    num('ds','Leak-free pipe ahead of the downstream sensor','',1)+'</div>'+
+    '<div class="note '+(/fine|no Smog/.test(c.word)?'':'warn')+'" data-emis="line"><b>'+esc(c.word.charAt(0).toUpperCase()+c.word.slice(1))+'.</b> '+esc(c.line)+' <small>Source: '+esc(c.src.join('; '))+' (sourced).</small></div>'+
+    c.checks.map(x=>'<div class="note '+(x.k==='ok'?'':x.k==='info'?'':x.k)+'">'+(x.k==='ok'?'✓ ':x.k==='bad'?'✗ ':'')+esc(x.t)+' <small>'+esc(x.src)+'</small></div>').join('')+
+    '<ul class="list">'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>'+
+    '<p class="cap">The emissions job-sheet checklist prints with the Quick tab’s traveller. Rules: validation/emissions-legal/rules_table.csv; sensor thresholds: sensor_placement.csv (makers’ claims unless marked).</p>';
+  return h;
+}
+function emisChecklistHtml(){ const c=emisCard();
+  return '<p class="sub u-mt14">Emissions job sheet (information, not legal advice)</p><div class="note" data-emis="trav"><b>This design:</b> '+esc(c.line)+'</div>'+
+    '<div class="tblwrap"><table class="jobl"><thead><tr><th>Check</th><th>Done</th></tr></thead><tbody>'+EM_CHECKLIST.map(t=>'<tr><td>'+esc(t)+'</td><td>☐</td></tr>').join('')+'</tbody></table></div>'+
+    '<p class="cap">Customer sheet wording: “This system keeps every emissions part in its factory place. Changes after the last catalytic converter are not checked for emissions at a California Smog Check, but noise limits still apply. Any change ahead of the converter, or to the converter, needs a CARB Executive Order number for this exact vehicle. We do not remove or bypass emissions equipment.” Set the zone on the Cats tab.</p>'; }
+function emisChecklistText(){ const c=emisCard(); return ['','EMISSIONS JOB SHEET (information, not legal advice)','This design: '+c.line].concat(EM_CHECKLIST.map(t=>'[ ] '+t)).join('\n'); }
+document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('.emx'); if(!el) return; let v=el.value;
+  if(el.dataset.len&&v!=='') v=String(U!=='imp'?+v:+v*MM); EMIS_UI[el.dataset.k]=v; renderActive(); });
+window.__adv=Object.assign(window.__adv||{},{EMIS_UI,emisCard,EM_CHECKLIST});
 
 /* ===== boom tubes ===== */
 function drawBoom(svg,r,p){
@@ -25304,6 +25393,7 @@ function jobHtml(sh,p,r){
     rowT('Argon',G.tot[0].toFixed(0)+' to '+G.tot[1].toFixed(0)+' cu ft ('+(G.tot[0]*28.317).toFixed(0)+' to '+(G.tot[1]*28.317).toFixed(0)+' L)','about '+G.bottles[0].toFixed(1)+' to '+G.bottles[1].toFixed(1)+' bottles of '+G.bottle+' cu ft; a bottle lasts '+G.hours.toFixed(1)+' h at '+(G.cfh+G.purge)+' cfh ('+((G.cfh+G.purge)*0.4719).toFixed(1)+' L/min)')+
     rowT('Filler rod','about '+Math.round(G.filler)+' g ('+(G.filler/28.35).toFixed(1)+' oz)','about 4.9 g a 2.5 in 16 ga joint, scaled by OD')+
     '<p class="cap">Bottle hours: Stainless Headers’ argon calculator (80 cu ft lasts 8.0 / 5.3 / 4.0 h at 10 / 15 / 20 cfh, maker’s claim). Torch gas is the arc time plus 0.5 min of pre- and post-flow a weld (this tool’s assumption). Purge 1.3 min a weld at its flow: five volume changes of a 36 in (914 mm) section (derived; the number of changes is not sourced, and an oxygen meter reading 0.1 % or less for stainless is the real test). Filler: TWI’s 1.1 × the weld metal, with a light-filler bead of 2.8 mm² assumed (not sourced).</p>';
+  h+=emisChecklistHtml();
   JOB_LAST={J,E,G,tot,priced};
   return h;
 }
@@ -25313,7 +25403,7 @@ function jobText(sh,p,r){ const J=jobJoints(sh,r), E=jobEstimate(J), L=['TRAVELL
   L.push('HOLD: fit-up checked before final weld. Initials ____ date ____','Leak test (this tool’s suggestion): '+(Number.isFinite(parseFloat(JOB_UI.leak))?JOB_UI.leak+' psi':'2 psi (14 kPa)')+' shop air, soapy water, cold. Passed ____','','TORQUE');
   JOB_TORQUE.forEach((t,i)=>L.push('- '+t[0]+': '+(i===0?(JOB_UI.clamp||'maker’s value ____'):t[1])+' ('+t[3]+')  [ ]'));
   L.push('','HOURS (estimate): '+jobH(E.lo)+' to '+jobH(E.hi)+' h'+(E.n?' (your multiplier '+E.k.toFixed(2)+', '+E.n+' jobs)':' (not calibrated)'),'','SIGN-OFF: built by ____ fit-up ____ leak test ____ torques ____ hot re-check ____ date ____');
-  return L.join('\n'); }
+  return L.join('\n')+'\n'+emisChecklistText(); }
 document.addEventListener('input',e=>{ const el=e.target.closest('input.jobx,input.jobp,input.jobt-in'); if(!el) return;
   if(el.classList.contains('jobp')) JOB_UI.price[el.dataset.k]=el.value===''?'':+el.value;
   else if(el.classList.contains('jobt-in')) JOB_UI[el.dataset.k]=el.value;
