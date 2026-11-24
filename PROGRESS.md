@@ -34,3 +34,14 @@ Scripts and screenshots: session scratchpad ux4/ (not in the repo). common.js = 
 - Sound street panel: bike rule first (fixed) but car paragraph (95 dBA cars under 6,000 lb) still follows; verdict text cites the V8 stock-like check; repo paths (docs/..., validation/..., fusion-addin/README.txt)
 - Sound "What this means for your build": "Drone is possible ... 140 Hz" and "Drone check: Minor risk" from the 102 in example while tile says Not checked; uses 2.37 in pipe (bike is 1.75); "Two notes on true duals" in jump list on a bike; "Resonator for 60 Hz"
 - bike traveller: "Drive cycle done; monitors ready", customer sheet "California Smog Check" on a motorcycle
+
+## Notes C (target) [done]
+- section is 11th of 13 on Sound; named list now in optgroups (checks in "Limits and checks" group, still same picker, "(not searchable)")
+- describe still in phon; card confidence "high, but from one car only, phone audio, rpm inferred"; developer text "pass 2: docs/SOUND_VIDEO_CHECK... reading B ... order keys may be off by a factor of two"; sources name repo files
+- V8 Camaro, Quick depth: no nx error; 106 s and 0 designs tried, progress "the design you have now · 0 %", no time left shown; Cancel 0.25 s, "Stopped... kept"
+- twin: first 3 designs at ~50 s; ranked short-run list appears; msg says "3 designs tried (3 of 20)" while list says "17 designs tried (17 of 20)" -> contradiction
+- after Cancel, "Your design now" card: "8,600 RPM -238.9 dB(A) at 25 ft; ... -Infinity dB(A)", "3.0 phon (0.0 sone) at top", sharpness 0.00 -> broken numbers shown
+- A/B caption: "the exhaust model only ..., standing behind the car as set under Hear the model" vs play message (code) "6 ft (1.83 m) behind, free field" incl. intake mouth -> stated listener disagrees; caption not seen (play not pressed)
+- "Catalytic converters are not in the played sound, so they are not searched" vs round 8: converters in the sound since round 7
+- twin design names say "true duals (no crossover)"
+- tgt-cruise follows project (2800 / 3600) fixed
