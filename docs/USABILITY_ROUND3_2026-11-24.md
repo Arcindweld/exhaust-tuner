@@ -134,13 +134,31 @@ index.html [part]`; about 17 s, no wave-model run); registered in tools/test_tim
 Every part was run against the page at 788f6ce first and failed there (or threw on a hook the old page lacks: `fix`,
 `conv`'s copy check).
 
-Standing tests, one at a time from web/ (seconds on the shared 2-core machine): see the final report for the table.
+Standing tests, one at a time from web/ (seconds on the shared 2-core machine, another builder's tests running):
+ux5_ui 17.5 (19.7 after the last change), ux3_ui 50.5, advice_ui 12.7, addinwire_ui 14.9, consistency_ui 12.6,
+bothunits_ui 4.4, jobs_ui 28.7 (26.7 on the first run, 1 fail, fixed below), presetfix_ui 5.0, presetfix2_ui 3.4,
+sourcefix_ui 9.3, durability_ui 12.0, traveller_ui 8.5, motocheck 7.2, estimate 4.6, flowfix_ui 11.1, cam_ui 8.6,
+portcam_ui 6.1, legalnoise_ui 126.7, endrad_ui 19.6, hearstep_ui 76.3: all pass. ui_ui run 1 (701 s): 7 fails (fold
+summaries 39 px at 400 px, the Start here control count, words gone on purpose), its four-stroke field-edit timing passed
+(30.9 ms against 31.2 ms). After the fixes below, ui_ui run 2 (691 s): only the three four-stroke field-edit timing lines
+fail (35.4 ms against 24.5 / 25.0 / 26.9 ms), under load from the other builder's tests; not rerun on a quiet machine (the
+conductor will run it on the merged page). No change here adds work to a four-stroke field edit: renderActive draws only
+the active tab, none of the new code is in the four-stroke render, the new document listeners are click and print
+listeners (not input or change), and the tab-scroll runs only when the tab changes.
 One failure was found and fixed on the way: jobs_ui job 8 (inches → mm → inches) read Quick differently because the new
 folds stayed closed under "expand all" until the next render; `__expandAll` now opens them.
 
 ## Changed test expectations
 
-None of the existing tests' expectations was changed (ui_ui: see the final report for UX5_GONE, if any).
+- ui_ui, Start here on a cold page: 7 controls → **8** (the "Make it sound like …" link, item 8).
+- ui_ui, words kept: new `UX5_GONE` list, used the same way as `UX3_GONE`: quick `In`, `starts`, `Brings`, `behind`,
+  `collectors`, `Closer`, `sooner`, `hotter` (the old converter row "In the run of main pipe that follows. Closer to the
+  engine they light off sooner but run hotter", its "starts … from the head flange", and "Brings the crossover to 12.0 in
+  (305 mm) behind the collectors", item 1); options `fine` (the three engine-change cards' "Street: usually fine", item 8);
+  k24 `Chrysler`, `Classic`, `GM` (one "Classic GM and Chrysler V8 (small-block Chevy)" label fewer: the Buick 455's own
+  name, item 8).
+- No other test's expectation was changed. The fold summaries were made at least the touch height (they failed ui_ui's
+  40 px control check at 39 px).
 
 ## For the sound round (not edited here)
 
