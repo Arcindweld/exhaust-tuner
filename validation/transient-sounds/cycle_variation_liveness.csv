@@ -1,0 +1,15 @@
+item,quantity,value,unit,conditions,tag,source
+COV IMEP,stable SI low EGR,2-4,%,Gaussian; deterministic patterns only at 41-55 % EGR,verified (repo),"Havstad et al. SAE 2010 OSTI 977228 via docs/RESEARCH_SOUND_ACCURACY pass 2"
+COV IMEP,port-injected single-cylinder optical engine low load,8.74,%,1000 rpm; net IMEP ~150 kPa; min intake 37 kPa,verified,"Haramiishi et al. 2019 SAE/JSAE 2019-32-0552 (Yamaha review) https://global.yamaha-motor.com/design_technology/technical_review/pdf/browse/56gr06.pdf"
+COV IMEP,large overlap low load,~15 steady (instability > 10 %),%,1000 rpm 0.44 bar MAP 42 deg overlap; residual up to 0.35,verified (repo),"Brown PhD Nottingham 2009 via docs/RESEARCH_SOUND_ACCURACY pass 2"
+COV IMEP,stability limit used in research,3,%,1500 rpm 5.6 bar IMEP,verified,"Sevik et al. 2017 ASME ICEF2017-3661 https://www.osti.gov/servlets/purl/1501889"
+COV IMEP,cold-start catalyst heating limit used,<20,%,1300 rpm 2 bar NIMEP retarded spark,verified,"Jatana et al. https://www.osti.gov/pages/servlets/purl/1971044"
+heat release noise,noise-to-signal of cycle heat release at 5/15/30 BTDC spark,13 / 17 / 25.5,%,2.0 L MPFI 1000 rpm 40 kPa,verified (repo),"Kaminski et al. 2003 arXiv nlin/0312067 via docs/RESEARCH_SOUND_ACCURACY pass 2"
+tool,SND_COV default by condition,0.015 / 0.03 / 0.08,-,also SND_IDLE.cov 0.10; SND_SPREAD 0.02,checked in code,web/index.html
+tool,idle cycle sequence loop,20 cycles (SND_Q.n) cross-faded,cycles,= 3.0 s at 800 rpm; 1.6 s at 1500 rpm (derived),checked in code,web/index.html SND_Q / sndSeqBuild
+repetition detection,trained listeners tapped to repeating noise periods up to,20,s,flash cuing,verified,"Warren, Bashford, Cooley, Brubaker 2001 Perception & Psychophysics 63(1) 175-182"
+repetition detection,untrained listeners brief training at 10 s period,70 / 56.7 / 20,% success,noise centred 370 / 1500 / 6000 Hz,verified,same
+repetition detection,untrained no cuing at 10 s,53.3 / 30 / 0,% success,same bands,verified,same
+synthesis,cycle asymmetry 0-1 (uneven phase) gives low-rpm oscillation and high-rpm growl; no jitter values; backfire Poisson on rpm decrease,-,-,,verified,"Baldan et al. 2015 https://core.ac.uk/download/53578982.pdf"
+game audio,REV slices a ramp into single piston cycles that can be skipped/duplicated/held/reversed; Project CARS >100 wave files per car,-,-,,verified (interview article),"Designing Sound 2014 https://designingsound.org/2014/08/11/vehicle-engine-design-project-cars-forza-motorsport-5-and-rev/"
+game audio,loop-based: idle + 4 steady-rpm loops blended; pitch correction per loop; separate on-load / off-load layers,-,-,,verified (vendor tutorial),"Audiokinetic blog, Engine sound modeling https://www.audiokinetic.com/engine-sound-modeling-from-sampling-to-granular-synthesis-in-wwise"
