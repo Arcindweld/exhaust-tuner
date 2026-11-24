@@ -1,0 +1,186 @@
+1. Random fixed per-cylinder spread: sub-orders below the firing line, dB re firing line (flat P)
+ N  sig_a%  sig_t deg | power-mean  closed-form | loudest: median  90th pct
+ 2    1.0    0.0     |   -43.0      -43.0     |   -46.4    -38.6
+ 2    1.0    3.0     |   -34.1      -34.1     |   -36.7    -29.9
+ 2    2.0    0.0     |   -36.9      -37.0     |   -40.2    -32.6
+ 2    2.0    3.0     |   -32.7      -32.7     |   -34.4    -28.9
+ 2    5.0    0.0     |   -28.9      -29.0     |   -32.2    -24.7
+ 2    5.0    3.0     |   -28.1      -28.0     |   -30.2    -24.1
+ 2   10.0    0.0     |   -22.9      -23.0     |   -26.2    -18.8
+ 2   10.0    3.0     |   -22.7      -22.7     |   -25.8    -18.6
+ 2   20.0    0.0     |   -16.7      -17.0     |   -20.5    -12.3
+ 2   20.0    3.0     |   -16.6      -16.9     |   -20.2    -12.2
+ 2   40.0    0.0     |    -8.3      -11.0     |   -14.2     -5.6
+ 2   40.0    3.0     |    -8.9      -11.0     |   -14.2     -5.4
+ 4    1.0    0.0     |   -45.9      -46.0     |   -45.3    -40.7
+ 4    1.0    3.0     |   -30.8      -30.8     |   -28.5    -24.0
+ 4    2.0    0.0     |   -40.0      -40.0     |   -39.3    -34.7
+ 4    2.0    3.0     |   -30.4      -30.5     |   -28.3    -23.9
+ 4    5.0    0.0     |   -32.0      -32.0     |   -31.2    -26.7
+ 4    5.0    3.0     |   -28.4      -28.5     |   -26.4    -22.5
+ 4   10.0    0.0     |   -26.0      -26.0     |   -25.2    -20.7
+ 4   10.0    3.0     |   -24.8      -24.8     |   -23.2    -19.3
+ 4   20.0    0.0     |   -19.9      -20.0     |   -19.2    -14.5
+ 4   20.0    3.0     |   -19.5      -19.7     |   -18.2    -13.9
+ 4   40.0    0.0     |   -13.3      -14.0     |   -13.2     -7.9
+ 4   40.0    3.0     |   -13.4      -13.9     |   -12.7     -7.9
+ 6    1.0    0.0     |   -47.8      -47.8     |   -45.9    -42.1
+ 6    1.0    3.0     |   -28.9      -29.0     |   -25.0    -21.3
+ 6    2.0    0.0     |   -41.7      -41.8     |   -39.7    -36.0
+ 6    2.0    3.0     |   -28.7      -28.8     |   -24.9    -21.2
+ 6    5.0    0.0     |   -33.8      -33.8     |   -31.7    -28.1
+ 6    5.0    3.0     |   -27.6      -27.8     |   -24.1    -20.6
+ 6   10.0    0.0     |   -27.8      -27.8     |   -25.8    -22.1
+ 6   10.0    3.0     |   -25.2      -25.3     |   -22.1    -19.0
+ 6   20.0    0.0     |   -21.8      -21.8     |   -19.7    -16.0
+ 6   20.0    3.0     |   -20.9      -21.0     |   -18.1    -14.8
+ 6   40.0    0.0     |   -15.4      -15.7     |   -13.8     -9.6
+ 6   40.0    3.0     |   -15.1      -15.5     |   -12.8     -9.1
+ 8    1.0    0.0     |   -49.1      -49.0     |   -46.3    -42.9
+ 8    1.0    3.0     |   -27.5      -27.6     |   -22.7    -19.3
+ 8    2.0    0.0     |   -43.0      -43.0     |   -40.3    -37.1
+ 8    2.0    3.0     |   -27.3      -27.5     |   -22.6    -19.2
+ 8    5.0    0.0     |   -35.1      -35.1     |   -32.3    -29.1
+ 8    5.0    3.0     |   -26.7      -26.9     |   -22.3    -18.8
+ 8   10.0    0.0     |   -29.0      -29.0     |   -26.4    -23.0
+ 8   10.0    3.0     |   -25.2      -25.3     |   -21.1    -18.0
+ 8   20.0    0.0     |   -22.9      -23.0     |   -20.3    -16.9
+ 8   20.0    3.0     |   -21.6      -21.7     |   -18.0    -15.1
+ 8   40.0    0.0     |   -16.8      -17.0     |   -14.2    -10.6
+ 8   40.0    3.0     |   -16.2      -16.6     |   -13.1     -9.8
+
+2a. One cylinder weak by delta (exact: every sub-order at 20 log10(delta/(N-delta)))
+ N=2 delta=    2%  numeric  -39.9  exact  -39.9
+ N=2 delta=    5%  numeric  -31.8  exact  -31.8
+ N=2 delta=   10%  numeric  -25.6  exact  -25.6
+ N=2 delta=   20%  numeric  -19.1  exact  -19.1
+ N=2 delta=   50%  numeric   -9.5  exact   -9.5
+ N=2 delta=  100%  numeric    0.0  exact    0.0
+ N=4 delta=    2%  numeric  -46.0  exact  -46.0
+ N=4 delta=    5%  numeric  -38.0  exact  -38.0
+ N=4 delta=   10%  numeric  -31.8  exact  -31.8
+ N=4 delta=   20%  numeric  -25.6  exact  -25.6
+ N=4 delta=   50%  numeric  -16.9  exact  -16.9
+ N=4 delta=  100%  numeric   -9.5  exact   -9.5
+ N=6 delta=    2%  numeric  -49.5  exact  -49.5
+ N=6 delta=    5%  numeric  -41.5  exact  -41.5
+ N=6 delta=   10%  numeric  -35.4  exact  -35.4
+ N=6 delta=   20%  numeric  -29.2  exact  -29.2
+ N=6 delta=   50%  numeric  -20.8  exact  -20.8
+ N=6 delta=  100%  numeric  -14.0  exact  -14.0
+ N=8 delta=    2%  numeric  -52.0  exact  -52.0
+ N=8 delta=    5%  numeric  -44.0  exact  -44.0
+ N=8 delta=   10%  numeric  -38.0  exact  -38.0
+ N=8 delta=   20%  numeric  -31.8  exact  -31.8
+ N=8 delta=   50%  numeric  -23.5  exact  -23.5
+ N=8 delta=  100%  numeric  -16.9  exact  -16.9
+
+2b. Bank-to-bank amplitude offset b (bank A +b/2, bank B -b/2), both banks summed at one point,
+    levels per crank order 0.5..3.5 re the firing line (order 4), dB; b = 10 %
+ GM small-block / Chrysler 1-8-4-3-6-5-7-2 ABBABAAB   -37.4 -300.0  -29.7 -300.0  -29.7 -300.0  -37.4
+ GM LS/LT 1-8-7-2-6-5-4-3                 ABABBABA   -37.4 -300.0  -29.7 -300.0  -29.7 -300.0  -37.4
+ Ford 289/302 1-5-4-2-6-3-7-8             ABAABABB   -37.4 -300.0  -29.7 -300.0  -29.7 -300.0  -37.4
+ Ford 351/5.0 EFI/4.6 1-3-7-2-6-5-4-8     AABABBAB   -37.4 -300.0  -29.7 -300.0  -29.7 -300.0  -37.4
+ Ford Coyote 1-5-4-8-6-3-7-2              ABABBABA   -37.4 -300.0  -29.7 -300.0  -29.7 -300.0  -37.4
+
+2c. Cross-plane "follower" penalty: the two cylinders that fire 90 deg after a bank neighbour weak by delta
+    (both banks summed); levels per crank order 0.5..3.5 re order 4, dB
+ GM small-block / Chrysler 1-8-4-3-6-5-7-2 followers [7, 4] delta   5%  -300.0  -38.0 -300.0  -38.0 -300.0  -38.0 -300.0
+ GM small-block / Chrysler 1-8-4-3-6-5-7-2 followers [7, 4] delta  10%  -300.0  -31.8 -300.0  -31.8 -300.0  -31.8 -300.0
+ GM LS/LT 1-8-7-2-6-5-4-3                 followers [1, 6] delta   5%  -300.0  -38.0 -300.0  -38.0 -300.0  -38.0 -300.0
+ GM LS/LT 1-8-7-2-6-5-4-3                 followers [1, 6] delta  10%  -300.0  -31.8 -300.0  -31.8 -300.0  -31.8 -300.0
+ Ford 289/302 1-5-4-2-6-3-7-8             followers [2, 8] delta   5%  -300.0  -38.0 -300.0  -38.0 -300.0  -38.0 -300.0
+ Ford 289/302 1-5-4-2-6-3-7-8             followers [2, 8] delta  10%  -300.0  -31.8 -300.0  -31.8 -300.0  -31.8 -300.0
+ Ford 351/5.0 EFI/4.6 1-3-7-2-6-5-4-8     followers [3, 5] delta   5%  -300.0  -38.0 -300.0  -38.0 -300.0  -38.0 -300.0
+ Ford 351/5.0 EFI/4.6 1-3-7-2-6-5-4-8     followers [3, 5] delta  10%  -300.0  -31.8 -300.0  -31.8 -300.0  -31.8 -300.0
+ Ford Coyote 1-5-4-8-6-3-7-2              followers [1, 6] delta   5%  -300.0  -38.0 -300.0  -38.0 -300.0  -38.0 -300.0
+ Ford Coyote 1-5-4-8-6-3-7-2              followers [1, 6] delta  10%  -300.0  -31.8 -300.0  -31.8 -300.0  -31.8 -300.0
+
+3. Cross-plane V8: per-bank firing gaps and the cylinders that fire 90 deg after a bank neighbour
+ GM small-block / Chrysler 1-8-4-3-6-5-7-2 bank A: 1-3-5-7  gaps 270/180/90/180  90-deg pair [5]->[7]  orders 0.5..4: -11.4 -300.0  -3.7 -300.0  -3.7 -300.0 -11.4   0.0
+ GM small-block / Chrysler 1-8-4-3-6-5-7-2 bank B: 8-4-6-2  gaps 90/180/270/180  90-deg pair [8]->[4]  orders 0.5..4: -11.4 -300.0  -3.7 -300.0  -3.7 -300.0 -11.4   0.0
+ GM LS/LT 1-8-7-2-6-5-4-3                 bank A: 1-7-5-3  gaps 180/270/180/90  90-deg pair [3]->[1]  orders 0.5..4: -11.4 -300.0  -3.7 -300.0  -3.7 -300.0 -11.4   0.0
+ GM LS/LT 1-8-7-2-6-5-4-3                 bank B: 8-2-6-4  gaps 180/90/180/270  90-deg pair [2]->[6]  orders 0.5..4: -11.4 -300.0  -3.7 -300.0  -3.7 -300.0 -11.4   0.0
+ Ford 289/302 1-5-4-2-6-3-7-8             bank A: 1-4-2-3  gaps 180/90/180/270  90-deg pair [4]->[2]  orders 0.5..4: -11.4 -300.0  -3.7 -300.0  -3.7 -300.0 -11.4   0.0
+ Ford 289/302 1-5-4-2-6-3-7-8             bank B: 5-6-7-8  gaps 270/180/90/180  90-deg pair [7]->[8]  orders 0.5..4: -11.4 -300.0  -3.7 -300.0  -3.7 -300.0 -11.4   0.0
+ Ford 351/5.0 EFI/4.6 1-3-7-2-6-5-4-8     bank A: 1-3-2-4  gaps 90/180/270/180  90-deg pair [1]->[3]  orders 0.5..4: -11.4 -300.0  -3.7 -300.0  -3.7 -300.0 -11.4   0.0
+ Ford 351/5.0 EFI/4.6 1-3-7-2-6-5-4-8     bank B: 7-6-5-8  gaps 180/90/180/270  90-deg pair [6]->[5]  orders 0.5..4: -11.4 -300.0  -3.7 -300.0  -3.7 -300.0 -11.4   0.0
+ Ford Coyote 1-5-4-8-6-3-7-2              bank A: 1-4-3-2  gaps 180/270/180/90  90-deg pair [2]->[1]  orders 0.5..4: -11.4 -300.0  -3.7 -300.0  -3.7 -300.0 -11.4   0.0
+ Ford Coyote 1-5-4-8-6-3-7-2              bank B: 5-8-6-7  gaps 180/90/180/270  90-deg pair [8]->[6]  orders 0.5..4: -11.4 -300.0  -3.7 -300.0  -3.7 -300.0 -11.4   0.0
+
+4. Cycle-to-cycle independent spread sigma_c: floor between lines (narrow pulses, 400 cycles)
+ sigma_c=   2%  floor per bin (B = f_cycle/400) numeric  -69.1 closed  -69.0 dB; integrated over a band one firing-frequency wide  -34.0 dB re firing line
+ sigma_c=   5%  floor per bin (B = f_cycle/400) numeric  -60.9 closed  -61.1 dB; integrated over a band one firing-frequency wide  -26.0 dB re firing line
+ sigma_c=  10%  floor per bin (B = f_cycle/400) numeric  -55.1 closed  -55.1 dB; integrated over a band one firing-frequency wide  -20.0 dB re firing line
+   1 Hz analysis bandwidth: floor = 10 log10(sigma_c^2 * 1 Hz / f_fire). Example V8 3000 rpm (f_fire 200 Hz), sigma_c 5 %: -49.0 dB per 1 Hz bin
+
+5. Needed spread for a dominance D (firing line minus loudest lower order), pipe tilt dH
+ N=4 D=  -3 dB tilt  0: random sigma_a   260.4 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=4 D=  -3 dB tilt 12: random sigma_a    65.4 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=4 D=   0 dB tilt  0: random sigma_a   184.4 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=4 D=   0 dB tilt 12: random sigma_a    46.3 %   or one cylinder short by 80.3
+ N=4 D=   3 dB tilt  0: random sigma_a   130.5 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=4 D=   3 dB tilt 12: random sigma_a    32.8 %   or one cylinder short by 60.4
+ N=4 D=  11 dB tilt  0: random sigma_a    52.0 %   or one cylinder short by 87.9
+ N=4 D=  11 dB tilt 12: random sigma_a    13.1 %   or one cylinder short by 26.4
+ N=4 D=  15 dB tilt  0: random sigma_a    32.8 %   or one cylinder short by 60.4
+ N=4 D=  15 dB tilt 12: random sigma_a     8.2 %   or one cylinder short by 17.1
+ N=4 D=  19 dB tilt  0: random sigma_a    20.7 %   or one cylinder short by 40.4
+ N=4 D=  19 dB tilt 12: random sigma_a     5.2 %   or one cylinder short by 11.0
+ N=4 D=  30 dB tilt  0: random sigma_a     5.8 %   or one cylinder short by 12.3
+ N=4 D=  30 dB tilt 12: random sigma_a     1.5 %   or one cylinder short by 3.2
+ N=6 D=  -3 dB tilt  0: random sigma_a   272.6 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=6 D=  -3 dB tilt 12: random sigma_a    68.5 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=6 D=   0 dB tilt  0: random sigma_a   193.0 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=6 D=   0 dB tilt 12: random sigma_a    48.5 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=6 D=   3 dB tilt  0: random sigma_a   136.6 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=6 D=   3 dB tilt 12: random sigma_a    34.3 %   or one cylinder short by 90.6
+ N=6 D=  11 dB tilt  0: random sigma_a    54.4 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=6 D=  11 dB tilt 12: random sigma_a    13.7 %   or one cylinder short by 39.7
+ N=6 D=  15 dB tilt  0: random sigma_a    34.3 %   or one cylinder short by 90.6
+ N=6 D=  15 dB tilt 12: random sigma_a     8.6 %   or one cylinder short by 25.7
+ N=6 D=  19 dB tilt  0: random sigma_a    21.7 %   or one cylinder short by 60.5
+ N=6 D=  19 dB tilt 12: random sigma_a     5.4 %   or one cylinder short by 16.4
+ N=6 D=  30 dB tilt  0: random sigma_a     6.1 %   or one cylinder short by 18.4
+ N=6 D=  30 dB tilt 12: random sigma_a     1.5 %   or one cylinder short by 4.7
+ N=8 D=  -3 dB tilt  0: random sigma_a   292.0 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=8 D=  -3 dB tilt 12: random sigma_a    73.4 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=8 D=   0 dB tilt  0: random sigma_a   206.7 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=8 D=   0 dB tilt 12: random sigma_a    51.9 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=8 D=   3 dB tilt  0: random sigma_a   146.4 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=8 D=   3 dB tilt 12: random sigma_a    36.8 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=8 D=  11 dB tilt  0: random sigma_a    58.3 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=8 D=  11 dB tilt 12: random sigma_a    14.6 %   or one cylinder short by 52.9
+ N=8 D=  15 dB tilt  0: random sigma_a    36.8 %   or one cylinder short by impossible (>100 %: more than a dead cylinder)
+ N=8 D=  15 dB tilt 12: random sigma_a     9.2 %   or one cylinder short by 34.2
+ N=8 D=  19 dB tilt  0: random sigma_a    23.2 %   or one cylinder short by 80.7
+ N=8 D=  19 dB tilt 12: random sigma_a     5.8 %   or one cylinder short by 21.9
+ N=8 D=  30 dB tilt  0: random sigma_a     6.5 %   or one cylinder short by 24.5
+ N=8 D=  30 dB tilt 12: random sigma_a     1.6 %   or one cylinder short by 6.3
+
+5b. Path (timing) differences: sub-order level at order k from a pulse arriving dL later (one cylinder),
+    sound speed 550 m/s assumed; equivalent to a time offset dt = dL / c
+ N=4   800 rpm  one path  25 mm ( 1.0 in) longer =  0.22 crank deg -> loudest sub-order  -56.9 dB
+ N=4   800 rpm  one path  50 mm ( 2.0 in) longer =  0.44 crank deg -> loudest sub-order  -50.9 dB
+ N=4   800 rpm  one path 100 mm ( 3.9 in) longer =  0.87 crank deg -> loudest sub-order  -44.9 dB
+ N=4   800 rpm  one path 300 mm (11.8 in) longer =  2.62 crank deg -> loudest sub-order  -35.3 dB
+ N=4  3000 rpm  one path  25 mm ( 1.0 in) longer =  0.82 crank deg -> loudest sub-order  -45.4 dB
+ N=4  3000 rpm  one path  50 mm ( 2.0 in) longer =  1.64 crank deg -> loudest sub-order  -39.4 dB
+ N=4  3000 rpm  one path 100 mm ( 3.9 in) longer =  3.27 crank deg -> loudest sub-order  -33.4 dB
+ N=4  3000 rpm  one path 300 mm (11.8 in) longer =  9.82 crank deg -> loudest sub-order  -23.8 dB
+ N=4  6000 rpm  one path  25 mm ( 1.0 in) longer =  1.64 crank deg -> loudest sub-order  -39.4 dB
+ N=4  6000 rpm  one path  50 mm ( 2.0 in) longer =  3.27 crank deg -> loudest sub-order  -33.4 dB
+ N=4  6000 rpm  one path 100 mm ( 3.9 in) longer =  6.55 crank deg -> loudest sub-order  -27.3 dB
+ N=4  6000 rpm  one path 300 mm (11.8 in) longer = 19.64 crank deg -> loudest sub-order  -17.5 dB
+ N=8   800 rpm  one path  25 mm ( 1.0 in) longer =  0.22 crank deg -> loudest sub-order  -55.6 dB
+ N=8   800 rpm  one path  50 mm ( 2.0 in) longer =  0.44 crank deg -> loudest sub-order  -49.5 dB
+ N=8   800 rpm  one path 100 mm ( 3.9 in) longer =  0.87 crank deg -> loudest sub-order  -43.5 dB
+ N=8   800 rpm  one path 300 mm (11.8 in) longer =  2.62 crank deg -> loudest sub-order  -34.0 dB
+ N=8  3000 rpm  one path  25 mm ( 1.0 in) longer =  0.82 crank deg -> loudest sub-order  -44.1 dB
+ N=8  3000 rpm  one path  50 mm ( 2.0 in) longer =  1.64 crank deg -> loudest sub-order  -38.1 dB
+ N=8  3000 rpm  one path 100 mm ( 3.9 in) longer =  3.27 crank deg -> loudest sub-order  -32.0 dB
+ N=8  3000 rpm  one path 300 mm (11.8 in) longer =  9.82 crank deg -> loudest sub-order  -22.4 dB
+ N=8  6000 rpm  one path  25 mm ( 1.0 in) longer =  1.64 crank deg -> loudest sub-order  -38.1 dB
+ N=8  6000 rpm  one path  50 mm ( 2.0 in) longer =  3.27 crank deg -> loudest sub-order  -32.0 dB
+ N=8  6000 rpm  one path 100 mm ( 3.9 in) longer =  6.55 crank deg -> loudest sub-order  -26.0 dB
+ N=8  6000 rpm  one path 300 mm (11.8 in) longer = 19.64 crank deg -> loudest sub-order  -16.2 dB
