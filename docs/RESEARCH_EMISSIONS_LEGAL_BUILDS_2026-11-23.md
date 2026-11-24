@@ -129,3 +129,58 @@ Information, not legal advice. The tool must never advise removing or defeating 
 | Moving/consolidating/removing converter | Only under EO; removal = tampering | — | federal tampering | MOT major defect |
 | Engine swap | Referee, donor emission systems, after-treatment in place | Referee if SPCNS | federal tampering policy | national approval |
 | ECU tune | Needs EO | — | federal defeat-device risk | type approval |
+
+## 2. Catalyst placement and sizing
+
+### 2.1 Light-off and distance (verified unless tagged)
+- **Light-off temperature:** about 300 °C (572 °F) (NPTEL IIT course "Engine emissions", Module 5 lecture 25, textbook
+  level). Measured on a multi-cylinder SI engine: CO **286 °C (547 °F)**, HC **323 °C (613 °F)** (Mahadevan and
+  Sendilvelan, Int. J. Heat & Technology 35(1), 2017).
+- **Time to light-off vs distance from the manifold** (same paper, same engine, converter moved in 150 mm steps):
+
+  | Distance mm (in) | CO light-off s | HC light-off s | Bed temp at 180 s °C (°F) |
+  |---|---|---|---|
+  | 150 (5.9) | 44 | 52 | 516 (961) |
+  | 300 (11.8) | 54 | 59 | 474 (885) |
+  | 450 (17.7) | 68 | 72 | 427 (801) |
+  | 600 (23.6) | 79 | 86 | 384 (723) |
+  | 750 (29.5) | 97 | 101 | 346 (655) |
+  | 900 (35.4) | 109 | 117 | 328 (622) |
+
+  **Derived:** about +11 to +13 s per 150 mm, i.e. roughly **2 s per inch (0.09 s/mm)** later light-off, and the
+  converter at 900 mm runs ~190 °C (340 °F) cooler at 180 s than at 150 mm. The source cites 60–80 % of engine-out
+  emissions in the first 300 s of a cold start. Engine size and pipe insulation were not stated; treat the slope as
+  one engine's data (medium confidence for other engines).
+- G-Sport (maker's claim): 8–24 in (203–610 mm) from the turbo outlet or collector; as close to the OEM location as
+  possible. California's replacement rule (§1.2) is tighter: within **3 in (76 mm)** of the OEM front face.
+- **Tool check (new):** distance from the exhaust port to the converter front face vs the stock distance. Above +3 in
+  (76 mm) on a California car = "not an approved location"; show the estimated light-off delay (≈ 2 s/in, estimated).
+
+### 2.2 Temperature limits (verified, textbook level)
+- Normal operation 400–700 °C (752–1,292 °F) in 1980s designs; maximum raised to ~1,000 °C (1,832 °F) in the 1990s;
+  ceramic monolith limit ~900 °C → ~1,050 °C (1,652 → 1,922 °F) with better washcoats and metal monoliths. Pt sinters
+  ~700 °C, alumina from ~900 °C, cordierite → mullite ~1,400 °C (2,552 °F), standard cordierite melts ~1,500 °C
+  (2,732 °F) (NPTEL lecture 25, figure read; ±50 °C).
+- G-Sport coating limit 925 °C (1,697 °F) (maker's claim).
+- Shop-level: washcoat damage from ~1,400 °F (760 °C); in a single-cylinder-misfire test the shell reached 800 °F
+  (427 °C) at cruise, implying ~1,200 °F (649 °C) inside, and HC into the converter was 2,236–2,977 ppm (MOTOR
+  magazine, Warren, May 1999). EPA 1983 (TCEQ copy): outer shell 800–1,000 °F (427–538 °C) at extreme load,
+  1,200–1,400 °F (649–760 °C) with misfire.
+- **Tool check:** a misfire or "open-header" rich tune note: any design that runs the brick above ~1,000 °C (1,832 °F)
+  (estimated from the predicted EGT) shows "converter overheat risk".
+
+### 2.3 Sizing and back pressure
+- Monolith volume typically **0.5–1.0 × engine swept volume**; space velocity up to 50 s⁻¹ (≈180,000 h⁻¹, derived)
+  (NPTEL lecture 21). The motorcycle brief's Akrapovič Euro 5 brick at 0.96 × displacement sits inside this.
+- G-Sport rates by diameter only: 4 in (102 mm) to 500 hp, 4.5 in (114 mm) to 850 hp, 5 in (127 mm) to 1,000 hp, 6 in
+  (152 mm) to 1,200 hp; 300 cpsi (GEN1) and 400 cpsi (GEN2); "not CARB certified" (maker's claim, no flow numbers).
+- Flow bench (forum, one measurer, 28 inH2O = 6.97 kPa): a 100-cell metal cat in a 2.5 in (63.5 mm) system 512 cfm
+  vs a 2.5 in straight pipe 514 cfm; OEM Corvette Z06 cat 482 cfm (3 in / 76 mm ends); reversed flow 410 cfm. 512 cfm
+  ≈ 0.242 m³/s ≈ **0.29 kg/s (38 lb/min)** at bench air density 1.2 kg/m³ (derived). So a 100-cell cat is roughly
+  "pipe-equivalent"; flow direction matters by ~20 %.
+- Bare 400 cpsi brick pressure drop model check: see RESEARCH_GASPATH_PARTS §1 (Quadri). UN R59: EU replacement
+  silencers may not raise back pressure more than **25 %** over the original — a usable target for any street design.
+- Shop diagnostic: ≤ 4 psi (27.6 kPa) back pressure at full acceleration acceptable, > 10 psi (69 kPa) a concern
+  (MOTOR 1999) — upstream of the converter, measured at the O2 port.
+- Cell density vs light-off: no opened source gives measured light-off vs cpsi; Corning heat capacity per litre (earlier
+  brief) is the proxy.

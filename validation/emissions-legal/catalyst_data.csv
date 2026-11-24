@@ -1,0 +1,37 @@
+quantity,value_si,unit_si,value_us,unit_us,condition,source,url,tag
+light-off temperature (general),300,degC,572,degF,textbook,NPTEL Engine Emissions Module 5 lecture 25,https://archive.nptel.ac.in/content/storage2/courses/112104033/lecture25/25_3.htm,verified
+CO light-off temperature,286,degC,547,degF,multi-cylinder SI engine,"Mahadevan, Sendilvelan, IJHT 35(1) 2017",https://www.iieta.org/download/file/fid/13866,verified
+HC light-off temperature,323,degC,613,degF,same,same,same,verified
+CO light-off time at 150 mm (5.9 in),44,s,44,s,no pre-catalyst,same,same,verified
+CO light-off time at 300 mm (11.8 in),54,s,54,s,same,same,same,verified
+CO light-off time at 450 mm (17.7 in),68,s,68,s,same,same,same,verified
+CO light-off time at 600 mm (23.6 in),79,s,79,s,same,same,same,verified
+CO light-off time at 750 mm (29.5 in),97,s,97,s,same,same,same,verified
+CO light-off time at 900 mm (35.4 in),109,s,109,s,same,same,same,verified
+HC light-off time at 150/300/450/600/750/900 mm,52/59/72/86/101/117,s,52/59/72/86/101/117,s,same,same,same,verified
+bed temperature at 180 s at 150/300/450/600/750/900 mm,516/474/427/384/346/328,degC,961/885/801/723/655/622,degF,manifold base 622 C,same,same,verified
+light-off delay per distance,0.09,s/mm,2.2,s/in,derived from the table above (65 s over 750 mm),same,same,derived
+cold-start share of engine-out emissions in first 300 s,60-80,%,60-80,%,cited in introduction,same,same,secondary
+normal operating range (1980s),400-700,degC,752-1292,degF,textbook,NPTEL lecture 25,https://archive.nptel.ac.in/content/storage2/courses/112104033/lecture25/25_3.htm,verified
+max operating (1990s formulations),1000,degC,1832,degF,textbook,same,same,verified
+ceramic monolith limit,900-1050,degC,1652-1922,degF,1990s to improved washcoat/metal,same,same,verified
+Pt sintering onset,700,degC,1292,degF,figure read +-50 C,same,same,verified
+cordierite to mullite,1400,degC,2552,degF,figure read,same,same,verified
+cordierite melting,1500,degC,2732,degF,figure read,same,same,verified
+washcoat damage onset,760,degC,1400,degF,shop article,"Warren, MOTOR Magazine May 1999",https://www.motor.com/magazine/pdfs/051999_10.pdf,secondary
+shell temp under misfire (outer),649-760,degC,1200-1400,degF,EPA 1983 review,TCEQ copy of EPA 1983,https://www.tceq.texas.gov/airquality/mobilesource/vetech/catfire.html,verified
+shell temp at extreme load (outer),427-538,degC,800-1000,degF,same,same,same,verified
+acceptable back pressure ahead of converter at WOT,27.6,kPa,4,psi,shop diagnostic,MOTOR May 1999,https://www.motor.com/magazine/pdfs/051999_10.pdf,secondary
+back pressure of concern,69,kPa,10,psi,shop diagnostic,same,same,secondary
+monolith volume / swept volume,0.5-1.0,ratio,0.5-1.0,ratio,typical,NPTEL lecture 21,https://archive.nptel.ac.in/content/storage2/courses/112104033/lecture21/21_9.htm,verified
+space velocity max,50,1/s,180000,1/h,typical (h-1 derived),same,same,verified
+G-Sport coating max temperature,925,degC,1700,degF,maker,G-Sport FAQ,https://www.gsportbygesi.com/g-sport-catalytic-converter-technology-faq,maker's claim
+G-Sport distance from turbo/collector,203-610,mm,8-24,in,maker,same,same,maker's claim
+G-Sport rating 4 / 4.5 / 5 / 6 in,102/114/127/152 mm: 373/634/746/895 kW,kW,500/850/1000/1200,hp,maker rating by diameter,same,same,maker's claim
+flow bench 100-cell metal cat 2.5 in system,0.29,kg/s,38,lb/min,"512 cfm at 28 inH2O (6.97 kPa), air 1.2 kg/m3",Rennlist forum (Tom D.),https://rennlist.com/forums/991-turbo/1123739-flow-bench-tested-the-kline-100cell-cat-vs-bypass-pipe-printthread.html,unverified (forum)
+flow bench 2.5 in straight pipe,0.29,kg/s,38.5,lb/min,514 cfm same bench,same,same,unverified (forum)
+flow bench OEM Z06 cat 3 in ends,0.273,kg/s,36.1,lb/min,482 cfm same bench,same,same,unverified (forum)
+CA replacement converter location tolerance,76,mm,3,in,front face vs OEM front face,CARB aftermarket converter procedures (h),https://ww2.arb.ca.gov/sites/default/files/barcu/regact/2007/amcat07/evalpro.pdf,verified
+CA converter label character height,12.7,mm,0.5,in,readable at 1.5 m (5 ft),same (f)(1),same,verified
+UN R59 back pressure limit vs original,125,%,125,%,replacement silencer,UN R59 03 series 6.3.3,https://eur-lex.europa.eu/eli/reg/2025/844/oj,verified
+UK MOT lambda window at fast idle,0.97-1.03,lambda,0.97-1.03,lambda,2500-3000 rpm default,MOT manual 8.2.1.2,https://www.gov.uk/guidance/mot-inspection-manual-for-private-passenger-and-light-commercial-vehicles/8-nuisance,verified

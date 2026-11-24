@@ -2,8 +2,8 @@
 - [x] Q1 federal: EPA 2020 tampering policy read; DOJ 2026 criminal change; SEMA 2025 note
 - [x] Q1 California
 - [x] Q1 motorcycles, TX, FL, EU/UK
-- [ ] Q2 catalyst placement/sizing
+- [x] Q2 catalyst placement/sizing (cone uniformity, mat: not found)
 - [ ] Q3 O2 sensor placement
 - [ ] Q4 ECU side effects
 - [ ] Q5 design rules + checklist
-Searches used: 13
+Searches used: 21
