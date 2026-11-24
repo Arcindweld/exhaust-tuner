@@ -11542,7 +11542,7 @@ function simPhases(n,gaps){
   for(let i=0;i<n-1;i++) out.push(out[i]+g[i]);
   return out;
 }
-const CAM_CHECK_050=1.27, CAM_CHECK_SEAT=0.1524, CAM_CHECK_1MM=1.0;   // mm: 0.050 in, and 0.006 in (the usual advertised-duration check lift)
+const CAM_CHECK_050=1.27, CAM_CHECK_SEAT=0.1524, CAM_CHECK_1MM=1.0, CAM_CHECK_053=1.3462;   // (round seven) 0.053 in: the Harley-Davidson card convention   // mm: 0.050 in, and 0.006 in (the usual advertised-duration check lift)
 /* (2026-11-24, sound round seven, item 3; docs/RESEARCH_PORT_FLOW_2026-11-24.md) the valve law of a head with no flow
    table: effective area 0.7 x min(curtain pi d L, cap x seat pi d^2 / 4). The exhaust cap was 0.85 (at most 0.595 of the
    seat), which reads modern two-valve exhaust ports 12-27 % low at full lift; capEx2v 1.10 (at most 0.77 of the seat):
@@ -11571,6 +11571,7 @@ function simSpec(p){
   if(p.vtc){ e.cam.ivo+=p.vtc; e.cam.ivc-=p.vtc; }   // eta: read only by the constant gas (spec.e.gas 'const'); the default gas's heat is the chemistry's (wsFactory "heat release")
   if(p.camAt==='050') e.cam.checkLift_mm=CAM_CHECK_050;
   else if(p.camAt==='1mm') e.cam.checkLift_mm=CAM_CHECK_1MM;   // (part 14) the K-series convention
+  else if(p.camAt==='053') e.cam.checkLift_mm=CAM_CHECK_053;   // (round seven) Harley cards at 0.053 in (the 4-Stroke tab's basis select needs the option: the advice round's area)
   if(typeof fuelSpec==='function') fuelSpec(e);   // the Intake tab's fuel (part 11): nothing changes for the page's gasoline
   if(p.vcd>0) e.cd=p.vcd;               // valve flow coefficient (the dyno fit sets it; both simulations use it)
   // the head's measured flow (simFlowOf): each valve's effective area against lift from its flow-bench cfm (wsFactory
@@ -26198,7 +26199,7 @@ function simCheck(q){
   const nCam=[q.ivo,q.ivc,q.evc].filter(x=>x!==null&&x!==undefined).length;
   if(nCam&&nCam<3) return 'Enter all three cam events (intake opens, intake closes, exhaust closes), or leave all three blank to estimate them.';
   if(q.intk==='plenum'&&!(q.plv>0&&q.tbd>0&&q.itl>0&&q.itd>0)) return 'With a plenum, fill in its volume, the throttle body bore and the inlet tube length and diameter.';
-  if((q.camAt==='050'||q.camAt==='1mm')&&nCam<3) return 'With the cam events at '+(q.camAt==='1mm'?'1 mm':'0.050 in')+' lift, enter all four from the cam card: the estimate from the exhaust opening is for seat-to-seat timing.';
+  if((q.camAt==='050'||q.camAt==='1mm'||q.camAt==='053')&&nCam<3) return 'With the cam events at '+(q.camAt==='1mm'?'1 mm':'0.050 in')+' lift, enter all four from the cam card: the estimate from the exhaust opening is for seat-to-seat timing.';
   if(nCam===3){ const k=camCard({ivo:q.ivo,ivc:q.ivc,evo:q.evo,evc:q.evc}); if(!(k.inDur>120&&k.inDur<360&&k.exDur>120&&k.exDur<360)) return 'Those cam events give a duration outside 120 to 360°. Check them against the cam card.'; }
   if(q.rod>0&&q.stroke>0&&!(q.rod>q.stroke)) return 'The connecting rod must be longer than the stroke (it is measured centre to centre, crank pin to wrist pin).';
   if(q.vtec==='two'){
