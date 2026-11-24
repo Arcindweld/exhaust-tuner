@@ -743,3 +743,150 @@ and stopped at the coordinator's request after 136 of 153 tests: 124 passed, the
 - `tools/sound/target/bench.js`, `analyze.js`, `simsearch.js`, `roundtrip.js`, `physics.js` (new); `lib.js`, `validate.js`
   (`ls2`, `ls2t`), `report.py` (a prefix) changed.
 - Scratch, not in the repository: the benchmark (`bench/`), round trips (`rt/`), `ls2_*.wav`, `ls2_report.txt`.
+
+## Round three (2026-11-23): standard hearing measures, named targets, honest limits, loudness-matched listening
+
+**In plain words.** The target score now uses the measures listening studies use, not the page's own figures: loudness in
+phon (ISO 532-1, the standard loudness method), sharpness in acum (DIN 45692) for brightness, fluctuation strength in vacil for
+the idle lope, and "firing-order dominance" (how many dB the firing tone stands over the loudest lower order) for muscle ↔
+exotic. A step in the score is a difference a listener hears: 4 dB of loudness or dominance (one point of perceived force in
+a listening test), 2 semitones of pitch, 20 % of lope, 0.2 acum of sharpness, 5 dB on a drone line under 200 Hz. Roughness is
+shown but never ranks designs. There are now 26 named targets (the measured muscle and exotic LS3 sounds, the twin and boxer
+from the owner's recordings, published cases, characters worked out from the firing pattern, the F1 references, and "sporty"
+and "refined" as two separate targets), each saying what its numbers rest on. Before a search the page says what the exhaust
+cannot do (the firing frequency at redline against the target's, in Hz and semitones: "cleaner and brighter, not higher"),
+and after it says plainly how many steps the best design is still away. A/B and Play are matched by loudness, with the real
+dB(A) difference beside them, and the page warns that phone and laptop speakers cannot play the drone and that quiet
+playback makes bass seem weaker. Nothing was checked against a calibrated microphone or by a listener this round.
+
+Code: `web/index.html`, the new self-contained block "SQM: standard sound-quality metrics" (before the `tgt*` block; window
+`__sqm`), the named targets copied in from `validation/target-sounds/targets_draft.json` (`tools/sound/target/named_embed.js`),
+and the `tgt*` block. Tests: `web/tests/sqm_unit.js` (new, node only), `web/tests/target_ui.js` (extended). Tools:
+`tools/sound/target/metrics_bench.js`, `rank_compare.js` (no wave runs: they read round two's cached benchmark runs).
+Fixture: `web/tests/fixtures/target_bench_m.json` (the benchmark's cards with the new measures, 311 kB). Report:
+`validation/target-sounds/rank_compare_round3.json`. No solver, muffler model or sound-render code changed.
+
+### R3.1 The metrics block, against the reference values (`node tests/sqm_unit.js [MOSQITO_DIR]`, 12-19 s)
+
+Everything in pascals and dB re 20 µPa; the model's lines are moved to the listener (1/r, +6 dB hard ground) as before.
+
+| Test (validation/sound-metrics/test_signals.json) | Result | Reference |
+|---|---|---|
+| L1-L3 tones (1 kHz 60 dB, 250 Hz 80 dB, 4 kHz 40 dB), from the signal and from the line | 4.100 / 14.723 / 1.585 sone (+2.0 / +0.5 / +2.3 %) | 4.019 / 14.655 / 1.549, ±5 % |
+| L4 annex B.2 spectrum (needs MoSQITo's copy; run with it here) | 83.296 sone (0.0 %) | 83.296 |
+| L5 pink-noise WAV (MoSQITo copy) | 10.559 sone | 10.498 |
+| L6 lines vs signal path | 0.05 % apart | 5 % |
+| L7 +10 dB | ×2.010 | ×2 |
+| S: the 41 DIN 45692 noises generated as exact spectra at 4 sone | 41 of 41; worst 10.5 kHz narrow band 8.16 vs 8.55 acum (4.5 %) | ±5 % or 0.05 |
+| S1-S5 seeded noise; S6 the 40 WAVs (MoSQITo copies) | all pass; WAVs 40 of 40, worst 4.9 % | |
+| R1, R2 roughness 1 kHz | 1.000; 30-160 Hz worst 0.009 asper | ZF fig. 11.2, ±0.1 |
+| **R3 roughness, carriers 125 / 250 / 500 / 8000 Hz** | **0.103 / 0.309 / 0.558 / 0.397: FAIL** (worst 0.231 at 125 Hz) | 0.334 / 0.471 / 0.672 / 0.436 |
+| R4 unmodulated | 0.000 | < 0.1 |
+| F1, F2 fluctuation strength | 1.000; 1-32 Hz at 70 dB 0.40 / 0.87 / 1.30 / 1.35 / 0.37 / 0.06, 6 of 6 within 10 % | Osses 2016 |
+| T1-T5 tone-to-noise / prominence ratio (ECMA-418-1) | all within 0.5 dB (worst TNR 150 Hz +0.41 dB) | derived cases |
+| K1-K7 K-weighting, LUFS, loudness range | all pass (coefficients to 5e-15) | BS.1770, EBU 3341/3342 |
+| E1, E2 ISO 226:2023 | 64.24 / 98.35 / 99.74 dB; the 63 Hz playback case 48.28 phon | 64.2 / 98.3 / 99.7; 48.3 |
+| B1-B3 boom, audible orders, lope window | pass | |
+| not run | LT1-LT3 (time-varying loudness: the notes' recipe lacks the filter bank coefficients and decay details, so loudness of a changing sound is stationary loudness on 0.17 s frames), SII1 (no cabin estimate) | |
+
+Totals: 39 of 40 run pass (7 skipped without the MoSQITo folder: L4, L5, S6, LT1-3, SII1; with it, L4, L5 and S6 pass too); R3
+is a known failure (roughness only shows). Two choices to know about:
+- **The bands of the third-octave bank** are a six-pole Butterworth response between the base-10 edges, not brick walls: the
+  standard's own values include its filters' skirts (a 1 kHz tone at 60 dB puts 41.6 dB into the 800 Hz band). Brick walls read
+  the tones 10-13 % low; with the skirts they are within 2.3 %.
+- **The fluctuation and roughness rate weightings are fitted**, not published: the notes do not hold the models' filters, so
+  each is a curve fitted through this model to the published 1 kHz reference points (as those models' filters were designed).
+  F2 and R2 therefore check the implementation; what the model predicts by itself is the level dependence (fluctuation +30 %
+  for +10 dB, the reference +25 %: passes) and the carrier dependence (roughness: fails, R3).
+
+### R3.2 The score (`tgtScore`; round two's kept as `tgtScoreOld`)
+
+| Part | What is scored now | One step | Round two |
+|---|---|---|---|
+| Pitch, multiple | as before | 2 semitones | same |
+| Burble and lope | firing-order dominance D at cruise and the top; fluctuation strength at idle; a recording's burble at idle (no standard measure maps it) | 4 dB; 20 % (log ratio); 3 dB | burble 3 dB |
+| Sharpness | DIN 45692 at cruise and the top | 0.2 acum | slope 2 dB/oct, share above 1 kHz 3 dB |
+| Loudness | ISO 532-1 loudness level at 25 ft, ±2 phon dead band | 4 phon | dB(A), 3 dB |
+| Drone | strongest line under 200 Hz at cruise, dB(C) | 5 dB over the cap | unweighted, 3 dB |
+| Street test (new) | the street-legal panel's stationary test, one no-load run a final design | 4 dB(A) over 95 | — |
+| Character (new, named targets) | order levels re the firing order; "perceived force" (+4 dB, +1 audible order, 50 Hz lower = 1 point); order changes against the design now | 4 dB; 1 point | — |
+
+A dominance band that starts at 11 dB or more is open above: the model's 180° headers and X-pipes read 40 to 90 dB, cleaner
+than any measured car (11-19 dB), so "cleaner still" is not counted as a miss. The description sliders map to the new
+measures (the table is on the page): smooth/burble to D (the two LS3 measurements at -3..3 and 11..19 dB, steps of the same
+size beyond) and the lope; bright to sharpness, its bands set from the model's own spread over the 208 benchmark designs (as
+round one set its bands). Loudness is typed in phon; the presets got their old dB(A) + 12 (the median gap between phon and
+dB(A) of the model's lines on the benchmark V8). The old dB(A) fields stay in the target for the comparison score only.
+
+**Ranking changes on the cached benchmark** (`rank_compare.js`; every design's full runs, balanced weights; Spearman rank
+correlation between the old and the new score, how many of the old top 3 stay in the new top 3, whether #1 is the same):
+
+| Preset | RS 660 (111) | four (65) | V8 (32) |
+|---|---|---|---|
+| muscle | 0.99, 3, yes | 0.90, 1, yes | 0.89, 3, no |
+| exotic | 0.92, 1, no | 0.95, 2, no | 0.71, 2, yes |
+| race | 0.99, 1, no | 0.96, 2, no | **0.52**, 1, no |
+| quiet | 0.99, 3, yes | 0.98, 2, no | 0.91, 1, yes |
+| raspy | 0.91, 2, no | 0.94, 1, no | 0.74, 2, yes |
+
+The rankings move most on the V8 and on the brightness-led presets (race, raspy, exotic): sharpness ranks differently from the
+old slope and share above 1 kHz, and loudness in phon weights the bass differently from dB(A). On the V8 the race preset's
+new #1 is an H-pipe with a 2.87 in pipe (D 11 dB, 0.97 acum, 108 phon at the top), the old #1 a Y into one 2.37 in pipe.
+Named targets on the V8 (new score only): the muscle ↔ exotic slider's five closest designs have a mean dominance of -0.1 dB at
+the muscle end and 26.6 dB at the exotic end (its #1 the 180° headers); "muscle_crossplane" picks long primaries with a Y (D -0.4
+dB, but its order balance 2.9 steps off), "exotic_crossplane_paired" an H-pipe with a 2.87 in pipe (D 11 dB, 0.16 steps).
+
+### R3.3 Named targets
+
+All 26 of `targets_draft.json` (the 24 of the research passes plus "sporty" and "refined", added to the file this round with
+their jury sources), copied into the page verbatim (the test checks the copy equals the file), in groups: measured on the
+owner's recordings; measured elsewhere; worked out from the firing pattern; listening-study preference; limits and checks;
+unsupported. Each shows its description, what each number rests on in words (from the `number_basis` tags), its confidence,
+its sources, and a warning when it was made for another cylinder count. The turbo attenuation target is not searchable
+(unsupported, as the file flags); "flat six given a pulse" is shown but not searchable (its lever is not a search part); the
+street cap, the drone cap and the lope window are constraints and checks added to any target (the street test scored with
+the Sound tab's street-legal panel's own `legalCtx`, `legalLevel`, `legalVerdict`: a likelihood, ±5.6 dB). The F1 references
+keep their pitch in the score, so the distance says how far, and aim at D ≥ 12 dB. "Sporty" and "refined" are relative to the
+design now (run first in every search).
+
+### R3.4 Limits, listening, search
+
+- The limits card before a search: e.g. the default V8 against the F1 2.4 L V8: "fires at 433 Hz ... 1,200 Hz, 17.6 semitones
+  (1.47 octaves) higher. The exhaust can make it cleaner and brighter, not higher ... Nearest reachable character: the firing
+  order leading every lower order by 12 dB or more ...", plus the lope window and why roughness does not rank.
+- After a search, "Close / Near, not on it / Still far: the closest design is N steps from the target", with the parts still a
+  step or more off.
+- A/B and Play match each clip's N5 (loudness exceeded 5 % of the time, stationary loudness on 0.17 s frames) to the first's and
+  say the real dB(A) difference (test: N5 equal to 0.1 %, "design #1 played 12.4 dB quieter than it is; as built it is 15.2
+  dB(A) louder"). A device choice gives the sourced warnings; the ISO 226 note gives the phon lost at the design's drone
+  frequency when played 10 or 20 dB quieter.
+- Search: a time limit (10-90 minutes: the short runs stop with a quarter left for the final full runs, which are not cut);
+  the best designs of a search are kept with the project (with the engine and speeds they belong to) and tried first next
+  time ("Also try the designs saved from the last search"; only on spaces searched locally, a small space is run whole
+  anyway); the reader says when a top speed is unsure (its strongest lines under 6 dB over the gaps between the orders).
+  The Sound tab's "kept" designs are not seeded: they are systems, not candidates of the search, and are not saved.
+
+### R3.5 Tests (one at a time on the two-core machine shared with two other agents)
+
+`sqm_unit` 39 of 40 (R3 known), 12-19 s; `target_ui` 54 pass, 511 s; `rec_ui` 17 (24 s); `wsnd_ui` 26 (138 s); `legalnoise_ui`
+18 (59 s); `consistency_ui` 70 (11 s); `hearstep_ui` 8 (36 s); `jobs_ui` 59 (31 s); `progress_ui` 34 (113 s); `staleness_ui` 12
+(122 s); `ui_ui`: see the final report. No new wave-run campaign was made; every benchmark number comes from round two's cached runs.
+
+### R3.6 What is still unreliable
+
+- **Everything still rests on the wave model's order balance** (7-14 dB RMS against recordings). Dominance, sharpness and
+  loudness are now standard computations of the model's lines; they are as right as the lines.
+- **The model's lines stop at 2.5 kHz and carry no jet noise in these measures**, so loudness reads low at full throttle and
+  sharpness spans only about 0.5-1.3 acum; rasp above 3 kHz is not in it.
+- **Time-varying loudness is not implemented** (stationary on short frames): a blip or a fast rev reads without temporal
+  integration.
+- **Fluctuation and roughness rate weightings are fitted**; roughness's carrier dependence fails its reference; fluctuation
+  has not been checked on an engine recording, and a recording's lope is not scored (its cycle-to-cycle variation is not in the
+  model's averaged cycle).
+- **Recording targets** get dominance and sharpness from the recording's lines (sharpness at an assumed level); loudness is
+  still not taken from an uncalibrated recording.
+- **The jury numbers are few**: one study's force trade (10 listeners, synthetic sounds), the sporty/refined split by market,
+  no published sharpness JND (0.2 acum is twice a suggestion). Sporty, refined and the direction-only targets are relative to
+  the design now, not absolute.
+- **The slider bands for lope and sharpness** are the model's own spread, not measurements.
+- Nobody has listened to any of it.
