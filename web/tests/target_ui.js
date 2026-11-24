@@ -112,7 +112,7 @@ const { settle } = require('./settle');
     for (const eng in FX) { const D = FX[eng].designs, o = {}, med = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
       o.o_idle = D.filter(d => d.short.anchors.idle.dom.o === d.full.anchors.idle.dom.o).length / D.length;
       o.bu = med(D.map(d => Math.abs(d.short.anchors.idle.burble - d.full.anchors.idle.burble))); o.la = med(D.map(d => Math.abs(d.short.la.idle - d.full.la.idle)));
-      let hit = 0; D.forEach(A => { const tg = T.tgtFromCard(A.full, 'A'), sc = D.map(d => ({ d, s: T.tgtScore(d.short, tg, T.TGT.w).total })).sort((p, q) => p.s - q.s); const top3 = sc.slice(0, 3).map(z => z.d); if (top3.some(d => d === A || T.tgtScore(d.full, tg, T.TGT.w).total <= 0.1)) hit++; });
+      let hit = 0; D.forEach(A => { const tg = T.tgtFromCard(A.full, 'A'), sc = D.map(d => ({ d, s: T.tgtScoreOld(d.short, tg, T.TGT.w).total })).sort((p, q) => p.s - q.s); const top3 = sc.slice(0, 3).map(z => z.d); if (top3.some(d => d === A || T.tgtScoreOld(d.full, tg, T.TGT.w).total <= 0.1)) hit++; });   /* (round two's score: this checks the screen against the full runs on the figures the fixture holds; the cards carry no lines, so the new measures are checked on target_bench_m.json below) */
       o.rt = hit / D.length; o.n = D.length; const old = D.filter(d => d.old); o.oldTop = old.length ? old.filter(d => d.old.anchors.top && d.old.anchors.top.dom.o === d.full.anchors.top.dom.o).length / old.length : null; out[eng] = o; }
     return out; }, FX);
   // (the screen's cards: the full runs at cruise and the top, a short run at idle; the floors: the idle's loudest order in 60 %,
@@ -187,7 +187,7 @@ const { settle } = require('./settle');
   ok(/Lope: .* 6\.3 Hz at the 750 RPM idle/.test(LM) && /up to 3,600 RPM/.test(LM) && /roughness is shown but never ranks/.test(LM), 'the lope window (RPM ÷ 120 under 30 Hz up to 3,600 RPM) and why roughness does not rank');
   // the constraints and the new score's steps on a constructed card
   await pg.check('#tgt-street'); await settle(pg); await pg.selectOption('#tgt-dronecap', 'normal'); await settle(pg);
-  const CS = await pg.evaluate(() => { const T = window.__tgt, q = T.TGT.target.q; const run = { rpm: 3750, spl24: Array.from({ length: 24 }, (_, i) => i === 7 ? 80 : 40) }, c = { runs: { street: run } }, st = T.tgtStreetOf(c), L = legalLevel(run.spl24, 3750, legalCtx().h), v = legalVerdict(L.la, 95, LEGAL.unc);
+  const CS = await pg.evaluate(() => { const T = window.__tgt, q = T.TGT.target.q; const run = { rpm: 3750, spl24: Array.from({ length: 24 }, (_, i) => i === 7 ? 80 : 40) }, c = { runs: { street: run } }, st = T.tgtStreetOf(c), G = window.__legal, L = G.level(run.spl24, 3750, G.ctx().h), v = G.verdict(L.la, 95, G.LEGAL.unc);
     const A = (D, F, S, LN, LC) => ({ anchors: { idle: { dom: { f: 100, ratio: 1 }, m: { F, LN } }, cruise: { dom: { f: 300, ratio: 1 }, m: { D, S, LN, drone: { f: 133, LC } } }, top: { dom: { f: 800, ratio: 2 }, m: { D, S, LN } } }, la: {}, street: { la: 99, word: 'likely over', rpm: 3750 } });
     const tg = { q: { dom: { cruise: { lo: -3, hi: 3 } }, fs: { idle: { lo: 0.2, hi: 0.3 } }, sharp: { top: { lo: 0.8, hi: 0.9 } }, ln: { cruise: { lo: 98, hi: 102 } }, drone: { rpm: 2000, max: 75 }, street: { limit: 95 } } };
     const sc = T.tgtScore(A(7, 0.36, 1.1, 106, 80), tg, {}, { ref: null }), lb = T.tgtLB({ anchors: { top: A(7, 0.36, 1.1, 106, 80).anchors.top }, la: {} }, tg, {});

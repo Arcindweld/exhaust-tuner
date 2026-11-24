@@ -17021,7 +17021,7 @@ function tgtPlay(ids,withTarget){
   if(des.length>1&&des.every(z=>Number.isFinite(z.dBA))){ const d=des[1].dBA-des[0].dBA, g=des[1].gain;
     say=TGT.opt.match?' Matched by loudness (ISO 532-1): '+des[1].name+' played '+Math.abs(g).toFixed(1)+' dB '+(g<0?'quieter':'louder')+' than it is; as built it is '+Math.abs(d).toFixed(1)+' dB(A) '+(d>=0?'louder':'quieter')+' than '+des[0].name+' at '+(WSND.play.ft||25)+' ft.':' At their real levels: '+des[1].name+' is '+Math.abs(d).toFixed(1)+' dB(A) '+(d>=0?'louder':'quieter')+'.'; }
   wsndPlayList(clips,'Playing '+names.join(', then ')+': idle, then a slow rev, the exhaust model only.'+say);
-  const el=$('tgt-play-msg'), w=$('wsnd-play-msg'); if(el&&w) el.textContent=w.textContent;
+  const el=$('tgt-play-msg'); if(el) el.textContent='Playing '+names.join(', then ')+': idle, then a slow rev, the exhaust model only.'+say;
 }
 // (round three) what the listener's device and level do to the drone (text only, sourced: docs/RESEARCH_LOUDNESS_AND_DRONE_2026-11-23.md
 // pass 2, F2; validation/loudness/playback_devices.csv; ISO 226:2023 from validation/sound-metrics)
