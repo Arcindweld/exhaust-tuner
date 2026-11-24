@@ -25906,6 +25906,17 @@ const QLEG_FIX=[
   {card:'Turbo-style muffler',t:'A quieter muffler type',eff:'the type is a ±4 dB guide',loud:true},
   {card:'Turndowns and side exits',t:'Turn the tips down',eff:'measured 2 to 3 dB(A) at a roadside meter on one car, not on this test'},
   {card:'Race and shorty mufflers',t:'A longer muffler case',eff:'measured 1.3 dB(A) for 17 to 22 in (432 to 559 mm) on one car'}];
+// a motorcycle: what applies where it is registered (the Cats tab's legal check's "Registered in", shared), before any figure
+const QLEG_BIKE_SRC={vc:['California Vehicle Code 27202.1 (Justia, 2021)','https://law.justia.com/codes/california/2021/code-veh/division-12/chapter-5/article-2-5/section-27202-1/'],
+  sae:['Roadracing World, SAE J2825 press release (2009)','https://roadracingworld.com/news/sae-produces-new-motorcycle-exhaust-sound-level-test-standard'],
+  nh:['New Hampshire RSA 266:59-a (SAE J2825 motorcycle limits)','https://gencourt.state.nh.us/rsa/html/XXI/266/266-59-a.htm']};
+const qlbLink=k=>'<a href="'+QLEG_BIKE_SRC[k][1]+'" target="_blank" rel="noopener">'+esc(QLEG_BIKE_SRC[k][0])+'</a>';
+function qLegalBikeRule(C,lim){ const w=(typeof EMIS_UI!=='undefined'&&EMIS_UI.where)||'ca';
+  const sel='<label class="f u-w640"><span class="lab">Registered in</span><span class="inp"><select class="emx" data-k="where" id="q-legal-where">'+Object.entries({ca:'California',fed:'Another US state',eu:'EU or UK'}).map(([v,t])=>'<option value="'+v+'"'+(w===v?' selected':'')+'>'+t+'</option>').join('')+'</select></span></label>';
+  const rule=w==='ca'?'<b>California: the rule for a street motorcycle is a label, not a meter reading.</b> A motorcycle made from 1 January 2013, and an aftermarket exhaust made from that date, must carry the EPA noise label ('+qlbLink('vc')+', verified). California’s referee does not run a stationary test on motorcycles. The level below is scored against SAE J2825, the nearest published stationary limit ('+lim+' dB(A) for this engine), which New Hampshire writes into law ('+qlbLink('nh')+'): a reference, not California’s rule.':
+    w==='fed'?'<b>Another US state: the rule is the state’s own.</b> Where a state uses SAE J2825 ('+qlbLink('sae')+'), the stationary limit for this engine is '+lim+' dB(A) at 20 in (0.5 m), and 92 dB(A) at idle; New Hampshire writes it into law ('+qlbLink('nh')+'). Federal law (40 CFR 205, verified in the research brief) asks for the EPA label on street motorcycles from 1986.':
+    '<b>EU or UK: a replacement silencer needs approval.</b> UN R92: the stationary reading may be at most the figure on the bike’s plate plus 3 dB(A) (verified in the research brief, docs/RESEARCH_MOTORCYCLE_EXHAUST_2026-11-23.md). The SAE J2825 figure below is a US reference; compare your plate figure instead.';
+  return sel+'<div class="note" id="q-legal-rule">'+rule+' Information, not legal advice.</div>'; }
 function qLegalState(){ qLegalSync(); const C=legalCtx(); if(!C.T) return {C}; const key=qLegalKey(C), R=LEGAL.res;
   const mine=!!(R&&R.run&&key&&R._qk===key&&Math.abs(R.run.rpm-C.T.rpm)<=0.03*C.T.rpm);
   if(!mine) return {C,key,stale:!!(R&&R.run)};
@@ -25916,12 +25927,13 @@ function qLegalSec(r,p){
   const S=qLegalState(), C=S.C, f0=x=>Math.round(x).toLocaleString('en-US');
   if(!C.T) return sec('Street noise test','<div class="note" id="q-legal" data-verdict="unchecked">Not checked yet: enter the peak power RPM above. The test speed follows from it.</div>');
   const lim=qLegalLim(C), cls=QLEG_REAL[qLegalClass(C)], R=LEGAL.res, mine=!!S.V;
-  const v8=QLEG_REAL.v8, real='<p class="cap" id="q-legal-real">What real cars read on this test: '+cls.what+' have a median of <b>'+cls.med+' dB(A)</b>, most between '+cls.lo+' and '+cls.hi+(cls===QLEG_REAL.classic?'; '+v8.what+' '+v8.med+', most '+v8.lo+' to '+v8.hi:'')+' (measured; '+QLEG_SRC+'). '+
+  const v8=QLEG_REAL.v8, real='<p class="cap" id="q-legal-real">What real '+(C.bike?'motorcycles':'cars')+' read on this test: '+cls.what+' have a median of <b>'+cls.med+' dB(A)</b>, most between '+cls.lo+' and '+cls.hi+(cls===QLEG_REAL.classic?'; '+v8.what+' '+v8.med+', most '+v8.lo+' to '+v8.hi:'')+' (measured; '+QLEG_SRC+'). '+
     '<b>The model currently reads high for stock-type systems:</b> the default build reads about 16 dB above a stock V8 car (same source). A fix is being worked on; until then read “likely over” as “check it”, not as a measured fail.</p>';
-  let h='<p class="u-mt0">The street noise test is parked, in neutral, the engine held at <b>'+f0(C.T.rpm)+' RPM</b> ('+esc(C.T.rule)+'), read 20 in (0.5 m) from the tip. The limit used here is <b>'+lim+' dB(A)</b>'+(C.bike?'':' (California, cars under 6,000 lb (2,722 kg))')+'; the Sound tab’s Street-legal loudness panel has the rules and sources.</p>';
+  let h=C.bike?qLegalBikeRule(C,lim):'';
+  h+='<p class="'+(C.bike?'cap':'u-mt0')+'">The '+(C.bike?'reference ':'street noise ')+'test is parked, in neutral, the engine held at <b>'+f0(C.T.rpm)+' RPM</b> ('+esc(C.T.rule)+'), read 20 in (0.5 m) from the tip. The limit used here is <b>'+lim+' dB(A)</b>'+(C.bike?' (SAE J2825, '+(C.cyl>=3&&C.cyl<=4?'3 or 4 cylinders':'fewer than 3 or more than 4 cylinders')+')':' (California, cars under 6,000 lb (2,722 kg))')+'; the Sound tab’s Street-legal loudness panel has the rules and sources.</p>';
   if(mine){ const L=S.L, V=S.V, w=V.word;
     h+='<div class="figs" id="q-legal" data-verdict="'+w+'">'+figT('Street test, this build',w==='well under'?'Well under':w==='near'?'Near the limit':'Likely over','',Math.round(L.la)+' dB(A), likely '+Math.round(V.lo)+' to '+Math.round(V.hi)+' · model estimate, not calibrated',w==='well under'?'st-ok':w==='near'?'st-warn':'st-bad')+
-      figT('Real cars of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured')+'</div>'+real;
+      figT('Real '+(C.bike?'bikes':'cars')+' of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured')+'</div>'+real;
     if(w!=='well under'){
       const fx=QLEG_FIX.filter(x=>!(x.loud&&p.loud<=1)&&OPTS.some(o=>o.name===x.card));
       h+='<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.</p><ol class="list" id="q-legal-fix">'+
@@ -25947,6 +25959,16 @@ document.addEventListener('click',e=>{
   OPT_STATE.goals=a.dataset.optgoal?[a.dataset.optgoal]:[];   // a single card is found by its name: some fixes are not tagged Quieter (a turndown is tagged for clearance)
   $('o-q').value=a.dataset.optcard||''; $('o-cat').value=''; location.hash='options'; });
 window.__qlegal={state:QLEG,key:()=>qLegalKey(legalCtx()),cls:()=>qLegalClass(legalCtx()),year:vehYear,REAL:QLEG_REAL};   // for the tests
+/* (usability round two, audit 2 finding 8, change 13) a bike's "How loud". Every silencer in the parts list at a bike's size
+   is the same kind (a packed can), so the parts offered, and the can the Sound tab and the street test hear (the first
+   one), do not change with the choice: the cause of "Moderate and Race read the same". What the choice does change is
+   the can volume the build asks for, from the industry rule of thumb on the Headers tab (about 10 × the displacement for a
+   quiet road bike, under 6 × expect it loud); said here with what the model hears. */
+function bikeLoudTxt(r,p){ const L=p.cc/1000, f1=x=>x.toFixed(1), ci=x=>Math.round(x*61.024), k=p.loud<=2?[10,null]:p.loud===3?[6,10]:[null,6];
+  const want=k[0]&&k[1]?'between '+f1(k[0]*L)+' and '+f1(k[1]*L)+' L ('+ci(k[0]*L)+' to '+ci(k[1]*L)+' cu in), 6 to 10 × the displacement':k[0]?'at least '+f1(k[0]*L)+' L ('+ci(k[0]*L)+' cu in), 10 × the displacement':'under '+f1(k[1]*L)+' L ('+ci(k[1]*L)+' cu in), less than 6 × the displacement';
+  const ld=[...new Set(r.parts.map(x=>x.q.loud).filter(Boolean))];
+  return ' <span id="q-bikeloud">For “'+LOUD[p.loud]+'” the can should be '+want+' (an industry rule of thumb; the Headers tab has it with makers’ examples).'+
+    (r.parts.length?' The silencers listed are all '+(ld.length===1?'rated “'+LOUD[ld[0]]+'”':'packed cans')+', so the Sound tab and the street test hear the first of them, the same can, whatever you pick here: size your own can to the volume above.':'')+'</span>'; }
 function renderQuick(){
   const p=quickParams(), r=calcQuick(p), key=$('q-key'), det=$('q-details'), svg=$('q-svg');
   QLAST=r.err?null:{p,r};
@@ -25986,7 +26008,9 @@ function renderQuick(){
       ', all the same length. The formula asks for '+clen(h.formulaTube)+' to tune '+f0(h.formulaRpm)+' RPM, longer than most cars can fit. An EngineLabs article on exhaust design says primaries from 24 to 42 in change the power curve only a little, with longer ones helping the low end, so build them <b>as long as fits, up to about '+clen(h.tube)+'</b>, which tunes for about '+f0(r.tune)+' RPM.':
       ', each about <b>'+clen(h.tube)+'</b> from the head flange to the collector, all the same length. Tuned for about '+f0(r.tune)+' RPM, for '+BAND_TXT[p.band]+'.'));
     L1.push('<b>Collectors:</b> '+h.nColl+' ('+g+(h.triy?', Tri-Y: pairs join first, '+clen(h.segs[0].len)+' from the flange':'')+'), about <b>'+cdim(h.dc)+'</b> inside with '+clen(h.lay.cstraight)+' of straight after the merge.'+
-      (h.even?' Every collector gets evenly spaced pulses.':' The pulses in each collector are uneven (closest '+Math.round(h.minGap)+'° apart), the source of the classic burble.'+(h.altEven?' A 180° header evens them out, but its tubes cross between the banks.':'')));
+      (h.even?' Every collector gets evenly spaced pulses.':' The pulses in '+(h.nColl>1?'each collector':'the collector')+' are uneven (closest '+Math.round(h.minGap)+'° apart), '+
+        (r.e.banks&&r.e.banks.length===2&&r.e.banks[0].length>=2?'the source of the classic burble.'+(h.altEven?' A 180° header evens them out, but its tubes cross between the banks.':''):
+         'from the crank: '+r.n+' cylinder'+(r.n>1?'s':'')+' firing at uneven gaps give the off-beat note, and '+(h.nColl>1?'this grouping':'a '+r.n+'-into-1')+' keeps it; no header layout evens them out.')));
   } else if(r.two){
     L1.push('<b>Expansion chamber:</b> '+(r.nPipes>1?'one per cylinder, ':'')+'tuned for '+f0(p.rpm)+' RPM. Header '+clen(r.two.hl)+' at '+cdim(p.tdh)+' ID, belly '+cdim(r.two.db)+', stinger '+cdim(r.two.ds)+', '+clen(r.two.total)+' overall. This uses the 2-Stroke tab’s port timing ('+Math.round(p.ted)+'°) and header size, so check those first.');
   } else if(r.rotary){
@@ -26000,7 +26024,7 @@ function renderQuick(){
   else if(r.two||(h&&!h.separate)) L1.push('<b>Pipe:</b> about '+cdim(m.id)+' inside from the '+(r.two?'stinger':'collector')+' to the silencer.');
   if(r.cross) L1.push('<b>Crossover:</b> an <b>'+XNAME[r.cross.type]+'</b> about '+clen(r.cross.pos)+' behind the collectors. '+(r.cross.type==='h'?'It gives the deeper note.':'It gives the smoother, higher note and evens out the bank pulses.'));
   else if(r.nPipes===2&&r.car) L1.push('<b>Crossover:</b> none needed for this layout.');
-  if(r.cyc!=='2') L1.push('<b>Muffler:</b> '+TYPE_NAME[r.mufType]+', aiming for “'+LOUD[p.loud]+'” (the type is a ±4 dB guide: brands of one type measure 7–8 dB apart). '+MUF_WHY[r.mufType]+(r.parts.length?'':' Nothing in the parts list fits this pipe size; the Mufflers tab can still size a resonator for it.'));
+  if(r.cyc!=='2') L1.push('<b>Muffler:</b> '+TYPE_NAME[r.mufType]+', aiming for “'+LOUD[p.loud]+'” (the type is a ±4 dB guide: brands of one type measure 7–8 dB apart). '+MUF_WHY[r.mufType]+(r.parts.length?'':' Nothing in the parts list fits this pipe size; the Mufflers tab can still size a resonator for it.')+(r.bike&&p.cc>0?bikeLoudTxt(r,p):''));
   else L1.push('<b>Silencer:</b> a packed two-stroke silencer that slips over the stinger. None in the parts list fit a stinger, so match its size.');
   if((p.scope==='cat'||p.scope==='axle')&&h) L1.unshift('<b>What you build:</b> '+(p.scope==='cat'?'a cat-back, from the converter outlets back. The stock manifolds or headers and the converters stay, so the header and collector figures here are for reference only; the build sheet leaves them out.':
     'an axle-back, the '+(r.bike?'silencer':'mufflers')+' and tailpipes only. Everything ahead of '+(r.bike?'the silencer':'the rear axle')+' stays stock, so the header, pipe and resonator figures here are for reference only; the build sheet leaves them out.'));
@@ -26019,7 +26043,7 @@ function renderQuick(){
       t+=rows.join('')+'<p class="cap">Tap it in near the front of the pipe, where the tone’s pressure peaks. The Mufflers tab works out the best spot for your actual pipe.'+(hm?' The can above is on a '+clen(76.2)+' neck; the build sheet below lengthens the neck when that can would be too big to fit (a longer neck needs less volume), so its can can be smaller.':'')+'</p>';
     }
     html+=sec('Drone check',t);
-    html+=sec('Cabin drone: gearing and body',droneCabinHtml(r,p));
+    html+=r.bike?'':sec('Cabin drone: gearing and body',droneCabinHtml(r,p));
   }
   if(p.use==='street'&&r.cyc!=='2'&&!r.rotary) html+=qLegalSec(r,p);
   if(VEH_CUR&&VEH_CUR.g==='diesel') html+=sec('Diesel: pipe size on mass flow',dieselHtml(r));
@@ -26056,7 +26080,7 @@ function renderQuick(){
       if(b){ if(!/Needed:/.test(b[1])) b[1]+='. Needed: '+o.need+' ('+o.text.split(':')[0]+')'; }
       else sh.buy.push([o.buy,'Needed: '+o.need,'1 set','the port flange runs near '+durC(HEAT_LAST.port)+' (Headers tab)']); }); }
   if(sh) html+=sec('Build sheet',durBuildHtml(sh.dur)+sheetHtml(sh));
-  if(sh&&!r.two) html+=sec('Traveller, order list and estimate',jobHtml(sh,p,r)+'<div class="actions"><button type="button" class="btn" data-copy="traveller" data-panel="quick">Copy traveller</button></div>');
+  if(sh&&!r.two) html+=sec('Traveller, order list and estimate',(r.bike?jobHtml(sh,p,r).replace(/on the car\b/g,'on the bike').replace(/off the car\b/g,'off the bike'):jobHtml(sh,p,r))+'<div class="actions"><button type="button" class="btn" data-copy="traveller" data-panel="quick">Copy traveller</button></div>');
   html+=sec('Before you build','<ul class="list">'+B.map(t=>'<li>'+t+'</li>').join('')+'</ul>');
 
   html+='<div class="actions"><button type="button" class="btn primary" data-qapply="1" title="Every tab already follows this build; this also puts it back in the fields you changed by hand">Reset every tab to this build</button>'+
@@ -26070,7 +26094,7 @@ function renderQuick(){
     'Goals: '+LOUD[p.loud]+', '+{deep:'deep',bal:'in-between',high:'higher, smoother'}[p.tone]+' tone, '+BAND_TXT[p.band]+', '+{street:'street',track:'track or strip',off:'off-road or show'}[p.use]]
     .concat(L1.map(t=>t.replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ')))
     .concat(r.drone?['Cruise tone: '+Math.round(r.drone.f)+' Hz at '+f0(r.drone.cruise)+' RPM'+(r.drone.lengths.length?'; drone lengths '+r.drone.lengths.map(x=>plain(x,'l')).join(', '):'')]:[]).join('\n'),
-    sheet:sh?'QUICK BUILD · '+e2name(r.e)+'\n'+sheetText(sh):'',traveller:sh&&!r.two?'QUICK BUILD · '+e2name(r.e)+'\n'+jobText(sh,p,r):''};
+    sheet:sh?'QUICK BUILD · '+e2name(r.e)+'\n'+sheetText(sh):'',traveller:sh&&!r.two?'QUICK BUILD · '+e2name(r.e)+'\n'+(r.bike?jobText(sh,p,r).replace(/on the car\b/g,'on the bike'):jobText(sh,p,r)):''};
 }
 // what the Quick build puts in the detailed tabs: a list of {id, v} (a number field's base value, or a select's or text
 // field's value), in order, with the tabs it covers. (Usability round 1, 2026-11-23: was quickApply, which wrote the

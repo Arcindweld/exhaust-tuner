@@ -112,6 +112,28 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     await pg.close();
   }
 
+  // 4. motorcycles: wording from the engine, the rule that applies to a bike first, How loud changes what the user sees
+  if (part('moto')) {
+    const pg = await open('quick', 400);
+    await pick(pg, 'MT-07');
+    const q = await pg.evaluate(() => { document.querySelectorAll('#panel-quick details').forEach(d => d.open = true); return document.getElementById('q-details').innerText; });
+    ok(!/banks|true dual/i.test(q), 'a parallel twin\'s Quick build says nothing of banks or true duals');
+    ok(/2 cylinders firing at uneven gaps give the off-beat note/.test(q), 'its collector line speaks of the twin\'s own firing gaps');
+    ok(!(await pg.evaluate(() => !!document.querySelector('#q-details [data-sec="cabin-drone-gearing-and-body"]'))), 'no car-cabin drone section on a bike');
+    ok(!/on the car|off the car/.test(await text(pg, 'table.jobj')), 'the traveller says "on the bike"');
+    const order = await pg.evaluate(() => { const r = document.getElementById('q-legal-rule'), f = document.getElementById('q-legal'); return r && f ? !!(r.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING) : null; });
+    const rule = await text(pg, '#q-legal-rule');
+    ok(order === true && /label, not a meter reading/.test(rule) && /27202\.1/.test(rule) && /a reference, not California’s rule/.test(rule), 'California: the label rule comes first, J2825 is named a reference');
+    await set(pg, 'q-legal-where', 'eu');
+    ok(/R92/.test(await text(pg, '#q-legal-rule')), 'EU or UK: the replacement-silencer approval rule');
+    await set(pg, 'q-legal-where', 'ca');
+    const l3 = await text(pg, '#q-bikeloud'); await set(pg, 'q-loud', '5'); const l5 = await text(pg, '#q-bikeloud');
+    ok(l3 !== l5 && /6 to 10 ×/.test(l3) && /less than 6 ×/.test(l5) && /same can/.test(l5), 'How loud changes the can volume the build asks for, and says the model hears the same can');
+    await set(pg, 'q-loud', '1'); ok(/10 × the displacement/.test(await text(pg, '#q-bikeloud')), 'Stock quiet asks for 10 × the displacement');
+    ok(pg.errs.length === 0, 'no page errors' + (pg.errs.length ? ': ' + pg.errs.join(' | ') : ''));
+    await pg.close();
+  }
+
   await b.close();
   console.log((fails ? fails + ' FAILED' : 'ALL PASS') + ' in ' + Math.round((Date.now() - t0) / 1000) + ' s'); process.exit(fails ? 1 : 0);
 })();
