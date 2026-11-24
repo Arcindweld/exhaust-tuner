@@ -1883,6 +1883,8 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
             <span class="inp"><input id="i-dpl" type="number" step="any" inputmode="decimal" data-kind="len" data-base="609.6"><em data-u="len">in</em></span></label>
           <label class="f"><span class="lab">90° bends in the downpipe</span>
             <span class="inp"><input id="i-dpb" type="number" step="1" inputmode="numeric" data-kind="num" data-dp="0" data-base="1"></span></label>
+          <label class="f adv"><span class="lab">45° bends in the downpipe, blank for none</span>
+            <span class="inp"><input id="i-dpb45" type="number" step="1" inputmode="numeric" data-kind="num" data-dp="0"></span></label>
           <label class="f adv"><span class="lab">Downpipe wall</span>
             <span class="inp"><input id="i-dpw" type="number" step="any" inputmode="decimal" data-kind="len" data-base="1.651"><em data-u="len">in</em></span></label>
           <label class="f"><span class="lab">Turbine outlet bore, blank for the picked housing’s outlet</span>
@@ -1893,6 +1895,12 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
             <span class="inp"><select id="i-xmuf"><option value="chamber" selected>The chamber set on the Mufflers tab</option><option value="plug">The plug muffler set on the Mufflers tab</option><option value="baffle">The baffled chamber set on the Mufflers tab</option><option value="none">None</option></select></span></label>
           <label class="f adv"><span class="lab">90° bends after the downpipe, blank for none</span>
             <span class="inp"><input id="i-xb" type="number" step="1" inputmode="numeric" data-kind="num" data-dp="0"></span></label>
+          <label class="f adv"><span class="lab">45° bends after the downpipe, blank for none</span>
+            <span class="inp"><input id="i-xb45" type="number" step="1" inputmode="numeric" data-kind="num" data-dp="0"></span></label>
+          <label class="f adv"><span class="lab">Bend centreline radius after the turbine, blank for 1.5 × the tube</span>
+            <span class="inp"><input id="i-xbr" type="number" step="any" inputmode="decimal" data-kind="len"><em data-u="len">in</em></span></label>
+          <label class="f adv"><span class="lab">How the bends are made</span>
+            <span class="inp"><select id="i-xbt"><option value="0" selected>Mandrel bent</option><option value="4">Pie cut, 4 pieces per 90°</option><option value="6">Pie cut, 6 pieces per 90°</option><option value="8">Pie cut, 8 pieces per 90°</option><option value="10">Pie cut, 10 pieces per 90°</option></select></span></label>
           <label class="f adv"><span class="lab">Exhaust pipes after the downpipe, blank for one</span>
             <span class="inp"><input id="i-xn" type="number" step="1" inputmode="numeric" data-kind="num" data-dp="0"></span></label>
           <label class="f adv"><span class="lab">Gas cooling along the exhaust</span>
@@ -12150,6 +12158,25 @@ function bendK(deg,rd,f){
   const a=Math.max(0,deg), A1=a<=70?0.9*Math.sin(a*Math.PI/180):a>=100?0.7+0.35*a/90:(()=>{ const a70=0.9*Math.sin(70*Math.PI/180), a100=0.7+0.35*100/90; return a<=90?a70+(1-a70)*(a-70)/20:1+(a100-1)*(a-90)/10; })();
   return m*f*A1;
 }
+/* Bends in series (flow-fix round 2026-11-24, docs/RESEARCH_GASPATH_PARTS_2026-11-23.md Q1 and F5): two bends closer than
+   about 8 diameters share their losses. Idelchik 6-16 (via ASHRAE fittings 3-13/3-14), two 90° elbows in one plane, opposite
+   turns: 1.70, 1.67, 1.40, 1.38, 1.55 × one elbow at 0, 1, 2, 4, 8 D apart (out of plane 2.0, 1.60, 1.55, 1.80 at 0, 2, 4,
+   8 D), so a close pair costs 1.4 to 1.7 × one bend, not 2 ×. From 8 D on each bend counts in full (the table climbs to 2.0
+   by 40 D). Applied pair by pair along a run (bends 1 and 2, then 3 and 4, ...), each pair at its mean K × the factor ÷ 2.
+   gapD: the straight between bends in diameters; where only the count is known the bends are taken evenly spread, gap =
+   straight length ÷ (bends + 1) (assumption, said where shown). Sourced: HVAC data, not exhaust; medium. */
+const BEND_PAIR=[[0,1.70],[1,1.67],[2,1.40],[4,1.38],[8,1.55]];
+function bendPairF(gD){ const T=BEND_PAIR; if(!(gD<8)) return 2; const x=Math.max(0,gD); for(let i=1;i<T.length;i++) if(x<=T[i][0]) return T[i-1][1]+(T[i][1]-T[i-1][1])*(x-T[i-1][0])/(T[i][0]-T[i-1][0]); return 2; }
+// a run's bend K from each bend's own K (ks), the gap between them in diameters: {K, sum, pf (null when no pair counts)}
+function bendRunK(ks,gapD){ const sum=ks.reduce((a,k)=>a+k,0); if(ks.length<2||!(gapD<8)) return {K:sum,sum,pf:null,gapD};
+  const pf=bendPairF(gapD); let K=0, i=0; for(;i+1<ks.length;i+=2) K+=(ks[i]+ks[i+1])/2*pf; if(i<ks.length) K+=ks[i]; return {K,sum,pf,gapD}; }
+// the same for a count of equal bends (n may be fractional, as calcCharge splits its count): whole pairs at the factor
+function bendCountK(k,n,gapD){ if(!(n>=2)||!(gapD<8)) return {K:k*n,sum:k*n,pf:null,gapD}; const pf=bendPairF(gapD), pr=Math.floor(n/2); return {K:k*(pf*pr+(n-2*pr)),sum:k*n,pf,gapD}; }
+// one bend as fabricated: {deg, rd (centreline radius ÷ bore), pieces (0 or blank: a mandrel bend; N pieces per 90°: a pie
+// cut)} -> K. A pie cut is the mandrel bend of the same radius plus c ÷ welds, c 0.25 to 0.52 (the Parts tab's pie-cut rule,
+// pieK: Hooper 1981 at R/D 1.5 and Locklin 1950 via ASHRAE 3-2), the middle 0.385 here; the welds in a bend of this angle
+// (pieces − 1) × angle ÷ 90, at least 1
+function bendOneK(b,f){ const m=bendK(b.deg,b.rd,f); if(!(b.pieces>1)) return m; const w=Math.max(1,Math.round((b.pieces-1)*b.deg/90)); return m+0.385/w; }
 if(typeof window!=='undefined') window.__mufFix={PACK_FIBRE,perfRangeNote:(a,b,c)=>perfRangeNote(a,b,c)};
 if(typeof window!=='undefined') window.__designFix={alpha:{ss304_538:alphaAt('ss304',538)*1e6,ss409_100:alphaAt('ss409',100)*1e6,in625:alphaAt('in625',600)*1e6},lim:TMAX,grow1m304:heatGrowth('ss304',538,1000),g625:T=>heatGrowth('in625',T,1000),mfd625:T=>mfdStrain('625',T,20).eps*1e3,lim2:()=>ALLOY_LIM,nbs:bendNbsTxt(0.97)};   // for the tests
 function bendsOf(p){ const L=(p.bendAng||[]).filter(a=>a>0); return L.length?L:Array(Math.max(0,Math.round(p.bends||0))).fill(90); }
@@ -12199,7 +12226,10 @@ function calcIntake(p){
   const bendList=bendsOf(p), clrMM=p.bendR>0?p.bendR:1.5*p.dt, clrD=clrMM/p.dt, kBends=bendList.map(a=>bendK(a,clrD,f));
   // Crane's bend K carries the arc's own friction, so friction runs over the straights only (bendK's note)
   const arcMM=bendList.reduce((s,a)=>s+a*Math.PI/180*clrMM,0), lStr=Math.max(0,p.lt-arcMM);
-  const dpF=f*(lStr/p.dt)*q, dpB=kBends.reduce((a,k)=>a+k,0)*q, dpIn=kIn*q, dp=dpF+dpB+dpIn;
+  // the bends' series factor (bendRunK, flow-fix round 2026-11-24) is worked out for the note but not applied to the intake
+  // tube this round: every boosted figure downstream moves with it (docs/FLOW_FIX_ROUND_2026-11-24.md, owner decision)
+  const gapB=bendList.length>1?lStr/(bendList.length+1)/p.dt:Infinity, bRun=bendRunK(kBends,gapB);
+  const dpF=f*(lStr/p.dt)*q, dpB=bRun.sum*q, dpIn=kIn*q, dp=dpF+dpB+dpIn;
   // the tube alone at the tract end on a CFD's basis (mass-weighted total pressure): the developed profile's (alpha - 1) q
   // is not lost yet (ALPHA_DEV). No filter or throttle term is in dp, so this is like for like with a bare-tube CFD.
   // The CFD case has smooth walls, so this like-for-like figure is the smooth tube's whatever finish is chosen (INTAKE_FINISH);
@@ -12277,7 +12307,7 @@ function calcIntake(p){
   if(tbRange&&(p.dt<tbRange[0]*0.97)) notes.push({k:'warn',t:'The tube is smaller than the throttle body calls for: Dave Thompson’s rule is a tube area about 1.25 to 1.33 times the throttle bore area.'});
   if(fcap!=null&&fcap<kn.cfm) notes.push({k:'warn',t:'By K&N’s rule this filter flows less air than the engine needs at full power. Use a taller or wider filter.'});
   if(p.mouth==='plain') notes.push({k:'info',t:'A plain, sharp-edged tube end costs flow: Blair and Cahoon found even a simple radius gives about 16% more airflow at the same pressure difference.'});
-  return {pr,Q,Qt,cfm:Q*CFM,kn,A,v,vmax,dRec,tbRange,tbRec,itbRec,rho,q,Re,f,fS,finish,ks,dpSmooth,cd,kIn,dpF,dpB,dpIn,dp,dpEnd,alpha:ALPHA_DEV,lStr,arcMM,inl,lipRD,bendList,kBends,clrD,fcap,farea,ratioT,ratioP,ratio,ruleT,bell,tr,runner,vizard,magnante,ram,
+  return {pr,Q,Qt,cfm:Q*CFM,kn,A,v,vmax,dRec,tbRange,tbRec,itbRec,rho,q,Re,f,fS,finish,ks,dpSmooth,cd,kIn,dpF,dpB,dpIn,dp,dpEnd,alpha:ALPHA_DEV,lStr,arcMM,inl,lipRD,bendList,kBends,bRun,clrD,fcap,farea,ratioT,ratioP,ratio,ruleT,bell,tr,runner,vizard,magnante,ram,
     c,plen,res,cross,near,wot,band,target,qw,helm,whistle,mouthCorr,maf,notes};
 }
 
@@ -29546,10 +29576,13 @@ function calcCharge(q){
 function chargeSide(o){
   const A=Math.PI*(o.d/2000)**2, rho=o.pAbs/(R_AIR*(o.tC+273.15)), v=o.m/(rho*A), qd=rho*v*v/2, Re=rho*v*(o.d/1000)/visc(o.tC), f=fSmooth(Re,o.d/1000);
   const list=(o.angs||[]).filter(a=>a>0), rmm=o.rb>0?o.rb:1.5*o.d, rd=o.rb>0?o.rb/o.d:1.5;
-  if(!list.length){ const arc=Math.PI/2*rd*o.d, Ls=Math.max(0,o.L-o.n90*arc), kb=bendK(90,rd,f);
-    return {rho,v,dp:f*(Ls/o.d)*qd,qd,f,Re,Ls,kb,dpB:o.n90*kb*qd,ks:[],rd,A,mach:v/sos(o.tC),arcs:o.n90*arc,short:o.n90*arc>o.L+1e-6}; }
-  const ks=list.map(a=>bendK(a,rd,f)), arcs=list.reduce((s,a)=>s+a*Math.PI/180*rmm,0), Ls=Math.max(0,o.L-arcs);
-  return {rho,v,dp:f*(Ls/o.d)*qd,qd,f,Re,Ls,kb:ks[0],dpB:ks.reduce((s,k)=>s+k,0)*qd,ks,rd,A,mach:v/sos(o.tC),arcs,short:arcs>o.L+1e-6};
+  // o.series: bends closer than 8 D share their loss (bendRunK / bendCountK, flow-fix round 2026-11-24), taken evenly spread;
+  // on for the exhaust's first method, off for the charge pipes this round (owner decision: it moves every boosted figure)
+  const gs=n=>o.series&&n>1?1:0;
+  if(!list.length){ const arc=Math.PI/2*rd*o.d, Ls=Math.max(0,o.L-o.n90*arc), kb=bendK(90,rd,f), bc=bendCountK(kb,o.n90,gs(o.n90)?Ls/(Math.ceil(o.n90)+1)/o.d:Infinity);
+    return {rho,v,dp:f*(Ls/o.d)*qd,qd,f,Re,Ls,kb,dpB:bc.K*qd,pf:bc.pf,gapD:bc.gapD,ks:[],rd,A,mach:v/sos(o.tC),arcs:o.n90*arc,short:o.n90*arc>o.L+1e-6}; }
+  const ks=list.map(a=>bendK(a,rd,f)), arcs=list.reduce((s,a)=>s+a*Math.PI/180*rmm,0), Ls=Math.max(0,o.L-arcs), br=bendRunK(ks,gs(ks.length)?Ls/(ks.length+1)/o.d:Infinity);
+  return {rho,v,dp:f*(Ls/o.d)*qd,qd,f,Re,Ls,kb:ks[0],dpB:br.K*qd,pf:br.pf,gapD:br.gapD,ks,rd,A,mach:v/sos(o.tC),arcs,short:arcs>o.L+1e-6};
 }
 /* ----- Turbo inlet tract and charge-pipe route: design and sizing (2026-11-11) -----
    Filter -> inlet tube -> compressor -> hot pipe -> intercooler -> cold pipe -> throttle, per turbo. Every loss is the
@@ -29578,6 +29611,8 @@ const TS_OD=[1.75,2,2.25,2.5,2.75,3,3.5,4,5];
 // area changes and sharp transitions. Bell (Maximum Boost, 1997, pp. 61-62, as cited in the Charge pipes section):
 // keep charge-pipe air under Mach 0.4.
 const TS_VLO=200*0.3048, TS_VHI=300*0.3048, TS_MACH=0.4;
+const CONE_HI=[[10,1.73],[12,1.63],[16,1.41],[20,1.26]];
+function coneHiRatio(a){ const T=CONE_HI; if(a<=T[0][0]) return T[0][1]; for(let i=1;i<T.length;i++) if(a<=T[i][0]) return T[i-1][1]+(T[i][1]-T[i-1][1])*(a-T[i-1][0])/(T[i][0]-T[i-1][0]); return 1; }
 function tsStep(o){
   // o: dUp, dDn (mm, in the flow direction), m kg/s, tC, pAbs Pa, step (true: an abrupt step coupler). null when no change.
   if(!(o.dUp>0&&o.dDn>0)||Math.abs(o.dUp-o.dDn)<0.05) return null;
@@ -29586,7 +29621,11 @@ function tsStep(o){
   const Kof=a=>(exp?rennelsDiffuserK(a,beta):rennelsContractionK(a,beta))+rennelsConeFric(a,beta,f);
   let alpha=2, Kc=Kof(2); for(let a=2.5;a<=60;a+=0.5){ const k=Kof(a); if(k<Kc){ Kc=k; alpha=a; } }
   const Ks=exp?(1-beta*beta)**2:rennelsContractionK(180,beta);
-  return {exp,d,D,beta,v,qd,Re,f,alpha,len:(D-d)/2/Math.tan(alpha*Math.PI/360),Kcone:Kc,Kstep:Ks,dpCone:Kc*qd,dpStep:Ks*qd,K:o.step?Ks:Kc,dp:(o.step?Ks:Kc)*qd,step:!!o.step};
+  // the upper end for a widening cone under 20° (flow-fix round 2026-11-24, docs/SOURCE_CHECK_TIP_AND_ORIFICE_2026-11-24.md
+  // section 3): Rennels stays the central value; ASHRAE fitting 4-1 (Idelchik 1986) reads 1.73, 1.63, 1.41, 1.26 × it at 10,
+  // 12, 16, 20° (area ratio 0.25; the reason for the gap was not found; 8° not tabulated, 10°'s ratio used below 10°)
+  const KcHi=exp&&alpha<20?Kc*coneHiRatio(alpha):null;
+  return {exp,d,D,beta,v,qd,Re,f,alpha,len:(D-d)/2/Math.tan(alpha*Math.PI/360),Kcone:Kc,KconeHi:KcHi,Kstep:Ks,dpCone:Kc*qd,dpStep:Ks*qd,K:o.step?Ks:Kc,dp:(o.step?Ks:Kc)*qd,step:!!o.step};
 }
 function calcTurboRoute(q){
   // q: Q m³/s (whole engine, at the inlet's density, as calcIntake), nt, tin, tamb °C, eff 0-1 (compressor), ice 0-1
@@ -29943,7 +29982,7 @@ function turboSection(ind,p,r){
     if(n.indexOf('intercooler inlet')>0&&R.merged) return '<tr><td>'+n+'</td><td colspan="6">the hot pipes meet at a Y at the intercooler, not modelled</td></tr>';
     if(!(a>0&&b>0)) return '<tr><td>'+n+'</td><td colspan="6">enter both diameters to size this step</td></tr>';
     if(!t) return '<tr><td>'+n+'</td><td>'+cdim(a)+' → '+cdim(b)+'</td><td colspan="5">same size, no step</td></tr>';
-    return '<tr data-step="'+n.split(' ')[0].toLowerCase()+'"><td>'+n+'</td><td>'+cdim(a)+' → '+cdim(b)+(t.exp?', widening':', narrowing')+'</td><td>'+t.alpha.toFixed(1)+'° included, '+clen(t.len)+' long</td><td>K '+t.Kcone.toFixed(3)+', '+pD(t.dpCone)+'</td><td>K '+t.Kstep.toFixed(3)+', '+pD(t.dpStep)+'</td><td>'+pD(t.dpStep-t.dpCone)+'</td><td>'+(t.step?'step':'cone')+'</td></tr>'; }).join('');
+    return '<tr data-step="'+n.split(' ')[0].toLowerCase()+'"><td>'+n+'</td><td>'+cdim(a)+' → '+cdim(b)+(t.exp?', widening':', narrowing')+'</td><td>'+t.alpha.toFixed(1)+'° included, '+clen(t.len)+' long</td><td>K '+t.Kcone.toFixed(3)+', '+pD(t.dpCone)+(t.KconeHi?'<br><span class="hint">up to K '+t.KconeHi.toFixed(3)+', '+pD(t.dpCone*t.KconeHi/t.Kcone)+' (ASHRAE 4-1)</span>':'')+'</td><td>K '+t.Kstep.toFixed(3)+', '+pD(t.dpStep)+'</td><td>'+pD(t.dpStep-t.dpCone)+'</td><td>'+(t.step?'step':'cone')+'</td></tr>'; }).join('');
   h+='<p class="sub u-mt14">Size changes</p><div class="tblwrap"><table id="ts-steps"><thead><tr><th>Where</th><th>From → to</th><th>Best cone</th><th>Loss as that cone</th><th>Loss as a sudden step</th><th>Cone saves</th><th>Counted as</th></tr></thead><tbody>'+sr+'</tbody></table></div>'+
     '<p class="cap">Each step as a cone at the angle where Rennels and Hudson’s loss, the change of area plus the cone’s own wall friction, is least (searched 2° to 60°), against a sudden step: Borda–Carnot (1 − β²)² for a widening, Rennels’ sharp contraction for a narrowing, both on the smaller section’s velocity head at that section’s air. A widening step loses far more than a narrowing one, which is why the inlet tube should not be smaller than the compressor inlet. The totals count the steps as '+(q.step?'sudden steps (step couplers), as chosen above':'the best cones; choose step couplers under Size changes made as to count them as sudden')+'; cones are taken as extra length.</p>';
   // the size tables
@@ -32253,14 +32292,17 @@ function xGather(p,R){
   if(val('i-dpd')>0){ d=val('i-dpd'); dWhy='typed'; }
   else if(recOD){ d=recOD-2*w; dWhy='recommended'; }
   else if(outOD>0){ d=outOD-2*w; dWhy='outlet'; }
-  const L=val('i-dpl'), n90=Math.max(0,val('i-dpb')||0);
+  const L=val('i-dpl'), n90=Math.max(0,val('i-dpb')||0), n45=Math.max(0,Math.round(val('i-dpb45')||0)), x45=Math.max(0,Math.round(val('i-xb45')||0)), xb90=Math.max(0,val('i-xb')||0);
+  // the bends as built (flow-fix round 2026-11-24): 90° and 45° counts, one centreline radius and one make for the exhaust
+  const brm=val('i-xbr')>0?val('i-xbr'):0, bpc=Math.max(0,Math.round(+($('i-xbt')&&$('i-xbt').value)||0));
+  const bspec=(a,b)=>a+b>0?{list:Array(Math.round(a)).fill(90).concat(Array(b).fill(45)),rmm:brm,pieces:bpc}:null;
   if(!(d>0)) miss.push('the downpipe size: enter the power target (for the size rule) or the downpipe inside diameter');
   if(!(L>0)) miss.push('the downpipe length');
   const cat=$('i-xcat').value==='cat'?xCats():null; if(cat&&cat.err) miss.push(cat.err); if(cat&&cat.none) notes.push('the Cats tab is set to no converter, so none is counted');
   const mk=$('i-xmuf').value, muf=mk!=='none'?xMuffler(mk):null; if(muf&&muf.err) miss.push(muf.err);
   const tail=xTail(L>0?L:0); if(tail.err) miss.push(tail.err);
   const cool=$('i-xcool').value==='off'?null:{Ta:Number.isFinite(val('i-xta'))?val('i-xta'):30,v:+$('i-xv').value||0,fin:$('i-xfin').value,caf:$('i-xcaf').value==='w'?'w':1,wall:w};
-  return {nt,afr,tit,tb,me:tb.me,t4:tb.t4,w,H,hp,hpT,rule,recOD,recWhy,outOD,dOut,outWhy,d,dWhy,L,n90,xb:Math.max(0,val('i-xb')||0),xn:Math.max(1,Math.round(val('i-xn')||1)),cool,stepCone:$('i-xstep').value==='cone',tipK:$('i-xtip')&&$('i-xtip').value==='down'?0.45:0,
+  return {nt,afr,tit,tb,me:tb.me,t4:tb.t4,w,H,hp,hpT,rule,recOD,recWhy,outOD,dOut,outWhy,d,dWhy,L,n90,xb:xb90,dpBends:bspec(n90,n45),xBends:bspec(xb90,x45),xn:Math.max(1,Math.round(val('i-xn')||1)),cool,stepCone:$('i-xstep').value==='cone',tipK:$('i-xtip')&&$('i-xtip').value==='down'?0.45:0,
     cat:cat&&!cat.err&&!cat.none?cat:null,muf:muf&&!muf.err?muf:null,tail:tail.err?null:tail,miss,notes,ok:d>0&&L>0};
 }
 // the sum itself, from the tip back to the turbine outlet: the first method (2026-11-12, part 1), kept as the reference the
@@ -32278,13 +32320,13 @@ function exhAfterTurbine(o){
   if(o.tail){ const T=tOf('tip'), c=sosExh(T), v=vOf(mP,o.tail.dExit,T), M=v/c, b=head(M,v,T,[{kind:o.tipK>0?'turndown':'tail',what:o.tipK>0?'turned-down tip':'straight tip'}]);
     rows.push({k:'tip',d:o.tail.dExit,v,M,dp:b.total,H:b.H,p:P,T}); P+=b.total;
     const s=o.tail.secs, iB=s.length?s.reduce((j,x,i)=>x.L>s[j].L?i:j,0):-1;
-    for(let i=s.length-1;i>=0;i--){ const T=tOf('tail',i), nb=i===iB?(o.xb||0):0, S=chargeSide({m:mP,d:s[i].d,L:s[i].L,tC:T,pAbs:P,angs:[],n90:nb,rb:0});
+    for(let i=s.length-1;i>=0;i--){ const T=tOf('tail',i), nb=i===iB?(o.xb||0):0, S=chargeSide({m:mP,d:s[i].d,L:s[i].L,tC:T,pAbs:P,angs:[],n90:nb,rb:0,series:true});
       rows.push({k:'tail',d:s[i].d,L:s[i].L,n90:nb,v:S.v,M:S.v/sosExh(T),f:S.f,Re:S.Re,dpF:S.dp,dpB:S.dpB,dp:S.dp+S.dpB,p:P,T}); P+=S.dp+S.dpB; } }
   if(o.muf){ const T=tOf('muf'), v=vOf(mP,o.muf.d,T), M=v/sosExh(T), a=head(M,v,T,o.muf.items), hb=o.muf.holes&&o.muf.holes.length?head(M*o.muf.nHole,v*o.muf.nHole,T,o.muf.holes).total:0;
     rows.push({k:'muf',d:o.muf.d,v,M,H:a.H,dp:a.total+hb,parts:a.rows,p:P,T}); P+=a.total+hb; }
   if(o.cat){ const T=tOf('cat'), Q=mAll/o.cat.count/rhoExh(T,P), C=catDp(Q,Object.assign({},o.cat.g,{tC:T,p:P})), dp=C.dp*o.cat.series;
     rows.push({k:'cat',v:C.vp,M:C.vp/sosExh(T),dp,C,p:P,T}); P+=dp; }
-  const T=tOf('dp'), pDp=P, S=chargeSide({m:o.me,d:o.d,L:o.L,tC:T,pAbs:P,angs:[],n90:o.n90||0,rb:0});
+  const T=tOf('dp'), pDp=P, S=chargeSide({m:o.me,d:o.d,L:o.L,tC:T,pAbs:P,angs:[],n90:o.n90||0,rb:0,series:true});
   rows.push({k:'dp',d:o.d,L:o.L,n90:o.n90||0,v:S.v,M:S.v/sosExh(T),f:S.f,Re:S.Re,dpF:S.dp,dpB:S.dpB,dp:S.dp+S.dpB,p:P,T}); P+=S.dp+S.dpB;
   const Tc=tOf('cone'), cone=o.dOut>0?tsStep({dUp:o.dOut,dDn:o.d,m:o.me,tC:Tc,pAbs:P,step:false}):null;
   if(cone){ rows.push({k:'cone',d:o.dOut,v:cone.v,M:cone.v/sosExh(Tc),dp:cone.dp,cone,p:P,T:Tc}); P+=cone.dp; }
@@ -32406,19 +32448,22 @@ function xPipeBack(o,sd){ const A=Math.PI*(o.d/2000)**2, D=o.d/1000, L=o.L, prof
   const T0at=x=>{ if(!prof) return sd.T0; if(x<=prof[0].x) return prof[0].T0; for(let i=1;i<prof.length;i++) if(x<=prof[i].x){ const a=prof[i-1], b=prof[i]; return a.T0+(b.T0-a.T0)*(x-a.x)/(b.x-a.x); } return prof[prof.length-1].T0; };
   const dT0=x=>{ if(!prof) return 0; for(let i=1;i<prof.length;i++) if(x<=prof[i].x||i===prof.length-1){ const a=prof[i-1], b=prof[i]; return (b.T0-a.T0)/((b.x-a.x)/1000); } return 0; };   // K per metre
   const fAt=T=>o.fixF>0?o.fixF:fSmooth(4*o.m/(Math.PI*D*visc(T-273.15)),D);
-  const rd=1.5, arc=Math.PI/2*rd*o.d, Ls=Math.max(0,L-(o.n90||0)*arc), kf=L>0?Ls/L:0;
+  // the run's bends: o.bends [{deg, rd, pieces}] (flow-fix round 2026-11-24: each bend's own angle, radius and make), else
+  // o.n90 mandrel 90s at 1.5 D as before; the arcs come off the straight length, pairs closer than 8 D share (bendRunK)
+  const bl=o.bends&&o.bends.length?o.bends:Array.from({length:Math.ceil(o.n90||0)},(_,i)=>({deg:90*Math.min(1,(o.n90||0)-i),rd:1.5,pieces:0})).filter(b=>b.deg>0);
+  const arcs=bl.reduce((a,b)=>a+b.deg*Math.PI/180*b.rd*o.d,0), Ls=Math.max(0,L-arcs), kf=L>0?Ls/L:0, gapD=bl.length>1?Ls/(bl.length+1)/o.d:Infinity;
   let bad=null;
   const der=(x,p)=>{ const T0=T0at(x), s=xSt(o.m,A,p,T0); if(!(s.M<XF_MCH)){ bad=bad||{x,M:s.M}; return NaN; }
     const g=s.g, M2=s.M*s.M, psi=1+(g-1)/2*M2, F=kf*fAt(s.T)/D, y=(psi*dT0(x)/T0+g*M2*F/2)/(1-M2); return p*(-g*M2*y-g*M2*F/2); };
-  const n=Math.max(20,Math.ceil(L/XF_DX)), hm=L/n, h=hm/1000; let p=sd.p, x=L, sMid=null, kb=0;   // x in mm, h in m
+  const n=Math.max(20,Math.ceil(L/XF_DX)), hm=L/n, h=hm/1000; let p=sd.p, x=L, sMid=null, kb=0, pfUsed=null;   // x in mm, h in m
   if(!(sd.M<XF_MCH)) return {choke:{x:L,M:sd.M,A,T0:sd.T0}};
   for(let i=0;i<n;i++){
-    if(o.n90>0&&i===Math.floor(n/2)){ const s=xSt(o.m,A,p,T0at(x)); kb=o.n90*bendK(90,rd,fAt(s.T)); const su=xLumpBack(o.m,A,s,u=>kb*u.q); if(!su) return {choke:{x,A,T0:s.T0,M:1}}; sMid={dn:s,up:su}; p=su.p; }
+    if(bl.length&&i===Math.floor(n/2)){ const s=xSt(o.m,A,p,T0at(x)), fb=fAt(s.T), br=bendRunK(bl.map(b=>bendOneK(b,fb)),gapD); kb=br.K; pfUsed=br.pf; const su=xLumpBack(o.m,A,s,u=>kb*u.q); if(!su) return {choke:{x,A,T0:s.T0,M:1}}; sMid={dn:s,up:su}; p=su.p; }
     const k1=der(x,p), k2=der(x-hm/2,p-h/2*k1), k3=der(x-hm/2,p-h/2*k2), k4=der(x-hm,p-h*k3);   // dp/dx in Pa/m; marching upstream
     if(bad||![k1,k2,k3,k4].every(Number.isFinite)) return {choke:{x:bad?bad.x:x,M:bad?bad.M:1,A,T0:T0at(x)}};
     p=p-h*(k1+2*k2+2*k3+k4)/6; x=Math.max(0,x-hm); }
   const su=xSt(o.m,A,p,T0at(0)); if(!(su.M<XF_MCH)) return {choke:{x:0,M:su.M,A,T0:su.T0}};
-  return {su,kb,dpB:sMid?sMid.up.p0-sMid.dn.p0:0,f:fAt(su.T)}; }
+  return {su,kb,pf:pfUsed,gapD,bends:bl,dpB:sMid?sMid.up.p0-sMid.dn.p0:0,f:fAt(su.T)}; }
 // the cooling pass along one pipe run: the Headers tab's calcSkin; null when there is nothing to lose
 // (2026-11-18, docs/PERF_2026-11-18.md) a render marches the same pipe more than once (the back-pressure iterations, the
 // section, the comparison): each pipe's cooling is kept for the last 48 worked out. The key is all calcSkin reads here
@@ -32444,12 +32489,15 @@ function exhMarch(o,fl){
   const F=[]; let dPrev=null, firstAfter=true;
   const join=(d,m)=>{ if(dPrev>0&&d>0&&Math.abs(dPrev-d)>=0.05){ const atY=firstAfter&&!joined; F.push({k:'step',d1:dPrev,d2:d,m,y:atY,cone:!!o.stepCone}); } dPrev=d; };
   if(o.dOut>0&&Math.abs(o.dOut-o.d)>=0.05) F.push({k:'cone',d1:o.dOut,d2:o.d,m:o.me});
-  F.push({k:'dp',d:o.d,L:o.L,n90:o.n90||0,m:o.me}); dPrev=o.d;
+  // each run's bends as built (o.dpBends / o.xBends: {list of angles, rmm centreline radius (blank 1.5 D), pieces per 90°
+  // (0 mandrel)}); none given: the 90° counts at 1.5 D as before
+  const bendsAt=(B,d)=>B&&B.list&&B.list.length?B.list.map(deg=>({deg,rd:B.rmm>0?B.rmm/d:1.5,pieces:B.pieces||0})):null;
+  F.push({k:'dp',d:o.d,L:o.L,n90:o.n90||0,bends:bendsAt(o.dpBends,o.d),m:o.me}); dPrev=o.d;
   const catOwn=o.cat&&o.cat.count===xn;   // one converter in each pipe: its pipe carries the pipe's flow
   if(o.cat){ if(catOwn) join(o.cat.pipeD,mP); else dPrev=null; firstAfter=false; F.push({k:'cat',d:o.cat.pipeD,m:mAll/o.cat.count,cat:o.cat}); if(!catOwn) dPrev=null; else dPrev=o.cat.pipeD; }
   if(o.muf){ join(o.muf.d,mP); firstAfter=false; F.push({k:'muf',d:o.muf.d,m:mP,muf:o.muf}); }
   if(o.tail){ const s=o.tail.secs, iB=s.length?s.reduce((j,x,i)=>x.L>s[j].L?i:j,0):-1;
-    s.forEach((x,i)=>{ join(x.d,mP); firstAfter=false; F.push({k:'tail',i,d:x.d,L:x.L,n90:i===iB?(o.xb||0):0,m:mP}); });
+    s.forEach((x,i)=>{ join(x.d,mP); firstAfter=false; F.push({k:'tail',i,d:x.d,L:x.L,n90:i===iB?(o.xb||0):0,bends:i===iB?bendsAt(o.xBends,x.d):null,m:mP}); });
     join(o.tail.dExit,mP); F.push({k:'tip',d:o.tail.dExit,m:mP}); }
   // 1. temperatures, forward
   const caf=k=>o.cool&&o.cool.caf==='w'?(k==='dp'?3.0:1.6):1;
@@ -32472,9 +32520,9 @@ function exhMarch(o,fl){
   for(let j=F.length-1;j>=0&&!choke;j--){ const x=F[j]; if(x.k==='tip') continue;
     if(!s) break; const sd=s;
     if(x.k==='tail'||x.k==='dp'){ const A=area(x.d), s2=xSt(x.m,A,sd.p,x.T0out);   // across an uncounted joint: the same static pressure
-      const r=xPipeBack({m:x.m,d:x.d,L:x.L,n90:x.n90,prof:x.prof},s2);
+      const r=xPipeBack({m:x.m,d:x.d,L:x.L,n90:x.n90,bends:x.bends,prof:x.prof},s2);
       if(r.choke){ fail(x,A,r.choke.T0,r.choke.M,'Mach 1 in the pipe'); break; }
-      rows.push({k:x.k,i:x.i,d:x.d,L:x.L,n90:x.n90,sIn:r.su,sOut:s2,dp:r.su.p-s2.p,dp0:r.su.p0-s2.p0,dpB:r.dpB,f:r.f,Q:x.Q}); s=r.su; }
+      rows.push({k:x.k,i:x.i,d:x.d,L:x.L,n90:x.n90,bl:r.bends,kb:r.kb,pf:r.pf,gapD:r.gapD,sIn:r.su,sOut:s2,dp:r.su.p-s2.p,dp0:r.su.p0-s2.p0,dpB:r.dpB,f:r.f,Q:x.Q}); s=r.su; }
     else if(x.k==='muf'){ const A=area(x.d), s2=xSt(x.m,A,sd.p,x.T0out), E=x.muf, Ah=E.holes&&E.holes.length?A/E.nHole:0; let hole=null, bad=false;
       const su=xLumpBack(x.m,A,s2,u=>{ let Hh; if(Ah){ hole=xSt0(x.m,Ah,u.p0,u.T0); if(!hole){ bad=true; return 0; } Hh=hole.q; } return mufElemLoss(E,u.q,Hh).total; });
       if(!su||bad){ fail(x,bad?Ah:A,x.T0in,1,bad?'a baffle hole':'the muffler'); break; }
@@ -32511,7 +32559,7 @@ function exhSteps(o){
   return {v0,v1,v2,v3:m3.choke?null:m3.bp,v4:m4.choke?null:m4.bp,m3,m4};
 }
 let TS_X=null, TS_P=null;
-const xOpts=(G,d)=>({me:G.me,nt:G.nt,xn:G.xn,t4:G.t4,dOut:G.dOut,d:d>0?d:G.d,L:G.L,n90:G.n90,xb:G.xb,cat:G.cat,muf:G.muf,tail:G.tail,cool:G.cool,stepCone:G.stepCone,tipK:G.tipK});
+const xOpts=(G,d)=>({me:G.me,nt:G.nt,xn:G.xn,t4:G.t4,dOut:G.dOut,d:d>0?d:G.d,L:G.L,n90:G.n90,xb:G.xb,cat:G.cat,muf:G.muf,tail:G.tail,cool:G.cool,stepCone:G.stepCone,tipK:G.tipK,dpBends:G.dpBends,xBends:G.xBends});
 // the march for the page (X), what each change moved (S), and the turbine-outlet cone taken as fully separated (Xsep)
 const xTotal=G=>{ const o=xOpts(G), S=exhSteps(o), X=S.m4; X.S=S; X.sep=X.choke||!(o.dOut>0&&Math.abs(o.dOut-o.d)>=0.05)?null:exhMarch(Object.assign({},o,{coneStep:true})); X.cone=X.rows.find(x=>x.k==='cone')||null; return X; };
 function tsExhSection(ind,p){
@@ -32525,9 +32573,11 @@ function tsExhSection(ind,p){
   const rho=r=>r.toFixed(3)+' kg/m³ ('+(r*0.062428).toFixed(4)+' lb/ft³)';
   const gas=x=>F.tD(x.sIn.T-273.15)+' → '+F.tD(x.sOut.T-273.15)+'<br><span class="hint">'+rho(x.sIn.rho)+' → '+rho(x.sOut.rho)+'</span>';
   const row=x=>{ let size='', how='';
-    if(x.k==='cone'){ const t=x.t; size=cdim(t.d)+' → '+cdim(t.D)+', '+(t.exp?'widening':'narrowing')+' cone '+t.alpha.toFixed(1)+'° included, '+clen(t.len)+' long'; how='Rennels and Hudson’s conical '+(t.exp?'diffuser':'contraction')+' with its wall friction, K '+t.Kcone.toFixed(3)+' at the least-loss angle, a loss of total pressure '+F.pD(x.dp0)+'; the static pressure '+(x.dp<0?'rises':'falls')+' '+F.pD(Math.abs(x.dp))+' through it as the gas '+(x.dp<0?'slows':'speeds up'); }
+    if(x.k==='cone'){ const t=x.t; size=cdim(t.d)+' → '+cdim(t.D)+', '+(t.exp?'widening':'narrowing')+' cone '+t.alpha.toFixed(1)+'° included, '+clen(t.len)+' long'; how='Rennels and Hudson’s conical '+(t.exp?'diffuser':'contraction')+' with its wall friction, K '+t.Kcone.toFixed(3)+' at the least-loss angle, a loss of total pressure '+F.pD(x.dp0)+(t.KconeHi?' (central value; the higher handbook value, ASHRAE fitting 4-1 from Idelchik 1986, is K '+t.KconeHi.toFixed(3)+', '+F.pD(x.dp0*t.KconeHi/t.Kcone)+': the upper end, medium, no exhaust data)':'')+'; the static pressure '+(x.dp<0?'rises':'falls')+' '+F.pD(Math.abs(x.dp))+' through it as the gas '+(x.dp<0?'slows':'speeds up'); }
     else if(x.k==='step'){ size=cdim(x.d1)+' → '+cdim(x.d2)+(x.y?'':', '+(x.cone?'cone':'abrupt')); how=x.y?'where the pipes meet (or split): the Y is not counted (no coefficient for a symmetric Y was read)':(x.exp&&!x.cone?'sudden widening, compressible Borda-Carnot momentum balance':x.cone?'Rennels’ cone at its least-loss angle, K '+x.K.toFixed(3):'Rennels’ sharp contraction, K '+x.K.toFixed(3))+'; total-pressure loss '+F.pD(x.dp0); }
-    else if(x.k==='dp'||x.k==='tail'){ size='ID '+cdim(x.d)+', '+clen(x.L)+' long, '+(x.n90>0?(+x.n90.toFixed(1))+' × 90° bends':'no bends'); how='friction with the heat loss, 1-D compressible (f '+x.f.toFixed(4)+', Haaland, drawn tube)'+(x.dpB>0?'; bends '+F.pD(x.dpB)+' of total pressure (Crane TP-410 at 1.5 D; measured: Beij, NBS 1938, K 0.21 at 1.47 D in 4 in pipe, Crane 0.21)':'')+(x.Q>0?'; sheds '+F.kw(x.Q):''); }
+    else if(x.k==='dp'||x.k==='tail'){ const bl=x.bl||[], nb=a=>bl.filter(b=>Math.abs(b.deg-a)<0.01).length, pie=bl.length&&bl[0].pieces>1?bl[0].pieces:0;
+      size='ID '+cdim(x.d)+', '+clen(x.L)+' long, '+(bl.length?[90,45].filter(a=>nb(a)).map(a=>nb(a)+' × '+a+'°').join(' and ')+' bends at '+(+bl[0].rd.toFixed(2))+' D'+(pie?', pie cut '+pie+' pieces per 90°':', mandrel'):'no bends');
+      how='friction with the heat loss, 1-D compressible (f '+x.f.toFixed(4)+', Haaland, drawn tube)'+(x.dpB>0?'; bends K '+x.kb.toFixed(3)+', '+F.pD(x.dpB)+' of total pressure (Crane TP-410 at each bend’s own angle and radius; measured: Beij, NBS 1938, K 0.21 at 1.47 D in 4 in pipe, Crane 0.21'+(pie?'; pie cut: the mandrel bend plus 0.385 ÷ welds, the middle of the Parts tab’s rule, 0.25 to 0.52 ÷ welds (Hooper 1981; Locklin 1950 via ASHRAE 3-2; estimate)':'')+')'+(x.pf?'; the bends taken evenly spread, '+x.gapD.toFixed(1)+' diameters apart: closer than 8 D a pair costs '+x.pf.toFixed(2)+' × one bend, not 2 × (Idelchik 6-16 via ASHRAE 3-13; medium)':''):'')+(x.Q>0?'; sheds '+F.kw(x.Q):''); }
     else if(x.k==='cat'){ size=esc(G.cat.what); how='catDp (Shah and London channels, faces, Rennels cones) at the gas’s own density, as the Cats tab works it'; }
     else if(x.k==='muf'){ size=esc(G.muf.what)+', pipe '+cdim(x.d); how=esc(G.muf.how)+', H '+F.pD(x.H)+(x.hole?', holes at Mach '+x.hole.M.toFixed(2):'')+'; the Mufflers tab’s own elements'; }
     else if(x.k==='tip'){ size='ID '+cdim(x.d); how=G.tipK>0?'turned-down tip: the static pressure at the bend '+F.pD(x.dp)+' above the outside air’s, 0.45 of the velocity head (ASHRAE fitting 2-10 against 2-1, 0.4 to 0.5; medium)':'straight tip: the exit at the outside air’s static pressure, so no static rise; the jet’s velocity head, '+F.pD(x.sIn.q)+', is lost outside the pipe as a loss of total pressure (five references; high). Until 2026-11-24 the page added 0.4 of that head here, from an unverified citation now retired'; }
@@ -32853,7 +32903,7 @@ function mfdCalc(o){
       let sr=xSt(mrun,A(C.id),s.p,T0); const arcs=out.bends.reduce((a,t)=>a+t*Math.PI/180*R,0), Ls=Math.max(0,L-arcs);
       const r2=Ls>0?xPipeBack({m:mrun,d:C.id,L:Ls,n90:0,prof:null},sr):{su:sr,f:fSmooth(4*mrun/(Math.PI*C.id/1000*visc(sr.T-273.15)),C.id/1000)}; if(r2.choke) return {choke:'runner'};
       parts.push({k:'run',d:C.id,L:Ls,dp:r2.su.p-sr.p,dp0:r2.su.p0-sr.p0,sIn:r2.su,sOut:sr,f:r2.f}); sr=r2.su;
-      const Kb=out.bends.reduce((a,t)=>a+bendK(t,R/C.id,r2.f),0), sb=Kb>0?xLumpBack(mrun,A(C.id),sr,u=>Kb*u.q):sr; if(!sb) return {choke:'bends'};
+      const Kb=bendRunK(out.bends.map(t=>bendK(t,R/C.id,r2.f)),out.bends.length>1?Ls/(out.bends.length+1)/C.id:Infinity).K, sb=Kb>0?xLumpBack(mrun,A(C.id),sr,u=>Kb*u.q):sr; if(!sb) return {choke:'bends'};
       parts.push({k:'bends',d:C.id,K:Kb,dp:sb.p-sr.p,dp0:sb.p0-sr.p0,sIn:sb,sOut:sr}); sr=sb;
       x=mfdStepBack(mrun,o.port,C.id,sr,false); if(!x) return {choke:'port'}; parts.push({k:'port',d1:o.port,d2:C.id,dp:x.s.p-sr.p,dp0:x.dp0,K:x.K,exp:x.exp,none:x.none,sIn:x.s,sOut:sr});
       return {sPort:x.s,s3,dp:x.s.p-s3.p,dp0:x.s.p0-s3.p0,parts}; };
@@ -33935,7 +33985,7 @@ function renderIntake(){
   }
   // losses and temperature
   h+=sec('Air temperature and duct loss',
-    rowT('Duct pressure loss at peak power',pa(r.dp),paAlt(r.dp)+'; tube only, no filter or throttle: friction '+pa2(r.dpF)+' ('+INTAKE_FINISH[r.finish].name+', f '+r.f.toFixed(4)+', over the '+plain(r.lStr,'l')+' of straights; each bend’s arc is in its K), bends '+pa2(r.dpB)+(r.bendList.length?' ('+r.bendList.map((a,i)=>Math.round(a)+'° K '+r.kBends[i].toFixed(2)).join(', ')+' at '+r.clrD.toFixed(2)+' D, Crane)':'')+', inlet '+pa2(r.dpIn)+(r.lipRD!=null?' (lip r/D '+r.lipRD.toFixed(3)+', K '+r.kIn.toFixed(2)+', Crane)':p.mouth==='plain'?' (square edge, K '+r.kIn.toFixed(2)+', Crane)':'')+
+    rowT('Duct pressure loss at peak power',pa(r.dp),paAlt(r.dp)+'; tube only, no filter or throttle: friction '+pa2(r.dpF)+' ('+INTAKE_FINISH[r.finish].name+', f '+r.f.toFixed(4)+', over the '+plain(r.lStr,'l')+' of straights; each bend’s arc is in its K), bends '+pa2(r.dpB)+(r.bendList.length?' ('+r.bendList.map((a,i)=>Math.round(a)+'° K '+r.kBends[i].toFixed(2)).join(', ')+' at '+r.clrD.toFixed(2)+' D, Crane'+(r.bRun&&r.bRun.pf?'; summed in full: taken evenly spread they sit '+r.bRun.gapD.toFixed(1)+' D apart, where a pair costs about '+r.bRun.pf.toFixed(2)+' × one bend (Idelchik 6-16 via ASHRAE 3-13; medium), so this reads up to '+pa2(r.dpB-r.bRun.K*r.q)+' high':'')+')':'')+', inlet '+pa2(r.dpIn)+(r.lipRD!=null?' (lip r/D '+r.lipRD.toFixed(3)+', K '+r.kIn.toFixed(2)+', Crane)':p.mouth==='plain'?' (square edge, K '+r.kIn.toFixed(2)+', Crane)':'')+
       (r.finish!=='smooth'?'; the '+INTAKE_FINISH[r.finish].name+' wall adds '+pa2(r.dp-r.dpSmooth)+' ('+paAlt(r.dp-r.dpSmooth)+') over a smooth tube (f '+r.fS.toFixed(4)+')':''))+
     rowT('Tube only at the tract end, as a CFD reads it',pa(r.dpEnd),paAlt(r.dpEnd)+'; mass-weighted total pressure, the same tube less the '+pa2((r.alpha-1)*r.q)+' still in the velocity profile (α '+r.alpha.toFixed(3)+', developed flow); compare this with a bare-tube CFD'+(r.finish!=='smooth'?'; with a smooth wall, as the CFD case has, whatever the finish above':''))+
     (()=>{ const F=INTAKE_FINISH[r.finish], mm=F.ks*1000, inch=mm/25.4, ksT=imp?(+inch.toPrecision(2))+' in ('+(+mm.toPrecision(2))+' mm)':(+mm.toPrecision(2))+' mm ('+(+inch.toPrecision(2))+' in)';

@@ -6,7 +6,7 @@ Brief: tailpipe exit, baffle holes, bends/cones in the march, port-flow tables, 
 |---|---|---|
 | 1 | Tailpipe exit term | done: tail k 0, turndown 0.45 option (i-xtip), march tip at P_ATM; tests perfflow, turboguide, xflow updated and pass; xflow.py updated |
 | 2 | Baffle holes by orificeK | done: kind orifice; thickness row (Idelchik 4-15), old sum row, validity note, jet-Mach flag; physaudit, xflow pins updated; no preset sets baffles |
-| 3 | Bends and cones | todo |
+| 3 | Bends and cones | done: bendRunK/bendCountK/bendOneK, march real angles (90+45 counts), radius, pie cut; series factor in march, first method, manifold runners; intake tube and charge pipes NOT applied (cascade, owner decision); cone upper end (ASHRAE 4-1) shown |
 | 4 | Port flow tables | todo |
 | 5 | 4-stroke basis, export check lift | todo |
 | 6 | Back-pressure budget | todo |
