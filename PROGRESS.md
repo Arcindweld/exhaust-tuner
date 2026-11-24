@@ -14,3 +14,6 @@ Brief: items 1-7 in order (target search vs playback, street-test level, valve s
 - item 5 done in code: street panel, drone tile, cruise preview, labels/time, twin words. item 4: bike can by volume rule + bikeloud_ui (queued).
 - item 1 rt_fix2 (one listener): true duals 0.09 #1, X (muffler cur) 0.09 #1, X (no muffler) 5.26 #3: its two loudest lines within 0.6 dB (2.5 / 8) flip on a 2.6 dB reading error. TGT_DOMTIE 3 dB: a recording's pitch/emphasis is the set of lines within 3 dB of its loudest (tgtDist b.set). rt_fix3 running.
 - item 6 packing sink (c07.js, 5 mm): packed TL 4.5 / 13.0 / 21.6 / 28.9 / 32.6 dB at 250 / 500 / 750 / 1,000 / 1,150 Hz against the Darcy-form target 3.4 / 10.5 / 18.2 / 25.7 / 29.8: off by 1.1 / 2.6 / 3.4 / 3.3 / 2.8 dB -> not within 3 dB at 750 and 1,000 Hz: stays OFF (documented MISS).
+- item 2 done (measurement): stock-like 79.5 dB(A) (1.5 under band: documented MISS low side); no-load source = exhaust-stroke displacement (OVL=0: -0.2 dB); generic can solver == TMM (0.04-0.56 dB), can too small. LEGAL_STOCK caption.
+- tests: sqm_unit 39/40 (R3 known). Batch A running. twin test split to targettwin_ui.
+- BROKE the page once (comment swallowed code on the cone line, fixed in 3a0...); precommit script now: dup check + node --check of the main script.

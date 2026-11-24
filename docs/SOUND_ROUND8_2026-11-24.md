@@ -36,6 +36,21 @@ grid).** Two things, both "the card and the clip were made for different listene
   the read-back flipped the "loudest line" from order 8 to order 2.5 and cost 5.26 steps. This is a change of what a
   recording's target means, not of a test tolerance (the test's limit is the brief's "first, within about 1 step").
 
+## 4. Bikes
+
+- **"How loud" now changes the can that is heard** (`wsndAutoSys`). Every motorcycle silencer in the parts data is one
+  packed can rated "Aggressive" and has no width, so none of them reached the sound: the Mufflers tab's 6 x 14 in
+  (152 x 356 mm) chamber played whatever How loud said (measured on the 660 twin preset: the same chamber for Stock quiet,
+  Moderate and Race). The bike's silencer is now a round packed straight-through can sized by the volume rule the Quick
+  tab states (bikeLoudTxt: at least 10 x the displacement for Stock quiet and Mild, 6 to 10 x for Moderate, under 6 x for
+  Aggressive and Race), at 12 / 10 / 8 / 5 / 3.5 x for How loud 1-5 (ASSUMED points inside the rule's bands), the listed
+  can's height across (else 100 mm, 3.9 in), 250 to 500 mm (9.8 to 19.7 in) long; the core and packing are the Mufflers
+  tab's. On the 660 twin: 7.9 L (483 cu in), 142 x 500 mm for Stock quiet; 5.3 L (322 cu in), 140 x 342 mm for Moderate;
+  2.3 L (141 cu in) for Race. "Playing" names it. The Quick tab's sentence that said the Sound tab hears "the same can,
+  whatever you pick" now says it hears a can of the stated volume.
+- **The street panel opens with the motorcycle rule for the region** (section 5): `qLegalBikeRule` is called.
+BIKE_ROWS
+
 ## 5. Sound-tab usability (the usability round's hand-off list)
 
 - **Street-legal loudness panel** (`legalHtml`). A motorcycle opens with the rule where it is registered: the Quick
