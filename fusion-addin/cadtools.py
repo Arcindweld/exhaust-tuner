@@ -5365,6 +5365,8 @@ def _print_split_job(data, ctx):
     step = 'the cut planes'
 
     def group(label):
+        if not _may_touch():            # its design is closing or no longer active: leave it alone
+            return
         try:
             if tl is not None and tl.count - 1 > tl_start:
                 tl.timelineGroups.add(tl_start, tl.count - 1).name = label
@@ -5941,7 +5943,8 @@ def host_event_notify():
         items = _host_q[:]
         del _host_q[:]
         fn = None
-        if _main_q and not _cmd_waiting():
+        waiting = _cmd_waiting()            # first: it may hand a given-up chunk back to the queue
+        if _main_q and not waiting:
             fn = _main_q.pop(0)
     try:
         pal = _ui.palettes.itemById(PALETTE_ID)
@@ -5954,8 +5957,11 @@ def host_event_notify():
         except Exception:
             pass
     if fn is not None:
-        if _run_in_command(fn):
-            return              # the command's execute runs it; its destroy asks for the next event
+        if not isinstance(fn, _Direct):
+            if _run_in_command(fn):
+                return          # the command's execute runs it; its destroy asks for the next event
+            if _CMD['def'] is not None:
+                _CMD['direct'] += 1     # the command is there but was not used (refused, or given up on)
         _end_command()
         try:
             fn()
@@ -5972,27 +5978,42 @@ BUILD_CMD_ID = 'exhaustTunerBuildStep'
 BUILD_CMD_NAME = 'Exhaust Tuner build'        # the undo list names each step after the command
 BUILD_CMD_TIP = 'One building step of an Exhaust Tuner job (started by the add-in, not from a button)'
 CMD_WAIT_S = 10.0       # a command that has neither executed nor ended by then never will: run the chunk directly
-_CMD = {'def': None, 'pending': None, 'since': 0.0, 'steps': 0, 'direct': 0}
+_CMD = {'def': None, 'pending': None, 'since': 0.0, 'steps': 0, 'direct': 0, 'gave_up': 0}
+CMD_GIVE_UP_AFTER = 2   # commands Fusion never ran before the command path is left for the rest of the session
 
 
 def _cmd_waiting():
     """A chunk handed to the build command is still waiting for its execute handler (the next one waits too). After
-    CMD_WAIT_S the command is given up on and the chunk is run directly, so a job can never hang on it."""
+    CMD_WAIT_S the command is given up on and the chunk is run directly, so a job can never hang on it. Called with
+    _host_qlock held (host_event_notify): the given-up chunk goes back to the front of the queue here, without taking
+    the lock again."""
     if _CMD['pending'] is None:
         return False
     if time.time() - _CMD['since'] < CMD_WAIT_S:
         return True
     fn, _CMD['pending'] = _CMD['pending'], None
     _CMD['direct'] += 1
-    _post_front(fn)
+    _CMD['gave_up'] += 1
+    _main_q.insert(0, _Direct(fn))      # run it directly, not through the command again
     return False
+
+
+class _Direct(object):
+    """A chunk the build command was given up on: host_event_notify runs it directly."""
+    __slots__ = ('fn',)
+
+    def __init__(self, fn):
+        self.fn = fn
+
+    def __call__(self):
+        return self.fn()
 
 
 def _run_in_command(fn):
     """Hand fn to the hidden build command. False (the caller runs fn itself) when there is no command or Fusion
     refused to start it."""
     cd = _CMD['def']
-    if cd is None:
+    if cd is None or _CMD['gave_up'] >= CMD_GIVE_UP_AFTER:
         return False
     try:
         if not cd.isValid:
@@ -6002,6 +6023,11 @@ def _run_in_command(fn):
     _CMD['pending'], _CMD['since'] = fn, time.time()
     try:
         cd.execute()
+        # if Fusion never runs the command, nothing else may fire the event again: wake host_event_notify after the
+        # wait so _cmd_waiting can give up on it (fireCustomEvent is made to be called from other threads)
+        t = __import__('threading').Timer(CMD_WAIT_S + 0.05, _fire)
+        t.daemon = True
+        t.start()
         return True
     except Exception:
         _CMD['pending'] = None
@@ -6018,11 +6044,6 @@ def _run_pending():
     except Exception:
         pass
     return True
-
-
-def _post_front(fn):
-    with _host_qlock:
-        _main_q.insert(0, fn)
 
 
 class _BuildExecute(adsk.core.CommandEventHandler):

@@ -555,6 +555,24 @@ with section('1 undo'):
     ok(res and res.get('ok') and len(BUILT) == 3 and CMD['direct'] > d0,
        'a command ended before its execute: its chunk ran from destroy, the job still finished (%d direct)' % (CMD['direct'] - d0))
 
+    # a command Fusion never starts at all (neither execute nor destroy): after CMD_WAIT_S the chunk runs directly
+    real_exec = CmdDef.execute
+    CmdDef.execute = lambda self: True
+    wait0 = getattr(CT, 'CMD_WAIT_S', None)
+    CT.CMD_WAIT_S = 0.05
+    reset()
+    d0 = CMD['direct']
+    r, res = run_job('u4', timeout=20)
+    CmdDef.execute = real_exec
+    CT.CMD_WAIT_S = wait0
+    CMD['pending'] = None
+    ok(res and res.get('ok') and len(BUILT) == 3 and CMD['direct'] > d0,
+       'a command that never starts: each chunk is run directly after the wait, the job finishes (no hang)')
+    ok(CMD.get('gave_up', 0) >= getattr(CT, 'CMD_GIVE_UP_AFTER', 99) and CMD['direct'] - d0 > CMD['gave_up'],
+       'after %s commands that never ran, the rest of the chunks went straight to the direct path (%d direct)' % (
+           CMD.get('gave_up'), CMD['direct'] - d0))
+    CMD['gave_up'] = 0                      # the rest of the test uses the command again
+
 # ================================================================ 2. design intent
 with section('2 design intent'):
     # Hybrid: Stop after the first tube removes the component
