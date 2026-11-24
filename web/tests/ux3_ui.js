@@ -163,6 +163,40 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     await pg.close();
   }
 
+  // 6. finding your way: tab order, a plain line per tab, the picker as one line, Options from Start here, Parts at the
+  // build's size, 44 px targets and 12 px text at 400 px, deep links
+  if (part('nav')) {
+    const pg = await open('quick', 400);
+    await pick(pg, 'Camaro SS 350');
+    const order = await pg.$$eval('.tabs [role=tab]', ts => ts.map(t => t.dataset.tab));
+    ok(order.join(',') === 'quick,options,headers,crossover,cats,mufflers,sound,parts,hangers,four-stroke,two-stroke,intake,boom-tubes', 'the strip follows a job (' + order.join(', ') + ')');
+    ok(await pg.isVisible('#start-opt'), 'Options is reachable from Start here');
+    for (const t of ['headers', 'sound', 'parts', 'cats', 'boom-tubes']) {
+      await pg.evaluate(t => { location.hash = t; }, t); await settle(pg);
+      const r = await pg.evaluate(() => ({ intro: document.getElementById('tabintro').textContent, sum: document.getElementById('vsum').getBoundingClientRect().height, pick: document.getElementById('v-pick').getClientRects().length, sumT: document.getElementById('vsum-t').textContent, panel: !document.querySelector('section[role=tabpanel]:not([hidden])').id ? '' : document.querySelector('section[role=tabpanel]:not([hidden])').id }));
+      ok(r.intro.length > 30 && r.intro.split('.').length <= 3 && r.sum > 0 && r.sum < 120 && r.pick === 0 && /Camaro SS 350/.test(r.sumT), t + ': one plain line, the picker as one line (' + Math.round(r.sum) + ' px) naming the vehicle');
+    }
+    await pg.click('#vsum-x'); await settle(pg);
+    ok(await pg.evaluate(() => document.getElementById('v-pick').getClientRects().length > 0), '"change" opens the picker');
+    await pg.evaluate(() => { location.hash = 'parts'; }); await settle(pg);
+    const pz = await pg.evaluate(() => ({ v: document.getElementById('p-size').value, note: (document.getElementById('p-fbuild') || {}).textContent || '' }));
+    ok(pz.v !== '' && /Shown for your build’s/.test(pz.note), 'Parts opens at the build\'s pipe size (' + pz.v + ' in)');
+    await pg.click('#p-all'); await settle(pg);
+    ok(await pg.evaluate(() => document.getElementById('p-size').value === ''), '"Show every size" shows them all');
+    for (const t of ['quick', 'hangers', 'parts', 'options']) {
+      await pg.evaluate(t => { location.hash = t; }, t); await settle(pg);
+      const r = await pg.evaluate(() => { const pan = document.querySelector('section[role=tabpanel]:not([hidden])'); let small = 0, low = 0;
+        for (const e of pan.querySelectorAll('small,.tag,.fv small')) if (e.offsetParent && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 11.95) small++;
+        for (const e of pan.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]),select,button')) { if (!e.offsetParent) continue; const h = (e.matches('input,select') ? (e.closest('.inp') || e) : e).getBoundingClientRect().height; if (h < 43.5) low++; }
+        return { small, low }; });
+      ok(r.small === 0 && r.low === 0, t + ' at 400 px: no meaningful text under 12 px, no field or button under 44 px (' + r.small + ', ' + r.low + ')');
+    }
+    await pg.close();
+    const dl = await open('sound', 1440);
+    ok(await dl.evaluate(() => !document.getElementById('panel-sound').hidden && document.body.dataset.tab === 'sound'), 'deep link #sound still opens the Sound tab');
+    await dl.close();
+  }
+
   await b.close();
   console.log((fails ? fails + ' FAILED' : 'ALL PASS') + ' in ' + Math.round((Date.now() - t0) / 1000) + ' s'); process.exit(fails ? 1 : 0);
 })();

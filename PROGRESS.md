@@ -11,7 +11,7 @@ is not ours. Screenshots in the session scratchpad ux3/ (not committed).
 | 3 | Headers durability warnings reach the build sheet | done (durBuildList, durBadge; ux3_ui durab) |
 | 4 | Motorcycles: wording, rule, loudness choice | done (bikeLoudTxt, qLegalBikeRule; ux3_ui moto) |
 | 5 | Legality in one place | done (legalOpen, emisCats, data-legal; ux3_ui legal) |
-| 6 | Finding your way: tab order, intros, picker, sizes | code in; tests pending (ui_ui run) |
+| 6 | Finding your way: tab order, intros, picker, sizes | done (ux3_ui nav; ui_ui fixes) |
 | 7 | Add-in answers | done (fxAnswer, fxOffline; addinwire_ui round-two cases) |
 | 8 | Remaining audit items in my area | |
 
@@ -24,3 +24,5 @@ is not ours. Screenshots in the session scratchpad ux3/ (not committed).
 - Item 6: nav reordered (Start: Quick, Options; Exhaust parts in flow order: Headers, Crossover, Cats, Mufflers; Hear and check: Sound; Order and fit: Parts, Hangers; More calculators: 4-Stroke, 2-Stroke, Intake, Boom tubes); TABS object order unchanged. #tabintro line per tab (TAB_INTRO), #vsum summary + change on non-Quick tabs, tabcap on Quick only, Start step 2 link to Options, Parts filtered to build size (PARTS_SIZE_OWN), --hit 44 px at touch widths, small >= 12 px, .tag 12 px, .fv small >= 12 px. Screens after_*_{400,820,1440}.
 - ui_ui run 1: keyboard End now tab-boom (expectation updated), 'check it below' link made a 44 px linkbtn, picker words hidden behind 'change' -> __expandAll opens the picker (body.vopen); 'blank' (old cruise label) in UX3_GONE.
 - Item 7: FHOST resolves busy/design_intent/ended_by answers; fxAnswer words them; 'nothing partial' only after a Stop pressed here; .fx-off line on each fx-<tab> host, hanger and mount panels outside Fusion.
+- ui_ui run 2: Parts words (filtered by size) and 'Show the full engine notes' (fit ran while folded) -> expandAll shows every size; resize event after opening the picker.
+

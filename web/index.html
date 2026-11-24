@@ -17956,7 +17956,7 @@ function renderParts(){
   zEl.innerHTML='<option value="">Every size</option>'+sizes.map(s=>'<option value="'+s+'"'+(String(s)===zPrev?' selected':'')+'>'+inchTxt(s)+'</option>').join('');
   // (usability round two, change 21) the build's pipe size by default, until a size is picked here
   const bsz=QLAST&&QLAST.r&&QLAST.r.partsSize>0?sizes.find(z=>Math.abs(z-QLAST.r.partsSize)<1e-6):null;
-  if(!PARTS_SIZE_OWN&&bsz!=null) zEl.value=String(bsz);
+  if(!PARTS_SIZE_OWN&&bsz!=null) zEl.value=typeof FOLD_ALL!=='undefined'&&FOLD_ALL?'':String(bsz);
   const brand=bEl.value, size=zEl.value, q=$('p-q').value.trim().toLowerCase();
   const list=ofKind.filter(p=>(!brand||p.brand===brand)&&(!size||Math.abs(partSize(p)-(+size))<1e-6)&&
     (!q||(p.brand+' '+p.model+' '+(p.pn||'')+' '+(p.says||'')).toLowerCase().indexOf(q)>=0));
@@ -33680,7 +33680,7 @@ function vSumText(){ const pk=$('v-pick'), o=pk&&pk.selectedOptions&&pk.selected
   return '<b>Engine, from the Quick tab:</b> '+esc(eo?eo.textContent.split(' · ')[0]:'')+(val('q-disp')>0?', '+esc($('q-disp').value)+' '+esc(($('q-disp').nextElementSibling||{}).textContent||''):'')+(val('q-rpm')>0?', peak power at '+Math.round(val('q-rpm')).toLocaleString('en-US')+' RPM':''); }
 function tabIntro(){ const t=$('tabintro'); if(t) t.textContent=TAB_INTRO[cur]||''; const v=$('vsum-t'); if(v) v.innerHTML=vSumText();
   document.body.classList.remove('vopen'); const x=$('vsum-x'); if(x){ x.setAttribute('aria-expanded','false'); x.textContent='change'; } }
-$('vsum-x').addEventListener('click',()=>{ const o=!document.body.classList.contains('vopen'); document.body.classList.toggle('vopen',o); const x=$('vsum-x'); x.setAttribute('aria-expanded',o?'true':'false'); x.textContent=o?'done':'change'; if(o){ const pk=$('v-pick'); if(pk) pk.focus(); } });
+$('vsum-x').addEventListener('click',()=>{ const o=!document.body.classList.contains('vopen'); document.body.classList.toggle('vopen',o); const x=$('vsum-x'); x.setAttribute('aria-expanded',o?'true':'false'); x.textContent=o?'done':'change'; requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))); if(o){ const pk=$('v-pick'); if(pk) pk.focus(); } });
 document.addEventListener('change',e=>{ if(e.target&&/^(v-pick|v-make|v-class|v-mode|q-eng)$/.test(e.target.id)) setTimeout(()=>{ const v=$('vsum-t'); if(v) v.innerHTML=vSumText(); },0); });
 function showTab(){
   const h=location.hash.replace('#','');
@@ -33989,7 +33989,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('button.hmore');
   const h=$(b.getAttribute('aria-controls')), pan=h&&h.closest('[role=tabpanel]'); if(!h||!pan) return;
   const st=foldStore(), hs=st._h=st._h||{}; if(h.classList.contains('hopen')) delete hs[h.dataset.hk]; else hs[h.dataset.hk]=1; foldSave(); hintPass(pan); });
 // for the page's tests (and anyone reading it all): every section and explanation open, not stored; __expandAll(false) undoes it
-window.__expandAll=(on)=>{ FOLD_ALL=on!==false; document.body.classList.toggle('vopen',FOLD_ALL); /* (usability round two) the vehicle picker opens too */ shOwn(()=>document.querySelectorAll('[role=tabpanel]').forEach(p=>{ foldPass(p); hintPass(p); })); shDecorated(); };
+window.__expandAll=(on)=>{ FOLD_ALL=on!==false; document.body.classList.toggle('vopen',FOLD_ALL); /* (usability round two) the vehicle picker opens too, and Parts shows every size */ requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))); if(cur==='parts') renderParts(); shOwn(()=>document.querySelectorAll('[role=tabpanel]').forEach(p=>{ foldPass(p); hintPass(p); })); shDecorated(); };
 // the page's own print: everything open while it prints, as it was after
 addEventListener('beforeprint',()=>{ if(!FOLD_ALL){ FOLD_ALL='print'; shOwn(()=>document.querySelectorAll('[role=tabpanel]').forEach(p=>{ foldPass(p); hintPass(p); })); shDecorated(); } });
 addEventListener('afterprint',()=>{ if(FOLD_ALL==='print'){ FOLD_ALL=false; shOwn(()=>document.querySelectorAll('[role=tabpanel]').forEach(p=>{ foldPass(p); hintPass(p); })); shDecorated(); } });
