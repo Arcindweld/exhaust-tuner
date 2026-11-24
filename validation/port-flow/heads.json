@@ -15,7 +15,10 @@
   "cf_hemi": "ChallengerForum article 'Hemi heads' (6.1: 2.08/1.65 valves, 321/194 cfm at 0.600; test details not stated). https://www.challengerforum.com/articles/hemi-heads.121/",
   "el_edhemi": "EngineLabs, SEMA 2017 Edelbrock Performer RPM Gen III Hemi heads (maker's figures at 0.700). https://www.enginelabs.com/?p=204050",
   "weiss_sbf": "Stan Weiss compilation 'Cylinder head flow data' (users.erols.com/srweiss/tablehdc.htm, not retrieved) as reposted on StangNet thread 691235; single point at 0.500 in; depression not restated in the repost (Weiss's tables are titled 'at 28 inches'). https://stangnet.com/mustang-forums/threads/wheres-a-head-flow-chart-for-sbf.691235/?amp=1",
-  "rl_32": "Rennlist 911 forum thread 345404 'Head flow data' (stock 1985 Carrera 3.2 heads, 25 in H2O; valves, bore, pipe, tester not stated). https://rennlist.com/forums/911-forum/345404-head-flow-data.html"
+  "rl_32": "Rennlist 911 forum thread 345404 'Head flow data' (stock 1985 Carrera 3.2 heads, 25 in H2O; valves, bore, pipe, tester not stated). https://rennlist.com/forums/911-forum/345404-head-flow-data.html",
+  "sm_supra": "Supramania thread 99476 'Supra head flow (5M, 7M, 1JZ, 2JZGE, 2JZGTE)', compiled member bench tests; depression mostly not stated (thread asks for 28 in H2O and converts others by sqrt(28/x)); valves not stated. https://www.supramania.com/threads/supra-head-flow-5m-7m-1jz-2jzge-2jzgte.99476",
+  "tm_1jz": "Toymods thread 41865 '1JZ-GTE head flow information' (valve sizes only: 1JZ-GTE 31/30 mm; 2JZ-GTE 33.6/29 mm per the poster). https://www.toymods.org.au/forums/threads/41865-1JZ-GTE-Head-Flow-Information",
+  "hb_sci": "Hot Bike, 'Cylinder-head science' (E/I ratio guidance for V-twins; no flow tables). https://hotbike.com/?p=2806"
  },
  "heads": [
   {
@@ -1722,6 +1725,435 @@
     179
    ],
    "note": "valve sizes not stated"
+  },
+  {
+   "id": "2jzgte-stock-poggie",
+   "engine": "Toyota 2JZ-GTE",
+   "preset": "toy-2jz-gte",
+   "family": "4v-pentroof",
+   "head": "2JZ-GTE stock (member 'poggie')",
+   "dIn": 1.3228346456692914,
+   "dEx": 1.141732283464567,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm_supra",
+   "q": "C",
+   "lift": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4
+   ],
+   "in": [
+    50.1,
+    100.5,
+    148.8,
+    186.7,
+    212.2,
+    231.8,
+    241.9,
+    246
+   ],
+   "ex": [
+    37,
+    76.3,
+    105.3,
+    124.2,
+    135.8,
+    141.7,
+    147.5,
+    148
+   ],
+   "note": "valves 33.6/29 mm from tm_1jz (derived pairing); depression not stated"
+  },
+  {
+   "id": "2jzgte-stock-m2",
+   "engine": "Toyota 2JZ-GTE",
+   "preset": "toy-2jz-gte",
+   "family": "4v-pentroof",
+   "head": "2JZ-GTE stock (M2 Racing)",
+   "dIn": 1.3228346456692914,
+   "dEx": 1.141732283464567,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm_supra",
+   "q": "C",
+   "lift": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5
+   ],
+   "in": [
+    45,
+    92,
+    136,
+    168,
+    190,
+    205,
+    217,
+    225,
+    229,
+    231
+   ],
+   "ex": [
+    38,
+    82,
+    106,
+    120,
+    129,
+    136,
+    137,
+    138,
+    138,
+    139
+   ],
+   "note": "valves 33.6/29 mm from tm_1jz (derived pairing); depression not stated"
+  },
+  {
+   "id": "2jzgte-stock-silvino",
+   "engine": "Toyota 2JZ-GTE",
+   "preset": "toy-2jz-gte",
+   "family": "4v-pentroof",
+   "head": "2JZ-GTE stock, manifolds on (member 'silvino')",
+   "dIn": 1.3228346456692914,
+   "dEx": 1.141732283464567,
+   "dp": null,
+   "bore": null,
+   "pipe": "manifold",
+   "src": "sm_supra",
+   "q": "C",
+   "lift": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5
+   ],
+   "in": [
+    45,
+    97,
+    138,
+    169,
+    190,
+    210,
+    227,
+    228,
+    228,
+    225
+   ],
+   "ex": [
+    36,
+    75,
+    109,
+    128,
+    140,
+    146,
+    150,
+    154,
+    154,
+    154
+   ],
+   "note": "valves 33.6/29 mm from tm_1jz (derived pairing); depression not stated; tested with manifolds fitted"
+  },
+  {
+   "id": "2jzgte-stock-stuhagen",
+   "engine": "Toyota 2JZ-GTE",
+   "preset": "toy-2jz-gte",
+   "family": "4v-pentroof",
+   "head": "2JZ-GTE stock (member 'StuHagen')",
+   "dIn": 1.3228346456692914,
+   "dEx": 1.141732283464567,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm_supra",
+   "q": "C",
+   "lift": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5
+   ],
+   "in": [
+    80,
+    154,
+    195,
+    207,
+    215
+   ],
+   "ex": [
+    74,
+    120,
+    140,
+    152,
+    154
+   ],
+   "note": "valves 33.6/29 mm from tm_1jz (derived pairing); depression not stated"
+  },
+  {
+   "id": "2jzgte-shp1",
+   "engine": "Toyota 2JZ-GTE",
+   "preset": "toy-2jz-gte",
+   "family": "4v-pentroof",
+   "head": "2JZ-GTE SHP stage 1 ported",
+   "dIn": 1.3228346456692914,
+   "dEx": 1.141732283464567,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm_supra",
+   "q": "C",
+   "lift": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5
+   ],
+   "in": [
+    97,
+    174,
+    230,
+    260,
+    265
+   ],
+   "ex": [
+    80,
+    140,
+    170,
+    180,
+    185
+   ],
+   "note": "valves 33.6/29 mm from tm_1jz (derived pairing); depression not stated"
+  },
+  {
+   "id": "2jzge-stock-gt",
+   "engine": "Toyota 2JZ-GE",
+   "preset": "toy-2jz-ge",
+   "family": "4v-pentroof",
+   "head": "2JZ-GE stock (member 'gianttomato')",
+   "dIn": null,
+   "dEx": null,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm_supra",
+   "q": "C",
+   "lift": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5
+   ],
+   "in": [
+    39.32,
+    82.49,
+    129.68,
+    163.32,
+    191.43,
+    210.5,
+    220.5,
+    224.39,
+    227.57,
+    228.91
+   ],
+   "ex": [
+    30.79,
+    63.59,
+    96.72,
+    126.34,
+    135.04,
+    141.73,
+    144.41,
+    147.08,
+    149.76,
+    151.6
+   ],
+   "note": "valves not stated; depression not stated"
+  },
+  {
+   "id": "2jzge-ported-gt",
+   "engine": "Toyota 2JZ-GE",
+   "preset": "toy-2jz-ge",
+   "family": "4v-pentroof",
+   "head": "2JZ-GE ported (member 'gianttomato')",
+   "dIn": null,
+   "dEx": null,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm_supra",
+   "q": "C",
+   "lift": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5
+   ],
+   "in": [
+    39.7,
+    83.2,
+    125.5,
+    163.3,
+    191.4,
+    216.7,
+    235.4,
+    243.5,
+    249.8,
+    251.3
+   ],
+   "ex": [
+    31.3,
+    65.3,
+    103.2,
+    136.4,
+    162.3,
+    178.2,
+    185.4,
+    193.8,
+    201,
+    203.8
+   ],
+   "note": "valves not stated; depression not stated"
+  },
+  {
+   "id": "7mge-stock-defiant",
+   "engine": "Toyota 7M-GE",
+   "preset": null,
+   "family": "4v-pentroof",
+   "head": "7M stock (member 'Defiant7m')",
+   "dIn": null,
+   "dEx": null,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm_supra",
+   "q": "C",
+   "lift": [
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5
+   ],
+   "in": [
+    77.4,
+    113.9,
+    141.4,
+    162.8,
+    176,
+    179.6,
+    179.6,
+    180,
+    180
+   ],
+   "ex": [
+    60.4,
+    93,
+    112.9,
+    123.2,
+    127.8,
+    130.7,
+    133.2,
+    133.2,
+    133
+   ],
+   "note": "thread says probably 28 in; valves not stated"
+  },
+  {
+   "id": "5mge-stock-hils",
+   "engine": "Toyota 5M-GE",
+   "preset": null,
+   "family": "2v-hemi-dohc",
+   "head": "5M-GE stock (Bruce Hilsabeck)",
+   "dIn": null,
+   "dEx": null,
+   "dp": 25,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm_supra",
+   "q": "C",
+   "lift": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5
+   ],
+   "in": [
+    52,
+    109,
+    137,
+    149,
+    158
+   ],
+   "ex": [
+    40,
+    66,
+    101,
+    119,
+    126
+   ],
+   "note": "valves not stated"
+  },
+  {
+   "id": "1jzgte-stock",
+   "engine": "Toyota 1JZ-GTE",
+   "preset": "toy-1jz-gte",
+   "family": "4v-pentroof",
+   "head": "1JZ-GTE stock (Erin Carpenter, single point)",
+   "dIn": 1.220472440944882,
+   "dEx": 1.1811023622047245,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm_supra",
+   "q": "C",
+   "lift": [
+    0.4
+   ],
+   "in": [
+    215
+   ],
+   "ex": [
+    133
+   ],
+   "note": "'presumed 28 in'; valves 31/30 mm from tm_1jz"
   }
  ]
 }
