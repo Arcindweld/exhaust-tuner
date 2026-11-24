@@ -1,0 +1,284 @@
+{
+ "id": "junction_verification_cases",
+ "note": "Implementation tests for a new junction law in the tool's 1-D solver (docs/RESEARCH_JUNCTION_MODELS_2026-11-24.md sec. 6). Tags: exact (follows from the stated law, test the code against it), measured (from a source), derived (arithmetic in derive_junctions.py). Areas F, velocities u positive into the junction, theta = 180 deg straight through. Units SI; inches in brackets.",
+ "cases": [
+  {
+   "id": "CP-T",
+   "what": "no-flow small pulse into an equal three-way node",
+   "inputs": {
+    "areas_rel": [
+     1,
+     1,
+     1
+    ],
+    "pulse": "half-sine 1 kPa, 1 ms, into duct 1, uniform 300 K air, no flow"
+   },
+   "expect": {
+    "T12": 0.667,
+    "T13": 0.667,
+    "R11": -0.333
+   },
+   "tolerance": "1 % of the incident amplitude",
+   "tag": "exact (Benson, linear)",
+   "applies_to": "today's junctionN and any new law at zero flow (regression)"
+  },
+  {
+   "id": "CP-X",
+   "what": "no-flow pulse into an equal four-way node",
+   "inputs": {
+    "areas_rel": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "T_each": 0.5,
+    "R": -0.5
+   },
+   "tolerance": "1 %",
+   "tag": "exact"
+  },
+  {
+   "id": "CP-41",
+   "what": "no-flow pulse from one primary of a 4-1 collector",
+   "inputs": {
+    "primary_ID_m": 0.04128,
+    "primary_ID_in": 1.625,
+    "collector_ID_m": 0.0729,
+    "collector_ID_in": 2.87
+   },
+   "expect": {
+    "T_each_other_primary": 0.281,
+    "T_collector": 0.281,
+    "R": -0.719
+   },
+   "tolerance": "1 %",
+   "tag": "exact"
+  },
+  {
+   "id": "RECIP",
+   "what": "reciprocity and energy at no flow, any law",
+   "inputs": {
+    "areas_rel": [
+     1,
+     1.5,
+     2.2
+    ]
+   },
+   "expect": {
+    "T_ij_over_T_ji": "F_i / F_j",
+    "energy": "R_ii^2 + sum_(j != i) (F_j/F_i) T_ij^2 = 1 for a lossless node"
+   },
+   "tolerance": "0.5 %",
+   "tag": "exact (plane-wave reciprocity, power-normalised scattering matrix symmetric)"
+  },
+  {
+   "id": "CONS",
+   "what": "conservation through any node",
+   "inputs": {
+    "run": "default V8 with X, one cycle"
+   },
+   "expect": {
+    "mass": "sum of end mass fluxes = 0 to 1e-9 relative each step",
+    "energy": "sum of end enthalpy fluxes = 0 to 1e-9 relative",
+    "entropy": "entropy flux out >= in at every step (count violations; target 0)"
+   },
+   "tag": "exact / Reigstad et al. 2013 for the entropy condition"
+  },
+  {
+   "id": "WBP-STEADY",
+   "what": "steady merge loss from the Winterbone-Bassett-Pearson law K = (q psi)^2 + 1 - 2 q psi cos[3/4 (pi - theta)] (datum head), symmetric wye, each leg at half the included angle to the common axis, same density",
+   "expect_exact": [
+    {
+     "included_deg": 15,
+     "areas": "equal",
+     "flows": "equal",
+     "K_datum": 1.019,
+     "K_common": 0.255
+    },
+    {
+     "included_deg": 30,
+     "areas": "equal",
+     "flows": "equal",
+     "K_datum": 1.077,
+     "K_common": 0.269
+    },
+    {
+     "included_deg": 45,
+     "areas": "equal",
+     "flows": "equal",
+     "K_datum": 1.172,
+     "K_common": 0.293
+    },
+    {
+     "included_deg": 15,
+     "areas": "common = 2 x leg",
+     "flows": "one leg only",
+     "K_datum": 0.255,
+     "K_common": 1.019
+    },
+    {
+     "included_deg": 30,
+     "areas": "common = 2 x leg",
+     "flows": "one leg only",
+     "K_datum": 0.269,
+     "K_common": 1.077
+    },
+    {
+     "included_deg": 45,
+     "areas": "common = 2 x leg",
+     "flows": "one leg only",
+     "K_datum": 0.293,
+     "K_common": 1.172
+    }
+   ],
+   "compare_measured": {
+    "source": "Idelchik diag. 7-30 via ASHRAE fitting 5-33 (validation/gaspath/junction_loss.csv rows 11-13)",
+    "K_common_equal_flows": {
+     "15": 0.1,
+     "30": 0.28,
+     "45": 0.56
+    },
+    "K_common_one_leg": {
+     "15": 1.0,
+     "30": 1.6,
+     "45": 2.3
+    },
+    "tolerance": "factor 2 (area rule of the Idelchik drawing not legible; the law is flatter with angle than Idelchik)"
+   },
+   "tag": "exact (law as restated by Baig 2022 eq. 4.79) / measured (Idelchik)"
+  },
+  {
+   "id": "T-PULSE",
+   "what": "single pulse into a 90 deg T of three 51 mm (2.01 in) ducts, no mean flow",
+   "expect": {
+    "T_straight": "0.65 +- 0.065 above 200 Hz",
+    "T_branch": "0.64 +- 0.05",
+    "low_frequency": "straight >= branch"
+   },
+   "tolerance": "as given",
+   "tag": "measured (Torregrosa et al. 2017)",
+   "note": "a constant-pressure node gives 0.667; passing within the band is enough"
+  },
+  {
+   "id": "X-MOM",
+   "what": "momentum X, linearised differential transmission with mean flow",
+   "inputs": {
+    "pipes": "four equal, 2.37 in (60.2 mm) ID",
+    "mean_Mach": 0.2,
+    "turn_to_far_outlet_deg": 40,
+    "excitation": "small antisymmetric pulse (bank A +, bank B -), 100 Pa, both banks at the same mean flow"
+   },
+   "expect": {
+    "Td_dB": -27.1,
+    "Td_formula": "2M(1-cos(3d/4)) / (1 + M(3 - cos(3d/4))/2)",
+    "Td_at_zero_flow": "0 (point node)"
+   },
+   "tolerance": "+-2 dB (linearisation)",
+   "derivation": "Inflows A, B at one pressure (the law's rule); outflow j: p_j = p0 - rho u_j^2 + rho u_j sum_i w_i u_i cos_ij with w_i = m_i / sum m_in, cos = 1 straight, c3 = cos(3d/4) crossing. Linearise u_A = U + a, u_B = U - a, u_A' = U + b, u_B' = U - b: p_A' - p_B' = rho U [b (c3 - 3) + 2 a (1 - c3)]. Anechoic outlets p' = +-rho c b; banks at equal pressure give a = 2 p_inc / (rho c). Hence b rho c = 2 p_inc M (1 - c3) / (1 + M (3 - c3)/2).",
+   "tag": "derived"
+  },
+  {
+   "id": "X-WIN",
+   "what": "window-coupled X, no flow",
+   "inputs": {
+    "S": "2.37 in ID pipe",
+    "Aw_over_S": 3.92,
+    "l_w_m": 0.0241,
+    "r": 0,
+    "c_m_s": 500
+   },
+   "expect": {
+    "Td_dB": {
+     "50": -48.3,
+     "100": -42.2,
+     "200": -36.2,
+     "400": -30.2,
+     "800": -24.2,
+     "1600": -18.2
+    },
+    "Tc": "1",
+    "limit_lw_to_0": "equals CP-X"
+   },
+   "tolerance": "1 dB",
+   "tag": "derived (Td = z/(z + Aw/S), z = r + i k l_w)"
+  },
+  {
+   "id": "H-12",
+   "what": "H pipe, no flow",
+   "inputs": {
+    "mains_ID_in": 2.37,
+    "tube_ID_in": 2.37,
+    "tube_L_in": 12,
+    "tube_L_mm": 305,
+    "end_correction_per_end": "0.3 d (ASSUMED)",
+    "c_m_s": 500
+   },
+   "expect": {
+    "Td_dB": {
+     "50": -13.5,
+     "100": -8.0,
+     "200": -3.4,
+     "400": -0.7,
+     "800": 0.0
+    },
+    "Tc_dB": {
+     "400": -1.2,
+     "800": -11.2
+    },
+    "full_differential_pass_Hz": 733
+   },
+   "tolerance": "1 dB; frequency 3 %",
+   "tag": "derived",
+   "note": "the tool's H (two three-way nodes + 1-D tube) should already pass this with the end correction added to L"
+  },
+  {
+   "id": "Y-SELAMET",
+   "what": "GM 4.3 L V6 Y-pipe (validation/gaspath/junction_y_pipe_equalizer_selamet2004.json), identical cylinders, any symmetric junction law",
+   "expect": {
+    "ideal_drop_dB_orders_1.5_4.5_7.5": {
+     "2000": [
+      29.0,
+      28.8,
+      28.2
+     ],
+     "3000": [
+      29.0,
+      28.4,
+      27.0
+     ],
+     "4000": [
+      28.9,
+      27.8,
+      25.3
+     ]
+    },
+    "order_3_rise_dB": {
+     "2000": 0.4,
+     "3000": 1.0,
+     "4000": 1.8
+    },
+    "model_should": "drop >= 25 dB for order 1.5 with no cylinder variation; the measured 8-22.5 dB is the target only with cylinder variation on"
+   },
+   "tolerance": "the ideal is an upper bound (c 550 m/s; 590 m/s changes it < 0.5 dB)",
+   "tag": "derived"
+  },
+  {
+   "id": "LEG-X",
+   "what": "point X, 4 in (102 mm) leg difference ahead of the X, identical banks",
+   "expect": {
+    "half_order_each_tip_re_one_bank_dB": {
+     "2000 rpm, order 1.5": -30.7,
+     "2000 rpm, order 2.5": -26.3,
+     "5000 rpm, order 1.5": -22.8,
+     "5000 rpm, order 3.5": -15.5
+    }
+   },
+   "formula": "|p_tip| = |p_bank| |sin(pi f tau)|, tau = dL / c_eff, c_eff 550 m/s",
+   "tolerance": "1 dB (linear small-amplitude run)",
+   "tag": "derived"
+  }
+ ]
+}
