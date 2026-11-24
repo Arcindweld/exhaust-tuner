@@ -28,6 +28,12 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   ok(await p.evaluate(() => Math.abs(window.__legal.cWeight(1000)) < 0.05 && Math.abs(window.__legal.cWeight(50) + 1.3) < 0.2 && Math.abs(window.__legal.cWeight(31.5) + 3.0) < 0.2), 'C-weighting: 0 at 1 kHz, -1.3 at 50 Hz, -3.0 at 31.5 Hz (IEC 61672)');
   ok(await p.evaluate(() => { const v = window.__legal.verdict; return v(85, 95, 5.6).word === 'well under' && v(92, 95, 5.6).word === 'near' && v(101, 95, 5.6).word === 'likely over'; }), 'likelihood: well under / near / likely over, no pass/fail');
   ok(await p.evaluate(() => window.__legal.LEGAL.unc) === 5.6, 'uncertainty +/- 5.6 dB before calibration (uncertainty_budget.csv)');
+  // (round six) two identical in-phase tips 1.2 m (47 in) apart, the microphone 0.5 m at 45 deg from one: the far tip 1.59 m
+  // away (amplitude 0.31, path 1.09 m longer): +1.6 dB at 50 Hz and -1.6 dB at 200 Hz against one tip alone
+  // (docs/RESEARCH_TAILPIPE_TO_EAR_2026-11-23.md, validation/tailpipe-to-ear/twin_tips.csv); the old centre sum counted +6
+  const tt = await p.evaluate(() => { const one = [1, 0], E = Array.from({ length: 24 }, () => one), r = rpm => window.__legal.spl({ rpm, exitOrd: [E, E], spl24: [] }), s1 = 20 * Math.log10(1 / 20e-6);
+    return { f50: r(1500)[3] - s1, f200: r(6000)[3] - s1 }; });   // order 2 (index 3) at 1,500 and 6,000 RPM: 50 and 200 Hz
+  ok(Math.abs(tt.f50 - 1.6) < 0.15 && Math.abs(tt.f200 + 1.6) < 0.15, 'two tips 1.2 m apart at the stationary microphone: ' + tt.f50.toFixed(2) + ' dB at 50 Hz, ' + tt.f200.toFixed(2) + ' dB at 200 Hz against one tip (+1.6 / -1.6)');
   // the panel on the Sound tab
   await p.evaluate(() => { location.hash = 'sound'; }); await p.waitForTimeout(800);
   let t = await p.$eval('#legal-sound', e => e.textContent);
