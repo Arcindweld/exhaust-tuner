@@ -7,7 +7,7 @@ Worktree /home/claude/wt-snd9, branch agent126/snd9 (from windows-app 8c953ca). 
 |---|---|---|
 | 1 bikes low on street test | DONE (commit) | bikestd_ui new (8 FAIL on base, all pass + 1 documented MISS after). J2825 2,000: 75.5/79.6/81.7; R41 5,250: 86.1/89.3/95.9 (Stock quiet/Moderate/Race); plate 96 -> -9.9 dB MISS. brief: RDW bike band 93 (90-99) is R41 stationary at 50 % S (S > 5,000) / 75 % S; RS 660 stamped 96 dB(A) at 5,250 (73.5 kW, 2021-24), 98 at 5,200 (77.2 kW, 2025-on); page ran J2825 at 2,000 and compared with that band |
 | 2 closed valve leak | DONE (commit): valveleak_ui all pass (2 FAIL on base); results valve9_tp/_tpleak/_gen.json. 3-pass WOT none 94.2/97.8, open 103.7/109.0, closed 97.6/100.7 (2500/4500 test pt); 0.1 % 97.4/93.0 (dead legs). gen none 105.3/113.5 open 104.4/110.8 closed 104.0/110.9. Hint text (audit I) done. | leak mass (leff 5 mm) in junctionV via JDT; SND_Q.vleak/vleff; tests/valveleak_ui.js written (not yet run); tools/sound/snd9/vleak.js (TL: round-7 closed = open exactly; 0.01 % = dead legs), valve9.js (engine swing) running TAG _tp; then SYS=gen |
-| 3 twin top-end power | | |
+| 3 twin top-end power | DONE (no code; documented) | twin3_A/B.json: runs steady (sd <=0.1 kW, last 10 of 40); 4-valve cap unchanged 0.85; as built 68.6/74.2/65.6 kW ind at 7000/9000/10400; runner 150 mm (page's 300 mm car example) 83.1 at 10400; cam 300 deg 74.7; lift 0.30 69.0; burn hold 67.4; capEx 1.10 65.6; all three assumptions 90.1 (~77.2/0.85). Intake length and cam are car examples the bike preset leaves: owner decision |
 | 4 head flow hand-offs | code in, not measured | simPresetFlow (+PF_FAM family guard: 5.0 HO name also on a Chevy L69), simIron2v (Ford Windsor only: brief's 858 data contradict blanket 0.70), flowfix_ui 2 expectations changed; heads4list.js done; heads4.js to run with PICKS |
 | 5 warm-up, weak cyl, 15 deg junction | | |
 | 6 test robustness | | |
@@ -15,7 +15,7 @@ Worktree /home/claude/wt-snd9, branch agent126/snd9 (from windows-app 8c953ca). 
 
 ## Added by the conductor mid-round (usability audit three, docs/USABILITY_AUDIT_3_2026-11-24.md on windows-app 788f6ce, sections 3 and 5)
 After the current items; each needs a test that fails before and passes after; audit numbers in brackets.
-- A [1, 9] bike street verdict falsely reassuring: no "Well under"/"Likely under" for a motorcycle until shown in band on the right test; say the model reads stock bikes low by the measured amount; error caption per vehicle class; same on Quick's street tile (that tile only). (fold into item 1)
+- A DONE (bikestd_ui extended: legalVerdict bike -> 'no pass' Cannot show a pass; LEGAL_BIKE_LOW caption on panel and Quick tile) [1, 9] bike street verdict falsely reassuring: no "Well under"/"Likely under" for a motorcycle until shown in band on the right test; say the model reads stock bikes low by the measured amount; error caption per vehicle class; same on Quick's street tile (that tile only). (fold into item 1)
 - B [2] preview first line says "The H-pipe is in it" while bullet says crossover left out: say what was built; blank pipe length -> open with example 102 in (2,591 mm) played and what did not fit; same for "Hear it at cruise".
 - C [3] preview plays generic 6 x 14 in chamber, not the ordered muffler: play ordered when case and type known (advice-round muffler families), else say so in first line.
 - D [4] = item 7: one sentence true on both tabs; drop "a fix is being worked on".

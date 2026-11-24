@@ -7,6 +7,8 @@
 //      RPM) beside it; "EU or UK" runs the type-approval test itself and scores against the plate + 3 dB(A) (UN R92);
 //   2. the check (legalRun) runs both speeds in a J2825 region; the panel puts the band and the plate figure beside the
 //      5,250 RPM reading only, and says which test they belong to;
+//   4. (usability audit three, 1 and 9) a bike never reads "Well under" (the model reads stock bikes about 10 dB low): "Cannot
+//      show a pass", on the Sound tab's panel and the Quick tab's street tile, each with the bike's own error caption;
 //   3. the model at the type-approval speed against the plate figure (96 dB(A) at 5,250 RPM, the register): within the
 //      panel's stated +/- 5.6 dB, or a documented MISS with the gap printed (no tolerance is set to pass it).
 //   node tests/bikestd_ui.js   (from web/; two no-load wave runs, about 1-2 min)
@@ -31,7 +33,10 @@ const { settle } = require('./settle');
   ok(limEU === 99, 'EU or UK: scored against the plate + 3 dB(A) (UN R92), the register’s plate 96 for this preset: ' + limEU);
   // the check in a J2825 region: both speeds
   const t0 = Date.now();
-  const R = await pg.evaluate(() => new Promise(res => { const Lg = window.__legal; if (Lg.where) Lg.where('ca'); window.__wsnd.WSND.sets = []; Lg.LEGAL.res = null; Lg.run();
+  // the check as the Quick tab runs it (its button), so the Quick tile shows this build's result
+  await pg.evaluate(() => { const Lg = window.__legal; if (Lg.where) Lg.where('ca'); window.__wsnd.WSND.sets = []; Lg.LEGAL.res = null; location.hash = 'quick'; }); await settle(pg);
+  await pg.click('#q-legal-run'); await pg.waitForTimeout(1000);
+  const R = await pg.evaluate(() => new Promise(res => { const Lg = window.__legal;
     const t = setInterval(() => { if (Lg.LEGAL.busy) return; clearInterval(t); const r = Lg.LEGAL.res, C = Lg.ctx();
       if (!r) return res({ err: Lg.LEGAL.msg && Lg.LEGAL.msg.t });
       const lv = x => x ? +Lg.level(Lg.spl(x), x.rpm, C.h).la.toFixed(1) : null, h = Lg.html();
@@ -42,6 +47,12 @@ const { settle } = require('./settle');
   ok(/id="legal-ta"/.test(H) && /Model on the type-approval test/.test(H) && /Real bikes on that test/.test(H), 'the band sits beside the model on the type-approval test');
   ok(!/Real bikes of this kind/.test(H), 'the band is not set beside the 2,000 RPM J2825 reading');
   ok(/belong to the <b>type-approval test<\/b>/.test(H) && /not to the SAE J2825 test above at 2,000 RPM/.test(H), 'the panel says which test the band and the plate belong to');
+  // (usability audit three, changes 1 and 9) a bike never reads "Well under": the model reads stock bikes low
+  await settle(pg);
+  const Q = await pg.evaluate(() => { const e = document.getElementById('q-legal'), k = document.getElementById('q-key'), real = document.getElementById('q-legal-real'); return { v: e && e.dataset.verdict, key: k ? k.innerText : '', real: real ? real.innerText : '', vf: window.__legal.verdict(75, 96, 5.6, true).word, vc: window.__legal.verdict(75, 95, 5.6, false).word }; });
+  ok(Q.vf === 'no pass' && Q.vc === 'well under', 'the verdict: 75 dB(A) against 96 reads “no pass” for a bike (' + Q.vf + '), “well under” for a car (' + Q.vc + ')');
+  ok(/Cannot show a pass/.test(H) && !/>Well under</.test(H) && /reads stock motorcycles low/.test(H) && !/Read a high figure/.test(H), 'the Sound tab’s panel: “Cannot show a pass”, never “Well under”, and the bike’s own error caption (the model reads bikes low), not the car one');
+  ok(Q.v === 'no pass' && /Cannot show a pass/.test(Q.key + ' ' + (await pg.evaluate(() => document.getElementById('q-legal').innerText))) && /reads stock motorcycles low/.test(Q.real) && !/Why the default reads high/.test(Q.real), 'the Quick tab’s street tile: “Cannot show a pass” (' + Q.v + '), with the bike caption');
   // the model against the plate at the plate's own test
   const gap = R.laTA - 96;
   if (Math.abs(gap) <= 5.6) ok(true, 'the twin on the type-approval test: ' + R.laTA + ' dB(A) against the plate 96 (' + (gap >= 0 ? '+' : '') + gap.toFixed(1) + ' dB), within the stated ±5.6');
