@@ -10294,6 +10294,7 @@ function fedEnd(side,v){
 // the dynamic heads and a contraction gained it, against the second law (docs/WAVE_VALIDATION_2026-11-11.md); that
 // constant-pressure solution is still the fallback if the solve fails or an end would be sonic.
 function junction(a,b){
+  if(b.valve) return junctionV(a,b);
   const i=a.n-1, A1=a.Af[a.n], A2=b.Af[0], G=a.G;
   const rL=a.r[i], uL=a.u[i], pL=a.p[i], rR=b.r[0], uR=b.u[0], pR=b.p[0], gL=a.g[i], gR=b.g[0];   // each side's gamma, frozen
   const cL=Math.sqrt(gL*pL/rL), cR=Math.sqrt(gR*pR/rR), k2=2/(gL-1), ex=(gL-1)/(2*gL), ig=1/gL, k2R=2/(gR-1), exR=(gR-1)/(2*gR), igR=1/gR;
@@ -10344,6 +10345,36 @@ function junction(a,b){
   b.f1[0]=m; b.f2[0]=m*u2+p2*A2; b.f3[0]=m*h0; b.f4[0]=m*xx;
 }
 const JR0=[0,0], JR1=[0,0], JR2=[0,0];
+// (round seven) the valve joint (valveOf): one mass flow, the total-pressure loss K 1/2 rho u |u|; at no flow one pressure
+function junctionV(a,b){
+  const i=a.n-1, A1=a.Af[a.n], A2=b.Af[0], G=a.G, K=b.valve.K;
+  const rL=a.r[i], uL=a.u[i], pL=a.p[i], rR=b.r[0], uR=b.u[0], pR=b.p[0], gL=a.g[i], gR=b.g[0];
+  const cL=Math.sqrt(gL*pL/rL), cR=Math.sqrt(gR*pR/rR), k2=2/(gL-1), ex=(gL-1)/(2*gL), ig=1/gL, k2R=2/(gR-1), exR=(gR-1)/(2*gR), igR=1/gR;
+  const JL=uL+k2*cL, JR=uR-k2R*cR;
+  let c1=0, r1=0, u1=0, c2=0, r2=0, u2=0;
+  const s1=p1=>{ const s=p1/pL; c1=cL*Math.pow(s,ex); r1=rL*Math.pow(s,ig); u1=JL-k2*c1; };
+  const s2=p2=>{ const s=p2/pR; c2=cR*Math.pow(s,exR); r2=rR*Math.pow(s,igR); u2=JR+k2R*c2; };
+  const pt=(p,r,u,gm)=>p*Math.pow(1+0.5*(gm-1)*r*u*u/(gm*p),gm/(gm-1));
+  const F=(p1,p2,o)=>{ s1(p1); s2(p2); const m=A1*r1*u1; o[0]=m-A2*r2*u2; const up=m>=0, ru=up?r1:r2, uu=up?u1:u2;
+    o[1]=pt(p1,r1,u1,gL)-pt(p2,r2,u2,gR)-K*0.5*ru*uu*Math.abs(uu); };
+  const R0=JR0, R1=JR1, R2=JR2;
+  let p1=a.jp>0?a.jp:0.5*(pL+pR), p2=a.jq>0?a.jq:p1, ok=false;
+  for(let it=0;it<16;it++){
+    F(p1,p2,R0); const h1=p1*1e-7, h2=p2*1e-7; F(p1+h1,p2,R1); F(p1,p2+h2,R2);
+    const j11=(R1[0]-R0[0])/h1, j21=(R1[1]-R0[1])/h1, j12=(R2[0]-R0[0])/h2, j22=(R2[1]-R0[1])/h2, det=j11*j22-j12*j21;
+    if(!(Math.abs(det)>0)) break;
+    const d1=(R0[0]*j22-R0[1]*j12)/det, d2=(R0[1]*j11-R0[0]*j21)/det, n1=p1-d1, n2=p2-d2;
+    if(!(n1>0&&n2>0)) break;
+    const done=Math.abs(d1)<1e-9*p1&&Math.abs(d2)<1e-9*p2; p1=n1; p2=n2;
+    if(done){ ok=true; break; } }
+  if(ok){ s1(p1); s2(p2); ok=Math.abs(u1)<c1&&Math.abs(u2)<c2; }
+  if(!ok){ b.vfb=(b.vfb||0)+1; const vv=b.valve; b.valve=null; junction(a,b); b.valve=vv; return; }   // counted: the plain joint for that step
+  a.jp=p1; a.jq=p2;
+  const m=A1*r1*u1, up=m>=0, xx=up?a.x[i]:b.x[0];
+  const h0=G?(up?gasH(G,p1/(r1*a.Rm[i]),xx)+0.5*u1*u1:gasH(G,p2/(r2*b.Rm[0]),xx)+0.5*u2*u2):up?c1*c1/G1+0.5*u1*u1:c2*c2/G1+0.5*u2*u2;
+  a.f1[a.n]=m; a.f2[a.n]=m*u1+p1*A1; a.f3[a.n]=m*h0; a.f4[a.n]=m*xx;
+  b.f1[0]=m; b.f2[0]=m*u2+p2*A2; b.f3[0]=m*h0; b.f4[0]=m*xx;
+}
 
 // ---------- orifice flow ----------
 // gm, R: the source gas's gamma (frozen through the orifice) and R; with the constant gas the precomputed PRC and PSIC
@@ -10910,16 +10941,26 @@ function buildLine(line,dx,T0,x0,G,p0){
   const runs=[]; let cur=null;
   line.segs.forEach(sg=>{
     if(!(sg.L>1e-6)) return;
-    if(cur&&Math.abs(cur.d1-sg.d0)<1e-6){ cur.parts.push(sg); cur.L+=sg.L; cur.d1=sg.d1; }
+    if(cur&&Math.abs(cur.d1-sg.d0)<1e-6&&!sg.valve){ cur.parts.push(sg); cur.L+=sg.L; cur.d1=sg.d1; }
     else { cur={parts:[sg],L:sg.L,d1:sg.d1}; runs.push(cur); }
   });
   let x0pos=0;
   return runs.map(rn=>{
     const area=x=>{ let a=0; for(const sg of rn.parts){ if(x<=a+sg.L||sg===rn.parts[rn.parts.length-1]){ const f=Math.min(1,Math.max(0,(x-a)/sg.L)), d=sg.d0+(sg.d1-sg.d0)*f; return Math.PI*d*d/4; } a+=sg.L; } return 0; };
     const P=makePipe({L:rn.L,dx:Math.min(dx,rn.L/6),area,Tw:line.Tw||TATM,T0,x0,gas:G,p0});
-    P.start=x0pos; x0pos+=rn.L; return P;
+    P.start=x0pos; x0pos+=rn.L; if(rn.parts[0].valve) P.valve=valveOf(rn.parts[0].valve); return P;
   });
 }
+/* (2026-11-24, sound round seven, docs/RESEARCH_VALVED_EXHAUST_2026-11-23.md pass 2) a butterfly valve at the joint in
+   front of a pipe (a segment's valve: {theta (degrees from fully open), closed, leak, cd, K0}): the joint holds one mass
+   flow and loses K x 1/2 rho u |u| of total pressure (u the pipe's speed, upstream side), quasi-steady (junctionV).
+   Part open: K = K0 (1 - sin theta)^-3.02, theta 0-50 deg (the engine-measured exhaust butterfly law, Energies 16 (2023)
+   4112: flow at equal dp ~ (1 - sin theta)^1.51; held at 50 beyond it), K0 0.19 open (the round damper's C0 at 0 deg,
+   pass 1: ASSUMED for an exhaust butterfly). Closed: the leak past the plate, leak x the bore (default 10 %: patents give
+   80-97 % coverage), through a vena contracta cd (default 0.65): K = (1 / (cd leak) - 1)^2 (Borda-Carnot on the jet);
+   the leak's mass (above about 1 kHz) is left out. */
+function valveOf(v){ if(v.closed){ const lk=v.leak>0?+v.leak:0.10, cd=v.cd>0?+v.cd:0.65; return {K:Math.pow(1/(cd*lk)-1,2),closed:true,leak:lk}; }
+  const th=Math.max(0,Math.min(50,+v.theta||0))*Math.PI/180, K0=v.K0>0?+v.K0:0.19; return {K:K0*Math.pow(1-Math.sin(th),-3.02),closed:false,theta:+v.theta||0}; }
 // a line's segments cut at pos (m from its start): [before, after], a cone split at its diameter there
 function splitSegs(segs,pos){ const a=[], b=[]; let x=0;
   segs.forEach(sg=>{ if(x+sg.L<=pos+1e-9) a.push(sg); else if(x>=pos-1e-9) b.push(sg);
@@ -11458,7 +11499,7 @@ function sweep(eng,rpms,opts,onStep){
   });
   return res;
 }
-return {junctionM,junctionW,jnode,jCosT,jEnd,jAt,perfOf,perfStep,sinkOf,sinkStep,lineWithPieces,piecesOf,ENDRAD,endRadOf,radEnd,openState,LIMITERS,WL,WL_FIT,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
+return {junctionV,valveOf,junctionM,junctionW,jnode,jCosT,jEnd,jAt,perfOf,perfStep,sinkOf,sinkStep,lineWithPieces,piecesOf,ENDRAD,endRadOf,radEnd,openState,LIMITERS,WL,WL_FIT,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
   tfmep,friction:{name:'Heywood (1988) total motored fmep of SI engines, 0.97 + 0.15 (N/1000) + 0.05 (N/1000)^2 bar, taken off the gross indicated work',basis:'gross'},
   port:{PORT_NU,portLaw,portH,muAir,kAir,PORT_IN_NU,PORT_IN_TW,portInLaw},
   gas:{RU,TREF,SPEC,AFR_ST,K_WGS,LHV_F,ETA_C,HFORM,HF_FUEL,F_GAS,LV_GAS,LV_ETH,LV_METH,AIR_M,fuelOf,heatRelease,burnedMoles,gasPoly,makeGas,at:(G,T,x)=>{ gasAt(G,T,x); return {cp:GV.cp,h:GV.h,R:GV.R,e:GV.h-GV.R*T,gamma:GV.cp/(GV.cp-GV.R)}; },
@@ -13918,6 +13959,7 @@ function wsndExt(parts){
     else { segs.splice(0,1,...(CT.cone>0?[{L:CT.cone,d0:d,d1:Db}]:[]),{L:CT.len,d0:de,d1:de},...(CT.cone>0?[{L:CT.cone,d0:Db,d1:d}]:[]),{L:rest,d0:d,d1:d});
       sinks.push({x:CT.cone,L:CT.len,w:CT.w}); what.push('catalytic converter ('+CT.name+', '+cdim(Db*1000)+' × '+clen(CT.len*1000)+')'); } }
   if(W.cone&&W.cone.L>0&&W.cone.d0>0){ segs.unshift({L:W.cone.L/1000,d0:W.cone.d0/1000,d1:d}); x+=W.cone.L/1000; what.unshift((W.cone.d0<+W.d?'megaphone ':'reducer ')+cdim(W.cone.d0)+' to '+cdim(+W.d)+' × '+clen(W.cone.L)); }
+  const s0m=segs.length, x0m=x, nB0=br.length, nP0=pieces.length, nF0=perfs.length;
   if(P.muf){
     if(W.mufKind==='chamber'){ const D=M?M.D:val('m-dch'), L=M?M.L:val('m-lch');
       // (round 2) the inside layout (sndMufLayout): chambers in series joined by baffle holes, or the turbo's two
@@ -13962,6 +14004,17 @@ function wsndExt(parts){
     else if(+W.muf>0){ const V=+W.muf/1000, D=Math.cbrt(4*V/(Math.PI*1.5)); segs.push({L:1.5*D,d0:D,d1:D}); flow.push({what:'inlet into the can',Ac:Math.PI/4*d*d,S:Math.PI/4*D*D,D,tr:Math.pow(d/D,2)}); x+=1.5*D; what.push((+W.muf)+' L can');
       notes.push('The '+(+W.muf)+' L muffler runs as an empty can of that volume, 1.5 times as long as it is wide (packing and baffles are not in this model).'); }
   }
+  // (2026-11-24, round seven, item 6) an exhaust valve in a bypass round the muffler (SND_Q.valve: 'none', 'open', 'part'
+  // (SND_Q.vth degrees from open), 'closed'): the muffler's own pipes become one of two parallel paths from a node at its
+  // inlet to a node at its outlet, the other a straight pipe of the line's bore, the muffler's length + 0.3 m (12 in) for
+  // the loop out and back (ASSUMED), with the butterfly in its middle (valveOf, junctionV). Only a muffler built from pipes
+  // alone (no side branches, stubs or perforate in it)
+  const VS=SND_Q.valve||'none';
+  if(VS!=='none'&&P.muf&&segs.length>s0m){
+    if(br.length!==nB0||pieces.length!==nP0||perfs.length!==nF0) notes.push('The valve bypass needs a muffler built from pipes alone (this one has side branches or a perforate inside): no bypass.');
+    else { const ms=segs.splice(s0m), Lm=x-x0m, Lb=Lm+0.3, vv=VS==='closed'?{closed:true}:{theta:VS==='part'?(+SND_Q.vth||25):0};
+      pieces.push({x:x0m,paths:[ms,[{L:Lb/2,d0:d,d1:d},{L:Lb/2,d0:d,d1:d,valve:vv}]]}); x=x0m;
+      what.push('a bypass round the muffler ('+clen(Lb*1000)+') with a butterfly '+(VS==='closed'?'closed (10 % leak)':VS==='part'?(+SND_Q.vth||25)+' degrees from open':'open')); } }
   if(+W.tail>0){ segs.push({L:+W.tail/1000,d0:d,d1:d}); x+=+W.tail/1000; what.push(clen(+W.tail)+' tailpipe'); }
   // the auger or tube bundle in line: its parallel paths (wamParPaths, the same as the OpenWAM case) from px on the line pipe
   let par=null;
@@ -14356,7 +14409,7 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
 const SND_SEQ={settle:60,tdC:2,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},sparkLoop:true,ignMax:7,pmS:50}};
-const SND_Q={vac:null,altM:0,sync:0,throb:{on:'off',g:1.8,d:1},xlen:0.12,xmodel:'mom',xang:20,primDL:null,perf:'line',cat:'auto',stub:true,on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
+const SND_Q={vac:null,altM:0,sync:0,throb:{on:'off',g:1.8,d:1},xlen:0.12,xmodel:'mom',xang:20,primDL:null,perf:'line',cat:'auto',valve:'none',vth:25,stub:true,on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
 // one sequence run (also in the sound's worker): from the converged idle state o.state (at o.pIn and o.rpm, its VE o.ve and
 // burned-gas share o.resid), o.n cycles (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the
 // raw tip recording on the global crank angle, the cylinders' records, the speed, manifold and burned-gas budget of every
@@ -14538,10 +14591,21 @@ function sndSeqPrep(B,dx,L){ if(B._prep) return B._prep;
 // (global frame) and the cycle count for the flow noise and the engine layer
 function sndSeqSynth(B,n,sr,o){ o=o||{}; const Z=sndSeqPrep(B,o.dx||WSND.dx,o.L), nc=B.n, Mt=Z.Mt, dD=Z.dD, x=new Float32Array(n), ph=new Float32Array(n), th=new Float64Array(n), rp=new Float32Array(n), env=Z.env?new Float32Array(n):null;
   let t=o.th0||0;
-  for(let i=0;i<n;i++){ const pos=((t%nc)+nc)%nc, rq=pos-0.5, i0=Math.floor(rq), u=rq-i0, r=B.rpm[((i0%nc)+nc)%nc]*(1-u)+B.rpm[(((i0+1)%nc)+nc)%nc]*u, hz=r/120;
+  /* (round seven, docs/RESEARCH_TRANSIENT_SOUNDS_2026-11-23.md rank 4) the simulated cycles were played as one loop of
+     B.n cycles (20: 3 s at 800 RPM), a period listeners pick out (Warren et al. 2001: repeated noise is heard up to 10 s
+     untrained, 20 s trained). Now the play walks the run in stretches of 4 to n/2 cycles that start at random cycles,
+     each joined to the last over a quarter cycle (the old stretch played on under the new one), so no stretch of cycles
+     comes back on a fixed period (SND_SEQ.shuffle false: the loop as before). The cycles are still the simulated ones */
+  const SH=SND_SEQ.shuffle!==false&&nc>=8, rg=sndRng((o.seed||12345)+53), mx=Math.max(1,Math.floor(nc/2)-3), XF=0.25;
+  const segs=[{L0:Math.floor(t),s:((Math.floor(t)%nc)+nc)%nc,len:SH?4+Math.floor(rg.u()*mx):1e12}];
+  const segOf=tt=>{ while(tt>=segs[segs.length-1].L0+segs[segs.length-1].len){ const q=segs[segs.length-1]; segs.push({L0:q.L0+q.len,s:Math.floor(rg.u()*nc),len:4+Math.floor(rg.u()*mx)}); } let k=segs.length-1; while(k>0&&segs[k].L0>tt) k--; return k; };
+  const at=pos=>{ const rq=pos-0.5, i0=Math.floor(rq), u=rq-i0, r=B.rpm[((i0%nc)+nc)%nc]*(1-u)+B.rpm[(((i0+1)%nc)+nc)%nc]*u;
     const xi=pos/nc*Mt, j=Math.floor(xi), f=xi-j, j0=(j-1+Mt)%Mt, j1=j%Mt, j2=(j+1)%Mt, j3=(j+2)%Mt, p0=dD[j0], p1=dD[j1], p2=dD[j2], p3=dD[j3];
-    x[i]=hz/nc*(p1+0.5*f*(p2-p0+f*(2*p0-5*p1+4*p2-p3+f*(3*(p1-p2)+p3-p0))));
-    if(env){ const e=pos*360, k=Math.floor(e), v=e-k; env[i]=env===null?0:Z.env[k%Z.env.length]*(1-v)+Z.env[(k+1)%Z.env.length]*v; }
+    let ev=0; if(env){ const e=pos*360, k=Math.floor(e), v=e-k; ev=Z.env[k%Z.env.length]*(1-v)+Z.env[(k+1)%Z.env.length]*v; }
+    return [r,p1+0.5*f*(p2-p0+f*(2*p0-5*p1+4*p2-p3+f*(3*(p1-p2)+p3-p0))),ev]; };
+  for(let i=0;i<n;i++){ const k=segOf(t), q=segs[k], pos=(((q.s+t-q.L0)%nc)+nc)%nc; let [r,y,ev]=at(pos);
+    if(k>0&&t-q.L0<XF){ const qo=segs[k-1], po=(((qo.s+t-qo.L0)%nc)+nc)%nc, [r2,y2,e2]=at(po), w=(t-q.L0)/XF; r=r2+(r-r2)*w; y=y2+(y-y2)*w; ev=e2+(ev-e2)*w; }
+    const hz=r/120; x[i]=hz/nc*y; if(env) env[i]=ev;
     ph[i]=pos-Math.floor(pos); th[i]=t; rp[i]=r; t+=hz/sr; }
   let jet=null, fp=null; if(env&&o.jet!==false){ fp=JET_ST*Z.U8/Z.d; const nz=jetNoise(n,sr,fp,(o.seed||12345)+101); let e2=0; for(let i=0;i<n;i++) e2+=env[i]*env[i]; const ek=1/Math.sqrt(e2/n||1);
     jet=new Float32Array(n); for(let i=0;i<n;i++) jet[i]=nz[i]*env[i]*ek*Math.sqrt(4*Math.PI*1.2*343*Z.wm); }
@@ -14899,7 +14963,7 @@ function wsndPart(sp){
     '<p class="cap">In brackets: what that step’s addition changed. Levels are A-weighted, hard ground, the open end as a point source.</p>'+
     '<div class="grid2 u-w640">'+
     '<label class="f"><span class="lab">At</span><span class="inp"><select id="wsnd-rpm">'+speeds.map(r=>'<option value="'+r+'"'+(r===P.rpm?' selected':'')+'>'+r.toLocaleString('en-US')+' RPM</option>').join('')+'</select></span></label>'+
-    '<label class="f"><span class="lab">How</span><span class="inp"><select id="wsnd-how"><option value="hold"'+(P.how==='hold'?' selected':'')+'>Held at that speed</option><option value="pass"'+(P.how==='pass'?' selected':'')+'>Driving past at that speed</option>'+(all.some(s=>s.runs.some(x=>x.mode==='wot'))?'<option value="blip"'+(P.how==='blip'?' selected':'')+'>Idle, a blip and back (full throttle up, the fuel cut down)</option>':'')+(speeds.length>1?'<option value="show"'+(P.how==='show'?' selected':'')+'>Idle, a rev and back (the lowest, middle and top speeds)</option><option value="rev"'+(P.how==='rev'?' selected':'')+'>Idle, then a slow rev to the top speed</option>':'')+(speeds.length>1?'<option value="pull"'+(P.how==='pull'?' selected':'')+'>Pulling through the speeds</option><option value="pullpass"'+(P.how==='pullpass'?' selected':'')+'>Pulling while driving past</option>':'')+'</select></span></label>'+
+    '<label class="f"><span class="lab">How</span><span class="inp"><select id="wsnd-how"><option value="hold"'+(P.how==='hold'?' selected':'')+'>Held at that speed</option><option value="pass"'+(P.how==='pass'?' selected':'')+'>Driving past at that speed</option>'+(all.some(s=>s.runs.some(x=>x.mode==='wot'))?'<option value="blip"'+(P.how==='blip'?' selected':'')+'>Idle, a blip and back (full throttle up, the fuel cut down)</option>':'')+(speeds.length>1?'<option value="show"'+(P.how==='show'?' selected':'')+'>Idle, a rev and back (the lowest, middle and top speeds)</option><option value="rev"'+(P.how==='rev'?' selected':'')+'>Idle, then a slow rev to the top speed</option>':'')+(speeds.length>1?'<option value="pull"'+(P.how==='pull'?' selected':'')+'>Pulling through the speeds</option><option value="gears"'+(P.how==='gears'?' selected':'')+'>Pulling through the gears, first to fifth (rule-based rates, shift gaps)</option><option value="pullpass"'+(P.how==='pullpass'?' selected':'')+'>Pulling while driving past</option>':'')+'</select></span><span class="hint">'+(P.how==='gears'?'Gear rates and shift gaps are a worked example (a 1,600 kg / 3,530 lb V8 car), not your car. ':'')+(P.how==='blip'||P.how==='gears'?'After a lift-off the fuel stays on 0.2 to 3 s before it is cut (rule-based, longer at high speed), so the engine burbles weakly first. Tunes that keep fuel on during overrun to make pops overheat and damage catalytic converters; this tool does not add them.':'')+'</span></label>'+
     '<label class="f"><span class="lab">Jet noise at the tip</span><span class="inp"><select id="wsnd-jet"><option value="1"'+(P.jet?' selected':'')+'>On: the hot gas’s roar (Lighthill)</option><option value="0"'+(P.jet?'':' selected')+'>Off: the orders only</option></select></span></label>'+
     '<label class="f"><span class="lab">Microphone from the road</span><span class="inp"><input id="wsnd-ft" type="number" step="1" min="3" max="300" inputmode="decimal" value="'+P.ft+'"><em>ft</em></span></label>'+
     '<label class="f"><span class="lab">Drive past at</span><span class="inp"><input id="wsnd-mph" type="number" step="5" min="5" max="150" inputmode="decimal" value="'+P.mph+'"><em>mph</em></span></label>'+
@@ -15127,6 +15191,17 @@ function sndSynth(R,o){
     jx=new Float32Array(n); for(let i=0;i<n;i++) jx[i]=nz[i]*env[i]*ek*Math.sqrt(4*Math.PI*1.2*343*Wj[i]); }
   return {x,jet:jx,Ueff,info:{fLim:Math.round(fLim),kmax:kmaxUsed,by:R[0].lim.by,fp}};
 }
+/* (round seven, docs/RESEARCH_TRANSIENT_SOUNDS_2026-11-23.md section 2.1 and validation/transient-sounds/
+   example_pull_trace_derived.csv) "pull through the gears": full-throttle runs played along a speed trace of first to
+   fifth gear, each gear rising from r0 (or the speed the last shift left) to r1 at its own rate, 2,800 / 1,350 / 760 /
+   470 / 230 RPM per second (the brief's derived example: a 1,600 kg (3,530 lb) V8 car, gears 3.636 / 2.375 / 1.761 /
+   1.346 / 0.971), each shift a 0.30 s torque gap in which the speed falls to r1 x the next gear's ratio over this one's and
+   the sound drops 12 dB (RULE-BASED: the brief's example car, not your car; a torque cut's level is not measured) */
+const SND_GEARS={rate:[2800,1350,760,470,230],ratio:[3.636,2.375,1.761,1.346,0.971],gap:0.30,gapDb:-12};
+function sndGearsPlan(r0,r1){ const G=SND_GEARS, seg=[]; let t=0, r=r0;
+  for(let k=0;k<G.rate.length;k++){ if(r>=r1-1) r=r1-1; const tu=(r1-r)/G.rate[k]; seg.push({t0:t,t1:t+tu,r0:r,r1,gear:k+1}); t+=tu;
+    if(k===G.rate.length-1||t>24) break; const rn=r1*G.ratio[k+1]/G.ratio[k]; seg.push({t0:t,t1:t+G.gap,r0:r1,r1:rn,gap:true}); t+=G.gap; r=rn; }
+  return {seg,dur:t+0.3}; }
 // the speed against time: a hold with its wander, or the walk-round "idle, a rev and back" (stage 2)
 function sndTrack(how,rpms,dur,o,seed){
   const rng=sndRng((seed||12345)+7), dt=0.01, M=Math.ceil(dur/dt)+2, w=new Float64Array(M), sd=o.load?SND_WANDER.load:SND_WANDER.hold, a=Math.exp(-dt/SND_WANDER.tau);
@@ -15144,6 +15219,7 @@ function sndTrack(how,rpms,dur,o,seed){
     // (round 2) idle 2.5 s, a slow rev to the top speed over 5 s, held 1.5 s: the no-load runs, so a gentle free rev
     base=t=>t<=2.5?lo:t>=7.5?hi:lo+(hi-lo)*sm((t-2.5)/5);
   } else if(how==='pull'){ const r0=o.r0, r1=o.r1; base=t=>r0+(r1-r0)*t/dur; }
+  else if(how==='gears'&&o.gears){ const G=o.gears.seg; base=t=>{ for(const q of G) if(t<=q.t1) return q.r0+(q.r1-q.r0)*(t-q.t0)/((q.t1-q.t0)||1); return G[G.length-1].r1; }; }
   else { const r=rpms[0]; base=()=>r; }
   fill(); return t=>base(t)*(1+wav(t));
 }
@@ -15179,6 +15255,7 @@ function sndIdleUi(){ const pm=sndIdlePman(), b=sndBaroKPa(SND_Q.altM), last=SND
     '<label class="f"><span class="lab">Altitude (for the barometer)</span><span class="inp"><input id="wsnd-alt" type="number" step="100" min="0" max="15000" inputmode="decimal" value="'+Math.round((SND_Q.altM||0)/0.3048)+'"><em>ft</em></span><span class="hint">'+Math.round(SND_Q.altM||0)+' m: barometer '+b.toFixed(1)+' kPa ('+(b/3.38639).toFixed(2)+' inHg), the standard atmosphere.</span></label>'+
     '<label class="f"><span class="lab">Throttle-body balance (ITB idle)</span><span class="inp"><input id="wsnd-sync" type="number" step="0.1" min="0" max="5" inputmode="decimal" value="'+(+SND_Q.sync||0)+'"><em>kPa</em></span><span class="hint">'+((+SND_Q.sync||0)*0.2953).toFixed(2)+' inHg. One body’s manifold above the other’s; the service limit is 1.33 kPa (0.39 inHg).</span></label>'+
     '<label class="f"><span class="lab">Idle alternation (one bike’s recording)</span><span class="inp"><select id="wsnd-throb"><option value="off"'+(SND_Q.throb.on!=='on'?' selected':'')+'>Off</option><option value="on"'+(SND_Q.throb.on==='on'?' selected':'')+'>On: per-cycle correction, gain '+SND_Q.throb.g+', next cycle (fitted to one RS 660 recording)</option></select></span></label>'+
+    '<label class="f"><span class="lab">Exhaust valve (a bypass round the muffler)</span><span class="inp"><select id="wsnd-valve">'+[['none','None'],['open','Open: most gas skips the muffler'],['part','Part open ('+(+SND_Q.vth||25)+' degrees from open)'],['closed','Closed (10 % leak past the plate)']].map(([v,t])=>'<option value="'+v+'"'+((SND_Q.valve||'none')===v?' selected':'')+'>'+t+'</option>').join('')+'</select></span><span class="hint">Measured on factory cars, open against closed at full throttle: +6 to +9 dB(A) (two cars); one map kept it to +1.5. A part-open valve can whistle near the speed of sound ÷ (2 × pipe bore), about 3.7 kHz in a 3 in pipe: not played. California’s exhaust rules do not say which valve state is tested: plan for the loudest.</span></label>'+
     '<label class="f"><span class="lab">Catalytic converter in the sound</span><span class="inp"><select id="wsnd-cat"><option value="auto"'+(SND_Q.cat!=='off'?' selected':'')+'>As set on the Cats tab (one in each line)</option><option value="off"'+(SND_Q.cat==='off'?' selected':'')+'>Leave it out</option></select></span><span class="hint">Measured on two cars: a converter you keep is worth roughly 3 to 10 dB of quieting. The model counts its channels’ friction and its shape.</span></label>'+
     '<label class="f"><span class="lab">Where you stand behind twin tips</span><span class="inp"><select id="wsnd-micoff">'+[[0.9,'3 ft (0.9 m) to one side of the middle (default)'],[0.45,'1.5 ft (0.45 m) to one side'],[0,'Dead centre between the tips']].map(([v,t])=>'<option value="'+v+'"'+(Math.abs((+WAM_MIC.off||0)-v)<1e-6?' selected':'')+'>'+t+'</option>').join('')+'</select></span><span class="hint">6 ft (1.83 m) behind, tips 47 in (1.2 m) apart. Exactly in the middle the two banks’ in-between notes cancel, which nobody standing a step aside hears.</span></label>'+
     '<label class="f"><span class="lab">Perforated cores (packed cans, glasspacks)</span><span class="inp"><select id="wsnd-perf"><option value="line"'+(SND_Q.perf!=='slices'?' selected':'')+'>The space around the core as its own pipe, joined hole by hole (round seven)</option><option value="slices"'+(SND_Q.perf==='slices'?' selected':'')+'>Separate little pockets (before round seven)</option></select></span><span class="hint">The pockets all ring at one note and make a false dip there; the pipe matches a published resonator test.</span></label>'+
@@ -15207,10 +15284,13 @@ function wsndRender1(runs,how,P){
   if(how==='blip'&&ok.some(w=>w.mode==='wot')){ if(L.blip3) return sndBlip3(ok,R0,P,L,d);
     const k=ok.map((w,i)=>w.mode==='part'?-1:i).filter(i=>i>=0); return sndBlip(k.map(i=>ok[i]),k.map(i=>R0[i]),P,L,d); }
   // a set with full-throttle and fuel-cut runs played any other way: its no-load runs
-  if(ok.some(w=>w.mode==='wot'||w.mode==='motor'||w.mode==='part')){ const k=ok.map((w,i)=>w.mode==='wot'||w.mode==='motor'||w.mode==='part'?-1:i).filter(i=>i>=0); if(k.length){ R=k.map(i=>R0[i]); rpms=k.map(i=>ok[i].rpm); } }
+  // (round seven) the gear pull plays the full-throttle runs when the set has them
+  if(how==='gears'&&ok.some(w=>w.mode==='wot')){ const k=ok.map((w,i)=>w.mode==='wot'?i:-1).filter(i=>i>=0); R=k.map(i=>R0[i]); rpms=k.map(i=>ok[i].rpm); P=Object.assign({},P,{pull0:P.pull0||ok[k[0]].rpm,pull1:P.pull1||ok[k[k.length-1]].rpm}); }
+  else if(ok.some(w=>w.mode==='wot'||w.mode==='motor'||w.mode==='part')){ const k=ok.map((w,i)=>w.mode==='wot'||w.mode==='motor'||w.mode==='part'?-1:i).filter(i=>i>=0); if(k.length){ R=k.map(i=>R0[i]); rpms=k.map(i=>ok[i].rpm); } }
   if(how==='hold'||how==='pass'){ const W=ok.find(x=>x.rpm===P.rpm)||ok[0]; R=[R0[ok.indexOf(W)]]; rpms=[W.rpm]; dur=P.seconds||(how==='pass'?8:4); }
   else if(how==='show') dur=6.8;
   else if(how==='rev') dur=9;
+  else if(how==='gears'){ opt.r0=P.pull0||ok[0].rpm; opt.r1=P.pull1||ok[ok.length-1].rpm; opt.gears=sndGearsPlan(opt.r0,opt.r1); dur=opt.gears.dur; }
   else { dur=P.seconds||6; opt.r0=P.pull0||ok[0].rpm; opt.r1=P.pull1||ok[ok.length-1].rpm; }
   if(L.idle&&!load){ const pr=r=>{ if(R.length===1||r<=R[0].rpm) return R[0].pr; if(r>=R[R.length-1].rpm) return R[R.length-1].pr; let i=0; while(R[i+1].rpm<r) i++; const u=(r-R[i].rpm)/(R[i+1].rpm-R[i].rpm); return R[i].pr+u*(R[i+1].pr-R[i].pr); };
     opt.idleW=r=>sndIdleW(pr(r),r); }
@@ -15232,6 +15312,9 @@ function wsndRender1(runs,how,P){
   let x;
   if(how==='pass'||how==='pullpass'){ const k=2/(4*Math.PI*dRoad), t=Float32Array.from(S.x,v=>v*k), j=S.jet?Float32Array.from(S.jet,v=>v*k):null; x=recPassby(t,j,sr,P.mph*0.44704,dRoad,S.Ueff||0); }
   else { const s=Float32Array.from(S.x); if(S.jet) for(let i=0;i<n;i++) s[i]+=S.jet[i]; if(FL) for(let i=0;i<n;i++) s[i]+=FL.y[i];
+    // (round seven) the shift gaps of the gear pull: the level eased down and back over 50 ms at each end (RULE-BASED)
+    if(how==='gears'&&opt.gears){ const gd=Math.pow(10,SND_GEARS.gapDb/20), e=0.05; opt.gears.seg.filter(q=>q.gap).forEach(q=>{ const a=Math.max(0,Math.round((q.t0-e)*sr)), b=Math.min(n,Math.round((q.t1+e)*sr));
+      for(let i=a;i<b;i++){ const tt=i/sr, w=tt<q.t0?(q.t0-tt)/e:tt>q.t1?(tt-q.t1)/e:0, g=gd+(1-gd)*Math.min(1,w); s[i]*=g; } }); }
     if(QS){ const sq=sndSeqSrc(QS), a=Math.round(qSeg[0]*sr); for(let k=0;k<sq.length;k++) sq[k]+=LYq?LYq.y[k]:LY?LY.y[a+k]||0:0; sndSeqSplice(s,sq,sr,qSeg[0],qSeg[1]); }
     x=sndPath(s,sr,d,L.tipFt*0.3048,L.earFt*0.3048,L.path,L.ground).y; }
   // after the rev, the idle hold again (stage notes: no decel modelled): the idle part repeated with a short cross-fade
@@ -15320,6 +15403,10 @@ function sndBlip(ok,R0,P,L,d,bo){
 const SND_B={Jbike:0.02,J:null,Jper:0.255/2.5e-3,tThr:0.10,vmK:1.45,pMid:0.55,pWot:0.95,Tm:320};
 function sndJDefault(){ if(sndIsBike()) return SND_B.Jbike; let vd=0; try{ const q=SIM.inp, e=q?simSpec(q).e:null; vd=e&&e.bore>0&&e.stroke>0?Math.PI/4*e.bore*e.bore*e.stroke*(q.cyl||1):0; }catch(e){} return SND_B.Jper*(vd>0?vd:5e-3); }
 function sndPsi(pr){ const g=1.4; pr=Math.max(1e-4,Math.min(1,pr)); return pr<=0.5283?Math.sqrt(g)*Math.pow(2/(g+1),(g+1)/(2*(g-1))):Math.sqrt(2*g/(g-1)*(Math.pow(pr,2/g)-Math.pow(pr,(g+1)/g))); }
+// (round seven) the fuel-cut delay after a lift-off against the engine speed (s): 0.2 s at 1,500 RPM and under, rising
+// linearly to 3 s at 6,500 RPM and over (Haltech's decel-cut delay 200-500 ms at low and 2,500-3,000 ms at high speed;
+// HP Academy's typical 1 s; validation/transient-sounds/dfco_overrun_pops.csv). RULE-BASED, not a measured calibration
+function sndDfcoDelay(r){ return Math.max(0.2,Math.min(3,0.2+(r-1500)*(2.8/5000))); }
 function sndBlipTrack3(ok,o){
   const md=w=>w.mode==='wot'||w.mode==='motor'||w.mode==='part'?w.mode:'idle', g=m=>ok.filter(w=>md(w)===m).sort((a,b)=>a.rpm-b.rpm);
   const I=g('idle'), Pt=g('part'), Wt=g('wot'), Mo=g('motor'), PA=101325, Rg=287, T0=293.15, B=SND_B;
@@ -15340,7 +15427,7 @@ function sndBlipTrack3(ok,o){
   // the lift: the driver lets the throttle go at the speed rL; rL is found (bisection) so the speed peaks at the top, as the
   // engine coasts on while the throttle closes and the manifold empties
   const sim=(rL,full)=>{
-  const rs=[], ps=[], ms=[], th=[]; let r=idle, p=pI, t=0, ph='idle', tOpen=null, tTop=null, tShut=null, tBack=null, tEnd=null, tHold=null, rMax=idle;
+  const rs=[], ps=[], ms=[], th=[]; let r=idle, p=pI, t=0, ph='idle', tOpen=null, tTop=null, tShut=null, tBack=null, tEnd=null, tHold=null, rMax=idle, tDel=0;
   for(;t<25;t+=dt){
     if(ph==='idle'&&t>=t0){ ph='wot'; tOpen=t; }
     // a no-load hold at the top (o.hold, the RS 660 recording's shape): the throttle eases back over tT to the area that
@@ -15356,7 +15443,12 @@ function sndBlipTrack3(ok,o){
     if(!full&&(ph==='motor'||t>10)) return rMax;
     if(ph==='wot'&&r>=rL){ tTop=t; if(o.hold>0){ ph='hold'; tHold=t; r=top; } else { ph='close'; tShut=t; } }
     else if(ph==='hold'&&t>=tHold+o.hold){ ph='close'; tShut=t; }
-    else if(ph==='close'&&t>=tShut+tT){ ph='motor'; }
+    // (round seven, docs/RESEARCH_TRANSIENT_SOUNDS_2026-11-23.md rank 1) the fuel-cut delay: the fuel stays on for
+    // sndDfcoDelay(speed at the lift) after the throttle has closed, so the engine keeps firing weakly at the closed
+    // throttle's manifold pressure (the stock lift-off burble); RULE-BASED, from ECU makers' settings (SND_B.dfco 0: as before)
+    else if(ph==='close'&&t>=tShut+tT){ const dd=SND_B.dfco===0?0:sndDfcoDelay(r); if(dd>0){ ph='delay'; tDel=t+dd; } else ph='motor'; }
+    else if(ph==='delay'&&r<=back){ ph='back'; tBack=t; }
+    else if(ph==='delay'&&t>=tDel){ ph='motor'; }
     else if(ph==='motor'&&r<=back){ ph='back'; tBack=t; }
     else if(ph==='back'&&tEnd==null&&(r-idle<25||r<idle)){ r=Math.max(r,idle); tEnd=t; }
     if(tEnd!=null) r=Math.max(r,idle);
@@ -15735,6 +15827,7 @@ document.addEventListener('change',e=>{ const t=e.target, P=WSND.play;
   if(t.id==='wsnd-sync'){ const v=+t.value; if(v>=0&&v<=5) SND_Q.sync=v; renderActive(); return; }
   if(t.id==='wsnd-throb'){ SND_Q.throb.on=t.value==='on'?'on':'off'; renderActive(); return; }
   if(t.id==='wsnd-xlen'){ const v=+t.value; if(v>=0&&v<=20) SND_Q.xlen=v*0.0254; renderActive(); return; }
+  if(t.id==='wsnd-valve'){ if(['none','open','part','closed'].indexOf(t.value)>=0) SND_Q.valve=t.value; renderActive(); return; }
   if(t.id==='wsnd-cat'){ SND_Q.cat=t.value==='off'?'off':'auto'; renderActive(); return; }
   if(t.id==='wsnd-micoff'){ const v=+t.value; if(v>=0&&v<=3){ WAM_MIC.off=v; WAM_MIC.layout='centre'; } renderActive(); return; }
   if(t.id==='wsnd-perf'){ SND_Q.perf=t.value==='slices'?'slices':'line'; renderActive(); return; }
