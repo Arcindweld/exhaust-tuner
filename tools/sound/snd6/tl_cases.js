@@ -25,14 +25,14 @@ module.exports = J => {
       f: pts.map(p => p.f_Hz), meas: pts.map(p => p.value_dB), tol: 2, opt: { Lu: 120, Ld: 120 }, note: 'peak point tolerance 4 dB in the case file' }; }
   { const c3 = J('C03_concentric_helmholtz_side_branch.json'), d = 0.04859, hd = 0.04044, hl = 0.085, pts = c3.measured['TL_l_over_d_1.59'];
     // the 1-D axial side branch (round six): the neck and the cavity as a closed stub off a constant-pressure node
-    // (lineWithPieces / junctionN), the neck lengthened by the Sound tab's end correction 0.6133 x its diameter (HELM_END)
-    C.c03s = { what: 'C03 Helmholtz side branch as a 1-D stub (neck + 0.6133 d, cavity 153.19 x 244.2 mm)', model: { d, T0: 293.15, segs: [{ L: 0.3, d0: d, d1: d }],
-      pieces: [{ x: 0.15, stub: [{ L: hl + HELM_END * hd, d0: hd, d1: hd }, { L: 0.2442, d0: 0.15319, d1: 0.15319 }] }] }, f: pts.map(p => p.f_Hz), meas: pts.map(p => p.value_dB), tol: 2, opt: { Lu: 120, Ld: 120 } }; }
+    // (lineWithPieces / junctionN), the neck lengthened by 0.85 a (the page's helmStub)
+    C.c03s = { what: 'C03 Helmholtz side branch as a 1-D stub (neck + 0.85 a, cavity 153.19 x 244.2 mm)', model: { d, T0: 293.15, segs: [{ L: 0.3, d0: d, d1: d }],
+      pieces: [{ x: 0.15, stub: [{ L: hl + 0.85 * hd / 2, d0: hd, d1: hd }, { L: 0.2442, d0: 0.15319, d1: 0.15319 }] }] }, f: pts.map(p => p.f_Hz), meas: pts.map(p => p.value_dB), tol: 2, opt: { Lu: 120, Ld: 120 } }; }
   { const c2 = J('C02_extended_inlet_outlet_chamber.json'), d = 0.0486, D = 0.1532, L = 0.2823, la = 0.131, lb = 0.061, Aan = Math.PI / 4 * (D * D - (d + 2 * 0.0016) ** 2), Lc = L - la - lb, da = Math.sqrt(4 * Aan / Math.PI), e = 0.6 * d / 2;
     const pts = c2.measured.double_tuned_131_61.filter(p => p.f_Hz <= 2200);
     // the pockets as closed quarter-wave stubs of the annulus's area (round six), each lengthened by the paper's 0.6 a
     C.c02s = { what: 'C02 extended inlet 131 / outlet 61 mm, the pockets as 1-D closed stubs (+0.6 a each)', model: { d, T0: 346.1 ** 2 / (1.4 * 287.05), segs: [{ L: Lc, d0: D, d1: D }],
-      pieces: [{ x: 1e-3, stub: [{ L: la + e, d0: da, d1: da }] }, { x: Lc - 1e-3, stub: [{ L: lb + e, d0: da, d1: da }] }] }, f: pts.map(p => p.f_Hz), meas: pts.map(p => p.value_dB), tol: 3 }; }
+      pieces: [{ x: 0, stub: [{ L: la + e, d0: da, d1: da }] }, { x: Lc, stub: [{ L: lb + e, d0: da, d1: da }] }] }, f: pts.map(p => p.f_Hz), meas: pts.map(p => p.value_dB), tol: 3 }; }
   { const c4 = J('C04_concentric_tube_resonator_long_and_short.json'), g = c4.geometry.long, d = g.pipe_d.mm / 1000, D = g.shell_d.mm / 1000, L = g.perforated_length.mm / 1000, tw = g.wall.mm / 1000, dh = g.hole_d.mm / 1000;
     const pts = c4.measured.long_resonator;
     C.c04 = { what: 'C04 concentric-tube resonator, long (257.2 mm, 2 % open, 2.49 mm holes), as the Sound tab\'s packed-can slices with no packing', model: { d, T0: 293.15, segs: [{ L, d0: d, d1: d }], branches: perfSlices(0, L, d, D, tw, dh, g.porosity, 0.61) },

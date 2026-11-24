@@ -13566,7 +13566,7 @@ const WSND={dx:0.02,rpms:'',load:'wot',dead:'c1',busy:false,msg:null,notes:[],sr
    pieces (wsndStubify): the 1-D axial model that agrees with 2-D for cavity l/d above 0.1 (Selamet, Radavich, Dickey and
    Novak, JASA 101 (1997) 41-51); the lumped branch stays where the line cannot (after a Y-merge, before a crossover). */
 const helmStub=(hd,hL,V)=>{ const D=Math.cbrt(4*V/Math.PI);   // the cavity's shape is not an input: as long as it is wide (l/d 1, ASSUMED; C03: the resonance moves under 3 % for l/d 0.32-2.77)
-  return [{L:hL+HELM_END*hd,d0:hd,d1:hd},{L:D,d0:D,d1:D}]; };
+  return [{L:hL+0.85*hd/2,d0:hd,d1:hd},{L:D,d0:D,d1:D}]; };   // the neck + 0.85 a (one flanged end, Ingard; the case file's lumped check): C03's resonance at 88 Hz (measured 89-90) in tl.js; with the lumped branch's 0.6133 d it fell to about 82
 const pocketStub=(Aan,l,d)=>{ const da=Math.sqrt(4*Aan/Math.PI); return [{L:l+0.3*d,d0:da,d1:da}]; };   // the annulus as a closed quarter-wave tube, + 0.6 a of the tube (Selamet and Ji 1999)
 function wsndStubify(spec,off){ const o=spec.opt||{}, xo=o.crossover||null;
   // a stub needs every one of its pipes at least 4 grid cells long (a shorter one would set a finer cell and slow every
