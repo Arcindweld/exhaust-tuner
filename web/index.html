@@ -22089,6 +22089,72 @@ document.addEventListener('change',e=>{ const el=e.target.closest('input.ttr'); 
 document.addEventListener('click',e=>{ if(!e.target.closest('#tt-tune')) return; const L=TT.last; if(!(L&&L.f0>0)) return;
   ttTune(5,L.f0,L.c).forEach((x,i)=>{ TT.L[i]=Math.max(10,x.L); }); renderActive(); });
 window.__tt={ttMatrix,ttTune,TT};
+
+/* ===== Muffler families (advice round 2026-11-24, item 5; docs/RESEARCH_MUFFLERS_2026-11-23.md "pass 3 — internals library",
+   validation/parts-data/muffler_internals.json, packing_materials.csv, perforate_patterns.csv). A pick-list by family, not
+   brand: it fills this tab's inputs with the family's internals inside the case size you give, each number badged
+   measured (a lab copy of production hardware, A), patent (B: the maker's own claim, "approximately"), maker (catalogue or
+   datasheet) or assumed. No patent names the catalogue model it embodies. */
+var MF_UI={fam:'straight',w:'',h:'',l:'',pk:'roving',wear:'new',perf:''};
+const MF_FAM={
+  straight:{n:'Straight-through packed (round or oval)',por:[25,'maker','stock perforated exhaust tube, 3 mm holes on 5.66 mm triangular pitch, 25 % open (stockist datasheet)'],ph:[3.0,'maker','same tube'],pw:[1.2,'maker','same tube, 1.2 mm (0.047 in) wall'],pack:[100,'assumed','lab cans 100–200 kg/m³ (measured, A); no maker publishes its fill'],core:'round',lay:'through'},
+  glasspack:{n:'Glasspack (louvred straight-through, packed)',por:[3.0,'measured','two production louvre patterns measured 2.18 and 3.83 % open (lab, A)'],ph:[2.97,'measured','effective hole size of the louvre, 2.97 mm (lab, A)'],pw:[1.0,'measured','nominal 1.0 mm (0.039 in) wall'],pack:[100,'assumed','no maker publishes its fill'],core:'louvre',lay:'through'},
+  multicore:{n:'Multi-core straight-through (nested perforated tubes)',por:[29.6,'patent','20–40 % open preferred, about 29.6 % typical (patent, B)'],ph:[3.0,'assumed','not given'],pw:[1.2,'assumed','not given'],pack:[100,'assumed','steel wool named by the maker, no density'],core:'round',lay:'through',note:'This tab models one core: the nested tubes are not modelled (assumed).'},
+  bullet:{n:'Bullet or bottle resonator (short packed straight-through)',por:[25,'maker','stock perforated tube'],ph:[3.0,'maker','stock tube'],pw:[1.2,'maker','stock tube'],pack:[100,'assumed','not published'],core:'round',lay:'through',note:'Give the short case length (6 to 12 in, 152 to 305 mm, is common).'},
+  moto:{n:'Motorcycle can with a dB killer',por:[20,'measured','a packed race silencer core about 20 % open (Potente 2005, A)'],ph:[3.2,'measured','1,160 holes of 3.2 mm (Potente 2005, A)'],pw:[1.0,'assumed','not given'],pack:[100,'assumed','not published'],core:'round',lay:'through',note:'The dB killer insert (a narrowed outlet) is not modelled here (assumed).'},
+  turbo:{n:'Reverse-flow “turbo” (three tubes, three chambers)',pack:[0,'patent','no packing in the patent layout'],lay:'reverse',note:'This tab models it as one reversal chamber: the three louvred tubes and flow-director plates of the patent (B) are not modelled (assumed).'},
+  chambered:{n:'Chambered or deflector (partition array)',pack:[0,'patent','no packing'],lay:'through',note:'This tab models it as one plain chamber. The patent layout (B): partitions about 1-9/16 in (39.7 mm) apart, a 3 in (76 mm) expansion chamber and 5 in (127 mm) Helmholtz chambers in a 13 × 9-1/2 × 4 to 5 in (330 × 241 × 102 to 127 mm) case; openings and angles are not given (assumed).'}};
+const MF_PACK={eglass:{n:'E-glass mat',t:427,s:'about 800 °F (427 °C) (patent, B)',fib:'eglass'},roving:{n:'Texturized E-glass roving (continuous strand)',t:740,s:'use below 740 °C (1,364 °F); sinters at 800 °C (1,472 °F) (maker)',fib:'roving'},
+  basalt:{n:'Basalt loose wool',t:750,s:'750 °C (1,382 °F) maximum surface (maker)',fib:'basalt'},ceramic:{n:'Ceramic fibre blanket',t:1093,s:'continuous 1,093 to 1,180 °C (2,000 to 2,150 °F) (maker)',fib:'basalt'},
+  steel:{n:'Stainless steel wool (as a wrap)',t:null,s:'temperature limit and acoustic data not found',fib:'basalt'}};
+const MF_PERF=[['','Keep the core as it is'],['a6011','3 mm on 5.66 mm triangular, 25 % (stock exhaust tube, 1.2 mm wall)',25.5,3.0,1.2],['p332_532','3/32 on 5/32 in staggered, 32 % (sheet)',32.6,2.38,null],['p18_316','1/8 on 3/16 in staggered, 41 % (sheet)',40.3,3.18,null],
+  ['p332_14','3/32 on 1/4 in staggered, 13 % (sheet)',12.8,2.38,null],['p18_12','1/8 on 1/2 in straight, 5 % (sheet)',4.9,3.18,null],['lab3p','2.34 mm holes, 4.5 % (lab copy of a three-pass, A)',4.5,2.34,0.8],['louv','production louvre, 3.8 % (lab, A)',3.83,2.97,1.0]];
+// staggered (60°) pattern: open area σ = 0.9069 (d/p)², so the pitch for an open area is p = d √(0.9069 / σ); a square pattern 0.7854
+const mfPitch=(d,por,stag)=>d*Math.sqrt((stag===false?0.7854:0.9069)/(por/100));
+function mfFill(){
+  const F=MF_FAM[MF_UI.fam]; if(!F) return; const put=(id,v)=>{ const el=$(id); if(el&&Number.isFinite(v)){ el._b=v; showInput(el); } }, sel=(id,v)=>{ const el=$(id); if(el&&v!=null) el.value=v; };
+  const w=parseFloat(MF_UI.w), h=parseFloat(MF_UI.h), l=parseFloat(MF_UI.l), wall=1.2;
+  if(w>0&&h>0){ const a=Math.min(w,h)-2*wall, b=Math.max(w,h)-2*wall, A=(b-a)*a+Math.PI*a*a/4; put('m-dch',Math.sqrt(4*A/Math.PI)); sel('m-case',Math.abs(w-h)<0.5?'round':'oval'); if(Math.abs(w-h)>=0.5) put('m-caseh',Math.min(w,h)); }
+  if(l>0) put('m-lch',l);
+  sel('m-chlay',F.lay); put('m-lin',0); put('m-lout',0); put('m-nbaf',0);
+  if(F.pack) put('m-pack',MF_UI.wear==='empty'?0:F.pack[0]);
+  if(F.por){ put('m-por',F.por[0]); put('m-ph',F.ph[0]); put('m-pw',F.pw[0]); sel('m-core',F.core); }
+  const P=MF_PACK[MF_UI.pk]; if(P&&F.pack&&F.pack[0]>0) sel('m-fibre',P.fib);
+  renderActive();
+}
+function mfHtml(){
+  const u=MF_UI, F=MF_FAM[u.fam], P=MF_PACK[u.pk], tg=val('m-tmain');
+  const sel=(k,opts,lab)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><select class="mfx" data-k="'+k+'">'+opts.map(([v,t])=>'<option value="'+v+'"'+(String(u[k])===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></span></label>',
+    num=(k,lab)=>{ const v=u[k]; const shown=v===''||v==null?'':(U!=='imp'?Math.round(+v):+(+v/MM).toFixed(2)); return '<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="mfx" data-k="'+k+'" data-len="1" type="number" step="any" inputmode="decimal" value="'+shown+'" placeholder="blank: keep"><em>'+(U!=='imp'?'mm':'in')+'</em></span></label>'; };
+  const badge=b=>'<span class="tag">'+({measured:'measured',patent:'patent',maker:'maker',assumed:'assumed'}[b]||b)+'</span>';
+  let h='<p class="cap u-mt0"><b>What to do first:</b> pick the family, type the case size (outside width, height and body length, from the maker’s listing), then press Fill. <b>Why:</b> makers publish the case, not the inside; the family record supplies the inside, and every number says where it came from. Nothing here is a brand’s own internals.</p>'+
+    '<div class="grid2 u-w640">'+sel('fam',Object.entries(MF_FAM).map(([k,f])=>[k,f.n]),'Family')+num('w','Case width, outside')+num('h','Case height, outside')+num('l','Case body length')+
+    sel('pk',Object.entries(MF_PACK).map(([k,p])=>[k,p.n+(p.t?' (to '+p.t+' °C)':'')]),'Packing')+sel('wear',[['new','New packing'],['settled','Settled: a void under 10 % of the fill'],['empty','Emptied: no packing left']],'Packing wear')+'</div>'+
+    '<div class="actions"><button type="button" class="btn" data-mffill="1">Fill this tab with the family</button></div>';
+  const rows=[];
+  if(F.por) rows.push(['Core open area',F.por[0]+' %',F.por],['Core hole diameter',F.ph[0]+' mm ('+(F.ph[0]/MM).toFixed(3)+' in)',F.ph],['Core wall',F.pw[0]+' mm ('+(F.pw[0]/MM).toFixed(3)+' in)',F.pw]);
+  if(F.pack) rows.push(['Packing density',F.pack[0]+' kg/m³ ('+(F.pack[0]/16.02).toFixed(1)+' lb/ft³)',F.pack]);
+  rows.push(['Case and length','from your numbers (wall taken as 1.2 mm, 0.047 in: assumed)',[0,'maker','the maker’s listing']]);
+  h+='<div class="tblwrap"><table><thead><tr><th>Number</th><th>Value</th><th>From</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+badge(r[2][1])+' <small>'+esc(r[2][2])+'</small></td></tr>').join('')+'</tbody></table></div>'+(F.note?'<div class="note">'+esc(F.note)+'</div>':'');
+  // packing temperature
+  if(P){ const over=P.t&&Number.isFinite(tg)&&tg>P.t; h+=rowT('Packing limit',P.s,P.t&&Number.isFinite(tg)?'gas in the main pipe on this tab: '+Math.round(tg)+' °C ('+Math.round(tg*9/5+32)+' °F)':'');
+    if(over) h+='<div class="note warn">The gas temperature on this tab is above the '+esc(P.n.toLowerCase())+' limit: pick a packing rated higher, or move the can further from the engine.</div>'; }
+  // packing wear: only the two sourced end points
+  h+='<p class="sub u-mt14">Packing wear (two measured points only)</p><ul class="list"><li><b>A void under 10 % of the fill:</b> at most 2 dB at the peak of the can’s attenuation, nothing below 250 Hz (lab, measured, A).</li><li><b>Fully emptied:</b> about 9 dB(A) louder overall at 4,750 rpm in one account, 4 to 5 dB(A) in a second (owner reports, C).</li><li>Between these: <b>no measurement found</b>, so the tool does not draw a curve. Settled leaves the density as it is (the tab cannot model a void); Emptied sets it to 0, a bare perforated core.</li></ul>';
+  // perforate patterns and the pitch rule
+  const por=val('m-por'), ph=val('m-ph');
+  h+='<p class="sub u-mt14">Perforated core: real patterns</p><div class="grid2 u-w640">'+sel('perf',MF_PERF.map(x=>[x[0],x[1]]),'Pattern you can buy or punch')+'</div>'+
+    (por>0&&ph>0?rowT('Pitch for this tab’s core',mfPitch(ph,por).toFixed(2)+' mm ('+(mfPitch(ph,por)/MM).toFixed(3)+' in) staggered, '+mfPitch(ph,por,false).toFixed(2)+' mm square','pitch = d × √(0.9069 ÷ open area) for a staggered (60°) pattern, √(0.7854 ÷ open area) square (derived); '+ph.toFixed(2)+' mm holes at '+por+' %'):'')+
+    '<p class="cap">Patterns: stockist and perforator datasheets (maker) and lab copies of production parts (A), validation/parts-data/perforate_patterns.csv. Holes larger than about 1/16 to 1/8 in (1.6 to 3.2 mm) facing loose fibre, with no mesh or wool wrap, let packing blow out; makers wrap the core to stop it.</p>';
+  return h;
+}
+document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('.mfx'); if(!el) return; let v=el.value;
+  if(el.dataset.len&&v!=='') v=String(U!=='imp'?+v:+v*MM); MF_UI[el.dataset.k]=v;
+  if(el.dataset.k==='perf'){ const P=MF_PERF.find(x=>x[0]===v); if(P&&P[2]){ const put=(id,x)=>{ const f=$(id); if(f&&Number.isFinite(x)){ f._b=x; showInput(f); } }; put('m-por',P[2]); put('m-ph',P[3]); if(P[4]) put('m-pw',P[4]); if(P[0]==='louv'&&$('m-core')) $('m-core').value='louvre'; } }
+  renderActive(); });
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('button[data-mffill]')) mfFill(); });
+window.__adv=Object.assign(window.__adv||{},{MF_UI,MF_FAM,MF_PACK,MF_PERF,mfPitch,mfFill});
+
 function renderMuf(){
   // (2026-11-16) the Mach note sits in the static form and was written only on the full path: an early error return left
   // the last design's (A2, S4)
@@ -22353,6 +22419,7 @@ function renderMuf(){
         '<p class="cap">David Vizard’s test rule (PowerTech 10): once a system flows about 2.3 cfm per open-exhaust horsepower, measured at 1.5 inHg like a carburettor, the power lost to it cannot be seen on a dyno; a 704 hp, 608 lb-ft Corvette kept exactly those numbers through tuned headers, merge collectors, a large termination box and two mufflers totalling 1,700 cfm. The empty box lets the wave reflect as if the pipe were open, so the tuned length still works, and the muffler after it only has to flow. Few makers publish flow (Walker does; Borla was flow-tested on a bench in the video), so the parts list carries no cfm figure and the rule is a target to ask a maker for. His other points: “needs some back pressure” is wrong; a straight-through glasspack can flow well yet spoil the tuned length; an anti-reversion cone in the collector or tailpipe gave a small but consistent gain in a follow-up dyno session (the curves overlaid within the line width), and a Tesla valve in a tailpipe cost 4 hp and, fitted backwards, raised back pressure to 9 psi (a separate channel’s test). <a href="https://youtu.be/vJt-fM8wNkg" target="_blank" rel="noopener">Vizard, no-loss muffled system</a> · <a href="https://youtu.be/cHuZEYFjeME" target="_blank" rel="noopener">anti-reversion test</a> · <a href="https://youtu.be/hWLRpMOm7JM" target="_blank" rel="noopener">Tesla valve test</a>.</p>');
     }
   }
+  html+=sec('Muffler family (fills this tab)',mfHtml());
   html+=sec('Muffler types','<dl class="guide u-m0">'+
     '<dt>Straight-through, packed</dt><dd>A perforated pipe wrapped in packing. Generally the least restrictive; often called the loudest, but on one V8 test of 15 mufflers three of these were among the quietest. Glasspacks are the classic example.</dd>'+
     '<dt>Chambered</dt><dd>Internal walls bounce sound waves into each other to cancel parts of the sound. Usually between packed and turbo mufflers in loudness.</dd>'+

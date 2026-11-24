@@ -94,6 +94,24 @@ const { settle } = require('./settle');
   ok(/at 20 °C \(68 °F\).*at 43 °C \(110 °F\).*at 95 °C \(203 °F\)/.test(t) && /Cut long, trim back/.test(t) && /How wide the notch is/.test(t) && /raise/.test(t), 'J-pipe at three temperatures, cut long trim back, notch widths, raise-outside note');
   ok(/in the first cabin mode|in the second cabin mode/.test(t) && /Formula only/.test(t), 'tones in the coupe band flagged; formula-only label');
   await sv('trans', ''); await sv('body', ''); await settle(p);
+  // ---- item 5: muffler families (docs/RESEARCH_MUFFLERS_2026-11-23.md pass 3 internals; muffler_internals.json, packing_materials.csv, perforate_patterns.csv)
+  await tab('mufflers');
+  const mf = (k, v) => p.evaluate(([k, v]) => { const el = document.querySelector('.mfx[data-k=' + k + ']'); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }, [k, v]);
+  t = await txt(); ok(/Muffler family \(fills this tab\)/.test(t) && /What to do first/.test(t) && /Nothing here is a brand’s own internals/.test(t), 'Mufflers: family pick-list with what-to-do-first');
+  await mf('fam', 'glasspack'); await settle(p); await mf('w', '4'); await mf('h', '4'); await mf('l', '23'); await settle(p);
+  await p.evaluate(() => document.querySelector('button[data-mffill]').click()); await settle(p);
+  let g5 = await p.evaluate(() => ({ por: document.getElementById('m-por')._b, ph: document.getElementById('m-ph')._b, core: document.getElementById('m-core').value, lch: document.getElementById('m-lch')._b, dch: document.getElementById('m-dch')._b, lay: document.getElementById('m-chlay').value }));
+  ok(g5.por === 3 && Math.abs(g5.ph - 2.97) < 1e-9 && g5.core === 'louvre' && Math.abs(g5.lch - 584.2) < 0.01 && Math.abs(g5.dch - (101.6 - 2.4)) < 0.01 && g5.lay === 'through', 'glasspack in a 4 in round × 23 in case: louvre 3 % (measured), 2.97 mm, shell 99.2 mm, 584 mm long');
+  t = await txt(); ok(/measured/.test(t) && /assumed/.test(t) && /maker/.test(t), 'numbers badged measured / assumed / maker');
+  await mf('fam', 'chambered'); await settle(p); t = await txt(); ok(/patent/.test(t) && /39\.7 mm/.test(t) && /one plain chamber/.test(t), 'chambered: patent layout named, modelled as one plain chamber (assumed)');
+  await mf('fam', 'straight'); await mf('pk', 'eglass'); await settle(p);
+  await p.evaluate(() => { const el = document.getElementById('m-tmain'); el._b = 500; el.value = 932; el.dispatchEvent(new Event('input', { bubbles: true })); }); await settle(p);
+  t = await txt(); ok(/427 °C/.test(t) && /above the e-glass mat limit/.test(t), 'E-glass mat at 500 °C gas: warns over its 427 °C (800 °F) limit');
+  ok(/A void under 10 %/.test(t) && /about 9 dB\(A\) louder/.test(t) && /no measurement found/.test(t), 'packing wear: two sourced end points only');
+  ok(await p.evaluate(() => Math.abs(window.__adv.mfPitch(3, 25.5) - 5.66) < 0.02 && Math.abs(window.__adv.mfPitch(2.38, 32.6) - 3.97) < 0.02), 'pitch rule: 3 mm at 25.5 % → 5.66 mm; 3/32 in at 32.6 % → 5/32 in (3.97 mm)');
+  await mf('perf', 'p18_316'); await settle(p);
+  ok(await p.evaluate(() => document.getElementById('m-por')._b === 40.3 && document.getElementById('m-ph')._b === 3.18), 'perforate pattern 1/8 on 3/16 fills 40.3 % and 3.18 mm');
+  await p.evaluate(() => { const el = document.getElementById('m-tmain'); el._b = 343.333; el.dispatchEvent(new Event('input', { bubbles: true })); });
   // ---- end
   ok(!errs.length, 'no page errors ' + errs.slice(0, 3).join(' | '));
   await b.close(); console.log(fails.length ? fails.length + ' FAILED' : 'ALL PASS'); process.exit(fails.length ? 1 : 0);
