@@ -1,0 +1,235 @@
+{
+ "about": "Check cases for diesel, powersports and small engines, 2026-11-23. Tags: verified / maker's claim / derived / unverified.",
+ "cases": [
+  {
+   "id": "D1",
+   "family": "diesel",
+   "engine": "Cummins QSB7-G5 inline 6, 6.7 L, 107 x 124 mm (4.21 x 4.88 in), Holset HX35 wastegated, genset C200D6D",
+   "inputs": {
+    "speed_rpm": 1800,
+    "power": "306.2 bhp (228 kW) standby; 277.6 bhp (207 kW) prime",
+    "fuel": "14.7 gal/h (55.6 L/h) standby"
+   },
+   "measured": {
+    "exhaust_flow": "1439.3 cfm (40.8 m3/min) standby; 1335.8 cfm (37.8 m3/min) prime",
+    "exhaust_temperature": "954.4 F (512 C) standby; 904.2 F (485 C) prime"
+   },
+   "derived": {
+    "mass_flow": "0.305 kg/s (40.4 lb/min) standby = 0.132 lb/min per bhp (0.00134 kg/s per kW)",
+    "air_fuel_ratio": "about 22.5:1",
+    "arithmetic": "rho = 101325/(287 x 785.6 K) = 0.450 kg/m3; 40.76 m3/min x 0.450 / 60 = 0.305 kg/s; fuel 55.6 x 0.84/3600 = 0.0130 kg/s",
+    "assumption": "cfm stated at stack temperature and 1 atm (sheet does not say)"
+   },
+   "use": "Check the diesel-mode mass-flow estimate (lb/min per hp) and the temperature default after the turbine at rated load.",
+   "source": "Cummins Power Generation, C200D6D spec sheet",
+   "url": "https://www.powerequipmentdirect.com/manuals/cummins-power-generation-a84e152b2c2ad493da124dc6deedd4f0.pdf",
+   "tag": "verified (measured values maker data); derived (mass flow)"
+  },
+  {
+   "id": "D2",
+   "family": "diesel",
+   "engine": "Cummins B6.7 medium-duty (US2017) with one-box DOC/DPF/mixer/SCR",
+   "inputs": {
+    "pipe": "normally acceptable exhaust pipe ID 102 mm (4.0 in)",
+    "ratings": "220-300 hp"
+   },
+   "measured": {
+    "max_back_pressure": "29 kPa (8.5 inHg) at 220 hp up to 35 kPa (10.3 inHg) at 300 hp",
+    "regen_outlet_gas": "620 C (1148 F) normal regen; up to 505 C (930 F) stated elsewhere; diffuser lowers outlet gas by up to 250 C at 152 mm (6 in)"
+   },
+   "use": "Limit card for diesel mode: the tool's total predicted restriction (aftertreatment + pipe + muffler) must stay under the maker figure; show margin.",
+   "source": "Mack Trucks, Body Builder Instructions MD, section 2 (Engine, Cummins B6.7)",
+   "url": "https://www.macktrucks.com/media/files/parts-and-service/support/body-builders/manuals/medium-duty-manuals/mmd-bbi-section-02-final-version.pdf",
+   "tag": "verified"
+  },
+  {
+   "id": "D3",
+   "family": "diesel",
+   "engine": "Duramax (generation not stated), Corsa 4 in (102 mm) turbo-back, 'basically a straight pipe'",
+   "inputs": {
+    "pipe": "4 in (102 mm)",
+    "comparison": "stock and a generic aftermarket system"
+   },
+   "measured": {
+    "interior_dB_vs_stock": "idle -0.3; idle peak -1.3; 35 mph +0.3; 60 mph +1.6 (stock quieter); 0-60 mph acceleration +7.3",
+    "interior_dB_vs_generic": "idle -1; 35 mph -5.7; 60 mph -2.3; 0-60 +3",
+    "method": "digital sound meter in cab, 3 runs, average and max; rpm not given"
+   },
+   "use": "Order-of-magnitude check for in-cab cruise change when a diesel muffler is replaced by straight pipe: about +0 to +2 dB at steady cruise, +7 dB at full load. Emissions status of the truck not stated - do not use as a template for removing aftertreatment.",
+   "source": "CCJ / Hard Working Trucks, Corsa turbo-back exhaust upgrade",
+   "url": "https://www.ccjdigital.com/perspectives/article/15044680/corsa-turbo-back-exhaust-upgrade",
+   "tag": "verified (magazine measurement, method thin)"
+  },
+  {
+   "id": "D4",
+   "family": "diesel",
+   "engine": "wall-flow DPF 200 cpsi, 132 x 200 mm (5.20 x 7.87 in) (already in validation/gaspath)",
+   "inputs": {},
+   "measured": {
+    "TL_clean": "about 5 dB at 100 Hz rising to 14 dB at 1 kHz",
+    "TL_loaded_22gL": "about 15-35 dB 100-700 Hz"
+   },
+   "use": "Two-port for the DPF in diesel mode (see RESEARCH_GASPATH_PARTS F2).",
+   "source": "Torregrosa et al., Energy 119, 2017 (prior repo research)",
+   "url": "https://riunet.upv.es/bitstream/10251/148864/1/",
+   "tag": "verified (prior repo research)"
+  },
+  {
+   "id": "D5",
+   "family": "diesel",
+   "engine": "Cummins B3.9-C nonroad (1997, Tier 1), 6 L DPF replacing OEM muffler",
+   "inputs": {},
+   "measured": {
+    "back_pressure_change": "less than 1 kPa (0.15 psi) with a clean filter, ISO 8178 two modes"
+   },
+   "use": "Clean-DPF restriction is of the order of a muffler; loaded filters rise well above.",
+   "source": "DieselNet, Engine Exhaust Back Pressure, rev 2007.03a",
+   "url": "https://fms-filtration.com/wp-content/uploads/2023/09/Engine_Exhaust_Back_Pressure.pdf",
+   "tag": "verified"
+  },
+  {
+   "id": "P1",
+   "family": "powersports",
+   "engine": "Honda CRF-450R (competition), stock vs FMF 'Q'",
+   "inputs": {
+    "test_rpm": 4500
+   },
+   "measured": {
+    "J1287_dBA": "stock 99; FMF Q 93"
+   },
+   "use": "Quiet-can effect on a big single: -6 dB(A) at 20 in.",
+   "source": "Wyle WR 04-31 (2005) Table 4-1",
+   "url": "https://demo2.parks.ca.gov/pages/1140/files/ca%20ohv%20noise%20report%20wr%2004-31-06.pdf",
+   "tag": "verified"
+  },
+  {
+   "id": "P2",
+   "family": "powersports",
+   "engine": "Honda XR-400R single",
+   "inputs": {},
+   "measured": {
+    "J1287_dBA": "stock 89; Honda modified tip 95; FMF Q 91; Pro Circuit T4 98"
+   },
+   "use": "Spread of aftermarket cans on one single: +2 to +9 dB(A).",
+   "source": "Wyle WR 04-31 Table 4-1",
+   "url": "https://demo2.parks.ca.gov/pages/1140/files/ca%20ohv%20noise%20report%20wr%2004-31-06.pdf",
+   "tag": "verified"
+  },
+  {
+   "id": "P3",
+   "family": "powersports",
+   "engine": "Honda Foreman ATV (single)",
+   "inputs": {},
+   "measured": {
+    "J1287_dBA": "stock 89; FMF Powerline 91",
+    "EPA_F76a_dBA": "stock 79"
+   },
+   "use": "ATV utility single; stationary vs pass-by offset about 10 dB.",
+   "source": "Wyle WR 04-31",
+   "url": "https://demo2.parks.ca.gov/pages/1140/files/ca%20ohv%20noise%20report%20wr%2004-31-06.pdf",
+   "tag": "verified"
+  },
+  {
+   "id": "P4",
+   "family": "powersports",
+   "engine": "Polaris RZR XP 1000 (ProStar 999 cc twin, 114 hp)",
+   "inputs": {},
+   "measured": {
+    "HMF Twin Loop slip-on": "8-10 dB quieter than stock, no power loss (maker claim)",
+    "HMF Titan slip-on": "+8-10 hp, +5-6 lb-ft at the wheels (maker claim); Quiet Cores remove 2-4 dB"
+   },
+   "use": "Maker-claim range only; method and rpm not stated.",
+   "source": "UTV Action, HMF Twin Loop exhaust",
+   "url": "https://utvactionmag.com/product-hmf-twin-loop-exhaust/",
+   "tag": "maker's claim"
+  },
+  {
+   "id": "P5",
+   "family": "powersports",
+   "engine": "OHV fleet (199 vehicles, three California SVRAs)",
+   "inputs": {},
+   "measured": {
+    "compliance": "67 % under 96 dB(A) J1287; 49 % would pass 94, 29 % 92, 18 % 90",
+    "J1287_vs_F76a": "r = 0.82 over 40 vehicles; mean prediction error 2.3-2.9 dB, max 7.2-7.9 dB",
+    "rpm_sensitivity": "+/-5 % rpm about 1.5 dB(A)"
+   },
+   "use": "Error band for any predicted J1287 level: +/-3 dB typical.",
+   "source": "Wyle WR 04-31",
+   "url": "https://demo2.parks.ca.gov/pages/1140/files/ca%20ohv%20noise%20report%20wr%2004-31-06.pdf",
+   "tag": "verified"
+  },
+  {
+   "id": "S1",
+   "family": "small engine",
+   "engine": "Briggs & Stratton LO206 kart (205 cc, bore 2.690 in / 68.3 mm, stroke 2.204 in / 56.0 mm, 8.5:1)",
+   "inputs": {
+    "header": "RLV EXF5520 17.50 +/- 0.25 in (444.5 +/- 6.4 mm) short side, or EXF5507/EXF5511 18.75 +/- 0.25 in (476.3 +/- 6.4 mm)",
+    "silencer": "RLV B91XL (4104), four baffles, holes checked with 0.1285 in (3.26 mm) no-go pin",
+    "rpm_limit": "6150 green ignition; 4150 Kid Kart"
+   },
+   "measured": {},
+   "use": "Fixed-geometry class: a preset whose header and can cannot change; the tool can still show the tuned rpm of the given length (no dyno result found).",
+   "source": "Briggs 206 US rule set 2025 (v2026.1.1); B&S LO206 info sheet",
+   "url": "https://roadamerica.com/sites/main/files/file-attachments/briggs_206_us_rule_set_2025.pdf",
+   "tag": "verified (rules); no measured result"
+  },
+  {
+   "id": "S2",
+   "family": "small engine",
+   "engine": "Honda GXR120 (EU2200i inverter generator), 121 cc, 60 x 43 mm, 8.5:1",
+   "inputs": {
+    "speed": "4000-4500 rpm Eco Throttle off"
+   },
+   "measured": {
+    "noise": "62 dB at rated load (1800 W), 53 dB at 1/4 load (distance not on the page; Honda markets these at 7 m / 23 ft - unverified)"
+   },
+   "use": "Quiet-generator target: 9 dB between 1/4 and rated load at a fixed distance.",
+   "source": "Honda news, EU2200i technical specifications; Honda R&D Technical Review 34-1 (engine data)",
+   "url": "https://hondanews.com/en-US/power-equipment/releases/release-60f8b86b82a14607a3e13e208c572efc-honda-eu2200i-super-quiet-series-generator-technical-specifications",
+   "tag": "maker's claim"
+  },
+  {
+   "id": "S3",
+   "family": "small engine",
+   "engine": "Honda GX630 V-twin (industrial)",
+   "inputs": {
+    "measurement": "30 mm from exhaust flange, higher of two cylinders, continuous load"
+   },
+   "measured": {
+    "back_pressure_allowed": "3600 rpm: 6.5-14.0 kPa (0.94-2.03 psi; 26-56 inH2O); 3000 rpm: 5.0-12.0 kPa (garbled table, best reading)"
+   },
+   "use": "Maker back-pressure window for a custom small-engine muffler.",
+   "source": "Honda GX630/GX660/GX690 Technical Manual p.11 (manualslib)",
+   "url": "https://www.manualslib.com/manual/805776/Honda-Gx630.html?page=11",
+   "tag": "verified (table layout garbled)"
+  },
+  {
+   "id": "S4",
+   "family": "small engine",
+   "engine": "435 cc single 4-stroke, 7.4 hp at 3600 rpm",
+   "inputs": {},
+   "measured": {},
+   "derived": {
+    "muffler_volume": "4.31-6.04 L (0.152-0.213 ft3; 263-369 in3) = 10-14 x displacement; Billey Vm = K Vd / N with K 5000 tractor, 10000 urban, 35000 truck, 50000 car (secondary formula)"
+   },
+   "use": "Silencer sizing rule per displacement and rpm; no measured attenuation in the source.",
+   "source": "Ahmedov et al., Design development and performance evaluation of ICE exhaust silencer, Loughborough 2018",
+   "url": "https://core.ac.uk/download/327067382.pdf",
+   "tag": "verified (formula as quoted); derived ratios"
+  },
+  {
+   "id": "S5",
+   "family": "small engine",
+   "engine": "gas walk-behind mowers vs ride-on (496 machines 2004-2017)",
+   "inputs": {},
+   "measured": {
+    "25ft_dBA": "gas push/self-propelled 72.5-73.7 mean; ride-on 80.2-80.6",
+    "ear_dBA": "gas 86.9-87.2; ride-on 93.1-93.3"
+   },
+   "use": "Whole-machine level targets (exhaust + deck + engine, not separated).",
+   "source": "Blomberg and Sawchuck, Lawn mower noise, Noise-Con 2017",
+   "url": "https://static1.squarespace.com/static/6409eeb077fb7962345ddc03/t/67fc0c2966c94d72bf6264ce/1744571433456/Blomberg+and+Sawchuck_Lawn+Mower+Noise+Paper_Noise-Con+2017.pdf",
+   "tag": "verified"
+  }
+ ]
+}
