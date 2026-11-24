@@ -19,7 +19,7 @@ const G = {
 };
 function run(g, DX, Lu, Ld, AMP) {
   const T0 = g.c * g.c / (WS.GAM * WS.RG), d = g.d, A = Math.PI * d * d / 4, Lc = g.la + g.lp + g.lb, Deff = Math.sqrt(g.D * g.D - g.dO * g.dO), de = 0.425 * d * (1 - 1.25 * d / Deff), lm = g.tb + de;
-  const mk = (Lp, area) => { const P = WS.makePipe({ L: Lp, dx: Math.min(DX, Lp / 6), area: () => area, T0, Tw: T0 }); P.slope = WS.LIMITERS.mc; P.left = WS.wallEnd(-1); P.right = WS.wallEnd(+1); P.start = 0; return P; };
+  const mk = (Lp, area) => { const P = WS.makePipe({ L: Lp, dx: Math.min(DX, Lp / 6), area: () => area, T0, Tw: T0 }); P.slope = WS.LIMITERS[process.env.LIM || "mc"]; P.left = WS.wallEnd(-1); P.right = WS.wallEnd(+1); P.start = 0; return P; };   // (round eight) env LIM: the slope limiter (mc default)
   const NOOP = () => {}, pipes = [], nodes = [];
   const nT = g.three ? 3 : 2, Ac = Math.PI / 4 * (g.D * g.D - nT * g.dO * g.dO), C = mk(Lc, Ac); pipes.push(C);
   const T1 = mk(Lu + Lc + (g.three ? lm : 0), A), T3 = mk((g.three ? lm : 0) + Lc + Ld, A); pipes.push(T1, T3);
