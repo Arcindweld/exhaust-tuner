@@ -49,3 +49,29 @@ Power Stroke 6.4 (2008-10),bore x stroke,98.2 x 105.0 (3.87 x 4.134 in),mm,Diese
 Power Stroke 6.4,compression / firing order,17.5:1; 1-2-7-3-4-5-6-8,,DieselHub 6.4 page,secondary
 Power Stroke 6.4,rated power,350 hp @ 3000; 650 lb-ft @ 2000; governed about 3700 rpm; idle about 650,,DieselHub 6.4 page,secondary
 Power Stroke 6.4,turbo / aftertreatment,"twin sequential BorgWarner (HP VGT + LP fixed); DOC + DPF + dual EGR coolers",,DieselHub 6.4 page,secondary
+EcoDiesel 3.0 Gen 3 V6 (2020 Ram 1500),compression ratio,16.0:1 (Gen 2 16.5:1),,Stellantis media release 20851 (2019),maker data
+EcoDiesel 3.0 Gen 3,rated power,260 hp @ 3600; 480 lb-ft (651 N m) @ 1600,,Stellantis media 20851,maker data
+EcoDiesel 3.0 Gen 3,turbo / EGR,"water-cooled VGT; dual-loop EGR, low-pressure loop taken after the DPF",,Stellantis media 20851,maker data
+Honda Talon 1000 (2021),layout / bore x stroke,"999 cc parallel twin, 92.0 x 75.15 mm (3.62 x 2.96 in)",,Honda news 2021 Talon specifications,maker data
+Honda Talon 1000,compression / induction,"10.0:1; Unicam 4 valves/cyl; 46 mm (1.81 in) throttle bodies; crank phasing not on page",,Honda news 2021,maker data
+Rotax 900 ACE (NA),bore x stroke / CR,"899 cc inline 3, 74 x 69.7 mm (2.91 x 2.74 in), 11.0:1; 60 hp max 7000 rpm / 90 hp max 8000 rpm",,Rotax spec sheet 900 ACE,maker data
+Rotax 900 ACE Turbo RR (Maverick X3 X rc 2021),power,"195 hp, turbo + intercooler (rpm not stated)",,Can-Am MY21 spec sheet,maker data
+Polaris ProStar 1000 (RZR XP 1000),layout / power,"999 cc DOHC twin, 114 hp; bore/stroke and crank phasing not on page",,Polaris (military site) spec page,maker data
+Rotax 1630 ACE (Sea-Doo),bore x stroke,"1630 cc inline 3, 100 x 69.2 mm (3.94 x 2.72 in)",,Rotax spec sheet 1630 ACE,maker data
+Rotax 1630 ACE,CR / power / max rpm,"130 hp 11.0:1 max 7300; 170 hp 11.0:1 max 8000; 230 hp supercharged 8.3:1 max 8000; 300 hp supercharged 8.4:1 max 8000",,Rotax spec sheet 1630 ACE,maker data
+Rotax 850 E-TEC (Ski-Doo 2017),bore x stroke / max rpm,"849 cc two-stroke twin, 82 x 80.4 mm (3.23 x 3.17 in), electronic RAVE, max 7900 rpm, direct injection",,Ski-Doo 2017 Summit SP 850 spec sheet,maker data
+Honda GX120,bore x stroke / CR / power,"121 cc, 60 x 43 mm (2.36 x 1.69 in), 8.5:1, 3.5 hp (2.6 kW) @ 3600, 5.5 lb-ft (7.5 N m) @ 2500",,Honda GX Series brochure 2021,maker data
+Honda GX160,bore x stroke / CR / power,"163 cc, 68 x 45 mm (2.68 x 1.77 in), 9.0:1, 4.8 hp (3.6 kW) @ 3600, 7.6 lb-ft (10.3 N m) @ 2500",,Honda GX brochure 2021,maker data
+Honda GX200,bore x stroke / CR / power,"196 cc, 68 x 54 mm (2.68 x 2.13 in), 8.5:1, 5.5 hp (4.1 kW) @ 3600, 9.1 lb-ft (12.4 N m) @ 2500",,Honda GX brochure 2021,maker data
+Honda GX270,bore x stroke / CR / power,"270 cc, 77 x 58 mm (3.03 x 2.28 in), 8.5:1, 8.5 hp (6.3 kW) @ 3600, 14.1 lb-ft (19.1 N m) @ 2500",,Honda GX brochure 2021 (block mapping by layout; verify),maker data (mapping medium)
+Honda GX390,bore x stroke / CR / power,"389 cc, 88 x 64 mm (3.46 x 2.52 in), 8.2:1, 11.7 hp (8.7 kW) @ 3600, 19.5 lb-ft (26.4 N m) @ 2500",,Honda GX brochure 2021,maker data
+Honda GX series,governed / rated speed,3600 rpm (power rating speed; governor setting not stated),rpm,Honda GX brochure 2021,maker data
+Honda GXR120 (EU2200i),bore x stroke / CR,"121 cc, 60 x 43 mm, 8.5:1; inverter speed 4000-4500 rpm (Eco off)",,Honda R&D Technical Review 34-1 (2022); Honda news,maker data
+Honda GX130 (EU3200i),bore x stroke / CR,"130 cc, 56 x 53 mm (2.20 x 2.09 in), 10.0:1, fuel injected, stoichiometric at or below rated 4800 rpm",,Honda R&D Technical Review 34-1 (2022),maker data
+Briggs LO206 kart,bore x stroke,"2.6875-2.6885 in (68.26-68.29 mm) x 2.2 in (55.9 mm); 205 cc; 8.5:1; timing 29 deg BTDC",,B&S LO206 info and parts sheet; Briggs 206 rule set 2025 (bore 2.690 max 2.693; stroke 2.204 max),maker data
+Briggs LO206 kart,rev limit,"6100 (sheet) / 6150 (2025 rules) green ignition; Junior 4100/4150",rpm,B&S sheet; Briggs 206 rules 2025,maker data
+Briggs LO206 kart,valve lift,0.255 in (6.48 mm) max intake and exhaust at retainer,in,Briggs 206 rules 2025,maker data
+Briggs LO206 kart,header / silencer,"RLV EXF5520 17.50 in (444.5 mm) or EXF5507/5511 18.75 in (476.3 mm) short side +/-0.25 in; RLV B91XL (4104)",,Briggs 206 rules 2025,maker data
+196 cc clone (AKRA box stock per Cornwall 2024),bore x stroke,"bore 2.691 in (68.35 mm) max; stroke 2.123 +/- 0.010 in (53.9 mm)",,Cornwall Speedway 2024 clone rules (AKRA based),secondary (track rules)
+196 cc clone,cam,"intake 218.5 deg @ 0.050 in, 85.5 deg @ 0.200 in; exhaust 221.5 deg @ 0.050 in, 96.5 deg @ 0.200 in; lift at valve 0.238 / 0.242 in (6.05 / 6.15 mm)",,Cornwall 2024 clone rules,secondary (track rules)
+196 cc clone,exhaust,"'weenie' or big pipe to AKRA size (not listed); RLV BL-91 or 4104 silencer; wrap mandatory",,Cornwall 2024 clone rules,secondary
