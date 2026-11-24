@@ -36,6 +36,16 @@ grid).** Two things, both "the card and the clip were made for different listene
   the read-back flipped the "loudest line" from order 8 to order 2.5 and cost 5.26 steps. This is a change of what a
   recording's target means, not of a test tolerance (the test's limit is the brief's "first, within about 1 step").
 
+## 3. Valve swing
+
+**Code.** The bypass works round any muffler now. A muffler with stubs, perforates or side branches inside (the three-pass,
+a packed can, a chamber with a Helmholtz pocket) keeps them: the bypass is its own pipe leaving the line 5 mm before the
+muffler's inlet and joining it 5 mm after its outlet, two three-way nodes (`lineWithPieces` piece `{x, bypass: {x1, segs}}`,
+built by `wsndExt`), the butterfly in its middle as before. A muffler of pipes alone still takes round seven's two
+parallel paths. `SND_Q.bypass` 'side' forces the side pipe for any muffler (used to compare the two forms).
+
+VALVE_ROWS
+
 ## 4. Bikes
 
 - **"How loud" now changes the can that is heard** (`wsndAutoSys`). Every motorcycle silencer in the parts data is one
