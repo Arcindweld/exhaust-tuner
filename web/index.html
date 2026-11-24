@@ -11009,11 +11009,17 @@ function splitSegs(segs,pos){ const a=[], b=[]; let x=0;
 // each node, its x carried on so side branches find their places. off (m): where this line starts on its collector's
 // coordinate. {head, tail, juncs, lines, blines, walls}
 function lineWithPieces(segs,pieces,dx,Tw,off,G){
-  off=off||0; const ps=(pieces||[]).filter(q=>q.x>0).sort((a,b)=>a.x-b.x), juncs=[], lines=[], main=[], walls=[];
+  // (round eight) a bypass {x, bypass: {x1, segs}}: a pipe of its own leaving the line at x and joining it again at x1, the
+  // line between keeping whatever it carries (a muffler's stubs, perforates, side branches): two three-way nodes
+  off=off||0; const ps=[].concat(...(pieces||[]).filter(q=>q.x>0).map(q=>q.bypass?[{x:q.x,byA:q},{x:q.bypass.x1,byB:q}]:[q])).sort((a,b)=>a.x-b.x||(a.byB?-1:0)-(b.byB?-1:0)), juncs=[], lines=[], main=[], walls=[], byL=new Map();
   let rest=segs, at=0, prev=null;
   const part=(sg,x0)=>{ const L=buildLine({segs:sg,Tw},dx,700,0,G); L.forEach(P=>{ P.start+=off+x0; }); return L; };
   ps.forEach(q=>{ const [a,b]=splitSegs(rest,q.x-at), A=part(a,at); if(prev) prev(A); lines.push(A); main.push(A);
-    if(q.paths){ const Ps=q.paths.map(pth=>buildLine({segs:pth,Tw},dx,700,0,G)); lines.push(...Ps);
+    if(q.byA){ const Bp=buildLine({segs:q.byA.bypass.segs,Tw},dx,700,0,G); Bp.forEach(P=>{ P.start=-1e9; }); lines.push(Bp); byL.set(q.byA,Bp);
+      const J={p:0,ends:[{P:A[A.length-1],side:+1},{P:Bp[0],side:-1}]}; juncs.push(J); prev=B=>{ J.ends.push({P:B[0],side:-1}); }; }
+    else if(q.byB){ const Bp=byL.get(q.byB); if(!Bp) throw new Error('a bypass ends before it starts');
+      const J={p:0,ends:[{P:A[A.length-1],side:+1},{P:Bp[Bp.length-1],side:+1}]}; juncs.push(J); prev=B=>{ J.ends.push({P:B[0],side:-1}); }; }
+    else if(q.paths){ const Ps=q.paths.map(pth=>buildLine({segs:pth,Tw},dx,700,0,G)); lines.push(...Ps);
       juncs.push({p:0,ends:[{P:A[A.length-1],side:+1}].concat(Ps.map(L=>({P:L[0],side:-1})))});
       const J={p:0,ends:Ps.map(L=>({P:L[L.length-1],side:+1}))}; juncs.push(J); prev=B=>{ J.ends.push({P:B[0],side:-1}); }; }
     else { const S=buildLine({segs:q.stub,Tw},dx,700,0,G); lines.push(S); walls.push({P:S[S.length-1],side:+1});
@@ -11065,7 +11071,7 @@ function collectorNets(cols,prims,dx,xo,G,mg){
     const feed=prev||cyls.map(c=>prims[c]);
     if(feed.length<2) throw new Error('collector '+(ci+1)+': the last junction needs at least two inlets');
     if(xo&&cols.length===2){ const pos=xo.pos[ci], [sa,sb]=splitSegs(col.segs,pos);
-      const mA=buildLine({segs:sa,Tw:col.Tw},dx,700,0,G), R=lineWithPieces(sb,piecesOf(col).filter(q=>q.x>pos).map(q=>Object.assign({},q,{x:q.x-pos})),dx,col.Tw,pos,G);
+      const mA=buildLine({segs:sa,Tw:col.Tw},dx,700,0,G), R=lineWithPieces(sb,piecesOf(col).filter(q=>q.x>pos).map(q=>Object.assign({},q,{x:q.x-pos},q.bypass?{bypass:Object.assign({},q.bypass,{x1:q.bypass.x1-pos})}:{})),dx,col.Tw,pos,G);
       juncs.push({p:0,ends:feed.map(L=>({P:L[L.length-1],side:+1})).concat([{P:mA[0],side:-1}])});
       juncs.push(...R.juncs); lines.push(mA,...R.lines); return {cyls,juncs,lines,main:R.tail,mainA:mA,mainB0:R.head,blines:mA.concat(R.blines),walls:R.walls}; }
     const R=lineWithPieces(MG?splitSegs(col.segs,MG.pos[ci])[0]:col.segs,piecesOf(col),dx,col.Tw,0,G);
@@ -14195,8 +14201,13 @@ function wsndExt(parts){
   // the loop out and back (ASSUMED), with the butterfly in its middle (valveOf, junctionV). Only a muffler built from pipes
   // alone (no side branches, stubs or perforate in it)
   const VS=SND_Q.valve||'none';
+  // (round eight, item 3) a muffler with side branches, stubs or a perforate inside keeps them: the bypass is then its own
+  // pipe from a node at the muffler's inlet to a node at its outlet (lineWithPieces' bypass), the line between unchanged
   if(VS!=='none'&&P.muf&&segs.length>s0m){
-    if(br.length!==nB0||pieces.length!==nP0||perfs.length!==nF0) notes.push('The valve bypass needs a muffler built from pipes alone (this one has side branches or a perforate inside): no bypass.');
+    if(br.length!==nB0||pieces.length!==nP0||perfs.length!==nF0||SND_Q.bypass==='side'){ const Lm=x-x0m, Lb=Lm+0.3, vv=VS==='closed'?{closed:true}:{theta:VS==='part'?(+SND_Q.vth||25):0};
+      if(!(x0m>0.02)||!(+W.tail>10)) notes.push('The valve bypass needs some pipe before the muffler and a tailpipe after it: no bypass.');
+      else { pieces.push({x:x0m-0.005,bypass:{x1:x+0.005,segs:[{L:Lb/2,d0:d,d1:d},{L:Lb/2,d0:d,d1:d,valve:vv}]}});
+        what.push('a bypass round the muffler ('+clen(Lb*1000)+', its own pipe joining the line at the muffler’s inlet and outlet) with a butterfly '+(VS==='closed'?'closed (10 % leak)':VS==='part'?(+SND_Q.vth||25)+' degrees from open':'open')); } }
     else { const ms=segs.splice(s0m), Lm=x-x0m, Lb=Lm+0.3, vv=VS==='closed'?{closed:true}:{theta:VS==='part'?(+SND_Q.vth||25):0};
       pieces.push({x:x0m,paths:[ms,[{L:Lb/2,d0:d,d1:d},{L:Lb/2,d0:d,d1:d,valve:vv}]]}); x=x0m;
       what.push('a bypass round the muffler ('+clen(Lb*1000)+') with a butterfly '+(VS==='closed'?'closed (10 % leak)':VS==='part'?(+SND_Q.vth||25)+' degrees from open':'open')); } }
@@ -14226,7 +14237,7 @@ function wsndSpec(q,parts){
   if(H&&H.uel&&WAM_UI.src!=='four'){ const a=uelLayoutSpec(q,sp,false); if(a&&!a.err){ spec=JSON.parse(JSON.stringify(a.spec)); whole=true; } }
   if(!spec&&parts&&parts.whole){ const w=wsndWholeSpec(q,sp); if(w){ spec=w.spec; whole=true; notes.push(w.note); } }
   if(!spec) spec=JSON.parse(JSON.stringify(sp));
-  const L0s=[], add=c=>{ const L0=(c.segs||[]).reduce((a,g)=>a+g.L,0); L0s.push(L0); c.segs=(c.segs||[]).concat(ext.segs); c.branches=ext.branches.map(b=>{ const o=Object.assign({},b,{x:b.x+L0},b.stubX!=null?{stubX:b.stubX+L0}:{}); if(o.lineTw){ delete o.lineTw; o.Tw=c.Tw>0?+c.Tw:650; } return o; }); if(ext.pieces.length) c.pieces=ext.pieces.map(q=>Object.assign({},q,{x:q.x+L0})); if(ext.perfs&&ext.perfs.length) c.perfs=ext.perfs.map(q=>{ const o=Object.assign({},q,{x:q.x+L0}); delete o.what; if(o.lineTw){ delete o.lineTw; o.Tw=c.Tw>0?+c.Tw:650; } return o; }); if(ext.sinks&&ext.sinks.length) c.sinks=ext.sinks.map(q=>Object.assign({},q,{x:q.x+L0})); };
+  const L0s=[], add=c=>{ const L0=(c.segs||[]).reduce((a,g)=>a+g.L,0); L0s.push(L0); c.segs=(c.segs||[]).concat(ext.segs); c.branches=ext.branches.map(b=>{ const o=Object.assign({},b,{x:b.x+L0},b.stubX!=null?{stubX:b.stubX+L0}:{}); if(o.lineTw){ delete o.lineTw; o.Tw=c.Tw>0?+c.Tw:650; } return o; }); if(ext.pieces.length) c.pieces=ext.pieces.map(q=>Object.assign({},q,{x:q.x+L0},q.bypass?{bypass:Object.assign({},q.bypass,{x1:q.bypass.x1+L0})}:{})); if(ext.perfs&&ext.perfs.length) c.perfs=ext.perfs.map(q=>{ const o=Object.assign({},q,{x:q.x+L0}); delete o.what; if(o.lineTw){ delete o.lineTw; o.Tw=c.Tw>0?+c.Tw:650; } return o; }); if(ext.sinks&&ext.sinks.length) c.sinks=ext.sinks.map(q=>Object.assign({},q,{x:q.x+L0})); };
   if(spec.opt&&spec.opt.collectors) spec.opt.collectors.forEach(add);
   // the crossover between the two banks' lines, from the Crossover tab (as the OpenWAM case takes it)
   const PP=Object.assign({line:true,xo:true,merge:true},parts||{}), W=PP.sys||WAM_UI.line; let xoWhat='', mgWhat='';
@@ -14338,7 +14349,17 @@ function wsndAutoSys(q){
   // the muffler: Quick's part (its case as one empty shell of the same cross-section) or the Mufflers tab's chamber
   const part=r&&r.parts&&r.parts.length?r.parts[0].q:null;
   // (round 4) a round case's bore is its width (round three took every case as a w x h rectangle, 27 % too much area for a round one)
-  if(part&&part.w>0&&part.h>0&&(part.body>0||part.oal>0)){ const w=part.w*MM, h=part.h*MM, Lc=(part.body||part.oal)*MM, D=part.shape==='round'?Math.sqrt(w*h):Math.sqrt(4*w*h/Math.PI);
+  // (round eight, item 4) a motorcycle: every bike silencer in the parts data is one packed can rated "Aggressive" and has no
+  // width (so none reached the sound: the Mufflers tab's chamber played whatever How loud said). Its silencer is now sized by
+  // the volume rule the Quick tab states (bikeLoudTxt: at least 10 x the displacement for Stock quiet and Mild, 6 to 10 x for
+  // Moderate, under 6 x for Aggressive and Race), at 12 / 10 / 8 / 5 / 3.5 x for How loud 1-5 (ASSUMED points inside the
+  // rule's bands), as a round packed straight-through can (docs/RESEARCH_MUFFLERS_2026-11-23.md I1.9) of the listed can's
+  // height (else 100 mm, 3.9 in) across, 250 to 500 mm (9.8 to 19.7 in) long (narrower or wider past those); its core and packing the Mufflers tab's
+  let bikeV=null; try{ const lp=Q&&Q.p, ld=lp&&+lp.loud, cc=lp&&+lp.cc; if(sndIsBike()&&ld>=1&&ld<=5&&cc>0){ const k=[0,12,10,8,5,3.5][ld], V=k*cc*1e3; let Dc=part&&part.h>0?part.h*MM:100; Dc=Math.max(Dc,d+20); let Lb=V/(Math.PI/4*Dc*Dc); if(Lb>500){ Lb=500; Dc=Math.sqrt(V/(Math.PI/4*Lb)); } if(Lb<250){ Lb=250; Dc=Math.max(d+10,Math.sqrt(V/(Math.PI/4*Lb))); } bikeV={k,L:V/1e6,ld,D:Dc,Lc:Lb}; } }catch(e){}
+  if(bikeV){ W.mufKind='packed'; W.mufDims={D:bikeV.D,L:bikeV.Lc,la:0,lb:0,rev:false,type:'straight',says:''}; used+=bikeV.Lc;
+    out.mufWhat='a packed silencer sized for “'+LOUD[bikeV.ld]+'”: '+bikeV.L.toFixed(1)+' L ('+Math.round(bikeV.L*61.024)+' cu in), '+bikeV.k+' × the displacement, '+cdim(bikeV.D)+' × '+clen(bikeV.Lc)+' (the volume rule of thumb; the listed cans are all rated one loudness)'; out.bikeV=bikeV;
+    out.notIn.push('the silencer’s own inside (a straight-through packed can of the rule’s volume is played, not a maker’s can)'); out.change.push(['the muffler','quick']); }
+  else if(part&&part.w>0&&part.h>0&&(part.body>0||part.oal>0)){ const w=part.w*MM, h=part.h*MM, Lc=(part.body||part.oal)*MM, D=part.shape==='round'?Math.sqrt(w*h):Math.sqrt(4*w*h/Math.PI);
     const packed=part.type==='straight'||part.type==='glasspack', rev=part.type==='turbo';
     W.mufKind=packed?'packed':'chamber'; W.mufDims={D,L:Lc,la:0,lb:0,rev,w,h,type:part.type,says:part.says||''}; used+=Lc;
     out.mufWhat=TYPE_NAME[part.type].toLowerCase()+' muffler '+part.brand+' '+part.model+' ('+(+part.w)+' × '+(+part.h)+' × '+(+(part.body||part.oal))+' in case, '+Math.round(w)+' × '+Math.round(h)+' × '+Math.round(Lc)+' mm)';
@@ -18019,7 +18040,7 @@ document.addEventListener('change',e=>{ const t=e.target;
 window.__tgt={tgtLB,tgtLA,tgtGuide,tgtSpace,tgtPolicy,tgtPolicyNext,tgtDims,tgtAnchFor,tgtLiveHtml,TGT_DEPTH,tgtExt,tgtSrcFit,tgtSrcLev,tgtSrcCard,tgtPackFn,tgtGas,tgtRep,TGT_PCRUISE,tgtRunG,tgtShortRun,tgtWorkerSrc,tgtSlim,tgtCx,TGT_CACHE_MAX,TGT,TGT_MAP,TGT_PRESETS,TGT_ACC,tgtReadAudio,tgtQuant,tgtLines,tgtModelCard,tgtFromDesc,tgtFromCard,tgtScore,tgtFluctRough,tgtCoarse,tgtFrames,tgtCtx,tgtLayouts,tgtCandidates,tgtSpec,tgtTm,tgtShift,tgtCardShift,tgtRun,tgtJobsFor,tgtSearch,tgtRank,tgtWhy,tgtEngine,tgtPlay,tgtClip,tgtUse,tgtUndo,tgtLoad,tgtFind,tgtStop,tgtWords,tgtScoreOld,TGT_STEP3,TGT_MAP3,tgtFromNamed,tgtNamedGet,tgtNamedCan,tgtNamedLines,TGT_NGROUP,TGT_NAMED_SRC,tgtConstrain,tgtLimits,tgtLimitsHtml,tgtStreetJob,tgtStreetOf,tgtSig,tgtListenHtml,TGT_DEV,tgtCard,tgtHearHtml,TGT_PRI};
 /* ===== (sound target) end of the core ===== */
 window.__snd7={sndGearsPlan,SND_GEARS,sndDfcoDelay,wamMicR,wamMicDelay,wsndCatOf,mic:()=>WAM_MIC};   // (round seven) for tests/drive7_ui.js
-window.__wsnd={simInpRefresh,sndMuf3,tgtInMixG,HEAD_LAW,sndWhistle,sndIsBike,sndIdleOpts,sndIdlePman,sndBaroKPa,wsndStubify,SND_IN,SND_IN_POS,SND_IN_DIR,sndInGeo,sndInPosKey,sndInThrottle,sndInBoxF,sndInBoxG,sndIntakeOf,sndInTwin,sndInMix,wsndRender1,sndSrcOf,SND_RHO0,sndRasp,sndRaspHtml,SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
+window.__wsnd={simInpRefresh,sndMuf3,tgtInMixG,wsndLA,HEAD_LAW,sndWhistle,sndIsBike,sndIdleOpts,sndIdlePman,sndBaroKPa,wsndStubify,SND_IN,SND_IN_POS,SND_IN_DIR,sndInGeo,sndInPosKey,sndInThrottle,sndInBoxF,sndInBoxG,sndIntakeOf,sndInTwin,sndInMix,wsndRender1,sndSrcOf,SND_RHO0,sndRasp,sndRaspHtml,SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
 
 /* ===== primary size, headers and crossover ===== */
 const cdim=mm=>{const v=L(mm,'d');return v.n+' '+v.u+' ('+v.a+')';};
@@ -26523,7 +26544,7 @@ function bikeLoudTxt(r,p){ const L=p.cc/1000, f1=x=>x.toFixed(1), ci=x=>Math.rou
   const want=k[0]&&k[1]?'between '+f1(k[0]*L)+' and '+f1(k[1]*L)+' L ('+ci(k[0]*L)+' to '+ci(k[1]*L)+' cu in), 6 to 10 × the displacement':k[0]?'at least '+f1(k[0]*L)+' L ('+ci(k[0]*L)+' cu in), 10 × the displacement':'under '+f1(k[1]*L)+' L ('+ci(k[1]*L)+' cu in), less than 6 × the displacement';
   const ld=[...new Set(r.parts.map(x=>x.q.loud).filter(Boolean))];
   return ' <span id="q-bikeloud">For “'+LOUD[p.loud]+'” the can should be '+want+' (an industry rule of thumb; the Headers tab has it with makers’ examples).'+
-    (r.parts.length?' The silencers listed are all '+(ld.length===1?'rated “'+LOUD[ld[0]]+'”':'packed cans')+', so the Sound tab and the street test hear the first of them, the same can, whatever you pick here: size your own can to the volume above.':'')+'</span>'; }
+    (r.parts.length?' The silencers listed are all '+(ld.length===1?'rated “'+LOUD[ld[0]]+'”':'packed cans')+', so the Sound tab and the street test hear a packed can of the volume above instead (a rule-of-thumb can, not one of these): size your own can to it.':'')+'</span>'; }
 function renderQuick(){
   const p=quickParams(), r=calcQuick(p), key=$('q-key'), det=$('q-details'), svg=$('q-svg');
   // the legal check's zone follows what is built (a full system starts ahead of the converters), unless set on the Cats tab

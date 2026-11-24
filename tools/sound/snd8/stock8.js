@@ -26,12 +26,12 @@ const CASES = [
   await pg.evaluate(() => { location.hash = 'headers'; }); await pg.waitForTimeout(400); await pg.selectOption('#h-lenmode', 'unequal'); await pg.waitForTimeout(400);
   await pg.evaluate(() => { location.hash = 'four-stroke'; }); await pg.waitForTimeout(300); await pg.selectOption('select.wamline[data-k="on"]', '1'); await pg.waitForTimeout(200);
   await pg.evaluate(() => { location.hash = 'sound'; }); await pg.waitForTimeout(400);
-  const out = [], pick = process.env.CASES ? process.env.CASES.split(',').map(Number) : CASES.map((_, i) => i), rpm = +(process.env.RPM || 3750), load = process.env.LOAD || 'none';
+  const out = [], pick = process.env.CASES ? process.env.CASES.split(',').map(Number) : CASES.map((_, i) => i), rpm = +(process.env.RPM || 3750), load = process.env.LOAD || 'none', valve = process.env.VALVE || 'none';
   for (const i of pick) { const [name, LINE, cat] = CASES[i], t0 = Date.now();
-    const R = await pg.evaluate(([LINE, load, cat, rpm]) => new Promise(res => { const X = window.__wsnd, Lg = window.__legal; X.SND_Q.cat = cat; X.WSND.sets = [];
+    const R = await pg.evaluate(([LINE, load, cat, rpm, valve]) => new Promise(res => { const X = window.__wsnd, Lg = window.__legal; X.SND_Q.cat = cat; X.SND_Q.valve = valve; X.WSND.sets = [];
       const parts = LINE ? { sys: Object.assign({}, X.state().WAM_UI.line, { on: true, muf: 0, mufKind: 'volume', fix: 'none' }, LINE), whole: true } : { line: false, whole: true };
       X.wsndJob([{ key: 's', label: 's', parts }], sets => { const r = sets[0].runs[0]; if (!r || r.err) return res({ err: r ? r.err : 'no run' }); const C = Lg.ctx(), sp = Lg.spl(r), a = Lg.level(sp, r.rpm, C.h);
-        res({ rpm: r.rpm, la: +a.la.toFixed(1), lc: +a.lc.toFixed(1), what: sets[0].what, o4: +r.spl24[7].toFixed(1), pMap: r.pMap, notes: (sets[0].notes || []).slice(0, 6) }); }, { rpms: [rpm], load }); }), [LINE, load, cat, rpm]);
+        res({ rpm: r.rpm, la: +a.la.toFixed(1), lc: +a.lc.toFixed(1), what: sets[0].what, o4: +r.spl24[7].toFixed(1), pMap: r.pMap, la25: X.wsndLA ? +X.wsndLA(r, 25).toFixed(1) : null, valve, notes: (sets[0].notes || []).slice(0, 6) }); }, { rpms: [rpm], load }); }), [LINE, load, cat, rpm, valve]);
     R.secs = +((Date.now() - t0) / 1000).toFixed(0); out.push(Object.assign({ name }, R)); console.error(name, R.secs + ' s', R.la, R.o4, R.err || ''); }
   require('fs').writeFileSync(path.join(__dirname, 'results', 'stock8' + (process.env.TAG || '') + '.json'), JSON.stringify(out, null, 1));
   console.log(JSON.stringify(out, null, 1)); await b.close(); })();
