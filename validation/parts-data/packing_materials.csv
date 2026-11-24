@@ -1,0 +1,48 @@
+material,form,fibre_diameter_um,bulk_density_kg_m3,bulk_density_lb_ft3,flow_resistivity_Pa_s_m2,temp_limit,quality,tag,source,where_or_method
+texturized E-glass roving (Advantex E-CR),continuous strand texturized,24,100,6.24,4896,,A,verified (measured),"Selamet, Lee, Huff, JSV 262 (2003); https://mae.osu.edu/sites/default/files/2021-12/J53.pdf",already in validation/muffler-cases/absorbent_materials.csv
+texturized E-glass roving (Advantex E-CR),continuous strand texturized,24,200,12.49,17378,,A,verified (measured),same,same
+E-glass (Kirby silencers A/B),not stated,12.5 (derived),120,7.49,30716,,A,verified (measured); diameter derived from Bies-Hansen,"Kirby, JSV 243 (2001); https://opus.lib.uts.edu.au/bitstream/10453/114525/1/JSV%20243%202001.pdf",Table 2
+E-glass fit (Williams 2014) evaluated,fit sigma0 = 0.616 rho^1.946,,80,4.99,3112,,A (fit to measured 60-130 kg/m3),derived,"Williams, Kirby, Malecki, Hill, Applied Acoustics 77 (2014); https://opus.lib.uts.edu.au/bitstream/10453/114502/1/AA%2077%202014.pdf",evaluated here
+E-glass fit (Williams 2014) evaluated,same,,100,6.24,4804,,A,derived,same,evaluated here
+E-glass fit (Williams 2014) evaluated,same,,120,7.49,6850,,A,derived,same,evaluated here
+E-glass fit (Williams 2014) evaluated,same,,150,9.36,10574,,B (extrapolated beyond 130),derived,same,evaluated here; outside measured range
+E-glass fit (Williams 2014) evaluated,same,,200,12.49,18509,,B (extrapolated; measured roving at 200 is 17378),derived,same,evaluated here; outside measured range
+basalt wool fit (Williams 2014) evaluated,fit sigma0 = 1.939 rho^1.850,19 (derived),80,4.99,6431,,A,derived; diameter that reproduces the fit at 100 kg/m3 by Bies-Hansen,same,evaluated here
+basalt wool fit (Williams 2014) evaluated,same,19 (derived),100,6.24,9718,,A,derived,same,evaluated here
+basalt wool fit (Williams 2014) evaluated,same,19 (derived),120,7.49,13616,,A,derived,same,evaluated here
+basalt wool fit (Williams 2014) evaluated,same,,150,9.36,20575,,B (extrapolated),derived,same,outside measured range
+basalt wool fit (Williams 2014) evaluated,same,,200,12.49,35033,,B (extrapolated),derived,same,outside measured range
+basalt wool fit (Williams 2014) evaluated,same,,300,18.73,74174,,B (extrapolated far; race-can density),derived,same,outside measured range
+tool fit 1.316 rho^1.782 (Antebas roving),fit,,100,6.24,4826,,derived,derived (tool formula),web/index.html packR,evaluated here
+tool fit 1.316 rho^1.782 (Antebas roving),fit,,200,12.49,16599,,derived,derived (tool formula),same,evaluated here
+tool fit 1.316 rho^1.782 (Antebas roving),fit,,300,18.73,34191,,derived,derived (tool formula; extrapolated),same,evaluated here
+fibreglass by fibre diameter (Bies-Hansen 3.18e-9 rho^1.53/d^2),law,7,100,6.24,74513,,B (law; d < 15 um),derived,"Bies, Hansen, Applied Acoustics 13 (1980) 357-391 (K = 3.18e-9 with d in m, verified in original); https://www.auralexchange.com/wp-content/uploads/2020/08/Acoustic-Mateirals-Gas-Flow-Resistivity.pdf",evaluated here
+fibreglass by fibre diameter (Bies-Hansen),law,9,100,6.24,45076,,B,derived,same,evaluated here
+fibreglass by fibre diameter (Bies-Hansen),law,13,100,6.24,21604,,B,derived,same,evaluated here
+fibreglass by fibre diameter (Bies-Hansen),law,17,100,6.24,12634,,B (above the law's 15 um limit),derived,same,evaluated here
+fibreglass by fibre diameter (Bies-Hansen),law,24,100,6.24,6339,,B (above limit; measured roving 4896),derived,same,evaluated here
+fibreglass by fibre diameter (Bies-Hansen),law,24,200,12.49,18305,,B (measured roving 17378),derived,same,evaluated here
+rock wool (Mineral Fibre Insulation sample 1),bonded batt,,73.3,4.58,8690,,A,verified (measured),"Bies, Hansen 1980 Table 1 (same URL)",Table 1
+rock wool (sample 1),bonded batt,,68.0,4.25,6890,,A,verified,same,Table 1
+rock wool (sample 1),bonded batt,,69.0,4.31,5600,,A,verified,same,Table 1
+rock wool (sample 2),bonded batt,,36.5,2.28,3380,,A,verified,same,Table 1 (repeat 3560)
+rock wool (sample 2),bonded batt,,40.1,2.50,3860,,A,verified,same,Table 1
+fibre-metal liner sheet (FM109 example),sintered metal fibre sheet 0.125 in (3.175 mm),,,,130000,,B,derived from normalized flow resistance about 1.0 (target 0.2-2.0) / thickness,"M. Storm, US 6,571,910 (2003); https://patents.google.com/patent/US6571910",rho c = 413 Pa s/m at 20 C assumed
+stainless steel wool (muffler wrap grade),loose wool,,,,,not found,-,NOT FOUND: no measured resistivity opened; JASA 35(4) 1963 'Acoustic properties of steel wool' exists but was not retrieved,https://pubs.aip.org/asa/jasa/article/35/4/495/623553/Acoustic-Properties-of-Steel-Wool,not retrieved
+Advantex E-CR roving Silentex ST2000,continuous strand (4800 tex),24,,,,use < 740 C (1364 F); annealing >= 720 C (1328 F); sintering (25 % fusion) 800 C (1472 F),maker,maker's claim; table garbled in fetch (mapping 'likely'),"Owens Corning, Composite Solutions Guide p.14; https://www2.owenscorning.com/composites/pdf/rft-guide/Composite_Solutions_Guide_page14.pdf","chemical durability in simulated exhaust (pH 2, 96 C, 100 h): < 2 % (likely weight loss)"
+Advantex E-CR roving Silentex ST2070,continuous strand (7000 tex),24,,,,same,maker,maker's claim,same,same
+Advantex roving (trade press),texturized about 4000 filaments/strand,,,,,annealing 736 C (1357 F); softening 916 C (1681 F),maker,maker's claim via trade press (pass 2),"Automotive Industries 2004; https://www.ai-online.com/glass-shatters-muffler-mayhem",annealing differs from the OC guide (720 vs 736 C)
+E-CR roving 3B R25H,continuous roving 600-4800 tex,17-24,,,,softening 916 C (1681 F) (ASTM C338),maker,maker's claim,"3B Fibreglass R25H on Knowde; https://knowde.com/stores/3b-fibreglass/products/3b-fibreglass-r25h",fibre density 2.62 g/cm3; 'suitable for muffler filling'
+fiberglass mat (muffler patent),long-strand woven mat,,,,,about 800 F (427 C),B,maker's claim in a patent,"R. T. Flugger, US 5,892,186; https://patents.google.com/patent/US5892186",ceramic layer added to keep gas at fibreglass below 800 F
+ceramic layer (muffler patent),ceramic fibre layer 1/4-3/4 in (6-19 mm),,,,,2300-3000 F (1260-1649 C),B,maker's claim in a patent,same,
+basalt continuous yarn (OEM patent),fibrillated continuous yarn 1000-4000 filaments,9-24,,,,,B,maker's claim in a patent,"Y. Nakagawa, US 6,467,571; https://patents.google.com/patent/US6467571",stainless wool under the basalt in one embodiment
+basalt loose wool (repack product),loose wool,,,,,750 C (1382 F) max surface,maker,maker's claim,"Merlin Motorsport basalt packing; https://merlinmotorsport.co.uk/p/basalt-exhaust-silencer-packing-material-15-kilo-bag-ex-basalt-15",wire wool may be needed to reduce loss through the perforated tube
+basalt felt (general),needled felt,13,,,,continuous > 816 C (1500 F); max 982 C (1800 F),maker,maker's claim (not muffler-specific),"Sudaglass on DirectIndustry; https://www.directindustry.com/prod/sudaglass/product-108307-1009985.html",
+glass fibre (OEM two-layer patent),continuous,10-30,80-200 per layer (max about 300),5.0-12.5 (max 18.7),,gas 650-900 C (1202-1652 F) at the inner layer,B,maker's claim in a patent,"Cofer, Knutsson, Komori, Sakai, AU2001276892A1; https://patents.google.com/patent/AU2001276892A1/en",10-15 C per mm gradient through the fill
+glass fibre cartridge (Tenneco tri-flow),unbonded glass in phenolic-bonded case,7 (average),,,,,B,maker's claim in a patent,"T. W. Hetherington, US 4,846,302; https://patents.google.com/patent/US4846302A/en",
+loose fibre layer (Huff patent),loose fibre,,150 (example; preferred < 150; limit < 300),9.4 (< 18.7),,operation 500-1000 F (260-538 C),B,maker's claim in a patent,"D. L. Huff, R. G. Huff, US 8,256,569; https://patents.google.com/patent/US8256569",
+refractory ceramic fibre blanket (Cerablanket),needled blanket,not stated,64/96/128/160,4/6/8/10,,classification 1260 C (2300 F); continuous 1180 C (2150 F),maker,maker's claim,"Morgan Thermal Ceramics, Cerablanket/Cerachem datasheet; https://www.morganthermalceramics.com/media/3993/cerablanket_cerchem-blankets_eng.pdf",
+refractory ceramic fibre blanket (Cerachem),needled blanket,not stated,64/96/128/160,4/6/8/10,,classification 1430 C (2600 F); continuous 1315 C (2400 F),maker,maker's claim,same,
+refractory ceramic fibre blanket (Kaowool),needled blanket,not stated,64/96/128,4/6/8,,classification 1260 C (2300 F); continuous 1093 C (2000 F),maker,maker's claim,"Morgan Advanced Materials, Kaowool blankets; https://www.morganadvancedmaterials.com/media/2975/5-14-205_kaowoolblankets_072018.pdf",
+AES (low bio-persistent) blanket (Superwool Plus),needled blanket,not stated,96/128/160,6/8/10,,classification 1200 C (2190 F); continuous 1050 C (1920 F); melt 1325 C (2400 F),maker,maker's claim,"Morgan Thermal Ceramics, Superwool Plus blanket; https://morganthermalceramics.com/media/5855/3-superwool-plus-blanket.pdf",
+AES bulk fibre (Bulk 1100T),loose bulk,4.0 (mean),,,,continuous 1100 C (2012 F),maker,maker's claim,"Alkegen Bulk 1100T; https://alkegen.com/wp-content/uploads/product_Info_north%20america/Bulk%20Fibers/Bulk%201100T_A-5289%20_0224.pdf",not marketed for mufflers
