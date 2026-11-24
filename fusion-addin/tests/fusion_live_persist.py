@@ -1,4 +1,4 @@
-"""LIVE CHECK: keep-outs and route data kept in the design (persist.py; add-in 4.26.0).
+"""LIVE CHECK: keep-outs and route data kept in the design (persist.py; add-in 4.27.0).
 
 HOW TO RUN IT (no programming needed)
   1. Fusion needs every script in a folder of the same name: this file must sit in a folder called
@@ -37,6 +37,7 @@ import adsk.fusion
 NAME = 'et_live_persist'
 OUT = os.path.join(tempfile.gettempdir(), NAME + '.txt')
 _DONE = []
+_DOC = [None]      # the test design while run() works (closed before it returns)
 FOUND = {}
 
 
@@ -157,6 +158,18 @@ def _fresh(app, ui, tag):
     return ct
 
 
+def stop(_context=None):
+    """Script.stop(): this script registers no events and closes its design before run() returns; a design left open by
+    an interrupted run is closed here (the main path, never from an event)."""
+    d = _DOC[0] if _DOC else None
+    _DOC[:] = [None]
+    try:
+        if d is not None and d.isValid and not os.environ.get('ET_KEEP_DOC'):
+            d.close(False)
+    except Exception:
+        pass
+
+
 def run(_context=None):
     _DONE[:] = [None]
     app = adsk.core.Application.get()
@@ -173,6 +186,7 @@ def run(_context=None):
         else:
             ct = _fresh(app, ui, 'phase1')
             doc = app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
+            _DOC[:] = [doc]
             des = adsk.fusion.Design.cast(app.activeProduct)
             intent = set_hybrid(des)
             ok(intent in ('hybrid', 'n/a'), 'the test design is Hybrid (it says: %s)' % intent)
@@ -280,6 +294,7 @@ def run(_context=None):
                 doc.close(False)
             except Exception:
                 pass
+        _DOC[:] = [None]
     txt, path = write_results(lines, ('Add-in loaded from %s (found through %s).' % (FOUND['folder'], FOUND['how']))
                               if FOUND.get('folder') else '')
     print(txt)
