@@ -33,6 +33,29 @@ new, unsaved document.
    edge, the tube's own ends included. Fix: that error is an empty section.
 3. **The wall finder raised on a tube whose middle has no wall.** It now tries 50, 25, 75, 10 and 90 % along.
 
+## Second session the same morning (Fusion restarted by the owner)
+
+4. **A groove or step at the exact middle of a tube passed the release check and was written.** Measured live: a
+   0.2 mm (0.008 in) wide, 1.5 mm (0.059 in) deep groove round the outside at 50 mm of a 100 mm tube: PASSED, STL
+   written, "no fused joint or seam edge in this piece". Cause: the wall radii were measured only at the middle of
+   the tube, so with the defect there the reference outside radius came out as the groove's (23.85 mm instead of
+   25.4 mm) and the seam walk looked for edges at the wrong radius. The same groove at 30 mm was found. Fix
+   (4.26.1): the radii are measured at five places along the tube and the middle value of each is used.
+   Live after the fix, each as its own body, STL export through the add-in's own export action:
+
+   | Piece | Result |
+   |---|---|
+   | groove outside at the middle, 0.2 mm wide, 1.5 mm deep | refused |
+   | groove outside at 30 mm, 0.2 mm wide, 1.5 mm deep | refused |
+   | groove outside at the middle, 0.2 mm wide, 0.05 mm deep | refused |
+   | groove outside at 72 mm, 0.1 mm wide, 0.05 mm deep | refused |
+   | groove in the bore at the middle, 0.2 mm wide, 1.0 mm deep | refused |
+   | 0.05 mm step outside at the middle | refused |
+   | sound tube | passed, file written |
+
+   Still not caught, by design of the check: a second body on the same axis 0.2 mm from the piece's end (the piece
+   exported is sound in itself). See "Still open".
+
 ## Still open
 
 - **The 0.2 mm gap test does not test a gap in live Fusion.** Combining two bodies that do not touch leaves two

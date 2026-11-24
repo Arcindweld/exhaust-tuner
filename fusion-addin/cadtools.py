@@ -4854,14 +4854,21 @@ def _ps_radii(body, st):
     # (4.26.1, found on the first live run) the middle of the straight first, then other places along it: a tube whose
     # middle sits in a gap between two parts has no wall there, and that tube is exactly what the release check must
     # still be able to measure and refuse with a report.
-    last_error = None
+    # (found live too) one place is not enough even when it has a wall: a groove or step AT the middle of the tube
+    # became the reference radius, so the seam walk looked for edges at the groove's radius and the defect passed.
+    # Measure at five places and take the middle value of each radius: the defect is then the odd one out.
+    last_error, got = None, []
     for frac in (0.5, 0.25, 0.75, 0.1, 0.9):
         q = st[min(hi, max(lo, lo + int(round((hi - lo) * frac))))]
         try:
-            return _ps_radii_at(body, q, bool(best))
+            got.append(_ps_radii_at(body, q, bool(best)))
         except ValueError as ex:
             last_error = ex
-    raise last_error
+    if not got:
+        raise last_error
+    rin = sorted(g[0] for g in got)
+    rout = sorted(g[1] for g in got)
+    return rin[len(rin) // 2], rout[len(rout) // 2]
 
 
 def _ps_radii_at(body, q, on_straight):
