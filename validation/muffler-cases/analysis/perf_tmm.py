@@ -26,7 +26,8 @@ Theory (no mean flow, time factor exp(+i w t), k = w/c, rho0 c u written as w):
   annulus slice, no axial wave in the annulus, no linear resistance (only the solver's quadratic exit loss, nil at
   small amplitude). Shown to explain the 31.7 dB the solver gave at 690 Hz.
 
-Usage: python3 -I perf_tmm.py [outdir]     (writes c04_tmm_target.csv, c05_tmm_target.csv, c06_tmm_target.csv)
+Usage: python3 -I perf_tmm.py [outdir]     (writes c04_tmm_target.csv, c05_tmm_target.csv, c06_tmm_target.csv,
+       c07_tmm_packed_models.csv)
 """
 import sys, os, json, math
 import numpy as np
@@ -171,6 +172,43 @@ def two_pass_cross(f, c, g, zf=zeta_sc):
     return tl_from(Ein, Eout, G)
 
 
+# ---------- packed annulus (C07, Kirby 2001 silencer A): frequency-domain packing model against the simplest model a
+# time-domain line can carry ----------
+def fibre_db(f, rho0, R):
+    """the page's fibreProps (Delany-Bazley-type fit, Antebas et al.): normalised (km/k0, Zm/(rho0 c))"""
+    X = f * rho0 / R
+    Zm = complex(1 + 0.09534 * X ** -0.754, -0.08504 * X ** -0.732)
+    km = complex(1 + 0.16 * X ** -0.577, -0.18897 * X ** -0.595)
+    return km, Zm
+
+
+def fibre_darcy(f, rho0, R, phi=0.95, alpha=1.0):
+    """Darcy (Rayleigh / phenomenological) fluid, superficial velocity: (rho0 alpha/phi) du/dt + R u = -dp/dx,
+    (phi/(rho0 c^2)) dp/dt = -du/dx (adiabatic). Normalised km^2 = alpha (1 - i X), km Zm = (alpha/phi)(1 - i X),
+    X = phi R / (w rho0 alpha). This is what a time-domain annulus line with a momentum sink R u carries."""
+    X = phi * R / (2 * math.pi * f * rho0 * alpha)
+    km = np.sqrt(alpha * (1 - 1j * X))
+    if km.imag > 0: km = -km
+    KZ = (alpha / phi) * (1 - 1j * X)
+    return km, KZ / km
+
+
+def concentric_packed(f, c, rho0, d, do, D, L, t, dh, s, R, model):
+    k = 2 * math.pi * f / c
+    km, Zm = (fibre_db if model == 'db' else fibre_darcy)(f, rho0, R)
+    KZ = km * Zm
+    sF = ((1 - 0.7 * math.sqrt(s)) + (1 - 1.41 * math.sqrt(s) + 0.34 * s ** 1.5 + 0.07 * s ** 2.5)) / 2
+    z = (0.006 + 1j * k * (t + 0.425 * dh * (1 + KZ) * sF)) / s       # the page's perfZ, fibre-backed (Antebas eqs. 32-34)
+    Dsq = D * D - do * do
+    a = 4j * k * do / (d * d * z); b = 4j * k * do / (Dsq * z) * KZ
+    K = np.array([[-k * k + a, -a], [-b, -(k * km) ** 2 + b]])
+    B = np.zeros((4, 4), complex); B[:2, 2:] = np.eye(2); B[2:, :2] = K
+    F = expm(B * L); I = np.eye(4, dtype=complex)
+    G = np.array([I[3], F[3]])
+    Ein = np.array([I[0], 1j / k * I[2]]); Eout = np.array([F[0], 1j / k * F[2]])
+    return tl_from(Ein, Eout, G)
+
+
 def chamberTL(m, l, f, c):
     return 10 * math.log10(1 + 0.25 * (m - 1 / m) ** 2 * math.sin(2 * math.pi * f / c * l) ** 2)
 
@@ -257,6 +295,16 @@ def main():
     rep['C06_2pass_at_measured'] = [(m['f_Hz'], m['value_dB'], round(two_pass_cross(m['f_Hz'], c, g6), 1)) for m in J6['measured']['two_pass_cross_flow']]
     rep['C06_3pass_extrema'] = extrema(fs6, A6)
     rep['C06_2pass_extrema'] = extrema(fs6, T6)
+    # ---------- C07 Kirby 2001 silencer A: airway 74 mm, shell 152.4 mm, 315 mm, E-glass 30,716 Pa s/m2 (120 kg/m3),
+    # porosity of the material 0.952, perforate 1 mm wall, 3.5 mm holes, 26.3 % open; M 0; c and rho of room air assumed
+    c, rho0 = 343.0, 1.2
+    g7 = dict(d=0.074, do=0.076, D=0.1524, L=0.315, t=0.001, dh=0.0035, s=0.263, R=30716.0)
+    J7 = json.load(open(os.path.join(CASES, 'C07_dissipative_kirby2001.json')))
+    rep['C07_A_M0_at_measured_db_vs_darcy'] = [(m['f_Hz'], m['value_dB'], round(concentric_packed(m['f_Hz'], c, rho0, model='db', **g7), 1),
+        round(concentric_packed(m['f_Hz'], c, rho0, model='darcy', **g7), 1)) for m in J7['measured']['A_M0']]
+    fs7 = list(range(50, 2501, 10))
+    write(os.path.join(out, 'c07_tmm_packed_models.csv'), ['f_Hz', 'TL_DelanyBazley_type_dB', 'TL_Darcy_time_domain_form_dB'],
+          [fs7, [round(concentric_packed(f, c, rho0, model='db', **g7), 2) for f in fs7], [round(concentric_packed(f, c, rho0, model='darcy', **g7), 2) for f in fs7]])
     print(json.dumps(rep, indent=1))
 
 
