@@ -46,7 +46,7 @@ def db(x):
 
 def write(name, header, rows):
     with open(os.path.join(OUT, name), 'w', newline='') as f:
-        w = csv.writer(f); w.writerow(header); w.writerows(rows)
+        w = csv.writer(f, lineterminator='\n'); w.writerow(header); w.writerows(rows)
 
 # ---------------------------------------------------------------- 1. random fixed spread
 def random_spread(n, sa, st, draws=4000):
