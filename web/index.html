@@ -25795,6 +25795,76 @@ var TW2_UI={td:''};
 document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('input.twx'); if(!el) return; TW2_UI[el.dataset.k]=el.value; renderActive(); });
 window.__adv=Object.assign(window.__adv||{},{dslPipe,DS_UI,TW2_UI,vehCur:()=>VEH_CUR});
 
+/* (usability round two, 2026-11-24, audit 2 findings 2 and 5) the street test for the build Quick proposes. It reads the
+   Sound tab's stationary-test functions (legalCtx, legalSpl, legalLevel, legalVerdict) and starts its run (legalRun);
+   it computes nothing of its own. A result counts for this build only when it was run on this build: each run is tagged
+   with the build's key (the 4-Stroke inputs, the system the Sound tab hears and the test speed) at the moment it starts,
+   from this tab's button or the Sound tab's; anything else reads "not checked yet" with one button, never a pass. */
+const QLEG={pend:null,res0:null};
+// what real cars of the same kind read on the stationary test: the Dutch vehicle register's recorded levels
+// (docs/RESEARCH_ABSOLUTE_LEVELS_2026-11-24.md, class results, registration-weighted median and p10 to p90)
+const QLEG_REAL={v8:{med:88,lo:78,hi:94,what:'stock V8 cars (197 variants)'},classic:{med:85,lo:70,hi:94,what:'classic US V8s first registered 1964–79 (323 cars)'},
+  six:{med:87,lo:82,hi:98,what:'stock six-cylinder cars (59 variants)'},four:{med:79,lo:67,hi:90,what:'stock three- and four-cylinder petrol cars (40 variants)'},
+  bike:{med:93,lo:90,hi:99,what:'stock motorcycles (114 variants)'}};
+const QLEG_SRC='Dutch vehicle register (RDW) open data, recorded stationary levels; docs/RESEARCH_ABSOLUTE_LEVELS_2026-11-24.md';
+// the model year from the preset's name ("1967–69 …" gives 1967), or NaN
+const vehYear=v=>{ const m=v&&v.name&&v.name.match(/(?:^|\D)((?:19|20)\d\d)(?!\d)/); return m?+m[1]:NaN; };
+function qLegalClass(C){ if(C.bike) return 'bike'; const y=vehYear(VEH_CUR);
+  if(C.cyl>=8) return y<1980?'classic':'v8'; return C.cyl>=5?'six':'four'; }
+function qLegalKey(C){ const q=SIM.inp; if(!q||!C||!C.T) return null; let A=null; try{ A=wsndAutoSys(q); }catch(e){}
+  try{ return JSON.stringify([q,A&&A.W,WSND.sysMode,C.T.rpm]); }catch(e){ return null; } }
+function qLegalSync(){ const R=LEGAL.res; if(R&&R!==QLEG.res0){ if(!R._qk) R._qk=QLEG.pend; QLEG.res0=R; } }
+// the limit the Sound tab's panel scores against (the same rule as legalHtml)
+const qLegalLim=C=>C.bike?(C.cyl>=3&&C.cyl<=4?100:96):95;
+// the changes that lower a stationary reading most, in order of measured effect, each with the Options card that holds
+// its measured line and source (no figure is copied here: the card is shown)
+const QLEG_FIX=[
+  {card:'Inline packed resonator',t:'Add a packed resonator in the line',eff:'measured 10 to 12 dB(A) on one car'},
+  {card:'Factory converter',t:'Keep or fit catalytic converters',eff:'measured 3 to 10 dB standing still on two cars'},
+  {card:'Turbo-style muffler',t:'A quieter muffler type',eff:'the type is a ±4 dB guide',loud:true},
+  {card:'Turndowns and side exits',t:'Turn the tips down',eff:'measured 2 to 3 dB(A) at a roadside meter on one car, not on this test'},
+  {card:'Race and shorty mufflers',t:'A longer muffler case',eff:'measured 1.3 dB(A) for 17 to 22 in (432 to 559 mm) on one car'}];
+function qLegalState(){ qLegalSync(); const C=legalCtx(); if(!C.T) return {C}; const key=qLegalKey(C), R=LEGAL.res;
+  const mine=!!(R&&R.run&&key&&R._qk===key&&Math.abs(R.run.rpm-C.T.rpm)<=0.03*C.T.rpm);
+  if(!mine) return {C,key,stale:!!(R&&R.run)};
+  const lim=qLegalLim(C), L=legalLevel(legalSpl(R.run),R.run.rpm,C.h); return {C,key,L,lim,V:legalVerdict(L.la,lim,LEGAL.unc)}; }
+function qLegalTile(){ const S=qLegalState(), w=S.V&&S.V.word;
+  return figT('Street test',w?(w==='well under'?'Well under':w==='near'?'Near the limit':'Likely over'):LEGAL.busy?'Checking…':'Not checked','',w?Math.round(S.L.la)+' dB(A) against '+S.lim+' · model estimate':'<a href="#q-legal" data-qlegalgo="1">check it below</a>',w==='well under'?'st-ok':w==='near'?'st-warn':w?'st-bad':''); }
+function qLegalSec(r,p){
+  const S=qLegalState(), C=S.C, f0=x=>Math.round(x).toLocaleString('en-US');
+  if(!C.T) return sec('Street noise test','<div class="note" id="q-legal" data-verdict="unchecked">Not checked yet: enter the peak power RPM above. The test speed follows from it.</div>');
+  const lim=qLegalLim(C), cls=QLEG_REAL[qLegalClass(C)], R=LEGAL.res, mine=!!S.V;
+  const v8=QLEG_REAL.v8, real='<p class="cap" id="q-legal-real">What real cars read on this test: '+cls.what+' have a median of <b>'+cls.med+' dB(A)</b>, most between '+cls.lo+' and '+cls.hi+(cls===QLEG_REAL.classic?'; '+v8.what+' '+v8.med+', most '+v8.lo+' to '+v8.hi:'')+' (measured; '+QLEG_SRC+'). '+
+    '<b>The model currently reads high for stock-type systems:</b> the default build reads about 16 dB above a stock V8 car (same source). A fix is being worked on; until then read “likely over” as “check it”, not as a measured fail.</p>';
+  let h='<p class="u-mt0">The street noise test is parked, in neutral, the engine held at <b>'+f0(C.T.rpm)+' RPM</b> ('+esc(C.T.rule)+'), read 20 in (0.5 m) from the tip. The limit used here is <b>'+lim+' dB(A)</b>'+(C.bike?'':' (California, cars under 6,000 lb (2,722 kg))')+'; the Sound tab’s Street-legal loudness panel has the rules and sources.</p>';
+  if(mine){ const L=S.L, V=S.V, w=V.word;
+    h+='<div class="figs" id="q-legal" data-verdict="'+w+'">'+figT('Street test, this build',w==='well under'?'Well under':w==='near'?'Near the limit':'Likely over','',Math.round(L.la)+' dB(A), likely '+Math.round(V.lo)+' to '+Math.round(V.hi)+' · model estimate, not calibrated',w==='well under'?'st-ok':w==='near'?'st-warn':'st-bad')+
+      figT('Real cars of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured')+'</div>'+real;
+    if(w!=='well under'){
+      const fx=QLEG_FIX.filter(x=>!(x.loud&&p.loud<=1)&&OPTS.some(o=>o.name===x.card));
+      h+='<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.</p><ol class="list" id="q-legal-fix">'+
+        fx.map(x=>'<li><b>'+esc(x.t)+'</b>: '+esc(x.eff)+'. '+(x.loud?'<button type="button" class="btn" data-qloud="'+(p.loud-1)+'">Set How loud to “'+esc(LOUD[p.loud-1])+'”</button> ':'')+'<button type="button" class="btn" data-optcard="'+esc(x.card)+'">Show on Options</button></li>').join('')+'</ol>'+
+        '<p class="cap"><button type="button" class="linkbtn" data-optgoal="quieter">All the “Quieter” options</button></p>';
+    }
+    return sec('Street noise test',h);
+  }
+  const stale=R&&R.run&&!mine;
+  h+='<div class="note'+(LEGAL.msg&&LEGAL.msg.bad?' bad':'')+'" id="q-legal" data-verdict="unchecked"><b>Not checked yet'+(stale?' for this build':'')+'.</b> '+
+    (LEGAL.busy?esc(LEGAL.msg&&LEGAL.msg.t||'Running…'):LEGAL.msg&&LEGAL.msg.bad?esc(LEGAL.msg.t):stale?'The last check was for an earlier version of the build, so it is not shown as a result.':'Nothing on this page counts as a pass until the check has run.')+'</div>'+
+    '<div class="actions"><button type="button" class="btn primary" id="q-legal-run"'+(LEGAL.busy||WSND.busy?' disabled':'')+'>Check the street test (about 30 s)</button></div>'+real;
+  return sec('Street noise test',h);
+}
+// a run started from either button belongs to the build as it was when it started
+document.addEventListener('click',e=>{ const t=e.target; if(!t||!t.id) return;
+  if(t.id==='legal-run'||t.id==='q-legal-run'){ simInpRefresh(); QLEG.pend=qLegalKey(legalCtx()); }
+  if(t.id==='q-legal-run'){ legalRun(); renderActive(); } },true);
+document.addEventListener('click',e=>{
+  const g=e.target.closest('a[data-qlegalgo]'); if(g){ e.preventDefault(); const t=$('q-legal'); if(t){ const d=t.closest('details'); if(d) d.open=true; t.scrollIntoView({block:'center'}); } return; }
+  const a=e.target.closest('button[data-qloud],button[data-optcard],button[data-optgoal]'); if(!a) return;
+  if(a.dataset.qloud){ const el=$('q-loud'); el.value=a.dataset.qloud; el.dispatchEvent(new Event('change',{bubbles:true})); return; }
+  OPT_STATE.goals=a.dataset.optgoal?[a.dataset.optgoal]:[];   // a single card is found by its name: some fixes are not tagged Quieter (a turndown is tagged for clearance)
+  $('o-q').value=a.dataset.optcard||''; $('o-cat').value=''; location.hash='options'; });
+window.__qlegal={state:QLEG,key:()=>qLegalKey(legalCtx()),cls:()=>qLegalClass(legalCtx()),year:vehYear,REAL:QLEG_REAL};   // for the tests
 function renderQuick(){
   const p=quickParams(), r=calcQuick(p), key=$('q-key'), det=$('q-details'), svg=$('q-svg');
   QLAST=r.err?null:{p,r};
@@ -25807,6 +25877,8 @@ function renderQuick(){
   if(h){ figs+=figLR(h.separate?'Header pipe length':'Primary length',h.tube,r.tune)+figL(h.separate?'Header pipe ID':'Primary ID',h.dp,'d'); if(!h.separate) figs+=figL('Collector ID',h.dc,'d'); }
   else if(r.two){ figs+=figL('Header length',r.two.hl,'l')+figL('Belly ID',r.two.db,'d')+figL('Pipe total',r.two.total,'l'); }
   if(m.rule||m.stock) figs+=figT('Main pipe',(r.nPipes>1?r.nPipes+' × ':'')+(U==='imp'?m.pick:Math.round(m.od)),U==='imp'?'in':'mm','tube outside, '+(U==='imp'?Math.round(m.od)+' mm':m.pick+' in'));
+  // (usability round two) the street test's state as a tile, so the answer to "will it pass?" is on the first screen
+  if(p.use==='street'&&r.cyc!=='2'&&!r.rotary) figs+=qLegalTile();
   key.innerHTML='<div class="figs">'+figs+'</div>'+notesHtml(r.notes);
 
   /* drawing: one header pipe into the main pipe */
@@ -25866,6 +25938,7 @@ function renderQuick(){
     html+=sec('Drone check',t);
     html+=sec('Cabin drone: gearing and body',droneCabinHtml(r,p));
   }
+  if(p.use==='street'&&r.cyc!=='2'&&!r.rotary) html+=qLegalSec(r,p);
   if(VEH_CUR&&VEH_CUR.g==='diesel') html+=sec('Diesel: pipe size on mass flow',dieselHtml(r));
   if(VEH_CUR&&(VEH_CUR.g==='power'||VEH_CUR.g==='mx')) html+=sec('Off-road: sound limit and spark arrester',offroadHtml(VEH_CUR));
 

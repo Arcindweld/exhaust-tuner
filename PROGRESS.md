@@ -1,0 +1,19 @@
+# Usability round two (branch agent120/ux3)
+
+Brief: make the page usable by a fabricator without learning a lot, from docs/USABILITY_AUDIT_2_2026-11-24.md.
+Another agent owns the wave solver, the Sound tab, playback and the stationary street-test computation; fusion-addin/
+is not ours. Screenshots in the session scratchpad ux3/ (not committed).
+
+| # | Item | State |
+|---|---|---|
+| 1 | Street-build dead end: Quick shows the street test, fixes in order of effect | done (qLegalSec, qLegalTile; ux3_ui street) |
+| 2 | One cruise rpm; drone frequency with its inputs | |
+| 3 | Headers durability warnings reach the build sheet | |
+| 4 | Motorcycles: wording, rule, loudness choice | |
+| 5 | Legality in one place | |
+| 6 | Finding your way: tab order, intros, picker, sizes | |
+| 7 | Add-in answers | |
+| 8 | Remaining audit items in my area | |
+
+## Notes
+- Item 1: Quick 'Street noise test' section + 'Street test' tile. Runs legalRun (Sound tab code, read-only); runs tagged with a build key at click time (capture listener on #legal-run and #q-legal-run). Screens i1_unchecked_400, i1_result_400, i1_quick_1440.
