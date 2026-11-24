@@ -29,3 +29,17 @@ modes: f = c/(2L); rpm = f·60/order). The script is not kept in the repo; the f
 Rows were also appended to `legal_tests.csv` (BAR's J1492 statement, 13 CCR 1036, the CHP driving procedures, the federal
 motorcycle Appendix I-1, Laguna Seca day types) and to `measured_levels.csv` (a measured minivan cabin with and without
 seats, a hatchback boom, a path-analysis case).
+
+## Added in follow-up 2026-11-24 pass 2 (cabin drone prediction)
+
+All derived files: the formula is in the file or in the brief (docs/RESEARCH_LOUDNESS_AND_DRONE_2026-11-23.md, section
+"Follow-up 2026-11-24 pass 2"). c = 343 m/s in the cabin (20 °C / 68 °F); inches and mm, °C and °F given where a row has a
+dimension or a temperature.
+
+| File | What it holds | Fields |
+|---|---|---|
+| `cabin_modes.csv` | Published cabin acoustic modes by body style (measured, FE, analytical, patent), with trim state, damping and box-model comparison where stated | vehicle, body_style, data_kind, condition, interior_length_m, interior_length_in, mode, f_Hz, damping_pct, box_estimate_Hz, box_vs_reported_pct, tag, source, url, notes |
+| `cabin_boom_band.csv` | DERIVED lookup: body style + ASSUMED interior length → rigid box f1 = c/(2L), furnished f1 × 0.90 (one measured minivan), boom band = furnished f1 × (0.85 … 1.15), the second longitudinal mode, and the RPM at which V8 order 4, V6 order 3, I4 order 2 and a V8 in V4 mode (order 2) hit the band | see header; tag says the lengths are assumptions: measure the car |
+| `cruise_firing_frequency.csv` | DERIVED: engine RPM in top gear (converter locked, no slip) = mph × axle × top gear × 336.13 / tyre diameter (in); firing frequency f = RPM × N_cyl / 120 (four-stroke); V8 in V4 mode = RPM/30; V6 in 3-cylinder mode = RPM/40. Top-gear ratios from the sources named per row; Muncie direct top gear is an assumption | transmission, top_gear_ratio, ratio_source, axle_ratio, tire_diameter_in/mm, speed_mph/kmh, engine_rpm_locked, f_fire_I4/V6/V8_Hz, f_V8_in_V4_mode_Hz, f_V6_in_3cyl_mode_Hz, tag |
+| `drone_cures_measured.csv` | Published drone cures with numbers: side branches and Helmholtz cans (dimensions, measured branch gas temperature, where measured), ANC, body and isolator fixes, cylinder-deactivation bulletins, what packing absorbs at 125 Hz | case, cure_type, vehicle_or_rig, engine, drone_Hz, drone_rpm_and_order, dimensions_in, dimensions_mm, gas_temp_C, gas_temp_F, where_measured, before_dB, after_dB, change_dB, quality, tag, source, url, notes |
+| `panel_transmission.csv` | DERIVED mass-law TL (field incidence, 1/3 octave: TL = 20 log10(m f) − 47.5) for typical steel and glass, 31.5–250 Hz; open-area limits TL_max = 10 log10(1/open fraction); measured panel resonances on cars (30–190 Hz); leak paths behind the rear bumper (pressure-relief valves, extractors) from service bulletins | row_kind, element, thickness_mm/in, surface_density_kg_m2/lb_ft2, f_Hz, TL_dB, formula_or_value, tag, source, url, notes |
