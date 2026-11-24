@@ -12,3 +12,15 @@ Worktree /home/claude/wt-snd9, branch agent126/snd9 (from windows-app 8c953ca). 
 | 5 warm-up, weak cyl, 15 deg junction | | |
 | 6 test robustness | | |
 | 7 Quick caption | code in | qLegalSec real caption: both readings; bike sentence; ux3_ui expectation changed |
+
+## Added by the conductor mid-round (usability audit three, docs/USABILITY_AUDIT_3_2026-11-24.md on windows-app 788f6ce, sections 3 and 5)
+After the current items; each needs a test that fails before and passes after; audit numbers in brackets.
+- A [1, 9] bike street verdict falsely reassuring: no "Well under"/"Likely under" for a motorcycle until shown in band on the right test; say the model reads stock bikes low by the measured amount; error caption per vehicle class; same on Quick's street tile (that tile only). (fold into item 1)
+- B [2] preview first line says "The H-pipe is in it" while bullet says crossover left out: say what was built; blank pipe length -> open with example 102 in (2,591 mm) played and what did not fit; same for "Hear it at cruise".
+- C [3] preview plays generic 6 x 14 in chamber, not the ordered muffler: play ordered when case and type known (advice-round muffler families), else say so in first line.
+- D [4] = item 7: one sentence true on both tabs; drop "a fix is being worked on".
+- E [6] drone: tile "Not checked" on example length but summary and Drone check still give verdicts: apply the rule to all three.
+- F [11, 12, 13] target search after Cancel: "Your design now" card prints -238.9 dB(A), -Infinity, 3.0 phon: show "not run (stopped)"; two progress counters disagree (3 vs 17): count one way; V8 bar 0 % for 106 s: move bar during first design, say when first designs due.
+- G [14] A/B caption old listener; scope text says converters not in sound: use play message wording (6 ft (1.83 m) behind, free field in plain words, intake mouth), fix converter sentence.
+- H [16, 17, 19, Sound only] Simple mode shows internals/history ("(round seven)", "Duct constriction fit (SRL...)", "pass 2 ... reading B"): solver choices to Expert, history to "Method and sources". Bike: jump list "Two notes on true duals", target "true duals (no crossover)", street car paragraph: branch on bike flag. Target cards lead with phon/sone/acum...: plain words first, fold units.
+- I [22] "Exhaust valve: Closed (10 % leak past the plate)" (item 2): hint says what closed means in the model and how it compares with no valve.
