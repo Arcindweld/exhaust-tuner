@@ -1,12 +1,12 @@
 // render7.js (round seven; round six's render6.js with its cases replaced) - the listening files and their levels, written by the SAME script so they cannot drift: every
 // WAV this script writes gets its line in levels.txt from the very samples written (RMS and peak in dBFS after the pair's
 // gain, and the model's level at the listener before it, dB re 20 uPa), appended in the same step.
-//   node tools/sound/snd7/render7.js OUT_DIR [cases: glass,xpipe]   (from the repository root)
+//   node tools/sound/snd7/render7.js OUT_DIR [cases: glass,xpipe,valve,cat]   (from the repository root)
 // Every case: full-throttle runs on the 20 mm grid, played as a 5 s pull through the page's own sound path (wsndRender,
 // which now mixes the intake mouth: sndInMix), heard 6 ft behind the tips. A pair shares one gain (its common peak to 0.9).
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const { wav16raw } = require('../render_page.js'), { spec: rsSpec } = require('../rs660_stock.js');
-const ROOT = path.resolve(__dirname, '..', '..', '..'), out = process.argv[2], want = (process.argv[3] || 'glass,xpipe').split(',');
+const ROOT = path.resolve(__dirname, '..', '..', '..'), out = process.argv[2], want = (process.argv[3] || 'glass,xpipe,valve,cat').split(',');
 fs.mkdirSync(out, { recursive: true });
 const LV = path.join(out, 'levels.txt');
 if (!fs.existsSync(LV)) fs.writeFileSync(LV, '# written by tools/sound/snd7/render7.js with each WAV, from the samples written\n# file\tgain_dB\trms_dBFS\tpeak_dBFS\tmodel_dB_re_20uPa_at_listener\tnote\n');
@@ -38,6 +38,17 @@ function writePair(name, sides, notes) { let pk = 0; for (const k in sides) for 
       await runsOf(p, { parts: { sys: line({ d: 63.5, L: 3250, mufKind: 'packed', mufDims: { D: 102, L: 584, la: 0, lb: 0, rev: false, type: 'straight' } }), line: true, whole: false }, rpms: [2500, 4000] });
       s['perf_' + k] = (await play(p, { pos: 'off', play: 'ex' })).x; }
     writePair('v8_glasspack', s, { perf_slices: 'before: the annulus as separate lumped slices (round six), 4 x 23 in can, round holes 10 % 3 mm, the Mufflers tab packing', perf_line: 'after: the annulus as its own pipe coupled hole by hole (round seven), same can' }); await p.close(); }
+  if (want.includes('valve')) { const p = await page(), s = {};
+    for (const k of ['closed', 'open']) { await p.evaluate(k => { window.__wsnd.SND_Q.valve = k; }, k);
+      await runsOf(p, { parts: { sys: line({ d: 76.2, L: 2500, mufKind: 'chamber', mufDims: { D: 179, L: 330, la: 0, lb: 0, rev: false, type: 'chambered', says: 'two chambers' } }), line: true, whole: false }, rpms: [2500, 4000, 5500] });
+      s['valve_' + k] = (await play(p, { pos: 'off', play: 'ex' })).x; }
+    await p.evaluate(() => { window.__wsnd.SND_Q.valve = 'none'; });
+    writePair('v8_valve_bypass', s, { valve_closed: 'a bypass round a generic 179 x 330 mm two-chamber muffler, butterfly closed (10 % leak)', valve_open: 'the same, butterfly open' }); await p.close(); }
+  if (want.includes('cat')) { const p = await page(), s = {};
+    for (const k of ['off', 'auto']) { await p.evaluate(k => { window.__wsnd.SND_Q.cat = k; }, k);
+      await runsOf(p, { parts: { sys: line({ d: 76.2, L: 2500, mufKind: 'chamber', mufDims: { D: 179, L: 330, la: 0, lb: 0, rev: false, type: 'chambered', says: 'two chambers' } }), line: true, whole: false }, rpms: [2500, 4000, 5500] });
+      s['cat_' + k] = (await play(p, { pos: 'off', play: 'ex' })).x; }
+    writePair('v8_converter', s, { cat_off: 'no converter in the sound', cat_auto: 'the Cats tab default converter (200 cpsi high-flow) in the line' }); await p.close(); }
   if (want.includes('xpipe')) { const p = await (await b.newContext()).newPage(); p.on('pageerror', e => console.error('page error:', e.message));
     const chg = async (id, v) => { await p.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, String(v)]); await p.waitForTimeout(250); };
     const go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(400); };

@@ -139,9 +139,9 @@ damping of about the hole resistance's size; round six's C03 stub peak was 3 dB 
 curves ripple (2-3 cells in the mouths and chambers): use 5 mm there. At 10 mm C04 is good to 2.3 kHz, not above.
 
 **Glasspack before/after** (render7, 4 x 23 in can, round holes 10 %, default V8 at full throttle): 106.6 dB both,
-RMS -11.7 / -11.6 dBFS: the perforate model does not change this can's overall level. The "before" WAV was then
-overwritten by a mistake of mine (a band-level script took it as its output file); the pair is re-rendered with the X pair
-(section 9).
+RMS -11.7 / -11.6 dBFS: the perforate model does not change this can's overall level. The first "before" WAV was
+overwritten by a mistake of mine (a band-level script took it as its output file); the pair was re-rendered with the
+converter in (section 9: 104.4 dB both).
 
 ## 3. Engine breathing
 
@@ -303,6 +303,13 @@ search scores no longer match as closely. The target block's owner should look (
 
 /tmp/claude-0/-home-claude/edc59f9c-4fbd-54e8-940b-111545c463b9/scratchpad/snd7_ab/ (tools/sound/snd7/render7.js; each
 pair shares one gain, levels.txt written from the samples written).
+
+| pair (5 s full-throttle pulls, 6 ft behind) | model level at the listener | RMS dBFS (shared gain) |
+|---|---|---|
+| v8_glasspack_perf_slices / _perf_line (4 x 23 in can, converter in) | 104.4 / 104.4 dB | -14.0 / -14.1 |
+| v8_valve_bypass_valve_closed / _open | 110.0 / 110.4 dB | -13.0 / -12.6 |
+| v8_converter_cat_off / _cat_auto | 111.9 / 110.9 dB | -12.0 / -13.0 |
+| ls3_xpipe7_point / _mom (heard 3 ft off centre) | 98.1 / 96.3 dB | -10.6 / -12.4 |
 
 ## 10. Files
 
