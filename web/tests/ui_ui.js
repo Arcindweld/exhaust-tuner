@@ -257,7 +257,7 @@ async function passThree(b, ok, list, errs) {
     const ctx = await b.newContext({ viewport: { width, height: width < 600 ? 860 : 900 }, hasTouch: width < 600 });
     let pg = await fresh(width, '', ctx);
     const s0 = await pg.evaluate(() => { const s = document.getElementById('start'), r = s.getBoundingClientRect(); return { shown: !s.hidden && r.height > 0, top: Math.round(r.top), n: s.querySelectorAll('.st-steps>li').length, btns: s.querySelectorAll('button[data-start]').length, tab: location.hash || '#quick' }; });
-    ok(s0.shown && s0.n === 4 && s0.btns === 6 && s0.top < (width < 600 ? 260 : 200), width + ': a cold page shows Start here near the top of Quick: four steps (round 1 added "Hear it"), six controls ' + JSON.stringify(s0));
+    ok(s0.shown && s0.n === 4 && s0.btns === 7 && s0.top < (width < 600 ? 260 : 200), width + ': a cold page shows Start here near the top of Quick: four steps (round 1 added "Hear it"), seven controls (sound round eight added "Hear it at cruise"; was six) ' + JSON.stringify(s0));
     await pg.click('#start [data-start="pick"]'); const f1 = await pg.evaluate(() => document.activeElement.id);
     await pg.click('#start [data-start="turbo"]'); await settle(pg); await pg.waitForTimeout(200);
     const t1 = await pg.evaluate(() => { const g = document.getElementById('tg-glance'), r = g && g.getBoundingClientRect(); return { hash: location.hash, ind: document.getElementById('i-ind').value, glance: !!r && r.top < innerHeight && r.bottom > 0 }; });
