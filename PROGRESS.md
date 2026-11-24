@@ -8,6 +8,6 @@ Task: research brief docs/RESEARCH_BIKE_INPUTS_AND_TEST_NOISE_2026-11-24.md.
 - [x] Q3 R41 procedure (release counted), BASt F48, ACEM/IAI NSR shares, plates from repo RDW csv
 - [x] Q4 nothing new beyond repo; Fireblade can -38%
 - [x] Q5 no flap leak figure; LP-EGR <2 kg/h, Fireblade stopper, Pierburg
-- [ ] write brief + CSVs
+- [x] write brief + CSVs (done)
 
 Searches used: 39
