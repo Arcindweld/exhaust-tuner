@@ -14,12 +14,12 @@
   (meas 89, 38), 60/70 Hz within 2 dB, 80-120 Hz 3-4 dB low. Perforate Cc 0.61 in branchStep (PERF_CC). C04 lumped slices
   miss badly (no axial annulus waves): documented.
 
+- items 2-5 code done (see docs/SOUND_ROUND6_2026-11-24.md); listening files rendered (render6.js, wav16raw)
+- tests so far: intakesnd 22, mufval (C02 600 Hz now a documented miss), legalnoise 20, endrad 45, wavekat 21, wavegas 136,
+  rec 17, consistency 70, jobs 59, wsnd 26, ls3sig 16, restemp 12, hearstep 8, idle6 3 + 1 documented miss
+
 ## Running
-- C02 with stub pockets (c02s)
+- mufval_ui, irregular_ui; then wave_wasm + specparity, wsndreal, target_ui (report only)
 
 ## Next
-- item 3: Y-pipe case (tools/sound/snd6/ypipe.js written, needs tools/sound/snd6/v6_base_spec.json from the page),
-  X crossing length (two nodes + crossing pipe), mic slightly off-centre for duals
-- item 4 idle vacuum input; throb loop (one-cycle delay, gain 1.8, charge loop on ITBs, bike inertia 0.02 estimate)
-- item 5 Gordon law + perforate whistle flag; item 6 valve write-up (part-open K/K0 = (1-sin th)^-3.02)
-- listening files, doc, regression tests
+- Gordon vs SRL numbers on one run; finish doc test table; final commit
