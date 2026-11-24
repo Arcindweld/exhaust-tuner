@@ -15,3 +15,5 @@ Order: 1 crossovers, 2 perforates, 3 engine breathing, 4 listener/levels, 5 driv
   - breath.json: V8 kW 159.0/295.0/388.5 -> 160.6/295.2/388.1 (2500/4000/5500), D 5.2/5.1/5.8 -> 4.6/4.9/4.8; LS3 (has flow table: burn law only) 209.4/354.0/383.0 -> 210.1/354.9/389.0, o8 at 3000 +4.7; RS 660 (4-valve: burn only) 28.9/55.1/79.8 -> 28.9/52.7/73.7 (4000/7000/10000)
   - sensitivity: cap 0.99 (-10 % exhaust area at full lift) power within 0.3 %, firing order within 0.6 dB (breath_sens.json); +10 % is above the curtain limit (cam lift 0.28 d)
   - Sound tab note on the valve law added. CF_LD relabel and per-preset tables: advice agent's area (report)
+- [~] 4 listener/levels: WAM_MIC off 0.9 m, R 1.83 m, sep 1.2 m; wamMicR/wamMicDelay true path difference (wsndEntry, the sequence, OpenWAM); Sound tab select wsnd-micoff. Flow law 'plane' default (SRL x (c/c0)^2 below each chamber's cross mode). Catalyst: wsndCatOf (Cats tab substrate) + solver sinkOf/sinkStep (laminar channel loss), SND_Q.cat auto/off, select wsnd-cat. NEXT: cat.js check (3-10 dB), legalnoise level, target_ui/sqm_unit
+- mufval_ui with C04/C05/C06 cases added; running (log scratchpad/snd7/mufval.log)

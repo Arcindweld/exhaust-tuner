@@ -44,7 +44,7 @@ function run(g, DX, Lu, Ld, AMP) {
 function dft(x, dt, f) { let re = 0, im = 0; for (let i = 0; i < x.length; i++) { const w = -2 * Math.PI * f * i * dt; re += x[i] * Math.cos(w); im += x[i] * Math.sin(w); } return Math.hypot(re, im); }
 function tl3(key, fs, o) { o = o || {}; const g = G[key], DX = o.dx || 0.005, Lu = o.Lu || 40, Ld = o.Ld || 40, A = run(g, DX, Lu, Ld, o.amp || 10);
   // the reference: tl.js's straight pipe of the element's length at the same stations and cells
-  const B = T.run({ d: g.d, T0: A.T0, segs: [{ L: A.Lm, d0: g.d, d1: g.d }] }, { ref: true, Lu, Ld });
+  const B = T.run({ d: g.d, T0: A.T0, segs: [{ L: A.Lm, d0: g.d, d1: g.d }] }, { ref: true, Lu, Ld, dx: DX });
   return fs.map(f => +(20 * Math.log10((dft(B.p3, B.dt, f) / dft(B.p1, B.dt, f)) / (dft(A.p3, A.dt, f) / dft(A.p1, A.dt, f)))).toFixed(2)); }
 module.exports = { tl3, G, run };
 if (require.main === module) { const k = argv[0] || 'c05', fs = []; for (let f = +opt('--f0', 50); f <= +opt('--f1', 1200); f += +opt('--fs', 25)) fs.push(f); const t0 = Date.now();

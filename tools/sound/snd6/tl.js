@@ -9,8 +9,9 @@
 // Prints JSON: per case the model TL at the case file's frequencies against the measured values and the tolerance.
 const L = require('../irregular/lib.js'), WS = L.WS, fs = require('fs'), path = require('path');
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
-const DX = +opt('--dx', 0.01), AMP = +opt('--amp', 10), CC = opt('--cc', null);
+const DXG = +opt('--dx', 0.01), AMP = +opt('--amp', 10), CC = opt('--cc', null);
 function run(M, o) {
+  const DX = o.dx || DXG;   // (round seven) o.dx: this run's cell (else --dx)
   const d = M.d, T0 = M.T0 || 293.15, Lu = o.Lu || 40, Ld = o.Ld || 40, Lm = (M.segs || []).reduce((a, s) => a + s.L, 0);
   const segs = [{ L: Lu, d0: d, d1: d }].concat(o.ref ? (Lm > 0 ? [{ L: Lm, d0: d, d1: d }] : []) : M.segs || []).concat([{ L: Ld, d0: d, d1: d }]);
   // pieces (a closed stub off a node: the 1-D axial side branch) through the page's lineWithPieces and junctionN
@@ -51,5 +52,5 @@ if (require.main === module) {
   for (const k of Object.keys(CASES)) { if (want !== 'all' && want !== k) continue; const C = CASES[k], t0 = Date.now();
     const r = tl(C.model, C.f, C.opt || {}); out.push({ case: k, what: C.what, f: C.f, model: r.tl, measured: C.meas, tol: C.tol, theory: C.theory ? C.f.map(f => +C.theory(f, r.c0).toFixed(2)) : null, within: C.meas ? C.f.map((f, i) => C.meas[i] == null ? null : Math.abs(r.tl[i] - C.meas[i]) <= C.tol) : null, window_s: r.window_s, s: (Date.now() - t0) / 1000, note: C.note || '' });
     console.error(k, ((Date.now() - t0) / 1000).toFixed(0) + ' s'); }
-  console.log(JSON.stringify({ dx: DX, amp: AMP, cc: CC, cases: out }, null, 1));
+  console.log(JSON.stringify({ dx: DXG, amp: AMP, cc: CC, cases: out }, null, 1));
 }
