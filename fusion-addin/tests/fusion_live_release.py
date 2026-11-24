@@ -1,6 +1,14 @@
-"""Live check of the print-file release check (releasecheck.py, cadtools._release_job / exportPrint / the print split;
-docs/ADDIN_RELIABILITY_2026-11-23.md item 2). Run it as a Fusion script (or through the Fusion MCP); it prints PASS/FAIL
-lines (also written to et_live_release.txt in the temp folder) and closes its throw-away design without saving.
+"""LIVE CHECK: the print-file release check (releasecheck.py, cadtools export and print split; add-in 4.26.0).
+
+HOW TO RUN IT (no programming needed)
+  1. Fusion needs every script in a folder of the same name: this file must sit in a folder called
+     fusion_live_release. The easy way: run  python3 fusion-addin/tests/layout_live_scripts.py  (or follow
+     fusion-addin/FIRST_RUN.md, step 5).
+  2. In Fusion: Utilities > Add-Ins > Scripts and Add-Ins, Scripts tab, pick fusion_live_release, press Run. Save your
+     work first: the script opens its own throw-away design (set to Hybrid) and closes it without saving.
+  3. It takes up to a minute. The lines are printed in the Text Commands window and written to et_live_release.txt in
+     your temp folder (on Windows type %TEMP% in the Explorer address bar); the path is printed too. Each line says
+     PASS or FAIL; the last says ALL PASS or SOME FAIL. It can be run again at any time.
 
 What it builds, with the add-in's own Pipe helper, along one 100 mm (3.94 in) centreline (a sketch line selected
 with each body, so the roundness check slices square to it), 2 in (50.8 mm) OD, 2 mm wall:
@@ -18,26 +26,131 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 import traceback
 
+import adsk
 import adsk.core
 import adsk.fusion
 
-OUT = os.path.join(tempfile.gettempdir(), 'et_live_release.txt')
+NAME = 'et_live_release'
+OUT = os.path.join(tempfile.gettempdir(), NAME + '.txt')
 _DONE = []
+FOUND = {}
+
+
+# ---------------------------------------------------------------- shared by the three live scripts (copied, not imported:
+# each script must stand alone in its own folder)
+ADDIN_ID = '6f1c2f0e-3b7a-4c52-9d2e-5a8b1e47c3d9'      # ExhaustTuner.manifest "id"
+
+
+def addin_folder(app):
+    """The folder of the installed Exhaust Tuner add-in, and how it was found: the EXHAUST_TUNER_ADDIN environment
+    variable; else Fusion's own list of scripts and add-ins (Application.scripts, a Script's id and folder: October
+    2023 API), so a linked add-in is found where it really is; else the documented per-OS add-in folders (under
+    ApplicationFolders.userDataPath, September 2024 API, then the AppData / Application Support paths)."""
+    tried = []
+
+    def good(p):
+        return bool(p) and os.path.isfile(os.path.join(p, 'cadtools.py'))
+    env = os.environ.get('EXHAUST_TUNER_ADDIN')
+    if env:
+        tried.append(env)
+        if good(env):
+            return env, 'the EXHAUST_TUNER_ADDIN setting'
+    try:
+        scripts = app.scripts
+        for i in range(scripts.count):
+            s = scripts.item(i)
+            try:
+                sid = str(s.id).strip('{}').lower()
+            except Exception:
+                continue
+            if sid == ADDIN_ID:
+                tried.append(s.folder)
+                if good(s.folder):
+                    return s.folder, "Fusion's list of add-ins (by the add-in's id)"
+    except Exception:
+        pass
+    bases = []
+    try:
+        udp = app.applicationFolders.userDataPath
+        bases += [os.path.join(udp, 'API', 'AddIns'), os.path.join(udp, 'AddIns')]
+    except Exception:
+        pass
+    home = os.path.expanduser('~')
+    appdata = os.environ.get('APPDATA')
+    for prod in ('Autodesk Fusion 360', 'Autodesk Fusion'):
+        if appdata:
+            bases.append(os.path.join(appdata, 'Autodesk', prod, 'API', 'AddIns'))
+        bases.append(os.path.join(home, 'Library', 'Application Support', 'Autodesk', prod, 'API', 'AddIns'))
+    if appdata:
+        bases.append(os.path.join(appdata, 'Autodesk', 'FusionAddins'))
+    bases.append(os.path.join(home, 'Library', 'Application Support', 'Autodesk', 'FusionAddins'))
+    for b in bases:
+        p = os.path.join(b, 'ExhaustTuner')
+        tried.append(p)
+        if good(p):
+            return p, 'the standard add-in folder'
+    raise RuntimeError('The Exhaust Tuner add-in was not found. Install it (FIRST_RUN.md step 1), or set the '
+                       'EXHAUST_TUNER_ADDIN environment variable to its folder. Looked in: ' + '; '.join(tried))
+
+
+def set_hybrid(des):
+    """A new design follows the user's default design type (January 2026): make it Hybrid, where the add-in can make
+    components and features. Returns what the design says it is now ('hybrid', 'part', 'assembly', or 'n/a' on a
+    Fusion without design intent)."""
+    if not hasattr(des, 'designIntent'):
+        return 'n/a'
+    try:
+        des.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType
+    except Exception:
+        pass
+    try:
+        v = des.designIntent
+        T = adsk.fusion.DesignIntentTypes
+        return {T.PartDesignIntentType: 'part', T.AssemblyDesignIntentType: 'assembly',
+                T.HybridDesignIntentType: 'hybrid'}.get(v, str(v))
+    except Exception:
+        return 'unknown'
+
+
+def write_results(lines, folder_note=''):
+    """One PASS or FAIL line per check, then ALL PASS or SOME FAIL, into the temp folder. Returns (text, path)."""
+    checks = [l for l in lines if l.startswith(('PASS', 'FAIL'))]
+    verdict = 'ALL PASS' if checks and all(l.startswith('PASS') for l in checks) else 'SOME FAIL'
+    head = ['Exhaust Tuner live check %s, %s' % (NAME, time.strftime('%Y-%m-%d %H:%M:%S'))]
+    if folder_note:
+        head.append(folder_note)
+    txt = '\n'.join(head + lines + [verdict, 'FINISHED'])
+    with open(OUT, 'w', encoding='utf-8') as fh:
+        fh.write(txt)
+    return txt, OUT
+
+
+def recent_result(max_age_s=600):
+    """The last result file if it was written in the last max_age_s seconds (a second Run shows it instead of starting
+    the test again), else None."""
+    try:
+        if time.time() - os.path.getmtime(OUT) < max_age_s:
+            with open(OUT, 'r', encoding='utf-8') as fh:
+                return fh.read()
+    except Exception:
+        pass
+    return None
+# ---------------------------------------------------------------- end of the shared part
 
 
 def run(_context=None):
-    if _DONE:
-        return _DONE[0]
-    _DONE.append(None)
+    _DONE[:] = [None]
     app = adsk.core.Application.get()
     ui = app.userInterface
     lines, doc = [], None
     ok = lambda c, m: lines.append(('PASS ' if c else 'FAIL ') + m)
     tmp = tempfile.mkdtemp(prefix='et_live_release_')
     try:
-        folder = os.path.join(os.environ['APPDATA'], 'Autodesk', 'Autodesk Fusion 360', 'API', 'AddIns', 'ExhaustTuner')
+        folder, how = addin_folder(app)
+        FOUND['folder'], FOUND['how'] = folder, how
         if folder not in sys.path:
             sys.path.insert(0, folder)
         for mod in ('router', 'templates', 'printsplit', 'jobs', 'releasecheck', 'persist', 'bendfiles', 'roundcheck'):
@@ -49,6 +162,8 @@ def run(_context=None):
         ct.PRINT_DIR = tmp
         doc = app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
         des = adsk.fusion.Design.cast(app.activeProduct)
+        intent = set_hybrid(des)
+        ok(intent in ('hybrid', 'n/a'), 'the test design is Hybrid (it says: %s)' % intent)
         root = des.rootComponent
         P = adsk.core.Point3D.create
         OD, W = 5.08, 0.2
@@ -142,10 +257,9 @@ def run(_context=None):
             except Exception:
                 pass
         shutil.rmtree(tmp, ignore_errors=True)
-    head = [l for l in lines if l.startswith(('PASS', 'FAIL'))]
-    txt = '\n'.join(lines + ['ALL PASS' if head and all(l.startswith('PASS') for l in head) else 'SOME FAIL'])
-    with open(OUT, 'w', encoding='utf-8') as fh:
-        fh.write(txt)
+    txt, path = write_results(lines, ('Add-in loaded from %s (found through %s).' % (FOUND['folder'], FOUND['how']))
+                              if FOUND.get('folder') else '')
     print(txt)
+    print('Result file: ' + path)
     _DONE[0] = txt
     return txt

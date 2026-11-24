@@ -10,7 +10,7 @@ Scope: fusion-addin/ only (plus fusion-addin/tests/). Nothing here was run insid
 | 4 | Stop order and single job | code in (stop, RUNNER.drain, busy_answer), tested (tests/test_firstrun_safety.py: fails before, passes after) |
 | 5 | Pipe in a sub-component (creationOccurrence) | code in (_creation_occurrence), tested (tests/test_firstrun_safety.py: fails before, passes after) |
 | 6 | Keep-out restore position | code in (persist occ paths, _place_keepout), tested (tests/test_firstrun_safety.py: fails before, passes after) |
-| 7 | Live test scripts | todo |
+| 7 | Live test scripts | done (addin_folder by id, set_hybrid, result file, Stop proves a part, document switch check, no terminate; layout_live_scripts.py; tests/test_live_scripts.py) |
 | 8 | First-run guide, version 4.26.0 | todo |
 
 ## Notes as I go
