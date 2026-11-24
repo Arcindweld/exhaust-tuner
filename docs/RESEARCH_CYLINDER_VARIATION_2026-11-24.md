@@ -151,8 +151,8 @@ order minus dB at the firing order; not known here, the wave solver supplies it)
 |---|---|---|---|
 | −3 dB (muscle) | 292 % / impossible | 146 % / impossible | 73 % / impossible |
 | +3 dB | 146 % / impossible | 73 % / impossible | 37 % / impossible |
-| +11 dB (exotic, low end) | 58 % / impossible | 29 % / impossible | 15 % / 53 % |
-| +19 dB (exotic, high end) | 23 % / 81 % | 12 % / 41 % | 5.8 % / 22 % |
+| +11 dB (exotic, low end) | 58 % / impossible | 29 % / 99 % | 15 % / 53 % |
+| +19 dB (exotic, high end) | 23 % / 81 % | 12 % / 43 % | 5.8 % / 22 % |
 | +30 dB | 6.5 % / 25 % | 3.3 % / 12 % | 1.6 % / 6.3 % |
 
 "Impossible" means it would take more than a dead cylinder. **Physically plausible σa is 1–8 %** (§ 1.3, converted to
@@ -184,7 +184,7 @@ pulses). So:
 Equalized, the legs differ by 19 mm (0.75 in) → 0.035 ms → 0.93 crank degrees at 4,500 rpm. The bank timing pattern
 gives |X_1.5| / |X_3| ≈ kΔφ/2 = 3 × (2π × 0.93/720)/2 = 0.012 → about −38 dB re order 3 at equal pulse spectrum
 (derived). Measured, the equalized half orders stay near 140 dB. If order 3 at the connector is 155–165 dB (not read;
-figure values only), the real residual is −15 to −25 dB. A 2–5 % random spread gives −40 to −32 dB (N = 6). So the
+figure values only), the real residual is −15 to −25 dB. A 2–5 % random spread gives −42 to −32 dB (N = 6: power mean to loudest line). So the
 residual floor most likely needs spread plus the pulse-shape differences that bank-to-bank pipe and catalyst
 differences make. **Validation step:** read the order-3 curve of Selamet Fig. 14, then run the tool's V6 case with
 `SND_SPREAD` 2 % and with a bank offset of 5–10 %, and report the half-order drop against the measured 5–15 dB.
