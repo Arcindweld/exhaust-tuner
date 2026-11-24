@@ -5,3 +5,78 @@ Branch agent122/snd8 (from windows-app at 9ef9a9c). Not pushed. Nobody has liste
 tests ran one at a time from web/.
 
 DRAFT - filled in at the end of the round.
+
+## 1. The target search hears what it plays
+
+**What was wrong (measured, tools/sound/snd8/roundtrip.js, target_ui's small space: two families, two mufflers, 40 mm
+grid).** Two things, both "the card and the clip were made for different listeners":
+
+1. **The intake mouth.** Since round six "Hear my exhaust" and the target search's clips (`tgtClip`) play the intake
+   mouth beside the exhaust (`sndInMix`), but the design's card (`tgtModelCard` from `tgtLines`, the exhaust's playback
+   cycle only) left it out. A V8 intake puts its own order 8 (and 4) in; on the X-pipe design the card had order 8 at
+   -17 dB under order 4 where the clip read +2.2 dB, so the clip's loudest line was order 8 and the card's order 2.5:
+   5.51 steps. With the intake muted in the clip the same design came back #1 at 0.41 steps (true duals 0.11).
+2. **The listening distance.** The card was made at the Sound tab's listener (the listening path on: 6 ft (1.83 m)
+   behind, the intake mouth 3 m (9.8 ft) further on), the test's clip with the path off (25 ft (7.6 m), the intake
+   beside): the intake's share differed by about 8 dB between the two.
+
+**What changed (web/index.html, target block).**
+- One stated listener for the search, its cards and its clips: `TGT_EAR` 6 ft (1.83 m) from the tips, the two tips at
+  the Sound tab's microphone (3 ft, 0.9 m, off the centre line), **free field** (the ground's comb depends on tip and
+  ear heights, which no target states), the intake mouth where the Sound tab puts it (`tgtClipP`). The clip's caption
+  says so; it used to say "the exhaust model only", which was not true since round six.
+- `tgtInMixG` (the intake's gain against the exhaust as `sndInMix` mixes them), `tgtHeardCyc` (a full run's cycle as
+  heard), `tgtSlimCx` (a short run keeps its exhaust and intake lines apart, `cx` / `icx`, and mixes them when the card
+  is read, so cached short runs follow the intake settings), `tgtSrcLev` (the screen's estimates add the family's
+  intake lines). The card's dB(A) now comes from the same heard lines (`tgtLA`), as the screen's cards already did.
+- A recording's loudest line is read only to its accuracy: `TGT_DOMTIE` 3 dB. Lines within 3 dB of a recording's loudest
+  all count as its pitch and emphasis (`tgtQuant` `dom.near`, `tgtFromCard`, `tgtDist` with `b.set`: the distance to the
+  nearest of them). Reason, measured: a design's own clip read back moves its order levels by up to 3.3 dB (the cycle
+  variation, the rev's speed track), and on the X-pipe design with no muffler the two loudest lines are 0.6 dB apart, so
+  the read-back flipped the "loudest line" from order 8 to order 2.5 and cost 5.26 steps. This is a change of what a
+  recording's target means, not of a test tolerance (the test's limit is the brief's "first, within about 1 step").
+
+## 5. Sound-tab usability (the usability round's hand-off list)
+
+- **Street-legal loudness panel** (`legalHtml`). A motorcycle opens with the rule where it is registered: the Quick
+  tab's own `qLegalBikeRule` is called (not copied). The verdict now carries a line with "the model reads high for
+  stock-type systems", the stock-like check's level (item 2) and the real-car band beside it as a tile
+  (`QLEG_REAL[qLegalClass(C)]`, the register data). Under "Likely over" or "Near the limit" the Quick tab's fix list
+  (`QLEG_FIX`, `legalFixHtml`): each opens its Options card (`data-optcard`), and the muffler one can set How loud a step
+  quieter. A result is never stale: the panel's own check (`LEGAL.res`) is shown only while its build key `_qk` is
+  `qLegalKey(legalCtx())` (after `qLegalSync`); otherwise "Not checked for this build" and the run button, whose label
+  now carries its time ("about 30 s").
+- **Drone near cruise** (`renderSound`, `sndLenAssumed`). While the Sound tab's pipe length is the page's example
+  (102 in, 2,591 mm: not written by the Quick build, not typed, no sections) the tile says "Not checked" with "pipe length
+  assumed", and a note names the tone to watch (order and Hz at the project cruise: 1.5 x at 55 Hz at 2,200 RPM on the
+  default page) and says "Enter the real head-to-tip length on the Quick tab", which the page's fix rules turn into the
+  "Go to Exhaust length" button. With a real length, a crossing is named by order, Hz and RPM.
+- **Quick preview** (`startHear`). A second button, "Hear it at cruise": one steady run at the project cruise
+  (`cruiseSrc`) at part throttle (manifold half an atmosphere, the target search's own cruise figure: ASSUMED for a steady
+  cruise). Both previews' messages now start with what is left out (the parts `wsndAutoSys` lists), and say that the
+  crossover is in it when the build has one. `wsndAutoSys` no longer says "(Fill in every tab)", and no longer lists the
+  converters as left out when the Cats tab has one (they are in the sound since round seven).
+- **Progress and time.** "Hear my exhaust" was labelled "Hear a misfire" because its fuel-cut part has every cylinder
+  dead; a misfire is now a dead set smaller than the engine. The "(4 designs x 1 speeds)" message counts what is run
+  (each part of the play with its own speeds and the cycle-by-cycle idle). The button carries its time: the last run's on
+  this computer, else a first guess (about 30 s a run for a V8 at 3,750 RPM on a slow 2-core PC, in proportion to the
+  cylinders and the cycle's length, two at a time, plus the cycle-by-cycle idle), with a caption saying which.
+- **Target panel wording follows the engine.** On a twin (and any engine of under six cylinders) the panel says the
+  off-beat gaps are the crank's and no exhaust part evens them; the V8 sentences (banks, true duals, 180° headers, the
+  crossover joining the banks) show only for six cylinders and up, also in "what the best design still misses".
+
+## 6. Mufflers in the Sound tab
+
+**The three-pass layout is playable** (`sndMuf3`; `SND_Q.m3` 'perf', the default; 'stubs' is round seven's two
+flow-reversing chambers). A catalogue "turbo" (reverse-flow, three-pass) muffler now runs as three perforated tubes through
+one shared centre cavity with two end chambers, the proportions and perforation of the published lab copy of a production
+three-pass (C05: left end chamber 0.168 and right 0.247 of the case, two 12.7 mm (0.5 in) baffles, 4.5 % open 2.34 mm
+(0.092 in) holes in a 0.8 mm (0.031 in) wall, 8.5 % unperforated at each end of the cavity; tubes the line's bore, at most
+half the shell's area for the three): ASSUMED for a catalogue case, whose inside is not published. The solver gained what it
+needed: a perforate record may share one annulus line with others (`c.share`, `c.La`, `c.Aa`, `c.xa`) and run the other
+way along it (`c.rev`, the middle tube), each bank's line keeping its own cavity; a shared annulus is walled and stepped once.
+
+Check (tools/sound/snd8/tl3w.js: the page's own layout on tl.js's two-station test, C05's shell 165.1 mm (6.50 in) x 607 mm
+(23.9 in), 48.9 mm (1.93 in) tubes, 10 mm cells, against c05_tmm_target.csv): peak 30.4 dB at 270 Hz (target 34.5 dB at
+245 Hz), the dome 17.6 dB at 410 Hz (15.1), the curve within about 1 dB of the target from 50 to 210 Hz and 290 to 1,000 Hz
+except at the peak (230 Hz: 21.2 against 30.4) and 590 Hz (5.5 against 3.1).

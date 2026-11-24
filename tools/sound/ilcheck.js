@@ -18,6 +18,9 @@ async function ilcheck(pg, rpms, o) {
   o = Object.assign({ keys: ['baffle', 'pass3'], tw: true }, o || {});
   return pg.evaluate(async ([rpms, o]) => {
     const X = window.__wsnd, q = X.simInp(), A = X.wsndAutoSys(q), W0 = A.W, cp = v => Object.assign(JSON.parse(JSON.stringify(W0)), v);
+    // (round eight) pass3 checks round two's stub layout against its own transfer matrix chain (lay.tm); the perforated
+    // three-pass that plays by default (sndMuf3) is checked by tools/sound/snd8/tl3w.js against the published C05 target
+    const m30 = X.SND_Q.m3; X.SND_Q.m3 = 'stubs';
     const case_ = { D: 152.4, L: 355.6, la: 0, lb: 0, rev: false };
     const V = { none: cp({ mufKind: 'chamber', mufDims: case_, fix: 'none' }), baffle: cp({ mufKind: 'chamber', mufDims: Object.assign({}, case_, { type: 'chambered', says: '' }), fix: 'none' }), pass3: cp({ mufKind: 'chamber', mufDims: Object.assign({}, case_, { type: 'turbo' }), fix: 'none' }),
       ext: cp({ mufKind: 'chamber', mufDims: Object.assign({}, case_, { la: 177.8, lb: 88.9 }), fix: 'none' }), perf: cp({ mufKind: 'packed', mufDims: Object.assign({}, case_, { type: 'straight' }), fix: 'none' }),
@@ -59,7 +62,7 @@ async function ilcheck(pg, rpms, o) {
         for (let k = 1; k <= 24; k++) { const f = k / 2 * rpm / 60; if (f > Math.min(fCut, 0.8 * X.sndLimit(r1, X.WSND.dx).f)) break;
           const il = r0.spl24[k - 1] - r1.spl24[k - 1];
           out.rows.push({ key, rpm, order: k / 2, f: +f.toFixed(1), lvl: +r0.spl24[k - 1].toFixed(1), wave: +il.toFixed(1), tmVel: +X.insertionLoss(Tf, f, Lt, Lu, d / 2, c, rho, S, Infinity).toFixed(1), tmAn: +X.insertionLoss(Tf, f, Lt, Lu, d / 2, c, rho, S, 1).toFixed(1), tmVelTw: +X.insertionLoss(Tf2, f, Lt, Lu, d / 2, c, rho, S, Infinity).toFixed(1), tmAnTw: +X.insertionLoss(Tf2, f, Lt, Lu, d / 2, c, rho, S, 1).toFixed(1), Tg: Math.round(Tg), Tside: Math.round(TswAfter) }); } } }
-    return out; }, [rpms, o]);
+    X.SND_Q.m3 = m30; return out; }, [rpms, o]);
 }
 module.exports = { ilcheck };
 if (require.main === module) (async () => {
