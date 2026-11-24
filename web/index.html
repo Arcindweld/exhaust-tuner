@@ -11295,7 +11295,8 @@ function runSpeed(eng,opts){
   const e=eng.e, w=opts.rpm*6, dx=opts.dx||0.01, N=eng.phases.length, G=eng.gas||null, GI=eng.gasIn||null, VAP=!!(G&&G.vap);
   // (2026-11-24, round seven; docs/SOURCE_AUDIT_2026-11-23.md pass 2, MIT 2.61 lecture 9) e.burnN: the burn's duration in
   // crank degrees grows as (rpm / e.burnRef)^burnN (burnRef default 4,000 RPM, where e.burn.dur holds); absent: fixed
-  const BDUR=e.burn.dur*(e.burnN>0?Math.pow(opts.rpm/(e.burnRef>0?e.burnRef:4000),e.burnN):1);
+  // (round eight) e.burnMax: above that speed the duration grows no more (absent: no cap)
+  const BDUR=e.burn.dur*(e.burnN>0?Math.pow((e.burnMax>0?Math.min(opts.rpm,e.burnMax):opts.rpm)/(e.burnRef>0?e.burnRef:4000),e.burnN):1);
   const st=opts.state||freshState(eng,dx), {ins,prims,coll,nets,chambers,cyls}=st, cEnd=st.ctail||coll;
   // the intake mouth's pressure (opts.pIn, behind a part-open throttle; else the atmosphere). Run on from a state left at
   // another pressure, it moves there over the first cycle, as a throttle does, not in one step: a sudden step sends a
@@ -11606,7 +11607,7 @@ function simSpec(p){
   // intake cam advance (crank degrees, Hondata's cam angle): the intake opens and closes that much earlier
   // (2026-11-24, round seven) the head's breathing without a flow table (HEAD_LAW) and the burn's growth with speed
   if(!(p.valves===4)) e.capEx=HEAD_LAW.capEx2v; else if(HEAD_LAW.capEx4v!==0.85) e.capEx=HEAD_LAW.capEx4v;
-  if(HEAD_LAW.burnN>0){ e.burnN=HEAD_LAW.burnN; e.burnRef=HEAD_LAW.burnRef; }
+  if(HEAD_LAW.burnN>0){ e.burnN=HEAD_LAW.burnN; e.burnRef=HEAD_LAW.burnRef; if(HEAD_LAW.burnMax>0) e.burnMax=HEAD_LAW.burnMax; }
   if(p.vtc){ e.cam.ivo+=p.vtc; e.cam.ivc-=p.vtc; }   // eta: read only by the constant gas (spec.e.gas 'const'); the default gas's heat is the chemistry's (wsFactory "heat release")
   if(p.camAt==='050') e.cam.checkLift_mm=CAM_CHECK_050;
   else if(p.camAt==='1mm') e.cam.checkLift_mm=CAM_CHECK_1MM;   // (part 14) the K-series convention
