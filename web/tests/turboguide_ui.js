@@ -11,7 +11,9 @@
 //   route t2 (96.753 °C on this build) = 29051.56 W; cp of the burned gas at 950 °C 1310.856 J/kg K (gamma 1.279849, EXH_GAS, as
 //   turboar_ui states); T4 = 950 - 29051.56 / (0.4692829 x 1310.856) = 902.7742 °C; speed of sound there (sosExh) 657.464 m/s.
 //   tip: rho = 101325 / (287.05 x 1175.924) = 0.300179 kg/m³, v = 0.4692829 / (rho x 4173.7 mm²) = 374.571 m/s, Mach 0.569721,
-//     H = 1.4 x 101325 x M² / 2 = 23021.76 Pa, loss 0.4 H = 9208.70 Pa (Munjal's free jet);
+//     H = 1.4 x 101325 x M² / 2 = 23021.76 Pa; a straight tip leaves at the outside pressure, so 0 Pa (flow-fix round
+//     2026-11-24; until then 0.4 H = 9208.70 Pa, "Munjal's free jet", an unverified citation retired on five references:
+//     the figures below are the old hand sum with the tip at 0.4 H, and the test now recomputes them with the tip at 0);
 //   pipe after the downpipe: 1890.4 mm at 72.898 mm, f = 0.0159528 (Re 179338), v 343.365 m/s, f L/d rho v²/2 = 7985.72 Pa;
 //   muffler: n = (72.898/152.4)² = 0.228803, ((1 - n)² + (1 - n)/2) H, H at that pipe's Mach 0.487067 = 19681.83 Pa: 19294.96 Pa;
 //   downpipe: 609.6 mm at 72.898 mm, v 275.395 m/s: 2065.41 Pa;
@@ -96,7 +98,7 @@ const { uiClick } = require('./settle');
     const st = (P, d) => { const rho = P / (RA * T), A_ = Math.PI * (d / 2000) ** 2, v = me / (rho * A_), Re = rho * v * d / 1000 / mu; return { rho, v, q: rho * v * v / 2, f: hz(Re, d / 1000), M: v / c }; };
     near(T4, 902.7742, 2e-6, 'gas after the turbine, °C'); near(A.t4, T4, 1e-9, 'page T4 against the hand T4');
     let P = PA; const h = {};
-    let g = st(P, 72.898); h.tip = 0.4 * 1.4 * P * g.M * g.M / 2; P += h.tip;
+    let g = st(P, 72.898); h.tip = 0 * 1.4 * P * g.M * g.M / 2; P += h.tip;   /* flow-fix round 2026-11-24: a straight tip adds no static back pressure (was 0.4 H, an unverified citation; docs/SOURCE_CHECK_TIP_AND_ORIFICE_2026-11-24.md) */
     g = st(P, 72.898); h.tail = g.f * 1890.4 / 72.898 * g.q; P += h.tail;
     g = st(P, 72.898); const n = (72.898 / 152.4) ** 2, H = 1.4 * P * g.M * g.M / 2; h.muf = ((1 - n) ** 2 + (1 - n) / 2) * H; P += h.muf;
     g = st(P, 72.898); h.dp = g.f * 609.6 / 72.898 * g.q; P += h.dp;
@@ -105,13 +107,22 @@ const { uiClick } = require('./settle');
     h.cone = Km * g.q; P += h.cone;
     console.log('  hand: m ' + A.Rm + ', t2 ' + A.t2 + ', Wc ' + Wc.toFixed(2) + ', T4 ' + T4.toFixed(4) + ', c ' + c.toFixed(3) + ', ' + Object.entries(h).map(([k, v]) => k + ' ' + v.toFixed(2)).join(', ') + ', cone ' + am + ' deg K ' + Km.toFixed(6) + ', total ' + (P - PA).toFixed(2));
     const byK = k => (A.rows.find(r => r.k === k) || {}).dp;
-    near(byK('tip'), h.tip, 1e-9, 'tip, 0.4 H, Pa'); near(byK('tail'), h.tail, 1e-9, 'pipe after the downpipe, Pa'); near(byK('muf'), h.muf, 1e-9, 'muffler chamber, Pa');
+    ok(Math.abs(byK('tip')) < 1e-9, 'tip, straight: no static rise (was 0.4 H)'); near(byK('tail'), h.tail, 1e-9, 'pipe after the downpipe, Pa'); near(byK('muf'), h.muf, 1e-9, 'muffler chamber, Pa');
     near(byK('dp'), h.dp, 1e-9, 'downpipe, Pa'); near(byK('cone'), h.cone, 1e-9, 'cone from the turbine outlet, Pa');
     const cone = A.rows.find(r => r.k === 'cone');
     ok(cone && cone.alpha === am && Math.abs(cone.len - (72.898 - 60.198) / 2 / Math.tan(am * Math.PI / 360)) < 1e-9 && Math.abs(cone.K - Km) < 1e-12, 'cone: least-loss angle ' + am + '°, K ' + Km.toFixed(6) + ', length ' + (cone && cone.len.toFixed(2)) + ' mm by hand');
     near(A.bp, P - PA, 1e-9, 'back pressure after the turbine, Pa (' + ((P - PA) / 6894.757).toFixed(3) + ' psi)');
     near(A.rows.reduce((a, r) => a + r.dp, 0), A.bp, 1e-12, 'the breakdown adds up to the total');
     near(A.first, P - PA, 1e-9, 'the section’s “First method” row is this hand figure');
+    // flow-fix round 2026-11-24: with a straight tip (no 0.4 H) case A's static at the turbine outlet is below the outside
+    // air's (the outlet cone recovers more than the parts lose): the page says so and keeps the Use button off; the in-use
+    // path is checked with the turned-down tip (0.45 H, ASHRAE fitting 2-10), which puts it back above
+    ok(await pg.evaluate(() => /39\.30 kPa \(5\.70 psi\)/.test((document.querySelector('#tsx-steps tr[data-st="old"]') || {}).innerText || '')) === false && await pg.evaluate(() => /32\.46 kPa \(4\.71 psi\)/.test((document.querySelector('#tsx-steps tr[data-st="old"]') || {}).innerText || '')), 'the first method’s figure, straight tip: 32.46 kPa (4.71 psi), was 39.30 kPa (5.70 psi) with the retired 0.4 H');
+    const bpStraight = await pg.evaluate(() => window.__tsx.last().X.bp); ok(bpStraight < 0, 'case A, straight tip: static at the turbine outlet ' + (bpStraight / 1000).toFixed(2) + ' kPa (was +7.72 kPa with the 0.4 H tip)');
+    if (bpStraight < 0) { const tx = await secTxt('exhaust-after-the-turbine'); ok(/below the outside air’s/.test(tx) && await pg.evaluate(() => document.querySelector('button[data-tsx="use"]').disabled), 'a sub-ambient static back pressure is said in words and the Use button is off'); }
+    await setv('i-xtip', 'down'); await pg.waitForTimeout(300);
+    A.bpNew = await pg.evaluate(() => window.__tsx.last().X.bp);
+    ok(A.bpNew > 0, 'turned-down tip: back pressure ' + (A.bpNew / 1000).toFixed(2) + ' kPa, above the outside air’s');
     await pg.click('button[data-tsx="use"]'); await pg.waitForTimeout(300);
     const tobp = await pg.evaluate(() => document.getElementById('i-tobp')._b);
     near(tobp * 1000, A.bpNew, 1e-9, '“Use my exhaust’s back pressure” fills Back pressure after the turbine with the march’s figure (' + (A.bpNew / 1000).toFixed(2) + ' kPa)');
@@ -119,8 +130,7 @@ const { uiClick } = require('./settle');
     const kp = (A.bpNew / 1000).toFixed(2) + ' kPa (' + (A.bpNew / 6894.757).toFixed(2) + ' psi)';
     ok(t.includes('plus your ' + kp + ' back pressure after the turbine'), 'the turbine balance uses it (its caption states ' + kp + ')');
     s = await steps(); ok(s.exh.state === 'ok' && /used in the turbine balance/.test(s.exh.text), 'step 8 done once the back pressure is in use: ' + s.exh.text.split('\n').pop());
-    ok(await pg.evaluate(() => /39\.30 kPa \(5\.70 psi\)/.test((document.querySelector('#tsx-steps tr[data-st="old"]') || {}).innerText || '')), 'the first method’s 39.30 kPa (5.70 psi) is shown as the comparison’s start (the parts past Mach 0.3 are now worked compressibly)');
-    await setv('i-tobp', ''); s = await steps(); ok(s.exh.state === 'todo', 'cleared by hand: manual entry stays possible, the step reopens');
+    await setv('i-tobp', ''); await setv('i-xtip', 'straight'); s = await steps(); ok(s.exh.state === 'todo', 'cleared by hand: manual entry stays possible, the step reopens');
   }
   // the size rule
   const rule = async () => pg.evaluate(() => { const x = window.__tsx.last(); return x ? { rec: x.G.recOD, d: x.G.d, why: x.G.dWhy, rule: x.G.rule } : null; });

@@ -4,7 +4,7 @@ Brief: tailpipe exit, baffle holes, bends/cones in the march, port-flow tables, 
 
 | # | Item | State |
 |---|---|---|
-| 1 | Tailpipe exit term | started |
+| 1 | Tailpipe exit term | done: tail k 0, turndown 0.45 option (i-xtip), march tip at P_ATM; tests perfflow, turboguide, xflow updated and pass; xflow.py updated |
 | 2 | Baffle holes by orificeK | todo |
 | 3 | Bends and cones | todo |
 | 4 | Port flow tables | todo |

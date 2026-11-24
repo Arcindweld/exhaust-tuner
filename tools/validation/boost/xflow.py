@@ -206,7 +206,7 @@ def main(page_json, yaml_path):
         A = lambda d: math.pi * (d / 2000) ** 2
         dE = o['tail']['dExit']; s0 = state_p(gas, mP, A(dE), PATM, T_tip); p = PATM
         for _ in range(200):
-            se = state_p(gas, mP, A(dE), p, T_tip); nx = PATM + 0.4 * se.q
+            se = state_p(gas, mP, A(dE), p, T_tip); nx = PATM + (o.get('tipK') or 0) * se.q   # straight tip: the outside pressure (flow-fix round 2026-11-24; was + 0.4 q, an unverified citation); turned down 0.45 q
             if abs(nx - p) < 1e-9: break
             p = nx
         res['tip'] = se.p - PATM

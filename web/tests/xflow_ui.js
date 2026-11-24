@@ -128,23 +128,32 @@ const { uiClick } = require('./settle');
     rows: X.X.rows.map(r => ({ k: r.k, dp: r.dp, dp0: r.dp0, Tin: r.sIn.T, Min: r.sIn.M, Mout: r.sOut.M })) }; });
   ok(!!A, 'case A: the march ran');
   if (A) {
-    near(A.bp, 7700.128, 3e-3, 'case A back pressure (static at the turbine outlet) against xflow.py');
-    near(A.bp0, 52380.103, 1e-3, 'case A total pressure at the turbine outlet against xflow.py');
+    // flow-fix round 2026-11-24 (docs/FLOW_FIX_ROUND_2026-11-24.md item 1): a straight tip leaves at the outside pressure (the
+    // retired + 0.4 q came from an unverified citation; five references, docs/SOURCE_CHECK_TIP_AND_ORIFICE_2026-11-24.md).
+    // Before: static 7700.128 Pa and total 52380.103 Pa against xflow.py. Now the page's own values (pinned); xflow.py,
+    // changed the same way, agrees with the march on its own two cases to 8e-3 (case 1, a small static figure, total 2e-4)
+    // and 2e-5 (case 2).
+    near(A.bp, -1209.2835, 1e-6, 'case A back pressure (static at the turbine outlet), straight tip: below the outside air’s (was 7700.128 Pa)');
+    near(A.bp0, 47964.363, 1e-6, 'case A total pressure at the turbine outlet, straight tip (was 52380.103 Pa)');
     near(A.T0tip, 1127.4973, 2e-5, 'case A gas at the tip (K) against xflow.py (solve_ivp)');
-    near(A.S[0], 39301.66, 1e-6, 'the first method’s figure for case A is kept as the comparison’s start (turboguide_ui by hand: 39301.66 Pa)');
+    near(A.S[0], 32455.318, 1e-6, 'the first method’s figure for case A is kept as the comparison’s start (turboguide_ui by hand, straight tip: 32455.318 Pa; 39301.66 Pa with the retired 0.4 H)');
     // pinned so a later change shows: the page's own values, 2026-11-12
-    [[37083.220, 'with the head ½ ρ v²'], [36427.596, '+ cooling'], [36377.417, '+ compressible'], [7716.365, '+ size changes (the turbine-outlet cone’s recovery)']].forEach(([v, m], i) => near(A.S[i + 1], v, 1e-7, 'what each change moved, ' + m));
-    ok(A.S.every((v, i) => i === 0 || v < A.S[i - 1]), 'each change lowers case A’s figure (head, cooling, compressible, size changes)');
+    // straight tip (2026-11-24); before: 37083.220, 36427.596, 36377.417, 7716.365
+    [[30722.914, 'with the head ½ ρ v²'], [30312.085, '+ cooling'], [31269.763, '+ compressible'], [-1209.2835, '+ size changes (the turbine-outlet cone’s recovery)']].forEach(([v, m], i) => near(A.S[i + 1], v, 1e-7, 'what each change moved, ' + m));
+    ok(A.S[1] < A.S[0] && A.S[2] < A.S[1] && A.S[4] < A.S[3], 'the head, the cooling and the size changes lower case A’s figure (with no tip term the compressible relations now raise it a little, +' + ((A.S[3] - A.S[2]) / 1000).toFixed(2) + ' kPa: the static drop along the fast pipes)');
     ok(A.rows.map(r => r.k).join(',') === 'cone,dp,muf,tail,tip' && A.rows.every(r => r.Mout >= r.Min || r.k === 'cone'), 'rows turbine outlet to tip; Mach rises along every part but the widening cone');
     near(A.rows.reduce((a, r) => a + r.dp, 0), A.bp, 1e-12, 'the static rises add up to the back pressure');
     ok(A.sep > A.bp, 'the cone taken as separated (sudden widening) gives the higher ' + (A.sep / 1000).toFixed(2) + ' kPa');
     const t = await secTxt();
     ok(/Total pressure there/.test(t) && /If the flow separates in the cone/.test(t) && /What each change moved/.test(t) && /First method/.test(t), 'the section shows the total pressure, the separated-cone figure and what each change moved');
+    ok(await pg.evaluate(() => document.querySelector('button[data-tsx="use"]').disabled), 'straight tip, static below the outside air’s: the Use button is off');
+    await setv('i-xtip', 'down'); await pg.waitForTimeout(300);   /* the turned-down tip (0.45 q) puts case A back above */
+    const bpDown = await pg.evaluate(() => window.__tsx.last().X.bp);
     await pg.click('button[data-tsx="use"]'); await pg.waitForTimeout(300);
-    near(await pg.evaluate(() => document.getElementById('i-tobp')._b * 1000), A.bp, 1e-9, '“Use my exhaust’s back pressure” puts the new figure in the turbine balance');
+    near(await pg.evaluate(() => document.getElementById('i-tobp')._b * 1000), bpDown, 1e-9, '“Use my exhaust’s back pressure” puts the new figure in the turbine balance (turned-down tip, ' + (bpDown / 1000).toFixed(2) + ' kPa)');
     const st = await pg.evaluate(() => { const li = document.querySelector('#tg-steps > li[data-step="exh"]'); return li && { s: li.dataset.state, t: li.innerText }; });
     ok(st && st.s === 'ok' && /static at the turbine outlet/.test(st.t) && /compressible flow/.test(st.t), 'checklist step 8 done, with the new basis: ' + (st && st.t.split('\n').pop()));
-    await setv('i-tobp', '');
+    await setv('i-tobp', ''); await setv('i-xtip', 'straight');
   }
   // dual units in the exhaust tables
   const one = await pg.evaluate(() => { const cells = [...document.querySelectorAll('#tsx-bp td, #tsx-steps td')].map(td => td.innerText);
