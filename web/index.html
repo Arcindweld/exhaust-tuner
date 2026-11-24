@@ -17117,7 +17117,7 @@ function tgtFromNamed(name,mx,kfNow){ const t=tgtNamedGet(name); if(!t) return n
 function tgtNamedLines(T){ const t=tgtNamedGet(T.named); if(!t) return []; const L=[], g=TGT_NGROUP.find(g=>g[2].indexOf(t.name)>=0);
   L.push('<b>'+esc(TGT_NLABEL[t.name]||t.name)+'</b>: '+esc(t.description)+(g?' <span class="hint">('+esc(g[1].replace(/ \(.*$/,''))+')</span>':''));
   const nb=t.number_basis||{}; const kk=Object.keys(nb); if(kk.length) L.push('What its numbers rest on: '+kk.map(k=>esc(k.replace(/_/g,' '))+' — '+esc(TGT_NBASIS[nb[k]]||nb[k])).join('; ')+'.');
-  L.push('Confidence: '+esc(t.confidence||'not stated')+'.');
+  { const cf=String(t.confidence||'not stated'); L.push('Confidence: '+esc(cf.replace(/\s*\((one [^,)]*)([^)]*)\)/i,', but from $1 only$2'))+'.'); }   // (round eight) "high (one bike)" read as a contradiction: "high, but from one bike only"
   if(t.basis&&t.basis.length) L.push('Sources: '+t.basis.map(esc).join(' · '));
   if(t.notes) L.push('<span class="hint">'+esc(t.notes)+'</span>');
   if(t.reference_only) L.push('<b>A reference, not reachable on a road engine:</b> its numbers are shown so the distance can be read; the search aims at the nearest character a road engine can have (see what the exhaust can and cannot do, below).');

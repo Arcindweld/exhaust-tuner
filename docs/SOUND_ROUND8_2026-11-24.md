@@ -116,6 +116,35 @@ measured open-header no-load reading exists to settle it (the absolute-levels re
 dB drop is left as it is and labelled: the no-load source is not what makes the default read high (part c).
 
 
+### (b) The muffler models against their size
+
+The generic two-chamber can (the Sound tab's `sndMufLayout` 'baffle': the case's two chambers in series, joined by a hole
+in a 1.5 mm (0.06 in) baffle, run as a short pipe of t + 0.785 d) on the solver's two-station test (tools/sound/snd8/tl2c.js,
+tl.js) against the plane-wave transfer matrix of the same pieces, case 179 mm (7.0 in) across and 330 mm (13.0 in) long, 3 in
+(76.2 mm) pipe, cold air:
+
+| baffle hole | 62.5 | 125 | 187.5 | 250 | 375 | 500 | 750 | 1,000 Hz | solver against matrix |
+|---|---|---|---|---|---|---|---|---|---|
+| 3.0 in (76.2 mm), the pipe's bore (the generic layout) | 2.1 | 4.4 | 4.9 | 3.1 | 5.5 | 15.3 | 21.2 | 16.5 | within 0.04 dB |
+| 2.36 in (60 mm) | 2.1 | 4.2 | 4.0 | 0.9 | 10.4 | 18.7 | 23.5 | 17.9 | within 0.56 dB |
+| TL_HOLES_ROWS |
+
+The solver is right for this geometry; the can is the limit. The same matrix in hot gas (500 m/s): 1.1 / 3.1 / 4.5 / 5.0 /
+2.7 / 1.9 / 20.8 dB at 62.5 / 125 / 187.5 / 250 / 375 / 500 / 1,000 Hz for the bore-sized hole, and a smaller hole does not
+help below 250 Hz (1 inch, 25 mm: 1.1 / 2.3 / 1.7 / 0.0 dB): it moves the two chambers' own resonance down and adds a pass
+band, and lifts only 375 Hz and up. Below about 250 Hz, a V8's order 4 at the test speed, a reactive can's loss is set by
+its volume and its connecting tubes' length: 8.3 L (506 cu in) is small for a 6 L V8. Real chambered (deflector) mufflers
+are loud by design (the patent family in RESEARCH_MUFFLERS I1.1 quotes 106-128 dB(A) at 4 ft); production cars use large
+three-pass or tri-flow cases with long tuning tubes (I1.5, I1.6). So the generic layout's hole is left as it is, and the
+three-pass is now playable (section 6).
+
+**Proposal (the Quick tab's default muffler belongs to the build rules, not this round):** for a street build with How
+loud at "Stock quiet" or "Mild", pick a three-pass (turbo-type) case of stock-replacement size (the parts data's 9 x 7 x
+30 in, 229 x 178 x 762 mm, oval; about 31 L, 1,890 cu in) in place of the 7 x 13 in chambered can, and add a second
+converter and a resonator on a car that came with them. On this branch that system reads 79.5 dB(A) (part c). The Quick
+tab's street caption ("the model currently reads high for stock-type systems: about 16 dB above a stock V8") should then
+read that the default's small can reads high and a stock-like system reads near stock cars.
+
 ### (c) What a stock-like system reads (stock8.js, 3,750 RPM, no load, each bank to its own tip)
 
 | system (per side) | test level dB(A) | order 4 at 1 m, dB |
