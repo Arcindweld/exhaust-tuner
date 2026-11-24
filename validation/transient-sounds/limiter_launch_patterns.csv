@@ -1,0 +1,14 @@
+item,quantity,value,unit,conditions,tag,source
+cut types,hard cut (all cylinders off at end rpm; hysteresis below) / soft cut (random individual cylinders to hold speed),-,-,injection or ignition outputs,maker's help,"Haltech, RPM Limiter https://support.haltech.com/portal/en/kb/articles/rpm-limiter"
+soft cut window,control range above limit,200-400 (recommended),rpm,e.g. 7000 limit + 400: 50 % cut at 7200; 100 % at 7400,maker's help,"MaxxECU, Rev limit https://maxxecu.com/webhelp/settings-limits-rev_limit.html"
+cut patterns,random (normal) / sequential (smoother),-,-,also used by launch and traction control,maker's help,same
+cut type order,fuel (smoothest); ignition (may harm catalyst); fuel then ignition 100 rpm later; ignition then fuel 100 rpm later,100,rpm offset,,maker's help,same
+rpm regulator,target cut,10-30,%,regulator mode,maker's help,same
+spark vs fuel cut,ignition cut sharper response; fuel cut safer but sluggish (fuel transport delay); inertia sets the bounce,-,-,,maker's help,"HP Tuners CORE ECU guide https://docs.hptuners.com/CORE_ECU_Parameter_Guide/Engine_Protection/Hard_Limiter/Tunable_Parameters/Hard_Limiter_Cut_Mode/"
+road cars,fuel cut most common (less wear on catalyst); spark cut leaves fuel that may ignite in turbo/exhaust,-,-,,encyclopedia,"Wikipedia, Rev limiter https://en.wikipedia.org/wiki/Rev_limiter"
+launch,aux limiter example,5000 vs main 9000,rpm,clutch/brake/transbrake input,maker's help (example),"Haltech, How launch control works https://support.haltech.com/portal/en/kb/articles/how-launch-control-works"
+launch,ignition retard (turbo + clutch),down to -20 or more,deg (ATDC side),combustion near/after EVO to spool turbine; slight enrichment,maker's help,same
+launch,ignition-cut antilag: flames/backfire; fuel-cut antilag no flames; builds intake and exhaust pressure; EGT-limited shutdown,-,-,,maker's help,"MG Flasher wiki, Antilag (Launch Control) https://mgflasher.atlassian.net/wiki/spaces/MGFLASHER/pages/614760467/Antilag+Launch+Control"
+derived bounce,hard-cut bounce frequency f = 1/(H/a + H/d + t_delay),neutral (a 8000 rpm/s; d 3000): H 100/200/400 -> 17.9/9.8/5.2,Hz,t_delay 10 ms,derived,this brief Q5
+derived bounce,in a low gear (a 1500 rpm/s; d 3000),H 100/200/400 -> 9.1/4.8/2.4,Hz,,derived,this brief Q5
+derived soft cut,share of firings missing at cut fraction x,x of the firing rate; firing interval doubles at each dropped cylinder,-,V8 at 7000 rpm fires 467 Hz; 20 % cut drops ~93 firings/s at random,derived,this brief Q5

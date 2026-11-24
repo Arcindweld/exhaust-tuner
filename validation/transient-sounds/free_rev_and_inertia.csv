@@ -1,0 +1,20 @@
+item,engine_or_vehicle,quantity,value,unit,conditions,tag,source
+measured free accel,Honda GX160 single (no flywheel added),peak free angular acceleration,398.9,rad/s2,at 3256 rpm; engine inertia 0.01486 kg m2,verified,"Cardoso, Amaro, Fael 2020 KnE Engineering https://knepublishing.com/index.php/KnE-Engineering/article/download/7091/12765 (via docs/RESEARCH_SOUND_ACCURACY pass 2)"
+measured free accel,Honda GX160 single,peak free accel rpm/s,3810,rpm/s,derived 398.9*60/(2 pi),derived,same
+measured free accel,Honda GX160 + 0.0745 kg m2 flywheel,peak free angular acceleration,18.95,rad/s2,inertial dyno,verified,same
+forum report,four-cylinder road car,free-rev 3400->5200 rpm,4600,rpm/s,389 ms,unverified,"classiczcars.com thread 17167 (via docs/RESEARCH_SOUND_ACCURACY pass 2)"
+press claim,Gordon Murray T.50 V12,idle to 12100 rpm,28400,rpm/s,0.3 s,maker's/press claim,"via docs/RESEARCH_TWIN_IDLE_THROB P2"
+press claim,McLaren F1 V12,free rev,10000,rpm/s,,press claim,"via docs/RESEARCH_TWIN_IDLE_THROB P2"
+press claim,Porsche 4.0 L flat-six,idle to 9000 rpm,>8000,rpm/s,under 1 s,press claim,"The Drive via docs/RESEARCH_TWIN_IDLE_THROB P2"
+inertia,4-cyl 4-stroke (driveline model; displacement not stated),DMF primary I7,0.133,kg m2,component mapping from ratio definition mu=I7/(I8+I9),verified (mapping inferred),"He et al. 2019 Shock and Vibration 3171698 https://www.hindawi.com/journals/sv/2019/3171698/"
+inertia,same,DMF secondary I8+I9,0.140,kg m2,0.062+0.0781,derived from verified values,same
+inertia,same,six small inertias I1-I6 (likely crank throws/damper),0.046,kg m2,sum 0.00515+0.00978+0.0072+0.0075+0.0081+0.009; labels not given,derived (mapping unverified),same
+inertia,same,all of the above (what spins in neutral with clutch engaged),0.32,kg m2,assumes I1-I6 are the crank train; gearbox input shaft excluded,derived,same
+rule,cars incl. flywheel (repo),inertia per litre,0.04-0.10,kg m2/L,scatter 2.7x,derived in repo,docs/RESEARCH_TWIN_IDLE_THROB P2 and validation/idle-control/inertia_data.csv
+rule,bike twin crank+flywheel,inertia,0.0115,kg m2,0.84 L twin model value from SAE 971060,secondary citation,validation/idle-control/inertia_data.csv
+tool,Exhaust Tuner default,inertia per litre,0.102,kg m2/L,SND_B.Jper=0.255/2.5e-3 (0.51 for 5.0 L),checked in web/index.html,web/index.html SND_B
+derived,any 4-stroke,free-rev up rate,BMEP/(4 pi J_per_m3),rad/s2,torque = BMEP Vd/(4 pi); in neutral brake torque accelerates the inertia,derived,standard mechanics
+derived,4-stroke BMEP 11 bar,free-rev up rate J 0.04/0.07/0.10/0.16 kg m2/L,20900/11900/8360/5220,rpm/s,instant full torque (upper bound; real engines lose 30-60 % to throttle travel and manifold filling),derived,this brief Q1
+derived,4-stroke BMEP 8 bar,free-rev up rate J 0.04/0.10/0.16 kg m2/L,15200/6080/3800,rpm/s,same,derived,this brief Q1
+derived,coast-down closed throttle fuel cut,down rate at 1500/3000/5000/7000 rpm J 0.10 kg m2/L,1130/1450/1970/2580,rpm/s,FMEP Chen-Flynn example (pmax 4 bar) + PMEP 0.8 bar,derived,this brief Q1
+derived,coast-down,down rate J 0.04 kg m2/L at 3000 / 7000 rpm,3630/6450,rpm/s,same,derived,this brief Q1

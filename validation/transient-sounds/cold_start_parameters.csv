@@ -1,0 +1,19 @@
+item,quantity,value,unit,conditions,tag,source
+catalyst heating idle,idle speed,1200,rpm,held constant; test bench,verified,"Hedinger, Elbert, Onder 2017, Optimal cold-start control of a gasoline engine, Energies 10(10) 1548 https://www.mdpi.com/1996-1073/10/10/1548/htm"
+catalyst heating idle,start ignition / retarded centre of combustion,25 BTDC at start; CoC 80-110 ATDC (misfire beyond 110),deg,,verified,same
+catalyst heating idle,initial idle phase in the test cycle,20 (FTP-75) / 11 (NEDC; WLTP expected 11),s,heating lasts several tens of seconds,verified,same
+catalyst heating idle,TWC light-off,~250,C (482 F),,verified,same
+catalyst heating,surrogate point,1300 rpm 2 bar NIMEP; spark -10 to +30 deg ATDC; exhaust >800 C at 25 ATDC,-,GDI split injection; COV kept < 20 %,verified,"Jatana et al. (ORNL), Effect of split-injection strategies under cold-start (23PFL-0599, ~2023) https://www.osti.gov/pages/servlets/purl/1971044"
+catalyst heating,light-off (50 % efficiency) / >90 % at,~30 / 40,s,controller study; desired exhaust gas 650 C,verified,"Amini and Shahbakhti, Design of an SI engine cold start controller (arXiv 1710.03303) https://arxiv.org/pdf/1710.03303"
+catalyst heating,OEM statement,late ignition + secondary air -> fuel burns in the manifold; engine idles faster and sounds different; may be mistaken for misfire; duration varies,-,all non-diesel 2005-2016 models of one maker,maker's statement (TSB),"NHTSA-filed TSB 2028344/5 (Feb 2015) https://static.nhtsa.gov/odi/tsbs/2015/MC-10120682-9999.pdf"
+catalyst heating,catalyst target temperature quickly,>300,C (572 F),LEV-1/LEV-2,maker's statement,same
+secondary air,best case light-off,4.2,s,20 % rich + 100 % secondary air; HC -46 to -88 %; CO -37 to -93 %,verified (abstract),"D. Lee, Effects of secondary air injection during cold start of SI engines, MIT PhD 2010 https://dspace.mit.edu/handle/1721.1/57990"
+first firing,speed at end of first firing cycle,~1200 (1300 with 4 injections),rpm,GDI; 3 unfuelled cranking cycles first; spark 10 BTDC; soaked 22 C,verified,"Hu et al. 2023 IJER, first firing cycle emissions https://par.nsf.gov/servlets/purl/10398257"
+start (hybrid/stop-start),target after start,~700-900,rpm,engine considered stopped below 30-50 rpm,maker's claim (patent),"US 8,635,987 https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8635987"
+friction cold,mechanical FMEP 20 C / 90 C,2.1,x,3.0 L at 2000 rpm,verified (approx.),"Sandoval 2002 MIT thesis https://dspace.mit.edu/bitstream/1721.1/80657/2/52940875-MIT.pdf"
+valve on cold start,part-open valve rattle at 1000-1200 rpm fast idle; fix adds a 25 s step,-,-,valved exhaust,verified (repo),docs/RESEARCH_VALVED_EXHAUST_2026-11-23.md
+warm-up gas temperature,manifold outlet / catalyst inlet first 125 s at 1200 rpm idle,~50-300 / ~40-200,C,Fiat 1580 cc; read off plots,verified (approx.),validation/durability/temperatures_by_station.csv (S_DURAT2013)
+warm-up gas temperature,exhaust port after 60 s from -2 C start; catalyst inlet after ~200 s urban,>400 ; 300-500,C,Ford 1.8 Zetec; downpipe metal settles 100-120 C on that cycle,verified,validation/durability/temperatures_by_station.csv (S_LEEDS2005)
+warm idle gas temperature,manifold after 11 min at 900 rpm,428,C (802 F),1996 Caravan,verified (relayed),validation/durability/temperatures_by_station.csv (S_UW_VEHFIRE)
+derived,sound speed and every resonance frequency vs gas temperature,f ~ sqrt(T_abs),-,50->300 C: +33 %; 100->400 C: +34 %; 300->500 C: +16 %; 20->120 C (tail pipe): +16 %,derived,this brief Q4
+light-off delay vs distance,~2 s per inch (0.09 s/mm) of extra distance from manifold,-,-,one engine,verified (repo),docs/RESEARCH_EMISSIONS_LEGAL_BUILDS_2026-11-23.md item 4

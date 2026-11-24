@@ -1,0 +1,27 @@
+item,quantity,value,unit,conditions,tag,source
+DFCO enable,rpm above idle,500-800,rpm,closed throttle; MoTeC M1 tutorial advice,trainer's claim,"HP Academy, MoTeC M1 tutorial: Engine Overrun https://hpacademy.com/courses/motec-m1-software-tutorial/additional-functions-engine-overrun"
+DFCO enable,throttle threshold,0.1-0.6,% throttle,closed throttle sensors read slightly above 0,trainer's claim,same
+DFCO delay,overrun delay,1000,ms,typical; avoids cutting on every gear change,trainer's claim,same
+DFCO delay,cut delay low rpm / high rpm,200-500 / 2500-3000,ms,longer at high rpm so a gear change completes first,maker's help,"Haltech, Decel Cut Delay Time https://support.haltech.com/portal/en/kb/articles/decel-cut-delay-time"
+DFCO enable,MAP threshold example,25,kPa,below idle MAP (35 kPa) and above engine-braking MAP (~20 kPa at ~2000 rpm),maker's help (example),"MaxxECU https://www.maxxecu.com/webhelp/settings-fuel-overrun_fuel_cut.html"
+DFCO ramps,cut ramp in/out; reactivation enrichment table; overrun ignition retard,settings exist (no defaults),-,,maker's help,same
+DFCO ramp,torque reduction/introduction time,0.52 / 1.0,s,two forum users' cars; ignition retard ~10 deg for smooth transition; trim rate >= 5 deg/s (help file),unverified (forum),"Link ECU forum topic 8932 https://forums.linkecu.com/topic/8932-overrun-fuel-cut-and-ignition-retard/"
+DFCO re-entry,rich catalyst reactivation,one or more cycles rich,-,refills O2-saturated catalyst so NOx converts again,maker's claim (patent),"US 7,497,805 (DFSO injector reactivation) https://patents.google.com/patent/US7497805"
+DFCO catalyst,catalyst temperature rise entering DFSO hot,up to 100,F (56 C),oxygen through a hot catalyst; DFSO frequency is limited for this,maker's claim (patent),same
+rev hang,early-1990s cars hang at about,1800,rpm,on deceleration for emissions,unverified (forum),"Autosport forum topic 196000 (Greg Locock) https://forums.autosport.com/topic/196000-an-engines-ability-to-gain-revs/"
+rev hang,cause,throttle held slightly open after lift for a short time,-,avoids crankcase pressure spike / lean NOx (no durations),press claim,"Car Throttle, What is rev hang https://www.carthrottle.com/news/what-rev-hang-and-why-do-petrolheads-hate-it?page=2"
+afterfire,closed-throttle decel too rich to fire; ignites with injected air in converter; sonic blast at tip,-,-,,maker's claim (patent),"US 4,098,241 via docs/RESEARCH_SOUND_ACCURACY pass 2"
+afterfire,exhaust afterburning needs H2 > 3-5 % (typ 6 %) and O2 >= 6 % by volume,-,vol %,spark-ignited in exhaust,maker's claim (patent),"US 5,425,233 via docs/RESEARCH_SOUND_ACCURACY pass 2"
+afterfire level,pops-and-bangs map on overrun vs same car sports exhaust,+20,dB LAFmax,2006 Focus ST stationary; 88-89 -> 108-109 dB,verified (UK DfT report via repo),docs/RESEARCH_LOUDNESS_AND_DRONE section 3
+burble map,ignition near 0 deg advance with small fuel pulse on overrun,~0,deg BTDC,,press claim,"Engineer Fix, Are burble tunes bad https://engineerfix.com/are-burble-tunes-bad-for-your-car/"
+burble map,catalyst life,a decade -> months,-,claim,press claim (unverified),same
+afterfire energy (derived),unburned stoich charge 0.5 L cylinder at 25 kPa MAP,0.136 g air / 9.3 mg fuel / ~410 J,-,320 K charge; LHV 44 MJ/kg,derived,this brief
+afterfire bound (derived),constant-volume pressure rise of that energy in 2 / 6 / 12 L,81 / 27 / 14,kPa,upper bound; a vented burn is lower,derived,this brief
+synthesis model,backfire only while rpm falls; Poisson-like test once per cycle; probability squared after each event,-,-,game/VR engine synthesizer,verified,"Baldan, Lachambre, Delle Monache, Boussard 2015 IEEE SIVE https://core.ac.uk/download/53578982.pdf"
+catalyst,normal operating temperature,1200-1600 (650-870),F (C),,trade article,"aa1car, catalytic converter https://www.aa1car.com/library/converter.htm"
+catalyst,single misfiring plug HC increase,>=2500,ppm,,trade article,same
+catalyst,fore/aft temperature difference meaning trouble,>=200 (111),F (C),unburned fuel overheating converter,trade article,same
+catalyst,lean ageing 1600 F (871 C) 20 min: appreciable conversion loss; rich up to 2000 F (1093 C) nearly unaffected,-,-,lab ageing,verified (abstract),"Effect of high temperatures on three-way automotive catalysts, SAE 840549 https://www.osti.gov/biblio/5603689"
+spark-cut limiter,cut ignition coils: sharper; may damage catalyst / exhaust valves; fuel cut safer but sluggish,-,-,,maker's help,"HP Tuners CORE ECU guide, Hard Limiter Cut Mode https://docs.hptuners.com/CORE_ECU_Parameter_Guide/Engine_Protection/Hard_Limiter/Tunable_Parameters/Hard_Limiter_Cut_Mode/"
+regulation,R51.03 ASEP: WOT acceleration <= 5.0 m/s2 from >= 20 km/h; slope cap 5 dB(A)/1000 rpm; no deceleration test,-,-,,verified,"UN R51.03 amendment text https://www.marklines.com/statics/unece/pdf_201808/R051r3am2e.pdf"
+regulation,RD-ASEP: 0-100 km/h; accel 0-4 m/s2; any gear/mode; no deceleration; monitoring from 1 July 2023,-,-,M1/N1 with exterior sound enhancement,verified (vendor blog),"Siemens Simcenter blog, Real driving ASEP https://blogs.sw.siemens.com/simcenter/real-driving-asep-pass-by-noise/"
