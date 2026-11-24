@@ -15,3 +15,12 @@ Read 2026-11-23.
 | `harley_lean_angles_2020.csv` | Lean angle right/left from the Harley-Davidson 2020 US specification sheet (https://www.h-dmediakit.com/assets/documents/motorcycles/specs/2020%20US%20Specs.pdf), with the exhaust layout listed for each model. Only the LiveWire row names SAE J1168 as the method. | model, lean_right_deg, lean_left_deg, exhaust_as_listed |
 | `repack_intervals.csv` | Makers' repack intervals. | maker, product_class, interval, notes, tag, source_url |
 | `noise_source_ranking_astrup.csv` | Sound power by source, 125 cc motocross bike, T. Astrup (IOA, 1980/1982), https://www.ioa.org.uk/system/files/publications/T%20ASTRUP%20REDUCTION%20OF%20NOISE%20FROM%20A%20125%20CC%20MOTO-CROSS%20MOTORCYCLE.pdf | source, sound_power_LWA_dB, notes |
+
+### Added 2026-11-23, follow-up pass 2 (inline sixes and 270° twins)
+
+| File | What it holds | Fields |
+|---|---|---|
+| `inline_six_data.json` | Engine and exhaust data for the Kawasaki KZ1300 (maker service manual: firing order, numbering, valve timing, idle), Honda CBX (lift by year, cam and exhaust changes 1979-82, period dyno, crossover), BMW K1600, Benelli 750/900 Sei, Honda RC165/166/174. | per field: value, unit, source, page, tag, confidence, note; `sources` table |
+| `twin270_data.json` | Honda CB750 Hornet, Africa Twin idle, Suzuki 776, Triumph 900, Aprilia Tuareg 660, Yamaha CP2 (owner's manual, Akrapovič approval sizes, an independent dyno), plus a not-found list. | as above |
+| `six_split_vs_single_orders.csv` | Derived. Order levels (dB re all pulses in phase; empty = exact null) for a six with firing order 1-5-3-6-2-4: one side of a 1-2-3 / 4-5-6 split, both sides summed, a 6-1, unequal side amplitudes, a 6-1 with one group's pulses delayed by longer primaries, and the bad 1-3-5 / 2-4-6 split. Equal pulses only. | case, o0.5 … o9, note |
+| `six_header_rule_check.csv` | Derived. The tool's length rule L = 850 × (180 + EVO) ÷ rpm − 3 (in) and the 88,200 area rule applied to the CBX, KZ1300 and K1600 at their torque and power speeds. EVO basis differs per row (see `evo_tag`). | engine, cc, EVO_deg_BBDC, rpm, L_in_850rule, L_mm, cuin_per_cyl, area_in2_88200rule, ID_in, ID_mm, evo_tag |
