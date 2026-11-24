@@ -1,0 +1,667 @@
+{
+ "README": "see README.md in this folder",
+ "cases_top10": [
+  {
+   "id": "G01_fastford_focusrs_middle_silencer",
+   "rank": 1,
+   "quality": "B",
+   "change": "remove the middle silencer (resonator) from a 3 in cat-back; everything else fixed (two runs: with sports cat, with de-cat pipe)",
+   "inputs": {
+    "engine": "Ford Focus RS Mk2, 2.5 L turbocharged inline-5, 367.5 bhp tune",
+    "engine_detail_tag": "car and power verified; inline-5 Volvo-derived engine and firing order 1-2-4-5-3 are background knowledge, unverified here",
+    "pipe_diameter": {
+     "mm": 76.2,
+     "in": 3.0
+    },
+    "pipe_tag": "verified: all pipework 76 mm / 3 in",
+    "silencer_dimensions": "not published",
+    "tests": [
+     "idle, stationary, 0.5 m, 45 deg",
+     "3/4 max revs = 5,250 rpm, stationary, 45 deg (distance by implication 0.5 m)",
+     "drive-by 3,000 rpm 2nd gear light throttle, 5 m",
+     "drive-by 6,000 rpm 3rd gear full throttle, 5 m"
+    ],
+    "meter": "Testo 815 handheld (weighting not stated)"
+   },
+   "measured_dB": {
+    "with_sports_cat": {
+     "resonated": [
+      71.2,
+      79.5,
+      72.8,
+      93.7
+     ],
+     "non_resonated": [
+      75.6,
+      93.3,
+      79.6,
+      99.3
+     ]
+    },
+    "with_decat": {
+     "resonated": [
+      75.3,
+      89.6,
+      75.5,
+      98.7
+     ],
+     "non_resonated": [
+      80.9,
+      96.9,
+      81.2,
+      103.2
+     ]
+    },
+    "order": "idle, 3/4 revs, 3,000 drive-by, 6,000 drive-by"
+   },
+   "delta_dB_derived": {
+    "sports_cat": [
+     4.4,
+     13.8,
+     6.8,
+     5.6
+    ],
+    "decat": [
+     5.6,
+     7.3,
+     5.7,
+     4.5
+    ]
+   },
+   "compare": "model the same 3 in system with and without a straight-through middle silencer: expected +4 to +6 dB at idle, +7 to +14 dB at 3/4-revs stationary",
+   "caveat": "labels of tests 3 and 4 are slightly ambiguous in the article; assignment follows its text ('just under 97 dB' for test 4)",
+   "source": "fastford2010"
+  },
+  {
+   "id": "G02_fastford_focusrs_catalyst",
+   "rank": 2,
+   "quality": "B",
+   "change": "sports catalyst replaced by de-cat pipe (acoustic effect only; the tool never advises removal)",
+   "inputs": "as G01",
+   "delta_dB_derived": {
+    "resonated": [
+     4.1,
+     10.1,
+     2.7,
+     5.0
+    ],
+    "non_resonated": [
+     5.3,
+     3.6,
+     1.6,
+     3.9
+    ],
+    "order": "idle, 3/4 revs, 3,000 drive-by, 6,000 drive-by"
+   },
+   "compare": "a 76 mm sports-cat element should account for about 3-10 dB at the stationary points; check the Cats-tab element's insertion loss",
+   "source": "fastford2010"
+  },
+  {
+   "id": "G03_kang_yang_v6_H_vs_Y",
+   "rank": 3,
+   "quality": "A-",
+   "change": "junction type Y vs X vs H on one V6 sports sedan (only Y and H levels in text)",
+   "inputs": {
+    "engine": "V6 DOHC 24v 3,696 cc, 95.5 x 86.0 mm (3.76 x 3.39 in), CR 11.0, 330 hp at 7,000 rpm",
+    "engine_identity_tag": "the spec matches Nissan VQ37VHR (Infiniti 'company I'); firing order 1-2-3-4-5-6 is background knowledge, unverified here",
+    "junctions": {
+     "Y": {
+      "pipe_OD": {
+       "mm": 63.5,
+       "in": 2.5
+      },
+      "position_from_origin": {
+       "mm": 600,
+       "in": 23.622
+      }
+     },
+     "X": {
+      "pipe_OD": {
+       "mm": 50.8,
+       "in": 2.0
+      },
+      "position_from_origin": {
+       "mm": 800,
+       "in": 31.496
+      }
+     },
+     "H": {
+      "pipe_OD": {
+       "mm": 50.8,
+       "in": 2.0
+      },
+      "position_from_origin": {
+       "mm": 800,
+       "in": 31.496
+      },
+      "bridge_centre_distance": {
+       "mm": 117,
+       "in": 4.606
+      }
+     }
+    },
+    "junction_source": "kang2022 (same authors, same engine spec; same car assumed)",
+    "tests": [
+     "idle 660 rpm, N",
+     "'max output' = 75 % of 5,000 = 3,750 rpm stationary (derived)"
+    ],
+    "mics": "exterior ISO 5130 (0.5 m, 45 deg by that standard; figure not read); interior driver's ear ISO 5128"
+   },
+   "measured_dBA": {
+    "idle_exterior": {
+     "Y": 52.0,
+     "H": 55.3
+    },
+    "idle_interior": {
+     "Y": 41.0,
+     "H": 39.2
+    },
+    "3750_exterior": {
+     "Y": 76.4,
+     "H": 77.4
+    },
+    "3750_interior": {
+     "Y": 66.2,
+     "H": 66.9
+    }
+   },
+   "dominant_third_octave_Hz": {
+    "3750_exterior": {
+     "Y": 2000,
+     "X": 2000,
+     "H": 630
+    },
+    "3750_interior": {
+     "all": 160
+    },
+    "idle_exterior": {
+     "Y": 40,
+     "X": 31.5,
+     "H": 31.5
+    }
+   },
+   "backpressure_kPa_SP2_min_max": {
+    "Y": [
+     0.46,
+     2.59
+    ],
+    "X": [
+     0.4,
+     1.72
+    ],
+    "H": [
+     0.39,
+     2.3
+    ]
+   },
+   "compare": "H vs Y: exterior +3.3 dB(A) at idle, +1.0 at 3,750; exterior spectrum peak moves from 2 kHz (Y, X) to 630 Hz (H)",
+   "source": [
+    "kang2019",
+    "kang2022"
+   ]
+  },
+  {
+   "id": "G04_mustang_5_0_muffler_type_and_none",
+   "rank": 4,
+   "quality": "B-",
+   "change": "15 mufflers and no muffler on one 370 rwhp 306 cu in (5.0 L) Mustang, same system otherwise",
+   "inputs": {
+    "engine": "Ford 306 cu in (5.0 L) small-block V8, EFI, about 370 rwhp",
+    "firing_order_tag": "Ford 5.0 HO 1-3-7-2-6-5-4-8 is background knowledge, unverified here; pipe sizes not published",
+    "tests": [
+     "idle",
+     "2,000 rpm light-load cruise",
+     "WOT maximum"
+    ],
+    "mic": "not stated (secondary source)"
+   },
+   "measured_dB": {
+    "no_muffler": {
+     "idle": 91,
+     "cruise": 103,
+     "wot": "off scale"
+    },
+    "range_of_15_mufflers": {
+     "idle": [
+      80,
+      87
+     ],
+     "cruise": [
+      90,
+      98
+     ],
+     "wot": [
+      110,
+      "off scale"
+     ]
+    },
+    "examples": {
+     "Borla XS": [
+      80,
+      90,
+      110
+     ],
+     "Magnaflow": [
+      82,
+      91,
+      114
+     ],
+     "Dynomax Ultra Flo": [
+      83,
+      94,
+      113
+     ],
+     "Flowmaster 50": [
+      82,
+      93,
+      115
+     ],
+     "Hooker Aerochamber": [
+      87,
+      94,
+      114
+     ],
+     "Hooker Maxflow": [
+      80,
+      90,
+      120
+     ],
+     "MAC Flowpath": [
+      87,
+      98,
+      119
+     ]
+    }
+   },
+   "delta_dB_derived": {
+    "muffler_vs_none_idle": [
+     4,
+     11
+    ],
+    "muffler_vs_none_cruise": [
+     5,
+     13
+    ]
+   },
+   "power_rwhp": {
+    "no_muffler": 365.2,
+    "mufflers": [
+     366.3,
+     373.7
+    ]
+   },
+   "compare": "order of magnitude of a muffler's insertion loss on a V8 at idle and cruise; spread between brands of a type is as large as between types",
+   "source": "mustang2002"
+  },
+  {
+   "id": "G05_autospeed_porsche_straight_through",
+   "rank": 5,
+   "quality": "B",
+   "change": "factory twin mufflers (perforated pipe, bypass tube, curved outlet) rebuilt as 2.5 in straight-through perforated cores packed with stainless wool; turbo car",
+   "inputs": {
+    "engine": "air-cooled twin-turbo Porsche flat-6 (model not stated), twin cats",
+    "core": {
+     "mm": 63.5,
+     "in": 2.5
+    }
+   },
+   "measured_dBA_outside": {
+    "idle": [
+     63,
+     70
+    ],
+    "3000_no_load": [
+     76,
+     78
+    ],
+    "5000_no_load": [
+     93,
+     95
+    ],
+    "6500_no_load": [
+     96,
+     96
+    ],
+    "driveby_60kmh_4th": [
+     72,
+     74
+    ],
+    "driveby_100kmh_6th": [
+     88,
+     92
+    ]
+   },
+   "measured_dBA_inside": {
+    "idle": [
+     58,
+     58
+    ],
+    "60kmh_4th": [
+     60,
+     62
+    ],
+    "100kmh_6th": [
+     64,
+     64
+    ],
+    "6500_2nd": [
+     70,
+     70
+    ]
+   },
+   "power": "peak +18 hp (about 7 %); at 3,500 rpm 141 -> 201 hp",
+   "compare": "outside +7 dB idle, +0 to +2 dB revving; cabin +0 to +2 dB",
+   "source": "autospeed_porsche"
+  },
+  {
+   "id": "G06_grm_civic_muffler_length_and_turndown",
+   "rank": 6,
+   "quality": "B",
+   "change": "SuperTrapp vs Burns single-stage straight-through; Burns 17 in vs 22 in; turndown added",
+   "inputs": {
+    "engine": "Honda Civic Si (autocross), inline-4",
+    "inlet": {
+     "mm": 57.1,
+     "in": 2.25
+    },
+    "burns_body_OD": {
+     "mm": 114.3,
+     "in": 4.5
+    },
+    "lengths": [
+     {
+      "mm": 431.8,
+      "in": 17
+     },
+     {
+      "mm": 558.8,
+      "in": 22
+     }
+    ],
+    "test": "acceleration, dB(A) slow, SCCA-style 50 ft (15.2 m) from course edge; rpm not stated"
+   },
+   "delta_dB": {
+    "burns17_vs_supertrapp_open": -9,
+    "burns22_vs_burns17": -1.3,
+    "supertrapp_turndown": [
+     -3,
+     -2
+    ],
+    "supertrapp_fewer_than_13_plates": [
+     -5,
+     -4
+    ]
+   },
+   "power": {
+    "burns22_vs_burns17_pct": 1,
+    "burns_two_stage_vs_single_pct": -1
+   },
+   "compare": "length 17 -> 22 in (432 -> 559 mm) of an absorptive can: about 1.3 dB",
+   "source": "grm2010"
+  },
+  {
+   "id": "G07_hotbike_roadking_stock_vs_straight_duals",
+   "rank": 7,
+   "quality": "B",
+   "change": "stock mufflers replaced by 3 in straight true duals (drag-style)",
+   "inputs": {
+    "engine": "Harley-Davidson 2007 Road King Custom, 45 deg V-twin",
+    "pipe": {
+     "mm": 76.2,
+     "in": 3.0
+    },
+    "test": "0.5 m (20 in) behind, outlet height, 45 deg, steady half of max rated rpm (J1287-style)",
+    "meter": "RadioShack 33-2055"
+   },
+   "measured_dB": {
+    "stock": 98,
+    "straight_duals": 116
+   },
+   "delta_dB_derived": 18,
+   "source": "hotbike"
+  },
+  {
+   "id": "G08_ktm690_muffler_on_engine",
+   "rank": 8,
+   "quality": "B",
+   "change": "straight pipe vs a 550 mm x 188 mm (21.7 x 7.4 in) split-stream + three-chamber muffler, on the engine",
+   "inputs": {
+    "engine": "KTM 690 single, 0.69 L, 45.8 kW, rated 5,000 rpm (test engine)",
+    "muffler": {
+     "length": {
+      "mm": 550,
+      "in": 21.654
+     },
+     "diameter": {
+      "mm": 188,
+      "in": 7.402
+     }
+    },
+    "mic": "1 m, 45 deg to the outlet axis; weighting not stated"
+   },
+   "measured": {
+    "straight_pipe_peak_dB_at_381Hz_5000rpm": 110,
+    "insertion_loss_peak_dB_381Hz": 39.74,
+    "insertion_loss_mean_300_1000Hz_dB": 19.14
+   },
+   "source": "ao2025"
+  },
+  {
+   "id": "G09_c5_longtubes_and_cat",
+   "rank": 9,
+   "quality": "B-",
+   "change": "stock manifolds + pup cats -> 1-3/4 in long tubes + 400-cell cats (same axle-back); then cat delete",
+   "inputs": {
+    "engine": "2004 Corvette C5 LS1 V8",
+    "primary": {
+     "mm": 44.4,
+     "in": 1.75
+    },
+    "cats": "400 cpsi ceramic",
+    "mic": "exhaust height, 5-6 ft (1.5-1.8 m) from tips; weighting not stated",
+    "meter": "Sper Scientific 850014"
+   },
+   "measured_dB": {
+    "warm_idle": {
+     "stock": [
+      74,
+      77
+     ],
+     "longtubes_cats": [
+      74,
+      76
+     ],
+     "longtubes_catdelete": [
+      78,
+      80
+     ]
+    },
+    "cold_idle": {
+     "stock": [
+      80,
+      82
+     ],
+     "longtubes_cats": [
+      80,
+      84
+     ],
+     "longtubes_catdelete": [
+      90,
+      92
+     ]
+    }
+   },
+   "delta_dB_derived": {
+    "longtubes_with_cats_warm_idle": "about 0",
+    "cat_delete_warm_idle": [
+     2,
+     6
+    ],
+    "cat_delete_cold_idle": [
+     6,
+     12
+    ]
+   },
+   "source": "c5forum"
+  },
+  {
+   "id": "G10_ts125_pipe_length_radiated",
+   "rank": 10,
+   "quality": "A",
+   "change": "0.4 m vs 1.3 m straight 40 mm pipe vs tuned chamber on one two-stroke (existing case)",
+   "inputs": {
+    "engine": "Suzuki TS125 single two-stroke",
+    "pipes": [
+     {
+      "mm": 400,
+      "in": 15.748
+     },
+     {
+      "mm": 1300,
+      "in": 51.181
+     }
+    ],
+    "diameter": {
+     "mm": 40,
+     "in": 1.575
+    },
+    "rpm": 4000,
+    "mic": "5 m (16.4 ft)"
+   },
+   "measured_peak_Pa_5m": {
+    "short_0.4m": 12,
+    "long_1.3m": 22,
+    "tuned_chamber": 6
+   },
+   "delta_dB_derived": {
+    "long_vs_short": 5.3,
+    "tuned_vs_long": -11.3,
+    "arithmetic": "20 log10(22/12) = 5.3; 20 log10(6/22) = -11.3"
+   },
+   "source": "jonesbrown"
+  }
+ ],
+ "supporting_cases": [
+  {
+   "id": "X01_naca1688_tailpipe",
+   "quality": "A",
+   "change": "10.5 ft (3.2 m) tailpipe added after a two-chamber muffler, flat-6 aircraft engine",
+   "delta_dB": -5,
+   "rpm": [
+    1650,
+    2790
+   ],
+   "source": "naca1688"
+  },
+  {
+   "id": "X02_rennlist944_resonator",
+   "quality": "B-",
+   "change": "SFR straight-through resonator added to a 3 in Borla, no-cat 944 Turbo exhaust",
+   "measured_dBA": {
+    "without": "108 (106 in a later reply)",
+    "with": 96
+   },
+   "test": "3 ft (0.9 m) behind outlet, 3,000 rpm",
+   "delta_dB": [
+    -12,
+    -10
+   ],
+   "source": "rennlist944"
+  },
+  {
+   "id": "X03_dirtrider_24h_packing",
+   "quality": "B",
+   "change": "24 hours of riding on stock packed silencers (packing wear)",
+   "method": "SAE J1287 20 in (0.5 m), Quest 1400 meter",
+   "delta_dB_range": [
+    -2.0,
+    1.3
+   ],
+   "note": "most bikes 0-2 dB quieter after 24 h; KTM 300 start reading flagged as error",
+   "source": "dirtrider"
+  }
+ ],
+ "sources": {
+  "fastford2010": {
+   "author": "R. White (words), Fast Ford magazine",
+   "title": "Exhaust noise Supertest: Milltek Sport resonated and non-resonated cat-back, sports cat and de-cat pipe, PumaSpeed Focus RS",
+   "year": 2010,
+   "issue": "September 2010, pp. 90-94",
+   "url": "https://pumaspeed.co.uk/saved/files/Fast Ford Exhaust SuperTest on Milltek Sport resonated and non resonated system.pdf"
+  },
+  "autospeed_porsche": {
+   "author": "J. Edgar",
+   "title": "Porsche Power!",
+   "venue": "AutoSpeed",
+   "year": "not stated (site 1996-2020)",
+   "url": "https://autospeed.com.au/cms/a_1296/article"
+  },
+  "grm2010": {
+   "author": "A. Hollis",
+   "title": "How to build an inexpensive, quiet exhaust that doesn't cost horsepower",
+   "venue": "Grassroots Motorsports, Dec. 2010 (web 22 Jul 2023)",
+   "year": 2010,
+   "url": "https://grassrootsmotorsports.com/articles/how-build-inexpensive-quiet-exhaust-doesnt-cost-ho"
+  },
+  "mustang2002": {
+   "author": "5.0 Mustang & Super Fords magazine, Dec. 2002, test on Rick Anderson's dyno (as quoted)",
+   "title": "Muffler comparison (secondary: forum transcription by C3RVETTE, 28 Jan 2004)",
+   "year": 2002,
+   "url": "https://forums.corvetteactioncenter.com/threads/a-muffler-comparison.43513/",
+   "also": "https://ls1tech.com/forums/ls1-domestic-forums/t-119518.html"
+  },
+  "hotbike": {
+   "author": "Hot Bike",
+   "title": "How To Measure Exhaust Sound",
+   "year": "not stated",
+   "url": "https://hotbike.com/?p=2276"
+  },
+  "ao2025": {
+   "author": "Ao et al.",
+   "title": "Design and Testing of a Gasoline Engine Muffler Based on the Principle of Split-Stream Rushing",
+   "venue": "Applied Sciences 15(3) 1078",
+   "year": 2025,
+   "url": "https://www.mdpi.com/2076-3417/15/3/1078"
+  },
+  "c5forum": {
+   "author": "Corvette Forum member (thread 4531367)",
+   "title": "LG Pro LT install, initial thoughts with dB readings",
+   "year": "not stated",
+   "url": "https://www.corvetteforum.com/forums/c5-general/4531367-lg-pro-lt-install-initial-thoughts-with-db-readings.html"
+  },
+  "kang2019": {
+   "author": "I.-S. Kang, S.-M. Yang",
+   "title": "Effect of exhaust back pressure on quietness at low-speed rotation (Korean)",
+   "venue": "J. KSMPE 18(6) 69-75",
+   "year": 2019,
+   "url": "https://koreascience.kr/article/JAKO201924155913316.pdf"
+  },
+  "kang2022": {
+   "author": "I.-S. Kang, S.-M. Yang",
+   "title": "The Effect of Back Pressure Change on Exhaust Emissions According to the Confluence Geometry of a Dual Exhaust System in Idling",
+   "venue": "Applied Sciences 12(4) 1855",
+   "year": 2022,
+   "url": "https://www.mdpi.com/2076-3417/12/4/1855/htm"
+  },
+  "jonesbrown": {
+   "note": "existing repo case",
+   "file": "validation/open-cases/jones-brown-ts125-2stroke.json"
+  },
+  "naca1688": {
+   "note": "existing repo case",
+   "file": "validation/open-cases/naca-tn1688-flat-six-muffler.json"
+  },
+  "rennlist944": {
+   "author": "Rennlist 944 Turbo forum, original poster",
+   "title": "SFR Resonator Sound Test Results",
+   "year": "not stated",
+   "url": "https://rennlist.com/forums/944-turbo-and-turbo-s-forum/262254-sfr-resonator-sound-test-results.html"
+  },
+  "dirtrider": {
+   "author": "Dirt Rider",
+   "title": "Off Road Bike Exhaust Noise Test",
+   "year": "not stated",
+   "url": "https://dirtrider.com/features/141_0305_exhaust_noise_test"
+  }
+ }
+}
