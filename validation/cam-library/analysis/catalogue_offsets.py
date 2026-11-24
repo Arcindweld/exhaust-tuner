@@ -57,9 +57,17 @@ def parse(path):
             # sanity: advertised must exceed 0.050 in duration by a plausible margin
             if not (20 <= ai - d5i <= 110 and 20 <= ae - d5e <= 110):
                 continue
+            # the valve-setting column overrides a section header that the layout put out of order
+            t = typ
+            if r.group(1) != 'Hyd' and t.startswith('hydraulic'):
+                t = 'solid' + t[len('hydraulic'):]
+            elif r.group(1) == 'Hyd' and t.startswith('solid'):
+                t = 'hydraulic' + t[len('solid'):]
+            elif r.group(1) != 'Hyd' and t.startswith('OHC hydraulic'):
+                t = t.replace('hydraulic', 'solid')
             pm = near(lines, i, PART, 2, 0, 80, 130)
             rm = near(lines, i, RPM, 2, 2, 0, 60)
-            rows.append(dict(family=fam, type=typ, part=pm.group(1) if pm else '',
+            rows.append(dict(family=fam, type=t, part=pm.group(1) if pm else '',
                              rpm=(rm.group(1) + '-' + rm.group(2)) if rm else '', set_in=r.group(1), set_ex=r.group(2), lift_in=float(r.group(3)),
                              lift_ex=float(r.group(4)), adv_in=ai, adv_ex=ae, d050_in=d5i, d050_ex=d5e,
                              lsa=float(r.group(9)), off_in=(ai - d5i) / 2, off_ex=(ae - d5e) / 2))
