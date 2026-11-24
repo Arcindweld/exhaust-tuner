@@ -811,8 +811,10 @@ def _ensure_keepouts():
             ', '.join(changed), 'it was' if len(changed) == 1 else 'they were', 'its' if len(changed) == 1 else 'their'))
         _save_keepouts()            # the new revision is the one now in use
     if lost:
-        notes.append('Could not find the sub-component %s was picked in (it was renamed, moved out or deleted), so it '
-                     'is used where its own component puts it: select it again and press Set keep-outs.' % ', '.join(lost))
+        notes.append('Could not find the sub-component that %s was picked in (it was renamed, moved out or deleted), so '
+                     '%s used where %s own component puts %s: select it again and press Set keep-outs.' % (
+                         ', '.join(lost), 'it is' if len(lost) == 1 else 'they are', 'its' if len(lost) == 1 else 'their',
+                         'it' if len(lost) == 1 else 'them'))
     _RESTORED[:] = notes
     return notes
 
