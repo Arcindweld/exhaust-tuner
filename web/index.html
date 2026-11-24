@@ -16964,7 +16964,7 @@ async function tgtReadAudio(x,sr,o,onProg){
    itself (the X-pipe's order 8 is the intake's). Returns {gEx, gIn}: the intake's gain against the exhaust's 1 m level
    (its direction and shield, the listening distances' ratio), 0 when the intake is not heard. */
 function tgtInMixG(){ try{ const play=SND_IN.play||'both', gEx=play==='in'?0:Math.pow(10,(+SND_IN.lvEx||0)/20); if(play==='ex') return {gEx,gIn:0};
-    const P=Object.assign({},WSND.play), G=sndInGeo(P,SND_L); if(!G) return {gEx,gIn:0}; const dEx=sndListenFt(P,SND_L)*0.3048;
+    const P=tgtClipP(), L=Object.assign({},SND_L,P.listen), G=sndInGeo(P,L); if(!G) return {gEx,gIn:0}; const dEx=sndListenFt(P,L)*0.3048;
     return {gEx,gIn:Math.pow(10,(G.dB+(+SND_IN.lvIn||0))/20)*dEx/G.d}; }catch(e){ return {gEx:1,gIn:0}; } }
 // a run's playback cycle as heard (the exhaust, and the intake when it is heard: tgtInMixG); null without a fine cycle
 function tgtHeardCyc(x){ if(!x||!x.cycF||x.cycF.length<1024) return null; const g=tgtInMixG(), I=x.intake&&x.intake.cycF&&x.intake.cycF.length===x.cycF.length?x.intake.cycF:null;
@@ -17917,8 +17917,13 @@ function tgtPart(sp){
 function tgtSection(sp){ return sec('Design to a target sound',tgtPart(sp)); }
 /* ---- playing ---- */
 function tgtFind(id){ const R=TGT.res; if(!R) return null; return [R.cur].concat(R.list).find(c=>String(c.id)===String(id))||null; }
+// (round eight, item 1) the target search's one listener, for its cards (tgtInMixG) and its clips alike: 6 ft (1.83 m) from
+// the tips, the two tips at WAM_MIC (3 ft, 0.9 m, off the centre line), free field (the ground's comb is left out: it
+// moves with the tip and ear heights, which no target states), the intake mouth where the Sound tab puts it
+const TGT_EAR={ft:6};
+function tgtClipP(){ return Object.assign({},WSND.play,{eng:null,engCyc:false,how:'rev',ft:TGT_EAR.ft,listen:{path:false}}); }
 function tgtClip(c){ const R=c.runs||{}, runs=TGT_ANCH.map(a=>R[a]).filter(x=>x&&!x.err).map(x=>Object.assign({},x,{mode:null})); if(!runs.length) return null;
-  const P=Object.assign({},WSND.play,{eng:null,engCyc:false,how:'rev'}); return wsndSound(runs,'rev',P); }
+  return wsndSound(runs,'rev',tgtClipP()); }
 const tgtRms=x=>{ let s=0; for(let i=0;i<x.length;i++) s+=x[i]*x[i]; return Math.sqrt(s/(x.length||1)); };
 function tgtRecClip(){ const r=TGT.rec; if(!r) return null; const n=Math.min(r.x.length,Math.round(15*r.sr)), k=r.sr/48000, m=Math.floor(n/k), y=new Float32Array(m); for(let i=0;i<m;i++){ const t=i*k, j=Math.floor(t), u=t-j; y[i]=r.x[j]*(1-u)+(j+1<n?r.x[j+1]:0)*u; } return y; }
 /* (round three) matched by loudness, not RMS: ISO 532-1 loudness on 0.17 s frames of each clip (the SQM block; stationary frames, not
@@ -17940,9 +17945,9 @@ function tgtPlay(ids,withTarget){
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
   let say='';
   if(des.length>1&&des.every(z=>Number.isFinite(z.dBA))){ const d=des[1].dBA-des[0].dBA, g=des[1].gain;
-    say=TGT.opt.match?' Matched by loudness (ISO 532-1): '+des[1].name+' played '+Math.abs(g).toFixed(1)+' dB '+(g<0?'quieter':'louder')+' than it is; as built it is '+Math.abs(d).toFixed(1)+' dB(A) '+(d>=0?'louder':'quieter')+' than '+des[0].name+' at '+(WSND.play.ft||25)+' ft.':' At their real levels: '+des[1].name+' is '+Math.abs(d).toFixed(1)+' dB(A) '+(d>=0?'louder':'quieter')+'.'; }
-  wsndPlayList(clips,'Playing '+names.join(', then ')+': idle, then a slow rev, the exhaust model only.'+say);
-  const el=$('tgt-play-msg'); if(el) el.textContent='Playing '+names.join(', then ')+': idle, then a slow rev, the exhaust model only.'+say;
+    say=TGT.opt.match?' Matched by loudness (ISO 532-1): '+des[1].name+' played '+Math.abs(g).toFixed(1)+' dB '+(g<0?'quieter':'louder')+' than it is; as built it is '+Math.abs(d).toFixed(1)+' dB(A) '+(d>=0?'louder':'quieter')+' than '+des[0].name+' at '+TGT_EAR.ft+' ft ('+(TGT_EAR.ft*0.3048).toFixed(2)+' m) behind, free field.':' At their real levels: '+des[1].name+' is '+Math.abs(d).toFixed(1)+' dB(A) '+(d>=0?'louder':'quieter')+'.'; }
+  wsndPlayList(clips,'Playing '+names.join(', then ')+': idle, then a slow rev, the wave model’s exhaust (and the intake mouth when the Sound tab plays it), '+TGT_EAR.ft+' ft ('+(TGT_EAR.ft*0.3048).toFixed(2)+' m) behind, free field.'+say);
+  const el=$('tgt-play-msg'); if(el) el.textContent='Playing '+names.join(', then ')+': idle, then a slow rev, the wave model’s exhaust (and the intake mouth when the Sound tab plays it), '+TGT_EAR.ft+' ft ('+(TGT_EAR.ft*0.3048).toFixed(2)+' m) behind, free field.'+say;
 }
 // (round three) what the listener's device and level do to the drone (text only, sourced: docs/RESEARCH_LOUDNESS_AND_DRONE_2026-11-23.md
 // pass 2, F2; validation/loudness/playback_devices.csv; ISO 226:2023 from validation/sound-metrics)
