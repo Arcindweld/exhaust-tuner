@@ -214,3 +214,16 @@ above its rms, and the snap-off can add 0-12 dB(A) on real cars, so the model's 
 high. One real defect found next to it (Sound tab tables, not the street test): `wamLevels` left the tip's jet noise out
 of every level since round six, because it tested `!x.intake` and every run has an intake mouth now; fixed (the intake's
 own playback twin has no jet speeds, so nothing else needed the test).
+
+## Decisions for the owner
+
+1. **The target search's listener** is now one stated place: 6 ft (1.83 m) behind the tips, 3 ft (0.9 m) to one side,
+   free field, the intake mouth heard as the Sound tab plays it. Its clips no longer carry the ground's comb. Keep it, or
+   put the ground back into both the cards and the clips (it needs a tip and ear height for every target).
+2. **A recording's pitch within 3 dB** (`TGT_DOMTIE`): lines within 3 dB of a recording's loudest all count as its pitch.
+   Smaller makes a recording's target sharper and its round trip less reliable; 3 dB is the read-back error measured here.
+3. **The Quick tab's default muffler** for street builds (part 2b's proposal): a stock-replacement three-pass, a second
+   converter and a resonator on a car that came with them; and its street caption.
+4. **The burn law above medium speed** (section 4): hold the RPM^0.2 growth above a stated speed (for example the top of
+   the cars it was checked on, about 6,500 RPM), or use it only for two-valve heads. Not changed this round.
+5. **Bikes read low** on the stationary test (75-82 dB(A) against a median 93): worth a round of its own.
