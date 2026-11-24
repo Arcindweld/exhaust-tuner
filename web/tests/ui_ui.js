@@ -110,9 +110,16 @@ const UX3_GONE = { quick: ['blank'],
   // Parts opens at the build's pipe size (audit 2 change 21), under 300 cards, so its count line has no "(the first 300 are
   // shown; narrow by brand, size or search)"; "Show every size" brings the full list and that line back
   parts: ['brand', 'first', 'are', 'narrow', 'search'] };
+// usability round three (docs/USABILITY_ROUND3_2026-11-24.md): words that left on purpose. Quick's build sheet no longer
+// prints a converter position it cannot know ("In the run of main pipe that follows. Closer to the engine they light off
+// sooner but run hotter", "starts … from the head flange" on the converter row, "Brings the crossover to 12.0 in (305 mm)
+// behind the collectors"): on a car that came with converters they sit at the factory position and the crossover after
+// them (item 1); Options' engine changes are no longer "Street: usually fine" (item 8); the 1970 Buick GSX 455 has its own
+// engine name, so one "Classic GM and Chrysler V8 (small-block Chevy)" label fewer in the K24 journey's lists (item 8)
+const UX5_GONE = { quick: ['In', 'starts', 'Brings', 'behind', 'collectors', 'Closer', 'sooner', 'hotter'], options: ['fine'], k24: ['Chrysler', 'Classic', 'GM'] };
 const ADV_GONE = { options: ['Louder', 'smooth', 'Loud', 'raspier', 'beside', 'Street'], mufflers: ['Packed', 'generally'], 'four-stroke': ['K'] };
 const round1Ok = t => e => { const w = e.replace(/^[^:]*: /, '').replace(/^sheet: /, '').split(' ×')[0];
-  return (ROUND1_GONE[t] || []).includes(w) || FIX_GONE.includes(w) || SHOP_GONE.includes(w) || (FIX_NUM_TABS[t] && /^\d+$/.test(w)) || (t === 'intake' && w === 'as') || (t === 'cats' && CATS_GONE.includes(w)) || (ADV_GONE[t] || []).includes(w) || (UX3_GONE[t] || []).includes(w); };
+  return (ROUND1_GONE[t] || []).includes(w) || FIX_GONE.includes(w) || SHOP_GONE.includes(w) || (FIX_NUM_TABS[t] && /^\d+$/.test(w)) || (t === 'intake' && w === 'as') || (t === 'cats' && CATS_GONE.includes(w)) || (ADV_GONE[t] || []).includes(w) || (UX3_GONE[t] || []).includes(w) || (UX5_GONE[t] || []).includes(w); };
 const examples = async g => { await g.evaluate(() => window.__blink && window.__blink.examples()); await settle(g); };
 const BASE4 = 'dc31cea';   // before the field-edit speed work (docs/PERF_2026-11-18.md)
 const FAST = { mufflers: 0.7, intake: 0.85, hangers: 0.7 };   // budgets as a share of the time before: Mufflers and Hangers measure 39-45 %, Intake 61-76 % (noisy on a shared machine), so Intake's guard is 85 %: it catches a regression to the old time, not a few points of noise
@@ -257,7 +264,7 @@ async function passThree(b, ok, list, errs) {
     const ctx = await b.newContext({ viewport: { width, height: width < 600 ? 860 : 900 }, hasTouch: width < 600 });
     let pg = await fresh(width, '', ctx);
     const s0 = await pg.evaluate(() => { const s = document.getElementById('start'), r = s.getBoundingClientRect(); return { shown: !s.hidden && r.height > 0, top: Math.round(r.top), n: s.querySelectorAll('.st-steps>li').length, btns: s.querySelectorAll('button[data-start]').length, tab: location.hash || '#quick' }; });
-    ok(s0.shown && s0.n === 4 && s0.btns === 7 && s0.top < (width < 600 ? 260 : 200), width + ': a cold page shows Start here near the top of Quick: four steps (round 1 added "Hear it"), seven controls (sound round eight added "Hear it at cruise"; was six) ' + JSON.stringify(s0));
+    ok(s0.shown && s0.n === 4 && s0.btns === 8 && s0.top < (width < 600 ? 260 : 200), width + ': a cold page shows Start here near the top of Quick: four steps (round 1 added "Hear it"), eight controls (sound round eight added "Hear it at cruise"; usability round three the "Make it sound like …" link; was seven) ' + JSON.stringify(s0));
     await pg.click('#start [data-start="pick"]'); const f1 = await pg.evaluate(() => document.activeElement.id);
     await pg.click('#start [data-start="turbo"]'); await settle(pg); await pg.waitForTimeout(200);
     const t1 = await pg.evaluate(() => { const g = document.getElementById('tg-glance'), r = g && g.getBoundingClientRect(); return { hash: location.hash, ind: document.getElementById('i-ind').value, glance: !!r && r.top < innerHeight && r.bottom > 0 }; });
