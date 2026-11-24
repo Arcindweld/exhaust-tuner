@@ -279,6 +279,18 @@ default changed.
 
 sndux9_ui: 14 FAIL on the base page, all pass after.
 
+## The usability round three hand-offs (Sound area)
+
+| hand-off | what changed | test |
+|---|---|---|
+| J: the packed resonator as a one-tap street fix | **The flag: `QB_RES.on`** (a page-level object `QB_RES = {on: false}`, default off). `wsndAutoSys` reads it and puts `W.res = QB_RES_DIMS` (the round-eight stock-like resonator: 4 × 14 in, 102 × 356 mm, 20 % open 3 mm holes, 100 kg/m³ glass, ASSUMED) in the played line; `qLegalKey` includes it, so a street result is withdrawn when it changes; the street panel's fix list has the button (`button[data-qres]`, "Add a 4 × 14 in (102 × 356 mm) packed resonator to the build's sound" / "Take the resonator out of the sound"). The Quick control and the build-sheet row are the other builder's; they set `QB_RES.on`. | handoff9_ui |
+| K: pre-1975 cars have no converter | `wsndCatOf` returns null when `wsndCatByYear()`: the Cats tab's `catNoneByYear()` (with its `CAT_ADD` "Work out converters I add" choice) once that is merged; until then the preset's model year before 1975. | handoff9_ui |
+| L: crossover after the converter | `wsndExt` returns `catEnd`; the crossover is placed at least 30 mm (1.2 in) past the converter's outlet cone, and a note (repeated in the preview's first line) says the converter is played at its assumed factory place right after the collector ("measure the real one before you cut"), the crossover after it. | handoff9_ui |
+| M: repository paths in the Sound tab | the three visible paths (the crossover's 9 to 10 dB, the target's run times, the named targets' numbers) are replaced by "under Method and sources", where a new line lists them. | handoff9_ui |
+| N | as audit H | sndux9_ui |
+
+handoff9_ui: 6 FAIL on the base page, all pass after.
+
 ## Tests
 
 One at a time from web/, on the shared 2-core machine. See the table at the end (filled in from the runs).
@@ -296,7 +308,9 @@ One at a time from web/, on the shared 2-core machine. See the table at the end 
 - **targetpolicy_ui**: the 6-minute wall clock is no longer a pass condition (item 6b); the conditions are the policy
   steps (now "at least two" for the step check too, the same as its third check) and a ranked list; the cap is 900 s.
 - **ui_ui**: each field-edit budget is judged on the minima of interleaved repeats (item 6a); no limit changed.
-- New tests: bikestd_ui, valveleak_ui, heads9_ui, sndux9_ui, weak9_ui (registered in tools/test_timings.json).
+- **hearstep_ui**, the cruise preview's message: before `/^(Left out of this preview|Nothing of the exhaust is left out)/`;
+  after it may open with "Pipe length not entered: this plays an example … (… mm) …. " first (audit three, change 2).
+- New tests: bikestd_ui, valveleak_ui, heads9_ui, sndux9_ui, weak9_ui, handoff9_ui (registered in tools/test_timings.json).
 
 ## Not done
 
