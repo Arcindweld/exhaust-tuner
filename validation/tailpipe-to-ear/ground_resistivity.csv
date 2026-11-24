@@ -1,0 +1,23 @@
+surface,effective_flow_resistivity_kPa_s_m2_(=cgs_rayl),range,source
+powder snow,10,,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 3 (Anderson 1998)"
+granular snow,40,,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 3"
+field grass,150,,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 3"
+lawn,300,,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 3"
+"gravel, loose soil",500,,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 3"
+hard soil,5000,,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 3"
+"asphalt, concrete, water (TNM category)",20000,,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 3"
+dry snow,20,10-30,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 4"
+forest floor (pine/hemlock),50,20-80,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 4"
+"grass, rough pasture",212.5,125-300,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 4"
+roadside dirt,550,300-800,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 4"
+sandy silt hard-packed by vehicles,1650,800-2500,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 4"
+limestone chips,2750,1500-4000,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 4"
+old dirt road,3000,2000-4000,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 4"
+"exposed dirt, rain-packed",6000,4000-8000,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 4"
+"asphalt, new",10000,5000-15000,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 4; page suggests ~10,000 may suit many pavement sites better than 20,000"
+quarry dust hard-packed,12500,5000-20000,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 4"
+"asphalt, old, sealed with dust",27500,25000-30000,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 4"
+concrete (finish-dependent),65000,30000-100000,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 4"
+"concrete, painted",200000,,"FHWA, Ground and pavement effects (TNM), https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm Table 4"
+"Nord2000 class G (asphalt, concrete) - used by the tool",20000,,Plovsing 2006 as cited in web/index.html SND_GROUND
+"Nord2000 class D (pasture, forest floor) - used by the tool",200,,Plovsing 2006 as cited in web/index.html SND_GROUND
