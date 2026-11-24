@@ -225,6 +225,25 @@ high. One real defect found next to it (Sound tab tables, not the street test): 
 of every level since round six, because it tested `!x.intake` and every run has an intake mouth now; fixed (the intake's
 own playback twin has no jet speeds, so nothing else needed the test).
 
+## Tests
+
+One at a time from web/ (`node tests/<name>.js index.html`), on the shared 2-core machine while my own measurement scripts
+and the other agent's tests ran beside them, so the times are high.
+
+| test | result | time |
+|---|---|---|
+TEST_ROWS
+
+**Changed expectations.**
+- target_ui, the round trip: before "found again, #1 to #3" (round seven: #2 at 5.51 steps); after "first, within 1 step",
+  for the true duals and for the X-pipe each. Source: the brief (item 1).
+- targetpolicy_ui: before "reaches the policy's step, then Cancel"; after, also "finishes on a budget of 8 designs with at
+  least 2 policy steps and a ranked list, under 6 minutes". Source: the brief.
+- legalnoise_ui: a new stock-like case (81-94 dB(A) or a documented MISS). Source: the brief, the register data.
+- ux3_ui, "How loud changes the can volume": before `/same can/` (the Sound tab heard the same can); after `/hear a packed
+  can of the volume above/`. Source: item 4 (the Sound tab now sizes the bike's can by the rule).
+- hearstep_ui: a new check of the cruise preview. No tolerance was loosened anywhere.
+
 ## Decisions for the owner
 
 1. **The target search's listener** is now one stated place: 6 ft (1.83 m) behind the tips, 3 ft (0.9 m) to one side,
