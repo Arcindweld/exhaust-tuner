@@ -26,3 +26,11 @@ Scripts and screenshots: session scratchpad ux4/ (not in the repo). common.js = 
 - build sheet: 5 Headers checks at top incl. Nimonic 80A bolts; collector straight 3.7 in vs 21 in rule still in Quick's own build
 - Transmission pick-list "Not set (the 2,200 rpm guess)" while cruise shows 2,800 typical
 - tab click keeps scroll position mid-page? (check)
+
+## Notes B (MT-07, 400 px) [done]
+- pick 3 (Type, Maker, bike); Exhaust 1; Quick no "banks" in build text (collector sentence fixed); "outlet ?" gone
+- street from Quick: Moderate 75 dB(A) (70-81) Well under, 14.9 s; Race 79 (74-85) 15.3 s: now changes (fixed); stale after change: "Not checked yet ... earlier version" (good)
+- BUT real bikes tile 93 (90-99) beside "Well under"; caption on Quick says "model reads high ... 16 dB above a stock V8 car" on a bike; round 8 says bikes read 12-17 dB LOW -> false reassurance
+- Sound street panel: bike rule first (fixed) but car paragraph (95 dBA cars under 6,000 lb) still follows; verdict text cites the V8 stock-like check; repo paths (docs/..., validation/..., fusion-addin/README.txt)
+- Sound "What this means for your build": "Drone is possible ... 140 Hz" and "Drone check: Minor risk" from the 102 in example while tile says Not checked; uses 2.37 in pipe (bike is 1.75); "Two notes on true duals" in jump list on a bike; "Resonator for 60 Hz"
+- bike traveller: "Drive cycle done; monitors ready", customer sheet "California Smog Check" on a motorcycle
