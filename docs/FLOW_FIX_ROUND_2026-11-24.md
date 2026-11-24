@@ -238,3 +238,12 @@ test comments say so.
 - `tools/validation/boost/xflow.py`
 - `enginesim/export_es.js`
 - `PROGRESS.md`
+
+## Addendum: the last runs
+- **ui_ui** (run once at the end, about 20 minutes): 311 passes and 1 failure. Every "nothing lost" wording check
+  passed, so no gone-on-purpose entries were needed. The one failure is a contrast reading on the K24 journey's Intake
+  tab: an existing material-source link in a warning note reads 4.43:1, against 4.5 needed. No colours or that note were
+  changed in this round. Whether it also fails on the base was not checked (one ui_ui run fits the time).
+- **staleness_ui:** the same 2 failures as the unchanged base (unsaved Quick, Cats and Mufflers panel inputs; the sound
+  estimate's stale mark). None of this round's inputs are among them.
+- **specparity_ui:** 28 checks passed (26 specs, 40,946 numbers compared). The run was then stopped at its 560 s limit.

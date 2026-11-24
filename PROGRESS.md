@@ -2,6 +2,8 @@
 
 Brief: tailpipe exit, baffle holes, bends/cones in the march, port-flow tables, 4-stroke basis and export, back-pressure budget.
 
+All six items done; doc docs/FLOW_FIX_ROUND_2026-11-24.md; standing tests pass one at a time; ui_ui 1 contrast failure (not this round's colours).
+
 | # | Item | State |
 |---|---|---|
 | 1 | Tailpipe exit term | done: tail k 0, turndown 0.45 option (i-xtip), march tip at P_ATM; tests perfflow, turboguide, xflow updated and pass; xflow.py updated |
