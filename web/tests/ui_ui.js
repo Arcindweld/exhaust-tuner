@@ -103,7 +103,10 @@ const SHOP_GONE = ['39', '9in', '1012', '377', '760', '12', 'opens', 'An', 'rang
 // "1 mm valve lift (most OHC cards)" ('K')
 // (usability round two, docs/USABILITY_ROUND2_2026-11-24.md item 2) Quick's cruise field is "Highway cruise RPM" in Simple
 // mode with a line under it saying where its value comes from; the old label "Cruise RPM, blank for typical" is gone
-const UX3_GONE = { quick: ['blank'] };
+const UX3_GONE = { quick: ['blank'],
+  // the Crossover tab's tube length is the cut length now, outside wall to outside wall (3.6 in -> 3.5 in on the default page,
+  // as on the Quick build sheet; audit 2 change 20): '5in' is a textContent join of the old figure
+  crossover: ['5in'] };
 const ADV_GONE = { options: ['Louder', 'smooth', 'Loud', 'raspier', 'beside', 'Street'], mufflers: ['Packed', 'generally'], 'four-stroke': ['K'] };
 const round1Ok = t => e => { const w = e.replace(/^[^:]*: /, '').replace(/^sheet: /, '').split(' ×')[0];
   return (ROUND1_GONE[t] || []).includes(w) || FIX_GONE.includes(w) || SHOP_GONE.includes(w) || (FIX_NUM_TABS[t] && /^\d+$/.test(w)) || (t === 'intake' && w === 'as') || (t === 'cats' && CATS_GONE.includes(w)) || (ADV_GONE[t] || []).includes(w) || (UX3_GONE[t] || []).includes(w); };

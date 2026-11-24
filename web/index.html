@@ -17968,7 +17968,13 @@ function renderParts(){
     (CATALOG_READY?(CATALOG_ERR?' '+CATALOG_ERR:''):' The vendor catalogs are still loading…');
   const idx=new Map(PARTS.map((p,i)=>[p,i]));
   const fb=!PARTS_SIZE_OWN&&bsz!=null&&size===String(bsz);
-  $('p-list').innerHTML=(fb?'<p class="cap" id="p-fbuild">Shown for your build’s '+inchTxt(bsz)+' pipe. <button type="button" class="btn" id="p-all">Show every size</button></p>':'')+'<div class="pgrid">'+shown.map(p=>partCard(p,idx.get(p))).join('')+'</div>';
+  // with the build's size picked for you, the other sizes stay on the page, hidden (a find in the page and a copy of it
+  // still reach them); "Show every size" shows them
+  let cards;
+  if(fb){ const all=ofKind.filter(p=>(!brand||p.brand===brand)&&(!q||(p.brand+' '+p.model+' '+(p.pn||'')+' '+(p.says||'')).toLowerCase().indexOf(q)>=0)), keep=new Set(shown);
+    cards=all.slice(0,CAP).concat(shown.filter(p=>all.indexOf(p)>=CAP)).map(p=>keep.has(p)?partCard(p,idx.get(p)):'<div class="pz" hidden>'+partCard(p,idx.get(p))+'</div>').join(''); }
+  else cards=shown.map(p=>partCard(p,idx.get(p))).join('');
+  $('p-list').innerHTML=(fb?'<p class="cap" id="p-fbuild">Shown for your build’s '+inchTxt(bsz)+' pipe. <button type="button" class="btn" id="p-all">Show every size</button></p>':'')+'<div class="pgrid">'+cards+'</div>';
   renderBuild();
 }
 function renderBuild(){
