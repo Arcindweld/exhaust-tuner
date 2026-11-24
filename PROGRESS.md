@@ -1,12 +1,13 @@
 # PROGRESS agent128/p49
 
-Task: research brief docs/RESEARCH_BIKE_INPUTS_AND_TEST_NOISE_2026-11-24.md (Q1 intake lengths, Q2 cam timing, Q3 stationary-test sources and plates, Q4 stock silencers, Q5 flap leakage).
+Task: research brief docs/RESEARCH_BIKE_INPUTS_AND_TEST_NOISE_2026-11-24.md.
 
 - [x] setup, prior briefs read
-- [ ] Q1
-- [ ] Q2
-- [ ] Q3
-- [ ] Q4
-- [ ] Q5
+- [x] Q1 searched (thin: few published tract lengths; derived Engelman defaults)
+- [x] Q2 Kawasaki manual valve timing (650R, Versys 650, ZX-6R x3, Z1000, KLX650), R1 2020 lobe centres
+- [x] Q3 R41 procedure (release counted), BASt F48, ACEM/IAI NSR shares, plates from repo RDW csv
+- [x] Q4 nothing new beyond repo; Fireblade can -38%
+- [x] Q5 no flap leak figure; LP-EGR <2 kg/h, Fireblade stopper, Pierburg
+- [ ] write brief + CSVs
 
-Searches used: 0
+Searches used: 39
