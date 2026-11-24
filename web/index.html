@@ -13837,6 +13837,15 @@ function sndRasp(runs){ const g=1.35, out=[];
   (runs||[]).forEach(w=>{ (w.steep||[]).forEach(S=>{ if(!(S.L>=0.3&&S.dpdt>0&&S.p>0&&S.c>0&&Math.abs(S.d1/S.d0-1)<0.05)) return;
     const xs=2*g*S.p*S.c/((g+1)*S.dpdt); out.push({rpm:w.rpm,mode:w.mode||null,L:S.L,d:S.d0,xs,r:xs/S.L}); }); });
   if(!out.length) return null; out.sort((a,b)=>a.r-b.r); return {worst:out[0],likely:out.filter(o=>o.r<1)}; }
+/* (2026-11-24, docs/SOUND_ROUND6_2026-11-24.md item 5) perforate whistle RISK: grazing flow over a perforated core's holes
+   can whistle at St = f d_h / U = 0.2-0.35 (Donkin, MEng thesis, Univ. Kentucky 2024, six perforates 0.8-4.7 mm, 2-45 %
+   open, M 0.10-0.28; via docs/RESEARCH_SOUND_ACCURACY_2026-11-23.md P2-6: whistles raised the sound power about 20 dB
+   above 2 kHz). The core speed: each run's tip gas speed scaled by the tip-to-core area, its cycle mean to its peak. A band
+   only: no level, nothing synthesised (no law gives the level of a given muffler). */
+function sndWhistle(runs){ const out=[]; (runs||[]).forEach(w=>{ const W=w&&w.whistle; if(W) out.push(Object.assign({rpm:w.rpm,mode:w.mode},W)); }); return out.length?out:null; }
+function sndWhistleHtml(runs){ const R=sndWhistle(runs); if(!R) return ''; const k=v=>(v/1000).toFixed(1);
+  const t=R.map(q=>q.rpm.toLocaleString('en-US')+' RPM'+(q.mode==='wot'?' full throttle':'')+': core '+Math.round(q.Um)+'-'+Math.round(q.Up)+' m/s ('+Math.round(q.Um*3.281)+'-'+Math.round(q.Up*3.281)+' ft/s), band '+k(0.2*q.Um/q.dh)+'-'+k(0.35*q.Up/q.dh)+' kHz').join('; ');
+  const dh=R[0].dh; return '<br><span class="hint" id="wsnd-whistle">Perforate whistle risk ('+(dh*1000).toFixed(1)+' mm, '+(dh/0.0254).toFixed(3)+' in holes; Strouhal 0.2-0.35, Donkin 2024): '+esc(t)+'. A band where a whistle can sit, not a level; nothing of it is played.</span>'; }
 function sndRaspHtml(runs){ const R=sndRasp(runs); if(!R) return '';
   const w=R.worst, m=x=>x.mode==='wot'?' full throttle':x.mode==='part'?' part throttle':x.mode==='motor'?' fuel cut':' no load', at=x=>x.rpm.toLocaleString('en-US')+' RPM'+m(x), pipe=x=>clen(x.L*1000)+' × '+cdim(x.d*1000)+' pipe';
   return '<p class="cap" id="wsnd-rasp"><b>Rasp (wave steepening):</b> '+(R.likely.length?'likely: at '+at(w)+' the pulse entering the '+pipe(w)+' sharpens into a weak shock after about '+clen(w.xs*1000)+(R.likely.length>1?' ('+R.likely.length+' pipe and speed cases in this set)':'')+'.':'unlikely in this set: the nearest is the '+pipe(w)+' at '+at(w)+', where a pulse would need '+clen(w.xs*1000)+' to sharpen.')+
@@ -13851,6 +13860,7 @@ function wsndPlayingHtml(s,A){
   const ES=engCurrent(), ni=(A&&!open?A.notIn:[]).concat(s.notIn||[],(WSND.notes||[]).filter(t=>/left out|: no muffler|not in this model|are not in/.test(t)).map(t=>t.replace(/\.$/,''))).map(t=>ES&&ENG.on!=='off'&&/^the engine’s own mechanical, combustion and intake noise/.test(t)?'the engine’s own mechanical, combustion and intake noise from the model (only the exhaust is modelled; with “Hear my exhaust” it is played as the layer learned from '+ES.name+', see below)':t);
   if(ni.length) h+='<p class="cap" id="wsnd-notin"><b>Not in the sound:</b> '+esc([...new Set(ni)].join('; '))+'.</p>';
   h+=sndRaspHtml(s.runs);   // (2026-11-23) the rasp indicator
+  h+=sndWhistleHtml(s.runs);   // (2026-11-24) the perforate whistle band
   if(open) h+='<div class="note warn" id="wsnd-openwarn">This is open headers with no exhaust system; it will sound like a race engine on open pipes.'+
     (A&&A.W?' <button type="button" class="btn" data-wsnd="listen">Hear it with your exhaust system</button>':' <button type="button" class="btn" data-goto="mufflers">Set the pipe and muffler on the Mufflers tab</button>')+'</div>';
   return h;
@@ -14126,7 +14136,7 @@ function wsndSeqRun(WS,eng0,o,post){
   // first runs held the spark loop in a limit cycle between its bounds)
   const J=o.J, ws=o.rpm*Math.PI/30, Td=Q.tdC*120/o.rpm, M0=imNow(S0), pS=SH.length?SH[SH.length-1].p:o.pIn, Vm=vols.reduce((a,v)=>a+v.V,0), beta=Math.max(1e-9,mAir0/Math.max(1e3,pS));
   const tau=Vm/(Ra*M0.T*beta), KTk=Vd*N/(4*Math.PI)*dIdk, KTg=Vd*N/(4*Math.PI)*dIdg;
-  const spk=!!ID.sparkLoop&&KTg<0, wcs=spk?(90-ID.pmS)*Math.PI/180/Td:0, Kw=J*wcs;
+  const spk=!!ID.sparkLoop&&KTg<0&&!ID.throb, wcs=spk?(90-ID.pmS)*Math.PI/180/Td:0, Kw=J*wcs;
   const pmAt=x=>180-90-Math.atan(x*tau)*180/Math.PI-x*Td*180/Math.PI-Math.atan(0.25)*180/Math.PI;
   let wc=Q.wc; if(spk) wc=Math.min(wc,wcs/3); if(pmAt(wc)<Q.pm){ let lo=0.05, hi=wc; for(let it=0;it<50;it++){ const m=(lo+hi)/2; if(pmAt(m)>=Q.pm) lo=m; else hi=m; } wc=lo; }
   const Kp=KTk>0?J*wc*Math.sqrt(1+wc*wc*tau*tau)/(KTk*Math.sqrt(1+1/16)):0, Ki=Kp*wc/4;
@@ -14332,6 +14342,8 @@ function wsndEntry(m,q,sp,label){
     {db24:o24.db,spl24:o24.spl1,per:A.spread,spread:A.spread,nAvg:A.n,kf:Math.max(1,Math.round((sp.whole?q.cyl:sp.nIn)/2)),phases:sp.spec&&sp.spec.opt&&sp.spec.opt.phases?sp.spec.opt.phases.slice():null,
      cycF,shell:sp.shell||null,mode:m.mode||null,ve:m.ve,flow:sp.flow&&sp.flow.length?sp.flow:null,packAt:pk&&pk.r3?{tC:pk.tC,M:pk.M,Rk:pk.Rk}:null,steep:m.rec&&m.rec.steep?m.rec.steep:null});
   try{ const I=sndIntakeOf(m,W); if(I) W.intake=I; }catch(e){ W.intakeErr=e.message; }
+  if(sp.pack&&sp.pack.dh>0&&sp.pack.dpipe>0&&W.jet&&W.jet.u&&W.jet.d>0){ const r=Math.pow(W.jet.d/(sp.pack.dpipe/1000),2), us=W.jet.u.map(v=>Math.abs(v)*r), um=us.reduce((a,b)=>a+b,0)/us.length;
+    W.whistle={dh:sp.pack.dh/1000,Um:um,Up:Math.max(...us)}; }   // (2026-11-24) the perforate whistle band (sndWhistle)
   // (2026-11-24) each exit's own order phasors at 1 m (rms Pa, harmonics 1-24 of the 720-degree cycle: half orders 0.5-12),
   // no microphone delay: for the stationary test, which puts the microphone at one outlet (legalSpl)
   W.exitOrd=outs.map(o=>{ const N=720, y=o.mdot; let mu=0; for(let i=0;i<N;i++) mu+=y[i]/N; const r=[];
@@ -14838,7 +14850,7 @@ const SND_L={vary:true,band:true,path:true,earFt:5.25,tipFt:1.0,seed:12345,
   // (round 3) blip3: the blip with the manifold, throttle and inertia (sndBlip3); cyc3: the idle's measured cycle sequence (sndCycZ)
   blip3:true,cyc3:true,
   // (round 3) flow: the flow noise of the muffler's openings (sndFlowPrep)
-  flow:true,
+  flow:true,flowLaw:'srl',
   // (2026-11-23) src: the monopole's source, 'mass' (d(mdot)/dt, as before) or 'volume' (rho0 d(Q)/dt, Jones and Brown 1981): sndSrcOf
   src:'mass'};   // shell off by default: an upper bound (see SND_SHELL)
 // (2026-11-24) the intake mouth's controls on the Sound tab and their caption (what is modelled, what is assumed)
@@ -15141,7 +15153,7 @@ function sndCycZ(nev,rng,o){
    junction spectra, K_J of its Fig. 8.12, are not given with numbers in any source reached), the perforate of a straight-
    through can (no cited law for grazing-flow noise of a perforate), the tip's jet (already played: Lighthill). Stage
    "Flow noise" (SND_L.flow). */
-const SND_FLOW={rho0:1.2,c0:343};
+const SND_FLOW={rho0:1.2,c0:343};   // (2026-11-24) SND_L.flowLaw: 'srl' (as before) or 'gordon' (sndFlowPrep)
 const sndKD=St=>St<25?5.0-10.7*Math.log10(St):40.2-35.9*Math.log10(St);
 // one run's flow noise: {W (mean power at the tip, W), env (SND_P points, sqrt of the power's cycle shape), psd (f -> W/Hz)}
 function sndFlowPrep(W){
@@ -15149,16 +15161,27 @@ function sndFlowPrep(W){
   const N=J.u.length, T=J.T.reduce((a,b)=>a+b,0)/N, c=Math.sqrt(1.35*287*T), rho=101325/(287*T), At=Math.PI/4*J.d*J.d, a=J.d/2;
   const hot=(rho/SND_FLOW.rho0)*Math.pow(SND_FLOW.c0/c,3), nEx=Math.max(1,W.exits||1);
   const fs=[]; for(let f=200;f<=24000;f*=Math.pow(2,1/6)) fs.push(f);
-  const psd=new Float64Array(fs.length), u5=new Float64Array(N);
-  F.forEach(s=>{ const r=At/s.Ac;
-    for(let i=0;i<N;i++){ const Uc=Math.abs(J.u[i])*r; u5[i]+=s.tr*Math.pow(Uc,5)*s.S*s.D; }
+  const psd=new Float64Array(fs.length), u5=new Float64Array(N), GD=(SND_L.flowLaw||'srl')==='gordon', bw=Math.pow(2,1/12)-Math.pow(2,-1/12);
+  let Wsrl=0, Wgor=0;
+  F.forEach(s=>{ const r=At/s.Ac, one=new Float64Array(fs.length), gs=new Float64Array(N), BC=Math.pow(1-Math.min(1,s.Ac/s.S),2);
+    // (2026-11-24) Gordon's pressure-drop law: W = 2.5e-4 dP^3 D^2 / (rho^2 c^3) (English 2010 eq. 4.21, Gordon JASA 1968-69
+    // via docs/RESEARCH_SOUND_ACCURACY_2026-11-23.md P2-5; within about 3 dB of his data, which were at high speed near a pipe
+    // exit) with dP the opening's Borda-Carnot drop 1/2 rho Uc^2 (1 - Ac/S)^2, the solver's own law at a sudden expansion
+    // (junction), D the chamber's bore; its spectrum the SRL fit's shape (Gordon gives the total only)
+    for(let i=0;i<N;i++){ const Uc=Math.abs(J.u[i])*r, dP=0.5*rho*Uc*Uc*BC; gs[i]=2.5e-4*dP*dP*dP*s.D*s.D/(rho*rho*c*c*c); u5[i]+=s.tr*(GD?gs[i]:Math.pow(Uc,5)*s.S*s.D); }
     fs.forEach((f,k)=>{ const kk=2*Math.PI*f/c, ka=Math.min(1.5,kk*a), R0=Math.min(1,Math.max(0.05,1+0.01336*ka-0.59079*ka*ka+0.33576*ka**3-0.06432*ka**4)), rad=1-R0*R0;
       let w=0; for(let i=0;i<N;i++){ const Uc=Math.abs(J.u[i])*r; if(Uc<1) continue; w+=Math.pow(10,(sndKD(f*s.D/Uc)-18)/10)*Math.pow(Uc,5)*s.S*s.D/0.7071*1e-12; }
-      psd[k]+=w/N*hot*s.tr*rad*nEx; }); });
-  let Wm=0; for(let k=0;k<fs.length;k++) Wm+=psd[k]*fs[k]*(Math.pow(2,1/12)-Math.pow(2,-1/12));
+      one[k]=w/N*hot*s.tr*rad*nEx; });
+    let ws=0, wr=0; for(let k=0;k<fs.length;k++){ ws+=one[k]*fs[k]*bw; }
+    // the shape alone (before the tip's radiation and the share): the same sum with rad and tr taken out
+    const shape0=fs.map((f,k)=>{ const kk=2*Math.PI*f/c, ka=Math.min(1.5,kk*a), R0=Math.min(1,Math.max(0.05,1+0.01336*ka-0.59079*ka*ka+0.33576*ka**3-0.06432*ka**4)); return one[k]/((1-R0*R0)||1e-9); });
+    shape0.forEach((v,k)=>{ wr+=v*fs[k]*bw; });
+    const gm=gs.reduce((p,q)=>p+q,0)/N;   // Gordon's mean power at the opening; to the tip as the SRL power goes (its spectrum, share and radiation)
+    Wsrl+=ws; let wg=0; for(let k=0;k<fs.length;k++){ const v=wr>0?one[k]*gm*s.tr*nEx/(wr/1):0; wg+=v*fs[k]*bw; if(GD) psd[k]+=v; else psd[k]+=one[k]; } Wgor+=wg; });
+  let Wm=0; for(let k=0;k<fs.length;k++) Wm+=psd[k]*fs[k]*bw;
   const um=u5.reduce((p,q)=>p+q,0)/N||1e-30, P=SND_P;
   const env=Float32Array.from({length:P},(_,k)=>{ const x=k*N/P, j=Math.floor(x), u=x-j; return Math.sqrt((u5[j]*(1-u)+u5[(j+1)%N]*u)/um); });
-  return {W:Wm,env,fs,psd,hot,T:Math.round(T),n:F.length};
+  return {W:Wm,env,fs,psd,hot,T:Math.round(T),n:F.length,law:GD?'gordon':'srl',Wsrl,Wgordon:Wgor};
 }
 // unit-rms noise with the spectrum of a run's flow noise (psd on the sixth-octave points fs)
 function sndFlowNoise(len,sr,fl,seed){
@@ -16768,7 +16791,7 @@ document.addEventListener('change',e=>{ const t=e.target;
   if(t.id==='tgt-match'){ TGT.opt.match=t.checked; return; } });
 window.__tgt={tgtLB,tgtLA,tgtGuide,tgtSpace,tgtPolicy,tgtPolicyNext,tgtDims,tgtAnchFor,tgtLiveHtml,TGT_DEPTH,tgtExt,tgtSrcFit,tgtSrcLev,tgtSrcCard,tgtPackFn,tgtGas,tgtRep,TGT_PCRUISE,tgtRunG,tgtShortRun,tgtWorkerSrc,tgtSlim,tgtCx,TGT_CACHE_MAX,TGT,TGT_MAP,TGT_PRESETS,TGT_ACC,tgtReadAudio,tgtQuant,tgtLines,tgtModelCard,tgtFromDesc,tgtFromCard,tgtScore,tgtFluctRough,tgtCoarse,tgtFrames,tgtCtx,tgtLayouts,tgtCandidates,tgtSpec,tgtTm,tgtShift,tgtCardShift,tgtRun,tgtJobsFor,tgtSearch,tgtRank,tgtWhy,tgtEngine,tgtPlay,tgtClip,tgtUse,tgtUndo,tgtLoad,tgtFind,tgtStop,tgtWords};
 /* ===== (sound target) end of the core ===== */
-window.__wsnd={SND_IN,SND_IN_POS,SND_IN_DIR,sndInGeo,sndInPosKey,sndInThrottle,sndInBoxF,sndInBoxG,sndIntakeOf,sndInTwin,sndInMix,wsndRender1,sndSrcOf,SND_RHO0,sndRasp,sndRaspHtml,SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
+window.__wsnd={sndWhistle,sndIsBike,sndIdleOpts,sndIdlePman,sndBaroKPa,wsndStubify,SND_IN,SND_IN_POS,SND_IN_DIR,sndInGeo,sndInPosKey,sndInThrottle,sndInBoxF,sndInBoxG,sndIntakeOf,sndInTwin,sndInMix,wsndRender1,sndSrcOf,SND_RHO0,sndRasp,sndRaspHtml,SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
 
 /* ===== primary size, headers and crossover ===== */
 const cdim=mm=>{const v=L(mm,'d');return v.n+' '+v.u+' ('+v.a+')';};
