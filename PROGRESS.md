@@ -6,4 +6,4 @@ Brief: docs/RESEARCH_TRANSIENT_SOUNDS_2026-11-23.md ; data: validation/transient
 - [ ] Q4 start-up, cold fast idle
 - [ ] Q5 limiter / launch
 - [ ] Q6 cycle variation, liveness
-Searches used: 0 / 60
+Searches used: 39 / 60 (Q1-Q6 sources gathered; writing next)
