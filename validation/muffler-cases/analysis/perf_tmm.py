@@ -209,6 +209,37 @@ def concentric_packed(f, c, rho0, d, do, D, L, t, dh, s, R, model):
     return tl_from(Ein, Eout, G)
 
 
+def concentric_segmented(f, c, d, D, L, t, dh, s, nseg, do=None, lpl=0.0, rho=1.2):
+    """Sullivan's segmentation (1979) = what a time-domain pair of lines coupled cell by cell does: core and annulus as
+    plain ducts, the perforate lumped into nseg planes (one per cell, at each cell's middle), each passing a volume flow
+    Q = (p1 - p2) / Z, Z = rho c zeta / (pi do dx). Annulus rigid at both ends. Converges to concentric() as nseg grows."""
+    do = do or d; k = 2 * math.pi * f / c
+    S1 = math.pi * d * d / 4; S2 = math.pi / 4 * (D * D - do * do); Z1 = rho * c / S1; Z2 = rho * c / S2
+    def duct(l, Z):
+        return np.array([[math.cos(k * l), 1j * Z * math.sin(k * l)], [1j * math.sin(k * l) / Z, math.cos(k * l)]])
+    def pair(l):
+        M = np.zeros((4, 4), complex); M[:2, :2] = duct(l, Z1); M[2:, 2:] = duct(l, Z2); return M
+    Lp = L - 2 * lpl; dx = Lp / nseg; z = zeta_sc(k, t, dh, s); Zs = rho * c * z / (math.pi * do * dx)
+    P = np.eye(4, dtype=complex)    # [p1, v1, p2, v2]_left = P [..]_right
+    plane = np.eye(4, dtype=complex)
+    # right-to-left: left side v1 = v1r + Q, v2 = v2r - Q, Q = (p1 - p2)/Zs (p continuous)
+    plane[1, 0] += 1 / Zs; plane[1, 2] -= 1 / Zs; plane[3, 0] -= 1 / Zs; plane[3, 2] += 1 / Zs
+    P = P @ pair(lpl)
+    for q in range(nseg):
+        P = P @ pair(dx / 2) @ plane @ pair(dx / 2)
+    P = P @ pair(lpl)
+    # unknowns at right end: p1r, v1r, p2r (v2r = 0); left: v2l = 0
+    # left state = P @ [p1r, v1r, p2r, 0]; condition row 3 of left = 0
+    A = P[:, [0, 1, 2]]
+    # eliminate p2r: A[3] . x = 0 -> p2r = -(A30 p1r + A31 v1r)/A32
+    T = np.zeros((2, 2), complex)
+    for j in (0, 1):
+        x = np.zeros(3, complex); x[j] = 1; x[2] = -(A[3, j]) / A[3, 2]
+        left = A @ x
+        T[0, j] = left[0]; T[1, j] = left[1]
+    return 20 * math.log10(abs(T[0, 0] + T[0, 1] / Z1 + T[1, 0] * Z1 + T[1, 1]) / 2)
+
+
 def chamberTL(m, l, f, c):
     return 10 * math.log10(1 + 0.25 * (m - 1 / m) ** 2 * math.sin(2 * math.pi * f / c * l) ** 2)
 
@@ -295,6 +326,16 @@ def main():
     rep['C06_2pass_at_measured'] = [(m['f_Hz'], m['value_dB'], round(two_pass_cross(m['f_Hz'], c, g6), 1)) for m in J6['measured']['two_pass_cross_flow']]
     rep['C06_3pass_extrema'] = extrema(fs6, A6)
     rep['C06_2pass_extrema'] = extrema(fs6, T6)
+    # ---------- segmentation convergence (cells per perforate for a time-domain pair of lines) on C04 long ----------
+    c = 343.0
+    lg = {k_: v for k_, v in long_.items()}
+    seg = {}
+    for dxmm in (50, 25, 20, 10, 5):
+        n = max(1, round((lg['L'] - 2 * lg['lpl']) / (dxmm / 1000)))
+        seg[dxmm] = [round(concentric_segmented(m['f_Hz'], c, nseg=n, **lg), 1) for m in meas]
+    seg['distributed'] = [round(concentric(m['f_Hz'], c, **long_), 1) for m in meas]
+    seg['f_Hz'] = [m['f_Hz'] for m in meas]
+    rep['C04_segmentation_convergence_by_cell_mm'] = seg
     # ---------- C07 Kirby 2001 silencer A: airway 74 mm, shell 152.4 mm, 315 mm, E-glass 30,716 Pa s/m2 (120 kg/m3),
     # porosity of the material 0.952, perforate 1 mm wall, 3.5 mm holes, 26.3 % open; M 0; c and rho of room air assumed
     c, rho0 = 343.0, 1.2
