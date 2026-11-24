@@ -26645,7 +26645,11 @@ function qLegalKey(C){ const q=SIM.inp; if(!q||!C||!C.T) return null; let A=null
   try{ return JSON.stringify([q,A&&A.W,WSND.sysMode,C.T.rpm]); }catch(e){ return null; } }
 function qLegalSync(){ const R=LEGAL.res; if(R&&R!==QLEG.res0){ if(!R._qk) R._qk=QLEG.pend; QLEG.res0=R; } }
 // the limit the Sound tab's panel scores against (the same rule as legalHtml)
-const qLegalLim=C=>C.bike?(C.cyl>=3&&C.cyl<=4?100:96):95;
+// (round nine) a bike registered in the EU or UK: no stationary limit, a replacement silencer at most the plate + 3 dB(A)
+// (UN R92); the plate is the register's figure for the preset where known, else the stock-motorcycle median (labelled)
+const qLegalLim=C=>{ if(C.bike&&C.T&&C.T.test==='r41'){ const pl=legalPlate(); return (pl?pl.la:QLEG_REAL.bike.med)+3; } return C.bike?(C.cyl>=3&&C.cyl<=4?100:96):95; };
+const qLegalLimSay=C=>{ if(C.bike&&C.T&&C.T.test==='r41'){ const pl=legalPlate(); return 'UN R92: the plate figure + 3 dB(A); the plate taken as '+(pl?pl.la+' dB(A), '+pl.what:QLEG_REAL.bike.med+' dB(A), the median stock motorcycle (your own plate figure decides)'); }
+  return C.bike?'SAE J2825, '+(C.cyl>=3&&C.cyl<=4?'3 or 4 cylinders':'fewer than 3 or more than 4 cylinders'):'California, cars under 6,000 lb (2,722 kg)'; };
 // the changes that lower a stationary reading most, in order of measured effect, each with the Options card that holds
 // its measured line and source (no figure is copied here: the card is shown)
 const QLEG_FIX=[
@@ -26663,7 +26667,7 @@ function qLegalBikeRule(C,lim){ const w=(typeof EMIS_UI!=='undefined'&&EMIS_UI.w
   const sel='<label class="f u-w640"><span class="lab">Registered in</span><span class="inp"><select class="emx" data-k="where" id="q-legal-where">'+Object.entries({ca:'California',fed:'Another US state',eu:'EU or UK'}).map(([v,t])=>'<option value="'+v+'"'+(w===v?' selected':'')+'>'+t+'</option>').join('')+'</select></span></label>';
   const rule=w==='ca'?'<b>California: the rule for a street motorcycle is a label, not a meter reading.</b> A motorcycle made from 1 January 2013, and an aftermarket exhaust made from that date, must carry the EPA noise label ('+qlbLink('vc')+', verified). California’s referee does not run a stationary test on motorcycles. The level below is scored against SAE J2825, the nearest published stationary limit ('+lim+' dB(A) for this engine), which New Hampshire writes into law ('+qlbLink('nh')+'): a reference, not California’s rule.':
     w==='fed'?'<b>Another US state: the rule is the state’s own.</b> Where a state uses SAE J2825 ('+qlbLink('sae')+'), the stationary limit for this engine is '+lim+' dB(A) at 20 in (0.5 m), and 92 dB(A) at idle; New Hampshire writes it into law ('+qlbLink('nh')+'). Federal law (40 CFR 205, verified in the research brief) asks for the EPA label on street motorcycles from 1986.':
-    '<b>EU or UK: a replacement silencer needs approval.</b> UN R92: the stationary reading may be at most the figure on the bike’s plate plus 3 dB(A) (verified in the research brief, docs/RESEARCH_MOTORCYCLE_EXHAUST_2026-11-23.md). The SAE J2825 figure below is a US reference; compare your plate figure instead.';
+    '<b>EU or UK: a replacement silencer needs approval.</b> UN R92: the stationary reading may be at most the figure on the bike’s plate plus 3 dB(A) (verified in the research brief, docs/RESEARCH_MOTORCYCLE_EXHAUST_2026-11-23.md). The test below is the type-approval stationary test (UN R41 / ISO 5130) at the speed it sets for this engine, the one the plate figure comes from; the model is compared with the plate + 3 dB(A).';
   return sel+'<div class="note" id="q-legal-rule">'+rule+' Information, not legal advice.</div>'; }
 // noise is one part of "is it legal?": the emissions side (headers, converters, sensors) is the Cats tab's legal check
 const qLegalEntry=()=>'<p class="cap">Noise is one part of it. Headers, converters and oxygen sensors: <button type="button" class="btn" data-legal="1">Is this legal?</button> (the legal check, with this build filled in; information, not legal advice).</p>';
@@ -26677,13 +26681,14 @@ function qLegalSec(r,p){
   const S=qLegalState(), C=S.C, f0=x=>Math.round(x).toLocaleString('en-US');
   if(!C.T) return sec('Street noise test','<div class="note" id="q-legal" data-verdict="unchecked">Not checked yet: enter the peak power RPM above. The test speed follows from it.</div>');
   const lim=qLegalLim(C), cls=QLEG_REAL[qLegalClass(C)], R=LEGAL.res, mine=!!S.V;
-  const v8=QLEG_REAL.v8, real='<p class="cap" id="q-legal-real">What real '+(C.bike?'motorcycles':'cars')+' read on this test: '+cls.what+' have a median of <b>'+cls.med+' dB(A)</b>, most between '+cls.lo+' and '+cls.hi+(cls===QLEG_REAL.classic?'; '+v8.what+' '+v8.med+', most '+v8.lo+' to '+v8.hi:'')+' (measured; '+QLEG_SRC+'). '+
+  const v8=QLEG_REAL.v8, real='<p class="cap" id="q-legal-real">What real '+(C.bike?'motorcycles':'cars')+' read on '+(C.bike?'the type-approval test (UN R41 / ISO 5130'+(C.TA?', '+f0(C.TA.rpm)+' RPM for this bike':'')+')':'this test')+': '+cls.what+' have a median of <b>'+cls.med+' dB(A)</b>, most between '+cls.lo+' and '+cls.hi+(cls===QLEG_REAL.classic?'; '+v8.what+' '+v8.med+', most '+v8.lo+' to '+v8.hi:'')+' (measured; '+QLEG_SRC+'). '+
     '<b>The model currently reads high for stock-type systems:</b> the default build reads about 16 dB above a stock V8 car (same source). A fix is being worked on; until then read “likely over” as “check it”, not as a measured fail.</p>';
   let h=C.bike?qLegalBikeRule(C,lim):'';
-  h+='<p class="'+(C.bike?'cap':'u-mt0')+'">The '+(C.bike?'reference ':'street noise ')+'test is parked, in neutral, the engine held at <b>'+f0(C.T.rpm)+' RPM</b> ('+esc(C.T.rule)+'), read 20 in (0.5 m) from the tip. The limit used here is <b>'+lim+' dB(A)</b>'+(C.bike?' (SAE J2825, '+(C.cyl>=3&&C.cyl<=4?'3 or 4 cylinders':'fewer than 3 or more than 4 cylinders')+')':' (California, cars under 6,000 lb (2,722 kg))')+'; the Sound tab’s Street-legal loudness panel has the rules and sources.</p>';
+  h+='<p class="'+(C.bike?'cap':'u-mt0')+'">The '+(C.bike?'reference ':'street noise ')+'test is parked, in neutral, the engine held at <b>'+f0(C.T.rpm)+' RPM</b> ('+esc(C.T.rule)+'), read 20 in (0.5 m) from the tip. The limit used here is <b>'+lim+' dB(A)</b> ('+esc(qLegalLimSay(C))+')'+(C.bike&&C.T.test!=='r41'&&C.TA?'. The stock band below belongs to the type-approval test at '+f0(C.TA.rpm)+' RPM, not to this one':'')+'; the Sound tab’s Street-legal loudness panel has the rules and sources.</p>';
   if(mine){ const L=S.L, V=S.V, w=V.word;
     h+='<div class="figs" id="q-legal" data-verdict="'+w+'">'+figT('Street test, this build',w==='well under'?'Well under':w==='near'?'Near the limit':'Likely over','',Math.round(L.la)+' dB(A), likely '+Math.round(V.lo)+' to '+Math.round(V.hi)+' · model estimate, not calibrated',w==='well under'?'st-ok':w==='near'?'st-warn':'st-bad')+
-      figT('Real '+(C.bike?'bikes':'cars')+' of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured')+'</div>'+real;
+      (C.bike&&C.T.test!=='r41'?(R.runTA?figT('Model on the type-approval test',Math.round(legalLevel(legalSpl(R.runTA),R.runTA.rpm,C.h).la)+'','dB(A)','at '+f0(R.runTA.rpm)+' RPM · model estimate'):'')+figT('Real bikes on that test',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'):
+        figT('Real '+(C.bike?'bikes':'cars')+' of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'))+'</div>'+real;
     if(w!=='well under'){
       const fx=QLEG_FIX.filter(x=>!(x.loud&&p.loud<=1)&&OPTS.some(o=>o.name===x.card));
       h+='<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.</p><ol class="list" id="q-legal-fix">'+
@@ -27070,14 +27075,25 @@ const LEGAL_SRC={
   r51:['UN Regulation 51.03, Annex 3 (stationary test)','https://www.mlit.go.jp/jidosha/un/UN_R051.pdf'],
   ccr:['13 CCR 1036 (California stationary exhaust test, pre-1972 3,000 RPM rule)','https://law.cornell.edu/regulations/california/13-CCR-1036'],
   nh:['New Hampshire RSA 266:59-a (SAE J2825 motorcycle limits)','https://gencourt.state.nh.us/rsa/html/XXI/266/266-59-a.htm'],
+  r41:['UN Regulation 41.04, stationary test (motorcycles)','https://www.mlit.go.jp/jidosha/un/UN_R041.pdf'],
   ab:['Augusztinovicz and Bunat, close-proximity vehicle noise survey method, Noise Control Eng. 14(2), 1980','https://last.hit.bme.hu/download/fulop/Publikaciok/NCEJ_CloseProx.pdf'],
   iso:['ISO 9613-2 hard ground, as summarised by Arup','https://strutt.arup.com/help/Environmental_Noise/EnviroGroundAtten.htm'],
   scca:['SCCA, “How does this sound?”: Solo’s dB(C) sound measurement, 4 May 2026','https://www.scca.com/articles/2020473-how-does-this-sound-what-solos-db-c-sound-measurement-means']};
 const legalLink=k=>'<a href="'+LEGAL_SRC[k][1]+'" target="_blank" rel="noopener">'+esc(LEGAL_SRC[k][0])+'</a>';
 // the target speed and the rule that gave it; S the rated-power speed (RPM)
-function legalTarget(S,bike,cyl,pre72){
+/* (sound round nine, item 1) a motorcycle has two stationary tests with different speeds, and the page compared them:
+   SAE J2825 (a US state's reference: 2,000 RPM for a twin, 5,000 for a three or four, or 75 % of the maximum, the lesser)
+   and the type-approval test whose figure is stamped on the bike's plate and recorded by the registers (UN R41 Annex /
+   ISO 5130: 0.5 m (20 in) at 45 degrees, outlet height, at least 0.2 m (7.9 in) up; 50 % of the rated-power speed S when S is
+   over 5,000 RPM, 75 % of S when it is 5,000 or under; validation/motorcycle/noise_rules_bikes.csv, verified). The stock
+   motorcycle band (QLEG_REAL.bike: the Dutch register's recorded levels, 114 variants) is the R41 figure: on the 660 twin
+   it is 96 dB(A) at 5,250 RPM (73.5 kW, 2021-24) and 98 at 5,200 (77.2 kW, 2025-on), not at 2,000. test 'r41' gives that
+   test; where 'eu' a bike's street test is R41 (a replacement silencer: the plate + 3 dB(A), UN R92). */
+function legalTarget(S,bike,cyl,pre72,test){
+  if(bike&&test==='r41'){ const ok=Number.isFinite(S)&&S>0; if(!ok) return null; const hi=S>5000;
+    return {rpm:Math.round((hi?0.5:0.75)*S),rule:(hi?'50 %':'75 %')+' of the rated-power speed '+Math.round(S).toLocaleString('en-US')+' RPM ('+(hi?'it is over 5,000':'it is 5,000 or under')+'): the type-approval stationary test, UN R41 / ISO 5130, whose figure is on the bike’s plate',src:['r41'],test:'r41'}; }
   if(bike){ const four=cyl>=3&&cyl<=4, base=four?5000:2000, rpm=Number.isFinite(S)&&S>0?Math.min(base,0.75*S):base;
-    return {rpm:Math.round(rpm),rule:(four?'3 or 4 cylinders: 5,000 RPM':'fewer than 3 or more than 4 cylinders: 2,000 RPM')+' or 75 % of the maximum, the lesser (SAE J2825 as SGI runs it)',src:['sgi','nh']}; }
+    return {rpm:Math.round(rpm),rule:(four?'3 or 4 cylinders: 5,000 RPM':'fewer than 3 or more than 4 cylinders: 2,000 RPM')+' or 75 % of the maximum, the lesser (SAE J2825 as SGI runs it)',src:['sgi','nh'],test:'j2825'}; }
   if(pre72) return {rpm:3000,rule:'built before 1972 with no maximum-RPM data: 3,000 RPM (13 CCR 1036)',src:['ccr']};
   if(!(S>0)) return null;
   if(S<=5000) return {rpm:Math.round(0.75*S),rule:'75 % of the rated-power speed '+Math.round(S).toLocaleString('en-US')+' RPM (it is 5,000 or under)',src:['bar','sgi','r51']};
@@ -27123,27 +27139,52 @@ function legalFixHtml(w){ let loud=NaN; try{ loud=+$('q-loud').value; }catch(e){
     fx.map(x=>'<li><b>'+esc(x.t)+'</b>: '+esc(x.eff)+'. '+(x.loud?'<button type="button" class="btn" data-qloud="'+(loud-1)+'">Set How loud to “'+esc(LOUD[loud-1])+'”</button> ':'')+'<button type="button" class="btn" data-optcard="'+esc(x.card)+'">Show on Options</button></li>').join('')+'</ol>'; }
 // (round eight, item 2) the stock-like check's level (tools/sound/snd8/stock8.js, legalnoise_ui): the panel's caption quotes it
 const LEGAL_STOCK={la:'79.5'};   // (tools/sound/snd8/results/stock8.json, the stock-like row; legalnoise_ui re-measures it)
+// (round nine, item 1) the type-approval stationary figure the register records for a preset (dB(A) at rpm; UN R41 test,
+// validation/absolute-levels/stationary_levels.csv, the largest variant's value): a plate figure to compare like with like
+const LEGAL_PLATE=[{re:/2021–24 Aprilia RS 660/,la:96,rpm:5250,what:'the Dutch register’s figure for the 2021–24 RS 660 (73.5 kW; 188 registrations, 92 to 97 across its variants)'},
+  {re:/2025\+ Aprilia RS 660/,la:98,rpm:5200,what:'the Dutch register’s figure for the 2025-on RS 660 (77.2 kW; 92 registrations)'}];
+const legalPlate=()=>{ const n=VEH_CUR&&VEH_CUR.name||''; return LEGAL_PLATE.find(x=>x.re.test(n))||null; };
 function legalVerdict(L,lim,unc){ const lo=L-unc, hi=L+unc; return {lo,hi,word:hi<lim?'well under':lo>lim?'likely over':'near'}; }
 function legalCtx(){
   const eng=ENGLIB[$('q-eng').value]||ENGLIB[$('s-eng').value]||{}, bike=$('v-class').value==='bike'||eng.grp==='moto';
   const cyl=(eng.order||[]).length||val('s-cyl'), S=val('q-rpm')>0?val('q-rpm'):val('h-rpm');
-  const T=legalTarget(S,bike,cyl,$('s-pre72')&&$('s-pre72').value==='1'), h=(val('s-tiph')>0?val('s-tiph'):350)/1000;
-  return {bike,cyl,S,T,h};
+  // (round nine) a bike: the region's test (EU or UK: the type-approval test; else SAE J2825), and the type-approval test
+  // beside it (TA), the one the register's stock band and the plate figure belong to
+  const where=bike?((typeof EMIS_UI!=='undefined'&&EMIS_UI.where)||'ca'):null, TA=bike?legalTarget(S,true,cyl,false,'r41'):null;
+  const T=bike&&where==='eu'?TA:legalTarget(S,bike,cyl,$('s-pre72')&&$('s-pre72').value==='1'), h=(val('s-tiph')>0?val('s-tiph'):350)/1000;
+  return {bike,cyl,S,T,TA,where,h};
 }
 // a no-load run already on the Sound tab within 3 % of the target speed, or LEGAL's own
 function legalRunAt(rpm,load){ const all=[].concat(...(WSND.sets||[]).filter(s=>(s.load||'wot')===load).map(s=>s.runs||[]));
   if(load==='none'&&LEGAL.res&&LEGAL.res.run&&Math.abs(LEGAL.res.run.rpm-rpm)<=0.03*rpm) return LEGAL.res.run;
+  if(load==='none'&&LEGAL.res&&LEGAL.res.runTA&&Math.abs(LEGAL.res.runTA.rpm-rpm)<=0.03*rpm) return LEGAL.res.runTA;
   return all.filter(x=>!x.err&&x.spl24&&Math.abs(x.rpm-rpm)<=0.03*rpm).sort((a,b)=>Math.abs(a.rpm-rpm)-Math.abs(b.rpm-rpm))[0]||null; }
 function legalRun(){
   simInpRefresh(); const q=SIM.inp, C=legalCtx();
   if(!C.T){ LEGAL.msg={t:'Enter the peak power RPM on the Quick tab: the test speed follows from it.',bad:true}; renderActive(); return; }
   if(!q||WSND.busy){ LEGAL.msg={t:WSND.busy?'The Sound tab is still simulating; try again when it is done.':'Fill in the 4-Stroke tab first: the test runs its engine and header.',bad:true}; renderActive(); return; }
   const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true}, keep={ran:WSND.ran,notes:WSND.notes,msg:WSND.msg};
-  LEGAL.busy=true; LEGAL.msg={t:'Running the wave model with no load at '+C.T.rpm.toLocaleString('en-US')+' RPM (about 30 s on a slow 2-core PC)…'}; renderActive();
+  // (round nine) a bike in a J2825 region also runs the type-approval test's speed, the one the stock band belongs to
+  const two=C.bike&&C.TA&&Math.abs(C.TA.rpm-C.T.rpm)>0.03*C.T.rpm, rpms=two?[C.T.rpm,C.TA.rpm]:[C.T.rpm];
+  LEGAL.busy=true; LEGAL.msg={t:'Running the wave model with no load at '+rpms.map(r=>r.toLocaleString('en-US')).join(' and ')+' RPM (about '+(two?'1 min':'30 s')+' on a slow 2-core PC)…'}; renderActive();
   wsndJob([{key:'legal',label:'Street test hold',parts}],sets=>{ WSND.ran=keep.ran; WSND.notes=keep.notes; WSND.msg=keep.msg; LEGAL.busy=false;
-    const run=(sets[0]&&sets[0].runs||[]).find(x=>!x.err&&x.spl24);
-    LEGAL.res=run?{run,rpm:C.T.rpm,what:sets[0].what}:null; LEGAL.msg=run?null:{t:'The no-load run did not finish: '+((sets[0]&&sets[0].runs[0]&&sets[0].runs[0].err)||'no result'),bad:true}; renderActive(); },{rpms:[C.T.rpm],load:'none'});
+    const ok=(sets[0]&&sets[0].runs||[]).filter(x=>!x.err&&x.spl24), at=r=>ok.filter(x=>Math.abs(x.rpm-r)<=0.03*r)[0]||null, run=at(C.T.rpm), runTA=two?at(C.TA.rpm):null;
+    LEGAL.res=run?{run,runTA,rpm:C.T.rpm,what:sets[0].what}:null; LEGAL.msg=run?null:{t:'The no-load run did not finish: '+((sets[0]&&sets[0].runs[0]&&sets[0].runs[0].err)||'no result'),bad:true}; renderActive(); },{rpms,load:'none'});
 }
+// (round nine, item 1) a bike: which test the stock band and the plate figure belong to, and the model on that test (the
+// type-approval speed), beside the region's own reading; like is compared with like
+function legalTaHtml(C,cls){ if(!C.bike||!C.TA) return ''; const f0=x=>Math.round(x).toLocaleString('en-US'), pl=legalPlate();
+  const band=cls?'stock motorcycles read a median '+cls.med+' dB(A), most '+cls.lo+' to '+cls.hi+' (the Dutch register’s recorded figures, 114 variants)':'';
+  const plate=pl?'; '+pl.what+': <b>'+pl.la+' dB(A) at '+f0(pl.rpm)+' RPM</b>':'';
+  if(C.T.test==='r41'){ const r=legalRunAt(C.T.rpm,'none'), L=r?legalLevel(legalSpl(r),r.rpm,C.h).la:NaN;
+    return '<p class="cap" id="legal-ta">This is the type-approval test (UN R41 / ISO 5130, '+f0(C.TA.rpm)+' RPM), the test the plate figure and the register’s band belong to: '+band+plate+'.'+(pl&&Number.isFinite(L)?' The model reads '+(L-pl.la>=0?'+':'')+(L-pl.la).toFixed(0)+' dB against the plate.':'')+'</p>'; }
+  const r=LEGAL.res&&LEGAL.res.runTA&&Math.abs(LEGAL.res.runTA.rpm-C.TA.rpm)<=0.03*C.TA.rpm?LEGAL.res.runTA:null;
+  let h='<div class="figs" id="legal-ta">';
+  if(r){ const L=legalLevel(legalSpl(r),r.rpm,C.h); h+=figT('Model on the type-approval test',L.la.toFixed(0),'dB(A)','no-load hold at '+f0(r.rpm)+' RPM, UN R41 / ISO 5130'); }
+  if(cls) h+=figT('Real bikes on that test',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured at '+f0(C.TA.rpm)+' RPM-type speeds');
+  if(pl) h+=figT('This bike’s plate',String(pl.la),'dB(A)','at '+f0(pl.rpm)+' RPM · register');
+  h+='</div><p class="cap" id="legal-ta-cap">The stock band and the plate figure belong to the <b>type-approval test</b> (UN R41 / ISO 5130: '+esc(C.TA.rule.replace(/: the type-approval.*$/,''))+', 0.5 m (20 in) at 45°, '+legalLink('r41')+'), not to the SAE J2825 test above at '+f0(C.T.rpm)+' RPM, so they are compared with the model at '+f0(C.TA.rpm)+' RPM only'+(r?'':': that reading comes with the next check')+'. '+band+plate+'.</p>';
+  return h; }
 function legalHtml(){
   const C=legalCtx(), f0=x=>Math.round(x).toLocaleString('en-US'), d1=x=>x.toFixed(0);
   let h='<p class="cap u-mt0">The street noise test is a <b>stationary</b> test: parked, in neutral, no load, the engine held at one speed, then the throttle snapped shut; the highest A-weighted reading, 20 in (0.5 m) from the outlet at 45°, at the outlet’s height. California’s limit is 95 dBA for cars under 6,000 lb (2,722 kg) GVWR ('+legalLink('vc')+'); the state referee tests to SAE J1492 ('+legalLink('bar')+'), which replaced the cancelled J1169.</p>';
@@ -27157,18 +27198,18 @@ function legalHtml(){
   let run=legalRunAt(C.T.rpm,'none'), stale=false;
   if(run&&LEGAL.res&&run===LEGAL.res.run){ let key=null; try{ key=qLegalKey(C); }catch(e){} if(LEGAL.res._qk&&key&&LEGAL.res._qk!==key){ stale=true; run=null; } }
   const cls=(()=>{ try{ return QLEG_REAL[qLegalClass(C)]; }catch(e){ return null; } })();
-  if(run){ const SP=legalSpl(run), L=legalLevel(SP,run.rpm,C.h), lim=C.bike?(C.cyl>=3&&C.cyl<=4?100:96):95, V=legalVerdict(L.la,lim,LEGAL.unc), L6=legalLevel(SP,run.rpm,C.h,true);
+  if(run){ const SP=legalSpl(run), L=legalLevel(SP,run.rpm,C.h), lim=qLegalLim(C), V=legalVerdict(L.la,lim,LEGAL.unc), L6=legalLevel(SP,run.rpm,C.h,true), taB=C.bike&&C.T.test!=='r41';
     const g50=legalTwoRay(50,C.h), nul=343/(2*(Math.hypot(0.5,2*Math.max(0.2,C.h))-0.5));
     h+='<div class="figs">'+figT('Model at the test point',d1(L.la),'dB(A)','no-load hold at '+f0(run.rpm)+' RPM; '+d1(L.lc)+' dB(C)')+figT('Likely range',d1(V.lo)+' to '+d1(V.hi),'dB(A)','± '+LEGAL.unc.toFixed(1)+' dB before calibration')+
-      figT('Against '+lim+' dB(A)',V.word==='well under'?'Well under':V.word==='near'?'Near the limit':'Likely over','',C.bike?'SAE J2825 limit (NH RSA 266:59-a)':'California VC 27151',V.word==='well under'?'st-ok':V.word==='near'?'st-warn':'st-bad')+
-      (cls?figT('Real '+(C.bike?'bikes':'cars')+' of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'):'')+'</div>'+
-      '<p class="cap" id="legal-verdict"><b>'+(V.word==='well under'?'Well under':V.word==='near'?'Near the limit':'Likely over')+'</b> by the model: '+d1(L.la)+' dB(A), likely '+d1(V.lo)+' to '+d1(V.hi)+'. <b>Read a high figure as “check it”, not as a measured result.</b> The model is not calibrated against a microphone. A small or open system reads far above stock cars; a stock-like dual system on the default V8 (on each side two converters, a packed resonator and a large reverse-flow (turbo-type) muffler) reads '+LEGAL_STOCK.la+' dB(A) on this model, against about 86 (81 to 94) measured on such cars.'+(cls?' Real '+esc(cls.what)+' read a median of '+cls.med+' dB(A), most between '+cls.lo+' and '+cls.hi+' ('+esc(QLEG_SRC)+').':'')+'</p>'+
+      figT('Against '+lim+' dB(A)',V.word==='well under'?'Well under':V.word==='near'?'Near the limit':'Likely over','',C.bike?(C.T.test==='r41'?'the plate + 3 dB(A) (UN R92)':'SAE J2825 limit (NH RSA 266:59-a)'):'California VC 27151',V.word==='well under'?'st-ok':V.word==='near'?'st-warn':'st-bad')+
+      (cls&&!taB?figT('Real '+(C.bike?'bikes':'cars')+' of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'+(C.bike?' on this test':'')):'')+'</div>'+legalTaHtml(C,cls)+
+      '<p class="cap" id="legal-verdict"><b>'+(V.word==='well under'?'Well under':V.word==='near'?'Near the limit':'Likely over')+'</b> by the model: '+d1(L.la)+' dB(A), likely '+d1(V.lo)+' to '+d1(V.hi)+'. <b>Read a high figure as “check it”, not as a measured result.</b> The model is not calibrated against a microphone. '+(C.bike?'':'A small or open system reads far above stock cars; a stock-like dual system on the default V8 (on each side two converters, a packed resonator and a large reverse-flow (turbo-type) muffler) reads '+LEGAL_STOCK.la+' dB(A) on this model, against about 86 (81 to 94) measured on such cars.')+(cls?' Real '+esc(cls.what)+' read a median of '+cls.med+' dB(A), most between '+cls.lo+' and '+cls.hi+(C.bike?' on the type-approval test (UN R41, at half the rated-power speed above 5,000 RPM)':'')+' ('+esc(QLEG_SRC)+').':'')+'</p>'+
       (V.word!=='well under'?legalFixHtml(V.word):'')+
       (L.la>100?'<div class="note warn" id="legal-check">Check the model: over 100 dB(A) at 20 in (0.5 m) with no load is above every measured stationary reading the research found for a road car (a stock car 80 to 81, a loud cat-back 88 to 89 dB(A); the only higher one had an overrun “pops and bangs” map: AJJV for the UK DfT, 2023, validation/loudness/measured_levels.csv). The wave model’s level is unchecked against a calibrated microphone; one measured reading of the car settles it.</div>':'');
-    h+='<p class="cap" id="legal-release">This figure is the steady hold only. The test takes the highest reading over the hold and the throttle snapping shut, which on ordinary cars adds 0 to 12 dB(A) (published tests); the snap is not modelled here. For scale: stock V8s read a median 88 dB(A) on this test (most between 78 and 94).</p>';
+    h+='<p class="cap" id="legal-release">This figure is the steady hold only. The test takes the highest reading over the hold and the throttle snapping shut, which on ordinary cars adds 0 to 12 dB(A) (published tests); the snap is not modelled here.'+(C.bike?'':' For scale: stock V8s read a median 88 dB(A) on this test (most between 78 and 94).')+'</p>';
     h+='<p class="cap" id="legal-cap">How this is worked out: the wave model’s no-load hold at the test speed (the Sound tab’s free-rev run), each order’s level taken from 1 m to 0.5 m (20 in) and given the ground reflection for a tip '+clen(C.h*1000)+' up: '+(g50>=0?'+':'')+g50.toFixed(1)+' dB at 50 Hz, a cancellation near '+f0(nul)+' Hz (two-ray, hard ground, '+legalLink('iso')+'), in place of the flat +6 dB the old figure used (that reckoning gives '+d1(L6.la)+' dB(A) here). The snap-off is not simulated: on a measured car the start of the deceleration added up to 12 dB(A) ('+legalLink('ab')+'), and an overrun “pops and bangs” map adds more, so a car with one can read well above this. '+
       'The range is about ±5 to 6 dB before calibration: the test’s own errors add up to about ±4.2 dB (engine speed ±3.5, meter ±1.5, temperature up to 1.5, position ±1, background 0.5), plus the directivity at 45° (about 3) and the ground (about 2) (validation/loudness/uncertainty_budget.csv). With one measured reading of this car to set the offset, a change on the same car is good to about ±2 to 3 dB. Both tips are summed as the Sound tab’s microphone sees them; the test measures each outlet more than 12 in (0.3 m) apart on its own and keeps the higher. dB(C) is shown beside dB(A) because A-weighting takes 30 dB off at 50 Hz and hides drone ('+legalLink('scca')+').</p>'; }
-  else h+=(stale?'<div class="note" id="legal-stale"><b>Not checked for this build.</b> The last check was for an earlier version of the build, so it is not shown as a result.</div>':'')+'<div class="actions"><button type="button" class="btn" id="legal-run"'+(LEGAL.busy?' disabled':'')+'>Work out the street test level (about 30 s)</button></div><p class="cap">This runs the wave model once with no load at '+f0(C.T.rpm)+' RPM (about 30 s on a slow 2-core PC). A no-load run at that speed already on the Sound tab is used as it is.</p>';
+  else h+=(stale?'<div class="note" id="legal-stale"><b>Not checked for this build.</b> The last check was for an earlier version of the build, so it is not shown as a result.</div>':'')+'<div class="actions"><button type="button" class="btn" id="legal-run"'+(LEGAL.busy?' disabled':'')+'>Work out the street test level (about '+(C.bike&&C.TA&&C.T.test!=='r41'?'1 min':'30 s')+')</button></div><p class="cap">'+(C.bike&&C.TA&&C.T.test!=='r41'?'This runs the wave model with no load at '+f0(C.T.rpm)+' RPM (the SAE J2825 test) and at '+f0(C.TA.rpm)+' RPM (the type-approval test, which the stock band and the plate figure belong to), about 1 min on a slow 2-core PC.':'This runs the wave model once with no load at '+f0(C.T.rpm)+' RPM (about 30 s on a slow 2-core PC). A no-load run at that speed already on the Sound tab is used as it is.')+'</p>';
   if(LEGAL.msg) h+='<div class="note'+(LEGAL.msg.bad?' bad':'')+'" id="legal-msg">'+esc(LEGAL.msg.t)+'</div>';
   // the old figure, kept and labelled: full throttle at the top speed the Sound tab ran, the old +6 dB reckoning
   const wot=[].concat(...(WSND.sets||[]).filter(s=>(s.load||'wot')==='wot').map(s=>s.runs||[])).filter(x=>!x.err&&x.spl24&&x.mode!=='motor'&&x.mode!=='part').sort((a,b)=>b.rpm-a.rpm)[0];
@@ -27181,7 +27222,7 @@ function legalHtml(){
   return sec('Street-legal loudness (stationary test)',h);
 }
 document.addEventListener('click',e=>{ if(e.target&&e.target.id==='legal-run') legalRun(); });
-window.__legal={job:(rpms,load)=>new Promise(res=>{ simInpRefresh(); if(!SIM.inp) return res({err:'no 4-Stroke inputs'}); wsndJob([{key:'t',label:'test',parts:{line:false,whole:true}}],sets=>{ const r=sets[0]&&sets[0].runs[0]; res(r?{err:r.err||null,spl:!!r.spl24,rpm:r.rpm}:{err:'no run'}); },{rpms,load}); }),LEGAL,target:legalTarget,twoRay:legalTwoRay,cWeight,level:legalLevel,verdict:legalVerdict,ctx:legalCtx,run:legalRun,html:legalHtml,spl:legalSpl};
+window.__legal={job:(rpms,load)=>new Promise(res=>{ simInpRefresh(); if(!SIM.inp) return res({err:'no 4-Stroke inputs'}); wsndJob([{key:'t',label:'test',parts:{line:false,whole:true}}],sets=>{ const r=sets[0]&&sets[0].runs[0]; res(r?{err:r.err||null,spl:!!r.spl24,rpm:r.rpm}:{err:'no run'}); },{rpms,load}); }),LEGAL,target:legalTarget,twoRay:legalTwoRay,cWeight,level:legalLevel,verdict:legalVerdict,ctx:legalCtx,run:legalRun,html:legalHtml,spl:legalSpl,where:w=>{ if(w) EMIS_UI.where=w; return EMIS_UI.where; },lim:C=>qLegalLim(C||legalCtx()),plate:()=>legalPlate()};
 function quickApply(){ const res=buildSync('force'); return res?'Filled in on '+res.done.join(', ')+res.indFrom+'.':''; }
 // for the tests only: the fields the build writes put back to what the page held before the build link (each field's
 // value when the page opened, or what the last vehicle preset wrote), so ui_ui's text comparisons with older pages compare like with like
