@@ -275,7 +275,8 @@ for pn, g, ivo, ivc, evo, evc, di, de, li, le, icl, ecl, ov, rpm in (
         ('1352', '618 Race', 20, 42, 70, 19, 244, 268, .608, .618, 102, 118, 39, '3100-6800')):
     cam(id='feuling-' + pn, family='Harley M8', engine='Milwaukee-Eight (2017 on)', cam='Feuling ' + g, part_no=pn, maker='Feuling', kind='aftermarket', cam_type='hydraulic roller (pushrod, single cam)',
         dur_basis='0.050 in (Feuling)', dur_in=di, dur_ex=de, ev_basis='0.050 in (Feuling)', ivo=ivo, ivc=ivc, evo=evo, evc=evc, ev_tag='given', lift_in_in=li, lift_ex_in=le, lift_kind='valve',
-        icl=icl, lsa=(icl + ecl) / 2, rpm_range=rpm, source='feuling', quality='A', tag='verified', note='Feuling overlap %s; lobe CL %s / %s' % (ov, icl, ecl))
+        icl=icl, lsa=(icl + ecl) / 2, rpm_range=rpm, source='feuling', quality='A', tag='verified',
+        note='Feuling overlap %s; lobe CL %s / %s' % (ov, icl, ecl) + ('; printed events give overlap 15 and exhaust 227 deg, not the printed 7 and 205: one printed figure is wrong' if pn == '1340' else ''))
 for g, ivo, ivc, evo, evc, di, de, li, le, icl, ecl, rpm in (('525', 4, 42, 51, 5, 226, 236, .525, .535, 109, 113, '1750-5500'), ('574', 15, 45, 61, 14, 240, 255, .574, .574, 105, 113.5, '2100-6150'),
                                                              ('594', 19, 56, 64, 16, 255, 260, .594, .604, 108.5, 114, '2200-6250')):
     cam(id='feuling-tc-' + g, family='Harley Twin Cam', engine='Twin Cam (1999-2017)', cam='Feuling ' + g, maker='Feuling', kind='aftermarket', cam_type='hydraulic roller (pushrod)',
@@ -418,12 +419,13 @@ def derive(r):
     elif num(di) and num(de) and num(lsa):
         r['overlap_dur_basis'] = (di + de) / 2 - 2 * lsa       # independent of advance: (di+de)/2 - (ICL+ECL)
     ai, ae = r.get('adv_in'), r.get('adv_ex')
-    if not num(r.get('seat_evo')) and num(ai) and num(ae) and num(lsa) and num(icl) and r.get('adv_basis', '').find('opening period') < 0:
+    comparable = 'opening period' not in r.get('adv_basis', '') and 'Edelbrock' not in r.get('adv_basis', '')   # Edelbrock 0.006 figures are ramp-inclusive
+    if not num(r.get('seat_evo')) and num(ai) and num(ae) and num(lsa) and num(icl) and comparable:
         ecl = 2 * lsa - icl
         r.update(seat_ivo=ai / 2 - icl, seat_ivc=icl + ai / 2 - 180, seat_evo=ecl + ae / 2 - 180, seat_evc=ae / 2 - ecl, seat_tag='derived: symmetric lobes about the 0.050 in centrelines')
     if num(r.get('seat_ivo')) and num(r.get('seat_evc')):
         r['overlap_seat'] = r['seat_ivo'] + r['seat_evc']
-    elif num(ai) and num(ae) and num(lsa) and 'opening period' not in r.get('adv_basis', ''):
+    elif num(ai) and num(ae) and num(lsa) and comparable:
         r['overlap_seat'] = (ai + ae) / 2 - 2 * lsa
     for k in list(r):
         if isinstance(r[k], float):
