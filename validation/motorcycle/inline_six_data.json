@@ -1,0 +1,711 @@
+{
+ "about": {
+  "date_read": "2026-11-23",
+  "brief": "docs/RESEARCH_MOTORCYCLE_EXHAUST_2026-11-23.md, section 'Follow-up 2026-11-23 pass 2 - inline sixes and 270 deg twins'",
+  "field_format": "{value, unit, source (id in 'sources'), page, tag, confidence, note}",
+  "tags": "verified = read in the source opened; maker's claim = maker figure quoted by press; derived = arithmetic in note; secondary = forum/reprint/encyclopedia; unverified",
+  "lift_basis_warning": "No maker document opened states the lift at which these valve-timing points are quoted. Treat them as 'maker timing, basis not stated'. Do not mix with 0.050 in or 1 mm figures."
+ },
+ "sources": {
+  "kz1300_sm": {
+   "by": "Kawasaki Heavy Industries",
+   "title": "KZ1300 service manual (KZ1300-A1/A2/B2, with 1981 A3 supplement), hosted PDF 366 pp.",
+   "year": 1979,
+   "url": "https://www.amervoyassoc.org/Documents/manuals/KZ1300 Kawasaki Service Manual 63.2 meg 366 pages.pdf",
+   "quality": "maker manual (OCR of scan)"
+  },
+  "cw80cbx": {
+   "by": "Cycle World",
+   "title": "Cycle World Test: Honda CBX (Feb 1980)",
+   "year": 1980,
+   "url": "https://issues.cycleworld.com/article/1980/2/1/honda-cbx",
+   "quality": "magazine"
+  },
+  "cw81cbx": {
+   "by": "Cycle World",
+   "title": "Cycle World Test: Honda CBX (July 1981)",
+   "year": 1981,
+   "url": "https://issues.cycleworld.com/article/1981/7/1/honda-cbx",
+   "quality": "magazine"
+  },
+  "mcs_cbxpl": {
+   "by": "MotorcycleSpecs (reprints a 1981 period test)",
+   "title": "Honda CBX1000 Pro-Link",
+   "year": null,
+   "url": "https://www.motorcyclespecs.co.za/model/Honda/honda_cbx1000_pro_link.htm",
+   "quality": "secondary (reprint)"
+  },
+  "rider_cbx": {
+   "by": "Rider Magazine",
+   "title": "Retrospective: 1981-1982 Honda CBX 1000 Super Sport",
+   "year": 2020,
+   "url": "https://ridermagazine.com/2020/06/22/retrospective-1981-1982-honda-cbx-1000-super-sport/",
+   "quality": "magazine (retrospective)"
+  },
+  "dave_cbx79_10": {
+   "by": "CBX Club 'Dave's page' (reprint of an unnamed 1979 US road test, page 10)",
+   "title": "1979 CBX Super Sport road test, spec and dyno page",
+   "year": 1979,
+   "url": "https://www.cbxclub.com/davespage/cbx-10.html",
+   "quality": "secondary (reprint of period test, magazine not named)"
+  },
+  "dave_cbx80_6": {
+   "by": "CBX Club 'Dave's page' (reprint of an unnamed 1980 road test, page 6)",
+   "title": "1980 CBX road test, spec page",
+   "year": 1979,
+   "url": "https://www.cbxclub.com/davespage/cbx80-6.html",
+   "quality": "secondary (reprint of period test, magazine not named)"
+  },
+  "dave_cyc81_7": {
+   "by": "CBX Club 'Dave's page' (reprint of an unnamed 1981 road test, page 7)",
+   "title": "1981 CBX road test, spec page",
+   "year": 1981,
+   "url": "https://www.cbxclub.com/davespage/cyc81-7.html",
+   "quality": "secondary (reprint of period test)"
+  },
+  "cbxclub_27546": {
+   "by": "CBX Club forum",
+   "title": "'cam shafts wrong direction' thread (member cites shop manual p. 287)",
+   "year": null,
+   "url": "https://www.cbxclub.com/forum/viewtopic.php?p=27546",
+   "quality": "secondary (forum citing the maker manual)"
+  },
+  "cbxpress_106068": {
+   "by": "CBXpress forum",
+   "title": "Cam duration thread (lobe heights from a club technical file)",
+   "year": null,
+   "url": "https://cbxpress.com/forum/viewtopic.php?p=106068",
+   "quality": "secondary (forum)"
+  },
+  "bmw_k16_uk": {
+   "by": "BMW Motorrad UK",
+   "title": "K 1600 GT technical data",
+   "year": 2024,
+   "url": "https://www.bmw-motorrad.co.uk/en/models/tour/k1600gt/technicaldata.html",
+   "quality": "maker data"
+  },
+  "bmw_k16_eng": {
+   "by": "BMW Motorrad USA",
+   "title": "Six-cylinder in-line engine 1600 (engineering page)",
+   "year": null,
+   "url": "https://www.bmwmotorcycles.com/en/engineering/detail/motor-drivetrain/six-cylinder-row-1600.html",
+   "quality": "maker data"
+  },
+  "mcom_k16": {
+   "by": "Motorcycle.com",
+   "title": "BMW Unveils New 6-Cylinder K1600GT and GTL",
+   "year": 2010,
+   "url": "https://www.motorcycle.com/manufacturer/bmw-unveils-new-6cylinder-k1600gt-and-gtl-89729.html",
+   "quality": "magazine (press-kit based)"
+  },
+  "cw11_k16": {
+   "by": "K. Cameron, Cycle World",
+   "title": "All zeros (June 2011)",
+   "year": 2011,
+   "url": "https://issues.cycleworld.com/article/2011/6/1/all-zeros",
+   "quality": "engineering magazine"
+  },
+  "cw75_sei": {
+   "by": "Cycle World",
+   "title": "Road test: Benelli 750 Sei (Jan 1975)",
+   "year": 1975,
+   "url": "https://magazine.cycleworld.com/article/1975/1/2/benelli-750-sei",
+   "quality": "magazine (spec table did not render)"
+  },
+  "mc_sei": {
+   "by": "Motorcycle Classics",
+   "title": "Benelli Sei 750",
+   "year": 2006,
+   "url": "https://www.motorcycleclassics.com/classic-italian-motorcycles/benelli-sei-750/",
+   "quality": "magazine"
+  },
+  "wiki_sei": {
+   "by": "Wikipedia",
+   "title": "Benelli Sei",
+   "year": null,
+   "url": "https://en.wikipedia.org/wiki/Benelli_Sei",
+   "quality": "secondary"
+  },
+  "honda_rc166": {
+   "by": "Honda Motor Co.",
+   "title": "Honda World Grand Prix 700 wins: RC166 machine page",
+   "year": 2015,
+   "url": "https://www.honda.co.jp/WGP/spcontents2015/700win/machine/RC166/",
+   "quality": "maker data"
+  },
+  "falloon_rc174": {
+   "by": "I. Falloon",
+   "title": "Honda six-cylinder RC174 (Substack)",
+   "year": null,
+   "url": "https://ianfalloonretrospective.substack.com/p/honda-six-cylinder-rc174",
+   "quality": "secondary (marque historian)"
+  },
+  "cbxclub_98001": {
+   "by": "CBX Club forum (ICOA member)",
+   "title": "Exhaust stamps and crossover thread",
+   "year": null,
+   "url": "https://www.cbxclub.com/forum/viewtopic.php?p=98001",
+   "quality": "secondary (club)"
+  },
+  "cbxclub_108200": {
+   "by": "CBX Club forum",
+   "title": "'2024 6 into 1 options?' thread",
+   "year": 2024,
+   "url": "https://www.cbxclub.com/forum/viewtopic.php?p=108200",
+   "quality": "secondary (forum, owner measurement)"
+  },
+  "delkevic_cbx": {
+   "by": "Delkevic",
+   "title": "CBX1000 1979-1982 full 6-1 system, straight muffler",
+   "year": null,
+   "url": "https://delkevic.com/full-system-to-fit-cbx1000-1979-1982-with-classic-straight-muffler-and-stainless-steel-6-1-headers",
+   "quality": "maker data"
+  },
+  "dss_cbx": {
+   "by": "David Silver Spares",
+   "title": "CBX1000A 1980 exhaust system (reproduction HM422)",
+   "year": null,
+   "url": "https://www.davidsilverspares.co.uk/CBX1000A-1980/part_297225/",
+   "quality": "retailer"
+  },
+  "cyc80_cbx": {
+   "by": "Cycle magazine (reprinted on CBX Club 'Dave's page')",
+   "title": "In Search of the 11 Second CBX, pages 2-4",
+   "year": 1980,
+   "url": "https://www.cbxclub.com/davespage/cyc80-3.html",
+   "quality": "magazine (reprint)"
+  }
+ },
+ "engines": {
+  "kawasaki_kz1300": {
+   "engine": "Kawasaki KZ1300 / Z1300 (1979-81 carburetted A1-A3, B2), water-cooled DOHC inline six",
+   "bore_mm": {
+    "value": 62.0,
+    "unit": "mm",
+    "source": "kz1300_sm",
+    "page": "6 (A1); 286 (A2/B2); 303 (A3)",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "2.441 in"
+   },
+   "stroke_mm": {
+    "value": 71.0,
+    "unit": "mm",
+    "source": "kz1300_sm",
+    "page": "6",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "2.795 in; undersquare"
+   },
+   "displacement_cc": {
+    "value": 1286,
+    "unit": "cc",
+    "source": "kz1300_sm",
+    "page": "6",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "78.5 cu in; geometric pi/4 x 6.2^2 x 7.1 x 6 = 1286.2 cc (derived)"
+   },
+   "compression_ratio": {
+    "value": 9.9,
+    "unit": ":1",
+    "source": "kz1300_sm",
+    "page": "6",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "cylinder_numbering": {
+    "value": "left to right, 1-2-3-4-5-6",
+    "source": "kz1300_sm",
+    "page": "6",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "'left' as seated, the usual Japanese convention"
+   },
+   "firing_order": {
+    "value": "1-5-3-6-2-4",
+    "source": "kz1300_sm",
+    "page": "6, 286, 303",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "valve_timing": {
+    "value": {
+     "IVO_BTDC": 20,
+     "IVC_ABDC": 70,
+     "intake_duration": 270,
+     "EVO_BBDC": 70,
+     "EVC_ATDC": 30,
+     "exhaust_duration": 280
+    },
+    "unit": "crank deg",
+    "source": "kz1300_sm",
+    "page": "6 (also chart p. 171)",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "lift basis NOT stated in the manual; overlap 20 + 30 = 50 deg (derived)"
+   },
+   "cam_height_service_limit_mm": {
+    "value": {
+     "in": 36.1,
+     "ex": 35.6
+    },
+    "unit": "mm",
+    "source": "kz1300_sm",
+    "page": "171",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "service limit, not valve lift"
+   },
+   "carburettors": {
+    "value": "Mikuni BSW32 x 3 (one carburettor body per two cylinders as listed)",
+    "source": "kz1300_sm",
+    "page": "6",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "listed as 'BSW32 x 3'; 1983+ A5 Voyager-era models were fuel-injected (not in this manual)"
+   },
+   "rated_power": {
+    "value": "120 HP @ 8,000 rpm",
+    "source": "kz1300_sm",
+    "page": "6",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "maker rating, crank, period basis"
+   },
+   "rated_torque": {
+    "value": "11.8 kg-m @ 6,500 rpm",
+    "source": "kz1300_sm",
+    "page": "6",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "= 115.7 N m = 85.3 lb-ft (derived: x 9.807; / 1.3558)"
+   },
+   "idle_rpm": {
+    "value": "800-900",
+    "unit": "rpm",
+    "source": "kz1300_sm",
+    "page": "maintenance chapter, idle speed adjustment",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "ignition_timing": {
+    "value": "10 deg BTDC @ 850 rpm to 38 deg BTDC @ 2,900 rpm (A1/A2); 33 deg @ 2,800 (A3)",
+    "source": "kz1300_sm",
+    "page": "6; 303",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "exhaust_layout": {
+    "value": "head pipes on each side join a 'power chamber' under the engine; two mufflers; each head pipe carries a cylinder-number identification mark",
+    "source": "kz1300_sm",
+    "page": "55-57",
+    "tag": "verified",
+    "confidence": "medium",
+    "note": "grouping of cylinders into the chamber and pipe dimensions not in the text layer; the drawings were not read"
+   }
+  },
+  "honda_cbx": {
+   "engine": "Honda CBX 1047 cc air-cooled DOHC 24-valve inline six (1979-80 CBX; 1981-82 CBX 'Pro-Link'/CBX1000B)",
+   "bore_x_stroke": {
+    "value": "64.5 x 53.4",
+    "unit": "mm",
+    "source": "cw81cbx; dave_cbx79_10",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "2.539 x 2.102 in; already in presets"
+   },
+   "compression_ratio": {
+    "value": 9.3,
+    "unit": ":1",
+    "source": "dave_cbx79_10; dave_cyc81_7",
+    "page": "spec box",
+    "tag": "secondary",
+    "confidence": "high",
+    "note": "same all years"
+   },
+   "firing_order": {
+    "value": "1-5-3-6-2-4",
+    "source": "cbxclub_27546",
+    "page": "shop manual p. 287 as cited by a member",
+    "tag": "secondary",
+    "confidence": "medium",
+    "note": "The member quotes the shop manual: 'On the page 287 it has the firing order as 1-5-3-6-2-4.' The manual page itself was not readable (ManualsLib renders only the contents). The same order is printed in the Kawasaki KZ1300 maker manual for its transverse six with left-to-right numbering (kz1300_sm p. 6). The coil pairs 1-6 / 2-5 / 3-4 fit it. Upgrade from 'unverified' to 'secondary, manual cited'."
+   },
+   "valve_lift_mm": {
+    "value": {
+     "1979": {
+      "in": 8.3,
+      "ex": 7.5
+     },
+     "1980": {
+      "in": 7.8,
+      "ex": 7.0
+     },
+     "1981-82": {
+      "in": 8.0,
+      "ex": 7.5
+     }
+    },
+    "unit": "mm",
+    "source": "cw80cbx; mcs_cbxpl",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "medium",
+    "note": "1980: CW says intake lift fell 0.5 mm to 7.8 and exhaust from 7.5 to 7.0; 1979 intake 8.3 is derived (7.8 + 0.5). 1981: period test reprinted by MotorcycleSpecs says intake up 0.2 mm to 8.0 and exhaust 7.0 to 7.5. 0.295-0.327 in."
+   },
+   "valve_timing_changes": {
+    "value": "1980: exhaust timing moved 5 deg (less overlap), intake timing unchanged. 1981: intake closes 5 deg earlier; exhaust opening and closing retarded 5 deg",
+    "source": "cw80cbx; mcs_cbxpl; cw81cbx",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "medium",
+    "note": "base timing figures (shop manual p. 6) still not read; CW 1981 says only 'more lift, less duration'"
+   },
+   "lobe_height_mm": {
+    "value": {
+     "1979": {
+      "in": "37.30-37.46",
+      "ex": "37.50-37.66"
+     },
+     "1980": {
+      "in": "36.80-37.06",
+      "ex": "37.00-37.16"
+     },
+     "1981-82": {
+      "in": "37.00-37.16",
+      "ex": "37.50-37.66"
+     }
+    },
+    "unit": "mm",
+    "source": "cbxpress_106068",
+    "page": "-",
+    "tag": "secondary",
+    "confidence": "medium",
+    "note": "from a club technical file; pattern matches the lift changes above"
+   },
+   "carburettors": {
+    "value": "6 x 28 mm Keihin CV, all years",
+    "source": "dave_cbx79_10; dave_cyc81_7; cw81cbx",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "1981 carbs remounted closer to horizontal (cw81cbx)"
+   },
+   "rated_power": {
+    "value": {
+     "1979": "103 bhp crank (Honda, as reported)",
+     "1980": "about 100 bhp (Honda: peak down about 3 %)",
+     "1981-82": "100 bhp @ 9,000 rpm claimed for the European CBX1000B; 98 hp @ 9,000 in a spec table"
+    },
+    "source": "cw80cbx; mcs_cbxpl; rider_cbx",
+    "page": "-",
+    "tag": "maker's claim",
+    "confidence": "medium"
+   },
+   "measured_power": {
+    "value": {
+     "1979_test": "85.56 bhp @ 9,000 rpm; 52.27 lb-ft @ 6,500; 59.70 bhp @ 6,000; 82.88 @ 9,500; 11.95 @ 2,000",
+     "1980_test": "71.59 bhp @ 9,000 rpm; 47.24 lb-ft @ 6,000"
+    },
+    "source": "dave_cbx79_10; dave_cbx80_6",
+    "page": "spec box",
+    "tag": "secondary",
+    "confidence": "medium",
+    "note": "period magazine dyno, rear wheel presumed (not stated on the pages read); different magazines and dynos, so the two years are not directly comparable. 52.27 lb-ft = 70.9 N m"
+   },
+   "redline_rpm": {
+    "value": 9500,
+    "unit": "rpm",
+    "source": "cw80cbx",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "exhaust_layout_1979_80": {
+    "value": "six-into-two: two three-into-one systems",
+    "source": "dave_cbx80_6; cw81cbx",
+    "page": "spec box '(2) Three-into-one'",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "1980 muffler baffling revised for less restriction (cw80cbx)"
+   },
+   "exhaust_layout_1981_82": {
+    "value": "six-into-two with a crossover tube just behind the collectors, upstream of the two mufflers",
+    "source": "cw81cbx; mcs_cbxpl; rider_cbx",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "claimed to improve torque and mid-range; no dimensions published"
+   },
+   "noise": {
+    "value": null,
+    "source": "cw80cbx",
+    "page": "-",
+    "tag": "unverified",
+    "confidence": "high",
+    "note": "no dBA figure in the tests read; homologation label value not found"
+   },
+   "exhaust_part_stamps": {
+    "value": {
+     "1979": "HM422",
+     "1980": "HM469 ('the least restrictive version')",
+     "1981-82": "HMMA2 (with crossover)"
+    },
+    "source": "cbxclub_98001",
+    "page": "-",
+    "tag": "secondary",
+    "confidence": "medium",
+    "note": "club statement: only 1981-82 CBX-B/C have a crossover pipe between the sides; some reproductions include one"
+   },
+   "stock_head_pipe": {
+    "value": "double-skinned (reproduction of HM422 described as 'double skinned header')",
+    "source": "dss_cbx",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "medium",
+    "note": "inner diameter, wall and lengths still not published"
+   },
+   "aftermarket_dg_6_1_header": {
+    "value": "ID 29 mm at the head end, 32 mm ID beyond, 35 mm OD",
+    "unit": "mm",
+    "source": "cbxclub_108200",
+    "page": "-",
+    "tag": "secondary",
+    "confidence": "low",
+    "note": "one owner's measurement; 1.14 / 1.26 in ID, 1.38 in OD. Another member reports a 'huge flat spot between 5-6K' with this header; into-1 pipes said to need 6,000-7,000+ rpm"
+   },
+   "aftermarket_delkevic_6_1": {
+    "value": "304 stainless 6-1; muffler 14 in (356 mm) long, inlet ID 2.5 in (63.5 mm); system 16.4 lb (7.46 kg), silencer 2.73 lb (1.24 kg); centre stand fits twin-shock models only",
+    "source": "delkevic_cbx",
+    "page": "-",
+    "tag": "maker's claim",
+    "confidence": "medium",
+    "note": "no header sizes, power or dB published; maker says no rejet needed on a stock bike"
+   },
+   "dyno_variability": {
+    "value": "Honda's own dyno: one 1980 CBX fell from 74.47 to 68.07 hp when head temperature rose from 275 to 300 F (135 to 149 C); the magazine's 71.59 hp was measured at 116 F (47 C) air, a retest at 86 F (30 C) with the revised advancer gave 82.83 hp",
+    "source": "cyc80_cbx",
+    "page": "pp. 2-4 of the reprint",
+    "tag": "secondary",
+    "confidence": "medium",
+    "note": "8.6 % from head temperature alone: an air-cooled six validation case needs a stated head temperature and ignition curve, or a +/-5-9 % band"
+   }
+  },
+  "bmw_k1600": {
+   "engine": "BMW K 1600 GT / GTL / B / Grand America, transverse inline six, 55 deg forward tilt",
+   "bore_x_stroke": {
+    "value": "72 x 67.5",
+    "unit": "mm",
+    "source": "bmw_k16_uk",
+    "page": "technical data",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "2.835 x 2.657 in. Motorcycle.com reverses them (67.5 x 72): use the maker page"
+   },
+   "displacement_cc": {
+    "value": 1649,
+    "unit": "cc",
+    "source": "bmw_k16_uk",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "compression_ratio": {
+    "value": 12.2,
+    "unit": ":1",
+    "source": "bmw_k16_uk",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "rated_power": {
+    "value": "118 kW (160 hp) @ 6,750 rpm (current UK page); 160 hp @ about 7,750 rpm (engineering page, launch rating)",
+    "source": "bmw_k16_uk; bmw_k16_eng",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "two different rated speeds for the same 160 hp: the 2022+ update moved the rating to 6,750 rpm"
+   },
+   "rated_torque": {
+    "value": "180 N m @ 5,250 rpm (current); about 129 lb-ft (175 N m) @ 5,250 rpm (launch)",
+    "source": "bmw_k16_uk; bmw_k16_eng",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "bore_spacing_mm": {
+    "value": 77,
+    "unit": "mm",
+    "source": "bmw_k16_eng",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "3.03 in; 5 mm between liners (mcom_k16); engine width 555 mm (21.9 in)"
+   },
+   "crank": {
+    "value": "120 deg crankpin spacing, one-piece forged crank",
+    "source": "cw11_k16; mcom_k16",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "firing_order": {
+    "value": null,
+    "source": "",
+    "page": "-",
+    "tag": "unverified",
+    "confidence": "high",
+    "note": "not stated in any source opened"
+   },
+   "throttle": {
+    "value": "single 52 mm throttle butterfly feeding six tuned-length intake pipes",
+    "source": "cw11_k16; mcom_k16",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "exhaust_layout": {
+    "value": "six-into-two, three cylinders per side, two mufflers each with three tips; closed-loop three-way catalyst",
+    "source": "mcom_k16; bmw_k16_uk",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "medium",
+    "note": "which cylinders feed which side not stated (presumably 1-2-3 / 4-5-6 by position, unverified)"
+   }
+  },
+  "benelli_sei": {
+   "engine": "Benelli 750 Sei (1974-) and 900 Sei (1978-), air-cooled SOHC inline six",
+   "bore_x_stroke_750": {
+    "value": "56 x 50.6",
+    "unit": "mm",
+    "source": "mc_sei; wiki_sei",
+    "page": "-",
+    "tag": "secondary",
+    "confidence": "medium",
+    "note": "2.205 x 1.992 in; CW 1975 says bore and stroke are those of the Honda 500 Four"
+   },
+   "displacement_cc_750": {
+    "value": 747,
+    "unit": "cc",
+    "source": "mc_sei",
+    "page": "spec box",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "compression_ratio_750": {
+    "value": 9.8,
+    "unit": ":1",
+    "source": "wiki_sei",
+    "page": "infobox (uncited)",
+    "tag": "secondary",
+    "confidence": "low"
+   },
+   "carburettors_750": {
+    "value": "three Dell'Orto, each feeding two cylinders through Y manifolds; size 24 mm (VHB) per Motorcycle Classics, 29 mm per Cycle World 1975",
+    "source": "cw75_sei; mc_sei",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "low",
+    "note": "sources conflict on the size"
+   },
+   "rated_power_750": {
+    "value": "71 hp @ 8,500 rpm (Motorcycle Classics, factory claim) or 76 hp @ 9,000 (Popular Mechanics 1975 via Wikipedia)",
+    "source": "mc_sei; wiki_sei",
+    "page": "-",
+    "tag": "maker's claim",
+    "confidence": "low"
+   },
+   "exhaust_750": {
+    "value": "six separate chrome pipes and silencers, three per side (6-into-6)",
+    "source": "cw75_sei; mc_sei",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "exhaust_900": {
+    "value": "six-into-two",
+    "source": "wiki_sei",
+    "page": "cites Cycle World Dec 2009 and Motorcycle Classics 2006",
+    "tag": "secondary",
+    "confidence": "medium"
+   },
+   "crank": {
+    "value": "one-piece crank on seven plain main bearings",
+    "source": "cw75_sei",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "firing_order": {
+    "value": null,
+    "source": "",
+    "page": "-",
+    "tag": "unverified",
+    "confidence": "high"
+   }
+  },
+  "honda_rc_sixes": {
+   "engine": "Honda RC165 / RC166 (250 cc) and RC174 (297 cc) racing sixes, air-cooled DOHC 24-valve",
+   "rc166_displacement_cc": {
+    "value": 249.42,
+    "unit": "cc",
+    "source": "honda_rc166",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "rc166_power": {
+    "value": "over 60 PS @ 18,000 rpm",
+    "source": "honda_rc166",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "conflicts with Falloon's 56.8 hp @ 17,500 (in the first pass): keep Honda's figure, note both"
+   },
+   "rc166_torque": {
+    "value": "2.36 kg-m @ 17,000 rpm",
+    "source": "honda_rc166",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high",
+    "note": "23.1 N m, 17.1 lb-ft (derived)"
+   },
+   "rc166_weight_kg": {
+    "value": 112,
+    "unit": "kg",
+    "source": "honda_rc166",
+    "page": "-",
+    "tag": "verified",
+    "confidence": "high"
+   },
+   "rc165_bore_x_stroke": {
+    "value": "39 x 34.5",
+    "unit": "mm",
+    "source": "falloon_rc174",
+    "page": "-",
+    "tag": "secondary",
+    "confidence": "medium",
+    "note": "52 hp @ 14,500; carbs 17-22 mm"
+   },
+   "rc174_bore_x_stroke": {
+    "value": "41 x 37.5",
+    "unit": "mm",
+    "source": "falloon_rc174",
+    "page": "-",
+    "tag": "secondary",
+    "confidence": "medium",
+    "note": "297 cc; 65 hp @ 17,000; valves 2 x 17 mm in, 2 x 14.5 mm ex; six 24 mm Keihin round-slide; 118 kg"
+   },
+   "exhaust": {
+    "value": "individual pipes per cylinder; Falloon says the RC165 ran at Monza with four pipes and the other two were fitted before practice",
+    "source": "falloon_rc174",
+    "page": "-",
+    "tag": "secondary",
+    "confidence": "medium",
+    "note": "no megaphone dimensions found"
+   }
+  }
+ }
+}

@@ -1,0 +1,76 @@
+{
+  "about": {
+    "date_read": "2026-11-23",
+    "brief": "docs/RESEARCH_MOTORCYCLE_EXHAUST_2026-11-23.md, 'Follow-up 2026-11-23 pass 2 - inline sixes and 270 deg twins'",
+    "field_format": "{value, unit, source, page, tag, confidence, note}",
+    "firing_rule": "A parallel twin with crankpins offset by phi fires at phi and 720 - phi: 270 deg crank -> 270 / 450; KTM LC8c 75 deg offset -> 435 / 285 (already in presets). Derived, not a maker statement, unless a source is given."
+  },
+  "sources": {
+    "hon_hornet_pk": {"by": "Honda Motor Europe press kit (reprinted by a Honda dealer)", "title": "23YM Honda CB750 Hornet", "year": 2022, "url": "https://www.pupkewitz-motors.com/honda/news/23ym-honda-cb750-hornet/", "quality": "maker press kit (dealer copy)"},
+    "hon_hornet_za": {"by": "Honda South Africa", "title": "Honda Hornet brochure, June 2023", "year": 2023, "url": "https://cdn.honda.co.za/main-03/general/Honda-Hornet-Brochure_June2023.pdf", "quality": "maker brochure"},
+    "hon_at_om25": {"by": "Honda Motor Europe", "title": "CRF1100 Africa Twin owner's manual 32MLN610 (2025)", "year": 2025, "url": "https://2rom-prd-data.hondamotopub.com/om/HMEE/CRF1100/2025/CRF1100%20OM%2032MLN610_eng_WEB.pdf", "quality": "maker manual"},
+    "suz_776": {"by": "Suzuki Motor of America", "title": "Suzuki's new 776cc parallel-twin engine (news release)", "year": 2022, "url": "https://suzukicycles.com/news/2022/11/08/18/43/suzukis-new-776cc-parallel-twin-engine", "quality": "maker press release"},
+    "suz_8s25": {"by": "Suzuki Motor of America", "title": "2025 GSX-8S specifications and features", "year": 2024, "url": "https://suzukicycles.com/street/2025/gsx-8s", "quality": "maker data"},
+    "tri_st900": {"by": "Triumph Motorcycles UK", "title": "Speed Twin 900 specification", "year": 2025, "url": "https://www.triumphmotorcycles.co.uk/motorcycles/classic/bonneville-speed-twin-900/specification", "quality": "maker data"},
+    "apr_tuareg": {"by": "Aprilia (dealer-hosted spec sheet)", "title": "Tuareg 660 technical specifications", "year": 2023, "url": "https://cdn.powergo.ca/media/document/2023/44/8d0e3ab5022b403e8d50d696d6e65ed3.pdf", "quality": "maker data (dealer copy)"},
+    "yam_mt07_om": {"by": "Yamaha (ManualsLib copy)", "title": "MT-07 owner's manual, specifications page", "year": null, "url": "https://manualslib.com/manual/837941/Yamaha-Mt-07.html?page=97", "quality": "maker manual (hosted copy)"},
+    "ak_mt07_cert": {"by": "Akrapovic / Slovenian Traffic Safety Agency", "title": "EC and ECE type-approval certificates e26*08058 / E26 92R-01 8058 ext.03 (Racing line, MT-07 / XSR700 / Tracer 700)", "year": 2018, "url": "https://images.motorcycleid.com/akrapovic/items/pdf/s-y7r5-hegeh-certificate.pdf", "quality": "type-approval document"},
+    "br_mt07t": {"by": "Bike Review (Australia)", "title": "MT-07 Tracer Akrapovic Race Line exhaust review", "year": null, "url": "https://bikereview.com.au/mt-07-tracer-akrapovic-race-line-exhaust-review/", "quality": "magazine (independent dyno, gains only)"}
+  },
+  "engines": {
+    "honda_cb750_hornet": {
+      "engine": "Honda CB750 Hornet 755 cc (2023+), 270 deg parallel twin, Unicam 8-valve",
+      "crank": {"value": "270 deg crankshaft, uneven firing order", "source": "hon_hornet_pk", "page": "-", "tag": "verified", "confidence": "high"},
+      "firing_intervals_deg": {"value": [270, 450], "source": "", "page": "-", "tag": "derived", "confidence": "high"},
+      "bore_x_stroke": {"value": "87 x 63.5", "unit": "mm", "source": "hon_hornet_pk; hon_hornet_za", "page": "-", "tag": "verified", "confidence": "high", "note": "3.425 x 2.500 in"},
+      "compression_ratio": {"value": 11.0, "source": "hon_hornet_pk; hon_hornet_za", "page": "-", "tag": "verified", "confidence": "high"},
+      "rated": {"value": "67.5 kW @ 9,500 rpm; 75 N m @ 7,250 rpm", "source": "hon_hornet_pk; hon_hornet_za", "page": "-", "tag": "verified", "confidence": "high", "note": "90.5 hp; 55.3 lb-ft (derived)"},
+      "valves": {"value": "inlet 35.5 mm, exhaust 29 mm; lift inlet 9.3 mm, exhaust 8.2 mm", "source": "hon_hornet_pk", "page": "-", "tag": "verified", "confidence": "high", "note": "1.398 / 1.142 in; lift 0.366 / 0.323 in"},
+      "throttle_bodies_mm": {"value": 46, "unit": "mm", "source": "hon_hornet_pk", "page": "-", "tag": "verified", "confidence": "high"},
+      "noise_R41": {"value": "Lwot 77.5 dB(A), Lurban 73.5 dB(A)", "source": "hon_hornet_pk", "page": "-", "tag": "verified", "confidence": "medium", "note": "the South African brochure prints the two values swapped (L-WOT 73.5 / L-URBAN 77.5); Lwot is normally the higher, so the press-kit order is taken"},
+      "valve_timing": {"value": null, "tag": "unverified", "confidence": "high", "note": "not in sources opened"},
+      "idle_rpm": {"value": null, "tag": "unverified", "confidence": "high", "note": "owner's manual not opened"}
+    },
+    "honda_crf1100l": {
+      "engine": "Honda CRF1100L Africa Twin 1,084 cc 270 deg twin",
+      "idle_rpm": {"value": "1,250 +/- 100", "unit": "rpm", "source": "hon_at_om25", "page": "364 (printed)", "tag": "verified", "confidence": "high", "note": "2025 model; other data already in presets_verified.json record hon-crf1100l"}
+    },
+    "suzuki_776": {
+      "engine": "Suzuki 776 cc 270 deg parallel twin (GSX-8S, GSX-8R, V-Strom 800/800DE)",
+      "crank": {"value": "270 deg crank; 450 deg between firings on the maker's chart; two Cross Balancers at 90 deg to the crank", "source": "suz_776", "page": "-", "tag": "verified", "confidence": "high"},
+      "bore_x_stroke": {"value": "84.0 x 70", "unit": "mm", "source": "suz_776; suz_8s25", "page": "-", "tag": "verified", "confidence": "high", "note": "3.31 x 2.76 in"},
+      "compression_ratio": {"value": 12.8, "source": "suz_776", "page": "-", "tag": "verified", "confidence": "high"},
+      "throttle_bodies_mm": {"value": 42, "unit": "mm", "source": "suz_776; suz_8s25", "page": "-", "tag": "verified", "confidence": "high"},
+      "airbox_L": {"value": 6.0, "unit": "L", "source": "suz_776", "page": "-", "tag": "verified", "confidence": "high", "note": "7.7 x displacement (derived); different-length tubes inside"},
+      "exhaust_layout": {"value": "stainless 2-into-1 with a two-stage (dual-stage) catalytic converter inside the collector / mid-pipe", "source": "suz_776; suz_8s25", "page": "-", "tag": "verified", "confidence": "high", "note": "no dimensions published"}
+    },
+    "triumph_900_ht": {
+      "engine": "Triumph 900 cc high-torque twin (Speed Twin 900, ex-Street Twin), SOHC 8-valve",
+      "crank": {"value": "'270 deg firing order' (maker wording)", "source": "tri_st900", "page": "-", "tag": "verified", "confidence": "high"},
+      "bore_x_stroke": {"value": "84.6 x 80", "unit": "mm", "source": "tri_st900", "page": "-", "tag": "verified", "confidence": "high"},
+      "compression_ratio": {"value": 11.0, "source": "tri_st900", "page": "-", "tag": "verified", "confidence": "high"},
+      "rated": {"value": "65 PS (47.8 kW) @ 7,500 rpm; 80 N m @ 3,800 rpm (EC)", "source": "tri_st900", "page": "-", "tag": "verified", "confidence": "high"},
+      "exhaust_layout": {"value": "brushed stainless 2-into-2, twin silencers", "source": "tri_st900", "page": "-", "tag": "verified", "confidence": "high"}
+    },
+    "aprilia_660_tuareg": {
+      "engine": "Aprilia 660 twin in the Tuareg 660 tune",
+      "bore_x_stroke": {"value": "81 x 63.93", "unit": "mm", "source": "apr_tuareg", "page": "-", "tag": "verified", "confidence": "high"},
+      "compression_ratio": {"value": 13.5, "source": "apr_tuareg", "page": "-", "tag": "verified", "confidence": "high"},
+      "rated": {"value": "80 HP (59 kW) @ 9,250 rpm; 70.0 N m @ 6,500 rpm", "source": "apr_tuareg", "page": "-", "tag": "verified", "confidence": "high"},
+      "throttle_bodies_mm": {"value": "2 x 48", "unit": "mm", "source": "apr_tuareg", "page": "-", "tag": "verified", "confidence": "high"}
+    },
+    "yamaha_cp2": {
+      "engine": "Yamaha CP2 689 cc (MT-07)",
+      "owner_manual_specs": {"value": "80.0 x 68.6 mm; 11.50:1; 689 cm3", "source": "yam_mt07_om", "page": "specifications (p. 97 of the hosted copy)", "tag": "verified", "confidence": "high", "note": "idle not on that page"},
+      "akrapovic_racing_line_full_system": {"value": {"catalyst_options_mm": ["dia 62.9 x 84.5", "dia 62.9 x 95"], "silencer_mm": "oval 190 x 148, length without end caps 202", "outlets": "2 x dia 22 mm"}, "source": "ak_mt07_cert", "page": "1-2", "tag": "verified", "confidence": "high", "note": "header and collector listed without dimensions. Derived: catalyst 0.263 / 0.295 L (0.38 / 0.43 x displacement); silencer, treating the oval as an ellipse, pi/4 x 19.0 x 14.8 x 20.2 cm = 4.46 L (6.5 x displacement) before internals"},
+      "independent_dyno_full_system": {"value": "Akrapovic Race Line on an MT-07 Tracer, stock map: +1 hp at the 7,500 rpm peak; +2.3 hp and +2.1 lb-ft at 5,600 rpm; torque peak +0.5 lb-ft and moved from 4,250 to 4,600 rpm; about 4 kg lighter (collector and catalyst removed)", "source": "br_mt07t", "page": "-", "tag": "verified", "confidence": "medium", "note": "rear-wheel dyno, gains only (graph is an image); no sound level measured"}
+    }
+  },
+  "not_found": [
+    "Factory header dimensions (OD, wall, lengths) for any 270 deg twin",
+    "Maker valve timing for MT-07, Hornet 750, GSX-8S, Africa Twin, Triumph 900/1200 (service manuals not opened)",
+    "MT-07 and Hornet 750 idle speeds from a manual",
+    "Under-engine collector box volumes; exhaust-valve schedules",
+    "Any published exhaust order spectrum of a 270 deg twin other than the repo's own RS 660 recording"
+  ]
+}

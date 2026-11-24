@@ -1,0 +1,8 @@
+engine,cc,EVO_deg_BBDC,rpm,L_in_850rule,L_mm,cuin_per_cyl,area_in2_88200rule,ID_in,ID_mm,evo_tag
+"Honda CBX 1047 (EVO from a forum reading of the shop manual, basis assumed 1 mm)",1047,40,6500,25.8,655,10.65,0.785,1.0,25.4,secondary
+"Honda CBX 1047 (EVO from a forum reading of the shop manual, basis assumed 1 mm)",1047,40,8000,20.4,518,10.65,0.966,1.109,28.2,secondary
+"Honda CBX 1047 (EVO from a forum reading of the shop manual, basis assumed 1 mm)",1047,40,9000,17.8,452,10.65,1.087,1.176,29.9,secondary
+"Kawasaki KZ1300 1286 (EVO 70 BBDC, maker manual, basis not stated)",1286,70,6500,29.7,754,13.08,0.964,1.108,28.1,verified
+"Kawasaki KZ1300 1286 (EVO 70 BBDC, maker manual, basis not stated)",1286,70,8000,23.6,598,13.08,1.186,1.229,31.2,verified
+BMW K1600 1649 (EVO not published; 60 assumed),1649,60,5250,35.9,911,16.77,0.998,1.127,28.6,assumed EVO
+BMW K1600 1649 (EVO not published; 60 assumed),1649,60,6750,27.2,691,16.77,1.284,1.278,32.5,assumed EVO
