@@ -60,6 +60,12 @@ SRC = {
  "mcs_cbx":    ("MotorcycleSpecs (reprinting a period magazine test)", "Honda CBX 1000 1978", None, "https://www.motorcyclespecs.co.za/model/Honda/honda_cbx1000-78.htm", "secondary"),
  "cbxclub7":   ("CBX Club (excerpt of a period technical article)", "Dave's page: CBX part 7", None, "https://www.cbxclub.com/davespage/cbx-7.html", "secondary (club)"),
  "cbxvalve":   ("CBX Club", "Valve adjustment notes (valve.pdf)", None, "https://www.cbxclub.com/protect/valve.pdf", "secondary (club)"),
+ "cbxclub_27546": ("CBX Club forum (a member quoting the shop manual p. 287)", "CBX firing order thread 27546", None, "https://www.cbxclub.com/", "secondary (manual cited)"),
+ "kz1300_sm":  ("Kawasaki", "KZ1300 service manual", None, "https://www.amervoyassoc.org/Documents/manuals/KZ1300%20Kawasaki%20Service%20Manual%2063.2%20meg%20366%20pages.pdf", "maker manual"),
+ "hon_hornet_pk": ("Honda (dealer reprint of the press kit)", "23YM Honda CB750 Hornet", 2023, "https://www.pupkewitz-motors.com/honda/news/23ym-honda-cb750-hornet/", "maker data"),
+ "gm_l5p":     ("GM Powered Solutions", "L5P diesel engine", None, "https://poweredsolutions.gm.com/products/engines/l5p-diesel-engine", "maker data"),
+ "bs_lo206":   ("Briggs & Stratton", "LO206 info and parts sheet", None, "https://cdn.shopify.com/s/files/1/0051/3282/files/BS_LO206_Info_and_Parts.pdf", "maker data"),
+ "bs206_rules": ("Briggs & Stratton", "Briggs 206 US rule set 2025", 2025, "https://roadamerica.com/sites/main/files/file-attachments/briggs_206_us_rule_set_2025.pdf", "maker data"),
  "repo_rs660": ("this repository", "validation/rs660-2026/stock_exhaust_research.md (2026-10-30; cites Aprilia owner's manual, 2021 service manual excerpt, EPA certification data)", 2026, "validation/rs660-2026/stock_exhaust_research.md", "prior repo research, sources not re-opened this round"),
  "repo_outback": ("this repository", "web/index.html preset note for the 2004 Outback 2.5i (Edmunds 2004 spec sheet; 2005 Outback owner's manual specifications page)", 2026, "web/index.html", "prior repo research, sources not re-opened this round"),
 }
@@ -405,8 +411,8 @@ E.append({"id": "porsche-9a2-30", "engine": "Porsche 9A2 3.0 twin-turbo flat-six
 E.append({"id": "honda-cbx", "engine": "Honda CBX 1000 inline six (1978-82)",
  "match": r"Honda CBX",
  "layout": {"cyl": 6, "arrangement": "inline, transverse, 33 deg forward tilt", "crank": F("three pairs of throws at 120 deg, seven mains", S("cw78cbx"))},
- "firing_order": F("1-5-3-6-2-4", [], "unverified", "medium",
-                   "Not stated in any source opened. Coil pairs 1-6, 3-4, 2-5 fire together (cbxclub7, mcs_cbx), which fixes the companion pairs but fits both 1-5-3-6-2-4 and 1-4-2-6-3-5; the shop manual page was not retrievable"),
+ "firing_order": F("1-5-3-6-2-4", S("cbxclub_27546", "kz1300_sm"), "secondary", "medium",
+                   "(advice round 2026-11-24) A club member quotes the Honda shop manual p. 287 as 1-5-3-6-2-4 (secondary, manual cited); the same order and left-to-right numbering are printed in the Kawasaki KZ1300 maker manual for the same layout. Coil pairs 1-6, 3-4, 2-5 (cbxclub7, mcs_cbx)"),
  "coil_pairs": F(["1-6", "3-4", "2-5"], S("cbxclub7", "mcs_cbx")),
  "cyl_numbering": F("cylinder 1 on the left as seated", S("cbxvalve")),
  "firing_intervals_deg": F([120]*6, [], "derived", note="120 deg crank, even fire: 720/6"),
@@ -426,6 +432,30 @@ E.append({"id": "honda-cbx", "engine": "Honda CBX 1000 inline six (1978-82)",
              "dimensions": F(None, [], "unverified", note="head pipe diameters, lengths and any balance pipe: not found")},
  "rated": [F({"hp": 103, "note": "bhp at the crank (Honda)"}, S("cw78cbx")),
            F({"hp": 105, "hp_rpm": 9000, "nm": 71.8, "nm_rpm": 6500}, S("mcs_cbx"), conf="medium")]})
+
+# (advice round 2026-11-24, item 6: docs/RESEARCH_MOTORCYCLE_EXHAUST_2026-11-23.md pass 2, P2.6; validation/other-engines/preset_candidates.csv)
+E.append({"id": "kaw-kz1300", "engine": "Kawasaki KZ1300 / Z1300 inline six (1979-81)", "match": r"Kawasaki KZ1300",
+ "layout": {"cyl": 6, "arrangement": "inline, transverse"},
+ "firing_order": F("1-5-3-6-2-4", S("kz1300_sm"), note="cylinders numbered left to right (manual p. 6)"),
+ "geometry": disp(62.0, 71.0, 6, S("kz1300_sm"), stated=1286), "cr": F(9.9, S("kz1300_sm")),
+ "cam": F({"events_deg": "IVO 20 BTDC, IVC 70 ABDC, EVO 70 BBDC, EVC 30 ATDC"}, S("kz1300_sm"), note="lift point not stated in the manual"),
+ "idle_rpm": F("800-900", S("kz1300_sm")),
+ "rated": [F({"hp": 120, "hp_rpm": 8000, "lbft": 85.3, "lbft_rpm": 6500}, S("kz1300_sm"), note="11.8 kg-m = 115.7 N m")]})
+E.append({"id": "honda-cb750-hornet", "engine": "Honda CB750 Hornet 755 cc 270 deg twin (2023+)", "match": r"CB750 Hornet",
+ "layout": {"cyl": 2, "arrangement": "parallel twin, 270 deg crank"},
+ "geometry": disp(87.0, 63.5, 2, S("hon_hornet_pk"), stated=755), "cr": F(11.0, S("hon_hornet_pk")),
+ "rated": [F({"kw": 67.5, "hp_rpm": 9500, "nm": 75, "nm_rpm": 7250}, S("hon_hornet_pk"))]})
+E.append({"id": "gm-duramax-l5p", "engine": "GM Duramax L5P 6.6 diesel V8 (2024+)", "match": r"Duramax L5P",
+ "layout": {"cyl": 8, "arrangement": "90 deg V"},
+ "firing_order": F("1-2-7-8-4-5-6-3", S("gm_l5p")),
+ "geometry": disp(103.0, 99.0, 8, S("gm_l5p"), stated=6604), "cr": F(16.0, S("gm_l5p")),
+ "rev_limit_rpm": F(3450, S("gm_l5p"), note="maximum powered speed; braking 4,800"),
+ "rated": [F({"hp": 470, "hp_rpm": 2800, "lbft": 975, "lbft_rpm": 1600}, S("gm_l5p"))]})
+E.append({"id": "briggs-lo206", "engine": "Briggs & Stratton LO206 kart engine", "match": r"Briggs LO206",
+ "layout": {"cyl": 1},
+ "geometry": disp(68.27, 55.9, 1, S("bs_lo206"), stated=205), "cr": F(8.5, S("bs_lo206")),
+ "rev_limit_rpm": F(6150, S("bs206_rules"), note="green ignition; 6,100 on the parts sheet"),
+ "exhaust": {"layout": F("header RLV EXF5520 17.50 in (444.5 mm) or EXF5507/5511 18.75 in (476.3 mm) short side +/-0.25 in; silencer RLV B91XL (4104) with all four baffles", S("bs206_rules"))}})
 
 E.append({"id": "aprilia-660", "engine": "Aprilia 660 parallel twin, 270 deg crank (RS 660 2020-24 and 2025+)",
  "match": r"Aprilia RS 660",

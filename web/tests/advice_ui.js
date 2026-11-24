@@ -112,6 +112,23 @@ const { settle } = require('./settle');
   await mf('perf', 'p18_316'); await settle(p);
   ok(await p.evaluate(() => document.getElementById('m-por')._b === 40.3 && document.getElementById('m-ph')._b === 3.18), 'perforate pattern 1/8 on 3/16 fills 40.3 % and 3.18 mm');
   await p.evaluate(() => { const el = document.getElementById('m-tmain'); el._b = 343.333; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  // ---- item 6: presets (docs/RESEARCH_MOTORCYCLE_EXHAUST_2026-11-23.md P2.6; validation/other-engines/preset_candidates.csv; rotary_port_timing.csv)
+  const pv = await p.evaluate(() => { const V = window.__presets.VEH, f = n => V.find(v => v.name === n) || {};
+    return { cbx: f('1979–80 Honda CBX (inline six)'), cbx81: f('1981–82 Honda CBX Pro-Link (inline six, crossover)'), kz: f('1979–81 Kawasaki KZ1300 / Z1300 (inline six)'), k16: f('BMW K1600GT / GTL (inline-six, current maker rating)'),
+      hor: f('2023+ Honda CB750 Hornet (270° parallel twin)'), lo: f('Briggs LO206 kart (fixed-exhaust class, locked)'), l5p: f('2024+ Duramax L5P 6.6 (V8 diesel)'), dmax: window.__presets.ENGLIB.dmax,
+      n: V.filter(v => v.g === 'diesel').length + ' diesel, ' + V.filter(v => v.g === 'power').length + ' powersports' }; });
+  ok(pv.cbx.tq === 53 && pv.cbx.tqRpm === 6500 && pv.cbx.red === 9500, 'CBX 1979–80: torque 53 lb-ft at 6,500 (was 63 at 8,000), redline 9,500 (was none)');
+  ok(/crossover/.test(pv.cbx81.stockTxt) && pv.cbx81.hp === 100, '1981–82 CBX: its own preset with the crossover');
+  ok(pv.kz.cc === 1286 && pv.kz.hp === 120 && pv.kz.tq === 85.3 && pv.kz.eng === 'm6', 'KZ1300: 1,286 cc, 120 hp at 8,000, 85.3 lb-ft at 6,500');
+  ok(pv.k16.hpRpm === 6750 && pv.k16.tq === 132.8, 'K1600 current rating: 160 hp at 6,750, 132.8 lb-ft');
+  ok(pv.hor.eng === 'p2_270' && pv.hor.cc === 755, 'CB750 Hornet 270° twin');
+  ok(pv.lo.locked && pv.lo.locked.hdr === 444.5 && pv.lo.red === 6150, 'LO206: locked class, 17.50 in (444.5 mm) header, 6,150 rpm');
+  ok(pv.l5p.eng === 'dmax' && pv.dmax.order.join('-') === '1-2-7-8-4-5-6-3', 'L5P: Duramax firing order 1-2-7-8-4-5-6-3 (' + pv.n + ')');
+  const rp6 = await p.evaluate(() => window.__b5Test.ROT_PORTS.filter(q => q.k === '13brew').map(q => window.__b5Test.rotaryEvents(q))[0]);
+  ok(rp6 && rp6.epo === 75 && rp6.epc === 48 && rp6.exDur === 393 && rp6.ovl === 3, '13B-REW port events from Mazda: EO 75° BBDC, EC 48° ATDC, 393 shaft°, overlap 3°');
+  await p.evaluate(() => { const f = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }; f('v-class', 'car'); f('v-mode', 'veh');
+    const o = [...document.getElementById('v-pick').options].find(o => /LO206/.test(o.text)); if (o) f('v-pick', o.value); }); await settle(p);
+  await tab('quick'); t = await txt(); ok(/Locked class\./.test(t) && /444\.5 mm/.test(t), 'Quick: the locked class note shows for the kart preset');
   // ---- end
   ok(!errs.length, 'no page errors ' + errs.slice(0, 3).join(' | '));
   await b.close(); console.log(fails.length ? fails.length + ' FAILED' : 'ALL PASS'); process.exit(fails.length ? 1 : 0);

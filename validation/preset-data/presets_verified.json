@@ -430,6 +430,54 @@
    "quality": "secondary (club)",
    "read": "2026-11-23"
   },
+  "cbxclub_27546": {
+   "by": "CBX Club forum (a member quoting the shop manual p. 287)",
+   "title": "CBX firing order thread 27546",
+   "year": null,
+   "url": "https://www.cbxclub.com/",
+   "quality": "secondary (manual cited)",
+   "read": "2026-11-23"
+  },
+  "kz1300_sm": {
+   "by": "Kawasaki",
+   "title": "KZ1300 service manual",
+   "year": null,
+   "url": "https://www.amervoyassoc.org/Documents/manuals/KZ1300%20Kawasaki%20Service%20Manual%2063.2%20meg%20366%20pages.pdf",
+   "quality": "maker manual",
+   "read": "2026-11-23"
+  },
+  "hon_hornet_pk": {
+   "by": "Honda (dealer reprint of the press kit)",
+   "title": "23YM Honda CB750 Hornet",
+   "year": 2023,
+   "url": "https://www.pupkewitz-motors.com/honda/news/23ym-honda-cb750-hornet/",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "gm_l5p": {
+   "by": "GM Powered Solutions",
+   "title": "L5P diesel engine",
+   "year": null,
+   "url": "https://poweredsolutions.gm.com/products/engines/l5p-diesel-engine",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "bs_lo206": {
+   "by": "Briggs & Stratton",
+   "title": "LO206 info and parts sheet",
+   "year": null,
+   "url": "https://cdn.shopify.com/s/files/1/0051/3282/files/BS_LO206_Info_and_Parts.pdf",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
+  "bs206_rules": {
+   "by": "Briggs & Stratton",
+   "title": "Briggs 206 US rule set 2025",
+   "year": 2025,
+   "url": "https://roadamerica.com/sites/main/files/file-attachments/briggs_206_us_rule_set_2025.pdf",
+   "quality": "maker data",
+   "read": "2026-11-23"
+  },
   "repo_rs660": {
    "by": "this repository",
    "title": "validation/rs660-2026/stock_exhaust_research.md (2026-10-30; cites Aprilia owner's manual, 2021 service manual excerpt, EPA certification data)",
@@ -5530,10 +5578,13 @@
    },
    "firing_order": {
     "v": "1-5-3-6-2-4",
-    "src": [],
-    "tag": "unverified",
+    "src": [
+     "cbxclub_27546",
+     "kz1300_sm"
+    ],
+    "tag": "secondary",
     "conf": "medium",
-    "note": "Not stated in any source opened. Coil pairs 1-6, 3-4, 2-5 fire together (cbxclub7, mcs_cbx), which fixes the companion pairs but fits both 1-5-3-6-2-4 and 1-4-2-6-3-5; the shop manual page was not retrievable"
+    "note": "(advice round 2026-11-24) A club member quotes the Honda shop manual p. 287 as 1-5-3-6-2-4 (secondary, manual cited); the same order and left-to-right numbering are printed in the Kawasaki KZ1300 maker manual for the same layout. Coil pairs 1-6, 3-4, 2-5 (cbxclub7, mcs_cbx)"
    },
    "coil_pairs": {
     "v": [
@@ -5788,6 +5839,399 @@
      "conf": "medium"
     }
    ]
+  },
+  {
+   "id": "kaw-kz1300",
+   "engine": "Kawasaki KZ1300 / Z1300 inline six (1979-81)",
+   "match": "Kawasaki KZ1300",
+   "layout": {
+    "cyl": 6,
+    "arrangement": "inline, transverse"
+   },
+   "firing_order": {
+    "v": "1-5-3-6-2-4",
+    "src": [
+     "kz1300_sm"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "cylinders numbered left to right (manual p. 6)"
+   },
+   "geometry": {
+    "bore_mm": {
+     "v": 62.0,
+     "src": [
+      "kz1300_sm"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 71.0,
+     "src": [
+      "kz1300_sm"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 2.441,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 2.795,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 1286.1,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 6 = 1286.1 cc"
+    },
+    "cuin_geometric": {
+     "v": 78.5,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 1286,
+     "src": [
+      "kz1300_sm"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 9.9,
+    "src": [
+     "kz1300_sm"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "cam": {
+    "v": {
+     "events_deg": "IVO 20 BTDC, IVC 70 ABDC, EVO 70 BBDC, EVC 30 ATDC"
+    },
+    "src": [
+     "kz1300_sm"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "lift point not stated in the manual"
+   },
+   "idle_rpm": {
+    "v": "800-900",
+    "src": [
+     "kz1300_sm"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 120,
+      "hp_rpm": 8000,
+      "lbft": 85.3,
+      "lbft_rpm": 6500
+     },
+     "src": [
+      "kz1300_sm"
+     ],
+     "tag": "verified",
+     "conf": "high",
+     "note": "11.8 kg-m = 115.7 N m"
+    }
+   ]
+  },
+  {
+   "id": "honda-cb750-hornet",
+   "engine": "Honda CB750 Hornet 755 cc 270 deg twin (2023+)",
+   "match": "CB750 Hornet",
+   "layout": {
+    "cyl": 2,
+    "arrangement": "parallel twin, 270 deg crank"
+   },
+   "geometry": {
+    "bore_mm": {
+     "v": 87.0,
+     "src": [
+      "hon_hornet_pk"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 63.5,
+     "src": [
+      "hon_hornet_pk"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 3.425,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 2.5,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 755.0,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 2 = 755.0 cc"
+    },
+    "cuin_geometric": {
+     "v": 46.1,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 755,
+     "src": [
+      "hon_hornet_pk"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 11.0,
+    "src": [
+     "hon_hornet_pk"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rated": [
+    {
+     "v": {
+      "kw": 67.5,
+      "hp_rpm": 9500,
+      "nm": 75,
+      "nm_rpm": 7250
+     },
+     "src": [
+      "hon_hornet_pk"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   ]
+  },
+  {
+   "id": "gm-duramax-l5p",
+   "engine": "GM Duramax L5P 6.6 diesel V8 (2024+)",
+   "match": "Duramax L5P",
+   "layout": {
+    "cyl": 8,
+    "arrangement": "90 deg V"
+   },
+   "firing_order": {
+    "v": "1-2-7-8-4-5-6-3",
+    "src": [
+     "gm_l5p"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "geometry": {
+    "bore_mm": {
+     "v": 103.0,
+     "src": [
+      "gm_l5p"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 99.0,
+     "src": [
+      "gm_l5p"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 4.055,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 3.898,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 6599.2,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 8 = 6599.2 cc"
+    },
+    "cuin_geometric": {
+     "v": 402.7,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 6604,
+     "src": [
+      "gm_l5p"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 16.0,
+    "src": [
+     "gm_l5p"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rev_limit_rpm": {
+    "v": 3450,
+    "src": [
+     "gm_l5p"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "maximum powered speed; braking 4,800"
+   },
+   "rated": [
+    {
+     "v": {
+      "hp": 470,
+      "hp_rpm": 2800,
+      "lbft": 975,
+      "lbft_rpm": 1600
+     },
+     "src": [
+      "gm_l5p"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   ]
+  },
+  {
+   "id": "briggs-lo206",
+   "engine": "Briggs & Stratton LO206 kart engine",
+   "match": "Briggs LO206",
+   "layout": {
+    "cyl": 1
+   },
+   "geometry": {
+    "bore_mm": {
+     "v": 68.27,
+     "src": [
+      "bs_lo206"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "stroke_mm": {
+     "v": 55.9,
+     "src": [
+      "bs_lo206"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    },
+    "bore_in": {
+     "v": 2.688,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "bore_mm / 25.4"
+    },
+    "stroke_in": {
+     "v": 2.201,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "stroke_mm / 25.4"
+    },
+    "cc_geometric": {
+     "v": 204.6,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "pi/4 x B^2 x S x 1 = 204.6 cc"
+    },
+    "cuin_geometric": {
+     "v": 12.5,
+     "src": [],
+     "tag": "derived",
+     "conf": "high",
+     "note": "cc / 16.387"
+    },
+    "cc_stated": {
+     "v": 205,
+     "src": [
+      "bs_lo206"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   },
+   "cr": {
+    "v": 8.5,
+    "src": [
+     "bs_lo206"
+    ],
+    "tag": "verified",
+    "conf": "high"
+   },
+   "rev_limit_rpm": {
+    "v": 6150,
+    "src": [
+     "bs206_rules"
+    ],
+    "tag": "verified",
+    "conf": "high",
+    "note": "green ignition; 6,100 on the parts sheet"
+   },
+   "exhaust": {
+    "layout": {
+     "v": "header RLV EXF5520 17.50 in (444.5 mm) or EXF5507/5511 18.75 in (476.3 mm) short side +/-0.25 in; silencer RLV B91XL (4104) with all four baffles",
+     "src": [
+      "bs206_rules"
+     ],
+     "tag": "verified",
+     "conf": "high"
+    }
+   }
   },
   {
    "id": "aprilia-660",

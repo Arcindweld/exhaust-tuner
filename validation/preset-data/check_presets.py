@@ -14,7 +14,7 @@ W = json.load(open(os.path.join(ROOT, "tools/validation/presets/worklist.json"))
 V = json.load(open(os.path.join(HERE, "presets_verified.json")))
 # class idle defaults (web/index.html, VTYP and its Object.assign extension)
 VTYP_IDLE = {"m60": 800, "mmod": 650, "jdm": 800, "euro": 800, "bike": 1200, "mx": 1800, "bikec": 1000, "swap": 700,
-             "truck": 650, "hot": 800, "kor": 800, "bike2t": 1200, "daily": 700}
+             "truck": 650, "hot": 800, "kor": 800, "bike2t": 1200, "daily": 700, "diesel": 700, "power": 1400}
 
 def val(x):
     return x.get("v") if isinstance(x, dict) else None

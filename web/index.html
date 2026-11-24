@@ -9639,7 +9639,11 @@ function boreStroke(cc,cyl,bore,stroke){
 // Norbye, The Wankel Engine (1971), p. 244 and p. 456: Curtiss-Wright RC2-60 port events in eccentric-shaft degrees after combustion TDC on the 1,080°
 // rotor cycle (expansion BDC 270, exhaust TDC 540, intake BDC 810). × 2/3 gives the four-stroke crank equivalent.
 const ROT_PORTS=[{k:'u10',name:'RC2-60 U10: peripheral intake and exhaust (1965 heavy-fuel engine)',io:443,ic:840,eo:215,ec:609,extra:'intake port 2.00 to 2.40 in² per 60 in³ chamber'},
-  {k:'u5',name:'RC2-60 U5: side intake, peripheral exhaust (the Mustang engine, the Mazda layout)',io:583,ic:840,eo:202,ec:598,extra:'castings allow intake 583 to 855 and exhaust 202 to 611'}];
+  {k:'u5',name:'RC2-60 U5: side intake, peripheral exhaust (the Mustang engine, the Mazda layout)',io:583,ic:840,eo:202,ec:598,extra:'castings allow intake 583 to 855 and exhaust 202 to 611'},
+  // (advice round 2026-11-24, item 6) Mazda's own figures, validation/special-engines/rotary_port_timing.csv: EO 75° BBDC / EC 48° ATDC (13B-REW), 50 / -3 (Renesis 6-port), 40 / -3 (4-port); primary intake ports
+  {k:'13brew',sh:'13B-REW',name:'Mazda 13B-REW (FD RX-7): peripheral exhaust, primary side intake (Mazda Technical Review 21, 2003)',io:585,ic:860,eo:195,ec:588,extra:'secondary intake opens 32° ATDC'},
+  {k:'ren6',sh:'Renesis 6-port',name:'Mazda 13B-MSP Renesis 6-port: side exhaust, primary side intake (RX-8 service manual)',io:543,ic:875,eo:220,ec:537,extra:'side exhaust ports cannot overlap the intake'},
+  {k:'ren4',sh:'Renesis 4-port',name:'Mazda 13B-MSP Renesis 4-port: side exhaust, primary side intake (RX-8 service manual)',io:543,ic:870,eo:230,ec:537,extra:''}];
 function rotaryEvents(q){
   const k=2/3, ipo=540-q.io, ipc=q.ic-810, epo=270-q.eo, epc=q.ec-540, inDur=q.ic-q.io, exDur=q.ec-q.eo, ovl=q.ec-q.io;   // + is BTDC, ABDC, BBDC, ATDC
   return {ipo,ipc,epo,epc,inDur,exDur,ovl,c:{ipo:ipo*k,ipc:ipc*k,epo:epo*k,epc:epc*k,inDur:inDur*k,exDur:exDur*k,ovl:ovl*k}};
@@ -17608,7 +17612,7 @@ function b5RotaryCard(){
   const ev=ROT_PORTS.map(q=>Object.assign({q},rotaryEvents(q)));
   const f=(x,suf)=>Math.round(Math.abs(x))+'° '+suf(x), tdc=x=>x>=0?'BTDC':'ATDC', abdc=x=>x>=0?'ABDC':'BBDC', bbdc=x=>x>=0?'BBDC':'ABDC', atdc=x=>x>=0?'ATDC':'BTDC';
   const line=(label,get,suf)=>'<tr><td>'+label+'</td>'+ev.map(e=>'<td>'+(suf?f(get(e),suf):Math.round(get(e))+'°')+'</td><td>'+(suf?f(get(e.c),suf):Math.round(get(e.c))+'°')+'</td>').join('')+'</tr>';
-  const tbl='<div class="tblwrap"><table><thead><tr><th>Event</th><th>U10 shaft</th><th>U10 crank-equivalent</th><th>U5 shaft</th><th>U5 crank-equivalent</th></tr></thead><tbody>'+
+  const tbl='<div class="tblwrap"><table><thead><tr><th>Event</th>'+ev.map(e=>{ const s=e.q.sh||e.q.k.toUpperCase(); return '<th>'+esc(s)+' shaft</th><th>'+esc(s)+' crank-equivalent</th>'; }).join('')+'</tr></thead><tbody>'+
     line('Intake opens',e=>e.ipo,tdc)+line('Intake closes',e=>e.ipc,abdc)+line('Exhaust opens',e=>e.epo,bbdc)+line('Exhaust closes',e=>e.epc,atdc)+
     line('Intake duration',e=>e.inDur)+line('Exhaust duration',e=>e.exDur)+line('Overlap',e=>e.ovl)+'</tbody></table></div>';
   return sec('Port timing: what a rotary’s “cam” looks like',
@@ -25043,6 +25047,55 @@ Object.assign(ENG_MAKER,{fv6:'Ford',vr6:'Volkswagen',toyv8:'Toyota',mv4ap:'April
 VEH_GROUPS.push(...VEH_GROUPS_NEW.filter(([g])=>g!=='swap'),['daily','Everyday cars and trucks'],...VEH_GROUPS_BIKES);
 Object.assign(VTYP,{truck:[650,1800],hot:[800,2800],kor:[800,2800],bike2t:[1200,null],daily:[700,2200]});
 VEH.push(...VEH_NEW,...VEH_BIKES,...VEH_BIKES2);
+/* (advice round 2026-11-24, item 6) Preset corrections and new presets: docs/RESEARCH_MOTORCYCLE_EXHAUST_2026-11-23.md pass 2
+   (P2.6 corrections list), validation/other-engines/preset_candidates.csv (quality A/B rows only: maker data, or two
+   secondary sources that agree), docs/RESEARCH_DIESEL_POWERSPORTS_SMALL_ENGINES_2026-11-23.md (the kart class as a locked
+   preset). Sources in VS_ADV. */
+const VS_ADV={kz1300:'https://www.amervoyassoc.org/Documents/manuals/KZ1300%20Kawasaki%20Service%20Manual%2063.2%20meg%20366%20pages.pdf',
+  cbx81:'https://issues.cycleworld.com/article/1981/7/1/honda-cbx',cbxpl:'https://www.motorcyclespecs.co.za/model/Honda/honda_cbx1000_pro_link.htm',
+  k16now:'https://www.bmw-motorrad.co.uk/en/models/tour/k1600gt/technicaldata.html',hornet:'https://www.pupkewitz-motors.com/honda/news/23ym-honda-cb750-hornet/',
+  c67:'https://www.media.stellantisnorthamerica.com/text.do?id=20519',c67b:'https://www.cummins.com/sites/default/files/2019-06/QSB7G5.pdf',
+  l5p:'https://poweredsolutions.gm.com/products/engines/l5p-diesel-engine',ps67:'https://www.ford.com/power-stroke-diesel/',ps67b:'https://www.enginelabs.com/?p=131842',
+  r1630:'https://www.rotax.com/files/userdata/content/powertrains/powertrains/Specifications%20Sheet%20Rotax%201630%20ACE.pdf',
+  r900:'https://www.rotax.com/files/userdata/content/powertrains/powertrains/Specifications%20Sheet%20Rotax%20900%20ACE.pdf',
+  gx:'https://cdn.powerequipment.honda.com/engines/pdf/Brochures/GX-Series-Brochure-2021.pdf',
+  lo206:'https://cdn.shopify.com/s/files/1/0051/3282/files/BS_LO206_Info_and_Parts.pdf',lo206r:'https://roadamerica.com/sites/main/files/file-attachments/briggs_206_us_rule_set_2025.pdf'};
+Object.assign(VS,VS_ADV);
+Object.assign(ENGLIB,{dmax:{grp:'car',name:'Duramax 6.6 diesel V8 · 1-2-7-8-4-5-6-3',cyc:'4',order:[1,2,7,8,4,5,6,3],banks:[[1,3,5,7],[2,4,6,8]],xp:true,src:VS_ADV.l5p}});
+Object.assign(ENG_MAKER,{dmax:'GM'});
+VEH_GROUPS.push(['diesel','Diesel trucks'],['power','Powersports, karts and small engines']);
+Object.assign(VTYP,{diesel:[700,1800],power:[1400,null]});
+// the inline-six corrections: torque and redline on the 1979-80 CBX (period spec 53 lb-ft at 6,500; Cycle World 1980: 9,500 rpm)
+(()=>{ const cbx=VEH.find(v=>v.name==='1979–80 Honda CBX (inline six)');
+  if(cbx) Object.assign(cbx,{tq:53,tqRpm:6500,red:9500,note:'Torque is the period specification, about 53 lb-ft (71.8 N·m) at 6,500 rpm (a 1979 test measured 52.27 lb-ft at the wheel at 6,500); no source gives the 63 lb-ft at 8,000 this preset had. Redline 9,500 rpm (Cycle World, February 1980). Two plain 3-into-1 systems; the 1981–82 bikes add a crossover.'});
+  const k16=VEH.find(v=>v.name==='2011+ BMW K1600GT / GTL (inline-six)');
+  if(k16) k16.note='The 2011–21 launch rating. BMW’s current page gives 160 hp at 6,750 rpm and 180 N·m (132.8 lb-ft) at 5,250: the “current maker rating” preset. The year of the change is not confirmed.'; })();
+const VEH_ADV=[
+ {g:'bikec',name:'1981–82 Honda CBX Pro-Link (inline six, crossover)',code:'Honda CBX',eng:'m6',cc:1047,bore:64.5,stroke:53.4,cr:9.3,valves:4,hp:100,hpRpm:9000,tq:53,tqRpm:6500,red:9500,ind:'na',est:['tq','tqRpm'],src:VS_ADV.cbx81,
+  note:'100 bhp at 9,000 rpm claimed (European CBX1000B); torque taken from the 1979–80 period figure (estimate). Valve lift 8.0 / 7.5 mm; the intake closes 5° earlier and the exhaust events run 5° later than 1979.',
+  stockTxt:'exhaust layout: six head pipes into two 3-into-1 collectors with a crossover tube just behind the collectors (Cycle World July 1981)',stockSrc:[VS_ADV.cbx81,VS_ADV.cbxpl]},
+ {g:'bikec',name:'1979–81 Kawasaki KZ1300 / Z1300 (inline six)',code:'Kawasaki KZ1300',eng:'m6',cc:1286,bore:62,stroke:71,cr:9.9,valves:2,hp:120,hpRpm:8000,tq:85.3,tqRpm:6500,red:null,idle:850,idleTxt:'(800 to 900 rpm)',idleSrc:VS_ADV.kz1300,idleQ:'maker service manual',ind:'na',src:VS_ADV.kz1300,bsSrc:VS_ADV.kz1300,bsQ:'maker data',
+  note:'Maker service manual: 120 HP at 8,000 rpm, 11.8 kg-m (115.7 N·m, 85.3 lb-ft) at 6,500; firing order 1-5-3-6-2-4, cylinders numbered left to right; valve timing inlet 20° BTDC / 70° ABDC, exhaust 70° BBDC / 30° ATDC (the manual does not say at what lift); idle 800 to 900 rpm; 3 × Mikuni BSW32.',
+  stockTxt:'exhaust layout: head pipes of both sides into an under-engine “power chamber”',stockSrc:[VS_ADV.kz1300]},
+ {g:'bike',name:'BMW K1600GT / GTL (inline-six, current maker rating)',code:'BMW K1600',eng:'m6',cc:1649,bore:72,stroke:67.5,cr:12.2,hp:160,hpRpm:6750,tq:132.8,tqRpm:5250,red:null,ind:'na',src:VS_ADV.k16now,note:'BMW’s current page: 160 hp at 6,750 rpm, 180 N·m (132.8 lb-ft) at 5,250. The year it changed from the 7,750 rpm launch rating is not confirmed.'},
+ {g:'bike',name:'2023+ Honda CB750 Hornet (270° parallel twin)',code:'Honda CB750 Hornet',eng:'p2_270',cc:755,bore:87,stroke:63.5,cr:11.0,hp:90.5,hpRpm:9500,tq:55.3,tqRpm:7250,red:null,ind:'na',src:VS_ADV.hornet,bsSrc:VS_ADV.hornet,bsQ:'maker data',
+  note:'67.5 kW (90.5 hp) at 9,500 rpm, 75 N·m (55.3 lb-ft) at 7,250; valves 35.5 / 29 mm, lift 9.3 / 8.2 mm; 46 mm throttles.'},
+ // diesel trucks: after-treatment stays (DOC, DPF, SCR); see the 4-Stroke tab's diesel sizing
+ {g:'diesel',name:'2019 Ram HD Cummins 6.7 High Output (inline-six diesel)',code:'Cummins 6.7',eng:'i6',cc:6690,bore:107,stroke:124,cr:16.2,hp:400,hpRpm:2800,tq:1000,tqRpm:1800,red:null,ind:'turbo',src:VS_ADV.c67,bsSrc:VS_ADV.c67b,bsQ:'maker data',
+  note:'Maker release: 400 hp (298 kW) at 2,800 rpm, 1,000 lb-ft (1,356 N·m) at 1,800; compression 16.2:1 by the maker (a secondary page says 16.5: conflict noted). Variable-geometry turbo. After-treatment: oxidation catalyst, particulate filter and SCR: they stay.'},
+ {g:'diesel',name:'2024+ Duramax L5P 6.6 (V8 diesel)',code:'Duramax L5P',eng:'dmax',cc:6604,bore:103,stroke:99,cr:16.0,hp:470,hpRpm:2800,tq:975,tqRpm:1600,red:3450,ind:'turbo',src:VS_ADV.l5p,bsSrc:VS_ADV.l5p,bsQ:'maker data',
+  note:'Maker data: 470 hp (350 kW) at 2,800 rpm, 975 lb-ft (1,322 N·m) at 1,600; maximum powered speed 3,450 rpm; firing order 1-2-7-8-4-5-6-3. After-treatment: cooled EGR, SCR and a particulate filter: they stay.'},
+ {g:'diesel',name:'Ford 6.7 Power Stroke (V8 diesel, current standard rating)',code:'Power Stroke 6.7',eng:'f351',cc:6650,bore:99.1,stroke:108,cr:16.2,hp:475,hpRpm:2600,tq:1050,tqRpm:1600,red:null,ind:'turbo',src:VS_ADV.ps67,bsSrc:VS_ADV.ps67b,bsQ:'secondary: enthusiast reference',
+  note:'Ford: 475 hp at 2,600 rpm, 1,050 lb-ft (1,424 N·m) at 1,600. Bore and stroke 3.90 × 4.25 in from two secondary pages that agree; firing order 1-3-7-2-6-5-4-8 (secondary). Reverse-flow heads: the exhaust ports and the turbo sit in the valley. After-treatment: EGR, SCR and a particulate filter: they stay.'},
+ // powersports and small engines (maker data)
+ {g:'power',name:'Rotax 900 ACE (inline-3, 90 hp)',code:'Rotax 900 ACE',eng:'i3',cc:899,bore:74,stroke:69.7,cr:11.0,hp:90,hpRpm:8000,tq:55,tqRpm:6500,red:8000,ind:'na',est:['tq','tqRpm'],src:VS_ADV.r900,bsSrc:VS_ADV.r900,bsQ:'maker data',note:'Rotax sheet: 90 hp, maximum 8,000 rpm (also a 60 hp version, maximum 7,000). Torque not on the sheet: estimated.'},
+ {g:'power',name:'Rotax 1630 ACE (inline-3, 130 hp)',code:'Rotax 1630 ACE',eng:'i3',cc:1630,bore:100,stroke:69.2,cr:11.0,hp:130,hpRpm:7300,tq:105,tqRpm:5500,red:7300,ind:'na',est:['tq','tqRpm'],src:VS_ADV.r1630,bsSrc:VS_ADV.r1630,bsQ:'maker data',note:'Rotax sheet: 130 hp, 11.0:1, maximum 7,300 rpm (also 170 hp; supercharged 230 and 300 hp at 8.3–8.4:1, maximum 8,000). Torque not on the sheet: estimated.'},
+ {g:'power',name:'Honda GX200 (196 cc single)',code:'Honda GX200',eng:'m1',cc:196,bore:68,stroke:54,cr:8.5,hp:5.5,hpRpm:3600,tq:9.1,tqRpm:2500,red:3600,ind:'na',src:VS_ADV.gx,bsSrc:VS_ADV.gx,bsQ:'maker data',note:'Honda brochure: 5.5 hp (4.1 kW) at 3,600 rpm, 9.1 lb-ft (12.4 N·m) at 2,500. 3,600 rpm is the power-rating speed; the governor setting is not stated.'},
+ {g:'power',name:'Honda GX390 (389 cc single)',code:'Honda GX390',eng:'m1',cc:389,bore:88,stroke:64,cr:8.2,hp:11.7,hpRpm:3600,tq:19.5,tqRpm:2500,red:3600,ind:'na',src:VS_ADV.gx,bsSrc:VS_ADV.gx,bsQ:'maker data',note:'Honda brochure: 11.7 hp (8.7 kW) at 3,600 rpm, 19.5 lb-ft (26.4 N·m) at 2,500.'},
+ {g:'power',name:'Briggs LO206 kart (fixed-exhaust class, locked)',code:'Briggs LO206',eng:'m1',cc:205,bore:68.27,stroke:55.9,cr:8.5,hp:9,hpRpm:5800,tq:9,tqRpm:3500,red:6150,ind:'na',est:['hp','hpRpm','tq','tqRpm'],src:VS_ADV.lo206r,bsSrc:VS_ADV.lo206,bsQ:'maker data',
+  locked:{hdr:444.5,tol:6.35,txt:'Class rules fix the exhaust: header RLV EXF5520 at 17.50 in (444.5 mm) short side, or EXF5507/5511 at 18.75 in (476.3 mm), ±0.25 in (6.4 mm); silencer RLV B91XL (4104) with all four baffles; 6,150 rpm ignition limit (Briggs 206 rules 2025). The tool’s tuned lengths are for reference only: build to the rule.'},
+  note:'Bore 2.6875–2.6885 in (68.26–68.29 mm), stroke 2.2 in (55.9 mm), 205 cc, 8.5:1 (Briggs sheet); 6,150 rpm limit (2025 rules). Power is not in the sources opened: about 9 hp is an estimate, the GX200’s 5.5 hp at 3,600 rpm scaled to 5,800 rpm at the same mean pressure.'}];
+VEH.push(...VEH_ADV);
 MOTORS.push(...MOTORS_NEW);
 
 // engine code of a vehicle preset: its code field, else the bracketed code in the name, else the ENGLIB family
@@ -25130,7 +25183,9 @@ function fillVehicles(){
   $('v-pick').innerHTML=h;
   if([...$('v-pick').options].some(o=>o.value===keep)) $('v-pick').value=keep;
 }
+var VEH_LOCK=null;   // (advice round 2026-11-24) a fixed-exhaust class preset's rule, shown on the Quick tab
 function applyVehicle(v){
+  VEH_LOCK=v.locked||null;
   const e=ENGLIB[v.eng], n=e.order.length, cyc=e.cyc, red=vehRed(v), idle=vehIdle(v), cruise=vehCruise(v);
   $('s-eng').value=v.eng; $('s-cyc').value=cyc; setBase('s-cyl',n); $('s-feed').value='all'; $('s-ind').value=v.ind;
   setBase('s-idle',idle); setBase('s-cruise',cruise); setBase('s-red',red); setBase('s-disp',v.cc);
@@ -25681,7 +25736,7 @@ function renderQuick(){
   else L1.push('<b>Silencer:</b> a packed two-stroke silencer that slips over the stinger. None in the parts list fit a stinger, so match its size.');
   if((p.scope==='cat'||p.scope==='axle')&&h) L1.unshift('<b>What you build:</b> '+(p.scope==='cat'?'a cat-back, from the converter outlets back. The stock manifolds or headers and the converters stay, so the header and collector figures here are for reference only; the build sheet leaves them out.':
     'an axle-back, the '+(r.bike?'silencer':'mufflers')+' and tailpipes only. Everything ahead of '+(r.bike?'the silencer':'the rear axle')+' stays stock, so the header, pipe and resonator figures here are for reference only; the build sheet leaves them out.'));
-  let html=sec('Your starting build','<ol class="list">'+L1.map(t=>'<li>'+t+'</li>').join('')+'</ol>');
+  let html=(VEH_LOCK?'<div class="note warn" data-locked="1"><b>Locked class.</b> '+esc(VEH_LOCK.txt)+'</div>':'')+sec('Your starting build','<ol class="list">'+L1.map(t=>'<li>'+t+'</li>').join('')+'</ol>');
 
   /* drone */
   if(r.drone){
