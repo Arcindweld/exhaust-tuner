@@ -15730,6 +15730,8 @@ const sqmRough=(x,sr,o)=>sqmModSignal(x,sr,'R',o);
 // fluctuation strength of a periodic sound given as lines with phase (an engine's averaged cycle: half order m/2 at
 // m rpm / 120 Hz), over a whole number of cycles near 2 s: {v (vacil)}; lines [{o (order), re, im}] (peak, Pa)
 function sqmFluctLines(lines,rpm){ const nc=Math.max(1,Math.round(2*rpm/120)), T=nc*120/rpm; return sqmModulation(lines.map(l=>({f:l.o*rpm/60,re:l.re,im:l.im})).map(c=>Object.assign(c,{f:Math.round(c.f*T)/T})),T,'F'); }
+// roughness of the same, over a whole number of cycles near 0.2 s
+function sqmRoughLines(lines,rpm){ const nc=Math.max(1,Math.round(0.2*rpm/120)), T=nc*120/rpm; return sqmModulation(lines.map(l=>({f:l.o*rpm/60,re:l.re,im:l.im})).map(c=>Object.assign(c,{f:Math.round(c.f*T)/T})),T,'R'); }
 /* ---- ECMA-418-1 tone-to-noise ratio and prominence ratio ---- */
 const sqmCbw=f=>25+75*Math.pow(1+1.4*Math.pow(f/1000,2),0.69);
 function sqmCbEdges(f){ const d=sqmCbw(f); if(f<500) return [f-d/2,f+d/2]; const f1=-d/2+Math.sqrt(d*d+4*f*f)/2; return [f1,f1+d]; }
@@ -15769,6 +15771,21 @@ function sqmDominance(lev,kf){ const Lf=lev[(+kf).toFixed(1)]; if(!Number.isFini
 // the half orders' share of the power of the lines (from fLo to fHi Hz): fraction and dB re the whole orders
 function sqmHalf(lev,rpm,fLo,fHi){ let h=0,w=0; for(const k in lev){ const o=+k, f=o*rpm/60; if(f<(fLo||0)||f>(fHi||1e9)) continue; const p=Math.pow(10,lev[k]/10); if(Math.abs(o-Math.round(o))>0.25) h+=p; else w+=p; }
   return h+w>0?{share:h/(h+w),dB:10*Math.log10((h||1e-30)/(w||1e-30))}:null; }
+/* ---- one engine operating point from its order lines (what the sound-target card scores) ----
+   lev: {"0.5": dB, ...} each half order's rms level at 1 m, free field; cx: {"0.5": [re, im]} the same lines' complex values as
+   the averaged cycle's transform over its length (the page's tgtCx; optional: fluctuation and roughness need the phases);
+   rpm; kf the firing order; rFt the listener's distance in feet (1/r and a hard ground, +6 dB, as the page's tgtLA does);
+   fMax the highest line used (Hz). o.fluct / o.rough: compute those too. Everything at the listener, in Pa and dB SPL. */
+function sqmEngineCard(lev,cx,rpm,kf,rFt,fMax,o){ o=o||{}; const r=rFt*0.3048, g=-20*Math.log10(r)+6, lines=[];
+  for(const k in lev){ const ord=+k, f=ord*rpm/60; if(!(ord>=0.5)||f>fMax||!Number.isFinite(lev[k])) continue; lines.push({o:ord,f,L:lev[k]+g}); }
+  if(!lines.length) return null;
+  const L=sqmLoudLines(lines), lv=sqmLevels(lines), D=sqmDominance(lev,kf), H=sqmHalf(lev,rpm,0,fMax), H28=sqmHalf(lev,rpm,200,800), au=sqmAudible(lines);
+  let dom=null; lines.forEach(l=>{ if(!dom||l.L>dom.L) dom=l; });
+  let drone=null; lines.forEach(l=>{ if(l.f>=20&&l.f<=200){ const c=l.L+sqmC(l.f); if(!drone||c>drone.LC) drone={o:l.o,f:l.f,L:l.L,LC:c}; } });
+  const out={rpm,N:L.N,LN:L.LN,S:L.S,over:L.over,LZ:lv.Z,LA:lv.A,LC:lv.C,D:D?D.D:null,Do:D?D.o:null,half:H?H.share:null,half28:H28?H28.dB:null,aud:au.n,audO:au.orders,dom:dom?{o:dom.o,f:dom.f}:null,pr:dom?sqmPRLines(lines,dom.f):null,drone};
+  if((o.fluct||o.rough)&&cx){ const k=2/r, cl=[]; for(const ln of lines){ const z=cx[ln.o.toFixed(1)]; if(!z) continue; const s=rpm*2*ln.o/120*k; cl.push({o:ln.o,re:s*z[0],im:s*z[1]}); }
+    if(cl.length){ if(o.fluct) out.F=sqmFluctLines(cl,rpm).v; if(o.rough) out.R=sqmRoughLines(cl,rpm).v; } }
+  return out; }
 /* ---- ITU-R BS.1770 K-weighting and gated loudness (playback figures only) ---- */
 function sqmKw(sr){ const sh=(()=>{ const f0=1681.974450955533, G=3.999843853973347, Q=0.7071752369554196, K=Math.tan(Math.PI*f0/sr), Vh=Math.pow(10,G/20), Vb=Math.pow(Vh,0.4996667741545416), a0=1+K/Q+K*K;
     return {b:[(Vh+Vb*K/Q+K*K)/a0,2*(K*K-Vh)/a0,(Vh-Vb*K/Q+K*K)/a0],a:[1,2*(K*K-1)/a0,(1-K/Q+K*K)/a0]}; })();
@@ -15794,7 +15811,7 @@ function sqmIso226(f,LN){ const [a,LU,Tf]=sqm226par(f); return (10/a)*Math.log10
 function sqmPhonAt(f,L){ let lo=0, hi=110; for(let i=0;i<50;i++){ const m=(lo+hi)/2; if(sqmIso226(f,m)<L) lo=m; else hi=m; } return (lo+hi)/2; }
 const SQM={MOD:SQM_MOD,P0:SQM_P0,FC:SQM_FC,FNOM:SQM_FNOM,fft:sqmFFT,db:sqmDb,A:sqmA,C:sqmC,bandsLines:sqmBandsLines,bandsSpec:sqmBandsSpec,bandsSignal:sqmBandsSignal,welch:sqmWelch,
   loudness:sqmLoudness,sharpness:sqmSharpness,loudLines:sqmLoudLines,loudFrames:sqmLoudFrames,loudStats:sqmLoudStats,loudTrack:sqmLoudTrack,matchGain:sqmMatchGain,phon:sqmPhon,sone:sqmSone,
-  levels:sqmLevels,levelsSignal:sqmLevelsSignal,bark:sqmBark,hz:sqmHz,tq:sqmTq,modulation:sqmModulation,am:sqmAM,modCal:sqmModCal,fluct:sqmFluct,rough:sqmRough,fluctLines:sqmFluctLines,frameComps:sqmFrameComps,
+  levels:sqmLevels,levelsSignal:sqmLevelsSignal,bark:sqmBark,hz:sqmHz,tq:sqmTq,modulation:sqmModulation,am:sqmAM,modCal:sqmModCal,fluct:sqmFluct,rough:sqmRough,fluctLines:sqmFluctLines,roughLines:sqmRoughLines,engineCard:sqmEngineCard,frameComps:sqmFrameComps,
   cbw:sqmCbw,cbEdges:sqmCbEdges,prBands:sqmPrBands,tonality:sqmTonality,tonalitySignal:sqmTonalitySignal,prLines:sqmPRLines,tnrCrit:sqmTnrCrit,prCrit:sqmPrCrit,
   audible:sqmAudible,boom:sqmBoom,lope:sqmLope,dominance:sqmDominance,half:sqmHalf,kw:sqmKw,kgain:sqmKgain,biquad:sqmBiquad,lufs:sqmLufs,iso226:sqmIso226,phonAt:sqmPhonAt};
 if(typeof window!=='undefined') window.__sqm=SQM;
@@ -15812,14 +15829,22 @@ const TGT_FMAX=2500;   // Hz: the lines used for the brightness figures (the 20 
 const TGT_STEP={pitch:2,emph:2,burble:3,slope:2,hf:3,la:3,lvl:3,drone:3};   // one "step" of each quantity (semitones, dB, dB/oct)
 const TGT_ANCH=['idle','cruise','top'];
 const TGT_BFLOOR=-30;   // dB: the burble's floor (tgtQuant)
-const TGT={target:null,desc:{pitch:0,smooth:0,bright:0,lIdle:null,lCruise:null,lTop:null,droneOn:false,droneRpm:2000,droneGear:'',droneMax:75,preset:''},
+const TGT={target:null,desc:{pitch:0,smooth:0,bright:0,nIdle:null,nCruise:null,nTop:null,lIdle:null,lCruise:null,lTop:null,droneOn:false,droneRpm:2000,droneGear:'',droneMax:75,preset:''},
   pri:'balanced',w:{pitch:1,emph:1,burble:1,bright:1,loud:1,drone:1},
-  opt:{n:6,depth:'normal',cruise:2000,refCyl:0,refine:true,scope:'auto',match:true},
+  opt:{n:6,depth:'normal',cruise:2000,refCyl:0,refine:true,scope:'auto',match:true,street:false,droneCap:'',named:'muscle_to_exotic',mx:0,dev:'',tmax:0,seed:true},saved:null,
   rec:null,busy:false,tok:0,msg:null,res:null,cache:new Map(),screen:null,undo:null,A:null,B:null,why:null,workers:[],readMsg:null};
 const TGT_PRI={balanced:['Balanced',{pitch:1,emph:1,burble:1,bright:1,loud:1,drone:1}],pitch:['Pitch matters most',{pitch:3,emph:3,burble:1,bright:1,loud:0.5,drone:0.5}],
   smooth:['Smoothness matters most',{pitch:1,emph:1,burble:3,bright:1,loud:0.5,drone:1}],loud:['Loudness matters most',{pitch:1,emph:1,burble:1,bright:1,loud:3,drone:1}],
   drone:['No drone matters most',{pitch:1,emph:1,burble:1,bright:0.5,loud:1,drone:4}]};
-const TGT_QN={pitch:'Pitch',emph:'Which multiple leads',burble:'Burble',bright:'Brightness',loud:'Loudness',drone:'Drone'};
+const TGT_QN={pitch:'Pitch',emph:'Which multiple leads',burble:'Burble and lope',bright:'Sharpness',loud:'Loudness',drone:'Drone',street:'Street test',char:'Character'};
+/* (round three, docs/SOUND_TARGET_2026-11-22.md "Round three") the score on standard hearing measures (the SQM block): one step
+   of each is no finer than the listening tests justify: 2 dB is what expert drivers detect and 4 dB buys one point of perceived
+   force (Mazda Technical Review 37, 2020), so loudness (phon), firing-order dominance and order levels go in 4 dB steps with the
+   bands' own 2 dB dead band; a drone line under 200 Hz in 5 dB steps (5-7 dB are hardly noticed at 63-125 Hz: Bavonese and Gibian,
+   SAE 850980); fluctuation strength in 20 % steps (twice the 10 % JND SQAT states); sharpness in 0.2 acum (twice the 0.1 acum
+   the notes suggest; no published JND was found); the pitch and the multiple in 2 semitones as before; a recording's burble at
+   idle in 3 dB as before (no standard measure maps it); the street test one-sided in 4 dB. */
+const TGT_STEP3={pitch:2,emph:2,dom:4,fs:0.2,burble:3,sharp:0.2,ln:4,drone:5,street:4,ob:4,rel:1};
 // (round two) how well the search's own screen agrees with the full runs, measured on the benchmark (docs/SOUND_TARGET_2026-11-22.md,
 // "Round two", R2.2): its cruise and top are the full runs; its idle a short run
 const TGT_ACC2={order:'The search’s screen (its cruise and top are the full runs themselves, its idle a short run) picks the full runs’ loudest order at idle in 101 of 111 designs held out on the RS 660, 56 of 65 on a four and 15 of 22 on the V8; round one’s screen picked it at the top in 15 of 108, 35 of 61 and 13 of 21.',
@@ -15833,6 +15858,13 @@ const TGT_ACC={pitch:'The firing frequency is exact arithmetic (cylinders × RPM
   bright:'Lines to 2.5 kHz only: the 1-D model predicts nothing above about 2.3 to 3 kHz on the 20 mm grid, so rasp above that (and above 4 kHz) is not predicted. Its slope ran steeper than the recordings (−6.6 against −3.4 to −5.1 dB per octave).',
   loud:'Overall level within 4 to 10 dB of OpenWAM on the default V8; never checked against a calibrated microphone. A recording’s level is not known without one, so a recording target sets no loudness. '+TGT_ACC2.loud,
   drone:'The drone tone’s frequency is the firing order at that speed (exact); whether a pipe resonance meets it is the wave model’s (a few per cent with the gas temperature); its level is within the order-balance error.'};
+// (round three) what the standard measures rest on (unit tests: web/tests/sqm_unit.js against validation/sound-metrics)
+Object.assign(TGT_ACC,{burble:'Firing-order dominance and the burble rest on the order balance, the wave model’s weakest figure (7 to 14 dB RMS against the owner’s recordings); the model’s X-pipe takes the half orders out completely and an equal 180° header is cleaner than any car (docs/SOUND_VIDEO_CHECK_2026-11-23.md), so a dominance over about 25 dB means “cleaner than the model can say”. The lope (fluctuation strength) is computed from the averaged cycle’s lines with their phases; its rate weighting is fitted to the published 1 kHz curve and it matched it within 10 % at 70 dB; it has not been checked on an engine recording. '+TGT_ACC2.burble,
+  bright:'Sharpness (DIN 45692) is computed exactly from the loudness pattern (41 of 41 of the standard’s test noises within 5 %), but the model’s lines stop at 2.5 kHz and its tip jet noise is not in it, so the model’s sharpness reads low and spans only about 0.5 to 1.3 acum; rasp above 3 kHz is not predicted.',
+  loud:'Loudness (ISO 532-1, stationary, at 25 ft) is within 2.3 % of the standard’s values on its tones and exact on its spectrum (83.296 sone); it rests on the model’s level (within 4 to 10 dB of OpenWAM on the default V8, never checked against a calibrated microphone) and on lines to 2.5 kHz without the jet noise, so it reads low at full throttle. '+TGT_ACC2.loud,
+  drone:'The drone line is the strongest line under 200 Hz at cruise, C-weighted at 25 ft: its frequency is the firing order at that speed (exact), whether a pipe resonance meets it is the wave model’s (a few per cent with the gas temperature), its level within the order-balance error. The cabin is not modelled.',
+  street:'The stationary test’s level comes from the Sound tab’s street-legal panel’s own reckoning (one no-load wave run at the test speed, 0.5 m with the two-ray ground): about ±5.6 dB before calibration, so it is said as a likelihood (well under, near, likely over), never pass or fail.',
+  char:'Order levels against the firing order rest on the order balance (7 to 14 dB RMS); “perceived force” uses one listening study’s trade (Mazda 2020: +4 dB, one more audible order or the energy 50 Hz lower each one point; 10 listeners, synthetic sounds).'});
 const tgtF0=v=>Math.round(v).toLocaleString('en-US');
 const tgtDb=v=>(v>=0?'+':'')+v.toFixed(1);
 const tgtSemi=(a,b)=>12*Math.log2(a/b);
@@ -15998,10 +16030,14 @@ async function tgtReadAudio(x,sr,o,onProg){
   for(const a of TGT_ANCH){ let idx=near(A[a],0.05); if(idx.length<3) idx=near(A[a],0.08); if(idx.length<3) idx=near(A[a],0.12); if(idx.length<2) continue;
     const ol=tgtOrdFrames(F,tr,idx,fMax), rpm=idx.map(j=>tr[j].rpmS).reduce((u,v)=>u+v,0)/idx.length, q=tgtQuant(ol.lev,rpm,kf,TGT_FMAX);
     if(!q) continue; q.frames=idx.length; q.lev=ol.lev; q.level=idx.map(j=>lv[j]).reduce((u,v)=>u+v,0)/idx.length; anchors[a]=q;
+    { const d=Object.keys(ol.lev).map(k=>({k,L:ol.lev[k],n:ol.nse[k]})).filter(z=>Number.isFinite(z.L)&&Number.isFinite(z.n)).sort((u,v)=>v.L-u.L).slice(0,8); q.snr=d.length?d.reduce((u,z)=>u+z.L-z.n,0)/d.length:null; }
     for(const k in ol.lev){ tn+=Math.pow(10,ol.lev[k]/10); tg+=Math.pow(10,ol.nse[k]/10); } }
   if(!anchors.idle&&!anchors.top) throw new Error('The engine speed could not be followed in the recording.');
   // (round two) a speed given but never found: say so (a round trip's quiet four, a Helmholtz can and a two-chamber case, was
   // followed only to 5,263 of its 7,200 RPM, so its top was left out and the target scored the idle alone)
+  // (round three) a top whose strongest lines stand under 6 dB over the gaps between the orders: the comb has little to follow (round
+  // two's dark glasspack four read its top end at the played sound's noise floor), so the speed there may be a multiple
+  if(anchors.top&&anchors.top.snr!=null&&anchors.top.snr<6) notes.push('The top of the revs is unsure: its strongest lines stand only '+anchors.top.snr.toFixed(1)+' dB over the sound between the orders (a dark or quiet design reads at the noise there), so the speed read ('+tgtF0(anchors.top.rpm)+' RPM) may be a multiple of the real one'+(gT?'; it was put near the top you gave.':': give the top RPM if you know it.'));
   if(gT&&!anchors.top) notes.push('The speed was not followed within 12 % of the top you gave ('+tgtF0(gT)+' RPM; the fastest found: '+tgtF0(pc(0.97))+' RPM), so the top of the revs is left out of the target: only the idle is scored.');
   const lvl=anchors.idle&&anchors.top&&anchors.top.rpm>anchors.idle.rpm*1.3?(anchors.top.level-anchors.idle.level)/Math.log2(anchors.top.rpm/anchors.idle.rpm):null;
   // fluctuation and roughness on 3 s around idle and the top (the frames' centres)
@@ -16039,6 +16075,10 @@ function tgtModelCard(runs,kf,dx,ft){
   const out={src:'model',kf,anchors:{},la:{},drone:null};
   for(const a of TGT_ANCH){ const x=runs[a]; if(!x||x.err) continue; const L=x.slim?{lev:x.lev,fMax:x.fMax}:tgtLines(x,dx), q=tgtQuant(L.lev,x.rpm,kf,L.fMax); if(!q) continue;
     q.lev=L.lev; out.anchors[a]=q; out.la[a]=x.slim?x.la:wsndLA(x,ft);
+    // (round three) the standard measures of this speed at the listener (25 ft, hard ground): loudness, sharpness, dominance,
+    // the drone line in dB(C), audible orders; fluctuation strength at idle and roughness at the faster speeds from the lines'
+    // phases (the averaged cycle: the exhaust's own lope, not the playback's cycle-to-cycle variation)
+    try{ q.m=sqmEngineCard(L.lev,x.slim?x.cx:tgtCx(x,L.fMax),x.rpm,kf,ft||25,L.fMax,{fluct:a==='idle',rough:a!=='idle'}); }catch(e){ q.m=null; }
     if(a==='cruise') out.drone=tgtDrone(L.lev,x.rpm,ft); }
   const I=out.anchors.idle, T=out.anchors.top; out.lvl=I&&T&&Number.isFinite(out.la.idle)&&Number.isFinite(out.la.top)?(out.la.top-out.la.idle)/Math.log2(T.rpm/I.rpm):null;
   return out;
@@ -16055,6 +16095,14 @@ function tgtFromCard(C,name){
   ['top'].forEach(a=>{ if(A[a]){ q.pitch[a]=tgtBand(A[a].dom.f,A[a].dom.f); q.emph[a]=tgtBand(A[a].dom.ratio,A[a].dom.ratio); if(A[a].slope!=null) q.slope[a]=tgtBand(A[a].slope,A[a].slope); } });
   ['idle'].forEach(a=>{ if(A[a]&&A[a].burble!=null) q.burble[a]=tgtBand(A[a].burble,A[a].burble); });
   if(A.top&&A.top.hf!=null) q.hf.top=tgtBand(A.top.hf,A.top.hf);
+  // (round three) the firing-order dominance at the top (a level difference: the recording's own calibration does not enter)
+  // and the sharpness of its lines to 2.5 kHz at an assumed level (the lines put at 100 dB at the listener: sharpness moves
+  // little with level, and the model's lines stop there too, so the two are alike); a recording's lope is not scored (its
+  // fluctuation includes the engine's own cycle-to-cycle variation, which the model's averaged cycle does not hold)
+  q.dom={}; q.sharp={};
+  if(A.top&&A.top.lev){ const D=sqmDominance(A.top.lev,C.kf); if(D) q.dom.top=tgtBand(D.D,D.D);
+    const ls=[]; for(const k in A.top.lev){ const f=+k*A.top.rpm/60; if(+k>=0.5&&f<=TGT_FMAX) ls.push({f,L:A.top.lev[k]}); } const tot=10*Math.log10(ls.reduce((u,l)=>u+Math.pow(10,l.L/10),0)||1e-30);
+    if(ls.length){ const S=sqmLoudLines(ls.map(l=>({f:l.f,L:l.L-tot+100}))).S; q.sharp.top=tgtBand(S,S); } }
   // (the rise of the level with RPM is shown on the card but not scored: a recording is usually a no-load rev, the designs'
   // top run is at full throttle, so the two rises are not like for like; type it into the target to score it)
   return {src:'rec',name:name||'a recording',q,card:tgtCardSlim(C)};
@@ -16073,26 +16121,105 @@ const TGT_MAP={
   bright:{'-2':[[-30,-10],[-80,-30]],'-1':[[-10,-4],[-30,-18]],'0':[[-4,0],[-18,-9]],'1':[[0,5],[-9,-4]],'2':[[5,25],[-4,0]]}};
 // (the bands were set against the spread of the model's own figures over the 4,512 screened designs of an LS3 Camaro
 // (docs/SOUND_TARGET_2026-11-22.md, 3.2): "0" is about the middle half of what the designs give, -2 and +2 the outer tenths)
+// (round three) the smooth/burble slider as firing-order dominance at cruise and the top (the measured ends: the owner's LS3 with long
+// tubes and an X, D -3 to +3 dB, "muscle"; the same engine on a cross-bank paired header, 11 to 19 dB, "exotic":
+// validation/target-sounds/targets_draft.json) and fluctuation strength at idle (the lope), the bright slider as sharpness; the
+// fluctuation and sharpness bands were set against the model's own spread over the benchmark's 208 designs (the 5th / 25th / 50th /
+// 75th / 95th percentiles: lope at idle 0.08 / 0.18 / 0.23 / 0.36 / 0.65 vacil on the V8, 0.23-0.56 on the twin, 0.05-0.55 on the
+// four; sharpness at the top 0.53-1.29 acum, at cruise 0.34-0.84: tools/sound/target/metrics_bench.js), as round one set its bands
+const TGT_MAP3={dom:{'-2':[19,60],'-1':[11,19],'0':[3,11],'1':[-3,3],'2':[-15,-3]},fs:{'-2':[0,0.1],'-1':[0.1,0.2],'0':[0.2,0.35],'1':[0.35,0.55],'2':[0.55,2]},
+  sharpTop:{'-2':[0,0.7],'-1':[0.7,0.85],'0':[0.85,1],'1':[1,1.15],'2':[1.15,3]},sharpCruise:{'-2':[0,0.5],'-1':[0.5,0.6],'0':[0.6,0.68],'1':[0.68,0.78],'2':[0.78,3]}};
 const TGT_WORDS={pitch:['very deep','deep','middle','high','very high, race'],smooth:['very smooth, even','smooth','some burble','burble','heavy lope'],bright:['very mellow, dark','mellow','neutral','bright','raspy, very bright']};
 // presets of well-known characters, in words only (no brand's sound is claimed): each a set of slider positions and levels
-const TGT_PRESETS={muscle:{name:'Classic muscle burble',pitch:-1,smooth:2,bright:0,lIdle:65,lCruise:82,lTop:100,droneOn:false},
-  exotic:{name:'Smooth exotic V8',pitch:1,smooth:-2,bright:1,lIdle:60,lCruise:78,lTop:102,droneOn:false},
-  race:{name:'High-pitched race',pitch:2,smooth:-1,bright:2,lIdle:null,lCruise:null,lTop:105,droneOn:false},
-  quiet:{name:'Deep and quiet',pitch:-2,smooth:-1,bright:-2,lIdle:52,lCruise:72,lTop:90,droneOn:true,droneRpm:2000},
-  raspy:{name:'Raspy import',pitch:1,smooth:-1,bright:2,lIdle:60,lCruise:80,lTop:102,droneOn:false}};
+const TGT_PRESETS={muscle:{name:'Classic muscle burble',pitch:-1,smooth:2,bright:0,nIdle:77,nCruise:94,nTop:112,lIdle:65,lCruise:82,lTop:100,droneOn:false},
+  exotic:{name:'Smooth exotic V8',pitch:1,smooth:-2,bright:1,nIdle:72,nCruise:90,nTop:114,lIdle:60,lCruise:78,lTop:102,droneOn:false},
+  race:{name:'High-pitched race',pitch:2,smooth:-1,bright:2,nIdle:null,nCruise:null,nTop:117,lIdle:null,lCruise:null,lTop:105,droneOn:false},
+  quiet:{name:'Deep and quiet',pitch:-2,smooth:-1,bright:-2,nIdle:64,nCruise:84,nTop:102,lIdle:52,lCruise:72,lTop:90,droneOn:true,droneRpm:2000},
+  raspy:{name:'Raspy import',pitch:1,smooth:-1,bright:2,nIdle:72,nCruise:92,nTop:114,lIdle:60,lCruise:80,lTop:102,droneOn:false}};
 function tgtFromDesc(D){
   const P=TGT_MAP.pitch[String(D.pitch)]||TGT_MAP.pitch['0'], S=TGT_MAP.smooth[String(D.smooth)]||TGT_MAP.smooth['0'], B=TGT_MAP.bright[String(D.bright)]||TGT_MAP.bright['0'];
   const q={pitch:{top:tgtBand(P[0][0],P[0][1])},emph:{cruise:tgtBand(P[1][0],P[1][1]),top:tgtBand(P[1][0],P[1][1])},burble:{idle:tgtBand(S[0],S[1]),cruise:tgtBand(S[0],S[1])},
     slope:{cruise:tgtBand(B[0][0],B[0][1]),top:tgtBand(B[0][0],B[0][1])},hf:{top:tgtBand(B[1][0],B[1][1])},la:{},lvl:null,drone:null};
   [['idle','lIdle'],['cruise','lCruise'],['top','lTop']].forEach(([a,k])=>{ if(Number.isFinite(D[k])&&D[k]>0) q.la[a]=tgtBand(D[k]-2,D[k]+2); });
+  // (round three) the same words on the standard measures; the old figures above stay for the comparison score (tgtScoreOld)
+  const sv=String(D.smooth), bv=String(D.bright); q.dom={cruise:tgtBand(...(TGT_MAP3.dom[sv]||TGT_MAP3.dom['0'])),top:tgtBand(...(TGT_MAP3.dom[sv]||TGT_MAP3.dom['0']))}; q.fs={idle:tgtBand(...(TGT_MAP3.fs[sv]||TGT_MAP3.fs['0']))};
+  q.sharp={cruise:tgtBand(...(TGT_MAP3.sharpCruise[bv]||TGT_MAP3.sharpCruise['0'])),top:tgtBand(...(TGT_MAP3.sharpTop[bv]||TGT_MAP3.sharpTop['0']))}; q.ln={};
+  [['idle','nIdle'],['cruise','nCruise'],['top','nTop']].forEach(([a,k])=>{ if(Number.isFinite(D[k])&&D[k]>0) q.ln[a]=tgtBand(D[k]-2,D[k]+2); });
   if(D.droneOn&&D.droneRpm>0) q.drone={rpm:+D.droneRpm,max:Number.isFinite(D.droneMax)?+D.droneMax:75,gear:String(D.droneGear||'')};
   const pre=D.preset&&TGT_PRESETS[D.preset];
   return {src:'desc',name:pre?pre.name:'your description ('+[TGT_WORDS.pitch[D.pitch+2],TGT_WORDS.smooth[D.smooth+2],TGT_WORDS.bright[D.bright+2]].join(', ')+')',q,desc:JSON.parse(JSON.stringify(D))};
 }
 
+/* ===== named targets: validation/target-sounds/targets_draft.json, copied in by tools/sound/target/named_embed.js (do not edit by hand) ===== */
+const TGT_NAMED_SRC={"date":"2026-11-23","targets":[{"name":"muscle_crossplane","description":"Cross-plane V8 burble: orders below the firing order about as loud as it.","engine":{"cylinders":8,"crank":"cross-plane","kf":4},"reference_only":false,"constraint":false,"goals":{"firing_dominance_dB":{"min":-3,"max":3},"burble_dB":{"min":0,"max":4},"order_balance_dB_re_firing":{"1":{"min":-3,"max":0},"2":{"min":-11,"max":-4},"1.5":{"min":-6,"max":1}},"anchor":"revs 2,700-5,500 RPM (inferred), no-load sweep"},"basis":["owner measurement: same LS3, 1-7/8 in long tubes + 3 in X-pipe + chambered-style cat-back (video B, exhaust 2); burble arithmetic in docs/RESEARCH_TARGET_SOUNDS_2026-11-23.md section D"],"confidence":"high (one car, phone audio, rpm inferred)","number_basis":{"firing_dominance_dB":"measured","burble_dB":"measured","order_balance_dB_re_firing":"measured"},"notes":"pass 2: docs/SOUND_VIDEO_CHECK_2026-11-23.md favours 'reading B' for this clip, under which the keys 1, 1.5, 2 would be orders 2, 3, 4 at 2,700-2,900 RPM; firing_dominance_dB and burble_dB hold under both readings, the order keys may be off by a factor of two. No number changed."},{"name":"exotic_crossplane_paired","description":"Cross-plane V8 made to sound even: firing order leads every lower order by 11-19 dB.","engine":{"cylinders":8,"crank":"cross-plane","kf":4},"reference_only":false,"constraint":false,"goals":{"firing_dominance_dB":{"min":11,"max":19},"burble_dB":{"min":-20,"max":-11},"order_balance_dB_re_firing":{"1":{"max":-17},"2":{"min":-19,"max":-11},"3":{"max":-17},"1.5":{"max":-17}}},"basis":["owner measurement: same LS3, cross-bank paired header into one 4 in then two 3 in, no mufflers (video B, exhaust 1)"],"confidence":"high (one car, phone audio, rpm inferred)","number_basis":{"firing_dominance_dB":"measured","burble_dB":"measured","order_balance_dB_re_firing":"measured"}},{"name":"clean_180_v8","description":"180-degree-header V8: clean harmonic series, no burble lines.","engine":{"cylinders":8,"crank":"cross-plane","kf":4,"header":"180-degree"},"reference_only":false,"constraint":false,"goals":{"firing_dominance_dB":{"min":12},"order_balance_dB_re_firing":{"6":{"min":-14,"max":-6},"8":{"min":-13,"max":-6}}},"basis":["owner measurement: LS7 drive-by clip with 180-degree headers; D floor-limited (sub-orders not seen above the noise)"],"confidence":"medium (one clip, no tach)","number_basis":{"firing_dominance_dB":"measured (floor-limited)","order_balance_dB_re_firing":"measured"},"notes":"pass 2: no published V8 measurement of 180-degree headers, 8-into-1 or flat-plane conversion found; the owner clip remains the only number"},{"name":"muscle_to_exotic","description":"Slider between muscle_crossplane and exotic_crossplane_paired.","engine":{"cylinders":8,"crank":"cross-plane","kf":4},"reference_only":false,"constraint":false,"goals":{"slider":{"min":-1,"max":1,"map":"linear","firing_dominance_dB":{"at_-1":-3,"at_+1":19},"burble_dB":{"at_-1":3.5,"at_+1":-19}}},"basis":["endpoints = the two owner measurements above"],"confidence":"high at the endpoints, linear in between is a choice","number_basis":{"slider":"measured endpoints, linear map is a choice"}},{"name":"f1_v8_2400","description":"Reference: 2.4 L F1 V8 (2006-13). Not reachable on a road V8; shown for comparison.","engine":{"cylinders":8,"kf":4,"rpm_top":{"min":18000,"max":20000}},"reference_only":true,"constraint":false,"goals":{"firing_Hz_top":{"min":1200,"max":1333},"dominant_band_Hz":{"min":500,"max":2500},"firing_dominance_dB":{"min":15}},"basis":["rpm caps: Wikipedia Formula One engines; 20,000 RPM in 2006: f1technical Cosworth CA","500-2,500 Hz band: Mercedes via Vice 2016","firing_dominance: derived (flat-plane per-bank even firing), not measured","pass 2: 19,000 RPM in FIA 2008 art. 5.1.3 and in the 2009 texts of Dec 2006 and Jul 2008; 18,000 RPM in the FIA 2011 and 2013 texts; '18,000 from 2009' per Honda R&D F1 special 2009; ~20,000 in 2006 per Honda; rules prescribe 90-degree V8, 2,400 cc, 106.5 mm bore spacing, no crank plane"],"confidence":"rpm high (FIA text + Honda); balance low (derived)","number_basis":{"firing_Hz_top":"derived from verified rpm caps","dominant_band_Hz":"statement","firing_dominance_dB":"derived"},"notes":"pass 2: FIA estimate about 145 dB for 2013 (RaceFans 2014), no distance or weighting; not usable as a level target"},{"name":"f1_v10_3000","description":"Reference: 3.0 L F1 V10 (2000-05).","engine":{"cylinders":10,"kf":5,"rpm_top":{"min":17300,"max":19000}},"reference_only":true,"constraint":false,"goals":{"firing_Hz_top":{"min":1442,"max":1583}},"basis":["Wikipedia Ferrari V10 engine (Tipo 049-055 rpm)","pass 2: FIA 2000 text: 3,000 cc; rev limit only 'significantly above' the power peak (art. 5.10); max cylinders 12 in the text as read vs 10 from 2000 per Honda (conflict, unresolved)"],"confidence":"rpm high","number_basis":{"firing_Hz_top":"derived from verified rpm"}},{"name":"f1_v12_1995","description":"Reference: 3.0 L F1 V12 (Ferrari 044, 1995).","engine":{"cylinders":12,"kf":6,"rpm_top":17000},"reference_only":true,"constraint":false,"goals":{"firing_Hz_top":1700},"basis":["Auto Motor und Sport on the Tipo 044 (17,000 RPM race trim)"],"confidence":"rpm high","number_basis":{"firing_Hz_top":"derived from verified rpm"}},{"name":"f1_v6_turbo_hybrid","description":"Reference: 1.6 L F1 V6 turbo-hybrid (2014-).","engine":{"cylinders":6,"kf":3,"rpm_top":{"min":10500,"max":15000},"turbo":true},"reference_only":true,"constraint":false,"goals":{"firing_Hz_top":{"min":525,"max":750},"level_dBA":{"value":{"min":124,"max":128},"position":"not stated by the source"}},"basis":["15,000 cap and 100 kg/h at 10,500 RPM: Wikipedia","124 / 128 dB(A), V8 simulated 129.5: Mercedes via Vice 2016"],"confidence":"medium","number_basis":{"firing_Hz_top":"derived","level_dBA":"statement (maker's figure, position not given)"},"notes":"pass 2: FIA estimate about 134 dB for 2014 vs about 145 dB for 2013 V8 (RaceFans 2014), no distance; Mercedes' 124-128 dB(A) uses another position/weighting"},{"name":"v10_even_72_lfa","description":"Even-fire 72-degree V10 (LFA type): strong integer multiples, octave harmonics.","engine":{"cylinders":10,"kf":5,"rpm_top":9000},"reference_only":false,"constraint":false,"goals":{"firing_Hz_top":750,"firing_dominance_dB":{"min":12},"harmonic_centre_Hz":{"at_3000rpm":250,"at_6000rpm":500,"where":"intake sound into the cabin (Yamaha), not exhaust"}},"basis":["72-degree even firing and stated sound goals: Toyota Times sound series 4","9,000 RPM: Jalopnik","firing_dominance: derived, not measured","pass 2: Yamaha 2009 press release: even firing interval confirmed; harmonic structure centred on 250 Hz at about 3,000 RPM and 500 Hz at about 6,000 RPM (= firing order 5: 10 x 3000/120 = 250); cabin side duct tuned to 500 Hz"],"confidence":"medium (rpm, firing, harmonic centre stated); low for dominance","number_basis":{"firing_Hz_top":"derived","firing_dominance_dB":"derived","harmonic_centre_Hz":"statement"}},{"name":"v10_odd_90","description":"Odd-fire 90-degree V10 (54/90 intervals): firing order plus a strong order 2.5.","engine":{"cylinders":10,"kf":5,"intervals_deg":[54,90],"rpm_top":8700},"reference_only":false,"constraint":false,"goals":{"firing_Hz_top":725,"order_balance_dB_re_firing":{"2.5":{"min":-6,"max":0}}},"basis":["intervals and 8,700 RPM: Audi R8 press","order 2.5 from the 144-degree repeat: derived; the -6..0 dB band is a reasoned guess"],"confidence":"low","number_basis":{"firing_Hz_top":"derived","order_balance_dB_re_firing":"reasoned guess"}},{"name":"inline5_warble","description":"Inline five (1-2-4-5-3, 144-degree): firing order 2.5 leads.","engine":{"cylinders":5,"kf":2.5,"intervals_deg":[144],"rpm_top":7000},"reference_only":false,"constraint":false,"goals":{"firing_Hz_top":292,"loudest_order":2.5},"basis":["Audi 50 years of the five-cylinder press release (firing order, 144 degrees); 7,000 RPM end of the RS 3 power band"],"confidence":"low (balance derived)","number_basis":{"firing_Hz_top":"derived","loudest_order":"derived"}},{"name":"inline6_smooth","description":"Inline six or flat six: firing order 3 leads, no lower orders.","engine":{"cylinders":6,"kf":3,"intervals_deg":[120]},"reference_only":false,"constraint":false,"goals":{"firing_dominance_dB":{"min":12},"firing_Hz_top_example":{"flat6_gt3_9000rpm":450}},"basis":["GT3 9,000 RPM: Porsche press kit","dominance derived (even 120-degree firing, 240-degree even per collector/bank)","pass 2: Mazda Technical Review 40 (2023, CX-90 inline-6): order 3 base with 6, 9, 12; orders 6.5 and 7 excited mid-torque and balanced against the half orders; perceived pitch 300-400 Hz while SPL peaks near 100 Hz; Ford SAE 2003-01-1657: equal Y on a six keeps 3rd and 6th dominant"],"confidence":"low","number_basis":{"firing_dominance_dB":"derived","firing_Hz_top_example":"derived"},"notes":"pass 2: 'no lower / half orders' is idealised; an OEM tunes half orders 6.5 and 7 on a production six"},{"name":"boxer_rumble_uel","description":"Unequal-length boxer four rumble.","engine":{"cylinders":4,"layout":"flat","kf":2,"header":"unequal-length"},"reference_only":false,"constraint":false,"goals":{"order_balance_dB_re_firing":{"1":{"min":-35,"max":-24},"0.5":{"min":-45,"max":-36},"1.5":{"min":-24,"max":-11}},"burble_dB":{"min":-23,"max":-11},"anchor":"holds at 1,900-3,550 RPM, no load"},"basis":["owner recordings, validation/outback-2004/recording_orders.json","unequal runners: Toyota Times sound series 2"],"confidence":"high (one car)","number_basis":{"order_balance_dB_re_firing":"measured","burble_dB":"measured"}},{"name":"twin_270_staccato","description":"270-degree parallel twin / 90-degree V-twin: half orders lead.","engine":{"cylinders":2,"kf":1,"intervals_deg":[270,450]},"reference_only":false,"constraint":false,"goals":{"loudest_order":1.5,"order_balance_dB_re_firing":{"0.5":-7.1,"1.5":4.9,"2.5":2.1},"burble_dB":-7.1,"tolerance_dB":3,"anchor":"5,460 RPM hold, no load"},"basis":["owner recording, validation/rs660-2026/recording_orders.json (o1.5 0, o2.5 -2.8, o1 -4.9, o0.5 -12 re loudest)","270/450 = 90-degree V-twin spacing: Motorcycle Mojo"],"confidence":"high (one bike)","number_basis":{"loudest_order":"measured","order_balance_dB_re_firing":"measured","burble_dB":"measured"}},{"name":"vtwin_45_potato","description":"45-degree common-pin V-twin: strong orders 0.5 and 1.","engine":{"cylinders":2,"kf":1,"intervals_deg":[315,405]},"reference_only":false,"constraint":false,"goals":{"order_balance_dB_re_firing":{"0.5":{"min":-6,"max":3}}},"basis":["shared crankpin, uneven firing: Hagerty","intervals 360 +- 45: derived","the 0.5 band is a reasoned guess, no measurement"],"confidence":"low","number_basis":{"order_balance_dB_re_firing":"reasoned guess"}},{"name":"rotary_clean","description":"Two-rotor Wankel: no half orders, widely spaced lines.","engine":{"rotors":2,"kf_shaft":2,"rpm_top":9000},"reference_only":false,"constraint":false,"goals":{"firing_Hz_top":300,"firing_dominance_dB":{"min":15}},"basis":["one combustion per rotor per shaft turn, no half orders: Toyota Times sound series 3","9,000 RPM: Mazda Technical Review 2003","dominance number derived"],"confidence":"medium (statement), low (number)","number_basis":{"firing_Hz_top":"derived","firing_dominance_dB":"derived"}},{"name":"street_cap_95","description":"Constraint: California stationary limit for cars under 6,000 lb GVWR.","engine":{"any":true},"reference_only":false,"constraint":true,"goals":{"max_dBA_at_0p5m_45deg":95,"equivalent_max_dBA_at_7p6m_free_field":71.3,"equivalent_max_dBA_at_7p6m_hard_ground":77.3},"basis":["95 dB under SAE J1169: SEMA 2019 on California Vehicle Code 27151","microphone 0.5 m, 45 degrees: ISO 5130:2019 sample","conversion: 95 - 20 log10(7.62/0.5) = 95 - 23.7; hard ground +6 (derived, rough near the tip)"],"confidence":"law high; conversion low","number_basis":{"max_dBA_at_0p5m_45deg":"law","equivalent_max_dBA_at_7p6m_free_field":"derived","equivalent_max_dBA_at_7p6m_hard_ground":"derived"}},{"name":"no_drone_cruise","description":"Constraint: no boom in the cruise band.","engine":{"any":true},"reference_only":false,"constraint":true,"goals":{"cruise_rpm":2000,"max_line_below_200Hz_dB_at_7p6m":{"strict":70,"normal":75,"loose":80}},"basis":["the tool's own preset numbers (docs/SOUND_TARGET_2026-11-22.md); no published cabin-drone limit found"],"confidence":"low","number_basis":{"max_line_below_200Hz_dB_at_7p6m":"tool preset"}},{"name":"turbo_muted_note","description":"Expectation setter for turbo engines.","engine":{"turbo":true},"reference_only":false,"constraint":false,"goals":{"expected_attenuation_dBA_vs_na":-15,"burble_dB":{"max":-10}},"basis":["CORRECTED 2026-11-23: the Honda R&D Technical Review 29-1 (2017) figure of about 15 dB(A) is for INTAKE noise, not exhaust; no measured exhaust attenuation across a turbine was found, so the -15 below is unsupported for exhaust and must not be scored","burble cap is a reasoned guess"],"confidence":"unsupported (attenuation), low (cap)","number_basis":{"expected_attenuation_dBA_vs_na":"unsupported","burble_dB":"reasoned guess"}},{"name":"sporty_four_cylinder","description":"Four-cylinder sporty acceleration sound (direction only).","engine":{"cylinders":4,"kf":2},"reference_only":false,"constraint":false,"goals":{"direction":{"order_2":"lower","order_4":"higher","order_6":"higher","band_below_100Hz":"lower","band_100_450Hz":"higher"}},"basis":["Yang et al. 2024, JLFNVAC 43 (abstract; no dB values)","pass 2 CONFLICT: Krueger, Castor, Mueller, CFA/DAGA 2004: an I4 turbo variant with orders 4 and 6 +10 dB was rated MORE comfortable and LESS sporty (101 listeners); Hyundai (Kim, Jo, Kim, Park): main order emphasised below 2,500 RPM, half orders raised above, preference = 4.601 + 1.101 Powerfulness + 0.447 Comfort (R2 0.96)"],"confidence":"low (direction only; studies disagree)","number_basis":{"direction":"jury-preference (conflicting studies)"}},{"name":"v6_even_equal_y","description":"Even-fire V6 with equal-length Y (or equalizer loop): half orders well below the unequal case, fundamental unchanged.","engine":{"cylinders":6,"kf":3,"intervals_deg":[120],"header":"Y with equal branches"},"reference_only":false,"constraint":false,"goals":{"half_order_reduction_vs_unequal_dB":{"order":1.5,"min":14,"max":23,"note":"2,000-4,500 RPM; 4.5 dB at 1,000 and 14 dB at 1,500 RPM; paper states 5-15 dB for orders 1.5, 4.5, 7.5 overall"},"fundamental_change_dB":{"min":-2,"max":2},"anchor":"tailpipe 0.5 m, 45 deg, WOT, 2,000-4,500 RPM; unequal case 540 mm (21.25 in) branch difference"},"number_basis":{"half_order_reduction_vs_unequal_dB":"measured (read from figure +-2 dB)","fundamental_change_dB":"statement (fundamental unchanged)"},"basis":["Selamet, Kothamasu, Jones, Lim, J. Sound Vib. 275 (2004); numbers in validation/gaspath/junction_y_pipe_equalizer_selamet2004.json: tailpipe o1.5 95.5-101 dB unequal vs 73.5-86.5 dB equalised, 2,000-4,500 RPM; difference (D) 14.5-22.5 dB","Ford SAE 2003-01-1657: half orders grow with branch length difference"],"confidence":"high (one engine, dyno)"},{"name":"flat6_pulse_added","description":"Even-fire flat six given a slow half-order pulse by narrowing two cylinders' pipes (exhaust-only change).","engine":{"cylinders":6,"layout":"flat","kf":3,"intervals_deg":[120]},"reference_only":false,"constraint":false,"goals":{"half_order_beat_Hz":{"max":30},"beat_rpm_range":{"max_rpm":3600},"pipe_area_change_pct_on_two_cylinders":-20,"low_band_Hz_keep_undamped":{"max":200},"helmholtz_tuning_Hz":350},"number_basis":{"half_order_beat_Hz":"statement (perception limit)","beat_rpm_range":"derived (0.5 x RPM/60 <= 30)","pipe_area_change_pct_on_two_cylinders":"measured design value","low_band_Hz_keep_undamped":"statement","helmholtz_tuning_Hz":"measured design value"},"basis":["Honda R&D Technical Review 30-2 (2018), Gold Wing 1,833 cc: inner pipe area of #2 and #3 cut 20 %; 0.5 order 16 Hz at 2,000 RPM; pulse perceived when fluctuation <= 30 Hz; pulse feeling +2.5, deepness +1.2 points (Tanaka index, SAE 2014-32-0121); resonator 150 -> 350 Hz"],"confidence":"medium (OEM, levels not in text)"},{"name":"v6_sporty_half_order","description":"V6 with order 4.5 present beside the dominant order 3: sportier, less comfortable; sharpness must not rise.","engine":{"cylinders":6,"kf":3},"reference_only":false,"constraint":false,"goals":{"direction":{"order_4_5":"present / higher","order_3":"dominant","sharpness":"not higher","loudness":"higher = sportier"},"order_3_growth_dB_per_1000rpm_example":5},"number_basis":{"direction":"jury-preference","order_3_growth_dB_per_1000rpm_example":"jury-preference (one variant rated sporty)"},"basis":["Krueger, Castor, Mueller, CFA/DAGA 2004 (101 listeners, artificial head 2 m behind, full-load roller-dyno accelerations, equalised at 3,500 RPM)","Jung et al., Trans. KSNVE 25(2) 2015: sharpness correlates negatively with sportiness; half orders 1.5 and 4.5 present on the sportier V6"],"confidence":"medium (direction)"},{"name":"lope_window","description":"Check: the RPM range over which a half-order beat is slow enough to be heard as pulse / lope.","engine":{"any":true},"reference_only":false,"constraint":true,"goals":{"beat_Hz_max_for_pulse":30,"best_beat_Hz_single_cyl":25,"fluctuation_peak_Hz":4,"rule":"beat = RPM/120 Hz (half order); pulse while beat <= 30 Hz, i.e. RPM <= 3,600"},"number_basis":{"beat_Hz_max_for_pulse":"statement","best_beat_Hz_single_cyl":"jury-preference (3 testers)","fluctuation_peak_Hz":"statement (Zwicker/Fastl via Siemens, pass 1)","rule":"derived"},"basis":["Honda R&D TR 30-2 2018 (<= 30 Hz)","Honda R&D TR 34-1 2022 CB350 (25 Hz best of 12.5/25/50/100)","Siemens fluctuation strength summary (pass 1)"],"confidence":"medium"},{"name":"sporty","description":"Sporty: more perceived force than your design now (louder, more audible orders or the energy lower), sharpness not higher.","engine":{"any":true},"reference_only":false,"constraint":false,"goals":{"relative_to":"the design now","power_points":{"min":1,"one_point":{"overall_dB":4,"extra_audible_orders":1,"centre_shift_Hz":-50}},"sharpness":"not higher"},"basis":["Mazda Technical Review 37 (2020): +4 dB, one more harmonic or the energy centre 50 Hz lower each raise perceived force by one point (R2 0.835, 10 listeners, synthetic sounds)","Krueger, Castor, Mueller, CFA/DAGA 2004: louder at equal everything else is sportier; sharpness lowered comfort and did not add sportiness (101 listeners)","Honda R&D TR 14-1 (2002): sporty and refined are preferred by different listeners (Japan 59 %, US 43 %, Germany 0 % chose sporty), so they are separate targets"],"confidence":"medium (direction from listening studies; the size of one point from one study)","number_basis":{"power_points":"jury-preference","sharpness":"jury-preference"},"notes":"added in round three (docs/SOUND_TARGET_2026-11-22.md); relative to the design now, not absolute"},{"name":"refined","description":"Refined: quieter than your design now by one step, sharpness and lope not higher, no drone at cruise.","engine":{"any":true},"reference_only":false,"constraint":false,"goals":{"relative_to":"the design now","loudness_phon_change":{"max":-4},"sharpness":"not higher","fluctuation":"not higher","max_line_below_200Hz_dBC_at_7p6m":75},"basis":["Noumura and Yoshida, Honda R&D TR 18-1 (2006): all but one listener cluster per RPM range preferred lower loudness (about 600 listeners, 18 cars)","Krueger 2004; Jung et al. 2015: higher sharpness lowered comfort","Mazda 2020: 4 dB is one step of perceived force, 2 dB what expert drivers detect","the drone cap is the tool's own preset (no published cabin limit found)"],"confidence":"medium (direction from listening studies); low for the drone cap","number_basis":{"loudness_phon_change":"jury-preference","sharpness":"jury-preference","fluctuation":"reasoned guess","max_line_below_200Hz_dBC_at_7p6m":"tool preset"},"notes":"added in round three; relative to the design now"}],"scoring_rules":{"basis":"docs/RESEARCH_TARGET_SOUNDS_2026-11-23.md P2-2; draft, not used by the tool","dead_band_dB":{"above_1kHz":2,"below_200Hz":5,"source":"Mazda TR 37 2020 (2 dB expert detection); Bavonese & Gibian SAE 850980 via RESEARCH_SOUND_ACCURACY (5-7 dB at 63-125 Hz, 2-3 dB at 2-4 kHz)","basis":"jury-preference"},"boom_flag_dB_departure_from_rpm_trend":{"value":6,"source":"Cerrato, Sound & Vibration 2009 (6-7 dB)","basis":"statement"},"power_trade":{"one_point_equals":{"overall_dB":4,"extra_harmonics":1,"centre_shift_Hz":-50},"source":"Mazda TR 37 2020, R2 0.835, 10 listeners, synthetic sounds","basis":"jury-preference"},"harmonic_counted_if_within_dB_of_firing":{"value":7,"source":"Honda NSX paper 'audible orders within 7 dB(A)' (pass 1); Jung 2015 3-7 dB 'harmonious'","basis":"statement / jury-preference"},"sound_lag_s":{"ok":0.4,"late":0.8,"source":"Mazda TR 37 2020","basis":"jury-preference"},"sharpness":{"use":"penalty only","source":"Krueger 2004; Jung 2015","basis":"jury-preference"},"sporty_vs_refined":{"rule":"separate targets, never one slider","market_share_preferring_sporty_pct":{"JP":59,"US":43,"DE":0},"source":"Honda R&D TR 14-1 2002","basis":"jury-preference"},"order_decay_ratio":{"definition":"fit a line through the level of the target order and its next two multiples (I4: 2,4,6; V6: 3,6,9); ODR = |slope| x target order","source":"Lee & Lee, Inter-Noise 2019","basis":"statement (no thresholds published)"}},"followup":{"date":"2026-11-23","pass":2,"section":"docs/RESEARCH_TARGET_SOUNDS_2026-11-23.md, 'Follow-up 2026-11-23 pass 2'","number_basis_values":{"measured":"published or owner measurement on that engine type","derived":"arithmetic from firing pattern / physics, not measured","jury-preference":"from a listening (jury) study","statement":"OEM or paper statement, number given but not a measured level","law":"legal limit","reasoned guess":"no source; placeholder","tool preset":"the tool's own number"}}};
+/* ===== named targets end ===== */
+
+/* (round three) the named targets (validation/target-sounds/targets_draft.json, above): groups by what their numbers rest on, the
+   plain words for each basis tag, and the conversion to the score's bands. Constraints (the street test, a drone cap) are added
+   to any target; the turbo figure is unsupported and not offered; one lever (two cylinders' pipes narrowed) is not searched. */
+const TGT_NGROUP=[['owner','Measured on the owner’s own recordings',['muscle_crossplane','exotic_crossplane_paired','clean_180_v8','muscle_to_exotic','boxer_rumble_uel','twin_270_staccato']],
+  ['else','Measured elsewhere (published)',['v6_even_equal_y','flat6_pulse_added']],
+  ['derived','Worked out from the firing pattern (not measured)',['v10_even_72_lfa','v10_odd_90','inline5_warble','inline6_smooth','vtwin_45_potato','rotary_clean','f1_v8_2400','f1_v10_3000','f1_v12_1995','f1_v6_turbo_hybrid']],
+  ['jury','What listening studies preferred',['sporty','refined','sporty_four_cylinder','v6_sporty_half_order']],
+  ['limit','Limits and checks (add them to any target with the boxes below)',['street_cap_95','no_drone_cruise','lope_window']],
+  ['unsup','Not supported',['turbo_muted_note']]];
+const TGT_NLABEL={muscle_crossplane:'Muscle: cross-plane V8 burble',exotic_crossplane_paired:'Exotic: a cross-plane V8 made to sound even',clean_180_v8:'Clean 180° V8',muscle_to_exotic:'Muscle ↔ exotic (a slider, V8)',
+  boxer_rumble_uel:'Unequal-length boxer rumble',twin_270_staccato:'270° twin staccato',v6_even_equal_y:'V6 with an equal-length Y',flat6_pulse_added:'Flat six given a pulse',
+  v10_even_72_lfa:'Even-fire V10 (72°)',v10_odd_90:'Odd-fire V10 (90°)',inline5_warble:'Inline-five warble',inline6_smooth:'Smooth inline or flat six',vtwin_45_potato:'45° V-twin',rotary_clean:'Two-rotor rotary',
+  f1_v8_2400:'F1 2.4 L V8, 2006-13 (reference)',f1_v10_3000:'F1 3.0 L V10, 2000-05 (reference)',f1_v12_1995:'F1 V12, 1995 (reference)',f1_v6_turbo_hybrid:'F1 1.6 L V6 turbo hybrid (reference)',
+  sporty:'Sporty',refined:'Refined',sporty_four_cylinder:'Sporty four (direction only)',v6_sporty_half_order:'Sporty V6 (direction only)',
+  street_cap_95:'Street limit, 95 dBA stationary',no_drone_cruise:'No drone at cruise',lope_window:'Lope window (a check)',turbo_muted_note:'Turbo muting (unsupported)'};
+const TGT_NBASIS={measured:'measured','measured (floor-limited)':'measured, a floor (the lower orders were under the recording’s noise)',derived:'worked out from the firing pattern or physics, not measured','derived from verified rpm caps':'worked out from the rule books’ RPM caps','derived from verified rpm':'worked out from a published RPM',
+  'jury-preference':'from a listening (jury) study','jury-preference (conflicting studies)':'from listening studies that disagree with each other',statement:'a maker’s or paper’s statement, not a measured level',law:'a legal limit','tool preset':'this page’s own preset number',
+  'reasoned guess':'a placeholder guess with no source',unsupported:'not supported by any source found: not scored'};
+const tgtNamedGet=n=>TGT_NAMED_SRC.targets.find(t=>t.name===n)||null;
+function tgtNamedCan(t){ if(!t) return {ok:false,why:'not found'}; if(t.name==='turbo_muted_note') return {ok:false,why:'its attenuation figure is unsupported for exhaust (the file flags it), so it is not scored'};
+  if(t.constraint) return {ok:false,why:'a limit or a check: add it to a target with the boxes below'}; if(t.name==='flat6_pulse_added') return {ok:false,why:'its lever, narrowing two cylinders’ pipes, is not one of the search’s parts; shown for its numbers'}; return {ok:true}; }
+// (an open end is 1e9, not Infinity: a band is saved with the project as JSON, which has no Infinity)
+const TGT_OPEN=1e9, tgtNB=(g,tol)=>g==null?null:typeof g==='number'?tgtBand(g-(tol||2),g+(tol||2)):tgtBand(g.min!=null?g.min:-TGT_OPEN,g.max!=null?g.max:TGT_OPEN);
+// a named target as the score's bands; mx the muscle-exotic slider (-1 muscle ... +1 exotic); kfNow this engine's firing order
+function tgtFromNamed(name,mx,kfNow){ const t=tgtNamedGet(name); if(!t) return null; const G=t.goals||{}, A=['cruise','top'], tol=G.tolerance_dB||2, kf=(t.engine&&+t.engine.kf)||kfNow;
+  const q={pitch:{},emph:{},burble:{},slope:{},hf:{},la:{},lvl:null,drone:null,dom:{},fs:{},sharp:{},ln:{},ob:{},rel:null};
+  if(G.firing_dominance_dB) A.forEach(a=>{ q.dom[a]=tgtNB(G.firing_dominance_dB); });
+  if(name==='muscle_to_exotic'){ const sl=Math.max(-1,Math.min(1,+mx||0)), D0=G.slider.firing_dominance_dB['at_-1'], D1=G.slider.firing_dominance_dB['at_+1'], D=D0+(sl+1)/2*(D1-D0); A.forEach(a=>{ q.dom[a]=tgtBand(D-2,D+2); }); }
+  if(G.burble_dB!=null) q.burble.cruise=tgtNB(G.burble_dB,tol);
+  if(G.order_balance_dB_re_firing) A.forEach(a=>{ q.ob[a]={}; for(const o in G.order_balance_dB_re_firing) q.ob[a][o]=tgtNB(G.order_balance_dB_re_firing[o],tol); });
+  if(G.loudest_order!=null) A.forEach(a=>{ const r=G.loudest_order/kf; q.emph[a]=tgtBand(r,r); });
+  const fz=G.firing_Hz_top; if(fz!=null) q.pitch.top=typeof fz==='number'?tgtBand(fz,fz):tgtBand(fz.min,fz.max);
+  const dir=G.direction||{}, rel=[];
+  if(dir.order_2==='lower') rel.push({k:'order',o:2,sign:-1,at:A}); if(dir.order_4==='higher') rel.push({k:'order',o:4,sign:1,at:A}); if(dir.order_6==='higher') rel.push({k:'order',o:6,sign:1,at:A});
+  if(dir.order_4_5) rel.push({k:'order',o:4.5,sign:1,at:A}); if(dir.order_3==='dominant') A.forEach(a=>{ q.emph[a]=tgtBand(1,1); }); if(dir.sharpness==='not higher') rel.push({k:'sharp',at:A}); if(dir.loudness) rel.push({k:'ln',d:4,at:A});
+  if(G.half_order_reduction_vs_unequal_dB){ const h=G.half_order_reduction_vs_unequal_dB; rel.push({k:'order',o:h.order,sign:-1,by:h.min,at:A}); }
+  if(name==='sporty') rel.push({k:'power',min:1,at:A},{k:'sharp',at:A});
+  if(name==='refined'){ rel.push({k:'ln',d:-4,at:A},{k:'sharp',at:A},{k:'fs',at:['idle']}); q.drone={rpm:2000,max:G.max_line_below_200Hz_dBC_at_7p6m||75,gear:''}; }
+  if(rel.length) q.rel=rel;
+  // (a reference the road engine cannot reach: its pitch stays in the score, so the distance says how far; the search's aim is
+  // the nearest character a road engine has, the firing order leading every lower order by 12 dB or more)
+  if(t.reference_only&&!q.dom.top) A.forEach(a=>{ q.dom[a]=tgtBand(12,TGT_OPEN); });
+  return {src:'named',named:name,name:TGT_NLABEL[name]||name,group:(TGT_NGROUP.find(g=>g[2].indexOf(name)>=0)||[''])[0],q,mx:name==='muscle_to_exotic'?+mx||0:null}; }
+// the target's basis and confidence in plain words (the card)
+function tgtNamedLines(T){ const t=tgtNamedGet(T.named); if(!t) return []; const L=[], g=TGT_NGROUP.find(g=>g[2].indexOf(t.name)>=0);
+  L.push('<b>'+esc(TGT_NLABEL[t.name]||t.name)+'</b>: '+esc(t.description)+(g?' <span class="hint">('+esc(g[1].replace(/ \(.*$/,''))+')</span>':''));
+  const nb=t.number_basis||{}; const kk=Object.keys(nb); if(kk.length) L.push('What its numbers rest on: '+kk.map(k=>esc(k.replace(/_/g,' '))+' — '+esc(TGT_NBASIS[nb[k]]||nb[k])).join('; ')+'.');
+  L.push('Confidence: '+esc(t.confidence||'not stated')+'.');
+  if(t.basis&&t.basis.length) L.push('Sources: '+t.basis.map(esc).join(' · '));
+  if(t.notes) L.push('<span class="hint">'+esc(t.notes)+'</span>');
+  if(t.reference_only) L.push('<b>A reference, not reachable on a road engine:</b> its numbers are shown so the distance can be read; the search aims at the nearest character a road engine can have (see what the exhaust can and cannot do, below).');
+  if(T.q&&T.q.rel) L.push('Relative goals (against your design now, run first in each search): '+T.q.rel.map(r=>r.k==='power'?'one point more perceived force':r.k==='sharp'?'sharpness not higher':r.k==='ln'?(r.d<0?(-r.d)+' phon quieter':r.d+' phon louder'):r.k==='fs'?'lope not higher':'order '+r.o+' '+(r.sign>0?'higher':'lower')+' by '+(r.by||4)+' dB').join('; ')+'.');
+  const n=SIM.inp&&SIM.inp.cyl, cy=t.engine&&t.engine.cylinders; if(n&&cy&&cy!==n) L.push('<b>Made for '+tgtEngName(cy)+'; this engine is '+tgtEngName(n)+'.</b> Its order numbers are read against this engine’s firing order, so the match is approximate.');
+  if(t.engine&&t.engine.crank&&t.engine.crank!=='cross-plane'||t.engine&&t.engine.rotors) L.push('Its firing pattern is an engine’s, not an exhaust’s.');
+  return L; }
+// constraints added to any target (the boxes): the street test as a likelihood (the Sound tab's own street-legal panel) and a drone cap
+function tgtConstrain(T){ if(!T||!T.q) return T; const q=T.q, o=TGT.opt;
+  if(o.street) q.street={limit:95,cap:true}; else if(q.street&&q.street.cap) delete q.street;
+  const cap={strict:70,normal:75,loose:80}[o.droneCap];
+  if(cap&&(!q.drone||q.drone.cap)) q.drone={rpm:Math.max(800,+o.cruise||2000),max:cap,gear:'',cap:true}; else if(!cap&&q.drone&&q.drone.cap) q.drone=null;
+  return T; }
 /* ---- the score: per quantity, distance to the band in its own unit, divided by one step of it ---- */
-function tgtDist(v,b,unit){ if(v==null||!b||!Number.isFinite(v)) return null; if(unit==='semi'){ if(!(v>0)) return null; return v<b.lo?tgtSemi(b.lo,v):v>b.hi?tgtSemi(v,b.hi):0; } return v<b.lo?b.lo-v:v>b.hi?v-b.hi:0; }
-function tgtScore(C,T,w){
+function tgtDist(v,b,unit){ if(v==null||!b||!Number.isFinite(v)) return null; if(unit==='semi'){ if(!(v>0)) return null; return v<b.lo?tgtSemi(b.lo,v):v>b.hi?tgtSemi(v,b.hi):0; }
+  if(unit==='ln'){ const g=x=>Math.log(Math.max(0,x)+0.02); return v<b.lo?g(b.lo)-g(v):v>b.hi?g(v)-g(b.hi):0; } return v<b.lo?b.lo-v:v>b.hi?v-b.hi:0; }
+// (round two's score, kept for the comparison: the same targets, its own figures and steps)
+function tgtScoreOld(C,T,w){
   const q=T.q, A=C.anchors||{}, comp={}, rows=[];
   const add=(key,label,a,v,b,unit,step,show)=>{ const d=tgtDist(v,b,unit); if(d==null) return; rows.push({key,label,a,v,b,unit,d,steps:d/step,show}); (comp[key]=comp[key]||[]).push(d/step); };
   for(const a of ['cruise','top']){ if(A[a]){ add('pitch','Dominant pitch',a,A[a].dom.f,q.pitch&&q.pitch[a],'semi',TGT_STEP.pitch); add('emph','Which multiple of the firing tone leads',a,A[a].dom.ratio,q.emph&&q.emph[a],'semi',TGT_STEP.emph); } }
@@ -16102,6 +16229,39 @@ function tgtScore(C,T,w){
   for(const a of TGT_ANCH) if(C.la&&q.la&&q.la[a]) add('loud','Level, dB(A) at 25 ft',a,C.la[a],q.la[a],'dB',TGT_STEP.la);
   if(q.lvl&&C.lvl!=null) add('loud','Rise of the level with RPM (dB per doubling)','idle→top',C.lvl,q.lvl,'dB',TGT_STEP.lvl);
   if(q.drone&&C.drone){ const d=Math.max(0,C.drone.L-q.drone.max); rows.push({key:'drone',label:'Strongest line under 200 Hz at '+tgtF0(q.drone.rpm)+' RPM',a:'cruise',v:C.drone.L,b:{lo:-Infinity,hi:q.drone.max},unit:'dB',d,steps:d/TGT_STEP.drone}); comp.drone=[d/TGT_STEP.drone]; }
+  const parts={}; let s=0, ws=0; for(const k in comp){ const m=comp[k].reduce((u,v)=>u+v,0)/comp[k].length, wk=w&&Number.isFinite(w[k])?w[k]:1; parts[k]=m; s+=wk*m; ws+=wk; }
+  return {total:ws>0?s/ws:null,parts,rows};
+}
+
+/* (round three) the score on the standard measures (TGT_STEP3). o.ref: the card of the design now (the relative goals of the named
+   targets: "sporty", "refined", the direction-only ones); o.plan: list the figures the target scores, with no values (the lower
+   bound counts them). Distances are in each figure's own unit, divided by one step; "ln" is the log ratio (fluctuation). */
+function tgtScore(C,T,w,o){ o=o||{}; const q=T.q||{}, A=C.anchors||{}, comp={}, rows=[], plan=!!o.plan, ref=o.ref||(TGT.res&&TGT.res.cur&&TGT.res.cur.card)||null, S3=TGT_STEP3;
+  const add=(key,label,a,v,b,unit,step)=>{ if(!b) return; if(plan){ rows.push({key,a}); return; } const d=tgtDist(v,b,unit); if(d==null) return; rows.push({key,label,a,v,b,unit,d,steps:d/step}); (comp[key]=comp[key]||[]).push(d/step); };
+  const one=(key,label,a,v,d,step,b,unit)=>{ if(plan){ rows.push({key,a}); return; } if(d==null||!Number.isFinite(d)) return; rows.push({key,label,a,v,b,unit,d,steps:d/step}); (comp[key]=comp[key]||[]).push(d/step); };
+  const M=a=>A[a]&&A[a].m;
+  for(const a of ['cruise','top']){ add('pitch','Dominant pitch',a,A[a]&&A[a].dom.f,q.pitch&&q.pitch[a],'semi',S3.pitch); add('emph','Which multiple of the firing tone leads',a,A[a]&&A[a].dom.ratio,q.emph&&q.emph[a],'semi',S3.emph); }
+  // (a band that asks for a leading firing order, from 11 dB up, is open above: the model's 180° headers and X-pipes read 40 to 90 dB,
+  // cleaner than any car measured (11-19 dB: docs/SOUND_VIDEO_CHECK_2026-11-23.md), so "cleaner still" is the model, not a miss)
+  const dOpen=b=>b&&b.lo>=11?{lo:b.lo,hi:TGT_OPEN}:b;
+  for(const a of ['cruise','top']) add('burble','Firing-order dominance (the firing order over the loudest order below it)',a,M(a)&&M(a).D,dOpen(q.dom&&q.dom[a]),'dB',S3.dom);
+  add('burble','Lope: fluctuation strength at idle (Zwicker and Fastl, vacil)','idle',M('idle')&&M('idle').F,q.fs&&q.fs.idle,'ln',S3.fs);
+  for(const a of ['idle','cruise']) add('burble','Burble (orders below firing re firing)',a,A[a]&&A[a].burble,q.burble&&q.burble[a],'dB',S3.burble);
+  for(const a of ['cruise','top']) add('bright','Sharpness (DIN 45692, acum)',a,M(a)&&M(a).S,q.sharp&&q.sharp[a],'acum',S3.sharp);
+  for(const a of TGT_ANCH) add('loud','Loudness level (ISO 532-1, phon at 25 ft)',a,M(a)&&M(a).LN,q.ln&&q.ln[a],'phon',S3.ln);
+  if(q.ob) for(const a in q.ob) for(const k in q.ob[a]){ const z=A[a], v=z&&z.lev&&Number.isFinite(z.lev[(+k).toFixed(1)])&&Number.isFinite(z.lev[(+z.kf).toFixed(1)])?z.lev[(+k).toFixed(1)]-z.lev[(+z.kf).toFixed(1)]:null; add('char','Order '+k+' against the firing order',a,v,q.ob[a][k],'dB',S3.ob); }
+  if(q.drone){ const m=M('cruise'), dr=m&&m.drone; one('drone','Strongest line under 200 Hz at '+tgtF0(q.drone.rpm)+' RPM, dB(C) at 25 ft','cruise',dr?dr.LC:null,dr?Math.max(0,dr.LC-q.drone.max):null,S3.drone,{lo:-Infinity,hi:q.drone.max},'dB(C)'); }
+  if(q.street){ const st=C.street; one('street','Street test: dB(A) at 20 in (0.5 m), 45°, '+(st?tgtF0(st.rpm)+' RPM, no load':'its speed, no load')+(st?' ('+st.word+')':''),'test',st?st.la:null,st?Math.max(0,st.la-q.street.limit):null,S3.street,{lo:-Infinity,hi:q.street.limit},'dB(A)'); }
+  if(q.rel&&(plan||ref)){ const R=ref&&ref.anchors||{};
+    for(const g of q.rel){ for(const a of g.at||['top']){ const m=M(a), r=R[a]&&R[a].m; if(!plan&&(!m||!r)) continue;
+      if(g.k==='power'){ // perceived force: +4 dB, one more audible order or the energy 50 Hz lower each one point (Mazda TR 37, 2020); one point wanted
+        const P=plan?0:(m.LN-r.LN)/4+(m.aud-r.aud)-((A[a].cent||0)-(R[a].cent||0))/50; one('char','Perceived force against your design now (points: +4 dB, +1 audible order, 50 Hz lower; one wanted)',a,plan?null:P,plan?0:Math.max(0,(g.min==null?1:g.min)-P),S3.rel,{lo:g.min==null?1:g.min,hi:Infinity},'points'); }
+      else if(g.k==='sharp'){ const v=plan?0:m.S, lim=plan?0:r.S+(g.d||0); one('bright','Sharpness against your design now (not higher'+(g.d?', '+g.d+' acum lower':'')+')',a,v,plan?0:Math.max(0,v-lim),S3.sharp,{lo:-Infinity,hi:lim},'acum'); }
+      else if(g.k==='ln'){ const v=plan?0:m.LN, lim=plan?0:r.LN+g.d; one('loud','Loudness against your design now ('+(g.d<0?(-g.d)+' phon quieter':'at least '+g.d+' phon louder')+')',a,v,plan?0:g.d<0?Math.max(0,v-lim):Math.max(0,lim-v),S3.ln,g.d<0?{lo:-Infinity,hi:lim}:{lo:lim,hi:Infinity},'phon'); }
+      else if(g.k==='fs'){ const v=plan?0:m.F; if(!plan&&!(v>=0&&r.F>=0)) continue; one('burble','Lope against your design now (not more)',a,v,plan?0:Math.max(0,Math.log((v+0.02)/(r.F+0.02))),S3.fs,{lo:-Infinity,hi:plan?0:r.F},'vacil'); }
+      else if(g.k==='order'){ const z=A[a], zr=R[a], o2=(+g.o).toFixed(1), f=+g.o*(z?z.rpm:0)/60; const v=plan||!z||!zr||!Number.isFinite(z.lev[o2])||!Number.isFinite(zr.lev[o2])?null:z.lev[o2]-zr.lev[o2];
+        one('char','Order '+g.o+' against your design now ('+(g.sign>0?'higher':'lower')+', one 4 dB step wanted)',a,v,v==null?null:Math.max(0,4-g.sign*v),S3.ob,g.sign>0?{lo:4,hi:Infinity}:{lo:-Infinity,hi:-4},'dB'); } } } }
+  if(plan) return {rows};
   const parts={}; let s=0, ws=0; for(const k in comp){ const m=comp[k].reduce((u,v)=>u+v,0)/comp[k].length, wk=w&&Number.isFinite(w[k])?w[k]:1; parts[k]=m; s+=wk*m; ws+=wk; }
   return {total:ws>0?s/ws:null,parts,rows};
 }
@@ -16214,7 +16374,7 @@ function tgtSrcLev(fit,ext,rpm,T){ const g=tgtGas(T), pk=tgtPackFn(ext,T), lev={
 const tgtX2p=(a,rpm,m)=>rpm*m*a/120/Math.SQRT2/20e-6;
 // a design's card from its family's source fits ({anchor: {fit, T, jetLa}}), as tgtModelCard reads a run
 function tgtSrcCard(fits,ext,X){ const card={src:'screen',kf:X.kf,anchors:{},la:{},drone:null};
-  for(const a of TGT_ANCH){ const F=fits[a]; if(!F) continue; const lev=tgtSrcLev(F.fit,ext,X[a],F.T), q=tgtQuant(lev,X[a],X.kf,F.fMax); if(!q) continue; q.lev=lev; card.anchors[a]=q; card.la[a]=tgtLA(lev,X[a],X.ft,F.jetLa); if(a==='cruise') card.drone=tgtDrone(lev,X[a],X.ft); }
+  for(const a of TGT_ANCH){ const F=fits[a]; if(!F) continue; const lev=tgtSrcLev(F.fit,ext,X[a],F.T), q=tgtQuant(lev,X[a],X.kf,F.fMax); if(!q) continue; q.lev=lev; q.m=sqmEngineCard(lev,null,X[a],X.kf,X.ft,F.fMax); card.anchors[a]=q; card.la[a]=tgtLA(lev,X[a],X.ft,F.jetLa); if(a==='cruise') card.drone=tgtDrone(lev,X[a],X.ft); }
   const I=card.anchors.idle, T=card.anchors.top; card.lvl=I&&T&&Number.isFinite(card.la.idle)&&Number.isFinite(card.la.top)?(card.la.top-card.la.idle)/Math.log2(T.rpm/I.rpm):null;
   return card; }
 // the parts a design is made of, as the line the Sound tab plays (wsndExt's W), from a base system and choices
@@ -16435,6 +16595,8 @@ const TGT_DIMN={lay:'header layout and primaries',xo:'crossover',d:'pipe size',c
 // the speeds a target scores (short runs need only those; the full runs are always at all three)
 function tgtAnchFor(T){ const q=T.q||{}, has=a=>['pitch','emph','burble','slope','la'].some(k=>q[k]&&q[k][a])||(a==='top'&&q.hf&&q.hf.top)||(a==='cruise'&&!!q.drone)||(q.lvl&&a!=='cruise');
   const A=TGT_ANCH.filter(has); return A.length?A:TGT_ANCH.slice(); }
+// the engine and speeds a saved design list belongs to (a list from another engine is not used)
+const tgtSig=X=>[X.q?X.q.cyl:X.cyl,Math.round(X.idle),Math.round(X.cruise),Math.round(X.top),X.scope].join('|');
 function tgtSearch(){
   const T=TGT.target; if(!T){ tgtSay('Set a target first: load a recording of the sound you want, or describe it.',true); renderActive(); return; }
   if(TGT.busy){ tgtSay('Still searching…'); return; }
@@ -16496,12 +16658,18 @@ function tgtSearch(){
     const j0={c:cur,a:'idle',a0:'idle0',rpm:X.idle,load:'none',pFix:null,dx:TGT.dx,key:JSON.stringify([cur.S.spec,X.idle,'none',0,TGT.dx,WAM_MIC])};
     await runP([j0]); if(bail()) return; cur.runs=cur.runs||{}; const pIdle=cur.runs.idle&&cur.runs.idle.pMap>0?cur.runs.idle.pMap:0.3*101325; R.pIdle=pIdle;
     await runP(tgtJobsFor(cur,X,lays,['cruise','top'],pIdle,TGT.dx)); if(bail()) return; tgtCard(cur,X); R.t.cur=Date.now()-t0;
+    if(T.q.street){ const sj=tgtStreetJob(cur,X); if(sj){ await runP([sj]); if(bail()) return; tgtCard(cur,X); } else R.streetNote='The street test needs the peak-power RPM on the Quick tab (its speed follows from it): not scored.'; }
+    // (round three) the saved designs of the last search (kept with the project), tried first when asked: a later search starts from
+    // the best found before, so it cannot miss a design an earlier one found (round two's LS3 run did)
+    const seeds=TGT.opt.seed&&TGT.saved&&TGT.saved.sig===tgtSig(X)?(TGT.saved.dims||[]).map(d=>SP.get(d)).filter(Boolean):[]; R.nSeed=seeds.length;
+    const tStop=TGT.opt.tmax>0?t0+TGT.opt.tmax*60000:0; R.tmax=TGT.opt.tmax||0;
     // 2. one design of each family, then the families' best estimates (one each, the best few families)
     const reps=fams.map(F=>tgtRep(F,list,cur.W)).filter(Boolean);
     tgtSay('Short runs of one design of each of the '+reps.length+' families'+(!exh?' (at most '+Bud+' designs on short runs in all; '+dep[0].toLowerCase()+' search)':', then every design (the space is small)')+'.'); renderActive();
+    if(seeds.length&&!exh){ tgtSay('First the '+seeds.length+' designs saved from the last search.'); renderActive(); await evalShort(seeds,'the designs saved from the last search',pIdle); if(bail()) return; }
     if(exh){ await evalShort(reps,'one design of each family',pIdle); if(bail()) return; const es=new Map(list.map(c=>[c,estimate(c)])); await evalShort(list.slice().sort((a,b)=>(es.get(a)??99)-(es.get(b)??99)||a.id-b.id),'every design',pIdle); }
     else { const P=tgtPolicy({list,nbrs,fams,rep:F=>reps.find(r=>r.fam===F),est:estimate,scoreOf:c=>c.sscore&&c.sscore.total!=null&&R.short.indexOf(c)>=0?c.sscore.total:null,tried:c=>{ try{ c.S=c.S||tgtSpec(c,lays); }catch(e){ return true; } return seen.has(JSON.stringify(c.S.spec)); },byKey:SP.byKey,near:SP.near,seeds:list.length>TGT_EST_MAX?0:3});   // (the screen's estimate of every design runs on the page itself and would hold it up on the largest spaces: past TGT_EST_MAX designs it only orders the neighbours)
-      while(!bail()&&R.nShort<Bud){ const nx=tgtPolicyNext(P,R.short); if(!nx){ R.conv=P.conv; break; } R.expanded=P.expanded; if(nx.screen){ R.screen=nx.screen; R.t.screen=Date.now()-t0; }
+      while(!bail()&&R.nShort<Bud){ if(tStop&&Date.now()>tStop-Math.max(60000,0.25*TGT.opt.tmax*60000)){ R.timeUp=true; break; }   // (a time budget: the short runs stop early enough to leave the final full runs about a quarter of it) const nx=tgtPolicyNext(P,R.short); if(!nx){ R.conv=P.conv; break; } R.expanded=P.expanded; if(nx.screen){ R.screen=nx.screen; R.t.screen=Date.now()-t0; }
         if(!nx.cs.length) continue; tgtSay(nx.say+' '+R.nTried+' designs tried so far ('+tgtF0(R.nShort)+' of at most '+Bud+' designs’ worth of short runs).'); renderActive();
         await evalShort(nx.cs,nx.lab,pIdle); }
     }
@@ -16512,10 +16680,12 @@ function tgtSearch(){
     const rk=ranked(), pick=[], sp=new Set(), b0=rk.length?rk[0].sscore.total:0; for(const c of rk){ if(pick.length>=N+(TGT.opt.refine?2:0)) break; if(pick.length>=3&&c.sscore.total>b0+TGT_GAP) break; const k=JSON.stringify(c.S.spec); if(sp.has(k)) continue; sp.add(k); pick.push(c); }
     R.fineWant=pick.length; R.stage='fine';
     tgtSay((R.conv?'The local search settled (the best '+TGT_KEXP+' designs found had every one-part change tried) after ':'Short runs done: ')+R.nTried+' designs tried ('+R.short.length+' run at every speed the target scores, '+R.pruned.length+' left at the faster speeds: they could no longer reach the best '+K+'). Now the best '+pick.length+(pick.length<N?' (the rest are more than '+TGT_GAP.toFixed(1)+' steps behind on the short runs)':'')+' on the full runs at idle, '+tgtF0(X.cruise)+' and '+tgtF0(X.top)+' RPM.'); renderActive();
-    const fj=[].concat(...pick.map(c=>tgtJobsFor(c,X,lays,TGT_ANCH,pIdle,TGT.dx).map(j=>Object.assign(j,{each:()=>{ if(TGT_ANCH.every(a=>c.runs&&c.runs[a])){ tgtCard(c,X); if(R.list.indexOf(c)<0) R.list.push(c); tgtRank(); prog('the best '+pick.length+' on full runs'); if(!bail()) tgtLive(); } }}))));
+    const fj=[].concat(...pick.map(c=>tgtJobsFor(c,X,lays,TGT_ANCH,pIdle,TGT.dx).concat(T.q.street&&tgtStreetJob(c,X)?[tgtStreetJob(c,X)]:[]).map(j=>Object.assign(j,{each:()=>{ if(TGT_ANCH.every(a=>c.runs&&c.runs[a])){ tgtCard(c,X); if(R.list.indexOf(c)<0) R.list.push(c); tgtRank(); prog('the best '+pick.length+' on full runs'); if(!bail()) tgtLive(); } }}))));
     await runP(fj); if(bail()) return;
     R.t.all=Date.now()-t0; R.stage='done'; TGT.busy=false; progEnd('tgt','done'); tgtRank();
-    tgtSay('Done in '+Math.round(R.t.all/1000)+' s: '+R.nTried+' designs on short runs'+(exh?' (every design)':R.conv?' (the local search settled)':' (the budget was reached)')+', the best '+R.list.length+' on full runs. Change the target or the priorities and the ranking follows at once (the runs are kept).');
+    // (kept with the project: the best designs' parts, for the next search to try first)
+    { const best=R.list.slice(0,6).concat(R.short.filter(c=>c.sscore&&c.sscore.total!=null).slice(0,4)), dims=[], seen2=new Set(); best.forEach(c=>{ if(!c.dim) return; const k=JSON.stringify(c.dim); if(seen2.has(k)) return; seen2.add(k); dims.push(c.dim); }); TGT.saved={sig:tgtSig(X),dims:dims.slice(0,8),t:new Date().toISOString().slice(0,10)}; }
+    tgtSay('Done in '+Math.round(R.t.all/1000)+' s: '+R.nTried+' designs on short runs'+(exh?' (every design)':R.conv?' (the local search settled)':R.timeUp?' (the time you set was reached)':' (the budget was reached)')+(R.nSeed?', the '+R.nSeed+' saved designs tried first':'')+', the best '+R.list.length+' on full runs. Change the target or the priorities and the ranking follows at once (the runs are kept).');
     renderActive(); })().catch(e=>{ if(bail()) return; TGT.busy=false; progEnd('tgt','err',e.message); tgtSay('The search stopped: '+e.message,true); renderActive(); });
 }
 /* the search's guide (not the score shown): the score with its pitch and multiple parts made continuous. The loudest line is a
@@ -16530,10 +16700,7 @@ function tgtGuide(C,T,w){ const S=tgtScore(C,T,w), q=T.q||{}, A=C.anchors||{}; i
   let t=0, ws=0; for(const k in S.parts){ const wk=w&&Number.isFinite(w[k])?w[k]:1; t+=wk*(k in soft?soft[k]:S.parts[k]); ws+=wk; } return ws>0?t/ws:null; }
 // a lower bound of a design's score from the speeds run so far: each part's known distances over the number of figures the
 // target will score for it (the ones not yet run count as on target)
-function tgtLB(C,T,w){ const S=tgtScore(C,T,w), q=T.q||{}, n={}, cnt=k=>{ n[k]=(n[k]||0)+1; };
-  for(const a of ['cruise','top']){ if(q.pitch&&q.pitch[a]) cnt('pitch'); if(q.emph&&q.emph[a]) cnt('emph'); if(q.slope&&q.slope[a]) cnt('bright'); }
-  for(const a of ['idle','cruise']) if(q.burble&&q.burble[a]) cnt('burble'); if(q.hf&&q.hf.top) cnt('bright');
-  for(const a of TGT_ANCH) if(q.la&&q.la[a]) cnt('loud'); if(q.lvl) cnt('loud'); if(q.drone) cnt('drone');
+function tgtLB(C,T,w){ const S=tgtScore(C,T,w), P=tgtScore(C,T,w,{plan:true}), n={}; P.rows.forEach(r=>{ n[r.key]=(n[r.key]||0)+1; });
   let t=0, ws=0; for(const k in n){ const wk=w&&Number.isFinite(w[k])?w[k]:1; t+=wk*S.rows.filter(r=>r.key===k).reduce((u,r)=>u+r.steps,0)/n[k]; ws+=wk; } return ws>0?t/ws:0; }
 // the designs by their parts: one-part-at-a-time neighbours (where the exact change does not exist, e.g. a cone that the new
 // pipe size does not need, the design with the new value and the fewest other parts different, at most two, stands in)
@@ -16568,7 +16735,14 @@ function tgtPolicyNext(P,pool){ const o=P.o, sc=c=>o.scoreOf(c), rk=pool.filter(
 // redraw the results while the search runs (best so far), at most twice a second
 function tgtLive(){ if(TGT._lv) return; TGT._lv=setTimeout(()=>{ TGT._lv=0; const el=$('tgt-live'); if(el) el.outerHTML=tgtLiveHtml(); else renderActive(); },500); }
 // a design's card from its wave runs, scored against the target
-function tgtCard(c,X){ const R=c.runs||{}; if(c.prim&&!c.primLen){ try{ const qq=tgtQ(c); c.primLen=qq.segs[0].len; c.primDp=qq.segs[0].d0; }catch(e){} } c.card=tgtModelCard({idle:R.idle,cruise:R.cruise,top:R.top},X.kf,TGT.dx||0.02,X.ft); c.score=TGT.target?tgtScore(c.card,TGT.target,TGT.w):null; c.words=c.words||tgtWords(c,TGT.res&&TGT.res.lays); }
+// (round three) the stationary street test of a design: one no-load hold at the test's speed (legalCtx: the rated-power rule), its
+// level at 0.5 m with the two-ray ground by the Sound tab's street-legal panel's own legalLevel, the likelihood by legalVerdict
+function tgtStreetJob(c,X){ let C; try{ C=legalCtx(); }catch(e){ return null; } if(!C||!C.T||!(C.T.rpm>0)) return null; c.S=c.S||tgtSpec(c,TGT.res&&TGT.res.lays);
+  return {c,a:'street',ord:0,rpm:C.T.rpm,load:'none',pFix:null,dx:TGT.dx||0.02,key:JSON.stringify([c.S.spec,C.T.rpm,'none',0,TGT.dx||0.02,WAM_MIC])}; }
+function tgtStreetOf(c){ const st=c.runs&&c.runs.street; if(!st||st.err||!st.spl24) return null; let C; try{ C=legalCtx(); }catch(e){ return null; }
+  const lim=TGT.target&&TGT.target.q&&TGT.target.q.street&&TGT.target.q.street.limit||95, L=legalLevel(st.spl24,st.rpm,C.h), v=legalVerdict(L.la,lim,LEGAL.unc);
+  return {la:L.la,lc:L.lc,rpm:st.rpm,word:v.word,lo:v.lo,hi:v.hi,limit:lim,unc:LEGAL.unc}; }
+function tgtCard(c,X){ const R=c.runs||{}; if(c.prim&&!c.primLen){ try{ const qq=tgtQ(c); c.primLen=qq.segs[0].len; c.primDp=qq.segs[0].d0; }catch(e){} } c.card=tgtModelCard({idle:R.idle,cruise:R.cruise,top:R.top},X.kf,TGT.dx||0.02,X.ft); c.card.street=tgtStreetOf(c); c.score=TGT.target?tgtScore(c.card,TGT.target,TGT.w):null; c.words=c.words||tgtWords(c,TGT.res&&TGT.res.lays); }
 // re-rank everything already run against the target and priorities now: no new runs
 function tgtRank(){ const R=TGT.res; if(!R) return; const T=TGT.target; if(!T) return;
   R.list.concat([R.cur]).forEach(c=>{ if(c.card) c.score=tgtScore(c.card,T,TGT.w); });
@@ -16615,7 +16789,7 @@ function tgtEngine(X,T){
 const tgtWord=(k,v)=>{ if(v==null) return null; if(k==='pitch'){ return v<180?'very deep':v<320?'deep':v<560?'middle':v<1000?'high':'very high'; }
   if(k==='smooth') return v<-24?'very smooth, almost no burble':v<-15?'smooth, little burble':v<-5?'some burble':v<5?'a clear burble':'a heavy lope';
   if(k==='bright') return v<-10?'very mellow, dark':v<-4?'mellow':v<0?'neutral':v<5?'bright':'raspy, very bright'; return ''; };
-const tgtBandTxt=(b,u)=>!b?'—':b.lo===b.hi?(u==='Hz'?tgtF0(b.lo):b.lo.toFixed(u==='×'?2:1))+' '+u:(u==='Hz'?tgtF0(b.lo)+' to '+tgtF0(b.hi):b.lo.toFixed(u==='×'?2:1)+' to '+b.hi.toFixed(u==='×'?2:1))+' '+u;
+const tgtBandTxt=(b,u)=>!b?'—':b.hi>=1e8?'at least '+(u==='Hz'?tgtF0(b.lo):b.lo.toFixed(u==='×'?2:1))+' '+u:b.lo<=-1e8?'at most '+(u==='Hz'?tgtF0(b.hi):b.hi.toFixed(u==='×'?2:1))+' '+u:b.lo===b.hi?(u==='Hz'?tgtF0(b.lo):b.lo.toFixed(u==='×'?2:1))+' '+u:(u==='Hz'?tgtF0(b.lo)+' to '+tgtF0(b.hi):b.lo.toFixed(u==='×'?2:1)+' to '+b.hi.toFixed(u==='×'?2:1))+' '+u;
 const tgtEngName=n=>({1:'a single',2:'a twin',3:'a three',4:'a four',5:'a five',6:'a six',8:'a V8',10:'a V10',12:'a V12',16:'a W16'})[n]||n+' cylinders';
 // the sound card: plain lines first, the numbers behind them on demand
 function tgtCardHtml(T){
@@ -16629,15 +16803,17 @@ function tgtCardHtml(T){
     if(C.drones&&C.drones.length) L.push('Drone candidates: '+C.drones.map(d=>tgtF0(d.f)+' Hz at '+tgtF0(d.rpm)+' RPM ('+d.prom.toFixed(0)+' dB over its neighbours)').join(', '));
   } else if(T.src==='desc'){ const D=T.desc||{};
     L.push('<b>Pitch: '+TGT_WORDS.pitch[(D.pitch||0)+2]+'</b> (loudest line '+tgtBandTxt(q.pitch.top,'Hz')+' at the top of the revs, '+tgtBandTxt(q.emph.top,'×')+' the firing tone)');
-    L.push('<b>'+TGT_WORDS.smooth[(D.smooth||0)+2].replace(/^./,c=>c.toUpperCase())+'</b> (burble '+tgtBandTxt(q.burble.idle,'dB')+')');
-    L.push('<b>'+TGT_WORDS.bright[(D.bright||0)+2].replace(/^./,c=>c.toUpperCase())+'</b> (slope '+tgtBandTxt(q.slope.top,'dB/oct')+', '+tgtBandTxt(q.hf.top,'dB')+' above 1 kHz)'); }
-  const la=TGT_ANCH.filter(a=>q.la&&q.la[a]).map(a=>a+' '+tgtBandTxt(q.la[a],'dB(A)')); if(la.length) L.push('Loudness at 25 ft (7.6 m): '+la.join(', '));
-  if(q.drone) L.push('No drone at '+tgtF0(q.drone.rpm)+' RPM'+(q.drone.gear?' ('+esc(q.drone.gear)+')':'')+': the strongest line under 200 Hz there at most '+q.drone.max+' dB at 25 ft');
+    L.push('<b>'+TGT_WORDS.smooth[(D.smooth||0)+2].replace(/^./,c=>c.toUpperCase())+'</b> (the firing order '+tgtBandTxt(q.dom&&q.dom.top,'dB')+' over the loudest order below it at cruise and the top; lope '+tgtBandTxt(q.fs&&q.fs.idle,'vacil')+' at idle)');
+    L.push('<b>'+TGT_WORDS.bright[(D.bright||0)+2].replace(/^./,c=>c.toUpperCase())+'</b> (sharpness '+tgtBandTxt(q.sharp&&q.sharp.top,'acum')+' at the top, '+tgtBandTxt(q.sharp&&q.sharp.cruise,'acum')+' at cruise)'); }
+  else if(T.src==='named'&&T.named) L.push(...tgtNamedLines(T));
+  const ln=TGT_ANCH.filter(a=>q.ln&&q.ln[a]).map(a=>a+' '+tgtBandTxt(q.ln[a],'phon')); if(ln.length) L.push('Loudness at 25 ft (7.6 m): '+ln.join(', ')+' (ISO 532-1 loudness level)');
+  if(q.drone) L.push('No drone at '+tgtF0(q.drone.rpm)+' RPM'+(q.drone.gear?' ('+esc(q.drone.gear)+')':'')+': the strongest line under 200 Hz there at most '+q.drone.max+' dB(C) at 25 ft');
+  if(q.street) L.push('Street test: under '+q.street.limit+' dB(A) at 20 in (0.5 m), 45°, at the stationary test’s speed (the Sound tab’s street-legal panel, as a likelihood)');
   let h='<div class="card u-mt10" id="tgt-card"><p class="sub u-mt0">The target: '+esc(T.name)+'</p><ul class="list">'+L.map(t=>'<li>'+t+'</li>').join('')+'</ul>'+((C&&C.notes||[]).map(t=>'<p class="cap">'+esc(t)+'</p>').join(''));
   // the numbers, editable (each a band; a recording's own figure is a band of no width)
   const rows=[['pitch','top','Loudest line at the top','Hz'],['pitch','cruise','Loudest line at cruise','Hz'],['emph','top','Loudest line ÷ firing tone, top','×'],['emph','cruise','Loudest line ÷ firing tone, cruise','×'],
-    ['burble','idle','Burble at idle','dB'],['burble','cruise','Burble at cruise','dB'],['slope','top','Slope above firing, top','dB/oct'],['slope','cruise','Slope above firing, cruise','dB/oct'],['hf','top','Share above 1 kHz, top','dB'],
-    ['la','idle','Level at idle, 25 ft','dB(A)'],['la','cruise','Level at cruise, 25 ft','dB(A)'],['la','top','Level at the top, 25 ft','dB(A)']];
+    ['dom','cruise','Firing-order dominance at cruise','dB'],['dom','top','Firing-order dominance at the top','dB'],['fs','idle','Lope (fluctuation strength) at idle','vacil'],['burble','idle','Burble at idle','dB'],
+    ['sharp','cruise','Sharpness at cruise','acum'],['sharp','top','Sharpness at the top','acum'],['ln','idle','Loudness at idle, 25 ft','phon'],['ln','cruise','Loudness at cruise, 25 ft','phon'],['ln','top','Loudness at the top, 25 ft','phon']];
   h+='<details class="u-mt10"><summary>The numbers behind it (you can edit them)</summary><div class="tblwrap"><table><thead><tr><th>Quantity</th><th>From</th><th>To</th><th>Unit</th></tr></thead><tbody>'+
     rows.map(([k,a,lab,u])=>{ const b=q[k]&&q[k][a]; return '<tr><td>'+lab+'</td><td><input class="tgtq" type="number" step="any" inputmode="decimal" data-q="'+k+'.'+a+'.lo" aria-label="'+esc(lab)+', from" value="'+(b?+b.lo.toFixed(2):'')+'"></td><td><input class="tgtq" type="number" step="any" inputmode="decimal" data-q="'+k+'.'+a+'.hi" aria-label="'+esc(lab)+', to" value="'+(b?+b.hi.toFixed(2):'')+'"></td><td>'+u+'</td></tr>'; }).join('')+
     '</tbody></table></div><p class="cap">Blank both to leave a quantity out of the score. '+(T.src==='rec'?'A recording sets no loudness (its microphone is not calibrated): type the levels you want if they matter.':'')+'</p>';
@@ -16647,6 +16823,26 @@ function tgtCardHtml(T){
   h+='</details></div>';
   return h;
 }
+// (round three) what the exhaust cannot do for this target, before any search: the firing frequency at redline against the target's
+// pitch in Hz and semitones, the nearest character an exhaust can reach, and the lope window (the half-order beat RPM / 120 Hz,
+// heard as pulse up to 30 Hz: Honda R&D TR 30-2, 2018)
+function tgtLimits(X,T){ const n=X.q.cyl, fr=n*X.red/120, out={n,red:X.red,fr}; const t=T&&T.src==='named'?tgtNamedGet(T.named):null, E=t&&t.engine||{};
+  if(t&&t.goals&&t.goals.firing_Hz_top!=null){ const g=t.goals.firing_Hz_top, f=typeof g==='number'?g:g.min, rt=E.rpm_top, rpm=rt==null?null:typeof rt==='number'?rt:rt.min, cy=E.cylinders||(E.kf?2*E.kf:null);
+    out.want={f,what:(cy?(cy===8||cy===11||cy===18?'an ':'a ')+cy+'-cylinder engine':'the target’s engine')+(rpm?' at '+tgtF0(rpm)+' RPM':'')+' fires at '+tgtF0(f)+' Hz'}; }
+  else if(T&&T.q&&T.q.pitch&&T.q.pitch.top){ const b=T.q.pitch.top; out.want={f:b.lo,what:'the target’s loudest line at the top is '+(b.hi>b.lo?tgtF0(b.lo)+' to '+tgtF0(b.hi):tgtF0(b.lo))+' Hz'}; }
+  if(out.want){ out.semi=tgtSemi(out.want.f,fr); out.oct=out.semi/12; }
+  const ev=X.H0&&X.H0.r?X.H0.r.groups.every(g=>g.even):null;
+  out.nearest=n===8&&ev===false?'the firing order leading every lower order by 12 dB or more (the cross-bank paired header measured 11 to 19 dB on an LS3; 180° headers give the clean series), with the sharpness up: the named target “Exotic” or the slider’s exotic end':
+    n===8?'the firing order clean of lower orders (it already fires evenly per collector), with the 2nd multiple and the sharpness up':
+    'the firing order leading the lower orders by 12 dB or more, the 2nd multiple up and the sharpness up';
+  out.lope={idle:X.idle/120,max:3600,idleRpm:X.idle}; return out; }
+function tgtLimitsHtml(X,T){ const L=tgtLimits(X,T); let h='<div class="card u-mt10" id="tgt-limits"><p class="sub u-mt0">What the exhaust cannot do for this target</p>';
+  h+='<p class="cap u-mt0">This '+L.n+'-cylinder engine at '+tgtF0(L.red)+' RPM fires at <b>'+tgtF0(L.fr)+' Hz</b> ('+L.n+' × '+tgtF0(L.red)+' ÷ 120).'+(L.want?' The target: '+esc(L.want.what)+', '+Math.abs(L.semi).toFixed(1)+' semitones ('+Math.abs(L.oct).toFixed(2)+' octaves) '+(L.semi>0?'higher':'lower')+'.':'')+'</p>';
+  if(L.want&&L.semi>0.5) h+='<p class="cap"><b>The exhaust can make it cleaner and brighter, not higher.</b> No exhaust part changes the firing frequency; bringing up the 2nd or 3rd multiple ('+tgtF0(2*L.fr)+' or '+tgtF0(3*L.fr)+' Hz) brightens the sound, but the ear hears the spacing of the harmonics as the pitch (the missing fundamental), so the note stays near '+tgtF0(L.fr)+' Hz. Nearest reachable character: '+L.nearest+'. Only the engine moves the note: '+tgtF0(Math.round(120*L.want.f/L.n/100)*100)+' RPM on these '+L.n+' cylinders, or '+Math.ceil(120*L.want.f/L.red)+' cylinders at '+tgtF0(L.red)+' RPM.</p>';
+  else if(L.want&&L.semi<-0.5) h+='<p class="cap"><b>The exhaust can bring up the orders below the firing order (burble), not take the firing tone away:</b> the sound keeps its '+tgtF0(L.fr)+' Hz note over whatever lower lines it adds.</p>';
+  h+='<p class="cap">Lope: the once-a-cycle beat of an uneven engine is RPM ÷ 120 Hz, '+L.lope.idle.toFixed(1)+' Hz at the '+tgtF0(L.lope.idleRpm)+' RPM idle (fluctuation-strength range: heard as lope); it is heard as a pulse up to 30 Hz, i.e. up to 3,600 RPM, and as roughness (growl) above about 20 Hz (Honda R&D Technical Review 30-2, 2018; Zwicker and Fastl).</p>';
+  h+='<p class="cap">Measured on standard hearing scales (ISO 532-1 loudness, DIN 45692 sharpness, fluctuation strength): roughness is shown but never ranks designs: measured tailpipe sounds span only 0.12 to 0.16 asper (Krüger, Castor and Müller 2004), inside the ±0.1 asper a roughness program is validated to, so it cannot order exhausts.</p>';
+  return h+'</div>'; }
 function tgtEngineHtml(X,T){
   const E=tgtEngine(X,T); let h='<div class="card u-mt10" id="tgt-engine"><p class="sub u-mt0">What this engine can and cannot do</p>';
   h+='<p class="cap u-mt0">The firing tone is cylinders × RPM ÷ 120 (a four-stroke fires each cylinder every second turn): '+E.rows.map(r=>r.w+' '+tgtF0(r.r)+' RPM → <b>'+tgtF0(r.f)+' Hz</b>').join(', ')+' on this '+E.n+'-cylinder engine. No exhaust part changes it.</p>';
@@ -16661,22 +16857,37 @@ function tgtEngineHtml(X,T){
       ' On a V8 a 180° header (each collector takes alternate cylinders in the firing order) evens each collector’s pulses, as the Headers tab says (“A 180° layout … evens them out”), at the price of runners that cross between the banks. A crossover joins the banks instead: the Crossover tab’s sources say an X evens the pulses and gives the smoother, higher note, an H the deeper one (Holley); in the wave model joining the banks took 9 to 10 dB off the uneven orders (docs/SOUND_REALISM_2026-11-21.md). A flat-plane crank fires each bank evenly, which only an engine change gives.</p>'; }
   return h+'</div>';
 }
+// (round three) the named targets: a list grouped by what the numbers rest on, the chosen one's basis, the muscle-exotic slider
+function tgtNamedHtml(){ const o=TGT.opt, cur=o.named||'muscle_to_exotic', t=tgtNamedGet(cur), can=tgtNamedCan(t), kf=SIM.inp?SIM.inp.cyl/2:4, P=tgtFromNamed(cur,o.mx,kf);
+  let h='<div class="grid2 u-w640"><label class="f span2"><span class="lab">A named target</span><span class="inp"><select id="tgt-named">'+
+    TGT_NGROUP.map(([g,lab,ns])=>'<optgroup label="'+esc(lab)+'">'+ns.filter(tgtNamedGet).map(n=>{ const c=tgtNamedCan(tgtNamedGet(n)); return '<option value="'+n+'"'+(n===cur?' selected':'')+'>'+esc(TGT_NLABEL[n]||n)+(c.ok?'':' (not searchable)')+'</option>'; }).join('')+'</optgroup>').join('')+'</select></span></label>';
+  if(cur==='muscle_to_exotic'){ const D=P&&P.q.dom.top?(P.q.dom.top.lo+P.q.dom.top.hi)/2:0, w=o.mx<=-0.6?'muscle':o.mx<=-0.2?'mostly muscle':o.mx<0.2?'in between':o.mx<0.6?'mostly exotic':'exotic';
+    h+='<label class="f span2"><span class="lab">Muscle ↔ exotic: <span id="tgt-w-mx">'+w+', the firing order '+(D>=0?'+':'')+D.toFixed(0)+' dB over the loudest order below it</span></span><span class="inp"><input type="range" id="tgt-mx" min="-1" max="1" step="0.1" value="'+(+o.mx||0)+'" aria-valuetext="'+esc(w)+'"></span></label>'; }
+  h+='</div><ul class="list" id="tgt-named-card">'+(P?tgtNamedLines(P):[]).map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
+    (can.ok?'':'<p class="cap"><b>Not a search target:</b> '+esc(can.why)+'.</p>')+
+    '<div class="actions"><button type="button" class="btn" data-tgt="named"'+(can.ok?'':' disabled')+'>Use this named target</button></div>'+
+    '<p class="cap">The muscle and exotic ends are two measurements of one LS3 (long tubes and an X-pipe: the firing order −3 to +3 dB against order 1 or 1.5; a cross-bank paired header: 11 to 19 dB), the slider linear between them (a choice, not a measurement). “Sporty” and “refined” are separate targets, not one scale: listeners split by market (Honda 2002: sporty chosen by 59 % in Japan, 43 % in the US, none in Germany). Numbers: validation/target-sounds/targets_draft.json.</p>'; return h; }
+function tgtConsHtml(){ const o=TGT.opt;
+  return '<div class="grid2 u-w640 u-mt10"><label class="f span2"><span class="lab"><input type="checkbox" id="tgt-street"'+(o.street?' checked':'')+'> Keep under the street test: 95 dBA at 20 in (0.5 m), 45°, at the stationary test’s speed (scored as a likelihood with the Sound tab’s street-legal reckoning; one more no-load run a design in the final stage)</span></label>'+
+    '<label class="f span2"><span class="lab">Drone cap at cruise (added to any target)</span><span class="inp"><select id="tgt-dronecap"><option value=""'+(o.droneCap?'':' selected')+'>None (or the target’s own)</option>'+[['strict',70],['normal',75],['loose',80]].map(([k,v])=>'<option value="'+k+'"'+(o.droneCap===k?' selected':'')+'>'+k+': the strongest line under 200 Hz at most '+v+' dB(C) at 25 ft</option>').join('')+'</select></span></label></div>'; }
 function tgtDescHtml(){
   const D=TGT.desc, sl=(k,lab,words)=>'<label class="f span2"><span class="lab">'+lab+': <span id="tgt-w-'+k+'">'+esc(words[(D[k]||0)+2])+'</span></span><span class="inp"><input type="range" id="tgt-'+k+'" min="-2" max="2" step="1" value="'+(D[k]||0)+'" aria-valuetext="'+esc(words[(D[k]||0)+2])+'"></span></label>';
   const num=(k,lab,u,ph)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input id="tgt-'+k+'" type="number" step="1" inputmode="decimal" placeholder="'+(ph||'any')+'" value="'+(Number.isFinite(D[k])&&D[k]!==null?D[k]:'')+'"><em>'+u+'</em></span></label>';
   return '<div class="grid2 u-w640"><label class="f span2"><span class="lab">A well-known character (words only; the numbers are below and you can change them)</span><span class="inp"><select id="tgt-preset"><option value="">My own description</option>'+Object.keys(TGT_PRESETS).map(k=>'<option value="'+k+'"'+(D.preset===k?' selected':'')+'>'+esc(TGT_PRESETS[k].name)+'</option>').join('')+'</select></span></label>'+
     sl('pitch','Deeper ↔ higher',TGT_WORDS.pitch)+sl('smooth','Smooth, even ↔ burble, lope',TGT_WORDS.smooth)+sl('bright','Mellow ↔ raspy, bright',TGT_WORDS.bright)+
-    num('lIdle','Loudness at idle','dB(A)')+num('lCruise','Loudness at cruise','dB(A)')+num('lTop','Loudness at full throttle, the top','dB(A)')+
+    num('nIdle','Loudness at idle','phon')+num('nCruise','Loudness at cruise','phon')+num('nTop','Loudness at full throttle, the top','phon')+
     '<label class="f span2"><span class="lab">No drone at cruise</span><span class="inp"><select id="tgt-droneOn"><option value="0"'+(D.droneOn?'':' selected')+'>Not a target</option><option value="1"'+(D.droneOn?' selected':'')+'>No drone at the speed below</option></select></span></label>'+
     num('droneRpm','Drone-free at','RPM','2000')+'<label class="f"><span class="lab">In which gear or at what road speed (a note)</span><span class="inp"><input id="tgt-droneGear" type="text" value="'+esc(D.droneGear||'')+'" placeholder="6th gear, 70 mph"></span></label>'+num('droneMax','Strongest line under 200 Hz there, at most','dB','75')+'</div>'+
     '<div class="actions"><button type="button" class="btn" data-tgt="desc">Use this description as the target</button></div>'+
     '<details><summary>How the words become numbers</summary><div class="tblwrap"><table><thead><tr><th>Slider</th><th>−2</th><th>−1</th><th>0</th><th>+1</th><th>+2</th></tr></thead><tbody>'+
     '<tr><td>Loudest line at the top of the revs (Hz)</td>'+[-2,-1,0,1,2].map(v=>'<td>'+TGT_MAP.pitch[v][0].join('–')+'</td>').join('')+'</tr>'+
     '<tr><td>… as a multiple of the firing tone</td>'+[-2,-1,0,1,2].map(v=>'<td>'+TGT_MAP.pitch[v][1].join('–')+' ×</td>').join('')+'</tr>'+
-    '<tr><td>Burble: orders below the firing order against it (dB)</td>'+[-2,-1,0,1,2].map(v=>'<td>'+TGT_MAP.smooth[v].join(' to ')+'</td>').join('')+'</tr>'+
-    '<tr><td>Slope of the lines above the firing tone to 2.5 kHz (dB per octave)</td>'+[-2,-1,0,1,2].map(v=>'<td>'+TGT_MAP.bright[v][0].join(' to ')+'</td>').join('')+'</tr>'+
-    '<tr><td>Share of the lines above 1 kHz (dB of the total)</td>'+[-2,-1,0,1,2].map(v=>'<td>'+TGT_MAP.bright[v][1].join(' to ')+'</td>').join('')+'</tr></tbody></table></div>'+
-    '<p class="cap">Loudness is dB(A) at the Sound tab’s 25 ft (7.6 m), ±2 dB. Street cars: watch the 95 dBA limit (California’s stationary test, measured 20 in (0.5 m) from the tip, SAE J1169); the results give the model’s level there too. The drone limit is the level of the strongest line under 200 Hz at that RPM at a steady cruise, 25 ft away.</p></details>';
+    '<tr><td>Firing-order dominance at cruise and the top: the firing order over the loudest order below it (dB)</td>'+[-2,-1,0,1,2].map(v=>'<td>'+TGT_MAP3.dom[v].join(' to ')+'</td>').join('')+'</tr>'+
+    '<tr><td>Lope: fluctuation strength at idle (vacil)</td>'+[-2,-1,0,1,2].map(v=>'<td>'+TGT_MAP3.fs[v].join(' to ')+'</td>').join('')+'</tr>'+
+    '<tr><td>Sharpness at the top (acum, DIN 45692)</td>'+[-2,-1,0,1,2].map(v=>'<td>'+TGT_MAP3.sharpTop[v].join(' to ')+'</td>').join('')+'</tr>'+
+    '<tr><td>… at cruise (acum)</td>'+[-2,-1,0,1,2].map(v=>'<td>'+TGT_MAP3.sharpCruise[v].join(' to ')+'</td>').join('')+'</tr></tbody></table></div>'+
+    '<p class="cap">The dominance bands rest on two measurements of one LS3 (long tubes and an X: −3 to +3 dB, “burble”; a cross-bank paired header: 11 to 19 dB, “smooth”); the lope and sharpness bands on the spread of the model’s own figures over 208 designs (as round one set its bands). Sharpness is scored as distance from the band; a jury found it lowers comfort and does not add sportiness (Krüger 2004; Jung 2015), so the named targets “sporty” and “refined” use it only as a penalty.</p>'+
+    '<p class="cap">Loudness is the loudness level in phon (ISO 532-1, Zwicker: the level of a 1 kHz tone that sounds as loud; +10 phon is twice as loud) at the Sound tab’s 25 ft (7.6 m), ±2 phon; steps of 4 phon (one point of perceived force in a listening test). On these engine sounds it reads about 12 above their dB(A) (the median on the model’s V8 designs). The older dB(A) figures of a target are kept only for the comparison score. Street cars: watch the 95 dBA limit (California’s stationary test, measured 20 in (0.5 m) from the tip, SAE J1169); the results give the model’s level there too. The drone limit is the level of the strongest line under 200 Hz at that RPM at a steady cruise, 25 ft away.</p></details>';
 }
 const tgtPartsTxt=c=>(c.words||[]).map(esc).join('; ');
 // a rough fabrication count from the design's parts (the Quick tab's build sheet gives the real list for its own design)
@@ -16687,19 +16898,30 @@ function tgtFab(c,R){ const W=c.W, two=!W.merge&&c.S&&c.S.spec.opt&&c.S.spec.opt
   if(W.fix==='helm'){ tees+=n; } else if(W.fix==='jpipe'){ tees+=n; tube+=n*(+W.qL); bends+=n; }
   const L=(R.lays||[]).find(z=>z.key===c.lay); const hdr=L&&L.H&&L.H.p&&L.H.p.mode==='alt'?'; 180° headers: every runner crosses to the other bank (longer, harder to package)':L&&L.H&&L.H.r&&L.H.r.triy?'; Tri-Y headers: two merges a collector':'';
   return clen(tube)+' of pipe'+(n>1?' ('+n+' sides)':'')+', '+(muf?muf+' muffler'+(muf>1?'s':''):'no muffler')+(cones?', '+cones+' cone'+(cones>1?'s':''):'')+(tees?', '+tees+' tee'+(tees>1?'s':''):'')+(bends?', about '+bends+' bends':'')+hdr; }
+// (round three) a design's standard hearing measures, at the listener (25 ft, hard ground), from its wave runs' lines to 2.5 kHz
+function tgtHearHtml(c,X){ const A=c.card&&c.card.anchors||{}, m=a=>A[a]&&A[a].m, f1=v=>v==null||!Number.isFinite(v)?'—':v.toFixed(1), f2=v=>v==null||!Number.isFinite(v)?'—':v.toFixed(2), t=[];
+  if(TGT_ANCH.some(m)) t.push('Loudness '+TGT_ANCH.map(a=>m(a)?f1(m(a).LN)+' phon ('+f1(m(a).N)+' sone)':'—').join(' / ')+' at idle / cruise / top; sharpness '+['cruise','top'].map(a=>m(a)?f2(m(a).S):'—').join(' / ')+' acum at cruise / top');
+  const dm=['cruise','top'].filter(a=>m(a)&&m(a).D!=null); if(dm.length) t.push('firing-order dominance '+dm.map(a=>(m(a).D>=0?'+':'')+f1(m(a).D)+' dB over order '+m(a).Do+' ('+a+')').join(', '));
+  if(m('idle')&&m('idle').F!=null) t.push('lope '+f2(m('idle').F)+' vacil at idle');
+  const rr=['cruise','top'].filter(a=>m(a)&&m(a).R!=null); if(rr.length) t.push('roughness '+rr.map(a=>f2(m(a).R)).join(' / ')+' asper (shown, not ranked)');
+  if(m('cruise')&&m('cruise').drone) t.push('drone line '+tgtF0(m('cruise').drone.f)+' Hz, '+f1(m('cruise').drone.LC)+' dB(C) at cruise');
+  if(m('top')) t.push(m('top').aud+' audible order'+(m('top').aud===1?'':'s')+' at the top (within 7 dB(A) of the whole)'+(m('top').pr?'; the loudest line '+f1(m('top').pr.PR)+' dB over its neighbouring bands (prominence ratio; '+(m('top').pr.prom?'it stands out as a tone':'not a prominent tone')+')':''));
+  if(c.card&&c.card.street) t.push('street test '+f1(c.card.street.la)+' dB(A) at '+tgtF0(c.card.street.rpm)+' RPM, '+c.card.street.word+' the '+c.card.street.limit+' dBA limit (±'+c.card.street.unc+' dB)');
+  return t.length?'<p class="cap tgt-hear">Hearing measures: '+t.join('; ')+'.</p>':''; }
 function tgtResHtml(){
   const R=TGT.res; if(!R) return ''; const T=TGT.target; if(!T) return '';
   const all=[R.cur].concat(R.list).filter(c=>c.card), X=R.X;
-  let h='<p class="sub u-mt14" id="tgt-results">'+(R.stage==='done'?'The designs, closest to the target first':'Designs run so far')+'</p>'+tgtLiveHtml();
+  let h='<p class="sub u-mt14" id="tgt-results">'+(R.stage==='done'?'The designs, closest to the target first':'Designs run so far')+'</p>'+tgtDistHtml(R)+tgtLiveHtml();
   if(R.stage==='done'||R.list.length) h+='<p class="cap">'+(R.short?'Searched '+(R.nCand||0).toLocaleString('en-US')+' designs in '+(R.nFam||0)+' families: '+R.nTried+' on short wave runs (the local search'+(R.conv?' settled':' stopped at its budget')+'), ':'Screened '+(R.screen||[]).length.toLocaleString('en-US')+' of '+(R.nCand||0).toLocaleString('en-US')+' designs in '+(R.nFam||0)+' families; ')+R.list.length+' run on the full wave model at idle ('+tgtF0(X.idle)+' RPM, the manifold where the design now idles with no load), a steady cruise ('+tgtF0(X.cruise)+' RPM, half an atmosphere in the manifold, assumed) and full throttle at '+tgtF0(X.top)+' RPM. The score is the distance to the target in steps (2 semitones, 3 dB or 2 dB per octave each), weighted by your priorities; its parts are shown, not a percentage. '+(R.t.all?'This search took '+Math.round(R.t.all/1000)+' s.':'')+'</p>';
   const acc=k=>'<details class="tgt-acc"><summary>How far to trust it</summary><p class="cap">'+esc(TGT_ACC[k])+'</p></details>';
   const comp=c=>c.score?Object.keys(c.score.parts).map(k=>TGT_QN[k]+' '+c.score.parts[k].toFixed(1)).join(' · '):'';
   h+='<div class="tgt-list">'+all.map((c,i)=>{ const rank=c.isCur?'Now':String(i), S=c.score; const id=String(c.id);
-    const rows=S?S.rows.map(r=>{ const fm=v=>v==null?'—':r.unit==='semi'?(r.key==='emph'?v.toFixed(2)+' ×':tgtF0(v)+' Hz'):v.toFixed(1)+' '+r.unit; const tb=r.b?(r.b.lo===-Infinity?'≤ '+fm(r.b.hi):r.b.lo===r.b.hi?fm(r.b.lo):fm(r.b.lo)+' to '+fm(r.b.hi)):'';
-      return '<tr><td>'+esc(r.label)+' ('+esc(r.a)+')</td><td>'+tb+'</td><td>'+fm(r.v)+'</td><td>'+(r.d===0?'on target':(r.unit==='semi'?r.d.toFixed(1)+' semitones':r.d.toFixed(1)+' '+r.unit.replace('semi',''))+' off')+'</td></tr>'; }).join(''):'';
+    const rows=S?S.rows.map(r=>{ const fm=v=>v==null||!Number.isFinite(v)?'—':r.unit==='semi'?(r.key==='emph'?v.toFixed(2)+' ×':tgtF0(v)+' Hz'):r.unit==='ln'?v.toFixed(2)+' vacil':r.unit==='acum'||r.unit==='points'?v.toFixed(2)+' '+r.unit:v.toFixed(1)+' '+r.unit; const tb=r.b?(r.b.lo<=-1e8?'≤ '+fm(r.b.hi):r.b.hi>=1e8?'≥ '+fm(r.b.lo):r.b.lo===r.b.hi?fm(r.b.lo):fm(r.b.lo)+' to '+fm(r.b.hi)):'';
+      return '<tr><td>'+esc(r.label)+' ('+esc(r.a)+')</td><td>'+tb+'</td><td>'+fm(r.v)+'</td><td>'+(r.d===0?'on target':(r.unit==='semi'?r.d.toFixed(1)+' semitones':r.unit==='ln'?(100*(Math.exp(r.d)-1)).toFixed(0)+' %':r.d.toFixed(r.unit==='acum'||r.unit==='points'?2:1)+' '+r.unit)+' off ('+r.steps.toFixed(1)+' steps)')+'</td></tr>'; }).join(''):'';
     return '<div class="card tgt-row'+(c.isCur?' tgt-cur':'')+'" data-tgtid="'+esc(id)+'"><p class="u-mt0"><b>'+(c.isCur?'Your design now':'#'+rank)+'</b>'+(S&&S.total!=null?' · distance <b>'+S.total.toFixed(2)+'</b> steps':'')+(c.refine?' <span class="hint">(refined: '+esc(c.refine)+')</span>':'')+'</p>'+
       '<p class="cap">'+tgtPartsTxt(c)+'</p><p class="cap">'+esc(comp(c))+'</p>'+
       '<p class="cap">Levels: '+TGT_ANCH.map(a=>c.card.la&&Number.isFinite(c.card.la[a])?tgtF0(X[a])+' RPM '+c.card.la[a].toFixed(1)+' dB(A)':'').filter(Boolean).join(', ')+' at 25 ft'+(c.runs&&c.runs.top&&!c.runs.top.err?'; at 20 in (0.5 m) from the tip, full throttle, '+wsndLA(c.runs.top,20/12).toFixed(0)+' dB(A) by the same point-source reckoning (the 95 dBA test is at idle-to-¾-redline, so this is the top of the range)':'')+'.</p>'+
+      tgtHearHtml(c,X)+
       '<p class="cap">To build: '+esc(tgtFab(c,R))+'.</p>'+
       '<details><summary>Target against this design, quantity by quantity</summary><div class="tblwrap"><table><thead><tr><th>Quantity</th><th>Target</th><th>This design</th><th>Difference</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       Object.keys(TGT_ACC).filter(k=>S&&S.parts[k]!=null).map(k=>'<p class="cap"><b>'+TGT_QN[k]+':</b> '+esc(TGT_ACC[k])+'</p>').join('')+'</details>'+
@@ -16708,12 +16930,17 @@ function tgtResHtml(){
       (c.isCur?'':'<button type="button" class="btn" data-tgt="use" data-id="'+esc(id)+'">Use this design</button><button type="button" class="btn" data-tgt="why" data-id="'+esc(id)+'">Why</button>')+'</div>'+
       (TGT.why&&TGT.why.id===id?'<div class="note" id="tgt-why">'+(TGT.why.steps&&TGT.why.steps.length?'<b>From your design now to this one, one part at a time</b> (each in-between design as the wave model ran it in this search: full runs, else the search’s short runs):<ul class="list">'+TGT.why.steps.map(s=>'<li>'+esc(s.what.replace(/^./,x=>x.toUpperCase()))+': '+esc(s.say)+'.</li>').join('')+'</ul>':'No part differs from your design now in a way the screen can follow.')+'</div>':'')+'</div>'; }).join('')+'</div>';
   h+='<div class="actions"><button type="button" class="btn" data-tgt="ab"'+(TGT.A!=null&&TGT.B!=null?'':' disabled')+'>A against B</button>'+(TGT.rec&&T.src==='rec'?'<button type="button" class="btn" data-tgt="play-target">Play the target recording</button>':'')+
-    '<label class="tgt-ab"><input type="checkbox" id="tgt-match"'+(TGT.opt.match?' checked':'')+'> Level-matched (judge the tone, not the loudness)</label></div>'+
-    '<p class="cap" id="tgt-play-msg">Each design plays idle, then a slow rev to '+tgtF0(X.top)+' RPM (its three runs), the exhaust model only (the engine layer is off here, as for A / B), standing behind the car as set under Hear the model. '+(TGT.rec?'The target recording plays first when you press Play, at the design’s level. ':'')+'</p>';
+    '<label class="tgt-ab"><input type="checkbox" id="tgt-match"'+(TGT.opt.match?' checked':'')+'> Level-matched by loudness (judge the tone, not the loudness)</label></div>'+
+    '<p class="cap" id="tgt-play-msg">Each design plays idle, then a slow rev to '+tgtF0(X.top)+' RPM (its three runs), the exhaust model only (the engine layer is off here, as for A / B), standing behind the car as set under Hear the model. '+(TGT.rec?'The target recording plays first when you press Play, as loud as the design (its own level is not known). ':'')+'Level-matched means matched by loudness (ISO 532-1), with the real dB(A) difference said beside it.</p>'+tgtListenHtml(R.list[0]||R.cur);
   if(TGT.undo) h+='<div class="note" id="tgt-undo">'+esc(TGT.undo.msg)+' <button type="button" class="btn" data-tgt="undo">Undo: put the tabs back as they were</button></div>';
   const best=R.list[0]; if(best&&R.stage==='done') h+=tgtMissingHtml(best,X);
   return h;
 }
+// (round three) how far the closest design still is, in steps a listener would hear, said plainly (never a success it is not)
+function tgtDistHtml(R){ const b=R.list.filter(c=>c.score&&c.score.total!=null).sort((x,y)=>x.score.total-y.score.total)[0]; if(!b||R.stage!=='done') return '';
+  const d=b.score.total, big=Object.keys(b.score.parts).filter(k=>b.score.parts[k]>=1).sort((x,y)=>b.score.parts[y]-b.score.parts[x]).map(k=>TGT_QN[k]+' '+b.score.parts[k].toFixed(1));
+  const now=R.cur&&R.cur.score?R.cur.score.total:null;
+  return '<div class="note'+(d>1.5?' warn':d>0.5?'':' ok')+'" id="tgt-dist"><b>'+(d<=0.5?'Close':d<=1.5?'Near, not on it':'Still far')+':</b> the closest design is '+d.toFixed(2)+' steps from the target'+(now!=null?' (your design now '+now.toFixed(2)+')':'')+'. One step is a change a listener hears (4 dB of loudness or dominance, 2 semitones, 20 % of lope, 0.2 acum)'+(big.length?'; the parts still a step or more off: '+big.join(', '):'')+'.'+(d>1.5?' This is not a match: see what is missing below.':'')+'</div>'; }
 // the best so far on the short runs (shown while the search runs, kept after it), and what the short runs rest on
 function tgtLiveHtml(){ const R=TGT.res; if(!R||!R.short) return '<div id="tgt-live"></div>';
   const rk=R.short.filter(c=>c.sscore&&c.sscore.total!=null).sort((a,b)=>a.sscore.total-b.sscore.total||a.id-b.id).slice(0,5);
@@ -16743,14 +16970,19 @@ function tgtPart(sp){
     (TGT.readMsg?'<div class="note'+(TGT.readMsg.bad?' bad':'')+'" id="tgt-read">'+esc(TGT.readMsg.t)+'</div>':'')+
     '<p class="cap">The speed is found from the sound; an engine whose in-between orders are weak can be read at twice or half its speed, so give its idle and top RPM if you know them (both: the reading is put on the right octave). Record it as the recording guide below says (the microphone on the ground behind the tip, the gain locked): idle, then a slow rev. Only the character is taken from it, not the loudness. The file stays on this computer and is not saved with the project; its numbers are.</p>';
   h+='<details class="u-mt10"'+(TGT.target&&TGT.target.src==='desc'||!TGT.target?' open':'')+'><summary><b>Or describe it</b></summary>'+tgtDescHtml()+'</details>';
+  h+='<details class="u-mt10" id="tgt-named-sec"'+(TGT.target&&TGT.target.src==='named'||TGT.namedOpen?' open':'')+'><summary><b>Or pick a named target</b> (measured characters, listening-study preferences, references)</summary>'+tgtNamedHtml()+'</details>';
+  h+=tgtConsHtml();
   h+=tgtCardHtml(T);
   if(X.err) return h+'<div class="note">'+esc(X.err)+'</div>';
+  h+=tgtLimitsHtml(X,T);
   h+=tgtEngineHtml(X,T);
   h+='<p class="sub u-mt14">2. Find designs</p><div class="grid2 u-w640">'+
     '<label class="f span2"><span class="lab">What matters most</span><span class="inp"><select id="tgt-pri">'+Object.keys(TGT_PRI).map(k=>'<option value="'+k+'"'+(TGT.pri===k?' selected':'')+'>'+TGT_PRI[k][0]+'</option>').join('')+'<option value="own"'+(TGT.pri==='own'?' selected':'')+'>My own weights (below)</option></select></span></label>'+
     '<label class="f"><span class="lab">How hard to search</span><span class="inp"><select id="tgt-depth">'+Object.keys(TGT_DEPTH).map(k=>'<option value="'+k+'"'+((TGT.opt.depth||'normal')===k?' selected':'')+'>'+TGT_DEPTH[k][0]+': at most '+TGT_DEPTH[k][1]+' designs on short runs</option>').join('')+'</select></span></label>'+
     '<label class="f"><span class="lab">Best designs on full runs at the end</span><span class="inp"><select id="tgt-n">'+[6,12,24].map(n=>'<option value="'+n+'"'+(+TGT.opt.n===n?' selected':'')+'>'+n+'</option>').join('')+'</select></span></label>'+
-    '<p class="cap span2" style="grid-column:1/-1">'+esc(TGT_TIME_NOTE)+'</p>'+
+    '<label class="f"><span class="lab">Or stop the search after</span><span class="inp"><select id="tgt-tmax">'+[[0,'no time limit (the budget above)'],[10,'10 minutes'],[20,'20 minutes'],[40,'40 minutes'],[90,'90 minutes']].map(([v,t])=>'<option value="'+v+'"'+(+TGT.opt.tmax===v?' selected':'')+'>'+t+'</option>').join('')+'</select></span></label>'+
+    '<label class="f"><span class="lab"><input type="checkbox" id="tgt-seed"'+(TGT.opt.seed?' checked':'')+'> Also try the designs saved from the last search'+(TGT.saved&&TGT.saved.dims&&TGT.saved.dims.length?' ('+TGT.saved.dims.length+', '+esc(TGT.saved.t||'')+(TGT.saved.sig===tgtSig(X)?'':'; another engine or speeds: not used')+')':' (none yet)')+'</span></label>'+
+    '<p class="cap span2" style="grid-column:1/-1">'+esc(TGT_TIME_NOTE)+' With a time limit the short runs stop with about a quarter of it left for the final full runs; the final stage itself is not cut, so the whole can run a little over.</p>'+
     '<label class="f"><span class="lab">Cruise speed</span><span class="inp"><input id="tgt-cruise" type="number" step="50" min="800" max="8000" inputmode="decimal" value="'+(+TGT.opt.cruise||2000)+'"><em>RPM</em></span></label>'+
     '<label class="f"><span class="lab">Two more on full runs</span><span class="inp"><select id="tgt-refine"><option value="1"'+(TGT.opt.refine?' selected':'')+'>Yes: the next two of the short runs as well</option><option value="0"'+(TGT.opt.refine?'':' selected')+'>No</option></select></span></label>'+
     '<label class="f"><span class="lab">What may change</span><span class="inp"><select id="tgt-scope">'+[['auto','As the Quick tab says ('+(X.scope==='full'?'full system':X.scope==='cat'?'cat-back':'axle-back')+')'],['full','Everything from the headers back'],['cat','Cat-back: no header changes'],['axle','Axle-back: mufflers and resonators only']].map(([v,t])=>'<option value="'+v+'"'+(TGT.opt.scope===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></span></label></div>'+
@@ -16768,16 +17000,41 @@ function tgtClip(c){ const R=c.runs||{}, runs=TGT_ANCH.map(a=>R[a]).filter(x=>x&
   const P=Object.assign({},WSND.play,{eng:null,engCyc:false,how:'rev'}); return wsndSound(runs,'rev',P); }
 const tgtRms=x=>{ let s=0; for(let i=0;i<x.length;i++) s+=x[i]*x[i]; return Math.sqrt(s/(x.length||1)); };
 function tgtRecClip(){ const r=TGT.rec; if(!r) return null; const n=Math.min(r.x.length,Math.round(15*r.sr)), k=r.sr/48000, m=Math.floor(n/k), y=new Float32Array(m); for(let i=0;i<m;i++){ const t=i*k, j=Math.floor(t), u=t-j; y[i]=r.x[j]*(1-u)+(j+1<n?r.x[j+1]:0)*u; } return y; }
+/* (round three) matched by loudness, not RMS: ISO 532-1 loudness on 0.17 s frames of each clip (the SQM block; stationary frames, not
+   the standard's time-varying method), each later clip given the gain that makes its N5 (the loudness exceeded 5 % of the time)
+   the first one's. RMS matching over-weights the bass an ear hears least, and in blind tests the louder sound wins
+   (docs/RESEARCH_LOUDNESS_AND_DRONE_2026-11-23.md, pass 2: F0 item 7 and F2). The clips are pascals at the listener, so the real difference
+   in dB(A) is shown beside the matched playback. */
 function tgtPlay(ids,withTarget){
-  const cs=ids.map(tgtFind).filter(Boolean); const clips=[], names=[];
-  const mc=cs.map(tgtClip); if(withTarget&&TGT.rec&&TGT.target&&TGT.target.src==='rec'){ const y=tgtRecClip(), ref=mc.find(Boolean); if(y){ const g=ref?tgtRms(ref)/(tgtRms(y)||1):1; for(let i=0;i<y.length;i++) y[i]*=g; clips.push(y); names.push('the target recording (at the design’s level)'); } }
-  let ref=null; mc.forEach((x,i)=>{ if(!x) return; if(TGT.opt.match){ if(ref==null) ref=tgtRms(x); else { const g=ref/(tgtRms(x)||1); x=Float64Array.from(x,v=>v*g); } } clips.push(x); names.push(cs[i].isCur?'your design now':'design #'+(TGT.res.list.indexOf(cs[i])+1)); });
-  window.__tgtPlay={n:clips.length,len:clips.map(x=>x.length),rms:clips.map(tgtRms)};
+  const cs=ids.map(tgtFind).filter(Boolean); const clips=[], names=[], info=[], sr=48000;
+  const mc=cs.map(tgtClip);
+  if(withTarget&&TGT.rec&&TGT.target&&TGT.target.src==='rec'){ const y=tgtRecClip(), ref=mc.find(Boolean); if(y){ let g=1; if(ref){ try{ g=Math.pow(10,sqmMatchGain(ref,y,sr).dB/20); }catch(e){ g=tgtRms(ref)/(tgtRms(y)||1); } } for(let i=0;i<y.length;i++) y[i]*=g; clips.push(y); names.push('the target recording (as loud as the design: its own level is not known)'); info.push({rec:true}); } }
+  let ref=null; mc.forEach((x,i)=>{ if(!x) return; let lv=null; try{ lv=sqmLevelsSignal(x,sr); }catch(e){}
+    let gdB=0; if(TGT.opt.match){ if(ref==null) ref=x; else { try{ gdB=sqmMatchGain(ref,x,sr).dB; }catch(e){ gdB=20*Math.log10(tgtRms(ref)/(tgtRms(x)||1)); } const g=Math.pow(10,gdB/20); x=Float64Array.from(x,v=>v*g); } }
+    clips.push(x); names.push(cs[i].isCur?'your design now':'design #'+(TGT.res.list.indexOf(cs[i])+1)); info.push({dBA:lv?lv.A:null,gain:gdB,name:names[names.length-1]}); });
+  const des=info.filter(z=>!z.rec);
+  let N5=[]; try{ N5=clips.map(x=>sqmLoudTrack(x,sr).N5); }catch(e){}
+  window.__tgtPlay={n:clips.length,len:clips.map(x=>x.length),rms:clips.map(tgtRms),N5,dBA:info.map(z=>z.dBA),gain:info.map(z=>z.gain),match:!!TGT.opt.match};
   if(!clips.length){ const el=$('tgt-play-msg'); if(el) el.textContent='Nothing to play: the design has no wave runs.'; return; }
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
-  wsndPlayList(clips,'Playing '+names.join(', then ')+': idle, then a slow rev, the exhaust model only'+(TGT.opt.match&&clips.length>1?', level-matched':'')+'.');
+  let say='';
+  if(des.length>1&&des.every(z=>Number.isFinite(z.dBA))){ const d=des[1].dBA-des[0].dBA, g=des[1].gain;
+    say=TGT.opt.match?' Matched by loudness (ISO 532-1): '+des[1].name+' played '+Math.abs(g).toFixed(1)+' dB '+(g<0?'quieter':'louder')+' than it is; as built it is '+Math.abs(d).toFixed(1)+' dB(A) '+(d>=0?'louder':'quieter')+' than '+des[0].name+' at '+(WSND.play.ft||25)+' ft.':' At their real levels: '+des[1].name+' is '+Math.abs(d).toFixed(1)+' dB(A) '+(d>=0?'louder':'quieter')+'.'; }
+  wsndPlayList(clips,'Playing '+names.join(', then ')+': idle, then a slow rev, the exhaust model only.'+say);
   const el=$('tgt-play-msg'), w=$('wsnd-play-msg'); if(el&&w) el.textContent=w.textContent;
 }
+// (round three) what the listener's device and level do to the drone (text only, sourced: docs/RESEARCH_LOUDNESS_AND_DRONE_2026-11-23.md
+// pass 2, F2; validation/loudness/playback_devices.csv; ISO 226:2023 from validation/sound-metrics)
+const TGT_DEV={phone:['Phone or tablet speaker','Phone and tablet speakers resonate near 1 kHz (one measured module: Jiang et al., Applied Sciences 13(2) 1018, 2023) and fall off below it, so almost nothing of a 40-120 Hz drone and little of the burble comes out: judge the drone and the bass on headphones.'],
+  laptop:['Laptop speakers','Laptop speakers roll off from about 100 Hz on the best two measured and from 200 Hz or more on others (Vican et al., arXiv 2510.25048): the drone below about 100-200 Hz is missing.'],
+  earbuds:['Earbuds','Push earbuds in for a seal: a leak about 0.5 mm across cuts 50 Hz by about 15 dB (AES e-library 18445); sealed, they reach 20 Hz.'],
+  headphones:['Closed headphones','Closed, sealed headphones give the low end flat (the equal-loudness contours were measured with them): the best way to judge the drone here.'],
+  car:['A car’s sound system','A good car system holds about ±6 dB from 40 Hz up at the driver’s seat (Cross, Proc. IOA 19(6), 1997); turn off loudness and bass boost (one car added up to 8 dB low down).']};
+function tgtListenHtml(c){ const o=TGT.opt, A=c&&c.card&&c.card.anchors, dr=A&&A.cruise&&A.cruise.m&&A.cruise.m.drone, f=dr?Math.max(20,Math.min(1000,dr.f)):63;
+  let p10=null,p20=null; try{ const L=sqmIso226(f,80); p10=sqmPhonAt(f,L-10); p20=sqmPhonAt(f,L-20); }catch(e){}
+  return '<div class="grid2 u-w640"><label class="f"><span class="lab">You are listening on</span><span class="inp"><select id="tgt-dev"><option value=""'+(o.dev?'':' selected')+'>(say, for a warning)</option>'+Object.keys(TGT_DEV).map(k=>'<option value="'+k+'"'+(o.dev===k?' selected':'')+'>'+esc(TGT_DEV[k][0])+'</option>').join('')+'</select></span></label></div>'+
+    (o.dev&&TGT_DEV[o.dev]?'<p class="cap'+(o.dev==='phone'||o.dev==='laptop'?' bad':'')+'" id="tgt-dev-note">'+esc(TGT_DEV[o.dev][1])+'</p>':'<p class="cap" id="tgt-dev-note">Phone and laptop speakers cannot play a drone below about 100-200 Hz; say what you listen on for the details.</p>')+
+    (p20!=null?'<p class="cap" id="tgt-quiet-note">Played quieter than real life, the bass seems weaker than in the car: a '+tgtF0(f)+' Hz line'+(dr?' (this design’s drone line at cruise)':'')+' that is 80 phon in the car is about '+p10.toFixed(0)+' phon played 10 dB quieter and '+p20.toFixed(0)+' phon played 20 dB quieter, against 70 and 60 phon at 1 kHz (ISO 226:2023 equal-loudness contours): turn it up to near the real level to judge the drone.</p>':''); }
 /* ---- "Use this design": the other tabs through the project mechanism, with an undo ---- */
 function tgtUse(c){
   const R=TGT.res; if(!c||!R) return; const snap=projSnapshot('Before “Use this design”'), d=JSON.parse(JSON.stringify(snap)), V=d.vals, W=JSON.parse(JSON.stringify(c.W)), said=[];
@@ -16807,7 +17064,7 @@ function tgtUndo(){ const U=TGT.undo; if(!U) return; for(const k of Object.keys(
 async function tgtLoad(file){
   TGT.readMsg={t:'Reading '+file.name+'…'}; progEnd('tgtrec'); progSet('tgtrec',0,1000,'',{name:'Reading the target',pct:true,at:'#tgt-read'}); renderActive();
   try{ const d=await recDecode(file); const C=await tgtReadAudio(d.x,d.sr,{cyl:+TGT.opt.refCyl||0,cylNow:SIM.inp?SIM.inp.cyl:8,idle:+TGT.opt.refIdle||0,top:+TGT.opt.refTop||0},q=>progSet('tgtrec',Math.round(1000*q),1000,'',{pct:true}));
-    TGT.rec={x:d.x,sr:d.sr,name:file.name}; TGT.target=tgtFromCard(C,file.name); TGT.readMsg={t:'Read '+file.name+': '+C.dur.toFixed(1)+' s, '+tgtEngName(C.cyl)+' ('+(C.cylHow==='given'?'as set':C.cylHow==='inferred'?'worked out from the sound':'assumed')+'), '+tgtF0(C.rpmRange[0])+' to '+tgtF0(C.rpmRange[1])+' RPM.'};
+    TGT.rec={x:d.x,sr:d.sr,name:file.name}; TGT.target=tgtConstrain(tgtFromCard(C,file.name)); TGT.readMsg={t:'Read '+file.name+': '+C.dur.toFixed(1)+' s, '+tgtEngName(C.cyl)+' ('+(C.cylHow==='given'?'as set':C.cylHow==='inferred'?'worked out from the sound':'assumed')+'), '+tgtF0(C.rpmRange[0])+' to '+tgtF0(C.rpmRange[1])+' RPM.'};
     window.__tgtCard=C; tgtRank(); progEnd('tgtrec','done'); }
   catch(e){ TGT.readMsg={t:'Could not read it: '+(e&&e.message||e),bad:true}; progEnd('tgtrec','err',e&&e.message); }
   renderActive();
@@ -16824,10 +17081,11 @@ function tgtMicStop(){ if(!TGT_MIC.on) return; TGT_MIC.on=false; TGT.mic=false; 
   const n=TGT_MIC.chunks.reduce((a,c)=>a+c.length,0), x=new Float32Array(n); let o=0; TGT_MIC.chunks.forEach(c=>{ x.set(c,o); o+=c.length; }); TGT_MIC.chunks=[];
   tgtLoad(new File([wavFloat(x,TGT_MIC.sr)],'Microphone target.wav',{type:'audio/wav'})); }
 function tgtDescRead(){ const D=TGT.desc; ['pitch','smooth','bright'].forEach(k=>{ const el=$('tgt-'+k); if(el) D[k]=Math.max(-2,Math.min(2,Math.round(+el.value||0))); });
-  ['lIdle','lCruise','lTop','droneRpm','droneMax'].forEach(k=>{ const el=$('tgt-'+k); if(el){ const v=el.value.trim()===''?null:+el.value; D[k]=Number.isFinite(v)?v:null; } });
+  ['nIdle','nCruise','nTop','droneRpm','droneMax'].forEach(k=>{ const el=$('tgt-'+k); if(el){ const v=el.value.trim()===''?null:+el.value; D[k]=Number.isFinite(v)?v:null; } });
   const dg=$('tgt-droneGear'); if(dg) D.droneGear=dg.value; const on=$('tgt-droneOn'); if(on) D.droneOn=on.value==='1'; }
 document.addEventListener('click',e=>{ const b=e.target.closest('button[data-tgt]'); if(!b) return; const k=b.dataset.tgt;
-  if(k==='desc'){ tgtDescRead(); TGT.target=tgtFromDesc(TGT.desc); TGT.rec=null; tgtRank(); renderActive(); return; }
+  if(k==='desc'){ tgtDescRead(); TGT.target=tgtConstrain(tgtFromDesc(TGT.desc)); TGT.rec=null; tgtRank(); renderActive(); return; }
+  if(k==='named'){ const T=tgtFromNamed(TGT.opt.named||'muscle_to_exotic',TGT.opt.mx,SIM.inp?SIM.inp.cyl/2:4); if(T&&tgtNamedCan(tgtNamedGet(T.named)).ok){ TGT.target=tgtConstrain(T); TGT.rec=null; tgtRank(); } renderActive(); return; }
   if(k==='run'){ tgtSearch(); return; }
   if(k==='cancel'){ tgtStop(); progEnd('tgt','stop'); if(TGT.res) TGT.res.stage='stopped'; tgtSay('Stopped. The designs run so far are kept (and cached: running it again does not repeat them).'); renderActive(); return; }
   if(k==='play'){ tgtPlay([b.dataset.id],true); return; }
@@ -16841,20 +17099,24 @@ document.addEventListener('input',e=>{ const t=e.target; if(!t.id||!/^tgt-(pitch
 document.addEventListener('change',e=>{ const t=e.target;
   if(t.name==='tgt-a'){ TGT.A=t.value; renderActive(); return; } if(t.name==='tgt-b'){ TGT.B=t.value; renderActive(); return; }
   if(t.classList&&t.classList.contains('tgtq')&&TGT.target){ const [k,a,s]=t.dataset.q.split('.'), q=TGT.target.q, v=t.value.trim()===''?null:+t.value;
-    if(k==='la'||k==='pitch'||k==='emph'||k==='burble'||k==='slope'||k==='hf'){ q[k]=q[k]||{}; const b=q[k][a]||{lo:v,hi:v}; if(v==null){ delete q[k][a]; } else { b[s]=v; if(b.lo==null) b.lo=v; if(b.hi==null) b.hi=v; q[k][a]=tgtBand(b.lo,b.hi); } }
+    if(['la','pitch','emph','burble','slope','hf','dom','fs','sharp','ln'].indexOf(k)>=0){ q[k]=q[k]||{}; const b=q[k][a]||{lo:v,hi:v}; if(v==null){ delete q[k][a]; } else { b[s]=v; if(b.lo==null) b.lo=v; if(b.hi==null) b.hi=v; q[k][a]=tgtBand(b.lo,b.hi); } }
     TGT.target.edited=true; tgtRank(); renderActive(); return; }
   if(t.classList&&t.classList.contains('tgtw')){ TGT.w[t.dataset.k]=+t.value; TGT.pri='own'; tgtRank(); renderActive(); return; }
   if(!t.id||!/^tgt-/.test(t.id)) return;
   if(t.id==='tgt-file'&&t.files&&t.files[0]){ tgtLoad(t.files[0]); return; }
   if(t.id==='tgt-cyl'){ TGT.opt.refCyl=+t.value||0; return; }
   if(t.id==='tgt-ridle'||t.id==='tgt-rtop'){ const v=t.value.trim()===''?0:+t.value; TGT.opt[t.id==='tgt-ridle'?'refIdle':'refTop']=v>0?v:0; return; }
-  if(t.id==='tgt-preset'){ const P=TGT_PRESETS[t.value]; TGT.desc.preset=t.value; if(P) Object.assign(TGT.desc,{pitch:P.pitch,smooth:P.smooth,bright:P.bright,lIdle:P.lIdle,lCruise:P.lCruise,lTop:P.lTop,droneOn:!!P.droneOn,droneRpm:P.droneRpm||TGT.desc.droneRpm}); renderActive(); return; }
-  if(/^tgt-(pitch|smooth|bright|lIdle|lCruise|lTop|droneOn|droneRpm|droneMax|droneGear)$/.test(t.id)){ tgtDescRead(); return; }
+  if(t.id==='tgt-preset'){ const P=TGT_PRESETS[t.value]; TGT.desc.preset=t.value; if(P) Object.assign(TGT.desc,{pitch:P.pitch,smooth:P.smooth,bright:P.bright,nIdle:P.nIdle,nCruise:P.nCruise,nTop:P.nTop,lIdle:P.lIdle,lCruise:P.lCruise,lTop:P.lTop,droneOn:!!P.droneOn,droneRpm:P.droneRpm||TGT.desc.droneRpm}); renderActive(); return; }
+  if(/^tgt-(pitch|smooth|bright|nIdle|nCruise|nTop|droneOn|droneRpm|droneMax|droneGear)$/.test(t.id)){ tgtDescRead(); return; }
   if(t.id==='tgt-pri'){ TGT.pri=t.value; if(TGT_PRI[t.value]) TGT.w=Object.assign({},TGT_PRI[t.value][1]); tgtRank(); renderActive(); return; }
   if(t.id==='tgt-n'){ TGT.opt.n=+t.value; return; } if(t.id==='tgt-cruise'){ const v=+t.value; if(v>=800&&v<=8000) TGT.opt.cruise=v; return; }
   if(t.id==='tgt-refine'){ TGT.opt.refine=t.value==='1'; return; } if(t.id==='tgt-depth'){ if(TGT_DEPTH[t.value]) TGT.opt.depth=t.value; return; } if(t.id==='tgt-scope'){ TGT.opt.scope=t.value; renderActive(); return; }
-  if(t.id==='tgt-match'){ TGT.opt.match=t.checked; return; } });
-window.__tgt={tgtLB,tgtLA,tgtGuide,tgtSpace,tgtPolicy,tgtPolicyNext,tgtDims,tgtAnchFor,tgtLiveHtml,TGT_DEPTH,tgtExt,tgtSrcFit,tgtSrcLev,tgtSrcCard,tgtPackFn,tgtGas,tgtRep,TGT_PCRUISE,tgtRunG,tgtShortRun,tgtWorkerSrc,tgtSlim,tgtCx,TGT_CACHE_MAX,TGT,TGT_MAP,TGT_PRESETS,TGT_ACC,tgtReadAudio,tgtQuant,tgtLines,tgtModelCard,tgtFromDesc,tgtFromCard,tgtScore,tgtFluctRough,tgtCoarse,tgtFrames,tgtCtx,tgtLayouts,tgtCandidates,tgtSpec,tgtTm,tgtShift,tgtCardShift,tgtRun,tgtJobsFor,tgtSearch,tgtRank,tgtWhy,tgtEngine,tgtPlay,tgtClip,tgtUse,tgtUndo,tgtLoad,tgtFind,tgtStop,tgtWords};
+  if(t.id==='tgt-match'){ TGT.opt.match=t.checked; return; }
+  if(t.id==='tgt-named'){ TGT.opt.named=t.value; TGT.namedOpen=true; renderActive(); return; }
+  if(t.id==='tgt-street'||t.id==='tgt-dronecap'){ if(t.id==='tgt-street') TGT.opt.street=t.checked; else TGT.opt.droneCap=t.value; if(TGT.target){ tgtConstrain(TGT.target); tgtRank(); } renderActive(); return; }
+  if(t.id==='tgt-dev'){ TGT.opt.dev=t.value; renderActive(); return; } if(t.id==='tgt-tmax'){ TGT.opt.tmax=+t.value||0; return; } if(t.id==='tgt-seed'){ TGT.opt.seed=t.checked; return; }
+  if(t.id==='tgt-mx'){ TGT.opt.mx=Math.max(-1,Math.min(1,+t.value||0)); if(TGT.target&&TGT.target.src==='named'&&TGT.target.named==='muscle_to_exotic'){ TGT.target=tgtConstrain(tgtFromNamed('muscle_to_exotic',TGT.opt.mx,SIM.inp?SIM.inp.cyl/2:4)); tgtRank(); } renderActive(); return; } });
+window.__tgt={tgtLB,tgtLA,tgtGuide,tgtSpace,tgtPolicy,tgtPolicyNext,tgtDims,tgtAnchFor,tgtLiveHtml,TGT_DEPTH,tgtExt,tgtSrcFit,tgtSrcLev,tgtSrcCard,tgtPackFn,tgtGas,tgtRep,TGT_PCRUISE,tgtRunG,tgtShortRun,tgtWorkerSrc,tgtSlim,tgtCx,TGT_CACHE_MAX,TGT,TGT_MAP,TGT_PRESETS,TGT_ACC,tgtReadAudio,tgtQuant,tgtLines,tgtModelCard,tgtFromDesc,tgtFromCard,tgtScore,tgtFluctRough,tgtCoarse,tgtFrames,tgtCtx,tgtLayouts,tgtCandidates,tgtSpec,tgtTm,tgtShift,tgtCardShift,tgtRun,tgtJobsFor,tgtSearch,tgtRank,tgtWhy,tgtEngine,tgtPlay,tgtClip,tgtUse,tgtUndo,tgtLoad,tgtFind,tgtStop,tgtWords,tgtScoreOld,TGT_STEP3,TGT_MAP3,tgtFromNamed,tgtNamedGet,tgtNamedCan,tgtNamedLines,TGT_NGROUP,TGT_NAMED_SRC,tgtConstrain,tgtLimits,tgtLimitsHtml,tgtStreetJob,tgtStreetOf,tgtSig,tgtListenHtml,TGT_DEV,tgtCard,tgtHearHtml,TGT_PRI};
 /* ===== (sound target) end of the core ===== */
 window.__wsnd={sndSrcOf,SND_RHO0,sndRasp,sndRaspHtml,SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
 
@@ -32617,7 +32879,7 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
   aug:[AUG,[]],   // the Mufflers tab's auger designer (2026-11-16: was not saved)
   md:[MD,null,['tl','f0','f1','kinds','inst']],   // the muffler designer's targets and choices (2026-11-16); never its list or runs
   tt:[TT,[]],   // the tuned-tube set (2026-11-16)
-  tgt:[TGT,null,['target','desc','pri','w','opt']]};   // (2026-11-22) the sound target and the search's choices (a new key; never the recording, the runs or the results)
+  tgt:[TGT,null,['target','desc','pri','w','opt','saved']]};   // (2026-11-22) the sound target and the search's choices (a new key; never the recording, the runs or the results)
 function projLoadAll(){ try{ const a=JSON.parse(localStorage.getItem(PROJ_KEY)||'[]'); return Array.isArray(a)?a.filter(p=>p&&p.data&&p.name):[]; }catch(e){ return []; } }
 function projStoreAll(a){ try{ localStorage.setItem(PROJ_KEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
 function projSnapshot(name){

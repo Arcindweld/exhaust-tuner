@@ -1,0 +1,2813 @@
+{
+ "rs": [
+  {
+   "name": "preset muscle",
+   "n": 111,
+   "rho": 0.99,
+   "top3same": 3,
+   "firstSame": true,
+   "moved5": 16,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "cat-Snell-Classic universal silencer",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.35,
+     "old": 1.78,
+     "D": 7.8,
+     "S": 0.95,
+     "LN": 113,
+     "F": 0.31
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.43,
+     "old": 1.82,
+     "D": 8.4,
+     "S": 0.98,
+     "LN": 115.5,
+     "F": 0.29
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.43,
+     "old": 1.83,
+     "D": 8.6,
+     "S": 0.98,
+     "LN": 115.3,
+     "F": 0.29
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "cat-Snell-Classic universal silencer",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.35,
+     "old": 1.78,
+     "D": 7.8,
+     "S": 0.95,
+     "LN": 113,
+     "F": 0.31
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.43,
+     "old": 1.82,
+     "D": 8.4,
+     "S": 0.98,
+     "LN": 115.5,
+     "F": 0.29
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.43,
+     "old": 1.83,
+     "D": 8.6,
+     "S": 0.98,
+     "LN": 115.3,
+     "F": 0.29
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "preset exotic",
+   "n": 111,
+   "rho": 0.92,
+   "top3same": 1,
+   "firstSame": false,
+   "moved5": 42,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 41.1,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.61,
+     "old": 1.6,
+     "D": -2.1,
+     "S": 0.92,
+     "LN": 101.4,
+     "F": 0.4
+    },
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "cat-Snell-Classic universal silencer",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/none",
+     "new": 1.61,
+     "old": 1.62,
+     "D": 7.5,
+     "S": 1.08,
+     "LN": 116.6,
+     "F": 0.33
+    },
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "none",
+      "d": 41.1,
+      "cone": false,
+      "muf": "cat-Cone Engineering-Stubbie can muffler 1.75\" in, 3\" can",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/none",
+     "new": 1.62,
+     "old": 1.67,
+     "D": 6.5,
+     "S": 0.89,
+     "LN": 114.6,
+     "F": 0.32
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.65,
+     "old": 1.53,
+     "D": 3.8,
+     "S": 0.95,
+     "LN": 109.7,
+     "F": 0.56
+    },
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "ch2",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/none",
+     "new": 1.68,
+     "old": 1.59,
+     "D": 8,
+     "S": 0.98,
+     "LN": 114.9,
+     "F": 0.38
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 41.1,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.61,
+     "old": 1.6,
+     "D": -2.1,
+     "S": 0.92,
+     "LN": 101.4,
+     "F": 0.4
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "preset race",
+   "n": 111,
+   "rho": 0.991,
+   "top3same": 1,
+   "firstSame": false,
+   "moved5": 19,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.85,
+     "old": 1.31,
+     "D": 9.6,
+     "S": 1.05,
+     "LN": 117.7,
+     "F": 0.33
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.94,
+     "old": 1.39,
+     "D": 9.4,
+     "S": 1.07,
+     "LN": 118,
+     "F": 0.35
+    },
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "none",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/none",
+     "new": 1.05,
+     "old": 1.45,
+     "D": 6.6,
+     "S": 1.1,
+     "LN": 118.9,
+     "F": 0.43
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 1.13,
+     "old": 1.17,
+     "D": 4.9,
+     "S": 1.04,
+     "LN": 110.1,
+     "F": 0.35
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.85,
+     "old": 1.31,
+     "D": 9.6,
+     "S": 1.05,
+     "LN": 117.7,
+     "F": 0.33
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 41.1,
+      "cone": true,
+      "muf": "none",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 1.14,
+     "old": 1.37,
+     "D": 2.9,
+     "S": 1.23,
+     "LN": 119.4,
+     "F": 0.44
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "preset quiet",
+   "n": 111,
+   "rho": 0.991,
+   "top3same": 3,
+   "firstSame": true,
+   "moved5": 21,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "cat-Snell-Classic universal silencer",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.23,
+     "old": 2.04,
+     "D": 7.8,
+     "S": 0.95,
+     "LN": 113,
+     "F": 0.31
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.47,
+     "old": 2.39,
+     "D": 8.6,
+     "S": 0.98,
+     "LN": 115.3,
+     "F": 0.29
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.47,
+     "old": 2.4,
+     "D": 8.4,
+     "S": 0.98,
+     "LN": 115.5,
+     "F": 0.29
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "cat-Snell-Classic universal silencer",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.23,
+     "old": 2.04,
+     "D": 7.8,
+     "S": 0.95,
+     "LN": 113,
+     "F": 0.31
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.47,
+     "old": 2.39,
+     "D": 8.6,
+     "S": 0.98,
+     "LN": 115.3,
+     "F": 0.29
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.47,
+     "old": 2.4,
+     "D": 8.4,
+     "S": 0.98,
+     "LN": 115.5,
+     "F": 0.29
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "preset raspy",
+   "n": 111,
+   "rho": 0.908,
+   "top3same": 2,
+   "firstSame": false,
+   "moved5": 65,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "cat-Snell-Classic universal silencer",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/none",
+     "new": 1.17,
+     "old": 1.45,
+     "D": 7.5,
+     "S": 1.08,
+     "LN": 116.6,
+     "F": 0.33
+    },
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "none",
+      "d": 41.1,
+      "cone": false,
+      "muf": "cat-Cone Engineering-Stubbie can muffler 1.75\" in, 3\" can",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/none",
+     "new": 1.23,
+     "old": 1.45,
+     "D": 6.5,
+     "S": 0.89,
+     "LN": 114.6,
+     "F": 0.32
+    },
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "ch2",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/none",
+     "new": 1.25,
+     "old": 1.41,
+     "D": 8,
+     "S": 0.98,
+     "LN": 114.9,
+     "F": 0.38
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "ch2",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/none",
+     "new": 1.25,
+     "old": 1.41,
+     "D": 8,
+     "S": 0.98,
+     "LN": 114.9,
+     "F": 0.38
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cat-Cone Engineering-Cone/reverse-cone slip-on muffler 2.5\" (Quiet-er Core\" Cone/Reverse Cone Slip-On Mufflers)",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.47,
+     "old": 1.42,
+     "D": 0.4,
+     "S": 1.11,
+     "LN": 120.4,
+     "F": 0.49
+    },
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "cat-Snell-Classic universal silencer",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/none",
+     "new": 1.17,
+     "old": 1.45,
+     "D": 7.5,
+     "S": 1.08,
+     "LN": 116.6,
+     "F": 0.33
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "named twin_270_staccato",
+   "n": 111,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "cat-Snell-Classic universal silencer",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 0.8,
+     "old": 0.88,
+     "D": 7.8,
+     "S": 0.95,
+     "LN": 113,
+     "F": 0.31
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 0.88,
+     "old": 0.88,
+     "D": 8.4,
+     "S": 0.98,
+     "LN": 115.5,
+     "F": 0.29
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 0.89,
+     "old": 0.88,
+     "D": 8.6,
+     "S": 0.98,
+     "LN": 115.3,
+     "F": 0.29
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  },
+  {
+   "name": "named sporty",
+   "n": 111,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 41.1,
+      "cone": false,
+      "muf": "cat-Cone Engineering-Stubbie can muffler 1.75\" in, 3\" can",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0,
+     "old": null,
+     "D": 7.3,
+     "S": 0.89,
+     "LN": 114.6,
+     "F": 0.27
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 41.1,
+      "cone": true,
+      "muf": "cat-Cone Engineering-Stubbie can muffler 1.75\" in, 3\" can",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0,
+     "old": null,
+     "D": 5.6,
+     "S": 0.9,
+     "LN": 113.3,
+     "F": 0.47
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "pk",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0,
+     "old": null,
+     "D": 8.9,
+     "S": 0.59,
+     "LN": 110.4,
+     "F": 0.08
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  },
+  {
+   "name": "named refined",
+   "n": 111,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "none",
+      "d": 41.1,
+      "cone": false,
+      "muf": "pk",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/none",
+     "new": 0.22,
+     "old": 0.38,
+     "D": 9.1,
+     "S": 0.58,
+     "LN": 107.7,
+     "F": 0.1
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 41.1,
+      "cone": false,
+      "muf": "pk",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.35,
+     "old": 1.52,
+     "D": 7.3,
+     "S": 0.59,
+     "LN": 106.4,
+     "F": 0.24
+    },
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/none",
+     "new": 0.4,
+     "old": 0,
+     "D": 5.6,
+     "S": 0.86,
+     "LN": 107.4,
+     "F": 0.25
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  }
+ ],
+ "four": [
+  {
+   "name": "preset muscle",
+   "n": 65,
+   "rho": 0.903,
+   "top3same": 1,
+   "firstSame": true,
+   "moved5": 23,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cat-DynoMax-Super Turbo",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 2.16,
+     "old": 2.79,
+     "D": 50.7,
+     "S": 0.85,
+     "LN": 98.7,
+     "F": 1.09
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 72.9,
+      "cone": false,
+      "muf": "ch3",
+      "res": "helm@0.67",
+      "tail": 1
+     },
+     "fam": "cur~long/none",
+     "new": 2.47,
+     "old": 3.15,
+     "D": 57.5,
+     "S": 0.72,
+     "LN": 98,
+     "F": 0.29
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 47.5,
+      "cone": true,
+      "muf": "ch3",
+      "res": "helm@0.33",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 2.61,
+     "old": 3.48,
+     "D": 30,
+     "S": 0.78,
+     "LN": 75.4,
+     "F": 0.48
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cat-DynoMax-Super Turbo",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 2.16,
+     "old": 2.79,
+     "D": 50.7,
+     "S": 0.85,
+     "LN": 98.7,
+     "F": 1.09
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "ch3",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "cur~long/none",
+     "new": 2.73,
+     "old": 2.94,
+     "D": 48.8,
+     "S": 0.71,
+     "LN": 92.1,
+     "F": 0.14
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 2.64,
+     "old": 2.98,
+     "D": 43.1,
+     "S": 0.81,
+     "LN": 78.3,
+     "F": 0.26
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "preset exotic",
+   "n": 65,
+   "rho": 0.951,
+   "top3same": 2,
+   "firstSame": false,
+   "moved5": 23,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 47.5,
+      "cone": true,
+      "muf": "none",
+      "res": "helm@0.33",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.56,
+     "old": 1.14,
+     "D": 62.5,
+     "S": 1.11,
+     "LN": 108,
+     "F": 0.21
+    },
+    {
+     "dim": {
+      "lay": "all-direct",
+      "xo": "none",
+      "d": 47.5,
+      "cone": true,
+      "muf": "none",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "all-direct/none",
+     "new": 0.63,
+     "old": 0.59,
+     "D": 58.1,
+     "S": 1.11,
+     "LN": 108.4,
+     "F": 0.26
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 72.9,
+      "cone": false,
+      "muf": "tp",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "cur~long/none",
+     "new": 0.72,
+     "old": 0.55,
+     "D": 45.2,
+     "S": 0.96,
+     "LN": 106.5,
+     "F": 0.16
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 72.9,
+      "cone": false,
+      "muf": "tp",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "cur~long/none",
+     "new": 0.72,
+     "old": 0.55,
+     "D": 45.2,
+     "S": 0.96,
+     "LN": 106.5,
+     "F": 0.16
+    },
+    {
+     "dim": {
+      "lay": "all-direct",
+      "xo": "none",
+      "d": 47.5,
+      "cone": true,
+      "muf": "none",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "all-direct/none",
+     "new": 0.63,
+     "old": 0.59,
+     "D": 58.1,
+     "S": 1.11,
+     "LN": 108.4,
+     "F": 0.26
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cat-Stainless Headers Mfg (RaceMufflers.com)-Extended Exit race muffler (bullet)",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.94,
+     "old": 0.84,
+     "D": 51,
+     "S": 0.97,
+     "LN": 104.7,
+     "F": 0.09
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "preset race",
+   "n": 65,
+   "rho": 0.955,
+   "top3same": 2,
+   "firstSame": false,
+   "moved5": 18,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 72.9,
+      "cone": false,
+      "muf": "tp",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "cur~long/none",
+     "new": 0.8,
+     "old": 1.35,
+     "D": 45.2,
+     "S": 0.96,
+     "LN": 106.5,
+     "F": 0.16
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 72.9,
+      "cone": false,
+      "muf": "cat-Spintech-9000 Super Pro Street",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "cur~long/none",
+     "new": 1.05,
+     "old": 1.28,
+     "D": 62.6,
+     "S": 1.06,
+     "LN": 107.8,
+     "F": 0.09
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 72.9,
+      "cone": false,
+      "muf": "none",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "cur~long/none",
+     "new": 1.77,
+     "old": 2.12,
+     "D": 62.8,
+     "S": 1.15,
+     "LN": 113.9,
+     "F": 0.07
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 72.9,
+      "cone": false,
+      "muf": "cat-Spintech-9000 Super Pro Street",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "cur~long/none",
+     "new": 1.05,
+     "old": 1.28,
+     "D": 62.6,
+     "S": 1.06,
+     "LN": 107.8,
+     "F": 0.09
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 72.9,
+      "cone": false,
+      "muf": "tp",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "cur~long/none",
+     "new": 0.8,
+     "old": 1.35,
+     "D": 45.2,
+     "S": 0.96,
+     "LN": 106.5,
+     "F": 0.16
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "none",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "cur~long/none",
+     "new": 1.79,
+     "old": 2.04,
+     "D": 60.3,
+     "S": 1.09,
+     "LN": 112.4,
+     "F": 0.11
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "preset quiet",
+   "n": 65,
+   "rho": 0.983,
+   "top3same": 2,
+   "firstSame": false,
+   "moved5": 8,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 47.5,
+      "cone": true,
+      "muf": "cat-Vibrant-StreetPower oval",
+      "res": "helm@0.33",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.98,
+     "old": 1.29,
+     "D": 62.7,
+     "S": 0.56,
+     "LN": 92,
+     "F": 0.09
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 47.5,
+      "cone": true,
+      "muf": "pk",
+      "res": "helm@0.33",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.98,
+     "old": 1.06,
+     "D": 67.5,
+     "S": 0.55,
+     "LN": 90.2,
+     "F": 0.05
+    },
+    {
+     "dim": {
+      "lay": "all-direct",
+      "xo": "none",
+      "d": 47.5,
+      "cone": true,
+      "muf": "pk",
+      "res": "helm@0.33",
+      "tail": 0
+     },
+     "fam": "all-direct/none",
+     "new": 0.98,
+     "old": 1.06,
+     "D": 67.5,
+     "S": 0.55,
+     "LN": 90.2,
+     "F": 0.05
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "pk",
+      "res": "helm@0.33",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 1.01,
+     "old": 1.03,
+     "D": 65,
+     "S": 0.47,
+     "LN": 87.8,
+     "F": 0.03
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 47.5,
+      "cone": true,
+      "muf": "pk",
+      "res": "helm@0.33",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.98,
+     "old": 1.06,
+     "D": 67.5,
+     "S": 0.55,
+     "LN": 90.2,
+     "F": 0.05
+    },
+    {
+     "dim": {
+      "lay": "all-direct",
+      "xo": "none",
+      "d": 47.5,
+      "cone": true,
+      "muf": "pk",
+      "res": "helm@0.33",
+      "tail": 0
+     },
+     "fam": "all-direct/none",
+     "new": 0.98,
+     "old": 1.06,
+     "D": 67.5,
+     "S": 0.55,
+     "LN": 90.2,
+     "F": 0.05
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "preset raspy",
+   "n": 65,
+   "rho": 0.941,
+   "top3same": 1,
+   "firstSame": false,
+   "moved5": 24,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 47.5,
+      "cone": true,
+      "muf": "none",
+      "res": "helm@0.33",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.54,
+     "old": 1.33,
+     "D": 62.5,
+     "S": 1.11,
+     "LN": 108,
+     "F": 0.21
+    },
+    {
+     "dim": {
+      "lay": "all-direct",
+      "xo": "none",
+      "d": 47.5,
+      "cone": true,
+      "muf": "none",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "all-direct/none",
+     "new": 0.67,
+     "old": 0.9,
+     "D": 58.1,
+     "S": 1.11,
+     "LN": 108.4,
+     "F": 0.26
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 72.9,
+      "cone": false,
+      "muf": "tp",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "cur~long/none",
+     "new": 0.9,
+     "old": 1.28,
+     "D": 45.2,
+     "S": 0.96,
+     "LN": 106.5,
+     "F": 0.16
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "none",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.93,
+     "old": 0.89,
+     "D": 54.7,
+     "S": 0.98,
+     "LN": 105,
+     "F": 0.08
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cat-Stainless Headers Mfg (RaceMufflers.com)-Extended Exit race muffler (bullet)",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.92,
+     "old": 0.89,
+     "D": 51,
+     "S": 0.97,
+     "LN": 104.7,
+     "F": 0.09
+    },
+    {
+     "dim": {
+      "lay": "all-direct",
+      "xo": "none",
+      "d": 47.5,
+      "cone": true,
+      "muf": "none",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "all-direct/none",
+     "new": 0.67,
+     "old": 0.9,
+     "D": 58.1,
+     "S": 1.11,
+     "LN": 108.4,
+     "F": 0.26
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "named sporty_four_cylinder",
+   "n": 65,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 72.9,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.44,
+     "old": null,
+     "D": 40,
+     "S": 0.88,
+     "LN": 100.2,
+     "F": 0.11
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cat-Spintech-Pro Street",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.48,
+     "old": null,
+     "D": 44.1,
+     "S": 1.03,
+     "LN": 100.6,
+     "F": 0.09
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 72.9,
+      "cone": true,
+      "muf": "ch3",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.55,
+     "old": null,
+     "D": 47.1,
+     "S": 0.71,
+     "LN": 98,
+     "F": 0.26
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  },
+  {
+   "name": "named sporty",
+   "n": 65,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "ch3",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "cur~long/none",
+     "new": 0,
+     "old": null,
+     "D": 48.8,
+     "S": 0.71,
+     "LN": 92.1,
+     "F": 0.14
+    },
+    {
+     "dim": {
+      "lay": "all-direct",
+      "xo": "none",
+      "d": 72.9,
+      "cone": true,
+      "muf": "ch3",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "all-direct/none",
+     "new": 0.03,
+     "old": null,
+     "D": 47.4,
+     "S": 0.78,
+     "LN": 97,
+     "F": 0.26
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 72.9,
+      "cone": false,
+      "muf": "ch3",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "cur/none",
+     "new": 0.03,
+     "old": null,
+     "D": 47.1,
+     "S": 0.76,
+     "LN": 96.4,
+     "F": 0.27
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  },
+  {
+   "name": "named refined",
+   "n": 65,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 47.5,
+      "cone": false,
+      "muf": "pk",
+      "res": "helm@0.33",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0,
+     "old": 0.12,
+     "D": 65,
+     "S": 0.47,
+     "LN": 87.8,
+     "F": 0.03
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 47.5,
+      "cone": true,
+      "muf": "pk",
+      "res": "helm@0.67",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0,
+     "old": 0,
+     "D": 58.1,
+     "S": 0.56,
+     "LN": 87.8,
+     "F": 0.05
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 47.5,
+      "cone": true,
+      "muf": "pk",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.07,
+     "old": 0,
+     "D": 69.3,
+     "S": 0.53,
+     "LN": 90,
+     "F": 0.01
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  }
+ ],
+ "v8": [
+  {
+   "name": "preset muscle",
+   "n": 32,
+   "rho": 0.893,
+   "top3same": 3,
+   "firstSame": false,
+   "moved5": 8,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.45,
+     "old": 1.62,
+     "D": 18.4,
+     "S": 0.96,
+     "LN": 100.6,
+     "F": 0.12
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "x",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/x",
+     "new": 1.47,
+     "old": 1.71,
+     "D": 7.5,
+     "S": 0.88,
+     "LN": 101.1,
+     "F": 0.23
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 1.49,
+     "old": 1.44,
+     "D": 7.9,
+     "S": 0.95,
+     "LN": 102.1,
+     "F": 0.08
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 1.49,
+     "old": 1.44,
+     "D": 7.9,
+     "S": 0.95,
+     "LN": 102.1,
+     "F": 0.08
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "none",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/none",
+     "new": 1.45,
+     "old": 1.62,
+     "D": 18.4,
+     "S": 0.96,
+     "LN": 100.6,
+     "F": 0.12
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "x",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/x",
+     "new": 1.47,
+     "old": 1.71,
+     "D": 7.5,
+     "S": 0.88,
+     "LN": 101.1,
+     "F": 0.23
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "preset exotic",
+   "n": 32,
+   "rho": 0.709,
+   "top3same": 2,
+   "firstSame": true,
+   "moved5": 13,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "alt-direct",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "alt-direct/h",
+     "new": 2.53,
+     "old": 2.63,
+     "D": 92.3,
+     "S": 0.96,
+     "LN": 101.8,
+     "F": 0.18
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "helm@0.67",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 2.57,
+     "old": 3.15,
+     "D": 11.1,
+     "S": 0.86,
+     "LN": 99.4,
+     "F": 0.18
+    },
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/h",
+     "new": 2.58,
+     "old": 2.71,
+     "D": 8.9,
+     "S": 0.86,
+     "LN": 100.7,
+     "F": 0.51
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "alt-direct",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "alt-direct/h",
+     "new": 2.53,
+     "old": 2.63,
+     "D": 92.3,
+     "S": 0.96,
+     "LN": 101.8,
+     "F": 0.18
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "y",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/y",
+     "new": 2.84,
+     "old": 2.66,
+     "D": 13.2,
+     "S": 0.98,
+     "LN": 91.6,
+     "F": 0.36
+    },
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/h",
+     "new": 2.58,
+     "old": 2.71,
+     "D": 8.9,
+     "S": 0.86,
+     "LN": 100.7,
+     "F": 0.51
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "preset race",
+   "n": 32,
+   "rho": 0.52,
+   "top3same": 1,
+   "firstSame": false,
+   "moved5": 13,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 72.9,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 3.34,
+     "old": 4.2,
+     "D": 11,
+     "S": 0.97,
+     "LN": 107.9,
+     "F": 0.26
+    },
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/h",
+     "new": 3.35,
+     "old": 4.05,
+     "D": 8.9,
+     "S": 0.86,
+     "LN": 100.7,
+     "F": 0.51
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cat-Spintech-Pro Street",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 3.38,
+     "old": 4.12,
+     "D": 7,
+     "S": 1.03,
+     "LN": 108.1,
+     "F": 0.15
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "y",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/y",
+     "new": 4.31,
+     "old": 3.78,
+     "D": 13.2,
+     "S": 0.98,
+     "LN": 91.6,
+     "F": 0.36
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "y",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/y",
+     "new": 4.56,
+     "old": 3.95,
+     "D": 12.1,
+     "S": 0.97,
+     "LN": 90.3,
+     "F": 0.4
+    },
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/h",
+     "new": 3.35,
+     "old": 4.05,
+     "D": 8.9,
+     "S": 0.86,
+     "LN": 100.7,
+     "F": 0.51
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "preset quiet",
+   "n": 32,
+   "rho": 0.907,
+   "top3same": 1,
+   "firstSame": true,
+   "moved5": 7,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "pk",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 1.38,
+     "old": 1.58,
+     "D": -2.3,
+     "S": 0.53,
+     "LN": 101.8,
+     "F": 0.06
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cat-DynoMax-Super Turbo",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 1.52,
+     "old": 1.95,
+     "D": -12.4,
+     "S": 0.9,
+     "LN": 103.3,
+     "F": 0.98
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "tp",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 1.68,
+     "old": 2.6,
+     "D": -22.9,
+     "S": 1.05,
+     "LN": 101.9,
+     "F": 0.22
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "pk",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 1.38,
+     "old": 1.58,
+     "D": -2.3,
+     "S": 0.53,
+     "LN": 101.8,
+     "F": 0.06
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "ch3",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 1.98,
+     "old": 1.88,
+     "D": 3,
+     "S": 0.65,
+     "LN": 93.4,
+     "F": 0.19
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 47.5,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 1.92,
+     "old": 1.92,
+     "D": 6.7,
+     "S": 0.87,
+     "LN": 86.7,
+     "F": 0.65
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "preset raspy",
+   "n": 32,
+   "rho": 0.731,
+   "top3same": 2,
+   "firstSame": true,
+   "moved5": 14,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/h",
+     "new": 2.22,
+     "old": 2.66,
+     "D": 8.9,
+     "S": 0.86,
+     "LN": 100.7,
+     "F": 0.51
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "helm@0.67",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 2.28,
+     "old": 3.16,
+     "D": 11.1,
+     "S": 0.86,
+     "LN": 99.4,
+     "F": 0.18
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cat-Spintech-Pro Street",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 2.29,
+     "old": 2.72,
+     "D": 7,
+     "S": 1.03,
+     "LN": 108.1,
+     "F": 0.15
+    }
+   ],
+   "bestOld": [
+    {
+     "dim": {
+      "lay": "cur~short",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~short/h",
+     "new": 2.22,
+     "old": 2.66,
+     "D": 8.9,
+     "S": 0.86,
+     "LN": 100.7,
+     "F": 0.51
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cat-Spintech-Pro Street",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 2.29,
+     "old": 2.72,
+     "D": 7,
+     "S": 1.03,
+     "LN": 108.1,
+     "F": 0.15
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 72.9,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 2.55,
+     "old": 2.98,
+     "D": 11,
+     "S": 0.97,
+     "LN": 107.9,
+     "F": 0.26
+    }
+   ],
+   "noOld": false
+  },
+  {
+   "name": "named muscle_crossplane",
+   "n": 32,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "y",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/y",
+     "new": 2.89,
+     "old": 0,
+     "D": -0.4,
+     "S": 0.97,
+     "LN": 90.8,
+     "F": 0.16
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "cur/h",
+     "new": 2.92,
+     "old": 0.38,
+     "D": -6,
+     "S": 0.86,
+     "LN": 98.6,
+     "F": 0.65
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "x",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/x",
+     "new": 2.95,
+     "old": 0,
+     "D": 9.5,
+     "S": 0.91,
+     "LN": 100.8,
+     "F": 0.22
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  },
+  {
+   "name": "named exotic_crossplane_paired",
+   "n": 32,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 72.9,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 0.16,
+     "old": 0,
+     "D": 11,
+     "S": 0.97,
+     "LN": 107.9,
+     "F": 0.26
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.18,
+     "old": 0.12,
+     "D": 9.6,
+     "S": 0.88,
+     "LN": 100.9,
+     "F": 0.15
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/h",
+     "new": 0.19,
+     "old": 0,
+     "D": 9.2,
+     "S": 0.81,
+     "LN": 100.9,
+     "F": 0.27
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  },
+  {
+   "name": "named clean_180_v8",
+   "n": 32,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 72.9,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 0.41,
+     "old": null,
+     "D": 13.3,
+     "S": 0.94,
+     "LN": 107.7,
+     "F": 0.16
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.57,
+     "old": null,
+     "D": 9.6,
+     "S": 0.88,
+     "LN": 100.9,
+     "F": 0.15
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "y",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/y",
+     "new": 0.66,
+     "old": null,
+     "D": 12.1,
+     "S": 0.97,
+     "LN": 90.3,
+     "F": 0.4
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  },
+  {
+   "name": "named f1_v8_2400",
+   "n": 32,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "alt-direct",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "alt-direct/h",
+     "new": 4.83,
+     "old": 9.66,
+     "D": 92.3,
+     "S": 0.96,
+     "LN": 101.8,
+     "F": 0.18
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 72.9,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 5.08,
+     "old": 9.66,
+     "D": 11,
+     "S": 0.97,
+     "LN": 107.9,
+     "F": 0.26
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 72.9,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 5.11,
+     "old": 9.66,
+     "D": 13.3,
+     "S": 0.94,
+     "LN": 107.7,
+     "F": 0.16
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  },
+  {
+   "name": "named sporty",
+   "n": 32,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "pk",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 0,
+     "old": null,
+     "D": -2.3,
+     "S": 0.53,
+     "LN": 101.8,
+     "F": 0.06
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/h",
+     "new": 0.08,
+     "old": null,
+     "D": 9.2,
+     "S": 0.81,
+     "LN": 100.9,
+     "F": 0.27
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 72.9,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 0.21,
+     "old": null,
+     "D": 13.3,
+     "S": 0.94,
+     "LN": 107.7,
+     "F": 0.16
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  },
+  {
+   "name": "named refined",
+   "n": 32,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 47.5,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 0.05,
+     "old": 0,
+     "D": 6.7,
+     "S": 0.87,
+     "LN": 86.7,
+     "F": 0.65
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "helm@0.33",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 0.22,
+     "old": 0.24,
+     "D": 5.3,
+     "S": 0.85,
+     "LN": 99.5,
+     "F": 0.31
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "helm@0.67",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 0.22,
+     "old": 0,
+     "D": 11.1,
+     "S": 0.86,
+     "LN": 99.4,
+     "F": 0.18
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  },
+  {
+   "name": "muscle-exotic -1",
+   "n": 32,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "y",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/y",
+     "new": 0.08,
+     "old": null,
+     "D": -0.4,
+     "S": 0.97,
+     "LN": 90.8,
+     "F": 0.16
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 1
+     },
+     "fam": "cur/h",
+     "new": 0.41,
+     "old": null,
+     "D": -6,
+     "S": 0.86,
+     "LN": 98.6,
+     "F": 0.65
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "none",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 1.23,
+     "old": null,
+     "D": -1.8,
+     "S": 1.1,
+     "LN": 114.6,
+     "F": 0.25
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  },
+  {
+   "name": "muscle-exotic 0",
+   "n": 32,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 0,
+     "old": null,
+     "D": 8.9,
+     "S": 0.94,
+     "LN": 101.1,
+     "F": 0.19
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "x",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/x",
+     "new": 0.02,
+     "old": null,
+     "D": 7.5,
+     "S": 0.88,
+     "LN": 101.1,
+     "F": 0.23
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "none",
+      "d": 60.2,
+      "cone": true,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/none",
+     "new": 0.04,
+     "old": null,
+     "D": 7.9,
+     "S": 0.95,
+     "LN": 102.1,
+     "F": 0.08
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  },
+  {
+   "name": "muscle-exotic 1",
+   "n": 32,
+   "rho": null,
+   "top3same": 0,
+   "firstSame": false,
+   "moved5": 0,
+   "bestNew": [
+    {
+     "dim": {
+      "lay": "alt-direct",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "alt-direct/h",
+     "new": 0,
+     "old": null,
+     "D": 92.3,
+     "S": 0.96,
+     "LN": 101.8,
+     "F": 0.18
+    },
+    {
+     "dim": {
+      "lay": "cur",
+      "xo": "h",
+      "d": 72.9,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur/h",
+     "new": 0.76,
+     "old": null,
+     "D": 11,
+     "S": 0.97,
+     "LN": 107.9,
+     "F": 0.26
+    },
+    {
+     "dim": {
+      "lay": "cur~long",
+      "xo": "h",
+      "d": 60.2,
+      "cone": false,
+      "muf": "cur",
+      "res": "none",
+      "tail": 0
+     },
+     "fam": "cur~long/h",
+     "new": 1.06,
+     "old": null,
+     "D": 9.2,
+     "S": 0.81,
+     "LN": 100.9,
+     "F": 0.27
+    }
+   ],
+   "bestOld": [],
+   "noOld": true
+  }
+ ]
+}

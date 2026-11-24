@@ -793,6 +793,70 @@
     "Siemens fluctuation strength summary (pass 1)"
    ],
    "confidence": "medium"
+  },
+  {
+   "name": "sporty",
+   "description": "Sporty: more perceived force than your design now (louder, more audible orders or the energy lower), sharpness not higher.",
+   "engine": {
+    "any": true
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "relative_to": "the design now",
+    "power_points": {
+     "min": 1,
+     "one_point": {
+      "overall_dB": 4,
+      "extra_audible_orders": 1,
+      "centre_shift_Hz": -50
+     }
+    },
+    "sharpness": "not higher"
+   },
+   "basis": [
+    "Mazda Technical Review 37 (2020): +4 dB, one more harmonic or the energy centre 50 Hz lower each raise perceived force by one point (R2 0.835, 10 listeners, synthetic sounds)",
+    "Krueger, Castor, Mueller, CFA/DAGA 2004: louder at equal everything else is sportier; sharpness lowered comfort and did not add sportiness (101 listeners)",
+    "Honda R&D TR 14-1 (2002): sporty and refined are preferred by different listeners (Japan 59 %, US 43 %, Germany 0 % chose sporty), so they are separate targets"
+   ],
+   "confidence": "medium (direction from listening studies; the size of one point from one study)",
+   "number_basis": {
+    "power_points": "jury-preference",
+    "sharpness": "jury-preference"
+   },
+   "notes": "added in round three (docs/SOUND_TARGET_2026-11-22.md); relative to the design now, not absolute"
+  },
+  {
+   "name": "refined",
+   "description": "Refined: quieter than your design now by one step, sharpness and lope not higher, no drone at cruise.",
+   "engine": {
+    "any": true
+   },
+   "reference_only": false,
+   "constraint": false,
+   "goals": {
+    "relative_to": "the design now",
+    "loudness_phon_change": {
+     "max": -4
+    },
+    "sharpness": "not higher",
+    "fluctuation": "not higher",
+    "max_line_below_200Hz_dBC_at_7p6m": 75
+   },
+   "basis": [
+    "Noumura and Yoshida, Honda R&D TR 18-1 (2006): all but one listener cluster per RPM range preferred lower loudness (about 600 listeners, 18 cars)",
+    "Krueger 2004; Jung et al. 2015: higher sharpness lowered comfort",
+    "Mazda 2020: 4 dB is one step of perceived force, 2 dB what expert drivers detect",
+    "the drone cap is the tool's own preset (no published cabin limit found)"
+   ],
+   "confidence": "medium (direction from listening studies); low for the drone cap",
+   "number_basis": {
+    "loudness_phon_change": "jury-preference",
+    "sharpness": "jury-preference",
+    "fluctuation": "reasoned guess",
+    "max_line_below_200Hz_dBC_at_7p6m": "tool preset"
+   },
+   "notes": "added in round three; relative to the design now"
   }
  ],
  "followup": {
