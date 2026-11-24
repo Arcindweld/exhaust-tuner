@@ -107,8 +107,9 @@ const { uiClick } = require('./settle');
       return { tab: T.mufBP()[kind], shared: E.err ? null : T.mufElemLoss(E, 1.4 * 101325 * M * M / 2).total, H: 1.4 * 101325 * M * M / 2, d: q.d, dch: q.dch, por: q.por, nHole: E.nHole, N: E.N, dh: E.dh }; }, kind);
     ok(r.tab === r.shared && r.tab > 0, name + ': the Mufflers tab’s row and the turbo exhaust’s muffler give the same ' + (r.tab && r.tab.toFixed(3)) + ' Pa');
     if (Kof) near(r.tab, Kof(r.d, r.dch, r.por) * r.H, 1e-12, name + ': by hand (Munjal 1987 eq. 8.4 / Table 3.1; Munjal et al. 2013)');
-    else { const nc = (r.d / r.dch) ** 2, nh = Math.min(1, (r.dh / r.dch) ** 2), K = (1 - nc) ** 2 + (1 - nc) / 2 + (r.N - 1) * ((1 - nh) / 2 + (1 - nh) ** 2) * r.nHole * r.nHole;
-      near(r.tab, K * r.H, 1e-12, name + ': by hand, the chamber’s in and out plus each hole’s contraction and expansion at the hole’s head (' + (r.N - 1) + ' holes)'); }
+    else { const nc = (r.d / r.dch) ** 2, nh = Math.min(1, (r.dh / r.dch) ** 2), K = (1 - nc) ** 2 + (1 - nc) / 2 + (r.N - 1) * (1 + 0.707 * Math.sqrt(1 - nh) - nh) ** 2 * r.nHole * r.nHole;
+      /* flow-fix round 2026-11-24: each hole a sharp-edged orifice (orificeK x s^2 on the hole's head), was (1 - s)/2 + (1 - s)^2 */
+      near(r.tab, K * r.H, 1e-12, name + ': by hand, the chamber’s in and out plus each hole as a sharp-edged orifice at the hole’s head (' + (r.N - 1) + ' holes)'); }
   }
   await setv('m-nbaf', '0'); await setv('m-bh', ''); await setv('m-mach', '0');
 

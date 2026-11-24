@@ -128,10 +128,14 @@ const { uiClick } = require('./settle');
   // Baffled chambers, DEFECT fixed: the holes' losses at the hole's own dynamic head (pipe area / hole area squared)
   await setv('m-plugl', '0'); await setv('m-nbaf', '3'); await setv('m-bh', '50'); await setv('m-mach', '0.1'); await pg.waitForTimeout(400);
   t = await secText('Baffled chambers');
-  ok(/Back pressure at Mach 0\.10\s*\n\s*4\.5 kPa/.test(t) && /Mach 0\.14/.test(t) && !/over 10% of the pressure/.test(t), '50 mm baffle holes at Mach 0.10: 4.5 kPa, holes at Mach 0.14 (independent 6.355 H = 4.508 kPa; 2.6 kPa before)');
+  // flow-fix round 2026-11-24 (docs/SOURCE_CHECK_TIP_AND_ORIFICE_2026-11-24.md section 2): each hole is a sharp-edged orifice,
+  // (1 + 0.707 sqrt(1 - s) - s)^2 on the hole's head (the page's orificeK x s^2), not a contraction plus an expansion:
+  // 1.1343 H + 2 x 2.4343 x 1.4495^2 H = 11.364 H = 8.060 kPa (was 6.355 H = 4.508 kPa, shown 4.5 kPa)
+  ok(/Back pressure at Mach 0\.10\s*\n\s*8\.06 kPa \(1\.17 psi\)/.test(t) && /Mach 0\.14/.test(t) && !/over 10% of the pressure/.test(t) && /The old sum, for comparison\s*\n\s*4\.51 kPa/.test(t), '50 mm baffle holes at Mach 0.10: 8.06 kPa by the orifice formula, holes at Mach 0.14, the old sum 4.51 kPa shown for comparison (independent 8.060 kPa)');
   await setv('m-bh', '40'); await setv('m-mach', '0.15'); await pg.waitForTimeout(400);
   t = await secText('Baffled chambers');
-  ok(/Back pressure at Mach 0\.15\s*\n\s*23\.6 kPa/.test(t) && /over 10% of the pressure/.test(t), '40 mm holes at Mach 0.15: 23.6 kPa with the Crane TP-410 validity note (independent 23.63 kPa; 6.1 kPa before)');
+  // flow-fix round 2026-11-24: 1.1343 H + 2 x 2.6028 x 2.2649^2 H at Mach 0.15 = 44.42 kPa (was 23.63 kPa by the old sum)
+  ok(/Back pressure at Mach 0\.15\s*\n\s*44\.42 kPa/.test(t) && /over 10% of the pressure/.test(t) && /above 0\.3: these low-speed formulas read 15 to 35 % low/.test(t), '40 mm holes at Mach 0.15: 44.42 kPa with the Crane TP-410 validity note and the jet-Mach flag (independent 44.42 kPa; 23.63 kPa by the old sum)');
   // Sound tab J-pipe row on the default design: 733 mm (was 732)
   await pg.evaluate(() => { location.hash = 'sound'; }); await pg.waitForTimeout(500);
   t = await pg.$eval('#sound-details', e => e.innerText);

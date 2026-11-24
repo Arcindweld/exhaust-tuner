@@ -7898,6 +7898,12 @@ function mufBackPressureH(H,items){
     if(it.kind==='expansion') k=(1-it.n)**2; else if(it.kind==='contraction') k=(1-it.n)/2;
     else if(it.kind==='reversal_expansion') k=1; else if(it.kind==='reversal_contraction') k=0.5; else if(it.kind==='tail') k=0; else if(it.kind==='turndown') k=0.45;
     else if(it.kind==='crossflow') k=2.25+(it.n<1?2*((1-it.n)**2+(1-it.n)/2):0);
+    // a sharp-edged hole in a plate (a baffle hole), on the hole's own head: the page's orificeK (Idelchik's thin-orifice form,
+    // (1 + 0.707 sqrt(1 - n) - n)^2 / n^2 on the approach head) times n^2, n = hole area / chamber area. It agrees within 3 %
+    // with Idelchik 2006 diag. 4-15, ASHRAE fitting 6-8 and the ISO 5167 permanent loss for n 0.1 to 0.56 (docs/SOURCE_CHECK_TIP
+    // _AND_ORIFICE_2026-11-24.md, section 2). Until 2026-11-24 a baffle hole was a contraction plus an expansion,
+    // (1 - n)/2 + (1 - n)^2, about half of every steady-flow reference: it leaves out the vena contracta's faster jet.
+    else if(it.kind==='orifice') k=(1+0.707*Math.sqrt(1-it.n)-it.n)**2;
     // measured cross-flow elements (Munjal, Vijayasree and Chaitanya, Int. J. Acoust. Vib. 18 (2013), as given in eqs. 4b and 5b of
     // the IJEMS 20(5) back-pressure paper): out through the holes 3.136 OAR^-1.391 H (0.3 < OAR < 2.2), back in
     // 2.208 OAR^-1.5818 H (0.31 < OAR < 1.66), OAR = the holes' open area / the pipe's area, H the pipe's dynamic head;
@@ -7929,9 +7935,9 @@ function mufElems(kind,q){
     const dh=q.bh>0?q.bh:d, bf=calcBaffles({dpipe:d,dsh:dch,lch:q.lch,n:q.nbaf,dh,t:q.pw>0?q.pw:1.5,tC:q.tmain});
     if(!bf||bf.err) return {err:'the Mufflers tab’s baffled chamber'+(bf&&bf.err?' ('+bf.err+')':'')};
     const nh=Math.min(1,(dh/dch)**2), nc=(d/dch)**2, items=[{kind:'expansion',n:nc,what:'pipe into the first chamber'}], holes=[];
-    for(let i=1;i<bf.N;i++) holes.push({kind:'contraction',n:nh,what:'into baffle hole '+i},{kind:'expansion',n:nh,what:'out of baffle hole '+i});
+    for(let i=1;i<bf.N;i++) holes.push({kind:'orifice',n:nh,what:'through baffle hole '+i});
     items.push({kind:'contraction',n:nc,what:'last chamber into the pipe'});
-    return {d,dh,N:bf.N,what:bf.N+' chambers between baffles, '+cdim(dch)+' across',how:'the chamber’s expansion and contraction plus each baffle hole at the hole’s own speed (Munjal 1987, eq. 8.4)',items,holes,nHole:(d/dh)**2}; }
+    return {d,dh,N:bf.N,what:bf.N+' chambers between baffles, '+cdim(dch)+' across',how:'the chamber’s expansion and contraction (Munjal 1987, eq. 8.4) plus each baffle hole as a sharp-edged orifice at the hole’s own speed (Idelchik’s thin-plate form, the upper value for punched or flanged holes)',items,holes,nHole:(d/dh)**2,t:q.pw>0?q.pw:1.5}; }
   return null;
 }
 // the loss of those elements: H the pipe's dynamic head, Hh the holes' (blank: H x nHole², the hole's speed nHole x the pipe's)
@@ -22687,6 +22693,15 @@ function flowCeiling(dInMm,dpPa,rho){ const A=Math.PI/4*(dInMm/1000)**2, q=A*Mat
 function flowKbench(cfm,dInMm,dpPa,rho){ const A=Math.PI/4*(dInMm/1000)**2, v=cfm/2118.88/A; return dpPa/(0.5*(rho||1.204)*v*v); }
 // thin-plate orifice on the approach head (Idelchik's thin-orifice form; reproduces his perforated-plate table within 3 %)
 const orificeK=n=>(1+0.707*Math.sqrt(1-n)-n)**2/(n*n);
+// the same with the plate's thickness, Idelchik 2006 diag. 4-15 (tau from diag. 4-12), as the Modelica.Fluid.Dissipation
+// documentation writes it out: K = [0.5 (1 - n)^0.75 + tau (1 - n)^1.375 + (1 - n)^2 + 0.02 lt] / n^2 on the approach head,
+// lt = thickness / hole diameter, tau = (2.4 - lt) 10^-phi, phi = 0.25 + 0.535 lt^8 / (0.05 + lt^8); valid Re > 1e3,
+// lt > 0.015 (tau held at 0 past lt 2.4, a short tube). Thin plate: within 3 % of orificeK for n 0.1 to 0.56.
+function orificeKthick(n,lt){ const l=Math.max(0,lt||0), phi=0.25+0.535*l**8/(0.05+l**8), tau=Math.max(0,(2.4-l)*Math.pow(10,-phi)), a=1-n;
+  return (0.5*a**0.75+tau*a**1.375+a*a+0.02*l)/(n*n); }
+// the vena contracta's area share for a sharp hole, Rennels and Hudson 2012 (as python-fluids contraction_sharp encodes it):
+// 1 / Cc = 1 + 0.622 (1 - 0.215 n - 0.785 n^2.5); the jet moves 1 / Cc times the hole's mean speed
+const orificeCc=n=>1/(1+0.622*(1-0.215*n-0.785*n**2.5));
 // a pie-cut bend: the mandrel bend of the same radius plus c ÷ welds, c 0.25 to 0.30 (Hooper, R/D 1.5) up to 0.36 to 0.52 (Locklin, R/D 0.75 to 1.5)
 function pieK(deg,rd,welds,f){ const m=bendK(deg,rd,f||0.018); return {mandrel:m,lo:m+0.25/welds,hi:m+0.52/welds}; }
 var MFR_UI={cfm:'',inhg:1.5};
@@ -22883,11 +22898,15 @@ function renderMuf(){
       const E=mufElems('baffle',mufInputs()); if(E.err) return ''; const n=E.nHole;
       // Munjal 1987, eq. 8.4: each loss is in dynamic heads of the flow in the narrow section, here the hole, whose Mach number is
       // the pipe's × pipe area ÷ hole area (n); physics audit 2026-11-11: the holes were charged the pipe's head
-      const L2=mufElemLoss(E,1.4*101325*M*M/2), tot=L2.total; MUF_BP.baffle=tot; const show=v=>U==='imp'?(v/6894.757).toFixed(2)+' psi':(v/1000).toFixed(1)+' kPa';
+      const L2=mufElemLoss(E,1.4*101325*M*M/2), tot=L2.total; MUF_BP.baffle=tot; const show=v=>U==='imp'?(v/6894.757).toFixed(2)+' psi ('+(v/1000).toFixed(2)+' kPa)':(v/1000).toFixed(2)+' kPa ('+(v/6894.757).toFixed(2)+' psi)';
+      const q=mufInputs(), sH=Math.min(0.99,(E.dh/(+q.dch||E.dh))**2), Hp=1.4*101325*M*M/2, Hh=Hp*n*n, Mh=M*n, Mj=Mh/orificeCc(sH), lt=(E.t||1.5)/E.dh;
+      // the contraction-plus-expansion sum the page used until 2026-11-24, for comparison only
+      const old=L2.pipe+(E.N-1)*((1-sH)/2+(1-sH)**2)*Hh, thick=L2.pipe+(E.N-1)*orificeKthick(sH,lt)*sH*sH*Hh;
       // Crane TP-410 (ch. 1, compressible flow): incompressible losses hold within about 10% of the inlet pressure
-      return rowT('Back pressure at Mach '+M.toFixed(2),show(tot),'each baffle hole is a contraction and an expansion at the hole’s own speed, Mach '+(M*n).toFixed(2)+' (Munjal 1987, eq. 8.4), on top of the chamber’s own'+(tot>0.1*101325?'; <b>over 10% of the pressure, past where Crane TP-410 lets these incompressible losses stand: read it as a lower bound and open the holes up</b>':''))+
-        (()=>{ const nc=(E.d/(+mufInputs().dch||E.d))**2, nh=(E.dh/(+mufInputs().dch||E.dh))**2, Hc=1.4*101325*M*M/2*nc*nc, Kor=orificeK(Math.min(0.99,nh)), orT=L2.pipe, or=orT+(E.N-1)*Kor*Hc;
-          return Number.isFinite(or)&&or>0?rowT('Back pressure by the thin-plate orifice formula',show(or),'each baffle as a thin plate with one hole: K = (1 + 0.707 √(1 − n) − n)² ÷ n² on the chamber’s head, n = hole ÷ chamber area (Idelchik’s thin-orifice form). On an engine it landed within −11 to +26 % of measurement, where the contraction-plus-expansion sum above read about half. Shown beside it, not in place of it, until the owner decides (estimate)'):''; })(); })()+
+      return rowT('Back pressure at Mach '+M.toFixed(2),show(tot),'the chamber’s in and out (Munjal 1987, eq. 8.4) plus each baffle hole as a sharp-edged orifice at the hole’s own speed, Mach '+Mh.toFixed(2)+': K = (1 + 0.707 √(1 − n) − n)² ÷ n² on the chamber’s head, n = hole ÷ chamber area '+sH.toFixed(3)+' (Idelchik’s thin-plate form; four steady-flow references agree within about ±10 %: high for sharp holes in steady flow)'+(tot>0.1*101325?'; <b>over 10% of the pressure, past where Crane TP-410 lets these incompressible losses stand: read it as a lower bound and open the holes up</b>':''))+
+        rowT('With the baffle’s thickness',show(thick),'Idelchik 2006 diag. 4-15: thickness ÷ hole '+lt.toFixed(3)+' ('+cdim(E.t||1.5)+' sheet, '+cdim(E.dh)+' hole); a thick plate loses less, and past about 2.4 hole diameters it is a short tube (derived from the handbook formula; high)')+
+        rowT('The old sum, for comparison',show(old),'a contraction plus an expansion at each hole, (1 − n) ÷ 2 + (1 − n)² on the hole’s head, used here until 2026-11-24: about half of every steady-flow reference, because it leaves out the vena contracta’s faster jet (docs/SOURCE_CHECK_TIP_AND_ORIFICE_2026-11-24.md)')+
+        '<div class="note" id="m-bh-valid"><b>Where the hole formula holds.</b> Sharp, square, unchamfered edges: <b>the upper value</b>; a punched hole with a rounded or flanged (extruded) lip loses less (no corrected figure was opened). Several holes in one baffle: use their <b>total</b> open area (type one hole of the same total area, d × √(number of holes)), while the holes are spread several diameters apart and the next baffle is far enough for the jets to mix (ASHRAE fitting 6-8 matches a single hole within about 5 % on that basis). '+(Mj>0.3?'<b>The jet leaving each hole runs about Mach '+Mj.toFixed(2)+' (the hole’s Mach '+Mh.toFixed(2)+' ÷ the vena contracta’s '+orificeCc(sH).toFixed(2)+'), above 0.3: these low-speed formulas read 15 to 35 % low there</b>; open the holes up.':'The jet leaving each hole runs about Mach '+Mj.toFixed(2)+' (under 0.3, where the low-speed formulas hold).')+' Measured on a single-cylinder engine (32 mm, 1.26 in pipe, 2 mm square-edged plates of 24, 20 and 16 mm, 0.94, 0.79 and 0.63 in; the rise over the 28 mm plate 0.495, 1.744 and 6.036 kPa (0.072, 0.253 and 0.875 psi) at 40 Nm, as corrected on 2026-11-24): this formula reads −13 to +3 % at an assumed 450 °C (842 °F), −25 to +17 % over 350 to 550 °C (the gas temperature was not published), the old sum about half. The test cannot fix an absolute value: pulsation may raise the mean loss.</div>'; })()+
     '<p class="cap">Morse and Ingard’s chain filter (<i>Theoretical Acoustics</i>, 9.1, eqs. 9.1.31–35): a row of equal chambers joined by holes is a ladder of air masses (the holes) and springs (the chambers), a chamber at each end next to the pipes, so the same baffles as the back-pressure row (Kinsler and Frey’s low-pass: a chamber between two pipes is a spring with the pipes on both sides). Below f₀ = (c ÷ π) √(S₀ ÷ (D₀ S l)) it passes nearly everything, above the cut-off 2 f₀ true wave motion through the chain is impossible and each baffle with its chamber adds 8.69 acosh(½ (f ÷ f₀)² − 1) dB. It is the closed form behind the baffle rules quoted under Muffler types (a smaller or farther-apart hole lowers f₀; more chambers steepen the roll-off). Lossless and long-wave only: real baffles leak round the edges and the holes make flow noise, so take the dB per baffle as an upper bound, and read the plain-chamber curve for the chambers’ own length resonances.</p>');
   } else html+=sec('Packed straight-through can','<div class="note bad">'+esc(ab.err)+'</div>');
 
