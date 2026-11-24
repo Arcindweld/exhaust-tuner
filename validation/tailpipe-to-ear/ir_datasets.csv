@@ -1,0 +1,5 @@
+dataset,content,licence,url,tag
+MIT Acoustical Reverberation Scene Statistics Survey (HF mirror),"270 rows; locations include Outside, Forest, ParkingLot, StreetsOfCambridge/Boston, a car, many rooms; no garage label seen",CC BY 4.0 (as stated on the mirror; original MIT page not retrieved),https://huggingface.co/datasets/benjamin-paine/mit-impulse-response-survey,verified (mirror)
+OpenAIR (University of York),"library of measured IRs of buildings and spaces; licence per item, most Creative Commons (contributor's choice); outdoor items not identified on pages read",per item,https://www.openair.hosted.york.ac.uk/?page_id=2,verified (about page)
+UPV_RIR_DB (2026),"166 multichannel files, 18,976 IRs, three indoor rooms only",dataset licence not stated in paper (paper CC BY-NC-SA 4.0); Zenodo 10.5281/zenodo.19051416,https://arxiv.org/html/2603.25947v1,verified
+Götz et al. coupled rooms (2024),"simulated, three coupled indoor rooms, 7.5 GB",CC BY 4.0,https://zenodo.org/records/13338346,verified
