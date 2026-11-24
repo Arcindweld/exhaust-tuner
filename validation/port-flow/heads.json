@@ -18,7 +18,10 @@
   "rl_32": "Rennlist 911 forum thread 345404 'Head flow data' (stock 1985 Carrera 3.2 heads, 25 in H2O; valves, bore, pipe, tester not stated). https://rennlist.com/forums/911-forum/345404-head-flow-data.html",
   "sm_supra": "Supramania thread 99476 'Supra head flow (5M, 7M, 1JZ, 2JZGE, 2JZGTE)', compiled member bench tests; depression mostly not stated (thread asks for 28 in H2O and converts others by sqrt(28/x)); valves not stated. https://www.supramania.com/threads/supra-head-flow-5m-7m-1jz-2jzge-2jzgte.99476",
   "tm_1jz": "Toymods thread 41865 '1JZ-GTE head flow information' (valve sizes only: 1JZ-GTE 31/30 mm; 2JZ-GTE 33.6/29 mm per the poster). https://www.toymods.org.au/forums/threads/41865-1JZ-GTE-Head-Flow-Information",
-  "hb_sci": "Hot Bike, 'Cylinder-head science' (E/I ratio guidance for V-twins; no flow tables). https://hotbike.com/?p=2806"
+  "hb_sci": "Hot Bike, 'Cylinder-head science' (E/I ratio guidance for V-twins; no flow tables). https://hotbike.com/?p=2806",
+  "afr19": "Air Flow Research, 2019 product catalogue (flow tables per head: SuperFlow 600, 28 in H2O, stated bore, 3/4 in radius intake plate, curved exhaust pipe of stated size). https://cdn.shopify.com/s/files/1/0098/2587/8074/files/AFR_2019_Catalog.pdf",
+  "ncrs858": "NCRS Discussion Boards thread 62883 'Baseline 858 head air flow test results' (3873858 BBC heads from a 1966 L72, 3-angle valve job, 2.19/1.72; notes say '28 in of mercury', corrected in-thread to 28 in H2O; bore, pipe and tester not stated). https://www.forums.ncrs.org/forum/technical-discussion/62883-baseline-858-head-air-flow-test-results",
+  "ht_b18c": "Honda-Tech thread 249576 'Flow numbers: ported VTEC vs ported LS' (stock B18C GSR, 276 cfm at 0.600; depression, valves, side not stated). https://honda-tech.com/forums/forced-induction-16/flow-numbers-ported-vtec-vs-ported-ls-249576/"
  },
  "heads": [
   {
@@ -2154,6 +2157,904 @@
     133
    ],
    "note": "'presumed 28 in'; valves 31/30 mm from tm_1jz"
+  },
+  {
+   "id": "sbc-afr180-street",
+   "engine": "Chevrolet small-block",
+   "preset": "gm-sbc-classic",
+   "family": "2v-wedge",
+   "head": "AFR 180 Street 23 deg",
+   "dIn": 2.02,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 4.06,
+   "pipe": "y",
+   "pipe_d": "1.75",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5
+   ],
+   "in": [
+    138,
+    198,
+    240,
+    260
+   ],
+   "ex": [
+    110,
+    158,
+    190,
+    207
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.75 in"
+  },
+  {
+   "id": "sbc-afr190-vortec",
+   "engine": "Chevrolet small-block",
+   "preset": "gm-sbc-classic",
+   "family": "2v-wedge",
+   "head": "AFR 190 Vortec Street 23 deg",
+   "dIn": 2.02,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 4.06,
+   "pipe": "y",
+   "pipe_d": "1.75",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55
+   ],
+   "in": [
+    135,
+    213,
+    253,
+    276,
+    279
+   ],
+   "ex": [
+    110,
+    158,
+    190,
+    207,
+    211
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.75 in"
+  },
+  {
+   "id": "sbc-afr195-comp",
+   "engine": "Chevrolet small-block",
+   "preset": "gm-sbc-classic",
+   "family": "2v-wedge",
+   "head": "AFR 195 Competition 23 deg",
+   "dIn": 2.08,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 4.06,
+   "pipe": "y",
+   "pipe_d": "1.75",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6
+   ],
+   "in": [
+    151,
+    211,
+    260,
+    293,
+    304,
+    308
+   ],
+   "ex": [
+    125,
+    172,
+    207,
+    224,
+    229,
+    233
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.75 in"
+  },
+  {
+   "id": "sbc-afr210-race",
+   "engine": "Chevrolet small-block",
+   "preset": "gm-sbc-classic",
+   "family": "2v-wedge",
+   "head": "AFR 210 Race 23 deg",
+   "dIn": 2.08,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 4.06,
+   "pipe": "y",
+   "pipe_d": "1.75",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6,
+    0.65
+   ],
+   "in": [
+    145,
+    199,
+    248,
+    285,
+    301,
+    309,
+    311
+   ],
+   "ex": [
+    110,
+    158,
+    192,
+    210,
+    214,
+    220,
+    222
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.75 in"
+  },
+  {
+   "id": "sbc-afr220-comp",
+   "engine": "Chevrolet small-block",
+   "preset": "gm-sbc-classic",
+   "family": "2v-wedge",
+   "head": "AFR 220 Competition 23 deg",
+   "dIn": 2.1,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 4.155,
+   "pipe": "y",
+   "pipe_d": "1.875",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    145,
+    207,
+    263,
+    299,
+    312,
+    316,
+    322,
+    326
+   ],
+   "ex": [
+    120,
+    160,
+    214,
+    225,
+    229,
+    240,
+    244,
+    245
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.875 in"
+  },
+  {
+   "id": "sbc-afr245-comp",
+   "engine": "Chevrolet small-block",
+   "preset": "gm-sbc-classic",
+   "family": "2v-wedge",
+   "head": "AFR 245 Competition 23 deg NPP",
+   "dIn": 2.125,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 4.155,
+   "pipe": "y",
+   "pipe_d": "1.875",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.8
+   ],
+   "in": [
+    161,
+    224,
+    261,
+    301,
+    311,
+    320,
+    331,
+    337,
+    345
+   ],
+   "ex": [
+    128,
+    165,
+    214,
+    228,
+    237,
+    238,
+    243,
+    245,
+    250
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.875 in"
+  },
+  {
+   "id": "ls-afr210-mongoose",
+   "engine": "GM LS (cathedral)",
+   "preset": "gm-ls1",
+   "family": "2v-wedge-ls",
+   "head": "AFR 210 LSX Mongoose 15 deg",
+   "dIn": 2.02,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 3.9,
+   "pipe": "y",
+   "pipe_d": "1.75",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6
+   ],
+   "in": [
+    147,
+    214,
+    249,
+    284,
+    296,
+    301
+   ],
+   "ex": [
+    111,
+    150,
+    209,
+    225,
+    230,
+    233
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.75 in"
+  },
+  {
+   "id": "ls-afr230-lb",
+   "engine": "GM LS (cathedral)",
+   "preset": "gm-ls2",
+   "family": "2v-wedge-ls",
+   "head": "AFR 230 LSX Mongoose large bore",
+   "dIn": 2.08,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 4.155,
+   "pipe": "y",
+   "pipe_d": "1.75",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6
+   ],
+   "in": [
+    158,
+    230,
+    282,
+    320,
+    325,
+    328
+   ],
+   "ex": [
+    129,
+    183,
+    225,
+    244,
+    248,
+    252
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.75 in"
+  },
+  {
+   "id": "ls-afr230-sb",
+   "engine": "GM LS (cathedral)",
+   "preset": "gm-ls1",
+   "family": "2v-wedge-ls",
+   "head": "AFR 230 LSX Mongoose small bore",
+   "dIn": 2.08,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 3.9,
+   "pipe": "y",
+   "pipe_d": "1.75",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6
+   ],
+   "in": [
+    157,
+    224,
+    272,
+    311,
+    320,
+    324
+   ],
+   "ex": [
+    129,
+    183,
+    225,
+    244,
+    248,
+    252
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.75 in; same exhaust curve as large bore"
+  },
+  {
+   "id": "ls-afr245-lb",
+   "engine": "GM LS (cathedral)",
+   "preset": "gm-ls2",
+   "family": "2v-wedge-ls",
+   "head": "AFR 245 LSX Mongoose large bore",
+   "dIn": 2.165,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 4.155,
+   "pipe": "y",
+   "pipe_d": "1.75",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6,
+    0.65
+   ],
+   "in": [
+    164,
+    233,
+    290,
+    332,
+    347,
+    356,
+    360
+   ],
+   "ex": [
+    131,
+    185,
+    227,
+    247,
+    249,
+    257,
+    267
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.75 in"
+  },
+  {
+   "id": "ls3-afr260",
+   "engine": "GM LS3 (rectangle)",
+   "preset": "gm-ls3",
+   "family": "2v-wedge-ls",
+   "head": "AFR 260 LS3 Mongoose 12 deg",
+   "dIn": 2.165,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 4.06,
+   "pipe": "y",
+   "pipe_d": "2.0",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    159,
+    234,
+    293,
+    336,
+    366,
+    377,
+    384
+   ],
+   "ex": [
+    112,
+    158,
+    207,
+    235,
+    248,
+    251,
+    255
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 2.0 in"
+  },
+  {
+   "id": "bbc-afr265-oval",
+   "engine": "Chevrolet big-block",
+   "preset": "gm-sbc-classic",
+   "family": "2v-wedge-bbc",
+   "head": "AFR 265 Magnum oval port as cast 24 deg",
+   "dIn": 2.19,
+   "dEx": 1.88,
+   "dp": 28,
+   "bore": 4.31,
+   "pipe": "y",
+   "pipe_d": "1.875",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6,
+    0.65
+   ],
+   "in": [
+    154,
+    218,
+    278,
+    323,
+    339,
+    347,
+    354
+   ],
+   "ex": [
+    127,
+    164,
+    200,
+    230,
+    250,
+    255,
+    260
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.875 in"
+  },
+  {
+   "id": "bbc-afr265-oval-cnc",
+   "engine": "Chevrolet big-block",
+   "preset": "gm-sbc-classic",
+   "family": "2v-wedge-bbc",
+   "head": "AFR 265 oval port, CNC chamber",
+   "dIn": 2.19,
+   "dEx": 1.88,
+   "dp": 28,
+   "bore": 4.31,
+   "pipe": "y",
+   "pipe_d": "1.875",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6,
+    0.65
+   ],
+   "in": [
+    164,
+    236,
+    291,
+    326,
+    335,
+    342,
+    345
+   ],
+   "ex": [
+    135,
+    190,
+    230,
+    258,
+    265,
+    274,
+    280
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.875 in"
+  },
+  {
+   "id": "bbc-afr305-rect",
+   "engine": "Chevrolet big-block",
+   "preset": "gm-sbc-classic",
+   "family": "2v-wedge-bbc",
+   "head": "AFR 305 rectangle port as cast 24 deg",
+   "dIn": 2.25,
+   "dEx": 1.88,
+   "dp": 28,
+   "bore": 4.31,
+   "pipe": "y",
+   "pipe_d": "2.125",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7
+   ],
+   "in": [
+    154,
+    223,
+    287,
+    335,
+    363,
+    368
+   ],
+   "ex": [
+    133,
+    175,
+    210,
+    239,
+    261,
+    268
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 2.125 in"
+  },
+  {
+   "id": "bbc-afr325-rect",
+   "engine": "Chevrolet big-block",
+   "preset": "gm-sbc-classic",
+   "family": "2v-wedge-bbc",
+   "head": "AFR 325 rectangle port as cast 24 deg",
+   "dIn": 2.3,
+   "dEx": 1.88,
+   "dp": 28,
+   "bore": 4.31,
+   "pipe": "y",
+   "pipe_d": "2.125",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7
+   ],
+   "in": [
+    150,
+    220,
+    286,
+    337,
+    372,
+    385
+   ],
+   "ex": [
+    131,
+    176,
+    214,
+    248,
+    270,
+    280
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 2.125 in"
+  },
+  {
+   "id": "sbf-afr165-street",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "AFR 165 Renegade Street (CNC street port)",
+   "dIn": 1.9,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 4.06,
+   "pipe": "y",
+   "pipe_d": "1.75",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6
+   ],
+   "in": [
+    135,
+    200,
+    240,
+    251,
+    255,
+    260
+   ],
+   "ex": [
+    122,
+    163,
+    192,
+    208,
+    212,
+    215
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.75 in"
+  },
+  {
+   "id": "sbf-afr185-street",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "AFR 185 Renegade Street",
+   "dIn": 2.02,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 4.06,
+   "pipe": "y",
+   "pipe_d": "1.75",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6
+   ],
+   "in": [
+    142,
+    200,
+    255,
+    285,
+    295,
+    297
+   ],
+   "ex": [
+    118,
+    164,
+    200,
+    210,
+    213,
+    215
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.75 in"
+  },
+  {
+   "id": "sbf-afr205-comp",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "AFR 205 Competition",
+   "dIn": 2.08,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 4.06,
+   "pipe": "y",
+   "pipe_d": "1.75",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6,
+    0.7,
+    0.75
+   ],
+   "in": [
+    149,
+    205,
+    260,
+    291,
+    302,
+    315,
+    327,
+    331
+   ],
+   "ex": [
+    126,
+    170,
+    210,
+    219,
+    227,
+    231,
+    234,
+    235
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 1.75 in"
+  },
+  {
+   "id": "bbf-afr295-bullitt",
+   "engine": "Ford 385-series big-block",
+   "preset": "ford-fe-385",
+   "family": "2v-wedge",
+   "head": "AFR 295 BBF Bullitt 14 deg, stock exhaust",
+   "dIn": 2.25,
+   "dEx": 1.76,
+   "dp": 28,
+   "bore": 4.38,
+   "pipe": "y",
+   "pipe_d": "2.125",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    168,
+    245,
+    313,
+    357,
+    396,
+    404,
+    411
+   ],
+   "ex": [
+    128,
+    171,
+    215,
+    247,
+    267,
+    273,
+    276
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 2.125 in"
+  },
+  {
+   "id": "bbf-afr315",
+   "engine": "Ford 385-series big-block",
+   "preset": "ford-fe-385",
+   "family": "2v-wedge",
+   "head": "AFR 315 BBF, 0.250 raised exhaust",
+   "dIn": 2.3,
+   "dEx": 1.76,
+   "dp": 28,
+   "bore": 4.38,
+   "pipe": "y",
+   "pipe_d": "2.125",
+   "src": "afr19",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7,
+    0.75
+   ],
+   "in": [
+    162,
+    241,
+    309,
+    360,
+    405,
+    415,
+    423,
+    427
+   ],
+   "ex": [
+    127,
+    172,
+    218,
+    252,
+    274,
+    279,
+    284,
+    284
+   ],
+   "note": "maker's catalogue figures; radius intake plate; curved exhaust pipe 2.125 in"
+  },
+  {
+   "id": "bbc-858-l72",
+   "engine": "Chevrolet big-block 427 L72",
+   "preset": "gm-sbc-classic",
+   "family": "2v-wedge-bbc",
+   "head": "GM 3873858 rectangle port (1966 L72), 3-angle valve job, cyl 3",
+   "dIn": 2.19,
+   "dEx": 1.72,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "ncrs858",
+   "q": "B",
+   "lift": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5
+   ],
+   "in": [
+    48,
+    78,
+    152,
+    221,
+    279,
+    323
+   ],
+   "ex": [
+    45,
+    67,
+    115,
+    163,
+    190,
+    209
+   ],
+   "note": "cyl 1 long port: in 66,87,152,222,275,311; ex 45,70,118,166,196,212"
+  },
+  {
+   "id": "b18c-gsr-stock",
+   "engine": "Honda B18C1",
+   "preset": "hon-b18c1",
+   "family": "4v-pentroof",
+   "head": "B18C GSR stock (single point, side not stated)",
+   "dIn": null,
+   "dEx": null,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "ht_b18c",
+   "q": "C",
+   "lift": [
+    0.6
+   ],
+   "in": [
+    276
+   ],
+   "ex": [
+    null
+   ]
   }
  ]
 }
