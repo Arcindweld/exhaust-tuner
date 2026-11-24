@@ -1,0 +1,28 @@
+# PROGRESS (agent125/ux4, usability audit three)
+
+Read-only audit of web/index.html at windows-app 8c953ca. Report: docs/USABILITY_AUDIT_3_2026-11-24.md.
+Scripts and screenshots: session scratchpad ux4/ (not in the repo). common.js = helpers.
+
+- [x] worktree + read audit two, round two, flow fix, sound round eight
+- [x] first look (tabs, Start here) 1280/400 light/dark: no errors, no h-scroll; phone hides step hints still; tab strip grouped
+- [x] A V8 street car (notes below)
+- [ ] B 270 twin
+- [ ] C target
+- [ ] D build it
+- [ ] E legal
+- [ ] new items (street panel, drone tile, cruise preview, hear time, target caption, valve/three-pass, budget, Quick caption)
+- [ ] broken checks (errors, 400 px overflow, stale)
+- [ ] report + commit
+
+## Notes A (Camaro SS 350, 400 px)
+- pick: Choose from list focuses v-make; maker+car 2 picks; Exhaust scrolls to What you want; cruise field visible (2800, typical)
+- Quick 6,455 words, 19,536 px tall on phone (audit2: 4,000 words, 13,200 px)
+- street test from Quick 27.8 s: Likely over 103 dB(A) 98-109; real cars 85 (70-94); fix list present (4+ items, Options buttons, set How loud Mild)
+- caption still says "model reads high for stock-type systems ... default build reads about 16 dB above"; round 8 says stock-like now reads 1.5 under; cause = default muffler
+- repo path docs/RESEARCH_ABSOLUTE_LEVELS... in Quick street caption
+- preview 16.2 s; cruise preview 23.4 s; message: "the head-to-tip length (102.0 in) leaves no room ... the pipe runs at 100 mm" (mm only, assumed length not said assumed) and "The H-pipe is in it." while bullet below says crossover "has to sit on the line pipe (3.9 in): left out" -> CONTRADICTION; also "line too short for the converter: left out" on a pre-1975 car whose build sheet has no converters
+- Sound drone tile "Not checked / pipe length assumed 102 in" OK; with 150 in typed: Sound "Clear"; Quick gives lengths to avoid (collector-to-tip) but no verdict for the typed head-to-tip length
+- Hear my exhaust (about 9 min) on button with caption first guess; preview message says idle part about 4 min
+- build sheet: 5 Headers checks at top incl. Nimonic 80A bolts; collector straight 3.7 in vs 21 in rule still in Quick's own build
+- Transmission pick-list "Not set (the 2,200 rpm guess)" while cruise shows 2,800 typical
+- tab click keeps scroll position mid-page? (check)
