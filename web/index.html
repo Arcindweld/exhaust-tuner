@@ -16721,6 +16721,7 @@ if(typeof window!=='undefined') window.__sqm=SQM;
    carries, ranks them with a cheap screen (one wave run a family on a coarse grid plus the line's transfer matrix), runs the
    best on the page's wave model at idle, cruise and the top, refines the best few, and scores each against the target
    quantity by quantity. Every number is shown with what it rests on and how far the model can be trusted for it. */
+const TGT_DOMTIE=3;   // dB (round eight): a recording's lines this close to its loudest count as its pitch too (tgtQuant, tgtFromCard): a design's own clip read back moved its lines by up to 3.3 dB (tools/sound/snd8/roundtrip.js)
 const TGT_FMAX=2500;   // Hz: the lines used for the brightness figures (the 20 mm wave model's limit is about 2.3-3 kHz)
 const TGT_STEP={pitch:2,emph:2,burble:3,slope:2,hf:3,la:3,lvl:3,drone:3};   // one "step" of each quantity (semitones, dB, dB/oct)
 const TGT_ANCH=['idle','cruise','top'];
@@ -16838,7 +16839,9 @@ function tgtQuant(lev,rpm,kf,fMax){
   const bk=Object.keys(bands).map(Number).sort((a,b)=>a-b); let slope=null;
   if(bk.length>=3){ const x=bk.map(b=>b/3), y=bk.map(b=>10*Math.log10(bands[b])), mx=x.reduce((a,b)=>a+b,0)/x.length, my=y.reduce((a,b)=>a+b,0)/y.length;
     let sxy=0,sxx=0; x.forEach((v,i)=>{ sxy+=(v-mx)*(y[i]-my); sxx+=(v-mx)**2; }); if(sxx>0) slope=sxy/sxx; }
-  return {rpm,kf,fF,dom:{o:dom,f:dom*rpm/60,ratio:dom/kf},bal,burble,cent:sp>0?sfp/sp:null,slope,hf:fMax>=1500&&sall>0?10*Math.log10((s1k||1e-30)/sall):null,fMax};
+  // (round eight) every line within TGT_DOMTIE dB of the loudest: for a recording, which of them is loudest is not known
+  const near=ords.filter(o=>10*Math.log10(P(dom)/P(o))<=TGT_DOMTIE);
+  return {rpm,kf,fF,dom:{o:dom,f:dom*rpm/60,ratio:dom/kf,near},bal,burble,cent:sp>0?sfp/sp:null,slope,hf:fMax>=1500&&sall>0?10*Math.log10((s1k||1e-30)/sall):null,fMax};
 }
 /* Zwicker and Fastl's fluctuation strength (Psychoacoustics 2007, eq. 10.1) and roughness (eq. 11.1, 0.3 (fmod / kHz) x the
    modulation depth over the critical bands) as tools/sound/analyze.py approximates them: each of 24 one-Bark bands (band-
@@ -17003,7 +17006,9 @@ function tgtFromCard(C,name){
   // only idle and the top are scored from a recording: its "cruise" is the middle of a rev in the driveway (no load, the speed
   // rising), not the designs' steady cruise; it is shown on the card. (A design's own rev read back gave 6 steps at that
   // anchor against 0.0-0.4 at idle and the top: docs/SOUND_TARGET_2026-11-22.md, 5.1.)
-  ['top'].forEach(a=>{ if(A[a]){ q.pitch[a]=tgtBand(A[a].dom.f,A[a].dom.f); q.emph[a]=tgtBand(A[a].dom.ratio,A[a].dom.ratio); if(A[a].slope!=null) q.slope[a]=tgtBand(A[a].slope,A[a].slope); } });
+  // (round eight) the loudest line and those within TGT_DOMTIE of it: a design whose loudest line is any of them is on the
+  // target's pitch (a design played and read back moved its lines by up to about 3 dB, so a 1 dB lead is not a reading)
+  ['top'].forEach(a=>{ if(A[a]){ const nr=(A[a].dom.near||[A[a].dom.o]); q.pitch[a]=Object.assign(tgtBand(A[a].dom.f,A[a].dom.f),nr.length>1?{set:nr.map(o=>o*A[a].rpm/60)}:{}); q.emph[a]=Object.assign(tgtBand(A[a].dom.ratio,A[a].dom.ratio),nr.length>1?{set:nr.map(o=>o/A[a].kf)}:{}); if(A[a].slope!=null) q.slope[a]=tgtBand(A[a].slope,A[a].slope); } });
   ['idle'].forEach(a=>{ if(A[a]&&A[a].burble!=null) q.burble[a]=tgtBand(A[a].burble,A[a].burble); });
   if(A.top&&A.top.hf!=null) q.hf.top=tgtBand(A.top.hf,A.top.hf);
   // (round three) the firing-order dominance at the top (a level difference: the recording's own calibration does not enter)
@@ -17127,7 +17132,8 @@ function tgtConstrain(T){ if(!T||!T.q) return T; const q=T.q, o=TGT.opt;
   if(cap&&(!q.drone||q.drone.cap)) q.drone={rpm:Math.max(800,+o.cruise||2000),max:cap,gear:'',cap:true}; else if(!cap&&q.drone&&q.drone.cap) q.drone=null;
   return T; }
 /* ---- the score: per quantity, distance to the band in its own unit, divided by one step of it ---- */
-function tgtDist(v,b,unit){ if(v==null||!b||!Number.isFinite(v)) return null; if(unit==='semi'){ if(!(v>0)) return null; return v<b.lo?tgtSemi(b.lo,v):v>b.hi?tgtSemi(v,b.hi):0; }
+// (round eight) b.set: a recording's loudest line read within its accuracy (TGT_DOMTIE): the distance to the nearest of them
+function tgtDist(v,b,unit){ if(v==null||!b||!Number.isFinite(v)) return null; if(b.set&&b.set.length>1){ const ds=b.set.map(x=>tgtDist(v,{lo:x,hi:x},unit)).filter(x=>x!=null); return ds.length?Math.min(...ds):null; } if(unit==='semi'){ if(!(v>0)) return null; return v<b.lo?tgtSemi(b.lo,v):v>b.hi?tgtSemi(v,b.hi):0; }
   if(unit==='ln'){ const g=x=>Math.log(Math.max(0,x)+0.02); return v<b.lo?g(b.lo)-g(v):v>b.hi?g(v)-g(b.hi):0; } return v<b.lo?b.lo-v:v>b.hi?v-b.hi:0; }
 // (round two's score, kept for the comparison: the same targets, its own figures and steps)
 function tgtScoreOld(C,T,w){
