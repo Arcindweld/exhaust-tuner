@@ -28,6 +28,14 @@ const { reads, settle } = require('./settle');
   ok(/full throttle at [\d,]+ RPM/.test(r.msg) && /leaves out idle, the rev and the fuel cut, the uneven firing a real idle has/.test(r.msg) && /press “Hear my exhaust”/.test(r.msg), 'the message says what the preview is, what it leaves out and where the full run is');
   ok(/quick preview, full throttle at [\d,]+ RPM only/.test(r.playing) && r.listen, '"Playing" names it a quick preview, and "Hear my exhaust" is on the page');
   ok(r.done, 'the step is ticked');
+  // (round eight) the preview at the project's cruise: one steady part-throttle run at the cruise every tab uses, the
+  // message first saying what is left out of it
+  await pg.evaluate(() => { location.hash = ''; }); await settle(pg);
+  const cr = await pg.evaluate(() => { const el = document.getElementById('q-cruise'); return el && el.value; });
+  await pg.click('#start button[data-start="hear-cruise"]');
+  await pg.waitForFunction(() => { const m = document.getElementById('wsnd-msg'); return m && /project’s cruise|did not finish/.test(m.textContent); }, null, { timeout: 300000 });
+  const rc = await pg.evaluate(() => ({ msg: document.getElementById('wsnd-msg').textContent, runs: (window.__wsndLast || []).filter(x => !x.err).map(x => x.rpm + ':' + (x.mode || '')) }));
+  ok(rc.runs.length === 1 && /part/.test(rc.runs[0]) && /^(Left out of this preview|Nothing of the exhaust is left out)/.test(rc.msg) && /held at the project’s cruise, [\d,]+ RPM, at part throttle/.test(rc.msg), 'the cruise preview: one part-throttle run (' + rc.runs.join(',') + '; the Quick cruise field ' + (cr || 'empty') + '), what is left out said first: “' + rc.msg.slice(0, 140) + '…”');
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();
   console.log((fails ? fails + ' FAILED' : 'ALL PASS') + ' in ' + Math.round((Date.now() - t0) / 1000) + ' s'); process.exit(fails ? 1 : 0);
