@@ -53,6 +53,42 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     await pg.close();
   }
 
+  // 2. one cruise RPM for the project, the drone tone with its inputs, an assumed length said to be one
+  if (part('cruise')) {
+    const pg = await open('quick');
+    const vals = () => pg.evaluate(() => ({ q: document.getElementById('q-cruise').value, s: document.getElementById('s-cruise').value, i: document.getElementById('i-cruise').value, c: document.getElementById('c-cruise').value, t: window.__cruise.tgt(), from: document.getElementById('q-cruise-from').innerText, adv: document.getElementById('q-cruise').closest('label').classList.contains('adv') }));
+    let v = await vals();
+    ok(!v.adv && /typical value/.test(v.from) && /65 mph/.test(v.from), 'Highway cruise RPM is in Simple mode, says it is a typical value and how to check it (' + v.from + ')');
+    ok(v.s === '2200' && v.i === '2200' && v.c === '2200' && v.t === 2200, 'default page: Sound, Intake, Cats and the target search all use 2,200 (' + [v.s, v.i, v.c, v.t].join(', ') + ')');
+    await pick(pg, 'Camaro SS 350'); v = await vals();
+    ok(v.q === '2800' && v.s === '2800' && v.i === '2800' && v.c === '2800' && v.t === 2800 && /typical value for this vehicle/.test(v.from), 'a preset\'s cruise reaches every tab and is labelled typical (' + [v.q, v.s, v.i, v.c, v.t].join(', ') + ')');
+    const din = await text(pg, '#q-drone-in');
+    ok(/2,800 RPM/.test(din) && /8 cylinders/.test(din) && /one bank of 4/.test(din) && /1\.5× crank/.test(din) && /= 70 Hz/.test(din), 'the drone tone is stated with its inputs: rpm, cylinders, how each pipe is fed (' + din.slice(0, 90) + '…)');
+    await pg.evaluate(() => { location.hash = 'cats'; }); await settle(pg);
+    await set(pg, 'c-cruise', '1900'); v = await vals();
+    ok(v.q === '1900' && v.s === '1900' && v.i === '1900' && v.t === 1900, 'typing cruise on the Cats tab changes it for the whole project (' + [v.q, v.s, v.i, v.c, v.t].join(', ') + ')');
+    ok((await pg.evaluate(() => window.__blink.own())).filter(id => /cruise/.test(id)).length === 0, 'and no cruise field is left marked as a stray value of its own');
+    await pg.evaluate(() => { location.hash = 'mufflers'; }); await settle(pg);
+    const mf = await text(pg, '#m-for'), ml = await text(pg, '#m-for-len');
+    ok(/Designing for 48 Hz/.test(mf) && /1,900 RPM/.test(mf), 'Mufflers says what tone it designs for and why (' + mf.slice(0, 60) + '…)');
+    ok(/assumed example/.test(ml) && /102\.0 in \(2591 mm\)/.test(ml), 'the 102 in (2591 mm) pipe length nobody entered is called an assumption');
+    ok(await pg.evaluate(() => { const n = document.getElementById('m-for-len'), f = n && n.nextElementSibling; return !!(f && f.classList.contains('fixit') && /Exhaust length/.test(f.textContent)); }), 'with a button to the Quick tab\'s Exhaust length');
+    await pg.evaluate(() => { location.hash = 'quick'; }); await settle(pg);
+    await set(pg, 'q-sys', '110');
+    await pg.evaluate(() => { location.hash = 'mufflers'; }); await settle(pg);
+    ok(/entered on the Quick tab/.test(await text(pg, '#m-for-len')), 'once the length is entered on Quick, Mufflers says so');
+    // gearing: entered under Cabin drone, it gives the cruise; a typed figure stays until "Use"
+    await pg.evaluate(() => { location.hash = 'quick'; }); await settle(pg);
+    const dg = async (k, x) => { await pg.evaluate(([k, x]) => { const el = document.querySelector('.dgx[data-k="' + k + '"]'); el.value = x; el.dispatchEvent(new Event('change', { bubbles: true })); }, [k, x]); await settle(pg); };
+    await dg('trans', 't56b'); await dg('axle', '3.73'); await dg('tyre', '26');
+    v = await vals();
+    ok(v.q === '1900' && /The gearing gives 2,127/.test(v.from), 'your typed cruise stays and the gearing\'s figure is offered (' + v.from + ')');
+    await pg.click('button[data-qcruise]'); await settle(pg); v = await vals();
+    ok(v.q === '2127' && v.s === '2127' && v.c === '2127' && v.t === 2127 && /From the gearing/.test(v.from), 'one tap uses the gearing on every tab');
+    ok(pg.errs.length === 0, 'no page errors' + (pg.errs.length ? ': ' + pg.errs.join(' | ') : ''));
+    await pg.close();
+  }
+
   await b.close();
   console.log((fails ? fails + ' FAILED' : 'ALL PASS') + ' in ' + Math.round((Date.now() - t0) / 1000) + ' s'); process.exit(fails ? 1 : 0);
 })();

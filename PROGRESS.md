@@ -7,7 +7,7 @@ is not ours. Screenshots in the session scratchpad ux3/ (not committed).
 | # | Item | State |
 |---|---|---|
 | 1 | Street-build dead end: Quick shows the street test, fixes in order of effect | done (qLegalSec, qLegalTile; ux3_ui street) |
-| 2 | One cruise rpm; drone frequency with its inputs | |
+| 2 | One cruise rpm; drone frequency with its inputs | done (cruiseSrc, droneInputs, mufDesignFor; ux3_ui cruise) |
 | 3 | Headers durability warnings reach the build sheet | |
 | 4 | Motorcycles: wording, rule, loudness choice | |
 | 5 | Legality in one place | |
@@ -17,3 +17,4 @@ is not ours. Screenshots in the session scratchpad ux3/ (not committed).
 
 ## Notes
 - Item 1: Quick 'Street noise test' section + 'Street test' tile. Runs legalRun (Sound tab code, read-only); runs tagged with a build key at click time (capture listener on #legal-run and #q-legal-run). Screens i1_unchecked_400, i1_result_400, i1_quick_1440.
+- Item 2: q-cruise in Simple mode ('Highway cruise RPM'), source line under it; typed on Sound/Intake/Cats/target = project's; gearing over preset typical; TGT.opt.cruise set in buildSync. Sound tab drone tiles still use s-len 102 in when Quick length blank -> for the sound agent.

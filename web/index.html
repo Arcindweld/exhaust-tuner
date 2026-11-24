@@ -871,8 +871,8 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
           <span class="inp"><input id="q-hp" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base=""><em>hp</em></span></label>
         <label class="f adv"><span class="lab">Peak torque RPM, blank to estimate</span>
           <span class="inp"><input id="q-tq" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base=""><em>rpm</em></span></label>
-        <label class="f adv"><span class="lab">Cruise RPM, blank for typical</span>
-          <span class="inp"><input id="q-cruise" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base=""><em>rpm</em></span></label>
+        <label class="f"><span class="lab">Highway cruise RPM</span>
+          <span class="inp"><input id="q-cruise" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base=""><em>rpm</em></span><span class="hint" id="q-cruise-from">Check your tach at 65 mph (105 km/h).</span></label>
         <label class="f"><span class="lab">Exhaust length, head flange to tip, blank if not known</span>
           <span class="inp"><input id="q-sys" type="number" step="any" inputmode="decimal" data-kind="len" data-base=""><em data-u="len">in</em></span></label>
         <label class="f adv"><span class="lab">Turbo or supercharger</span>
@@ -11717,7 +11717,7 @@ function droneCabinHtml(r,p){
       DR_SPEEDS.map(s=>{ const rp=drRpm(s,C.a,C.g,C.d), T=drTones(n,rp,u.deac);
         return '<tr><td>'+s+' mph ('+Math.round(s*1.609344)+' km/h)</td><td>'+f0(rp)+'</td>'+T.map(t=>{ const hit=B&&B.bands.find(b=>t.f>=b.lo&&t.f<=b.hi); return '<td'+(hit?' class="st-warn"':'')+'>'+Math.round(t.f)+' Hz'+(hit?' · in the '+esc(hit.what):'')+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>';
     if(u.deac==='v4'&&n===8) h+='<div class="note warn">V4 mode at 1,100 to 1,400 RPM fires at 37 to 47 Hz: inside the truck and SUV cabin band. GM’s own bulletin for 2014–17 trucks and SUVs lists drone and “body pressure booming” there; its fix moved the exhaust valve ahead of the muffler (GM PIT5404D, sourced).</div>';
-  } else h+='<p class="cap">No gearing yet: the drone check above uses '+f0(r.cruise)+' RPM, '+(Number.isFinite(p.cruise)&&p.cruise>0?'the cruise RPM you typed':'a guess for a car (2,200 RPM)')+'.</p>';
+  } else h+='<p class="cap">No gearing yet: the drone check above uses '+f0(r.cruise)+' RPM, '+({user:'the cruise RPM you typed',vehicle:'a typical value for this vehicle, not factory data'}[cruiseSrc().src]||'a typical value')+'.</p>';
   if(B){ h+=B.bands.map(b=>rowT('Cabin '+b.what,Math.round(b.lo)+' to '+Math.round(b.hi)+' Hz',b.k==='f1'?'0.90 × c ÷ 2L, ±15 %, '+(B.typed?'L = '+plain(B.L*1000,'l')+' (as measured)':'L over this body style’s range, '+plain(DR_BODY[u.body].L[0]*1000,'l')+' to '+plain(DR_BODY[u.body].L[1]*1000,'l')+': measure yours to narrow it'):b.k==='pump'?'every hatch, wagon, SUV and minivan source found boomed somewhere in 25 to 50 Hz':'')).join('')+
       '<p class="cap">'+(B.meas?'Check: '+esc(B.meas)+', inside this kind of band (sourced). ':'<b>Formula only:</b> no measured cabin of this kind was found, so this band is the box formula (estimate). ')+'Seats pull the first mode down about 10 %, which the 0.90 allows for. Tones marked in the table land in a band at that speed.</p>'; }
   // side branch lengths at three temperatures, and the notch width
@@ -22227,6 +22227,17 @@ function mufFlowRateHtml(dpipe){
 document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('input.mfrx'); if(!el) return; MFR_UI[el.dataset.k]=el.value; renderActive(); });
 window.__adv=Object.assign(window.__adv||{},{bpPowerBand,flowCeiling,flowKbench,orificeK,pieK,MFR_UI});
 
+// (usability round two, audit 2 finding 3) the tone and the pipe length this tab designs for, with what each rests on; a
+// length nobody entered is said to be an assumption, with the way to replace it
+function mufDesignFor(p,useSecs){ const f0=x=>Math.round(x).toLocaleString('en-US'), r=QLAST&&QLAST.r, nb=BL.nb||{};
+  const fromQ=r&&r.drone&&('m-f' in nb)&&Math.abs(val('m-f')-nb['m-f'])<0.5;
+  let t='<b>Designing for '+f0(p.f)+' Hz</b>: '+(fromQ?'the Quick build’s drone tone. '+droneInputs(r):'your figure (the Quick build gives '+(r&&r.drone?f0(r.drone.f)+' Hz':'none')+').');
+  let lenTxt='', assumed=false;
+  if(useSecs) lenTxt='Pipe length: from the Sound tab’s sections.';
+  else if(('m-len' in nb)&&Math.abs(val('m-len')-nb['m-len'])<0.5) lenTxt='Pipe length '+clen(p.len)+': the exhaust length entered on the Quick tab.';
+  else if(BL.touched&&BL.touched.has('m-len')||Math.abs(val('m-len')-2590.8)>0.5) lenTxt='Pipe length '+clen(p.len)+': your figure.';
+  else { assumed=true; lenTxt='<b>Pipe length '+clen(p.len)+' is an assumed example, not your car’s.</b> Where to tap in and whether the pipe drones depend on it. Enter the real head-to-tip length on the Quick tab (Exhaust length).'; }
+  return '<p class="cap" id="m-for">'+t+'</p><div class="note'+(assumed?' warn':'')+'" id="m-for-len">'+lenTxt+'</div>'; }
 function renderMuf(){
   // (2026-11-16) the Mach note sits in the static form and was written only on the full path: an early error return left
   // the last design's (A2, S4)
@@ -22268,7 +22279,7 @@ function renderMuf(){
   FX.chamber=!ch.err&&!ch.rev&&$('m-dp-shape').value==='round'?{title:ch.ext?'Expansion chamber with extended tubes':'Expansion chamber',pipe_id_mm:p.dpipe,wall_mm:bw,can_id_mm:p.dch,can_len_mm:p.lch,can_wall_mm:cw,in_mm:ch.la||0,out_mm:ch.lb||0,stub_mm:50.8,baffles:Math.max(0,Math.round(val('m-nbaf')||0)),baffle_hole_mm:val('m-bh')>0?val('m-bh'):p.dpipe}:null;
   FX.mufTune={L:qw.L,end:qw.end,c:qw.c,f:p.f,hc:hm.c};   // to read a measured or built J-pipe or can back as a frequency (kept out of what goes to Fusion)
   key.innerHTML='<div class="figs">'+figT('Helmholtz volume',(U==='imp'?hm.in3.toFixed(0):hm.liters.toFixed(2)),U==='imp'?'cu in':'L',(U==='imp'?hm.liters.toFixed(2)+' L':hm.in3.toFixed(0)+' cu in'))+
-    figL('J-pipe length',qw.L,'l')+(pl.best.length?figL('Tap in at',pl.best[0],'l'):figT('Tap in at','near '+endName,'','pipe is short for this tone'))+'</div>'+(FX.mufNote?'<div class="note">'+esc(FX.mufNote)+'</div>':'');
+    figL('J-pipe length',qw.L,'l')+(pl.best.length?figL('Tap in at',pl.best[0],'l'):figT('Tap in at','near '+endName,'','pipe is short for this tone'))+'</div>'+mufDesignFor(p,useSecs)+(FX.mufNote?'<div class="note">'+esc(FX.mufNote)+'</div>':'');
   const curves=[{fn:hm.tl,col:'--t4',label:'Helmholtz'},{fn:qw.tl,col:'--t2',dash:'6 4',label:'J-pipe'}];
   if(!ch.err) curves.push({fn:ch.tl,col:'--t3',dash:'2 3',label:ch.rev?'Reverse-flow chamber':ch.ext?'Extended-tube chamber':'Plain chamber'});
   if(!ab.err) curves.push({fn:abTL,col:'--t5',dash:'1 3',label:'Packed can'});
@@ -25361,8 +25372,46 @@ const XNAME={h:'H-pipe',x:'X-pipe'};
 const MUF_WHY={turbo:'Turbo-style mufflers are usually the quietest of the common types.',chambered:'Chambered mufflers usually sit between packed and turbo mufflers in loudness; Flowmaster describes its chambered mufflers as an aggressive rumble.',
   spiral:'Spiral sound-trap mufflers (Spintech) swirl part of the flow through open traps; their patent puts them between packed and chambered mufflers in loudness, nearly as free-flowing as packed ones.',straight:'Straight-through packed mufflers are generally the loudest and least restrictive of the common types.',moto:'Bike silencers are straight-through packed cans; most have a removable baffle that quiets them.'};
 const BAND_TXT={low:'low-end torque',mid:'all-round pull',top:'top-end power'};
+/* (usability round two, audit 2 findings 3 and 10, change 23) one cruise RPM for the whole project. It lives in the Quick
+   tab's "Highway cruise RPM" field: your own figure first (typed here or on any tab that asks for cruise), then the gearing
+   (Cabin drone: transmission, axle and tyre), then the vehicle's typical value, then a typical value for the engine. Every
+   other cruise field (Sound, Intake, Cats, the target search) takes it from the build, and typing in any of them changes
+   it for all. */
+const QCR={src:null};   // 'user' (typed on any tab), 'vehicle' (the preset's typical value) or null
+const CRUISE_IDS=['s-cruise','i-cruise','c-cruise'];
+function cruiseSrc(){ const v=val('q-cruise'), g=typeof drCruise==='function'?drCruise():null;
+  if(v>0&&QCR.src!=='vehicle'&&QCR.src!=='gearing') return {rpm:v,src:'user',g};
+  if(g) return {rpm:Math.round(g.rpm),src:'gearing',g};
+  if(v>0) return {rpm:v,src:QCR.src==='vehicle'?'vehicle':'user'};
+  return {rpm:NaN,src:'typical'}; }
+// what the drone tone the Quick and Mufflers tabs design for rests on: the cruise and where it came from, the cylinders,
+// how each pipe is fed (one bank or all cylinders) and the firing gaps it hears, and cylinder deactivation if set
+function droneInputs(r){ if(!r||!r.drone||!r.e) return ''; const e=r.e, n=e.order.length, d=r.drone, f0=x=>Math.round(x).toLocaleString('en-US'), c=cruiseSrc();
+  const bank=r.nPipes===2&&e.banks&&e.banks.length===2&&!(r.cross&&r.cross.type==='x'), feed=bank?e.banks[0]:e.order;
+  let gaps=''; try{ const po=pulseOrders(feedPulses(e,feed)); gaps=po.gaps.map(g=>Math.round(g)).join('-')+'°'; }catch(err){}
+  const src=c.src==='user'?'your figure':c.src==='gearing'?'from the gearing':c.src==='vehicle'?'a typical value for this vehicle':'a typical value';
+  return 'Worked out from: <b>'+f0(d.cruise)+' RPM</b> cruise ('+src+'), <b>'+n+' cylinder'+(n>1?'s':'')+'</b>, '+
+    (bank?'each of the 2 pipes fed by one bank of '+feed.length+' (firing gaps '+gaps+')':r.nPipes===2?'two pipes that each hear all '+n+' cylinders through the '+(r.cross?XNAME[r.cross.type]:'crossover')+' (gaps '+gaps+')':'one pipe fed by all '+n+' (gaps '+gaps+')')+
+    ', so the strongest tone is '+ordTxt(d.order)+' crank speed: '+f0(d.cruise)+' ÷ 60 × '+(+d.order.toFixed(2))+' = '+Math.round(d.f)+' Hz.'+
+    (DR_UI&&DR_UI.deac&&DR_UI.deac!=='none'?' With cylinder deactivation the firing tone changes in that mode: Cabin drone, below, lists it.':'')+' Change the cruise under Highway cruise RPM: every tab follows.'; }
+// the line under the field: where the figure comes from, and the gearing's figure when yours differs from it
+function cruiseFromHtml(r){ const c=cruiseSrc(), f0=x=>Math.round(x).toLocaleString('en-US');
+  if(c.src==='gearing'&&val('q-cruise')!==c.rpm) setBase('q-cruise',c.rpm);
+  if(c.src==='typical'&&r&&r.cruise>0&&!(val('q-cruise')>0)) $('q-cruise').placeholder=f0(r.cruise);
+  return c.src==='user'?'Your figure; every tab uses it.'+(c.g&&Math.abs(c.g.rpm-c.rpm)>=50?' The gearing gives '+f0(c.g.rpm)+' at '+f0(c.g.mph)+' mph ('+f0(c.g.mph*1.609344)+' km/h). <button type="button" class="linkbtn" data-qcruise="gear">Use '+f0(c.g.rpm)+'</button>':''):
+    c.src==='gearing'?'From the gearing under Cabin drone: '+f0(c.g.mph)+' mph ('+f0(c.g.mph*1.609344)+' km/h), locked converter or manual. Every tab uses it.':
+    c.src==='vehicle'?'A typical value for this vehicle, not factory data. Check your tach at 65 mph (105 km/h), or enter the gearing under Cabin drone.':
+    'Blank: '+(r&&r.cruise>0?f0(r.cruise)+' RPM, ':'')+'a typical value. Check your tach at 65 mph (105 km/h), or enter the gearing under Cabin drone.'; }
+document.addEventListener('input',e=>{ const t=e.target; if(!t||!t.id) return;
+  if(t.id==='q-cruise'){ QCR.src=val('q-cruise')>0?'user':null; return; }
+  // a cruise figure typed on another tab is the project's: Quick takes it and the build gives it to every tab
+  if(CRUISE_IDS.includes(t.id)||t.id==='tgt-cruise'){ const v=t.id==='tgt-cruise'?+t.value:val(t.id); if(!(v>=300&&v<=20000)) return;
+    setBase('q-cruise',v); QCR.src='user'; CRUISE_IDS.forEach(id=>BL.touched.delete(id)); buildSync(); }
+});
+document.addEventListener('click',e=>{ const b=e.target.closest('button[data-qcruise]'); if(!b) return; QCR.src='gearing'; buildSync(); renderActive(); });
+window.__cruise={src:cruiseSrc,state:QCR,tgt:()=>typeof TGT!=='undefined'&&TGT.opt?TGT.opt.cruise:null,inputs:()=>QLAST?droneInputs(QLAST.r):''};   // for the tests
 function quickParams(){
-  return {eng:$('q-eng').value,cc:val('q-disp'),rpm:val('q-rpm'),hp:val('q-hp'),tq:val('q-tq'),cruise:Number.isFinite(val('q-cruise'))&&val('q-cruise')>0?val('q-cruise'):(typeof drCruise==='function'&&drCruise()?Math.round(drCruise().rpm):NaN),sys:val('q-sys'),ind:$('q-ind').value,
+  return {eng:$('q-eng').value,cc:val('q-disp'),rpm:val('q-rpm'),hp:val('q-hp'),tq:val('q-tq'),cruise:cruiseSrc().rpm,sys:val('q-sys'),ind:$('q-ind').value,
     // (corrections 2026-11-23, item 3b) the exhaust port and valves, for a boosted build's runner size (the preset's kd figures)
     portEx:val('i-mport'),vEx:val('f-vde'),lEx:val('f-lex'),valves:+$('f-valves').value||2,
     loud:+$('q-loud').value,tone:$('q-tone').value,band:$('q-band').value,use:$('q-use').value,pipes:$('q-pipes').value,scope:$('q-scope')?$('q-scope').value:'full',
@@ -25868,6 +25917,7 @@ window.__qlegal={state:QLEG,key:()=>qLegalKey(legalCtx()),cls:()=>qLegalClass(le
 function renderQuick(){
   const p=quickParams(), r=calcQuick(p), key=$('q-key'), det=$('q-details'), svg=$('q-svg');
   QLAST=r.err?null:{p,r};
+  { const cf=$('q-cruise-from'); if(cf){ const h=cruiseFromHtml(r.err?null:r); if(cf.innerHTML!==h) cf.innerHTML=h; } }
   if(r.err){ key.innerHTML='<div class="note bad">'+esc(r.err)+'</div>'; det.innerHTML=''; clearSvg(svg); $('q-cap').textContent=''; S.quick={}; return; }
   const h=r.header, m=r.main, f0=x=>Math.round(x).toLocaleString('en-US');
   const pipeTxt=(m.rule?(r.nPipes>1?r.nPipes+' × ':'')+m.pick+' in':cdim(m.id)+' ID');
@@ -25926,7 +25976,7 @@ function renderQuick(){
   /* drone */
   if(r.drone){
     const d=r.drone, ls=d.lengths;
-    let t='<p class="u-mt0">At a <b>'+f0(d.cruise)+' RPM</b> cruise the strongest exhaust tone is about <b>'+Math.round(d.f)+' Hz</b> ('+ordTxt(d.order)+' crank speed).</p>';
+    let t='<p class="u-mt0">At a <b>'+f0(d.cruise)+' RPM</b> cruise the strongest exhaust tone is about <b>'+Math.round(d.f)+' Hz</b> ('+ordTxt(d.order)+' crank speed).</p><p class="cap" id="q-drone-in">'+droneInputs(r)+'</p>';
     if(ls.length) t+='<p>Pipes near these lengths, from the '+(h&&!h.separate?'collector':'engine')+' to the tip, resonate with it and drone: <b>'+ls.map(x=>clen(x)).join(' · ')+'</b>. Keep at least 10% away from each, or add a side resonator for '+Math.round(d.f)+' Hz:</p>';
     else t+='<p>No pipe length that fits '+(r.bike?'on a bike':'under the car')+' resonates with it at cruise.</p>';
     if(ls.length&&r.reso){
@@ -25992,7 +26042,7 @@ function quickTargets(Q,force){
   const setBase=(id,v)=>{ if($(id)&&Number.isFinite(v)) T.push({id,v}); };
   const put=(id,v)=>{ if($(id)) T.push({id,v:String(v)}); };
   const opt=(id,v)=>{ const el=$(id); if(el&&[...el.options].some(o=>o.value===String(v))) put(id,v); };
-  opt('s-eng',p.eng); put('s-cyc',cyc); setBase('s-cyl',n); setBase('s-cruise',r.cruise); setBase('s-disp',p.cc);
+  opt('s-eng',p.eng); put('s-cyc',cyc); setBase('s-cyl',n); setBase('s-cruise',r.cruise); setBase('s-disp',p.cc); setBase('i-cruise',r.cruise);
   if(!(val('s-red')>val('s-idle'))||val('s-red')<p.rpm) setBase('s-red',Math.round(Math.max(p.rpm*1.05,p.rpm+300)/100)*100);
   // (job fixes 2026-11-21, P5) the Sound tab's induction: Quick's turbo, or else the Intake tab's turbo or centrifugal
   // supercharger (a Roots or twin-screw one is left for the builder to pick: the Intake tab does not say which)
@@ -26070,6 +26120,8 @@ function buildSync(mode,keep){
   let Q;
   try{ const p=quickParams(), r=calcQuick(p); if(r.err) return null; Q={p,r}; }catch(err){ return null; }
   QLAST=Q;
+  // the target search's cruise speed (a field the Sound tab draws from TGT.opt) is the project's cruise too
+  if(typeof TGT!=='undefined'&&TGT.opt&&Q.r.cruise>0) TGT.opt.cruise=Math.round(Q.r.cruise);
   const {T,done,indFrom}=quickTargets(Q,mode==='force'), last={};
   T.forEach(t=>{ last[t.id]=t.v; });   // a field written twice takes the last value
   const prev=BL.nb; BL.nb={};
@@ -26130,7 +26182,7 @@ document.addEventListener('input',blEvt); document.addEventListener('change',blE
 // a vehicle picked: its figures go in, then the build, except where the builder had a value of their own
 { const av=applyVehicle; applyVehicle=function(v){ const keep=blOwn(), kv={}, pre={}; keep.forEach(id=>{ kv[id]=blCur($(id)); });
   Object.keys(BL.nb).forEach(id=>{ pre[id]=blCur($(id)); });
-  BL.busy=true; try{ av(v); } finally{ BL.busy=false; }
+  BL.busy=true; try{ av(v); if(!keep.has('q-cruise')) QCR.src='vehicle'; } finally{ BL.busy=false; }
   // what the presets themselves wrote, over every pick (BL_EXAMPLES: the fields as a page without the build link holds them)
   BL.veh=BL.veh||{}; Object.keys(pre).forEach(id=>{ const c=blCur($(id)); if(!blEq($(id),c,pre[id])) BL.veh[id]=c; });
   // a library cam the preset set aside (CAM_SWAP, 2026-11-16 A3): its fields go back as the preset gives them, not kept
@@ -26296,7 +26348,7 @@ function BL_EXAMPLES(){ BL.busy=true; try{ for(const id in BL.nb){ const el=$(id
 window.__blink={state:BL,sync:buildSync,own:()=>[...blOwn()],targets:()=>QLAST?quickTargets(QLAST).T:[],examples:BL_EXAMPLES,marks:blMarks};   // for the tests
 // editing the engine by hand drops the preset's extra figures, so the estimates take over
 ['q-eng','q-disp','q-rpm'].forEach(id=>$(id).addEventListener(id==='q-eng'?'change':'input',()=>{
-  ['q-hp','q-tq','q-cruise'].forEach(k=>{ const el=$(k); el._b=NaN; el.value=''; });
+  ['q-hp','q-tq','q-cruise'].forEach(k=>{ const el=$(k); el._b=NaN; el.value=''; }); if(QCR.src==='vehicle') QCR.src=null;
 }));
 
 /* ===== wave simulation on the 4-Stroke tab ===== */
@@ -33884,7 +33936,7 @@ const FIX_RULES=[
   [/Enter the port spacing along the head \(Turbo manifold inputs\)/,'Go to Port spacing',{field:'i-msp'}],
   [/Enter the exhaust port bore at the head flange/,'Go to Exhaust port bore',{field:'i-mport'}],
   [/Enter the real figure in Expert mode/,'Type the horsepower',{field:'q-hp',expert:1}],
-  [/Enter the exhaust length from the head flange to the tip above/,'Go to Exhaust length',{field:'q-sys'}],
+  [/Enter the exhaust length from the head flange to the tip above|Enter the real head-to-tip length on the Quick tab/,'Go to Exhaust length',{field:'q-sys'}],
   [/Type the reference temperature and pressure your map states/,'Go to the map’s reference',{sel:'[data-k="refTu"]'}],
   [/type the (?:chart’s )?value (?:off|under) .{0,12}(?:the )?maker’s turbine flow chart|Type the chart’s value under “Turbine flow/i,'Go to Turbine flow',{field:'i-tfc',expert:1}],
   [/Enter the outside air through the core/,'Go to Outside air',{field:'i-icam',expert:1}],
