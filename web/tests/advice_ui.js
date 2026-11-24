@@ -145,6 +145,22 @@ const { settle } = require('./settle');
   ok(await p.evaluate(() => window.__designFix.lim.mild === 677), 'mild TMAX 677 °C kept (sourced: aluminized type 1), labelled in the code');
   await tab('cats'); t = await txt(); ok(/Power lost to this back pressure, wide band/.test(t) && /k from 1/.test(t), 'Cats tab: back pressure → power as a wide band');
   await tab('mufflers'); t = await txt(); ok(/Muffler flow rating check/.test(t) && /Ceiling for this inlet/.test(t), 'Mufflers tab: flow-rating ceiling check');
+  // ---- item 8: other engines (docs/RESEARCH_TURBO_ROTARY_TWOSTROKE_2026-11-23.md item 5; docs/RESEARCH_DIESEL_POWERSPORTS_SMALL_ENGINES_2026-11-23.md items 1-4)
+  const d8 = await p.evaluate(() => [window.__adv.dslPipe(500, 4, 4000), window.__adv.dslPipe(500, 5, 4000), window.__adv.dslPipe(306, 4, 4000)]);
+  ok(d8[0].M > 0.24 && d8[0].M < 0.28 && d8[0].dp > 3000 && d8[0].dp < 4200 && d8[1].M > 0.14 && d8[1].M < 0.18 && d8[1].dp < 1400, 'diesel 500 hp: 4 in Mach ' + d8[0].M.toFixed(2) + ', ' + (d8[0].dp / 1000).toFixed(1) + ' kPa over 4 m; 5 in Mach ' + d8[1].M.toFixed(2) + ', ' + (d8[1].dp / 1000).toFixed(1) + ' kPa (brief: 0.24–0.27, 3–4 kPa; 0.15–0.17, about 1 kPa)');
+  ok(Math.abs(d8[2].m - 0.297) < 0.01, '306 bhp: ' + d8[2].m.toFixed(3) + ' kg/s (genset sheet 0.305)');
+  const pickV = name => p.evaluate(n => { const f = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }; f('v-class', 'car'); f('v-mode', 'veh');
+    const o = [...document.getElementById('v-pick').options].find(o => o.text.indexOf(n) >= 0); if (o) f('v-pick', o.value); return !!o; }, name);
+  ok(await pickV('Duramax L5P'), 'L5P preset in the picker'); await settle(p); await tab('quick'); t = await txt();
+  ok(/Diesel: pipe size on mass flow/.test(t) && /after-treatment/.test(t) && /Too little/.test(t) && /Too much restriction/.test(t) && /29 to 35 kPa/.test(t), 'Quick on a diesel: mass-flow sizing, after-treatment kept, too little and too much both warned');
+  ok(!/remove the (DPF|particulate filter|converter|catalyst)|delete/i.test(t.replace(/deletes monitors/g, '')), 'diesel card never advises removal');
+  ok(await pickV('Honda GX390'), 'GX390 preset'); await settle(p); await tab('quick'); t = await txt();
+  ok(/Off-road: sound limit and spark arrester/.test(t) && /96 dB\(A\)/.test(t) && /1,800 RPM, half of the 3,600/.test(t) && /0\.023 in \(0\.58 mm\)/.test(t), 'Quick on a small engine: 96 dB(A) J1287 at half max rpm (1,800), screen 0.023 in');
+  await p.goto('file://' + __dirname + '/../index.html'); await p.waitForTimeout(800);
+  await tab('two-stroke'); t = await txt();
+  ok(/Which port event this length times/.test(t) && /35\.75 in \(908 mm\)/.test(t) && /41\.8 in \(1,063 mm\)/.test(t), '2-Stroke: says which port event, with the 1964 check case');
+  await p.evaluate(() => { const el = document.querySelector('input.twx'); el.value = '130'; el.dispatchEvent(new Event('change', { bubbles: true })); }); await settle(p);
+  ok(/Other convention: exhaust opens to transfers close/.test(await txt()), '2-Stroke: the other convention worked out with a transfer duration');
   // ---- end
   ok(!errs.length, 'no page errors ' + errs.slice(0, 3).join(' | '));
   await b.close(); console.log(fails.length ? fails.length + ' FAILED' : 'ALL PASS'); process.exit(fails.length ? 1 : 0);

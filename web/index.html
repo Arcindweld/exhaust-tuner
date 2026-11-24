@@ -12429,7 +12429,11 @@ function renderTwo(){
   html+=sec('Timing',
     rowT('Wave speed at '+tempStr(p.egt),Math.round(r.c)+' m/s',Math.round(r.c*3.28084)+' ft/s')+
     rowT('Port open time',r.ms.toFixed(2)+' ms',p.ed+'° at '+Math.round(p.rpm)+' RPM')+
-    rowL('Tuned length, port face to reflection',r.lt,'l'));
+    rowL('Tuned length, port face to reflection',r.lt,'l')+
+    rowT('Which port event this length times','the whole exhaust-open period, '+p.ed+'° (exhaust opens to exhaust closes)','the form the page uses: tuned length = duration × c ÷ (12 × RPM)')+
+    (()=>{ const td=parseFloat(TW2_UI.td), alt=td>0?(p.ed/2+td/2):null; return '<div class="grid2 u-w640"><label class="f"><span class="lab">Transfer port duration (for the other convention)</span><span class="inp"><input class="twx" data-k="td" type="number" step="any" inputmode="decimal" value="'+esc(String(TW2_UI.td))+'" placeholder="blank: skip"><em>°</em></span></label></div>'+
+      (alt?rowL('Other convention: exhaust opens to transfers close, '+alt+'°',alt*r.c/(12*p.rpm)*1000,'l'):'')+
+      '<p class="cap">Both are called “Jennings”. His 1964 pipe timed the closed end from 140° (exhaust open to transfers close) at 6,500 RPM and 1,700 ft/s (518 m/s): 35.75 in (908 mm) as printed; the full 160° exhaust duration gives 41.8 in (1,063 mm), 17 % longer. Pick one and say which on the drawing (sourced arithmetic).</p>'; })());
   html+=sec('A · Header',rowL('Length from the port face',r.hl,'l')+(r.port>0?rowL('Pipe to build, flange to diffuser',r.build,'l')+rowL('Port inside the cylinder',r.port,'l'):'')+rowL('Inside diameter',p.dh,'d')+rowT('Share of tuned length',r.lt>0?Math.round(r.hl/r.lt*100)+'%':'n/a'));
   html+=sec('B · Diffuser',rowL('Length',r.ld,'l')+rowL('Large end diameter',r.db,'d')+rowT('Included · half angle',p.da.toFixed(1)+'° · '+(p.da/2).toFixed(2)+'°')+rowT('Area ratio, belly ÷ header',r.areaDiff.toFixed(2)));
   html+=sec('C · Belly',rowL('Straight length',r.lbel,'l')+rowL('Inside diameter',r.db,'d'));
@@ -25250,7 +25254,7 @@ function fillVehicles(){
 }
 var VEH_LOCK=null;   // (advice round 2026-11-24) a fixed-exhaust class preset's rule, shown on the Quick tab
 function applyVehicle(v){
-  VEH_LOCK=v.locked||null;
+  VEH_LOCK=v.locked||null; VEH_CUR=v;
   const e=ENGLIB[v.eng], n=e.order.length, cyc=e.cyc, red=vehRed(v), idle=vehIdle(v), cruise=vehCruise(v);
   $('s-eng').value=v.eng; $('s-cyc').value=cyc; setBase('s-cyl',n); $('s-feed').value='all'; $('s-ind').value=v.ind;
   setBase('s-idle',idle); setBase('s-cruise',cruise); setBase('s-red',red); setBase('s-disp',v.cc);
@@ -25747,6 +25751,48 @@ function sheetText(sh){
   return L.join('\n');
 }
 window.__quick={quickParams:()=>quickParams(),calcQuick:p=>calcQuick(p),quickSheet:(p,r)=>quickSheet(p,r),calcPlace:p=>calcPlace(p),coneLen:(a,b,c)=>coneLen(a,b,c),coneFlat:(a,b,c,d)=>coneFlat(a,b,c,d),TPIPE:QUICK_TPIPE};   // for the tests
+
+/* ===== Other engines (advice round 2026-11-24, item 8; docs/RESEARCH_DIESEL_POWERSPORTS_SMALL_ENGINES_2026-11-23.md items 1-4,
+   validation/other-engines/backpressure_limits.csv, ohv_sound_limits.csv, spark_arrester_rules.csv). The emissions rule
+   carries through: on a diesel the DOC, DPF, SCR, DEF dosing and EGR stay; these numbers are for a pipe after the last
+   after-treatment part, or for sizing a pipe that keeps the whole train. */
+var VEH_CUR=null;
+var DS_UI={len:4000,port:''};
+// exhaust mass flow of a turbo diesel at rated power: about 0.0013 kg/s per kW (0.13 lb/min per hp), from a 6.7 genset sheet
+// (1,439 cfm at 512 °C at 306 bhp: 0.305 kg/s, A/F about 22.5); post-turbine gas about 500 °C (485 to 512 °C on the sheet)
+function dslPipe(hp,odIn,lenMm,tC){ const m=hp*0.7457*0.0013, T=(tC||500)+273.15, rho=101325/(287*T), c=Math.sqrt(1.36*287*T), id=odIn*MM-2*WALL_STD, A=Math.PI/4*(id/1000)**2, v=m/(rho*A), q=0.5*rho*v*v;
+  return {m,v,M:v/c,dp:0.018*(lenMm/1000)/(id/1000)*q,id}; }
+function dieselHtml(r){
+  const hp=r.hp, L=+DS_UI.len>0?+DS_UI.len:4000, v=VEH_CUR||{}, l5p=/L5P/.test(v.name||'');
+  const rows=[3.5,4,5].map(od=>{ const x=dslPipe(hp,od,L); return '<tr><td>'+od+' in ('+(od*MM).toFixed(1)+' mm) OD</td><td>Mach '+x.M.toFixed(2)+' ('+Math.round(x.v)+' m/s, '+Math.round(x.v*3.28084)+' ft/s)</td><td>'+(x.dp/1000).toFixed(1)+' kPa ('+(x.dp/6894.757).toFixed(2)+' psi)</td></tr>'; }).join('');
+  const m=dslPipe(hp,4,L).m;
+  let h='<p class="cap u-mt0"><b>What to do first:</b> keep every after-treatment part (oxidation catalyst, particulate filter, SCR and its DEF dosing, EGR) and size only the pipe after the last one. <b>Why:</b> the engine maker sets a back-pressure budget for the whole train, and the pipe is a small share of it.</p>'+
+    rowT('Exhaust mass flow at '+Math.round(hp)+' hp',(m).toFixed(3)+' kg/s ('+(m*132.277).toFixed(1)+' lb/min)','about 0.13 lb/min per hp (0.0013 kg/s per kW), from a 6.7 genset sheet at rated power (derived); lean gas, γ about 1.36, about 500 °C (932 °F) after the turbine')+
+    '<div class="grid2 u-w640"><label class="f"><span class="lab">Straight pipe after the last after-treatment part</span><span class="inp"><input class="dsx" data-k="len" type="number" step="any" inputmode="decimal" value="'+(U==='imp'?+(L/MM).toFixed(0):Math.round(L))+'"><em>'+(U==='imp'?'in':'mm')+'</em></span></label></div>'+
+    '<div class="tblwrap"><table><thead><tr><th>Pipe</th><th>Gas speed at rated power</th><th>Loss over '+clen(L)+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    rowT('The maker’s budget, whole exhaust','29 to 35 kPa (4.2 to 5.1 psi, 8.5 to 10.3 inHg)','a 6.7 medium-duty engine with its one-box DOC/DPF/SCR, by rating (body builder manual, sourced); the after-treatment takes most of it')+
+    '<div class="note warn"><b>Too much restriction</b> costs power and heat: a pipe whose loss pushes the total past the budget. <b>Too little</b> can set a code: on 2024–26 L5P trucks a drop of “a couple of psi” (about 14 kPa) after the particulate filter can set a fault (maker’s claim). '+(l5p?'This preset is an L5P: keep the post-filter pressure near stock.':'Check your engine’s own post-filter pressure sensor range.')+' One psi less after the turbine is worth about 3 to 4 psi less before it (maker’s claim).</div>'+
+    '<p class="cap">Friction only (f 0.018, straight pipe); bends add to it (the Parts list pie-cut calculator has the bend loss). The 4 in against 5 in gap is about 2 to 3 kPa on a 470 to 500 hp pickup: small against the budget (derived).</p>';
+  return h;
+}
+function offroadHtml(v){
+  const red=+v.red>0?+v.red:null, port=parseFloat(DS_UI.port);
+  let h='<p class="cap u-mt0"><b>What to do first:</b> check the sound limit at the test speed and fit a qualified spark arrester for public land. <b>Why:</b> both are checked at the trailhead, and a straight-through can never qualifies as an arrester. Information, not legal advice.</p>'+
+    rowT('Off-road sound limit (California, Forest Service)','96 dB(A) at 20 in (0.5 m), 45° off the outlet, at outlet height','SAE J1287 stationary; OHVs built 1986 or later (101 dB(A) earlier); competition OHVs 96 from 1998 (101 earlier); the Forest Service uses 96 where no state law applies (sourced)')+
+    rowT('Test speed',red?Math.round(red/2).toLocaleString('en-US')+' RPM, half of the '+Math.round(red).toLocaleString('en-US')+' RPM maximum':'half of the maximum rated speed','from the state’s table where the model is listed; if not, half the redline and a 3 dB tolerance. The tool’s level at 0.5 m is good to about ±3 dB against the test (estimate)')+
+    rowT('Snowmobiles','88 dB stationary (SAE J2567), 78 dB(A) pass-by','machines from July 1975 on (one state’s statute, sourced)')+
+    '<p class="sub u-mt14">Spark arrester</p><div class="grid2 u-w640"><label class="f"><span class="lab">Smallest exhaust-port diameter</span><span class="inp"><input class="dsx" data-k="port" data-len="1" type="number" step="any" inputmode="decimal" value="'+(port>0?(U==='imp'?+(port/MM).toFixed(2):Math.round(port)):'')+'" placeholder="blank: skip"><em>'+(U==='imp'?'in':'mm')+'</em></span></label></div>'+
+    rowT('Screen holes','no larger than 0.023 in (0.58 mm)','all the exhaust through the screen; 100 h life (USDA Forest Service, sourced)')+
+    (port>0?rowT('Screen open area needed','at least '+(2*Math.PI/4*(port/MM)**2).toFixed(2)+' sq in ('+Math.round(2*Math.PI/4*port**2)+' mm²)','200 % of the smallest port area ('+cdim(port)+' port)'):'')+
+    '<p class="cap">Trap and centrifugal types: at least 80 % carbon retained cold. Exempt: a turbo with all the flow through the turbine, an unmodified particulate filter, a qualified catalyst. Not acceptable: straight-through glass-packs and any change from the listed drawing (validation/other-engines/spark_arrester_rules.csv).</p>';
+  return h;
+}
+document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('input.dsx'); if(!el) return; let v=el.value;
+  if(el.dataset.len&&v!=='') v=String(U!=='imp'?+v:+v*MM); else if(el.dataset.k==='len'&&v!=='') v=String(U!=='imp'?+v:+v*MM); DS_UI[el.dataset.k]=v; renderActive(); });
+var TW2_UI={td:''};
+document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('input.twx'); if(!el) return; TW2_UI[el.dataset.k]=el.value; renderActive(); });
+window.__adv=Object.assign(window.__adv||{},{dslPipe,DS_UI,TW2_UI,vehCur:()=>VEH_CUR});
+
 function renderQuick(){
   const p=quickParams(), r=calcQuick(p), key=$('q-key'), det=$('q-details'), svg=$('q-svg');
   QLAST=r.err?null:{p,r};
@@ -25818,6 +25864,8 @@ function renderQuick(){
     html+=sec('Drone check',t);
     html+=sec('Cabin drone: gearing and body',droneCabinHtml(r,p));
   }
+  if(VEH_CUR&&VEH_CUR.g==='diesel') html+=sec('Diesel: pipe size on mass flow',dieselHtml(r));
+  if(VEH_CUR&&(VEH_CUR.g==='power'||VEH_CUR.g==='mx')) html+=sec('Off-road: sound limit and spark arrester',offroadHtml(VEH_CUR));
 
   /* parts */
   if(r.parts.length){
