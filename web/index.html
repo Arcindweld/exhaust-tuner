@@ -513,6 +513,7 @@ ul.list li+li,ol.list li+li{margin-top:6px}
 .pcard .pm{margin-top:6px;font-size:13.5px}
 .pcard .pd{margin-top:6px;font-size:13px;color:var(--muted)}
 .pcard a{display:inline-block;margin-top:8px;font-size:13px}
+.fig .fconf{justify-self:start;margin-top:4px}
 .tag{display:inline-block;font:500 12px/1.3 var(--f-ui);color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:1px 8px;white-space:nowrap}
 .tag.new{color:var(--accent);border-color:var(--accent-line)}
 .tag.race{color:var(--bad);border-color:currentColor}
@@ -12074,6 +12075,8 @@ const figL=(label,mm,kind)=>{const v=L(mm,kind||'l');return '<div class="fig"><s
 // a primary-length tile that also says the RPM it is tuned for (usability round 1: the same figure on Quick, Headers and 4-Stroke)
 const figLR=(label,mm,rpm)=>{const v=L(mm,'l');return '<div class="fig"><span class="fl">'+label+'</span><span class="fv">'+v.n+'<small>'+v.u+'</small></span><span class="fa">'+v.a+(rpm>0?' · tuned for '+Math.round(rpm).toLocaleString('en-US')+' RPM':'')+'</span></div>';};
 const figT=(label,num,unit,alt,cls)=>'<div class="fig"><span class="fl">'+label+'</span><span class="fv '+(cls||'')+'">'+num+(unit?'<small>'+unit+'</small>':'')+'</span><span class="fa">'+(alt||'&nbsp;')+'</span></div>';
+// (usability round two, audit 2 change 22) how far a tile's figure can be trusted, in a word, under the figure
+const figConf=(html,word)=>html.replace(/<\/div>$/,'<span class="tag fconf">'+esc(word)+'</span></div>');
 const notesHtml=n=>n.map(x=>'<div class="note '+(x.k==='info'?'':x.k)+'">'+esc(x.t)+'</div>').join('');
 const sec=(title,body)=>'<div class="sec" data-sec="'+String(title).replace(/<[^>]*>/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'"><h3>'+title+'</h3>'+body+'</div>';
 // a jump list at the top of a long results column: one chip per section when there are more than six (buttons, not
@@ -21263,9 +21266,11 @@ function renderCross(){
   const names={h:'H-pipe',x:'X-pipe',z:'Z-pipe (compact offset crossover)',y:'Y-pipe'};
   const notes=[]; let figs,rows,sumRows;
   if(t==='h'){
-    figs=figL('Crossover ID',r.dc,'d')+figL('Tube length',r.tube,'l')+posFig;
+    // (usability round two, audit 2 change 20) the cut length is outside wall to outside wall, as on the Quick build sheet
+    var xCut=xs.shape==='round'?Math.max(0,p.s-(xs.w+2*WALL_STD)):r.tube;
+    figs=figL('Crossover ID',r.dc,'d')+figL('Tube length',xCut,'l')+posFig;
     rows=rowL('Crossover inside diameter',r.dc,'d')+rowT('Crossover ÷ main pipe',p.ratio.toFixed(2),'area '+r.areaRatio.toFixed(2)+' of one main pipe')+
-      rowL('Tube length between the pipe walls',r.tube,'l')+rowL('Centre to centre',p.s,'l');
+      rowL('Tube length between the pipe walls, cut length (outside to outside, before the cope)',xCut,'l')+rowL('Inside wall to inside wall (the gas path)',r.tube,'l')+rowL('Centre to centre',p.s,'l');
     notes.push({k:'info',t:'Exhaust pulses do not flow through an H-pipe, only pressure waves, so the tube can be smaller than the main pipes. Expect a deeper, traditional note.'});
   } else if(t==='x'){
     figs=figL('Total length',r.len,'l')+figL('Merged duct ID',r.dm,'d')+posFig;
@@ -22355,8 +22360,8 @@ function renderMuf(){
   if(!ch.err&&ch.rev&&$('m-dp-shape').value==='round'){ const pl=mufCutPlan({dpipe:p.dpipe,dch:p.dch,lch:p.lch}); if(!pl.err) FX.revchamber={title:'Reverse-flow chamber',pipe_id_mm:p.dpipe,wall_mm:bw,case_w_mm:pl.W,case_h_mm:pl.H,can_wall_mm:cw,can_len_mm:p.lch,in_mm:pl.la,spacing_mm:pl.sp,stub_mm:pl.stub}; }
   FX.chamber=!ch.err&&!ch.rev&&$('m-dp-shape').value==='round'?{title:ch.ext?'Expansion chamber with extended tubes':'Expansion chamber',pipe_id_mm:p.dpipe,wall_mm:bw,can_id_mm:p.dch,can_len_mm:p.lch,can_wall_mm:cw,in_mm:ch.la||0,out_mm:ch.lb||0,stub_mm:50.8,baffles:Math.max(0,Math.round(val('m-nbaf')||0)),baffle_hole_mm:val('m-bh')>0?val('m-bh'):p.dpipe}:null;
   FX.mufTune={L:qw.L,end:qw.end,c:qw.c,f:p.f,hc:hm.c};   // to read a measured or built J-pipe or can back as a frequency (kept out of what goes to Fusion)
-  key.innerHTML='<div class="figs">'+figT('Helmholtz volume',(U==='imp'?hm.in3.toFixed(0):hm.liters.toFixed(2)),U==='imp'?'cu in':'L',(U==='imp'?hm.liters.toFixed(2)+' L':hm.in3.toFixed(0)+' cu in'))+
-    figL('J-pipe length',qw.L,'l')+(pl.best.length?figL('Tap in at',pl.best[0],'l'):figT('Tap in at','near '+endName,'','pipe is short for this tone'))+'</div>'+mufDesignFor(p,useSecs)+(FX.mufNote?'<div class="note">'+esc(FX.mufNote)+'</div>':'');
+  key.innerHTML='<div class="figs">'+figConf(figT('Helmholtz volume',(U==='imp'?hm.in3.toFixed(0):hm.liters.toFixed(2)),U==='imp'?'cu in':'L',(U==='imp'?hm.liters.toFixed(2)+' L':hm.in3.toFixed(0)+' cu in')),'formula, not measured on a car')+
+    figConf(figL('J-pipe length',qw.L,'l'),'formula: cut long, trim')+figConf(pl.best.length?figL('Tap in at',pl.best[0],'l'):figT('Tap in at','near '+endName,'','pipe is short for this tone'),'model')+'</div>'+mufDesignFor(p,useSecs)+(FX.mufNote?'<div class="note">'+esc(FX.mufNote)+'</div>':'');
   const curves=[{fn:hm.tl,col:'--t4',label:'Helmholtz'},{fn:qw.tl,col:'--t2',dash:'6 4',label:'J-pipe'}];
   if(!ch.err) curves.push({fn:ch.tl,col:'--t3',dash:'2 3',label:ch.rev?'Reverse-flow chamber':ch.ext?'Extended-tube chamber':'Plain chamber'});
   if(!ab.err) curves.push({fn:abTL,col:'--t5',dash:'1 3',label:'Packed can'});
@@ -25579,7 +25584,7 @@ function quickSheet(p,r){
         prim?'One per cylinder, all the same length ('+per+' into each collector). Tuned for about '+f0(r.tune)+' RPM.':'');
     });
     const first=h.segs[0];
-    buy.push(['Primary tube',tubeSz(h.od),n+' × '+clen(first.len)+' straight length (total '+clen(n*first.len)+')','plus whatever the bends take; the route sets them']);
+    buy.push(['Primary tube',tubeSz(h.od),n+' × '+clen(first.len)+' straight length (total '+clen(n*first.len)+')','plus whatever the bends take; the route sets them. Bends you cut yourself: the pie-cut calculator on the Headers tab']);
     if(h.triy){ const sx=h.segs.find(s=>/second/i.test(s.name)); buy.push(['Tri-Y merges','2 primaries into '+cdim(h.lay.dsec)+' ID',(n/2)+'',sx?'secondary tubes '+clen(sx.len)+' each':'']); }
     buy.push(['Merge collectors',(h.triy?'2':per)+' into 1, '+cdim(h.dc)+' ID out',h.nColl+'','with '+clen(h.lay.cstraight)+' of straight after the merge']);
   }
@@ -25617,7 +25622,7 @@ function quickSheet(p,r){
         buy.push(['X-pipe',tubBoth(od)+', '+xp.ang+'° each pipe','1','buy one, or build it from the steps below ('+xs.g.bends+' bends of '+(+xp.ang.toFixed(1))+'°)']);
       } else {
         const Lh=2*xs.stub+xs.dc;
-        add('H-pipe','balance tube '+cdim(xs.dc)+' ID, '+clen(xs.tube)+' between the pipe walls',Lh,'Pipes '+clen(S)+' apart centre to centre'+(s0>od+25.4?'':' (assumed: enter yours on the Crossover tab)')+'. The deeper, traditional note.');
+        add('H-pipe','balance tube '+cdim(xs.dc)+' ID, '+clen(xs.tube)+' between the pipe walls (cut length, outside to outside, before the cope)',Lh,'Pipes '+clen(S)+' apart centre to centre'+(s0>od+25.4?'':' (assumed: enter yours on the Crossover tab)')+'. The deeper, traditional note.');
         buy.push(['H-pipe balance tube',cdim(xs.dc)+' ID',clen(xs.tube),'between the pipe walls, coped to each pipe']);
       }
     }
@@ -25704,7 +25709,7 @@ function quickSheet(p,r){
   // ---- mufflers, tailpipes, tips: no rule fixes where these go ----
   // a part sold in several sizes lists them all: the sheet names the one for this pipe (job fixes 2026-11-21)
   const q=r.parts.length?r.parts[0].q:null, pickSz=v=>Array.isArray(v)?(v.find(x=>Math.abs(x-r.partsSize)<=0.01)!=null?r.partsSize:v[0]):v, inch=v=>v==null?'?':tubBoth(pickSz(v)*MM);
-  add((sides>1?'Mufflers':'Muffler')+each,q?q.brand+' '+q.model+' '+q.pn+': inlet '+inch(q.inD)+', outlet '+inch(q.outD)+(q.w?', case '+inch(q.w)+' × '+inch(q.h):'')+(q.oal!=null?', '+inch(q.oal)+' overall':''):TYPE_NAME[r.mufType]+' for '+r.mSize+' in pipe',
+  add((sides>1?'Mufflers':'Muffler')+each,q?q.brand+' '+q.model+' '+q.pn+': inlet '+inch(q.inD)+', outlet '+(q.outD>0?inch(q.outD):'not published')+(q.w?', case '+inch(q.w)+' × '+inch(q.h):'')+(q.oal!=null?', '+inch(q.oal)+' overall':''):TYPE_NAME[r.mufType]+' for '+r.mSize+' in pipe',
     q&&q.oal!=null?q.oal*MM:NaN,'Behind the resonator, wherever the '+(r.bike?'bike':'floor')+' has room. Nothing in the model sets this position.',{side:true,free:true});
   if(q) buy.push(['Mufflers',q.brand+' '+q.model+' '+q.pn,sides+'',TYPE_NAME[q.type]+(q.oal!=null?', '+inch(q.oal)+' overall':'')]);
   add('Tailpipes and tips'+each,idod(mid,od)+', tips to fit '+tubBoth(od),NaN,r.bike?'Out to where the silencer hangs.':'To the bumper.',{side:true,free:true});
@@ -26057,9 +26062,9 @@ function renderQuick(){
 
   /* key figures */
   let figs='';
-  if(h){ figs+=figLR(h.separate?'Header pipe length':'Primary length',h.tube,r.tune)+figL(h.separate?'Header pipe ID':'Primary ID',h.dp,'d'); if(!h.separate) figs+=figL('Collector ID',h.dc,'d'); }
+  if(h){ figs+=figConf(figLR(h.separate?'Header pipe length':'Primary length',h.tube,r.tune),'rule of thumb')+figConf(figL(h.separate?'Header pipe ID':'Primary ID',h.dp,'d'),'rule of thumb'); if(!h.separate) figs+=figConf(figL('Collector ID',h.dc,'d'),'rule of thumb'); }
   else if(r.two){ figs+=figL('Header length',r.two.hl,'l')+figL('Belly ID',r.two.db,'d')+figL('Pipe total',r.two.total,'l'); }
-  if(m.rule||m.stock) figs+=figT('Main pipe',(r.nPipes>1?r.nPipes+' × ':'')+(U==='imp'?m.pick:Math.round(m.od)),U==='imp'?'in':'mm','tube outside, '+(U==='imp'?Math.round(m.od)+' mm':m.pick+' in'));
+  if(m.rule||m.stock) figs+=(x=>figConf(x,m.rule?'maker’s flow rule':'stock tube size'))(figT('Main pipe',(r.nPipes>1?r.nPipes+' × ':'')+(U==='imp'?m.pick:Math.round(m.od)),U==='imp'?'in':'mm','tube outside, '+(U==='imp'?Math.round(m.od)+' mm':m.pick+' in')));
   // (usability round two) the street test's state as a tile, so the answer to "will it pass?" is on the first screen
   if(p.use==='street'&&r.cyc!=='2'&&!r.rotary) figs+=qLegalTile();
   key.innerHTML='<div class="figs">'+figs+'</div>'+notesHtml(r.notes);
@@ -26132,7 +26137,7 @@ function renderQuick(){
     const inch=v=>inchTxt(v);   // both units (jobs QA 2026-11-20)
     const card=({q})=>'<div class="pcard"><div class="ph"><b>'+esc(q.brand+' '+q.model)+'</b><span>'+esc(q.pn)+'</span></div>'+
       '<div class="pm">'+TYPE_NAME[q.type]+(q.loud?' · '+LOUD[q.loud]:'')+'</div>'+
-      '<div class="pd">Inlet '+inch(q.inD)+', outlet '+inch(q.outD)+(q.oal!=null?' · '+inch(q.oal)+' overall':'')+'</div>'+
+      '<div class="pd">Inlet '+inch(q.inD)+', outlet '+(q.outD>0?inch(q.outD):'not published')+(q.oal!=null?' · '+inch(q.oal)+' overall':'')+'</div>'+
       '<div class="pd">'+esc(q.says)+'</div>'+(q.offroad?'<div class="pd st-warn">Race or off-road use only, per the maker.</div>':'')+
       '<a href="'+q.src+'" target="_blank" rel="noopener">Specs at '+esc(q.srcName)+'</a></div>';
     const off=r.parts[0].q.type!==r.mufType;

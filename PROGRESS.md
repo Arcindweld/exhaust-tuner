@@ -13,7 +13,7 @@ is not ours. Screenshots in the session scratchpad ux3/ (not committed).
 | 5 | Legality in one place | done (legalOpen, emisCats, data-legal; ux3_ui legal) |
 | 6 | Finding your way: tab order, intros, picker, sizes | done (ux3_ui nav; ui_ui fixes) |
 | 7 | Add-in answers | done (fxAnswer, fxOffline; addinwire_ui round-two cases) |
-| 8 | Remaining audit items in my area | |
+| 8 | Remaining audit items in my area | done: #19 pie-cut named, #20 H-pipe cut length, #22 tile confidence words, broken #8 outlet; #24 left |
 
 ## Notes
 - Item 1: Quick 'Street noise test' section + 'Street test' tile. Runs legalRun (Sound tab code, read-only); runs tagged with a build key at click time (capture listener on #legal-run and #q-legal-run). Screens i1_unchecked_400, i1_result_400, i1_quick_1440.

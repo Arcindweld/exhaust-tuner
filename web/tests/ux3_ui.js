@@ -197,6 +197,26 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     await dl.close();
   }
 
+  // 8. the rest of the audit's list in this area: one cut length for the H-pipe, a confidence word on the main tiles,
+  // no "outlet ?" on a silencer card, the pie-cut calculator named where the bends are left to the builder
+  if (part('misc')) {
+    const pg = await open('quick');
+    const q = await pg.evaluate(() => ({ h: [...document.querySelectorAll('.sheet li')].map(l => l.textContent).find(t => /^H-pipe/.test(t)) || '', tags: [...document.querySelectorAll('#q-key .fconf')].map(t => t.textContent), buy: [...document.querySelectorAll('ul.buy li')].map(l => l.textContent).join(' ') }));
+    const qm = (q.h.match(/([\d.]+ in \(\d+ mm\)) between the pipe walls/) || [])[1];
+    await pg.evaluate(() => { location.hash = 'crossover'; }); await settle(pg);
+    const xk = await text(pg, '#x-key');
+    ok(qm && xk.replace(/\n/g, ' ').includes('Tube length ' + qm.split(' in')[0]), 'the H-pipe tube is the same cut length on Quick and Crossover (' + qm + ')');
+    ok(q.tags.length >= 4 && q.tags.includes('rule of thumb'), 'Quick\'s tiles carry a confidence word (' + q.tags.join(', ') + ')');
+    ok(/pie-cut calculator on the Headers tab/.test(q.buy), 'the primary tube line points to the pie-cut calculator for bends cut by hand');
+    await pg.evaluate(() => { location.hash = 'mufflers'; }); await settle(pg);
+    ok((await pg.$$eval('#m-key .fconf', ts => ts.length)) === 3, 'Mufflers\' tiles too');
+    await pg.evaluate(() => { location.hash = 'quick'; }); await settle(pg);
+    await pick(pg, 'MT-07');
+    ok(!/outlet \?/.test(await text(pg, '#q-details')), 'no silencer card reads "outlet ?"');
+    ok(pg.errs.length === 0, 'no page errors' + (pg.errs.length ? ': ' + pg.errs.join(' | ') : ''));
+    await pg.close();
+  }
+
   await b.close();
   console.log((fails ? fails + ' FAILED' : 'ALL PASS') + ' in ' + Math.round((Date.now() - t0) / 1000) + ' s'); process.exit(fails ? 1 : 0);
 })();
