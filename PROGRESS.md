@@ -13,6 +13,6 @@ Test: web/tests/ux5_ui.js (parts per item).
 | 5 fix list resonator one tap | partly | qLoudStep: Mild=Stock quiet same can said on page; packed resonator one-tap = HAND-OFF (wsndAutoSys never sets W.res from the build) |
 | 6 tab scroll | done | showTab was/cur, tabTop(); test ux5 scroll (fails before) |
 | 7 drone line for typed length | done | qDroneLenHtml #q-drone-len; test ux5 drone |
-| 8 small leftovers | todo | |
+| 8 small leftovers | done | fxOffline path -> Method and sources (+Cats OFA, legal rules, welding facts paths); emList/emCustomer bike; Start target link + phone hint; DR_TRANS label; pie-cut link; STREET_TXT engine/enginem; ENGLIB.b455 (assumed FO); test ux5 small. Not done: Sound-tab paths, other data-file citations |
 | 9 fold Quick | todo | |
 | 10 Nimonic proposal (doc only) | todo | |

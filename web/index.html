@@ -652,12 +652,13 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
 .st-steps>li.done .st-n{background:var(--ok);color:var(--ok-bg)}
 .st-steps b{display:block;font-size:var(--fs-base);line-height:26px}
 .st-why{display:block;font-size:var(--fs-sm);color:var(--muted);line-height:1.4}
+.st-tgt{display:block;margin:6px 0 0;font-size:var(--fs-sm)}
 .st-do{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
 .st-do .btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
 .st-foot{margin:12px 0 0;font-size:var(--fs-sm)}
 .top .segs .startbtn{min-height:32px;padding:5px 11px;font-size:12.5px}
 @media (max-width:899px){.st-steps{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:699px){.start{padding:12px 14px}.st-why,.st-foot{display:none}.st-steps{gap:10px;margin-top:8px}.st-do{margin-top:4px}.top .segs .startbtn{min-height:var(--hit)}}
+@media (max-width:699px){.start{padding:12px 14px}.st-why,.st-foot{display:none}.start li[data-step="hear"] .st-why{display:block}.st-steps{gap:10px;margin-top:8px}.st-do{margin-top:4px}.top .segs .startbtn{min-height:var(--hit)}}
 /* a "do X first" note carries the control that does X */
 .stmk{display:inline-block;margin-left:6px;padding:0 6px;border:1px dashed var(--stale);border-radius:6px;background:var(--stale-bg);color:var(--stale);font:600 var(--fs-xs)/1.5 var(--f-ui);white-space:nowrap}
 .fixit{margin:8px 0 0}
@@ -847,7 +848,7 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
       <li data-step="pick"><span class="st-n" aria-hidden="true">1</span><div><b>Pick your engine or car</b><span class="st-why">From the list just below, or describe the engine under Engine on this tab.</span><div class="st-do"><button type="button" class="btn" data-start="pick">Choose from the list</button></div></div></li>
       <li data-step="build"><span class="st-n" aria-hidden="true">2</span><div><b>Say what you are building</b><span class="st-why">Each one opens the tab that works it out.</span><div class="st-do" role="group" aria-label="What you are building"><button type="button" class="btn" data-start="exhaust" aria-pressed="false">Exhaust</button><button type="button" class="btn" data-start="intake" aria-pressed="false">Intake</button><button type="button" class="btn" data-start="turbo" aria-pressed="false">Turbo build</button></div><p class="st-opt"><a href="#options" id="start-opt">Or start from what you want to change: deeper, quieter, less drone (Options)</a></p></div></li>
       <li data-step="sheet"><span class="st-n" aria-hidden="true">3</span><div><b>Read your build sheet</b><span class="st-why">Every part and size in flow order: what to order and what to cut.</span><div class="st-do"><button type="button" class="btn primary" data-start="sheet">Open the build sheet</button></div></div></li>
-      <li data-step="hear"><span class="st-n" aria-hidden="true">4</span><div><b>Hear it</b><span class="st-why">A short preview of your build at full throttle, worked out in under a minute on most computers. The full idle-and-rev run is on the Sound tab.</span><div class="st-do"><button type="button" class="btn" data-start="hear">Hear a quick preview</button><button type="button" class="btn" data-start="hear-cruise">Hear it at cruise</button></div></div></li>
+      <li data-step="hear"><span class="st-n" aria-hidden="true">4</span><div><b>Hear it</b><span class="st-why">A short preview of your build at full throttle, worked out in under a minute on most computers. The full idle-and-rev run is on the Sound tab. Hear it at cruise plays one steady run at the highway cruise RPM, part throttle.</span><div class="st-do"><button type="button" class="btn" data-start="hear">Hear a quick preview</button><button type="button" class="btn" data-start="hear-cruise">Hear it at cruise</button></div><button type="button" class="linkbtn st-tgt" data-start="target">Make it sound like a car or a sound you name</button></div></li>
     </ol>
     <p class="cap st-foot">Hide this when you know your way round; Start here under Settings brings it back.</p>
   </section>
@@ -2814,6 +2815,8 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
   <details class="method">
     <summary>Method and sources</summary>
     <ul>
+      <li><b>Data files behind the tab text.</b> Welding facts on the build sheet: <code>validation/parts-data/welding_buildsheet.csv</code>. Converter substrate open areas (Cats tab): <code>validation/gaspath/substrate_geometry.csv</code>. The legal check’s rules and oxygen-sensor thresholds: <code>validation/emissions-legal/rules_table.csv</code> and <code>validation/emissions-legal/sensor_placement.csv</code>.</li>
+      <li><b>Fusion add-in.</b> The Fusion tools named at the foot of each tab run when this page is opened by the Exhaust Tuner add-in inside Fusion; the add-in and how to install it are in the repository, <code>fusion-addin/README.txt</code> (section INSTALL).</li>
       <li><b>Quick build.</b> The Quick tab runs the same formulas as the other tabs with typical inputs. Headers are tuned at peak torque RPM for low-end torque, peak power RPM for top end, and halfway between for all-round; without a torque figure it uses the torque peak’s typical share of the power peak, the median of the verified presets: 77% for naturally aspirated cars (34 engines), 81% for bikes (11), 73% for rotaries (3); a boosted engine’s torque peak is a plateau, so enter its figure. The primary size rule picks the nearest standard tube within 8%, or the exact size. Engines with six or more cylinders in two banks get a collector per bank; four-cylinder groups get a 4-2-1 for low-end and all-round use, except on a V8, where only low-end gets one. Car primaries are capped at 42 in: the top of the range David Vizard tested, with headers adjustable in 3 in steps from about 24 to 42 in, where lengths “between 24 and 42 inches have only a minor effect on the power curve” (his book <i>How to Build Max-Performance Chevy Small-Blocks on a Budget</i>, excerpted by Randy Bolig at <a href="https://www.enginelabs.com/?p=201029" target="_blank" rel="noopener">EngineLabs</a>; no numbers given). 42 in is the end of the tested range, not a measured optimum. The main pipe follows <a href="https://www.stainlessheaders.com/p-35890-exhaust-tube-sizing.html" target="_blank" rel="noopener">Stainless Headers’ exhaust tube sizing</a>: about 2.2 cfm of flow per hp at about 115 cfm per square inch of pipe, with their size chart shown for comparison. The page applies that area to the inside of the tube (outside less two 0.065 in walls); the article’s own example rounds 400 hp on true duals to 2.25 in tube, which has 8% less inside area than the rule asks for, while its chart lists 2.5 in. Two more published rules are listed beside it: Dave Stadulis of SMSP’s figure of about 60 crank hp per square inch of inside area on 16 gauge tube (quoted in the article “Exhaust Scavenging”; his own table puts 400 hp on 3.00 in, so sizes within 4% pass), and the displacement-and-power chart in Nathan Morris’s <i>Secrets of Exhaust and Intake Design</i> (2004), which runs larger, especially for duals. The spread between them is a fair picture of how loose pipe sizing is. Without a horsepower figure, power is estimated from the mean effective pressure at peak power: the median of the repo’s verified presets, 11.6 bar for naturally aspirated cars (26 engines, 9.6 to 14.1), 18.6 for boosted cars (15, 14.8 to 23.5) and 12.5 for bikes (11, 8.9 to 13.7) (validation/source-audit/pass2_bmep.csv); 9.5 for two-strokes and rotaries, and 1.6 times the figure for a boosted bike, two-stroke or rotary, are this calculator’s assumptions (no data). The crossover follows Holley and Pypes (H deeper, X higher), the muffler type follows the loudness order under Muffler types, and drone lengths are the quarter-wave lengths of the drone check with 650 °F (343 °C) gas: this calculator’s assumption, since no measured main-pipe gas temperature at steady cruise was found (507 °C after a catalyst and 247 °C out of a muffler bracket it); a thermocouple at the muffler inlet at a steady 2,000 RPM cruise would settle it.</li>
       <li><b>Primary length.</b> <code>L (in) = 850 × (180 + EVO°) ÷ RPM − 3</code>, with EVO in degrees before bottom dead center, measured from the exhaust valve, read on seat-to-seat (advertised) timing: the source says only “from the cam card”, and its worked examples (70° and 82°) are seat figures. An opening at 0.050 in (or 1 mm) lift is converted: by the cam’s own seat figure where the cam library has it (GM LS3: 66° at 0.004 in against 38° at 0.050 in, Halverson, Corvette Action Center), otherwise by adding 27°, the typical difference on published cards (25 to 28°: validation/source-audit/pass2_evo_by_class.csv), shown as an estimate. Using the 0.050 in figure as if it were seat timing made primaries about 12% short (LS3 at 4,600 RPM: 37.3 in (947 mm) instead of 42.5 in (1,078 mm)). It is a widely shared empirical formula and its constants are not derived from first principles (<a href="https://www.stainlessheaders.com/p-35888-header-primary-length.html" target="_blank" rel="noopener">Stainless Headers</a>; the same form is posted on <a href="https://www.gt40s.com/threads/primary-pipe-length-formula.12418" target="_blank" rel="noopener">GT40s</a>). Stainless Headers also shows a 360 − EVO form whose worked examples plug in EVO before bottom dead center, which gives longer pipes; this calculator uses the 180 + EVO form. Use the result as a starting length, then trim on the dyno or by ear.</li>
       <li><b>Runner length.</b> The tuned length runs from the valve, the reference point Stainless Headers uses on its <a href="https://www.stainlessheaders.com/p-35904-tri-y-calculator.html" target="_blank" rel="noopener">Tri-Y page</a>. The tube you build is that length minus the port length from valve to flange, which you measure on your head. Lengths are tube centerline lengths.</li>
@@ -8892,6 +8895,10 @@ const GM_LS_NAMED=[['gm_ls1','LS1 5.7 (Gen III)'],['gm_ls6','LS6 5.7 (Gen III)']
   ['gm_lt1','LT1 6.2 (Gen V)'],['gm_lt2','LT2 6.2 (Gen V, C8)'],['gm_lt4','LT4 6.2 supercharged (Gen V)'],['gm_lt5','LT5 6.2 supercharged (Gen V, ZR1)'],
   ['gm_l83','L83 / L84 5.3 truck (Gen V)'],['gm_l86','L86 / L87 6.2 truck (Gen V)'],['gm_l8t','L8T 6.6 (Gen V)']];
 GM_LS_NAMED.forEach(([k,n])=>{ ENGLIB[k]=Object.assign({},ENGLIB.ls,{name:'GM '+n+' V8 · 1-8-7-2-6-5-4-3',family:'ls'}); });
+// (usability round three, item 8) the Buick 455 was shown as the small-block Chevy. No Buick firing order or bore spacing is
+// in this page's sources, so its order is assumed to be the small-block's (the page's cross-plane V8 order), said in its
+// name, and it keeps that family for every check
+ENGLIB.b455=Object.assign({},ENGLIB.sbc,{name:'Buick 455 V8 · 1-8-4-3-6-5-7-2 (firing order assumed the same as the small-block Chevy’s: no Buick source here)',family:'sbc'});
 // an engine's family key: the named LS / LT engines count as 'ls' wherever the page lists or tests family keys
 const engFam=k=>ENGLIB[k]&&ENGLIB[k].family||k;
 const ENG_GROUPS=[['car','Cars and trucks'],['moto','Motorcycles'],['two','Two-strokes'],['rot','Rotary']];
@@ -9170,7 +9177,7 @@ function calcCat(p){
   compare.push({k:'none',name:'No converter (test pipe)',dp:0,power:0,cruise:0,band:0});
   const curve=[]; for(let i=0;i<=24;i++){ const r=p.rpm*1.1*i/24; if(r<=0) continue; const d=dpAt(g,r); curve.push([r,d?d.total:0]); }
   const notes=[];
-  if(g&&g.ofaSrc) notes.push({k:'info',t:'Open frontal area '+(100*g.ofa).toFixed(1)+' %: '+g.ofaSrc+' (validation/gaspath/substrate_geometry.csv).'});
+  if(g&&g.ofaSrc) notes.push({k:'info',t:'Open frontal area '+(100*g.ofa).toFixed(1)+' %: '+g.ofaSrc+'.'});
   if(main&&main.Re>2000) notes.push({k:'warn',t:'Flow in the cells reaches Reynolds number '+Math.round(main.Re)+', near the end of the laminar range the formula assumes, so real back pressure will be higher. A bigger substrate or a second converter brings it down.'});
   if(main&&main.vp>0.3*sosExh(p.tgas)) notes.push({k:'warn',t:'Gas in the pipe feeding each converter reaches about '+Math.round(main.vp)+' m/s at peak, over 30% of the speed of sound, where the simple loss formulas start to read low. A larger pipe or another converter brings it down.'});
   return {none,g,main,snd,fl,count,series,ppr,fCruise,fPeak,compare,curve,notes,dyno:main?davisLoss(main.total):null};
@@ -11998,7 +12005,7 @@ function calcQuick(p){
    drone_cures_measured.csv). Predicts WHERE (speed and rpm) a car is likely to drone, not how loud inside: no open source
    gives a tailpipe-to-ear figure by body style. */
 var DR_UI={trans:'',gear:'',axle:'',tyre:'',speed:'',deac:'none',body:'',len:''};
-const DR_TRANS=[['','Not set (the 2,200 rpm guess)',null],['th350','TH350 / TH400 (3-speed, 1.00)',1.0],['2004r','200-4R (0.67)',0.67],['700r4','700R4 / 4L60E (0.70)',0.70],['4l80e','4L80E (0.75)',0.75],
+const DR_TRANS=[['','Not set (the cruise above is used)',null],['th350','TH350 / TH400 (3-speed, 1.00)',1.0],['2004r','200-4R (0.67)',0.67],['700r4','700R4 / 4L60E (0.70)',0.70],['4l80e','4L80E (0.75)',0.75],
   ['6l80','6L80 / 6L90 (0.67)',0.67],['8l80','8L80 / 8L90 (0.65)',0.65],['10l80','10L80 / 10R80 (0.64)',0.64],['t5','T5 (0.63)',0.63],['tkx68','TKX, 0.68 top',0.68],['tkx72','TKX, 0.72 top',0.72],['tkx81','TKX, 0.81 top',0.81],
   ['t56a','T56 Magnum / TR6060, 0.50 top',0.50],['tr57','TR6060, 0.57 top',0.57],['t56b','T56 Magnum / TR6060, 0.63 top',0.63],['m21','4-speed with a direct top gear (1.00, assumed)',1.0],['own','Type the top-gear ratio',null]];
 // body styles: interior length range (m), measured first mode where one was found; low bands (trunk-coupled, pumping panels)
@@ -20647,7 +20654,7 @@ function hgChecks(o,parts,mat){
     '<p class="cap">SendCutSend’s guidelines: holes and bridges at least half the thickness at the very least, the thickness or more preferred; hole to edge at least the hole diameter is their general advice, which hanger tabs usually beat on strength alone (the table above), so it is not flagged here.</p>';
 }
 // (usability round two, item 7; audit 2 change 18) outside Fusion the add-in's tools say in one line why they are not here and what they do
-function fxOffline(what){ return '<p class="cap fx-off"><b>Fusion tools, not available here:</b> this page is not running inside Fusion. In Fusion’s Exhaust Tuner panel (the same page, opened by the add-in: fusion-addin/README.txt, INSTALL) this tab can also '+what+'.</p>'; }
+function fxOffline(what){ return '<p class="cap fx-off"><b>Fusion tools, not available here:</b> this page is not running inside Fusion. In Fusion’s Exhaust Tuner panel (the same page, opened by the add-in; how to install it is in Method and sources at the foot of the page) this tab can also '+what+'.</p>'; }
 const FX_OFF_WHAT=t=>(FX_BUTTONS[t]||[]).map(b=>b[1].charAt(0).toLowerCase()+b[1].slice(1)).join(', ');
 function fxOfflineFill(){ if(FUSION) return; for(const t in FX_BUTTONS){ const h=$('fx-'+t); if(h&&!h.querySelector('.fx-off')) h.insertAdjacentHTML('beforeend',fxOffline(FX_OFF_WHAT(t))); } }
 function hgFusion(){
@@ -23375,7 +23382,7 @@ const ENG_MAKER={v6a:'Chevrolet / GM',v6b:'Buick',v6c:'Buick',f4:'Subaru',f6:'Po
   sbf:'Ford',f351:'Ford',coy:'Ford',fp8:'Ford',bmw8:'BMW',v10b:'BMW',mb2:'BMW',v10v:'Dodge',v12:'Lamborghini',
   mv45:'Harley-Davidson',mv52:'Honda',m6:'Honda',mv4h:'Honda',mv4v:'Honda',mv4c:'Honda',mv4b:'Honda',t4b:'Honda',mv60:'Aprilia',mv60o30:'Harley-Davidson',mv75:'KTM',mv90:'Ducati',mv4d:'Ducati',
   m3t:'Triumph',m4x:'Yamaha',t3:'Suzuki',r2:'Mazda',r3:'Mazda',r4:'Mazda'};
-GM_LS_NAMED.forEach(([k])=>{ ENG_MAKER[k]='Chevrolet / GM'; });
+GM_LS_NAMED.forEach(([k])=>{ ENG_MAKER[k]='Chevrolet / GM'; }); ENG_MAKER.b455='Buick';
 function fillEngineSelects(){
   document.querySelectorAll('select.engsel').forEach(sel=>{
     const allow=(sel.dataset.cycles||'4,2,r').split(',');
@@ -23694,14 +23701,20 @@ function emisHtml(){
     '<div class="note '+(/fine|no Smog/.test(c.word)?'':'warn')+'" data-emis="line"><b>'+esc(c.word.charAt(0).toUpperCase()+c.word.slice(1))+'.</b> '+esc(c.line)+' <small>Source: '+esc(c.src.join('; '))+' (sourced).</small></div>'+
     c.checks.map(x=>'<div class="note '+(x.k==='ok'?'':x.k==='info'?'':x.k)+'">'+(x.k==='ok'?'✓ ':x.k==='bad'?'✗ ':'')+esc(x.t)+' <small>'+esc(x.src)+'</small></div>').join('')+
     '<ul class="list">'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>'+
-    '<p class="cap">The emissions job-sheet checklist prints with the Quick tab’s traveller. Rules: validation/emissions-legal/rules_table.csv; sensor thresholds: sensor_placement.csv (makers’ claims unless marked).</p>';
+    '<p class="cap">The emissions job-sheet checklist prints with the Quick tab’s traveller. The rules and the sensor thresholds (makers’ claims unless marked) are tabulated in the files named in Method and sources.</p>';
   return h;
 }
+// (usability round three, item 8) a motorcycle's job sheet: California does not Smog Check motorcycles, so the Smog Check
+// drive-cycle line goes and the customer wording names the rules that do apply (brief 1.2 and 1.3: VC 27156, 13 CCR 2222(j))
+const emBike=()=>!!(typeof QLAST!=='undefined'&&QLAST&&QLAST.r&&QLAST.r.bike);
+const emList=()=>emBike()?EM_CHECKLIST.filter(t=>!/^Drive cycle done/.test(t)):EM_CHECKLIST;
+const emCustomer=()=>emBike()?'This system keeps every emissions part in its factory place. California does not Smog Check motorcycles, but tampering law (VC 27156) and the noise rules still apply. An aftermarket part that is a critical emission control part on a highway motorcycle needs a CARB Executive Order for this exact motorcycle (13 CCR 2222(j)). We do not remove or bypass emissions equipment.':
+  'This system keeps every emissions part in its factory place. Changes after the last catalytic converter are not checked for emissions at a California Smog Check, but noise limits still apply. Any change ahead of the converter, or to the converter, needs a CARB Executive Order number for this exact vehicle. We do not remove or bypass emissions equipment.';
 function emisChecklistHtml(){ const c=emisCard();
   return '<p class="sub u-mt14">Emissions job sheet (information, not legal advice)</p>'+(c.top?'<div class="note bad" data-emis="trav-testpipe">✗ '+esc(c.top.t)+'</div>':'')+'<div class="note" data-emis="trav"><b>This design:</b> '+esc(c.line)+'</div>'+
-    '<div class="tblwrap"><table class="jobl"><thead><tr><th>Check</th><th>Done</th></tr></thead><tbody>'+EM_CHECKLIST.map(t=>'<tr><td>'+esc(t)+'</td><td>☐</td></tr>').join('')+'</tbody></table></div>'+
-    '<p class="cap">Customer sheet wording: “This system keeps every emissions part in its factory place. Changes after the last catalytic converter are not checked for emissions at a California Smog Check, but noise limits still apply. Any change ahead of the converter, or to the converter, needs a CARB Executive Order number for this exact vehicle. We do not remove or bypass emissions equipment.” Set the zone on the Cats tab.</p>'; }
-function emisChecklistText(){ const c=emisCard(); return ['','EMISSIONS JOB SHEET (information, not legal advice)'].concat(c.top?['NOT FOR THE STREET: '+c.top.t]:[]).concat(['This design: '+c.line]).concat(EM_CHECKLIST.map(t=>'[ ] '+t)).join('\n'); }
+    '<div class="tblwrap"><table class="jobl"><thead><tr><th>Check</th><th>Done</th></tr></thead><tbody>'+emList().map(t=>'<tr><td>'+esc(t)+'</td><td>☐</td></tr>').join('')+'</tbody></table></div>'+
+    '<p class="cap">Customer sheet wording: “'+emCustomer()+'” Set the zone on the Cats tab.</p>'; }
+function emisChecklistText(){ const c=emisCard(); return ['','EMISSIONS JOB SHEET (information, not legal advice)'].concat(c.top?['NOT FOR THE STREET: '+c.top.t]:[]).concat(['This design: '+c.line]).concat(emList().map(t=>'[ ] '+t)).join('\n'); }
 document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('.emx'); if(!el) return; let v=el.value;
   if(el.dataset.len&&v!=='') v=String(U!=='imp'?+v:+v*MM); EMIS_UI[el.dataset.k]=v; if(el.dataset.k==='year') EMIS_UI.yearOwn=true; if(el.dataset.k==='zone') EMIS_UI.zoneOwn=true; renderActive(); });
 window.__adv=Object.assign(window.__adv||{},{EMIS_UI,emisCard,EM_CHECKLIST});
@@ -23899,7 +23912,7 @@ const OPT_CATS=[['engine','Engine and firing'],['intake','Intake and induction s
 const OPT_GOALS=[['deeper','Deeper'],['louder','Louder'],['quieter','Quieter'],['drone','Less drone'],['rasp','Less rasp'],['exotic','Exotic or high-pitched'],
   ['low','Low-end torque'],['top','Top-end power'],['clear','Clearance and packaging'],['light','Lighter'],['new','New tech'],['race','Race and show']];
 const OPTS=[
- {cat:'engine',name:'Firing-order cam swap (4/7, 2/3)',what:'A cam ground for a different firing order, such as the 4/7 swap on a small-block Chevy or the LS order.',tone:'Per-bank tone unchanged',loud:0,drone:0,power:'Small; mainly bearing life',street:'ok',tab:'headers',goals:['race'],src:['swap47'],
+ {cat:'engine',name:'Firing-order cam swap (4/7, 2/3)',what:'A cam ground for a different firing order, such as the 4/7 swap on a small-block Chevy or the LS order.',tone:'Per-bank tone unchanged',loud:0,drone:0,power:'Small; mainly bearing life',street:'engine',tab:'headers',goals:['race'],src:['swap47'],
   why:'On a cross-plane V8 every common order gives each bank the same 90-180-270-180° rhythm, so a per-bank exhaust sounds the same. The swap changes which neighbours fire close together, which racers use to ease main bearing loads, and which pairs suit a Tri-Y.'},
  {cat:'intake',name:'Cold air intake',what:'A tube that moves the filter out of the engine bay heat, to the fender well, bumper or cowl.',tone:'Louder induction roar under load',loud:1,drone:0,power:'About 1% per 10 °F cooler air',street:'ok',tab:'intake',goals:['top','louder'],src:['rbeat','knflow'],
   why:'Power follows the density of the air the engine breathes. Racing Beat measured a stock Miata airbox at 78 to 112 °F at speed and after traffic, while the aftermarket intakes held steady, and gives about 1% of power per 10 °F. The gain comes from colder air and a smooth duct; the open filter also lets more induction sound out.'},
@@ -23909,9 +23922,9 @@ const OPTS=[
   why:'Blair and Cahoon found a simple radius flows about 16% more than a plain tube end, and the best elliptical bellmouth, short and fat, only a few percent more than that.'},
  {cat:'intake',name:'Tuned airbox and ram tube',what:'An airbox sized with its snorkel or ram tube as a Helmholtz resonator, tuned to an RPM.',tone:'Quietest intake; deep under load',loud:-1,drone:-1,power:'A torque bump near the tuned RPM',street:'ok',tab:'intake',goals:['low','quieter'],src:['grape'],
   why:'Grape Ape Racing starts the ram tube at 13 in for 6,000 RPM, 1.7 in longer per 1,000 RPM lower, and a plenum of 50 to 60% of displacement for a four; it works best with four cylinders or fewer per plenum, firing evenly.'},
- {cat:'engine',name:'Flat-plane crank V8',what:'A crank with all pins in one plane, so each bank fires every 180° like an inline-4.',tone:'High-pitched, smooth, exotic wail',loud:0,drone:0,power:'Even bank pulses suit high-RPM tuning',street:'ok',tab:'sound',goals:['exotic','top'],src:['bigbang'],
+ {cat:'engine',name:'Flat-plane crank V8',what:'A crank with all pins in one plane, so each bank fires every 180° like an inline-4.',tone:'High-pitched, smooth, exotic wail',loud:0,drone:0,power:'Even bank pulses suit high-RPM tuning',street:'engine',tab:'sound',goals:['exotic','top'],src:['bigbang'],
   why:'Even 180° pulses on each bank put the energy into the firing tone and its multiples with no half-order lope, which is the burble of a cross-plane V8.'},
- {cat:'engine',name:'Big-bang, crossplane and twin-pulse cranks',what:'Motorcycle cranks that bunch firings together, such as Yamaha’s crossplane R1, Ducati’s Twin Pulse V4 and Honda’s big-bang RC213V.',tone:'Uneven, V-twin-like or lumpy note',loud:0,drone:0,power:'Traction feel rather than peak power',street:'ok',tab:'sound',goals:['exotic'],src:['bigbang'],
+ {cat:'engine',name:'Big-bang, crossplane and twin-pulse cranks',what:'Motorcycle cranks that bunch firings together, such as Yamaha’s crossplane R1, Ducati’s Twin Pulse V4 and Honda’s big-bang RC213V.',tone:'Uneven, V-twin-like or lumpy note',loud:0,drone:0,power:'Traction feel rather than peak power',street:'enginem',tab:'sound',goals:['exotic'],src:['bigbang'],
   why:'Uneven firing spreads the sound into in-between tones. The big-bang idea grew from racers wanting the traction of a single; the Sound tab shows the tones each crank makes.'},
  {cat:'engine',name:'Exhaust in the valley (hot-V or reversed heads)',what:'Heads turned so the exhaust ports face into the V. One LS build put Gen 5 LT heads on an LS block to do it.',tone:'Lets you build 180° or 8-into-1 headers',loud:0,drone:0,power:'Shorter path to turbos; room for long primaries',street:'eo',tab:'headers',goals:['exotic','new','race','clear'],src:['hotv','hotv2'],
   why:'With every runner starting in the valley, cross-bank groupings package without wrapping tubes around the engine. Intake valves doing exhaust duty, rocker ratio changes and heat in the valley are the trade-offs.'},
@@ -24001,7 +24014,11 @@ const OPTS=[
 window.__adv=Object.assign(window.__adv||{},{OPTS});   // advice round 2026-11-24 test hook (tests/advice_ui.js)
 const LOUD_TXT={'-2':'much quieter','-1':'quieter','0':'about the same','1':'louder','2':'much louder'};
 const DRONE_TXT={'-2':'cures drone','-1':'less drone','0':'no change','1':'more drone risk','2':'much more drone risk'};
-const STREET_TXT={ok:'Street: usually fine',noise:'Street: watch the 95 dBA limit for cars',eo:'Street in CA: needs a CARB EO',race:'Race or off-road'};
+// (usability round three, item 8) an engine change is not "usually fine" on a street car: in California a modified part that
+// affects emissions needs a CARB Executive Order and an engine change goes to a BAR Referee inspection (BAR Smog Check
+// Manual App. C; Reference Guide App. D, docs/RESEARCH_EMISSIONS_LEGAL_BUILDS_2026-11-23.md 1.2); on a motorcycle an
+// aftermarket critical emission control part needs an EO (13 CCR 2222(j)), the list of such parts not verified (brief 1.3)
+const STREET_TXT={engine:'Street in CA: an engine change; a modified part that affects emissions needs a CARB EO, and an engine swap a BAR Referee inspection',enginem:'Street in CA: an engine change; an aftermarket emission control part on a motorcycle needs a CARB EO (which parts count is not verified here)',ok:'Street: usually fine',noise:'Street: watch the 95 dBA limit for cars',eo:'Street in CA: needs a CARB EO',race:'Race or off-road'};
 const OPT_STATE={goals:[]};
 const TAB_NAME={intake:'Intake',parts:'Parts','quick':'Quick','four-stroke':'4-Stroke','two-stroke':'2-Stroke','sound':'Sound','headers':'Headers','crossover':'Crossover','mufflers':'Mufflers','cats':'Cats','boom-tubes':'Boom tubes','hangers':'Hangers'};
 function renderOpt(){
@@ -24131,7 +24148,7 @@ const VEH=[
  {g:'m60',name:'1969 Pontiac GTO Ram Air IV (400)',eng:'sbc',cc:6555,bore:104.65,stroke:95.25,cr:10.75,hp:370,hpRpm:5500,tq:445,tqRpm:3400,red:null,ind:'na',gross:true,fo:'xp8',bsSrc:'https://over-drive-magazine.com/2023/03/09/1969-pontiac-mid-size-cars-fact-sheet/',bsQ:'magazine test',src:VS.gto69},
  {g:'m60',name:'1969–70 Ford Mustang Boss 302',eng:'sbf',cc:4949,bore:101.6,stroke:76.2,hp:290,hpRpm:5200,tq:290,tqRpm:4300,red:6150,ind:'na',gross:true,fo:'xp8',bsSrc:'https://over-drive-magazine.com/2023/11/10/1969-ford-mustang-fact-sheet',bsQ:'magazine test',src:VS.boss},
  {g:'m60',name:'1969–70 Ford Mustang Boss 429',eng:'sbf',cc:7030,hp:375,hpRpm:5200,tq:450,tqRpm:3400,red:null,ind:'na',gross:true,fo:'xp8',src:VS.boss429},
- {g:'m60',name:'1970 Buick GSX 455',eng:'sbc',cc:7456,bore:109.22,stroke:99.06,cr:10,hp:350,hpRpm:4600,tq:510,tqRpm:2800,red:null,ind:'na',gross:true,fo:'xp8',bsSrc:'https://over-drive-magazine.com/2022/12/06/1970-buick-mid-size-car-fact-sheet/',bsQ:'magazine test',src:VS.gsx70,note:'Standard 455; Buick rated the Stage 1 only 10 hp higher.'},
+ {g:'m60',name:'1970 Buick GSX 455',eng:'b455',cc:7456,bore:109.22,stroke:99.06,cr:10,hp:350,hpRpm:4600,tq:510,tqRpm:2800,red:null,ind:'na',gross:true,fo:'xp8',bsSrc:'https://over-drive-magazine.com/2022/12/06/1970-buick-mid-size-car-fact-sheet/',bsQ:'magazine test',src:VS.gsx70,note:'Standard 455; Buick rated the Stage 1 only 10 hp higher.'},
  {g:'m60',name:'1970 Chevrolet Chevelle SS 454 (LS6)',eng:'sbc',cc:7440,bore:107.95,stroke:101.6,hp:450,hpRpm:5600,tq:500,tqRpm:3600,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2025/06/20/1971-corvette-fact-sheet/',bsQ:'magazine test',src:VS.bbc,note:'Big-block Chevy, same firing order as the small-block.'},
  {g:'m60',name:'1970 Plymouth Hemi ’Cuda 426',eng:'sbc',cc:6981,bore:107.95,stroke:95.25,cr:10.2,hp:425,hpRpm:5000,tq:490,tqRpm:4000,red:5500,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/04/18/1970-plymouth-barracuda-fact-sheet',bsQ:'magazine test',src:VS.cuda},
  {g:'m60',name:'1971 Mopar 440 Six Pack (440+6)',eng:'sbc',cc:7210,bore:109.73,stroke:95.25,hp:385,hpRpm:4700,tq:490,tqRpm:3200,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/04/18/1970-plymouth-barracuda-fact-sheet',bsQ:'magazine test',src:VS.rb440,note:'Chrysler’s 1971 rating; the 1969–70 triple-carb 440 was rated 390 hp. Firing order 1-8-4-3-6-5-7-2.'},
@@ -26266,7 +26283,7 @@ const tubeSz=(od,w)=>{ w=w>0?w:1.651; const i=v=>String(+(v/MM).toFixed(3)), m=v
 const tubBoth=mm=>U==='imp'?String(+(mm/MM).toFixed(3))+' in ('+mm.toFixed(1)+' mm)':mm.toFixed(1)+' mm ('+(+(mm/MM).toFixed(3))+' in)';
 // a length to cut: inches to the inch-fraction setting with mm, as the cut lists give it
 const cutLen=mm=>U==='imp'?inMm(mm):clen(mm);
-function weldFacts(){ return 'Welding facts (validation/parts-data/welding_buildsheet.csv): filler 304 to 304 ER308L, 321 ER347 (321 filler’s titanium does not cross the arc), 316 316L, stainless to mild steel ER309L, 409 a matching stabilised ferritic filler (409Ti; 439Ti at the hot end), CP titanium ERTi-2 (The Fabricator 2014; Atlas 321; ESAB; Hobart; Lincoln; Inweld). Back purge: stainless to 0.1 % oxygen (1,000 ppm) or less at the root, titanium under 20 ppm, at about 10 L/min (21 CFH) for small volumes (Huntingdon Fusion Techniques). Torch gas: stainless 12 L/min (25 CFH), cup #12 or larger; titanium 14 L/min (30 CFH), cup #18 or larger with a trailing shield (HP Academy). Fit-up: square ends, zero visible gap, high-low no more than 15 % of the wall (0.010 in, 0.25 mm, on 16 ga). Tack in a printed jig only; finish the welds out of it. Clamps: standard-profile V-band clamps are rated to 400 °C (752 °F) (NORMA), below a header’s wall temperature, so put them where the wall is cooler or use a high-temperature band.'; }
+function weldFacts(){ return 'Welding facts: filler 304 to 304 ER308L, 321 ER347 (321 filler’s titanium does not cross the arc), 316 316L, stainless to mild steel ER309L, 409 a matching stabilised ferritic filler (409Ti; 439Ti at the hot end), CP titanium ERTi-2 (The Fabricator 2014; Atlas 321; ESAB; Hobart; Lincoln; Inweld). Back purge: stainless to 0.1 % oxygen (1,000 ppm) or less at the root, titanium under 20 ppm, at about 10 L/min (21 CFH) for small volumes (Huntingdon Fusion Techniques). Torch gas: stainless 12 L/min (25 CFH), cup #12 or larger; titanium 14 L/min (30 CFH), cup #18 or larger with a trailing shield (HP Academy). Fit-up: square ends, zero visible gap, high-low no more than 15 % of the wall (0.010 in, 0.25 mm, on 16 ga). Tack in a printed jig only; finish the welds out of it. Clamps: standard-profile V-band clamps are rated to 400 °C (752 °F) (NORMA), below a header’s wall temperature, so put them where the wall is cooler or use a high-temperature band.'; }
 function quickSheet(p,r){
   let neckOut=null;   // the resonator neck the sheet settles on (its diameter and length, mm), for quickApply
   const h=r.header, m=r.main, f0=x=>Math.round(x).toLocaleString('en-US'), W=WALL_STD;
@@ -26633,7 +26650,7 @@ function sheetHtml(sh){
     '<ol class="list sheet">'+sh.rows.map(item).join('')+'</ol>'+notesHtml(sh.notes);
   if(sh.alts.length) h+='<p class="sub u-mt14">Alternatives</p><ul class="list">'+sh.alts.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
   if(sh.buy.length) h+='<p class="sub u-mt14">Build list: to order</p><ul class="list buy">'+
-    sh.buy.map(b=>'<li data-item="'+esc(b[0])+'"><b>'+esc(b[0])+'</b>: '+esc(b[1])+', <b>'+esc(b[2])+'</b>'+(b[3]?'<br><span class="cap">'+esc(b[3])+'</span>':'')+'</li>').join('')+'</ul>';
+    sh.buy.map(b=>'<li data-item="'+esc(b[0])+'"><b>'+esc(b[0])+'</b>: '+esc(b[1])+', <b>'+esc(b[2])+'</b>'+(b[3]?'<br><span class="cap">'+esc(b[3]).replace('the pie-cut calculator on the Headers tab','<a href="#" data-field="pc-od">the pie-cut calculator on the Headers tab</a>')+'</span>':'')+'</li>').join('')+'</ul>';
   h+='<p class="sub u-mt14">Build order</p><ol class="list steps">'+sh.steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>';
   if(sh.xs&&!sh.xs.err&&sh.xs.type==='x') h+='<details id="q-xsteps" class="u-mt10"'+(SHEET_XOPEN?' open':'')+'><summary>X-pipe build steps</summary>'+xBuildSheet(sh.xs,sh.xp)+'</details>';
   return h;
@@ -35390,6 +35407,9 @@ function startDo(k){
     if(location.hash!=='#intake') location.hash='intake'; else renderActive();
     setTimeout(()=>{ const g=k==='turbo'?$('tg-glance'):null; if(g){ g.scrollIntoView({block:'start'}); const h=g.querySelector('h3'); if(h){ h.tabIndex=-1; h.focus({preventScroll:true}); } } else goTo('i-rpm'); },80); return; }
   if(k==='hear'||k==='hear-cruise'){ START_ST.hear=1; startMark(); startHear(k==='hear-cruise'?'cruise':null); return; }
+  // (usability round three, item 8) a link to the Sound tab's target section; the section itself is the sound round's
+  if(k==='target'){ if(location.hash!=='#sound') location.hash='sound';
+    setTimeout(()=>{ const x=document.querySelector('#panel-sound .sec[data-sec="design-to-a-target-sound"]'); if(!x) return; x.scrollIntoView({block:'start'}); const b=x.querySelector(':scope>h3>.fbtn'); if(b) b.focus({preventScroll:true}); },80); return; }
   if(k==='sheet'){ START_ST.sheet=1;
     if(START_ST.build==='turbo'||START_ST.build==='intake'&&$('i-ind').value!=='na'){ if(location.hash!=='#intake') location.hash='intake'; setTimeout(()=>{ const x=document.querySelector('#panel-intake .sec[data-sec="build-sheet"],#tg-glance'); if(x) x.scrollIntoView({block:'start'}); },80); return; }
     if(location.hash!=='#quick') location.hash='quick';

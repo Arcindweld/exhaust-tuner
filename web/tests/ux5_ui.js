@@ -167,6 +167,46 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     await done(pg);
   }
 
+  // 8. (audit changes 16, 17, 18, 25, the parts outside the Sound tab) small leftovers
+  if (part('small')) {
+    const pg = await open('quick');
+    const fx = await pg.evaluate(() => ({ n: document.querySelectorAll('.fx-off').length, path: [...document.querySelectorAll('.fx-off')].filter(e => /fusion-addin|README|\.txt/.test(e.textContent)).length, meth: /fusion-addin\/README\.txt/.test((document.querySelector('details.method') || {}).textContent || '') }));
+    ok(fx.n >= 9 && fx.path === 0 && fx.meth, 'the Fusion notes on ' + fx.n + ' tabs name no repository file; the path is in Method and sources');
+    const st = await pg.evaluate(() => { const b = document.querySelector('#start [data-start="target"]'); return { has: !!b, txt: b ? b.textContent : '', shown: !document.getElementById('start').hidden }; });
+    ok(st.has && /Make it sound like/.test(st.txt), 'Start here step 4 has a "Make it sound like …" link (' + st.txt + ')');
+    if (st.shown) { await pg.click('#start [data-start="target"]'); await settle(pg); await pg.waitForTimeout(300);
+      const j = await pg.evaluate(() => { const x = document.querySelector('#panel-sound .sec[data-sec="design-to-a-target-sound"]'); return { hash: location.hash, top: x ? Math.round(x.getBoundingClientRect().top) : null, h: innerHeight }; });
+      ok(j.hash === '#sound' && j.top != null && j.top >= 0 && j.top < j.h, 'the link opens the Sound tab at "Design to a target sound" (' + JSON.stringify(j) + ')'); }
+    else ok(false, 'Start here is not shown on a first visit: link not clicked');
+    await go(pg, 'quick');
+    const dr = await pg.evaluate(() => { const o = document.querySelector('select.dgx[data-k="trans"] option[value=""]'); return o ? o.textContent : ''; });
+    ok(dr === 'Not set (the cruise above is used)', 'the cabin-drone gearing list says the cruise above is used (' + dr + ')');
+    await pick(pg, 'Camaro SS 350');
+    const pie = await pg.$('#panel-quick a[data-field="pc-od"]');
+    ok(!!pie, 'the pie-cut calculator named in the order list is a link');
+    if (pie) { await pie.click(); await settle(pg); await pg.waitForTimeout(300); const f = await pg.evaluate(() => [location.hash, document.activeElement && document.activeElement.id]); ok(f[0] === '#headers' && f[1] === 'pc-od', 'and it opens the Headers tab at the pie-cut calculator (' + f.join(' ') + ')'); }
+    const car = await pg.evaluate(() => { const e = document.querySelector('[data-emis="trav"]'); const box = e && e.parentElement; return box ? box.innerText : ''; });
+    ok(/Drive cycle done/.test(car) && /California Smog Check/.test(car), 'a car\'s traveller keeps the Smog Check items');
+    await go(pg, 'options');
+    const cards = await pg.evaluate(() => [...document.querySelectorAll('#o-list .ocard')].filter(c => /Firing-order cam swap|Flat-plane crank V8|Big-bang, crossplane/.test(c.querySelector('h4').textContent)).map(c => c.innerText));
+    ok(cards.length === 3 && cards.every(t => /Street in CA: an engine change/.test(t) && !/Street: usually fine/.test(t)), 'Options no longer marks the cam swap, flat-plane and big-bang cranks "Street: usually fine" (' + cards.length + ' cards)');
+    await pick(pg, 'Buick GSX 455');
+    const en = await pg.evaluate(() => { const e = document.getElementById('q-eng'); return e.options[e.selectedIndex].text; });
+    ok(/^Buick 455 V8/.test(en) && /assumed/.test(en) && !/^Classic GM and Chrysler V8 \(small-block Chevy\)/.test(en), 'the 1970 Buick GSX 455 is not called a small-block Chevy, and the assumption is said (' + en + ')');
+    await done(pg);
+    // a motorcycle's traveller: no Smog Check items
+    const pb = await open('quick');
+    await pick(pb, 'MT-07');
+    const bike = await pb.evaluate(() => { const e = document.querySelector('[data-emis="trav"]'); const box = e && e.parentElement; return box ? box.innerText : ''; });
+    ok(bike.length > 0 && !/Drive cycle done/.test(bike) && !/at a California Smog Check/.test(bike) && /does not Smog Check motorcycles/.test(bike), 'a bike\'s traveller has no drive-cycle or Smog Check item');
+    await done(pb);
+    // the phone: step 4's one-line hint shows
+    const pp = await open('quick', 400);
+    const ph = await pp.evaluate(() => [...document.querySelectorAll('#start li[data-step]')].map(l => { const w = l.querySelector('.st-why'); return [l.dataset.step, !!(w && w.getClientRects().length)]; }));
+    ok(ph.find(x => x[0] === 'hear')[1] && ph.filter(x => x[0] !== 'hear').every(x => !x[1]), 'on a phone the one-line hint shows for step 4 only (' + JSON.stringify(ph) + ')');
+    await done(pp);
+  }
+
   console.log((fails ? 'FAILED ' + fails : 'ALL PASS') + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)');
   await b.close(); process.exit(fails ? 1 : 0);
 })();
