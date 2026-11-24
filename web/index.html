@@ -19899,6 +19899,55 @@ document.addEventListener('change',e=>{ const el=e.target.closest('select.durx')
 document.addEventListener('input',e=>{ const el=e.target.closest('input.durx'); if(!el) return; const hk=el.dataset.hk, v=parseFloat(el.value);
   DUR_UI[el.dataset.k]=Number.isFinite(v)?(hk==='dtemp'?(U==='imp'?v/1.8:v):heatBase(hk,v)):''; });
 document.addEventListener('change',e=>{ if(e.target.closest('input.durx')) renderActive(); });
+/* ===== Bikes and sixes (workshop round 2026-11-24; docs/RESEARCH_MOTORCYCLE_EXHAUST_2026-11-23.md §1, §4, §5, §9) ===== */
+// each collector's firing intervals (crank degrees) from the firing order and its gaps
+function grpIntervals(e,cyls){ const n=e.order.length, g=e.gaps&&e.gaps.length===n?e.gaps:Array(n).fill(720/n); let a=0; const ang={};
+  e.order.forEach((c,i)=>{ ang[c]=a; a+=g[i]; }); const t=cyls.map(c=>ang[c]).filter(Number.isFinite).sort((x,y)=>x-y);
+  return t.map((v,i)=>i<t.length-1?t[i+1]-v:720-v+t[0]); }
+const MOTO_UI={lean:'',z:'',y:'',tyre:''};
+const motoNum=k=>{ const v=parseFloat(MOTO_UI[k]); return Number.isFinite(v)?v:NaN; };
+// the lean before the point (y out from the wheel's centre plane, z above the ground, mm) touches the ground. A
+// round-crowned tyre of width W rolls on its crown, so the bike turns about the crown's centre, W/2 above the ground: the
+// point's height at lean t is W/2 + (z - W/2) cos t - y sin t. This tool's geometry: a flat road, a tyre whose crown
+// radius is half its width, no suspension travel or tyre squash
+function leanClear(y,z,W){ const r=(W>0?W:0)/2; let lo=0, hi=89.9;
+  const ok=th=>{ const t=th*Math.PI/180; return r+(z-r)*Math.cos(t)-y*Math.sin(t)>0; };
+  if(!ok(0.01)) return 0; for(let i=0;i<50;i++){ const m=(lo+hi)/2; if(ok(m)) lo=m; else hi=m; } return lo; }
+function motoSection(r,p,e){
+  let h='';
+  const n=e.order.length, moto=e.grp==='moto'||(typeof $==='function'&&$('v-class')&&$('v-class').value==='bike');
+  // the six-cylinder grouping: with 1-5-3-6-2-4 at 120°, 1-2-3 / 4-5-6 gives each collector even 240° pulses;
+  // 1-3-5 / 2-4-6 gives 120-120-480 (derived, six_cylinder_pairings.csv)
+  if(n===6&&r.groups&&r.groups.length>1&&!/V6|V-6|90°|60°/.test(e.name||'')){
+    const G=r.groups.map(g=>({cyls:g.cyls,iv:grpIntervals(e,g.cyls)})), bad=G.filter(g=>Math.max(...g.iv)>1.5*Math.min(...g.iv));
+    h+='<p class="sub u-mt0">Six cylinders: which cylinders share a collector</p><div class="tblwrap"><table class="grp6"><thead><tr><th>Collector</th><th>Cylinders</th><th>Pulses (crank °)</th></tr></thead><tbody>'+
+      G.map((g,i)=>'<tr><td>'+(i+1)+'</td><td>'+g.cyls.join(', ')+'</td><td class="'+(bad.includes(g)?'st-warn':'st-ok')+'">'+g.iv.map(v=>Math.round(v)).join(' · ')+'</td></tr>').join('')+'</tbody></table></div>'+
+      (bad.length?'<div class="note warn"><b>Uneven pulses in a collector.</b> With firing order '+e.order.join('-')+', this grouping puts pulses '+bad[0].iv.map(v=>Math.round(v)).join(', ')+'° apart: two close together, then a long gap, so the collector’s scavenging is uneven. For 1-5-3-6-2-4, group 1-2-3 and 4-5-6: each collector then gets even 240° pulses (derived from the firing order). A 6-into-1 gets 120°. Confirm the firing order from the cams before building (the CBX order is a forum statement).</div>':
+        '<p class="cap">Every collector gets even pulses with this grouping and firing order (derived from the order and its gaps).</p>');
+  }
+  if(!moto) return h?sec('Collector grouping',h):'';
+  // the stationary noise limits: the Sound tab's panel has the J2825 table; here the test speed and limit for this engine
+  const lt=typeof legalTarget==='function'?legalTarget(NaN,true,n):null, lim=n>=3&&n<=4?100:96;
+  h+='<p class="sub u-mt12">Noise limits for this bike</p><p class="cap u-mt0">SAE J2825 stationary test: '+lim+' dB(A) for '+(n>=3&&n<=4?'3 or 4 cylinders':'fewer than 3 or more than 4 cylinders')+' at '+(lt?esc(lt.rule):'its test speed')+', and 92 dB(A) at idle, 20 in (0.5 m) behind the outlet at 45°. The Sound tab’s Street-legal loudness panel works out this bike’s test speed from its redline and gives the likely level and the full table. California also wants the EPA label on bikes and aftermarket exhausts made from 2013 (VC 27202.1). Not legal advice.</p>';
+  // silencer volume: about 10 × displacement for a noise-legal high-performance bike (industry acousticians, secondary),
+  // under 6 × expect it loud; the maker examples are derived from Akrapovič Euro 5 cans (volumes_bikes.csv)
+  const cc=val('h-disp')>0?val('h-disp'):NaN;
+  if(cc>0){ const v10=cc*10/1000, v6=cc*6/1000;
+    h+='<p class="sub u-mt12">Silencer volume</p>'+rowT('About 10 × the displacement',v10.toFixed(1)+' L ('+Math.round(v10*61.024)+' cu in)','at least '+v6.toFixed(1)+' L ('+Math.round(v6*61.024)+' cu in), 6 ×; under that, expect it loud')+
+      '<p class="cap">An industry rule of thumb (acousticians quoted in the trade press, secondary), not a law of physics: Akrapovič’s Euro 5 systems come out at about 10 × on the RS 660 (resonator and can about 6.6 L), 11 × on the Hayabusa (two cans about 14.4 L) and 6 × on the Ténéré 700 (about 4.3 L) (volumes derived from the makers’ drawings in the research brief). Count every chamber and the resonator, not just the can.</p>'; }
+  // lean angle: no sport-bike maker table was found, so the lean is an input with no default
+  const L=motoNum('lean'), y=motoNum('y'), z=motoNum('z'), W=motoNum('tyre');
+  const inp=(k,lab,hk)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="motox" data-k="'+k+'"'+(hk?' data-hk="'+hk+'"':'')+' type="number" step="any" inputmode="decimal" value="'+(Number.isFinite(motoNum(k))?(hk?heatDisp(hk,motoNum(k)):motoNum(k)):'')+'"><em>'+(hk?heatUnit(hk):'°')+'</em></span>'+(hk&&Number.isFinite(motoNum(k))?'<span class="hint">'+heatOther(hk,motoNum(k))+'</span>':'')+'</label>';
+  h+='<p class="sub u-mt12">Lean-angle clearance</p><div class="grid2 u-w640">'+inp('lean','The bike’s lean angle')+inp('y','Lowest point of the pipe: out from the wheel’s centre line','len')+inp('z','and its height above the ground','len')+inp('tyre','Rear tyre width','len')+'</div>';
+  if(y>0&&z>0){ const a=leanClear(y,z,W);
+    h+=rowT('The pipe touches down at',a.toFixed(1)+'° of lean',(W>0?'with a '+clen(W)+' tyre rolling on its crown':'with the tyre taken as a line: enter its width, since a round tyre lets the bike lean further')+'; flat road, no suspension travel or tyre squash (this tool’s geometry)');
+    if(Number.isFinite(L)) h+=a>L?'<div class="note ok">Clears the '+L+'° lean by '+(a-L).toFixed(1)+'°. Leave margin for suspension compression.</div>':'<div class="note bad"><b>Grounds before the bike’s '+L+'° lean.</b> Raise or tuck the pipe at its lowest point.</div>'; }
+  h+='<p class="cap">No sport-bike maker gives a lean-angle table that the research found, so the lean has no default: measure it or take the maker’s figure. For reference, Harley-Davidson’s 2020 sheet gives 27 to 34° for cruisers and tourers, 37 to 40° for the XG750A and 45° for the LiveWire (SAE J1168 method); MotoGP bikes reach about 65° (MotoAmerica, secondary).</p>';
+  return sec('Collector grouping and bike checks',h);
+}
+document.addEventListener('input',e=>{ const el=e.target.closest('input.motox'); if(!el) return; const v=parseFloat(el.value); MOTO_UI[el.dataset.k]=Number.isFinite(v)?(el.dataset.hk?heatBase(el.dataset.hk,v):v):''; });
+document.addEventListener('change',e=>{ if(e.target.closest('input.motox')) renderActive(); });
+window.__moto={grpIntervals,leanClear,ui:MOTO_UI};
 window.__dur={props:durProps,dTy:durDTy,flex:durFlex,ui:DUR_UI,last:()=>DUR_LAST,heat:()=>HEAT_LAST};
 
 
@@ -20048,6 +20097,7 @@ function renderHeaders(){
     '<p class="cap u-mt0">With the ports on the outside, collectors that mix banks (180° headers, 8-into-1) need runners that cross over or under the engine. Ports facing into the V (a hot-V, or heads swapped so the exhaust exits the valley) make those groupings compact.</p>');
   html+=heatSection(r,p,e);
   html+=durSection(r,p,e);   // (workshop round 2026-11-24) durability checks from the steel temperatures just worked out
+  html+=motoSection(r,p,e);   // (workshop round 2026-11-24) six-cylinder grouping, and for bikes: lean angle, silencer volume, noise limits
   html+=guideHtml('headers');
   html+=actions('headers');
   FX.headers={title:'Header runner',segs:r.segs.map(s=>[s.name,s.len,s.d0,s.d1]),wall_mm:val('h-wall')>0?val('h-wall'):1.651,od_mm:p.dp+2*(val('h-wall')>0?val('h-wall'):1.651),target_mm:r.tube};
@@ -24529,6 +24579,7 @@ function renderQuick(){
   if(p.use==='street'&&r.car) B.push('Street cars in California need working catalytic converters and must pass the 95 dBA stationary sound test; the Cats tab shows what converters cost in back pressure and sound.');
   if(h) B.push('The header lengths assume a typical street cam, one that opens the exhaust valve at '+r.evo+'° before bottom center. If you have the cam card, pick “I have the cam card” under Cam on the Headers or 4-Stroke tab and type its figure.');
   if(!r.tqGiven&&r.cyc==='4') B.push('Peak torque RPM is taken as 70% of peak power RPM to size the tubes. Enter the real figure in Expert mode.');
+  if(r.bike&&r.cyc==='4'&&p.cc>0) B.push('Silencer volume: about '+(p.cc*10/1000).toFixed(1)+' L ('+Math.round(p.cc*10/1000*61.024)+' cu in), 10 × the displacement, for a quiet road bike; under '+(p.cc*6/1000).toFixed(1)+' L, 6 ×, expect it loud (an industry rule of thumb; Akrapovič’s Euro 5 cans are about 6 to 11 ×). The Headers tab has the lean-angle check and the SAE J2825 limit for this bike.');
   if(r.bike&&r.cyc==='4'&&r.n<=2) B.push('A resonance chamber close to the head, like the ones on KTM and Kawasaki motocross headers, can make it 1 to 2 dB quieter and smooth the low end. The 4-Stroke tab sizes one.');
   B.push('Measure the space before you cut: the Headers tab checks runner and collector fit, and the Fusion add-in measures routes in your model.');
   const sh=quickSheet(p,r);
@@ -32658,7 +32709,7 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
   aug:[AUG,[]],   // the Mufflers tab's auger designer (2026-11-16: was not saved)
   md:[MD,null,['tl','f0','f1','kinds','inst']],   // the muffler designer's targets and choices (2026-11-16); never its list or runs
   tt:[TT,[]],   // the tuned-tube set (2026-11-16)
-  job:[JOB_UI,[]], dur:[DUR_UI,[]], hgl:[HG_LOAD,[]],   // (workshop round 2026-11-24) prices, shop times and the job log; durability and hanger-load inputs
+  job:[JOB_UI,[]], dur:[DUR_UI,[]], hgl:[HG_LOAD,[]], moto:[MOTO_UI,[]],   // (workshop round 2026-11-24) prices, shop times and the job log; durability and hanger-load inputs
   tgt:[TGT,null,['target','desc','pri','w','opt']]};   // (2026-11-22) the sound target and the search's choices (a new key; never the recording, the runs or the results)
 function projLoadAll(){ try{ const a=JSON.parse(localStorage.getItem(PROJ_KEY)||'[]'); return Array.isArray(a)?a.filter(p=>p&&p.data&&p.name):[]; }catch(e){ return []; } }
 function projStoreAll(a){ try{ localStorage.setItem(PROJ_KEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
