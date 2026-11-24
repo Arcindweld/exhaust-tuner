@@ -53,7 +53,7 @@ _DOC = [None]      # the test design while run() works (closed before it returns
 FOUND = {}
 
 
-# ---------------------------------------------------------------- shared by the three live scripts (copied, not imported:
+# ---------------------------------------------------------------- shared by the live scripts (copied, not imported:
 # each script must stand alone in its own folder)
 ADDIN_ID = '6f1c2f0e-3b7a-4c52-9d2e-5a8b1e47c3d9'      # ExhaustTuner.manifest "id"
 

@@ -35,7 +35,7 @@ FOUND = {}
 _DONE = []
 
 
-# ---------------------------------------------------------------- shared by the three live scripts (copied, not imported:
+# ---------------------------------------------------------------- shared by the live scripts (copied, not imported:
 # each script must stand alone in its own folder)
 ADDIN_ID = '6f1c2f0e-3b7a-4c52-9d2e-5a8b1e47c3d9'      # ExhaustTuner.manifest "id"
 
@@ -172,8 +172,9 @@ def out_lines(out, prefix=''):
 
 def stop(_context=None):
     """Script.stop(): this script registers no events and closes its design before run() returns; a design left open by
-    an interrupted run is closed here (the main path, never from an event)."""
+    an interrupted run is closed here (the main path, never from an event). The next Run tests again."""
     _close_doc()
+    del _DONE[:]
 
 
 def _close_doc():

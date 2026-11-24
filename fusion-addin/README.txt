@@ -1,4 +1,4 @@
-EXHAUST TUNER (Fusion add-in), version 4.26.1
+EXHAUST TUNER (Fusion add-in), version 4.27.0
 
 How to install it and a first-run checklist come first; the change log, newest first, is at the end.
 
@@ -204,6 +204,15 @@ standing release rule, and the result carries a plain report of what was checked
     may step more than 0.02 mm (0.0008 in) or its area 0.5 % from its side's trend, and the two sides must meet flush
     (or step by what the joint is meant to, a lap tongue's bore). A 0.2 mm axial gap, a groove or a step is refused;
     faces under 1 mm2 and edges under 0.1 mm within 5 mm of a joint are refused too;
+  2 sections along the tube (4.27.0): an exact section every 1 mm (0.04 in) along the whole centreline; every section's
+    outside and bore radius within 0.02 mm (0.0008 in) of the median of all of them, and none missing a loop. Faces
+    that leave the wall by more than 0.3 mm (0.012 in) on purpose (a cone, lettering, a lap) are features: their
+    stretch is left out and listed. Catches a defect between seam edges or with no circular edge (a blended dip);
+  2 unjoined neighbours (4.27.0): another solid on the same axis (within 0.05 mm (0.002 in), 0.1 degree) with the same
+    outside radius (within 0.05 mm) ending within 1.0 mm (0.04 in) of an end of the piece: refused, naming it and the
+    gap, because two parts of one tube that were not joined look exactly like that (Fusion's Join leaves bodies that do
+    not touch as two bodies without a word). If the piece is meant to end there, export with "meant_to_end": true
+    (default off);
   3 joint fit and keying: the lap tongues thick enough (printsplit.check_joint), no piece overlapping another;
   mesh: every edge in exactly two triangles with opposite winding, no degenerate triangle, normals outward, one shell;
   round: facets round the outside at least n >= pi / acos(1 - s / r) for 0.02 mm (80 round a 2 in tube, 112 round a
@@ -214,8 +223,9 @@ A file that fails is not written, and an older file of the same name is removed 
 Export for printing (action exportPrint): select the tube (its outside face; Ctrl+click its centreline if it was not
 made with Pipe, and circular edges to name the seams), STL, 3MF (millimetres in the file) or both. The print split
 writes its STLs the same way. Tests: tests/test_releasecheck.py (a broken case of every kind is refused), tests/
-fusion_live_release.py (inside Fusion: a good tube passes, a 0.2 mm gap and a 0.05 mm step are refused, the print
-split's pieces pass).
+tests/test_releasecheck_live_cases.py (the live cases, each one body, through exportPrint), fusion_live_release.py
+(inside Fusion: a good tube passes; six grooves and steps, each one body, are refused; two bodies 0.2 mm apart on one
+axis are refused and 5 mm apart pass; the print split's pieces pass with every tongue join walked).
 
 LONG ACTIONS DO NOT HOLD FUSION (jobs.py)
 Auto-route, Recommend charge piping, Build the chosen pipes, Check clearance, the tack jig, the print split and Export
@@ -342,6 +352,44 @@ WHAT IS SOLID AND WHAT IS A RULE OF THUMB
   the two end lines and press Auto-route on the Intake tab.
 
 CHANGE LOG (newest first)
+
+4.27.0 (November 24, 2026) - round three: what the first live run taught
+  Checked against stand-ins for Fusion's API that now behave the way live Fusion was measured to behave
+  (tests/fusion_facts.py): any change to the design clears the selection; a slicing plane that misses a body raises;
+  a Join of bodies that do not touch succeeds and leaves two bodies; an attribute written through an occurrence proxy is
+  found by findAttributes and not on the native body. The live scripts for the coordinator to run are listed in
+  docs/ADDIN_LIVE_RUN_2026-11-24.md, "Round three (offline)".
+  * The selection is read once, at the very start of every panel action and every job, before anything can change the
+    design, and handed on from there. Until now reading the keep-outs back at the start of an action could rewrite
+    their records (a keep-out changed since it was set), which in live Fusion clears the selection, so every action
+    but Set keep-outs could find nothing selected. Inside actions: the J-pipe's main-pipe face is no longer read again
+    after the scan (auto-route) or after the first tube of a multi-route Build (the second route lost it).
+  * A Join that leaves its tools separate (they do not touch) is now caught by counting the component's bodies: the
+    boom tube refuses with a plain message instead of shelling one piece, a print split's tongue that did not join
+    stops the split, a coped end that did not join says so.
+  * Release check, two new checks on every exported or split piece:
+    - Sections along the tube: an exact section every 1 mm (0.04 in) along the centreline; each section's outside and
+      bore radius must be within 0.02 mm (0.0008 in) of the median of all sections. Stretches where a face leaves the
+      wall by more than 0.3 mm (0.012 in) on purpose (a cone, lettering, a lap) are left out and listed. This catches a
+      defect between seam edges or one with no circular edge at the wall radius (a blended dip), which the seam walk
+      cannot see.
+    - Unjoined neighbours: another solid on the same axis (within 0.05 mm (0.002 in) and 0.1 degree) with the same
+      outside radius (within 0.05 mm) whose end lies within 1.0 mm (0.04 in) of an end of the piece is refused, naming
+      that body and the gap in mm and inches: two parts of one tube that were not joined. If the piece is meant to end
+      there, send "meant_to_end": true with the export (exportPrint or printSplit data; default off). A print split
+      checks the tube's two outer ends only (its own cut ends meet the other pieces on purpose).
+  * A passing seam report now names every joint it walked and the step declared at it ("walked: the tongue join at
+    cut 1 (exact B-rep and mesh; the bore steps ... as declared)"); before, it only counted the walks.
+  * Live scripts: fusion_live_jobs can no longer leave Fusion able to crash (after the 4.26.1 run Fusion crashed five
+    seconds after the script had closed its designs, in a custom-event handler opening a document): every event id
+    carries a token made for that run, every handler checks a finished flag first, the clean-up removes every handler
+    and unregisters every event before anything else and never touches a document, the "second design during a job"
+    step opens and closes that design from the script's own Run (never from an event), and stop() does the clean-up,
+    then closes the test design. fusion_live_release builds each defect as ONE body (its old "0.2 mm gap" case joined
+    two tubes that do not touch, which live Fusion leaves as two bodies, so it tested nothing) and adds the two-body
+    neighbour cases; its tongue-join line reads what the report says. fusion_live_persist reads the sub-component
+    keep-out with findAttributes, as the add-in does. The other nine live scripts now find the add-in by its id, set
+    their design to Hybrid, write a PASS/FAIL result file to the temp folder and define stop().
 
 4.26.1 (November 24, 2026) - fixes from the first run in live Fusion
   * Every route failed live with "Select two marker lines": the route wrote its inputs to the design before it read

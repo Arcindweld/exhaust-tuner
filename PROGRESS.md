@@ -4,13 +4,13 @@ Branch agent124/addin4 (from windows-app). Work only in fusion-addin/ and docs/A
 
 | Item | State |
 |---|---|
-| 1 stand-in behaves like live Fusion; selection captured first in every action | part 1 done: capture in dispatch + job starter, picks handed on; tests/fusion_facts.py; firstrun section 7; test_jobs live selection. Next: (b)(c)(d) in releasecheck/printsplit/roundcheck/drone/chargeroute/mounts/intake fakes |
-| 2 jobs live script cannot crash Fusion | |
-| 3 release live script: real defects in one body | |
-| 4 new check: two parts of one tube not joined | |
-| 5 section consistency check | |
-| 6 the two check lines that failed for the wrong reason | |
-| 7 other nine live scripts: id, Hybrid, result file, hygiene | |
-| 8 FIRST_RUN, manifest 4.27.0, README, live run record | |
+| 1 stand-in behaves like live Fusion; selection captured first in every action | done: capture in dispatch + job starter, picks handed on (route tee, act_pipe 2nd route, helmholtz); fusion_facts.py; fakes updated; Join checked by body count |
+| 2 jobs live script cannot crash Fusion | done: fusion_live_jobs rewritten (token ids, finished flag, cleanup before docs, switch from Run, stop()) |
+| 3 release live script: real defects in one body | done: fusion_live_release one-body defects; offline test_releasecheck_live_cases.py |
+| 4 new check: two parts of one tube not joined | done: releasecheck.neighbour_check + cadtools _unjoined_neighbours, meant_to_end option |
+| 5 section consistency check | done: releasecheck.section_check + cadtools _along/_feature_stretches |
+| 6 the two check lines that failed for the wrong reason | done: persist live reads findAttributes; seam report names walked joints; tongue check per cut |
+| 7 other nine live scripts: id, Hybrid, result file, hygiene | done: nine scripts converted (convert.py in scratchpad), test_live_scripts covers all 12 |
+| 8 FIRST_RUN, manifest 4.27.0, README, live run record | manifest 4.27.0, README, FIRST_RUN done; docs section + full test run pending |
 
 ## Notes
