@@ -62,14 +62,14 @@ def main():
                      d_int_in=h['dIn'], d_int_mm=round(h['dIn'] * 25.4, 2) if h['dIn'] else None,
                      d_exh_in=h['dEx'], d_exh_mm=round(h['dEx'] * 25.4, 2) if h['dEx'] else None,
                      n_int=nvalves(h, 'in'), n_exh=nvalves(h, 'ex'),
-                     lift_in=round(L, 4), lift_mm=round(L * 25.4, 2), int_cfm=ci, exh_cfm=ce, exh_cfm_nopipe=enp,
+                     lift_in=round(L, 4) if L else 'peak (lift not stated)', lift_mm=round(L * 25.4, 2) if L else '', int_cfm=ci, exh_cfm=ce, exh_cfm_nopipe=enp,
                      depression_inH2O=dp if dp else '', depression_basis='stated' if dp else 'not stated (28 assumed for Cd)',
                      bore_in=h.get('bore') or '', exh_pipe=h.get('pipe', 'unstated'), pipe_d_in=h.get('pipe_d', ''),
                      source=h['src'], quality=h['q'], note=h.get('note', ''))
             for side, cfm, key in (('int', ci, 'dIn'), ('exh', ce, 'dEx')):
                 D = h[key]
                 nv = r['n_' + side]
-                if cfm and D:
+                if cfm and D and L:
                     A = cda_from_cfm(cfm, dp_used)
                     Dm, Lm = D * IN, L * IN
                     r['cd_curtain_' + side] = round(A / (nv * math.pi * Dm * Lm), 3)
@@ -82,7 +82,7 @@ def main():
             rows.append(r)
     cols = list(rows[0].keys())
     with open(os.path.join(ROOT, 'port_flow.csv'), 'w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=cols)
+        w = csv.DictWriter(f, fieldnames=cols, lineterminator='\n')
         w.writeheader()
         for r in rows:
             w.writerow({k: ('' if v is None else v) for k, v in r.items()})
@@ -109,12 +109,12 @@ def main():
         s['ei_peak'] = round(s['exh_peak_cfm'] / s['int_peak_cfm'], 3) if vi and ve else None
         common = [(L, a, b) for L, a, b in zip(lifts, ins, exs) if a and b]
         s['ei_at_max_common_lift'] = round(common[-1][2] / common[-1][1], 3) if common else None
-        lowc = [(L, a, b) for L, a, b in common if L <= 0.105]
+        lowc = [(L, a, b) for L, a, b in common if L and L <= 0.105]
         s['ei_low_lift'] = round(lowc[-1][2] / lowc[-1][1], 3) if lowc else None
         for side, vals, key in (('int', ins, 'dIn'), ('exh', exs, 'dEx')):
             D = h[key]
             nv = nvalves(h, 'in' if side == 'int' else 'ex')
-            if D and any(vals):
+            if D and any(vals) and all(lifts):
                 Dm = D * IN
                 cfs = [(L, cda_from_cfm(v, dpu) / (nv * math.pi * Dm * Dm / 4)) for L, v in zip(lifts, vals) if v]
                 cds = [(L, cda_from_cfm(v, dpu) / (nv * math.pi * Dm * L * IN)) for L, v in zip(lifts, vals) if v]
@@ -140,7 +140,7 @@ def main():
             if k not in keys:
                 keys.append(k)
     with open(os.path.join(HERE, 'head_summary.csv'), 'w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=keys)
+        w = csv.DictWriter(f, fieldnames=keys, lineterminator='\n')
         w.writeheader()
         for s in summ:
             w.writerow({k: ('' if s.get(k) is None else s.get(k)) for k in keys})
@@ -185,7 +185,7 @@ def main():
                         metric='exh_pipe_gain_at_%.3f_in' % L, description='exhaust cfm with 2.5 in stub / without',
                         n=1, median=round(a / b, 3), p10='', p90='', min='', max=''))
     with open(os.path.join(ROOT, 'patterns.csv'), 'w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=['group', 'subset', 'metric', 'description', 'n', 'median', 'p10', 'p90', 'min', 'max'])
+        w = csv.DictWriter(f, fieldnames=['group', 'subset', 'metric', 'description', 'n', 'median', 'p10', 'p90', 'min', 'max'], lineterminator='\n')
         w.writeheader()
         for r in pat:
             w.writerow(r)
@@ -199,7 +199,7 @@ def main():
                 if v:
                     fit[(g, side, sname)] = (len(v), round(st.median(v), 3), round(st.median(v) / 0.7, 3))
     with open(os.path.join(HERE, 'fitted_caps.csv'), 'w', newline='') as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator='\n')
         w.writerow(['group', 'valve', 'subset', 'n_heads', 'median_cf_seat_at_best_lift', 'cap_on_seat_with_cd_0.7'])
         for k, v in sorted(fit.items()):
             w.writerow(list(k) + list(v))
@@ -232,7 +232,7 @@ def main():
                                bench_cd_curtain=round(cda_from_cfm(v, dpu) / (nv * math.pi * Dm * Lm), 3),
                                bench_cf_seat=round(cda_from_cfm(v, dpu) / (nv * math.pi * Dm * Dm / 4), 3)))
     with open(os.path.join(ROOT, 'tool_comparison.csv'), 'w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=list(tc[0].keys()))
+        w = csv.DictWriter(f, fieldnames=list(tc[0].keys()), lineterminator='\n')
         w.writeheader()
         for r in tc:
             w.writerow(r)

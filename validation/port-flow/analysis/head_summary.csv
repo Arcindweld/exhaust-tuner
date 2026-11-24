@@ -86,3 +86,6 @@ mod46-npi,2v-sohc,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,y,n,12,unst
 mod-3v-cnc,3v-sohc,4v pent-roof (car),B,n,n,1,n,291,191,0.656,0.656,,0.694,0.435,0.435,0.435,,0.857,0.753,0.396,0.396,0.396,,0.79
 coyote-livernois-rs,4v-pentroof,4v pent-roof (car),B,n,n,8,unstated,362,240,0.663,0.663,0.86,0.729,0.4,0.4,0.367,0.755,0.816,0.683,0.475,0.475,0.357,0.772,0.872
 gsxr1100-stock,4v-pentroof-moto,4v motorcycle,C,y,y,1,unstated,92.5,,,,,,,,,,,,,,,,
+sr20de-stock,4v-pentroof,4v pent-roof (car),C,y,y,1,unstated,215.6,115.8,0.537,0.537,,,,,,,,,,,,,
+f20c1-intake,4v-pentroof,4v pent-roof (car),C,n,y,5,unstated,311,,,,,,,,,,,,,,,,
+m8-zippers-ts3,4v-moto-twin,4v motorcycle,C,n,n,1,unstated,345,202,0.586,0.586,,,,,,,,,,,,,

@@ -30,7 +30,10 @@
   "fp_3v": "Ford Performance part M-6050-463VP3, 4.6/5.4 3V high-flow CNC head (291/191 cfm at 0.600, exhaust 'no pipe'; valves 35.0 intake x2, 38.5 exhaust). https://performanceparts.ford.com/part/M-6050-463VP3",
   "el_liv": "EngineLabs, 'Boosted Coyote pt. 3 - Livernois Race Series top end comes together' (SuperFlow SF-600; valves 1.500/1.262; depression, bore, pipe not stated). https://www.enginelabs.com/?p=6637",
   "osk_gsxr": "OldSkoolSuzuki forum topic 10800 'GSXR 1100 ported head cfm' (approximate: stock intake about 90-95 cfm at 10 in H2O, 8.8 mm lift). https://oldskoolsuzuki.info/forums/topic/10800-gsxr-1100-ported-head-cfm",
-  "flo_tc": "Scribd preview of FLO Headworks 'Twin Cam tech tip 09' (exhaust about 89 cfm at 0.600, flat from 0.400, E/I about 77%; stock/ported and depression not stated). https://www.scribd.com/document/119770900/Twin-Cam-Tech-Tip-09"
+  "flo_tc": "Scribd preview of FLO Headworks 'Twin Cam tech tip 09' (exhaust about 89 cfm at 0.600, flat from 0.400, E/I about 77%; stock/ported and depression not stated). https://www.scribd.com/document/119770900/Twin-Cam-Tech-Tip-09",
+  "nico_sr20": "NICOclub thread t170213 'Head flow numbers - comparison' (SR20DE high-port head at 28 in H2O, 0.600 lift; stock 215.6/115.8, modified 305.4/198.6; valves and tester not stated). https://forums.nicoclub.com/head-flow-numbers-comparison-t170213.html",
+  "s2ki_f20c": "S2Ki thread 97218 'F20C1 head flows' (intake only; 'all @ lift 28' read as 28 in H2O; stock/ported, valves and tester not stated; poster links Alaniz data). https://www.s2ki.com/forums/s2000-talk-1/f20c1-head-flow-s-97218/",
+  "zip_m8": "Zipper's Performance, 'Stage 3 Thundersport heads M8' product page (reworked M8 head: 345 cfm intake, 202 cfm exhaust, 41/33 mm valves; lift and depression not stated). https://www.zippersperformance.com/stage-3-thundersport-heads-m8"
  },
  "heads": [
   {
@@ -3472,6 +3475,93 @@
    ],
    "note": "'about 90-95 cfm' (midpoint stored); exhaust about 80-85 cfm at 8.2 mm, depression not given",
    "stock": true
+  },
+  {
+   "id": "sr20de-stock",
+   "engine": "Nissan SR20DE",
+   "preset": "nis-sr20de",
+   "family": "4v-pentroof",
+   "head": "SR20DE high port, stock (single point)",
+   "dIn": null,
+   "dEx": null,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "nico_sr20",
+   "q": "C",
+   "stock": true,
+   "lift": [
+    0.6
+   ],
+   "in": [
+    215.6
+   ],
+   "ex": [
+    115.8
+   ],
+   "note": "modified head 305.4/198.6 at same lift (stated % gain for exhaust does not match the numbers)"
+  },
+  {
+   "id": "f20c1-intake",
+   "engine": "Honda F20C1",
+   "preset": "hon-f20c",
+   "family": "4v-pentroof",
+   "head": "F20C1 head, intake only (condition not stated)",
+   "dIn": null,
+   "dEx": null,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "s2ki_f20c",
+   "q": "C",
+   "stock": false,
+   "lift": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5
+   ],
+   "in": [
+    87,
+    174,
+    241,
+    288,
+    311
+   ],
+   "ex": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "note": "depression read from '@ 28'; stock/ported unknown so not tagged stock"
+  },
+  {
+   "id": "m8-zippers-ts3",
+   "engine": "Harley-Davidson Milwaukee-Eight",
+   "preset": "hd-m8-107",
+   "family": "4v-moto-twin",
+   "head": "Zipper's Thundersport stage 3 reworked M8 head (peak, lift not stated)",
+   "dIn": null,
+   "dEx": null,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "zip_m8",
+   "q": "C",
+   "stock": false,
+   "lift": [
+    null
+   ],
+   "in": [
+    345
+   ],
+   "ex": [
+    202
+   ],
+   "note": "valves 41/33 mm as printed (count per port not stated, so no coefficient computed); E/I 0.586"
   }
  ]
 }
