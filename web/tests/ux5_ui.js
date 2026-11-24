@@ -207,6 +207,38 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     await done(pp);
   }
 
+  // 9. (audit change 24) Quick folds the long explanations: the five checks to one line each, the cabin-drone and notch tables;
+  //    what a fabricator cuts to stays in view, and printing opens every fold
+  if (part('fold')) {
+    const pg = await open('quick', 400);
+    await pick(pg, 'Camaro SS 350');
+    const d = await pg.evaluate(() => [...document.querySelectorAll('#q-dur li[data-dur]')].map(l => { const w = l.querySelector('details.qwhy'); const c = l.cloneNode(true); c.querySelectorAll('details').forEach(x => x.remove());
+      return { k: l.dataset.dur, line: c.textContent.trim(), why: !!w, open: w ? w.open : null, whyTxt: w ? w.textContent : '' }; }));
+    ok(d.length === 5 && d.every(x => x.why && x.open === false && /Threshold/.test(x.whyTxt) && /how sure/.test(x.whyTxt) && !/Threshold/.test(x.line)), 'the build sheet\'s 5 checks are one line each, the finding, threshold, source and how sure behind "Why" (' + d.map(x => x.line.length).join(', ') + ' characters)');
+    ok(d.find(x => x.k === 'collector') && /21\.0 in \(533 mm\)/.test(d.find(x => x.k === 'collector').line), 'a size the builder needs stays on the line (the collector extension, 21.0 in (533 mm))');
+    const nt = await pg.evaluate(() => { const x = document.querySelector('details.qfold[data-qf="notch"]'); const j = [...document.querySelectorAll('#panel-quick .r')].find(r => /^J-pipe for/.test(r.textContent));
+      return { has: !!x, open: x ? x.open : null, sum: x ? x.querySelector('summary').textContent : '', jpipe: !!(j && j.getClientRects().length && !j.closest('details')) }; });
+    ok(nt.has && nt.open === false && /How wide the notch is/.test(nt.sum), 'the J-pipe notch-width table is folded (' + nt.sum + ')');
+    ok(nt.jpipe, 'the J-pipe cut lengths stay in view, outside any fold');
+    const sv = (k, v) => pg.evaluate(([k, v]) => { const el = document.querySelector('.dgx[data-k=' + k + ']'); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }, [k, v]).then(() => settle(pg));
+    await sv('trans', '700r4'); await sv('axle', '3.42'); await sv('tyre', '28'); await sv('body', 'coupe');
+    const dt = await pg.evaluate(() => { const x = document.querySelector('details.qfold[data-qf="drt"]'); return { has: !!x, open: x ? x.open : null, sum: x ? x.querySelector('summary').textContent : '', tbl: !!(x && x.querySelector('table.drt')) }; });
+    ok(dt.has && dt.open === false && dt.tbl && /mph \(\d+ km\/h\)|No tone lands/.test(dt.sum), 'the cabin-drone speed table is folded behind a one-line answer (' + dt.sum + ')');
+    // a fold opened by the user stays open after a re-render
+    await pg.evaluate(() => { document.querySelector('details.qfold[data-qf="notch"] summary').click(); }); await settle(pg);
+    await set(pg, 'q-loud', '2');
+    ok(await pg.evaluate(() => document.querySelector('details.qfold[data-qf="notch"]').open), 'a fold the user opened stays open when the tab draws itself again');
+    // printing opens every fold, and closes them again after
+    await pg.emulateMedia({ media: 'print' }); await pg.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+    const pr = await pg.evaluate(() => { const all = [...document.querySelectorAll('#panel-quick details.qfold')]; return { n: all.length, open: all.filter(x => x.open).length, tbl: !!document.querySelector('table.drt').getClientRects().length, why: [...document.querySelectorAll('#q-dur details.qwhy small')].every(x => x.getClientRects().length) }; });
+    ok(pr.n >= 7 && pr.open === pr.n && pr.tbl && pr.why, 'printing opens every fold: the tables and each check\'s reasons print (' + pr.open + ' of ' + pr.n + ')');
+    await pg.evaluate(() => window.dispatchEvent(new Event('afterprint'))); await pg.emulateMedia({ media: 'screen' });
+    const after = await pg.evaluate(() => [...document.querySelectorAll('#panel-quick details.qfold')].filter(x => x.open).map(x => x.dataset.qf));
+    ok(after.length === 1 && after[0] === 'notch', 'after printing only the fold the user opened is open (' + after.join(', ') + ')');
+    await sv('trans', ''); await sv('body', '');
+    await done(pg);
+  }
+
   console.log((fails ? 'FAILED ' + fails : 'ALL PASS') + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)');
   await b.close(); process.exit(fails ? 1 : 0);
 })();

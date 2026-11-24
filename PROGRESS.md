@@ -14,5 +14,5 @@ Test: web/tests/ux5_ui.js (parts per item).
 | 6 tab scroll | done | showTab was/cur, tabTop(); test ux5 scroll (fails before) |
 | 7 drone line for typed length | done | qDroneLenHtml #q-drone-len; test ux5 drone |
 | 8 small leftovers | done | fxOffline path -> Method and sources (+Cats OFA, legal rules, welding facts paths); emList/emCustomer bike; Start target link + phone hint; DR_TRANS label; pie-cut link; STREET_TXT engine/enginem; ENGLIB.b455 (assumed FO); test ux5 small. Not done: Sound-tab paths, other data-file citations |
-| 9 fold Quick | todo | |
+| 9 fold Quick | done | qFold/QFOLD, durOneLine, drt + notch folds, beforeprint/afterprint; test ux5 fold. Quick 6,455->6,013 words, 19,536->18,442 px (Camaro SS 350, 400 px). Traveller (6,051 px) not folded |
 | 10 Nimonic proposal (doc only) | todo | |

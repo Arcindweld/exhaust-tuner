@@ -653,6 +653,7 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
 .st-steps b{display:block;font-size:var(--fs-base);line-height:26px}
 .st-why{display:block;font-size:var(--fs-sm);color:var(--muted);line-height:1.4}
 .st-tgt{display:block;margin:6px 0 0;font-size:var(--fs-sm)}
+details.qfold{margin:6px 0}details.qfold>summary{cursor:pointer;color:var(--accent);font-size:var(--fs-sm);min-height:24px}details.qwhy{display:inline;margin:0}details.qwhy[open]{display:block;margin:4px 0 0}
 .st-do{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
 .st-do .btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
 .st-foot{margin:12px 0 0;font-size:var(--fs-sm)}
@@ -12052,9 +12053,11 @@ function droneCabinHtml(r,p){
     sel('body',[['','Not set']].concat(Object.entries(DR_BODY).map(([k,b])=>[k,b.n])),'Body style')+num('len','Inside length (dash to rear seat back, tailgate or back wall)','',1)+'</div>';
   if(C){ const kmh=C.mph*1.609344;
     h+=rowT('Cruise speed',f0(C.rpm)+' RPM at '+f0(C.mph)+' mph ('+f0(kmh)+' km/h)','locked converter or manual: mph × axle × top gear × 336.13 ÷ tyre in (derived); an unlocked converter adds slip')+
+      (()=>{ const hits=B?DR_SPEEDS.filter(s=>drTones(n,drRpm(s,C.a,C.g,C.d),u.deac).some(t=>B.bands.some(b=>t.f>=b.lo&&t.f<=b.hi))):[];
+        return qFold('drt',B?(hits.length?'Speeds where a tone lands in a cabin band: '+hits.map(s=>s+' mph ('+Math.round(s*1.609344)+' km/h)').join(', '):'No tone lands in a cabin band at '+DR_SPEEDS[0]+' to '+DR_SPEEDS[DR_SPEEDS.length-1]+' mph')+' · the table':'The tones at each road speed: the table',
       '<div class="tblwrap"><table class="drt"><thead><tr><th>Speed</th><th>RPM</th>'+drTones(n,1000,u.deac).map(t=>'<th>'+esc(t.what)+'</th>').join('')+'</tr></thead><tbody>'+
       DR_SPEEDS.map(s=>{ const rp=drRpm(s,C.a,C.g,C.d), T=drTones(n,rp,u.deac);
-        return '<tr><td>'+s+' mph ('+Math.round(s*1.609344)+' km/h)</td><td>'+f0(rp)+'</td>'+T.map(t=>{ const hit=B&&B.bands.find(b=>t.f>=b.lo&&t.f<=b.hi); return '<td'+(hit?' class="st-warn"':'')+'>'+Math.round(t.f)+' Hz'+(hit?' · in the '+esc(hit.what):'')+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>';
+        return '<tr><td>'+s+' mph ('+Math.round(s*1.609344)+' km/h)</td><td>'+f0(rp)+'</td>'+T.map(t=>{ const hit=B&&B.bands.find(b=>t.f>=b.lo&&t.f<=b.hi); return '<td'+(hit?' class="st-warn"':'')+'>'+Math.round(t.f)+' Hz'+(hit?' · in the '+esc(hit.what):'')+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>'); })();
     if(u.deac==='v4'&&n===8) h+='<div class="note warn">V4 mode at 1,100 to 1,400 RPM fires at 37 to 47 Hz: inside the truck and SUV cabin band. GM’s own bulletin for 2014–17 trucks and SUVs lists drone and “body pressure booming” there; its fix moved the exhaust valve ahead of the muffler (GM PIT5404D, sourced).</div>';
   } else h+='<p class="cap">No gearing yet: the drone check above uses '+f0(r.cruise)+' RPM, '+({user:'the cruise RPM you typed',vehicle:'a typical value for this vehicle, not factory data'}[cruiseSrc().src]||'a typical value')+'.</p>';
   if(B){ h+=B.bands.map(b=>rowT('Cabin '+b.what,Math.round(b.lo)+' to '+Math.round(b.hi)+' Hz',b.k==='f1'?'0.90 × c ÷ 2L, ±15 %, '+(B.typed?'L = '+plain(B.L*1000,'l')+' (as measured)':'L over this body style’s range, '+plain(DR_BODY[u.body].L[0]*1000,'l')+' to '+plain(DR_BODY[u.body].L[1]*1000,'l')+': measure yours to narrow it'):b.k==='pump'?'every hatch, wagon, SUV and minivan source found boomed somewhere in 25 to 50 Hz':'')).join('')+
@@ -12066,7 +12069,7 @@ function droneCabinHtml(r,p){
       '<div class="note"><b>Cut long, trim back.</b> Cut the branch at the longest length, '+clen(L3[2].L)+', fit it, measure the drone, and trim ½ in (13 mm) at a time; each ½ in on a branch this long moves the notch about '+(12.7/L3[1].L*100).toFixed(1)+' %. A branch tuned at 43 °C (110 °F) that runs at 95 °C (203 °F) notches about 8 % high.</div>';
     const rows=[[1,'the main pipe’s size (the default)'],[(dm-12.7)/dm,'one size smaller (½ in, 13 mm less)'],[0.5,'half the main pipe']].map(([x,lab])=>{ const db=dm*x, d=drNotch(db,dm,10), rpm=r.drone.cruise;
       return '<tr><td>'+esc(lab)+', '+cdim(db)+' ID</td><td>±'+(d*100).toFixed(1)+' %</td><td>'+Math.round(fD*(1-d))+' to '+Math.round(fD*(1+d))+' Hz</td><td>'+f0(rpm*(1-d))+' to '+f0(rpm*(1+d))+' RPM</td></tr>'; });
-    h+='<p class="sub u-mt14">How wide the notch is (at least 10 dB off, ideal branch)</p><div class="tblwrap"><table><thead><tr><th>Branch</th><th>Width</th><th>Hz</th><th>RPM</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'+
+    h+=qFold('notch','How wide the notch is (at least 10 dB off, ideal branch): the table','<div class="tblwrap"><table><thead><tr><th>Branch</th><th>Width</th><th>Hz</th><th>RPM</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>')+
       '<p class="cap">TL = 10 log₁₀(1 + (r tan kL)²), r = branch area ÷ (2 × pipe area) (derived from the tool’s own formula; measured peaks were 15 to 30 dB). A fixed branch can <b>raise</b> the level just outside its notch: in one patent test the peak went from 91 dB with no resonator to 93 dB with a fixed tube tuned to one side of it (US 9394864, sourced). Fix the sound in the pipe first: the tailpipe’s airborne sound dominated cabin boom in the two path studies found.</p>'; }
   h+='<p class="cap">The tool predicts where a car drones (the speed, the RPM and the tone), not how loud it is inside: no open source gives a tailpipe-to-ear figure by body style. The 10-minute speaker test on the Sound tab measures your own car.</p>';
   return h;
@@ -21548,8 +21551,18 @@ function durBuildList(){
 function durBadge(){ const b=$('tab-headers'); if(!b) return; const n=(QLAST&&QLAST.r&&QLAST.r.header?durBuildList():[]).length;
   if(n){ if(b.dataset.count!==String(n)){ b.dataset.count=String(n); b.title=n+' check'+(n>1?'s':'')+' on this tab change what you buy or how you build it'; } }
   else if(b.dataset.count){ delete b.dataset.count; b.removeAttribute('title'); } }
+// (usability round three, item 9) Quick's long explanations fold behind a tap; nothing a fabricator cuts to is folded. A fold
+// remembers being opened across the re-renders, opens with "expand all" (FOLD_ALL) and opens for printing (below)
+const QFOLD={};
+const qFold=(id,sum,inner,cls)=>'<details class="qfold'+(cls?' '+cls:'')+'" data-qf="'+esc(id)+'"'+(QFOLD[id]||(typeof FOLD_ALL!=='undefined'&&FOLD_ALL)?' open':'')+'><summary>'+sum+'</summary>'+inner+'</details>';
+document.addEventListener('click',e=>{ const m=e.target.closest&&e.target.closest('details.qfold>summary'); if(m) QFOLD[m.parentElement.dataset.qf]=!m.parentElement.open; });
+addEventListener('beforeprint',()=>{ document.querySelectorAll('details.qfold').forEach(d=>{ d.open=true; }); });
+addEventListener('afterprint',()=>{ document.querySelectorAll('details.qfold').forEach(d=>{ d.open=!!QFOLD[d.dataset.qf]; }); });
+// a check's one line: what to buy or do (its "Needed", else the sentences after the finding); the finding, threshold,
+// source and how sure behind "Why"
+const durOneLine=o=>{ if(o.need) return 'Needed: '+o.need; const t=String(o.text||''), i=t.indexOf('. '); return i>0?t.slice(i+2).replace(/\.$/,''):t; };
 const durBuildHtml=L=>!L.length?'':'<div class="note warn" id="q-dur"><b>'+L.length+' check'+(L.length>1?'s':'')+' from the Headers tab change what you buy or how you build it.</b><ul class="list">'+
-  L.map(o=>'<li data-dur="'+esc(o.k)+'"><b>'+esc(o.title)+'</b>: '+esc(o.text)+(o.need?'. <b>Needed:</b> '+esc(o.need):'')+'. <small>Threshold '+esc(o.thr||'')+'; '+esc(o.src||'')+'; how sure: '+esc(o.conf||'')+'.</small></li>').join('')+
+  L.map(o=>'<li data-dur="'+esc(o.k)+'"><b>'+esc(o.title)+'</b>: '+esc(durOneLine(o))+'. '+qFold('dur-'+o.k,'Why',esc(o.text)+(o.need?'. <b>Needed:</b> '+esc(o.need):'')+'. <small>Threshold '+esc(o.thr||'')+'; '+esc(o.src||'')+'; how sure: '+esc(o.conf||'')+'.</small>','qwhy')+'</li>').join('')+
   '</ul><button type="button" class="btn" data-qgo="headers">Open the Headers tab’s checks</button></div>';
 document.addEventListener('change',e=>{ const el=e.target.closest('select.durx'); if(!el) return; DUR_UI[el.dataset.k]=el.value; renderActive(); });
 document.addEventListener('input',e=>{ const el=e.target.closest('input.durx'); if(!el) return; const hk=el.dataset.hk, v=parseFloat(el.value);
