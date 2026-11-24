@@ -1,0 +1,41 @@
+[
+ {
+  "name": "3 in line + converter + generic two-chamber can (round seven)",
+  "rpm": 3750,
+  "la": 100.7,
+  "lc": 113.8,
+  "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), 2 chambers 179.0 mm (7.05 in) × 134 mm (5.3 in) joined by 76.2 mm (3.00 in) baffle holes (a generic chambered layout: the maker does not publish the inside), a bypass round the muffler (630 mm (24.8 in)) with a butterfly closed (10 % leak), 500 mm (19.7 in) tailpipe; no load",
+  "o4": 87.7,
+  "pMap": 19878.659333930656,
+  "la25": 87.2,
+  "valve": "closed",
+  "notes": [],
+  "secs": 58
+ },
+ {
+  "name": "3 in line + converter + three-pass 9 x 7 x 30 in",
+  "rpm": 3750,
+  "la": 98.7,
+  "lc": 106.6,
+  "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), turbo-style three-pass: three 76.2 mm (3.00 in) tubes through a 420 mm (16.6 in) centre cavity, 4.5 % perforated, end chambers 128 mm (5.0 in) and 188 mm (7.4 in) (a generic layout with the proportions of a published three-pass test muffler), a bypass round the muffler (2025 mm (79.7 in), its own pipe joining the line at the muffler’s inlet and outlet) with a butterfly closed (10 % leak), 500 mm (19.7 in) tailpipe; no load",
+  "o4": 82.6,
+  "pMap": 19729.500238747336,
+  "la25": 84.8,
+  "valve": "closed",
+  "notes": [],
+  "secs": 100
+ },
+ {
+  "name": "stock-like: 2.5 in + two converters + packed resonator + three-pass 9 x 7 x 30 in",
+  "rpm": 3750,
+  "la": 90.2,
+  "lc": 102.2,
+  "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 63.5 mm (2.50 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), a second converter under the floor, packed resonator 101.6 mm (4.00 in) × 356 mm (14.0 in), turbo-style three-pass: three 63.5 mm (2.50 in) tubes through a 420 mm (16.6 in) centre cavity, 4.5 % perforated, end chambers 128 mm (5.0 in) and 188 mm (7.4 in) (a generic layout with the proportions of a published three-pass test muffler), a bypass round the muffler (2022 mm (79.6 in), its own pipe joining the line at the muffler’s inlet and outlet) with a butterfly closed (10 % leak), 500 mm (19.7 in) tailpipe; no load",
+  "o4": 79.9,
+  "pMap": 19994.323181635606,
+  "la25": 74.1,
+  "valve": "closed",
+  "notes": [],
+  "secs": 137
+ }
+]

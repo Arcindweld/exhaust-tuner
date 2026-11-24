@@ -184,7 +184,18 @@ the test point is the stationary panel's 0.5 m (20 in) at 45°, "25 ft" the Soun
 | 3 in + converter + three-pass 9 x 7 x 30 in | 103.7 / 97.6 | **+6.1** | 90.5 / 82.2 | **+8.3** |
 | stock-like | 97.5 / 91.0 | +6.5 | 82.2 / 77.2 | +5.0 |
 
-NOLOAD_VALVE
+| no load, 3,750 RPM (the stationary test) | | | | |
+|---|---|---|---|---|
+| 3 in + converter + the generic two-chamber can | 101.6 / 100.7 | +0.9 | 88.6 / 87.2 | +1.4 |
+| 3 in + converter + three-pass 9 x 7 x 30 in | 102.8 / 98.7 | +4.1 | 88.8 / 84.8 | +4.0 |
+| stock-like | 95.6 / 90.2 | +5.4 | 77.0 / 74.1 | +2.9 |
+| measured, stationary (one car, tailpipe flaps) | | +6 | | |
+
+One thing this shows that needs a decision: **the closed valve is not the same as no valve.** With the bypass closed (round
+seven's 10 % leak, ASSUMED) the three-pass case reads 98.7 dB(A) with no load, against 92.3 with no bypass at all, and the
+stock-like system 90.2 against 79.5: the leak is an open hole of a tenth of the pipe's area round the muffler, and low
+notes pass through it. A real flap's leak in sound is not known here (a decision for the owner, below); the swings above
+are open minus closed with that leak.
 
 With a real muffler the swing reaches the measured range: the generic can took so little out at low frequency that
 skipping it changed nothing (round seven's +0.7 to +2.2 MISS was the muffler, as it said). With the resonator and the
@@ -330,7 +341,9 @@ TEST_ROWS
    converter and a resonator on a car that came with them; and its street caption.
 4. **The burn law above medium speed** (section 4): hold the RPM^0.2 growth above a stated speed (for example the top of
    the cars it was checked on, about 6,500 RPM), or use it only for two-valve heads. Not changed this round.
-5. **Bikes read low** on the stationary test (75-82 dB(A) against a median 93): worth a round of its own.
+5. **The closed valve's leak** (round seven's 10 %, ASSUMED): it lets the closed state read 6-11 dB(A) above the same
+   system with no bypass. A flap's sealed leak is likely smaller; a measured closed-flap figure on one car would settle it.
+6. **Bikes read low** on the stationary test (75-82 dB(A) against a median 93): worth a round of its own.
 
 ## Files
 
