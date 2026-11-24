@@ -562,7 +562,8 @@ function toEngineSimDetailed(spec, options = {}) {
     push('//         Copyright 2022 AngeTheGreat (Ange Yaghi), MIT License, github.com/ange-yaghi/engine-sim');
     push('// [default] engine-sim default from es/objects/objects.mr (parameter left out).');
     push('// Cam timing convention: IVO deg BTDC, IVC deg ABDC, EVO deg BBDC, EVC deg ATDC at');
-    push(`// ${fmt(cam.h)} mm valve lift. Cycle angle 0 = cylinder 1 TDC (compression).`);
+    push(`// ${fmt(cam.h)} mm (${(cam.h / 25.4).toFixed(4)} in) valve lift${spec.cam && spec.cam.checkLiftWhy ? ' (' + spec.cam.checkLiftWhy + ')' : ''}. Cycle angle 0 = cylinder 1 TDC (compression).`);
+    push(`// Check lift: ${fmt(cam.h)} mm (${(cam.h / 25.4).toFixed(4)} in), where each generated lobe crosses the events above.`);
     if (warnings.length) warnings.forEach((w) => push('// NOTE: ' + w));
     push('// Not representable in engine-sim (ignored): ' + [
         'collector merge geometry/taper', 'X/H-pipe crossovers', 'mufflers/resonators/chambers (only the impulse response file)',

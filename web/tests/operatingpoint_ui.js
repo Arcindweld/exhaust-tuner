@@ -174,7 +174,17 @@ const inOrder = (a, b) => { const A = nums(a), B = nums(b); let j = 0; for (cons
   const badP = L.parts.filter(([n, v, w]) => n !== 'Runners' && !(S.sheetP[n] && inOrder(v + ' | ' + w, S.sheetP[n])));
   const run = L.parts.find(r => r[0] === 'Runners'), runNew = S.sheetP.Runners;
   ok(!badP.length && runNew && inOrder(runNew.split(' | ')[0], run[1]), 'legacy: every number of every part row of the build sheet as before, in order (' + L.parts.length + ' rows; the runner row prints the tube once now)' + (badP.length ? '; differ: ' + badP.map(r => r[0] + ': ' + (S.sheetP[r[0]] || 'missing').slice(0, 160) + ' (was ' + r[1].slice(0, 120) + ')').join(' | ') : ''));
-  const badN = L.nums.filter(([n, v]) => !(S.sheetN[n] != null ? inOrder(v, S.sheetN[n]) : n === 'Back pressure in the turbine balance' && inOrder(v, S.sheetN['Back pressure in the turbine balance'])));
+  // flow-fix round 2026-11-24 (docs/FLOW_FIX_ROUND_2026-11-24.md item 3): the runners' bends closer than 8 D share their
+  // loss (Idelchik 6-16, 1.4 to 1.7 x one bend for a pair, not 2 x), so the manifold loss row moves on purpose (this K24
+  // build: 1.01 psi (6.93 kPa) -> 0.87 psi (5.99 kPa) while a valve is open); it is checked to have fallen, not to be equal
+  const MFD_ROW = 'Manifold loss, port to turbine flange, while a valve is open', num1 = t => parseFloat(String(t || '').replace(/,/g, ''));
+  const mfdOld = L.nums.find(r => r[0] === MFD_ROW);
+  if (mfdOld) ok(S.sheetN[MFD_ROW] != null && num1(S.sheetN[MFD_ROW]) < num1(mfdOld[1]) && num1(S.sheetN[MFD_ROW]) > 0.6 * num1(mfdOld[1]), 'legacy: the manifold loss falls with the bend pair factor (' + (S.sheetN[MFD_ROW] || '').slice(0, 40) + ', was ' + mfdOld[1].slice(0, 40) + ')');
+  // the port pressure while the valve is open is the turbine-inlet pressure plus that loss: it moves with it (16.00 psi at the
+  // turbine inlet unchanged, the port 16.87 psi total now)
+  const PORT_ROW = 'Pressure at the exhaust port while its valve is open', portOld = L.nums.find(r => r[0] === PORT_ROW);
+  if (portOld) ok(S.sheetN[PORT_ROW] != null && num1(S.sheetN[PORT_ROW]) < num1(portOld[1]), 'legacy: the port pressure falls with the manifold loss (' + (S.sheetN[PORT_ROW] || '').slice(0, 40) + ', was ' + portOld[1].slice(0, 40) + ')');
+  const badN = L.nums.filter(([n, v]) => n !== MFD_ROW && n !== PORT_ROW && !(S.sheetN[n] != null ? inOrder(v, S.sheetN[n]) : n === 'Back pressure in the turbine balance' && inOrder(v, S.sheetN['Back pressure in the turbine balance'])));
   ok(!badN.length, 'legacy: every number of every key-number row of the sheet as before (' + L.nums.length + ' rows)' + (badN.length ? '; differ: ' + badN.map(r => r[0] + ': ' + (S.sheetN[r[0]] || 'missing').slice(0, 160) + ' (was ' + r[1].slice(0, 160) + ')').join(' | ') : ''));
   const badG = Object.entries(L.glance).filter(([k, v]) => { const [gv] = v.split(' || '); if (k === 'run') return !inOrder(S.gl.run.v, gv); return !(S.gl[k] && inOrder(gv, S.gl[k].v)); });
   ok(!badG.length, 'legacy: every size on the glance card as before (' + Object.keys(L.glance).length + ' rows)' + (badG.length ? '; differ: ' + badG.map(([k, v]) => k + ': ' + (S.gl[k] ? S.gl[k].v : 'missing') + ' (was ' + v.split(' || ')[0] + ')').join(' | ') : ''));

@@ -27,8 +27,13 @@ const { chromium } = require('playwright');
   ok(!tl.same, 'the packed-can section changes when the flow is set to Mach 0.1');
   // Munjal's back-pressure coefficients (eq. 8.4): a 2.5 in pipe into a 6 in chamber at Mach 0.1
   const bp = await p.evaluate(() => { const n = (63.5 / 152.4) ** 2; return window.__mufBP(0.1, 101325, [{ kind: 'expansion', n }, { kind: 'contraction', n }, { kind: 'tail' }]); });
-  const H = 1.4 * 101325 * 0.01 / 2, n = (63.5 / 152.4) ** 2, want = ((1 - n) ** 2 + (1 - n) / 2 + 0.4) * H;
-  ok(Math.abs(bp.H - H) < 1e-6 && Math.abs(bp.total - want) < 1e-6, 'back pressure: H = ' + (H / 1000).toFixed(3) + ' kPa at Mach 0.1, chamber in + out + tailpipe jet = ' + (bp.total / 1000).toFixed(2) + ' kPa (' + (want / 1000).toFixed(2) + ')');
+  // flow-fix round 2026-11-24 (docs/SOURCE_CHECK_TIP_AND_ORIFICE_2026-11-24.md): a straight tip adds no static back pressure
+  // (was + 0.4 H, an unverified citation; five references put the exit at the outside pressure); a turned-down tip 0.45 H
+  // (ASHRAE fitting 2-10 against 2-1). Expectation before: ((1 - n)^2 + (1 - n)/2 + 0.4) H = 1.06 kPa; now 0.78 kPa.
+  const H = 1.4 * 101325 * 0.01 / 2, n = (63.5 / 152.4) ** 2, want = ((1 - n) ** 2 + (1 - n) / 2 + 0) * H;
+  ok(Math.abs(bp.H - H) < 1e-6 && Math.abs(bp.total - want) < 1e-6, 'back pressure: H = ' + (H / 1000).toFixed(3) + ' kPa at Mach 0.1, chamber in + out, straight tip 0 = ' + (bp.total / 1000).toFixed(2) + ' kPa (' + (want / 1000).toFixed(2) + ')');
+  const td = await p.evaluate(() => window.__mufBP(0.1, 101325, [{ kind: 'turndown' }]).total);
+  ok(Math.abs(td - 0.45 * H) < 1e-6, 'a turned-down tip: 0.45 H = ' + (td / 1000).toFixed(3) + ' kPa (ASHRAE 2-10 against 2-1)');
   const txt = await p.evaluate(() => document.getElementById('m-details').innerText);
   ok(/Back pressure at Mach 0\.10/.test(txt) && /3\.5 × \(low-output/.test(txt), 'the chamber section shows the back pressure row and Munjal’s sizing rule');
   ok(!errs.length, 'no page errors ' + errs.join('; '));

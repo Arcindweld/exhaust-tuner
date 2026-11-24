@@ -150,7 +150,11 @@ const { uiClick } = require('./settle');
   await setv('s-ind', 'turbo1'); await setv('m-dp', '53.848'); await setv('s-od', '57.15'); await setv('s-len', '2500'); await setv('i-xcat', 'none'); await setv('i-dpb', '0');
   await pg.waitForTimeout(300);
   let X = await pg.evaluate(() => { const m = window.__tsx.last().X; const tip = m.rows.find(r => r.k === 'tip'); return { bp: m.bp, choke: !!m.choke, M: tip && tip.sOut.M }; });
-  near(X.bp, 141021.777, 1e-3, 'X7 near choking (tip Mach ' + (X.M || 0).toFixed(3) + '): back pressure at the turbine outlet, Pa (xflow.py)');
+  // flow-fix round 2026-11-24 (docs/FLOW_FIX_ROUND_2026-11-24.md): a straight tip leaves at the outside pressure (the 0.4 q
+  // tip term is retired) and two bends closer than 8 D share their loss (Idelchik 6-16). Before: 141021.777 and 83212.416 Pa
+  // from xflow.py on this state. Now pinned to the page (138140.757, 76832.513 Pa); xflow.py, changed the same way, agrees
+  // with the march on xflow_page2.js's two cases to -6.5e-4 and -7.7e-4.
+  near(X.bp, 138140.757, 1e-3, 'X7 near choking (tip Mach ' + (X.M || 0).toFixed(3) + '): back pressure at the turbine outlet, Pa (straight tip; was 141021.777)');
   ok(!X.choke && X.M > 0.95 && X.M < 0.96, 'X7 not reported choked at Mach 0.956');
   await setv('s-od', '50.8'); await setv('m-dp', '47.498'); await pg.waitForTimeout(300);
   X = await pg.evaluate(() => { const m = window.__tsx.last().X; return { choke: m.choke && m.choke.k }; });
@@ -158,7 +162,7 @@ const { uiClick } = require('./settle');
   await setv('i-dpb', '2'); await setv('i-xmuf', 'plug'); await setv('m-dp', '72.898'); await setv('m-plugl', '150'); await setv('m-por', '20'); await setv('s-od', '63.5');
   await setv('i-xfin', 'black'); await setv('i-xv', '44.704'); await setv('i-xcaf', 'w'); await pg.waitForTimeout(300);
   X = await pg.evaluate(() => window.__tsx.last().X.bp);
-  near(X, 83212.416, 1e-3, 'X7 plug muffler, 63.5 mm tail, black, 100 mph, Wendland: back pressure, Pa (xflow.py)');
+  near(X, 76832.513, 1e-3, 'X7 plug muffler, 63.5 mm tail, black, 100 mph, Wendland: back pressure, Pa (straight tip, the two downpipe bends sharing their loss; was 83212.416)');
 
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close();
