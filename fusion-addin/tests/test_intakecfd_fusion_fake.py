@@ -59,6 +59,7 @@ INSIDE, OUTSIDE = 'in', 'out'
 fusion.PointContainment = types.SimpleNamespace(PointInsidePointContainment=INSIDE, PointOutsidePointContainment=OUTSIDE)
 
 import cadtools as CT     # noqa: E402
+import fusion_facts as FF  # noqa: E402  (round three: live Fusion's selection)
 import tubecfd as TC      # noqa: E402
 
 add, sub, mul, dot, cross, unit, rot = TC._add, TC._sub, TC._mul, TC._dot, TC._cross, TC._unit, TC.rotate
@@ -275,7 +276,11 @@ class Sel(object):
 
 
 def select(*sels):
-    CT._ui = types.SimpleNamespace(activeSelections=Coll(sels))
+    """ui.activeSelections as live Fusion has it: emptied by any change to the design (tests/fusion_facts.py)."""
+    s = FF.Selections()
+    for x in sels:
+        s.add(x.entity, x.point)
+    CT._ui = types.SimpleNamespace(activeSelections=s)
 
 
 def outside_point(body, segs, s, ang=0.7):

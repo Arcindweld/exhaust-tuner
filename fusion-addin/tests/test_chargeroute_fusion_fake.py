@@ -64,12 +64,13 @@ class Sel(object):
 
 
 import cadtools as CT          # noqa: E402
+import fusion_facts as FF      # noqa: E402  (round three: live Fusion's selection)
 import router as RT            # noqa: E402
 from test_chargeroute import box, brute_gap, centreline   # noqa: E402
 
 BUILT = []
-CT._build_route = lambda comp, res, name, od, wall, pbase: (BUILT.append((comp, res, name, od, wall, pbase)) or {'param': True, 'path': 'sketch'})
-CT._new_component = lambda name: types.SimpleNamespace(name=name)
+CT._build_route = lambda comp, res, name, od, wall, pbase: (FF.changed('build ' + name), BUILT.append((comp, res, name, od, wall, pbase)))[0] or {'param': True, 'path': 'sketch'}
+CT._new_component = lambda name: (FF.changed('new component'), types.SimpleNamespace(name=name))[1]
 fails = []
 
 
@@ -80,7 +81,7 @@ def ok(c, m):
 
 
 def select(ents):
-    CT._ui = types.SimpleNamespace(activeSelections=Sel(ents), palettes=types.SimpleNamespace(itemById=lambda i: None))
+    CT._ui = types.SimpleNamespace(activeSelections=FF.Selections(ents), palettes=types.SimpleNamespace(itemById=lambda i: None))
 
 
 def call(action, data):

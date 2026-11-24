@@ -1294,7 +1294,12 @@ def build_boom(design, title, sections, wall, z_up=True):
         combines = comp.features.combineFeatures
         ci = combines.createInput(body, tools)
         ci.operation = adsk.fusion.FeatureOperations.JoinFeatureOperation
+        n0 = _body_count(comp)
         body = combines.add(ci).bodies.item(0)
+        if not joined_all(n0, _body_count(comp), len(bodies) - 1):
+            # round three, measured live: a Join of pieces that do not touch succeeds and leaves them separate
+            raise ValueError('The boom tube\'s %d pieces did not join into one body (Fusion left them separate: they do not '
+                             'touch end to end). Nothing was shelled; check the sections\' stations.' % len(bodies))
 
     x0, x1 = sections[0][0], sections[-1][0]
     ends = adsk.core.ObjectCollection.create()
@@ -3478,14 +3483,35 @@ def _envelope(main, R, start, d, r_o, reach):
                                     _P3(tuple(q[k] + a[k] * half for k in range(3))), R)
 
 
+def _body_count(comp):
+    try:
+        return comp.bRepBodies.count
+    except Exception:
+        return None
+
+
+def joined_all(before, after, n_tools):
+    """Did a Join take in every tool? Measured live (round three): combineFeatures.add with Join on bodies that do not
+    touch SUCCEEDS (health 0) and leaves them as separate bodies ("X" and "X (1)"), so a Join's success says nothing.
+    A Join that took in its n tools leaves the component n bodies fewer. Unknown counts: True (as before)."""
+    if before is None or after is None:
+        return True
+    return after <= before - n_tools
+
+
 def _join(comp, target, tools):
+    """Join tools into target. Raises ValueError when Fusion left any of them a separate body (they did not touch)."""
     coll = adsk.core.ObjectCollection.create()
     for t in tools:
         coll.add(t)
     ci = comp.features.combineFeatures.createInput(target, coll)
     ci.operation = adsk.fusion.FeatureOperations.JoinFeatureOperation
     ci.isKeepToolBodies = False
-    return comp.features.combineFeatures.add(ci)
+    n0 = _body_count(comp)
+    feat = comp.features.combineFeatures.add(ci)
+    if not joined_all(n0, _body_count(comp), len(tools)):
+        raise ValueError('Fusion joined them but they stayed separate bodies (they do not touch)')
+    return feat
 
 
 def _cope_tube(comp, tube, piece, main, c, start, d, od, notes, name):
@@ -4974,25 +5000,7 @@ def _ps_radii_at(body, q, on_straight):
 def _ps_keepouts(body, st, r_in, r_out):
     """Stretches of the tube (mm along it) with anything but plain wall on them: lettering, bosses, end lips. Samples
     a 5 x 5 grid on each face, keeping only the samples on the face itself (a trimmed face's grid runs off it)."""
-    faces = []
-    for fi in range(body.faces.count):
-        ev = body.faces.item(fi).evaluator
-        try:
-            rng = ev.parametricRange()            # a BoundingBox2D (not a tuple)
-            pts = []
-            for a in range(5):
-                for b in range(5):
-                    prm = adsk.core.Point2D.create(rng.minPoint.x + (rng.maxPoint.x - rng.minPoint.x) * a / 4.0,
-                                                   rng.minPoint.y + (rng.maxPoint.y - rng.minPoint.y) * b / 4.0)
-                    if not ev.isParameterOnFace(prm):
-                        continue
-                    ok_, p = ev.getPointAtParameter(prm)
-                    if ok_:
-                        pts.append(tuple(10.0 * c for c in _t(p)))
-        except Exception:
-            continue
-        faces.append(pts)
-    return PS.keepouts_from_samples(faces, st, r_in, r_out)
+    return PS.keepouts_from_samples(_face_samples(body), st, r_in, r_out)
 
 
 def _ps_body_at(comp, p_mm):
@@ -5263,10 +5271,202 @@ def mesh_release(model, idx, joints, r_out_mm):
     return mc, walks
 
 
+def _along(st, pitch=REL.SECTION_PITCH_MM):
+    """Stations every pitch mm along the centreline stations st (p, t, s in mm), half a pitch in from the first (so none
+    falls on an end face): [{'p', 't', 's'}], p and t interpolated between the stations either side."""
+    if not st or len(st) < 2:
+        return []
+    out, j = [], 0
+    s = st[0]['s'] + 0.5 * pitch
+    while s < st[-1]['s']:
+        while j + 1 < len(st) - 1 and st[j + 1]['s'] < s:
+            j += 1
+        a, b = st[j], st[j + 1]
+        f = (s - a['s']) / max(1e-12, b['s'] - a['s'])
+        f = max(0.0, min(1.0, f))
+        p = tuple(a['p'][k] + f * (b['p'][k] - a['p'][k]) for k in range(3))
+        t = _unit(tuple(a['t'][k] + f * (b['t'][k] - a['t'][k]) for k in range(3)))
+        out.append({'p': p, 't': t, 's': s})
+        s += pitch
+    return out
+
+
+def _face_samples(body):
+    """Points (mm) on each face of body: a 5 x 5 grid of its parameter range, only the ones on the face itself."""
+    faces = []
+    for fi in range(body.faces.count):
+        ev = body.faces.item(fi).evaluator
+        try:
+            rng = ev.parametricRange()            # a BoundingBox2D (not a tuple)
+            pts = []
+            for a in range(5):
+                for b in range(5):
+                    prm = adsk.core.Point2D.create(rng.minPoint.x + (rng.maxPoint.x - rng.minPoint.x) * a / 4.0,
+                                                   rng.minPoint.y + (rng.maxPoint.y - rng.minPoint.y) * b / 4.0)
+                    if not ev.isParameterOnFace(prm):
+                        continue
+                    ok_, p = ev.getPointAtParameter(prm)
+                    if ok_:
+                        pts.append(tuple(10.0 * c for c in _t(p)))
+        except Exception:
+            continue
+        faces.append(pts)
+    return faces
+
+
+def feature_stretches(faces, st, r_in, r_out, tol=REL.FEATURE_TOL_MM, pad=0.5):
+    """Pure: the stretches (s0, s1 mm along the tube) the section check leaves alone: the whole extent of every face
+    that has a sample more than tol off the wall (bore or outside radius): a cone, lettering, a boss, a lap, a groove
+    deeper than tol (the seam walk judges those at their edges). Unlike printsplit.keepouts_from_samples, the whole face
+    counts, so a cone's first millimetres, still near the wall radius, are not measured against the tube either. A face
+    within tol everywhere (a shallow groove, a dip, a 0.05 mm step) is wall: it is measured."""
+    out = []
+    for pts in faces:
+        ss, off = [], False
+        for p in pts:
+            i = min(range(len(st)), key=lambda k: math.dist(p, st[k]['p']))
+            d = _sub(p, st[i]['p'])
+            ax = _dot(d, st[i]['t'])
+            rad = math.sqrt(max(0.0, _dot(d, d) - ax * ax))
+            ss.append(st[i]['s'] + ax)
+            if not (abs(rad - r_in) < tol or abs(rad - r_out) < tol):
+                off = True
+        if off and ss:
+            out.append((min(ss) - pad, max(ss) + pad))
+    return PS.merge_intervals(out) if out else []
+
+
+def _feature_stretches(body, st, r_in, r_out):
+    try:
+        return feature_stretches(_face_samples(body), st, r_in, r_out)
+    except Exception:
+        return []
+
+
+def _in_avoid(p, avoid):
+    return any(abs(_dot(_sub(p, a['o']), _unit(a['n']))) <= a['half'] for a in avoid)
+
+
+def _piece_ends(body, st, r_in, r_out):
+    """Where the piece really ends along its centreline: [(end point mm, outward direction, 'start' / 'end')]. The first
+    and last station inside the wall, then the circular edge at the outside radius nearest beyond each (the end face's
+    rim), else stepped out 0.05 mm at a time to where the wall stops."""
+    r_mid = 0.5 * (r_in + r_out)
+    ins = [any(_ps_inside(body, _ps_ring_point(q, 0.0, r_mid, a)) for a in _PS_ANGLES[::3]) for q in st]
+    if not any(ins):
+        return []
+    i0, i1 = ins.index(True), len(ins) - 1 - ins[::-1].index(True)
+    C3, A3 = adsk.core.Curve3DTypes.Circle3DCurveType, adsk.core.Curve3DTypes.Arc3DCurveType
+    rims = []
+    for i in range(body.edges.count):
+        try:
+            g = body.edges.item(i).geometry
+            if g.curveType in (C3, A3) and abs(10.0 * g.radius - r_out) <= REL.NEIGHBOUR_RADIUS_MM:
+                rims.append(tuple(10.0 * v for v in _t(g.center)))
+        except Exception:
+            continue
+    out = []
+    for q, sgn, which in ((st[i0], -1.0, 'start'), (st[i1], 1.0, 'end')):
+        n = tuple(sgn * v for v in q['t'])
+        best = None
+        for c in rims:
+            d = _sub(c, q['p'])
+            ax = _dot(d, n)
+            off = math.sqrt(max(0.0, _dot(d, d) - ax * ax))
+            if off <= 0.1 and -6.0 <= ax <= 12.0 and (best is None or ax > best[0]):
+                best = (ax, c)
+        if best is not None:
+            e = best[1]
+        else:
+            e, k = q['p'], 0
+            while k < 240 and _ps_inside(body, _ps_ring_point({'p': e, 't': n}, 0.05, r_mid, _PS_ANGLES[0])):
+                e = tuple(e[j] + 0.05 * n[j] for j in range(3))
+                k += 1
+        out.append((e, n, which))
+    return out
+
+
+def unjoined_neighbours(ends, others, r_out, name):
+    """Pure: ends [(point mm, outward unit, 'start'/'end')]; others [(name, [(radius mm, axis origin mm, axis unit,
+    [points on the face's rims or corners, mm])])], one entry per other solid with its cylinder faces. An other solid is
+    reported when one of its cylinder faces has the piece's outside radius (within NEIGHBOUR_RADIUS_MM), lies on the
+    line of the piece's end (axis within NEIGHBOUR_ANGLE_DEG, the end's centre within NEIGHBOUR_AXIS_MM of its axis) and
+    its near end is within NEIGHBOUR_GAP_MM of the piece's end (beyond it, or overlapping it by no more)."""
+    found = []
+    cos_lim = math.cos(math.radians(REL.NEIGHBOUR_ANGLE_DEG))
+    for oname, cyls in others:
+        best = None
+        for E, n, which in ends:
+            for r, o, ax, pts in cyls:
+                if abs(r - r_out) > REL.NEIGHBOUR_RADIUS_MM or not pts:
+                    continue
+                ax = _unit(ax)
+                if abs(_dot(ax, n)) < cos_lim:
+                    continue
+                d = _sub(E, o)
+                if math.sqrt(max(0.0, _dot(d, d) - _dot(d, ax) ** 2)) > REL.NEIGHBOUR_AXIS_MM:
+                    continue
+                near = min(_dot(_sub(p, E), n) for p in pts)
+                far = max(_dot(_sub(p, E), n) for p in pts)
+                if far <= 0.0:
+                    continue                    # all of it lies back along the piece: not past this end
+                if -REL.NEIGHBOUR_GAP_MM <= near <= REL.NEIGHBOUR_GAP_MM and (best is None or abs(near) < abs(best[0])):
+                    best = (near, which)
+        if best is not None:
+            found.append({'name': oname, 'gap_mm': best[0], 'end': 'the %s of %s' % (best[1], name)})
+    return found
+
+
+def _cyl_faces(b):
+    """(radius mm, axis origin mm, axis unit, rim points mm) of every cylinder face of b."""
+    out = []
+    C3, A3 = adsk.core.Curve3DTypes.Circle3DCurveType, adsk.core.Curve3DTypes.Arc3DCurveType
+    for i in range(b.faces.count):
+        f = b.faces.item(i)
+        try:
+            g = f.geometry
+            if g.surfaceType != adsk.core.SurfaceTypes.CylinderSurfaceType:
+                continue
+            pts = []
+            for j in range(f.edges.count):
+                eg = f.edges.item(j).geometry
+                if eg.curveType in (C3, A3):
+                    pts.append(tuple(10.0 * v for v in _t(eg.center)))
+            if not pts:
+                for j in range(f.vertices.count):
+                    pts.append(tuple(10.0 * v for v in _t(f.vertices.item(j).geometry)))
+            out.append((10.0 * g.radius, tuple(10.0 * v for v in _t(g.origin)), _t(g.axis), pts))
+        except Exception:
+            continue
+    return out
+
+
+def _unjoined_neighbours(body, st, r_in, r_out, name, exclude=(), which=('start', 'end')):
+    """Other solids that look like the rest of this tube, not joined to it (REL.neighbour_check's input)."""
+    try:
+        ends = [e for e in _piece_ends(body, st, r_in, r_out) if e[2] in which]
+        if not ends:
+            return []
+        mine = set([_token(body), _token(_native(body))]) | set(exclude)
+        others = []
+        for b in _all_solids():
+            try:
+                if _token(b) in mine or _token(_native(b)) in mine or not b.isSolid:
+                    continue
+            except Exception:
+                continue
+            others.append((_bname(b), _cyl_faces(b)))
+        return unjoined_neighbours(ends, others, r_out, name)
+    except Exception:
+        return []
+
+
 def _release_job(body, name, r_out_mm, model, idx, roundness, folder, declared=(), avoid=(), fit=(), pictures=True, r_in_mm=None,
-                 auto=True):
+                 auto=True, along=None, features=(), neighbours=None):
     """The release check of one piece (yield from it): B-rep facts and the exact walk here (one chunk per 15 slices),
-    the mesh check and mesh walk in the worker. Returns (ok, report lines)."""
+    the exact sections along the tube (round three: along, every 1 mm, less the feature stretches and the avoided lap
+    stretches; None: not checked, the file is refused), the mesh check and mesh walk in the worker. neighbours: the
+    caller's REL.neighbour_check (another body on the same axis, not joined). Returns (ok, report lines)."""
     solid = REL.solid_check(_brep_facts(body), name)
     joints = _seam_joints(body, r_out_mm, declared, avoid, r_in_mm, auto)
     walks, tbm = [], None
@@ -5292,13 +5492,34 @@ def _release_job(body, name, r_out_mm, model, idx, roundness, folder, declared=(
         w = REL.walk_check(name, dict(j), rows, j.get('declared'))
         if not w.get('end'):
             walks.append(w)
+    if along is None:
+        sec = {'ok': False, 'problems': ['no centreline'],
+               'line': '2 Sections along the tube: NOT CHECKED (no centreline to slice square to), so the file is refused'}
+    else:
+        srows = []
+        try:
+            for k, q in enumerate(along):
+                if any(a_ - 1e-9 <= q['s'] <= b_ + 1e-9 for a_, b_ in features) or _in_avoid(q['p'], avoid):
+                    srows.append((q['s'], None))
+                    continue
+                srows.append((q['s'], REL.summarise(REL.loops_from_polylines(_brep_slice(tbm, body, q['p'], q['t']), q['p'], q['t']),
+                                                    r_out_mm + 1.0)))
+                if k % 25 == 24:
+                    yield JB.Step('Release check %s: sections along the tube' % name)
+            sec = REL.section_check(srows, skipped=list(features))
+        except JB.Cancelled:
+            raise
+        except Exception as ex:
+            sec = {'ok': False, 'problems': [str(ex)], 'line': '2 Sections along the tube: NOT CHECKED (the exact sections could '
+                   'not be made: %s), so the file is refused' % (str(ex).splitlines()[0][:80] if str(ex) else type(ex).__name__)}
     faces, edges = _brep_small(body)
     sl = REL.sliver_check(faces, edges, joints, r_out_mm)
     mc, mwalks = yield JB.Compute(mesh_release, model, idx, joints, r_out_mm, label='Release check %s: the mesh' % name)
     lg = roundness.get('largest') if isinstance(roundness, dict) else None
     fc = REL.facet_check(r_out_mm, lg['facets'] if lg else None, roundness)
     pics = _seam_pictures(joints, folder, name, r_out_mm) if pictures else None
-    return REL.release(name, solid, walks + mwalks, sl, mc, fc, REL.fit_check(list(fit)), pics)
+    return REL.release(name, solid, walks + mwalks, sl, mc, fc, REL.fit_check(list(fit)), pics, sections=sec,
+                       neighbours=neighbours if neighbours is not None else REL.neighbour_check([]))
 
 
 def _ps_round_words(reps):
@@ -5374,10 +5595,15 @@ def _export_print_job(data, ctx):
     model, idx, ms, mnotes = _ps_mesh(body, r_out)
     rep = yield JB.Compute(ps_roundness, model, idx, ms, mnotes, [q['p'] for q in st] if len(st) > 1 else None, (), 0.0, None, name,
                            label='Measuring %s' % name)
+    # round three: the exact sections every 1 mm along the whole tube (less the faces that leave the wall on purpose),
+    # and any other body on the same axis ending within 1 mm of this one (two parts of one tube left unjoined: live,
+    # a Join of parts that do not touch leaves two bodies without a word) unless the page says it is meant to end there
+    feats = _feature_stretches(body, st, r_in, r_out)
+    nb = REL.neighbour_check(_unjoined_neighbours(body, st, r_in, r_out, name), bool(data.get('meant_to_end')))
     # seams named by the user are the ones walked; else every circular edge at the outside or bore radius
     ok, lines = yield from _release_job(body, name, r_out, model, idx, rep, folder, declared,
                                         fit=[(True, 'one piece, no joint to another piece in this file')], r_in_mm=r_in,
-                                        auto=not seam_edges)
+                                        auto=not seam_edges, along=_along(st), features=feats, neighbours=nb)
     safe = ''.join(ch for ch in name if ch not in '<>:"/\\|?*')
     written = []
     paths = [(os.path.join(folder, safe + '.stl'), 'stl'), (os.path.join(folder, safe + '.3mf'), '3mf')]
@@ -5551,7 +5777,11 @@ def _print_split_job(data, ctx):
             ci = comp.features.combineFeatures.createInput(grower, tools)
             ci.operation = FE.JoinFeatureOperation
             ci.isKeepToolBodies = False
+            n0 = _body_count(comp)
             comp.features.combineFeatures.add(ci).name = 'PRINT SPLIT %d TONGUE JOIN' % n
+            if not joined_all(n0, _body_count(comp), 1):
+                # round three, measured live: a Join that does not touch succeeds and leaves two bodies
+                raise ValueError('the tongue at cut %d did not join its piece (Fusion left it a separate body)' % n)
             far = tuple(p[k] - sg * (L / 10.0) * t[k] for k in range(3))
             for r_mm, size, label, pc in ((jr['tongue_in'], jr['shoulder'], 'SHOULDER', pr), (jr['tongue_out'], jr['tip'], 'TONGUE TIP', pg)):
                 if size <= 0:
@@ -5622,7 +5852,14 @@ def _print_split_job(data, ctx):
         fit = [(cj['ok'], 'lap tongues %s and %s thick with a %s gap per side%s' % (
                     PS.mm_in(jr['inner_t']), PS.mm_in(jr['outer_t']), PS.mm_in(clr, 2), ('; ' + ' '.join(cj['notes'])) if cj['notes'] else '')),
                (not mine, 'overlaps %s' % ', '.join(x for cc in mine for x in cc if x != b.name) if mine else 'no overlap with the other pieces')]
-        ok_rel, lines = yield from _release_job(b, b.name, r_out, model, idx, rep, folder, declared, avoid, fit, r_in_mm=r_in)
+        # round three: the sections along the piece (its laps and any feature face left out), and, at the tube's two
+        # outer ends only (the cut ends meet the other pieces on purpose), any other body left unjoined on its axis
+        outer = tuple(w for w, at in (('start', k == 1), ('end', k == len(pieces))) if at)
+        nb = REL.neighbour_check(_unjoined_neighbours(b, st, r_in, r_out, b.name, exclude=[_token(x) for x in pieces],
+                                                      which=outer) if outer else [], bool(data.get('meant_to_end')))
+        ok_rel, lines = yield from _release_job(b, b.name, r_out, model, idx, rep, folder, declared, avoid, fit, r_in_mm=r_in,
+                                                along=_along(cl), features=_feature_stretches(b, st, r_in, r_out) + list(keep),
+                                                neighbours=nb)
         release_lines.extend(lines)
         if ok_rel:
             _stl_write(fn, PS.stand_points(model, st[i]['p'], axis, pc['spin_deg']), idx)

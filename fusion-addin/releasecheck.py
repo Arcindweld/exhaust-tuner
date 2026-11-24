@@ -19,6 +19,15 @@ and the report says what was verified. Here:
   facet_check       round parts print round: facets round the largest circle against n >= pi / acos(1 - s / r)
                     (roundcheck.facets_for; the brief's table), with the roundness verdict from roundcheck
   fit_check         3: the caller's joint and keying results (printsplit.check_joint, the pieces' clash check)
+  section_check     2 (round three): exact sections every 1 mm (0.04 in) along the whole tube: each section's fitted
+                    outside and bore radius against the median of all of them, within 0.02 mm (0.0008 in), outside the
+                    stretches where a face leaves the wall on purpose (a cone, lettering, a lap). This catches what the
+                    seam walk cannot: a defect between seam edges, or one with no circular edge at the wall radius (a
+                    blended dip). The walk measures each section against its own neighbours; this, against the tube.
+  neighbour_check   2 (round three): another solid on the same axis, with the same outside radius, ending within
+                    1.0 mm (0.04 in) of an end of the piece: two parts of one tube that were not joined (live Fusion
+                    leaves bodies that do not touch as two bodies after a Join, without a word), unless the caller says
+                    the piece is meant to end there
   release           all of them together: (ok, report lines). Pictures (4) are made by cadtools; they are listed in
                     the report but cannot be judged here, so they never pass or fail a file.
 Plain Python, no Fusion: tests/test_releasecheck.py feeds it a deliberately broken case of every kind."""
@@ -37,6 +46,13 @@ SLIVER_MM2 = 1.0        # faces smaller than this near a joint are listed and re
 SHORT_MM = 0.1          # edges shorter than this near a joint, likewise
 NEAR_MM = 5.0           # "near a joint": within this distance along the joint's axis
 SAG_MM = RND.SAG_TOL_MM          # facets must hold the chord error to 0.02 mm (0.0008 in)
+SECTION_PITCH_MM = 1.0  # section_check: one exact section every 1 mm (0.04 in) along the tube
+TOL_SECTION_MM = 0.02   # each section's outside and bore radius within this of the median of all sections
+FEATURE_TOL_MM = 0.3    # a face with a sample further than this off the wall is a feature (cone, letter, lap): not measured
+NEIGHBOUR_GAP_MM = 1.0  # neighbour_check: another coaxial body ending this close to an end of the piece
+NEIGHBOUR_AXIS_MM = 0.05     # same axis: the piece's end centre within this of the other body's axis
+NEIGHBOUR_ANGLE_DEG = 0.1    # and the axes within this angle
+NEIGHBOUR_RADIUS_MM = 0.05   # same outside radius within this
 TARGET_SAG_MM = RND.EXPORT_SAG_MM  # what the mesher is asked for, 0.01 mm (0.0004 in)
 
 
@@ -374,6 +390,86 @@ def facet_check(r_mm, facets, roundness=None):
                                    if ok else 'FAILED: ' + '; '.join(why))}
 
 
+def _stretches(ss, step):
+    """Contiguous runs of positions (sorted), a run broken where two are more than 1.5 steps apart: [(s0, s1)]."""
+    out = []
+    for x in sorted(ss):
+        if out and x - out[-1][1] <= 1.5 * step:
+            out[-1][1] = x
+        else:
+            out.append([x, x])
+    return [tuple(r) for r in out]
+
+
+def section_check(rows, step=SECTION_PITCH_MM, tol=TOL_SECTION_MM, skipped=()):
+    """rows: [(s_mm, summary)] for sections square to the centreline, s along the tube, summary from summarise() of the
+    exact section (None for a section inside a declared feature stretch: not judged). Leading and trailing sections
+    with nothing in them are past the piece's ends. Every other section must have the tube's loop count and each loop's
+    fitted radius within tol of the median of that loop over all sections. skipped: [(s0, s1)] feature stretches, for
+    the words. Returns {'ok', 'problems', 'line', 'n'}."""
+    judged = [(s, sm) for s, sm in rows if sm is not None]
+    while judged and not judged[0][1]['loops'] and not judged[0][1]['other']:
+        judged.pop(0)
+    while judged and not judged[-1][1]['loops'] and not judged[-1][1]['other']:
+        judged.pop()
+    sk = ('; not measured where a face leaves the wall on purpose: %s mm along' % ', '.join(
+        '%.1f to %.1f' % (a, b) for a, b in skipped)) if skipped else ''
+    if len(judged) < 3:
+        return {'ok': False, 'n': len(judged), 'problems': ['too few sections to compare (%d)' % len(judged)],
+                'line': '2 Sections along the tube: NOT CHECKED (%d sections), so the file is refused' % len(judged)}
+    counts = {}
+    for _s, sm in judged:
+        counts[len(sm['loops'])] = counts.get(len(sm['loops']), 0) + 1
+    base = max(counts, key=lambda c: (counts[c], c))
+    probs = []
+    odd = [s for s, sm in judged if len(sm['loops']) != base or sm['other']]
+    for a, b in _stretches(odd, step):
+        probs.append('from %.1f to %.1f mm (%.2f to %.2f in) along the tube the section is not the tube\'s %d loop%s: '
+                     'missing material, a hole or a loose piece' % (a, b, a / 25.4, b / 25.4, base, '' if base == 1 else 's'))
+    good = [(s, sm) for s, sm in judged if len(sm['loops']) == base and not sm['other']]
+    meds = []
+    for k in range(base):
+        rs = sorted(sm['loops'][k]['r'] for _s, sm in good)
+        med = rs[len(rs) // 2] if rs else None
+        meds.append(med)
+        if med is None:
+            continue
+        role = 'outside' if k == 0 else ('bore' if k == 1 else 'loop %d' % (k + 1))
+        off = [(s, sm['loops'][k]['r'] - med) for s, sm in good if abs(sm['loops'][k]['r'] - med) > tol]
+        for a, b in _stretches([s for s, _d in off], step):
+            worst = max((q for q in off if a <= q[0] <= b), key=lambda q: abs(q[1]))
+            probs.append('the %s radius is %s %s the median %s from %.1f to %.1f mm (%.2f to %.2f in) along the tube, worst '
+                         'at %.1f mm (limit %s): a groove, dip or step in the wall' % (
+                             role, mm_in(abs(worst[1]), 3), 'over' if worst[1] > 0 else 'under', mm_in(med, 3), a, b,
+                             a / 25.4, b / 25.4, worst[0], mm_in(tol, 2)))
+    ok = not probs
+    what = ' and '.join('%s %s' % ('outside radius' if k == 0 else ('bore' if k == 1 else 'loop %d' % (k + 1)), mm_in(m, 3))
+                        for k, m in enumerate(meds) if m is not None)
+    line = ('2 Sections along the tube: %d exact sections every %s, %s, each within %s of the median%s' % (
+        len(judged), mm_in(step, 1), what, mm_in(tol, 2), sk) if ok else
+        '2 Sections along the tube: FAILED: ' + '; '.join(probs) + sk)
+    return {'ok': ok, 'problems': probs, 'line': line, 'n': len(judged)}
+
+
+def neighbour_check(found, intended=False):
+    """found: [{'name', 'end', 'gap_mm'}]: other solids on the same axis with the same outside radius whose end lies
+    within NEIGHBOUR_GAP_MM of an end of the piece (gap_mm < 0: they overlap without being joined). intended: the caller
+    says the piece is meant to end there (export option meant_to_end)."""
+    if not found:
+        return {'ok': True, 'problems': [], 'line': '2 Unjoined neighbours: no other body on this tube\'s axis within %s of '
+                                                  'its ends' % mm_in(NEIGHBOUR_GAP_MM, 1)}
+    words = ['%s lies on the same axis with the same outside diameter, %s %s %s: these look like two parts of one tube that '
+             'were not joined (a Join of parts that do not touch leaves them separate without a word). Close the gap and '
+             'join them, then export the joined tube' % (
+                 f['name'], mm_in(abs(f['gap_mm']), 2), 'past' if f['gap_mm'] >= 0 else 'into', f['end'])
+             for f in found]
+    if intended:
+        return {'ok': True, 'problems': [], 'line': '2 Unjoined neighbours: %s; you said this piece is meant to end there, so '
+                                                  'it is not refused' % '; '.join(words)}
+    return {'ok': False, 'problems': words, 'line': '2 Unjoined neighbours: FAILED: ' + '; '.join(words) +
+            ' (if the piece is meant to end there, export it with "meant to end here" set)'}
+
+
 def fit_check(items):
     """items [(ok, text)] from the caller (printsplit.check_joint, the clash check between pieces)."""
     bad = [t for k, t in items if not k]
@@ -381,9 +477,11 @@ def fit_check(items):
             else '3 Joint fit and keying: no joint between pieces in this file', 'why': bad}
 
 
-def release(name, solid=None, walks=(), slivers=None, mesh=None, facets=None, fit=None, pictures=None):
+def release(name, solid=None, walks=(), slivers=None, mesh=None, facets=None, fit=None, pictures=None, sections=None,
+            neighbours=None):
     """Put it together: (ok, lines). Every part given must pass. A check not given (None) is reported as NOT CHECKED
-    and refuses the file, except pictures (4), which are reported and never refuse."""
+    and refuses the file, except pictures (4), which are reported and never refuse, and the two round-three checks
+    (sections, neighbours), which a direct caller may leave out (cadtools always gives both)."""
     lines, ok = [], True
 
     def add(res, label):
@@ -422,6 +520,10 @@ def release(name, solid=None, walks=(), slivers=None, mesh=None, facets=None, fi
             if slivers['ok'] else 'FAILED: ' + '; '.join(slivers['problems']))}, '2 Slivers near joints')
     else:
         add(None, '2 Slivers near joints')
+    if sections is not None:
+        add(sections, '2 Sections along the tube')
+    if neighbours is not None:
+        add(neighbours, '2 Unjoined neighbours')
     add(fit, '3 Joint fit and keying')
     add(mesh, 'Mesh')
     add(facets, 'Round')

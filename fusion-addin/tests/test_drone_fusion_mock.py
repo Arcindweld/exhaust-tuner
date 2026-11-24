@@ -252,6 +252,7 @@ class Combines(object):
         return types.SimpleNamespace(target=target, tools=list(tools), operation=None, isKeepToolBodies=True)
 
     def add(self, inp):
+        FF.changed('combine')
         self.comp.combines.append(inp)
         for t in inp.tools:
             if not inp.isKeepToolBodies and t in self.comp.bRepBodies.xs:
@@ -269,6 +270,7 @@ class BaseFeature(object):
 
 class Bodies(Items):
     def add(self, body, bf=None):
+        FF.changed('body added')
         self.xs.append(body)
         return body
 
@@ -287,6 +289,7 @@ class Comp(object):
                                               baseFeatures=types.SimpleNamespace(add=lambda: BaseFeature()))
 
     def _add_sketch(self, plane):
+        FF.changed('sketch added')
         sk = Sketch(plane)
         self.sketches.xs.append(sk)
         return sk
@@ -387,6 +390,7 @@ class Design(object):
 
 
 import cadtools as CT     # noqa: E402
+import fusion_facts as FF  # noqa: E402  (round three: live Fusion's selection)
 import router as RT       # noqa: E402
 import templates as TPL   # noqa: E402
 import test_router as TR  # noqa: E402
@@ -422,7 +426,7 @@ def ok(c, m):
 
 def setup(design, ents):
     CT._app = types.SimpleNamespace(activeProduct=design)
-    CT._ui = types.SimpleNamespace(activeSelections=Sel(ents), palettes=types.SimpleNamespace(itemById=lambda i: None))
+    CT._ui = types.SimpleNamespace(activeSelections=FF.Selections(ents), palettes=types.SimpleNamespace(itemById=lambda i: None))
     fusion.Design = types.SimpleNamespace(cast=lambda p: p)
     CT._keepouts[:] = []
     CT._mesh_cache.clear()
@@ -611,6 +615,7 @@ def reverse_chamber():
     holes = [sk for sk in comp.sketches.xs if sk.circles and not sk.arcs]
     ok(len(holes) == 2 and abs(holes[0].circles[0][0][1] + 7.55 / 2.0) < 1e-9 and abs(holes[1].circles[0][0][1] - 7.55 / 2.0) < 1e-9 and abs(holes[0].circles[0][1] - (6.35 / 2.0 + 0.025)) < 1e-9,
        'holes either side of the axis at the spacing, OD/2 + 0.25 mm')
+    CT._ui.activeSelections.set([marker])      # live: the build above cleared the selection; pick the marker again
     bad = CT.dispatch('revchamber', __import__('json').dumps(dict(data, case_w_mm=120.0)))
     ok(not bad.get('ok') and 'side by side' in bad.get('msg', ''), 'a case too narrow for both tubes is refused')
 
@@ -709,7 +714,7 @@ def tack_jig():
     its foot, cut by the tube (cylinders and joint balls) and by two bolt holes; the message says what was built."""
     design = Design()
     CT._app = types.SimpleNamespace(activeProduct=design)
-    CT._ui = types.SimpleNamespace(activeSelections=Sel([]), palettes=types.SimpleNamespace(itemById=lambda i: None))
+    CT._ui = types.SimpleNamespace(activeSelections=FF.Selections([]), palettes=types.SimpleNamespace(itemById=lambda i: None))
     del CT._LAST_TUBES[:]
     try:
         CT.act_jig({})
