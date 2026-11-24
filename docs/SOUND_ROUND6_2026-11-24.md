@@ -259,7 +259,10 @@ a wiring error; it needs a measured stationary reading of a known system to sett
 - **Gordon's pressure-drop law** (`SND_L.flowLaw` 'gordon', Sound tab select; default 'srl', as before):
   W = 2.5e-4 dP^3 D^2 / (rho^2 c^3) (English 2010 eq. 4.21; Gordon JASA 1968-69, not opened), dP the opening's
   Borda-Carnot drop 1/2 rho Uc^2 (1 - Ac/S)^2, which is the solver's own expansion law, D the chamber bore, its
-  spectrum the SRL fit's shape, its envelope dP^3 through the cycle. Both totals are kept (`Wsrl`, `Wgordon`).
+  spectrum the SRL fit's shape, its envelope dP^3 through the cycle. Both totals are kept (`Wsrl`, `Wgordon`). Default V8
+  (generic two-chamber muffler, two openings), power at the tip, SRL / Gordon: 2,500 full throttle 98.3 / 100.6 dB re
+  1 pW, 4,000 full throttle 111.6 / 113.7, 800 no load 23.2 / 28.4. Gordon is 2-5 dB above the old fit; the default stays
+  SRL until the owner chooses (decision c).
 - **The tip jet at low Mach** stays U^8 (Lighthill, K 6e-5): the U^6 trend is measured but no constant was found.
 - **Perforate whistle risk** (`sndWhistle`, under "Playing"): the band 0.2 Um / d_h to 0.35 Up / d_h (Donkin 2024), the
   core speed from the tip's by the area ratio, mean to peak; no level, nothing played.
@@ -275,7 +278,35 @@ as a caption only.
 
 ## 8. Tests
 
-TESTS-PLACEHOLDER
+One at a time from web/, on this branch, on the shared 2-core machine (other agents running):
+
+| test | result | time |
+|---|---|---|
+| intakesnd_ui (new) | 22 PASS | 27 s |
+| mufval_ui (new) | 9 PASS (C02's 600 Hz peak printed as a documented MISS) | 246 s |
+| idle6_ui (new) | 3 PASS, 1 documented MISS (the alternation) | 178 s |
+| legalnoise_ui | 20 PASS (new: one-outlet microphone, two-tone +1.6 / -1.6 dB) | 46 s |
+| endrad_ui | 45 PASS | 18 s |
+| wavekat_ui | 21 PASS | 5 s |
+| wavegas_ui | 136 PASS | 50 s |
+| wave_wasm | 50 PASS | 430 s |
+| specparity_ui | 44 PASS | 258 s |
+| wsnd_ui | 26 PASS | 140 s |
+| wsndreal_ui | 3 PASS, then its own 900 s wait for "Hear my exhaust" timed out, twice; the base commit's page shows the same progress trace (step 0 of 34 for over 150 s, then the idle settle), so the machine's load, not this branch; not completed | 920 s x 2 |
+| irregular_ui | 24 PASS (after check 1's change below; first run 23 + 1 FAIL) | 621 s |
+| ls3sig_ui | 16 PASS (with the 0.12 m X crossing default) | 119 s |
+| restemp_ui | 12 PASS | 37 s |
+| rec_ui | 17 PASS | 22 s |
+| hearstep_ui | 8 PASS | 25 s |
+| consistency_ui | 70 PASS | 11 s |
+| jobs_ui | 59 PASS | 32 s |
+| target_ui (another agent's; run once, report only) | 39 PASS, no change | 344 s |
+
+Changed expectations: irregular_ui check 1 compares the recording without `rec.mouths` / `rec.mouthP` (before: without
+`rec.steep` only; why: new read-only fields, the solver's arithmetic bit-identical, checked against the base commit by
+hand). legalnoise_ui's "check the model" check now uses the panel's own one-outlet level (`legalSpl`) instead of the
+centre sum (why: the test point is at one outlet); its level for the default build 104.9 -> 103.7 dB(A). No numeric
+tolerance was loosened.
 
 ## 9. Listening files
 

@@ -19,7 +19,7 @@
   rec 17, consistency 70, jobs 59, wsnd 26, ls3sig 16, restemp 12, hearstep 8, idle6 3 + 1 documented miss
 
 ## Running
-- mufval_ui, irregular_ui; then wave_wasm + specparity, wsndreal, target_ui (report only)
+- nothing
 
 ## Next
-- Gordon vs SRL numbers on one run; finish doc test table; final commit
+- see docs/SOUND_ROUND6_2026-11-24.md (C04/C05/C06 coupled annulus, momentum junction for the X, idle loop retune, valve element, heat-transfer fit, RS 660 1,500 RPM relabel)
