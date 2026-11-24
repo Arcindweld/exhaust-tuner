@@ -692,3 +692,287 @@ Order: P3-2 (one line, S) → P3-1 → P3-6 → P3-3/P3-4 → P3-7/P3-9 flags �
 Not retrieved (fetch refused or failed): KTH DiVA full texts (Elnady 2004, Shah 2024), TU/e Tonon PDF, SAGE (Huang 2019),
 Cambridge J. Mech. (perforated-tube flow noise), ResearchGate (two whistle papers), Michigan State thesis, Chalmers
 breakout thesis, Reading (bot check), AutoSpeed results pages.
+
+---
+
+## Follow-up 2026-11-23 pass 3 — internals library
+
+(Separate from the "pass 3" section above: this pass is about what is inside real mufflers.) Reading and writing only;
+small arithmetic in a scratch script, no solver runs. New data in `validation/parts-data/`: `muffler_internals.json`
+(19 family records), `packing_materials.csv`, `packing_density_by_application.csv`, `perforate_patterns.csv` (README
+updated). About 52 web searches, 60 pages opened. Quality letters: **A** measured on production hardware or a
+peer-reviewed lab copy of it; **B** patent text (maker's claim; dimensions as printed, often "approximately"); **C**
+marketplace listing, information site or forum relay; **maker** catalogue or datasheet.
+
+**The honest bottom line.** Patents give layouts, ratios and a few dimensions; none names the catalogue model it
+embodies, and none publishes a core open area for a branded product. The only real internal numbers for production
+hardware remain the OSU lab copies (C05, C06), the two production louvres (Dickey 2001) and the production-engine
+system (C12). So "a muffler like brand X model Y" can be offered honestly only as **family template + the maker's real
+case size + a label saying which internals are sourced and which are assumed**.
+
+### Summary for the fabricator: what to build, ranked
+
+| # | Build | Kind | Evidence | Benefit | Effort |
+|---|---|---|---|---|---|
+| L1 | **Muffler pick-list by family, not by brand**: chambered/deflector, straight-through packed, multi-core, glasspack (louvred), reverse-flow turbo, tri-flow/three-pass, bullet/bottle resonator, motorcycle can + dB killer. Picking a catalogue part fills the case size (already in the tool's catalogue); the internals come from the family record with a badge: "internals from patent (B)", "from a lab copy of a production muffler (A)", "assumed". | new feature | `muffler_internals.json`; the tool already holds case sizes for these brands (web/index.html catalogue, about lines 7,969-8,042). | The owner can pick "a Super Turbo-like can" and hear something defensible, with the uncertainty shown | M |
+| L2 | **Packing age slider (new → empty)** with two modes: *settled* (a void grows, the rest keeps its density) and *thinned* (density falls uniformly, resistivity by the measured fit). Floor and ceiling from measurement: a void under 10 % costs ≤ 2 dB (Selamet 2006, C09); an emptied straight-through can measured about 9 dB(A) louder at the same rpm than after repack (C). | new feature | § I4 | Lets the owner hear a tired can and tell a customer when to repack | S-M |
+| L3 | **Packing input = fibre type + fill density**, with resistivity from the measured fits (glass 0.616 ρ^1.946, basalt 1.939 ρ^1.850) and a warning outside 60-130 g/L; show the race-can range (270-330 g/L) as extrapolated. | new data | `packing_materials.csv`; basalt is about 2 × glass at the same g/L (derived from Williams 2014). | Packing choice means something | S |
+| L4 | **Temperature line per packing**: E-glass mat about 427 °C (800 °F, patent); Advantex roving use < 740 °C (1,364 °F), sintering 800 °C (1,472 °F); basalt loose wool 750 °C (1,382 °F); ceramic blanket 1,093-1,180 °C (2,000-2,150 °F) continuous. Warn when the Sound tab's gas temperature at the can exceeds it. | new check | makers' and patents' claims, § I3 | Stops a glass-packed can being specified right behind a turbo | S |
+| L5 | **Perforate picker with real stock patterns**: 3 mm on 5.66 mm triangular (25 %, stock exhaust tube) plus sheet patterns (3/32 on 5/32 in = 32 %, 1/8 on 3/16 = 41 %, 1/8 on 1/2 = 5 %), and the rule pitch = d √(0.9069/σ) for a staggered pattern. | new data | `perforate_patterns.csv` | Owner can buy or punch what the model assumed | S |
+| L6 | **Louvre open-area rule for "flow-through" louvre patches**: patch open area 100-110 % of the tube area (Tenneco patents) gives σ = 1.1 D/(4 L) over a patch of length L: 27.5 % at L = D, 9.2 % at L = 3 D (derived). Glasspack louvres stay 2-4 % (measured). | rule change | US 4,111,279; US 4,192,401; Dickey 2001 | Right open area for OEM-style louvred tubes | S |
+| L7 | **Blow-out risk flag** combining: no mesh/wool wrap, holes larger than about 1/16-1/8 in (1.6-3.2 mm) facing loose fibre, core gas speed above about 30 m/s (98 ft/s), short-fibre fill. | new check | pass 3 (30 m/s NASA guide); continuous strand and wool wraps are the makers' fixes (§ I4) | Explains short packing life | S |
+| L8 | **Chambered template dimensions from US 6,089,347**: case 13-17 × 9.5-10 × 4-5 in (330-432 × 241-254 × 102-127 mm), partitions 1-9/16 in (39.7 mm) apart, 3-4 in (76-102 mm) expansion chamber, 5 in (127 mm) Helmholtz chambers. Mark the angles and openings as assumed. | new data | § I1.1 | First dimensioned chambered layout | S |
+| L9 | **Ranking check** against the one flow+dB comparison found: on one V8, straight-through and glasspack were 4-11 dB louder at WOT than the turbo/chambered group and flowed 1.5-2.3 × more; average power spread 4 %. | new check | Car Craft relay (C), § I2 | Sanity check of the family ordering, not of absolute levels | S |
+| L10 | **Owner measurement**: cut or scope one can of each family he sells (core OD and wall, hole d and pitch or louvre size, packing mass and type, chamber lengths) and weigh the packing at each repack. | needs an owner measurement | No maker publishes these. | Replaces "assumed" badges with numbers | owner |
+
+### I1. Internal geometry by family (from patents; full records in `muffler_internals.json`)
+
+**I1.1 Chambered / deflector (the delta-deflector family and successors), quality B.**
+- *US 4,574,914 / 4,809,812 (Flugger, Flowmaster)*: ratios already in pass 2 (case width/height 2-4.5, case/inlet area
+  3-8, baffles 45-70°).
+- *US 5,444,197 (Flugger, 1995)*: V-shaped first partition, a **cupped intermediate partition about 2-1/4 in (57 mm)
+  behind it** (2, 1-1/2 and 1 in (51, 38, 25 mm) tested; at 1 in "high resonance"), second converging partition at about
+  twice that spacing; 14-20 gauge sheet. Test (patent text, 350 cu in V8, microphone 4 ft (1.22 m) from the pipe ends):
+  back pressure about 0.2 → 0.9 psi (1.4 → 6.2 kPa) at 1,500 → 5,500 rpm for the earlier design and 0.2 → 0.6 psi
+  (1.4 → 4.1 kPa) for the new one; 109-128 dB(A) against 106-127 dB(A) (maker's claim; kPa derived).
+- *US 6,089,347 (Flugger, Flowmaster, 2000)*: **the only chambered patent with a dimensioned layout found**. Case about
+  4-5 in (102-127 mm) high, about 13 in (330 mm) long × 9-1/2 in (241 mm) wide (FIG. 1) or 17 × 10 in (432 × 254 mm)
+  (FIG. 3); 16 gauge aluminized. FIG. 4 partition array: divider apex 1/2 in (12.7 mm) behind the first partition,
+  partitions 1-9/16 in (39.7 mm) apart, last partition 1-1/4 in (31.8 mm) from the collector; partition ends at 1-1/8,
+  1-15/16 and 2-11/16 in (28.6, 49.2, 68.3 mm) from the centreline; divider/intermediate angle about 90° (≤ 100°).
+  Expansion chamber 3 in (76 mm) (FIG. 3); 3 or 4 in (FIG. 6, text inconsistent); Helmholtz chambers about 5 in
+  (127 mm) long (neck not given). Claims: more than 7 dB quieter at 205 Hz at 1,500 rpm; 3-6 dB(A) above 3,500 rpm.
+  The case matches the envelope of the tool's Super 40/44 entries; **that the patent is those models is inference**.
+- **Parametric template**: inlet → V divider (two flat faces, angle θ) → n partitions at spacing s → collector with one
+  central opening → outlet chamber (+ optional Helmholtz). Sourced: s, case size, chamber lengths; assumed: opening
+  sizes, θ within 45-90°.
+
+**I1.2 Straight-through packed (round/oval), quality A for lab internals, maker for sizes.**
+Core open area 8-40 % and 2.5-5 mm (0.10-0.20 in) holes in lab and prototype work; a stock exhaust perforated tube in
+Europe is 3 mm holes on 5.66 mm triangular pitch, 25 % open, 1.2 mm (0.047 in) wall (Aalco "6011"). Packing named by
+makers: CRF continuous roving (DynoMax Ultra Flo, Race Bullet, VT), CFF (Borla ProXS), steel wool (Borla XR-1 Multicore),
+basalt (Pypes). Case sizes added: Ultra Flo 4.5 × 9.75 in (114 × 248 mm) on 14 in (356 mm) shell, 6 in (152 mm) and 9 in
+(229 mm) rounds, 8.25 × 11.5 in (210 × 292 mm) on 25 in (635 mm); MagnaFlow 12589 11 × 5 in (279 × 127 mm) × 22 in
+(559 mm); Granatelli 13 × 9.5 × 6 in (330 × 241 × 152 mm). Patent variants (B): Tenneco US 5,365,025 (packed sleeve plus
+annular resonating chamber; sleeve volume 10-90 % of the resonating chamber; louvres; fibreglass, wire mesh, steel wool
+or basalt); US 6,158,546 (tuning chamber 3-4 D long tuned to 20-40 Hz, expansion 3-4 D, inlet gap 2-3 D). Derived check
+on the latter: 20-40 Hz in a 4.9 L (300 in³) chamber needs a neck with L_eff/A about 1,430 m⁻¹ at 500 m/s, e.g. a 1 in
+(25.4 mm) tube 0.72 m (28 in) long, so treat it as needing a long internal neck. Flowmaster US 5,892,186 (packed, conical
+dispersing shell): retaining shell 1/16 in (1.6 mm) holes, ≥ 40 % open, 18 gauge; 3/4 in (19 mm) long-strand glass mat;
+1/2 in (13 mm) ceramic layer to keep the glass under 800 °F (427 °C); A3, A4, A5 ≥ inlet area.
+
+**I1.3 Multi-core** (Borla US 5,198,625 / 8,439,159, B): seven nested perforated tubes, 20-40 % open (about 29.6 %
+typical); XR-1 Multicore bodies 4.25 × 7.88 in (108 × 200 mm) to 5.56 × 8.56 in (141 × 217 mm), steel-wool packed.
+Core diameters not published (assumed: total core area 1.0-1.2 × inlet).
+
+**I1.4 Glasspack.** Production louvres 2.2-3.8 % open, effective 2.25-2.97 mm (0.089-0.117 in), 1 mm wall, laid out as
+4 rows × 4 pairs per patch in a butterfly pattern projecting into the duct (A, Dickey 2001). Two-tube variant with each
+tube wrapped in glass or ceramic mat (US 4,234,054, B). Cherry Bomb 87522 13.8 × 4.3 × 4.2 in (351 × 109 × 107 mm),
+2.5 in (63.5 mm) (C).
+
+**I1.5 Reverse-flow "turbo"** (Tenneco US 4,735,283, B; DynoMax names "patented flow director" for Super Turbo, the
+patent number is inferred from assignee and subject): three chambers, three tubes louvred only in the centre chamber,
+example tube 2-1/4 in (57.2 mm) OD, curved flow-director plates in the end chambers about half the chamber length high
+and 2-1/2 in (63.5 mm) wide, optional glass pack in the centre. Super Turbo bodies 4.25 × 9.75 in (108 × 248 mm) × 14 in
+(356 mm) and 5.5 × 11 in (140 × 279 mm) × 16 in (406 mm). Perforate default from the lab copy of a production three-pass:
+4.5 %, 2.34 mm (0.092 in), 0.8 mm (0.031 in) wall (A, C05).
+
+**I1.6 Tri-flow / OEM three-pass with Helmholtz** — A from C05/C06 (all dimensions there), B from Tenneco patents: oval
+tri-flow with five chambers, three louvre tubes through a phenolic-bonded glass cartridge about 3.9 × 10.3 in
+(99 × 262 mm), glass about 7 µm, tuning tubes in the end chambers (US 4,846,302); louvre-flow mufflers whose tuning tube
+is the unperforated end of the flow tube, louvre patch area 100-110 % of the tube area, Helmholtz band 40-700 Hz
+(US 4,111,279); resonator orifices passing 5-15 % of the flow, shell about 6 in (152 mm), example tubes 1.75 in (44.5 mm)
+(US 4,192,401); a stamped tri-flow with "no Helmholtz tuning" (US 5,012,891). **No OEM patent opened gives a tuning-tube
+length, diameter and chamber volume together** (the formula's variables are listed; numbers are not).
+
+**I1.7 OEM dissipative with real numbers** (Owens Corning / Futaba AU2001276892, B): outer housing 5 in ID (printed
+"120 mm"; 5 in is 127 mm), perforated partition 3.3/3.2 in (83/80 mm), inner housing 2 in (50 mm) OD, 1/4 in (6 mm)
+perforations, two fibre layers each 80-200 g/L (max about 300), 10-30 µm fibre; derived layer thicknesses 0.6 in
+(15 mm) inner and 0.85 in (22 mm) outer. Gas 650-900 °C; 10-15 °C per mm gradient through the fill.
+
+**I1.8 Bullet/bottle resonators** (maker): DynoMax Race Bullet 4 in (102 mm) round × 12-16 in (305-406 mm) shell on
+2.5-3 in, 6 in (152 mm) × 16 in on 5 in, Mini 4 × 6.5 in (102 × 165 mm); CRF packing "up to 4 dBA" (maker's claim). Model
+as a short packed straight-through.
+
+**I1.9 Motorcycle cans.** Straight-through packed (as I1.2) plus a dB-killer: marketplace inserts for 51 mm (2.0 in)
+pipes are 37-51 mm (1.46-2.01 in) OD × 150 mm (5.9 in) long; bores sold 20-35 mm (0.79-1.38 in) (C). Makers' static
+claims −2 to −4 dB and repack intervals are in docs/RESEARCH_MOTORCYCLE_EXHAUST_2026-11-23.md. OEM multi-chamber can
+dimensions: **not found** (a Honda 1974 patent opened has none).
+
+**I1.10 Valved**: see docs/RESEARCH_VALVED_EXHAUST_2026-11-23.md; DynoMax VT is a 4.5 × 9.75 in CRF-packed straight-
+through body with a valve (catalogue).
+
+**I1.11 Other liners (B)**: fibre-metal liner 0.125 in (3.2 mm) with normalized flow resistance about 1.0 (target 0.2-2.0)
+instead of punched perforate (US 6,571,910; derived bulk resistivity about 130,000 Pa·s/m²); continuous basalt yarn
+9-24 µm over stainless wool on the perforated pipe (Nakagawa / Toyota US 6,467,571).
+
+### I2. Teardowns and measured comparisons
+
+| Item | What was measured | Numbers | Quality |
+|---|---|---|---|
+| OSU three-pass copy of a production muffler (C05) | full internals, TL | in C05 | A |
+| Two production louvres (Dickey 2001) | open area, effective hole, layout | 2.18 / 3.83 %, 2.25 / 2.97 mm | A |
+| Production 1.2 L system vs hybrid (C12) | back pressure | in C12 | A |
+| Volvo mufflers with continuous glass after 100,000 mi (161,000 km) | acoustic performance "as new" | no numbers; OSU press release 2003 | maker's claim via university |
+| Car Craft shootout (forum relay; issue and mic position not given) on a 355 cu in V8 | flow at 28 in H₂O, idle / WOT dB, average hp 2,500-6,000 rpm | Race Magnum 529 cfm, 94/133 dB, 298.8 hp; Thrush glasspack 507, 92/128, 297.7; Summit welded 343, 92/125, 295.6; Flowtech Afterburner 342, 92/124, 294.8; DynoMax Super Turbo 334, 89/123, 292.6; Summit Turbo 331, 89/124, 291.5; Hooker Super Comp 321, 90/125, 292.8; Thrush Boss Turbo 297, 90/123, 292.1; Hooker Competition 232, 92/122, 286.8 | C |
+| Repack on a kit car with straight-through cans after about 6,000 mi (9,700 km), "no significant packing left" | B&K 2260 meter, distance not given | 107 dB(A) before, 98 dB(A) after at 4,750 rpm (derived: 9 dB(A)); 93 at 3,750, 85 at idle after; a second owner recalls 4-5 dB(A) | C |
+| Burns 22 vs 17 in (pass 3) | track dB | 1.3 dB(A) | C |
+| AutoSpeed comparison (pass 3) | exteriors, internal tube sizes 40-45 mm | results pages not reached | C |
+
+No university thesis that cuts open a branded aftermarket muffler and tabulates its insides was found (a KTH DiVA thesis
+on production mufflers was refused by robots.txt again; ResearchGate and SAGE copies refused).
+
+### I3. Packing materials
+
+- **Resistivity vs density** (`packing_materials.csv`): measured roving 4,896 / 17,378 Pa·s/m² at 100 / 200 g/L; Williams
+  fits evaluated for glass 3,112-18,509 and basalt 6,431-35,033 at 80-200 g/L (measured range 60-130); rock wool batts
+  5,600-8,690 at 68-73 g/L and 3,380-3,860 at 36-40 g/L (Bies and Hansen 1980, Table 1, verified). The Bies-Hansen law
+  σ = 3.18×10⁻⁹ ρ^1.53/d² is now verified in the original (K stated for d in metres); it gives 45,076 at 9 µm and 6,339 at
+  24 µm for 100 g/L, and puts the basalt fit at an equivalent 19 µm fibre (derived).
+- **Fibre diameters** (makers/patents): Advantex roving 24 µm (Owens Corning ST2000, ST2070); E-CR roving 17-24 µm
+  (3B R25H); OEM fill 10-30 µm (OC/Futaba patent); OEM basalt yarn 9-24 µm (Nakagawa); basalt felt 13 µm (Sudaglass);
+  Tenneco cartridge glass about 7 µm; AES ceramic-type bulk 4.0 µm mean (Alkegen); refractory ceramic fibre blankets:
+  diameter not stated by the maker.
+- **Fill densities used** (`packing_density_by_application.csv`): lab 100-200 g/L (6.2-12.5 lb/ft³); OEM patents
+  80-200, max about 300 g/L (18.7 lb/ft³); one dissipative patent 150 g/L (9.4 lb/ft³) example; race-can basalt repack
+  270-326 g/L (16.9-20.4 lb/ft³, derived from a supplier's bag count). 1 lb/ft³ = 16.02 g/L.
+- **Temperature limits**: in L4 above. Note the two maker numbers for Advantex annealing (≥ 720 °C guide, 736 °C trade
+  press). Chemical durability in simulated exhaust condensate (pH 2, 96 °C, 100 h): < 2 % (Owens Corning; table garbled,
+  "weight loss" is the likely reading).
+- **Stainless wool or mesh layer between core and glass**: used by MagnaFlow (mesh), Pypes (mesh), Two Brothers (wool,
+  "leave it in place"), Nakagawa/Toyota (wool under basalt), Merlin ("wire wool may be needed to reduce loss"). Its
+  **acoustic** effect: **no measurement found**. Modelling suggestion (inference): treat a thin wool/mesh layer as a
+  resistive screen in series with the perforate (normalized resistance about 0.2-2, as for the fibre-metal liner patent)
+  and expect little change below 1 kHz; the documented purpose is keeping fibre in.
+
+### I4. Packing loss and aging
+
+- **Measured loss of mass over time: not found.** Owens Corning's < 2 % in 100 h acid soak is a chemical test, not
+  blow-out. Cofer et al. 1999 and Huff 2005 (SAE) remain abstract-only.
+- **Effect on level**: void < 10 % of the fill → ≤ 2 dB at the TL peak, nothing below 250 Hz (A, C09). Fully emptied
+  straight-through can → about 9 dB(A) louder overall at 4,750 rpm, 4-5 dB(A) in a second account (C). Which bands: the
+  measured void study shows the loss at and above the TL peak (mid-high, about 1-2 kHz for those cans); an empty can
+  falls back to a bare perforated concentric resonator (C04/C08 "empty" curves: domes about 16 dB with troughs), so the
+  upper band rises most (inference from C08's empty vs packed curves).
+- **Repack intervals with reasons**: Two Brothers road 5,000 mi (8,000 km) in one place and 3,000 mi (4,800 km) in another
+  of the same sheet, off-road 10 h, no reason given; motorcycle brief: Yoshimura 7,000-10,000 mi, LeoVince about
+  15,000 mi, FMF 10-30 h, Pro Circuit 10-15 h. Stated reasons: heat makes the packing brittle and loose so sound escapes
+  the core (Dirt Bike magazine on FMF); packing compresses and breaks down, getting louder and raspier (GGB, maker's
+  blog); short fibres blow out through the perforations (Owens Corning patents; OSU press release).
+- **How to model a part-packed can (the slider in L2)**: settled mode (loose or bagged fill): void fraction v = 1 − f of
+  the annulus at the top, rest at the original density (the C09 geometry). Thinned mode (wound continuous roving that
+  stays in place but loses fibre): density f·ρ₀, resistivity from the fit (glass: 100 → 75 g/L drops σ from 4,804 to
+  2,744 Pa·s/m², −43 %, derived). Bound the result between the C09 floor and the empty-can case. Both modes are
+  inference built on measured end points; say so on screen.
+- **Features that slow it** (makers' and patents' statements): continuous strand instead of short fibre (Owens Corning,
+  Nakagawa); stainless wool or mesh wrap; small retaining-shell holes (1/16 in, 1.6 mm, at ≥ 40 % open in a Flowmaster
+  patent); a ceramic inner layer to keep the glass under its limit (Flowmaster, Owens Corning/Futaba); louvres, which keep
+  gas off the fibre (inference, pass 1); gas speed past the fill below about 30 m/s (NASA guide, pass 3). **Louvre
+  direction (forward vs backward) effect on packing life: not found.**
+
+### I5. Perforate details
+
+- **Production patterns**: see L5 and `perforate_patterns.csv`. Pitch for a target open area with a 60° stagger:
+  p = d √(0.9069/σ); for 3 mm holes 13.5 mm at 4.5 %, 10.1 mm at 8 %, 5.7 mm at 25 % (0.53, 0.40, 0.22 in) (derived).
+  US perforated-tube makers publishing exhaust patterns: **not found**; the sheet patterns are a perforator's standard
+  list, not exhaust-specific.
+- **Louvres**: Dickey's effective diameter is the diameter of a circle with one opening's area; the true path is longer
+  than the nominal wall (stated, not quantified). Patch geometry per L6. Louvre length, opening height and direction:
+  **not published** in anything opened.
+- **Grazing flow** (usable formulas, ranges): Dickey 2001 round hole: R/(ρ₀ωd) = −0.32 + 9.57 u_τ/(ωd) for
+  u_τ/(ωd) > 0.05 (slope **9.57 re-checked in the PDF**: the text layer prints "19.57" where the "1" is the plus sign);
+  l_eq/l_eq,0 = 1 for u_τ/(ωd) ≤ 0.03, else 0.58 + 0.42 exp[−23.6 (u_τ/(ωd) − 0.03)] (eq. 20); measured 200-1,000 Hz,
+  grazing 0-36.6 m/s (0-120 ft/s), u_τ ≤ 1.6 m/s, d 2.49 mm, σ 2.1 %. Kirby 2001 (fibre-backed, σ about 0.26) and
+  Rao-Munjal (M 0.05-0.2, σ 3-10 %) as in passes 1-3. Lee and Ih 2003 constants: still not found (a 2001 KAIST paper
+  cites but does not print them).
+
+### What the tool does today (read, not run)
+- A louvred core choice exists ("Louvred (glasspack): 2 to 4 % open", web/index.html about line 2,247): pass 1 item 3
+  is in.
+- No worn-packing or repack option (grep for "worn", "repack": none).
+- Catalogue already carries case sizes for the brands above (about lines 7,969-8,042); no link from a catalogue part to
+  internals.
+
+### How to validate
+- L1: for each family template, run C05/C06 (three-pass), C07/C08 (packed) and C04 (resonator) through the same code path
+  the template uses; the template must reproduce its source case within that case's tolerance (§ 7) before a brand case
+  size is applied.
+- L2: settled mode at 10 % void must stay within 2 dB of new (C09); empty mode must equal the bare-core result.
+- L9: rank order only: straight-through/glasspack loudest, turbo/chambered group 4-11 dB lower at WOT on the same engine.
+
+### Could not find or verify (updated list for this brief)
+- ~~Internal layout of a chambered muffler with dimensions~~ (US 6,089,347 FIG. 3-6, approximate; angles and openings
+  still unpublished).
+- ~~Packing fibre diameters and temperature limits from makers~~ (glass, basalt, AES; refractory ceramic fibre diameter
+  still not stated by its maker).
+- ~~Bies-Hansen constant in the original~~ (verified).
+- ~~Dickey 2001 eq. 21 slope~~ (9.57 confirmed; the louvre fits are qualitative only).
+- Any patent or service literature giving an OEM tuning-tube length, diameter and chamber volume together: **open**.
+- Core open area, hole size or packing mass of any branded aftermarket muffler: **open** (no maker publishes it).
+- Measured packing mass loss vs hours or miles; measured dB vs packing age beyond C09 and one forum account: **open**.
+- Flow resistivity of stainless steel wool (JASA 1963 paper not retrieved); acoustic effect of a wool/mesh layer: open.
+- Louvre length/height/direction and forward-vs-backward louvre effect: open.
+- OEM motorcycle multi-chamber can dimensions; dB-killer perforation patterns: open.
+- A university teardown of a branded muffler: open (KTH DiVA, ResearchGate, SAGE refused).
+- US perforated-tube makers' exhaust patterns (only a UK stockist's 6011 and sheet patterns found): open.
+- Lee and Ih 2003 constants; Mechel and Allard-Champoux: still open.
+- Left for the next pass: Holley/Hooker Aero Chamber pages (fetch failed); Car Craft original issue; Huff 2005 and
+  Cofer 1999 full texts; image-ppubs PDFs that had no text layer (US 6,776,257; 4,124,092; 6,467,571 image; 9,644,509;
+  8,550,210; 7,281,605) via Google Patents next time.
+
+### Sources opened in this pass
+1. R. T. Flugger, US 5,444,197 (1995). https://uspto.report/patent/grant/5444197
+2. R. T. Flugger, US 6,089,347 (2000). https://patents.google.com/patent/US6089347A/en
+3. R. T. Flugger, US 5,892,186 (1999). https://patents.google.com/patent/US5892186
+4. Justia, patents assigned to Flowmaster Inc. https://patents.justia.com/assignee/flowmaster-inc
+5. Kraai, Sager, Hill, US 5,365,025 (1994). https://patents.google.com/patent/US5365025
+6. Hanson, Sterrett, US 6,158,546 (2000). https://patents.google.com/patent/US6158546
+7. T. W. Hetherington, US 4,846,302 (1989). https://patents.google.com/patent/US4846302A/en
+8. D. E. Sterrett, US 4,111,279 (1978). https://patentimages.storage.googleapis.com/6f/72/63/60ae3b7a8c4dd2/US4111279.pdf
+9. Deaver, Sterrett, US 4,192,401 (1980). https://patentimages.storage.googleapis.com/78/db/ea/f88c884ee40c0c/US4192401.pdf
+10. H. C. Macaluso, US 4,735,283 (1988). https://patents.google.com/patent/US4735283
+11. H. C. Macaluso, US 5,012,891 (1991). https://uspto.report/patent/grant/5012891
+12. US 4,234,054 Multi-duct muffler (1980). https://patents.google.com/patent/US4234054
+13. T. R. and R. T. Harris, US 4,605,092 (1986, diesel; little used). https://patentimages.storage.googleapis.com/61/b4/c4/d491bcaa3b7584/US4605092.pdf
+14. OSTI record, US 4,673,058 High performance automotive muffler. https://www.osti.gov/biblio/6168985
+15. C. J. Hettich, US 12,163,450 (2024; spiral-slit core, no numbers). https://patents.google.com/patent/US12163450
+16. Cofer, Knutsson, Komori, Sakai, AU2001276892A1. https://patents.google.com/patent/AU2001276892A1/en
+17. G. Knutsson, US 2001/0011780 A1 (preform). https://patents.google.com/patent/US20010011780A1/en
+18. D. L. and R. G. Huff, US 8,256,569 (2012). https://patents.google.com/patent/US8256569
+19. M. Storm, US 6,571,910 (2003). https://patents.google.com/patent/US6571910
+20. Y. Nakagawa, US 6,467,571 (2002). https://patents.google.com/patent/US6467571
+21. Soichiro Honda et al., US 3,949,829 (1976; no dimensions). https://patents.google.com/patent/US3949829A/GUID-C5D7CC26-194C-43D0-91A1-9AE8C70A9BFF.html
+22. Owens Corning, Composite Solutions Guide p. 14 (Silentex). https://www2.owenscorning.com/composites/pdf/rft-guide/Composite_Solutions_Guide_page14.pdf
+23. 3B Fibreglass R25H (Knowde). https://knowde.com/stores/3b-fibreglass/products/3b-fibreglass-r25h
+24. D. A. Bies, C. H. Hansen, "Flow resistance information for acoustical design", Applied Acoustics 13, 1980. https://www.auralexchange.com/wp-content/uploads/2020/08/Acoustic-Mateirals-Gas-Flow-Resistivity.pdf
+25. Sudaglass basalt felt (DirectIndustry). https://www.directindustry.com/prod/sudaglass/product-108307-1009985.html
+26. Merlin Motorsport, basalt packing product page. https://merlinmotorsport.co.uk/p/basalt-exhaust-silencer-packing-material-15-kilo-bag-ex-basalt-15
+27. Morgan Thermal Ceramics, Cerablanket/Cerachem datasheet. https://www.morganthermalceramics.com/media/3993/cerablanket_cerchem-blankets_eng.pdf
+28. Morgan Advanced Materials, Kaowool blankets. https://www.morganadvancedmaterials.com/media/2975/5-14-205_kaowoolblankets_072018.pdf
+29. Morgan Thermal Ceramics, Superwool Plus blanket. https://morganthermalceramics.com/media/5855/3-superwool-plus-blanket.pdf
+30. Alkegen, Bulk 1100T. https://alkegen.com/wp-content/uploads/product_Info_north%20america/Bulk%20Fibers/Bulk%201100T_A-5289%20_0224.pdf
+31. Ohio State University news, "Study tests new muffler technology for American auto industry", 2003. https://news.osu.edu/study-tests-new-muffler-technology-for-american-auto-industry/
+32. Two Brothers Racing, M2/M5 road repack kit sheet. https://cdn.shopify.com/s/files/1/1391/6795/files/Two_Brothers_Racing_M2_M5_ROAD_Re-pack_Kit.pdf
+33. Two Brothers Racing, MX repack kits sheet. https://cdn.shopify.com/s/files/1/1391/6795/files/MX_Re-pack_Kits.pdf
+34. Dirt Bike magazine, "Packed tight" (Mr. Know-It-All). https://dirtbikemagazine.com/silencer-packing-mr-know-it-all/
+35. GGB Exhaust blog, "Why your SxS exhaust never needs repacking". https://ggbexhaust.com/blogs/tech/why-your-sxs-exhaust-never-needs-repacking-and-what-that-says-about-how-it-is-built
+36. GT40s forum, "Repack silencer, what noise reduction?". https://www.gt40s.com/threads/repack-silencer-what-noise-reduction.42347/
+37. Bangshift forum, "Some muffler test info" (Car Craft relay). https://bangshift.com/forum/forum/bangshift/tech-section/3202-some-muffler-test-info
+38. Aalco, stainless automotive exhaust tubing datasheet. https://www.aalco.co.uk/datasheets/Stainless-Steel-Automotive-Exhaust-Tubing-Tube_459.ashx
+39. WPS International perforated tube (steel-technology.com). https://www.steel-technology.com/products/wps-international/stainless-steel-perforated-tube
+40. Accurate Perforating, Patterns Booklet 2023. https://accurateperforating.com/sites/default/files/2025-03/Patterns%20Booklet%202023.pdf
+41. N. S. Dickey, A. Selamet, M. S. Ciray, JASA 110(5), 2001 (re-read for louvre layout and eq. 20-21). https://mae.osu.edu/sites/default/files/2021-12/J46.pdf
+42. S.-H. Lee, J.-G. Ih, KAS 2001 conference paper (Lee-Ih model cited, not printed). https://koreascience.kr/article/CFKO200120828515388.pdf
+43. Tenneco, DynoMax All Products Guide. https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf
+44. Borla, Pro Installer Catalog. https://www.borla.com/media/pro-installer-catalog.pdf
+45. Summit Racing, MagnaFlow 12589. https://www.summitracing.com/parts/MPE-12589
+46. Speedway Motors, Granatelli 91001322. https://www.speedwaymotors.com/Perforated-Tube-Muffler-w-Packing-Stainless-Steel-3-Inch-Oval,486660.html
+47. cherry-bomb.org, "Glasspack mufflers". https://cherry-bomb.org/glasspack-mufflers.html
+48. Walmart listing, 51 mm dB-killer insert. https://www.walmart.com/ip/51mm-Universal-Motorbike-Exhaust-Silencer-Exhaust-Insert-Muffler-Pipe-Baffle-Silver-Tone/877790155
+49. AliExpress wiki, dB killer insert. https://www.aliexpress.com/s/wiki-ssr/article/db-killer-insert
+50. A. Vimaladass, MSc project, Kaunas Univ. of Technology 2022 (checked; no teardown). https://epubl.ktu.edu/object/elaba:117176460/117176460.pdf
+51. Checked, nothing usable: Aalto 2026 softwood-fibre paper; ICSV23 wool-carpet paper (core.ac.uk); image-ppubs PDFs without a text layer (US 6,776,257; 4,124,092; 6,571,910; 6,467,571; 9,644,509; 8,550,210; 7,281,605).
+
+Not retrieved: Owens Corning ST2070 page (redirect), JASA 1963 steel wool (redirect off-allowlist), Huang 2018 three-pass
+(SAGE client error), Justia US 5,892,186, Holley Aero Chamber page, Corvette Forum and Moparts muffler tables, a
+67-72 Chevy truck forum (robots), DiVA (robots), locostbuilders (robots).
