@@ -4,5 +4,5 @@
 - [x] Q3 six order physics (six_split_vs_single_orders.csv)
 - [x] Q4 header rules (six_header_rule_check.csv)
 - [x] Q5 270 twins (twin270_data.json)
-Searches used: 38
-- [ ] brief section, preset corrections, could-not-verify
+Searches used: 39
+- [x] brief section, preset corrections, could-not-verify

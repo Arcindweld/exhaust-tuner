@@ -134,7 +134,7 @@ torque minimum between 5,000 and 6,000 rpm. Owner: dyno the CBX before and after
 - Patriot universal megaphone 1-5/8 → 3-1/2 in over 30 in, 18 ga mild steel: derived included angle
   2 × atan((3.47 − 1.625) / 2 / 30) = **3.5°** (Speedway listing).
 - Blair's four-stroke megaphone results, Honda 1960s six megaphone dimensions, GP-style can geometry: **not found**
-  (Honda six power only: RC165 52 hp at 14,500 rpm; RC166 56.8 hp at 17,500; RC174 65 hp at 17,000, Falloon, **secondary**).
+  (Honda six power only: RC165 52 hp at 14,500 rpm; RC166 56.8 hp at 17,500 [corrected 2026-11-23: Honda's own RC166 page gives over 60 PS at 18,000 rpm, see pass 2]; RC174 65 hp at 17,000, Falloon, **secondary**).
 
 ### Tool today
 Megaphone length from angle; 8° Jennings; warning above 14°; reverse cone flag on cone parts.
@@ -364,7 +364,10 @@ Use the 270° pattern check as a regression test on synthesized RS 660 sound at 
 - Blair's four-stroke megaphone results; Honda 1960s six megaphone dimensions; GP-can geometry; any measured
   reverse-cone result.
 - CBX firing order and stock 6-into-2 cylinder grouping in a primary source (service manual not found); stock CBX head
-  pipe ID/lengths; published dimensions of Kerker, Bassani, D&D or Schüle CBX systems.
+  pipe ID/lengths; published dimensions of Kerker, Bassani, D&D or Schüle CBX systems. *(Pass 2: firing order narrowed —
+  manual p. 287 quoted by a club member, and the KZ1300 maker manual prints 1-5-3-6-2-4 for its transverse six; the
+  manual page itself, the grouping drawing and pipe sizes remain open. Delkevic muffler size and a DG header ID found;
+  Kerker, Bassani, D&D, Schüle still open.)*
 - OEM catalyst volumes and cell densities (EPA/CARB do not publish them); under-engine box internal layouts with
   dimensions.
 - dB-killer hole size against dB, and power loss with the insert; carbon sleeve resin temperature limit; packing
@@ -378,3 +381,272 @@ Use the 270° pattern check as a regression test on synthesized RS 660 sound at 
 Left for the next pass: Blair's *Design and Simulation of Four-Stroke Engines* megaphone chapter; Honda/Kawasaki
 service manuals for exhaust dimensions; Akrapovič type-approval sheets for more bikes (each gives can sizes);
 sport-bike lean-angle data from road tests.
+
+---
+
+## Follow-up 2026-11-23 pass 2 — inline sixes and 270° twins
+
+Scope: engine data, factory and aftermarket exhaust layouts, sound physics and header rules for transverse inline-six
+motorcycles (Honda CBX, Kawasaki KZ1300, BMW K1600, Benelli Sei, Honda's 1960s racing sixes), and data for modern 270°
+parallel twins. Data: `validation/motorcycle/inline_six_data.json`, `twin270_data.json`,
+`six_split_vs_single_orders.csv`, `six_header_rule_check.csv` (README there). Same tags as above. Nothing here was
+applied to `web/index.html` or `presets_verified.json`.
+
+### Summary for the fabricator (pass 2), ranked
+
+| # | Finding / change | Type | Benefit | Effort |
+|---|---|---|---|---|
+| 1 | **Firing order 1-5-3-6-2-4 with left-to-right numbering is printed in a maker manual for a transverse bike six** (Kawasaki KZ1300 service manual, p. 6: "Cylinder numbering method: Left to right, 1-2-3-4-5-6"; "Firing order 1-5-3-6-2-4"). For the CBX, a club member quotes the Honda shop manual p. 287 as 1-5-3-6-2-4; the page itself still did not render. Upgrade the CBX order from *unverified* to *secondary (manual cited)*; the K1600 order is still unpublished. | new data (fix tag) | The tool's `m6` key is now backed by one maker document; the 1-2-3 / 4-5-6 grouping gives each side even 240° pulses either way | S |
+| 2 | **Listener-position check for split sixes** (`six_split_vs_single_orders.csv`): each side of a 6-2 is a "triple" (orders 1.5, 3, 4.5 …); summed equally on the centre-line the 1.5-order family cancels and only 3, 6, 9 remain, like a 6-1. At a J2825/R41-style microphone 0.5 m from one outlet the 1.5 order comes back to about −4 dB (derived below). The tool should compute sound at a stated position, not as a plain sum of tailpipes. | new check | Explains why a split six sounds "rougher" beside the bike than from the saddle; prevents a falsely smooth synthesized sound | S |
+| 3 | **Unequal primaries put half-orders into a 6-1**: a delay of *d* crank degrees on one group of three gives order 1.5 at 20 log\|sin(0.75 d)\|: −23.7 dB at 5°, −17.7 at 10°, −14.8 at 14°, −8.3 at 30° (derived). A measured large inline six on one collector showed nearly every half-order, explained by a 2.15 m path difference (SwRI, Reinhart). Add a per-cylinder path length to the order model and warn when group lengths differ. | new check | Real cause of "rough" sixes; also a sound option | S |
+| 4 | **CBX facts that change the stock-system preset**: 1979–80 is two plain 3-into-1 systems; **1981–82 adds a crossover tube just behind the collectors** (Cycle World July 1981; Rider; period test). Valve lift by year: 1979 8.3 / 7.5 mm, 1980 7.8 / 7.0, 1981–82 8.0 / 7.5 (intake / exhaust; CW Feb 1980 and a 1981 test). 1981 cams close the intake 5° earlier and retard the exhaust events 5°. Redline 9,500 rpm (CW 1980). | new data | Two CBX stock presets instead of one; the crossover element (brief item 4, "header link pipe") gets a real use case | S |
+| 5 | **Kawasaki KZ1300 as a new six preset** with maker data: 62.0 × 71.0 mm, 1,286 cc, 9.9:1, 120 HP @ 8,000, 11.8 kg-m (115.7 N·m, 85.3 lb-ft) @ 6,500, valve timing 20-70 / 70-30 (270° / 280°), 3 × Mikuni BSW32, idle 800–900 rpm, head pipes into an under-engine "power chamber". | new data | First six with full maker cam timing, for header-rule checks | S |
+| 6 | **Header rule arithmetic for sixes** (`six_header_rule_check.csv`): CBX at 9,000 rpm → 17.8 in (452 mm), 1.18 in (29.9 mm) ID; KZ1300 at 8,000 → 23.6 in (598 mm), 1.23 in (31.2 mm) ID. The CBX's EVO comes from a forum reading of the manual on an assumed 1 mm basis; ±10° of EVO moves the length 1.3 in (33 mm) at 6,500 rpm. Show the lift basis next to the result. | rule change (label) | Stops mixing 1 mm, 0.050 in and "maker, basis not stated" timing | S |
+| 7 | **Air-cooled dyno spread**: on Honda's dyno one 1980 CBX lost 8.6 % (74.47 → 68.07 hp) when head temperature rose from 275 to 300 °F (135 to 149 °C); the same magazine's 71.59 hp was measured in 116 °F (47 °C) air. Validation cases on air-cooled sixes need a ±5–9 % band or a stated head temperature. | rule change (validation band) | Avoids "fixing" the solver to a hot-day number | S |
+| 8 | **270° twin data for presets** (`twin270_data.json`): CB750 Hornet (87 × 63.5 mm, 11.0:1, 67.5 kW @ 9,500, 75 N·m @ 7,250, valves 35.5 / 29 mm, lift 9.3 / 8.2 mm, 46 mm throttles, Lwot 77.5 / Lurban 73.5 dB(A)); Africa Twin idle 1,250 ± 100 rpm (2025 owner's manual p. 364); Suzuki 776 (84 × 70, 12.8:1, 42 mm throttles, 6.0 L airbox, dual-stage cat inside the collector); Triumph 900 (84.6 × 80, 11:1, 65 PS @ 7,500, 80 N·m @ 3,800, 2-into-2); Tuareg 660 (80 HP @ 9,250, 70 N·m @ 6,500). | new data | Corrects and extends twin presets | S |
+| 9 | **MT-07 aftermarket full system, sizes and an independent dyno**: Akrapovič Racing line approval lists catalysts ø62.9 × 84.5 / ø62.9 × 95 mm and an oval 190 × 148 × 202 mm silencer with 2 × ø22 mm outlets (derived ≈ 4.5 L, 6.5 × displacement); an independent rear-wheel dyno on the stock map gave +1 hp at the 7,500 rpm peak and +2.3 hp / +2.1 lb-ft at 5,600 rpm, about 4 kg lighter. | new data | A real "what does a full system buy" number for a 270° twin: small | S |
+| 10 | **Owner measurements still the only route** for stock CBX head-pipe ID/wall/lengths, crossover diameter and position, and every factory twin header size. No maker publishes them. | needs an owner measurement | — | S each |
+
+### P2.1 Inline-six engine data (question 1)
+
+Full fields with page numbers: `inline_six_data.json`.
+
+**Kawasaki KZ1300 / Z1300 (1979–81 carburetted A1–A3, B2) — maker service manual (verified).** Water-cooled DOHC six.
+Bore × stroke 62.0 × 71.0 mm (2.441 × 2.795 in); 1,286 cc (78.5 cu in); 9.9:1; 120 HP @ 8,000 rpm; 11.8 kg-m @ 6,500
+rpm. Cylinder numbering "left to right, 1-2-3-4-5-6"; firing order **1-5-3-6-2-4** (pp. 6, 286, 303). Valve timing
+inlet opens 20° BTDC, closes 70° ABDC (270°); exhaust opens 70° BBDC, closes 30° ATDC (280°); overlap 50° (derived).
+**The manual does not say at what lift these are quoted.** Carburettors "Mikuni BSW32 × 3". Idle 800–900 rpm. Ignition
+10° BTDC @ 850 rpm to 38° @ 2,900 (A1/A2), 33° @ 2,800 (A3). Road clearance 137 mm (5.4 in), A3 150 mm (5.9 in). The
+exhaust chapter names an under-engine "power chamber" joined by the head pipes of both sides and identification marks
+on each head pipe by cylinder number; the drawings (grouping, sizes) were not readable in the text layer.
+
+**Honda CBX (1979–80 CB1/SC03; 1981–82 Pro-Link SC06 / CBX1000B).** Already in presets: 64.5 × 53.4 mm, 1,047 cc,
+9.3:1, 6 × 28 mm Keihin CV, 82 mm bore spacing, cylinder 1 on the left as seated, coil pairs 1-6 / 2-5 / 3-4.
+New this pass:
+- Firing order: a CBX Club member writes that the shop manual "On the page 287 it has the firing order as
+  1-5-3-6-2-4" (**secondary, manual cited**). ManualsLib still renders only the contents page. The same order is the
+  Kawasaki maker figure above. The member's own alternative "1-6-2-5-3-4" is not a possible order (1 and 6 share a
+  crank throw and fire 360° apart), so it is set aside.
+- Valve lift (CW Feb 1980, **verified**; 1981 test reprinted by MotorcycleSpecs, **secondary**): 1979 intake 8.3 mm
+  (derived: 7.8 + 0.5), exhaust 7.5; 1980 intake 7.8, exhaust 7.0, exhaust events moved 5° for less overlap, intake
+  timing unchanged; 1981–82 intake 8.0, exhaust 7.5, intake closes 5° earlier, exhaust opening and closing 5° later.
+  CW 1981: "more lift, less duration". Lobe heights by year (club file, **secondary**) follow the same pattern.
+- Base timing: a forum member's reading of shop manual chapter 1 gives intake 5° BTDC / 40° ABDC and exhaust 40°
+  BBDC / 5° ATDC, "duration @1mm lift … 225 degrees" (his arithmetic; **secondary, low**; year not stated).
+- Power: Honda 103 bhp (1979), about 100 bhp after the 1980 change (−3 %), 100 bhp @ 9,000 claimed for the
+  European CBX1000B. Measured in period tests (magazines not named on the reprints, **secondary**): 1979 85.56 bhp @
+  9,000 and 52.27 lb-ft (70.9 N·m) @ 6,500; 1980 71.59 bhp @ 9,000 and 47.24 lb-ft @ 6,000 (the hot-day figure
+  discussed in summary item 7). Redline 9,500 (CW 1980). Idle: still not from a Honda document.
+
+**BMW K1600 (2011+).** Maker page (**verified**): 72 × 67.5 mm (2.835 × 2.657 in), 1,649 cc, 12.2:1, 118 kW (160 hp)
+@ 6,750 rpm and 180 N·m @ 5,250 on the current page; BMW's engineering page gives 160 hp @ about 7,750 and about
+129 lb-ft (175 N·m) @ 5,250 (launch rating). Bore spacing 77 mm (3.03 in), engine width 555 mm (21.9 in), 55° forward
+tilt. 120° crankpins; single 52 mm throttle with six tuned intake pipes; six-into-two exhaust, three cylinders per side,
+two mufflers with three tips each (Motorcycle.com; Cycle World 2011). Motorcycle.com prints bore and stroke reversed.
+Firing order, cam timing and exhaust pipe sizes: **not published** in sources opened.
+
+**Benelli 750 / 900 Sei.** 56 × 50.6 mm, 747 cc (Motorcycle Classics); 9.8:1 (Wikipedia, uncited, low); three
+Dell'Orto carburettors each feeding two cylinders through Y manifolds — 24 mm VHB per Motorcycle Classics, 29 mm per
+Cycle World 1975 (**conflict**); 71 hp @ 8,500 (factory claim, MC) or 76 hp @ 9,000 (Popular Mechanics via
+Wikipedia); one-piece crank on seven plain mains; six separate pipes and silencers, three per side; the 900 went to a
+six-into-two (secondary). Firing order: not found.
+
+**Honda racing sixes (reference).** Honda's own RC166 page: 249.42 cc, over 60 PS @ 18,000 rpm, 2.36 kg-m (23.1
+N·m) @ 17,000, 112 kg, 7-speed (**verified**; conflicts with Falloon's 56.8 hp @ 17,500 cited in the first pass —
+prefer Honda's). Falloon (**secondary**): RC165 39 × 34.5 mm, 52 hp @ 14,500; RC174 41 × 37.5 mm, 297 cc, 65 hp @
+17,000, valves 2 × 17 mm in and 2 × 14.5 mm ex per cylinder, six 24 mm Keihin round-slide carburettors, 118 kg. No
+megaphone dimensions.
+
+### P2.2 Factory and aftermarket six exhausts (question 2)
+
+- **CBX stock.** 1979–80: "(2) Three-into-one" (1980 period spec box), mufflers angled up and in; the 1980 mufflers
+  were rebaffled "for less restriction" (CW 1980). 1981–82: six-into-two with "a crossover tube just behind the
+  collectors", claimed to improve torque and mid-range (CW 1981; Rider: crossover in front of the rear wheel). Club
+  statements (**secondary**): pipe stamps HM422 (1979), HM469 (1980, "the least restrictive version"), HMMA2
+  (1981–82, with crossover); only the 1981–82 bikes have a crossover. Head pipes are double-skinned chrome (a
+  reproduction HM422 set is sold as "double skinned header"). Head-pipe OD, ID, wall, lengths, crossover size,
+  muffler volume and the homologation noise figure: **not found**.
+- **CBX aftermarket.** DG 6-1 header, one owner's measurement (**secondary, low**): 29 mm (1.14 in) ID at the head,
+  32 mm (1.26 in) ID beyond, 35 mm (1.38 in) OD; another member reports a "huge flat spot between 5-6K" with it, and a
+  third that into-1 pipes need to be above 6,000–7,000 rpm. Delkevic 6-1 (maker): 304 stainless, 14 in (356 mm)
+  muffler with 2.5 in (63.5 mm) inlet ID, 7.46 kg (16.4 lb) system, centre stand only on twin-shock models, no power or
+  dB figures, "no rejetting" claimed on a stock bike. Ware 2000 (first pass): Kerker 6:2 with 1-3/8 in (35 mm) heads
+  +6.2 hp (+5.9 %) at peak on a modified engine. Measured sound levels of any CBX system: **not found**.
+- **KZ1300 stock**: head pipes into an under-engine power chamber, two mufflers (manual; sizes not readable).
+- **K1600 stock**: 6-into-2, three per side, closed-loop three-way catalyst; internal layout not published.
+- **Carburation changes with pipes**: no maker or magazine jetting table found for CBX pipes; the 1980 jet changes in
+  CW (primary main jet removed, single-clip needle) were emission changes, not pipe changes.
+
+### P2.3 Why a six sounds as it does (question 3)
+
+**Firing frequencies** (derived, f = order × rpm ÷ 60):
+
+| rpm | order 1.5 (one side of a 6-2), Hz | order 3 (firing), Hz | order 4.5, Hz | order 6, Hz |
+|---|---|---|---|---|
+| 1,000 | 25 | 50 | 75 | 100 |
+| 2,000 | 50 | 100 | 150 | 200 |
+| 4,000 | 100 | 200 | 300 | 400 |
+| 6,000 | 150 | 300 | 450 | 600 |
+| 8,000 | 200 | 400 | 600 | 800 |
+| 10,000 | 250 | 500 | 750 | 1,000 |
+
+**Order content by layout** (`six_split_vs_single_orders.csv`, equal pulses, derived). Firing 1-5-3-6-2-4 at 120°:
+cylinders 1, 3, 2 fire at 0°, 240°, 480°; 5, 6, 4 at 120°, 360°, 600°.
+- One side of a 1-2-3 / 4-5-6 split: a pulse every 240° → orders 1.5, 3, 4.5, 6 … all at 0 dB (a triple).
+- Both sides summed with equal amplitude and path: order 1.5 of the right side is 1.5 × 120° = 180° out of phase →
+  1.5, 4.5, 7.5 cancel exactly; 3, 6, 9 remain. Same as a 6-1.
+- Unequal side amplitude *a* (one outlet farther away): order 1.5 at 20 log((1 − a)/(1 + a)): a = 0.9 → −25.6 dB,
+  0.7 → −15.1, 0.5 → −9.5.
+- **Worked microphone case** (derived; free field, point sources, no ground or muffler directivity): outlets 0.5 m
+  (19.7 in) apart, microphone 0.5 m from the left outlet at 45° rearward and outward (the J2825 / R41 geometry).
+  Distance to the right outlet √(0.854² + 0.354²) = 0.924 m, amplitude ratio 0.5 / 0.924 = 0.54, path difference
+  0.424 m. At 6,000 rpm order 1.5 = 150 Hz, λ = 343 / 150 = 2.29 m, extra phase 360 × 0.424 / 2.29 = 66.7°.
+  |1 − 0.54 e^{i 66.7°}| / 1.54 = 0.930 / 1.54 = 0.60 → **order 1.5 at −4.4 dB** relative to the in-phase level,
+  against an exact null on the centre-line. A rider (centred, above) hears closer to a 6-1; a bystander or the test
+  microphone hears the split.
+- 6-1 with unequal primaries: if one group's pulses arrive *d* crank degrees late (Δθ = 6 × rpm × ΔL ÷ c), order 1.5
+  returns at 20 log|sin(0.75 d)| (5° → −23.7 dB, 10° → −17.7, 14° → −14.8, 30° → −8.3) and order 3 starts to fall
+  (−3.0 dB at 30°). Example: ΔL = 100 mm (3.9 in), c = 500 m/s, 6,000 rpm → d = 6 × 6,000 × 0.1 ÷ 500 = 7.2°
+  → order 1.5 at −20.5 dB. Measured parallel: SwRI (T. Reinhart, slides) found almost every half-order on a large
+  inline-six diesel with 1-5-3-6-2-4 on one turbo and explained it by a 2.15 m path difference between cylinders 6 and
+  1 (3.38 ms, 13.85° at 683 rpm); normal sixes show 3, 6, 9 and "a little" 4.5 (**verified**, slides; diesel, not a
+  bike).
+- The wrong split 1-3-5 / 2-4-6 gives 120-120-480 per side: orders 0.5 and 2.5 at −3.5 dB and 1.5 at −9.5 dB.
+- **Crossover** (1981–82 CBX): no measured spectrum or pressure trace found. Expected (derived reasoning only): part of
+  each pulse crosses to the other side ahead of the mufflers, so each outlet carries some 120°-spaced content and less
+  1.5-order; the claimed effect in the period tests is torque, not sound.
+- **Published spectra of six-cylinder bikes**: only the Gold Wing paper (first pass: third order dominant, a deliberate
+  0.5-order pulse). No CBX, KZ1300, K1600 or Sei order analysis found. Mapping the word "howl" to orders: no source;
+  as an unverified working note, a six at 8,000–10,000 rpm puts order 3 at 400–500 Hz and order 6 at 800–1,000 Hz.
+
+**What a 1-D model needs, and the checks it should pass.** Per-cylinder pulses with the right numbering and order; a
+separate path per side to its own outlet; a listener position; a crossover element; per-primary lengths. Checks:
+(1) each outlet alone shows orders 1.5 and 4.5 within a few dB of order 3 at the pulse level; (2) both outlets summed
+equally on the centre-line show 1.5 and 4.5 at least 20 dB below 3 when the sides match; (3) a 6-1 with equal
+primaries shows only 3, 6, 9; (4) a 6-1 with a 10° group delay shows order 1.5 near −18 dB; (5) the 1-3-5 / 2-4-6
+grouping raises order 0.5. Add as regression tests beside the 270° twin check.
+
+### P2.4 Header design for sixes (question 4)
+
+**Length and diameter rules with real cam data** (`six_header_rule_check.csv`; L = 850 × (180 + EVO) ÷ rpm − 3 in;
+area = rpm ÷ 88,200 × cu in per cylinder):
+
+| Engine (EVO, basis) | rpm | L, in (mm) | ID, in (mm) |
+|---|---|---|---|
+| CBX (40° BBDC, forum reading, 1 mm assumed) | 6,500 | 850 × 220 ÷ 6,500 − 3 = **25.8 (655)** | √(4 × 0.785 ÷ π) = **1.00 (25.4)** |
+| CBX | 8,000 | 20.4 (518) | 1.11 (28.2) |
+| CBX | 9,000 | 17.8 (452) | 1.18 (29.9) |
+| KZ1300 (70° BBDC, maker, basis not stated) | 6,500 | 850 × 250 ÷ 6,500 − 3 = **29.7 (754)** | 1.11 (28.1) |
+| KZ1300 | 8,000 | 23.6 (598) | 1.23 (31.2) |
+| K1600 (EVO not published, 60° assumed) | 6,750 | 27.2 (691) | 1.28 (32.5) |
+
+Sensitivity: 10° of EVO = 850 × 10 ÷ rpm = 1.31 in (33 mm) at 6,500 rpm, 0.94 in (24 mm) at 9,000. A 1 mm-lift EVO is
+later than an "advertised" one, so the same cam gives a shorter pipe on the 1 mm basis; the rule's own basis is not
+stated by its publisher. Cross-check: the CBX peak-power ID (29.9 mm) sits between the 1-1/4 in OD 6:6 pipes (29.3 mm ID if
+0.049 in wall; their wall was not stated) that showed a mid-range hole and the 35 mm Kerker heads that gained at peak (Ware), and
+the DG header's 29 → 32 mm ID; the rule at torque rpm (25.4 mm) is smaller than anything sold.
+
+**Collector layouts and the torque curve** (no maker or magazine back-to-back test found): 6:6 → 6:2 +5.9 % at peak
+(Ware, measured); 6-1 flat spot about 5,000–6,000 rpm (two club members, secondary); 6-2-1 "only a small midrange dip"
+(forum, secondary, first pass). Car-six practice (eng-tips, secondary): 6-3-1 pairs 1-6, 2-5, 3-4 at 360° for low and
+mid-range, 6-1 for top end, OEM front-three / rear-three groups. Treat these as trends, not numbers.
+
+**Packaging on a transverse six** (derived from bore spacing): outer port centres are 5 × bore spacing apart: CBX
+5 × 82 = 410 mm (16.1 in), K1600 5 × 77 = 385 mm (15.2 in); with 35 mm (1.38 in) OD pipes the header is at least
+about 445 mm (17.5 in) wide at the ports on a CBX before any bends. KZ1300 ground clearance 137–150 mm (5.4–5.9 in).
+Lean-angle and rider-leg heat data for sixes: **not found** (use the clearance check of brief item 10).
+
+**Materials and double wall.** Stock CBX: double-skinned chrome steel; Delkevic: 304; an SSP titanium 6-1 exists
+(club report, no data). No measured effect of double-wall headers on gas temperature or sound was found; the one
+patent opened (US 6,715,581) gives no temperatures. Physics only (derived): a hotter gas raises wave speed as √T, e.g.
+600 → 650 °C (873 → 923 K) gives √(923 / 873) = 1.028, so the same pipe tunes about 3 % higher in rpm; shell
+radiation is a small source on bikes (Astrup: pipe shell 106 dB against silencer 123 dB sound power).
+
+### P2.5 270° parallel twins (question 5)
+
+Firing 270 / 450° for every 270° twin (derived; Suzuki's chart shows 450° between firings). KTM LC8c stays at 435 /
+285 (existing record).
+
+| Engine | Bore × stroke, mm | CR | Rated | Throttles | Exhaust (maker) | Idle | Source |
+|---|---|---|---|---|---|---|---|
+| Honda CB750 Hornet (2023+) | 87 × 63.5 | 11.0 | 67.5 kW @ 9,500; 75 N·m @ 7,250 | 46 mm | not described; Lwot 77.5 / Lurban 73.5 dB(A) | not found | Honda press kit (dealer copy) |
+| Honda Africa Twin 1,084 (2025) | 92 × 81.5 (existing) | — | — | — | (existing record) | **1,250 ± 100** | owner's manual p. 364 |
+| Suzuki 776 (GSX-8S/8R, V-Strom 800) | 84.0 × 70 | 12.8 | not on pages read | 42 mm | stainless 2-1, two-stage cat inside the collector / mid-pipe; airbox 6.0 L | not found | Suzuki release, spec page |
+| Triumph 900 HT (Speed Twin 900) | 84.6 × 80 | 11 | 65 PS @ 7,500; 80 N·m @ 3,800 | — | stainless 2-into-2, twin silencers | not found | Triumph spec page |
+| Aprilia 660, Tuareg tune | 81 × 63.93 | 13.5 | 80 HP @ 9,250; 70 N·m @ 6,500 | 2 × 48 mm | not described | not found | Aprilia spec sheet |
+| Yamaha CP2 689 | 80.0 × 68.6 | 11.50 | (existing) | — | catalytic converter (manual contents) | not on page | owner's manual |
+
+Hornet valves: inlet 35.5 mm (1.40 in), exhaust 29 mm (1.14 in), lift 9.3 / 8.2 mm (0.366 / 0.323 in). The Honda
+South Africa brochure prints the two noise values swapped; Lwot is normally the higher, so the press-kit order is used.
+
+Aftermarket: Akrapovič Racing line for MT-07 / XSR700 / Tracer 700 (approval e26*08058, 2018, **verified**):
+catalysts ø62.9 × 84.5 and ø62.9 × 95 mm (0.263 / 0.295 L, 0.38 / 0.43 × displacement, derived), silencer oval
+190 × 148 mm, 202 mm long without end caps (≈ 4.46 L as an ellipse, 6.5 ×, derived), two ø22 mm (0.87 in) outlets;
+header and collector listed without sizes. Bike Review (independent rear-wheel dyno, stock map): +1 hp at 7,500 rpm,
++2.3 hp and +2.1 lb-ft at 5,600, torque peak moved 4,250 → 4,600 rpm, about 4 kg (8.8 lb) lighter; no dB measured.
+
+Factory header dimensions, collector-box volumes, valve timing and exhaust-valve schedules for these twins: **not
+found**. Measured order spectra: none besides the repo's RS 660 recording (first pass, §8), which already shows the
+expected 1.5 / 2.5-dominant, order-2-null pattern.
+
+### P2.6 Preset corrections (proposed; `presets_verified.json` and `web/index.html` not edited)
+
+| Preset / record | Field | Current | Proposed | Source |
+|---|---|---|---|---|
+| `honda-cbx` record | `firing_order.tag` | unverified | secondary (shop manual p. 287 as quoted), conf medium; add KZ1300 maker manual as a same-layout reference | cbxclub_27546; kz1300_sm p. 6 |
+| 1979–80 Honda CBX preset | `tq`, `tqRpm` | 63 lb-ft @ 8,000 | about 53 lb-ft (71.8 N·m) @ 6,500 (period spec; a 1979 test measured 52.27 lb-ft @ 6,500 at the wheel); no source gives 63 @ 8,000 | mcs_cbx (existing); dave_cbx79_10 |
+| 1979–80 Honda CBX preset | `red` | null | 9,500 | cw80cbx |
+| Honda CBX | new preset | — | 1981–82 CBX: 100 bhp @ 9,000 (claimed), lift 8.0 / 7.5 mm, crossover behind the collectors | cw81cbx; mcs_cbxpl |
+| Honda CBX record | `valve_lift_mm` (new) | — | 1979 8.3 / 7.5; 1980 7.8 / 7.0; 1981–82 8.0 / 7.5 | cw80cbx; mcs_cbxpl |
+| 2011+ BMW K1600 preset | `hpRpm`, `tq` | 7,750; 129 lb-ft | keep for 2011–21 launch rating; current maker page 160 hp @ 6,750 and 180 N·m (132.8 lb-ft) @ 5,250 — split by year once the change year is confirmed | bmw_k16_uk; bmw_k16_eng |
+| `m6` ENGLIB key | name | "(Honda CBX, BMW K1600) · 1-5-3-6-2-4" | cite the KZ1300 manual; K1600 order unpublished | kz1300_sm |
+| new | Kawasaki KZ1300 preset | — | 1,286 cc, 62 × 71, 9.9, 120 HP @ 8,000, 85.3 lb-ft @ 6,500, cam 20-70 / 70-30, idle 850 | kz1300_sm |
+| `hon-crf1100l` record | `idle_rpm` | none | 1,250 ± 100 | hon_at_om25 p. 364 |
+| `yam-cp2-689` record | note | "crank phase not stated in these sheets" | still not stated by Yamaha in any source opened | — |
+| new | Honda CB750 Hornet preset | — | per P2.5 | hon_hornet_pk |
+| Suzuki 776 presets | intake/exhaust (new fields) | — | 42 mm throttles, 6.0 L airbox, cat inside the collector | suz_776 |
+| 2022 Aprilia Tuareg 660 (CW dyno) | maker rating (new) | dyno only | add maker 80 HP @ 9,250, 70 N·m @ 6,500 | apr_tuareg |
+
+Conflicts with existing records: none of the new maker numbers contradicts a verified record; the CBX torque point and
+the K1600 rated speed are the only preset values that disagree with sources.
+
+### P2.7 What to build (ranked)
+
+1. Listener-position sound sum (per-outlet path and 1/r; centre-line, rider and J2825 / R41 microphone presets) and
+   the five six-cylinder order checks of P2.3 as regression tests (S–M).
+2. Per-primary length input feeding pulse timing in the order model; warn when group lengths differ by more than
+   about 50 mm (2 in) on a 6-1 (derived: 6 × 6,000 × 0.05 ÷ 500 = 3.6° at 6,000 rpm, order 1.5 ≈ −26.5 dB) (S).
+3. Two CBX stock presets (1979–80 two 3-1; 1981–82 with crossover) and a KZ1300 preset with its cam card (S).
+4. Lift-basis label on every cam event and on the length-rule result (S).
+5. Validation band ±5–9 % for air-cooled dyno cases; record head temperature when the owner dynos (S).
+6. Crossover / link-pipe element (first-pass item 4) with the 1981–82 CBX as its first case (M).
+7. Twin preset updates from P2.5 (S).
+
+### P2.8 Could not find or verify (pass 2)
+
+- CBX shop-manual pages 6, 85 and 287 themselves (valve timing at the stated lift, idle, firing order): ManualsLib
+  renders only the contents; Scribd "CBX Eng 1" rendered no text; cbxclub.com's owner's-manual index returned HTTP 429
+  to a direct request (not retried). CBX homologation noise label.
+- Stock CBX head-pipe OD/ID, wall, lengths, which cylinders feed which collector (by part drawing), crossover diameter
+  and position, muffler volume.
+- K1600 firing order, valve timing, exhaust internals; BMW press-kit pages now redirect to a new newsroom that the
+  fetcher could not open.
+- Benelli Sei carburettor size (24 vs 29 mm conflict), compression and power from a maker document; Sei firing order.
+- RC166 bore × stroke from Honda; any 1960s Honda megaphone dimension.
+- Any published order spectrum or sound level of a six-cylinder motorcycle with split vs single exhaust; any measured
+  crossover effect; any measured double-wall header temperature effect.
+- Back-to-back 6-1 vs 6-2 vs 6-2-1 dyno tests on a bike six from a magazine or maker.
+- 270° twins: factory header sizes, collector-box volumes, valve timing (MT-07, Hornet, GSX-8S, Africa Twin, Triumph),
+  MT-07 and Hornet idle from a manual (the MT-07 service manual copy showed only chapter 1), exhaust-valve schedules,
+  a measured exhaust spectrum other than the RS 660.
+
+Sources opened in pass 2 (each listed with URL in the two JSON files): Kawasaki KZ1300 service manual; Cycle World
+CBX tests 1980 and 1981; MotorcycleSpecs CBX Pro-Link; Rider CBX retrospective; CBX Club reprints of three period
+tests (1979, 1980, 1981) and of Cycle "In Search of the 11 Second CBX" pp. 2–4; CBX Club forum threads p=27546,
+98001, 102736, 108200, 105600; CBXpress p=106068, 106086; Delkevic CBX page; David Silver Spares CBX page; BMW Motorrad
+UK K1600 data and BMW USA engineering page; Motorcycle.com K1600; Cycle World "All zeros" 2011; Cycle World Benelli
+1975; Motorcycle Classics Sei; Wikipedia Benelli Sei; Honda RC166 page; Falloon RC174; SwRI (Reinhart) inline-six
+slides; eng-tips 6-3-1 thread; US 6,715,581; Honda Hornet press kit (dealer copy) and South Africa brochure; Honda
+Africa Twin 2025 owner's manual; Suzuki 776 release and GSX-8S page; Triumph Speed Twin 900 page; Aprilia Tuareg 660
+sheet; Yamaha MT-07 owner's manual page; Akrapovič MT-07 approval certificate; Bike Review MT-07 Tracer test; Honda
+SAE 2025-32-0021 abstract (V8 outboard, half-order dispersion; physics context only).
