@@ -215,6 +215,7 @@
   "targettwin_ui": 85.0,
   "bikeloud_ui": 95.0,
   "bikestd_ui": 60.0,
+  "valveleak_ui": 75.0,
   "sqm_unit": 13.0
  }
 }

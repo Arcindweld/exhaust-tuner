@@ -1,0 +1,65 @@
+[
+ {
+  "sys": "3 in + converter + three-pass 9 x 7 x 30 in",
+  "mode": "closed:0.03",
+  "runs": [
+   {
+    "rpm": 2500,
+    "la": 94.7,
+    "la25": 80.2,
+    "o4": 82.5,
+    "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), turbo-style three-pass: three 76.2 mm (3.00 in) tubes through a 420 mm (16.6 in) centre cavity, 4.5 % perforated, end chambers 128 mm (5.0 in) and 188 mm (7.4 in) (a generic layout with the proportions of a published three-pass test muffler), a bypass round the muffler (2025 mm (79.7 in), its own pipe joining the line at the muffler’s inlet and outlet) with a butterfly closed (3 % leak, an assumption), 500 mm (19.7 in) tailpipe"
+   },
+   {
+    "rpm": 4500,
+    "la": 96,
+    "la25": 80,
+    "o4": 71,
+    "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), turbo-style three-pass: three 76.2 mm (3.00 in) tubes through a 420 mm (16.6 in) centre cavity, 4.5 % perforated, end chambers 128 mm (5.0 in) and 188 mm (7.4 in) (a generic layout with the proportions of a published three-pass test muffler), a bypass round the muffler (2025 mm (79.7 in), its own pipe joining the line at the muffler’s inlet and outlet) with a butterfly closed (3 % leak, an assumption), 500 mm (19.7 in) tailpipe"
+   }
+  ],
+  "secs": 129
+ },
+ {
+  "sys": "3 in + converter + three-pass 9 x 7 x 30 in",
+  "mode": "closed:0.01",
+  "runs": [
+   {
+    "rpm": 2500,
+    "la": 96,
+    "la25": 80.7,
+    "o4": 88.4,
+    "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), turbo-style three-pass: three 76.2 mm (3.00 in) tubes through a 420 mm (16.6 in) centre cavity, 4.5 % perforated, end chambers 128 mm (5.0 in) and 188 mm (7.4 in) (a generic layout with the proportions of a published three-pass test muffler), a bypass round the muffler (2025 mm (79.7 in), its own pipe joining the line at the muffler’s inlet and outlet) with a butterfly closed (1 % leak, an assumption), 500 mm (19.7 in) tailpipe"
+   },
+   {
+    "rpm": 4500,
+    "la": 93.1,
+    "la25": 77.1,
+    "o4": 73.4,
+    "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), turbo-style three-pass: three 76.2 mm (3.00 in) tubes through a 420 mm (16.6 in) centre cavity, 4.5 % perforated, end chambers 128 mm (5.0 in) and 188 mm (7.4 in) (a generic layout with the proportions of a published three-pass test muffler), a bypass round the muffler (2025 mm (79.7 in), its own pipe joining the line at the muffler’s inlet and outlet) with a butterfly closed (1 % leak, an assumption), 500 mm (19.7 in) tailpipe"
+   }
+  ],
+  "secs": 122
+ },
+ {
+  "sys": "3 in + converter + three-pass 9 x 7 x 30 in",
+  "mode": "closed:0.001",
+  "runs": [
+   {
+    "rpm": 2500,
+    "la": 97.4,
+    "la25": 81.7,
+    "o4": 91,
+    "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), turbo-style three-pass: three 76.2 mm (3.00 in) tubes through a 420 mm (16.6 in) centre cavity, 4.5 % perforated, end chambers 128 mm (5.0 in) and 188 mm (7.4 in) (a generic layout with the proportions of a published three-pass test muffler), a bypass round the muffler (2025 mm (79.7 in), its own pipe joining the line at the muffler’s inlet and outlet) with a butterfly closed (0.1 % leak, an assumption), 500 mm (19.7 in) tailpipe"
+   },
+   {
+    "rpm": 4500,
+    "la": 93,
+    "la25": 76.8,
+    "o4": 76.3,
+    "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), turbo-style three-pass: three 76.2 mm (3.00 in) tubes through a 420 mm (16.6 in) centre cavity, 4.5 % perforated, end chambers 128 mm (5.0 in) and 188 mm (7.4 in) (a generic layout with the proportions of a published three-pass test muffler), a bypass round the muffler (2025 mm (79.7 in), its own pipe joining the line at the muffler’s inlet and outlet) with a butterfly closed (0.1 % leak, an assumption), 500 mm (19.7 in) tailpipe"
+   }
+  ],
+  "secs": 117
+ }
+]
