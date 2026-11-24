@@ -1,0 +1,252 @@
+[
+ {
+  "vr": {},
+  "cm": [
+   0.5,
+   0,
+   -11.6,
+   1.1
+  ],
+  "id": 2,
+  "fam": "cur/x",
+  "self": 5.261165019628522,
+  "parts": {
+   "pitch": 10.12478526197694,
+   "emph": 10.068431430675826,
+   "burble": 0.11743084740557415,
+   "bright": 0.7340125384557439
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 786.667,
+    "lo": 244.238,
+    "hi": 244.238,
+    "st": 10.12
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 2,
+    "lo": 0.625,
+    "hi": 0.625,
+    "st": 10.07
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": -0.527,
+    "lo": -0.608,
+    "hi": -0.608,
+    "st": 0.02
+   },
+   {
+    "k": "Burble (orders below firing re firing)",
+    "a": "idle",
+    "v": -18.993,
+    "lo": -19.636,
+    "hi": -19.636,
+    "st": 0.21
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.698,
+    "lo": 0.845,
+    "hi": 0.845,
+    "st": 0.73
+   }
+  ],
+  "rank": 3,
+  "best": 0.7833074346460452,
+  "levR": [
+   0.6,
+   0,
+   -8.3,
+   -1.5
+  ],
+  "levM": [
+   0.5,
+   0,
+   -11.6,
+   1.1
+  ],
+  "rec": {
+   "rpm": 5861.714285714285,
+   "f": 244.23809523809524,
+   "o": 2.5,
+   "ratio": 0.625
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 786.6666666666666,
+   "o": 8,
+   "ratio": 2
+  }
+ },
+ {
+  "vr": {},
+  "cm": [
+   -5.9,
+   0,
+   1.3,
+   1.1
+  ],
+  "id": 3,
+  "fam": "cur/x",
+  "self": 0.09149774247560478,
+  "parts": {
+   "pitch": 0.024912595446680494,
+   "emph": 0,
+   "burble": 0.06432370058817227,
+   "bright": 0.27675467386756636
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 590,
+    "lo": 588.304,
+    "hi": 588.304,
+    "st": 0.02
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 1.5,
+    "lo": 1.5,
+    "hi": 1.5,
+    "st": 0
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": 2.566,
+    "lo": 2.309,
+    "hi": 2.309,
+    "st": 0.06
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.911,
+    "lo": 0.855,
+    "hi": 0.855,
+    "st": 0.28
+   }
+  ],
+  "rank": 1,
+  "best": 0.09149774247560478,
+  "levR": [
+   -5.1,
+   0,
+   0.7,
+   -0.2
+  ],
+  "levM": [
+   -5.9,
+   0,
+   1.3,
+   1.1
+  ],
+  "rec": {
+   "rpm": 5883.044117647059,
+   "f": 588.3044117647058,
+   "o": 6,
+   "ratio": 1.5
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 590,
+   "o": 6,
+   "ratio": 1.5
+  }
+ },
+ {
+  "vr": {},
+  "cm": [
+   11,
+   0,
+   -0.5,
+   3.7
+  ],
+  "id": 1,
+  "fam": "cur/none",
+  "self": 0.09224441864869304,
+  "parts": {
+   "pitch": 0.05466630419852169,
+   "emph": 0,
+   "burble": 0.12923366612787612,
+   "bright": 0.18507770426837433
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 245.833,
+    "lo": 244.286,
+    "hi": 244.286,
+    "st": 0.05
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 0.625,
+    "lo": 0.625,
+    "hi": 0.625,
+    "st": 0
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": -10.985,
+    "lo": -10.125,
+    "hi": -10.125,
+    "st": 0.22
+   },
+   {
+    "k": "Burble (orders below firing re firing)",
+    "a": "idle",
+    "v": -11.204,
+    "lo": -11.334,
+    "hi": -11.334,
+    "st": 0.04
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.77,
+    "lo": 0.807,
+    "hi": 0.807,
+    "st": 0.19
+   }
+  ],
+  "rank": 1,
+  "best": 0.09224441864869304,
+  "levR": [
+   10.1,
+   0,
+   -1.3,
+   2.8
+  ],
+  "levM": [
+   11,
+   0,
+   -0.5,
+   3.7
+  ],
+  "rec": {
+   "rpm": 5862.857142857143,
+   "f": 244.2857142857143,
+   "o": 2.5,
+   "ratio": 0.625
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 245.83333333333334,
+   "o": 2.5,
+   "ratio": 0.625
+  }
+ }
+]

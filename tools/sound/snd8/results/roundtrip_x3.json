@@ -1,0 +1,992 @@
+[
+ {
+  "vr": {},
+  "cm": [
+   -5.2,
+   0,
+   1.9,
+   4.4
+  ],
+  "id": 1,
+  "fam": "cur/x",
+  "self": 1.380541088927399,
+  "parts": {
+   "pitch": 2.4653124002263835,
+   "emph": 2.4902249956730627,
+   "burble": 0.30189152892806526,
+   "bright": 0.2647354308820843
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 590,
+    "lo": 784.406,
+    "hi": 784.406,
+    "st": 2.47
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 1.5,
+    "lo": 2,
+    "hi": 2,
+    "st": 2.49
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": 3.065,
+    "lo": 1.857,
+    "hi": 1.857,
+    "st": 0.3
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.909,
+    "lo": 0.856,
+    "hi": 0.856,
+    "st": 0.26
+   }
+  ],
+  "rank": 1,
+  "best": 1.380541088927399,
+  "levR": [
+   -4.7,
+   0,
+   1.1,
+   2.3
+  ],
+  "levM": [
+   -6.4,
+   0,
+   0.8,
+   -0.8
+  ],
+  "rec": {
+   "rpm": 5883.044117647059,
+   "f": 784.4058823529411,
+   "o": 8,
+   "ratio": 2
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 590,
+   "o": 6,
+   "ratio": 1.5
+  }
+ },
+ {
+  "vr": {
+   "flow": false
+  },
+  "cm": [
+   -5.2,
+   0,
+   1.9,
+   4.4
+  ],
+  "id": 1,
+  "fam": "cur/x",
+  "self": 1.380541088927399,
+  "parts": {
+   "pitch": 2.4653124002263835,
+   "emph": 2.4902249956730627,
+   "burble": 0.30189152892806526,
+   "bright": 0.2647354308820843
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 590,
+    "lo": 784.406,
+    "hi": 784.406,
+    "st": 2.47
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 1.5,
+    "lo": 2,
+    "hi": 2,
+    "st": 2.49
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": 3.065,
+    "lo": 1.857,
+    "hi": 1.857,
+    "st": 0.3
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.909,
+    "lo": 0.856,
+    "hi": 0.856,
+    "st": 0.26
+   }
+  ],
+  "rank": 1,
+  "best": 1.380541088927399,
+  "levR": [
+   -4.7,
+   0,
+   1.1,
+   2.3
+  ],
+  "levM": [
+   -6.4,
+   0,
+   0.8,
+   -0.8
+  ],
+  "rec": {
+   "rpm": 5883.044117647059,
+   "f": 784.4058823529411,
+   "o": 8,
+   "ratio": 2
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 590,
+   "o": 6,
+   "ratio": 1.5
+  }
+ },
+ {
+  "vr": {
+   "inplay": "ex"
+  },
+  "cm": [
+   -6.9,
+   0,
+   0.3,
+   -2.6
+  ],
+  "id": 1,
+  "fam": "cur/x",
+  "self": 0.07958898348842562,
+  "parts": {
+   "pitch": 0.024912595446680494,
+   "emph": 0,
+   "burble": 0.016448325844272915,
+   "bright": 0.27699501266274906
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 590,
+    "lo": 588.304,
+    "hi": 588.304,
+    "st": 0.02
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 1.5,
+    "lo": 1.5,
+    "hi": 1.5,
+    "st": 0
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": 3.065,
+    "lo": 2.999,
+    "hi": 2.999,
+    "st": 0.02
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.909,
+    "lo": 0.854,
+    "hi": 0.854,
+    "st": 0.28
+   }
+  ],
+  "rank": 1,
+  "best": 0.07958898348842562,
+  "levR": [
+   -5.8,
+   0,
+   0,
+   -2.8
+  ],
+  "levM": [
+   -6.4,
+   0,
+   0.8,
+   -0.8
+  ],
+  "rec": {
+   "rpm": 5883.044117647059,
+   "f": 588.3044117647058,
+   "o": 6,
+   "ratio": 1.5
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 590,
+   "o": 6,
+   "ratio": 1.5
+  }
+ },
+ {
+  "vr": {
+   "inplay": "ex",
+   "flow": false
+  },
+  "cm": [
+   -6.9,
+   0,
+   0.3,
+   -2.6
+  ],
+  "id": 1,
+  "fam": "cur/x",
+  "self": 0.07958898348842562,
+  "parts": {
+   "pitch": 0.024912595446680494,
+   "emph": 0,
+   "burble": 0.016448325844272915,
+   "bright": 0.27699501266274906
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 590,
+    "lo": 588.304,
+    "hi": 588.304,
+    "st": 0.02
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 1.5,
+    "lo": 1.5,
+    "hi": 1.5,
+    "st": 0
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": 3.065,
+    "lo": 2.999,
+    "hi": 2.999,
+    "st": 0.02
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.909,
+    "lo": 0.854,
+    "hi": 0.854,
+    "st": 0.28
+   }
+  ],
+  "rank": 1,
+  "best": 0.07958898348842562,
+  "levR": [
+   -5.8,
+   0,
+   0,
+   -2.8
+  ],
+  "levM": [
+   -6.4,
+   0,
+   0.8,
+   -0.8
+  ],
+  "rec": {
+   "rpm": 5883.044117647059,
+   "f": 588.3044117647058,
+   "o": 6,
+   "ratio": 1.5
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 590,
+   "o": 6,
+   "ratio": 1.5
+  }
+ },
+ {
+  "vr": {
+   "inplay": "in",
+   "flow": false
+  },
+  "cm": [
+   -82.7,
+   0,
+   -41.2,
+   5.3
+  ],
+  "id": 1,
+  "fam": "cur/x",
+  "self": 2.1454741796596806,
+  "parts": {
+   "pitch": 2.475854278875679,
+   "emph": 2.4902249956730627,
+   "burble": 3.201195301545818,
+   "bright": 0.4146221425441632
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 590,
+    "lo": 785.362,
+    "hi": 785.362,
+    "st": 2.48
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 1.5,
+    "lo": 2,
+    "hi": 2,
+    "st": 2.49
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": 3.065,
+    "lo": 15.87,
+    "hi": 1000000000,
+    "st": 3.2
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.909,
+    "lo": 0.826,
+    "hi": 0.826,
+    "st": 0.41
+   }
+  ],
+  "rank": 1,
+  "best": 2.1454741796596806,
+  "levR": [
+   -38.3,
+   0,
+   -34,
+   5.3
+  ],
+  "levM": [
+   -6.4,
+   0,
+   0.8,
+   -0.8
+  ],
+  "rec": {
+   "rpm": 5890.213121390259,
+   "f": 785.3617495187012,
+   "o": 8,
+   "ratio": 2
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 590,
+   "o": 6,
+   "ratio": 1.5
+  }
+ },
+ {
+  "vr": {
+   "inplay": "in",
+   "flow": false,
+   "vary": false,
+   "band": false
+  },
+  "cm": [
+   -82.7,
+   0,
+   -41.2,
+   5.3
+  ],
+  "id": 1,
+  "fam": "cur/x",
+  "self": 2.053467162388439,
+  "parts": {
+   "pitch": 2.4579761860795535,
+   "emph": 2.4902249956730627,
+   "burble": 3.26242386358917,
+   "bright": 0.0032436042119710073
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 590,
+    "lo": 783.741,
+    "hi": 783.741,
+    "st": 2.46
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 1.5,
+    "lo": 2,
+    "hi": 2,
+    "st": 2.49
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": 3.065,
+    "lo": 16.115,
+    "hi": 1000000000,
+    "st": 3.26
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.909,
+    "lo": 0.908,
+    "hi": 0.908,
+    "st": 0
+   }
+  ],
+  "rank": 1,
+  "best": 2.053467162388439,
+  "levR": [
+   -56.4,
+   0,
+   -41,
+   5.3
+  ],
+  "levM": [
+   -6.4,
+   0,
+   0.8,
+   -0.8
+  ],
+  "rec": {
+   "rpm": 5878.060275323023,
+   "f": 783.7413700430698,
+   "o": 8,
+   "ratio": 2
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 590,
+   "o": 6,
+   "ratio": 1.5
+  }
+ },
+ {
+  "vr": {},
+  "cm": [
+   -2.9,
+   0,
+   -15,
+   3.7
+  ],
+  "id": 0,
+  "fam": "cur/x",
+  "self": 5.404566050898002,
+  "parts": {
+   "pitch": 10.01207759937471,
+   "emph": 10.068431430675826,
+   "burble": 0.5723593042839129,
+   "bright": 0.9653958692575576
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 245.833,
+    "lo": 781.562,
+    "hi": 781.562,
+    "st": 10.01
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 0.625,
+    "lo": 2,
+    "hi": 2,
+    "st": 10.07
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": -2.215,
+    "lo": 1.506,
+    "hi": 1.506,
+    "st": 0.93
+   },
+   {
+    "k": "Burble (orders below firing re firing)",
+    "a": "idle",
+    "v": -18.993,
+    "lo": -19.636,
+    "hi": -19.636,
+    "st": 0.21
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.646,
+    "lo": 0.839,
+    "hi": 0.839,
+    "st": 0.97
+   }
+  ],
+  "rank": 2,
+  "best": 1.658881179829803,
+  "levR": [
+   -1.5,
+   0,
+   -10.3,
+   2.2
+  ],
+  "levM": [
+   2.2,
+   0,
+   -9.9,
+   -3.2
+  ],
+  "rec": {
+   "rpm": 5861.714285714285,
+   "f": 781.5619047619047,
+   "o": 8,
+   "ratio": 2
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 245.83333333333334,
+   "o": 2.5,
+   "ratio": 0.625
+  }
+ },
+ {
+  "vr": {
+   "flow": false
+  },
+  "cm": [
+   -2.9,
+   0,
+   -15,
+   3.7
+  ],
+  "id": 0,
+  "fam": "cur/x",
+  "self": 5.4016634377254675,
+  "parts": {
+   "pitch": 10.01207759937471,
+   "emph": 10.068431430675826,
+   "burble": 0.5719443693961486,
+   "bright": 0.9542003514551856
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 245.833,
+    "lo": 781.562,
+    "hi": 781.562,
+    "st": 10.01
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 0.625,
+    "lo": 2,
+    "hi": 2,
+    "st": 10.07
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": -2.215,
+    "lo": 1.502,
+    "hi": 1.502,
+    "st": 0.93
+   },
+   {
+    "k": "Burble (orders below firing re firing)",
+    "a": "idle",
+    "v": -18.993,
+    "lo": -19.636,
+    "hi": -19.636,
+    "st": 0.21
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.646,
+    "lo": 0.837,
+    "hi": 0.837,
+    "st": 0.95
+   }
+  ],
+  "rank": 2,
+  "best": 1.6617837930023371,
+  "levR": [
+   -1.5,
+   0,
+   -10.4,
+   2.2
+  ],
+  "levM": [
+   2.2,
+   0,
+   -9.9,
+   -3.2
+  ],
+  "rec": {
+   "rpm": 5861.714285714285,
+   "f": 781.5619047619047,
+   "o": 8,
+   "ratio": 2
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 245.83333333333334,
+   "o": 2.5,
+   "ratio": 0.625
+  }
+ },
+ {
+  "vr": {
+   "inplay": "ex"
+  },
+  "cm": [
+   3.1,
+   0,
+   -9.1,
+   -17
+  ],
+  "id": 0,
+  "fam": "cur/x",
+  "self": 0.3097364101894678,
+  "parts": {
+   "pitch": 0.05635383130111403,
+   "emph": 0,
+   "burble": 0.16442797675145931,
+   "bright": 1.0181638327052978
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 245.833,
+    "lo": 244.238,
+    "hi": 244.238,
+    "st": 0.06
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 0.625,
+    "lo": 0.625,
+    "hi": 0.625,
+    "st": 0
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": -2.215,
+    "lo": -1.758,
+    "hi": -1.758,
+    "st": 0.11
+   },
+   {
+    "k": "Burble (orders below firing re firing)",
+    "a": "idle",
+    "v": -18.993,
+    "lo": -19.636,
+    "hi": -19.636,
+    "st": 0.21
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.646,
+    "lo": 0.85,
+    "hi": 0.85,
+    "st": 1.02
+   }
+  ],
+  "rank": 1,
+  "best": 0.3097364101894678,
+  "levR": [
+   1.8,
+   0,
+   -7.1,
+   -10.7
+  ],
+  "levM": [
+   2.2,
+   0,
+   -9.9,
+   -3.2
+  ],
+  "rec": {
+   "rpm": 5861.714285714285,
+   "f": 244.23809523809524,
+   "o": 2.5,
+   "ratio": 0.625
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 245.83333333333334,
+   "o": 2.5,
+   "ratio": 0.625
+  }
+ },
+ {
+  "vr": {
+   "inplay": "ex",
+   "flow": false
+  },
+  "cm": [
+   -6.9,
+   0,
+   0.3,
+   -2.6
+  ],
+  "id": 1,
+  "fam": "cur/x",
+  "self": 0.07958898348842562,
+  "parts": {
+   "pitch": 0.024912595446680494,
+   "emph": 0,
+   "burble": 0.016448325844272915,
+   "bright": 0.27699501266274906
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 590,
+    "lo": 588.304,
+    "hi": 588.304,
+    "st": 0.02
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 1.5,
+    "lo": 1.5,
+    "hi": 1.5,
+    "st": 0
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": 3.065,
+    "lo": 2.999,
+    "hi": 2.999,
+    "st": 0.02
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.909,
+    "lo": 0.854,
+    "hi": 0.854,
+    "st": 0.28
+   }
+  ],
+  "rank": 1,
+  "best": 0.07958898348842562,
+  "levR": [
+   -5.8,
+   0,
+   0,
+   -2.8
+  ],
+  "levM": [
+   -6.4,
+   0,
+   0.8,
+   -0.8
+  ],
+  "rec": {
+   "rpm": 5883.044117647059,
+   "f": 588.3044117647058,
+   "o": 6,
+   "ratio": 1.5
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 590,
+   "o": 6,
+   "ratio": 1.5
+  }
+ },
+ {
+  "vr": {
+   "inplay": "in",
+   "flow": false
+  },
+  "cm": [
+   -84.5,
+   0,
+   -49.4,
+   5.3
+  ],
+  "id": 0,
+  "fam": "cur/x",
+  "self": 6.368742170658065,
+  "parts": {
+   "pitch": 10.067276886699316,
+   "emph": 10.068431430675826,
+   "burble": 4.448979264462313,
+   "bright": 0.8902811007948053
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 245.833,
+    "lo": 786.562,
+    "hi": 786.562,
+    "st": 10.07
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 0.625,
+    "lo": 2,
+    "hi": 2,
+    "st": 10.07
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": -2.215,
+    "lo": 15.581,
+    "hi": 1000000000,
+    "st": 4.45
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.646,
+    "lo": 0.824,
+    "hi": 0.824,
+    "st": 0.89
+   }
+  ],
+  "rank": 2,
+  "best": 2.1327794593428377,
+  "levR": [
+   -38.1,
+   0,
+   -35.5,
+   5.2
+  ],
+  "levM": [
+   2.2,
+   0,
+   -9.9,
+   -3.2
+  ],
+  "rec": {
+   "rpm": 5899.213121390259,
+   "f": 786.5617495187013,
+   "o": 8,
+   "ratio": 2
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 245.83333333333334,
+   "o": 2.5,
+   "ratio": 0.625
+  }
+ },
+ {
+  "vr": {
+   "inplay": "in",
+   "flow": false,
+   "vary": false,
+   "band": false
+  },
+  "cm": [
+   -84.5,
+   0,
+   -49.4,
+   5.3
+  ],
+  "id": 0,
+  "fam": "cur/x",
+  "self": 6.451502897766483,
+  "parts": {
+   "pitch": 10.036734837315311,
+   "emph": 10.068431430675826,
+   "burble": 4.4038760467696045,
+   "bright": 1.296969276305191
+  },
+  "rows": [
+   {
+    "k": "Dominant pitch",
+    "a": "top",
+    "v": 245.833,
+    "lo": 783.791,
+    "hi": 783.791,
+    "st": 10.04
+   },
+   {
+    "k": "Which multiple of the firing tone leads",
+    "a": "top",
+    "v": 0.625,
+    "lo": 2,
+    "hi": 2,
+    "st": 10.07
+   },
+   {
+    "k": "Firing-order dominance (the firing order over the loudest order below it)",
+    "a": "top",
+    "v": -2.215,
+    "lo": 15.401,
+    "hi": 1000000000,
+    "st": 4.4
+   },
+   {
+    "k": "Sharpness (DIN 45692, acum)",
+    "a": "top",
+    "v": 0.646,
+    "lo": 0.906,
+    "hi": 0.906,
+    "st": 1.3
+   }
+  ],
+  "rank": 2,
+  "best": 2.0121960986960628,
+  "levR": [
+   -56.8,
+   0,
+   -48,
+   5.3
+  ],
+  "levM": [
+   2.2,
+   0,
+   -9.9,
+   -3.2
+  ],
+  "rec": {
+   "rpm": 5878.435275323023,
+   "f": 783.7913700430697,
+   "o": 8,
+   "ratio": 2
+  },
+  "model": {
+   "rpm": 5900,
+   "f": 245.83333333333334,
+   "o": 2.5,
+   "ratio": 0.625
+  }
+ }
+]

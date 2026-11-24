@@ -1,0 +1,36 @@
+[
+ {
+  "load": "none",
+  "pIn_kPa": 21.2,
+  "ve": 0.163,
+  "imep_bar": 1.265,
+  "gimep_bar": 2.358,
+  "pEvo_kPa": 119,
+  "resid": 0.126,
+  "tEx": 1385,
+  "mdotMean": 0.0187,
+  "mdotRms": 0.2733,
+  "mdotPP": 1.0206,
+  "o4_1m": 101.1,
+  "la_test": 112.9,
+  "fm_bar": 1.25,
+  "secs": "17"
+ },
+ {
+  "load": "wot",
+  "pIn_kPa": 0,
+  "ve": 1.034,
+  "imep_bar": 14.987,
+  "gimep_bar": 15.308,
+  "pEvo_kPa": 732,
+  "resid": 0.026,
+  "tEx": 1249,
+  "mdotMean": 0.1184,
+  "mdotRms": 0.3437,
+  "mdotPP": 1.5809,
+  "o4_1m": 110.5,
+  "la_test": 119.7,
+  "fm_bar": 1.25,
+  "secs": "12"
+ }
+]

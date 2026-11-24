@@ -103,6 +103,51 @@ tools/sound/snd8/results/).
 The governor settles where net IMEP equals the friction target (1.265 against 1.25 bar), at 21 kPa: inside the range a
 throttled V8 holds with no load (a free rev at 3,000-4,000 RPM is commonly 20-30 kPa; round six's 19.8). It is not opening
 the throttle too far. The blowdown at no load is tiny: the cylinder opens at 119 kPa, 18 kPa above the atmosphere, against
-630 kPa at full throttle. Yet the tip's flow swing drops only 2 dB. What drives the tip at no load is the overlap: the
-exhaust valve is still open when the intake valve opens on a 21 kPa manifold, so each cylinder draws gas back from its
-exhaust port (a pulse of inflow at the tip), the same pulse whatever the load.
+630 kPa at full throttle. Yet the tip's flow swing drops only 2 dB.
+
+Not the overlap: with the valve overlap taken to zero (intake opening and exhaust closing both moved to top centre,
+`OVL=0`) the no-load run reads 112.7 dB(A) (-0.2 dB), the tip's flow swing 0.258 kg/s (-0.5 dB), the manifold 23.8 kPa.
+What is left is the exhaust stroke itself: after the exhaust valve opens, the cylinder is near the exhaust's pressure at
+either load (1.2 bar at no load; at full throttle after its blowdown), and the piston pushes the same swept volume of
+gas at about the same density out through the valve, every cycle, whatever the throttle. The blowdown adds on top of
+that at full throttle (+2.7 dB on the tip's flow swing here). The brief's 10-14 dB no-load drop is an estimate that
+scales the whole pulse with the trapped charge (20 log10 of 100 / 20 kPa); that holds for the blowdown part only. No
+measured open-header no-load reading exists to settle it (the absolute-levels research found none), so the model's 6.8
+dB drop is left as it is and labelled: the no-load source is not what makes the default read high (part c).
+
+
+### (c) What a stock-like system reads (stock8.js, 3,750 RPM, no load, each bank to its own tip)
+
+| system (per side) | test level dB(A) | order 4 at 1 m, dB |
+|---|---|---|
+| open collectors | 112.9 | 101.1 |
+| 3 in (76 mm) line + converter + the generic two-chamber can 179 x 330 mm (7.0 x 13.0 in) (round seven's row) | 102.8 | 89.4 |
+| 3 in + converter + three-pass 9.75 x 4.25 x 14 in (248 x 108 x 356 mm) | 96.5 | 85.2 |
+| 3 in + converter + three-pass 9 x 7 x 30 in (229 x 178 x 762 mm), a stock-replacement case | 92.3 | 75.4 |
+| 2.5 in (63.5 mm) + converter + that three-pass | 90.7 | 74.3 |
+| 2.5 in + two converters (close-coupled, and under the floor 0.6 m (24 in) on, ASSUMED) + that three-pass | 87.6 | 71.1 |
+| **stock-like: 2.5 in + two converters + packed resonator 4 x 14 in (102 x 356 mm) + that three-pass** | **79.5** | 67.4 |
+| the stock-like system with no converters | 84.7 | 67.7 |
+| measured on stock 5.7-6.2 L dual-exhaust V8s (register data; estimate for this exact case) | about 86, 81-94 | |
+
+So the model's level for a stock-like system is **79.5 dB(A): 1.5 dB under the measured band** (a documented MISS on the
+low side, not the high side). The 16 dB the default page reads above a stock car is its system, not the source: a 7 x 13 in
+(179 x 330 mm) can is small for a 6 L V8, and the generic chambered layout takes little out below 400 Hz (part b). The
+pieces this round adds to reach it: the turbo case now plays as a real three-pass (section 6, -6.3 dB on the 14 in case
+against the generic two-chamber), a second converter (`W.cat2`, -3.1 dB) and a packed resonator (`W.res`, -8.1 dB), and the
+bigger case (-4.2 dB) and the 2.5 in pipe (-1.6 dB). What is not known well enough to call the 1.5 dB a model error: the
+resonator's packing (100 kg/m3 glass, 20 % open 3 mm holes: ASSUMED; makers claim "up to 4 dB(A)" for such a resonator,
+the one measured middle resonator took 7.3-13.8), the second converter's place, and the real cars' own spread (p10 81).
+The test-point arithmetic was checked (part d) and is not the cause either way.
+
+### (d) The level arithmetic at the microphone
+
+Read and checked, nothing changed: each tip's orders as a point source from the tip's flow (`W.exitOrd`, the hot gas's
+mass flow by default; the atmospheric-volume form of Jones and Brown reads 3-9 dB higher, so the default is the low
+choice), taken from 1 m to 0.5 m (+6.0 dB), the second tip at its own distance and phase (R51.03: the nearer outlet), the
+two-ray hard ground for the tip height (+3.9 dB at 50 Hz, a cancellation near 480 Hz for a 14 in (356 mm) tip), A-weighted
+(IEC 61672-1). The steady hold's rms, against the meter's fast maximum: a hold read with time-weighting F sits at or a little
+above its rms, and the snap-off can add 0-12 dB(A) on real cars, so the model's arithmetic can only read low here, not
+high. One real defect found next to it (Sound tab tables, not the street test): `wamLevels` left the tip's jet noise out
+of every level since round six, because it tested `!x.intake` and every run has an intake mouth now; fixed (the intake's
+own playback twin has no jet speeds, so nothing else needed the test).
