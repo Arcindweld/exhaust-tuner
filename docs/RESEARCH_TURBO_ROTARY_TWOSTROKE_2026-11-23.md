@@ -17,7 +17,7 @@ unverified. Quotes under 15 words. Data: `validation/special-engines/` (README t
 
 | # | Change | Kind | Benefit | Effort | Confidence |
 |---|---|---|---|---|---|
-| 1 | **Say what a turbine does to the sound with a measured size of effect.** Planning standards subtract **6 dB** from unmuffled exhaust sound power for a turbocharged engine (UFC 3-450-02 / 3-450-01: Lw = 119 + 10 log hp − T − L/4, T = 6 dB turbo). A VGT turbine's measured TL sits within 0–25 dB below 600 Hz and **falls as the vanes (or gate) open**; it rises then falls with pressure ratio (Torregrosa et al. 2021). Show "turbine: about 6 dB overall, more at low flow / closed gate, less at full gate" beside the "Tail sound after the turbine" result. | rule change + new data | stops over-promising "turbo silences it" | S | high on 6 dB as a planning figure; medium on frequency shape |
+| 1 | **Say what a turbine does to the sound with a measured size of effect.** Planning standards subtract **6 dB** from unmuffled exhaust sound power for a turbocharged engine (UFC 3-450-02 / 3-450-01: Lw = 119 + 10 log hp − T − L/4, T = 6 dB turbo). A VGT turbine's measured TL sits within 0–25 dB below 600 Hz and **falls as the vanes open**; it rises then falls with pressure ratio (Torregrosa et al. 2021); opening a wastegate cut a twin-inlet turbine's downstream TL by only about 4 dB below 1 kHz (Kabral, KTH 2016). Show "turbine: about 6 dB overall, more at low flow / closed gate, less at full gate" beside the "Tail sound after the turbine" result. | rule change + new data | stops over-promising "turbo silences it" | S | high on 6 dB as a planning figure; medium on frequency shape |
 | 2 | **Error band through a turbine: ±6 dB per firing harmonic below 500 Hz.** The best published 1-D turbine (nozzles + energy sink, or a map-interpolated two-port) stayed under 6 dB error below 500 Hz and reached about 12 dB near 500 Hz. The tool's quasi-steady nozzle cannot be better than that; print it. | new check (honesty) | correct expectations | S | high |
 | 3 | **Rotary port-timing presets from Mazda's own figures.** 13B-REW peripheral exhaust: opens 75° BBDC, closes 48° ATDC (393 shaft°, 262 crank-equivalent; overlap 3° primary, 16° secondary). Renesis side exhaust: 50° (high) / 40° (std) BBDC, closes 3° BTDC (317 / 307 shaft°), no overlap. 1975 12A-size: 71° / 48.5° (389.5°). Add these to the rotary card next to Norbye's RC2-60 rows (`rotary_port_timing.csv`). | new data | real engines instead of a 1965 prototype | S | high |
 | 4 | **Rotary gas temperature default about 925–935 °C (1,700–1,715 °F) at full load** (1975 Mazda, DOT dynamometer series, thermal-reactor engine), up to 1,003 °C (1,837 °F) listed; 730–820 °C peak on a 13B with a racing header (NASA 1988). The page's "set the gas temperature from those" text should carry these as the default for the Sound tab when cyc = r. | rule change | resonances move with √T: 930 °C vs a piston 750 °C shifts every pipe mode about +7 % | S | medium (probe location not stated) |
@@ -53,6 +53,12 @@ unverified. Quotes under 15 words. Data: `validation/special-engines/` (README t
   cavities and blade-path cancellation. Tested turbines: GT1752 (A/R 0.47, 40 mm scroll inlet, 9 blades, 22 mm rotor
   radius), GT1749V VTG (A/R 0.42, 43 mm, 9 blades, 21 mm; closed / 50 % / open), KKK K24 (A/R 0.41, 52 mm, 12 blades,
   29 mm).
+- *Wastegate (verified, slide text).* Kabral (KTH CCGEx doctoral conference 2016): opening the wastegate lowered the
+  downstream TL of a twin-inlet turbine by only about 4 dB below 1 kHz; below 1 kHz the inlet-to-outlet TL was the same
+  for either inlet, and the TL between the two inlets was of the same order as inlet-to-outlet. So a twin-scroll
+  housing passes sound between its scrolls about as strongly as through the turbine, and a fully open gate does not
+  remove the turbine's muting. In the tool: the gate's parallel nozzle should cut the turbine's attenuation by a few dB
+  at most, not bypass it.
 - Ruppert et al. (SAE 2019-01-1488, abstract): low-frequency attenuation set by impedance steps and rising with mass flow
   and pressure ratio; high-frequency TL from interference in the stator; their generic model improved accuracy up to 5 dB.
 
@@ -246,7 +252,9 @@ The rest are partial and say so.
 36. K. Ishikawa, I. Nakamura, conical diffusers, JSME Int. J. Ser. 2 32(4), 1989 (abstract). https://www.jstage.jst.go.jp/article/jsmeb1988/32/4/32_4_559/_article/-char/en
 37. R. E. Kelsay, D. Margolis, SAE 750859 (abstract). https://saemobilus.sae.org/content/750859 ; G. P. Blair, M. B. Johnston, SAE 700123 (abstract). https://saemobilus.sae.org/content/700123
 38. M.-H. Lu, M. U. Jen, "Gain and Loss of NVH Characteristics from Naturally Aspirated to Turbocharged Engine", SAE 2007-01-2282 (abstract, no numbers). https://saemobilus.sae.org/content/2007-01-2282
-39. Opened, no usable numbers: Perrin exhaust decibel testing (charts not in text); Brusa et al. Energies 18 1721 (T4 model, no pairs); Usai et al. 2022 (cold gas stand); ih8mud 1HD-FTE thread (data in images); mvdirona Cummins (post-turbo only).
+39. R. Kabral, CCGEx doctoral conference slides, 2016. https://www.ccgex.kth.se/polopoly_fs/1.683879!/CCGEx_CoD_2016_10_28_RaimoKabral.pdf ; Kabral CCGEx page (no numbers). https://www.ccgex.kth.se/polopoly_fs/1.746686!/RaimoKabral.pdf
+40. H. Tiikoja, H. Rämmal, M. Åbom, H. Bodén, SAE 2011-24-0221 (abstract, no numbers). https://saemobilus.sae.org/articles/investigations-automotive-turbocharger-acoustics-2011-24-0221
+41. Opened, no usable numbers: Perrin exhaust decibel testing (charts not in text); Brusa et al. Energies 18 1721 (T4 model, no pairs); Usai et al. 2022 (cold gas stand); ih8mud 1HD-FTE thread (data in images); mvdirona Cummins (post-turbo only).
 
 ## Could not verify / not retrieved
 
