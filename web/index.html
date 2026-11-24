@@ -1086,7 +1086,7 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
           <span class="inp"><input id="f-ceff" type="number" step="0.01" inputmode="decimal" data-kind="num" data-dp="3" data-base=""></span></label>
         <span class="hint u-span">“Match a dyno curve” under Run it in OpenWAM fills these two from your dyno numbers. The valve flow coefficient sets how freely the ports breathe (it shapes the top end); the combustion efficiency scales the whole curve.</span>
         <label class="f"><span class="lab">Cam events measured at</span>
-          <span class="inp"><select id="f-camat"><option value="seat" selected>Seat to seat (advertised)</option><option value="050">0.050 in lift (most cam cards)</option><option value="1mm">1 mm valve lift (most OHC cards)</option></select></span></label>
+          <span class="inp"><select id="f-camat"><option value="seat" selected>Seat to seat (advertised)</option><option value="050">0.050 in lift (most cam cards)</option><option value="1mm">1 mm valve lift (most OHC cards)</option><option value="053">0.053 in (1.35 mm) lift (Harley-Davidson aftermarket cards)</option></select></span></label>
         <label class="f"><span class="lab">Cam type (sets the seat estimate)</span>
           <span class="inp"><select id="f-camtype"></select></span></label>
         <span class="hint u-span" id="f-cam-hint"></span>
@@ -6743,7 +6743,8 @@ function toEngineSimDetailed(spec, options = {}) {
     push('//         Copyright 2022 AngeTheGreat (Ange Yaghi), MIT License, github.com/ange-yaghi/engine-sim');
     push('// [default] engine-sim default from es/objects/objects.mr (parameter left out).');
     push('// Cam timing convention: IVO deg BTDC, IVC deg ABDC, EVO deg BBDC, EVC deg ATDC at');
-    push(`// ${fmt(cam.h)} mm valve lift. Cycle angle 0 = cylinder 1 TDC (compression).`);
+    push(`// ${fmt(cam.h)} mm (${(cam.h / 25.4).toFixed(4)} in) valve lift${spec.cam && spec.cam.checkLiftWhy ? ' (' + spec.cam.checkLiftWhy + ')' : ''}. Cycle angle 0 = cylinder 1 TDC (compression).`);
+    push(`// Check lift: ${fmt(cam.h)} mm (${(cam.h / 25.4).toFixed(4)} in), where each generated lobe crosses the events above.`);
     if (warnings.length) warnings.forEach((w) => push('// NOTE: ' + w));
     push('// Not representable in engine-sim (ignored): ' + [
         'collector merge geometry/taper', 'X/H-pipe crossovers', 'mufflers/resonators/chambers (only the impulse response file)',
@@ -21869,6 +21870,15 @@ function camLibFillCam(c,hint){
     '. Seat basis for the length rule: '+(sd.how==='lib'?c.seat.evo+'° seat at '+esc(c.seat.at)+', from the card':'estimated, +'+sd.off+'° for its type')+'. Fills the cam only: the engine is left as it is. Source: <a href="'+esc(c.srcUrl)+'" target="_blank" rel="noopener">'+esc(c.srcName)+'</a> (sourced).';
   $('f-evo').dispatchEvent(new Event('input',{bubbles:true}));
 }
+/* (flow-fix round 2026-11-24, item 5) the check lift the Engine Simulator file's lobes cross at seat-to-seat events: the
+   picked library cam's own seat basis (the LS3's 0.004 in, GM's; an aftermarket card's seat figure at its stated lift),
+   else 0.006 in, the usual advertised basis (assumed). Tappet and valve lift are not told apart here, as everywhere on the
+   page (a 0.004 in tappet figure on a 1.7 rocker is 0.0068 in at the valve). */
+function esSeatCheck(){ const c=typeof CAM_LIB!=='undefined'?CAM_LIB.find(x=>x.k===($('f-camlib')||{}).value):null;
+  const at=c&&(c.checkLift_in>0?c.checkLift_in+' in':c.seat&&c.seat.at), m=at&&String(at).match(/([\d.]+)\s*(in|mm)/);
+  if(m){ const mm=m[2]==='mm'?+m[1]:+m[1]*25.4; return {mm:+mm.toFixed(4),why:'the seat basis of '+c.name+', '+m[1]+' '+m[2]+' (from its cam card)'}; }
+  return {mm:CAM_CHECK_SEAT,why:'0.006 in, the usual advertised basis (assumed: no library cam with its own seat basis is picked)'}; }
+function esCardWhy(){ const a=$('f-camat')?$('f-camat').value:'seat'; return a==='1mm'?'1 mm valve lift, the cam card’s basis':a==='053'?'0.053 in lift, the cam card’s basis':'0.050 in lift, the cam card’s basis'; }
 function camLibFill(k){
   const c=CAM_LIB.find(x=>x.k===k), hint=$('f-camlib-hint'); if(!c){ if(hint) hint.hidden=true; return; }
   const inch=x=>x*25.4;
@@ -27033,7 +27043,7 @@ function simCheck(q){
   const nCam=[q.ivo,q.ivc,q.evc].filter(x=>x!==null&&x!==undefined).length;
   if(nCam&&nCam<3) return 'Enter all three cam events (intake opens, intake closes, exhaust closes), or leave all three blank to estimate them.';
   if(q.intk==='plenum'&&!(q.plv>0&&q.tbd>0&&q.itl>0&&q.itd>0)) return 'With a plenum, fill in its volume, the throttle body bore and the inlet tube length and diameter.';
-  if((q.camAt==='050'||q.camAt==='1mm'||q.camAt==='053')&&nCam<3) return 'With the cam events at '+(q.camAt==='1mm'?'1 mm':'0.050 in')+' lift, enter all four from the cam card: the estimate from the exhaust opening is for seat-to-seat timing.';
+  if((q.camAt==='050'||q.camAt==='1mm'||q.camAt==='053')&&nCam<3) return 'With the cam events at '+(q.camAt==='1mm'?'1 mm':q.camAt==='053'?'0.053 in (1.35 mm)':'0.050 in')+' lift, enter all four from the cam card: the estimate from the exhaust opening is for seat-to-seat timing.';
   if(nCam===3){ const k=camCard({ivo:q.ivo,ivc:q.ivc,evo:q.evo,evc:q.evc}); if(!(k.inDur>120&&k.inDur<360&&k.exDur>120&&k.exDur<360)) return 'Those cam events give a duration outside 120 to 360°. Check them against the cam card.'; }
   if(q.rod>0&&q.stroke>0&&!(q.rod>q.stroke)) return 'The connecting rod must be longer than the stroke (it is measured centre to centre, crank pin to wrist pin).';
   if(q.vtec==='two'){
@@ -28018,7 +28028,7 @@ function esSpecFrom(q,sp){
     bore_mm:+(e.bore*1000).toFixed(3),stroke_mm:+(e.stroke*1000).toFixed(3),rod_mm:+(e.rod*1000).toFixed(3),cr:e.cr,
     firingOrder:E.order.slice(),redline_rpm:redline,idle_rpm:ES_UI.idle>0?ES_UI.idle:800,
     cam:{ivo:e.cam.ivo,ivc:e.cam.ivc,evo:e.cam.evo,evc:e.cam.evc,liftIn_mm:+(e.liftIn*1000).toFixed(3),liftEx_mm:+(e.liftEx*1000).toFixed(3),
-      checkLift_mm:e.cam.checkLift_mm||CAM_CHECK_SEAT},   // Engine Simulator's lobe crosses this lift at the events, as the wave model and OpenWAM do
+      checkLift_mm:e.cam.checkLift_mm||esSeatCheck().mm,checkLiftWhy:e.cam.checkLift_mm?esCardWhy():esSeatCheck().why},   // Engine Simulator's lobe crosses this lift at the events, as the wave model and OpenWAM do
     intake:{runnerL_mm:sp.intake.segs[0].L*1000,runnerD_mm:+(sp.intake.segs[0].d0*1000).toFixed(3),plenumL:+(q.cc/1000/2).toFixed(4)},
     exhaust:{primaryL_mm:+prim.len.toFixed(3),primaryD_mm:+q.dp.toFixed(3),collectorD_mm:+collD.toFixed(3),systemL_mm:+sysL.toFixed(3),
       tipD_mm:+segs[segs.length-1].d1.toFixed(3),dual:q.cyl>1&&groups>=2}};
