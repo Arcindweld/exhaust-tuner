@@ -160,6 +160,8 @@ def out_lines(out, prefix=''):
     def walk(d, path):
         n = 0
         for k, v in d.items():
+            if str(k).startswith('info_'):
+                continue                # a record kept for the reader, not a check (e.g. runners that are meant to be refused)
             if isinstance(v, dict):
                 n += walk(v, path + [str(k)])
             elif isinstance(v, list) and v and all(isinstance(x, dict) for x in v):

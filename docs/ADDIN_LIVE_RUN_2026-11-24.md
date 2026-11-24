@@ -151,3 +151,42 @@ and Add-Ins dialog (version 4.27.0), and have nothing of the owner's open. Every
    or more each), fusion_live_intakecfd. Each writes `et_live_<name>.txt` with a PASS/FAIL line per "ok_" value it
    recorded and the full record below; these were written before round three and have not been run since their own
    rounds, so a FAIL there may be old.
+
+## Third session: add-in 4.27.0 live (2026-11-24, about 05:45 to 06:05 Pacific)
+
+Fusion 2706.1.17 was open with one empty, unmodified untitled design and nothing of the owner's. The add-in folder was
+backed up beside itself (`_backup_4.26.1_20261124`), the changed files of 4.27.0 were copied over it, and the add-in
+was stopped and run again from the script tool (no restart of Fusion). The running modules were then checked: the
+loaded cadtools has the unjoined-neighbour check and the loaded releasecheck has the section check. Fusion's own list
+still shows the add-in as 4.26.1: it reads the manifest's version when it starts, so the number follows at the next
+start of Fusion. The twelve live scripts were laid out under `API\Scripts\<name>\` and run one at a time; each result
+file was read before the next was started.
+
+| script | result | notes |
+|---|---|---|
+| fusion_live_release | ALL PASS (second run) | Good tube passed and written; 100 exact sections every 1 mm (0.039 in), outside radius 25.400 mm (1.00000 in), bore 23.400 mm (0.92126 in), each within 0.02 mm (0.0008 in). All six one-body defects refused with no file (the 0.05 mm (0.002 in) step also by the new sections line). Two bodies 0.2 mm (0.008 in) apart refused, naming the neighbour; 5 mm (0.20 in) apart passed. Print split: 3 pieces passed and written, both tongue joins walked on the exact B-rep and the mesh with the declared bore step 46.300 to 48.625 mm (1.82283 to 1.91437 in). About 85 s. |
+| fusion_live_persist | ALL PASS | Occurrence path kept, three keep-outs found with findAttributes, revision ids change when a keep-out moves, stale notes after a move and a cut. |
+| fusion_live_jobs | ALL PASS, then AFTER STOP: PASS | Second design opened from Run: the job ended "by Fusion's document events while the second design opened", 0 pieces built. Job answer equal to the one-shot route. 222 heartbeats, the latest 0.28 s late. 9 building steps inside the hidden command, 0 outside. Stop removed the first tube (bodies 3 -> 4 -> 3, timeline 8 -> 8). After Script.stop(): 2 of 2 events unregistered with their handlers, hidden command deleted, 0 document hooks left, test design closed. Fusion still answered 35 s later and through the nine scripts that followed. |
+| fusion_live_cfd_stl | ALL PASS | |
+| fusion_live_merge | ALL PASS | |
+| fusion_live_chambers | ALL PASS | 31 checks |
+| fusion_live_mounts | ALL PASS | about 30 s |
+| fusion_live_printsplit | ALL PASS | 17 checks, about 35 s |
+| fusion_live_drone_parts | ALL PASS | 26 checks, about 40 s |
+| fusion_live_intakecfd | ALL PASS | 26 checks |
+| fusion_live_chargeroute | ALL PASS | about 90 s |
+| fusion_live_turbomani | ALL PASS (second run) | about 15 s |
+
+Two faults showed, both in the test scripts and not in the add-in; both were fixed and the script run again live:
+
+1. **fusion_live_release, the tongue-join line.** Its pattern stopped at the first closing bracket, and the passing
+   report now gives every length in both units ("46.300 mm (1.82283 in)"), so the line failed although the report named
+   both joins. The pattern now reads to "as declared".
+2. **The nine converted scripts counted kept records as checks.** fusion_live_turbomani keeps the four runners of its
+   "too short" case for the reader; they are meant to be refused, and the check that they are (`ok_short_explained`)
+   passed, but each runner's own "ok: false" was printed as a FAIL line. Records now live under keys that start with
+   `info_`, and the line writer skips those keys (the same change in all nine, so they stay alike).
+
+Still to do by hand, because no script can: count Ctrl+Z after a build from the panel (one undo per tube is the
+claim), a route from the docked panel itself, and the Mac. After Fusion is next restarted, check the add-in list says
+4.27.0.

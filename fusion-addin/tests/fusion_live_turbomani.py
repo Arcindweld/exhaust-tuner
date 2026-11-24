@@ -159,6 +159,8 @@ def out_lines(out, prefix=''):
     def walk(d, path):
         n = 0
         for k, v in d.items():
+            if str(k).startswith('info_'):
+                continue                # a record kept for the reader, not a check (e.g. runners that are meant to be refused)
             if isinstance(v, dict):
                 n += walk(v, path + [str(k)])
             elif isinstance(v, list) and v and all(isinstance(x, dict) for x in v):
@@ -294,7 +296,7 @@ def run(_context=None):
         res = ct.dispatch('route', json.dumps(PAYLOAD))
         r['short_msg'] = res.get('msg')
         ru = runner_info(res.get('items') or [])
-        r['short_runners'] = ru
+        r['info_short_runners'] = ru
         r['short_lengths_cm'] = [it.get('length') for it in ru]
         r['ok_short_explained'] = (len(ru) == 4 and all((not it['ok']) and 'leaves no room for that length' in (it.get('note') or '') for it in ru)
                                    and "cannot reach the page's 380.0 mm here" in (res.get('msg') or ''))

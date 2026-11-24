@@ -345,7 +345,7 @@ def run(_context=None):
         # only counted its walks ("1 joint walk on the exact B-rep and 1 on the mesh"), so this line could not pass.
         report = rel.get('report', '')
         walked = [n for n in range(1, len(cuts) + 1)
-                  if re.search(r'the tongue join at cut %d \(exact B-rep and mesh; the bore steps [^)]* as declared\)' % n, report)]
+                  if re.search(r'the tongue join at cut %d \(exact B-rep and mesh; the bore steps .*? as declared\)' % n, report)]
         ok(cuts and walked == list(range(1, len(cuts) + 1)),
            'each cut\'s tongue join was walked on the exact B-rep and on the mesh with its declared bore step (cuts %d, walked %s)' % (
                len(cuts), walked))
