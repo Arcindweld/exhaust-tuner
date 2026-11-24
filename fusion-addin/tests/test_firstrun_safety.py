@@ -16,7 +16,12 @@ Sections, one per item of the round:
     before removing the handler and unregistering the custom event;
   5 PipeFeatureInput / SweepFeatureInput.creationOccurrence set for a sub-component, not for the root, and skipped on
     an older Fusion;
-  6 a keep-out picked inside a moved sub-component comes back in that occurrence after a restart.
+  6 a keep-out picked inside a moved sub-component comes back in that occurrence after a restart;
+  7 (round three) the stand-in behaves like live Fusion (tests/fusion_facts.py): any change to the design clears the
+    selection, and attributes written through a proxy are not seen on the native body. Every panel action and job
+    that reads the selection is run through dispatch and hostCall with a keep-out record that the restore rewrites
+    first (a change): none may read the selection after that change, and the route, the J-pipe main-pipe face, the
+    second route of a multi-route pipe and the Helmholtz main pipe still see what was picked.
    python3 tests/test_firstrun_safety.py"""
 import json
 import os
@@ -56,6 +61,7 @@ adsk.doEvents = lambda: None
 sys.modules.update({'adsk': adsk, 'adsk.core': core, 'adsk.fusion': fusion})
 
 import cadtools as CT      # noqa: E402
+import fusion_facts as FF  # noqa: E402
 import hostrun as HR       # noqa: E402
 import jobs as JB          # noqa: E402
 import persist as PST      # noqa: E402
@@ -97,6 +103,7 @@ class Undo(object):
         self.entries, self.in_cmd, self.dirty, self.changes = 0, False, False, []
 
     def change(self, what):
+        FF.changed(what)                    # live Fusion: any change to the design clears the selection
         self.changes.append((what, self.in_cmd))
         if self.in_cmd:
             self.dirty = True
@@ -320,7 +327,7 @@ class UI(object):
         self.commandDefinitions = CmdDefs(self)
         self.palettes = NS(itemById=lambda i: PAL)
         self.activeCommand = 'SelectCommand'
-        self.activeSelections = NS(count=0)
+        self.activeSelections = FF.Selections()
         panel = NS(controls=Controls())
         self.allToolbarPanels = NS(itemById=lambda i: panel)
 
@@ -461,7 +468,8 @@ MKS = [{'p': (0.0, 0.0, 0.0), 'd': (1.0, 0.0, 0.0), 'signed': True, 'name': 'p1'
        {'p': (0.0, 10.0, 0.0), 'd': (1.0, 0.0, 0.0), 'signed': True, 'name': 'p2'},
        {'p': (0.0, 20.0, 0.0), 'd': (1.0, 0.0, 0.0), 'signed': True, 'name': 'p3'},
        {'p': (40.0, 10.0, -30.0), 'd': (0.0, 0.0, -1.0), 'signed': True, 'name': 'col'}]
-CT._markers = lambda: [dict(m) for m in MKS]
+REAL_MARKERS = CT._markers
+CT._markers = lambda *a: [dict(m) for m in MKS]
 HDR = {'mode': 'header', 'title': 'Header', 'od_mm': 41.28, 'wall_mm': 1.651, 'clr_mm': 63.5, 'gap_mm': 12.7,
        'target_mm': 700.0, 'collector_len_mm': 100.0, 'collector_out_mm': 63.5, 'time_s': 20}
 STOP_AT = {'n': None, 'do': None}
@@ -771,23 +779,9 @@ with section('5 creationOccurrence'):
 
 # ================================================================ 6. keep-outs inside a moved sub-component
 with section('6 keep-out position'):
-    class Store(object):
-        """Attributes live on the native body: a write through a proxy lands there; find hands back the native body."""
-
-        def __init__(self):
-            self.a = {}
-
-        def find(self, name):
-            return [(ent, v, (ent, name)) for (ent, n), v in list(self.a.items()) if n == name]
-
-        def set(self, ent, name, value):
-            self.a[(getattr(ent, 'nativeObject', None) or ent, name)] = value
-
-        def get(self, ent, name):
-            return self.a.get((ent, name))
-
-        def drop(self, h):
-            self.a.pop(h, None)
+    # live fact (d): a write through the occurrence proxy stays with the proxy: findAttributes finds it (its parent is
+    # the proxy), the native body's attributes.itemByName does not
+    Store = FF.AttrStore
 
 
     class Proxy(object):
@@ -815,7 +809,7 @@ with section('6 keep-out position'):
     CT._hot_tokens.clear()
     CT._hot_tokens.add(picked.entityToken)
     CT._save_keepouts()
-    vals = {getattr(e, 'name', '?'): PST.loads(v) for (e, n), v in CT.STORE.a.items() if n == 'keepout'}
+    vals = {getattr(e, 'name', '?'): PST.loads(v) for e, n, v in CT.STORE.records() if n == 'keepout'}
     ok(vals.get('Scan mesh', {}).get('occ') == ['Car:1+Scan:1'] and 'occ' not in vals.get('Frame', {}),
        'the record of a keep-out in a sub-component keeps its assembly path; a root body\'s record is as before')
     # restart: memory empty, the add-in reads the attributes back
@@ -836,6 +830,166 @@ with section('6 keep-out position'):
     notes = CT._ensure_keepouts()
     ok(any('Could not find the sub-component' in n and 'Scan' in n for n in notes),
        'with that occurrence deleted the note asks for the keep-out to be set again: %s' % [n[:70] for n in notes])
+    CT.STORE = None
+
+# ================================================================ 7. the stand-in behaves like live Fusion (round three)
+with section('7 selection order'):
+    SEL = UI_.activeSelections
+
+    class SkPt(object):
+        def __init__(self, p):
+            self.worldGeometry = NS(x=p[0], y=p[1], z=p[2])
+
+    class Marker(object):
+        """A sketch line drawn from the pipe's centre the way the gas flows (what _marker_of reads)."""
+        objectType = 'adsk::fusion::SketchLine'
+
+        def __init__(self, name, p0, p1):
+            self.startSketchPoint, self.endSketchPoint = SkPt(p0), SkPt(p1)
+            self.parentSketch = NS(name=name)
+
+    class KBody(object):
+        objectType = 'adsk::fusion::BRepBody'
+
+        def __init__(self, name, rev):
+            self.name, self.entityToken, self.revisionId, self.isValid = name, 'tok-' + name, rev, True
+            self.assemblyContext = None
+
+    marks = [Marker('p%d' % (i + 1), m['p'], tuple(m['p'][k] + m['d'][k] for k in range(3))) for i, m in enumerate(MKS)]
+    kb = KBody('Frame keep-out', 'f2')
+
+    def stale_restore():
+        """A keep-out recorded at revision f1 whose body is at f2 now: the restore at the start of the next action
+        rewrites its record, an attribute write, which live Fusion answers by clearing the selection."""
+        CT.STORE = FF.AttrStore()
+        CT.STORE.put(kb, 'keepout', PST.keepout_value(kb.name, False, 'f1'))
+        CT._keepouts[:] = []
+        CT._hot_tokens.clear()
+        CT._KO_DOC[0] = None
+
+    # the fact itself, as the stand-in now has it
+    reset()
+    SEL.set(marks[:2])
+    FF.changed('root.attributes.add')
+    ok(SEL.count == 0, 'stand-in fact (a): an attribute write clears the selection (2 -> %d)' % SEL.count)
+    st_ = FF.AttrStore()
+    px = NS(nativeObject=kb, assemblyContext=NS(fullPathName='Car:1'), name=kb.name)
+    st_.set(px, 'keepout', '{}')
+    ok(st_.get(kb, 'keepout') is None and [e for e, _v, _h in st_.find('keepout')] == [px],
+       'stand-in fact (d): written through a proxy, found by findAttributes, not seen on the native body')
+
+    # the route reads its markers from the selection the action captured: through dispatch and through hostCall
+    CT._markers = REAL_MARKERS
+    for path in ('dispatch', 'hostCall'):
+        reset()
+        stale_restore()
+        SEL.forget()
+        SEL.set(marks)
+        if path == 'dispatch':
+            del BUILT[:]
+            res = CT.dispatch('route', json.dumps(HDR))
+        else:
+            r, res = run_job('sel-%s' % path)
+        ok(res and res.get('ok') and len(BUILT) == 3,
+           'route through %s with a keep-out record rewritten first: the four markers were still found (%s)' % (
+               path, (res or {}).get('msg', '')[:90]))
+        ok(not SEL.reads_after_change(), 'route through %s: the selection was never read after the design changed (%s)' % (
+            path, SEL.reads_after_change()[:3]))
+
+    # every action that reads the selection, through dispatch (and hostCall for the jobs): none may read it after the
+    # restore's write. A stand-in entity is selected; the actions may refuse it, that is not what is checked here.
+    dummy = NS(objectType='adsk::fusion::Dummy', name='dummy', entityToken='tok-dummy')
+    acts = [('measure', {}), ('setKeepouts', {}), ('setHotKeepouts', {}), ('clearance', {}),
+            ('pipe', {'od_mm': 50.8, 'wall_mm': 1.651}), ('route', {'mode': 'single', 'od_mm': 50.8, 'wall_mm': 1.651}),
+            ('chargeRoute', {'legs': [{'kind': 'hot', 'id_mm': 50.0, 'wall_mm': 1.6, 'gap_mm': 10.0}]}),
+            ('jig', {'od_mm': 50.8}), ('hang', {}), ('hangPick', {}),
+            ('mountPlace', {'L_mm': 100, 'H_mm': 50, 'W_mm': 50}), ('mountPick', {}), ('helmholtz', {}), ('chamber', {}),
+            ('revchamber', {}), ('exportCfdStl', {'roles': ['inlet', 'outlet']}), ('printSplit', {}), ('exportPrint', {}),
+            ('cfdTube', {})]
+    late = []
+    for act, data in acts:
+        for path in (('dispatch', 'hostCall') if act in CT.JOB_ACTIONS else ('dispatch',)):
+            reset()
+            stale_restore()
+            SEL.forget()
+            SEL.set([dummy])
+            if path == 'dispatch':
+                CT.dispatch(act, json.dumps(data))
+            else:
+                run_job('sel-%s-%s' % (act, path), data, action=act, timeout=10)
+            if SEL.reads_after_change():
+                late.append('%s (%s)' % (act, path))
+    ok(not late, 'no action reads the selection after the design changed: %d actions checked%s' % (
+        len(acts), '; read late: ' + ', '.join(late) if late else ''))
+
+    # the selection is handed on inside an action, never read again: the J-pipe's main-pipe face after the scan read
+    # (route, a later chunk), the second route of a multi-route J-pipe (after the first was built)
+    face = NS(objectType='adsk::fusion::BRepFace', geometry='cylinder', name='main pipe outside')
+    seen = []
+    saved = {k: getattr(CT, k) for k in ('_cyl', '_pipe_of_face', '_off_pipe', '_jpipe_fittings', '_pipe_under')}
+    CT._cyl = lambda g: g == 'cylinder'
+    CT._pipe_of_face = lambda f, p=None: {'name': 'Main pipe', 'face': f}
+    CT._off_pipe = lambda p, m: 0.0
+    CT._pipe_under = lambda p, tol=0.2: None
+
+    def fittings(comp, data, tube, main, *a):
+        seen.append(main['name'] if main else None)
+        return ''
+    CT._jpipe_fittings = fittings
+    real_route = CT.RT.route
+
+    def fake_route(scene, spec, log=None):
+        p, q = spec['start'], spec['end']
+        return {'elems': [('line', p, q, CT._norm(CT._sub(q, p)))], 'length': CT._norm(CT._sub(q, p)), 'ok': True, 'msg': ''}
+    CT.RT.route = fake_route
+    reset()
+    stale_restore()
+    SEL.set(marks[:1] + [marks[3], face])
+    r, res = run_job('sel-tee', {'mode': 'single', 'title': 'J-pipe', 'od_mm': 50.8, 'wall_mm': 1.651, 'tee': True})
+    ok(res and res.get('ok') and seen == ['Main pipe'],
+       'route J-pipe: the main-pipe face picked with the markers is used after the scan read (main pipe: %s; %s)' % (
+           seen, (res or {}).get('msg', '')[:80]))
+    CT.RT.route = real_route
+
+    class Feat(object):
+        def __init__(self, name):
+            self.bodies = Coll([Body(name)])
+
+    saved2 = {k: getattr(CT, k) for k in ('_path_for', '_path_segs', '_component_of', '_comp_frame', '_pipe', '_world_geometry')}
+    segs_of = {}
+
+    def path_for(e):
+        return e
+
+    def path_segs(e):
+        return segs_of[id(e)]
+    CT._path_for, CT._path_segs = path_for, path_segs
+    CT._world_geometry = lambda e: NS(curveType='line')
+    CT._component_of = lambda e: DES.rootComponent
+    CT._comp_frame = lambda comp, e=None: None
+
+    def pipe(comp, path, od, wall):
+        UNDO.change('pipe feature')        # building the first tube clears the selection, live
+        return Feat('J-pipe')
+    CT._pipe = pipe
+    core.Curve3DTypes = NS(Circle3DCurveType='circle', Line3DCurveType='line', Arc3DCurveType='arc')
+    for i, m in enumerate(marks[:2]):
+        p0 = MKS[i]['p']
+        p1 = (p0[0] + 20.0, p0[1], p0[2])
+        segs_of[id(m)] = [{'kind': 'line', 'p0': p0, 'p1': p1, 't0': (1.0, 0.0, 0.0), 't1': (1.0, 0.0, 0.0), 'length': 20.0,
+                           'radius': None}]
+    reset()
+    DES.rootComponent.features = NS(pipeFeatures='there')
+    CT.STORE = FF.AttrStore()
+    del seen[:]
+    SEL.set(marks[:2] + [face])
+    res = CT.dispatch('pipe', json.dumps({'od_mm': 50.8, 'wall_mm': 1.651, 'tee': True, 'title': 'J-pipe'}))
+    ok(res.get('ok') and seen == ['Main pipe', 'Main pipe'],
+       'two J-pipes in one Build: the main-pipe face is used for the second too, after the first was built (%s; %s)' % (
+           seen, res.get('msg', '')[:80]))
+    for k, v in list(saved.items()) + list(saved2.items()):
+        setattr(CT, k, v)
+    CT._markers = lambda *a: [dict(m) for m in MKS]
     CT.STORE = None
 
 print('test_firstrun_safety: ' + ('%d FAIL' % len(FAILS) if FAILS else 'all pass'))

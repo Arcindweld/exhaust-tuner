@@ -83,7 +83,7 @@ CT._doc_key = lambda: (DOC[0], None)
 ROOT = types.SimpleNamespace(name='root')
 CT._root = lambda: ROOT
 SEL = []
-CT._selected = lambda: list(SEL)
+CT._selected = lambda *a: list(SEL)
 CT._bodies_of = lambda ents: list(ents)
 CT._resolve = lambda tok, b: b
 CT._KO_DOC[0] = None

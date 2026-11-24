@@ -760,7 +760,7 @@ def route_triy_glue():
     mks = [{'p': p, 'd': d, 'signed': True} for p, d in ports + ys + [col]]
     built = []
     saved = (CT._markers, CT._scene_read, CT._build_route)
-    CT._markers = lambda: [dict(m) for m in mks]
+    CT._markers = lambda *a: [dict(m) for m in mks]
     CT._scene_read = lambda notes: []           # no keep-outs: an empty scene (the route job reads, then indexes)
     def br(comp, r, name, od, wall, pbase):
         built.append((name, od, r['length']))
@@ -773,7 +773,7 @@ def route_triy_glue():
         res = CT.act_route(data)
         bad = None
         try:
-            CT._markers = lambda: [dict(m) for m in mks[:-2]]
+            CT._markers = lambda *a: [dict(m) for m in mks[:-2]]
             CT.act_route(data)
         except ValueError as ex:
             bad = str(ex)

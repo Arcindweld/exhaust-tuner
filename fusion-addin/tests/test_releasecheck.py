@@ -307,7 +307,7 @@ ok(not ok_gr and 'groove or step' in tgr and 'short edge of 0.050 mm' in tgr, 'c
 
 # exportPrint: written only on a pass, an old file removed on a refusal
 CT.PRINT_DIR = td
-CT._selected = lambda: [SELBODY[0]]
+CT._selected = lambda *a: [SELBODY[0]]
 CT._bodies_of = lambda ents: list(ents)
 CT._kind = lambda e: 'BRepBody'
 CT._ps_native = lambda b: b

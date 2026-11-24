@@ -9,7 +9,10 @@ Fusion's custom event, and a small stand-in for the API records the thread of ev
     as the old synchronous action, every Fusion call they make is on the main thread, each tube or part is built in its
     own chunk, the panel gets hostEvent lines in order and one hostDone, the result comes back through hostChunk, and
     Stop by id removes the half-built component;
-  - the pure modules the workers run import nothing from Fusion; _status no longer calls adsk.doEvents.
+  - the pure modules the workers run import nothing from Fusion; _status no longer calls adsk.doEvents;
+  - (round three) the stand-in behaves like live Fusion (tests/fusion_facts.py): every build and new component clears
+    the selection, so each job must take the markers and bodies it works on from the selection it captured at its
+    start; the markers and the clearance tube are read from the selection, not handed in.
    python3 tests/test_jobs.py"""
 import json
 import os
@@ -46,6 +49,7 @@ sys.modules.update({'adsk': adsk, 'adsk.core': core, 'adsk.fusion': fusion})
 
 import jobs as JB          # noqa: E402
 import cadtools as CT      # noqa: E402
+import fusion_facts as FF  # noqa: E402
 import hostrun as HR       # noqa: E402
 import router as RT        # noqa: E402
 from test_chargeroute import box   # noqa: E402
@@ -205,7 +209,8 @@ class Palette(object):
 
 PAL = Palette()
 CT._ui = Guard('ui', palettes=Guard('palettes', itemById=lambda i: PAL), activeCommand='SelectCommand',
-               activeSelections=Guard('sel', count=0))
+               activeSelections=FF.Selections())
+SEL = CT._ui.activeSelections
 CT._app = Guard('app', fireCustomEvent=lambda i, d: FIRED.append(threading.get_ident()), activeProduct=None,
                 measureManager=Guard('measure', measureMinimumDistance=lambda a, b: types.SimpleNamespace(value=a.gap_to[b.name])))
 HR._post = CT._host_post
@@ -216,12 +221,14 @@ BUILT, COMPS, DROPPED = [], [], []
 
 def fake_build(comp, r, name, od, wall, pbase):
     API.hit('build ' + name)
+    FF.changed('build ' + name)        # live: the design changed, the selection is gone
     BUILT.append((comp.name, name, round(r.get('length') or 0.0, 9)))
     return {'path': 'sketch', 'param': True, 'body': None}
 
 
 def fake_comp(name):
     API.hit('new component')
+    FF.changed('new component ' + name)
     c = types.SimpleNamespace(name=name)
     COMPS.append(c)
     return c
@@ -246,9 +253,22 @@ CT._scene_read = scene_read
 MKS = []
 
 
-def markers():
+class MarkerEnt(object):
+    """A selected marker line (its route end is MKS[i])."""
+    objectType = 'adsk::fusion::SketchLine'
+
+    def __init__(self, i):
+        self.i = i
+
+
+def markers(picks=None):
+    """The markers of the selected marker lines (read from the selection the job captured, as the real one)."""
     API.hit('markers')
-    return [dict(m) for m in MKS]
+    return [dict(MKS[e.i]) for e in CT._selected(picks) if isinstance(e, MarkerEnt) and e.i < len(MKS)]
+
+
+def select_markers():
+    SEL.set([MarkerEnt(i) for i in range(len(MKS))])
 
 
 CT._markers = markers
@@ -303,12 +323,15 @@ route_data = {'mode': 'single', 'title': 'Test pipe', 'od_mm': 50.8, 'wall_mm': 
               'time_s': 20}
 del BUILT[:], API.calls[:]
 t0 = time.time()
+select_markers()
 sync = CT.dispatch('route', json.dumps(route_data))
 t_sync = time.time() - t0
 sync_built = list(BUILT)
 ok(sync.get('ok') and sync_built, 'the old synchronous route: %s (%.1f s)' % (sync.get('msg', '')[:90], t_sync))
 ok(not API.off_main(), 'the synchronous path calls Fusion on the main thread only')
 del BUILT[:], API.calls[:]
+select_markers()
+ok(SEL.count == 2, 'the two markers are selected again for the job (the synchronous route cleared the selection: live behaviour)')
 started, evs, dones, res = host_job('route', route_data, 'r1')
 ok(started and len(dones) == 1 and dones[0]['ok'], 'hostCall route: started at once, one hostDone')
 ok(res is not None and norm(res) == norm(sync), 'the job answers exactly what the synchronous action did')
@@ -332,6 +355,7 @@ MESHES[:] = []
 hdr = {'mode': 'header', 'title': 'Header', 'od_mm': 41.28, 'wall_mm': 1.651, 'clr_mm': 63.5, 'gap_mm': 12.7,
        'target_mm': 700.0, 'collector_len_mm': 100.0, 'collector_out_mm': 63.5, 'time_s': 20}
 del BUILT[:]
+select_markers()
 sync_h = CT.dispatch('route', json.dumps(hdr))
 sync_hb = list(BUILT)
 del BUILT[:], API.calls[:]
@@ -346,6 +370,7 @@ def counting_notify():
 
 
 CT.host_event_notify = counting_notify
+select_markers()
 started, evs, dones, res_h = host_job('route', hdr, 'r2')
 CT.host_event_notify = orig_notify
 ok(sync_h.get('ok') and norm(res_h) == norm(sync_h) and BUILT == sync_hb,
@@ -366,6 +391,7 @@ def slow_build(*a):
 
 
 CT._build_route = slow_build
+select_markers()
 started, evs, dones, res_s = host_job('route', hdr, 'r3')
 CT._build_route = real_build
 ok(res_s and res_s.get('stopped') and 'removed' in res_s['msg'] and DROPPED == ['Header'] and len(BUILT) == 1,
@@ -417,11 +443,12 @@ frame = Guard('frame', objectType='adsk::fusion::BRepBody', name='Frame', entity
 CT._keepouts[:] = [('scan', 'Scan', scan), ('frame', 'Frame', frame)]
 CT._mesh_cache.clear()
 CT._resolve = lambda tok, b: b
-CT._selected = lambda: [tube]
 CT._bodies_of = lambda ents: list(ents)
+SEL.set([tube])
 sync_c = CT.dispatch('clearance', json.dumps({'gap_cm': 1.27}))
 CT._mesh_cache.clear()
 del API.calls[:]
+SEL.set([tube])
 started, evs, dones, res_c = host_job('clearance', {'gap_cm': 1.27}, 'c1')
 d_scan = [r['d'] for r in res_c['rows'] if r['b'] == 'Scan']
 ok(sync_c.get('ok') and res_c == sync_c and d_scan and 1.5 <= d_scan[0] <= 2.01,
