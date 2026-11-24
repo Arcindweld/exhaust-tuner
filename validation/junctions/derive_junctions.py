@@ -75,3 +75,31 @@ if __name__ == '__main__':
     print('# linearised momentum X: Td dB')
     for M in (0.02, 0.05, 0.1, 0.2, 0.3):
         print('M', M, [(d, round(db(bassett_Td(M, d)), 1)) for d in (15, 30, 45, 60, 90)])
+
+def extra():
+    print('# X default geometry of the X-pipe builder: crossing angle of each pipe 20 deg -> turn to the far outlet 40 deg')
+    for M in (0.01, 0.02, 0.05, 0.1, 0.2, 0.3):
+        print('M', M, 'Td', round(db(bassett_Td(M, 40)), 1), 'dB')
+    print('# window model with the builder geometry (ID 2.37 in, each pipe 20 deg, merge 1 x ID)')
+    D = 2.37*IN; S = math.pi/4*D*D; Lo = D/math.sin(math.radians(20)) + D; Aw = math.pi/4*D*Lo; lw = 0.4*D
+    print('Lo', round(Lo/IN, 2), 'in', 'Aw/S', round(Aw/S, 2), 'lw', round(lw*1000, 1), 'mm',
+          [(f, round(db(window_Td(f, 500, S, Aw, lw)), 1)) for f in (50, 100, 200, 400, 800, 1600)])
+    print('# Y with one leg in line and one at beta: relative transmission difference ~ M (1 - cos(3 beta/4)), floor of the equalised case')
+    for M in (0.055, 0.11):
+        for beta in (30, 45, 60):
+            dT = M*(1-math.cos(0.75*math.radians(beta)))
+            r = []
+            for rpm, k in ((2000, 1.5), (4000, 1.5), (2000, 4.5), (4000, 4.5)):
+                h, _ = half_whole(k*rpm/60, 0.540/550)
+                r.append((rpm, k, round(db(h/dT), 1)))
+            print('M', M, 'beta', beta, 'dT', round(dT, 4), 'max drop baseline->equalised (dB)', r)
+    print('# Mach examples')
+    # 400 hp V8 WOT: 298 kW, BSFC 0.30 kg/kWh, AFR 12.5, per bank half; 800 K, 1.05 atm, 2.37 in ID
+    mf = 298*0.30/3600; m = mf*(1+12.5)/2; rho = 1.05*101325/(287*800); A = math.pi/4*(2.37*IN)**2; c = math.sqrt(1.35*287*800)
+    print('V8 400 hp per bank', round(m, 3), 'kg/s, u', round(m/(rho*A), 1), 'm/s, c', round(c), 'M', round(m/(rho*A)/c, 3))
+    # 4.3 L V6 WOT 4000 rpm, VE 0.85, 1.2 kg/m3 air, AFR 12.5; per bank; 57 mm leg; 900 K
+    ma = 4.3e-3*4000/120*0.85*1.2; m = ma*(1+1/12.5)/2; rho = 101325/(287*900); A = math.pi/4*0.057**2; c = math.sqrt(1.35*287*900)
+    print('V6 4000 rpm per bank', round(m, 4), 'kg/s, u', round(m/(rho*A), 1), 'M', round(m/(rho*A)/c, 3))
+
+if __name__ == '__main__':
+    extra()
