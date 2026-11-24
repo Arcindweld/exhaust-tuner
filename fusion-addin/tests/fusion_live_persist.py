@@ -1,38 +1,156 @@
-"""Live check of keep-outs and route data kept in the design (persist.py and cadtools' attribute glue;
-docs/ADDIN_RELIABILITY_2026-11-23.md item 3). Run it as a Fusion script (or through the Fusion MCP); it prints PASS/FAIL
-lines (also written to et_live_persist.txt in the temp folder).
+"""LIVE CHECK: keep-outs and route data kept in the design (persist.py; add-in 4.26.0).
 
-Phase 1 (default), in a throw-away design: two boxes set as keep-outs, one marked hot; a tube built along a sketch line
-with the add-in's _build_route. Checks in Fusion's own API: design.findAttributes('ExhaustTuner', 'keepout') finds both
-bodies with the hot mark on one; a second, fresh copy of cadtools (empty memory, as after a restart) reads them back
-with savedState; the tube carries an 'ExhaustTuner'/'route' attribute with its revisionId; after the hot box is moved
-(a Move feature) its revisionId has changed and both the restore note and stale_report say so; after the tube is
-changed (a Combine cut through it) stale_report says its bend table is out of date. The design is closed without saving.
+HOW TO RUN IT (no programming needed)
+  1. Fusion needs every script in a folder of the same name: this file must sit in a folder called
+     fusion_live_persist. The easy way: run  python3 fusion-addin/tests/layout_live_scripts.py  (or follow
+     fusion-addin/FIRST_RUN.md, step 5).
+  2. In Fusion: Utilities > Add-Ins > Scripts and Add-Ins, Scripts tab, pick fusion_live_persist, press Run. Save your
+     work first: the script opens its own throw-away design and closes it without saving.
+  3. It finishes in a few seconds. The lines are printed in the Text Commands window and written to et_live_persist.txt
+     in your temp folder (on Windows type %TEMP% in the Explorer address bar); the path is printed too. Each line says
+     PASS or FAIL; the last says ALL PASS or SOME FAIL. It can be run again at any time.
 
-Phase 2 (ET_LIVE_PHASE=2 in the environment, by hand, the real restart): first run phase 1 with ET_KEEP_DOC=1, save
-the design, restart Fusion, open it, then run this script again with ET_LIVE_PHASE=2: the running add-in's savedState
-must list the two keep-outs and the hot one, with no keep-outs set since the restart."""
+WHAT IT DOES (phase 1, the default), in a throw-away design set to Hybrid: two boxes set as keep-outs, one marked hot,
+plus a third box inside a sub-component placed 300 mm (11.81 in) along X (so its own frame is not the design's); a
+tube built with the add-in's _build_route. Checks with Fusion's own API: findAttributes finds the keep-outs with the hot
+mark; the sub-component's record keeps its occurrence path; a fresh copy of cadtools (empty memory, as after a restart)
+reads them back with savedState, and the sub-component box comes back in its occurrence, sitting 300 mm along X where
+it was picked, not at the component's origin; the tube carries its route record; moving the hot box changes its
+revisionId and the restore note and stale list say so; cutting the tube makes its bend table stale.
+
+Phase 2 (the real restart, by hand): set the environment variable ET_KEEP_DOC=1, run phase 1, save the design, quit
+Fusion, set ET_LIVE_PHASE=2, start Fusion, open the saved design, run this script again: the running add-in's savedState
+must list the keep-outs and the hot one. (Instead of environment variables you may edit the two os.environ.get lines
+below to True.)"""
 import importlib.util
 import json
 import os
 import sys
 import tempfile
+import time
 import traceback
 
+import adsk
 import adsk.core
 import adsk.fusion
 
-OUT = os.path.join(tempfile.gettempdir(), 'et_live_persist.txt')
+NAME = 'et_live_persist'
+OUT = os.path.join(tempfile.gettempdir(), NAME + '.txt')
 _DONE = []
-FOLDER = os.path.join(os.environ.get('APPDATA', ''), 'Autodesk', 'Autodesk Fusion 360', 'API', 'AddIns', 'ExhaustTuner')
+FOUND = {}
+
+
+# ---------------------------------------------------------------- shared by the three live scripts (copied, not imported:
+# each script must stand alone in its own folder)
+ADDIN_ID = '6f1c2f0e-3b7a-4c52-9d2e-5a8b1e47c3d9'      # ExhaustTuner.manifest "id"
+
+
+def addin_folder(app):
+    """The folder of the installed Exhaust Tuner add-in, and how it was found: the EXHAUST_TUNER_ADDIN environment
+    variable; else Fusion's own list of scripts and add-ins (Application.scripts, a Script's id and folder: October
+    2023 API), so a linked add-in is found where it really is; else the documented per-OS add-in folders (under
+    ApplicationFolders.userDataPath, September 2024 API, then the AppData / Application Support paths)."""
+    tried = []
+
+    def good(p):
+        return bool(p) and os.path.isfile(os.path.join(p, 'cadtools.py'))
+    env = os.environ.get('EXHAUST_TUNER_ADDIN')
+    if env:
+        tried.append(env)
+        if good(env):
+            return env, 'the EXHAUST_TUNER_ADDIN setting'
+    try:
+        scripts = app.scripts
+        for i in range(scripts.count):
+            s = scripts.item(i)
+            try:
+                sid = str(s.id).strip('{}').lower()
+            except Exception:
+                continue
+            if sid == ADDIN_ID:
+                tried.append(s.folder)
+                if good(s.folder):
+                    return s.folder, "Fusion's list of add-ins (by the add-in's id)"
+    except Exception:
+        pass
+    bases = []
+    try:
+        udp = app.applicationFolders.userDataPath
+        bases += [os.path.join(udp, 'API', 'AddIns'), os.path.join(udp, 'AddIns')]
+    except Exception:
+        pass
+    home = os.path.expanduser('~')
+    appdata = os.environ.get('APPDATA')
+    for prod in ('Autodesk Fusion 360', 'Autodesk Fusion'):
+        if appdata:
+            bases.append(os.path.join(appdata, 'Autodesk', prod, 'API', 'AddIns'))
+        bases.append(os.path.join(home, 'Library', 'Application Support', 'Autodesk', prod, 'API', 'AddIns'))
+    if appdata:
+        bases.append(os.path.join(appdata, 'Autodesk', 'FusionAddins'))
+    bases.append(os.path.join(home, 'Library', 'Application Support', 'Autodesk', 'FusionAddins'))
+    for b in bases:
+        p = os.path.join(b, 'ExhaustTuner')
+        tried.append(p)
+        if good(p):
+            return p, 'the standard add-in folder'
+    raise RuntimeError('The Exhaust Tuner add-in was not found. Install it (FIRST_RUN.md step 1), or set the '
+                       'EXHAUST_TUNER_ADDIN environment variable to its folder. Looked in: ' + '; '.join(tried))
+
+
+def set_hybrid(des):
+    """A new design follows the user's default design type (January 2026): make it Hybrid, where the add-in can make
+    components and features. Returns what the design says it is now ('hybrid', 'part', 'assembly', or 'n/a' on a
+    Fusion without design intent)."""
+    if not hasattr(des, 'designIntent'):
+        return 'n/a'
+    try:
+        des.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType
+    except Exception:
+        pass
+    try:
+        v = des.designIntent
+        T = adsk.fusion.DesignIntentTypes
+        return {T.PartDesignIntentType: 'part', T.AssemblyDesignIntentType: 'assembly',
+                T.HybridDesignIntentType: 'hybrid'}.get(v, str(v))
+    except Exception:
+        return 'unknown'
+
+
+def write_results(lines, folder_note=''):
+    """One PASS or FAIL line per check, then ALL PASS or SOME FAIL, into the temp folder. Returns (text, path)."""
+    checks = [l for l in lines if l.startswith(('PASS', 'FAIL'))]
+    verdict = 'ALL PASS' if checks and all(l.startswith('PASS') for l in checks) else 'SOME FAIL'
+    head = ['Exhaust Tuner live check %s, %s' % (NAME, time.strftime('%Y-%m-%d %H:%M:%S'))]
+    if folder_note:
+        head.append(folder_note)
+    txt = '\n'.join(head + lines + [verdict, 'FINISHED'])
+    with open(OUT, 'w', encoding='utf-8') as fh:
+        fh.write(txt)
+    return txt, OUT
+
+
+def recent_result(max_age_s=600):
+    """The last result file if it was written in the last max_age_s seconds (a second Run shows it instead of starting
+    the test again), else None."""
+    try:
+        if time.time() - os.path.getmtime(OUT) < max_age_s:
+            with open(OUT, 'r', encoding='utf-8') as fh:
+                return fh.read()
+    except Exception:
+        pass
+    return None
+# ---------------------------------------------------------------- end of the shared part
 
 
 def _fresh(app, ui, tag):
-    if FOLDER not in sys.path:
-        sys.path.insert(0, FOLDER)
+    if 'folder' not in FOUND:
+        FOUND['folder'], FOUND['how'] = addin_folder(app)
+    folder = FOUND['folder']
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
     for mod in ('router', 'templates', 'jobs', 'releasecheck', 'persist', 'bendfiles'):
         sys.modules.pop(mod, None)
-    spec = importlib.util.spec_from_file_location('cadtools_live_persist_' + tag, os.path.join(FOLDER, 'cadtools.py'))
+    spec = importlib.util.spec_from_file_location('cadtools_live_persist_' + tag, os.path.join(folder, 'cadtools.py'))
     ct = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ct)
     ct._app, ct._ui = app, ui
@@ -40,9 +158,7 @@ def _fresh(app, ui, tag):
 
 
 def run(_context=None):
-    if _DONE:
-        return _DONE[0]
-    _DONE.append(None)
+    _DONE[:] = [None]
     app = adsk.core.Application.get()
     ui = app.userInterface
     lines, doc = [], None
@@ -52,12 +168,14 @@ def run(_context=None):
             ct = _fresh(app, ui, 'phase2')
             r = ct.act_saved_state({})
             names = sorted(k['name'] for k in r['keepouts'])
-            ok(len(names) == 2 and [k['name'] for k in r['keepouts'] if k['hot']], 'after a restart: %s (hot: %s); %s' % (
+            ok(len(names) == 3 and [k['name'] for k in r['keepouts'] if k['hot']], 'after a restart: %s (hot: %s); %s' % (
                 names, [k['name'] for k in r['keepouts'] if k['hot']], r['msg'][:160]))
         else:
             ct = _fresh(app, ui, 'phase1')
             doc = app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
             des = adsk.fusion.Design.cast(app.activeProduct)
+            intent = set_hybrid(des)
+            ok(intent in ('hybrid', 'n/a'), 'the test design is Hybrid (it says: %s)' % intent)
             root = des.rootComponent
             P, V = adsk.core.Point3D.create, adsk.core.Vector3D.create
             tbm = adsk.fusion.TemporaryBRepManager.get()
@@ -68,17 +186,35 @@ def run(_context=None):
             bf.finishEdit()
             frame, turbo = root.bRepBodies.item(0), root.bRepBodies.item(1)
             frame.name, turbo.name = 'Frame', 'Turbo'
+            # a keep-out inside a sub-component placed 30 cm (300 mm, 11.81 in) along X: its own frame is not the design's
+            mv = adsk.core.Matrix3D.create()
+            mv.translation = V(30.0, 0.0, 0.0)
+            hocc = root.occurrences.addNewComponent(mv)
+            hocc.component.name = 'Scan holder'
+            hc = hocc.component
+            bf3 = hc.features.baseFeatures.add()
+            bf3.startEdit()
+            hc.bRepBodies.add(tbm.createBox(adsk.core.OrientedBoundingBox3D.create(P(0, 0, 0), V(1, 0, 0), V(0, 1, 0), 2, 2, 2)), bf3)
+            bf3.finishEdit()
+            hc.bRepBodies.item(0).name = 'Held scan'
+            held = hocc.bRepBodies.item(0)              # the proxy: what a click in the model gives
+            ok(abs(held.boundingBox.minPoint.x - 29.0) < 0.01,
+               'the held box sits 300 mm (11.81 in) along X in the design (its box starts at %.2f cm)' % held.boundingBox.minPoint.x)
             ui.activeSelections.clear()
             ui.activeSelections.add(frame)
             ui.activeSelections.add(turbo)
+            ui.activeSelections.add(held)
             ct.dispatch('setKeepouts', '{}')
+            ha = hc.bRepBodies.item(0).attributes.itemByName('ExhaustTuner', 'keepout')
+            hv = json.loads(ha.value) if ha else {}
+            ok(hv.get('occ') == [hocc.fullPathName], 'the sub-component keep-out keeps its occurrence path: %s' % hv.get('occ'))
             ui.activeSelections.clear()
             ui.activeSelections.add(turbo)
             ct.dispatch('setHotKeepouts', '{}')
             found = des.findAttributes('ExhaustTuner', 'keepout')
             vals = {a.parent.name: json.loads(a.value) for a in found if a.parent}
-            ok(sorted(vals) == ['Frame', 'Turbo'] and vals['Turbo']['hot'] and not vals['Frame']['hot'] and vals['Frame'].get('rev'),
-               'findAttributes finds both keep-outs, Turbo hot, each with its revisionId: %s' % vals)
+            ok(sorted(vals) == ['Frame', 'Held scan', 'Turbo'] and vals['Turbo']['hot'] and not vals['Frame']['hot'] and vals['Frame'].get('rev'),
+               'findAttributes finds the three keep-outs, Turbo hot, each with its revisionId: %s' % vals)
             # a tube, built the add-in's way
             el = [('line', (0.0, 10.0, 0.0), (15.0, 10.0, 0.0), 15.0)]
             occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
@@ -92,8 +228,14 @@ def run(_context=None):
             # restart: a fresh module, nothing in memory
             ct2 = _fresh(app, ui, 'phase1b')
             r = ct2.act_saved_state({})
-            ok(sorted(k['name'] for k in r['keepouts']) == ['Frame', 'Turbo'] and [k['name'] for k in r['keepouts'] if k['hot']] == ['Turbo'],
-               'a fresh copy reads them back: %s' % r['msg'][:160])
+            ok(sorted(k['name'] for k in r['keepouts']) == sorted(['Frame', 'Turbo', ct2._bname(held)]) and
+               [k['name'] for k in r['keepouts'] if k['hot']] == ['Turbo'], 'a fresh copy reads them back: %s' % r['msg'][:160])
+            hb = [e for _t, _n, e in ct2._keepouts if 'Held scan' in _n]
+            ctx = hb[0].assemblyContext if hb else None
+            x0 = hb[0].boundingBox.minPoint.x if hb else None
+            ok(hb and ctx is not None and ctx.fullPathName == hocc.fullPathName and x0 is not None and abs(x0 - 29.0) < 0.01,
+               'after the restart the held box comes back in its occurrence (%s), still 300 mm (11.81 in) along X (box at %s cm)'
+               % (ctx.fullPathName if ctx else None, ('%.2f' % x0) if x0 is not None else None))
             # move the hot box: its revisionId changes
             rev0 = turbo.revisionId
             ents = adsk.core.ObjectCollection.create()
@@ -127,10 +269,9 @@ def run(_context=None):
                 doc.close(False)
             except Exception:
                 pass
-    head = [l for l in lines if l.startswith(('PASS', 'FAIL'))]
-    txt = '\n'.join(lines + ['ALL PASS' if head and all(l.startswith('PASS') for l in head) else 'SOME FAIL'])
-    with open(OUT, 'w', encoding='utf-8') as fh:
-        fh.write(txt)
+    txt, path = write_results(lines, ('Add-in loaded from %s (found through %s).' % (FOUND['folder'], FOUND['how']))
+                              if FOUND.get('folder') else '')
     print(txt)
+    print('Result file: ' + path)
     _DONE[0] = txt
     return txt

@@ -546,12 +546,34 @@ def _component_of(ent):
     return adsk.fusion.Design.cast(_app.activeProduct).rootComponent
 
 
+def _creation_occurrence(inp, comp):
+    """PipeFeatureInput / SweepFeatureInput.creationOccurrence (API reference): when the path is given in another
+    component's context (the occurrence proxies _ctx makes) and the feature is not in the root, the occurrence must be
+    named or the geometry is not transformed correctly. Set to comp's occurrence when comp is not the root; skipped on
+    a Fusion without the property (as before). Returns the occurrence set, or None."""
+    if not hasattr(inp, 'creationOccurrence'):
+        return None
+    try:
+        root = adsk.fusion.Design.cast(_app.activeProduct).rootComponent
+        if comp == root:
+            return None
+        occs = root.allOccurrencesByComponent(comp)
+        if not occs.count:
+            return None
+        occ = occs.item(0)
+        inp.creationOccurrence = occ
+        return occ
+    except Exception:
+        return None
+
+
 def _pipe(comp, path, od, wall):
     """Hollow tube along the path. Checks that Fusion took the section size as the diameter."""
     pipes = comp.features.pipeFeatures
 
     def make(size):
         inp = pipes.createInput(path, adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+        _creation_occurrence(inp, comp)
         inp.sectionSize = adsk.core.ValueInput.createByReal(size)
         inp.sectionThickness = adsk.core.ValueInput.createByReal(wall)
         return pipes.add(inp)
@@ -587,7 +609,9 @@ def _sweep_fallback(comp, path, od, wall):
     if prof is None:
         raise RuntimeError('Could not find the ring profile for the sweep.')
     sweeps = comp.features.sweepFeatures
-    return sweeps.add(sweeps.createInput(prof, path, adsk.fusion.FeatureOperations.NewBodyFeatureOperation))
+    inp = sweeps.createInput(prof, path, adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+    _creation_occurrence(inp, comp)
+    return sweeps.add(inp)
 
 
 # --------------------------------------------------------------------------
@@ -684,10 +708,71 @@ def _save_keepouts():
         for ent, _v, h in st.find('keepout'):
             if ent is None or _token(ent) not in now:
                 st.drop(h)
+        # one record per native body (an attribute set through a proxy lands on the native body): the occurrence
+        # paths it was picked in go with it, so a restart puts it back where it was (round two)
+        groups = []
         for tok, name, b in _keepouts:
-            st.set(b, 'keepout', PST.keepout_value(name, tok in _hot_tokens, _rev(b)))
+            nat = _native(b)
+            ntok = _token(nat)
+            g = next((x for x in groups if x[0] == ntok), None)
+            if g is None:
+                g = [ntok, b, name, False, []]
+                groups.append(g)
+            g[3] = g[3] or tok in _hot_tokens
+            p = _occ_path(b)
+            if p:
+                g[4].append(p)
+        for _ntok, b, name, hot, paths in groups:
+            st.set(b, 'keepout', PST.keepout_value(name, hot, _rev(b), paths))
     except Exception:
         pass
+
+
+def _native(b):
+    """The body itself for a proxy (BRepBody.nativeObject), else b."""
+    try:
+        n = b.nativeObject
+        return n if n is not None else b
+    except Exception:
+        return b
+
+
+def _occ_path(b):
+    """The assembly-context path of a body picked inside a sub-component (Occurrence.fullPathName), or None."""
+    try:
+        occ = b.assemblyContext
+        return occ.fullPathName if occ is not None else None
+    except Exception:
+        return None
+
+
+def _occ_by_path(path):
+    try:
+        occs = _design().rootComponent.allOccurrences
+        for i in range(occs.count):
+            o = occs.item(i)
+            if o.fullPathName == path:
+                return o
+    except Exception:
+        pass
+    return None
+
+
+def _place_keepout(ent, paths):
+    """persist.restore_keepouts' place: the native body read back from its attribute, put back into each occurrence it
+    was picked in (BRepBody/MeshBody.createForAssemblyContext); None for an occurrence no longer there."""
+    out = []
+    nat = _native(ent)
+    for p in paths:
+        occ = _occ_by_path(p)
+        px = None
+        if occ is not None:
+            try:
+                px = nat.createForAssemblyContext(occ)
+            except Exception:
+                px = None
+        out.append(px)
+    return out
 
 
 def _ensure_keepouts():
@@ -705,8 +790,9 @@ def _ensure_keepouts():
     st = _store()
     if st is None:
         return []
+    lost = []
     try:
-        keep, hot, changed, orphans = PST.restore_keepouts(st.find('keepout'), _token, _bname, _rev)
+        keep, hot, changed, orphans = PST.restore_keepouts(st.find('keepout'), _token, _bname, _rev, _place_keepout, lost)
     except Exception:
         return []
     for h in orphans:
@@ -724,6 +810,11 @@ def _ensure_keepouts():
         notes.append('%s changed since %s set as a keep-out; %s current shape is what is checked.' % (
             ', '.join(changed), 'it was' if len(changed) == 1 else 'they were', 'its' if len(changed) == 1 else 'their'))
         _save_keepouts()            # the new revision is the one now in use
+    if lost:
+        notes.append('Could not find the sub-component that %s was picked in (it was renamed, moved out or deleted), so '
+                     '%s used where %s own component puts %s: select it again and press Set keep-outs.' % (
+                         ', '.join(lost), 'it is' if len(lost) == 1 else 'they are', 'its' if len(lost) == 1 else 'their',
+                         'it' if len(lost) == 1 else 'them'))
     _RESTORED[:] = notes
     return notes
 
@@ -1386,17 +1477,132 @@ def _status(text):
         pass
 
 
+# Design intent (January 2026, docs/RESEARCH_FUSION_ADDIN_2026-11-23.md pass 3 item 3): Design.designIntent is one of
+# adsk.fusion.DesignIntentTypes PartDesignIntentType (0), AssemblyDesignIntentType (1), HybridDesignIntentType (2). A
+# Part design holds one component (everything goes into the root); an Assembly design cannot hold features at all; a
+# Hybrid design is what every Fusion design was before. Older Fusion has no designIntent: treated as Hybrid.
+_INTENT_NAMES = {0: 'part', 1: 'assembly', 2: 'hybrid'}
+
+
+def design_intent(design):
+    """'part', 'assembly' or 'hybrid' where the API says; None on a Fusion without designIntent (behaves as hybrid)."""
+    if design is None or not hasattr(design, 'designIntent'):
+        return None
+    try:
+        v = design.designIntent
+    except Exception:
+        return None
+    for name, code in (('part', 'PartDesignIntentType'), ('assembly', 'AssemblyDesignIntentType'),
+                       ('hybrid', 'HybridDesignIntentType')):
+        try:
+            if v == getattr(adsk.fusion.DesignIntentTypes, code):
+                return name
+        except Exception:
+            pass
+    try:
+        return _INTENT_NAMES.get(int(v))
+    except Exception:
+        return None
+
+
+ASSEMBLY_WORDS = ('This design is an Assembly design. Fusion does not let anything, this add-in included, build tubes, '
+                  'bodies or other features in an Assembly design, so nothing was built. Build in a Hybrid design (or '
+                  'a Part design): open or make one (File > New Design), check that its Document Settings show Hybrid '
+                  '(Preferences > General > Design sets the type new designs get), then press the button again. Place '
+                  'the finished part in your assembly afterwards.')
+
+# the panel actions that build into the design (refused up front in an Assembly design)
+BUILD_ACTIONS = ('pipe', 'build', 'centerlines', 'boom', 'route', 'chargeRouteBuild', 'jig', 'hang', 'mountBuild',
+                 'helmholtz', 'chamber', 'revchamber', 'printSplit')
+
+
+def assembly_refusal(action):
+    """The answer for a build action in an Assembly design, or None (any other design, or a Fusion without
+    designIntent: as before)."""
+    if action not in BUILD_ACTIONS:
+        return None
+    try:
+        d = adsk.fusion.Design.cast(_app.activeProduct)
+    except Exception:
+        d = None
+    if design_intent(d) == 'assembly':
+        return {'ok': False, 'msg': ASSEMBLY_WORDS, 'design_intent': 'assembly'}
+    return None
+
+
+# In a Part design the "new component" is the root, so deleting the component cannot undo a half-built job. Instead the
+# root's state is marked when a job asks for its first component, and _drop_component deletes what came after: the
+# timeline items from the mark on (a parametric design), or the bodies and sketches added since (direct modelling).
+_ROOT_MARK = [None]
+
+
+def _root_mark(root, design=None):
+    m = {'tl': None, 'bodies': set(), 'meshes': set(), 'sketches': 0}
+    try:
+        tl = (design or _design()).timeline
+        m['tl'] = tl.count
+    except Exception:
+        pass
+    try:
+        m['bodies'] = set(_token(root.bRepBodies.item(i)) for i in range(root.bRepBodies.count))
+    except Exception:
+        pass
+    try:
+        m['sketches'] = root.sketches.count
+    except Exception:
+        pass
+    return m
+
+
+def _rollback_root(root, mark):
+    """Delete what a job built into the root of a Part design since mark. Returns how many items went."""
+    n = 0
+    try:
+        tl = _design().timeline
+    except Exception:
+        tl = None
+    if tl is not None and mark.get('tl') is not None:
+        for i in range(tl.count - 1, mark['tl'] - 1, -1):
+            try:
+                it = tl.item(i)
+                ent = it.entity
+                (ent if ent is not None else it).deleteMe()
+                n += 1
+            except Exception:
+                pass
+        return n
+    try:                                    # direct modelling: no timeline
+        for i in range(root.bRepBodies.count - 1, -1, -1):
+            b = root.bRepBodies.item(i)
+            if _token(b) not in mark['bodies']:
+                b.deleteMe()
+                n += 1
+        for i in range(root.sketches.count - 1, mark['sketches'] - 1, -1):
+            root.sketches.item(i).deleteMe()
+            n += 1
+    except Exception:
+        pass
+    return n
+
+
+def _may_touch():
+    """False while a job is being ended because its design is closing or no longer the active document: its clean-up
+    must then leave that design alone (jobs.Ended keep_model)."""
+    exc = getattr(RUNNER, 'throwing', None)
+    return not getattr(exc, 'keep_model', False)
+
+
 def new_component(design, name):
     """A new component named name, or the root component in a Part Design document (Fusion 2025+ Part
-    documents hold one component only; everything then goes into the root, named bodies and sketches tell them apart)."""
+    documents hold one component only; everything then goes into the root, named bodies and sketches tell them apart).
+    In that case the root's state is marked (once per action) so a Stop or an error can delete what was built."""
     root = design.rootComponent
     # ask first: a failed addNewComponent leaves Fusion's error set, and the next TemporaryBRepManager.get() raises it
     # again (seen live, Fusion 2026, a Part Design document); designIntent is a preview property, so read it carefully
-    try:
-        if int(getattr(design, 'designIntent')) == 0:        # DesignIntentTypes.PartDesignIntentType
-            return root
-    except Exception:
-        pass
+    if design_intent(design) == 'part':
+        if _ROOT_MARK[0] is None:
+            _ROOT_MARK[0] = _root_mark(root, design)
+        return root
     try:
         occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
         comp = occ.component
@@ -1404,6 +1610,8 @@ def new_component(design, name):
         return comp
     except Exception as ex:
         if 'one component' in str(ex) or 'Part Design' in str(ex):
+            if _ROOT_MARK[0] is None:
+                _ROOT_MARK[0] = _root_mark(root, design)
             return root
         raise
 
@@ -1413,17 +1621,23 @@ def _new_component(name):
 
 
 def _drop_component(comp):
-    """Delete a component this run made (its occurrence), so a build that failed half way leaves nothing behind."""
+    """Delete a component this run made (its occurrence), so a build that failed half way leaves nothing behind. In a
+    Part design (comp is the root) delete the bodies and features made since the action began instead. Nothing is
+    touched while the job's design is closing or not active (_may_touch)."""
+    if not _may_touch():
+        return
     try:
         root = _design().rootComponent
         if comp == root:
+            if _ROOT_MARK[0] is not None:
+                _rollback_root(root, _ROOT_MARK[0])
+                _ROOT_MARK[0] = None
             return
         occs = root.allOccurrencesByComponent(comp)
         for i in range(occs.count - 1, -1, -1):
             occs.item(i).deleteMe()
     except Exception:
         pass
-
 
 
 def _ctx(comp, ent):
@@ -1567,6 +1781,7 @@ def _pipe_param(comp, path, od, wall, base):
 
     def make(size_expr):
         inp = pipes.createInput(path, adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+        _creation_occurrence(inp, comp)
         inp.sectionSize = adsk.core.ValueInput.createByString(size_expr)
         inp.sectionThickness = adsk.core.ValueInput.createByString(pw)
         return pipes.add(inp)
@@ -2484,6 +2699,14 @@ def _route_job(data, ctx):
         for c in hold:
             _drop_component(c)
         raise JB.Cancelled('Stopped. The tubes built so far were removed.' if hold else 'Stopped.')
+    except Exception as ex:
+        # round two: an error half way also removes what was built (in a Part design: the bodies and features made
+        # since the route began, as the root cannot be deleted), so a failed build leaves nothing behind
+        for c in hold:
+            _drop_component(c)
+        if hold and isinstance(ex, ValueError):
+            raise ValueError('%s The tubes built before this were removed.' % ex)
+        raise
     comp = hold[0] if hold else None
     coped = any(b.get('coped') for b in built)
     yield JB.Step('Done.')
@@ -2914,8 +3137,14 @@ def _charge_build_job(data, ctx):
             except JB.Cancelled:
                 _drop_component(comp)
                 raise JB.Cancelled('Stopped. The pipes built so far were removed.')
-        b = _build_route(comp, {'elems': c['_elems'], 'msg': c['note']}, L['name'], leg['od'], leg['wall'],
-                         _pname(title + '_' + leg['kind']))
+        try:
+            b = _build_route(comp, {'elems': c['_elems'], 'msg': c['note']}, L['name'], leg['od'], leg['wall'],
+                             _pname(title + '_' + leg['kind']))
+        except Exception as ex:             # round two: an error also removes what was built (Part designs included)
+            _drop_component(comp)
+            if isinstance(ex, ValueError):
+                raise ValueError('%s The pipes built before this were removed.' % ex)
+            raise
         built.append(b)
         it = _route_item(L['name'], {'length': c['length_mm'] / 10.0, 'ok': c['ok'], 'lra': None, 'msg': c['note'],
                                      'min_gap': (c['min_gap_mm'] / 10.0) if c.get('min_gap_mm') is not None else None},
@@ -4065,7 +4294,9 @@ def _hang_rod(comp, rd):
     sk2.sketchCurves.sketchCircles.addByCenterRadius(sk2.modelToSketchSpace(_P3(rd['path'][0][1])), rd['d'] / 2.0)
     prof = sk2.profiles.item(0)
     sw = comp.features.sweepFeatures
-    f = sw.add(sw.createInput(prof, path, adsk.fusion.FeatureOperations.NewBodyFeatureOperation))
+    sin = sw.createInput(prof, path, adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+    _creation_occurrence(sin, comp)
+    f = sw.add(sin)
     body = f.bodies.item(0)
     body.name = rd['name']
     return body
@@ -5134,6 +5365,8 @@ def _print_split_job(data, ctx):
     step = 'the cut planes'
 
     def group(label):
+        if not _may_touch():            # its design is closing or no longer active: leave it alone
+            return
         try:
             if tl is not None and tl.count - 1 > tl_start:
                 tl.timelineGroups.add(tl_start, tl.count - 1).name = label
@@ -5576,6 +5809,14 @@ def dispatch(action, data_str):
     fn = ACTIONS.get(action)
     if not fn:
         return {'ok': False, 'msg': 'Unknown action: %s' % action}
+    if action in BUILD_ACTIONS or action in JOB_ACTIONS:
+        busy = busy_answer(action)
+        if busy:
+            return busy
+        refused = assembly_refusal(action)
+        if refused:
+            return refused
+        _ROOT_MARK[0] = None
     notes = _ensure_keepouts() if action not in _QUIET else []
     try:
         return _with_notes(fn(data), notes)
@@ -5690,11 +5931,21 @@ def _end_command():
 
 def host_event_notify():
     """On Fusion's main thread (the custom event): send the queued messages to the panel, then run one waiting job
-    chunk; if more chunks wait, ask for another event, so Fusion handles its own events in between."""
+    chunk; if more chunks wait, ask for another event, so Fusion handles its own events in between.
+
+    Round two: the chunk runs inside the add-in's hidden build command (BUILD_CMD_ID) when it is there. Autodesk's
+    "Fusion Commands" page: everything done in a command's execute handler is one transaction and one undo, while
+    outside a command every API call that changes the model is its own undo. CommandDefinition.execute() only starts
+    the command later, so the chunk is parked in _CMD['pending'] and the next chunk waits until the command's execute
+    (or, if it never ran, its destroy) handler has run it. Without the command (it could not be made) the chunk runs
+    here, as before."""
     with _host_qlock:
         items = _host_q[:]
         del _host_q[:]
-        fn = _main_q.pop(0) if _main_q else None
+        fn = None
+        waiting = _cmd_waiting()            # first: it may hand a given-up chunk back to the queue
+        if _main_q and not waiting:
+            fn = _main_q.pop(0)
     try:
         pal = _ui.palettes.itemById(PALETTE_ID)
     except Exception:
@@ -5706,6 +5957,11 @@ def host_event_notify():
         except Exception:
             pass
     if fn is not None:
+        if not isinstance(fn, _Direct):
+            if _run_in_command(fn):
+                return          # the command's execute runs it; its destroy asks for the next event
+            if _CMD['def'] is not None:
+                _CMD['direct'] += 1     # the command is there but was not used (refused, or given up on)
         _end_command()
         try:
             fn()
@@ -5715,6 +5971,138 @@ def host_event_notify():
             more = bool(_main_q or _host_q)
         if more:
             _fire()
+
+
+# ---- the hidden build command (one undo per tube or part) -----------------------------------------------------------
+BUILD_CMD_ID = 'exhaustTunerBuildStep'
+BUILD_CMD_NAME = 'Exhaust Tuner build'        # the undo list names each step after the command
+BUILD_CMD_TIP = 'One building step of an Exhaust Tuner job (started by the add-in, not from a button)'
+CMD_WAIT_S = 10.0       # a command that has neither executed nor ended by then never will: run the chunk directly
+_CMD = {'def': None, 'pending': None, 'since': 0.0, 'steps': 0, 'direct': 0, 'gave_up': 0}
+CMD_GIVE_UP_AFTER = 2   # commands Fusion never ran before the command path is left for the rest of the session
+
+
+def _cmd_waiting():
+    """A chunk handed to the build command is still waiting for its execute handler (the next one waits too). After
+    CMD_WAIT_S the command is given up on and the chunk is run directly, so a job can never hang on it. Called with
+    _host_qlock held (host_event_notify): the given-up chunk goes back to the front of the queue here, without taking
+    the lock again."""
+    if _CMD['pending'] is None:
+        return False
+    if time.time() - _CMD['since'] < CMD_WAIT_S:
+        return True
+    fn, _CMD['pending'] = _CMD['pending'], None
+    _CMD['direct'] += 1
+    _CMD['gave_up'] += 1
+    _main_q.insert(0, _Direct(fn))      # run it directly, not through the command again
+    return False
+
+
+class _Direct(object):
+    """A chunk the build command was given up on: host_event_notify runs it directly."""
+    __slots__ = ('fn',)
+
+    def __init__(self, fn):
+        self.fn = fn
+
+    def __call__(self):
+        return self.fn()
+
+
+def _run_in_command(fn):
+    """Hand fn to the hidden build command. False (the caller runs fn itself) when there is no command or Fusion
+    refused to start it."""
+    cd = _CMD['def']
+    if cd is None or _CMD['gave_up'] >= CMD_GIVE_UP_AFTER:
+        return False
+    try:
+        if not cd.isValid:
+            return False
+    except Exception:
+        pass
+    _CMD['pending'], _CMD['since'] = fn, time.time()
+    try:
+        cd.execute()
+        # if Fusion never runs the command, nothing else may fire the event again: wake host_event_notify after the
+        # wait so _cmd_waiting can give up on it (fireCustomEvent is made to be called from other threads)
+        t = __import__('threading').Timer(CMD_WAIT_S + 0.05, _fire)
+        t.daemon = True
+        t.start()
+        return True
+    except Exception:
+        _CMD['pending'] = None
+        _CMD['direct'] += 1
+        return False
+
+
+def _run_pending():
+    fn, _CMD['pending'] = _CMD['pending'], None
+    if fn is None:
+        return False
+    try:
+        fn()
+    except Exception:
+        pass
+    return True
+
+
+class _BuildExecute(adsk.core.CommandEventHandler):
+    """The build command's execute: the waiting chunk runs here, so all it changes is one transaction (one undo)."""
+    def notify(self, args):
+        if _run_pending():
+            _CMD['steps'] += 1
+
+
+class _BuildDestroy(adsk.core.CommandEventHandler):
+    """The command ended. A chunk it never executed (the command was ended before its execute) runs now, outside a
+    command, so the job still goes on; then the next event is asked for."""
+    def notify(self, args):
+        if _run_pending():
+            _CMD['direct'] += 1
+        with _host_qlock:
+            more = bool(_main_q or _host_q)
+        if more:
+            _fire()
+
+
+class _BuildCreated(adsk.core.CommandCreatedEventHandler):
+    def notify(self, args):
+        try:
+            cmd = args.command
+            try:
+                cmd.isAutoExecute = True        # no dialog: execute straight after created (no inputs either)
+            except Exception:
+                pass
+            try:
+                cmd.isRepeatable = False        # never offered under "Repeat" in the marking menu
+            except Exception:
+                pass
+            ex, de = _BuildExecute(), _BuildDestroy()
+            cmd.execute.add(ex)
+            cmd.destroy.add(de)
+            _cmd_handlers.extend([ex, de])      # kept alive: a command's destroy can come after the next one starts
+            del _cmd_handlers[:-16]
+        except Exception:
+            _CMD['def'] = None                  # from now on chunks run directly, as before round two
+
+
+_cmd_handlers = []
+
+
+def _make_build_command(ui):
+    """The hidden command definition: made once in start(), in no panel or toolbar."""
+    try:
+        old = ui.commandDefinitions.itemById(BUILD_CMD_ID)
+        if old:
+            old.deleteMe()
+        cd = ui.commandDefinitions.addButtonDefinition(BUILD_CMD_ID, BUILD_CMD_NAME, BUILD_CMD_TIP, '')
+        h = _BuildCreated()
+        cd.commandCreated.add(h)
+        _handlers.append(h)
+        _CMD['def'] = cd
+    except Exception:
+        _CMD['def'] = None
+    return _CMD['def']
 
 
 class _HostEvent(getattr(adsk.core, 'CustomEventHandler', object)):
@@ -5751,12 +6139,164 @@ JOB_ACTIONS = {'route': _route_job, 'chargeRoute': _charge_route_job, 'chargeRou
                'exportPrint': _export_print_job}
 
 
+JOB_WORDS = {'route': 'the auto-route', 'chargeRoute': 'the charge-pipe recommendation', 'chargeRouteBuild':
+             'the charge-pipe build', 'clearance': 'the clearance check', 'jig': 'the fabrication jig',
+             'printSplit': 'the print split', 'exportPrint': 'the print-file export'}
+
+
+def busy_answer(action):
+    """Round two: one job at a time (jobs share the last tubes, the selection and the keep-outs). While one runs, a
+    second build or job is refused with this answer. The page shows msg (it treats an answer whose words mention
+    stopping as a Stop, so the words avoid that); busy and running are new fields for a page that wants them."""
+    run = RUNNER.running()
+    if not run:
+        return None
+    j = run[0]
+    what = j.meta.get('action')
+    return {'ok': False, 'busy': True, 'running': what, 'running_id': j.id,
+            'msg': 'Exhaust Tuner is still working on %s. Wait until it has finished (or end it with the button beside '
+                   'its progress bar), then press this button again.' % JOB_WORDS.get(what, 'another job')}
+
+
+def _doc_name(doc):
+    try:
+        return doc.name
+    except Exception:
+        return 'the design'
+
+
+def _same_doc(a, b):
+    if a is None or b is None:
+        return False
+    if a is b:
+        return True
+    try:
+        return bool(a == b)
+    except Exception:
+        return False
+
+
+def _doc_guard(doc):
+    """Before each chunk of a job: its document must still be open and the active one. Otherwise the job is ended
+    without touching that design (an Ended with keep_model)."""
+    if doc is None:
+        return None
+    try:
+        valid = doc.isValid
+    except Exception:
+        valid = True
+    if not valid:
+        return JB.Ended('The design this job was building in was closed, so the job was ended. Nothing more was built.',
+                        keep_model=True)
+    try:
+        act = _app.activeDocument
+    except Exception:
+        return None
+    if act is not None and not _same_doc(act, doc):
+        return JB.Ended('"%s" is no longer the active design, so the job was ended before building into another one. '
+                        'Anything it had built is still in "%s": switch back and delete it, or undo, then run the job '
+                        'again there.' % (_doc_name(doc), _doc_name(doc)), keep_model=True)
+    return None
+
+
+def _jobs_of(doc):
+    return [j for j in RUNNER.running() if _same_doc(j.meta.get('doc'), doc)]
+
+
+def on_document(kind, doc):
+    """documentClosing / documentDeactivating / documentActivated (Application events, API reference). Closing: the
+    job of that design is ended at once, without touching the design (it is going). Deactivating: the design is still
+    the active one at this moment, so the job's own clean-up runs (removes what it half built) before the switch.
+    Activated: a job whose design is not the new active one is ended without touching it (it was missed above).
+    DocumentEventArgs.document can be null around open and close: then every job is checked against the active one."""
+    ended = []
+    if kind == 'closing':
+        js = _jobs_of(doc) if doc is not None else [j for j in RUNNER.running() if _doc_guard(j.meta.get('doc'))]
+        for j in js:
+            nm = _doc_name(j.meta.get('doc'))
+            if RUNNER.abort(j.id, JB.Ended('"%s" is being closed, so the job building in it was ended. It was not '
+                                           'cleaned up: if you keep that design, delete what the job had built in it.'
+                                           % nm, keep_model=True)):
+                ended.append(j.id)
+    elif kind == 'deactivating':
+        for j in (_jobs_of(doc) if doc is not None else RUNNER.running()):
+            nm = _doc_name(j.meta.get('doc'))
+            if RUNNER.abort(j.id, JB.Ended('You switched away from "%s", so the job building in it was ended there '
+                                           'first.' % nm, keep_model=False)):
+                ended.append(j.id)
+    elif kind == 'activated':
+        for j in RUNNER.running():
+            if doc is None or not _same_doc(j.meta.get('doc'), doc):
+                g = _doc_guard(j.meta.get('doc'))
+                if g is not None and RUNNER.abort(j.id, g):
+                    ended.append(j.id)
+    for jid in ended:
+        _host_post('status', 'Exhaust Tuner ended a running job because its design was closed or switched.')
+    return ended
+
+
+_DocBase = getattr(adsk.core, 'DocumentEventHandler', None)
+if _DocBase is not None:
+    class _DocEvent(_DocBase):
+        def __init__(self, kind):
+            _DocBase.__init__(self)
+            self.kind = kind
+
+        def notify(self, args):
+            try:
+                doc = None
+                try:
+                    doc = adsk.core.DocumentEventArgs.cast(args).document
+                except Exception:
+                    doc = getattr(args, 'document', None)
+                on_document(self.kind, doc)
+            except Exception:
+                pass
+else:
+    _DocEvent = None
+
+DOC_EVENTS = (('documentClosing', 'closing'), ('documentDeactivating', 'deactivating'), ('documentActivated', 'activated'))
+_doc_hooks = []         # (event, handler): removed again in stop()
+
+
+def _connect_document_events(app):
+    del _doc_hooks[:]
+    if _DocEvent is None:
+        return 0
+    for attr, kind in DOC_EVENTS:
+        ev = getattr(app, attr, None)
+        if ev is None:
+            continue
+        try:
+            h = _DocEvent(kind)
+            ev.add(h)
+            _doc_hooks.append((ev, h))
+            if _handlers is not None:
+                _handlers.append(h)
+        except Exception:
+            pass
+    return len(_doc_hooks)
+
+
 def _job_starter(action):
-    """hostrun.FUSION_JOBS entry: start the job; its progress lines also go to the panel's status line."""
+    """hostrun.FUSION_JOBS entry: start the job; its progress lines also go to the panel's status line. Round two: a
+    second job while one runs, or a build in an Assembly design, is refused here (the answer goes back to hostCall);
+    the job remembers its document and is checked against it before every chunk."""
     make = JOB_ACTIONS[action]
 
     def start(jid, data, hjob, emit, done):
+        busy = busy_answer(action)
+        if busy:
+            return busy
+        refused = assembly_refusal(action)
+        if refused:
+            return refused
+        _ROOT_MARK[0] = None
         notes = _ensure_keepouts()
+        try:
+            doc = _app.activeDocument
+        except Exception:
+            doc = None
 
         def done2(res):
             done(_with_notes(res, notes))
@@ -5766,13 +6306,19 @@ def _job_starter(action):
             line = ev.get('step') or ev.get('model')
             if line:
                 _host_post('status', str(line))
-        RUNNER.start(jid, lambda ctx: make(data, ctx), emit2, done2, cancel=hjob['cancel'])
+        RUNNER.start(jid, lambda ctx: make(data, ctx), emit2, done2, cancel=hjob['cancel'],
+                     guard=(lambda: _doc_guard(doc)) if doc is not None else None, meta={'doc': doc, 'action': action})
+        return None
     return start
+
+
+_HOST_HOOK = []         # (custom event, handler): removed in stop() before the event is unregistered
 
 
 def start(app, ui, handlers, panel_id, build_pipe, build_centerlines):
     global _app, _ui, _handlers, _build_pipe, _build_centerlines
     _app, _ui, _handlers = app, ui, handlers
+    del _HOST_HOOK[:]
     try:
         try:
             app.unregisterCustomEvent(HOST_EVENT_ID)
@@ -5782,11 +6328,14 @@ def start(app, ui, handlers, panel_id, build_pipe, build_centerlines):
         he = _HostEvent()
         ev.add(he)
         handlers.append(he)
+        _HOST_HOOK.append((ev, he))
         HR._post = _host_post
         HR.FUSION_JOBS.update({a: _job_starter(a) for a in JOB_ACTIONS})
     except Exception:
         HR._post = None
         HR.FUSION_JOBS.clear()
+    _make_build_command(ui)
+    _connect_document_events(app)
     _build_pipe, _build_centerlines = build_pipe, build_centerlines
     old = ui.commandDefinitions.itemById(PANEL_CMD_ID)
     if old:
@@ -5800,12 +6349,60 @@ def start(app, ui, handlers, panel_id, build_pipe, build_centerlines):
         panel.controls.addCommand(cmd_def)
 
 
+STOP_LOG = []           # what the last stop() did, in order (the tests read it)
+
+
 def stop(ui, panel_id):
+    """Round two, in this order (Autodesk's custom event sample: stop the worker, remove the handler, then unregister):
+    1. every run is cancelled (OpenWAM processes killed) and every job ended here, on the main thread, so its own
+       clean-up deletes what it half built while the custom event still exists; worker threads are waited for (up to
+       a few seconds: a router search ends at its next progress line);
+    2. the chunks and messages still queued are dropped, the document handlers and the custom event's handler are
+       removed, and only then the custom event is unregistered;
+    3. the hidden build command, the palette, the button and its command definition are deleted."""
+    del STOP_LOG[:]
     try:
         HR.host_cancel()
-        adsk.core.Application.get().unregisterCustomEvent(HOST_EVENT_ID)
+        STOP_LOG.append('cancel')
     except Exception:
         pass
+    try:
+        n, left = RUNNER.drain(JB.Ended('The add-in was stopped, so the job was ended.', keep_model=False, why='stopped'))
+        STOP_LOG.append('drain %d %d' % (n, left))
+    except Exception:
+        pass
+    _CMD['pending'] = None
+    with _host_qlock:
+        del _main_q[:]
+        del _host_q[:]
+    for ev, h in _doc_hooks:
+        try:
+            ev.remove(h)
+        except Exception:
+            pass
+    del _doc_hooks[:]
+    for ev, h in _HOST_HOOK:
+        try:
+            ev.remove(h)
+            STOP_LOG.append('remove handler')
+        except Exception:
+            pass
+    del _HOST_HOOK[:]
+    try:
+        adsk.core.Application.get().unregisterCustomEvent(HOST_EVENT_ID)
+        STOP_LOG.append('unregister')
+    except Exception:
+        pass
+    HR._post = None
+    HR.FUSION_JOBS.clear()
+    try:
+        cd = ui.commandDefinitions.itemById(BUILD_CMD_ID)
+        if cd:
+            cd.deleteMe()
+    except Exception:
+        pass
+    _CMD['def'] = None
+    del _cmd_handlers[:]
     try:
         pal = ui.palettes.itemById(PALETTE_ID)
         if pal:

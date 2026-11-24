@@ -1,4 +1,4 @@
-EXHAUST TUNER (Fusion add-in), version 4.25.0
+EXHAUST TUNER (Fusion add-in), version 4.26.0
 
 How to install it and a first-run checklist come first; the change log, newest first, is at the end.
 
@@ -342,6 +342,27 @@ WHAT IS SOLID AND WHAT IS A RULE OF THUMB
   the two end lines and press Auto-route on the Intake tab.
 
 CHANGE LOG (newest first)
+
+4.26.0 (November 23, 2026)
+  First-live-run round (risk table of docs/RESEARCH_FUSION_ADDIN_2026-11-23.md, pass 3). Checked against stand-ins
+  for Fusion's API only (tests/test_firstrun_safety.py, tests/test_live_scripts.py). FIRST_RUN.md is the step-by-step
+  list for the first run in Fusion.
+  One undo per tube: each building step of a job now runs inside a hidden command ("Exhaust Tuner build"), so it is one
+  undo step instead of one per API call. Without the command it falls back to the old behaviour.
+  Design intent: in a Part design, Stop or an error removes the bodies and features the job made (timeline items since
+  the job began); in an Assembly design every build is refused at once with a plain message; a Fusion without design
+  intent behaves as before. An error half way through a route or a charge-pipe build now also removes what was built.
+  Documents: closing the job's design, switching away from it or another design becoming active ends the job with a
+  message (ended_by "document"); switching away first cleans up in the design being left; a late event for a closed
+  design does nothing. Each building step checks its design is still the active one.
+  One job at a time: a second job or build while one runs is refused ("busy"). Stopping the add-in ends the running
+  job, lets its clean-up run and waits for its worker before the event handler is removed and the event unregistered.
+  Pipes and sweeps in a sub-component set creationOccurrence. Keep-outs picked inside a sub-component remember the
+  occurrence path and come back in it after a restart.
+  Live scripts: find the add-in by its id through Fusion's add-in list (or the standard folders), set their design to
+  Hybrid, write a PASS/FAIL result file to the temp folder, and say how to run them; fusion_live_jobs no longer ends
+  itself, checks that Stop removes a tube really built, the hidden command and a design switch.
+  tests/layout_live_scripts.py puts each live script in a folder of its own name, as Fusion requires.
 
 4.25.0 (November 23, 2026)
   Reliability round (docs/ADDIN_RELIABILITY_2026-11-23.md). Checked against stand-ins for Fusion's API only; the

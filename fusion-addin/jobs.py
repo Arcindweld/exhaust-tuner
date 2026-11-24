@@ -32,11 +32,23 @@ generator sees Cancelled where it waited and can clean up (delete the half-built
 
 This module imports nothing from Fusion: tests/test_jobs.py drives it with a fake event queue."""
 import threading
+import time
 import traceback
 
 
 class Cancelled(BaseException):
     """Stop was pressed. A BaseException, so the pure modules' `except Exception` blocks cannot swallow it."""
+
+
+class Ended(Cancelled):
+    """The job was ended by something other than Stop (round two): its document closed or stopped being the active
+    one, or the add-in stopped. A Cancelled, so every job's clean-up runs as for Stop. keep_model True: the job's
+    design must not be touched any more (it is closing, or it is not the active document), so its clean-up skips the
+    Fusion calls (cadtools._may_touch). The page gets this text as the answer, not the plain 'Stopped.'."""
+
+    def __init__(self, text, keep_model=False, why='document'):
+        Cancelled.__init__(self, text)
+        self.keep_model, self.why = keep_model, why
 
 
 class Compute(object):
@@ -65,8 +77,16 @@ def step_event(text, count=None, of=None):
     return {'event': 'step', 'step': str(text)}
 
 
-def result_of(err):
-    """The page's answer for a job that ended with an exception, the same shape cadtools.dispatch gives."""
+def result_of(err, reason=None):
+    """The page's answer for a job that ended with an exception, the same shape cadtools.dispatch gives. reason: the
+    Ended the runner threw in (document closed or switched, add-in stopped); its text leads, the job's own clean-up
+    words follow, and the answer says ended_by instead of stopped (the page shows its own words for a plain Stop, which
+    would hide why). Before round two there was no reason and the answer is unchanged."""
+    if reason is not None and isinstance(err, Cancelled):
+        tail = str(err) if err is not reason else ''
+        if tail.startswith('Stopped.'):
+            tail = tail[len('Stopped.'):].strip()
+        return {'ok': False, 'ended_by': reason.why, 'msg': (str(reason) + (' ' + tail if tail else '')).strip()}
     if isinstance(err, Cancelled):
         return {'ok': False, 'stopped': True, 'msg': str(err) or 'Stopped.'}
     if isinstance(err, ValueError):
@@ -128,11 +148,17 @@ def run_sync(gen, status=None):
 
 
 class Job(object):
-    def __init__(self, jid, emit, finish, cancel):
+    def __init__(self, jid, emit, finish, cancel, guard=None, meta=None):
         self.id, self.emit, self.finish, self.cancel = jid, emit, finish, cancel
         self.gen, self.done, self.result = None, False, None
         self.chunks = 0          # main-thread chunks run (the tests check builds are split one per event)
         self.computes = 0
+        self.guard = guard       # guard() -> None, or an Ended to throw in before the next chunk (document gone)
+        self.meta = meta or {}   # what the caller wants kept with the job (cadtools: its document and action)
+        self.reason = None       # the Ended thrown in, if any (its words lead the answer)
+        self.running = False     # inside one of its chunks now
+        self.pending = None      # an Ended asked for while the chunk ran: thrown in at its next yield
+        self.threads = []        # its worker threads (joined when the add-in stops)
 
 
 class Runner(object):
@@ -143,16 +169,29 @@ class Runner(object):
 
     def __init__(self, post_main, spawn=None, main_ident=None):
         self.post_main = post_main
-        self.spawn = spawn or (lambda f: threading.Thread(target=f, daemon=True).start())
+        self.spawn = spawn or self._thread
         self.main_ident = main_ident if main_ident is not None else threading.get_ident()
         self.jobs = {}
         self.violations = []
+        self.throwing = None     # the exception being thrown into a job right now (cadtools reads its keep_model)
         self._lock = threading.Lock()
 
-    def start(self, jid, make_gen, emit, finish, cancel=None):
+    @staticmethod
+    def _thread(f):
+        t = threading.Thread(target=f, daemon=True)
+        t.start()
+        return t
+
+    def running(self):
+        """The jobs not yet finished (round two: one build job at a time; cadtools refuses a second)."""
+        with self._lock:
+            return [j for j in self.jobs.values() if not j.done]
+
+    def start(self, jid, make_gen, emit, finish, cancel=None, guard=None, meta=None):
         """make_gen(ctx) -> the job's generator. Its first chunk runs now, on the calling (main) thread; finish(result)
-        is called once, on the main thread, with the page's answer (a dict)."""
-        job = Job(str(jid), emit, finish, cancel or threading.Event())
+        is called once, on the main thread, with the page's answer (a dict). guard(): called on the main thread before
+        every later chunk; an exception it returns is thrown into the job there (its design closed or switched)."""
+        job = Job(str(jid), emit, finish, cancel or threading.Event(), guard, meta)
         ctx = Ctx(emit, job.cancel, self.main_ident)
         with self._lock:
             self.jobs[job.id] = job
@@ -171,25 +210,91 @@ class Runner(object):
             j.cancel.set()
         return len(js)
 
-    def _advance(self, job, value, exc):
+    def abort(self, jid, exc=None):
+        """End a job now, on the main thread (round two): the document is closing or switching, or the add-in stops.
+        Its cancel flag is set (a worker stops at its next progress line) and exc (an Ended; Cancelled() if None) is
+        thrown into the generator where it waits, so its own clean-up runs before this returns. A Compute still running
+        in a worker hands back later; that late chunk finds the job done and does nothing. Called during one of the
+        job's own chunks (an event Fusion fired inside it), the exception waits for the chunk's next yield. Returns True
+        when the job ended here."""
+        with self._lock:
+            job = self.jobs.get(str(jid))
+        if job is None or job.done:
+            return False
+        job.cancel.set()
+        exc = exc if exc is not None else Cancelled()
+        if isinstance(exc, Ended):
+            job.reason = job.reason or exc
+        if job.running:
+            job.pending = exc
+            return False
+        for _ in range(3):                 # a clean-up that yields again gets Cancelled again; then it is closed
+            if job.done:
+                break
+            self._advance(job, None, exc, post=False)
+            exc = Cancelled()
+        if not job.done:
+            self._finish(job, None, job.reason or Cancelled())
+        return True
+
+    def drain(self, exc=None, timeout=5.0):
+        """The add-in is stopping: end every job now (each one's clean-up runs here, on the main thread), then wait up
+        to timeout seconds in all for their worker threads (a router search ends at its next progress line). Returns
+        (jobs ended, worker threads still running)."""
+        with self._lock:
+            js = list(self.jobs.values())
+        n = 0
+        threads = []
+        for j in js:
+            threads.extend(j.threads)
+            if self.abort(j.id, exc):
+                n += 1
+        t_end = time.time() + timeout
+        for t in threads:
+            t.join(max(0.0, t_end - time.time()))
+        return n, sum(1 for t in threads if t.is_alive())
+
+    def _advance(self, job, value, exc, post=True):
         if job.done:
             return
         if threading.get_ident() != self.main_ident:
             self.violations.append('job %s chunk ran off the main thread' % job.id)
             exc = RuntimeError('internal: a job chunk ran off the main thread')
+        if exc is None and job.guard is not None:
+            try:
+                g = job.guard()
+            except Exception:
+                g = None
+            if g is not None:
+                job.cancel.set()
+                if isinstance(g, Ended):
+                    job.reason = job.reason or g
+                exc = g
         job.chunks += 1
         while True:
+            if exc is None and job.pending is not None:
+                exc, job.pending = job.pending, None
             if exc is None and job.cancel.is_set():
                 exc = Cancelled()
+            job.running = True
+            self.throwing = exc if exc is not None else None
             try:
                 y = job.gen.throw(exc) if exc is not None else job.gen.send(value)
             except StopIteration as s:
+                job.running, self.throwing = False, None
                 self._finish(job, s.value, None)
                 return
             except BaseException as e:
+                job.running, self.throwing = False, None
                 self._finish(job, None, e)
                 return
+            job.running, self.throwing = False, None
             value, exc = None, None
+            if not post:
+                if isinstance(y, (Compute, Step)):
+                    return             # abort() throws again or closes the job
+                exc = TypeError('a job yielded %r; only Compute and Step are allowed' % (y,))
+                continue
             if isinstance(y, Compute):
                 self._compute(job, y)
                 return
@@ -216,7 +321,9 @@ class Runner(object):
             except BaseException as ex:     # Cancelled from ctx.log included
                 r, e = None, ex
             self.post_main(lambda: self._advance(job, r, e))
-        self.spawn(work)
+        t = self.spawn(work)
+        if isinstance(t, threading.Thread):
+            job.threads.append(t)
 
     def _finish(self, job, result, err):
         job.done = True
@@ -224,7 +331,7 @@ class Runner(object):
             job.gen.close()
         except Exception:
             pass
-        res = result_of(err) if err is not None else result
+        res = result_of(err, job.reason) if err is not None else result
         if res is None:
             res = {'ok': True}
         job.result = res

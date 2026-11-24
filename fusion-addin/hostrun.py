@@ -30,7 +30,8 @@ _jobs = {}          # id -> {'cancel': Event, 'procs': [Popen], 'result': str or
 _lock = threading.Lock()
 _post = None        # post(kind, payload_dict): hands a message to the main thread (set by start())
 # Panel actions that also run as jobs (cadtools.JOB_ACTIONS through cadtools.start): action -> start(jid, data, job,
-# emit, done). Their Fusion half runs on the main thread in chunks (jobs.py); the page calls them with hostCall, as an
+# emit, done), which returns None when the job started, or the page's answer when it was refused (another job is still
+# running: {ok: False, busy: True, running, running_id, msg}; an Assembly design: {ok: False, design_intent, msg}). Their Fusion half runs on the main thread in chunks (jobs.py); the page calls them with hostCall, as an
 # OpenWAM run, and gets the same hostEvent / hostDone / hostChunk messages, and Stop by id.
 FUSION_JOBS = {}
 
@@ -256,7 +257,11 @@ def host_call(data):
             job['result'] = json.dumps(res)
             if _post:
                 _post('hostDone', {'id': jid, 'ok': True, 'msg': '', 'size': len(job['result']), 'chunk': CHUNK})
-        fj(jid, args, job, emit, done)
+        refused = fj(jid, args, job, emit, done)
+        if isinstance(refused, dict):       # round two: busy with another job, or an Assembly design
+            with _lock:
+                _jobs.pop(jid, None)
+            return refused
         return {'ok': True, 'started': jid}
 
     def go():
