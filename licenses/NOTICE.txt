@@ -23,5 +23,13 @@ Engine Simulator (when installed with this program)
 Microsoft Edge WebView2 Runtime
   Installed from Microsoft's own installer if this PC does not already have it.
 
+Numeric tables in the calculator (web/index.html, the block "SQM: standard sound-quality metrics")
+  The ISO 532-1:2017 / DIN 45631 loudness tables (level corrections, thresholds, outer-ear and
+  diffuse-field corrections, critical-band edges and slopes) are the standards' normative values,
+  read from MoSQITo (Eomys, https://github.com/Eomys/MoSQITo, Apache License 2.0,
+  mosqito/sq_metrics/loudness/loudness_zwst), as is Aures' roughness weighting (roughness_dw).
+  No MoSQITo code is included; the procedures were written for this program from their published
+  descriptions.
+
 The calculator's results come with their sources and limits on each page; read them before
 committing money to a design.
