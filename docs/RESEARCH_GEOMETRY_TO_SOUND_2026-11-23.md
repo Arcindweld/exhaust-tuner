@@ -21,3 +21,11 @@ DRAFT IN PROGRESS (commit after each question). Data: `validation/geometry-to-so
 | Lab mufflers, Helmholtz, packing, perforates | Selamet et al., Kirby, Lee | validation/muffler-cases/ C01-C16 | A (lab, no engine) |
 | DPF TL | Torregrosa 2017 | docs/RESEARCH_GASPATH_PARTS_2026-11-23.md F2 | A (lab) |
 | Crinkle vs mandrel bends, straight pipe after cat (dB) | The Drive / The Fabrication shop | docs/RESEARCH_EXHAUST_DESIGN_2026-11-23.md ~line 792 | B |
+
+## Working notes (Q1-Q3, to be folded into the final sections)
+
+Q1 crossovers: Kang & Yang 2022 (Appl. Sci. 12(4) 1855) gives the 2019 car's junction geometry: Y on 63.5 mm (2.5 in) OD at 600 mm from origin; X and H on 50.8 mm (2.0 in) OD at 800 mm; H bridge centre about 117 mm (4.6 in). Idle back pressure (650 RPM): X lowest at all three taps (0.144-0.256 kPa). The 2019 paper's "max output" test is 75 % of 5,000 RPM = 3,750 RPM (derived), ISO 5130 exterior (0.5 m, 45 deg by that standard), ISO 5128 interior. X levels only in its Fig. 12 (not read). No other measured X/H/none case found.
+
+Q2 mufflers: Fast Ford 2010 Focus RS (B); AutoSpeed Porsche TT straight-through (B); GRM 2010 Civic Burns vs SuperTrapp (B); 5.0 Mustang Dec 2002 repost (C); Car Craft SBC 355 repost (C); Ao 2025 KTM690 IL on engine (B).
+
+Q3 resonators: Fast Ford middle silencer (B); Rennlist 944 Turbo SFR (B-); BTB quarter-wave tubes 200 Hz (B-, levels in charts).
