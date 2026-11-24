@@ -345,7 +345,7 @@ with the can replaced by the other pipe.
 1. No-flow linear scattering equals 2F_i/ΣF (T, X, 4-1), within 1 %.
 2. Reciprocity at no flow: T_ij/T_ji = F_i/F_j. Lossless energy: R_ii² + Σ_(j≠i) (F_j/F_i) T_ij² = 1.
 3. Steady split/merge loss: the formula's own values exactly (for example a symmetric 30° wye with equal areas and equal
-   flows: K = 1.076 on the datum head, 0.269 on the common head). Then against Idelchik's 0.28 (30°), 0.56 (45°) and 0.1
+   flows: K = 1.077 on the datum head, 0.269 on the common head). Then against Idelchik's 0.28 (30°), 0.56 (45°) and 0.1
    (15°) within a factor 2. The formula is flatter with angle than Idelchik.
 4. Single pulse at no flow into a T: transmission 0.63-0.67 to each branch (Torregrosa).
 5. Momentum X: linearised T_d at M 0.2 and δ 40° = −27 dB ± 2 dB, from a small-amplitude run with mean flow.
