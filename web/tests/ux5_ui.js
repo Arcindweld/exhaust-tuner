@@ -72,6 +72,49 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     await done(pg);
   }
 
+  // 3. (audit change 7) a pre-1975 car: the Cats tab and the Mufflers budget count no converters, the calculator stays
+  if (part('pre75')) {
+    const pg = await open('quick');
+    await pick(pg, 'Camaro SS 350');
+    await go(pg, 'cats');
+    const k = await text(pg, '#c-key');
+    ok(/Converters on this car: 0/.test(k) && /built without/.test(k) && /1967/.test(k), 'the Cats tab says 0 converters, built without them (' + k.slice(0, 80).replace(/\n/g, ' ') + '…)');
+    ok(!/0\.89 psi|6\.1 kPa/.test(k) && /Back pressure added\s*0/.test(k), 'and its back pressure tile reads 0, not 0.89 psi (6.1 kPa)');
+    const det = await text(pg, '#c-details');
+    ok(/If you add converters/.test(det) && /Flow and back pressure at peak power/.test(det), 'the calculator is still there, for converters the user chooses to add');
+    await go(pg, 'mufflers');
+    let cat = await pg.evaluate(() => { const r = document.querySelector('#m-bud-tab tr[data-k="cat"]'); return r ? r.innerText : ''; });
+    ok(/none \(built without them\)/.test(cat) && /0\.00 psi/.test(cat), 'the Mufflers budget counts none (' + cat.replace(/\s+/g, ' ') + ')');
+    await go(pg, 'cats');
+    await pg.click('button[data-catadd="1"]'); await settle(pg);
+    const k2 = await text(pg, '#c-key');
+    ok(/Converters you add/.test(k2) && /psi/.test(k2), 'one tap works out converters the user adds');
+    await go(pg, 'mufflers');
+    cat = await pg.evaluate(() => { const r = document.querySelector('#m-bud-tab tr[data-k="cat"]'); return r ? r.innerText : ''; });
+    ok(/the Cats tab’s figure/.test(cat) && !/0\.00 psi/.test(cat), 'and the budget then counts them');
+    await done(pg);
+  }
+
+  // 4. (audit changes 20, 21) the budget: one converter figure on both tabs, the build's muffler, one plain line first
+  if (part('budget')) {
+    const pg = await open('quick');
+    await pick(pg, 'Camaro SS (LT1)');
+    await go(pg, 'cats');
+    const tile = await pg.evaluate(() => { const f = [...document.querySelectorAll('#c-key .fig')].find(e => /Back pressure added/.test(e.innerText)); return f ? f.innerText.replace(/\s+/g, ' ') : ''; });
+    const m = tile.match(/([\d.]+) ?psi/), kpa = tile.match(/([\d.]+) kPa/);
+    await go(pg, 'mufflers');
+    const b = await pg.evaluate(() => { const s = [...document.querySelectorAll('#m-details .sec')].find(e => /Back-pressure budget/.test(e.innerText)); const d = document.getElementById('m-bud-method');
+      const vis = s ? s.innerText : ''; const cat = document.querySelector('#m-bud-tab tr[data-k="cat"]'), muf = document.querySelector('#m-bud-tab tr[data-k="muf"]');
+      return { vis, open: d ? d.open : null, inner: d ? d.textContent : '', cat: cat ? cat.innerText : '', muf: muf ? muf.innerText : '', lead: (document.getElementById('m-bud-lead') || {}).innerText || '', first: s ? (s.querySelector('h3 + *') || {}).id : '' }; });
+    const bc = b.cat.match(/([\d.]+) psi \(([\d.]+) kPa\)/);
+    ok(m && kpa && bc && +bc[1] === +m[1] && Math.abs(+bc[2] - +kpa[1]) < 0.06, 'the budget quotes the Cats tab\'s converter figure (' + (m ? m[1] : '?') + ' psi; budget: ' + b.cat.replace(/\s+/g, ' ') + ')');
+    ok(/Flowmaster 40 Series/.test(b.muf) && !/straight-through chamber, 6\.00 in/.test(b.muf), 'the muffler counted is the Quick build\'s (' + b.muf.replace(/\s+/g, ' ').slice(0, 90) + ')');
+    ok(/^About [\d.]+ psi \([\d.]+ kPa\) at full power: (within|over)/.test(b.lead) && b.first === 'm-bud-lead', 'the budget opens with one plain line (' + b.lead + ')');
+    ok(b.open === false && /Mach/.test(b.inner) && /Haaland/.test(b.inner) && /BMEP/.test(b.inner) && /Until 2026-11-24/.test(b.inner), 'Mach, Haaland, BMEP and the dated history are in a closed "Method and sources"');
+    ok(!/Mach|Haaland|BMEP|dynamic head|Until 2026-11-24/.test(b.vis), 'and none of them is in the visible text');
+    await done(pg);
+  }
+
   console.log((fails ? 'FAILED ' + fails : 'ALL PASS') + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)');
   await b.close(); process.exit(fails ? 1 : 0);
 })();

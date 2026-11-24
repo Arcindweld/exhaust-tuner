@@ -22919,24 +22919,52 @@ var MFR_UI={cfm:'',inhg:1.5};
    tip; at the typed Mach, else at the Sound tab's engine at redline. Budgets, each with its source: diesel makers' limits
    (validation/other-engines/backpressure_limits.csv), gasoline systems measured on cars (validation/gaspath/system_checks
    .csv, backpressure_power.csv), and the power-cost band k 1 to 6 (bpPowerBand). Bends and the header are not counted. */
+function budQuickMuffler(q,f,D,H){
+  let Q=QLAST; try{ if(!Q){ const qp=quickParams(), qr=calcQuick(qp); Q=qr.err?null:{p:qp,r:qr}; } }catch(e){ Q=null; }
+  const part=Q&&Q.r.parts&&Q.r.parts.length?Q.r.parts[0].q:null;
+  if(!part||!(q.d>0)) return null;
+  if(!(part.w>0&&part.h>0&&(part.body>0||part.oal>0))) return {missing:part.brand+' '+part.model+' '+part.pn};
+  const w=part.w*MM, h=part.h*MM, Lc=(part.body||part.oal)*MM, dch=part.shape==='round'?Math.sqrt(w*h):Math.sqrt(4*w*h/Math.PI), nm=part.brand+' '+part.model+' '+part.pn;
+  const plain='Muffler: the Quick build’s '+nm+' ('+TYPE_NAME[part.type].toLowerCase()+')';
+  if(part.type==='turbo'||part.type==='chambered'||part.type==='spiral'){
+    const E=mufElems('chamber',{d:q.d,dch:Math.max(dch,q.d*1.01),rev:part.type==='turbo'}); if(!E||E.err) return null;
+    return {k:'muf',plain,what:'muffler: the Quick build’s '+nm+', its case '+cdim(dch)+' across (equal area) counted as one '+(part.type==='turbo'?'flow-reversal chamber':'straight-through chamber')+', '+E.how+'; the maker’s '+(part.type==='turbo'?'passes':'baffles')+' are not published, so this reads low',dp:mufElemLoss(E,H).total}; }
+  return {k:'muf',plain,what:'muffler: the Quick build’s '+nm+', a packed straight-through core counted as '+clen(Lc)+' of pipe at the pipe’s bore (Haaland, f '+f.toFixed(4)+'); the perforate’s own loss is not published, so this reads low',dp:f*(Lc/1000)/D*H}; }
 function mufBudgetParts(p,M){ const H=1.4*101325*M*M/2, T=p.tmain, c=sosExh(T), v=M*c, D=p.dpipe/1000, A=Math.PI*D*D/4, rho=rhoGas(T), Re=rho*v*D/visc(T), f=fSmooth(Re,D), Lm=(p.len>0?p.len:0)/1000;
-  const parts=[{k:'pipe',what:'pipe friction, '+clen(p.len)+' at '+cdim(p.dpipe)+' (f '+f.toFixed(4)+', Haaland, drawn tube)',dp:f*Lm/D*H}];
-  const q=mufInputs(), kind=q.nbaf>=1&&!q.rev?'baffle':q.plugL>0?'plug':'chamber', E=mufElems(kind,q);
-  if(E&&!E.err) parts.push({k:'muf',what:'muffler: '+E.what,dp:mufElemLoss(E,H).total}); else parts.push({k:'muf',what:'muffler: not counted ('+(E&&E.err?E.err:'no muffler set')+')',dp:0});
-  const C=$('c-type')?xCats():null;
-  if(C&&!C.none&&!C.err){ const Q=v*A/C.count, r=catDp(Q,Object.assign({},C.g,{tC:T,p:101325})); if(r&&Number.isFinite(r.dp)) parts.push({k:'cat',what:'converters (Cats tab): '+C.what,dp:r.dp*C.series}); }
+  const parts=[{k:'pipe',plain:'Pipe friction, '+clen(p.len)+' at '+cdim(p.dpipe),what:'pipe friction, '+clen(p.len)+' at '+cdim(p.dpipe)+' (f '+f.toFixed(4)+', Haaland, drawn tube)',dp:f*Lm/D*H}];
+  const q=mufInputs(), kind=q.nbaf>=1&&!q.rev?'baffle':q.plugL>0?'plug':'chamber';
+  // (usability round three, item 4b) the muffler the Quick build orders, when its case is published; the Mufflers tab's own
+  // design otherwise. The makers do not publish their insides, so the case is counted as the simplest element of its type
+  // (a packed straight-through core as pipe of the case length; a chambered or spiral case as one chamber; a turbo-style
+  // case as one flow reversal, Munjal 1987, Table 3.1): every one of these reads low, and the row says so
+  const bm=budQuickMuffler(q,f,D,H);
+  if(bm&&!bm.missing) parts.push(bm);
+  else { const E=mufElems(kind,q);
+    if(E&&!E.err) parts.push({k:'muf',plain:bm?'Muffler: the Quick build’s '+bm.missing+' has no published case size, so this tab’s '+E.what+' stands in for it':'Muffler: this tab’s '+E.what+' (the Quick build has no muffler part)',what:'muffler: '+E.what,dp:mufElemLoss(E,H).total}); else parts.push({k:'muf',plain:'Muffler: not counted',what:'muffler: not counted ('+(E&&E.err?E.err:'no muffler set')+')',dp:0}); }
+  // (usability round three, item 4a) the converters are the Cats tab's own figure (catTabBP), not a second working-out: that
+  // one divided this pipe's flow by the converter count again and took the gas at this tab's temperature, a third of the
+  // Cats tab's figure for the same converters
+  const C=$('c-type')?catTabBP():null;
+  if(C&&C.byYear) parts.push({k:'cat',plain:'Converters: none (built without them)',what:'converters: none, built without them (model year '+Math.round(+EMIS_UI.year)+', Cats tab)',dp:0});
+  else if(C&&!C.none&&!C.err&&Number.isFinite(C.total)) parts.push({k:'cat',plain:'Converters: '+C.what+' (the Cats tab’s figure)',what:'converters: the Cats tab’s figure at '+Math.round(C.rpm).toLocaleString('en-US')+' RPM, full throttle ('+C.what+')',dp:C.total,rpm:C.rpm});
   const down=$('m-tip')&&$('m-tip').value==='down';
-  parts.push({k:'tip',what:down?'turned-down tip, 0.45 velocity head (ASHRAE fitting 2-10 against 2-1; medium)':'straight tip: leaves at the outside air’s pressure, no static rise (five references; high)',dp:down?0.45*H:0});
+  parts.push({k:'tip',plain:down?'Turned-down tip':'Straight tip',what:down?'turned-down tip, 0.45 velocity head (ASHRAE fitting 2-10 against 2-1; medium)':'straight tip: leaves at the outside air’s pressure, no static rise (five references; high)',dp:down?0.45*H:0});
   return {H,M,parts,total:parts.reduce((a,x)=>a+x.dp,0),old:parts.reduce((a,x)=>a+(x.k==='tip'?0.4*H:x.dp),0),kind}; }
 function mufBudgetHtml(p,engM){
   const show=v=>U==='imp'?(v/6894.757).toFixed(2)+' psi ('+(v/1000).toFixed(2)+' kPa)':(v/1000).toFixed(2)+' kPa ('+(v/6894.757).toFixed(2)+' psi)';
   const M0=val('m-mach'), M=M0>0?M0:engM&&engM.red>0?Math.min(0.6,engM.red):NaN;
   if(!(M>0)||!(p.dpipe>0)) return '<p class="cap u-mt0" id="m-bud">Set the mean flow above (Mean flow in the core), or the engine on the Sound tab, to work out the whole system’s back pressure.</p>';
   const B=mufBudgetParts(p,M), v=typeof VEH_CUR!=='undefined'?VEH_CUR:null, diesel=!!(v&&v.g==='diesel'), turbo=/turbo/.test(($('s-ind')||{}).value||'')||!!(v&&v.ind==='turbo');
-  let h='<p class="cap u-mt0" id="m-bud"><b>What it is:</b> the whole exhaust’s back pressure at peak flow against what makers allow and what measured systems read. <b>At</b> Mach '+M.toFixed(2)+(M0>0?' (typed above)':' (the Sound tab’s engine at redline, full throttle)')+', dynamic head '+show(B.H)+'.</p>'+
-    '<div class="tblwrap"><table id="m-bud-tab"><thead><tr><th>Part</th><th>Static pressure rise</th></tr></thead><tbody>'+B.parts.map(x=>'<tr data-k="'+x.k+'"><td>'+esc(x.what)+'</td><td>'+show(x.dp)+'</td></tr>').join('')+
-    '<tr data-k="total"><td><b>Whole system</b> (bends and the header not counted)</td><td><b>'+show(B.total)+'</b></td></tr></tbody></table></div>'+
-    '<p class="cap">Until 2026-11-24 a straight tip added 0.4 velocity head ('+show(0.4*B.H)+' here, so '+show(B.old)+' in all): that figure came from a citation that could not be opened and is retired on the evidence of five references (docs/SOURCE_CHECK_TIP_AND_ORIFICE_2026-11-24.md).</p>';
+  // (usability round three, item 4c) one plain line first; the method and the dated history in "Method and sources"
+  const catRow=B.parts.find(x=>x.k==='cat'&&x.rpm>0);
+  const method='<details class="method u-mt10" id="m-bud-method"><summary>Method and sources</summary>'+
+    '<p class="cap u-mt0">Worked out at Mach '+M.toFixed(2)+(M0>0?' (typed above)':' (the Sound tab’s engine at redline, full throttle)')+', dynamic head '+show(B.H)+', except the converters: those are the Cats tab’s figure at its own speed'+(catRow?' ('+Math.round(catRow.rpm).toLocaleString('en-US')+' RPM)':'')+', so the two tabs quote one number.</p>'+
+    '<div class="tblwrap"><table><thead><tr><th>Part, as worked out</th><th>Static pressure rise</th></tr></thead><tbody>'+B.parts.map(x=>'<tr><td>'+esc(x.what)+'</td><td>'+show(x.dp)+'</td></tr>').join('')+'</tbody></table></div>'+
+    bpPowerRow(B.total)+
+    '<p class="cap">Until 2026-11-24 a straight tip added 0.4 velocity head ('+show(0.4*B.H)+' here, so '+show(B.old)+' in all): that figure came from a citation that could not be opened and is retired on the evidence of five references (docs/SOURCE_CHECK_TIP_AND_ORIFICE_2026-11-24.md). Until the same day the converters here were worked out a second time, from this pipe’s flow divided again by the converter count and with the gas at this tab’s temperature, about a third of the Cats tab’s figure for the same converters; they are now the Cats tab’s own figure.</p></details>';
+  let h='<p class="cap u-mt0" id="m-bud"><b>What it is:</b> the whole exhaust’s back pressure at full power against what makers allow and what measured systems read.</p>'+
+    '<div class="tblwrap"><table id="m-bud-tab"><thead><tr><th>Part</th><th>Back pressure</th></tr></thead><tbody>'+B.parts.map(x=>'<tr data-k="'+x.k+'"><td>'+esc(x.plain||x.what)+'</td><td>'+show(x.dp)+'</td></tr>').join('')+
+    '<tr data-k="total"><td><b>Whole system</b> (bends and the header not counted)</td><td><b>'+show(B.total)+'</b></td></tr></tbody></table></div>';
   const lim=[];
   if(diesel){
     lim.push(['Diesel, at the turbo outlet, no after-treatment','10.3 kPa (1.5 psi)','a diesel maker’s training text for its 6.7 L, rated speed and load (verified)',10300]);
@@ -22950,14 +22978,16 @@ function mufBudgetHtml(p,engM){
     lim.push(['Measured on a high-overlap V8','10.3 kPa (1.5 psi) cost 5 % power, 17.2 kPa (2.5 psi) 7 %','one engine-dyno test at set back pressures (backpressure_power.csv row 8; medium)',10300]);
     lim.push(['Small gasoline engine, maker’s window','6.5 to 14.0 kPa (0.94 to 2.03 psi) 30 mm from the flange','a small-engine maker’s figure (backpressure_power.csv row 19; verified)',14000]);
   }
+  const lead=lim.find(x=>x[3]>0), pw=bpPowerBand(B.total);
+  h='<p class="u-mt0" id="m-bud-lead"><b>About '+show(B.total)+' at full power: '+(lead?(B.total<=lead[3]?'within':'over')+'</b> the budget below of '+(U==='imp'?(lead[3]/6894.757).toFixed(1)+' psi ('+(lead[3]/1000).toFixed(1)+' kPa)':(lead[3]/1000).toFixed(1)+' kPa ('+(lead[3]/6894.757).toFixed(1)+' psi)')+' ('+esc(lead[0].charAt(0).toLowerCase()+lead[0].slice(1))+')':'no budget figure for this engine type</b>')+'.</p>'+h;
   h+='<div class="tblwrap u-mt10"><table id="m-bud-lim"><thead><tr><th>Budget for '+(diesel?'a diesel':turbo?'a turbo gasoline engine':'a naturally aspirated gasoline engine')+'</th><th>Figure</th><th>Source</th><th>This system</th></tr></thead><tbody>'+
     lim.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+(x[3]?(B.total<=x[3]?'within ('+Math.round(B.total/x[3]*100)+' %)':'<b>over</b> ('+Math.round(B.total/x[3]*100)+' %)'):'–')+'</td></tr>').join('')+'</tbody></table></div>';
-  h+=bpPowerRow(B.total);
+  h+=rowT('Power lost to this back pressure, wide band',pw.lo.toFixed(1)+' to '+pw.hi.toFixed(1)+' % (about '+pw.mid.toFixed(1)+' % in the middle)','a wide band: how it is worked out is in Method and sources below');
   if(turbo) h+='<p class="cap">On a turbo engine these parts sit after the turbine: a change there reaches the cylinder multiplied (a maker measured 0.7 psi less after the turbine give 4.5 psi less before it). The Intake tab’s Exhaust after the turbine follows the same parts compressibly from the turbine outlet'+(typeof TS_X!=='undefined'&&TS_X&&TS_X.X&&!TS_X.X.choke?': it last read '+show(TS_X.X.bp)+' at the turbine outlet':'')+'.</p>';
   const u=MFR_UI, cfm=parseFloat(u.cfm);
   if(cfm>0){ const dp=(+u.inhg>0?+u.inhg:1.5)*3386.39, ceil=flowCeiling(p.dpipe,dp);
     h+=rowT('Maker’s flow rating against its ceiling',Math.round(cfm)+' cfm against '+Math.round(ceil)+' cfm ('+Math.round(ceil*0.4719474)+' L/s, '+(ceil/2118.88*1.204*60/0.45359237).toFixed(1)+' lb/min, '+(ceil/2118.88*1.204).toFixed(3)+' kg/s of air)',cfm>ceil*1.005?'<b>above the ceiling</b>: no part that discharges to air passes more than an open pipe of its inlet at that depression, so the rating’s test basis must differ from its label (Muffler flow rating check below)':'within the open-pipe ceiling at '+(dp/3386.39).toFixed(2)+' inHg ('+(dp/1000).toFixed(2)+' kPa) through '+cdim(p.dpipe)+' (derived)'); }
-  return h; }
+  return h+method; }
 function mufFlowRateHtml(dpipe){
   const u=MFR_UI, dp=(+u.inhg>0?+u.inhg:1.5)*3386.39, ceil=flowCeiling(dpipe,dp), cfm=parseFloat(u.cfm);
   let h='<p class="cap u-mt0"><b>What to do first:</b> type the maker’s flow rating and the depression it was tested at. <b>Why:</b> a rating above what an open pipe of the same inlet could pass at that depression cannot be a like-for-like figure.</p><div class="grid2 u-w640">'+
@@ -22972,6 +23002,8 @@ document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.clos
 window.__adv=Object.assign(window.__adv||{},{bpPowerBand,flowCeiling,flowKbench,orificeK,pieK,MFR_UI});
 // (flow-fix round 2026-11-24) test hooks
 if(typeof window!=='undefined') window.__flowfix={bendPairF,bendRunK,bendCountK,bendOneK,orificeKthick,orificeCc,coneHiRatio,tsStep:o=>tsStep(o),portFlowFor,pfYear,PORT_FLOW_PRESET,CAM_LIB,esSeatCheck,mufBudgetParts,mufBP:(M,items)=>mufBackPressure(M,101325,items),mufElems,mufInputs};
+// (usability round three) test hooks: the converter back pressure as the Cats tab and the budget work it out
+window.__ux5={calcCat:(...a)=>calcCat(...a),catDp:(...a)=>catDp(...a),catGeom:(...a)=>catGeom(...a),xCats:(...a)=>xCats(...a),engineFlow:(...a)=>engineFlow(...a),soundParams:(...a)=>soundParams(...a),boreOf:(...a)=>boreOf(...a),val:(...a)=>val(...a),sosExh:(...a)=>sosExh(...a),rhoGas:(...a)=>rhoGas(...a),visc:(...a)=>visc(...a),insideSection:(...a)=>insideSection(...a),shapeIn:(...a)=>shapeIn(...a)};
 
 // (usability round two, audit 2 finding 3) the tone and the pipe length this tab designs for, with what each rests on; a
 // length nobody entered is said to be an assumption, with the way to replace it
@@ -23462,6 +23494,23 @@ function syncCatType(){
   const t=$('c-type').value;
   if(CAT_TYPES[t]){ setBase('c-cpsi',CAT_TYPES[t].cpsi); setBase('c-mil',CAT_TYPES[t].mil); }
 }
+// (usability round three, items 3 and 4) the Cats tab's inputs and its back pressure, worked out once: the Cats tab's tiles
+// and the Mufflers tab's back-pressure budget quote the same figure. A vehicle the model-year rule (emisCats) says was
+// built without converters counts none, unless the user asks the calculator to work out converters they add (CAT_ADD)
+var CAT_ADD=false;
+const catNoneByYear=()=>emisCats()==='no'&&!CAT_ADD;
+function catTabParams(){
+  const sub=shapeIn('c-sshape'), subS=insideSection(sub.shape,sub.w,sub.h), pipe=boreOf('c-pshape');
+  if(subS.err||pipe.err) return null;
+  return {cyc:$('c-cyc').value,cyl:val('c-cyl'),disp:val('c-disp'),rpm:val('c-rpm'),cruise:val('c-cruise'),ve:val('c-ve')/100,boost:val('c-boost'),afr:val('c-afr'),tgas:val('c-tgas'),
+    type:$('c-type').value,cpsi:val('c-cpsi'),mil:val('c-mil'),count:+$('c-count').value,series:+$('c-series').value,Asub:subS.A/1e6,len:val('c-slen')/1000,Apipe:pipe.A/1e6,cone:val('c-cone')/1000};
+}
+function catTabBP(){ const p=catTabParams(); if(!p) return {err:'the Cats tab’s substrate and pipe sizes'};
+  if(catNoneByYear()) return {byYear:true,total:0};
+  if(p.type==='none') return {none:true,total:0};
+  const r=calcCat(p); if(r.err) return {err:r.err};
+  return {total:r.main.total,rpm:p.rpm,count:r.count,series:r.series,what:(r.count>1?r.count+' side by side, ':'')+(r.series>1?r.series+' in a row, ':'')+Math.round(p.cpsi)+' cpsi, '+clen(p.len*1000)+' long'}; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button[data-catadd]'); if(!b) return; CAT_ADD=b.dataset.catadd==='1'; renderActive(); });
 function renderCat(){
   const cyc=$('c-cyc').value, rot=cyc==='r';
   $('c-cyl-lab').textContent=rot?'Rotors':'Cylinders'; $('c-rot-hint').hidden=!rot;
@@ -23470,12 +23519,14 @@ function renderCat(){
   const key=$('c-key'), det=$('c-details');
   const fail=msg=>{ key.innerHTML='<div class="note bad">'+esc(msg)+'</div>'; det.innerHTML=''; clearSvg($('c-tl')); clearSvg($('c-dp')); $('c-legend').innerHTML=''; $('c-cap').textContent=''; S.cat={}; };
   if(subS.err||pipe.err) return fail('Fill in the substrate and pipe sizes.');
-  const p={cyc,cyl:val('c-cyl'),disp:val('c-disp'),rpm:val('c-rpm'),cruise:val('c-cruise'),ve:val('c-ve')/100,boost:val('c-boost'),afr:val('c-afr'),tgas:val('c-tgas'),
-    type,cpsi:val('c-cpsi'),mil:val('c-mil'),count:+$('c-count').value,series:+$('c-series').value,Asub:subS.A/1e6,len:val('c-slen')/1000,Apipe:pipe.A/1e6,cone:val('c-cone')/1000};
+  const p=catTabParams();
   const r=calcCat(p);
   if(r.err) return fail(r.err);
   const per=r.count>1?' each':'';
-  const figs=none?figT('Back pressure added','0','', 'no converter')+figT('Power cost','0','','')+figT('Quieter at cruise','0','dB','no converter')
+  const noYr=catNoneByYear(), byYr=emisCats()==='no', yrTxt='model year '+(+EMIS_UI.year>0?Math.round(+EMIS_UI.year):'?');
+  const yrNote=byYr?'<div class="note" data-cat="'+(noYr?'noyear':'added')+'">'+(noYr?'<b>Converters on this car: 0.</b> It was built without catalytic converters ('+yrTxt+'; the first converters were built for 1975), so the back pressure and the Mufflers tab’s budget count none. The calculator below still works out converters you choose to add.':'<b>Converters you add:</b> this car was built without them ('+yrTxt+'); the figures below and the Mufflers tab’s budget count the ones set here.')+
+    ' <button type="button" class="fixit" data-catadd="'+(noYr?'1':'0')+'">'+(noYr?'Work out converters I add':'Back to none (as built)')+'</button> <small>Source: <a href="'+EPA_CAT75[1]+'" target="_blank" rel="noopener">'+esc(EPA_CAT75[0])+'</a> (sourced).</small></div>':'';
+  const figs=noYr?figT('Converters on this car','0','','built without them ('+yrTxt+')')+figT('Back pressure added','0','','none fitted')+figT('Quieter at cruise','0','dB','none fitted'):none?figT('Back pressure added','0','', 'no converter')+figT('Power cost','0','','')+figT('Quieter at cruise','0','dB','no converter')
     :figT('Back pressure added',(U==='imp'?(r.main.total/6894.757).toFixed(2):(r.main.total/1000).toFixed(1)),U==='imp'?'psi':'kPa',presAlt(r.main.total)+', at '+Math.round(p.rpm)+' RPM, full throttle')+
      figT('Power cost',(U==='imp'?(r.main.power/745.7).toFixed(1):(r.main.power/1000).toFixed(1)),U==='imp'?'hp':'kW','pumping work, about')+
      figT('Quieter at cruise',r.snd.cruise.toFixed(1),'dB','at '+Math.round(r.fCruise)+' Hz, each pipe’s firing rate');
@@ -23483,7 +23534,7 @@ function renderCat(){
   // (the strongest tone in the pipe, which on an uneven bank such as a cross-plane V8's is 1.5× crank, not 2×): when this
   // tab holds the Quick build's engine and cruise, that tone is given too, with what the converter takes off it
   const qd=QLAST&&QLAST.r.drone&&QLAST.r.cyc===cyc&&Math.abs(val('c-cyl')-QLAST.r.n)<1e-9&&Math.abs(val('c-cruise')-QLAST.r.cruise)<0.5&&(+$('c-count').value>=2)===(QLAST.r.nPipes>=2)?QLAST.r.drone:null;
-  key.innerHTML='<div class="figs">'+figs+'</div>'+notesHtml(r.notes);
+  key.innerHTML=yrNote+'<div class="figs">'+figs+'</div>'+notesHtml(r.notes);
   // charts
   const fmax=4000, cmpKeys=['oem600','hf200','race100'], cols=['--t3','--t4','--t2'];
   const curves=[];
@@ -23499,7 +23550,7 @@ function renderCat(){
   $('c-cap').textContent='Top: sound removed by the converter at each frequency, from a narrow-channel model with no gas flow; dashed lines are other converter types the same size. Bottom: back pressure the converters add at full throttle, assuming the volumetric efficiency holds across the range.';
   // details
   const fl=r.fl, m=r.main;
-  let html=explainBox(none?['With no converter there is nothing in the way, so the exhaust is at its loudest and least restricted. This setting is here to show what a converter costs, not as a build choice: on a street-registered vehicle that came with converters, running without one is tampering under federal law (the legal check below says so first). The comparison below shows what each kind of converter costs and saves.']:[
+  let html=(noYr&&!none?'<p class="cap u-mt0" data-cat="ifadd"><b>If you add converters</b> (this car was built without them): what the ones set above would cost and take off the sound.</p>':'')+explainBox(none?['With no converter there is nothing in the way, so the exhaust is at its loudest and least restricted. This setting is here to show what a converter costs, not as a build choice: on a street-registered vehicle that came with converters, running without one is tampering under federal law (the legal check below says so first). The comparison below shows what each kind of converter costs and saves.']:[
     'At '+Math.round(p.rpm)+' RPM and full throttle the converter'+(r.count>1?'s add':' adds')+' about <b>'+presB(m.total)+'</b> of back pressure, which costs roughly <b>'+powr(m.power)+'</b> in pumping work alone.'+
       (r.dyno?' On a dyno, one V8 lost '+(r.dyno.beyond?'more than 7%':'about <b>'+r.dyno.power.toFixed(1)+'%</b>')+' of its peak power to that much back pressure, because it also spoils the scavenging.':''),
     'It takes about <b>'+r.snd.cruise.toFixed(1)+' dB</b> off the main tone at cruise and <b>'+r.snd.band.toFixed(1)+' dB</b> off the 1 to 4 kHz range, where the harsh, raspy part of the sound sits. Higher cell counts and longer bricks remove more and cost more.',
@@ -23537,7 +23588,7 @@ function renderCat(){
   FX.cat={title:'Catalytic converter'};
   det.innerHTML=html; addToc(det);
   S.cat.summary=['CATALYTIC CONVERTER CHECK',(rot?Math.round(p.cyl)+'-rotor':Math.round(p.cyl)+'-cylinder')+', '+Math.round(p.disp)+' cc, peak '+Math.round(p.rpm)+' RPM',
-    none?'No converter (for comparison only: not for a street car that came with converters)':CAT_TYPES[type]?CAT_TYPES[type].name:'Custom '+p.cpsi+' cpsi, '+p.mil+' mil',
+    noYr?'Built without catalytic converters ('+yrTxt+'): none counted':none?'No converter (for comparison only: not for a street car that came with converters)':CAT_TYPES[type]?CAT_TYPES[type].name:'Custom '+p.cpsi+' cpsi, '+p.mil+' mil',
     'Substrate: '+sizeTxt(sub)+' × '+plain(p.len*1000,'l')+', '+r.count+' side by side, '+r.series+' in a row',
     none?'':'Back pressure at peak: '+pres(r.main.total)+', pumping power '+powr(r.main.power)+(r.dyno?', about '+(r.dyno.beyond?'more than 7':r.dyno.power.toFixed(1))+'% of peak power by one dyno test':''),
     none?'':'Sound removed: '+r.snd.cruise.toFixed(1)+' dB at cruise tone, '+r.snd.band.toFixed(1)+' dB across 1-4 kHz'].filter(Boolean).join('\n');

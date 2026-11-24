@@ -8,8 +8,8 @@ Test: web/tests/ux5_ui.js (parts per item).
 |---|---|---|
 | 1 converter position on build sheet | done | quickSheet catFact; rows where/noLen; test ux5 conv (fails before, passes after) |
 | 2 test pipe on street car | done | emisCard out.top (EM_TESTPIPE, catTestPipe); Cats explain+compare+summary; traveller; test ux5 testpipe |
-| 3 pre-1975 cats count | todo | |
-| 4 back-pressure budget | todo | |
+| 3 pre-1975 cats count | done | CAT_ADD, catNoneByYear, catTabParams, catTabBP; Cats note+tiles; budget row; test ux5 pre75. Hand-off: sound wsndCatOf still plays converters on pre-1975 |
+| 4 back-pressure budget | done | budget quotes catTabBP (old: per-pipe flow /count again, gas at m-tmain: 1.71 vs 6.11 kPa); budQuickMuffler; lead line; Method and sources fold; test ux5 budget; flowfix_ui passes |
 | 5 fix list resonator one tap | todo | |
 | 6 tab scroll | todo | |
 | 7 drone line for typed length | todo | |
