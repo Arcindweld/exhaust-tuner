@@ -16967,7 +16967,9 @@ function tgtSearch(){
     if(seeds.length&&!exh){ tgtSay('First the '+seeds.length+' designs saved from the last search.'); renderActive(); await evalShort(seeds,'the designs saved from the last search',pIdle); if(bail()) return; }
     if(exh){ await evalShort(reps,'one design of each family',pIdle); if(bail()) return; const es=new Map(list.map(c=>[c,estimate(c)])); await evalShort(list.slice().sort((a,b)=>(es.get(a)??99)-(es.get(b)??99)||a.id-b.id),'every design',pIdle); }
     else { const P=tgtPolicy({list,nbrs,fams,rep:F=>reps.find(r=>r.fam===F),est:estimate,scoreOf:c=>c.sscore&&c.sscore.total!=null&&R.short.indexOf(c)>=0?c.sscore.total:null,tried:c=>{ try{ c.S=c.S||tgtSpec(c,lays); }catch(e){ return true; } return seen.has(JSON.stringify(c.S.spec)); },byKey:SP.byKey,near:SP.near,seeds:list.length>TGT_EST_MAX?0:3});   // (the screen's estimate of every design runs on the page itself and would hold it up on the largest spaces: past TGT_EST_MAX designs it only orders the neighbours)
-      while(!bail()&&R.nShort<Bud){ if(tStop&&Date.now()>tStop-Math.max(60000,0.25*TGT.opt.tmax*60000)){ R.timeUp=true; break; }   // (a time budget: the short runs stop early enough to leave the final full runs about a quarter of it) const nx=tgtPolicyNext(P,R.short); if(!nx){ R.conv=P.conv; break; } R.expanded=P.expanded; if(nx.screen){ R.screen=nx.screen; R.t.screen=Date.now()-t0; }
+      // (a time budget: the short runs stop early enough to leave the final full runs about a quarter of it)
+      while(!bail()&&R.nShort<Bud){ if(tStop&&Date.now()>tStop-Math.max(60000,0.25*TGT.opt.tmax*60000)){ R.timeUp=true; break; }
+      const nx=tgtPolicyNext(P,R.short); if(!nx){ R.conv=P.conv; break; } R.expanded=P.expanded; if(nx.screen){ R.screen=nx.screen; R.t.screen=Date.now()-t0; }
         if(!nx.cs.length) continue; tgtSay(nx.say+' '+R.nTried+' designs tried so far ('+tgtF0(R.nShort)+' of at most '+Bud+' designs’ worth of short runs).'); renderActive();
         await evalShort(nx.cs,nx.lab,pIdle); }
     }
