@@ -870,7 +870,7 @@ design now (run first in every search).
 
 `sqm_unit` 39 of 40 (R3 known), 12-19 s; `target_ui` 54 pass, 511 s; `rec_ui` 17 (24 s); `wsnd_ui` 26 (138 s); `legalnoise_ui`
 18 (59 s); `consistency_ui` 70 (11 s); `hearstep_ui` 8 (36 s); `jobs_ui` 59 (31 s); `progress_ui` 34 (113 s); `staleness_ui` 12
-(122 s); `ui_ui`: see the final report. No new wave-run campaign was made; every benchmark number comes from round two's cached runs.
+(122 s); `ui_ui` 312 (749 s). All pass. No new wave-run campaign was made; every benchmark number comes from round two's cached runs.
 
 ### R3.6 What is still unreliable
 
