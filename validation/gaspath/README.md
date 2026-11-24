@@ -29,3 +29,15 @@ pipe velocity head q = ½ρV² unless the K_basis column says otherwise.
 | `roughness.csv` | Roughness values, Haaland sensitivity, hot gas properties at 20–900 °C, pulsating-flow mean-loss factor | row; item; value; units; conditions; source; tag; note |
 | `backpressure_power.csv` | Measured power/BSFC/VE against back pressure (NA diesel, NA V8, turbo cases), pumping-only estimate, maker limits and targets | row; engine; aspiration; test; rpm_load; back_pressure_kPa/psi/inH2O; effect; pct_per_kPa; source; tag; note |
 | `system_checks.csv` | Measured systems against the tool's way of summing and the handbook way (orifice engine test, Holdener three post-turbine systems, Munjal plug mufflers) | row; system; geometry_known; flow_condition; measured; tool_method_prediction; handbook_data_prediction; verdict; source; tag |
+
+Source check 2026-11-24 (tip exit term and orifice loss; `docs/SOURCE_CHECK_TIP_AND_ORIFICE_2026-11-24.md`). One source
+and tag per row.
+
+| File | What | Fields |
+|---|---|---|
+| `tip_exit_sources.csv` | What each opened source says about the static pressure at a pipe exit and its total-pressure loss; Munjal items and what could not be retrieved; the derived size of the page's 0.4 q term | row; source; location; element; exit_static_pressure; total_pressure_loss_K; K_basis; quote_under_15_words; retrieved; tag; url; note |
+| `orifice_formulas.csv` | Orifice / baffle-hole loss formulas (page sum, page `orificeK`, Idelchik diag. 4-15, Borda–Carnot with Rennels' Cc, ISO 5167 permanent loss and its approximation, ASHRAE 6-8) evaluated at s = 0.10, 0.25, 0.391, 0.5625 | row; method; formula_K_on_duct_head; hole_head_conversion; source; location; validity; K_s0.10; K_s0.25; K_s0.391_20in32mm; K_s0.5625_24in32mm; retrieved; tag; url; note |
+| `analysis/tip_orifice_check.py` | Reproduces the doc's tables (tip term at 3 in / 100 m/s; orifice formulas; the Gülmez & Özmen like-for-like check; cones under 20°) | run `python3 tip_orifice_check.py`; standard library only |
+
+`system_checks.csv` rows 1–4: a "corrected 2026-11-24" note was appended to the verdict field (measured rise over the
+28 mm plate from Table 2).

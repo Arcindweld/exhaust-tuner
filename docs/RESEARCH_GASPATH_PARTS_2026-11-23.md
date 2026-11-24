@@ -831,3 +831,26 @@ until the tap location and layout are confirmed (the turbo brief already listed 
 30. Zhejiang Guanyu, stainless tube surface roughness review (no tube values). https://tubingchina.com/Stainless-Steel-Tubes-Surface-Roughness-Review-018.htm
 31. K. I. Hamada et al., IJAME 19(4), 2022 (intake throttling; not about exhaust, not used). https://journal.ump.edu.my/ijame/article/download/5457/2637
 32. M. I. N. Ma'arof et al., INTI Journal 2019:20 (short review, no data used). https://iuojs.intimal.edu.my/index.php/intijournal/article/download/285/281/533
+
+## Follow-up 2026-11-24 pass — source check of the tip exit term and the orifice loss
+
+Full text: `docs/SOURCE_CHECK_TIP_AND_ORIFICE_2026-11-24.md` (data `tip_exit_sources.csv`, `orifice_formulas.csv`,
+script `validation/gaspath/analysis/tip_orifice_check.py`).
+
+- **F1 (tip):** five opened sources put a straight subsonic exit at ambient static, with 1.0 q total loss (1.04–1.10
+  with a turbulent profile). None holds it 0.4 q above ambient. About +0.4–0.5 q is right only for a turned-down tip
+  (ASHRAE 2-10). Munjal's book is still not opened, but Munjal's source papers for the element coefficients
+  (Panicker & Munjal 1981, both parts) have no tail term. Recommendation: p_e = P_atm. Change: −0.72 to −1.04 kPa
+  (−0.10 to −0.15 psi) at 3 in and 100 m/s, 700–400 °C.
+- **F2 (orifice):** verified via Idelchik 2006 diag. 4-15 (Modelica transcription), ASHRAE 6-8 and ISO 5167
+  permanent loss (`fluids`). The page's `orificeK` matches them within 3 % for s 0.1–0.56. The contraction + expansion
+  sum is 0.46–0.52 × all of them.
+- corrected 2026-11-24: the engine test's "measured" rises in `system_checks.csv` rows 1–4 (0.62 / 1.86 / 6.15 /
+  24.75 kPa) are not Gülmez & Özmen Table 2's rise over the 28 mm plate (0.495 / 1.744 / 6.036 / 24.66 kPa at 40 Nm).
+  Like for like, the orifice formula fits at 430–450 °C steady. The page's sum needs about 1,100 °C, or a pulsation
+  factor near 2. The test cannot calibrate an absolute K.
+- **F10 (cones):** Rennels and Idelchik's 1966 tables agree within 20 % at 8–20°. ASHRAE 4-1 (Idelchik 1986) is
+  1.4–1.7 × at 10–16°, for reasons not found.
+- Could not verify (updated): ~~orifice formula source~~ (closed via Idelchik 4-15 / ASHRAE 6-8 / ISO 5167).
+  **Still open:** Munjal's free-jet 0.4 H reference point (book not retrievable); Crane and Miller orifice values;
+  edge-radius corrections; why the 1986 and 1966 diffuser tables differ.
