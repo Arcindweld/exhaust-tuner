@@ -261,6 +261,25 @@ Check (tools/sound/snd8/tl3w.js: the page's own layout on tl.js's two-station te
 245 Hz), the dome 17.6 dB at 410 Hz (15.1), the curve within about 1 dB of the target from 50 to 210 Hz and 290 to 1,000 Hz
 except at the peak (230 Hz: 21.2 against 30.4) and 590 Hz (5.5 against 3.1).
 
+
+**Packing as a momentum sink in the annulus** (tools/sound/snd8/c07.js; the solver's `perfOf` `c.Rf`, a Darcy loss taken
+implicitly in every annulus cell; C07 silencer A: 74 mm (2.91 in) airway, 152.4 mm (6.00 in) shell, 315 mm (12.4 in), 26.3 %
+open 3.5 mm (0.138 in) holes, E-glass 30,716 Pa s/m², no flow, 5 mm cells) against the same law in the frequency domain
+(c07_tmm_packed_models.csv, porosity 0.95 there, 1 here):
+
+| f (Hz) | 250 | 500 | 750 | 1,000 | 1,150 |
+|---|---|---|---|---|---|
+| solver, packed | 4.5 | 13.0 | 21.6 | 28.9 | 32.6 |
+| target (Darcy form) | 3.4 | 10.5 | 18.2 | 25.7 | 29.8 |
+| difference | +1.1 | +2.6 | **+3.4** | **+3.3** | +2.8 |
+| solver, bare can (no packing) | 7.6 | 1.6 | 7.5 | 3.8 | 2.7 |
+
+Not within 3 dB at 750 and 1,000 Hz (by 0.4 and 0.3 dB): the brief's condition for switching it on is not met, so packing
+stays the after-the-run filter (a documented MISS). The solver reads high, as a missing porosity in the cell's storage would
+make it (the frequency-domain form scales the annulus's compressibility by 0.95); adding that is the next step.
+
+DAMPING_ROWS
+
 ## 7. Not done, and what remains
 
 - Item 7 (warm-up pitch drift, a weak-cylinder control and a firing-order-dominance readout, the 15° junction loss
