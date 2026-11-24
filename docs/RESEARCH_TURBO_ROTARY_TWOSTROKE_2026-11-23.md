@@ -99,9 +99,13 @@ found.
 - **Downpipe sizing with mass flow basis (derived).** Holdener's 6.0 L S480 test (1.9 / 0.9 / 0.7 psi, 13.1 / 6.2 /
   4.8 kPa, after the turbine with 3.0 / 3.5 / 4.0 in pipes at 847–920 hp). Assumed BSFC 0.60 lb/hp·h and AFR 11.8:
   air 100–109 lb/min (0.76–0.82 kg/s), exhaust 0.82–0.89 kg/s (108–118 lb/min). In a single 3.0 in × 0.065 in wall
-  pipe at 973 K the mean speed would be 480–520 m/s (Mach about 0.8), which cannot coexist with 1.9 psi of loss through
-  bends and a muffler; 3.5 in gives 370–400 m/s, 4.0 in 285–310 m/s. **Conclusion:** before this test is used as a
-  single-pipe check, confirm from the article whether the 3.0 in system was single or dual. Flagged in `cases.json` T1.
+  pipe at 973 K the mean speed would be 480–520 m/s (Mach about 0.8; dynamic pressure about 49 kPa, 7 psi); 3.5 in
+  gives 370–400 m/s, 4.0 in 285–310 m/s. The article (re-opened) confirms the 3.0 in is one pipe with a single
+  straight-through MagnaFlow and 90° bends, so 1.9 psi (13.1 kPa) static after the turbine is low for that speed:
+  either the flow assumption is high (fuel and BSFC not stated) or the tap reads a static pressure lowered by gas speed.
+  **Use:** compare the tool's *static* pressure at the turbine outlet, and print its Mach; do not tune to this case until
+  the tap is known. Practical reading for a builder: at about 850–920 hp, 3.0 in after the turbo cost about 73 hp
+  (−8 %) against an open 4.0 in, 3.5 in with a muffler cost 36 hp (−4 %) (`cases.json` T1).
 - **Wastegate:** Garrett GVW 40/45/50/60 mm; 45° entry ideal; "90°" mounting can reduce gate flow capacity by up to 50 %;
   never mount it on the turbine housing (maker's claim). A retailer guide ties 38–40 mm to 1.6–2.0 L small turbos, 45 mm
   to 2.0–3.0 L street singles, 50–60 mm to big six/V8 (maker's/retailer's claim, no test). Turbosmart's sizes are in the
@@ -233,7 +237,7 @@ The rest are partial and say so.
   Tiikoja; diva-portal theses of Rämmal, Kabral, and the CCGEx report refused fetching by robots rules; academia,
   contentdm failed). UFC Table B-19 octave corrections not legible.
 - Screamer vs plumbed-back gate: no measured level or spectrum. Blow-off valve acoustics: none.
-- Downpipe sizing with measured backing beyond Holdener; whether Holdener's 3.0 in system was single or dual.
+- Downpipe sizing with measured backing beyond Holdener; where Holdener's post-turbo pressure tap sits (single 3.0 in pipe confirmed).
 - Measured T3/T4 pairs on a piston gasoline turbo engine.
 - Bridge- and peripheral-port race timing for 13B / 20B / 26B; measured rotary exhaust order spectra (787B or any);
   published rotary header lengths; SAE 920309 full text.
