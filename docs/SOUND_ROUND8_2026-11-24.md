@@ -49,7 +49,19 @@ grid).** Two things, both "the card and the clip were made for different listene
   2.3 L (141 cu in) for Race. "Playing" names it. The Quick tab's sentence that said the Sound tab hears "the same can,
   whatever you pick" now says it hears a can of the stated volume.
 - **The street panel opens with the motorcycle rule for the region** (section 5): `qLegalBikeRule` is called.
-BIKE_ROWS
+- **The 660 twin's top-end power and the burn law** (tools/sound/snd8/twinpow.js, results/twinpow.log; full throttle,
+  open headers, the sound path, indicated power = the run's net indicated torque x speed, no friction). Round seven's law
+  makes the burn's duration in crank degrees grow as (RPM / 4,000)^0.2. Its source (MIT 2.61 lecture 9, via
+  docs/SOURCE_AUDIT_2026-11-23.md) states it for "modern fast-burn engines at medium speed and part load" and gives no
+  speed range; nothing in it covers 10,000 RPM on a four-valve, high-tumble head, where the turbulence (and so the flame)
+  keeps pace with the piston and the duration in degrees stays nearer constant. Measured here: 68.6 / 74.2 / 65.6 kW at
+  7,000 / 9,000 / 10,400 RPM with the law; with its growth held above 6,500 RPM, 68.8 / 60.3 / 67.4 kW. The 9,000 RPM run
+  moved 19 % with a change that should move it about 4 %, so the twin's runs at these speeds are not steady enough to
+  settle the law on (VE 1.02 against 0.93 at the same speed); the cap was taken back out and the law is unchanged. Against
+  the maker: 77.2 kW (105 PS) at 10,400 RPM at the crank (the 2025-on engine; 73.5 kW at 10,500 for the 2020-24 engine).
+  Indicated power must sit above the crank figure (friction takes about 15 % at that speed, an estimate), so the model
+  reads about 25 % low at 10,400 RPM, of which the burn law is at most 8 % (round seven's before / after). **Decision for
+  the owner** (below): hold the law above a stated speed, or let it apply only to two-valve heads.
 
 ## 5. Sound-tab usability (the usability round's hand-off list)
 
