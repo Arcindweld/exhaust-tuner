@@ -1,0 +1,1727 @@
+{
+ "about": "Measured cylinder-head flow-bench data, one record per head as the source gives it. Units: valve diameters in inches as published (mm derived x25.4); lift in inches; flow in cfm at the stated depression (inches of water). Numbers are the source's own; nothing scaled. See README.md.",
+ "sources": {
+  "sm79": "Speedmaster79 blog, 'Chevrolet LS cathedral-port cylinder head test: dyno and flow bench results', 29 Jan 2016 (republished test, original author not named; 28 in H2O; bore not stated). https://scdev.speedmaster79.com/blog/the-ultimate-chevrolet-ls-cylinder-head-test-speed-parts-testing",
+  "wcch_l92": "LS1Tech thread 483486 'Stock L92 head flow data', posted by Richard@WCCH (West Coast Cylinder Heads); bores 4.030 and 4.155 in; radius plate on intake; 2.5 in stub on exhaust and no pipe; depression not stated in thread. https://ls1tech.com/forums/generation-iv-internal-engine/483486-stock-l92-head-flow-data.html",
+  "lpe799": "Acosta, G., 'CNC worship: inside Lingenfelter's ported 243/799 cathedral heads', EngineLabs, 24 Jan 2023. https://www.enginelabs.com/engine-tech/cnc-worship-inside-lingenfelters-ported-243-799-cathedral-heads/",
+  "el_lt1": "EngineLabs, 'The direct injection flow path: porting factory LT1 DI heads' (West Coast Racing Cylinder Heads bench, 28 in H2O, 4.065 in bore; pipe not stated). https://www.enginelabs.com/?p=249650",
+  "hr11": "Holdener, R., 'LS3/L92 rectangle-port cylinder heads test', Hot Rod, Feb 2011 (stock castings, 28 in H2O) -- as stored in the page's CAM_LIB (src 'hr11'); not re-opened in this pass",
+  "el_ls9": "EngineLabs, 'Going with the flow: a look at ported versus unported LS heads' (captions only; depression and bore not stated). https://www.enginelabs.com/?p=7144",
+  "ford_z304": "Ford Racing Performance Parts, M-6049-Z304 cylinder head data sheet IS-1850-0306 ('typical airflow with competition valve job'; sheet says '28 in Hg', read as 28 in H2O). https://performanceparts.ford.com/download/instructionsheets/FordInstShtM-6049-z304.pdf",
+  "smm_tw": "Street Muscle, 'As cast-still fast: Twisted Wedge head test' (peak flow quoted 'at 28 inches'; valves not stated; test block 4.030 in). https://www.streetmusclemag.com/?p=6725",
+  "afr190": "Air Flow Research 190cc SBC Street head product page (1997-2000, mirrored at udel.edu), 28 in H2O. https://www.eecis.udel.edu/~davis/z28/winter01/heads/chev190.html",
+  "fabo_974": "For A-Bodies Only thread 449882 'Small block head flow chart' (Mopar iron #974 head, 1.94/1.60, blended; depression not stated). https://www.forabodiesonly.com/mopar/threads/small-block-head-flow-chart.449882/post-1972846509",
+  "cc_hemi": "Weber, D. (Modern Muscle Performance), Car Craft 'Inside the G3 Hemi cylinder head', as reposted on RamForum thread 41664 (SuperFlow 1020, 28 in H2O, 4.060 bore plate, no exhaust pipe). https://www.ramforum.com/threads/hemi-eagle-head-flow-chart-article.41664/latest",
+  "cf_hemi": "ChallengerForum article 'Hemi heads' (6.1: 2.08/1.65 valves, 321/194 cfm at 0.600; test details not stated). https://www.challengerforum.com/articles/hemi-heads.121/",
+  "el_edhemi": "EngineLabs, SEMA 2017 Edelbrock Performer RPM Gen III Hemi heads (maker's figures at 0.700). https://www.enginelabs.com/?p=204050",
+  "weiss_sbf": "Stan Weiss compilation 'Cylinder head flow data' (users.erols.com/srweiss/tablehdc.htm, not retrieved) as reposted on StangNet thread 691235; single point at 0.500 in; depression not restated in the repost (Weiss's tables are titled 'at 28 inches'). https://stangnet.com/mustang-forums/threads/wheres-a-head-flow-chart-for-sbf.691235/?amp=1",
+  "rl_32": "Rennlist 911 forum thread 345404 'Head flow data' (stock 1985 Carrera 3.2 heads, 25 in H2O; valves, bore, pipe, tester not stated). https://rennlist.com/forums/911-forum/345404-head-flow-data.html"
+ },
+ "heads": [
+  {
+   "id": "ls1-241-stock",
+   "engine": "GM LS1 5.7",
+   "preset": "gm-ls1",
+   "family": "2v-wedge-ls",
+   "head": "GM 241 cathedral, stock",
+   "dIn": 2.0,
+   "dEx": 1.55,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm79",
+   "q": "B",
+   "lift": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    32,
+    64,
+    137,
+    190,
+    216,
+    228,
+    238,
+    242,
+    244
+   ],
+   "ex": [
+    24,
+    55,
+    106,
+    141,
+    179,
+    193,
+    203,
+    204,
+    206
+   ]
+  },
+  {
+   "id": "ls-afr245",
+   "engine": "GM LS (cathedral)",
+   "preset": "gm-ls1",
+   "family": "2v-wedge-ls",
+   "head": "AFR 245 cathedral",
+   "dIn": 2.16,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm79",
+   "q": "B",
+   "lift": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    34,
+    68,
+    152,
+    225,
+    278,
+    318,
+    343,
+    352,
+    341
+   ],
+   "ex": [
+    27,
+    55,
+    117,
+    176,
+    214,
+    230,
+    241,
+    240,
+    242
+   ]
+  },
+  {
+   "id": "ls-dart250",
+   "engine": "GM LS (cathedral)",
+   "preset": "gm-ls1",
+   "family": "2v-wedge-ls",
+   "head": "Dart Pro 1 CNC 250",
+   "dIn": 2.08,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm79",
+   "q": "B",
+   "lift": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    37,
+    70,
+    144,
+    216,
+    265,
+    304,
+    318,
+    322,
+    317
+   ],
+   "ex": [
+    24,
+    54,
+    110,
+    157,
+    196,
+    225,
+    235,
+    238,
+    240
+   ]
+  },
+  {
+   "id": "ls-lpe-edel",
+   "engine": "GM LS (cathedral)",
+   "preset": "gm-ls1",
+   "family": "2v-wedge-ls",
+   "head": "LPE Edelbrock",
+   "dIn": 2.1,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm79",
+   "q": "B",
+   "lift": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    32,
+    63,
+    129,
+    191,
+    245,
+    284,
+    318,
+    321,
+    305
+   ],
+   "ex": [
+    24,
+    53,
+    110,
+    160,
+    196,
+    213,
+    222,
+    225,
+    227
+   ]
+  },
+  {
+   "id": "ls-mast-bl",
+   "engine": "GM LS (cathedral)",
+   "preset": "gm-ls3",
+   "family": "2v-wedge-ls",
+   "head": "Mast Black Label LS3 small bore (as labelled by source)",
+   "dIn": 2.165,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm79",
+   "q": "B",
+   "lift": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    34,
+    70,
+    142,
+    215,
+    274,
+    313,
+    342,
+    352,
+    335
+   ],
+   "ex": [
+    24,
+    52,
+    110,
+    143,
+    205,
+    225,
+    239,
+    247,
+    250
+   ]
+  },
+  {
+   "id": "ls-procomp",
+   "engine": "GM LS (cathedral)",
+   "preset": "gm-ls1",
+   "family": "2v-wedge-ls",
+   "head": "ProComp Motorsport LS1",
+   "dIn": 2.055,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm79",
+   "q": "B",
+   "lift": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    34,
+    72,
+    148,
+    203,
+    261,
+    301,
+    321,
+    321,
+    306
+   ],
+   "ex": [
+    25,
+    57,
+    113,
+    155,
+    195,
+    213,
+    219,
+    223,
+    224
+   ]
+  },
+  {
+   "id": "ls-tea-ls6",
+   "engine": "GM LS6 5.7",
+   "preset": "gm-ls6",
+   "family": "2v-wedge-ls",
+   "head": "TEA ported LS6",
+   "dIn": 2.055,
+   "dEx": 1.575,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm79",
+   "q": "B",
+   "lift": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    33,
+    66,
+    144,
+    214,
+    269,
+    310,
+    329,
+    330,
+    310
+   ],
+   "ex": [
+    26,
+    60,
+    118,
+    163,
+    199,
+    223,
+    235,
+    230,
+    231
+   ]
+  },
+  {
+   "id": "ls-ts237",
+   "engine": "GM LS (cathedral)",
+   "preset": "gm-ls1",
+   "family": "2v-wedge-ls",
+   "head": "Texas Speed 237",
+   "dIn": 2.1,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm79",
+   "q": "B",
+   "lift": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    34,
+    72,
+    149,
+    226,
+    281,
+    317,
+    336,
+    345,
+    351
+   ],
+   "ex": [
+    27,
+    59,
+    115,
+    176,
+    217,
+    234,
+    242,
+    243,
+    244
+   ]
+  },
+  {
+   "id": "ls-tfs235",
+   "engine": "GM LS (cathedral)",
+   "preset": "gm-ls1",
+   "family": "2v-wedge-ls",
+   "head": "Trick Flow 235",
+   "dIn": 2.08,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm79",
+   "q": "B",
+   "lift": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    34,
+    67,
+    144,
+    221,
+    272,
+    309,
+    333,
+    323,
+    315
+   ],
+   "ex": [
+    25,
+    57,
+    113,
+    172,
+    213,
+    230,
+    240,
+    240,
+    244
+   ]
+  },
+  {
+   "id": "ls-wcch-edel245",
+   "engine": "GM LS (cathedral)",
+   "preset": "gm-ls1",
+   "family": "2v-wedge-ls",
+   "head": "West Coast Cylinder Heads Edelbrock 245",
+   "dIn": 2.08,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm79",
+   "q": "B",
+   "lift": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    34,
+    69,
+    146,
+    203,
+    254,
+    300,
+    325,
+    323,
+    324
+   ],
+   "ex": [
+    24,
+    54,
+    115,
+    171,
+    210,
+    231,
+    238,
+    240,
+    240
+   ]
+  },
+  {
+   "id": "ls-warhawk255",
+   "engine": "GM LS (cathedral)",
+   "preset": "gm-ls1",
+   "family": "2v-wedge-ls",
+   "head": "World Products Warhawk 255",
+   "dIn": 2.1,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sm79",
+   "q": "B",
+   "lift": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    35,
+    63,
+    137,
+    200,
+    260,
+    297,
+    313,
+    324,
+    328
+   ],
+   "ex": [
+    25,
+    56,
+    115,
+    165,
+    198,
+    214,
+    224,
+    228,
+    233
+   ]
+  },
+  {
+   "id": "l92-stock-4030",
+   "engine": "GM L92/LS3 6.2",
+   "preset": "gm-ls3",
+   "family": "2v-wedge-ls",
+   "head": "GM L92 rectangle port, stock (4.030 bore, 2.5 in exhaust stub)",
+   "dIn": 2.16,
+   "dEx": 1.59,
+   "dp": null,
+   "bore": 4.03,
+   "pipe": "y",
+   "src": "wcch_l92",
+   "q": "B",
+   "lift": [
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75
+   ],
+   "in": [
+    74.9,
+    109.4,
+    154.4,
+    193.5,
+    225.3,
+    252.8,
+    274.6,
+    292.7,
+    308.8,
+    321.0,
+    328.7,
+    326.6,
+    310.0,
+    316.6
+   ],
+   "ex": [
+    63.6,
+    97.9,
+    126.1,
+    148.7,
+    162.3,
+    178.6,
+    189.6,
+    197.6,
+    205.5,
+    210.7,
+    214.6,
+    217.8,
+    221.2,
+    223.5
+   ]
+  },
+  {
+   "id": "l92-stock-4155",
+   "engine": "GM L92/LS3 6.2",
+   "preset": "gm-ls3",
+   "family": "2v-wedge-ls",
+   "head": "GM L92 rectangle port, stock (4.155 bore, 2.5 in exhaust stub)",
+   "dIn": 2.16,
+   "dEx": 1.59,
+   "dp": null,
+   "bore": 4.155,
+   "pipe": "y",
+   "src": "wcch_l92",
+   "q": "B",
+   "lift": [
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75
+   ],
+   "in": [
+    73.8,
+    108.7,
+    153.2,
+    192.6,
+    225.2,
+    253.6,
+    277.0,
+    296.7,
+    313.0,
+    326.0,
+    335.8,
+    326.9,
+    327.3,
+    317.1
+   ],
+   "ex": [
+    61.1,
+    97.9,
+    125.7,
+    148.1,
+    162.0,
+    179.5,
+    191.8,
+    200.1,
+    205.9,
+    213.3,
+    218.4,
+    220.9,
+    221.9,
+    223.2
+   ],
+   "ex_nopipe": [
+    63.1,
+    94.7,
+    121.1,
+    140.6,
+    156.9,
+    165.8,
+    176.1,
+    182.8,
+    187.9,
+    191.4,
+    193.7,
+    195.6,
+    197.6,
+    199.5
+   ]
+  },
+  {
+   "id": "ls-799-stock-lpe",
+   "engine": "GM LS (799 cathedral)",
+   "preset": "gm-l83",
+   "family": "2v-wedge-ls",
+   "head": "GM 799 cathedral stock / Lingenfelter ported (single point)",
+   "dIn": null,
+   "dEx": null,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "lpe799",
+   "q": "C",
+   "lift": [
+    0.6
+   ],
+   "in": [
+    243
+   ],
+   "ex": [
+    null
+   ],
+   "note": "stock 243 cfm intake at 0.600; LPE ported 320 / 224 advertised peak with 2.02/1.575 valves; depression not stated"
+  },
+  {
+   "id": "lt1-gen5-stock",
+   "engine": "GM LT1 6.2 Gen V",
+   "preset": "gm-lt1-gen5",
+   "family": "2v-wedge-ls",
+   "head": "GM LT1 DI head, stock",
+   "dIn": 2.12,
+   "dEx": 1.59,
+   "dp": 28,
+   "bore": 4.065,
+   "pipe": "unstated",
+   "src": "el_lt1",
+   "q": "B",
+   "lift": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6,
+    0.7
+   ],
+   "in": [
+    64,
+    134,
+    207,
+    258,
+    295,
+    304,
+    290,
+    295
+   ],
+   "ex": [
+    45,
+    120,
+    151,
+    184,
+    210,
+    214,
+    223,
+    228
+   ],
+   "note": "0.750: exhaust 234"
+  },
+  {
+   "id": "lt1-gen5-wcrch2",
+   "engine": "GM LT1 6.2 Gen V",
+   "preset": "gm-lt1-gen5",
+   "family": "2v-wedge-ls",
+   "head": "LT1 DI head, WCRCH Stage 2 ported",
+   "dIn": 2.165,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": 4.065,
+   "pipe": "unstated",
+   "src": "el_lt1",
+   "q": "B",
+   "lift": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6,
+    0.7,
+    0.75
+   ],
+   "in": [
+    62,
+    132,
+    207,
+    264,
+    307,
+    321,
+    336,
+    326,
+    333
+   ],
+   "ex": [
+    55,
+    113,
+    162,
+    204,
+    232,
+    247,
+    249,
+    252,
+    251
+   ]
+  },
+  {
+   "id": "ls3-stock-hr",
+   "engine": "GM LS3 6.2",
+   "preset": "gm-ls3",
+   "family": "2v-wedge-ls",
+   "head": "GM LS3/L92 rectangle port, stock (821 casting)",
+   "dIn": 2.165,
+   "dEx": 1.59,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "hr11",
+   "q": "B",
+   "lift": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65,
+    0.7
+   ],
+   "in": [
+    34,
+    67,
+    147,
+    211,
+    259,
+    297,
+    312,
+    312,
+    314
+   ],
+   "ex": [
+    24,
+    59,
+    116,
+    157,
+    188,
+    207,
+    216,
+    219,
+    223
+   ]
+  },
+  {
+   "id": "ls3-ls9-caption",
+   "engine": "GM LS3 / LS9",
+   "preset": "gm-ls9",
+   "family": "2v-wedge-ls",
+   "head": "unported LS3 (2.165/1.59) peak caption values",
+   "dIn": 2.165,
+   "dEx": 1.59,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "el_ls9",
+   "q": "C",
+   "lift": [
+    0.6,
+    0.7
+   ],
+   "in": [
+    296.9,
+    null
+   ],
+   "ex": [
+    null,
+    208
+   ],
+   "note": "LS9 unported 2.16/1.59: 270.1 in at 0.650, 201 ex at 0.700; CNC LS9 322.7 in at 0.600, 218.2 ex at 0.700"
+  },
+  {
+   "id": "ford-z304",
+   "engine": "Ford 302/351W",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "Ford Racing M-6049-Z304 aluminium, competition valve job",
+   "dIn": 2.02,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "ford_z304",
+   "q": "A",
+   "lift": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55
+   ],
+   "in": [
+    31.1,
+    64.6,
+    103.0,
+    135.3,
+    167.0,
+    199.0,
+    227.2,
+    245.2,
+    259.8,
+    271.9,
+    277.3
+   ],
+   "ex": [
+    26.4,
+    55.8,
+    84.6,
+    113.3,
+    146.8,
+    171.6,
+    190.2,
+    200.4,
+    207.2,
+    212.8,
+    218.1
+   ],
+   "note": "maker's typical data; sheet prints '28 in Hg' (taken as in H2O)"
+  },
+  {
+   "id": "ford-e7te-stock",
+   "engine": "Ford 5.0 HO 302",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "Ford E7TE iron, stock",
+   "dIn": 1.78,
+   "dEx": 1.45,
+   "dp": 28,
+   "bore": 4.03,
+   "pipe": "unstated",
+   "src": "smm_tw",
+   "q": "B",
+   "lift": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6
+   ],
+   "in": [
+    54,
+    110,
+    142,
+    160,
+    157,
+    153
+   ],
+   "ex": [
+    40,
+    75,
+    100,
+    110,
+    112,
+    111
+   ],
+   "note": "valve sizes not in this source; 1.78/1.45 from the Weiss compilation (weiss_sbf), so pairing is derived"
+  },
+  {
+   "id": "ford-tw170",
+   "engine": "Ford 302",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "Trick Flow Twisted Wedge Track Heat 170",
+   "dIn": null,
+   "dEx": null,
+   "dp": 28,
+   "bore": 4.03,
+   "pipe": "unstated",
+   "src": "smm_tw",
+   "q": "B",
+   "lift": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6
+   ],
+   "in": [
+    63,
+    146,
+    205,
+    233,
+    251,
+    251
+   ],
+   "ex": [
+    53,
+    107,
+    144,
+    171,
+    187,
+    193
+   ],
+   "note": "valves not stated in source"
+  },
+  {
+   "id": "sbc-afr190-street",
+   "engine": "Chevrolet small-block",
+   "preset": "gm-sbc-classic",
+   "family": "2v-wedge",
+   "head": "AFR 190 Street",
+   "dIn": 2.02,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "afr190",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6
+   ],
+   "in": [
+    129,
+    195,
+    240,
+    260,
+    262,
+    262
+   ],
+   "ex": [
+    108,
+    156,
+    178,
+    190,
+    192,
+    194
+   ],
+   "note": "maker's figures"
+  },
+  {
+   "id": "sbc-afr190-comp",
+   "engine": "Chevrolet small-block",
+   "preset": "gm-sbc-classic",
+   "family": "2v-wedge",
+   "head": "AFR 190 Competition",
+   "dIn": 2.02,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "afr190",
+   "q": "A",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6,
+    0.65
+   ],
+   "in": [
+    135,
+    201,
+    243,
+    264,
+    270,
+    276,
+    279
+   ],
+   "ex": [
+    110,
+    157,
+    180,
+    195,
+    202,
+    208,
+    212
+   ],
+   "note": "maker's figures"
+  },
+  {
+   "id": "mopar-la-974",
+   "engine": "Mopar LA small-block",
+   "preset": null,
+   "family": "2v-wedge",
+   "head": "Mopar iron #974 (blended, 1.94/1.60)",
+   "dIn": 1.94,
+   "dEx": 1.6,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "fabo_974",
+   "q": "C",
+   "lift": [
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.55,
+    0.6
+   ],
+   "in": [
+    128,
+    191,
+    229,
+    241.5,
+    241,
+    240
+   ],
+   "ex": [
+    103,
+    146,
+    169,
+    180,
+    192,
+    199
+   ],
+   "note": "intake 64 at 0.100; mildly reworked, not stock"
+  },
+  {
+   "id": "hemi57-0308",
+   "engine": "Mopar 5.7 Hemi 2003-08",
+   "preset": "mopar-57-hemi",
+   "family": "2v-hemi",
+   "head": "Gen III 5.7 Hemi, stock",
+   "dIn": 2.0,
+   "dEx": 1.55,
+   "dp": 28,
+   "bore": 4.06,
+   "pipe": "n",
+   "src": "cc_hemi",
+   "q": "B",
+   "lift": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65
+   ],
+   "in": [
+    71,
+    168,
+    239,
+    270,
+    284,
+    285,
+    285
+   ],
+   "ex": [
+    38,
+    109,
+    163,
+    180,
+    183,
+    185,
+    186
+   ]
+  },
+  {
+   "id": "hemi57-eagle",
+   "engine": "Mopar 5.7 Hemi Eagle 2009+",
+   "preset": "mopar-57-hemi",
+   "family": "2v-hemi",
+   "head": "Gen III 5.7 Eagle, stock",
+   "dIn": 2.05,
+   "dEx": 1.55,
+   "dp": 28,
+   "bore": 4.06,
+   "pipe": "n",
+   "src": "cc_hemi",
+   "q": "B",
+   "lift": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.65
+   ],
+   "in": [
+    82,
+    175,
+    243,
+    300,
+    323,
+    331,
+    331
+   ],
+   "ex": [
+    45,
+    110,
+    160,
+    180,
+    181,
+    183,
+    186
+   ]
+  },
+  {
+   "id": "hemi61-srt8",
+   "engine": "Mopar 6.1 Hemi",
+   "preset": "mopar-64-392",
+   "family": "2v-hemi",
+   "head": "6.1 SRT8, stock (single point)",
+   "dIn": 2.08,
+   "dEx": 1.65,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "cf_hemi",
+   "q": "C",
+   "lift": [
+    0.6
+   ],
+   "in": [
+    321
+   ],
+   "ex": [
+    194
+   ]
+  },
+  {
+   "id": "hemi-edel-rpm",
+   "engine": "Mopar Gen III Hemi",
+   "preset": "mopar-64-392",
+   "family": "2v-hemi",
+   "head": "Edelbrock Performer RPM 202cc",
+   "dIn": 2.165,
+   "dEx": 1.65,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "el_edhemi",
+   "q": "C",
+   "lift": [
+    0.7
+   ],
+   "in": [
+    337
+   ],
+   "ex": [
+    222
+   ],
+   "note": "maker's figure"
+  },
+  {
+   "id": "sbf-weiss-e7-iron",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "E7 iron",
+   "dIn": 1.78,
+   "dEx": 1.45,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    159
+   ],
+   "ex": [
+    109
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-e7-ported-power-heads",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "E7 ported (Power Heads)",
+   "dIn": 1.9,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    217
+   ],
+   "ex": [
+    174
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-gt-40-e7tz-iron",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "GT-40 E7TZ iron",
+   "dIn": 1.84,
+   "dEx": 1.54,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    187
+   ],
+   "ex": [
+    129
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-gt-40-y303-alum",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "GT-40 Y303 alum",
+   "dIn": 1.94,
+   "dEx": 1.54,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    212
+   ],
+   "ex": [
+    134
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-gt-40-x303-alum",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "GT-40 X303 alum",
+   "dIn": 1.94,
+   "dEx": 1.54,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    238
+   ],
+   "ex": [
+    173
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-afr-165-street",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "AFR 165 Street",
+   "dIn": 1.9,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    243
+   ],
+   "ex": [
+    185
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-afr-185-street-strip",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "AFR 185 Street/Strip",
+   "dIn": 2.02,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    267
+   ],
+   "ex": [
+    185
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-afr-205-race",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "AFR 205 Race",
+   "dIn": 2.08,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    291
+   ],
+   "ex": [
+    225
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-afr-225-race",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "AFR 225 Race",
+   "dIn": 2.08,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    295
+   ],
+   "ex": [
+    242
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-canfield-192",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "Canfield 192",
+   "dIn": 2.02,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    262
+   ],
+   "ex": [
+    190
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-edelbrock-6022-170cc",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "Edelbrock 6022 170cc",
+   "dIn": 1.9,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    225
+   ],
+   "ex": [
+    170
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-edelbrock-6025-170cc",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "Edelbrock 6025 170cc",
+   "dIn": 2.02,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    229
+   ],
+   "ex": [
+    172
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-edelbrock-victor-jr",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "Edelbrock Victor Jr",
+   "dIn": 2.05,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    266
+   ],
+   "ex": [
+    193
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-holley-systemax",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "Holley SysteMax",
+   "dIn": 1.94,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    221
+   ],
+   "ex": [
+    167
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-pro-topline-180",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "Pro Topline 180",
+   "dIn": 2.02,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    271
+   ],
+   "ex": [
+    193
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-tfs-street-heat-192",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "TFS Street Heat 192",
+   "dIn": 2.02,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    255
+   ],
+   "ex": [
+    190
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-tfs-high-port",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "TFS High Port",
+   "dIn": 2.02,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    257
+   ],
+   "ex": [
+    183
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "sbf-weiss-tfs-twisted-wedge-170",
+   "engine": "Ford small-block (Windsor)",
+   "preset": "ford-50-ho-roller",
+   "family": "2v-wedge",
+   "head": "TFS Twisted Wedge 170",
+   "dIn": 2.02,
+   "dEx": 1.6,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "weiss_sbf",
+   "q": "C",
+   "lift": [
+    0.5
+   ],
+   "in": [
+    251
+   ],
+   "ex": [
+    187
+   ],
+   "note": "compiled single point (mostly makers' figures); depression per Weiss table title"
+  },
+  {
+   "id": "por-32-carrera",
+   "engine": "Porsche 911 Carrera 3.2",
+   "preset": null,
+   "family": "2v-aircooled-hemi",
+   "head": "1985 Carrera 3.2 stock",
+   "dIn": null,
+   "dEx": null,
+   "dp": 25,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "rl_32",
+   "q": "C",
+   "lift": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.4,
+    0.5
+   ],
+   "in": [
+    33,
+    56,
+    95,
+    135,
+    171,
+    207,
+    246,
+    255
+   ],
+   "ex": [
+    30,
+    52,
+    77,
+    100,
+    119,
+    134,
+    158,
+    179
+   ],
+   "note": "valve sizes not stated"
+  }
+ ]
+}
