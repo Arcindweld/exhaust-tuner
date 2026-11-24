@@ -293,7 +293,48 @@ handoff9_ui: 6 FAIL on the base page, all pass after.
 
 ## Tests
 
-One at a time from web/, on the shared 2-core machine. See the table at the end (filled in from the runs).
+One at a time from web/ (`node tests/<name>.js index.html`), on the shared 2-core machine (a read-only audit agent with a
+browser beside it). Tests marked † ran before the last page changes (the hand-offs J to M at d029d23 and the drone fold at
+5ae3af0); the ones those changes could touch were run again after them (the second row).
+
+| test | result | time |
+|---|---|---|
+| bikestd_ui (new) | 12 PASS, 1 documented MISS (the twin 9.9 dB under its plate); again after J-M: the same | 30 s / 27 s |
+| valveleak_ui (new) † | 8 PASS | 79 s |
+| heads9_ui (new) † | 14 PASS | 3 s |
+| sndux9_ui (new) | 15 PASS (after J-M and after the drone fold: 15 PASS) | 23 s |
+| weak9_ui (new) † | 5 PASS | 67 s |
+| handoff9_ui (new) | 7 PASS | 2 s |
+| target_ui | 55 PASS (first run 2 FAIL: the test read the first `details` of a card and the hearing line, both moved by audit change 19; its selectors were changed, below) | 582 s |
+| targettwin_ui † | 3 PASS | 78 s |
+| targetpolicy_ui (alone) | 6 PASS; it finished its full runs, in 708 s (over round eight's 6 minutes: printed as a record) | 711 s |
+| bikeloud_ui † | 4 PASS (75.5 / 79.6 / 81.7 dB(A), unchanged) | 56 s |
+| legalnoise_ui | 21 PASS, 1 documented MISS (stock-like 79.5 dB(A), 1.5 under 81-94, as round eight); again after J-M: the same | 136 s / 116 s |
+| mufval_ui † | 18 PASS, 7 documented MISS (as round eight) | 717 s |
+| junction7_ui † | 35 PASS, 1 documented MISS (the 15° row, as before) | 33 s |
+| idle6_ui † | 3 PASS, 1 documented MISS (round six's alternation) | 221 s |
+| ls3sig_ui | 16 PASS (again after J-M: 16 PASS) | 246 s / 225 s |
+| wsnd_ui † | 26 PASS | 248 s |
+| wsndxo_ui | 7 PASS (again after J-M: 7 PASS) | 258 s / 254 s |
+| cam_ui † | 29 PASS | 12 s |
+| camevo7_ui † | 4 PASS | 3 s |
+| drive7_ui † | 12 PASS | 4 s |
+| consistency_ui † | 70 PASS | 14 s |
+| hearstep_ui | 9 PASS after its expectation change (first run 1 FAIL: the preview message now opens with the example length) | 69 s |
+| intakesnd_ui † | 22 PASS | 24 s |
+| rec_ui † | 17 PASS | 23 s |
+| endrad_ui † | 45 PASS | 18 s |
+| flowfix_ui † | 44 PASS (two expectations changed) | 11 s |
+| portcam_ui † | 22 PASS | 6 s |
+| ux3_ui | 76 PASS (again after J-M: 76) | 45 s / 42 s |
+| advice_ui † | 83 PASS | 12 s |
+| jobs_ui † | 59 PASS | 24 s |
+| motocheck † | 16 PASS | 7 s |
+| estimate † | 14 PASS | 4 s |
+| sqm_unit † | 39 of 40, R3 the known failure | 12 s |
+| irregular_ui | 24 PASS | 685 s |
+| ui_ui (last, alone) | **310 PASS, 2 FAIL**: the two "every word of the page before pass two / pass three is still there" checks on the Sound tab (resonance, near, Likely, within, 140, 419, 698, 1972, 3286, resonator, Mufflers, Expect, boom …). The field-edit timing checks all pass (four-stroke 28.0 ms against 22.2-25.9 ms baselines, inside every budget, with no extra pairs needed). Cause, partly found: audit change 6 took the drone verdicts off the tab on the example length; the example's reading was put back in a labelled fold ("What the check finds on the example length: not your car, not a verdict", the summary's own sentences, the check's list and the idle boom), which brought the pass-two list from 45 to 25 words, but the rest did not come back, and a script repeating ui_ui's sequence (wdiff3.js) finds none of those words missing, so the state ui_ui reaches is not reproduced. **Not resolved; an open FAIL for the conductor** (the audit's rule and ui_ui's word guard pull in opposite directions here) | 594 s |
+
 
 ## Changed test expectations
 
@@ -305,6 +346,9 @@ One at a time from web/, on the shared 2-core machine. See the table at the end 
 - **ux3_ui**: the Quick caption: before `/model currently reads high for stock-type systems/`; after the shared sentence
   (`small generic chambered can (7 × 13 in, 179 × 330 mm) is what reads loud`, 101 and 79.5 dB(A), 81 to 94, no "a fix is
   being worked on"). Item 7 / audit change 4.
+- **target_ui**: two selectors (not limits): the quantity table's `details` is found by its summary (the card's hearing fold
+  now comes first), and the hearing measures are read from their fold (`.tgt-hear-u`) with the card's lead line checked to be
+  plain words (audit three, change 19).
 - **targetpolicy_ui**: the 6-minute wall clock is no longer a pass condition (item 6b); the conditions are the policy
   steps (now "at least two" for the step check too, the same as its third check) and a ranked list; the cap is 900 s.
 - **ui_ui**: each field-edit budget is judged on the minima of interleaved repeats (item 6a); no limit changed.
@@ -320,12 +364,21 @@ One at a time from web/, on the shared 2-core machine. See the table at the end 
 - The target search's short-run warm-up (item 5): documented, not changed.
 - The 15° junction loss (item 5): documented.
 - The 1982-84 5.0 HO presets' failing run on the old type default (item 4): not investigated (they run on the curve now).
+- ui_ui's two word-preservation FAILs on the Sound tab (above).
 - No listener has heard the new files.
 
 ## Listening files
 
-/tmp/claude-0/-home-claude/edc59f9c-4fbd-54e8-940b-111545c463b9/scratchpad/snd9_ab/ (tools/sound/snd9/render9.js; levels.txt
-written by the same script): see the table at the end.
+/tmp/claude-0/-home-claude/edc59f9c-4fbd-54e8-940b-111545c463b9/scratchpad/snd9_ab/ (tools/sound/snd9/render9.js; 5 s
+full-throttle pulls 2,500-5,500 RPM, 6 ft (1.83 m) behind, exhaust only; each pair shares one gain; levels.txt written by the
+same script from the samples written):
+
+| pair | model level at the listener | gain | RMS dBFS | peak dBFS |
+|---|---|---|---|---|
+| v8_valve_closed_vs_none: no bypass / closed (10 % gap), round the 9 × 7 × 30 in three-pass, 3 in line, converter | 99.8 / 101.7 dB | −26.8 dB | −20.9 / −19.1 | −8.5 / −0.9 |
+| hemi57_head_curve: the 5.7 Hemi preset on the type default / on its Eagle bench curve, open headers | 124.0 / 124.5 dB | −46.4 dB | −16.3 / −15.8 | −0.9 / −2.4 |
+
+Item 1 (the test speed), item 3 (no change) and the text items change nothing audible.
 
 ## Decisions for the owner
 

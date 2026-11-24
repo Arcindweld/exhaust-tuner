@@ -33,3 +33,5 @@ After the current items; each needs a test that fails before and passes after; a
 - L DONE (handoff9_ui) crossover after the factory converters in the played layout; play message says converter position is factory, assumed at a stated distance.
 - M DONE (handoff9_ui) repo paths in Sound-tab text (docs/SOUND_REALISM..., docs/SOUND_TARGET...) -> Method and sources.
 - N = H (done).
+
+FINAL: all tests run (doc table). ui_ui 2 FAIL open (word guard vs audit E). Write-up complete.
