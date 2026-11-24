@@ -1,0 +1,249 @@
+{
+ "id": "valve_pass2",
+ "note": "Follow-up pass 2 (2026-11-23) data for docs/RESEARCH_VALVED_EXHAUST_2026-11-23.md: part-open loss maps, a production passive-valve spring, whistle frequencies, official noise-test texts. Tags as in README.",
+ "position_maps": [
+  {
+   "item": "butterfly Kv vs opening angle (angle from CLOSED; 90 deg = fully open), elastomer-lined HVAC/water valve",
+   "source": "Honeywell V5421B butterfly valve data sheet, Table 1. https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/datasheets/bms-from-hco-030923/hbt-bms-en0b0254-ge51r0119.pdf",
+   "angles_deg": [
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90
+   ],
+   "Kv_m3h": {
+    "DN65": [
+     0.4,
+     8.8,
+     22.9,
+     43.3,
+     78.5,
+     143.6,
+     223.3,
+     259
+    ],
+    "DN80": [
+     1.1,
+     14.2,
+     39.8,
+     75.5,
+     128.6,
+     211.2,
+     330,
+     337
+    ],
+    "DN100": [
+     10.5,
+     45.3,
+     87.9,
+     155.1,
+     267.2,
+     481.4,
+     711.3,
+     763
+    ]
+   },
+   "tag": "maker's data",
+   "derived_DN80": {
+    "Kv_over_Kvs_pct": [
+     0.3,
+     4.2,
+     11.8,
+     22.4,
+     38.2,
+     62.7,
+     97.9,
+     100
+    ],
+    "zeta": [
+     54124,
+     325,
+     41.3,
+     11.5,
+     3.96,
+     1.47,
+     0.6,
+     0.58
+    ],
+    "formula": "zeta = 2*dp/(rho*v^2) with dp = 1 bar, rho = 1000 kg/m3, v = (Kv/3600)/A, A = pi*0.080^2/4",
+    "tag": "derived"
+   },
+   "caution": "thick lined disc and bubble-tight seat: fully-open loss higher and closed leakage lower than a thin metal exhaust flap"
+  },
+  {
+   "item": "exhaust back-pressure butterfly (Pierburg type, low-pressure EGR), engine-measured and CFD-fitted flow law; theta = rotation FROM FULLY OPEN, valid 0-50 deg, 200-500 C, 20-100 g/s",
+   "source": "A CFD Modelling Approach for the Operation Analysis of an Exhaust Backpressure Valve Used in a Euro 6 Diesel Engine, Energies 16(10) 4112, 2023. https://mdpi.com/1996-1073/16/10/4112",
+   "formula": "mdot[g/s] = 181.8 * (1 - sin theta)^1.51 * T_up[C]^-0.28 * dp[mbar]^0.50 (R2 = 0.984)",
+   "derived_relative": {
+    "theta_deg": [
+     0,
+     10,
+     20,
+     30,
+     40,
+     50
+    ],
+    "flow_at_same_dp": [
+     1.0,
+     0.75,
+     0.53,
+     0.35,
+     0.21,
+     0.11
+    ],
+    "loss_coeff_ratio_K_over_K0": [
+     1.0,
+     1.78,
+     3.54,
+     8.11,
+     22.4,
+     80.4
+    ],
+    "formula": "(1-sin theta)^1.51 and its inverse square",
+    "tag": "derived"
+   },
+   "open_valve_engine_points": {
+    "mdot_g_s": [
+     19.47,
+     26.88,
+     47.75,
+     73.78
+    ],
+    "p_up_mbar": [
+     3.38,
+     6.15,
+     22.5,
+     52.81
+    ],
+    "T_up_C": [
+     241.12,
+     309.83,
+     353.46,
+     432.42
+    ],
+    "note": "listed as upstream gauge pressure; may not be the valve drop alone"
+   },
+   "bore": "not given",
+   "closed_leakage": "not reported",
+   "tag": "verified"
+  }
+ ],
+ "passive_valve_spring_production": {
+  "item": "exhaust variable valve (EVV) torsion spring of a Korean production semi-active muffler",
+  "source": "D.U. Park, K.S. Park, S.J. Park, S.M. Son, A Study on the Exhaust Variable Valve for Automobile Muffler, KSAE/KSPE conference 2005. https://koreascience.kr/article/CFKO200522219633730.pdf",
+  "wire_d_mm": 2.4,
+  "wire_d_tolerance_mm": 0.4,
+  "coil_mean_D_mm": 12.5,
+  "coils": 15.8,
+  "E_kgf_mm2": 19000,
+  "free_angle_variants_deg": [
+   30,
+   50,
+   70,
+   90,
+   110
+  ],
+  "valve_travel_mm": 15,
+  "tag": "verified",
+  "derived_torsion_rate": {
+   "Nmm_per_rad": 489,
+   "Nmm_per_deg": 8.54,
+   "wire_2.0mm_Nmm_per_deg": 4.12,
+   "wire_2.8mm_Nmm_per_deg": 15.81,
+   "formula": "k = E d^4 / (64 D N), E = 19000*9.807 N/mm2",
+   "tag": "derived"
+  },
+  "sensitivity": "stiffness: free angle > air gap > wire diameter (0.4 mm -> about 20 %) > coil count (1 coil -> about 4 %)",
+  "not_given": "opening pressure, flap area, back pressure"
+ },
+ "whistle_part_open": {
+  "source": "J.-M. Ville, N. Papaxanthos, E. Perrey-Debain, S. Moreau, S. Bennouna, Experimental observations of low acoustic feedback phenomena in ducts, ICSV24, 2017. https://www.ioa.org.uk/system/files/publications/J-M%20VILLE%20N%20PAPAXANTHOS%20E%20PERREY-DEBAIN%20S%20MOREAU%20S%20BENNOUNA%20EXPERIMENTAL%20OBSERVATIONS%20OF%20LOW-ACOUSTIC%20FEEDBACK%20PHENOMENA%20IN%20DUCTS.pdf",
+  "rig": "rectangular duct 100 x 200 mm, square-edged flap 100 mm x 4 mm, U = 1.7-7 m/s",
+  "flap_45deg_tones_Hz": [
+   1500,
+   3040
+  ],
+  "tone_above_broadband_dB": 20,
+  "flap_resonance_Hz_vs_angle": {
+   "15": 1650,
+   "30": 1520,
+   "45": 1350,
+   "60": 1210,
+   "75": 1150
+  },
+  "tag": "verified",
+  "derived_rule": {
+   "text": "whistle/trapped-mode band starts near f = c/(2 D) (343/(2*0.100) = 1715 Hz vs 1650 measured at 15 deg) and falls to about 0.7 x that as the flap opens to 75 deg",
+   "exhaust_examples_500C_c557": {
+    "57mm_2.25in": 4889,
+    "64mm_2.5in": 4354,
+    "76mm_3in": 3666,
+    "89mm_3.5in": 3131,
+    "102mm_4in": 2732
+   },
+   "same_at_20C": {
+    "57mm": 3009,
+    "76mm": 2257,
+    "102mm": 1681
+   },
+   "tag": "derived (rectangular-duct rig scaled to round pipe: order-of-magnitude only)"
+  }
+ },
+ "official_noise_texts_california": [
+  {
+   "rule": "13 CCR 1036 (exhaust noise test, vehicles under 6000 lb GVWR)",
+   "text": "mic 20 in [508 mm] from outlet edge, 45 deg +/-10, outlet height, engine at 3/4 of max rpm in neutral (3000 rpm for pre-1972 when max rpm unknown), report highest reading, loudest outlet; limit 95 dB(A), or no louder than the factory system for post-1967 vehicles; no mention of valves, cutouts, bypass or modes",
+   "source": "https://law.cornell.edu/regulations/california/13-CCR-1036",
+   "tag": "verified"
+  },
+  {
+   "rule": "VC 27150.2",
+   "text": "referee stations test exhaust systems only for vehicles cited under 27150/27151; test per SAE J1169 (May 1998); 95 dBA or less for vehicles under 6000 lb (not motorcycles) earns a certificate; no mention of valves or modes",
+   "source": "https://law.justia.com/codes/california/2018/code-veh/division-12/chapter-5/article-2/section-27150.2/",
+   "tag": "verified"
+  },
+  {
+   "rule": "VC 27151",
+   "text": "no modification that amplifies or increases engine noise; 95 dBA by SAE J1169 (May 1998) deemed compliant for under-6000-lb non-motorcycles; nonoriginal equipment included",
+   "source": "https://law.justia.com/codes/california/2018/code-veh/division-12/chapter-5/article-2/section-27151/",
+   "tag": "verified"
+  },
+  {
+   "rule": "Referee program (operator's public page)",
+   "text": "aftermarket baffle inserts must be permanently welded or riveted before the appointment or the vehicle fails; no motorcycle inspections; fee 108 USD; nothing on valves",
+   "source": "https://asktheref.org/quicklinks/citations/",
+   "tag": "verified"
+  }
+ ],
+ "official_type_approval_notes_germany": [
+  {
+   "item": "KBA requires the maker to describe flap behaviour on fault and on manipulation in type approval; stationary-noise value of the loudest mode is entered; no stationary-noise limit exists (2022)",
+   "source": "Schneider, Ebert, Rinske, Mieth, Guerses, Mlinski, Schmitt, Wagner, Glowa (TUeV-Verband/TUeV SUeD/FAKT/TUeV NORD/TUeV Rheinland/DEKRA), Analyse der Auswirkungen von Klappenauspuffanlagen, UBA TEXTE 116/2022. https://www.umweltbundesamt.de/system/files/medien/479/publikationen/texte_116-2022_analyse_der_auswirkungen_von_klappenauspuffanlagen.pdf",
+   "tag": "verified (paraphrase)"
+  },
+  {
+   "item": "fleet share estimate: acoustic flaps on about 15 % of sports cars, about 2 % of other segments; about 10 % of motorcycles",
+   "source": "Schneider, Ebert, Rinske, Mieth, Guerses, Mlinski, Schmitt, Wagner, Glowa (TUeV-Verband/TUeV SUeD/FAKT/TUeV NORD/TUeV Rheinland/DEKRA), Analyse der Auswirkungen von Klappenauspuffanlagen, UBA TEXTE 116/2022. https://www.umweltbundesamt.de/system/files/medien/479/publikationen/texte_116-2022_analyse_der_auswirkungen_von_klappenauspuffanlagen.pdf",
+   "tag": "verified (authors' estimate)"
+  },
+  {
+   "item": "closed flap through absorptive perforated path cuts low-frequency tailpipe noise at low rpm/load by up to 10 dB(A)",
+   "source": "Schneider, Ebert, Rinske, Mieth, Guerses, Mlinski, Schmitt, Wagner, Glowa (TUeV-Verband/TUeV SUeD/FAKT/TUeV NORD/TUeV Rheinland/DEKRA), Analyse der Auswirkungen von Klappenauspuffanlagen, UBA TEXTE 116/2022. https://www.umweltbundesamt.de/system/files/medien/479/publikationen/texte_116-2022_analyse_der_auswirkungen_von_klappenauspuffanlagen.pdf citing Zeller, Handbuch Fahrzeugakustik, 2018, p. 359",
+   "tag": "secondary"
+  },
+  {
+   "item": "opening the flap cut back pressure by about 80 mbar [8 kPa, 1.16 psi] at 6000 rpm (tap ahead of the centre silencer) and raised power/torque up to 2-3 %",
+   "source": "Schneider, Ebert, Rinske, Mieth, Guerses, Mlinski, Schmitt, Wagner, Glowa (TUeV-Verband/TUeV SUeD/FAKT/TUeV NORD/TUeV Rheinland/DEKRA), Analyse der Auswirkungen von Klappenauspuffanlagen, UBA TEXTE 116/2022. https://www.umweltbundesamt.de/system/files/medien/479/publikationen/texte_116-2022_analyse_der_auswirkungen_von_klappenauspuffanlagen.pdf citing Krueger, Castor, Jebasinski, Aktive Abgas-Schalldaempfer fuer PKW, DAGA 2005",
+   "tag": "secondary (DAGA paper not retrieved)"
+  },
+  {
+   "item": "example muzzle-level curve: flap held open permanently above about 3500 rpm to avoid back pressure and power loss",
+   "source": "Schneider, Ebert, Rinske, Mieth, Guerses, Mlinski, Schmitt, Wagner, Glowa (TUeV-Verband/TUeV SUeD/FAKT/TUeV NORD/TUeV Rheinland/DEKRA), Analyse der Auswirkungen von Klappenauspuffanlagen, UBA TEXTE 116/2022. https://www.umweltbundesamt.de/system/files/medien/479/publikationen/texte_116-2022_analyse_der_auswirkungen_von_klappenauspuffanlagen.pdf",
+   "tag": "verified (illustrative figure, values not read)"
+  }
+ ]
+}

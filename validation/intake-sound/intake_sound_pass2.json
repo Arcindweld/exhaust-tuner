@@ -1,0 +1,108 @@
+{
+ "about": "Follow-up pass 2 (2026-11-23) data for docs/RESEARCH_INTAKE_SOUND_2026-11-23.md. Tags as in README.",
+ "aftermarket_intake_measured": [
+  {
+   "item": "VW Golf R (221 kW, 2.0 T) with aftermarket intake module (larger duct diameter, fewer bends), factory exhaust",
+   "test": "UN R51.02 pass-by, drive range D, standard mode, 7.5 m",
+   "measured_dBA": {
+    "left": [
+     74.2,
+     74.8
+    ],
+    "right": [
+     75.1,
+     75.0
+    ]
+   },
+   "result_dBA": 74,
+   "type_approval_dBA": 72,
+   "delta_dBA": 2,
+   "stationary": "no increase measured",
+   "observation": "increase heard only as louder intake at full-load acceleration",
+   "tag": "verified",
+   "source": "Schneider et al. (TUeV-Verband et al.), Analyse der Auswirkungen von Klappenauspuffanlagen, UBA TEXTE 116/2022, section 4.1, Table 2. https://www.umweltbundesamt.de/system/files/medien/479/publikationen/texte_116-2022_analyse_der_auswirkungen_von_klappenauspuffanlagen.pdf"
+  }
+ ],
+ "airbox_volume_vs_displacement": [
+  {
+   "vehicle": "KTM 1390 Super Duke R (2024)",
+   "displacement_L": 1.35,
+   "airbox_L": 10,
+   "ratio": 7.4,
+   "tag": "maker's statement; ratio derived",
+   "source": "https://ktm.com/en-nl/models/naked-bike/2024-ktm-1390-superduker.html"
+  },
+  {
+   "vehicle": "Suzuki Hayabusa (2026 page)",
+   "displacement_L": 1.34,
+   "airbox_L": 11.5,
+   "ratio": 8.6,
+   "note": "maker says rigid lid and simplified inside improve intake sound quality",
+   "tag": "maker's statement; ratio derived",
+   "source": "https://www.globalsuzuki.com/motorcycle/smgs/products/2026hayabusa/"
+  },
+  {
+   "vehicle": "Honda CBR1000RR-R (2020)",
+   "airbox_L": "not given",
+   "throttle_body_mm": 52,
+   "note": "filter 25 % larger than previous; eccentric bellmouth",
+   "tag": "maker's statement",
+   "source": "https://hondanews.eu/be/fr/motorcycles/media/pressreleases/198208/2020-honda-cbr1000rr-r-fireblade"
+  },
+  {
+   "vehicle": "automotive filter box (engine not stated)",
+   "airbox_L": 7.7,
+   "tag": "verified",
+   "source": "D. Veerababu et al., Acoustic Modeling and Analysis of Automotive Air-Filters, Int. J. Acoustics and Vibration 28(4), 2023. https://iiav.org/ijav/content/volumes/28_2023_777961679948577/vol_4/1959_fullpaper_1516041703703174.pdf"
+  }
+ ],
+ "filter_media": [
+  {
+   "media": "pleated paper",
+   "thickness_mm": 0.3,
+   "permeability_m2": 1e-12,
+   "pleats": 119,
+   "flat_sheet_flow_resistance_Pa_s_m": 5580,
+   "formula": "R = mu*h/q, mu = 1.86e-5 Pa s",
+   "tag": "derived from verified inputs",
+   "effect": "negligible below about 350 Hz; damps box resonance; moderate TL gain above 450 Hz",
+   "source": "D. Veerababu et al., Acoustic Modeling and Analysis of Automotive Air-Filters, Int. J. Acoustics and Vibration 28(4), 2023. https://iiav.org/ijav/content/volumes/28_2023_777961679948577/vol_4/1959_fullpaper_1516041703703174.pdf"
+  },
+  {
+   "media": "foam, oiled cotton",
+   "value": "not found",
+   "tag": "not found"
+  }
+ ],
+ "rider_ear": [
+  {
+   "item": "under-helmet level vs speed (BMW K100 / K1100LT)",
+   "values": "open road 13 m/s [48 km/h, 30 mph]: 78-90 dB(A); 54 m/s [193 km/h]: 114-116 dB(A); +15.5 dB per speed doubling above 25 m/s; wind tunnel 22 m/s: 90-99, 32 m/s: 97-104 dB(A); 300-400 Hz dominates A-weighted level",
+   "rule": "aerodynamic noise exceeds the motorcycle's own noise above about 60-70 km/h [35-45 mph]",
+   "tag": "verified",
+   "source": "M.C. Lower, D.W. Hurst, A.R. Claughton, A. Thomas, Sources and levels of noise under motorcyclists' helmets, Proc. IOA 16(2), 1994. https://generic.wordpress.soton.ac.uk/isvr-new/wp-content/uploads/sites/422/2022/07/mcyclesioa.pdf"
+  }
+ ],
+ "compressor_inlet": [
+  {
+   "item": "inlet geometry effects near surge and at design point",
+   "values": "tapered inlet +3 dB orifice (128 dB), plane-wave content +10 dB; reservoir -2 dB orifice, -4 dB radiated; 90 deg elbow neutral to -2 dB; BPF = N*blades/60 (16 kHz at 160 krpm, 6 blades); rotation order N/60 (2.67 kHz)",
+   "tag": "verified",
+   "source": "A. Broatch, X. Margot, J. Garcia-Tiscar, F. Roig-Villanueva, Impact of simple surge-enhancing inlet geometries on the acoustic behaviour of a turbocompressor, Int. J. Engine Research, 2018 (author version). https://riunet.upv.es/bitstream/10251/123501/3/version_autor.pdf"
+  },
+  {
+   "item": "whoosh bands reported in literature (secondary, collected by UPV)",
+   "values": "0.8-2 kHz and 4-12 kHz; 1-2 and 5-7 kHz (Teng & Homco); hiss 0-20 kHz",
+   "tag": "secondary",
+   "source": "A. Broatch, S. Ruiz, J. Garcia-Tiscar, F. Roig-Villanueva, On the influence of inlet elbow radius on recirculating backflow, whoosh noise and efficiency in turbocharger compressors, Exp. Therm. Fluid Sci. 96, 2018 (author version). https://riunet.upv.es/bitstream/10251/122871/2/broatch2018influence_autor.pdf"
+  }
+ ],
+ "not_found_this_pass": [
+  "airbox vs open filter vs ITB vs carb orifice levels on one engine",
+  "foam and oiled-cotton filter TL",
+  "ITB bark / bellmouth flow noise dB",
+  "body/hood insertion loss for an under-hood intake heard from behind",
+  "compressor TL in dB (full texts paywalled)",
+  "blow-off valve levels"
+ ]
+}
