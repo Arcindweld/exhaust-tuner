@@ -1,0 +1,246 @@
+group,subset,metric,description,n,median,p10,p90,min,max
+2v hemi / canted,all,ei_peak,exhaust/intake ratio of peak flows,6,0.656,0.562,0.702,0.562,0.797
+2v hemi / canted,all,ei_at_max_common_lift,exhaust/intake ratio at highest common lift,6,0.656,0.562,0.702,0.562,0.797
+2v hemi / canted,all,ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,4,0.659,0.535,0.929,0.535,0.929
+2v hemi / canted,all,cf_seat_peak_int,intake flow coefficient on seat area at its best lift,4,0.661,0.646,0.714,0.646,0.714
+2v hemi / canted,all,cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,4,0.701,0.646,0.739,0.646,0.739
+2v hemi / canted,all,cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",2,0.907,0.878,0.936,0.878,0.936
+2v hemi / canted,all,cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",2,0.607,0.555,0.658,0.555,0.658
+2v hemi / canted,all,l_d_95pct_int,intake L/D where flow first reaches 95% of peak,4,0.269,0.244,0.323,0.244,0.323
+2v hemi / canted,all,l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,4,0.311,0.258,0.424,0.258,0.424
+2v hemi / canted,all,tool_ratio_peak_int,tool law / bench at intake best lift,4,0.899,0.834,0.922,0.834,0.922
+2v hemi / canted,all,tool_ratio_peak_exh,tool law / bench at exhaust best lift,4,0.848,0.805,0.922,0.805,0.922
+2v hemi / canted,"quality A/B, depression stated",ei_peak,exhaust/intake ratio of peak flows,2,0.608,0.562,0.653,0.562,0.653
+2v hemi / canted,"quality A/B, depression stated",ei_at_max_common_lift,exhaust/intake ratio at highest common lift,2,0.608,0.562,0.653,0.562,0.653
+2v hemi / canted,"quality A/B, depression stated",ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,2,0.542,0.535,0.549,0.535,0.549
+2v hemi / canted,"quality A/B, depression stated",cf_seat_peak_int,intake flow coefficient on seat area at its best lift,2,0.68,0.646,0.714,0.646,0.714
+2v hemi / canted,"quality A/B, depression stated",cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,2,0.701,0.701,0.701,0.701,0.701
+2v hemi / canted,"quality A/B, depression stated",cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",2,0.907,0.878,0.936,0.878,0.936
+2v hemi / canted,"quality A/B, depression stated",cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",2,0.607,0.555,0.658,0.555,0.658
+2v hemi / canted,"quality A/B, depression stated",l_d_95pct_int,intake L/D where flow first reaches 95% of peak,2,0.247,0.244,0.25,0.244,0.25
+2v hemi / canted,"quality A/B, depression stated",l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,2,0.258,0.258,0.258,0.258,0.258
+2v hemi / canted,"quality A/B, depression stated",tool_ratio_peak_int,tool law / bench at intake best lift,2,0.878,0.834,0.922,0.834,0.922
+2v hemi / canted,"quality A/B, depression stated",tool_ratio_peak_exh,tool law / bench at exhaust best lift,2,0.848,0.848,0.848,0.848,0.848
+2v hemi / canted,multi-point (>=4 lifts),ei_peak,exhaust/intake ratio of peak flows,4,0.677,0.562,0.797,0.562,0.797
+2v hemi / canted,multi-point (>=4 lifts),ei_at_max_common_lift,exhaust/intake ratio at highest common lift,4,0.677,0.562,0.797,0.562,0.797
+2v hemi / canted,multi-point (>=4 lifts),ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,4,0.659,0.535,0.929,0.535,0.929
+2v hemi / canted,multi-point (>=4 lifts),cf_seat_peak_int,intake flow coefficient on seat area at its best lift,2,0.68,0.646,0.714,0.646,0.714
+2v hemi / canted,multi-point (>=4 lifts),cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,2,0.701,0.701,0.701,0.701,0.701
+2v hemi / canted,multi-point (>=4 lifts),cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",2,0.907,0.878,0.936,0.878,0.936
+2v hemi / canted,multi-point (>=4 lifts),cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",2,0.607,0.555,0.658,0.555,0.658
+2v hemi / canted,multi-point (>=4 lifts),l_d_95pct_int,intake L/D where flow first reaches 95% of peak,2,0.247,0.244,0.25,0.244,0.25
+2v hemi / canted,multi-point (>=4 lifts),l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,2,0.258,0.258,0.258,0.258,0.258
+2v hemi / canted,multi-point (>=4 lifts),tool_ratio_peak_int,tool law / bench at intake best lift,2,0.878,0.834,0.922,0.834,0.922
+2v hemi / canted,multi-point (>=4 lifts),tool_ratio_peak_exh,tool law / bench at exhaust best lift,2,0.848,0.848,0.848,0.848,0.848
+2v hemi / canted,stock heads,ei_peak,exhaust/intake ratio of peak flows,5,0.653,0.562,0.797,0.562,0.797
+2v hemi / canted,stock heads,ei_at_max_common_lift,exhaust/intake ratio at highest common lift,5,0.653,0.562,0.797,0.562,0.797
+2v hemi / canted,stock heads,ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,4,0.659,0.535,0.929,0.535,0.929
+2v hemi / canted,stock heads,cf_seat_peak_int,intake flow coefficient on seat area at its best lift,3,0.672,0.646,0.714,0.646,0.714
+2v hemi / canted,stock heads,cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,3,0.701,0.646,0.701,0.646,0.701
+2v hemi / canted,stock heads,cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",2,0.907,0.878,0.936,0.878,0.936
+2v hemi / canted,stock heads,cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",2,0.607,0.555,0.658,0.555,0.658
+2v hemi / canted,stock heads,l_d_95pct_int,intake L/D where flow first reaches 95% of peak,3,0.25,0.244,0.288,0.244,0.288
+2v hemi / canted,stock heads,l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,3,0.258,0.258,0.364,0.258,0.364
+2v hemi / canted,stock heads,tool_ratio_peak_int,tool law / bench at intake best lift,3,0.885,0.834,0.922,0.834,0.922
+2v hemi / canted,stock heads,tool_ratio_peak_exh,tool law / bench at exhaust best lift,3,0.848,0.848,0.922,0.848,0.922
+2v hemi / canted,"stock heads, quality A/B",ei_peak,exhaust/intake ratio of peak flows,2,0.608,0.562,0.653,0.562,0.653
+2v hemi / canted,"stock heads, quality A/B",ei_at_max_common_lift,exhaust/intake ratio at highest common lift,2,0.608,0.562,0.653,0.562,0.653
+2v hemi / canted,"stock heads, quality A/B",ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,2,0.542,0.535,0.549,0.535,0.549
+2v hemi / canted,"stock heads, quality A/B",cf_seat_peak_int,intake flow coefficient on seat area at its best lift,2,0.68,0.646,0.714,0.646,0.714
+2v hemi / canted,"stock heads, quality A/B",cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,2,0.701,0.701,0.701,0.701,0.701
+2v hemi / canted,"stock heads, quality A/B",cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",2,0.907,0.878,0.936,0.878,0.936
+2v hemi / canted,"stock heads, quality A/B",cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",2,0.607,0.555,0.658,0.555,0.658
+2v hemi / canted,"stock heads, quality A/B",l_d_95pct_int,intake L/D where flow first reaches 95% of peak,2,0.247,0.244,0.25,0.244,0.25
+2v hemi / canted,"stock heads, quality A/B",l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,2,0.258,0.258,0.258,0.258,0.258
+2v hemi / canted,"stock heads, quality A/B",tool_ratio_peak_int,tool law / bench at intake best lift,2,0.878,0.834,0.922,0.834,0.922
+2v hemi / canted,"stock heads, quality A/B",tool_ratio_peak_exh,tool law / bench at exhaust best lift,2,0.848,0.848,0.848,0.848,0.848
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",all,ei_peak,exhaust/intake ratio of peak flows,65,0.728,0.672,0.802,0.517,0.863
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",all,ei_at_max_common_lift,exhaust/intake ratio at highest common lift,64,0.742,0.686,0.802,0.512,0.863
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",all,ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,23,0.841,0.743,0.889,0.703,0.961
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",all,cf_seat_peak_int,intake flow coefficient on seat area at its best lift,63,0.645,0.545,0.696,0.455,0.742
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",all,cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,62,0.766,0.609,0.885,0.47,0.945
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",all,cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",43,0.774,0.699,0.848,0.67,0.86
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",all,cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",20,0.794,0.736,0.882,0.625,0.918
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",all,l_d_95pct_int,intake L/D where flow first reaches 95% of peak,63,0.258,0.24,0.288,0.225,0.306
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",all,l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,62,0.312,0.312,0.375,0.276,0.44
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",all,tool_ratio_peak_int,tool law / bench at intake best lift,63,0.923,0.855,1.092,0.802,1.309
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",all,tool_ratio_peak_exh,tool law / bench at exhaust best lift,62,0.776,0.672,0.977,0.63,1.267
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","quality A/B, depression stated",ei_peak,exhaust/intake ratio of peak flows,40,0.734,0.688,0.787,0.647,0.844
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","quality A/B, depression stated",ei_at_max_common_lift,exhaust/intake ratio at highest common lift,40,0.743,0.695,0.787,0.647,0.844
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","quality A/B, depression stated",ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,18,0.841,0.743,0.887,0.703,0.909
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","quality A/B, depression stated",cf_seat_peak_int,intake flow coefficient on seat area at its best lift,39,0.668,0.607,0.708,0.458,0.742
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","quality A/B, depression stated",cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,39,0.817,0.687,0.892,0.483,0.945
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","quality A/B, depression stated",cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",38,0.774,0.709,0.848,0.67,0.86
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","quality A/B, depression stated",cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",17,0.793,0.736,0.841,0.625,0.882
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","quality A/B, depression stated",l_d_95pct_int,intake L/D where flow first reaches 95% of peak,39,0.267,0.24,0.288,0.225,0.306
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","quality A/B, depression stated",l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,39,0.319,0.312,0.375,0.276,0.387
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","quality A/B, depression stated",tool_ratio_peak_int,tool law / bench at intake best lift,39,0.89,0.84,0.98,0.802,1.3
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","quality A/B, depression stated",tool_ratio_peak_exh,tool law / bench at exhaust best lift,39,0.728,0.667,0.866,0.63,1.233
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",multi-point (>=4 lifts),ei_peak,exhaust/intake ratio of peak flows,46,0.73,0.665,0.796,0.517,0.863
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",multi-point (>=4 lifts),ei_at_max_common_lift,exhaust/intake ratio at highest common lift,46,0.742,0.672,0.796,0.512,0.863
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",multi-point (>=4 lifts),ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,23,0.841,0.743,0.889,0.703,0.961
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",multi-point (>=4 lifts),cf_seat_peak_int,intake flow coefficient on seat area at its best lift,44,0.659,0.582,0.708,0.458,0.742
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",multi-point (>=4 lifts),cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,43,0.803,0.687,0.892,0.483,0.945
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",multi-point (>=4 lifts),cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",43,0.774,0.699,0.848,0.67,0.86
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",multi-point (>=4 lifts),cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",20,0.794,0.736,0.882,0.625,0.918
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",multi-point (>=4 lifts),l_d_95pct_int,intake L/D where flow first reaches 95% of peak,44,0.264,0.24,0.288,0.225,0.306
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",multi-point (>=4 lifts),l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,43,0.341,0.312,0.377,0.276,0.387
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",multi-point (>=4 lifts),tool_ratio_peak_int,tool law / bench at intake best lift,44,0.902,0.84,1.023,0.802,1.3
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",multi-point (>=4 lifts),tool_ratio_peak_exh,tool law / bench at exhaust best lift,43,0.741,0.667,0.867,0.63,1.233
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",stock heads,ei_peak,exhaust/intake ratio of peak flows,14,0.7,0.647,0.844,0.632,0.863
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",stock heads,ei_at_max_common_lift,exhaust/intake ratio at highest common lift,13,0.706,0.647,0.844,0.632,0.863
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",stock heads,ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,9,0.851,0.741,0.881,0.703,0.961
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",stock heads,cf_seat_peak_int,intake flow coefficient on seat area at its best lift,13,0.574,0.458,0.645,0.455,0.652
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",stock heads,cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,12,0.703,0.483,0.801,0.47,0.817
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",stock heads,cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",8,0.742,0.699,0.785,0.687,0.796
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",stock heads,cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",7,0.841,0.641,0.9,0.625,0.918
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",stock heads,l_d_95pct_int,intake L/D where flow first reaches 95% of peak,13,0.258,0.227,0.281,0.225,0.3
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",stock heads,l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,12,0.345,0.291,0.387,0.276,0.44
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",stock heads,tool_ratio_peak_int,tool law / bench at intake best lift,13,1.037,0.923,1.3,0.912,1.309
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",stock heads,tool_ratio_peak_exh,tool law / bench at exhaust best lift,12,0.849,0.743,1.233,0.728,1.267
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","stock heads, quality A/B",ei_peak,exhaust/intake ratio of peak flows,7,0.7,0.665,0.75,0.647,0.844
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","stock heads, quality A/B",ei_at_max_common_lift,exhaust/intake ratio at highest common lift,7,0.71,0.704,0.773,0.647,0.844
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","stock heads, quality A/B",ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,7,0.849,0.741,0.859,0.703,0.881
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","stock heads, quality A/B",cf_seat_peak_int,intake flow coefficient on seat area at its best lift,7,0.61,0.553,0.638,0.458,0.652
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","stock heads, quality A/B",cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,7,0.799,0.64,0.801,0.483,0.817
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","stock heads, quality A/B",cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",7,0.75,0.7,0.785,0.687,0.796
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","stock heads, quality A/B",cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",7,0.841,0.641,0.9,0.625,0.918
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","stock heads, quality A/B",l_d_95pct_int,intake L/D where flow first reaches 95% of peak,7,0.255,0.228,0.277,0.225,0.3
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","stock heads, quality A/B",l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,7,0.377,0.291,0.377,0.276,0.387
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","stock heads, quality A/B",tool_ratio_peak_int,tool law / bench at intake best lift,7,0.975,0.932,1.077,0.912,1.3
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","stock heads, quality A/B",tool_ratio_peak_exh,tool law / bench at exhaust best lift,7,0.744,0.743,0.93,0.728,1.233
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","aftermarket/ported, quality A/B",ei_peak,exhaust/intake ratio of peak flows,36,0.734,0.688,0.787,0.517,0.827
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","aftermarket/ported, quality A/B",ei_at_max_common_lift,exhaust/intake ratio at highest common lift,36,0.743,0.695,0.787,0.512,0.827
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","aftermarket/ported, quality A/B",ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,14,0.835,0.771,0.889,0.743,0.909
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","aftermarket/ported, quality A/B",cf_seat_peak_int,intake flow coefficient on seat area at its best lift,35,0.671,0.62,0.721,0.577,0.742
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","aftermarket/ported, quality A/B",cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,35,0.825,0.687,0.892,0.667,0.945
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","aftermarket/ported, quality A/B",cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",34,0.778,0.709,0.855,0.67,0.86
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","aftermarket/ported, quality A/B",cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",13,0.779,0.75,0.835,0.736,0.863
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","aftermarket/ported, quality A/B",l_d_95pct_int,intake L/D where flow first reaches 95% of peak,35,0.267,0.248,0.288,0.24,0.306
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","aftermarket/ported, quality A/B",l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,35,0.319,0.312,0.375,0.281,0.381
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","aftermarket/ported, quality A/B",tool_ratio_peak_int,tool law / bench at intake best lift,35,0.887,0.825,0.96,0.802,1.031
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","aftermarket/ported, quality A/B",tool_ratio_peak_exh,tool law / bench at exhaust best lift,35,0.722,0.667,0.866,0.63,0.893
+4v pent-roof (car),all,ei_peak,exhaust/intake ratio of peak flows,12,0.669,0.602,0.74,0.602,0.811
+4v pent-roof (car),all,ei_at_max_common_lift,exhaust/intake ratio at highest common lift,12,0.671,0.602,0.739,0.602,0.811
+4v pent-roof (car),all,ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,9,0.785,0.771,0.891,0.759,0.925
+4v pent-roof (car),all,cf_seat_peak_int,intake flow coefficient on seat area at its best lift,9,0.637,0.59,0.694,0.557,0.729
+4v pent-roof (car),all,cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,8,0.535,0.483,0.683,0.432,0.753
+4v pent-roof (car),all,cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",6,0.809,0.685,0.83,0.685,0.86
+4v pent-roof (car),all,cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",6,0.758,0.729,0.784,0.729,0.794
+4v pent-roof (car),all,l_d_95pct_int,intake L/D where flow first reaches 95% of peak,9,0.302,0.265,0.367,0.265,0.435
+4v pent-roof (car),all,l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,8,0.345,0.263,0.357,0.263,0.396
+4v pent-roof (car),all,tool_ratio_peak_int,tool law / bench at intake best lift,9,0.934,0.857,1.008,0.816,1.069
+4v pent-roof (car),all,tool_ratio_peak_exh,tool law / bench at exhaust best lift,8,1.112,0.872,1.232,0.79,1.378
+4v pent-roof (car),multi-point (>=4 lifts),ei_peak,exhaust/intake ratio of peak flows,9,0.675,0.602,0.74,0.602,0.811
+4v pent-roof (car),multi-point (>=4 lifts),ei_at_max_common_lift,exhaust/intake ratio at highest common lift,9,0.684,0.602,0.739,0.602,0.811
+4v pent-roof (car),multi-point (>=4 lifts),ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,9,0.785,0.771,0.891,0.759,0.925
+4v pent-roof (car),multi-point (>=4 lifts),cf_seat_peak_int,intake flow coefficient on seat area at its best lift,6,0.617,0.557,0.686,0.557,0.729
+4v pent-roof (car),multi-point (>=4 lifts),cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,6,0.535,0.483,0.643,0.483,0.683
+4v pent-roof (car),multi-point (>=4 lifts),cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",6,0.809,0.685,0.83,0.685,0.86
+4v pent-roof (car),multi-point (>=4 lifts),cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",6,0.758,0.729,0.784,0.729,0.794
+4v pent-roof (car),multi-point (>=4 lifts),l_d_95pct_int,intake L/D where flow first reaches 95% of peak,6,0.302,0.265,0.302,0.265,0.367
+4v pent-roof (car),multi-point (>=4 lifts),l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,6,0.329,0.263,0.35,0.263,0.357
+4v pent-roof (car),multi-point (>=4 lifts),tool_ratio_peak_int,tool law / bench at intake best lift,6,0.965,0.816,1.008,0.816,1.069
+4v pent-roof (car),multi-point (>=4 lifts),tool_ratio_peak_exh,tool law / bench at exhaust best lift,6,1.112,0.872,1.157,0.872,1.232
+4v pent-roof (car),stock heads,ei_peak,exhaust/intake ratio of peak flows,8,0.669,0.602,0.716,0.602,0.74
+4v pent-roof (car),stock heads,ei_at_max_common_lift,exhaust/intake ratio at highest common lift,8,0.671,0.602,0.716,0.602,0.739
+4v pent-roof (car),stock heads,ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,6,0.776,0.759,0.891,0.759,0.925
+4v pent-roof (car),stock heads,cf_seat_peak_int,intake flow coefficient on seat area at its best lift,6,0.615,0.557,0.637,0.557,0.654
+4v pent-roof (car),stock heads,cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,5,0.514,0.432,0.535,0.432,0.535
+4v pent-roof (car),stock heads,cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",4,0.809,0.685,0.86,0.685,0.86
+4v pent-roof (car),stock heads,cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",4,0.74,0.729,0.784,0.729,0.784
+4v pent-roof (car),stock heads,l_d_95pct_int,intake L/D where flow first reaches 95% of peak,6,0.302,0.265,0.303,0.265,0.328
+4v pent-roof (car),stock heads,l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,5,0.307,0.263,0.35,0.263,0.35
+4v pent-roof (car),stock heads,tool_ratio_peak_int,tool law / bench at intake best lift,6,0.968,0.91,1.008,0.91,1.069
+4v pent-roof (car),stock heads,tool_ratio_peak_exh,tool law / bench at exhaust best lift,5,1.157,1.112,1.378,1.112,1.378
+4v pent-roof (car),"aftermarket/ported, quality A/B",ei_peak,exhaust/intake ratio of peak flows,2,0.659,0.656,0.663,0.656,0.663
+4v pent-roof (car),"aftermarket/ported, quality A/B",ei_at_max_common_lift,exhaust/intake ratio at highest common lift,2,0.659,0.656,0.663,0.656,0.663
+4v pent-roof (car),"aftermarket/ported, quality A/B",ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,1,0.86,0.86,0.86,0.86,0.86
+4v pent-roof (car),"aftermarket/ported, quality A/B",cf_seat_peak_int,intake flow coefficient on seat area at its best lift,2,0.712,0.694,0.729,0.694,0.729
+4v pent-roof (car),"aftermarket/ported, quality A/B",cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,2,0.718,0.683,0.753,0.683,0.753
+4v pent-roof (car),"aftermarket/ported, quality A/B",cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",1,0.755,0.755,0.755,0.755,0.755
+4v pent-roof (car),"aftermarket/ported, quality A/B",cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",1,0.772,0.772,0.772,0.772,0.772
+4v pent-roof (car),"aftermarket/ported, quality A/B",l_d_95pct_int,intake L/D where flow first reaches 95% of peak,2,0.401,0.367,0.435,0.367,0.435
+4v pent-roof (car),"aftermarket/ported, quality A/B",l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,2,0.377,0.357,0.396,0.357,0.396
+4v pent-roof (car),"aftermarket/ported, quality A/B",tool_ratio_peak_int,tool law / bench at intake best lift,2,0.837,0.816,0.857,0.816,0.857
+4v pent-roof (car),"aftermarket/ported, quality A/B",tool_ratio_peak_exh,tool law / bench at exhaust best lift,2,0.831,0.79,0.872,0.79,0.872
+ALL,all,ei_peak,exhaust/intake ratio of peak flows,83,0.724,0.653,0.797,0.517,0.863
+ALL,all,ei_at_max_common_lift,exhaust/intake ratio at highest common lift,82,0.727,0.653,0.797,0.512,0.863
+ALL,all,ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,36,0.828,0.743,0.909,0.535,0.961
+ALL,all,cf_seat_peak_int,intake flow coefficient on seat area at its best lift,76,0.645,0.557,0.697,0.455,0.742
+ALL,all,cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,74,0.742,0.535,0.867,0.432,0.945
+ALL,all,cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",51,0.775,0.699,0.858,0.67,0.936
+ALL,all,cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",28,0.779,0.658,0.863,0.555,0.918
+ALL,all,l_d_95pct_int,intake L/D where flow first reaches 95% of peak,76,0.263,0.24,0.302,0.225,0.435
+ALL,all,l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,74,0.316,0.293,0.377,0.258,0.44
+ALL,all,tool_ratio_peak_int,tool law / bench at intake best lift,76,0.922,0.855,1.077,0.802,1.309
+ALL,all,tool_ratio_peak_exh,tool law / bench at exhaust best lift,74,0.802,0.686,1.112,0.63,1.378
+ALL,"quality A/B, depression stated",ei_peak,exhaust/intake ratio of peak flows,42,0.73,0.665,0.787,0.562,0.844
+ALL,"quality A/B, depression stated",ei_at_max_common_lift,exhaust/intake ratio at highest common lift,42,0.742,0.665,0.787,0.562,0.844
+ALL,"quality A/B, depression stated",ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,20,0.83,0.703,0.887,0.535,0.909
+ALL,"quality A/B, depression stated",cf_seat_peak_int,intake flow coefficient on seat area at its best lift,41,0.668,0.607,0.714,0.458,0.742
+ALL,"quality A/B, depression stated",cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,41,0.807,0.687,0.892,0.483,0.945
+ALL,"quality A/B, depression stated",cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",40,0.778,0.709,0.858,0.67,0.936
+ALL,"quality A/B, depression stated",cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",19,0.779,0.641,0.841,0.555,0.882
+ALL,"quality A/B, depression stated",l_d_95pct_int,intake L/D where flow first reaches 95% of peak,41,0.264,0.24,0.288,0.225,0.306
+ALL,"quality A/B, depression stated",l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,41,0.319,0.291,0.375,0.258,0.387
+ALL,"quality A/B, depression stated",tool_ratio_peak_int,tool law / bench at intake best lift,41,0.89,0.834,0.98,0.802,1.3
+ALL,"quality A/B, depression stated",tool_ratio_peak_exh,tool law / bench at exhaust best lift,41,0.737,0.667,0.866,0.63,1.233
+ALL,multi-point (>=4 lifts),ei_peak,exhaust/intake ratio of peak flows,59,0.724,0.662,0.797,0.517,0.863
+ALL,multi-point (>=4 lifts),ei_at_max_common_lift,exhaust/intake ratio at highest common lift,59,0.732,0.662,0.797,0.512,0.863
+ALL,multi-point (>=4 lifts),ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,36,0.828,0.743,0.909,0.535,0.961
+ALL,multi-point (>=4 lifts),cf_seat_peak_int,intake flow coefficient on seat area at its best lift,52,0.659,0.582,0.714,0.458,0.742
+ALL,multi-point (>=4 lifts),cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,51,0.793,0.64,0.885,0.483,0.945
+ALL,multi-point (>=4 lifts),cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",51,0.775,0.699,0.858,0.67,0.936
+ALL,multi-point (>=4 lifts),cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",28,0.779,0.658,0.863,0.555,0.918
+ALL,multi-point (>=4 lifts),l_d_95pct_int,intake L/D where flow first reaches 95% of peak,52,0.265,0.24,0.3,0.225,0.367
+ALL,multi-point (>=4 lifts),l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,51,0.319,0.281,0.375,0.258,0.387
+ALL,multi-point (>=4 lifts),tool_ratio_peak_int,tool law / bench at intake best lift,52,0.902,0.834,1.023,0.802,1.3
+ALL,multi-point (>=4 lifts),tool_ratio_peak_exh,tool law / bench at exhaust best lift,51,0.751,0.672,0.93,0.63,1.233
+ALL,stock heads,ei_peak,exhaust/intake ratio of peak flows,27,0.686,0.604,0.75,0.562,0.863
+ALL,stock heads,ei_at_max_common_lift,exhaust/intake ratio at highest common lift,26,0.696,0.602,0.773,0.562,0.863
+ALL,stock heads,ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,19,0.828,0.703,0.925,0.535,0.961
+ALL,stock heads,cf_seat_peak_int,intake flow coefficient on seat area at its best lift,22,0.609,0.5,0.654,0.455,0.714
+ALL,stock heads,cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,20,0.643,0.483,0.8,0.432,0.817
+ALL,stock heads,cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",14,0.78,0.687,0.878,0.685,0.936
+ALL,stock heads,cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",13,0.745,0.625,0.9,0.555,0.918
+ALL,stock heads,l_d_95pct_int,intake L/D where flow first reaches 95% of peak,22,0.265,0.228,0.302,0.225,0.328
+ALL,stock heads,l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,20,0.332,0.263,0.377,0.258,0.44
+ALL,stock heads,tool_ratio_peak_int,tool law / bench at intake best lift,22,0.978,0.91,1.189,0.834,1.309
+ALL,stock heads,tool_ratio_peak_exh,tool law / bench at exhaust best lift,20,0.926,0.744,1.233,0.728,1.378
+ALL,"stock heads, quality A/B",ei_peak,exhaust/intake ratio of peak flows,9,0.68,0.647,0.75,0.562,0.844
+ALL,"stock heads, quality A/B",ei_at_max_common_lift,exhaust/intake ratio at highest common lift,9,0.706,0.647,0.773,0.562,0.844
+ALL,"stock heads, quality A/B",ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,9,0.828,0.549,0.859,0.535,0.881
+ALL,"stock heads, quality A/B",cf_seat_peak_int,intake flow coefficient on seat area at its best lift,9,0.613,0.553,0.652,0.458,0.714
+ALL,"stock heads, quality A/B",cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,9,0.777,0.64,0.801,0.483,0.817
+ALL,"stock heads, quality A/B",cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",9,0.774,0.7,0.878,0.687,0.936
+ALL,"stock heads, quality A/B",cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",9,0.804,0.625,0.9,0.555,0.918
+ALL,"stock heads, quality A/B",l_d_95pct_int,intake L/D where flow first reaches 95% of peak,9,0.25,0.228,0.277,0.225,0.3
+ALL,"stock heads, quality A/B",l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,9,0.346,0.258,0.377,0.258,0.387
+ALL,"stock heads, quality A/B",tool_ratio_peak_int,tool law / bench at intake best lift,9,0.971,0.912,1.077,0.834,1.3
+ALL,"stock heads, quality A/B",tool_ratio_peak_exh,tool law / bench at exhaust best lift,9,0.766,0.743,0.93,0.728,1.233
+ALL,"aftermarket/ported, quality A/B",ei_peak,exhaust/intake ratio of peak flows,38,0.73,0.665,0.778,0.517,0.827
+ALL,"aftermarket/ported, quality A/B",ei_at_max_common_lift,exhaust/intake ratio at highest common lift,38,0.742,0.665,0.778,0.512,0.827
+ALL,"aftermarket/ported, quality A/B",ei_low_lift,exhaust/intake ratio at lift <= 0.100 in,15,0.841,0.771,0.889,0.743,0.909
+ALL,"aftermarket/ported, quality A/B",cf_seat_peak_int,intake flow coefficient on seat area at its best lift,37,0.674,0.62,0.721,0.577,0.742
+ALL,"aftermarket/ported, quality A/B",cf_seat_peak_exh,exhaust flow coefficient on seat area at its best lift,37,0.825,0.687,0.892,0.667,0.945
+ALL,"aftermarket/ported, quality A/B",cd_curtain_lowlift_int,"intake Cd on curtain, L/D <= 0.105 (median per head)",35,0.775,0.709,0.855,0.67,0.86
+ALL,"aftermarket/ported, quality A/B",cd_curtain_lowlift_exh,"exhaust Cd on curtain, L/D <= 0.105 (median per head)",14,0.779,0.75,0.835,0.736,0.863
+ALL,"aftermarket/ported, quality A/B",l_d_95pct_int,intake L/D where flow first reaches 95% of peak,37,0.267,0.248,0.292,0.24,0.435
+ALL,"aftermarket/ported, quality A/B",l_d_95pct_exh,exhaust L/D where flow first reaches 95% of peak,37,0.319,0.312,0.375,0.281,0.396
+ALL,"aftermarket/ported, quality A/B",tool_ratio_peak_int,tool law / bench at intake best lift,37,0.883,0.825,0.96,0.802,1.031
+ALL,"aftermarket/ported, quality A/B",tool_ratio_peak_exh,tool law / bench at exhaust best lift,37,0.722,0.667,0.866,0.63,0.893
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","L92 stock, 4.155 bore, WCCH",exh_pipe_gain_at_0.100_in,exhaust cfm with 2.5 in stub / without,1,0.968,,,,
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","L92 stock, 4.155 bore, WCCH",exh_pipe_gain_at_0.150_in,exhaust cfm with 2.5 in stub / without,1,1.034,,,,
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","L92 stock, 4.155 bore, WCCH",exh_pipe_gain_at_0.200_in,exhaust cfm with 2.5 in stub / without,1,1.038,,,,
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","L92 stock, 4.155 bore, WCCH",exh_pipe_gain_at_0.250_in,exhaust cfm with 2.5 in stub / without,1,1.053,,,,
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","L92 stock, 4.155 bore, WCCH",exh_pipe_gain_at_0.300_in,exhaust cfm with 2.5 in stub / without,1,1.033,,,,
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","L92 stock, 4.155 bore, WCCH",exh_pipe_gain_at_0.350_in,exhaust cfm with 2.5 in stub / without,1,1.083,,,,
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","L92 stock, 4.155 bore, WCCH",exh_pipe_gain_at_0.400_in,exhaust cfm with 2.5 in stub / without,1,1.089,,,,
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","L92 stock, 4.155 bore, WCCH",exh_pipe_gain_at_0.450_in,exhaust cfm with 2.5 in stub / without,1,1.095,,,,
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","L92 stock, 4.155 bore, WCCH",exh_pipe_gain_at_0.500_in,exhaust cfm with 2.5 in stub / without,1,1.096,,,,
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","L92 stock, 4.155 bore, WCCH",exh_pipe_gain_at_0.550_in,exhaust cfm with 2.5 in stub / without,1,1.114,,,,
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","L92 stock, 4.155 bore, WCCH",exh_pipe_gain_at_0.600_in,exhaust cfm with 2.5 in stub / without,1,1.128,,,,
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","L92 stock, 4.155 bore, WCCH",exh_pipe_gain_at_0.650_in,exhaust cfm with 2.5 in stub / without,1,1.129,,,,
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","L92 stock, 4.155 bore, WCCH",exh_pipe_gain_at_0.700_in,exhaust cfm with 2.5 in stub / without,1,1.123,,,,
+"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)","L92 stock, 4.155 bore, WCCH",exh_pipe_gain_at_0.750_in,exhaust cfm with 2.5 in stub / without,1,1.119,,,,

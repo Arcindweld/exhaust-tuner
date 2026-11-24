@@ -1,0 +1,88 @@
+id,family,group,quality,stock,dp_stated,n_points,pipe,int_peak_cfm,exh_peak_cfm,ei_peak,ei_at_max_common_lift,ei_low_lift,cf_seat_peak_int,l_d_at_peak_int,max_l_d_tested_int,l_d_95pct_int,cd_curtain_lowlift_int,tool_ratio_peak_int,cf_seat_peak_exh,l_d_at_peak_exh,max_l_d_tested_exh,l_d_95pct_exh,cd_curtain_lowlift_exh,tool_ratio_peak_exh
+ls1-241-stock,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,y,y,9,unstated,244,206,0.844,0.844,0.859,0.553,0.35,0.35,0.3,0.75,1.077,0.777,0.452,0.452,0.387,0.804,0.766
+ls-afr245,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,n,y,9,unstated,352,242,0.688,0.71,0.809,0.684,0.301,0.324,0.278,0.755,0.87,0.856,0.437,0.437,0.312,0.779,0.695
+ls-dart250,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,n,y,9,unstated,322,240,0.745,0.757,0.771,0.674,0.312,0.337,0.288,0.773,0.882,0.849,0.437,0.437,0.375,0.764,0.7
+ls-lpe-edel,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,n,y,9,unstated,321,227,0.707,0.744,0.841,0.66,0.31,0.333,0.286,0.688,0.902,0.803,0.437,0.437,0.375,0.75,0.741
+ls-mast-bl,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,n,y,9,unstated,352,250,0.71,0.746,0.743,0.68,0.3,0.323,0.277,0.738,0.874,0.885,0.437,0.437,0.375,0.736,0.672
+ls-procomp,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,n,y,9,unstated,321,224,0.698,0.732,0.792,0.689,0.292,0.341,0.292,0.805,0.864,0.793,0.437,0.437,0.312,0.807,0.751
+ls-tea-ls6,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,n,y,9,unstated,330,235,0.712,0.745,0.909,0.708,0.316,0.341,0.292,0.761,0.84,0.858,0.381,0.444,0.381,0.863,0.693
+ls-ts237,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,n,y,9,unstated,351,244,0.695,0.695,0.819,0.721,0.333,0.333,0.286,0.79,0.825,0.864,0.437,0.437,0.312,0.835,0.689
+ls-tfs235,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,n,y,9,unstated,333,244,0.733,0.775,0.851,0.697,0.288,0.337,0.288,0.757,0.853,0.864,0.437,0.437,0.375,0.807,0.689
+ls-wcch-edel245,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,n,y,9,unstated,325,240,0.738,0.741,0.783,0.681,0.288,0.337,0.288,0.773,0.874,0.849,0.406,0.437,0.312,0.764,0.7
+ls-warhawk255,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,n,y,9,unstated,328,233,0.71,0.71,0.889,0.674,0.333,0.333,0.286,0.709,0.883,0.825,0.437,0.437,0.375,0.793,0.722
+l92-stock-4030,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,y,n,14,y,328.7,223.5,0.68,0.706,0.849,0.638,0.278,0.347,0.255,0.785,0.932,0.801,0.472,0.472,0.377,0.918,0.743
+l92-stock-4155,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,y,n,14,y,335.8,223.2,0.665,0.704,0.828,0.652,0.278,0.347,0.255,0.774,0.912,0.8,0.472,0.472,0.346,0.9,0.744
+ls-799-stock-lpe,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,y,n,1,unstated,243,,,,,,,,,,,,,,,,
+lt1-gen5-stock,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,y,y,8,unstated,304,228,0.75,0.773,0.703,0.613,0.259,0.33,0.236,0.7,0.971,0.817,0.44,0.44,0.377,0.641,0.728
+lt1-gen5-wcrch2,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,n,y,9,unstated,336,252,0.75,0.754,0.887,0.649,0.277,0.346,0.254,0.67,0.916,0.892,0.437,0.469,0.344,0.779,0.667
+ls3-stock-hr,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,y,y,9,unstated,314,223,0.71,0.71,0.881,0.607,0.323,0.323,0.277,0.735,0.98,0.799,0.44,0.44,0.377,0.841,0.744
+ls3-ls9-caption,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,y,n,2,unstated,296.9,208,0.701,,,0.574,0.277,0.323,0.277,,1.037,0.745,0.44,0.44,0.44,,0.798
+ford-z304,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,11,unstated,277.3,218.1,0.787,0.787,0.864,0.616,0.272,0.272,0.248,0.759,0.966,0.772,0.344,0.344,0.281,0.794,0.771
+ford-e7te-stock,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,y,y,6,unstated,160,112,0.7,0.725,0.741,0.458,0.225,0.337,0.225,0.687,1.3,0.483,0.345,0.414,0.276,0.625,1.233
+ford-tw170,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,n,y,6,unstated,251,193,0.769,0.769,0.841,,,,,,,,,,,,
+sbc-afr190-street,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,6,unstated,262,194,0.74,0.74,,0.582,0.272,0.297,0.248,0.723,1.023,0.687,0.375,0.375,0.312,,0.867
+sbc-afr190-comp,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,7,unstated,279,212,0.76,0.76,,0.62,0.322,0.322,0.272,0.757,0.96,0.75,0.406,0.406,0.344,,0.793
+mopar-la-974,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,n,6,unstated,241.5,199,0.824,0.829,,0.581,0.258,0.309,0.258,0.747,1.023,0.704,0.375,0.375,0.344,,0.845
+hemi57-0308,2v-hemi,2v hemi / canted,B,y,y,7,n,285,186,0.653,0.653,0.535,0.646,0.3,0.325,0.25,0.878,0.922,0.701,0.419,0.419,0.258,0.555,0.848
+hemi57-eagle,2v-hemi,2v hemi / canted,B,y,y,7,n,331,186,0.562,0.562,0.549,0.714,0.293,0.317,0.244,0.936,0.834,0.701,0.419,0.419,0.258,0.658,0.848
+hemi61-srt8,2v-hemi,2v hemi / canted,C,y,n,1,unstated,321,194,0.604,0.604,,0.672,0.288,0.288,0.288,,0.885,0.646,0.364,0.364,0.364,,0.922
+hemi-edel-rpm,2v-hemi,2v hemi / canted,C,n,n,1,unstated,337,222,0.659,0.659,,0.651,0.323,0.323,0.323,,0.913,0.739,0.424,0.424,0.424,,0.805
+sbf-weiss-e7-iron,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,y,y,1,unstated,159,109,0.686,0.686,,0.455,0.281,0.281,0.281,,1.309,0.47,0.345,0.345,0.345,,1.267
+sbf-weiss-e7-ported-power-heads,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,y,1,unstated,217,174,0.802,0.802,,0.545,0.263,0.263,0.263,,1.092,0.616,0.312,0.312,0.312,,0.966
+sbf-weiss-gt-40-e7tz-iron,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,y,y,1,unstated,187,129,0.69,0.69,,0.5,0.272,0.272,0.272,,1.189,0.493,0.325,0.325,0.325,,1.207
+sbf-weiss-gt-40-y303-alum,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,y,y,1,unstated,212,134,0.632,0.632,,0.51,0.258,0.258,0.258,,1.166,0.512,0.325,0.325,0.325,,1.162
+sbf-weiss-gt-40-x303-alum,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,y,y,1,unstated,238,173,0.727,0.727,,0.573,0.258,0.258,0.258,,1.038,0.661,0.325,0.325,0.325,,0.9
+sbf-weiss-afr-165-street,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,y,1,unstated,243,185,0.761,0.761,,0.61,0.263,0.263,0.263,,0.976,0.655,0.312,0.312,0.312,,0.909
+sbf-weiss-afr-185-street-strip,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,y,1,unstated,267,185,0.693,0.693,,0.593,0.248,0.248,0.248,,1.004,0.655,0.312,0.312,0.312,,0.909
+sbf-weiss-afr-205-race,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,y,1,unstated,291,225,0.773,0.773,,0.609,0.24,0.24,0.24,,0.976,0.796,0.312,0.312,0.312,,0.747
+sbf-weiss-afr-225-race,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,y,1,unstated,295,242,0.82,0.82,,0.618,0.24,0.24,0.24,,0.963,0.856,0.312,0.312,0.312,,0.695
+sbf-weiss-canfield-192,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,y,1,unstated,262,190,0.725,0.725,,0.582,0.248,0.248,0.248,,1.023,0.672,0.312,0.312,0.312,,0.885
+sbf-weiss-edelbrock-6022-170cc,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,y,1,unstated,225,170,0.756,0.756,,0.565,0.263,0.263,0.263,,1.054,0.602,0.312,0.312,0.312,,0.989
+sbf-weiss-edelbrock-6025-170cc,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,y,1,unstated,229,172,0.751,0.751,,0.508,0.248,0.248,0.248,,1.17,0.609,0.312,0.312,0.312,,0.977
+sbf-weiss-edelbrock-victor-jr,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,y,1,unstated,266,193,0.726,0.726,,0.573,0.244,0.244,0.244,,1.038,0.683,0.312,0.312,0.312,,0.871
+sbf-weiss-holley-systemax,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,y,1,unstated,221,167,0.756,0.756,,0.532,0.258,0.258,0.258,,1.118,0.591,0.312,0.312,0.312,,1.007
+sbf-weiss-pro-topline-180,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,y,1,unstated,271,193,0.712,0.712,,0.602,0.248,0.248,0.248,,0.989,0.683,0.312,0.312,0.312,,0.871
+sbf-weiss-tfs-street-heat-192,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,y,1,unstated,255,190,0.745,0.745,,0.566,0.248,0.248,0.248,,1.051,0.672,0.312,0.312,0.312,,0.885
+sbf-weiss-tfs-high-port,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,y,1,unstated,257,183,0.712,0.712,,0.571,0.248,0.248,0.248,,1.043,0.648,0.312,0.312,0.312,,0.919
+sbf-weiss-tfs-twisted-wedge-170,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,n,y,1,unstated,251,187,0.745,0.745,,0.557,0.248,0.248,0.248,,1.068,0.662,0.312,0.312,0.312,,0.899
+por-32-carrera,2v-aircooled-hemi,2v hemi / canted,C,y,y,8,unstated,255,179,0.702,0.702,0.929,,,,,,,,,,,,
+2jzgte-stock-poggie,4v-pentroof,4v pent-roof (car),C,y,n,8,unstated,246,148,0.602,0.602,0.759,0.637,0.302,0.302,0.265,0.86,0.934,0.514,0.35,0.35,0.263,0.745,1.157
+2jzgte-stock-m2,4v-pentroof,4v pent-roof (car),C,y,n,10,unstated,231,139,0.602,0.602,0.891,0.598,0.378,0.378,0.302,0.788,0.995,0.483,0.438,0.438,0.263,0.784,1.232
+2jzgte-stock-silvino,4v-pentroof,4v pent-roof (car),C,y,n,10,manifold,228,154,0.675,0.684,0.773,0.59,0.302,0.378,0.265,0.83,1.008,0.535,0.35,0.438,0.307,0.729,1.112
+2jzgte-stock-stuhagen,4v-pentroof,4v pent-roof (car),C,y,n,5,unstated,215,154,0.716,0.716,0.925,0.557,0.378,0.378,0.302,0.685,1.069,0.535,0.438,0.438,0.35,0.734,1.112
+2jzgte-shp1,4v-pentroof,4v pent-roof (car),C,n,n,5,unstated,265,185,0.698,0.698,0.825,0.686,0.378,0.378,0.302,0.83,0.867,0.643,0.438,0.438,0.35,0.794,0.925
+2jzge-stock-gt,4v-pentroof,4v pent-roof (car),C,y,n,10,unstated,228.91,151.6,0.662,0.662,0.771,,,,,,,,,,,,
+2jzge-ported-gt,4v-pentroof,4v pent-roof (car),C,n,n,10,unstated,251.3,203.8,0.811,0.811,0.785,,,,,,,,,,,,
+7mge-stock-defiant,4v-pentroof,4v pent-roof (car),C,y,n,9,unstated,180,133.2,0.74,0.739,0.78,,,,,,,,,,,,
+5mge-stock-hils,2v-hemi-dohc,2v hemi / canted,C,y,y,5,unstated,158,126,0.797,0.797,0.769,,,,,,,,,,,,
+1jzgte-stock,4v-pentroof,4v pent-roof (car),C,y,y,1,unstated,215,133,0.619,0.619,,0.654,0.328,0.328,0.328,,0.91,0.432,0.339,0.339,0.339,,1.378
+sbc-afr180-street,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,4,y,260,207,0.796,0.796,,0.577,0.248,0.248,0.248,0.774,1.031,0.733,0.312,0.312,0.312,,0.812
+sbc-afr190-vortec,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,5,y,279,211,0.756,0.756,,0.62,0.272,0.272,0.248,0.757,0.96,0.747,0.344,0.344,0.312,,0.797
+sbc-afr195-comp,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,6,y,308,233,0.756,0.756,,0.645,0.288,0.288,0.24,0.822,0.922,0.825,0.375,0.375,0.312,,0.722
+sbc-afr210-race,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,7,y,311,222,0.714,0.714,,0.651,0.312,0.312,0.264,0.79,0.914,0.786,0.406,0.406,0.344,,0.757
+sbc-afr220-comp,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,8,y,326,245,0.752,0.752,,0.67,0.333,0.333,0.262,0.782,0.888,0.867,0.437,0.437,0.375,,0.686
+sbc-afr245-comp,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,9,y,345,250,0.725,0.725,,0.692,0.376,0.376,0.306,0.858,0.86,0.885,0.5,0.5,0.375,,0.672
+ls-afr210-mongoose,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,6,y,301,233,0.774,0.774,,0.668,0.297,0.297,0.272,0.824,0.89,0.825,0.375,0.375,0.312,,0.722
+ls-afr230-lb,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,6,y,328,252,0.768,0.768,,0.687,0.288,0.288,0.24,0.86,0.866,0.892,0.375,0.375,0.312,,0.667
+ls-afr230-sb,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,6,y,324,252,0.778,0.778,,0.679,0.288,0.288,0.24,0.855,0.877,0.892,0.375,0.375,0.312,,0.667
+ls-afr245-lb,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,7,y,360,267,0.742,0.742,,0.696,0.3,0.3,0.254,0.858,0.855,0.945,0.406,0.406,0.375,,0.63
+ls3-afr260,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,7,y,384,255,0.664,0.664,,0.742,0.323,0.323,0.277,0.832,0.802,0.903,0.437,0.437,0.375,,0.659
+bbc-afr265-oval,2v-wedge-bbc,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,7,y,354,260,0.734,0.734,,0.669,0.297,0.297,0.251,0.796,0.89,0.667,0.346,0.346,0.293,,0.893
+bbc-afr265-oval-cnc,2v-wedge-bbc,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,7,y,345,280,0.812,0.812,,0.652,0.297,0.297,0.251,0.848,0.913,0.718,0.346,0.346,0.319,,0.829
+bbc-afr305-rect,2v-wedge-bbc,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,6,y,368,268,0.728,0.728,,0.659,0.311,0.311,0.267,0.775,0.903,0.687,0.372,0.372,0.319,,0.866
+bbc-afr325-rect,2v-wedge-bbc,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,6,y,385,280,0.727,0.727,,0.659,0.304,0.304,0.261,0.739,0.902,0.718,0.372,0.372,0.319,,0.829
+sbf-afr165-street,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,6,y,260,215,0.827,0.827,,0.653,0.316,0.316,0.263,,0.912,0.761,0.375,0.375,0.312,,0.782
+sbf-afr185-street,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,6,y,297,215,0.724,0.724,,0.659,0.297,0.297,0.248,0.796,0.902,0.761,0.375,0.375,0.312,,0.782
+sbf-afr205-comp,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,8,y,331,235,0.71,0.71,,0.693,0.361,0.361,0.288,0.811,0.858,0.832,0.469,0.469,0.344,,0.715
+bbf-afr295-bullitt,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,7,y,411,276,0.672,0.672,,0.736,0.311,0.311,0.267,0.846,0.809,0.807,0.398,0.398,0.341,,0.737
+bbf-afr315,2v-wedge,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",A,n,y,8,y,427,284,0.665,0.665,,0.731,0.326,0.326,0.283,0.798,0.814,0.831,0.398,0.426,0.341,,0.716
+bbc-858-l72,2v-wedge-bbc,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,y,y,6,unstated,323,209,0.647,0.647,0.859,0.61,0.228,0.228,0.228,0.796,0.975,0.64,0.291,0.291,0.291,0.882,0.93
+b18c-gsr-stock,4v-pentroof,4v pent-roof (car),C,y,n,1,unstated,276,,,,,,,,,,,,,,,,
+ls7-stock-rfd,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,y,y,5,unstated,345.9,,,,,0.645,0.363,0.363,0.227,0.699,0.923,,,,,,
+ls7-mast-ascast,2v-wedge-ls,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",B,n,n,10,unstated,375,194,0.517,0.512,0.828,0.671,0.4,0.444,0.267,0.687,0.887,0.687,0.437,0.625,0.312,0.75,0.867
+fa20-brz-peak,4v-pentroof,4v pent-roof (car),C,y,n,1,unstated,265,180,0.679,0.679,,0.632,0.303,0.303,0.303,,0.941,,,,,,
+mod46-pi,2v-sohc,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,y,n,12,unstated,160,138,0.863,0.863,0.961,,,,,,,,,,,,
+mod46-npi,2v-sohc,"2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)",C,y,n,12,unstated,166,117,0.705,0.705,0.851,,,,,,,,,,,,
+mod-3v-cnc,3v-sohc,4v pent-roof (car),B,n,n,1,n,291,191,0.656,0.656,,0.694,0.435,0.435,0.435,,0.857,0.753,0.396,0.396,0.396,,0.79
+coyote-livernois-rs,4v-pentroof,4v pent-roof (car),B,n,n,8,unstated,362,240,0.663,0.663,0.86,0.729,0.4,0.4,0.367,0.755,0.816,0.683,0.475,0.475,0.357,0.772,0.872
+gsxr1100-stock,4v-pentroof-moto,4v motorcycle,C,y,y,1,unstated,92.5,,,,,,,,,,,,,,,,
