@@ -2774,6 +2774,7 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
           <span class="inp"><input id="o-q" type="search" placeholder="titanium, X-pipe, cutout…" autocomplete="off"></span></label>
       </div>
       <p class="cap" id="o-count"></p>
+      <p class="cap u-mt0" id="o-legal">The “Street” line on each card is a California reference. For your build as a whole: <button type="button" class="btn" data-legal="1">Is this legal?</button> opens the legal check with your vehicle and build filled in (information, not legal advice).</p>
     </div>
     <div id="o-list"></div>
   </section>
@@ -22847,16 +22848,17 @@ function emisCard(u){
   out.line=EM_ZONES[z]+': '+r[0]; out.word=r[1]; out.src.push(r[2]);
   if(pre76){ out.line=EM_ZONES[z]+': a 1975 or older gasoline car is exempt from the Smog Check, but tampering law (VC 27156) still applies; keep every emissions part it came with.'; out.word='no Smog Check'; out.src=['BAR Smog Check Reference Guide rev. 6.0, 1.1.5']; }
   // converter position (California replacement rule, 3 in / 76 mm)
-  const off=parseFloat(u.catOff);
-  if(Number.isFinite(off)){
+  const off=parseFloat(u.catOff), noCat=emisCats(u)==='no';
+  if(noCat) out.notes.push('Built without catalytic converters: the converter-position and factory-sensor rules are for vehicles that have them. Keep every emissions part it came with (VC 27156).');
+  if(!noCat&&Number.isFinite(off)){
     const ok=Math.abs(off)<=76.2, inch=off/MM;
     out.checks.push({k:ok?'ok':'bad',t:'Converter front face '+(off===0?'at':Math.abs(inch).toFixed(1)+' in ('+Math.round(Math.abs(off))+' mm) '+(off>0?'behind':'ahead of'))+' the factory position: '+(ok?'within':'outside')+' the 3 in (76 mm) California replacement rule'+(w==='ca'?'':' (shown for reference; the rule is California’s)')+'.',src:'CARB evaluation procedures (h)'});
     if(off>0) out.checks.push({k:'info',t:'Light-off later by about '+Math.round(off*0.09)+' s (estimate: about 2 s per inch, 0.09 s per mm, from one engine, where moving the converter from 5.9 to 35.4 in (150 to 900 mm) moved CO light-off from 44 to 109 s). A converter further back also runs cooler and can be slower to set its readiness monitor.',src:'Mahadevan and Sendilvelan 2017 (one engine; estimate)'});
   }
   // oxygen sensors
-  if(u.stock==='yes') out.checks.push({k:'ok',t:'Oxygen sensors at the factory position and orientation: what CARB converter and header EOs require on a street car.',src:'EO D-193-155; EO D-167-34'});
+  if(u.stock==='yes'&&!noCat) out.checks.push({k:'ok',t:'Oxygen sensors at the factory position and orientation: what CARB converter and header EOs require on a street car.',src:'EO D-193-155; EO D-167-34'});
   else {
-    if(w==='ca'&&(z==='ahead'||z==='conv')) out.checks.push({k:'bad',t:'A street car keeps its oxygen sensors in the factory location, position and orientation; the makers’ rules below are for tuning sensors.',src:'CARB evaluation procedures (h); EO D-193-155'});
+    if(!noCat&&w==='ca'&&(z==='ahead'||z==='conv')) out.checks.push({k:'bad',t:'A street car keeps its oxygen sensors in the factory location, position and orientation; the makers’ rules below are for tuning sensors.',src:'CARB evaluation procedures (h); EO D-193-155'});
     const a=parseFloat(u.ang), af=parseFloat(u.after), ex=parseFloat(u.exit);
     if(Number.isFinite(a)) out.checks.push({k:a>=10?'ok':'bad',t:'Sensor '+a+'° above horizontal: '+(a>=10?'at least 10°, so condensate drains off the tip.':'below 10°: water collects on the tip and can crack it. Clock it into the top half (9 to 3 o’clock, 12 ideal).'),src:'14point7; MSD 2931; Innovate (maker’s claim)'});
     if(Number.isFinite(af)) out.checks.push({k:af>=50.8?'ok':'bad',t:'Sensor '+(af/MM).toFixed(1)+' in ('+Math.round(af)+' mm) after the collector: '+(af>=50.8?'past the full merge, so it sees every cylinder (MSD says 2 to 4 in, 51 to 102 mm).':'too close: put it after the full merge of the bank, 2 to 4 in (51 to 102 mm) past the collector.'),src:'MSD 2931 (maker’s claim)'});
@@ -22866,7 +22868,7 @@ function emisCard(u){
     out.checks.push({k:'info',t:'Sensor hex below 570 °C (1,058 °F) and element above 350 °C (662 °F): check both on the Sound tab’s gas temperature along the pipe.',src:'Bosch LSM 11 data sheet; NGK/NTK'});
   }
   const ds=parseFloat(u.ds);
-  if(Number.isFinite(ds)) out.checks.push({k:ds>=381?'ok':'warn',t:'Downstream (catalyst-monitor) sensor: '+(ds/MM).toFixed(1)+' in ('+Math.round(ds)+' mm) of leak-free pipe ahead of it '+(ds>=381?'(at least 15 in, 381 mm).':'(less than 15 in, 381 mm: a leak this close is a named cause of catalyst-efficiency codes).'),src:'Vehicle Service Pros, Aug 2025 (secondary)'});
+  if(!noCat&&Number.isFinite(ds)) out.checks.push({k:ds>=381?'ok':'warn',t:'Downstream (catalyst-monitor) sensor: '+(ds/MM).toFixed(1)+' in ('+Math.round(ds)+' mm) of leak-free pipe ahead of it '+(ds>=381?'(at least 15 in, 381 mm).':'(less than 15 in, 381 mm: a leak this close is a named cause of catalyst-efficiency codes).'),src:'Vehicle Service Pros, Aug 2025 (secondary)'});
   out.notes.push('Readiness: clearing codes or unplugging a sensor resets the monitors. A 2000 or newer California gasoline car may show only the evaporative monitor incomplete at a Smog Check; on 2010 and newer a permanent code fails until 15 warm-ups and 200 mi (322 km). Finish a drive cycle and confirm the monitors are ready before the car leaves.');
   out.notes.push('If the factory manifold had secondary-air (AIR) or EGR ports, the header must keep them: both are on the Smog Check visual list.');
   out.notes.push('Never: a straight pipe in place of a converter, spacers or simulators on the downstream sensor, or a tune that deletes monitors.');
@@ -22884,15 +22886,34 @@ const EM_CHECKLIST=['Vehicle: year, make, model, engine family or test group (ph
   'Drive cycle done; monitors ready (2000 and newer California: all but evaporative); no pending or permanent codes; fuel trims recorded.',
   'Records kept 4 years (13 CCR 2222(f), (h)).',
   'Customer signed the “information, not legal advice” sheet.'];
+/* (usability round two, audit 2 findings 7 and 8, changes 7 and 8) the model year decides whether the build has converters:
+   one built before 1975 (the EPA's timeline: first-generation converters were built in 1975) gets none and is not asked for
+   converter or oxygen-sensor positions; the legal check can say otherwise ("Came with catalytic converters"). Information,
+   not legal advice; nothing here advises removing equipment a vehicle came with. */
+const EPA_CAT75=['EPA, Timeline of major accomplishments in transportation, air pollution and climate change: 1975, first-generation catalytic converters built','https://19january2025snapshot.epa.gov/transportation-air-pollution-and-climate-change/timeline-major-accomplishments-transportation-air'];
+function emisCats(u){ u=u||EMIS_UI; if(u.cats==='yes'||u.cats==='no') return u.cats; const y=+u.year; return y>0&&y<1975?'no':'yes'; }
+const emisNoCatsTxt=()=>'Built without catalytic converters'+(EMIS_UI.cats==='no'?' (as the legal check says)':' (model year '+EMIS_UI.year+', before the first-generation converters of 1975: '+EPA_CAT75[0]+')')+': the build adds none, and one oxygen-sensor bung per side for a wideband while tuning. Keep every emissions part the car came with (VC 27156). If it did come with converters, say so under “Came with catalytic converters” in the legal check on the Cats tab.';
+// "Is this legal?": the Cats tab's check with this build filled in (the vehicle's model year; a full system starts ahead of
+// the converters, a cat-back or axle-back after them), opened and scrolled to
+function legalOpen(){ const y=vehYear(VEH_CUR); if(y>0&&!EMIS_UI.yearOwn){ EMIS_UI.year=y; }
+  const sc=$('q-scope')?$('q-scope').value:'full'; EMIS_UI.zone=sc==='full'?'ahead':'after'; EMIS_UI.zoneOwn=false;
+  if(location.hash!=='#cats') location.hash='cats'; else renderActive();
+  setTimeout(()=>{ const x=$('panel-cat').querySelector('.sec[data-sec="legal-check-for-this-design"]'); if(!x) return;
+    if(x.classList.contains('fc')){ const b=x.querySelector(':scope>h3>.fbtn'); if(b) b.click(); }
+    x.scrollIntoView({block:'start'}); const b=x.querySelector(':scope>h3>.fbtn'); if(b) b.focus({preventScroll:true}); },80); }
+document.addEventListener('click',e=>{ if(e.target.closest('button[data-legal]')){ e.preventDefault(); legalOpen(); } });
 function emisHtml(){
   const u=EMIS_UI, c=emisCard(u), sel=(k,opts,lab)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><select class="emx" data-k="'+k+'">'+Object.entries(opts).map(([v,t])=>'<option value="'+v+'"'+(u[k]===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></span></label>',
     num=(k,lab,unit,len)=>{ const v=u[k]; const shown=v===''||v==null?'':(len?(U!=='imp'?Math.round(+v):+(+v/MM).toFixed(2)):v); return '<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="emx" data-k="'+k+'"'+(len?' data-len="1"':'')+' type="number" step="any" inputmode="decimal" value="'+shown+'" placeholder="blank: skip"><em>'+(len?(U!=='imp'?'mm':'in'):unit)+'</em></span></label>'; };
-  const yn={yes:'Yes',no:'No'};
+  const yn={yes:'Yes',no:'No'}, noCat=emisCats(u)==='no';
   let h='<p class="cap u-mt0"><b>What to do first:</b> pick where the change is. <b>Why:</b> that one choice decides the paperwork. Information, not legal advice; this tool never advises removing or defeating emissions equipment.</p>'+
-    '<div class="grid2 u-w640">'+sel('zone',EM_ZONES,'Where is the change?')+sel('where',EM_WHERE,'Registered in')+num('year','Model year','')+num('catOff','Converter front face behind the factory one (minus: ahead)','',1)+
-    sel('stock',{yes:'Yes, factory position',no:'No, a new bung'},'Oxygen sensors at the factory position?')+
-    (u.stock==='no'?num('ang','Sensor angle above horizontal','°')+num('after','Sensor distance after the collector','',1)+num('exit','Sensor distance ahead of the tailpipe exit','',1)+sel('bend',yn,'On the outside of a bend?')+sel('joint',yn,'A slip joint or leak ahead of it?'):'')+
-    num('ds','Leak-free pipe ahead of the downstream sensor','',1)+'</div>'+
+    '<div class="grid2 u-w640">'+sel('zone',EM_ZONES,'Where is the change?')+sel('where',EM_WHERE,'Registered in')+num('year','Model year','')+
+    (+u.year>0&&+u.year<1976?sel('cats',{'':'Not set: '+(emisCats(u)==='no'?'no, built before 1975':'yes'),yes:'Yes',no:'No'},'Came with catalytic converters'):'')+
+    (noCat?'':num('catOff','Converter front face behind the factory one (minus: ahead)','',1))+
+    sel('stock',noCat?{no:'No converters: a wideband bung for tuning'}:{yes:'Yes, factory position',no:'No, a new bung'},'Oxygen sensors at the factory position?')+
+    (u.stock==='no'||noCat?num('ang','Sensor angle above horizontal','°')+num('after','Sensor distance after the collector','',1)+num('exit','Sensor distance ahead of the tailpipe exit','',1)+sel('bend',yn,'On the outside of a bend?')+sel('joint',yn,'A slip joint or leak ahead of it?'):'')+
+    (noCat?'':num('ds','Leak-free pipe ahead of the downstream sensor','',1))+'</div>'+
+    (noCat?'<div class="note" data-emis="nocat">'+esc(emisNoCatsTxt())+' The converter-position and downstream-sensor rules are for vehicles that have converters, so they are not asked here. <small>Source: <a href="'+EPA_CAT75[1]+'" target="_blank" rel="noopener">'+esc(EPA_CAT75[0])+'</a> (sourced).</small></div>':'')+
     '<div class="note '+(/fine|no Smog/.test(c.word)?'':'warn')+'" data-emis="line"><b>'+esc(c.word.charAt(0).toUpperCase()+c.word.slice(1))+'.</b> '+esc(c.line)+' <small>Source: '+esc(c.src.join('; '))+' (sourced).</small></div>'+
     c.checks.map(x=>'<div class="note '+(x.k==='ok'?'':x.k==='info'?'':x.k)+'">'+(x.k==='ok'?'✓ ':x.k==='bad'?'✗ ':'')+esc(x.t)+' <small>'+esc(x.src)+'</small></div>').join('')+
     '<ul class="list">'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>'+
@@ -22905,7 +22926,7 @@ function emisChecklistHtml(){ const c=emisCard();
     '<p class="cap">Customer sheet wording: “This system keeps every emissions part in its factory place. Changes after the last catalytic converter are not checked for emissions at a California Smog Check, but noise limits still apply. Any change ahead of the converter, or to the converter, needs a CARB Executive Order number for this exact vehicle. We do not remove or bypass emissions equipment.” Set the zone on the Cats tab.</p>'; }
 function emisChecklistText(){ const c=emisCard(); return ['','EMISSIONS JOB SHEET (information, not legal advice)','This design: '+c.line].concat(EM_CHECKLIST.map(t=>'[ ] '+t)).join('\n'); }
 document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('.emx'); if(!el) return; let v=el.value;
-  if(el.dataset.len&&v!=='') v=String(U!=='imp'?+v:+v*MM); EMIS_UI[el.dataset.k]=v; renderActive(); });
+  if(el.dataset.len&&v!=='') v=String(U!=='imp'?+v:+v*MM); EMIS_UI[el.dataset.k]=v; if(el.dataset.k==='year') EMIS_UI.yearOwn=true; if(el.dataset.k==='zone') EMIS_UI.zoneOwn=true; renderActive(); });
 window.__adv=Object.assign(window.__adv||{},{EMIS_UI,emisCard,EM_CHECKLIST});
 
 /* ===== boom tubes ===== */
@@ -25556,8 +25577,13 @@ function quickSheet(p,r){
   const xCross=x;
   tag('mid');
   // ---- converters (street) ----
-  if(p.use==='street'){
-    add('Catalytic converters'+each,'inlet and outlet for '+tubBoth(od)+' tube',NaN,'In the run of main pipe that follows. Closer to the engine they light off sooner but run hotter (Cats tab). In California a street '+(r.bike?'motorcycle':'car')+' needs an approved replacement for that vehicle (CARB Executive Order).',{side:true});
+  // (usability round two, item 5) only on a vehicle that came with them: the model year (or the legal check's answer) decides
+  const catsIn=emisCats();
+  if(p.use==='street'&&catsIn==='no'){
+    notes.push({k:'info',t:emisNoCatsTxt()});
+    buy.push(['Oxygen sensor bung','M18 × 1.5',sides+'','one per side ahead of the muffler, for a wideband while tuning']);
+  } else if(p.use==='street'){
+    add('Catalytic converters'+each,'inlet and outlet for '+tubBoth(od)+' tube',NaN,'In the run of main pipe that follows. Closer to the engine they light off sooner but run hotter (Cats tab). In California a street '+(r.bike?'motorcycle':'car')+' needs an approved replacement for that vehicle (CARB Executive Order), its front face within 3 in (76 mm) of the factory one and the oxygen sensors where the factory put them (13 CCR 2222(h)); moving one otherwise needs its own Executive Order. Is this legal? on the Quick tab opens the check.',{side:true});
     buy.push(['Catalytic converters',tubBoth(od)+' inlet and outlet',sides+'','CARB-approved for the vehicle on a California street '+(r.bike?'motorcycle':'car')]);
     buy.push(['Oxygen sensor bungs','M18 × 1.5',(2*sides)+'','one ahead of each converter, one behind it on OBD-II cars; mount above horizontal so water drains off the sensor']);
     tag('cat');
@@ -25658,7 +25684,7 @@ function quickSheet(p,r){
     h.separate?'':'Fit the merge collector'+(h.nColl>1?'s':'')+' and keep '+clen(h.lay.cstraight)+' of straight after the merge.',
     cn?'Weld the '+cn.kind.toLowerCase()+' to the collector outlet, then the V-band so the headers come off.':'Fit the V-band at the collector outlet so the headers come off.',
     xs&&!xs.err?'Set the '+XNAME[r.cross.type]+' '+clen(r.cross.pos)+' behind the collectors, both sides mirror images (steps below).':'',
-    p.use==='street'?'Fit the converters and the oxygen sensor bungs.':'',
+    p.use==='street'&&catsIn!=='no'?'Fit the converters and the oxygen sensor bungs.':'',
     tee&&!tee.free?(sheetJ?'Mark the J-pipe tee '+clen(tee.at)+' from the head flange, cope the tee to the pipe, run the closed tube where the bike has room and cap its far end.':'Mark the resonator tee '+clen(tee.at)+' from the head flange on each pipe, cope the neck to the pipe and fit the can.'):'',
     'Hang the mufflers, then run the tailpipes and tips.',
     weldFacts(),
@@ -25917,6 +25943,8 @@ function qLegalBikeRule(C,lim){ const w=(typeof EMIS_UI!=='undefined'&&EMIS_UI.w
     w==='fed'?'<b>Another US state: the rule is the state’s own.</b> Where a state uses SAE J2825 ('+qlbLink('sae')+'), the stationary limit for this engine is '+lim+' dB(A) at 20 in (0.5 m), and 92 dB(A) at idle; New Hampshire writes it into law ('+qlbLink('nh')+'). Federal law (40 CFR 205, verified in the research brief) asks for the EPA label on street motorcycles from 1986.':
     '<b>EU or UK: a replacement silencer needs approval.</b> UN R92: the stationary reading may be at most the figure on the bike’s plate plus 3 dB(A) (verified in the research brief, docs/RESEARCH_MOTORCYCLE_EXHAUST_2026-11-23.md). The SAE J2825 figure below is a US reference; compare your plate figure instead.';
   return sel+'<div class="note" id="q-legal-rule">'+rule+' Information, not legal advice.</div>'; }
+// noise is one part of "is it legal?": the emissions side (headers, converters, sensors) is the Cats tab's legal check
+const qLegalEntry=()=>'<p class="cap">Noise is one part of it. Headers, converters and oxygen sensors: <button type="button" class="btn" data-legal="1">Is this legal?</button> (the legal check, with this build filled in; information, not legal advice).</p>';
 function qLegalState(){ qLegalSync(); const C=legalCtx(); if(!C.T) return {C}; const key=qLegalKey(C), R=LEGAL.res;
   const mine=!!(R&&R.run&&key&&R._qk===key&&Math.abs(R.run.rpm-C.T.rpm)<=0.03*C.T.rpm);
   if(!mine) return {C,key,stale:!!(R&&R.run)};
@@ -25940,13 +25968,13 @@ function qLegalSec(r,p){
         fx.map(x=>'<li><b>'+esc(x.t)+'</b>: '+esc(x.eff)+'. '+(x.loud?'<button type="button" class="btn" data-qloud="'+(p.loud-1)+'">Set How loud to “'+esc(LOUD[p.loud-1])+'”</button> ':'')+'<button type="button" class="btn" data-optcard="'+esc(x.card)+'">Show on Options</button></li>').join('')+'</ol>'+
         '<p class="cap"><button type="button" class="linkbtn" data-optgoal="quieter">All the “Quieter” options</button></p>';
     }
-    return sec('Street noise test',h);
+    return sec('Street noise test',h+qLegalEntry());
   }
   const stale=R&&R.run&&!mine;
   h+='<div class="note'+(LEGAL.msg&&LEGAL.msg.bad?' bad':'')+'" id="q-legal" data-verdict="unchecked"><b>Not checked yet'+(stale?' for this build':'')+'.</b> '+
     (LEGAL.busy?esc(LEGAL.msg&&LEGAL.msg.t||'Running…'):LEGAL.msg&&LEGAL.msg.bad?esc(LEGAL.msg.t):stale?'The last check was for an earlier version of the build, so it is not shown as a result.':'Nothing on this page counts as a pass until the check has run.')+'</div>'+
     '<div class="actions"><button type="button" class="btn primary" id="q-legal-run"'+(LEGAL.busy||WSND.busy?' disabled':'')+'>Check the street test (about 30 s)</button></div>'+real;
-  return sec('Street noise test',h);
+  return sec('Street noise test',h+qLegalEntry());
 }
 // a run started from either button belongs to the build as it was when it started
 document.addEventListener('click',e=>{ const t=e.target; if(!t||!t.id) return;
@@ -25971,6 +25999,8 @@ function bikeLoudTxt(r,p){ const L=p.cc/1000, f1=x=>x.toFixed(1), ci=x=>Math.rou
     (r.parts.length?' The silencers listed are all '+(ld.length===1?'rated “'+LOUD[ld[0]]+'”':'packed cans')+', so the Sound tab and the street test hear the first of them, the same can, whatever you pick here: size your own can to the volume above.':'')+'</span>'; }
 function renderQuick(){
   const p=quickParams(), r=calcQuick(p), key=$('q-key'), det=$('q-details'), svg=$('q-svg');
+  // the legal check's zone follows what is built (a full system starts ahead of the converters), unless set on the Cats tab
+  if(typeof EMIS_UI!=='undefined'&&!EMIS_UI.zoneOwn&&p.use==='street') EMIS_UI.zone=p.scope==='full'?'ahead':'after';
   QLAST=r.err?null:{p,r};
   { const cf=$('q-cruise-from'); if(cf){ const h=cruiseFromHtml(r.err?null:r); if(cf.innerHTML!==h) cf.innerHTML=h; } }
   if(r.err){ key.innerHTML='<div class="note bad">'+esc(r.err)+'</div>'; det.innerHTML=''; clearSvg(svg); $('q-cap').textContent=''; S.quick={}; return; }
@@ -26064,7 +26094,8 @@ function renderQuick(){
 
   /* before you build */
   const B=[];
-  if(p.use==='street'&&r.car) B.push('Street cars in California need working catalytic converters and must pass the 95 dBA stationary sound test; the Cats tab shows what converters cost in back pressure and sound.');
+  if(p.use==='street'&&r.car) B.push((+EMIS_UI.year>0&&+EMIS_UI.year<1976&&EMIS_UI.where==='ca'?'A '+EMIS_UI.year+' car in California is exempt from the Smog Check (gasoline 1975 and older, BAR Smog Check Reference Guide §1.1.5), but tampering law (VC 27156) still applies: keep every emissions part it came with. It must still pass the 95 dBA stationary sound test.':
+    'Street cars in California need working catalytic converters and must pass the 95 dBA stationary sound test; the Cats tab shows what converters cost in back pressure and sound.')+' <button type="button" class="btn" data-legal="1">Is this legal?</button>');
   if(h) B.push('The header lengths assume a typical street cam, one that opens the exhaust valve at '+r.evo+'° before bottom center. If you have the cam card, pick “I have the cam card” under Cam on the Headers or 4-Stroke tab and type its figure.');
   if(!r.tqGiven&&r.cyc==='4'){ const k=tqRatio(r.e);
     B.push('Peak torque RPM is taken as '+Math.round(k*100)+'% of peak power RPM to size the tubes: the median of the verified '+(r.e&&r.e.grp==='moto'?'bikes (11 engines, 71 to 88%)':r.e&&r.e.grp==='rot'?'rotaries (3 engines)':'naturally aspirated cars (34 engines, 61 to 87%)')+'.'+(p.ind&&p.ind!=='na'?' A boosted engine’s torque peak is a plateau, so one ratio means little: enter the real figure.':' Enter the real figure in Expert mode.')); }
@@ -26246,6 +26277,7 @@ document.addEventListener('input',blEvt); document.addEventListener('change',blE
 { const av=applyVehicle; applyVehicle=function(v){ const keep=blOwn(), kv={}, pre={}; keep.forEach(id=>{ kv[id]=blCur($(id)); });
   Object.keys(BL.nb).forEach(id=>{ pre[id]=blCur($(id)); });
   BL.busy=true; try{ av(v); if(!keep.has('q-cruise')) QCR.src='vehicle'; } finally{ BL.busy=false; }
+  { const y=vehYear(v); if(y>0&&typeof EMIS_UI!=='undefined'){ EMIS_UI.year=y; EMIS_UI.cats=''; EMIS_UI.yearOwn=false; } }
   // what the presets themselves wrote, over every pick (BL_EXAMPLES: the fields as a page without the build link holds them)
   BL.veh=BL.veh||{}; Object.keys(pre).forEach(id=>{ const c=blCur($(id)); if(!blEq($(id),c,pre[id])) BL.veh[id]=c; });
   // a library cam the preset set aside (CAM_SWAP, 2026-11-16 A3): its fields go back as the preset gives them, not kept

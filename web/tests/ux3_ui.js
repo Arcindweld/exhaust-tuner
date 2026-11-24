@@ -134,6 +134,35 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     await pg.close();
   }
 
+  // 5. legality in one place: "Is this legal?" from Quick and Options opens the Cats tab's check with the build filled in;
+  // the model year decides what is asked (a 1967 car gets no converters or downstream-sensor rules)
+  if (part('legal')) {
+    const pg = await open('quick');
+    await pick(pg, 'Camaro SS 350');
+    const buy = await pg.$$eval('ul.buy li', ls => ls.map(l => l.textContent));
+    ok(!buy.some(t => /^Catalytic converters/.test(t)) && !buy.some(t => /OBD-II/.test(t)) && buy.some(t => /^Oxygen sensor bung/.test(t) && /wideband/.test(t)), 'a 1967 car: no converters and no OBD-II sensor bungs on the order list, one wideband bung');
+    const q = await text(pg, '#q-details');
+    ok(/Built without catalytic converters \(model year 1967/.test(q) && /EPA/.test(q) && /VC 27156/.test(q), 'the build sheet says why, with its source, and to keep what the car came with');
+    ok(/exempt from the Smog Check/.test(q) && !/Street cars in California need working catalytic converters/.test(q), '"Before you build" follows the model year');
+    ok(!/remove (the|its) (converter|catalyst)/i.test(q), 'nothing advises removing equipment');
+    await pg.click('#q-details button[data-legal]'); await settle(pg); await pg.waitForTimeout(200);
+    const L = await pg.evaluate(() => { const x = document.querySelector('#panel-cat .sec[data-sec="legal-check-for-this-design"]'); return { hash: location.hash, folded: x.classList.contains('fc'), t: x.innerText, year: document.querySelector('.emx[data-k="year"]').value, zone: document.querySelector('.emx[data-k="zone"]').value }; });
+    ok(L.hash === '#cats' && !L.folded && L.year === '1967' && L.zone === 'ahead', 'Is this legal? opens the Cats tab\'s legal check, open, with the model year and a full system (ahead of the converters) filled in');
+    ok(/Came with catalytic converters/.test(L.t) && !/Converter front face behind the factory one/.test(L.t) && !/Leak-free pipe ahead of the downstream sensor/.test(L.t), 'a pre-1975 car is not asked for converter position or downstream sensor');
+    ok(/Information, not legal advice/.test(L.t), 'information, not legal advice');
+    await set(pg, 'v-pick', await pg.evaluate(() => String(window.__presets.VEH.findIndex(x => x.name.includes('2018–20 Ford Mustang GT')))));
+    await pg.evaluate(() => { location.hash = 'quick'; }); await settle(pg);
+    const buy2 = await pg.$$eval('ul.buy li', ls => ls.map(l => l.textContent));
+    ok(buy2.some(t => /^Catalytic converters/.test(t)) && buy2.some(t => /OBD-II/.test(t)), 'a 2018 car keeps its converters and sensor bungs');
+    ok(/front face within 3 in \(76 mm\) of the factory one/.test(await text(pg, '#q-details')), 'and the converter line says where it may sit, not an invitation to move it');
+    await pg.evaluate(() => { location.hash = 'options'; }); await settle(pg);
+    ok(await pg.isVisible('#o-legal button[data-legal]'), 'Options has the same entry');
+    await pg.click('#o-legal button[data-legal]'); await settle(pg);
+    ok(await pg.evaluate(() => location.hash === '#cats' && document.querySelector('.emx[data-k="year"]').value === '2018'), 'from Options too, with the 2018 model year');
+    ok(pg.errs.length === 0, 'no page errors' + (pg.errs.length ? ': ' + pg.errs.join(' | ') : ''));
+    await pg.close();
+  }
+
   await b.close();
   console.log((fails ? fails + ' FAILED' : 'ALL PASS') + ' in ' + Math.round((Date.now() - t0) / 1000) + ' s'); process.exit(fails ? 1 : 0);
 })();
