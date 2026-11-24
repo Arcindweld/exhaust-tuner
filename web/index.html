@@ -13295,6 +13295,7 @@ function renderSound(){
     drone=(r.status==='bad'?'<div class="note bad"><b>Likely drone.</b> A strong or moderate tone meets a pipe resonance near cruise.</div>':'<div class="note warn"><b>Minor risk.</b> Only weak tones cross a resonance near cruise.</div>')+drone;
   }
   // (sound round nine; usability audit three, change 6) the tile's rule for the Drone check too: no verdict on the example length
+  const droneEx=drone;   // the check's reading on the example length, kept in a fold below (not a verdict for this car)
   if(lenAs) drone='<div class="note" id="s-drone-unchecked"><b>Not checked:</b> the pipe length is the page’s example, '+clen(val('s-len'))+', not your car’s, so no drone verdict is given. Enter the real head-to-tip length on the Quick tab.</div>';
   // the same check at idle, where the tailpipe-to-muffler resonance tends to sit
   let idleTxt;
@@ -13304,7 +13305,7 @@ function renderSound(){
       '<ul class="list">'+r.idleAdvice.map(a=>'<li>'+fixTxt(a)+' to move mode '+a.x.n+' about 25% away from idle.</li>').join('')+'</ul>'+
       (helm?'<p class="cap">With a muffler in the line, mode 1 is usually the gas in the tailpipe bouncing on the gas in the muffler and the pipe ahead of it, like a Helmholtz resonator. Faurecia’s exhaust engineers call this tailpipe-to-muffler resonance a common problem with rear mufflers, because it tends to land on the firing frequency at idle or low speed (<a href="https://doi.org/10.1007/978-3-319-24055-8_6" target="_blank" rel="noopener">Bönnen et al. 2016</a>). A shorter tailpipe or a bigger muffler moves it up; a longer tailpipe moves it down.</p>':'');
   } else idleTxt='<p class="cap">At idle: no strong or moderate tone meets a resonance within ±10% of '+Math.round(p.idle)+' RPM.</p>';
-  html+=sec('Drone check',drone+(lenAs?'':idleTxt));
+  html+=sec('Drone check',drone+(lenAs?'<details id="s-drone-example"><summary>What the check finds on the example length ('+clen(val('s-len'))+'): not your car, not a verdict</summary><!--DRONE_EX-->'+droneEx+idleTxt+'</details>':idleTxt));
   // a four-cylinder four-stroke: what a sound-quality jury rated sporty (Yang et al. 2024)
   if(e.cyc==='4'&&e.order&&e.order.length===4&&$('s-feed').value==='all'){
     const lo=Math.max(800,p.idle), hi=val('s-red')>lo?val('s-red'):6000, band=o=>Math.round(o*lo/60)+' to '+Math.round(o*hi/60)+' Hz';
@@ -13476,6 +13477,7 @@ function renderSound(){
   const indNote=iq.ind==='na'||iq.err?'':(turbo?'The turbo damps the exhaust pulses, so the drone check starts at the turbine outlet. Expect turbo whistle from about '+hz(iq.rows[0].shaft)+' at light boost to '+hz(iq.rows[3].shaft)+' at full boost, plus blade-pass tones higher up.':
     'The supercharger whine sits around <b>'+hz(iq.rows[1].f)+'</b> at cruise and '+hz(iq.rows[2].f)+' at redline. It comes from the intake side, so the exhaust tones stay the same.');
   const a0=r.advice[0];
+  if(lenAs){ const x1=r.near[0], a1=r.advice[0]; html=html.replace('<!--DRONE_EX-->','<p class="cap">'+(r.status==='ok'?'No drone expected from the pipe length at cruise.':'Drone is '+(r.status==='bad'?'likely':'possible')+' on this length: the '+ordTxt(x1.o)+' tone lines up with the pipe’s own resonance at '+Math.round(x1.rpm)+' RPM ('+Math.round(x1.f)+' Hz).')+(r.nearIdle.length?' Expect a boom at idle on this length: the '+ordTxt(r.nearIdle[0].o)+' tone sits on the pipe’s '+ordN(r.nearIdle[0].n)+' resonance near '+Math.round(r.nearIdle[0].rpm)+' RPM.':'')+'</p>'); }
   det.innerHTML=explainBox([
     'At '+Math.round(p.cruise)+' RPM cruise, the strongest tone in this pipe is about <b>'+Math.round(r.tone(p.cruise))+' Hz</b>'+(r.po.even?'.':', and the uneven pulse spacing adds lower in-between tones, the lumpy sound.'),
     lenAs?'<b>Drone not checked</b>: the pipe length is the page’s example ('+clen(val('s-len'))+'), not your car’s.':r.status==='ok'?'<b>No drone expected</b> from the pipe length at cruise.':
