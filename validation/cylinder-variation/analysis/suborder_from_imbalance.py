@@ -14,7 +14,8 @@ Sections (each prints a table and writes a CSV next to this file, in ./results/)
         E|X_k|^2 / |X_N|^2 = (sigma_a^2 + (2 pi k sigma_t / 720)^2) / N        (small spreads, k not a multiple of N)
     reported three ways: power mean over the N-1 sub-orders below the firing line, the median of the LOUDEST of them
     (what "firing order X dB above the loudest lower order" measures), and the 90th percentile of that loudest one.
- 2. Systematic patterns, exact: one cylinder weak by delta -> every sub-order at 20 log10(delta / (N - delta));
+ 2. Systematic patterns, exact: one cylinder weak by delta -> every sub-order at 20 log10(delta / (N - delta)); the two
+    cross-plane "follower" cylinders (90 deg after a bank neighbour) weak -> integer orders 1, 2, 3 only;
     a bank-to-bank amplitude offset on cross-plane V8 firing orders (tool presets) -> its own order pattern.
  3. Cross-plane V8 bank pattern: the per-bank pulse train (four pulses, 90/180/270/180 spacing) and which cylinders
     follow their bank neighbour by 90 degrees, for the five cross-plane orders in the tool.
@@ -108,6 +109,23 @@ for name, (order, bankA) in V8.items():
     rows.append([name, pat] + lv)
     print(f' {name:40s} {pat}  ' + ' '.join(f'{v:6.1f}' for v in lv))
 write('bank_offset_v8.csv', ['firing_order', 'bank_sequence', 'o0.5', 'o1', 'o1.5', 'o2', 'o2.5', 'o3', 'o3.5'], rows)
+
+print('\n2c. Cross-plane "follower" penalty: the two cylinders that fire 90 deg after a bank neighbour weak by delta')
+print('    (both banks summed); levels per crank order 0.5..3.5 re order 4, dB')
+rows = []
+for name, (order, bankA) in V8.items():
+    fol = []
+    for inb in (lambda c: c in bankA, lambda c: c not in bankA):
+        idx = [i for i, c in enumerate(order) if inb(c)]
+        fol += [order[idx[(j + 1) % 4]] for j in range(4) if (idx[(j + 1) % 4] - idx[j]) % 8 == 1]
+    for d in (0.05, 0.10):
+        a = np.array([1 - d if c in fol else 1.0 for c in order])
+        X = lines(a, even_angles(8), 8)
+        lv = [round(db(X[k] ** 2 / X[7] ** 2), 1) for k in range(7)]
+        rows.append([name, ' '.join(map(str, fol)), round(100 * d)] + lv)
+        print(f' {name:40s} followers {fol} delta {100*d:3.0f}%  ' + ' '.join(f'{v:6.1f}' for v in lv))
+write('follower_penalty_v8.csv', ['firing_order', 'follower_cylinders', 'deficit_pct', 'o0.5', 'o1', 'o1.5', 'o2', 'o2.5',
+                                  'o3', 'o3.5'], rows)
 
 # ---------------------------------------------------------------- 3. cross-plane bank pattern
 print('\n3. Cross-plane V8: per-bank firing gaps and the cylinders that fire 90 deg after a bank neighbour')
