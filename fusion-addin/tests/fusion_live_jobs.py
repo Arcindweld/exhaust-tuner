@@ -28,9 +28,12 @@ standard add-in folders), loaded fresh with the Python router forced so the sear
   4. a two-primary header as a job, stopped right after its first tube was built: that tube must exist before the Stop
      and be gone after it (bodies, components and timeline counted).
 Hygiene (round three): every event id carries a token made for this run, so a second run never gets the first run's
-events; every event handler checks a "finished" flag first and does nothing once the test has reached its clean-up;
-the clean-up removes every handler and unregisters every event before anything else, and never touches a document;
-stop() does the same clean-up, then closes the test design, so Stop leaves nothing registered.
+events; every event handler checks a "finished" flag first and does nothing once the test has reached its end. The end
+of the test is reached inside an event (and probably inside the hidden command), so there only the flag is set, the
+heartbeat and jobs stopped and the result written: nothing registered is removed and no document touched from inside
+an event or a command. stop() (the main path) removes every handler, unregisters every event, deletes the hidden
+command, then closes the test design, and appends one "AFTER STOP: PASS/FAIL" line to the result file (that line
+appears only after Stop).
 Not checked here: the undo list itself (count Ctrl+Z by hand, FIRST_RUN.md), the panel path, the Rust core, Mac."""
 import importlib.util
 import json
@@ -251,9 +254,11 @@ def _report():
     ok(not S.get('doevents'), 'adsk.doEvents was not called by the add-in (%d)' % len(S.get('doevents', [])))
     ok(not S.get('errors'), 'no handler errors%s' % (': ' + S['errors'][0][:300] if S.get('errors') else ''))
     ok('ct' in S and not S['ct'].RUNNER.violations, 'no job chunk ran off the main thread')
-    ok(S.get('unhooked') == len(S.get('hooks_made', [])) and S.get('hooks_made'),
-       'clean-up: %s of %s event handlers removed and their events unregistered before anything else; no design was '
-       'opened or closed from an event' % (S.get('unhooked'), len(S.get('hooks_made', []))))
+    ok(S.get('finished') and S.get('hooks_made'),
+       'clean-up from the event path: the finished flag is set (every handler of this run now returns at once), the '
+       'heartbeat stopped, no job left, the hidden command no longer used; nothing registered was removed from inside an '
+       'event and no design was opened or closed from one. The %d events, their handlers, the hidden command and the '
+       'document hooks are removed when you stop the script' % len(S.get('hooks_made', [])))
     if S.get('stopped_early'):
         lines.append('FAIL the script was stopped before the test had finished')
     lines.append('   The test design stays open (unsaved) until you stop this script in the Scripts and Add-Ins dialog; '
@@ -261,17 +266,19 @@ def _report():
     return write_results(lines, S.get('folder_note', ''))
 
 
-def _cleanup():
-    """Undo everything this run registered, in this order: the finished flag (every handler now returns at once), the
-    heartbeat thread, any job still running (its own clean-up runs), the add-in's document handlers, every custom-event
-    handler removed and its event unregistered, the hidden command deleted. Never touches a document. Safe to call
-    twice (Stop after the test finished)."""
+def _quiesce():
+    """The part of the clean-up that is safe INSIDE an event (the end of the test is reached from a job's done callback,
+    inside this run's custom event and very likely inside the hidden build command's own execute handler): set the
+    finished flag (every handler of this run now returns at once), stop the heartbeat thread, end any job still running,
+    stop the add-in copy from using the hidden command for any further chunk, give adsk.doEvents back. Nothing
+    registered is removed here (no handler removed, no event unregistered, no command definition deleted, no document
+    hook taken off) and no document is touched: that is _teardown's, on the main path (stop, or run's own error path).
+    Safe to call twice."""
     S['finished'] = True
     S['beating'] = False
     t = S.get('beat_thread')
-    if t is not None:
+    if t is not None and t is not threading.current_thread():
         t.join(1.0)
-    app = adsk.core.Application.get()
     ct = S.get('ct')
     if ct is not None:
         try:
@@ -280,6 +287,25 @@ def _cleanup():
             pass
         if 'cmd' not in S:
             S['cmd'] = dict(ct._CMD) if hasattr(ct, '_CMD') else {}
+        try:
+            ct._CMD['def'] = None
+            ct._CMD['pending'] = None
+        except Exception:
+            pass
+    if S.get('real_doevents') is not None:
+        adsk.doEvents = S['real_doevents']
+
+
+def _teardown():
+    """Remove everything this run registered, ONLY from the main path (stop(), or run()'s own error path), never from
+    inside an event or a command: the add-in copy's document hooks, every custom-event handler and its event, the hidden
+    command definition. Returns (events unregistered, events made, command gone, document hooks left). Never touches a
+    document. Safe to call twice."""
+    _quiesce()
+    app = adsk.core.Application.get()
+    ct = S.get('ct')
+    left = 0
+    if ct is not None:
         for ev, h in list(getattr(ct, '_doc_hooks', [])):
             try:
                 ev.remove(h)
@@ -287,10 +313,7 @@ def _cleanup():
                 pass
         try:
             del ct._doc_hooks[:]
-        except Exception:
-            pass
-        try:
-            ct._CMD['def'] = None
+            left = len(ct._doc_hooks)
         except Exception:
             pass
     n = 0
@@ -306,19 +329,21 @@ def _cleanup():
             pass
     S['unhooked'] = S.get('unhooked', 0) + n
     S['hooks'] = []
+    gone = True
     try:
-        cd = app.userInterface.commandDefinitions.itemById(S.get('ids', {}).get('cmd', ''))
+        cds = app.userInterface.commandDefinitions
+        cd = cds.itemById(S.get('ids', {}).get('cmd', ''))
         if cd:
             cd.deleteMe()
+        gone = not cds.itemById(S.get('ids', {}).get('cmd', ''))
     except Exception:
         pass
-    if S.get('real_doevents') is not None:
-        adsk.doEvents = S['real_doevents']
+    return S['unhooked'], len(S.get('hooks_made', [])), gone, left
 
 
 def _close_docs():
     """Close the test designs without saving. Only from run() and stop() (the main path), never from an event, and
-    only after _cleanup() has removed every handler."""
+    only after _teardown() has removed every handler."""
     for k in ('doc2', 'doc'):
         d = S.get(k)
         S[k] = None
@@ -330,28 +355,48 @@ def _close_docs():
 
 
 def _finish():
-    """The last step of the test (reached from a job's done callback, inside an event): clean up, write the result. No
-    document is opened or closed here."""
+    """The last step of the test, reached from a job's done callback, i.e. INSIDE this run's custom event (and very
+    likely inside the hidden build command's execute): only _quiesce() (nothing registered is removed, no document is
+    touched), then the result file, whose last line tells the owner to stop the script."""
     if S.get('reported'):
         return
-    _cleanup()
+    _quiesce()
     S['reported'] = True
     S['txt'], path = _report()
+    try:
+        with open(OUT, 'a', encoding='utf-8') as fh:
+            fh.write('\nNOW STOP THIS SCRIPT (Scripts and Add-Ins dialog, fusion_live_jobs, Stop): Stop removes its events, '
+                     'their handlers and its hidden command, closes the test design without saving, and adds one more '
+                     'line here saying whether everything was removed.\n')
+    except Exception:
+        pass
     print(S['txt'])
     print('Result file: ' + path)
 
 
 def stop(_context=None):
-    """Script.stop(): the same clean-up (nothing stays registered), the result if the test had not finished, then the
-    test designs are closed (here, on the main path)."""
+    """Script.stop(), on the main path: the result if the test had not finished, then _teardown() (every handler
+    removed, every event unregistered, the hidden command deleted, the document hooks taken off), then the test designs
+    closed. After that it appends ONE line to the result file, "AFTER STOP: PASS ..." or "AFTER STOP: FAIL ...", saying
+    whether everything was removed; that line appears only after Stop."""
     if S.get('started') and not S.get('reported'):
         S['stopped_early'] = True
         try:
             _finish()
         except Exception:
             pass
-    _cleanup()
+    n, made, gone, left = _teardown()
     _close_docs()
+    if S.get('started') and not S.get('stop_line'):
+        S['stop_line'] = True
+        good = n == made and made > 0 and gone and not left
+        try:
+            with open(OUT, 'a', encoding='utf-8') as fh:
+                fh.write('AFTER STOP: %s %d of %d events unregistered with their handlers, hidden command %s, %d document '
+                         'hooks left, test design closed\n' % ('PASS' if good else 'FAIL', n, made,
+                                                               'deleted' if gone else 'STILL THERE', left))
+        except Exception:
+            pass
 
 
 def run(_context=None):
@@ -500,5 +545,6 @@ def run(_context=None):
     except Exception:
         S.setdefault('errors', []).append(traceback.format_exc())
         _finish()
-        _close_docs()                        # on the main path (run), after the clean-up
+        _teardown()                          # on the main path (run's own error path): remove what was registered
+        _close_docs()                        # then close the test designs
         return S.get('txt')

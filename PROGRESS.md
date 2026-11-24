@@ -11,6 +11,6 @@ Branch agent124/addin4 (from windows-app). Work only in fusion-addin/ and docs/A
 | 5 section consistency check | done: releasecheck.section_check + cadtools _along/_feature_stretches |
 | 6 the two check lines that failed for the wrong reason | done: persist live reads findAttributes; seam report names walked joints; tongue check per cut |
 | 7 other nine live scripts: id, Hybrid, result file, hygiene | done: nine scripts converted (convert.py in scratchpad), test_live_scripts covers all 12 |
-| 8 FIRST_RUN, manifest 4.27.0, README, live run record | manifest 4.27.0, README, FIRST_RUN done; docs section + full test run pending |
+| 8 FIRST_RUN, manifest 4.27.0, README, live run record | done; full suite run by the conductor at 37ac866 (all pass); jobs script end-of-test made event-safe after review, test_live_scripts/test_jobs/test_firstrun_safety re-run: all pass |
 
 ## Notes

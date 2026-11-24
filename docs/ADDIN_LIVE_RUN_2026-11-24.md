@@ -80,3 +80,74 @@ new, unsaved document.
   bodies.
 - Every action should be checked for the same order fault as the route (selection read after a write or after the
   hidden command starts).
+
+## Round three (offline), add-in 4.27.0
+
+Done on another computer against stand-ins for Fusion's API; nothing here has run in live Fusion yet. The stand-ins now
+behave the way live Fusion was measured to behave (fusion-addin/tests/fusion_facts.py): any change to the design
+clears the selection; planeIntersection raises when the plane misses the body (and cuts at an end face); a Join of
+bodies that do not touch succeeds and leaves two bodies; an attribute written through an occurrence proxy is found by
+findAttributes, not by the native body's itemByName. Every fusion-addin/tests/test_*.py passes, run one at a time
+(test_native skipped: the Rust core was not built there).
+
+What changed, against "Still open" above:
+
+- **Selection order, every action.** The audit found the route's fault in every action but Set keep-outs: reading
+  the keep-outs back at the start of an action rewrites their records when a keep-out changed since it was set, and
+  that write clears the selection before the action reads it. The selection is now captured once in cadtools.dispatch
+  and in the job starter, before anything else, and every action and job takes its copy as its first statement and
+  hands it on. Two re-reads inside actions are gone: the J-pipe main-pipe face in the auto-route (read after the scan,
+  a later chunk) and the main-pipe face for the second route of a multi-route Build (read after the first tube was
+  built). Actions checked: measure, setKeepouts, setHotKeepouts, clearance, pipe, route (all modes), chargeRoute,
+  chargeRouteBuild (reads no selection), jig, hang, hangPick, mountPlace, mountPick, mountBuild (uses the last
+  mountPick), helmholtz, chamber, revchamber, exportCfdStl, printSplit, exportPrint, cfdTube. The print path's
+  timeline roll still reads the live selection only to put it back for the owner afterwards.
+- **Join that did not join.** Counted by the component's bodies after the Join: the boom tube refuses, a print
+  split's tongue stops the split, a coped end says it is its own body.
+- **The gap case.** fusion_live_release builds each defect as one body (TemporaryBRepManager booleans): the six cases
+  proved live after the 4.26.1 fix plus the sound tube. The two-body case is now a release check of its own.
+- **Unjoined neighbours (new check).** Another solid on the piece's axis (0.05 mm (0.002 in), 0.1 degree) with the
+  same outside radius (0.05 mm) ending within 1.0 mm (0.04 in) of an end of the piece refuses it, naming that body and
+  the gap; the export option "meant_to_end": true lets it pass with a note.
+- **Sections along the tube (new check).** An exact section every 1 mm (0.04 in); each section's outside and bore
+  radius within 0.02 mm (0.0008 in) of the median, faces that leave the wall by more than 0.3 mm (0.012 in) on purpose
+  left out. Offline it refuses a 0.05 mm (0.002 in) deep blended dip with no circular edge, which passed before.
+- **Tongue joins.** A passing report now names each joint it walked ("walked: the tongue join at cut 1 (exact B-rep
+  and mesh; the bore steps ... as declared)"); before, it only counted the walks, so the live check could not pass
+  however the walk went. Whether the declared step is walked in live Fusion is what the new line will show.
+- **Sub-component keep-out check.** fusion_live_persist now reads the record with findAttributes. The add-in itself
+  never reads a keep-out from a body's own attributes (get() is used only on the root component).
+- **The crash after the jobs check.** fusion_live_jobs: per-run event ids; a finished flag first in every handler;
+  the end of the test (reached inside its own custom event, probably inside the hidden command's execute) only sets
+  the flag, stops the heartbeat and the jobs, stops the add-in copy using the hidden command, writes the result and
+  says to stop the script; nothing registered is removed and no design touched from inside an event. Stop (main path)
+  removes the handlers, unregisters the events, deletes the hidden command, closes the test design and appends an
+  "AFTER STOP" line. The "second design during a job" step opens and closes that design from the script's own Run,
+  before the event-driven part. No other live script registers events or handlers, so none needed this change.
+- **The other nine live scripts** find the add-in by its id, set their design to Hybrid, write a PASS/FAIL result
+  file to the temp folder, define stop(), and no longer run themselves on import.
+
+### Live scripts for the coordinator to run, in this order
+
+Lay them out first (fusion-addin/tests/layout_live_scripts.py), reload the add-in with Stop then Run in the Scripts
+and Add-Ins dialog (version 4.27.0), and have nothing of the owner's open. Every result file is in the temp folder.
+
+1. **fusion_live_release** (`et_live_release.txt`, a minute or two, closes its own design, no Stop needed). Should
+   print ALL PASS with: planeIntersection a wire with 2 or more edges; the good tube PASSED, STL and 3MF written, its
+   "2 Sections along the tube" line; seam pictures saved; GROOVE MID, GROOVE 30, SHALLOW MID, NARROW 72, BORE GROOVE,
+   STEP MID each "REFUSED, no file"; two bodies 0.2 mm apart REFUSED naming GAP B; two bodies 5 mm apart PASSED; the
+   print split's pieces passed and written; each cut's tongue join walked with its declared bore step. Watch: a FAIL
+   on the good tube's sections line, or on the 5 mm pair, means a new check is too strict live; send its report.
+2. **fusion_live_persist** (`et_live_persist.txt`, seconds, closes its design). ALL PASS, including "the
+   sub-component keep-out keeps its occurrence path: ['Scan holder:1']" and, under it, what the native body's own
+   attribute list gives (for the record).
+3. **fusion_live_jobs** (`et_live_jobs.txt`, a minute or two; Run returns after a few seconds; a second design
+   opens and closes during Run; do not click in Fusion until the file says FINISHED). ALL PASS, then the last line
+   "NOW STOP THIS SCRIPT". Then press Stop: the test design closes and the file gains "AFTER STOP: PASS 2 of 2 events
+   unregistered ...". Then wait half a minute and check Fusion is still running.
+4. The other nine, each closes its own design and needs no Stop, any order: fusion_live_printsplit,
+   fusion_live_cfd_stl, fusion_live_chambers, fusion_live_drone_parts, fusion_live_merge, fusion_live_mounts,
+   fusion_live_chargeroute, fusion_live_turbomani (the last two route through a scan with the Python router: a minute
+   or more each), fusion_live_intakecfd. Each writes `et_live_<name>.txt` with a PASS/FAIL line per "ok_" value it
+   recorded and the full record below; these were written before round three and have not been run since their own
+   rounds, so a FAIL there may be old.

@@ -190,8 +190,10 @@ It takes a few seconds and closes its design.
 3. Open the result file `et_live_jobs.txt` (see the end of this page).
    - While the test is still working, the file says RUNNING.
    - When it is done, it ends ALL PASS or SOME FAIL, then FINISHED.
-4. When it says FINISHED, stop the script in the Scripts and Add-Ins dialog. **Stop closes the test design** (without
-   saving). The script never opens or closes a design from one of its own events.
+4. When it says FINISHED (its last line then says NOW STOP THIS SCRIPT), stop the script in the Scripts and Add-Ins
+   dialog. **Stop removes its events and its hidden command and closes the test design** (without saving). Nothing is
+   removed, and no design opened or closed, from inside one of its events: until you press Stop its handlers stay
+   registered but do nothing.
 5. To test again, delete the result file first. Within 10 minutes a second Run only shows the last result. A second
    run never receives the first run's events: each run's events carry their own name.
 
@@ -200,7 +202,9 @@ It takes a few seconds and closes its design.
 - "heartbeats ... (limit 2 s)" (Fusion stayed free while the router searched);
 - "Stop: a tube was built before the Stop" and "after it everything is as before the job";
 - "second design opened during a job (from the script's own Run, not from an event): ended_by document";
-- "clean-up: 2 of 2 event handlers removed and their events unregistered before anything else".
+- "clean-up from the event path: the finished flag is set ... removed when you stop the script";
+- after you press Stop, one more line at the very end: "AFTER STOP: PASS 2 of 2 events unregistered with their
+  handlers, hidden command deleted, 0 document hooks left, test design closed". It appears only after Stop.
 
 **Likely failure (new):** Fusion closes or freezes after the result file says FINISHED. Note the time and send the
 crash report: the script should have nothing registered left at that point.

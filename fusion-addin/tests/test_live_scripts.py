@@ -14,9 +14,10 @@ non-programmer gets a true answer, and, round three, that none can leave Fusion 
     handler opened a document) every script defines stop(context); importing a script runs nothing; no script opens,
     closes or activates a document anywhere but in its own run / stop / close helpers (never in a nested function, a
     lambda or an event handler); every event handler's first statement returns once the test is finished; the jobs
-    script's clean-up removes every handler and unregisters every event and touches no document, stop() runs that
-    clean-up before it closes the designs, its event ids carry a per-run token, and a handler of an earlier run or
-    after the clean-up does nothing;
+    script removes nothing registered from inside an event (the end of its test only sets the finished flag, stops the
+    heartbeat and the jobs, writes the result and says to stop the script), stop() removes every handler, unregisters
+    every event and deletes the hidden command before it closes the designs and then adds an AFTER STOP line, its event
+    ids carry a per-run token, and a handler of an earlier run or after the finished flag does nothing;
   - the nine older scripts turn their ok_ values into PASS / FAIL lines in their result file.
    python3 tests/test_live_scripts.py"""
 import ast
@@ -183,11 +184,23 @@ for name in ALL:
                     isinstance(f.body[0].body[0], ast.Return)) else None
     ok(not bad, '%s: a design is opened, closed or activated only in run / stop / the close helper, and every event '
                 'handler returns at once when the test is finished%s' % (name, ': ' + '; '.join(bad) if bad else ''))
+    inside = []
+    for node in ast.walk(tree):
+        # in a handler class: nothing registered may be removed; in a nested function or lambda: no event unregistered
+        # (a test's own model clean-up, body.deleteMe() inside run(), is the main path and allowed)
+        names = ('unregisterCustomEvent', 'deleteMe', 'remove') if isinstance(node, ast.ClassDef) else ('unregisterCustomEvent',)
+        if isinstance(node, (ast.ClassDef, ast.Lambda)) or (isinstance(node, ast.FunctionDef) and node not in tree.body):
+            for c in ast.walk(node):
+                if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr in names:
+                    inside.append(ast.unparse(c.func))
+    ok(not inside, '%s: no event handler, nested function or lambda unregisters an event or deletes a definition%s' % (
+        name, ': ' + ', '.join(inside) if inside else ''))
     regs = calls_in(tree, 'registerCustomEvent')
     ok(all(not isinstance(c.args[0], ast.Constant) for c in regs),
        '%s: no custom event registered under a fixed id (%d registered; each id carries a per-run token)' % (name, len(regs)))
 
-# ---- the jobs script's clean-up, run against a stand-in app
+# ---- the jobs script's end and Stop, run against a stand-in app (conductor's rule, round three: nothing registered is
+# removed from inside an event or a command; Stop, on the main path, removes it all, then closes the designs)
 J = MODS['fusion_live_jobs']
 LOGJ = []
 
@@ -204,22 +217,35 @@ class JEvent(object):
         self.handlers.remove(h)
 
 
+class JCmdDef(object):
+    def __init__(self, defs, cid):
+        self.defs, self.cid = defs, cid
+
+    def deleteMe(self):
+        LOGJ.append('delete command ' + self.cid)
+        self.defs.pop(self.cid, None)
+
+
 class JApp(object):
     def __init__(self):
-        self.events = {}
-        self.userInterface = NS(commandDefinitions=NS(itemById=lambda i: None))
+        self.events, self.defs, self.in_event = {}, {}, []
+        self.userInterface = NS(commandDefinitions=NS(itemById=lambda i: self.defs.get(i)))
 
     def registerCustomEvent(self, eid):
         self.events[eid] = JEvent(eid)
         return self.events[eid]
 
     def unregisterCustomEvent(self, eid):
-        LOGJ.append('unregister ' + eid)
+        LOGJ.append('unregister ' + eid + (' INSIDE AN EVENT' if self.in_event else ''))
         self.events.pop(eid, None)
 
     def fire(self, eid):
-        for h in list(self.events.get(eid, JEvent(eid)).handlers):
-            h.notify(NS(additionalInfo='0'))
+        self.in_event.append(eid)
+        try:
+            for h in list(self.events.get(eid, JEvent(eid)).handlers):
+                h.notify(NS(additionalInfo='0'))
+        finally:
+            self.in_event.pop()
 
 
 class JDoc(object):
@@ -229,7 +255,7 @@ class JDoc(object):
         self.n = n
 
     def close(self, save):
-        LOGJ.append('close ' + self.n)
+        LOGJ.append('close ' + self.n + (' INSIDE AN EVENT' if APP_[0].in_event else ''))
 
 
 APP_[0] = JApp()
@@ -237,41 +263,77 @@ J.OUT = os.path.join(TMP, 'et_live_jobs_stop.txt')
 J.S.clear()
 J.S.update({'started': True, 'token': 'aa', 'hooks': [], 'handlers': [], 'doc': JDoc('test design'), 'doc2': None})
 J.S['ids'] = J._ids('aa')
+APP_[0].defs[J.S['ids']['cmd']] = JCmdDef(APP_[0].defs, J.S['ids']['cmd'])
 hits = []
-J._hook(APP_[0], J.S['ids']['job'], lambda a: hits.append('job'))
+fake_ct = NS(RUNNER=NS(drain=lambda e, timeout=0: (0, 0), violations=[]), _CMD={'def': 'the command', 'pending': None},
+             _doc_hooks=[(JEvent('documentActivated'), 'doc handler')])
+J.S['ct'] = fake_ct
+J._hook(APP_[0], J.S['ids']['job'], lambda a: (hits.append('job'), J._finish()))      # the test's end, from an event
 J._hook(APP_[0], J.S['ids']['beat'], lambda a: hits.append('beat'))
 J.S['hooks_made'] = [x[0] for x in J.S['hooks']]
-APP_[0].fire(J.S['ids']['job'])
 old = J._Handler(lambda a: hits.append('old run'), 'an earlier token')
 old.notify(NS())
-ok(hits == ['job'] and all(J.S['token'] in i for i in J.S['ids'].values()),
-   'fusion_live_jobs: a handler of this run acts, one of an earlier run does not; every id carries the run token %s' % J.S['ids'])
 import contextlib  # noqa: E402
 import io  # noqa: E402
 with contextlib.redirect_stdout(io.StringIO()):     # its own report (of a test that never ran here) is not ours
-    J.stop()
-ok(not APP_[0].events and LOGJ and LOGJ[-1] == 'close test design' and
-   all(LOGJ.index(x) < LOGJ.index('close test design') for x in LOGJ if x.startswith(('remove', 'unregister'))) and
-   sum(1 for x in LOGJ if x.startswith('unregister')) == 2,
-   'fusion_live_jobs: stop() removes both handlers and unregisters both events BEFORE it closes the test design: %s' % LOGJ)
-hits[:] = []
-for h in J.S['handlers']:
-    h.notify(NS(additionalInfo='0'))
-ok(not hits and J.S.get('finished'), 'fusion_live_jobs: after the clean-up its handlers do nothing even if Fusion still calls them')
+    APP_[0].fire(J.S['ids']['job'])
+ok(hits == ['job'] and all(J.S['token'] in i for i in J.S['ids'].values()),
+   'fusion_live_jobs: a handler of this run acts, one of an earlier run does not; every id carries the run token %s' % J.S['ids'])
+ok(not LOGJ and len(APP_[0].events) == 2 and J.S['ids']['cmd'] in APP_[0].defs and fake_ct._doc_hooks and
+   fake_ct._CMD['def'] is None and J.S.get('finished'),
+   'fusion_live_jobs: the end of the test, reached inside an event, removes nothing registered, deletes no command, '
+   'touches no design; it only sets the finished flag and stops the add-in copy using the hidden command (log %s)' % LOGJ)
 body = open(J.OUT, encoding='utf-8').read()
-ok('FAIL the script was stopped before the test had finished' in body and body.rstrip().endswith('FINISHED'),
-   'fusion_live_jobs: Stop before the end still writes a result that says so')
+ok('NOW STOP THIS SCRIPT' in body.splitlines()[-1] and 'AFTER STOP' not in body,
+   'fusion_live_jobs: the result file\'s last line tells the owner to stop the script')
+hits[:] = []
+APP_[0].fire(J.S['ids']['beat'])
+ok(not hits, 'fusion_live_jobs: after the finished flag its handlers do nothing, although still registered until Stop')
+J.stop()
+ok(not APP_[0].events and not APP_[0].defs and not fake_ct._doc_hooks and LOGJ and LOGJ[-1] == 'close test design' and
+   not any('INSIDE AN EVENT' in x for x in LOGJ) and
+   all(LOGJ.index(x) < LOGJ.index('close test design') for x in LOGJ if x.startswith(('remove', 'unregister', 'delete'))) and
+   sum(1 for x in LOGJ if x.startswith('unregister')) == 2,
+   'fusion_live_jobs: stop() (the main path) removes both handlers, unregisters both events and deletes the hidden '
+   'command BEFORE it closes the test design: %s' % LOGJ)
+body = open(J.OUT, encoding='utf-8').read()
+ok(body.rstrip().splitlines()[-1].startswith('AFTER STOP: PASS 2 of 2 events unregistered'),
+   'fusion_live_jobs: after Stop one line says everything was removed: %s' % body.rstrip().splitlines()[-1])
+J.S.clear()
+J.S.update({'started': True, 'token': 'bb', 'hooks': [], 'handlers': [], 'doc': None, 'doc2': None, 'ids': J._ids('bb')})
+J._hook(APP_[0], J.S['ids']['job'], lambda a: None)
+J.S['hooks_made'] = [x[0] for x in J.S['hooks']]
+with contextlib.redirect_stdout(io.StringIO()):
+    J.stop()
+body = open(J.OUT, encoding='utf-8').read()
+ok('FAIL the script was stopped before the test had finished' in body and 'AFTER STOP: PASS 1 of 1' in body,
+   'fusion_live_jobs: Stop before the end still writes a result that says so, and the after-Stop line')
 jsrc = open(os.path.join(HERE, 'fusion_live_jobs.py'), encoding='utf-8').read()
 jt = ast.parse(jsrc)
 fns = {f.name: f for f in jt.body if isinstance(f, ast.FunctionDef)}
-cl = ast.unparse(fns['_cleanup'])
-ok('.remove(' in cl and 'unregisterCustomEvent' in cl and '.close(' not in cl and 'documents' not in cl and 'activate' not in cl,
-   'fusion_live_jobs: _cleanup removes handlers and unregisters events and touches no document')
-fin = ast.unparse(fns['_finish'])
+
+
+def called(fn):
+    """The names of everything fn calls (f(...) or x.f(...)), from the code, not from its words."""
+    out = set()
+    for c in ast.walk(fn):
+        if isinstance(c, ast.Call):
+            out.add(c.func.attr if isinstance(c.func, ast.Attribute) else getattr(c.func, 'id', ''))
+    return out
+
+
+ev_path = called(fns['_finish']) | called(fns['_quiesce'])
+ok(not (ev_path & {'remove', 'unregisterCustomEvent', 'deleteMe', 'close', 'activate', 'add', '_teardown', '_close_docs'}),
+   'fusion_live_jobs: what runs on the event path (_finish, _quiesce) removes, unregisters, deletes and closes nothing')
+td = ast.unparse(fns['_teardown'])
 st_ = ast.unparse(fns['stop'])
-ok('_cleanup()' in fin and '_close_docs' not in fin and st_.index('_cleanup()') < st_.index('_close_docs()'),
-   'fusion_live_jobs: the end of the test (_finish, from an event) cleans up and closes nothing; stop() cleans up first')
 rsrc = ast.unparse(fns['run'])
+ok('.remove(' in td and 'unregisterCustomEvent' in td and 'deleteMe' in td and '.close(' not in td and
+   st_.index('_teardown()') < st_.index('_close_docs()') and rsrc.index('_teardown()') < rsrc.rindex('_close_docs()'),
+   'fusion_live_jobs: _teardown (removes, unregisters, deletes, closes no design) runs only from stop() and run()\'s own '
+   'error path, before the designs are closed')
+callers = [f for f, n in fns.items() if '_teardown' in called(n)]
+ok(sorted(callers) == ['run', 'stop'], 'fusion_live_jobs: _teardown is called from run and stop only: %s' % callers)
 ok(rsrc.index('documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)', rsrc.index("'live-switch'")) > 0 and
    "d2.close(False)" in rsrc and rsrc.index("d2.close(False)") < rsrc.index("act_route("),
    'fusion_live_jobs: the second design is opened and closed from Run itself, before the event-driven part starts')
