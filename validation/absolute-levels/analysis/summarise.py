@@ -53,6 +53,8 @@ def engine_meta(label):
         if re.search(pat, label):
             cyl = c
             break
+    if cyl is None and not moto:
+        cyl = 4  # remaining car labels are small 3-4 cylinder petrol cars (Golf, Polo, Clio, Yaris, MX-5, Fiesta/Focus ST, Civic, i30 N)
     if moto:
         if "I6" in label: cyl = 6
         elif "I4" in label or "four" in label.lower(): cyl = 4
@@ -69,10 +71,10 @@ for r in rows:
     if not r["stationary_dBA"] or r["fuel"] not in ("Benzine", "Diesel"):
         continue  # a converted car has a second fuel row (LPG/CNG/E85) with the same values: count it once
     route = "EU type approval" if r["approval"].startswith("EU") else "individual approval (import)"
-    groups[(r["query"], route, r["net_kW"])].append(r)
+    groups[(r["query"], route, r["net_kW"], r["fuel"])].append(r)
 
 out = []
-for (q, route, kw), rs in groups.items():
+for (q, route, kw, fuel), rs in groups.items():
     n = sum(int(r["count"]) for r in rs)
     if n < 3:
         continue
@@ -85,8 +87,8 @@ for (q, route, kw), rs in groups.items():
     disp, cyl, cls = engine_meta(q)
     out.append({
         "vehicle": q.split(" (")[0] if not q.startswith("Classic") else q,
-        "variant": "%s kW; first registered %s-%s" % (kw.split(".")[0], min(yrs), max(yrs)),
-        "class": cls, "engine": q, "displacement_L": disp, "cylinders": cyl,
+        "variant": "%s kW; %s; first registered %s-%s" % (kw.split(".")[0], "petrol" if fuel == "Benzine" else "DIESEL", min(yrs), max(yrs)),
+        "class": cls if fuel == "Benzine" else cls + " diesel", "engine": q, "displacement_L": disp, "cylinders": cyl,
         "exhaust_state": "stock as type-approved (loudest mode if valved)" if route.startswith("EU") else "as presented at Dutch individual approval (import; normally stock or EU-adapted)",
         "load": "no load (stationary, neutral)",
         "test_rpm": max(rpm, key=rpm.get), "level_dBA": wmedian(lv), "level_min": min(v for v, _ in lv), "level_max": max(v for v, _ in lv),
@@ -153,6 +155,22 @@ stats("Motorcycle", [r for r in out if r["class"] == "motorcycle"])
 stats("Classic US V8 1964-79 (bins)", [r for r in out if r["class"] == "car V8 classic"])
 cl_all = [(int(r["stationary_dBA"]), 1) for r in cl if r["stationary_dBA"]]
 P("Classic US V8 1964-79 individual readings: n %d median %d p10 %d p90 %d" % (len(cl_all), wmedian(cl_all), wpct(cl_all, .1), wpct(cl_all, .9)))
+
+def unw(name, sel):
+    v = sorted(int(r["level_dBA"]) for r in sel)
+    if v:
+        P("%-58s variants %3d  UNWEIGHTED median %d  p10 %d  p90 %d" % (name, len(v), st.median(v), v[len(v) // 10], v[9 * len(v) // 10]))
+
+
+unw("All car V8 (one vote per variant)", v8)
+unw("US NA V8 4.6-6.4 L (one vote per variant)", na_us)
+stats("Car V8 tested at 3,500-4,000 rpm", [r for r in v8 if str(r["test_rpm"]).isdigit() and 3500 <= int(r["test_rpm"]) <= 4000])
+pbv8 = [(int(r["passby_dBA"]), int(r["n_registrations"])) for r in v8 if r["passby_dBA"]]
+P("Car V8 pass-by (RDW geluidsniveau_rijdend): median %d p10 %d p90 %d (variants %d)" % (wmedian(pbv8), wpct(pbv8, .1), wpct(pbv8, .9), len(pbv8)))
+pbm = [(int(r["passby_dBA"]), int(r["n_registrations"])) for r in out if r["class"] == "motorcycle" and r["passby_dBA"]]
+P("Motorcycle pass-by: median %d p10 %d p90 %d" % (wmedian(pbm), wpct(pbm, .1), wpct(pbm, .9)))
+pb4 = [(int(r["passby_dBA"]), int(r["n_registrations"])) for r in out if r["class"] == "car four" and r["passby_dBA"]]
+P("Car four pass-by: median %d p10 %d p90 %d" % (wmedian(pb4), wpct(pb4, .1), wpct(pb4, .9)))
 
 P("\n-- target class: NA 5.7-6.2 L V8, dual system, catalysts, ~3750 rpm --")
 tgt = [r for r in na_us if r["displacement_L"] and 5.6 <= float(r["displacement_L"]) <= 6.3]

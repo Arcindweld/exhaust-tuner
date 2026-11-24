@@ -5,28 +5,34 @@ All car V8 (modern queries)                                variants 197  regs  9
 Car V8, EU type approval                                   variants  69  regs  5501  median 89  p10 80  p90 96  min 76  max 113
 Car V8, individual (import) approval                       variants 128  regs  3745  median 87  p10 78  p90 93  min 70  max 115
 US pushrod/modular NA V8 4.6-6.4 L (all routes)            variants  97  regs  3556  median 87  p10 78  p90 93  min 70  max 100
-Car six                                                    variants  61  regs  3868  median 87  p10 82  p90 98  min 76  max 99
-Car four                                                   variants  20  regs   690  median 78  p10 76  p90 85  min 76  max 89
+Car six                                                    variants  59  regs  3842  median 87  p10 82  p90 98  min 76  max 99
+Car four                                                   variants  40  regs  4084  median 79  p10 67  p90 90  min 57  max 94
 Motorcycle                                                 variants 114  regs  6651  median 93  p10 90  p90 99  min 80  max 107
 Classic US V8 1964-79 (bins)                               variants   3  regs   323  median 85  p10 79  p90 89  min 79  max 89
 Classic US V8 1964-79 individual readings: n 323 median 85 p10 70 p90 94
+All car V8 (one vote per variant)                          variants 197  UNWEIGHTED median 89  p10 81  p90 96
+US NA V8 4.6-6.4 L (one vote per variant)                  variants  97  UNWEIGHTED median 88  p10 81  p90 94
+Car V8 tested at 3,500-4,000 rpm                           variants 124  regs  5384  median 88  p10 78  p90 94  min 70  max 112
+Car V8 pass-by (RDW geluidsniveau_rijdend): median 74 p10 70 p90 76 (variants 187)
+Motorcycle pass-by: median 75 p10 73 p90 77
+Car four pass-by: median 68 p10 65 p90 71
 
 -- target class: NA 5.7-6.2 L V8, dual system, catalysts, ~3750 rpm --
 NA 5.7-6.2 L US V8 (all routes)                            variants  59  regs  2482  median 88  p10 78  p90 94  min 70  max 100
-   RAM 1500 5.7 V8                               295 kW; first registered 2024-2026       88 dB(A) @ 3750 rpm  n=391
-   Chevrolet Silverado 6.2 V8                    313 kW; first registered 2014-2025       78 dB(A) @ 3750 rpm  n=389
-   Dodge Ram 1500 5.7 V8                         295 kW; first registered 2024-2025       88 dB(A) @ 3750 rpm  n=374
-   Chrysler 300C 5.7 V8                          250 kW; first registered 2004-2008       84 dB(A) @ 2800 rpm  n=208
-   Chevrolet Corvette 5.7 V8                     253 kW; first registered 1997-2007       94 dB(A) @ 4050 rpm  n=157
-   Jeep Grand Cherokee 5.7 V8                    240 kW; first registered 2005-2009       81 dB(A) @ 3750 rpm  n=89
-   Chevrolet Camaro 6.2 V8                       298 kW; first registered 2009-2015       85 dB(A) @ 4425 rpm  n=65
-   Chevrolet Corvette 6.2 V8                     343 kW; first registered 2013-2019       92 dB(A) @ 3750 rpm  n=51
-   Chevrolet Corvette 5.7 V8                     254 kW; first registered 1998-2004       94 dB(A) @ 4200 rpm  n=48
-   Chevrolet Corvette 5.7 V8                     253 kW; first registered 1997-2004       91 dB(A) @ 4050 rpm  n=42
-   Chevrolet Camaro 6.2 V8                       299 kW; first registered 2009-2014       85 dB(A) @ 3750 rpm  n=41
-   Dodge Challenger 5.7 V8                       277 kW; first registered 2008-2024       89 dB(A) @ 3750 rpm  n=41
-   Chevrolet Corvette 6.2 V8                     321 kW; first registered 2007-2013       90 dB(A) @ 4425 rpm  n=40
-   Dodge Challenger 5.7 V8                       280 kW; first registered 2009-2017       89 dB(A) @ 3863 rpm  n=35
+   RAM 1500 5.7 V8                               295 kW; petrol; first registered 2024-20 88 dB(A) @ 3750 rpm  n=391
+   Chevrolet Silverado 6.2 V8                    313 kW; petrol; first registered 2014-20 78 dB(A) @ 3750 rpm  n=389
+   Dodge Ram 1500 5.7 V8                         295 kW; petrol; first registered 2024-20 88 dB(A) @ 3750 rpm  n=374
+   Chrysler 300C 5.7 V8                          250 kW; petrol; first registered 2004-20 84 dB(A) @ 2800 rpm  n=208
+   Chevrolet Corvette 5.7 V8                     253 kW; petrol; first registered 1997-20 94 dB(A) @ 4050 rpm  n=157
+   Jeep Grand Cherokee 5.7 V8                    240 kW; petrol; first registered 2005-20 81 dB(A) @ 3750 rpm  n=89
+   Chevrolet Camaro 6.2 V8                       298 kW; petrol; first registered 2009-20 85 dB(A) @ 4425 rpm  n=65
+   Chevrolet Corvette 6.2 V8                     343 kW; petrol; first registered 2013-20 92 dB(A) @ 3750 rpm  n=51
+   Chevrolet Corvette 5.7 V8                     254 kW; petrol; first registered 1998-20 94 dB(A) @ 4200 rpm  n=48
+   Chevrolet Corvette 5.7 V8                     253 kW; petrol; first registered 1997-20 91 dB(A) @ 4050 rpm  n=42
+   Chevrolet Camaro 6.2 V8                       299 kW; petrol; first registered 2009-20 85 dB(A) @ 3750 rpm  n=41
+   Dodge Challenger 5.7 V8                       277 kW; petrol; first registered 2008-20 89 dB(A) @ 3750 rpm  n=41
+   Chevrolet Corvette 6.2 V8                     321 kW; petrol; first registered 2007-20 90 dB(A) @ 4425 rpm  n=40
+   Dodge Challenger 5.7 V8                       280 kW; petrol; first registered 2009-20 89 dB(A) @ 3863 rpm  n=35
 
 -- stationary vs pass-by (same variant, RDW values) --
 cars (all): n=296  stationary = 16.19 + 0.97 x passby  r2=0.10 ; stationary - passby: median 14.0, p10 5.0, p90 22.0 dB
