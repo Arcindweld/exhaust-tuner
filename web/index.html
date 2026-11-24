@@ -26164,8 +26164,15 @@ function simFlowOf(){
   const near=(a,b)=>Number.isFinite(a)&&Math.abs(a-b*25.4)<0.05;
   return near(val('f-vdi'),c.valves[0])&&near(val('f-vde'),c.valves[1])?Object.assign({k:c.k,name:c.name,srcName:CAM_SRC[c.flow.src][0]},c.flow):null;
 }
+/* (2026-11-24, round seven, reported by the advice round) the exhaust opening the wave model gets. fourParams().evo is the
+   SEAT figure (evoSeat: the length rule's basis), while a cam card at 0.050 in or 1 mm goes to the solver with its check
+   lift (simSpec: e.cam.checkLift_mm) and camSeat converts it to seat there; passing the seat figure as well converted it
+   twice (the LS3's 38 deg at 0.050 in reached the solver as 66). So the solver gets the figure as typed, on its own basis,
+   whenever the basis is not seat: p.evoCard when fourParams gives it, else the field itself. */
+function simEvo(p){ const at=$('f-camat')?$('f-camat').value:'seat'; if(!at||at==='seat') return p.evo;
+  if(Number.isFinite(p.evoCard)) return p.evoCard; const v=val('f-evo'); return Number.isFinite(v)?v:p.evo; }
 function simInputs(r,p,ch){
-  return {cc:val('f-disp'),cyl:Math.max(1,Math.round(val('f-cyl'))),segs:r.segs.map(s=>({len:s.len,d0:s.d0,d1:s.d1})),port:r.port,dp:p.dp,evo:p.evo,
+  return {cc:val('f-disp'),cyl:Math.max(1,Math.round(val('f-cyl'))),segs:r.segs.map(s=>({len:s.len,d0:s.d0,d1:s.d1})),port:r.port,dp:p.dp,evo:simEvo(p),
     bore:val('f-bore'),stroke:val('f-stroke'),cr:val('f-cratio'),valves:+$('f-valves').value,intakeL:val('f-intl'),portIn:val('f-pin'),tune:p.rpm,
     intk:$('f-intk')?$('f-intk').value:'open',plv:val('f-plv'),tbd:val('f-tbd'),itl:val('f-itl'),itd:val('f-itd'),tcd:val('f-tcd'),fdp:val('f-fdp'),
     flow:simFlowOf(),
