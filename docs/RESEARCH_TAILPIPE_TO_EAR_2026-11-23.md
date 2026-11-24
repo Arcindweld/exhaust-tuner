@@ -25,7 +25,7 @@ added as if equally far away. The street-test panel moves that summed level to 2
 | 2 | **Default listener off the centre-line** (e.g. 3 ft / 0.9 m to one side, 6 ft behind) or two ears each with its own path to each tip. On the centre-line a V8's half-orders from the two banks cancel exactly; 3 ft off, they come back at −1 to −7 dB of one tip's level. | rule change | The lope / burble of true duals that the centre-line hides: tens of dB on those orders. | S–M | high (derived) |
 | 3 | **Tip directivity above ka ≈ 0.3** (a 3 in / 76 mm tip: above ~450–550 Hz): hot-jet refraction makes a "cone of silence" on the pipe axis (−3 dB at ka 0.37, more than −20 dB at ka 0.9) and a lobe +up to 5 dB at 35–50°. Below ka 0.1 it is omnidirectional within ~2 dB. | new feature | High-frequency balance at the listener: ±3–5 dB typical, >20 dB for a microphone right on the axis. | M | high (measured, 40 mm pipe, M ≤ 0.25, ≤ 300 °C) |
 | 4 | **Grid choice drives the 1–5 kHz gap.** Nothing above ~2.3 kHz on the 20 mm grid is by design (8 cells a wavelength). Round two's 10 mm grid already raised the 4 kHz octave 40–50 dB, to within 1–5 dB of a recording. Offer "final listen on 10 mm" and say so beside the spectrum. | rule change | Fills 2.3–4.6 kHz with model content. | S | high (repo's own runs) |
-| 5 | **Flow-noise scaling below the duct's cut-on.** In 2–3 in pipes the whole 1–5 kHz band is below the first cross mode (~5 kHz hot). Below cut-on in-duct flow noise power goes as U⁴ (above it U⁶) and with a different temperature factor than the one the tool applies ("above the duct's cut-on"). | rule change | Inter-order floor at 1–5 kHz: a few dB up (derived ~4 dB from the temperature factor alone), level still ±10 dB. | S | medium-low |
+| 5 | **Flow-noise scaling below the duct's cut-on.** In 2–3 in pipes the whole 1–5 kHz band is below the first cross mode (~5 kHz hot). Below cut-on in-duct flow noise power goes as ρ₀U⁴/c₀ (above it ρ₀U⁶/c₀³): the tool applies the above-cut-on factor. | rule change | Inter-order floor at 1–5 kHz: ~4 dB up from the temperature factor alone; level still ±10 dB. | S | medium |
 | 6 | **Ground type matters little at the default spots.** At 0.5 m and at 6 ft behind, new asphalt, gravel and lawn differ by < 1.5 dB below 1 kHz; the geometry does all of it (test point null near 480 Hz; the 6 ft listener has a −11 dB dip near 400 Hz). At 7.5 m (25 ft) grass costs 2–6 dB at 400–1,000 Hz. Add "new asphalt 10,000", "concrete 65,000", "gravel 500", "lawn 300". | new data | Correct ground dips; honest labels. | S | high (formula = tool's) |
 | 7 | **"Home garage, door shut" reverb space** (2-car, 20 × 20 × 9 ft / 6.1 × 6.1 × 2.7 m): Eyring with the tool's own material table gives 1.3 s at 125 Hz and 2.2–2.8 s at 250–1,000 Hz when empty. And a warning: a microphone within 3 ft (0.9 m) of a wall gets a low-frequency comb (first null 86 Hz at 3.3 ft / 1 m). | new feature | Lets the owner compare with shop recordings. | S | medium (no measured garage found) |
 | 8 | **Recording trust card**: order frequencies and steady-hold order ratios 200 Hz–4 kHz yes; absolute level no (uncalibrated); below 100 Hz no on Android; between-order floor no on camera-app video (AGC on camcorder path, Audio Zoom on iPhone by default, GoPro "High"); YouTube Opus to ~20 kHz, AAC to ~16 kHz, loud videos turned down to −14 LUFS. | new check | Stops false conclusions from video. | S | high |
@@ -198,8 +198,11 @@ recordings' relative to the total; above the grid limit only jet noise plays. Ra
 **Flow-noise detail (derived, medium-low confidence).** The first cross mode of a 2.5 in (60 mm ID) pipe with 560 m/s hot
 gas is 1.84 c/(πD) ≈ 5.5 kHz, so the whole 1–5 kHz band is below cut-on. The tool's `sndFlowPrep` applies Nelson and
 Morfey's **above cut-on** temperature factor (ρ/ρ₀)(c₀/c)³; below cut-on the dipole radiates as a plane wave and the
-factor is closer to (ρ/ρ₀)(c₀/c) (Nelson–Morfey low-frequency form, not opened here: *unverified*). With c/c₀ = 1.6 that
-is −6.1 dB against −2.0 dB: the floor may be ~4 dB low from this alone. Its own ±10 dB extrapolation note stands.
+factor is (ρ/ρ₀)(c₀/c): Nelson and Morfey's plane-wave equation has power ∝ (ρ₀/16c₀)·A·[U_c²(1 − σ)]²·C_D²·K²(St),
+a fourth power of velocity, against ρ₀/(24c₀³) and a sixth power above cut-on (Oldham and Waddington, Proc. IOA 22(2),
+2000, reproducing Nelson and Morfey 1981; *verified*, equations partly OCR-damaged, dependencies stated in the text).
+With c/c₀ = 1.6 that is −6.1 dB against −2.0 dB (derived): the floor may be ~4 dB low from this alone, and the velocity
+law should be U⁴ (with the element's drag), not the U⁵ fit. Its own ±10 dB extrapolation note stands.
 
 **What the tool should do:** item 4 (10 mm grid for the final listen, with "above X kHz: not the model"), item 5, and keep
 the engine layer as the main filler for the 1–2 kHz inter-order floor.
@@ -260,14 +263,14 @@ Calibration against a known source: RECORDING_PROTOCOL (borrowed meter + pink no
 
 ---
 
-## Sources opened this pass (46)
+## Sources opened this pass (47)
 
 Masovic 2017 thesis (KUG); Masovic et al. SAE 2016-01-1822; Cazzolato, Leav, Howard, Acoustics 2021 (Adelaide); Coyle
 et al. Acta Acustica 9:71 2025; Krebs Schefter et al. POMA 54 2024; Su, Yang, Morgans JASA 151(2) 2022 (Imperial page);
 Peters and McCambridge, Proc. IOA (duct openings); FHWA ground and pavement effects; Attenborough, Proc. IOA ~1985;
 Van der Linden et al. SAE 2017-01-1865; Gartz et al. SAE 2016-01-1826; Vaccarino and Borsa SAE 2011-01-1735; Sekine et al.
 SAE 880082; Bodon, BYU thesis 2013; Rana et al. SAE 2013-01-0116; Mak et al. JASA 125(6) 2009 (PolyU page); Oldham, Proc.
-IOA 9(1) 1987; Cummings, JSV 239(4) 2001; Infineon IM69D130, IM70A135, IM73A135 datasheets; OpenAIR about page; MIT IR
+IOA 9(1) 1987; Oldham and Waddington, Proc. IOA 22(2) 2000; Cummings, JSV 239(4) 2001; Infineon IM69D130, IM70A135, IM73A135 datasheets; OpenAIR about page; MIT IR
 survey mirror (Hugging Face); UPV_RIR_DB arXiv 2603.25947; Götz et al. Zenodo 13338346; Li and Lai JASA 126(2) 2009; NCEJ
 2013 apartment outdoor spaces (abstract); Lee and Kang (UCL preprint); Apple voiceChat mode page; Apple Audio Session
 guide (modes table); Apple iPhone User Guide (video settings); MacRumors 2026 and Tom's Guide 2026 (Audio Zoom); Android
@@ -285,8 +288,8 @@ Apple measurement-mode page and MIT McDermott page (allowlist), ResearchGate (no
 - Measured reverberation time of a home garage.
 - Any generic exterior-to-interior airborne noise reduction by body style (sedan, coupe, hatchback, pickup, convertible).
 - Twin-tip measurements by listener angle on a car (only a motorcycle abstract); body shielding of the far tip.
-- Nelson–Morfey's low-frequency (below cut-on) temperature scaling constant (inferred, not read); Gordon's original
-  papers.
+- ~~Nelson–Morfey's below-cut-on scaling~~ (closed: Oldham and Waddington 2000, § 5); K(St) values for exhaust
+  elements and Gordon's original papers remain open.
 - Apple's own measurement-mode description; Android CAMCORDER defaults on real phones; Instagram/TikTok normalisation.
 - Per-model phone speaker cut-offs; studio-headphone low-frequency data; whether a browser's "processing off" reaches
   the OS path.
