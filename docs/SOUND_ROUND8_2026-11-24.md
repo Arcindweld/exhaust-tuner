@@ -237,3 +237,17 @@ own playback twin has no jet speeds, so nothing else needed the test).
 4. **The burn law above medium speed** (section 4): hold the RPM^0.2 growth above a stated speed (for example the top of
    the cars it was checked on, about 6,500 RPM), or use it only for two-valve heads. Not changed this round.
 5. **Bikes read low** on the stationary test (75-82 dB(A) against a median 93): worth a round of its own.
+
+## Files
+
+web/index.html: target block (`TGT_EAR`, `tgtClipP`, `tgtInMixG`, `tgtHeardCyc`, `tgtSlimCx`, `TGT_DOMTIE`, `tgtDist` sets,
+`tgtQuant` `dom.near`, `tgtFromCard`, `tgtSrcLev`, `tgtSlim`, `tgtCx`, `tgtLines`, `tgtModelCard`, twin wording, named-target
+confidence); solver (`perfOf` `c.rev`, shared annulus in makeEngine's `onPerf`, `lineWithPieces` bypass, a shared annulus
+walled and stepped once); sound (`sndMuf3`, `SND_Q.m3`, `wsndExt` `W.cat2` / `W.res` / the side bypass / the converter
+channels with a cone in front, `wsndAutoSys` bike can, converter note and caption, `wamLevels` jet); Sound tab (`legalHtml`,
+`legalFixHtml`, `LEGAL_STOCK`, `sndLenAssumed` and the drone tile, `wsndListenEst`, progress label and counts, `startHear`
+cruise, the "Hear it at cruise" button); Quick tab's `bikeLoudTxt` sentence (one sentence, it described the sound).
+web/tests: target_ui (round trips tightened, two families), targettwin_ui (new), targetpolicy_ui (finishes on a budget),
+legalnoise_ui (stock-like case), bikeloud_ui (new), hearstep_ui (cruise preview), ux3_ui (one expectation).
+tools/sound/snd8/: roundtrip.js, noload.js, stock8.js, tl2c.js, tl3w.js, c07.js, twinpow.js, results/; tools/sound/snd6/tl.js
+(shared annulus), tools/sound/snd7/tl3.js (limiter switch), tools/sound/ilcheck.js (pins the stub three-pass).
