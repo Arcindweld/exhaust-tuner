@@ -216,6 +216,8 @@
   "bikeloud_ui": 95.0,
   "bikestd_ui": 60.0,
   "valveleak_ui": 75.0,
+  "heads9_ui": 30.0,
+  "sndux9_ui": 60.0,
   "sqm_unit": 13.0
  }
 }
