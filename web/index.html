@@ -10531,6 +10531,112 @@ function junctionN(J){
     P.f1[j]=f; P.f2[j]=f*E.us+ps*E.A; P.f3[j]=f*h0; P.f4[j]=f*xx;
   }
 }
+/* (2026-11-24, sound round seven, docs/RESEARCH_JUNCTION_MODELS_2026-11-24.md section 6) two junction laws beside the
+   constant-pressure node, used only by the sound's crossovers (opt.crossover, which the WebAssembly refuses):
+   junctionM, the momentum-carrying node: Winterbone, Bassett and Pearson's pressure-loss law (SAE 2003-01-0370, as
+   restated by Baig 2022 eqs. 4.48-4.81), the inflows weighted by their mass instead of one datum duct (no datum
+   switching; the brief's derived proposal). Every inflow end sits at one pressure p0; each outflow end j at
+   p_j = p0 - rho_j v_j^2 + rho_j v_j sum_i w_i v_i cos[3/4 (pi - theta_ij)], v the speeds (inflow into, outflow away from
+   the node), w_i = m_i / sum m_in, theta_ij from the ends' directions (J.cosT[i][j] holds the cosine; 1 straight through).
+   With no flow every p_j = p0: exactly junctionN. Mixing as junctionN (mass-weighted total enthalpy of the inflows).
+   Checks per step: an end at or above its sound speed, or a fall of the entropy flux (Reigstad et al. 2013), takes the
+   loss terms back (halved once, then the constant-pressure node) and is counted in J.st; a failed solve falls back to
+   junctionN (counted). Quasi-steady losses on waves are an assumption (Baig: "cannot be proven"). */
+function jEnd(E){ const P=E.P, i=E.side>0?P.n-1:0, gm=P.g[i];
+  E.k2=2/(gm-1); E.ex=(gm-1)/(2*gm); E.ig=1/gm; E.R=P.Rm[i]; E.gm=gm;
+  E.r=P.r[i]; E.u=P.u[i]; E.p=P.p[i]; E.c=Math.sqrt(gm*E.p/E.r); E.A=E.side>0?P.Af[P.n]:P.Af[0];
+  E.J=E.side>0?E.u+E.k2*E.c:E.u-E.k2*E.c; E.x=P.x[i]; }
+// the end's state on its incoming invariant at pressure p (isentropic from its cell); returns the mass flow into the node
+function jAt(E,p){ const s=p/E.p; E.cs=E.c*Math.pow(s,E.ex); E.rs=E.r*Math.pow(s,E.ig); E.us=E.side>0?E.J-E.k2*E.cs:E.J+E.k2*E.cs; E.pk=p; return E.side*E.rs*E.us*E.A; }
+function jH0(E,G){ return G?gasH(G,E.pk/(E.rs*E.R),E.x)+0.5*E.us*E.us:E.cs*E.cs/G1+0.5*E.us*E.us; }
+function junctionM(J){
+  const ends=J.ends, n=ends.length, G=ends[0].P.G, C=J.cosT, st=J.st||(J.st={n:0,fb:0,son:0,ent:0});
+  for(const E of ends) jEnd(E);
+  st.n++;
+  let sc=1;
+  const g=p0=>{ let W=0;
+    for(const E of ends){ E.m0=jAt(E,p0); E.inn=E.m0>0; E.v=E.side*E.us; if(E.inn) W+=E.m0; }
+    let t=0;
+    for(let k=0;k<n;k++){ const E=ends[k]; if(E.inn){ jAt(E,p0); t+=E.m0; continue; }
+      let S=0; if(W>0&&sc>0) for(let i=0;i<n;i++){ const I=ends[i]; if(I.inn) S+=I.m0/W*I.v*C[i][k]; }
+      let m=jAt(E,p0);
+      if(sc>0) for(let it=0;it<4;it++){ const v=-E.side*E.us; if(!(v>0)){ m=jAt(E,p0); break; }
+        const pn=p0+sc*E.rs*v*(S-v); m=jAt(E,Math.max(0.05*p0,pn)); }
+      t+=m; }
+    return t; };
+  const solve=()=>{ let ps=J.p>0?J.p:ends.reduce((a,E)=>a+E.p,0)/n, ok=false;
+    for(let it=0;it<12;it++){ const gv=g(ps), h=ps*1e-6, d=(g(ps+h)-gv)/h;
+      if(!(d<0)) break; const nx=ps-gv/d; if(!(nx>0)) break;
+      if(Math.abs(nx-ps)<1e-8*ps){ ps=nx; ok=true; break; } ps=nx; }
+    if(!ok){ let lo=Math.min(...ends.map(E=>E.p))*0.2, hi=Math.max(...ends.map(E=>E.p))*5;
+      for(let it=0;it<60;it++){ const m=0.5*(lo+hi); if(g(m)>0) lo=m; else hi=m; } ps=0.5*(lo+hi);
+      const sca=ends.reduce((a,E)=>a+E.r*E.c*E.A,0); ok=Math.abs(g(ps))<=1e-6*sca; }
+    return ok?ps:-1; };
+  const entropyOk=()=>{ let fin=0, fout=0, mI=0, T0=0, cp=0, Rm=0;
+    for(const E of ends){ const m=E.side*E.rs*E.us*E.A; if(m>0){ const T=E.pk/(E.rs*E.R), c=E.gm*E.R/(E.gm-1); mI+=m; T0+=m*(T+0.5*E.us*E.us/c); cp+=m*c; Rm+=m*E.R; } }
+    if(!(mI>0)) return true; T0/=mI; cp/=mI; Rm/=mI;
+    for(const E of ends){ const m=E.side*E.rs*E.us*E.A, T=m>0?E.pk/(E.rs*E.R):Math.max(1,T0-0.5*E.us*E.us/cp), s=cp*Math.log(T)-Rm*Math.log(E.pk); if(m>0) fin+=m*s; else fout-=m*s; }
+    return fout>=fin-1e-9*Math.abs(fin)-1e-12; };
+  let ps=solve();
+  for(let pass=0;pass<3&&ps>0;pass++){
+    g(ps);
+    const son=ends.some(E=>Math.abs(E.us)>=E.cs), ent=sc>0&&!entropyOk();
+    if(!son&&!ent) break;
+    if(son) st.son++; if(ent) st.ent++;
+    if(sc===0) break;
+    sc=pass===0&&!son?0.5:0; ps=solve(); }
+  if(!(ps>0)){ st.fb++; J.p=0; return junctionN(J); }
+  J.p=ps; g(ps);
+  let mIn=0, hIn=0, xIn=0;
+  for(const E of ends){ E.m=E.side*E.rs*E.us*E.A; if(E.m>0){ const h0=jH0(E,G); mIn+=E.m; hIn+=E.m*h0; xIn+=E.m*E.x; } }
+  const hMix=mIn>0?hIn/mIn:0, xMix=mIn>0?xIn/mIn:0;
+  for(const E of ends){ const P=E.P, j=E.side>0?P.n:0, h0=E.m>0?jH0(E,G):hMix, xx=E.m>0?E.x:xMix, f=E.side*E.m;
+    P.f1[j]=f; P.f2[j]=f*E.us+E.pk*E.A; P.f3[j]=f*h0; P.f4[j]=f*xx; }
+}
+// the cosines of 3/4 (pi - theta) between ends given each end's unit vector from the node along its pipe ([x, y])
+function jCosT(es){ return es.map(a=>es.map(b=>{ const d=Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1])); return Math.cos(0.75*(Math.PI-Math.acos(d))); })); }
+/* junctionW, the window-coupled X (the brief's section 6.3): each bank's line runs straight through the crossing as a
+   two-end joint (J.a: bank A in and on; J.b: bank B), and the two joints are coupled by a window of area J.Aw and mass
+   length J.lw: its volume flow Q (A to B) obeys rho lw / Aw dQ/dt = (pA - pB) - R Q, R = rho r c / Aw +
+   rho |Q| / (2 (Cd Aw)^2), taken implicitly (backward Euler) with the two joint pressures (2 x 2 Newton on the joints' mass
+   balances; Q held at its last value and each joint solved alone as the fallback, counted). The gas the window moves
+   carries the sending joint's mixed total enthalpy and fresh share, the receiving joint mixes it with its own inflows:
+   mass and energy conserved to rounding. lw -> 0 with a large Aw: the four-way constant-pressure node. */
+function junctionW(J,dt){
+  const A=J.a, B=J.b, all=A.concat(B), G=all[0].P.G, st=J.st||(J.st={n:0,fb:0});
+  for(const E of all) jEnd(E);
+  st.n++;
+  let rho=0, c=0; for(const E of all){ rho+=E.r; c+=E.c; } rho/=all.length; c/=all.length;
+  const Mw=rho*J.lw/J.Aw, Rl=rho*(J.r||0)*c/J.Aw+0.5*rho*Math.abs(J.Q||0)/Math.pow((J.Cd||1)*J.Aw,2), q0=J.Q||0, den=Mw/dt+Rl;
+  const Qof=(pa,pb)=>(Mw/dt*q0+(pa-pb))/den;
+  const mA=p=>{ let t=0; for(const E of A) t+=jAt(E,p); return t; }, mB=p=>{ let t=0; for(const E of B) t+=jAt(E,p); return t; };
+  const F=(pa,pb,o)=>{ const Q=Qof(pa,pb); o[0]=mA(pa)-rho*Q; o[1]=mB(pb)+rho*Q; };
+  let pa=J.pa>0?J.pa:A.reduce((s,E)=>s+E.p,0)/A.length, pb=J.pb>0?J.pb:B.reduce((s,E)=>s+E.p,0)/B.length, ok=false;
+  const R0=JR0, R1=JR1, R2=JR2;
+  for(let it=0;it<14;it++){
+    F(pa,pb,R0); const h1=pa*1e-7, h2=pb*1e-7; F(pa+h1,pb,R1); F(pa,pb+h2,R2);
+    const j11=(R1[0]-R0[0])/h1, j21=(R1[1]-R0[1])/h1, j12=(R2[0]-R0[0])/h2, j22=(R2[1]-R0[1])/h2, det=j11*j22-j12*j21;
+    if(!(Math.abs(det)>0)) break;
+    const d1=(R0[0]*j22-R0[1]*j12)/det, d2=(R0[1]*j11-R0[0]*j21)/det, n1=pa-d1, n2=pb-d2;
+    if(!(n1>0&&n2>0)) break;
+    const done=Math.abs(d1)<1e-9*pa&&Math.abs(d2)<1e-9*pb; pa=n1; pb=n2;
+    if(done){ ok=true; break; } }
+  let Q;
+  if(ok) Q=Qof(pa,pb);
+  else { st.fb++; Q=q0;
+    const one=(fn,s0)=>{ let lo=s0*0.2, hi=s0*5; for(let it=0;it<60;it++){ const m=0.5*(lo+hi); if(fn(m)>0) lo=m; else hi=m; } return 0.5*(lo+hi); };
+    pa=one(p=>mA(p)-rho*Q,pa); pb=one(p=>mB(p)+rho*Q,pb); }
+  mA(pa); mB(pb); J.pa=pa; J.pb=pb; J.Q=Q;
+  const mix=L=>{ let m=0,h=0,x=0; for(const E of L){ E.m=E.side*E.rs*E.us*E.A; if(E.m>0){ const h0=jH0(E,G); m+=E.m; h+=E.m*h0; x+=E.m*E.x; } } return {m,h,x}; };
+  const a=mix(A), b=mix(B), mw=rho*Q, snd=mw>=0?a:b, rcv=mw>=0?b:a, aw=Math.abs(mw);
+  const hS=snd.m>0?snd.h/snd.m:0, xS=snd.m>0?snd.x/snd.m:0, mR=rcv.m+aw, hR=mR>0?(rcv.h+aw*hS)/mR:0, xR=mR>0?(rcv.x+aw*xS)/mR:0;
+  const put=(L,h,x)=>{ for(const E of L){ const P=E.P, j=E.side>0?P.n:0, h0=E.m>0?jH0(E,G):h, xx=E.m>0?E.x:x, f=E.side*E.m;
+    P.f1[j]=f; P.f2[j]=f*E.us+E.pk*E.A; P.f3[j]=f*h0; P.f4[j]=f*xx; } };
+  if(mw>=0){ put(A,hS,xS); put(B,hR,xR); } else { put(B,hS,xS); put(A,hR,xR); }
+  J.mw=mw; J.hw=hS;
+}
+// a node of any law: J.kind 'mom' (junctionM), 'win' (junctionW, needs the step), else the constant-pressure junctionN
+function jnode(J,dt){ return J.kind==='mom'?junctionM(J):J.kind==='win'?junctionW(J,dt):junctionN(J); }
 /* e: {bore, stroke, rod (m), cr, cd, nIn, dIn, liftIn, nEx, dEx, liftEx (m), cam {ivo, ivc, evo, evc} in degrees as on a cam card,
        burn {start (degrees before firing TDC), dur}, afr, eta (share of the fuel heat that stays in the gas)}
    intake, exhaust: {segs:[{L, d0, d1}] in m from the valve outward (intake: from the airbox to the valve), Tw K,
@@ -10815,16 +10921,30 @@ function collectorNets(cols,prims,dx,xo,G,mg){
     return {cyls,juncs,lines,main:R.tail,blines:R.blines,walls:R.walls};
   });
   if(xo&&nets.length===2){ const [n0,n1]=nets, A0=n0.mainA, A1=n1.mainA, B0=n0.mainB0, B1=n1.mainB0;
-    if(xo.type==='h'){ const t=buildLine({segs:[{L:xo.tube.L,d0:xo.tube.d,d1:xo.tube.d}],Tw:650},dx,700,0,G);
-      n0.juncs.push({p:0,ends:[{P:A0[A0.length-1],side:+1},{P:B0[0],side:-1},{P:t[0],side:-1}]});
-      n1.juncs.push({p:0,ends:[{P:A1[A1.length-1],side:+1},{P:B1[0],side:-1},{P:t[t.length-1],side:+1}]});
+    // (2026-11-24, round seven) xo.model: 'mom' the momentum-carrying node (junctionM), 'win' (X only) the window-coupled
+    // through lines (junctionW), else the constant-pressure node as before. xo.ang: each pipe's crossing angle, degrees
+    // (default 20, the brief's builder geometry: ASSUMED); the turn from a bank into the far outlet is twice it.
+    const mdl=xo.model||'point', ha=rad(xo.ang>0?+xo.ang:20);
+    if(xo.type==='h'){
+      // (round seven) the balance tube's end corrections, xo.ec x its bore at each end (default 0.3, ASSUMED: the brief's
+      // 0.3 d; xo.ec 0 the tube as given). The 1-D tube is lengthened by them.
+      const ec=xo.ec>=0?+xo.ec:0.3, t=buildLine({segs:[{L:xo.tube.L+2*ec*xo.tube.d,d0:xo.tube.d,d1:xo.tube.d}],Tw:650},dx,700,0,G);
+      const T3=mdl==='mom'?{kind:'mom',cosT:jCosT([[-1,0],[1,0],[0,1]])}:{};
+      n0.juncs.push(Object.assign({p:0,ends:[{P:A0[A0.length-1],side:+1},{P:B0[0],side:-1},{P:t[0],side:-1}]},T3));
+      n1.juncs.push(Object.assign({p:0,ends:[{P:A1[A1.length-1],side:+1},{P:B1[0],side:-1},{P:t[t.length-1],side:+1}]},T3));
       n0.lines.push(t); }
-    // (2026-11-24, docs/SOUND_ROUND6_2026-11-24.md item 3) xo.len > 0: an X with a crossing of that length, two nodes
-    // (both banks in; both out) joined by the crossing's own pipe of xo.xd (m); else the ideal point (one four-way node)
-    else if(xo.len>0){ const xd=xo.xd>0?xo.xd:Math.SQRT2*(xo.tube&&xo.tube.d>0?xo.tube.d:0.06), t=buildLine({segs:[{L:xo.len,d0:xd,d1:xd}],Tw:650},dx,700,0,G);
-      n0.juncs.push({p:0,ends:[{P:A0[A0.length-1],side:+1},{P:A1[A1.length-1],side:+1},{P:t[0],side:-1}]});
-      n0.juncs.push({p:0,ends:[{P:t[t.length-1],side:+1},{P:B0[0],side:-1},{P:B1[0],side:-1}]}); n0.lines.push(t); }
-    else n0.juncs.push({p:0,ends:[{P:A0[A0.length-1],side:+1},{P:A1[A1.length-1],side:+1},{P:B0[0],side:-1},{P:B1[0],side:-1}]}); }
+    // (round seven, docs/RESEARCH_JUNCTION_MODELS_2026-11-24.md section 1) round six's crossing of length xo.len (both
+    // banks into a node, a pipe, a node out to both tails) gave both tails one pressure, so the tips could never differ:
+    // dropped. Each bank's line now runs straight through (bank A's line on into the first net's tail, bank B's into the
+    // second's) and the two are coupled at the crossing.
+    else if(mdl==='win'){ const D=xo.tube&&xo.tube.d>0?xo.tube.d:0.06, S=Math.PI*D*D/4, Lm=xo.len>0?+xo.len:D;
+      // the shared opening: A_w = pi/4 D (D / sin a + L_merge), mass length 0.4 D (the brief's section 3.4 b: ASSUMED)
+      const Aw=xo.Aw>0?+xo.Aw:Math.PI/4*D*(D/Math.sin(ha)+Lm), lw=xo.lw>0?+xo.lw:0.4*D;
+      n0.juncs.push({kind:'win',a:[{P:A0[A0.length-1],side:+1},{P:B0[0],side:-1}],b:[{P:A1[A1.length-1],side:+1},{P:B1[0],side:-1}],Aw,lw,r:xo.r>0?+xo.r:0,Cd:1,Q:0,S}); }
+    else { const dA=[Math.cos(ha),Math.sin(ha)], dB=[Math.cos(ha),-Math.sin(ha)];
+      const X4={p:0,ends:[{P:A0[A0.length-1],side:+1},{P:A1[A1.length-1],side:+1},{P:B0[0],side:-1},{P:B1[0],side:-1}]};
+      if(mdl==='mom') Object.assign(X4,{kind:'mom',cosT:jCosT([[-dA[0],-dA[1]],[-dB[0],-dB[1]],dA,dB])});
+      n0.juncs.push(X4); } }
   // the Y-merge: both lines' ends and the one pipe's start at one node; the one pipe belongs to the first net, and is the
   // only tail (the second net has none)
   if(MG){ const [n0,n1]=nets, M=lineWithPieces(MG.segs,[],dx,MG.Tw,0,G);
@@ -11096,7 +11216,7 @@ function runSpeed(eng,opts){
       for(let k=0;k<N;k++){ for(let q=1;q<ins[k].length;q++) junction(ins[k][q-1],ins[k][q]); for(let q=1;q<prims[k].length;q++) junction(prims[k][q-1],prims[k][q]); }
       if(PL) for(let q=1;q<PL.inlet.length;q++) junction(PL.inlet[q-1],PL.inlet[q]);
       if(coll){ junctionN(st.jn); for(let q=1;q<coll.length;q++) junction(coll[q-1],coll[q]); if(st.xj){ for(const J of st.xj) junctionN(J); for(const L of st.xl) for(let q=1;q<L.length;q++) junction(L[q-1],L[q]); } }
-      if(nets) for(const n of nets){ for(const J of n.juncs) junctionN(J); for(const L of n.lines) for(let q=1;q<L.length;q++) junction(L[q-1],L[q]); }
+      if(nets) for(const n of nets){ for(const J of n.juncs) jnode(J,dt); for(const L of n.lines) for(let q=1;q<L.length;q++) junction(L[q-1],L[q]); }
       for(const ch of chambers) branchStep(ch,ch.P||prims[ch.cyl][ch.pipe],ch.cell,dt,G);
       if(TB){
         const D=TB.down, D0=D[0], nE=ents.length, At=TS.CdA/nE, Ag=TS.wgCdA/nE, pT=D0.p[0], pG=TS.wgAtm?PATM:pT, b=Math.floor(st.th%720);
@@ -11245,7 +11365,7 @@ function sweep(eng,rpms,opts,onStep){
   });
   return res;
 }
-return {lineWithPieces,piecesOf,ENDRAD,endRadOf,radEnd,openState,LIMITERS,WL,WL_FIT,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
+return {junctionM,junctionW,jnode,jCosT,jEnd,jAt,lineWithPieces,piecesOf,ENDRAD,endRadOf,radEnd,openState,LIMITERS,WL,WL_FIT,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
   tfmep,friction:{name:'Heywood (1988) total motored fmep of SI engines, 0.97 + 0.15 (N/1000) + 0.05 (N/1000)^2 bar, taken off the gross indicated work',basis:'gross'},
   port:{PORT_NU,portLaw,portH,muAir,kAir,PORT_IN_NU,PORT_IN_TW,portInLaw},
   gas:{RU,TREF,SPEC,AFR_ST,K_WGS,LHV_F,ETA_C,HFORM,HF_FUEL,F_GAS,LV_GAS,LV_ETH,LV_METH,AIR_M,fuelOf,heatRelease,burnedMoles,gasPoly,makeGas,at:(G,T,x)=>{ gasAt(G,T,x); return {cp:GV.cp,h:GV.h,R:GV.R,e:GV.h-GV.R*T,gamma:GV.cp/(GV.cp-GV.R)}; },
@@ -13775,7 +13895,11 @@ function wsndSpec(q,parts){
       // (2026-11-24) an X's crossing length (SND_Q.xlen, m; 0 = the ideal point as before). Default 0.12 m, the crossing
       // diameter the two pipes' area (sqrt 2 x the crossover's bore): THIS TOOL'S ASSUMPTIONS for a typical 2.5-3 in X
       // (makers publish the overall length, not the merged section's)
-      if(spec.opt.crossover.type==='x'&&SND_Q.xlen>0) Object.assign(spec.opt.crossover,{len:+SND_Q.xlen,xd:Math.SQRT2*spec.opt.crossover.tube.d});
+      // (round seven) the junction law at the crossing (SND_Q.xmodel: 'mom' momentum-carrying, 'win' window-coupled X,
+      // 'point' the constant-pressure node of before), each pipe's crossing angle SND_Q.xang (degrees, ASSUMED 20) and, for
+      // the window, the merged length SND_Q.xlen (m) that sets the shared opening
+      Object.assign(spec.opt.crossover,{model:SND_Q.xmodel||'mom',ang:SND_Q.xang>0?+SND_Q.xang:20});
+      if(spec.opt.crossover.type==='x'&&SND_Q.xlen>0) spec.opt.crossover.len=+SND_Q.xlen;
       xoWhat=C.name+' '+clen(C.pos)+' from the collectors'+(C.type==='h'?' ('+clen(C.tube)+' × '+cdim(C.dc)+' tube)':C.type==='z'?' (as an X)':''); } }
   else if(spec.opt&&spec.opt.collector) add(spec.opt.collector);
   else { spec.exhaust.segs=spec.exhaust.segs.concat(ext.segs); if(ext.branches.length||ext.pieces.length) notes.push('One cylinder with no collector: the resonator, the pockets and the in-line piece are left out.'); }
@@ -13788,6 +13912,14 @@ function wsndSpec(q,parts){
   // with the acoustic boundary layer's loss at the walls (wallLossStep) and the less dissipative monotonised central slope
   // limiter (LIMITERS): the three together are the round-5 pipe acoustics; 'ideal' keeps the model before it
   if((SND_Q.end||'rad')==='rad') spec.opt=Object.assign({},spec.opt||{},{endRad:'unflanged',wallLoss:true,limiter:'mc'});
+  // (round seven, docs/RESEARCH_CYLINDER_VARIATION_2026-11-24.md finding 1) the primaries as built: SND_Q.primDL (m per
+  // cylinder, cylinder-number order) added to each cylinder's primary (its last primary piece, else its last piece)
+  if(SND_Q.primDL&&SND_Q.primDL.some(v=>v!==0)){ const pc=spec.exhaust&&spec.exhaust.per_cyl;
+    if(!pc) notes.push('Primary lengths as built need every cylinder in the run (the Headers tab with unequal lengths): left out.');
+    else if(SND_Q.primDL.length!==pc.length) notes.push('Primary lengths as built: '+SND_Q.primDL.length+' numbers for '+pc.length+' cylinders: left out.');
+    else { let cut=false; spec.exhaust.per_cyl=pc.map((sg,i)=>{ const a=JSON.parse(JSON.stringify(sg||spec.exhaust.segs)); let k=-1; a.forEach((g,j)=>{ if(g.primary&&!g.port) k=j; }); if(k<0) k=a.length-1;
+      const L=a[k].L+SND_Q.primDL[i]; if(L<0.02){ cut=true; } a[k].L=Math.max(0.02,L); return a; });
+      notes.push('Primary lengths as built: '+SND_Q.primDL.map((v,i)=>'#'+(i+1)+' '+(v>=0?'+':'')+(v/0.0254).toFixed(2)+' in ('+Math.round(v*1000)+' mm)').join(', ')+(cut?'; a primary would be shorter than 20 mm (0.8 in) and is held there':'')+'.'); } }
   wsndStubify(spec,SND_Q.stub===false);   // (2026-11-24) side branches as 1-D stubs at a node (SND_Q.stub false: lumped, as before)
   return {spec,notes,whole,nIn,what:(mgWhat?mgWhat+'; then ':'')+extWhat+(xoWhat?', '+xoWhat:''),pack:ext.pack,xo:!!xoWhat,merge:!!mgWhat,shell:ext.shell||null,flow:ext.flow||[]};
 }
@@ -14090,7 +14222,7 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
 const SND_SEQ={settle:60,tdC:2,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},sparkLoop:true,ignMax:7,pmS:50}};
-const SND_Q={vac:null,altM:0,sync:0,throb:{on:'off',g:1.8,d:1},xlen:0.12,stub:true,on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
+const SND_Q={vac:null,altM:0,sync:0,throb:{on:'off',g:1.8,d:1},xlen:0.12,xmodel:'mom',xang:20,primDL:null,stub:true,on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
 // one sequence run (also in the sound's worker): from the converged idle state o.state (at o.pIn and o.rpm, its VE o.ve and
 // burned-gas share o.resid), o.n cycles (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the
 // raw tip recording on the global crank angle, the cylinders' records, the speed, manifold and burned-gas budget of every
@@ -14913,7 +15045,10 @@ function sndIdleUi(){ const pm=sndIdlePman(), b=sndBaroKPa(SND_Q.altM), last=SND
     '<label class="f"><span class="lab">Altitude (for the barometer)</span><span class="inp"><input id="wsnd-alt" type="number" step="100" min="0" max="15000" inputmode="decimal" value="'+Math.round((SND_Q.altM||0)/0.3048)+'"><em>ft</em></span><span class="hint">'+Math.round(SND_Q.altM||0)+' m: barometer '+b.toFixed(1)+' kPa ('+(b/3.38639).toFixed(2)+' inHg), the standard atmosphere.</span></label>'+
     '<label class="f"><span class="lab">Throttle-body balance (ITB idle)</span><span class="inp"><input id="wsnd-sync" type="number" step="0.1" min="0" max="5" inputmode="decimal" value="'+(+SND_Q.sync||0)+'"><em>kPa</em></span><span class="hint">'+((+SND_Q.sync||0)*0.2953).toFixed(2)+' inHg. One body’s manifold above the other’s; the service limit is 1.33 kPa (0.39 inHg).</span></label>'+
     '<label class="f"><span class="lab">Idle alternation (one bike’s recording)</span><span class="inp"><select id="wsnd-throb"><option value="off"'+(SND_Q.throb.on!=='on'?' selected':'')+'>Off</option><option value="on"'+(SND_Q.throb.on==='on'?' selected':'')+'>On: per-cycle correction, gain '+SND_Q.throb.g+', next cycle (fitted to one RS 660 recording)</option></select></span></label>'+
-    '<label class="f"><span class="lab">X-pipe crossing length (assumed)</span><span class="inp"><input id="wsnd-xlen" type="number" step="0.5" min="0" max="20" inputmode="decimal" value="'+((SND_Q.xlen||0)/0.0254).toFixed(1)+'"><em>in</em></span><span class="hint">'+Math.round((SND_Q.xlen||0)*1000)+' mm; 0 = one ideal point. Typical parts, not published.</span></label>'+
+    '<label class="f"><span class="lab">How an X or H joins the two banks</span><span class="inp"><select id="wsnd-xmodel">'+[['mom','Gas carries straight through (momentum; default)'],['win','Shared opening only (window, no momentum)'],['point','One ideal point (as before round seven)']].map(([v,t])=>'<option value="'+v+'"'+((SND_Q.xmodel||'mom')===v?' selected':'')+'>'+t+'</option>').join('')+'</select></span><span class="hint">At idle all three sound alike. At full throttle the gas from each bank runs mostly straight on, so each tip keeps some of its own bank’s in-between notes (an estimate from a steady-flow law; no two-tip measurement of an X has been published).</span></label>'+
+    '<label class="f"><span class="lab">X-pipe: each pipe’s crossing angle (assumed)</span><span class="inp"><input id="wsnd-xang" type="number" step="1" min="5" max="45" inputmode="decimal" value="'+(+SND_Q.xang||20)+'"><em>deg</em></span><span class="hint">A bank turns twice this into the far tailpipe.</span></label>'+
+    '<label class="f"><span class="lab">X-pipe merged length (assumed)</span><span class="inp"><input id="wsnd-xlen" type="number" step="0.5" min="0" max="20" inputmode="decimal" value="'+((SND_Q.xlen||0)/0.0254).toFixed(1)+'"><em>in</em></span><span class="hint">'+Math.round((SND_Q.xlen||0)*1000)+' mm where the two pipes share one opening (sets the opening of the “shared opening” choice). Typical parts, not published.</span></label>'+
+    '<label class="f"><span class="lab">Primary lengths as built (optional)</span><span class="inp"><input id="wsnd-primdl" type="text" inputmode="decimal" placeholder="e.g. 0, 1.5, 0, -0.5 …" value="'+(SND_Q.primDL?SND_Q.primDL.map(v=>+(v/0.0254).toFixed(2)).join(', '):'')+'"><em>in</em></span><span class="hint">'+(SND_Q.primDL?'Each cylinder’s primary longer (+) or shorter (−) than designed: '+SND_Q.primDL.map((v,i)=>'#'+(i+1)+' '+Math.round(v*1000)+' mm').join(', ')+'. ':'')+'One number per cylinder, in cylinder-number order, inches longer or shorter than the design. Blank: all equal. Unequal paths put the in-between notes back.</span></label>'+
     '<label class="f"><span class="lab">Muffler-opening flow-noise law</span><span class="inp"><select id="wsnd-flowlaw"><option value="srl"'+((SND_L.flowLaw||'srl')==='srl'?' selected':'')+'>Duct constriction fit (SRL, U^5; as before)</option><option value="gordon"'+(SND_L.flowLaw==='gordon'?' selected':'')+'>Pressure drop (Gordon, dP^3)</option></select></span></label>'; }
 // (2026-11-24) the intake mouth's controls on the Sound tab and their caption (what is modelled, what is assumed)
 function sndInUi(){ const k=sndInPosKey(), G=SND_IN_POS[k], au=SND_IN.pos==='auto', fm=v=>(v/0.3048).toFixed(1)+' ft ('+v.toFixed(2)+' m)';
@@ -15457,6 +15592,9 @@ document.addEventListener('change',e=>{ const t=e.target, P=WSND.play;
   if(t.id==='wsnd-sync'){ const v=+t.value; if(v>=0&&v<=5) SND_Q.sync=v; renderActive(); return; }
   if(t.id==='wsnd-throb'){ SND_Q.throb.on=t.value==='on'?'on':'off'; renderActive(); return; }
   if(t.id==='wsnd-xlen'){ const v=+t.value; if(v>=0&&v<=20) SND_Q.xlen=v*0.0254; renderActive(); return; }
+  if(t.id==='wsnd-xmodel'){ if(['mom','win','point'].indexOf(t.value)>=0) SND_Q.xmodel=t.value; renderActive(); return; }
+  if(t.id==='wsnd-xang'){ const v=+t.value; if(v>=5&&v<=45) SND_Q.xang=v; renderActive(); return; }
+  if(t.id==='wsnd-primdl'){ const a=String(t.value).split(/[,; ]+/).filter(x=>x!=='').map(Number); if(!a.length) SND_Q.primDL=null; else if(a.every(v=>Number.isFinite(v)&&Math.abs(v)<=40)) SND_Q.primDL=a.map(v=>v*0.0254); return; }
   if(t.id==='wsnd-flowlaw'){ if(t.value==='srl'||t.value==='gordon') SND_L.flowLaw=t.value; renderActive(); return; }
   if(t.id==='wsnd-inshield'){ const v=+t.value; if(v>=0&&v<=40) SND_IN.shield=v; renderActive(); return; }
   if(t.id==='wsnd-inplay'){ if(['both','ex','in'].indexOf(t.value)>=0) SND_IN.play=t.value; renderActive(); return; }
