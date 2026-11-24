@@ -296,7 +296,25 @@ Not within 3 dB at 750 and 1,000 Hz (by 0.4 and 0.3 dB): the brief's condition f
 stays the after-the-run filter (a documented MISS). The solver reads high, as a missing porosity in the cell's storage would
 make it (the frequency-domain form scales the annulus's compressibility by 0.95); adding that is the next step.
 
-DAMPING_ROWS
+**Where the three-pass peaks lose their height** (round seven: C06 36.6 against 45.5 dB; tools/sound/snd7/tl3.js c06 at
+420-480 Hz in 5 Hz steps, results/tl3_damping.jsonl):
+
+| solver setting | C06 three-pass peak |
+|---|---|
+| 5 mm cells, MC limiter (round seven's) | 36.6 dB at 450 Hz |
+| 5 mm cells, van Leer limiter | 35.3 dB at 450 Hz |
+| 5 mm cells, minmod limiter | 36.1 dB at 450 Hz |
+| **2.5 mm cells, MC limiter** | **42.2 dB at 445 Hz** (the curve ripples 30-42 dB within 25 Hz) |
+| 5 mm cells, no hole resistance (round seven) | 46.5 dB |
+| transfer-matrix target | 45.5 dB |
+
+So the solver's extra damping is mostly **numerical dissipation at the cell size**: halving the cells gives back 5.6 of
+the 8.9 dB, the limiter moves the peak by at most 1.4 dB, and the wall-loss term is not in this test at all (`wallLoss` is
+off in tl3.js). The mouths and end chambers are only 2-6 cells long at 5 mm, where a second-order scheme damps a sharp
+resonance. At 2.5 mm the curve near the peak is ragged (a 5 Hz step moves it up to 7 dB), which is the test's own
+window: the pulse window is a few tenths of a second, so a resonance this sharp is not resolved; a longer window is the
+next step before calling the 2.5 mm figure. The Sound tab plays on 20 mm cells (10 mm with "fine"); the three-pass's peak
+there is lower still, which errs quiet at the peak frequency only.
 
 ## 7. Not done, and what remains
 
