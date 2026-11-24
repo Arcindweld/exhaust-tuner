@@ -49,6 +49,11 @@ grid).** Two things, both "the card and the clip were made for different listene
   2.3 L (141 cu in) for Race. "Playing" names it. The Quick tab's sentence that said the Sound tab hears "the same can,
   whatever you pick" now says it hears a can of the stated volume.
 - **The street panel opens with the motorcycle rule for the region** (section 5): `qLegalBikeRule` is called.
+- **Measured** (web/tests/bikeloud_ui.js, new): the 660 twin at its stationary-test speed (SAE J2825, 2,000 RPM), no
+  load: Stock quiet 75.5, Moderate 79.6, Race 81.7 dB(A): Race louder than Moderate, Moderate louder than Stock quiet
+  (PASS). For scale: stock motorcycles read a median 93 dB(A) (90-99) on the register; the model reads a bike low by some
+  12-17 dB here, the other way from the cars. Not investigated in the time (the twin's no-load runs at 2,000 RPM are near
+  its idle, where round six found its source weak; recorded as an open item).
 - **The 660 twin's top-end power and the burn law** (tools/sound/snd8/twinpow.js, results/twinpow.log; full throttle,
   open headers, the sound path, indicated power = the run's net indicated torque x speed, no friction). Round seven's law
   makes the burn's duration in crank degrees grow as (RPM / 4,000)^0.2. Its source (MIT 2.61 lecture 9, via
