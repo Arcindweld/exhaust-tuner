@@ -282,7 +282,7 @@ One at a time from web/ (some alongside my own measurement runs on the 2-core ma
 | irregular_ui | 24 PASS | 794 s |
 | target_ui | 53 PASS, 1 FAIL ("while it runs, the best so far is shown": the same FAIL on the base commit 9c1132c, 339 s: the "nx is not defined" defect fixed on windows-app in a8cb511) | 531 s |
 | sqm_unit | 39 of 40, R3 the known failure (the same on the base) | 10 s |
-| ui_ui | see the report | |
+| ui_ui | 312 PASS, all passed | 623 s |
 
 **Changed expectations.**
 - ls3sig_ui, "long tubes + X: no half orders behind the X": before `half < -40` dB (re the loudest order); after

@@ -24,3 +24,5 @@ Order: 1 crossovers, 2 perforates, 3 engine breathing, 4 listener/levels, 5 driv
 - cat WOT 3,750: -4.1 dB / -4.6 dB(A); 4,500: -2.4 / -3.4 (high-flow 200 cpsi, the Cats tab default). valve (generic 2-chamber muffler bypass) open - closed: +0.7 dB(A) at 2,500, +2.2 at 4,500 WOT: under the +6 to +9 measured (MISS)
 - tests batch 1 running (summary scratchpad/snd7/br_summary.txt); then mufval, specparity, irregular, target, wave_wasm, ui_ui; base target_ui / ls3sig in wt-snd7base for comparison
 - batch 1 done: all pass except ls3sig (X half-order expectation changed, re-run pending) and sqm_unit R3 (known failure, same on base)
+- coordinator items: EVO double conversion fixed (simEvo, camevo7_ui), 0.053 in check lift, absolute-level ladder (stock.js), panel caption
+- all tests run; doc written. DONE (items 1-6 partial as documented; 7 not done)
