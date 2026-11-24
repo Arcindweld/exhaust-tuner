@@ -11,8 +11,9 @@ Scope: fusion-addin/ only (plus fusion-addin/tests/). Nothing here was run insid
 | 5 | Pipe in a sub-component (creationOccurrence) | code in (_creation_occurrence), tested (tests/test_firstrun_safety.py: fails before, passes after) |
 | 6 | Keep-out restore position | code in (persist occ paths, _place_keepout), tested (tests/test_firstrun_safety.py: fails before, passes after) |
 | 7 | Live test scripts | done (addin_folder by id, set_hybrid, result file, Stop proves a part, document switch check, no terminate; layout_live_scripts.py; tests/test_live_scripts.py) |
-| 8 | First-run guide, version 4.26.0 | todo |
+| 8 | First-run guide, version 4.26.0 | done (FIRST_RUN.md, manifest 4.26.0, README change note) |
 
 ## Notes as I go
 - Existing test_jobs, test_persist, test_hostrun, test_install_list pass after the code changes (before new tests).
 - tests/test_firstrun_safety.py: 46 checks pass; run against the windows-app add-in it gives 27 FAIL (every item fails).
+- Next: run every fusion-addin/tests/test_*.py one at a time and record results here.
