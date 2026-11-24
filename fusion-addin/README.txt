@@ -1,4 +1,4 @@
-EXHAUST TUNER (Fusion add-in), version 4.26.0
+EXHAUST TUNER (Fusion add-in), version 4.26.1
 
 How to install it and a first-run checklist come first; the change log, newest first, is at the end.
 
@@ -342,6 +342,19 @@ WHAT IS SOLID AND WHAT IS A RULE OF THUMB
   the two end lines and press Auto-route on the Intake tab.
 
 CHANGE LOG (newest first)
+
+4.26.1 (November 24, 2026) - fixes from the first run in live Fusion
+  * Every route failed live with "Select two marker lines": the route wrote its inputs to the design before it read
+    the selection, and in live Fusion any change to the design (an attribute write included) clears the selection.
+    The markers are now read first.
+  * The release check refused a good tube ("the exact slices could not be made"): in live Fusion a slicing plane that
+    misses the body raises an error instead of returning an empty section. That case is now an empty section.
+  * The tube-wall finder looked only at the middle of the tube; it now tries other places along it before giving up.
+  Live results on 2026-11-24 (Fusion 2706.1.17, Python 3.14): the add-in loads; jobs check ALL PASS (the job answers
+  what the one-shot route does, progress in order, 176 heartbeats with the latest 0.24 s late, 12 building steps
+  inside the hidden command and none outside, Stop removes what was built, a job ends when another design is opened);
+  saved-state check passes except one line of the check itself; release check passes the good tube, refuses the
+  0.05 mm step, and the print split's three pieces pass. Still open: see docs/ADDIN_LIVE_RUN_2026-11-24.md.
 
 4.26.0 (November 23, 2026)
   First-live-run round (risk table of docs/RESEARCH_FUSION_ADDIN_2026-11-23.md, pass 3). Checked against stand-ins

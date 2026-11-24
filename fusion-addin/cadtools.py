@@ -2642,13 +2642,16 @@ def _route_job(data, ctx):
     del _LAST_TUBES[:]
     mode = data.get('mode') or 'single'
     sp = _route_spec(data)
+    # (4.26.1, found on the first live run) read the selection BEFORE anything is written to the design: in live Fusion
+    # an attribute write, like any other change to the model, clears the active selection, so the markers picked for
+    # this route were gone by the time they were read ("Select two marker lines" on every route).
+    mk = _markers()
     st_, r_ = _store(), _root()
     if st_ is not None and r_ is not None:
         try:
             st_.set(r_, 'routeInputs', PST.dumps({k: v for k, v in data.items() if k not in ('parts',)}))
         except Exception:
             pass
-    mk = _markers()
     notes = []
     title = str(data.get('title') or 'Auto route')
     if mode in ('single', 'parts') and len(mk) != 2:
@@ -4847,7 +4850,30 @@ def _ps_radii(body, st):
                 j += 1
             if best is None or j - i > best[1] - best[0]:
                 best = (i, j)
-    q = st[(best[0] + best[1]) // 2] if best else st[len(st) // 2]
+    lo, hi = best if best else (0, len(st) - 1)
+    # (4.26.1, found on the first live run) the middle of the straight first, then other places along it: a tube whose
+    # middle sits in a gap between two parts has no wall there, and that tube is exactly what the release check must
+    # still be able to measure and refuse with a report.
+    # (found live too) one place is not enough even when it has a wall: a groove or step AT the middle of the tube
+    # became the reference radius, so the seam walk looked for edges at the groove's radius and the defect passed.
+    # Measure at five places and take the middle value of each radius: the defect is then the odd one out.
+    last_error, got = None, []
+    for frac in (0.5, 0.25, 0.75, 0.1, 0.9):
+        q = st[min(hi, max(lo, lo + int(round((hi - lo) * frac))))]
+        try:
+            got.append(_ps_radii_at(body, q, bool(best)))
+        except ValueError as ex:
+            last_error = ex
+    if not got:
+        raise last_error
+    rin = sorted(g[0] for g in got)
+    rout = sorted(g[1] for g in got)
+    return rin[len(rin) // 2], rout[len(rout) // 2]
+
+
+def _ps_radii_at(body, q, on_straight):
+    """_ps_radii at one station q."""
+    best = on_straight
 
     def solid(r):                       # the majority of 8 angles, so a letter on one side does not decide it
         return sum(1 for a in _PS_ANGLES if _ps_inside(body, _ps_ring_point(q, 0.0, r, a))) >= 5
@@ -5068,7 +5094,15 @@ def _brep_slice(tbm, body, o_mm, n):
     """The exact section of body by the plane through o_mm square to n (TemporaryBRepManager.planeIntersection: a
     wire body), as 3-D polylines in mm (each edge stroked to 0.002 mm)."""
     plane = adsk.core.Plane.create(adsk.core.Point3D.create(*(v / 10.0 for v in o_mm)), adsk.core.Vector3D.create(*n))
-    w = tbm.planeIntersection(body, plane)
+    try:
+        w = tbm.planeIntersection(body, plane)
+    except Exception as ex:
+        # (4.26.1, found on the first live run) a plane that misses the body does not return an empty wire in live
+        # Fusion: planeIntersection raises "InternalValidationError". That is an empty section (slices past a tube's
+        # end, or across a real gap); the walk then reports the missing contours itself. Anything else is still an error.
+        if 'InternalValidationError' in str(ex):
+            return []
+        raise
     polys = []
     if w is None:
         return polys
