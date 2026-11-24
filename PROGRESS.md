@@ -10,7 +10,7 @@ Worktree /home/claude/wt-snd9, branch agent126/snd9 (from windows-app 8c953ca). 
 | 3 twin top-end power | DONE (no code; documented) | twin3_A/B.json: runs steady (sd <=0.1 kW, last 10 of 40); 4-valve cap unchanged 0.85; as built 68.6/74.2/65.6 kW ind at 7000/9000/10400; runner 150 mm (page's 300 mm car example) 83.1 at 10400; cam 300 deg 74.7; lift 0.30 69.0; burn hold 67.4; capEx 1.10 65.6; all three assumptions 90.1 (~77.2/0.85). Intake length and cam are car examples the bike preset leaves: owner decision |
 | 4 head flow hand-offs | DONE (commit): heads9_ui; results/heads4.json (1982 'before' run anomalous -2.1 kW: rerun or flag) | simPresetFlow (+PF_FAM family guard: 5.0 HO name also on a Chevy L69), simIron2v (Ford Windsor only: brief's 858 data contradict blanket 0.70), flowfix_ui 2 expectations changed; heads4list.js done; heads4.js to run with PICKS |
 | 5 warm-up, weak cyl, 15 deg junction | DONE (commit) | cyc5_W/K.json; warm-up: 2500 all orders settle after cycle 12, 4500 after 5; wsndSpeedRun records 10-15 (6-cycle avg within 0.43/0.10 dB; first rec cycle 0.63 at 2500); tgtShortRun records 7-8 (2.1/1.4 dB off at 2500): documented, owner/next. Weak: control SND_Q.weak + select (adv); weak9_ui. 15 deg: node floor ~0.25 at small angle (0.255/0.269/0.293 at 15/30/45), model-form limit, unchanged |
-| 6 test robustness | | |
+| 6 test robustness | code in; to verify in runs | ui_ui reTry interleaved minima; targetpolicy cap TGT_CAP_S 900 |
 | 7 Quick caption | code in | qLegalSec real caption: both readings; bike sentence; ux3_ui expectation changed |
 
 ## Added by the conductor mid-round (usability audit three, docs/USABILITY_AUDIT_3_2026-11-24.md on windows-app 788f6ce, sections 3 and 5)
@@ -24,3 +24,5 @@ After the current items; each needs a test that fails before and passes after; a
 - G DONE (sndux9_ui; 14 FAIL on base) [14] A/B caption old listener; scope text says converters not in sound: use play message wording (6 ft (1.83 m) behind, free field in plain words, intake mouth), fix converter sentence.
 - H DONE (sndux9_ui; 14 FAIL on base) [16, 17, 19, Sound only] Simple mode shows internals/history ("(round seven)", "Duct constriction fit (SRL...)", "pass 2 ... reading B"): solver choices to Expert, history to "Method and sources". Bike: jump list "Two notes on true duals", target "true duals (no crossover)", street car paragraph: branch on bike flag. Target cards lead with phon/sone/acum...: plain words first, fold units.
 - I [22] "Exhaust valve: Closed (10 % leak past the plate)" (item 2): hint says what closed means in the model and how it compares with no valve.
+
+## Phase: final test runs (runner /tmp/.../scratchpad/snd9/runt.sh, summary in scratchpad/snd9/t/summary.txt); doc written docs/SOUND_ROUND9_2026-11-24.md (tests table and listening table to fill)
