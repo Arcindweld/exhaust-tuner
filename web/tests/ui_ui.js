@@ -85,8 +85,18 @@ const FIX_GONE = ['BMW', '25', '46', '64', '74', 'between', 'Treat', 'low', 'cho
 // tab's back pressure and open area (Corning's open areas), and the K24 turbo journey's wastegate and turbine figures (the
 // pressure before the turbine now 1.5 × boost, gauge): numbers there may change; words may not ('as' left with the cone caption)
 const FIX_NUM_TABS = { intake: 1, cats: 1, k24: 1 };
+// workshop round (2026-11-24, docs/WORKSHOP_ROUND_2026-11-24.md item 6): words and figures that left on purpose. Quick's default
+// lengths and power (39.9 in / 1012 mm at 4,760 rpm, 377 hp estimated: now 38.2 in / 969 mm at 4,956 rpm and 416 hp, from the
+// verified presets' torque ratio and mean effective pressure, validation/source-audit/pass2_*.csv); the cam hint on the
+// 4-Stroke and Headers tabs ("opens the exhaust valve about 60°", now the cam classes on seat timing); the hanger caption
+// ("An isolator study tested 30 to 300 N/mm ... typical values", now "a finite-element study varied", source audit G01);
+// the MAF caption ("GM's LS crate engine control guide as summarized by", now GM's own sheet, Q01)
+// (2026-11-24) the Cats tab's street-use note lost the sentence "Off-road, race and show builds are outside these rules": it was wrong
+// (EPA tampering policy 2020: only vehicles built from new purely for competition are outside federal emissions law)
+const CATS_GONE = ['Off', 'road', 'race', 'show', 'builds', 'outside', 'these', 'rules'];
+const SHOP_GONE = ['39', '9in', '1012', '377', '760', '12', 'opens', 'An', 'range', 'typical', 'tested', 'engine', 'crate', 'by', 'summarized', 'valve', 'sit', 'LS', 'rated', '437', '006', '503'];   // 'sit' (hanger caption), 'LS' (MAF caption), 'rated' (couplers: "working ratings" now, Q04); Mufflers 437 / 006 / 503: number tokens of the vehicle pick-list, whose option texts run together in textContent and changed with the six new presets (as 'BMW', '25' in the corrections round)
 const round1Ok = t => e => { const w = e.replace(/^[^:]*: /, '').replace(/^sheet: /, '').split(' ×')[0];
-  return (ROUND1_GONE[t] || []).includes(w) || FIX_GONE.includes(w) || (FIX_NUM_TABS[t] && /^\d+$/.test(w)) || (t === 'intake' && w === 'as'); };
+  return (ROUND1_GONE[t] || []).includes(w) || FIX_GONE.includes(w) || SHOP_GONE.includes(w) || (FIX_NUM_TABS[t] && /^\d+$/.test(w)) || (t === 'intake' && w === 'as') || (t === 'cats' && CATS_GONE.includes(w)); };
 const examples = async g => { await g.evaluate(() => window.__blink && window.__blink.examples()); await settle(g); };
 const BASE4 = 'dc31cea';   // before the field-edit speed work (docs/PERF_2026-11-18.md)
 const FAST = { mufflers: 0.7, intake: 0.85, hangers: 0.7 };   // budgets as a share of the time before: Mufflers and Hangers measure 39-45 %, Intake 61-76 % (noisy on a shared machine), so Intake's guard is 85 %: it catches a regression to the old time, not a few points of noise

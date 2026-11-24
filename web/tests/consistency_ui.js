@@ -73,7 +73,9 @@ const { reads, settle } = require('./settle');
     ok(a.q.rpm === m.q.rpm && a.q.hz === m.q.hz && /in .* mm$/.test(a.q.len) && /mm .* in$/.test(m.q.len) && parseFloat(a.q.len) === parseFloat(m.q.len.split(' ').slice(-2)[0]), name + ': the same build in both units, each tile in both (' + a.q.len + ' | ' + m.q.len + ')');
   }
   const hzOf = k => seen[k + 'imp'].q.hz;
-  ok(hzOf('the default page (small-block V8)') === 55 && seen['the default page (small-block V8)imp'].h.len === '39.9in 1012 mm', 'default page: 39.9 in (1012 mm) and 55 Hz on every tab that shows them (was 28.4 in on Headers, 147 / 144 / 73 Hz)');
+  // (workshop round 2026-11-24) 39.9 in (1012 mm) at 4,760 rpm before; the all-round tuning without a torque figure is now
+  // (0.77 + 1) ÷ 2 = 0.885 × power RPM (the verified presets' median torque ratio, validation/source-audit/pass2_torque_ratio.csv)
+  ok(hzOf('the default page (small-block V8)') === 55 && seen['the default page (small-block V8)imp'].h.len === '38.2in 969 mm', 'default page: 38.2 in (969 mm) and 55 Hz on every tab that shows them (was 28.4 in on Headers, 147 / 144 / 73 Hz)');
 
   // the override rules, on the Miata
   await pg.click('#u-imp'); await settle(pg);
