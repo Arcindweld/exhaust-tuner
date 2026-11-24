@@ -14121,8 +14121,21 @@ function wsndExt(parts){
     if(Db<=d) notes.push('The Cats tab’s substrate is no wider than the line: the converter is left out of the sound.');
     else if(!(rest>=0.05)) notes.push('The line is too short for the converter ('+clen(Lc*1000)+' with its cones): left out of the sound.');
     else { segs.splice(0,1,...(CT.cone>0?[{L:CT.cone,d0:d,d1:Db}]:[]),{L:CT.len,d0:de,d1:de},...(CT.cone>0?[{L:CT.cone,d0:Db,d1:d}]:[]),{L:rest,d0:d,d1:d});
-      sinks.push({x:CT.cone,L:CT.len,w:CT.w}); what.push('catalytic converter ('+CT.name+', '+cdim(Db*1000)+' × '+clen(CT.len*1000)+')'); } }
+      sinks.push({x:CT.cone,L:CT.len,w:CT.w}); what.push('catalytic converter ('+CT.name+', '+cdim(Db*1000)+' × '+clen(CT.len*1000)+')');
+      // (round eight) W.cat2: a second converter of the same substrate under the floor, W.cat2x (m, default 0.6) after the
+      // first one's outlet cone (a production V8's close-coupled and under-floor pair: ASSUMED spacing)
+      if(W.cat2){ const gap=W.cat2x>0?+W.cat2x:0.6, r2=rest-gap-Lc;
+        if(!(r2>=0.05)) notes.push('The line is too short for the second converter: left out of the sound.');
+        else { const x2=segs.reduce((a,g)=>a+g.L,0)-rest+gap; segs.splice(segs.length-1,1,{L:gap,d0:d,d1:d},...(CT.cone>0?[{L:CT.cone,d0:d,d1:Db}]:[]),{L:CT.len,d0:de,d1:de},...(CT.cone>0?[{L:CT.cone,d0:Db,d1:d}]:[]),{L:r2,d0:d,d1:d});
+          sinks.push({x:x2+CT.cone,L:CT.len,w:CT.w}); what.push('a second converter under the floor'); } } } }
   if(W.cone&&W.cone.L>0&&W.cone.d0>0){ segs.unshift({L:W.cone.L/1000,d0:W.cone.d0/1000,d1:d}); x+=W.cone.L/1000; what.unshift((W.cone.d0<+W.d?'megaphone ':'reducer ')+cdim(W.cone.d0)+' to '+cdim(+W.d)+' × '+clen(W.cone.L)); }
+  // (round eight) W.res: a packed straight-through resonator just before the muffler {D, L (mm), por (0-1), dh, tw (mm), rho
+  // (kg/m3)}: its core a perforate (perfOf), its packing the after-the-run filter when the muffler has none of its own
+  if(W.res&&W.res.D>0&&W.res.L>0){ const R=W.res, Dr=R.D/1000, Lr=R.L/1000, dh=(R.dh>0?R.dh:3)/1000, tw=(R.tw>0?R.tw:1.2)/1000, por=Math.min(0.5,Math.max(0.02,R.por>0?+R.por:0.2));
+    if(Dr>d+2*tw+0.005){ segs.push({L:Lr,d0:d,d1:d}); perfs.push(twLine({x,L:Lr,D:Dr,d,tw,dh,por,what:'resonator core'}));
+      if(R.rho>0) pack={dpipe:d*1000,dsh:Dr*1000,len:Lr*1000,dh:dh*1000,tw:tw*1000,rho:+R.rho,sigma:por,tC:val('m-tmain')>0?val('m-tmain'):400,M:0,r3:P.pack3!==false,fib:packFibre().k,fibName:packFibre().name,res:true};
+      x+=Lr; what.push('packed resonator '+cdim(Dr*1000)+' × '+clen(Lr*1000)); }
+    else notes.push('The resonator needs a shell wider than the pipe: left out.'); }
   const s0m=segs.length, x0m=x, nB0=br.length, nP0=pieces.length, nF0=perfs.length;
   if(P.muf){
     if(W.mufKind==='chamber'){ const D=M?M.D:val('m-dch'), L=M?M.L:val('m-lch');
@@ -16899,9 +16912,24 @@ async function tgtReadAudio(x,sr,o,onProg){
 // each line (half order m/2) as pressure at 1 m, free field: the tip as a monopole, p = (1 / 4 pi r) d(mdot)/dt, so a
 // harmonic of the cycle's flow with DFT magnitude |Y| on N points gives p_hat = rpm m |Y| / (120 N) Pa (wamInsOrders);
 // from the 4,096-point playback cycle (both exits summed at the microphone) when the run has it, else its 24 half orders
+/* (round eight, item 1) what the listener of the target search hears, one path for the cards and the played clips: the
+   exhaust's lines at the Sound tab's listener (wsndEntry: both tips at WAM_MIC, 3 ft (0.9 m) off the centre line, 6 ft
+   (1.83 m) behind) and, as the player mixes it (sndInMix), the intake mouth's lines at its own place and gain, the two
+   cycles on one crank angle with no delay between them (the player renders both without a travel delay). Round seven's
+   cards left the intake out while the clips played it, so a design read back from its own clip landed 5.5 steps from
+   itself (the X-pipe's order 8 is the intake's). Returns {gEx, gIn}: the intake's gain against the exhaust's 1 m level
+   (its direction and shield, the listening distances' ratio), 0 when the intake is not heard. */
+function tgtInMixG(){ try{ const play=SND_IN.play||'both', gEx=play==='in'?0:Math.pow(10,(+SND_IN.lvEx||0)/20); if(play==='ex') return {gEx,gIn:0};
+    const P=Object.assign({},WSND.play), G=sndInGeo(P,SND_L); if(!G) return {gEx,gIn:0}; const dEx=sndListenFt(P,SND_L)*0.3048;
+    return {gEx,gIn:Math.pow(10,(G.dB+(+SND_IN.lvIn||0))/20)*dEx/G.d}; }catch(e){ return {gEx:1,gIn:0}; } }
+// a run's playback cycle as heard (the exhaust, and the intake when it is heard: tgtInMixG); null without a fine cycle
+function tgtHeardCyc(x){ if(!x||!x.cycF||x.cycF.length<1024) return null; const g=tgtInMixG(), I=x.intake&&x.intake.cycF&&x.intake.cycF.length===x.cycF.length?x.intake.cycF:null;
+  if(!I||!(g.gIn>0)) return g.gEx===1?x.cycF:Float64Array.from(x.cycF,v=>v*g.gEx); const y=new Float64Array(x.cycF.length); for(let i=0;i<y.length;i++) y[i]=g.gEx*x.cycF[i]+g.gIn*I[i]; return y; }
 function tgtLines(x,dx){
   const lim=sndLimit(x,dx||0.02), fMax=Math.min(TGT_FMAX,lim.f), lev={};
-  if(x.cycF&&x.cycF.length>=1024){ const N=x.cycF.length, re=Float64Array.from(x.cycF), im=new Float64Array(N); fftIP(re,im,false);
+  if(x.slim&&x.cx){ const H=tgtSlimCx(x), fM=x.fMax>0?x.fMax:fMax; for(const k in H){ const m=Math.round(2*+k), f=m*x.rpm/120; if(f>fM*1.05) continue; lev[k]=20*Math.log10(Math.max(1e-12,x.rpm*m*Math.hypot(H[k][0],H[k][1])/(120*Math.SQRT2*20e-6))); } return {lev,fMax:fM,lim}; }
+  const cyc=tgtHeardCyc(x);
+  if(cyc){ const N=cyc.length, re=Float64Array.from(cyc), im=new Float64Array(N); fftIP(re,im,false);
     for(let m=1;m<N/2;m++){ const f=m*x.rpm/120; if(f>fMax*1.05) break; const ph=x.rpm*m*Math.hypot(re[m],im[m])/(120*N); lev[(m/2).toFixed(1)]=20*Math.log10(Math.max(1e-12,ph/Math.SQRT2/20e-6)); } }
   else (x.spl24||[]).forEach((L,i)=>{ if(Number.isFinite(L)) lev[((i+1)/2).toFixed(1)]=L; });
   return {lev,fMax,lim};
@@ -16912,12 +16940,12 @@ function tgtDrone(lev,rpm,ft){ const r=ft*0.3048; let b=null; for(const k in lev
 // a design's card from its runs at idle, cruise and the top ({idle, cruise, top}: run entries); kf the engine's firing order
 function tgtModelCard(runs,kf,dx,ft){
   const out={src:'model',kf,anchors:{},la:{},drone:null};
-  for(const a of TGT_ANCH){ const x=runs[a]; if(!x||x.err) continue; const L=x.slim?{lev:x.lev,fMax:x.fMax}:tgtLines(x,dx), q=tgtQuant(L.lev,x.rpm,kf,L.fMax); if(!q) continue;
-    q.lev=L.lev; out.anchors[a]=q; out.la[a]=x.slim?x.la:wsndLA(x,ft);
+  for(const a of TGT_ANCH){ const x=runs[a]; if(!x||x.err) continue; const L=tgtLines(x,dx), q=tgtQuant(L.lev,x.rpm,kf,L.fMax); if(!q) continue;
+    q.lev=L.lev; out.anchors[a]=q; { const jl=x.slim?x.jetLa:(()=>{ const v=wamLevels(x,ft||25,null); return v&&v.jet?v.jet.La:null; })(); out.la[a]=tgtLA(L.lev,x.rpm,ft||25,jl); }   // (round eight) from the heard lines (tgtLines), as the screen's cards
     // (round three) the standard measures of this speed at the listener (25 ft, hard ground): loudness, sharpness, dominance,
     // the drone line in dB(C), audible orders; fluctuation strength at idle and roughness at the faster speeds from the lines'
     // phases (the averaged cycle: the exhaust's own lope, not the playback's cycle-to-cycle variation)
-    try{ q.m=sqmEngineCard(L.lev,x.slim?x.cx:tgtCx(x,L.fMax),x.rpm,kf,ft||25,L.fMax,{fluct:a==='idle',rough:a!=='idle'}); }catch(e){ q.m=null; }
+    try{ q.m=sqmEngineCard(L.lev,x.slim?tgtSlimCx(x):tgtCx(x,L.fMax),x.rpm,kf,ft||25,L.fMax,{fluct:a==='idle',rough:a!=='idle'}); }catch(e){ q.m=null; }
     if(a==='cruise') out.drone=tgtDrone(L.lev,x.rpm,ft); }
   const I=out.anchors.idle, T=out.anchors.top; out.lvl=I&&T&&Number.isFinite(out.la.idle)&&Number.isFinite(out.la.top)?(out.la.top-out.la.idle)/Math.log2(T.rpm/I.rpm):null;
   return out;
@@ -17206,14 +17234,16 @@ function tgtSrcFit(loads,rpm,T){
   return out;
 }
 // a design's line levels (1 m, dB) from a family's fitted source and its own line
-function tgtSrcLev(fit,ext,rpm,T){ const g=tgtGas(T), pk=tgtPackFn(ext,T), lev={};
+// (round eight) icx: the family's intake lines (a short run's), added as the player mixes them (tgtInMixG)
+function tgtSrcLev(fit,ext,rpm,T,icx){ const g=tgtGas(T), pk=tgtPackFn(ext,T), lev={}, G=icx?tgtInMixG():null;
   for(const k in fit){ const f=+k*rpm/60, s=fit[k], t=tgtTm(ext,f,g.c,g.rho,true); let u=s.Us?cdiv(s.Us,t.D):cdiv(s.Ps,cadd(cmul(s.Zs,t.D),t.B));
-    let a=cabs(u); if(pk) a*=Math.pow(10,-pk(f)/20); const m=2*(+k); lev[k]=20*Math.log10(Math.max(1e-12,tgtX2p(a,rpm,m))); }
+    if(pk) u=cscale(u,Math.pow(10,-pk(f)/20)); if(G){ u=cscale(u,G.gEx); if(G.gIn>0&&icx[k]) u=cadd(u,Cx(G.gIn*icx[k][0],G.gIn*icx[k][1])); }
+    const a=cabs(u), m=2*(+k); lev[k]=20*Math.log10(Math.max(1e-12,tgtX2p(a,rpm,m))); }
   return lev; }
 const tgtX2p=(a,rpm,m)=>rpm*m*a/120/Math.SQRT2/20e-6;
 // a design's card from its family's source fits ({anchor: {fit, T, jetLa}}), as tgtModelCard reads a run
 function tgtSrcCard(fits,ext,X){ const card={src:'screen',kf:X.kf,anchors:{},la:{},drone:null};
-  for(const a of TGT_ANCH){ const F=fits[a]; if(!F) continue; const lev=tgtSrcLev(F.fit,ext,X[a],F.T), q=tgtQuant(lev,X[a],X.kf,F.fMax); if(!q) continue; q.lev=lev; q.m=sqmEngineCard(lev,null,X[a],X.kf,X.ft,F.fMax); card.anchors[a]=q; card.la[a]=tgtLA(lev,X[a],X.ft,F.jetLa); if(a==='cruise') card.drone=tgtDrone(lev,X[a],X.ft); }
+  for(const a of TGT_ANCH){ const F=fits[a]; if(!F) continue; const lev=tgtSrcLev(F.fit,ext,X[a],F.T,F.icx), q=tgtQuant(lev,X[a],X.kf,F.fMax); if(!q) continue; q.lev=lev; q.m=sqmEngineCard(lev,null,X[a],X.kf,X.ft,F.fMax); card.anchors[a]=q; card.la[a]=tgtLA(lev,X[a],X.ft,F.jetLa); if(a==='cruise') card.drone=tgtDrone(lev,X[a],X.ft); }
   const I=card.anchors.idle, T=card.anchors.top; card.lvl=I&&T&&Number.isFinite(card.la.idle)&&Number.isFinite(card.la.top)?(card.la.top-card.la.idle)/Math.log2(T.rpm/I.rpm):null;
   return card; }
 // the parts a design is made of, as the line the Sound tab plays (wsndExt's W), from a base system and choices
@@ -17313,7 +17343,7 @@ function tgtRep(F,cands,base){ const sc=c=>(Math.abs(c.W.d-base.d)>1?4:0)+(c.par
 function tgtExt(W){ return wsndExt({sys:W}); }
 function tgtCardShift(rep,runs,c,X){
   const card={src:'screen',kf:X.kf,anchors:{},la:{},drone:null}, eR=tgtExt(rep.W), eC=tgtExt(c.W);
-  for(const a of (rep.anch||['cruise','top'])){ const x=runs[a]; if(!x||x.err) continue; const L=x.slim?{lev:x.lev,fMax:x.fMax}:tgtLines(x,x._dx||0.02), T=x.slim?x.T:x.jet&&x.jet.T&&x.jet.T.length?x.jet.T.reduce((u,v)=>u+v,0)/x.jet.T.length:700;
+  for(const a of (rep.anch||['cruise','top'])){ const x=runs[a]; if(!x||x.err) continue; const L=tgtLines(x,x._dx||0.02), T=x.slim?x.T:x.jet&&x.jet.T&&x.jet.T.length?x.jet.T.reduce((u,v)=>u+v,0)/x.jet.T.length:700;
     const lev=c===rep?L.lev:tgtShift(L.lev,x.rpm,eR,eC,T), q=tgtQuant(lev,x.rpm,X.kf,L.fMax); if(!q) continue; q.lev=lev; card.anchors[a]=q;
     const jl=x.slim?x.jetLa:(()=>{ const v=wamLevels(x,X.ft,null); return v&&v.jet?v.jet.La:null; })(); card.la[a]=tgtLA(lev,x.rpm,X.ft,jl);
     if(a==='cruise') card.drone=tgtDrone(lev,x.rpm,X.ft); }
@@ -17369,11 +17399,16 @@ function tgtWorkerSrc(){
     ' self.postMessage({type:"done"});};';
 }
 // what a short (screen) run keeps: the lines and levels its card needs, not the playback cycle (it is never played)
-function tgtSlim(e,ft){ if(!e||e.err) return e; const L=tgtLines(e,e._dx||0.02), v=wamLevels(e,ft||25,null);
+// (round eight) the exhaust's and the intake's lines kept apart (cx, icx) and mixed when the card is read (tgtSlimCx), so a
+// cached short run follows the intake's settings as the played clips do
+function tgtSlim(e,ft){ if(!e||e.err) return e; const L=tgtLines(e,e._dx||0.02), v=wamLevels(e,ft||25,null), I=e.intake&&e.intake.cycF&&e.cycF&&e.intake.cycF.length===e.cycF.length?e.intake.cycF:null;
   return {rpm:e.rpm,src:'wave',slim:true,short:!!e._short,_dx:e._dx,_ms:e._ms,_nc:e._nc,pMap:e.pMap,lev:L.lev,fMax:L.fMax,la:wsndLA(e,ft||25),jetLa:v&&v.jet?v.jet.La:null,T:e.jet&&e.jet.T&&e.jet.T.length?e.jet.T.reduce((u,w)=>u+w,0)/e.jet.T.length:700,
-    cx:tgtCx(e,L.fMax)}; }
+    cx:tgtCx(e,L.fMax,e.cycF),icx:I?tgtCx(e,L.fMax,I):null}; }
+// a short run's heard lines: its exhaust lines and its intake's at tgtInMixG's gains
+function tgtSlimCx(x){ const g=tgtInMixG(), out={}; for(const k in x.cx){ const a=x.cx[k], b=x.icx&&x.icx[k]&&g.gIn>0?x.icx[k]:[0,0]; out[k]=[g.gEx*a[0]+g.gIn*b[0],g.gEx*a[1]+g.gIn*b[1]]; } return out; }
 // the tip's lines as complex amplitudes (the playback cycle's transform, phase on the cycle's crank angle): half-order m/2 -> [re, im]
-function tgtCx(e,fMax){ const out={}; if(!e||!e.cycF||e.cycF.length<1024) return out; const N=e.cycF.length, re=Float64Array.from(e.cycF), im=new Float64Array(N); fftIP(re,im,false);
+// (round eight: of the cycle as heard, tgtHeardCyc, unless a cycle y is given; a short run's own are mixed by tgtSlimCx)
+function tgtCx(e,fMax,y){ const out={}; if(e&&e.slim&&e.cx&&!y) return tgtSlimCx(e); const cyc=y||tgtHeardCyc(e); if(!cyc||cyc.length<1024) return out; const N=cyc.length, re=Float64Array.from(cyc), im=new Float64Array(N); fftIP(re,im,false);
   for(let m=1;m<N/2;m++){ if(m*e.rpm/120>fMax*1.05) break; out[(m/2).toFixed(1)]=[+(re[m]/N).toPrecision(5),+(im[m]/N).toPrecision(5)]; } return out; }
 // TGT_CACHE_MAX: how many runs the session keeps (a fine run is about 0.1 MB with its playback cycle, a short one about 10 kB);
 // past it the oldest fine runs are dropped first
@@ -17463,7 +17498,7 @@ function tgtSearch(){
   // the screen's estimate of a design from its family's short runs (a source fitted to them, the line's transfer matrix)
   const famRuns={}, fitCache={};
   const estimate=c=>{ const F=famRuns[c.fam]; if(!F||!F.length) return null; const key=c.fam+'|'+F.length; let fits=fitCache[key];
-    if(!fits){ fits={}; for(const a of anS){ const xs=F.filter(z=>z.sruns&&z.sruns[a]&&!z.sruns[a].err&&z.sruns[a].cx).slice(-4).map(z=>({ext:z._ext||(z._ext=tgtExt(z.W)),x:z.sruns[a]})); if(!xs.length) continue; const Tg=xs.reduce((u,z)=>u+z.x.T,0)/xs.length; fits[a]={fit:tgtSrcFit(xs,X[a],Tg),T:Tg,jetLa:xs[0].x.jetLa,fMax:xs[0].x.fMax}; } fitCache[key]=fits; }
+    if(!fits){ fits={}; for(const a of anS){ const xs=F.filter(z=>z.sruns&&z.sruns[a]&&!z.sruns[a].err&&z.sruns[a].cx).slice(-4).map(z=>({ext:z._ext||(z._ext=tgtExt(z.W)),x:z.sruns[a]})); if(!xs.length) continue; const Tg=xs.reduce((u,z)=>u+z.x.T,0)/xs.length; fits[a]={fit:tgtSrcFit(xs,X[a],Tg),T:Tg,jetLa:xs[0].x.jetLa,fMax:xs[0].x.fMax,icx:xs[0].x.icx||null}; } fitCache[key]=fits; }
     try{ const e=tgtSrcCard(fits,c._ext||(c._ext=tgtExt(c.W)),X); return tgtScore(e,T,TGT.w).total; }catch(e){ return null; } };
   const seen=new Set();   // designs given short runs (by spec)
   /* short runs in two stages: the faster speeds first (top, then cruise, one chain), and the idle (whose cycles are the
@@ -17960,7 +17995,7 @@ document.addEventListener('change',e=>{ const t=e.target;
 window.__tgt={tgtLB,tgtLA,tgtGuide,tgtSpace,tgtPolicy,tgtPolicyNext,tgtDims,tgtAnchFor,tgtLiveHtml,TGT_DEPTH,tgtExt,tgtSrcFit,tgtSrcLev,tgtSrcCard,tgtPackFn,tgtGas,tgtRep,TGT_PCRUISE,tgtRunG,tgtShortRun,tgtWorkerSrc,tgtSlim,tgtCx,TGT_CACHE_MAX,TGT,TGT_MAP,TGT_PRESETS,TGT_ACC,tgtReadAudio,tgtQuant,tgtLines,tgtModelCard,tgtFromDesc,tgtFromCard,tgtScore,tgtFluctRough,tgtCoarse,tgtFrames,tgtCtx,tgtLayouts,tgtCandidates,tgtSpec,tgtTm,tgtShift,tgtCardShift,tgtRun,tgtJobsFor,tgtSearch,tgtRank,tgtWhy,tgtEngine,tgtPlay,tgtClip,tgtUse,tgtUndo,tgtLoad,tgtFind,tgtStop,tgtWords,tgtScoreOld,TGT_STEP3,TGT_MAP3,tgtFromNamed,tgtNamedGet,tgtNamedCan,tgtNamedLines,TGT_NGROUP,TGT_NAMED_SRC,tgtConstrain,tgtLimits,tgtLimitsHtml,tgtStreetJob,tgtStreetOf,tgtSig,tgtListenHtml,TGT_DEV,tgtCard,tgtHearHtml,TGT_PRI};
 /* ===== (sound target) end of the core ===== */
 window.__snd7={sndGearsPlan,SND_GEARS,sndDfcoDelay,wamMicR,wamMicDelay,wsndCatOf,mic:()=>WAM_MIC};   // (round seven) for tests/drive7_ui.js
-window.__wsnd={HEAD_LAW,sndWhistle,sndIsBike,sndIdleOpts,sndIdlePman,sndBaroKPa,wsndStubify,SND_IN,SND_IN_POS,SND_IN_DIR,sndInGeo,sndInPosKey,sndInThrottle,sndInBoxF,sndInBoxG,sndIntakeOf,sndInTwin,sndInMix,wsndRender1,sndSrcOf,SND_RHO0,sndRasp,sndRaspHtml,SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
+window.__wsnd={simInpRefresh,sndMuf3,tgtInMixG,HEAD_LAW,sndWhistle,sndIsBike,sndIdleOpts,sndIdlePman,sndBaroKPa,wsndStubify,SND_IN,SND_IN_POS,SND_IN_DIR,sndInGeo,sndInPosKey,sndInThrottle,sndInBoxF,sndInBoxG,sndIntakeOf,sndInTwin,sndInMix,wsndRender1,sndSrcOf,SND_RHO0,sndRasp,sndRaspHtml,SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
 
 /* ===== primary size, headers and crossover ===== */
 const cdim=mm=>{const v=L(mm,'d');return v.n+' '+v.u+' ('+v.a+')';};

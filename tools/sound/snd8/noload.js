@@ -11,15 +11,15 @@ const { chromium } = require('playwright'), path = require('path');
   await pg.evaluate(() => { location.hash = 'sound'; }); await pg.waitForTimeout(400);
   const rpm = +(process.env.RPM || 3750), out = [];
   for (const load of (process.env.LOADS || 'none,wot').split(',')) { const t0 = Date.now();
-    const R = await pg.evaluate(([rpm, load, line, fmK]) => { simInpRefresh(); const q = SIM.inp, WS = window.__sim.WS;
+    const R = await pg.evaluate(([rpm, load, line, fmK]) => { const X = window.__wsnd; X.simInpRefresh(); const q = X.simInp(), WS = window.__sim.WS;
       if (fmK) window.__fmK = +fmK;
       const parts = line ? { sys: Object.assign({}, window.__wsnd.state().WAM_UI.line, { on: true }), whole: true } : { line: false, whole: true };
-      const sp = wsndSpec(q, parts), s = sp.spec, eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt);
-      const o = wsndSpeedRun(WS, eng, rpm, { load, dx: 0.02 }, null), y = o.y, h = y.history[y.history.length - 1];
-      const m = { rpm, rec: y.rec, ve: y.ve, imep: y.imep, Vd: eng.Vd, pIn: o.pIn, mode: load === 'wot' ? 'wot' : null }, W = wsndEntry(m, q, sp, 'diag');
+      const sp = X.wsndSpec(q, parts), s = sp.spec, eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt);
+      const o = X.wsndSpeedRun(WS, eng, rpm, { load, dx: 0.02 }, null), y = o.y, h = y.history[y.history.length - 1];
+      const m = { rpm, rec: y.rec, ve: y.ve, imep: y.imep, Vd: eng.Vd, pIn: o.pIn, mode: load === 'wot' ? 'wot' : null }, W = X.wsndEntry(m, q, sp, 'diag');
       const C = window.__legal.ctx(), la = window.__legal.level(window.__legal.spl(W), rpm, C.h).la;
       // the tip's mass-flow pulse: peak-to-peak and rms of the first exit's averaged cycle
-      const A = wsndAvg(y.rec, SND_NF), md = A.outs[0].mdot; let mu = 0; md.forEach(v => { mu += v / md.length; }); let r2 = 0, mx = -1e9, mn = 1e9; md.forEach(v => { r2 += (v - mu) ** 2; mx = Math.max(mx, v); mn = Math.min(mn, v); });
+      const A = X.wsndAvg(y.rec, X.SND_NF), md = A.outs[0].mdot; let mu = 0; md.forEach(v => { mu += v / md.length; }); let r2 = 0, mx = -1e9, mn = 1e9; md.forEach(v => { r2 += (v - mu) ** 2; mx = Math.max(mx, v); mn = Math.min(mn, v); });
       return { load, pIn_kPa: +(o.pIn / 1000).toFixed(1), ve: +h.ve.toFixed(3), imep_bar: +(h.imep / 1e5).toFixed(3), gimep_bar: +(h.gimep / 1e5).toFixed(3), pEvo_kPa: +(h.pEvo / 1000).toFixed(0), resid: +h.resid.toFixed(3), tEx: +(h.tEx || 0).toFixed(0),
         mdotMean: +mu.toFixed(4), mdotRms: +Math.sqrt(r2 / md.length).toFixed(4), mdotPP: +(mx - mn).toFixed(4), o4_1m: +W.spl24[7].toFixed(1), la_test: +la.toFixed(1), fm_bar: +((0.5 + 0.012 * rpm / 60)).toFixed(3) }; }, [rpm, load, process.env.LINE === '1', process.env.FMK || '']);
     R.secs = ((Date.now() - t0) / 1000).toFixed(0); out.push(R); console.log(JSON.stringify(R)); }
