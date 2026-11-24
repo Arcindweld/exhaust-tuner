@@ -95,8 +95,15 @@ const FIX_NUM_TABS = { intake: 1, cats: 1, k24: 1 };
 // (EPA tampering policy 2020: only vehicles built from new purely for competition are outside federal emissions law)
 const CATS_GONE = ['Off', 'road', 'race', 'show', 'builds', 'outside', 'these', 'rules'];
 const SHOP_GONE = ['39', '9in', '1012', '377', '760', '12', 'opens', 'An', 'range', 'typical', 'tested', 'engine', 'crate', 'by', 'summarized', 'valve', 'sit', 'LS', 'rated', '437', '006', '503'];   // 'sit' (hanger caption), 'LS' (MAF caption), 'rated' (couplers: "working ratings" now, Q04); Mufflers 437 / 006 / 503: number tokens of the vehicle pick-list, whose option texts run together in textContent and changed with the six new presets (as 'BMW', '25' in the corrections round)
+// advice round (2026-11-24, docs/ADVICE_ROUND_2026-11-24.md item 1 and 3): words that left on purpose. The Parts list no longer
+// calls packed straight-through mufflers and glasspacks "Loud" ("Loud, smooth, deep"; "Loud; raspier as the packing wears")
+// nor turndowns "Louder beside the car" (measured 2-3 dB(A) quieter at a roadside meter); 'Street' (options) is one token of
+// a card that changed with them; the Mufflers guide's "Generally the loudest" and "Packed straight-through mufflers are
+// generally the loudest" (the type is a +/-4 dB guide); 4-Stroke's "1 mm lift (Honda and Kelford K-series figures)" is now
+// "1 mm valve lift (most OHC cards)" ('K')
+const ADV_GONE = { options: ['Louder', 'smooth', 'Loud', 'raspier', 'beside', 'Street'], mufflers: ['Packed', 'generally'], 'four-stroke': ['K'] };
 const round1Ok = t => e => { const w = e.replace(/^[^:]*: /, '').replace(/^sheet: /, '').split(' ×')[0];
-  return (ROUND1_GONE[t] || []).includes(w) || FIX_GONE.includes(w) || SHOP_GONE.includes(w) || (FIX_NUM_TABS[t] && /^\d+$/.test(w)) || (t === 'intake' && w === 'as') || (t === 'cats' && CATS_GONE.includes(w)); };
+  return (ROUND1_GONE[t] || []).includes(w) || FIX_GONE.includes(w) || SHOP_GONE.includes(w) || (FIX_NUM_TABS[t] && /^\d+$/.test(w)) || (t === 'intake' && w === 'as') || (t === 'cats' && CATS_GONE.includes(w)) || (ADV_GONE[t] || []).includes(w); };
 const examples = async g => { await g.evaluate(() => window.__blink && window.__blink.examples()); await settle(g); };
 const BASE4 = 'dc31cea';   // before the field-edit speed work (docs/PERF_2026-11-18.md)
 const FAST = { mufflers: 0.7, intake: 0.85, hangers: 0.7 };   // budgets as a share of the time before: Mufflers and Hangers measure 39-45 %, Intake 61-76 % (noisy on a shared machine), so Intake's guard is 85 %: it catches a regression to the old time, not a few points of noise
