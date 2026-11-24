@@ -1,0 +1,28 @@
+rule,value_si,unit_si,value_us,unit_us,applies_to,source,url,tag
+thread,M18x1.5,thread,M18x1.5,thread,all common O2/lambda sensors,Bosch LSM 11 data sheet 2007,https://www.bosch-motorsport.com/media/downloads/lambda_sensor_lsm_11.pdf,verified
+torque Bosch LSM 11,50-60,N.m,37-44,lbf.ft,narrowband,same,same,verified
+torque NTK universal,35-45,N.m,26-33,lbf.ft,finger tight + 1/2-3/4 turn,NTK universal sensor instructions,https://images.carid.com/ntk/emission-control/pdf/universal-oxygen-sensor-installation-instructions.pdf,verified
+tip gas temperature range LSM 11,250-850,degC,482-1562,degF,narrowband,Bosch LSM 11,https://www.bosch-motorsport.com/media/downloads/lambda_sensor_lsm_11.pdf,verified
+hex max LSM 11,570,degC,1058,degF,narrowband,same,same,verified
+cable max,250,degC,482,degF,narrowband,same,same,verified
+connector max LSM 11,130,degC,266,degF,narrowband,same,same,verified
+heater power LSM 11,18,W,18,W,narrowband,same,same,verified
+minimum element temperature for operation,350,degC,662,degF,narrowband,"Bosch lambda brochure 2018; NGK/NTK Oxygen Sensors",https://www.boschaftermarket.com/xrm/media/images/country_specific/sg/services_and_support_6/downloads_18/lambda_sensors.pdf,verified
+narrowband switching frequency,0.3-3,Hz,0.3-3,Hz,closed loop,Bosch brochure 2018,same,verified
+lean / rich thresholds,<0.4 / >0.5,V,<0.4 / >0.5,V,narrowband,same,same,verified
+mounting angle above horizontal,>=10,deg,>=10,deg,condensate drain,"14point7; MSD 2931",https://www.wbo2.com/lsu/position.htm,maker's claim
+angle off vertical,>=15,deg,>=15,deg,tight spaces (overheat),14point7,same,maker's claim
+clock position,9 to 3 o'clock (12 ideal),clock,9 to 3 o'clock (12 ideal),clock,top half of pipe,Innovate,https://www.innovatemotorsports.com/?p=223,maker's claim
+distance after collector,51-102,mm,2-4,in,headers,MSD 2931,https://images.oreillyauto.com/parts/img/documents/msd/2931.pdf,maker's claim
+distance ahead of tailpipe exit,>457,mm,>18,in,air ingress,MSD 2931,same,maker's claim
+distance from port (single primary),>=203,mm,>=8,in,short/open headers,MSD 2931,same,maker's claim
+distance from ports,>=610,mm,>=24,in,merged flow,Innovate,https://www.innovatemotorsports.com/?p=223,maker's claim
+distance after turbo,>=610,mm,>=24,in,turbo,Innovate,same,maker's claim
+distance from nearest exhaust valve (ideal),1000,mm,40,in,wideband tuning,14point7,https://www.wbo2.com/lsu/position.htm,maker's claim
+bung hole,22.2,mm,0.875,in,weld bung,MSD 2931,https://images.oreillyauto.com/parts/img/documents/msd/2931.pdf,maker's claim
+leak-free distance ahead of downstream sensor,381,mm,15,in,leaks named as P0420 cause,Vehicle Service Pros Aug 2025,https://www.vehicleservicepros.com/service-repair/article/55301756/cracking-the-code-on-catalyst-efficiency,secondary
+street car OEM sensor position,same location position orientation as OEM,-,same,-,CA replacement converter,CARB EO D-193-155 (2023); evaluation procedures (h),https://ww2.arb.ca.gov/sites/default/files/aftermarket/devices/eo/d-193-155.pdf,verified
+header EO sensor position,collector/stock location with stock connecting pipe,-,same,-,CA EO'd headers,CARB EO D-167-34 (2016),https://ww2.arb.ca.gov/sites/default/files/aftermarket/devices/eo/d-167-34.pdf,verified
+extra transport delay for +610 mm (24 in) at idle,0.14,s,0.14,s,"11 g/s, 600 C, 63.5 mm (2.5 in) collector",derived (continuity),-,derived
+extra transport delay for +610 mm (24 in) at cruise,0.05,s,0.05,s,"30 g/s, same",derived,-,derived
+transport-delay increase tuners use for long tubes,15-25,%,15-25,%,GM/Ford ECU tables,HP Tuners forum,https://forum.hptuners.com/showthread.php?63189-Transport-Delay-Transport-Time-Constant=&p=488613#post488613,unverified (forum)

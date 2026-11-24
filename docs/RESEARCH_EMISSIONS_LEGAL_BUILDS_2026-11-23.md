@@ -184,3 +184,77 @@ Information, not legal advice. The tool must never advise removing or defeating 
   (MOTOR 1999) — upstream of the converter, measured at the O2 port.
 - Cell density vs light-off: no opened source gives measured light-off vs cpsi; Corning heat capacity per litre (earlier
   brief) is the proxy.
+
+## 3. Oxygen sensor placement
+
+### 3.1 Makers' installation data
+- **Bosch LSM 11 (heated narrowband, motorsport data sheet, Oct 2007, verified):** M18 × 1.5; 50–60 N·m (37–44 lbf·ft);
+  tip gas 250–850 °C (482–1,562 °F); **hex below 570 °C (1,058 °F)**; cable below 250 °C (482 °F), connector below
+  130 °C (266 °F); heater 18 W; mount as vertical as possible, connector up; protect from condensate; ventilate the body.
+- **Bosch LSU 4.9 (wideband)** — limits already in RESEARCH_MOTORCYCLE_EXHAUST §3 (gas < 930 °C, hex < 600 °C).
+- **Bosch aftermarket lambda brochure (Oct 2018, verified):** element needs > 350 °C (662 °F); heater 10.5–13.5 V, cold
+  resistance < 30 Ω at 20 °C; narrowband 0.1–0.9 V switching at 0.3–3 Hz, lean < 0.4 V, rich > 0.5 V, reference
+  450 mV; **leaks into intake or exhaust cause incorrect signals**; avoid hot resting points; downstream sensor far from
+  the engine gets heater activation only after some driving (dew-point protection).
+- **NGK/NTK (verified):** operational at about 350 °C (650 °F); zirconia rich 800–1,000 mV, lean 100–200 mV; only
+  sensor-safe anti-seize; M18 torque finger-tight + ½–¾ turn = **26–33 lbf·ft (35–45 N·m)**; keep sensor and lead off hot
+  parts; silicone, lead, oil and soot contamination modes.
+- **Placement rules from wideband/aftermarket makers (maker's claim):**
+  - 14point7: ≥ 10° above horizontal (condensate), ≥ 15° off vertical in tight spaces (overheating), ~1 m (40 in)
+    from the nearest exhaust valve if possible; perpendicular to flow; over-cooling test: > 40 s to heat = too cold.
+  - MSD 2931 bung: **2–4 in (51–102 mm) after the collector**; **> 18 in (457 mm) ahead of the tailpipe exit**; on
+    short/open headers, in the rear cylinder's primary ≥ 8 in (203 mm) from the port; ≥ 10° above horizontal; not on
+    the outside of a bend; upstream of any converter; 7/8 in (22.2 mm) hole; fully welded and leak-tested bung.
+  - Innovate: ≥ 24 in (610 mm) from the ports and ≥ 24 in after a turbo; before the H/X pipe on V engines; bung between
+    9 and 3 o'clock, 12 o'clock ideal; open cut-outs let air in and read false-lean at idle/part throttle.
+- **These are tuning-sensor rules.** For an OEM closed-loop sensor on a street car the governing rule is the OEM
+  location: CARB converter EOs and installation rules require oxygen sensors in **the same location, position and
+  orientation** as the OEM (EO D-193-155, 2023; evaluation procedures (h)); header EOs specify the sensor stays at the
+  collector / stock location with the stock connecting pipe (D-167-34 Hedman 2016; D-200-20 Doug Thorley 1999).
+
+### 3.2 Seeing all cylinders, response, leaks
+- The upstream sensor must be downstream of the point where all of a bank's primaries merge (Innovate; MSD
+  collector rule). On a 4-2-1 that is after the final merge; on a 4-1 just after the collector.
+- **Long tubes move the merge rearward** — transport delay, derived: per bank at idle (≈11 g/s exhaust, 600 °C) the gas
+  moves ~4.3 m/s in a 2.5 in (63.5 mm) collector, so 24 in (610 mm) more pipe adds ≈ **0.14 s** at idle and ≈ 0.05 s at
+  cruise (30 g/s) — about one to two narrowband switching periods (0.3–3 Hz). Tuners report raising the ECU's transport
+  delay 15–25 % for long tubes (HP Tuners forum, unverified). Sensor also runs cooler: check it stays above 350 °C
+  (662 °F) at idle (derived from the tool's own EGT along the pipe).
+- **Leaks ahead of any sensor**: air drawn in between pulses → sensor reads lean → ECU richens (Bosch: incorrect
+  signals; Innovate: false-lean with open outlets). Leaks within about **15 in (381 mm) of the downstream sensor** are a
+  named cause of catalyst-efficiency faults (Vehicle Service Pros, Aug 2025). Slip joints ahead of a sensor must be
+  sealed; band clamps or welded joints only.
+
+### 3.3 The downstream (catalyst-monitor) sensor
+- How the monitor works (Vehicle Service Pros 2025; MOTOR Feb 2009, secondary but consistent): ECM compares upstream
+  and downstream sensors — switch ratio, and/or forced rich–lean steps timing the downstream delay (oxygen storage).
+  Roughly a 50 % loss of conversion vs new sets P0420/P0430; thresholds are maker-specific; the converter works in
+  λ 0.995–1.005. MOTOR 2009: "lit" at ~350–500 °F (177–260 °C) shell-level, full range 1,000–1,500 °F (538–816 °C);
+  undersized or non-OBD II converters named as a cause.
+- **Why high-flow / low-loading converters trip codes:** less oxygen storage → downstream sensor follows the upstream →
+  efficiency fault. CARB requires an OBD-compatible replacement for each listed vehicle and forbids marketing terms
+  "high flow"/"easy flow" in its converter EOs (D-193-155). G-Sport (maker) says no aftermarket converter can guarantee
+  no fault light.
+- **The tool must not suggest sensor spacers, "anti-foulers", simulators or tune-outs for the downstream sensor** — they
+  hide a catalyst fault and are defeat devices under CAA 203(a)(3)(B) and fail the BAR visual (modified). Correct fix:
+  an EO'd (or e-marked) converter matched to the vehicle, in the stock place, sensors in stock positions.
+- **Tool check (new):** downstream sensor must be downstream of the last brick and upstream of any joint/leak by at
+  least 15 in (381 mm) where possible (estimated from the leak finding), at the OEM position on a street car.
+
+## 4. Engine computer side-effects
+
+- **Speed-density vs MAF (secondary, Mishimoto May 2021):** speed-density fuelling is a VE table — any change that
+  alters VE needs re-mapping; MAF measures the air and only trims fine-correct. Headers change VE via scavenging, so
+  **a speed-density car generally needs a retune after headers**; a MAF car is usually within trim. In California any
+  retune is itself a part needing an EO (BAR App. C) and header EOs are void if the instructions call for non-stock
+  tuning (D-200-20, D-167-34).
+- **Readiness after the job (BAR, verified):** clearing codes or unplugging sensors resets monitors; a 2000+ gasoline
+  car may have only evap incomplete at Smog Check; 2010+ permanent DTCs block a pass until 15 warm-ups and 200 mi
+  (322 km). Job-sheet line: "drive cycle completed, monitors ready" before release.
+- **Secondary air and EGR (BAR §1.3.1, verified):** both are on the Smog Check visual list; engine swaps must keep all
+  donor systems (App. D). So a header replacing a manifold with an AIR (secondary-air) or EGR port must provide the same
+  ports, or the car fails visual. No opened source gives port sizes — measure the OEM part.
+- **Not affected:** evaporative and crankcase monitors (no exhaust connection) — derived from the system descriptions;
+  not stated in a source.
+- **Motorcycles:** Euro 5+ requires upstream and downstream lambda sensors for OBD (motorcycle brief, press). Exhaust
+  valve servo fault codes: **not found** in an opened maker document.
