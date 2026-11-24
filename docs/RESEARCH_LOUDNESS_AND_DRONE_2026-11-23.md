@@ -450,6 +450,11 @@ and Apple developer pages; MLIT R59/R92 copies (allowlist); MDPI booming CNN pap
   simulated hatchback added (§ F4); sedans, coupes and pickups still unmeasured. A generic body attenuation; which path
   (hanger or airborne) dominates in general — partly: one car, airborne dominant at ~80 Hz (§ F4); OEM numeric boom
   targets — still open.
+  - Follow-up 2026-11-24 pass 2: ~~sedan-type cabin~~ partly closed (a trimmed car with trunk measured at 51 Hz with
+    6–15 % damping, a sedan+trunk model at 40 Hz; SUVs ~45–57 Hz; wagons/minivans 40–50 Hz; § P1); coupes, classic
+    coupes, pickup cabs and convertibles still unmeasured. Airborne dominance: a second case (skip-fire V8 SUV, § P3);
+    still no percentage split. Generic body attenuation by body style or outlet position: still not found (§ P2).
+    OEM boom targets: still open. New open items are listed in § P7.
 - ISO 226 contour values; ~~BS.1770 weighting below 100 Hz~~ (closed, derived from coefficients, § F2); smartphone speaker
   cut-off frequencies — partly: one micro-speaker resonance near 1 kHz, no per-phone table; ~~earbud~~ (one leak figure,
   § F2), studio headphone — still open; ~~car-speaker low-frequency responses~~ (one five-car study, § F2).
@@ -683,3 +688,295 @@ Opened but empty or refused in pass 2: Apple measurement-mode reference page (al
 page; UNCO impact-noise capstone; NTC Australia stationary procedure (robots); Wiley EV road-noise paper; ScienceDirect
 booming paper (download error); MDPI booming CNN paper (allowlist); SAE 2016-01-1826 page (empty); TUM OTPA thesis (bot
 wall); KTH/DiVA TPA thesis (robots); Rtings speaker test page (no body text).
+
+---
+
+## Follow-up 2026-11-24 pass 2 — cabin drone prediction
+
+Goal: say where and how badly an exhaust will drone in a given car, and which cure works, from a tape measure and a
+phone. Same rules: reading and writing only; tags **verified** (read in an opened source), **maker's claim**,
+**secondary**, **derived** (arithmetic shown), **unverified**; forum posts are kept only as field checks and marked so.
+New data (README in `validation/loudness/`): `cabin_modes.csv`, `cabin_boom_band.csv`, `cruise_firing_frequency.csv`,
+`drone_cures_measured.csv`, `panel_transmission.csv`. Tool state checked on branch windows-app (commit 253c951).
+
+### P0. Summary for the fabricator — what to build, ranked
+
+What the tool does today (checked): the drone check compares the firing-order tones with the **pipe's own
+resonances** within ±10 % of one cruise RPM (Sound tab default 2,200; Quick tab 2,200 for cars, `quickCruise`); it
+does **not** model the cabin (its own caption: "The cabin is not modelled"). Side branches and Helmholtz cans are tuned
+with the gas in the branch at **43.3 °C (110 °F)** (`QUICK_TBRANCH`, Mufflers tab `m-tres`), the main pipe at
+343 °C (650 °F). The recording analysis already finds "drone candidates" (a narrow line under 200 Hz standing 15 dB
+over the median within 20 Hz, at each steady hold).
+
+| # | Change | Tag | Benefit | Effort |
+|---|---|---|---|---|
+| 1 | **Gearing → cruise RPM.** Ask top-gear ratio, axle ratio and tyre diameter (or "RPM at 70 mph"); compute RPM at 55–80 mph (locked converter: RPM = mph × axle × gear × 336.13 / tyre in) and the firing tones there; for AFM/DOD/MDS/VCM engines also the deactivated tone (V8 in V4 mode = RPM/30, i.e. half). Replace the fixed 2,200 RPM. | new feature | H: the drone RPM is exact arithmetic; today it is a guess | S |
+| 2 | **Cabin boom band from body style + one tape measurement** (dash to rear seat back / tailgate / back wall): f1 = c/(2L) × 0.90 for a furnished cabin, band ±15 %; plus a low "pumping" band 25–50 Hz for hatch, wagon, SUV, minivan and V4-mode trucks; plus a trunk-coupled mode down to about 0.6 × f1 for sedans. Flag any strong order or pipe resonance inside a band at a cruise RPM. Lookup in `cabin_boom_band.csv`. | new check + new data | H: puts the drone screen on the car, not just on the pipe | S |
+| 3 | **Side-branch length at three temperatures and "cut long, trim back".** Measured branch gas runs from ~30 °C at a narrow dead end to ~95 °C effective (on a 507 °C line), 60–121 °C in a car's tuned can, and 160–450 °C in a full-size branch on a heavy diesel under load. Show the J-pipe length at 20, 43 and 95 °C (68, 110, 203 °F): for a 120 Hz drone, 28.2 / 29.3 / 31.6 in (715 / 743 / 801 mm) before end correction; tell the builder to cut at the longest and trim in ½ in (13 mm) steps, re-measuring. | rule change | H: a branch tuned 8 % off can miss its notch | S |
+| 4 | **Show the notch width in Hz and RPM**, and warn that a single fixed branch raises the level just outside it. Ideal branch, TL ≥ 10 dB: ±10.5 % for a branch the size of the pipe, ±6 % for 2¼ in on 3 in, ±2.7 % for 1½ in on 3 in. Default the J-pipe to the main pipe's size. | new check | M–H | S |
+| 5 | **Phone drone test** (protocol § P6): steady holds in top gear every 100–150 RPM across cruise, phone at the head rest; the tool reads the drone line's Hz and RPM, checks the order (60·f/RPM), reports dB(C) − dB(A) per hold and the hold where dB(C) jumps ≥ 6 dB over its neighbours, and fills the Mufflers tab target. | new feature + needs an owner measurement | H: sizes the cure on the real drone | M |
+| 6 | **Path note.** The two open path studies found the tailpipe's airborne sound dominant at drone frequencies (one car at ~80 Hz; a V8 SUV in skip-fire); hangers/mounts mattered for idle shake and on trucks (soft muffler isolators: −3.0 to −4.7 dB(A) in a cab). Keep the existing hanger transmissibility check; say "airborne usually dominates at cruise drone: fix the sound in the pipe first". | new data | M | S |
+| 7 | **Cylinder-deactivation flag.** A V8 in V4 mode at 1,100–1,400 RPM fires at 37–47 Hz (derived) — GM's own bulletin for 2014–17 trucks and SUVs lists drone and "body pressure booming" there and moved the exhaust valve ahead of the muffler. Flag "V4 mode lands in the truck/SUV cabin band" for those engines. | new check | M | S |
+| 8 | **No cabin dB number** still: no generic tailpipe-to-ear transfer by body style or outlet position exists in open sources (third search pass). Keep the owner's 10-minute speaker test (§ 4.6). Mass law gives steel and glass only 0–20 dB below 250 Hz, and a 1 % opening caps any wall at 20 dB: low drone gets in. | rule (confirms) | — | — |
+
+### P1. Cabin acoustic modes by body style (`cabin_modes.csv`, `cabin_boom_band.csv`)
+
+**Measured and computed first modes** (*verified* in each source):
+
+| Vehicle (body) | Condition | First longitudinal | Other modes / notes | Source |
+|---|---|---|---|---|
+| Rover Metro (small hatch) | bare body | 72.6 Hz (L_eff 2.37 m / 93 in) | 136.4 lateral, 141.8, 176.9 vertical; damping 1.4–4.4 %; body bending boom at 49 Hz | Whear 1994 (first pass) |
+| Minivan | seats out / in | 42.9 / 38.6 Hz | box 44.2 Hz (3 %); seats −10 %, damping 4–8 % | Sanderson & Onsay 2007 (pass 2 F4) |
+| Fully trimmed car with trunk | trimmed | **51.06 Hz, ζ 13.8 %** | 81.4 (long. + trunk), 97.2 lateral, 137.8, 148.7 vertical, 195.1 Hz; ζ 6–15 % | Accardo et al., ISMA 2016 |
+| Simplified sedan + trunk via seat aperture | rigid model | 40.4–40.9 Hz | 89–92, 122.5, 132, 162 Hz; a 2.2 m cabin alone would be 78 Hz (derived), so the coupled trunk about halves f1 (geometry labels unclear: *interpretation uncertain*) | Oktav 2017 |
+| Range Rover (2000) | FE, seats excluded | 57.3 Hz | 103.1 Hz; 13 coupled resonances 50–60 Hz | WCE 2007 |
+| Mid-size SUV | measured | ~45 Hz | box 3.8 × 1.5 × 1.2 m gives 45.13 Hz; roof ~40, tailgate ~30 Hz | US 7305094 |
+| Honda wagons / minivans | measured | 43 Hz (class range 40–50) | I4 order 2 at 1,300 RPM boomed at 43 Hz | Kondo et al., Honda R&D TR 2007 |
+| Hatchback | FE + road | 50.0 Hz (lateral 94.6) | road boom 35 Hz from the tailgate | Liao et al. 2022 (pass 2) |
+| Unnamed car on a dyno | measured | ~36 Hz global "pumping" | opening all windows dropped it: cabin air stiffness forms the mode | KFB, Forum Acusticum 2023 |
+| Compact tractor cab (small-cab analogue) | FE | 107.8 Hz | 120.8, 170.7 Hz; its boom was structural at 41 Hz | Cao & Dai 2005 |
+| City bus, 11.8 m (465 in) | FE / box / FRF | 14.47 / 14.41 / 14.7 Hz | c/2L within 2 % for a long box | Chalmers thesis |
+
+**What the numbers say.**
+- c/(2L) is right to a few per cent for an empty box-like interior (bus 2 %, minivan 3 %, Metro 1 %). Seats pull f1 down
+  about 10 % (one minivan) and add damping; a trimmed car's modes have ζ ≈ 6–15 % (Accardo), i.e. Q = 1/(2ζ) ≈ 3.5–8 and
+  a half-power width of about ±ζ·f, **±6 to ±14 %** (derived). The ±15 % band of the first pass is therefore supported
+  by measured damping, not just assumed.
+- Three mechanisms put boom **below** f1: (a) a coupled trunk (Oktav; Accardo's 81 Hz long.+trunk mode); (b) a soft
+  tailgate or roof acting as a pressure-release wall or a "pumping" panel with the cabin air as the spring — 25–50 Hz in
+  every hatch/wagon/SUV/minivan source found (Kim 25–37, Liao 35, US 7305094 30 and 45, Honda 40–50, KFB 36, Metro 49);
+  (c) the body's own bending. The tool cannot predict (b) or (c); it can flag the band.
+- No measured **coupe, classic muscle-era coupe, pickup cab (any) or convertible** cabin mode was found. Small cabs go
+  above 100 Hz (tractor cab 108 Hz); the box formula is the only estimate for pickups. Top down there is no closed
+  cavity (handled as free field, RESEARCH_TAILPIPE_TO_EAR § 4).
+
+**Lookup for the tool** (derived, `cabin_boom_band.csv`; lengths are assumptions until measured; c = 343 m/s):
+
+| Body (assumed L) | Box f1 | Furnished f1 (× 0.9) | Boom band (±15 %) | 2nd long. | V8 order 4 hits band at | V8 V4-mode / I4 order 2 |
+|---|---|---|---|---|---|---|
+| coupe 1.9–2.3 m (75–91 in) | 75–90 Hz | 67–81 | 57–93 | 134–163 | 860–1,400 RPM | 1,710–2,800 |
+| classic coupe 2.0–2.4 m (79–94 in) | 72–86 | 64–77 | 55–89 | 129–154 | 820–1,330 | 1,640–2,660 |
+| sedan 2.2–2.6 m (87–102 in) + trunk mode ≈ 0.6 f1 | 66–78 | 59–70 | 51–81 (and ≈ 35–47) | 119–140 | 760–1,210 | 1,510–2,420 |
+| hatch/wagon 2.4–3.0 m (94–118 in) + 25–50 Hz pumping | 57–72 | 51–64 | 44–74 | 103–129 | 660–1,110 | 1,310–2,220 |
+| 2-row SUV 2.6–3.2 m (102–126 in) + pumping | 54–66 | 48–59 | 41–68 | 97–119 | 620–1,020 | 1,230–2,050 |
+| 3-row SUV/minivan 3.2–3.9 m (126–154 in) + pumping | 44–54 | 40–48 | 34–56 | 79–97 | 500–830 | 1,010–1,660 |
+| regular cab 1.2–1.5 m (47–59 in) | 114–143 | 103–129 | 88–148 | 206–257 | 1,310–2,220 | 2,620–4,440 |
+| extended cab 1.6–1.9 m (63–75 in) | 90–107 | 81–97 | 69–111 | 163–193 | 1,040–1,660 | 2,070–3,330 |
+| crew cab 2.0–2.4 m (79–94 in) | 72–86 | 64–77 | 55–89 | 129–154 | 820–1,330 | 1,640–2,660 |
+
+Check against the measured rows: minivan seated 38.6 Hz, mid SUV 45 Hz, Honda wagons 43 Hz and the trimmed car's 51 Hz
+all fall inside their bands (derived). **Validate:** with a measured interior length, the owner's speaker test (§ 4.6)
+should show its first peak inside the furnished band; log the misses.
+
+### P2. The airborne path from tailpipe to ear (`panel_transmission.csv`)
+
+- **No measured tailpipe-to-ear transfer by body style or outlet position** (rear centre, corner, side exit, under the
+  bed, turned down) was found in open sources, again. OEMs measure it per car with tailpipe simulators (pass 1) — data
+  stay in-house. Windows down: one measured car's 36–40 Hz pumping mode collapsed with all windows open (KFB 2023), so
+  an open window changes the cabin's response, not just its leakage; a dB figure for windows up against down: **not found**.
+- **Why low frequencies get in** (derived from the mass law, field incidence, 1/3-octave: TL = 20 log10(m f) − 47.5; UKY
+  enclosure webinar): 0.8 mm (0.031 in) steel, 6.3 kg/m² (1.29 lb/ft²): −1.6 dB at 31.5 Hz (formula invalid: no
+  isolation), 4.4 dB at 63 Hz, 10.4 dB at 125 Hz, 16.4 dB at 250 Hz. 4 mm (0.16 in) glass: 2.5 / 8.5 / 14.4 / 20.5 dB;
+  5 mm laminated screen: 4.4 / 10.4 / 16.4 / 22.4 dB. Real panels are worse at their resonances, which sit right in the
+  drone band: windscreens 33–55 Hz, roofs 40–81 Hz, tailgates 30–37 Hz, side glass 132–186 Hz (Honda 2007; US 7305094;
+  KFB 2023; all *verified*). SAE 2007-01-2201 (abstract) notes the mass law is weakest at low frequency.
+- **Leaks**: an opening that is 1 % of the enclosing surface caps any wall at 20 dB, 0.1 % at 30 dB (UKY; *verified*
+  for 1–10 %, rest derived). A front window down 4 in (100 mm) in an assumed 12 m² (129 ft²) cabin caps it near 22 dB;
+  one window fully down near 15 dB (derived, surface area assumed).
+- **Openings next to the tips**: body pressure-relief valves and air extractors sit behind the rear fascia (Kia and GM
+  bulletins). GM fixed a "flutter or boom from the rear" above 40 km/h (25 mph) on 2018–19 Equinox/Terrain by putting an
+  acoustic insulator in the PRV chamber and new valves (*verified*). Their share of exhaust drone: **not measured** in any
+  source found.
+- **What the tool should do:** keep "no cabin dB without the owner's transfer test"; add one line to the drone card: "body
+  panels block little below 250 Hz (0–20 dB); drone is decided by the tone's level at the tip and the cabin's modes".
+  Outlet position: say "no measured data; a tip near the PRV vents or under a hatch is the worst case on paper"
+  (*unverified*, physics only).
+
+### P3. Structure-borne path (enough to warn)
+
+- Shares: Genuit & Bray (pass 2): airborne "much more significant" at ~80 Hz, left tip dominant. Tula DSF on a V8 Yukon
+  (SAE 2014-01-1675; *verified*): interior noise dominated by exhaust orifice noise rather than structure-borne
+  (subjective rating); the exhaust valve cut low-frequency content; unequal Y-pipe legs (~1 m / 39 in difference) made
+  side bands. No percentage split was found in any open source; one diesel-car abstract (SAE 2019-26-0171) blames an
+  exhaust hanger and one engine mount for cabin booming, no dB in the abstract.
+- Isolation: soft muffler-to-cab bushings (~800 lb/in, ≈ 140 N/mm derived) on class-8 trucks, putting muffler modes at
+  15–25 Hz under a 30–105 Hz firing band, cut cab noise **3.0–4.7 dB(A)** (US 5570861; *verified*, patent). An exhaust
+  hanger study (Atlantis Press) used 30–300 N/mm hanger rates, 22 modes below 200 Hz, idle 22–28 Hz; no cabin dB.
+- Polyurethane or solid hangers: **no measured interior change found**. Physics (pass 1 § 4.3): transmissibility
+  1/|1 − r²|; a stiff poly hanger raises f_n, so at idle (22–28 Hz) r may fall below √2 and the hanger amplifies. Keep
+  the tool's existing rule ("soft hangers keep shake out of the cabin") and add: "stiff poly/solid hangers: check the
+  hanger mode is below 1/3 of the idle firing frequency".
+- **What the tool should do:** treat cruise drone as airborne first; show the hanger check for idle and for
+  pipe bending modes near the cruise firing frequency (the pipe-vibration lines it already draws).
+
+### P4. Firing frequency at cruise (`cruise_firing_frequency.csv`)
+
+Formula (derived): RPM = mph × axle × top gear × 336.13 / tyre diameter (in) (= km/h × axle × gear × 5305 / tyre mm),
+converter locked; f_fire = RPM × N_cyl / 120 for a four-stroke; V8 in V4 mode RPM/30; V6 in three-cylinder mode RPM/40
+(Honda: VCM "shifts the fundamental from order 3 to order 1.5", Ishiguro et al., Honda R&D TR 2010; *verified*).
+Unlocked converters add slip (not modelled; ask "RPM at 70 mph" instead when known).
+Top gears (*verified* in the sources named): TH350/TH400 1.00; 200-4R 0.67; 700R4/4L60E 0.70; 4L80E 0.75; 6L80/6L90
+0.67; 8L80/8L90 0.65; 10L80 0.64 (Holley; 8L90 also Chevrolet Performance); T5 0.63; TKX 0.68/0.72/0.81; T56 Magnum
+0.63 or 0.50 (Malwood); TR6060 0.50 (2016+ Camaro SS, Challenger, 2008–13 Corvette), 0.57 (2010–15 Camaro SS), 0.63
+(ZL1, CTS-V, Hellcat) (HandWiki). Muncie M20/21/22 direct 1.00 top: *unverified* (assumed). Axle sets 3.08–4.10
+(GearVendors lists by transmission).
+
+Worked examples (derived):
+- 700R4/4L60E, 3.42, 28 in (711 mm) tyre, 70 mph (113 km/h): 2,010 RPM → V8 order 4 = 134 Hz (on a coupe's second
+  longitudinal mode, 134–163 Hz), order 2 = 67 Hz (inside a coupe's first-mode band, 57–93 Hz).
+- 6L80, 3.42, 31 in (787 mm), 65 mph: 1,615 RPM → V8 108 Hz; in V4 mode 54 Hz — the lower edge of a crew cab's band
+  and inside an SUV's.
+- T56 0.50, 3.42, 26 in (660 mm), 70 mph: 1,550 RPM → 103 Hz, between a coupe's first and second modes.
+- GM PIT5404D (2017; *verified*): drone and "body pressure booming" in V4 mode at 1,100–1,400 RPM on 2014–17 4.3/5.3/6.2
+  trucks and SUVs → 37–47 Hz (derived); fix: an exhaust with the passive valve moved ahead of the muffler; check ANC.
+  Audi 4.0 TFSI (pass 1) needed active mounts and ANC in V4 mode. Tula's skip-fire Yukon: a fire-skip-skip pattern at
+  1,500 RPM puts the fundamental at 33.3 Hz; a 46 Hz boom was removed by avoiding that pattern.
+- **What the tool should do:** item 1 of P0; flag "order k at RPM x = f Hz inside the [body] band" and, for deactivation
+  engines, the half-order in the 1,000–1,800 RPM band.
+
+### P5. Cures with measured results (`drone_cures_measured.csv`)
+
+**Side branches and cans — the numbers that exist.**
+- **In-car, with temperatures** (US 9587535, *verified* patent text): a switchable Helmholtz can 12 in × 6 in dia (305 ×
+  152 mm, ≈ 5.6 L derived) on a V8 with a 100 Hz drone at ~1,500 RPM; at the **driver's head rest** the 100 Hz line fell
+  from 106.6 to 95.2 dB at 55 mph, 115 to 105.4 at 60, 109.2 to 102.5 at 65, 109 to 106 at 50 mph (the text also states
+  ~6 / 18 / 10 dB; the two sets disagree). Thermocouples: **~250 °F (121 °C) at the port, ~140 °F (60 °C) in the can**.
+  Bench tuning moved from ~65 Hz cold to ~80 Hz at 400 °F (204 °C): the √T scaling (×1.28, derived).
+- **Engine exhaust, in the duct** (Howard & Craig 2011, *verified*): 3.5 L V6, 75 Hz at 1,500 RPM, tube **1.29 m (50.8
+  in)**; main pipe 507 °C (945 °F) after the cat; tube closed end ~30 °C (86 °F); effective mean ~95 °C (203 °F) →
+  c = 4 × 75 × 1.29 = 387 m/s (derived); ~15 dB at the tuned frequency (fixed), 25–30 dB adaptive.
+- **Full-size branch on a heavy diesel** (Acoustics 2012 paper 79, *verified*): OM502LA V8, 4.5 in (114.3 mm) main and
+  branch (area ratio 1); branch gas 163–183 °C (325–361 °F) at no load, **447–452 °C (837–846 °F) under load**; notch
+  26–29 dB at no load, **8–10 dB under load** — flow past the mouth adds resistance and heat.
+- **Field lengths (forums; low quality, *verified as posted*)**: G8 GT, ~125 Hz at ~1,900 RPM, tubes "25" on a chart with
+  a 113° column, ~10 dB less on the 125 Hz hump by phone app; Raptor, J-pipe ~27 in (686 mm) "for 1,800 RPM", helps but not
+  across 1,800–2,200 RPM. Both lengths imply c ≈ 323–329 m/s before end correction (derived; V8 order 4 assumed), i.e. a
+  **cool** branch — consistent with the tool's 43 °C, not with 95 °C.
+- **Conclusion on temperature**: the branch temperature is not one number. Dead-end gas at the closed end stays near
+  ambient; the mouth is hot; a long, narrow, cool branch on a car tunes near c ≈ 330–390 m/s (20–100 °C); a can fed by a
+  short port ran 60–121 °C; a pipe-sized branch on a high-flow engine under load can reach 450 °C. The tool's 43 °C sits
+  inside the car-scale range. Sensitivity (derived): a branch tuned at 43 °C but running at 95 °C notches 7.9 % higher;
+  at 121 °C, 11.6 % higher. Hence P0 item 3 (three lengths; cut long, trim back; ½ in on a 29 in branch moves the notch
+  ~1.7 %).
+- **Bandwidth** (derived from the tool's own lossless formula TL = 10 log10(1 + (r tan kL)²), r = branch/pipe area ÷ 2):
+
+| Branch on main | Area ratio | TL ≥ 3 dB | ≥ 6 dB | ≥ 10 dB | ≥ 15 dB |
+|---|---|---|---|---|---|
+| same size | 1.00 | ±29.6 % | ±17.9 % | ±10.5 % | ±5.7 % |
+| 2½ on 3 in (64 on 76 mm) | 0.69 | ±21.3 % | ±12.6 % | ±7.3 % | ±4.0 % |
+| 2¼ on 3 in (57 on 76 mm) | 0.56 | ±17.5 % | ±10.3 % | ±6.0 % | ±3.2 % |
+| 1½ on 3 in (38 on 76 mm) | 0.25 | ±7.9 % | ±4.6 % | ±2.7 % | ±1.4 % |
+
+  In RPM it is the same percentage: a same-size branch for 120 Hz at 1,800 RPM gives ≥ 10 dB from about 1,610 to
+  1,990 RPM (derived, ideal). Measured peaks were 15–30 dB (Howard, AAS 2012), and a fixed tube **raised** the levels just
+  outside its notch (no resonator 91 dB peak; fixed 72 Hz tube 93; fixed 120 Hz tube 92 — US 9394864, *verified*). Two
+  branches for two frequencies: the same patent switches one tube to 72/84/96/120 Hz; a quarter-wave tube also notches 3×
+  and 5× its frequency (Howard; tool formula).
+- **Placement**: the tool already cites SAE 940614 (pressure antinodes); unchanged.
+- **OEM approaches**: switchable cans/valves (US 9587535; GM PEV relocation, PIT5404D); body-panel phase tuning (Honda: −10
+  dB at 43 Hz; −6 dB at 40 Hz); ANC (Honda wagon road drumming −10 dB front at 40 Hz, narrow band, rear held, howling risk
+  with a door open; Ford Explorer research system up to −30 dB at 150 Hz, −7 dB average 40–500 Hz, quiet zone only 30 ×
+  30 × 26 in / 750 × 750 × 650 mm and louder elsewhere; pass-1 review 3–6 dB). ANC needs the car's mics and speakers:
+  not a fabricator's cure, but it explains why a stock car's drone gets worse after the OEM system's tuning no longer
+  matches the new exhaust (*unverified* inference; the GM bulletin only says to check ANC faults).
+- **What does not work (evidence)**: more packing — a 1⅛ in (29 mm) fibreglass panel absorbs 0.21 at 125 Hz against 0.98
+  at 500 Hz (ASTM C423 test report; *verified*), and a quarter wavelength in hot gas at 60–200 Hz is 0.6–2 m (24–79 in)
+  (derived); no published muffler-packing-vs-drone test exists. Bigger tips: **no measurement found** (GEOMETRY brief §
+  tips). Maker claims without numbers (Corsa RSC "no drone", Fabspeed anti-resonators) are not used.
+
+### P6. Measuring the drone with a phone
+
+What a phone can and cannot tell (pass 2 § F1 and RESEARCH_TAILPIPE_TO_EAR): an iPhone in measurement mode was flat to
+63 Hz and within ~1 dB to 100 dBA; two Android flagships read 4–45 dB low at 63 Hz; Android's unprocessed path is held
+only to ±20 dB at 5–100 Hz; even an external mic on an iPhone 6 left Class 2 below 63 Hz. **Frequency and RPM are
+trustworthy on any phone; the level of a 30–60 Hz drone is not.** Comparing the same line across RPM is fairly safe: a
+first-order roll-off moves a line going from 50 to 60 Hz by only 20·log10(60/50) = 1.6 dB (derived).
+
+Protocol (owner; 15 minutes):
+1. Phone in measurement mode (iOS) or an app using the unprocessed source (Android); WAV 48 kHz; on the driver's head
+   rest, mic up, at ear height; windows shut, HVAC and audio off. External mic if available.
+2. Top gear, flat road, converter locked (light steady throttle). Hold steady speeds so RPM steps by 100–150 across the
+   cruise band (e.g. 1,400–2,600), 10 s each, both directions. Log RPM (OBD at 10 Hz best; dash tach ~5 %).
+3. One slow sweep: light throttle, about 1 mph per second, through the band.
+4. Tool reads: the strongest narrow line under 200 Hz per hold (its existing "drone candidate" rule), its frequency F,
+   the order k = 60·F/RPM (should be a whole or half number: 4 for a V8, 2 in V4 mode), dB(C) and dB(A) per hold.
+5. **Boom indicator**: the hold where dB(C) rises ≥ 6 dB above its neighbours while dB(A) moves little (5–7 dB is the
+   smallest noticed change at 63–125 Hz, Bavonese & Gibian, pass 1). The absolute C − A screen used for rooms — ≥ 20 dB
+   (German DIN 45680 method, via the Danish EPA report; DeGagne & Remmer 2001), 15 dB "many researchers", 10 dB Lambert &
+   Vallet (via DeGagne) — is *not validated for car cabins*, where one low tone alone can give ~37 dB (Liao hatch: 50.4
+   dB(A) at 35 Hz ≈ 88 dB unweighted, derived); use the change across RPM, not the absolute.
+6. Sizing: target f = F at the drone RPM; Mufflers tab gives the J-pipe at 20/43/95 °C and the notch width (P5 table);
+   if the drone spans more RPM than the notch, say so and offer a can, two branches, or a valve.
+7. After the fix: repeat 2–4 and report the change on the drone line and in dB(C) at that hold.
+
+### P7. Could not find or verify (this pass)
+
+- Any measured tailpipe-to-ear transfer or noise reduction by body style, outlet position or windows up/down (third pass).
+- Measured cabin modes of a coupe, classic muscle-era coupe, any pickup cab, convertible top up; a sedan with a stated
+  length (the trimmed car with trunk had no dimensions).
+- A percentage split of airborne vs structure-borne exhaust boom; any measured interior change from poly or solid
+  hangers.
+- A measured cabin (head-rest) result for a fixed J-pipe or Helmholtz on a car with dimensions other than the patent
+  can (US 9587535); the BTB, Atlantis and ClubLexus leads remain unretrieved.
+- Muncie top-gear ratio (assumed 1.00); converter slip at cruise; GM AFM/Chrysler MDS measured cabin dB in deactivation.
+- An OEM boom target; a validated dB(C) − dB(A) threshold for car interiors; measured effect of bigger tips or extra
+  packing on drone.
+
+### P8. Sources opened in this pass
+1. G. Accardo et al., Experimental acoustic modal analysis of an automotive cabin, ISMA 2016. https://re.public.polimi.it/retrieve/e0c31c10-d365-4599-e053-1705fe0aef77/Accardo_ISMA_2016.pdf
+2. A. Oktav, Effects of trunk cavity and air-gaps, Arch. Acoust. 42(3), 2017. https://www.czasopisma.pan.pl//Content/102557/PDF/aoa-2017-0045.pdf
+3. Oktav, Yilmaz, Anlas, SAE 2017-01-1842 (abstract). https://saemobilus.sae.org/papers/helmholtz-resonator-effect-trunk-cavity-acoustic-response-a-sedan-2017-01-1842
+4. Pietrzyk, Bengtsson, SAE 2007-01-2356 (abstract). https://saemobilus.sae.org/papers/investigation-coupling-passenger-compartment-trunk-a-sedan-2007-01-2356
+5. Acoustic-structural coupling of the automobile passenger compartment (Range Rover), WCE 2007. https://www.iaeng.org/publication/WCE2007/WCE2007_pp1236-1241.pdf
+6. US 7305094, actively damping boom noise in a vibro-acoustic enclosure. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7305094
+7. Kondo, Suto, Yasuda, low-frequency noise by panel vibration phase, Honda R&D TR 19(1), 2007. https://global.honda/en/technical-review/PDF/019-1/19-1_122e.pdf
+8. KFB Acoustics, Forum Acusticum 2023 paper 992. https://dael.euracoustics.org/confs/fa2023/data/articles/000992.pdf
+9. J. Cao, L. Dai, tractor cabin booming, ASME DETC2005-84151. https://core.ac.uk/download/357600262.pdf
+10. Chalmers thesis, Volvo 7900 bus interior noise. https://odr.chalmers.se/bitstreams/675a84df-2e7c-4070-82e0-fe694e6bc0fd/download
+11. Abaqus example, pickup truck coupled analysis (cabin-air eigenmode 35.1 Hz only; not used). https://ceae-server.colorado.edu/v2016/books/exa/ch09s01aex136.html
+12. SAE 880911, acoustic analysis of a light truck cab (abstract, no numbers). https://saemobilus.sae.org/papers/acoustic-analysis-a-light-truck-cab-880911
+13. SAE 952246 and SAE 2012-01-1187 (abstracts, no numbers). https://saemobilus.sae.org/papers/acoustic-modal-analysis-vehicle-cabin-952246 ; https://saemobilus.sae.org/papers/a-study-experimental-acoustic-modal-analysis-automotive-interior-acoustic-field-coupled-body-structure-2012-01-1187
+14. US 9587535, Drone elimination muffler. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9587535
+15. C. Q. Howard, R. A. Craig, adaptive-passive quarter-wave tube, Acoustics 2011 p64. https://www.acoustics.asn.au/conference_proceedings/AAS2011/papers/p64.pdf ; Adelaide record https://eres.library.adelaide.edu.au/dspace/handle/2440/71861?mode=full
+16. Adaptive quarter-wave tube on a large diesel engine, Acoustics 2012 p79. https://acoustics.asn.au/conference_proceedings/AAS2012/papers/p79.pdf
+17. US 9394864, multi-frequency quarter-wave resonator. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9394864
+18. US 5570861, muffler-to-cab isolation mounting. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5570861
+19. Stangnet, killing drone with 1/4 wave tubes (forum). https://stangnet.com/mustang-forums/threads/killing-drone-with-1-4-wave-tubes.861893/?amp=1
+20. Ford Raptor Forum, Drone Killer (forum). https://fordraptorforum.com/threads/drone-killer.76302/post-1842752
+21. M. Woodcock project page, automotive exhaust analysis (no numbers). https://sites.google.com/georgiasouthern.edu/michael-woodcock/projects/automotive-exhaust-analysis
+22. SAE 2014-01-1675 (Tula), dynamic skip fire NVH. https://www.tulatech.com/wp-content/uploads/2018/02/2014-01-1675_methods_of_evaluating_and_mitigating_nvh_when_operating_an_engine.pdf
+23. GM PIT5404D (2017). https://static.nhtsa.gov/odi/tsbs/2017/MC-10118269-9999.pdf
+24. GM bulletins, Equinox/Terrain rear PRV boom. https://static.nhtsa.gov/odi/tsbs/2017/MC-10140391-9999.pdf ; https://static.nhtsa.gov/odi/tsbs/2019/MC-10163885-9999.pdf
+25. Kia TSB, rear air extractors. https://static.nhtsa.gov/odi/tsbs/2018/MC-10133175-9999.pdf
+26. Univ. of Kentucky VAC webinar 28, Design of enclosures. https://vac.engr.uky.edu/sites/vac/files/Webinars/28_VAC_Web_Meeting_Design_of_Enclosures.pdf
+27. MIT 4.401 lecture 16 (mass law). https://mitocw.ups.edu.ec/courses/architecture/4-401-introduction-to-building-technology-spring-2006/lecture-notes/lec16.pdf
+28. Ebbitt, Hansen, SAE 2007-01-2201 (abstract). https://saemobilus.sae.org/papers/mass-law-calculations-measurements-2007-01-2201
+29. K. Genuit, W. R. Bray, Sound and Vibration, July 2002 (re-read). http://www.sandv.com/downloads/0207genu.pdf
+30. Exhaust hanger location analysis, Atlantis Press. https://www.atlantis-press.com/article/15264.pdf
+31. Jawale et al., SAE 2019-26-0171 (abstract). https://saemobilus-test.cld.sae.org/papers/low-frequency-cab-booming-noise-reduction-passenger-car-2019-26-0171
+32. Xiao, Cheng 2023 (TRID abstract). https://trid.trb.org/View/2107997
+33. Holley, Everything you need to know about GM automatic transmissions. https://www.holley.com/blog/post/everything_you_need_to_know_about_gm_automatic_transmissions/
+34. Malwood Auto, Tremec gear ratios. https://malwoodauto.com.au/blogs/news/tremec-aftermarket-manual-transmission-gear-ratios
+35. HandWiki, Tremec TR-6060. https://handwiki.org/wiki/Engineering:Tremec_TR-6060_transmission
+36. Chevrolet Performance, 8L90-E. https://www.chevrolet.com/performance-parts/transmissions/8l90-e-lt5
+37. Gear Vendors, GM final drive ratios. https://www.gearvendors.com/?p=503
+38. Ishiguro, Yone, Nemoto, active control engine mount, Honda R&D TR 2010. https://global.honda/en/technical-review/PDF/022-1/22-1_172e.pdf
+39. SAE Automotive Engineering, Bringing down the noise, 2004. https://saemobilus.sae.org/articles/bringing-noise-autosep04_05
+40. Honda R&D TR 12(2), 2000, ANC for drumming. https://global.honda/en/technical-review/PDF/012-2/012-2_71e.pdf
+41. ASA 136th meeting lay paper, active control in a Ford Explorer. https://acoustics.org/pressroom/httpdocs/136th/couche2.htm
+42. Danish EPA, Laboratory evaluation of annoyance of low frequency noise, ch. 4. https://www2.mst.dk/udgiv/publications/2002/87-7944-955-7/html/kap04_eng.htm
+43. D. C. DeGagne, W. Remmer, Canadian Acoustics 29(3), 2001. https://jcaa.caa-aca.ca/index.php/jcaa/article/download/1390/1133/1523
+44. N. Broner, criteria for low frequency noise (IOA; no C−A value). https://www.ioa.org.uk/system/files/publications/N%20BRONER%20CRITERIA%20FOR%20THE%20ASSESSMENT%20OF%20LOW%20FREQUENCY%20NOISE.pdf
+45. G. Leventhall, criteria and quality for low frequency noise (IOA; no C−A value). https://www.ioa.org.uk/system/files/proceedings/g_leventhall_criteria_and_quality_for_low_frequency_noise.pdf
+46. Acoustical Surfaces test report 1-18 IH (ASTM C423). https://acousticalsurfaces.com/fabric_panel/pdf/Acoust_Test/1-18_IH.PDF
+47. Johns Manville, Basics of sound control (NRC only). https://www.jm.com/content/dam/jm/global/en/oem/JM_The-Basics-of-Sound-Control_WEB-3.pdf
+48. Street Muscle, Corsa RSC (maker's claims, no numbers). https://www.streetmusclemag.com/?p=862690
+49. Fabspeed blog, Drone on Mr Helmholtz (no numbers). https://www.fabspeed.com/blog/drone-on-mr-helmholtz-fabspeed-motorsport/
+50. Koai, Yang, Chen, Helmholtz attachments, Purdue ICEC 1996 (no engine data). https://docs.lib.purdue.edu/cgi/viewcontent.cgi?article=2200&context=icec
+51. CAR magazine (SA), cabin noise test (dBA graphs only). https://www.carmag.co.za/technical/technical/how-quiet-is-your-cars-cabin-three-vehicles-tested/
+52. Sound and Vibration April 2009 (Cerrato; no boom numbers in text). https://www.scribd.com/doc/312571779/0904cerr-pdf
+
+Opened but empty, refused or no text: ISMA 2012 cabin paper (robots); Abaqus MIT mirror (client error); US 8068617,
+US 7090048, US 6427112, US 11255238 (no text layer); ISVR exterior-to-interior paper (VPN); NCEJ 59(2) Hills et al.
+(contents page only); IJAE hanger paper (robots); SAGE Xiao & Cheng (client error); LS1Tech J-pipe chart thread (client
+error); Wikipedia transmission pages and Google Patents (not on the fetch allowlist).
