@@ -21,3 +21,5 @@ Order: 1 crossovers, 2 perforates, 3 engine breathing, 4 listener/levels, 5 driv
 - [~] 5 driving: sndDfcoDelay (0.2 s <=1,500 RPM to 3 s >=6,500 RPM, rule-based) in sndBlip3; 'gears' play mode (SND_GEARS rates 2800/1350/760/470/230, 0.30 s gaps -12 dB, rule-based); idle sequence played in random stretches of 4..n/2 cycles (sndSeqSynth); caption on catalyst damage. Warm-up drift NOT done.
 - [~] 6 valve: valveOf/junctionV (K/K0 = (1 - sin th)^-3.02, K0 0.19, closed leak 10 % cd 0.65), buildLine splits at a valve seg; wsndExt bypass round a pipes-only muffler (SND_Q.valve none/open/part/closed), Sound tab select with whistle and legal captions
 - cat toggle (toggle.js cat off,auto): no load 3,750: -3.2 dB / -2.3 dB(A); 4,500: -0.8 / -1.0; WOT pending
+- cat WOT 3,750: -4.1 dB / -4.6 dB(A); 4,500: -2.4 / -3.4 (high-flow 200 cpsi, the Cats tab default). valve (generic 2-chamber muffler bypass) open - closed: +0.7 dB(A) at 2,500, +2.2 at 4,500 WOT: under the +6 to +9 measured (MISS)
+- tests batch 1 running (summary scratchpad/snd7/br_summary.txt); then mufval, specparity, irregular, target, wave_wasm, ui_ui; base target_ui / ls3sig in wt-snd7base for comparison
