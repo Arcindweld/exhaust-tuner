@@ -13671,7 +13671,8 @@ function wsndExt(parts){
         // the level under 1 dB from 0 to 150 kg/m3 where the transfer-matrix model gives 9 to 26 dB more at 1 kHz), so it
         // is applied to the run's outflow afterwards: the packed can's transmission loss less the bare can's (calcAbsorb).
         for(let k=0;k<n;k++) br.push(twLine({x:x+(k+0.5)*ls,V:Math.max(1e-7,Aan*(1-0)*ls),CdA:por*Af,Le:tw+0.85*dh,cc:PERF_CC,what:'perforated slice'}));
-        if(rhoF>0) pack={dpipe:d*1000,dsh:D*1000,len:L*1000,dh:dh*1000,tw:tw*1000,rho:rhoF,sigma:por,tC:val('m-tmain')>0?val('m-tmain'):400,M:0,r3:P.pack3!==false};
+        if(rhoF>0) pack={dpipe:d*1000,dsh:D*1000,len:L*1000,dh:dh*1000,tw:tw*1000,rho:rhoF,sigma:por,tC:val('m-tmain')>0?val('m-tmain'):400,M:0,r3:P.pack3!==false,fib:packFibre().k,fibName:packFibre().name};
+        { if(perfRangeNote(por*100,dh*1000,tw*1000)) notes.push('The core ('+(+(por*100).toFixed(1))+' % open, '+(dh*1000).toFixed(2)+' mm holes, '+(tw*1000).toFixed(2)+' mm wall) is outside the perforate law’s fitted range (Rao and Munjal: 3 to 10 % open, 1.75 to 7 mm holes, 1 to 3 mm wall): read its effect as a trend; a louvred core is modelled as round holes of its effective size.'); }   // (2026-11-24) the validity flag in the sound path
         x+=L; what.push('packed can '+cdim(D*1000)+' × '+clen(L*1000)+(rhoF>0?', '+Math.round(rhoF)+' kg/m³':', no packing')); }
       else notes.push('The line’s muffler is the Mufflers tab’s packed can, which is not filled in (it needs a shell wider than the line): no muffler.'); }
     else if(+W.muf>0){ const V=+W.muf/1000, D=Math.cbrt(4*V/(Math.PI*1.5)); segs.push({L:1.5*D,d0:D,d1:D}); flow.push({what:'inlet into the can',Ac:Math.PI/4*d*d,S:Math.PI/4*D*D,D,tr:Math.pow(d/D,2)}); x+=1.5*D; what.push((+W.muf)+' L can');
@@ -13888,12 +13889,14 @@ function wsndSeqCapNow(){ if(SND_Q.on==='off') return '<p class="cap" id="wsnd-s
      body's area offset (choked flow: the volume's pressure in proportion to its throttle's area); the service limit
      between bodies is 1.33 kPa (the same brief); default 0.
    - Idle alternation (SND_Q.throb; off by default; fitted to ONE recording of ONE bike, the RS 660's, and so on only for
-     a bike ITB idle when chosen): a per-cycle charge correction on the throttle bodies, acting on the very next intake
-     stroke (delay d = 1 cycle) with loop gain g: each cycle's speed error e[n+1] = (1 - g) e[n], so 1 < g < 2 alternates
+     a bike ITB idle when chosen): the fast per-cycle idle correction (spark), acting on the very next cycle (delay d = 1)
+     with loop gain g: each cycle's speed error e[n+1] = (1 - g) e[n], so 1 < g < 2 alternates
      (docs/RESEARCH_TWIN_IDLE_THROB_2026-11-23.md pass 2 and validation/idle-control/idle_control_parameters.json: the
      recording's lag-1 -0.78 implies g about 1.8). With d = 2 (e[n+1] = e[n] - g e[n-1]) it cannot alternate. Which loop
-     acts (charge or spark) is not known without a spark and speed log; the model uses the charge, so the loud pulse goes
-     with the fast cycle as recorded. */
+     acts (charge or spark) is not known without a spark and speed log. A charge correction was tried first: in the solver
+     a charge set after a cycle burns two cycles later (the two-cycle form) and it only hunted; the model uses the spark,
+     whose torque comes in the cycle it is set for. The research's direction test (the loud pulse with the FAST cycle) is
+     reported, not forced (docs/SOUND_ROUND6_2026-11-24.md). */
 function sndIsBike(){ try{ if($('v-class')&&$('v-class').value==='bike') return true; }catch(e){} return false; }
 const sndBaroKPa=h=>101.325*Math.pow(1-2.25577e-5*Math.max(0,+h||0),5.25588);
 function sndIdlePman(){ const v=SND_Q.vac; return v>0&&v<29?(sndBaroKPa(SND_Q.altM)-v*3.38639)*1000:null; }
@@ -14136,14 +14139,16 @@ function wsndSeqRun(WS,eng0,o,post){
   // first runs held the spark loop in a limit cycle between its bounds)
   const J=o.J, ws=o.rpm*Math.PI/30, Td=Q.tdC*120/o.rpm, M0=imNow(S0), pS=SH.length?SH[SH.length-1].p:o.pIn, Vm=vols.reduce((a,v)=>a+v.V,0), beta=Math.max(1e-9,mAir0/Math.max(1e3,pS));
   const tau=Vm/(Ra*M0.T*beta), KTk=Vd*N/(4*Math.PI)*dIdk, KTg=Vd*N/(4*Math.PI)*dIdg;
-  const spk=!!ID.sparkLoop&&KTg<0&&!ID.throb, wcs=spk?(90-ID.pmS)*Math.PI/180/Td:0, Kw=J*wcs;
+  const spk=!!ID.sparkLoop&&KTg<0, wcs=spk?(90-ID.pmS)*Math.PI/180/Td:0, Kw=J*wcs;
   const pmAt=x=>180-90-Math.atan(x*tau)*180/Math.PI-x*Td*180/Math.PI-Math.atan(0.25)*180/Math.PI;
   let wc=Q.wc; if(spk) wc=Math.min(wc,wcs/3); if(pmAt(wc)<Q.pm){ let lo=0.05, hi=wc; for(let it=0;it<50;it++){ const m=(lo+hi)/2; if(pmAt(m)>=Q.pm) lo=m; else hi=m; } wc=lo; }
   const Kp=KTk>0?J*wc*Math.sqrt(1+wc*wc*tau*tau)/(KTk*Math.sqrt(1+1/16)):0, Ki=Kp*wc/4;
   e.cyc=cyc; e.cycM=Mv;
-  // (2026-11-24) the idle alternation (ID.throb {g, d}): a per-cycle charge correction on the throttles, loop gain g a cycle
-  // (Kc = g J / (KTk T_cycle): the speed's change over one cycle from the area's change), from the error d cycles back
-  const TB=ID.throb&&KTk>0?{g:+ID.throb.g,d:ID.throb.d===2?2:1,Kc:+ID.throb.g*o.J/(KTk*120/o.rpm),e:[]}:null;
+  // (2026-11-24) the idle alternation (ID.throb {g, d}): the fast per-cycle correction with loop gain g a cycle, from the
+  // speed error d cycles back, on the spark (its torque comes in the very cycle it is set for; a charge set at the end of a
+  // cycle is breathed in that next cycle and burns in the one after, which is the two-cycle form: tried first, it hunted
+  // between the throttle's bounds and could not alternate)
+  const TB=ID.throb&&KTg<0?{g:+ID.throb.g,d:ID.throb.d===2?2:1,Kc:+ID.throb.g*o.J/(120/o.rpm),e:[]}:null;   // Kc: the spark loop's Kw for a per-cycle loop gain g (dw over one cycle = Kw e T_cycle / J)
   let st=clone(S0,new Map()), r=o.rpm, I=0, k=K, w=ws, dg=0; const Gg=Math.ceil(st.th/720)*720, raw={g:[],t:[],outs:null}, cyl=[], per=[], bud=[]; let tT=0;
   for(let c=0;c<ncyc+1;c++){
     cyc.forEach(C=>{ C.ign[c]=dg; });
@@ -14158,9 +14163,10 @@ function wsndSeqRun(WS,eng0,o,post){
     // the crank: the cycle's net indicated work less the load (the settled idle's own work, plus the friction law's change
     // with speed) into the rotating inertia
     const W=pc.reduce((a,z)=>a+z.imep*Vd,0)-(B.imep+fmep(r)-fmep(o.rpm))*Vd*N; w=Math.sqrt(Math.max(0.25*w*w,w*w+2*W/J));
-    const dt=120/r; I+=(ws-w)*dt; let kA=0; if(TB){ TB.e.push(ws-w); const ed=TB.e[TB.e.length-TB.d]; kA=ed==null?0:TB.Kc*ed; }
-    k=Math.min(4*K,Math.max(0.2*K,K+Kp*(ws-w)+Ki*I+kA));
-    dg=spk?Math.max(-ID.ignMax,Math.min(ID.ignMax,Kw*(ws-w)/KTg)):0;
+    const dt=120/r; I+=(ws-w)*dt;
+    k=Math.min(4*K,Math.max(0.2*K,K+Kp*(ws-w)+Ki*I));
+    if(TB){ TB.e.push(ws-w); const ed=TB.e[TB.e.length-TB.d]; dg=ed==null?0:Math.max(-ID.ignMax,Math.min(ID.ignMax,TB.Kc*ed/KTg)); }
+    else dg=spk?Math.max(-ID.ignMax,Math.min(ID.ignMax,Kw*(ws-w)/KTg)):0;
     per.push({c,g0:th0,rpm:r,pIn:pm,p:pm,A:k/K,ign:dg,W,imep:mean(pc.map(z=>z.imep))});
     r=w*30/Math.PI;
     if(post) post({type:'seqprog',c:c+1,n:ncyc}); }
@@ -14329,8 +14335,11 @@ const SND_NF=4096;   // (round 2) points a cycle of the playback cycle (wsndAvg'
    bed's own; Sutherland's law for air, mu ~ T^1.5 / (T + 110.4 K), against 293 K, the temperature of the resistivity fit). */
 function sndPackAt(pk,o){ if(!pk||!pk.r3||!o||!o.T||!o.T.length) return pk;
   const n=o.T.length, T=Math.max(300,o.T.reduce((a,b)=>a+b,0)/n), md=o.mdot.reduce((a,b)=>a+b,0)/o.mdot.length, rho=101325/(287*T), c=Math.sqrt(1.35*287*T), A=Math.PI/4*Math.pow(pk.dpipe/1000,2);
-  const mu=t=>Math.pow(t,1.5)/(t+110.4), M=Math.min(0.3,Math.max(0,md/(rho*A*c)));
-  return Object.assign({},pk,{tC:+(T-273.15).toFixed(1),M:+M.toFixed(4),Rk:+(mu(T)/mu(293.15)).toFixed(4)}); }
+  // (2026-11-24) the hot fibre: resistivity x (T / 293 K)^0.6, the law that collapses rock wool, basalt and E-glass to 500 C
+  // (Williams, Kirby, Malecki and Hill 2014, via docs/RESEARCH_MUFFLERS_2026-11-23.md P3-3; Sutherland's viscosity ratio before,
+  // 6-10 % higher at 200-700 C), times the fibre's factor (PACK_FIBRE, the Mufflers tab's fibre type)
+  const M=Math.min(0.3,Math.max(0,md/(rho*A*c)));
+  return Object.assign({},pk,{tC:+(T-273.15).toFixed(1),M:+M.toFixed(4),Rk:+((pk.fib>0?pk.fib:1)*Math.pow(T/293.15,0.6)).toFixed(4)}); }
 function wsndEntry(m,q,sp,label){
   const A=wsndAvg(m.rec,SND_NF), pk=sndPackAt(sp.pack,A.outs[0]), O=A.outs.map(o=>o.src?Object.assign({},o,{mdot:o.src}):o), outs=pk?O.map(o=>wsndPackFilter(o,pk,m.rpm)):O;   // (2026-11-23) o.src: the volume source (sndSrcOf)
   const M=WAM_MIC, [r1,r2]=wamMicR(M);
