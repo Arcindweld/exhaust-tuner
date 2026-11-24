@@ -546,7 +546,6 @@ struct Engine {
     burn_dur: f64,
     burn_n: f64,   // (round seven) e.burnN: the duration grows as (rpm / burn_ref)^burn_n; 0 fixed
     burn_ref: f64,
-    burn_max: f64, // (round eight) e.burnMax: the speed (RPM) above which the duration grows no more; 0 no cap
     cap_in: f64,   // (round seven) e.capIn / e.capEx: seat-area caps of the valve law (default 0.85)
     cap_ex: f64,
     woschni: bool,
@@ -940,7 +939,6 @@ fn make_engine(spec: &Value) -> Result<Engine, String> {
         burn_dur: num(&e["burn"]["dur"]),
         burn_n: if e["burnN"].as_f64().unwrap_or(0.0) > 0.0 { num(&e["burnN"]) } else { 0.0 },
         burn_ref: if e["burnRef"].as_f64().unwrap_or(0.0) > 0.0 { num(&e["burnRef"]) } else { 4000.0 },
-        burn_max: if e["burnMax"].as_f64().unwrap_or(0.0) > 0.0 { num(&e["burnMax"]) } else { 0.0 },
         cap_in: if e["capIn"].as_f64().unwrap_or(0.0) > 0.0 { num(&e["capIn"]) } else { 0.85 },
         cap_ex: if e["capEx"].as_f64().unwrap_or(0.0) > 0.0 { num(&e["capEx"]) } else { 0.85 },
         woschni: e["woschni"] != Value::Bool(false),
@@ -2718,8 +2716,7 @@ pub struct Res {
 /// its frame, p, T, x, ...]), cleared first; read only, it changes no arithmetic.
 fn run_speed(eng: &Engine, rpm: f64, cycles: f64, dx: f64, state: &mut Option<State>, mut tr: Option<&mut Vec<f64>>) -> Result<Vec<Res>, String> {
     // (round seven) the burn's duration at this speed (e.burnN; the page's runSpeed BDUR)
-    let rb = if eng.burn_max > 0.0 && rpm > eng.burn_max { eng.burn_max } else { rpm };
-    let bdur = if eng.burn_n > 0.0 { eng.burn_dur * powf(rb / eng.burn_ref, eng.burn_n) } else { eng.burn_dur };
+    let bdur = if eng.burn_n > 0.0 { eng.burn_dur * powf(rpm / eng.burn_ref, eng.burn_n) } else { eng.burn_dur };
     if let Some(t) = tr.as_mut() {
         t.clear();
     }
