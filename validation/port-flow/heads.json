@@ -21,7 +21,16 @@
   "hb_sci": "Hot Bike, 'Cylinder-head science' (E/I ratio guidance for V-twins; no flow tables). https://hotbike.com/?p=2806",
   "afr19": "Air Flow Research, 2019 product catalogue (flow tables per head: SuperFlow 600, 28 in H2O, stated bore, 3/4 in radius intake plate, curved exhaust pipe of stated size). https://cdn.shopify.com/s/files/1/0098/2587/8074/files/AFR_2019_Catalog.pdf",
   "ncrs858": "NCRS Discussion Boards thread 62883 'Baseline 858 head air flow test results' (3873858 BBC heads from a 1966 L72, 3-angle valve job, 2.19/1.72; notes say '28 in of mercury', corrected in-thread to 28 in H2O; bore, pipe and tester not stated). https://www.forums.ncrs.org/forum/technical-discussion/62883-baseline-858-head-air-flow-test-results",
-  "ht_b18c": "Honda-Tech thread 249576 'Flow numbers: ported VTEC vs ported LS' (stock B18C GSR, 276 cfm at 0.600; depression, valves, side not stated). https://honda-tech.com/forums/forced-induction-16/flow-numbers-ported-vtec-vs-ported-ls-249576/"
+  "ht_b18c": "Honda-Tech thread 249576 'Flow numbers: ported VTEC vs ported LS' (stock B18C GSR, 276 cfm at 0.600; depression, valves, side not stated). https://honda-tech.com/forums/forced-induction-16/flow-numbers-ported-vtec-vs-ported-ls-249576/",
+  "rfd_ls7": "LS1Tech thread 280923 'LS7 head flow numbers', post by Curtis ('RFD'), 25 Nov 2005 (28 in H2O; stock and ported intake, ported exhaust; valves, bore, pipe not stated). https://ls1tech.com/forums/generation-iv-internal-engine/280923-ls7-head-flow-numbers-348-int-219-exh-600-lift-3.html",
+  "mast_ls7": "Mast Motorsports, 'LS7 as cast large bore spec sheet' (CH-LSX-302449; 2.250/1.600; test conditions not printed). https://cdn.shopify.com/s/files/1/0666/1701/files/LS7_As_Cast_Large_Bore_Spec_Sheet_-_Final.pdf",
+  "ds_fa20": "DSPORT, 'WRX vs BRZ FA20 cylinder heads: part 1 flow bench' (SuperFlow 750, 86 mm bore fixture; depression not stated; peak-lift figures in text). https://dsportmag.com/the-tech/education/fa20-cylinder-heads/",
+  "sn_mod": "StangNet thread 535300 '2001 Modular 4.6 head flow data' (PI table from Smith, 'How to build max-performance 4.6-liter Ford engines', p. 43, via forum; depression, valves not stated). https://stangnet.com/mustang-forums/threads/2001-modular-4-6-head-flow-data.535300/?amp=1",
+  "sn_npi": "StangNet thread 618438 'Stock flow numbers?' (PI vs NPI table, no source cited). https://stangnet.com/mustang-forums/threads/stock-flow-numbers.618438/?amp=1",
+  "fp_3v": "Ford Performance part M-6050-463VP3, 4.6/5.4 3V high-flow CNC head (291/191 cfm at 0.600, exhaust 'no pipe'; valves 35.0 intake x2, 38.5 exhaust). https://performanceparts.ford.com/part/M-6050-463VP3",
+  "el_liv": "EngineLabs, 'Boosted Coyote pt. 3 - Livernois Race Series top end comes together' (SuperFlow SF-600; valves 1.500/1.262; depression, bore, pipe not stated). https://www.enginelabs.com/?p=6637",
+  "osk_gsxr": "OldSkoolSuzuki forum topic 10800 'GSXR 1100 ported head cfm' (approximate: stock intake about 90-95 cfm at 10 in H2O, 8.8 mm lift). https://oldskoolsuzuki.info/forums/topic/10800-gsxr-1100-ported-head-cfm",
+  "flo_tc": "Scribd preview of FLO Headworks 'Twin Cam tech tip 09' (exhaust about 89 cfm at 0.600, flat from 0.400, E/I about 77%; stock/ported and depression not stated). https://www.scribd.com/document/119770900/Twin-Cam-Tech-Tip-09"
  },
  "heads": [
   {
@@ -3055,6 +3064,327 @@
    "ex": [
     null
    ]
+  },
+  {
+   "id": "ls7-stock-rfd",
+   "engine": "GM LS7 7.0",
+   "preset": "gm-ls7",
+   "family": "2v-wedge-ls",
+   "head": "GM LS7 stock intake port (and ported exhaust)",
+   "dIn": 2.205,
+   "dEx": 1.61,
+   "dp": 28,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "rfd_ls7",
+   "q": "C",
+   "lift": [
+    0.1,
+    0.3,
+    0.5,
+    0.7,
+    0.8
+   ],
+   "in": [
+    68,
+    217.4,
+    337.3,
+    331.9,
+    345.9
+   ],
+   "ex": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "note": "valve sizes from the page's CAM_LIB (gmls7c), derived pairing; ported exhaust 67.1,191.4,260.8,268.9,272.1; ported intake 73.5,224.1,342.1,387.9,397.3"
+  },
+  {
+   "id": "ls7-mast-ascast",
+   "engine": "GM LS7 7.0",
+   "preset": "gm-ls7",
+   "family": "2v-wedge-ls",
+   "head": "Mast LS7 as-cast large bore",
+   "dIn": 2.25,
+   "dEx": 1.6,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "mast_ls7",
+   "q": "B",
+   "lift": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0
+   ],
+   "in": [
+    64,
+    145,
+    220,
+    285,
+    336,
+    364,
+    355,
+    364,
+    375,
+    375
+   ],
+   "ex": [
+    53,
+    109,
+    157,
+    181,
+    188,
+    192,
+    194,
+    193,
+    192,
+    192
+   ],
+   "note": "maker's sheet; depression not printed"
+  },
+  {
+   "id": "fa20-brz-peak",
+   "engine": "Subaru FA20 (BRZ)",
+   "preset": "sub-fa20-brz",
+   "family": "4v-pentroof",
+   "head": "FA20 NA head, stock (peak lift 10.6 mm)",
+   "dIn": 1.3779527559055118,
+   "dEx": null,
+   "dp": null,
+   "bore": 3.3858267716535435,
+   "pipe": "unstated",
+   "src": "ds_fa20",
+   "q": "C",
+   "nv": 2,
+   "lift": [
+    0.4173228346456693
+   ],
+   "in": [
+    265
+   ],
+   "ex": [
+    180
+   ],
+   "note": "'about 265' intake, 'over 180' exhaust; E/I quoted 68.5%; WRX FA20F E/I quoted 80.0%"
+  },
+  {
+   "id": "mod46-pi",
+   "engine": "Ford 4.6 2V PI",
+   "preset": "ford-351-modular",
+   "family": "2v-sohc",
+   "head": "Modular 4.6 2V PI, stock (book via forum)",
+   "dIn": null,
+   "dEx": null,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sn_mod",
+   "q": "C",
+   "lift": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6
+   ],
+   "in": [
+    25,
+    51,
+    76,
+    102,
+    124,
+    138,
+    149,
+    153,
+    155,
+    156,
+    159,
+    160
+   ],
+   "ex": [
+    24,
+    49,
+    68,
+    84,
+    96,
+    107,
+    116,
+    123,
+    130,
+    133,
+    136,
+    138
+   ]
+  },
+  {
+   "id": "mod46-npi",
+   "engine": "Ford 4.6 2V non-PI",
+   "preset": "ford-351-modular",
+   "family": "2v-sohc",
+   "head": "Modular 4.6 2V non-PI, stock",
+   "dIn": null,
+   "dEx": null,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "sn_npi",
+   "q": "C",
+   "lift": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6
+   ],
+   "in": [
+    25,
+    47,
+    64,
+    83,
+    99,
+    114,
+    125,
+    136,
+    147,
+    156,
+    163,
+    166
+   ],
+   "ex": [
+    22,
+    40,
+    60,
+    80,
+    96,
+    108,
+    112,
+    115,
+    116,
+    117,
+    117,
+    117
+   ]
+  },
+  {
+   "id": "mod-3v-cnc",
+   "engine": "Ford 4.6/5.4 3V",
+   "preset": "ford-351-modular",
+   "family": "3v-sohc",
+   "head": "Ford Performance 3V high-flow CNC head",
+   "dIn": 1.3779527559055118,
+   "dEx": 1.5157480314960632,
+   "dp": null,
+   "bore": null,
+   "pipe": "n",
+   "src": "fp_3v",
+   "q": "B",
+   "nvIn": 2,
+   "nvEx": 1,
+   "lift": [
+    0.6
+   ],
+   "in": [
+    291
+   ],
+   "ex": [
+    191
+   ],
+   "note": "maker's figures; stock valves 34 x2 / 37.5"
+  },
+  {
+   "id": "coyote-livernois-rs",
+   "engine": "Ford 5.0 Coyote",
+   "preset": "ford-coyote-gen2",
+   "family": "4v-pentroof",
+   "head": "Livernois Race Series ported Coyote",
+   "dIn": 1.5,
+   "dEx": 1.262,
+   "dp": null,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "el_liv",
+   "q": "B",
+   "nv": 2,
+   "lift": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6
+   ],
+   "in": [
+    100,
+    192,
+    266,
+    316,
+    330,
+    341,
+    352,
+    362
+   ],
+   "ex": [
+    86,
+    152,
+    198,
+    222,
+    228,
+    234,
+    238,
+    240
+   ],
+   "note": "porter's figures; depression not stated (SF-600)"
+  },
+  {
+   "id": "gsxr1100-stock",
+   "engine": "Suzuki GSX-R1100 (oil-cooled)",
+   "preset": null,
+   "family": "4v-pentroof-moto",
+   "head": "GSX-R1100 stock (approximate)",
+   "dIn": null,
+   "dEx": null,
+   "dp": 10,
+   "bore": null,
+   "pipe": "unstated",
+   "src": "osk_gsxr",
+   "q": "C",
+   "nv": 2,
+   "lift": [
+    0.3464566929133859
+   ],
+   "in": [
+    92.5
+   ],
+   "ex": [
+    null
+   ],
+   "note": "'about 90-95 cfm' (midpoint stored); exhaust about 80-85 cfm at 8.2 mm, depression not given"
   }
  ]
 }
