@@ -219,6 +219,7 @@
   "heads9_ui": 30.0,
   "sndux9_ui": 60.0,
   "weak9_ui": 70.0,
+  "handoff9_ui": 15.0,
   "sqm_unit": 13.0
  }
 }
