@@ -36,107 +36,6 @@ grid).** Two things, both "the card and the clip were made for different listene
   the read-back flipped the "loudest line" from order 8 to order 2.5 and cost 5.26 steps. This is a change of what a
   recording's target means, not of a test tolerance (the test's limit is the brief's "first, within about 1 step").
 
-## 3. Valve swing
-
-**Code.** The bypass works round any muffler now. A muffler with stubs, perforates or side branches inside (the three-pass,
-a packed can, a chamber with a Helmholtz pocket) keeps them: the bypass is its own pipe leaving the line 5 mm before the
-muffler's inlet and joining it 5 mm after its outlet, two three-way nodes (`lineWithPieces` piece `{x, bypass: {x1, segs}}`,
-built by `wsndExt`), the butterfly in its middle as before. A muffler of pipes alone still takes round seven's two
-parallel paths. `SND_Q.bypass` 'side' forces the side pipe for any muffler (used to compare the two forms).
-
-**Re-measured** (stock8.js with `VALVE`; the default V8, each bank to its own tip, open minus closed, differences only;
-the test point is the stationary panel's 0.5 m (20 in) at 45°, "25 ft" the Sound tab's 7.6 m reckoning):
-
-| full throttle, 4,500 RPM | open / closed, test point | swing | open / closed at 25 ft | swing |
-|---|---|---|---|---|
-| 3 in line + converter + the generic two-chamber can (round seven's case) | 110.8 / 111.0 | -0.2 | 96.5 / 94.4 | +2.1 |
-| 3 in line + converter + three-pass 9 x 7 x 30 in (229 x 178 x 762 mm) | 109.0 / 101.2 | **+7.8** | 94.1 / 86.4 | **+7.7** |
-| stock-like (two converters and the resonator stay in line; the bypass skips the three-pass only) | 97.1 / 92.6 | +4.5 | 85.0 / 82.5 | +2.5 |
-| measured on two factory cars (differences only, no geometry published) | | +6 (stationary) to +8.9 (full load, 7.5 m) | | |
-
-VALVE_ROWS2
-With a real muffler the swing reaches the measured range: the generic can took so little out at low frequency that
-skipping it changed nothing (round seven's +0.7 to +2.2 MISS was the muffler, as it said). With the resonator and the
-converters left in the closed path the swing is smaller, as on a car whose map keeps more in line (the measured +1.5 dB(A)
-case).
-
-## 4. Bikes
-
-- **"How loud" now changes the can that is heard** (`wsndAutoSys`). Every motorcycle silencer in the parts data is one
-  packed can rated "Aggressive" and has no width, so none of them reached the sound: the Mufflers tab's 6 x 14 in
-  (152 x 356 mm) chamber played whatever How loud said (measured on the 660 twin preset: the same chamber for Stock quiet,
-  Moderate and Race). The bike's silencer is now a round packed straight-through can sized by the volume rule the Quick
-  tab states (bikeLoudTxt: at least 10 x the displacement for Stock quiet and Mild, 6 to 10 x for Moderate, under 6 x for
-  Aggressive and Race), at 12 / 10 / 8 / 5 / 3.5 x for How loud 1-5 (ASSUMED points inside the rule's bands), the listed
-  can's height across (else 100 mm, 3.9 in), 250 to 500 mm (9.8 to 19.7 in) long; the core and packing are the Mufflers
-  tab's. On the 660 twin: 7.9 L (483 cu in), 142 x 500 mm for Stock quiet; 5.3 L (322 cu in), 140 x 342 mm for Moderate;
-  2.3 L (141 cu in) for Race. "Playing" names it. The Quick tab's sentence that said the Sound tab hears "the same can,
-  whatever you pick" now says it hears a can of the stated volume.
-- **The street panel opens with the motorcycle rule for the region** (section 5): `qLegalBikeRule` is called.
-- **Measured** (web/tests/bikeloud_ui.js, new): the 660 twin at its stationary-test speed (SAE J2825, 2,000 RPM), no
-  load: Stock quiet 75.5, Moderate 79.6, Race 81.7 dB(A): Race louder than Moderate, Moderate louder than Stock quiet
-  (PASS). For scale: stock motorcycles read a median 93 dB(A) (90-99) on the register; the model reads a bike low by some
-  12-17 dB here, the other way from the cars. Not investigated in the time (the twin's no-load runs at 2,000 RPM are near
-  its idle, where round six found its source weak; recorded as an open item).
-- **The 660 twin's top-end power and the burn law** (tools/sound/snd8/twinpow.js, results/twinpow.log; full throttle,
-  open headers, the sound path, indicated power = the run's net indicated torque x speed, no friction). Round seven's law
-  makes the burn's duration in crank degrees grow as (RPM / 4,000)^0.2. Its source (MIT 2.61 lecture 9, via
-  docs/SOURCE_AUDIT_2026-11-23.md) states it for "modern fast-burn engines at medium speed and part load" and gives no
-  speed range; nothing in it covers 10,000 RPM on a four-valve, high-tumble head, where the turbulence (and so the flame)
-  keeps pace with the piston and the duration in degrees stays nearer constant. Measured here: 68.6 / 74.2 / 65.6 kW at
-  7,000 / 9,000 / 10,400 RPM with the law; with its growth held above 6,500 RPM, 68.8 / 60.3 / 67.4 kW. The 9,000 RPM run
-  moved 19 % with a change that should move it about 4 %, so the twin's runs at these speeds are not steady enough to
-  settle the law on (VE 1.02 against 0.93 at the same speed); the cap was taken back out and the law is unchanged. Against
-  the maker: 77.2 kW (105 PS) at 10,400 RPM at the crank (the 2025-on engine; 73.5 kW at 10,500 for the 2020-24 engine).
-  Indicated power must sit above the crank figure (friction takes about 15 % at that speed, an estimate), so the model
-  reads about 25 % low at 10,400 RPM, of which the burn law is at most 8 % (round seven's before / after). **Decision for
-  the owner** (below): hold the law above a stated speed, or let it apply only to two-valve heads.
-
-## 5. Sound-tab usability (the usability round's hand-off list)
-
-- **Street-legal loudness panel** (`legalHtml`). A motorcycle opens with the rule where it is registered: the Quick
-  tab's own `qLegalBikeRule` is called (not copied). The verdict now carries a line with "the model reads high for
-  stock-type systems", the stock-like check's level (item 2) and the real-car band beside it as a tile
-  (`QLEG_REAL[qLegalClass(C)]`, the register data). Under "Likely over" or "Near the limit" the Quick tab's fix list
-  (`QLEG_FIX`, `legalFixHtml`): each opens its Options card (`data-optcard`), and the muffler one can set How loud a step
-  quieter. A result is never stale: the panel's own check (`LEGAL.res`) is shown only while its build key `_qk` is
-  `qLegalKey(legalCtx())` (after `qLegalSync`); otherwise "Not checked for this build" and the run button, whose label
-  now carries its time ("about 30 s").
-- **Drone near cruise** (`renderSound`, `sndLenAssumed`). While the Sound tab's pipe length is the page's example
-  (102 in, 2,591 mm: not written by the Quick build, not typed, no sections) the tile says "Not checked" with "pipe length
-  assumed", and a note names the tone to watch (order and Hz at the project cruise: 1.5 x at 55 Hz at 2,200 RPM on the
-  default page) and says "Enter the real head-to-tip length on the Quick tab", which the page's fix rules turn into the
-  "Go to Exhaust length" button. With a real length, a crossing is named by order, Hz and RPM.
-- **Quick preview** (`startHear`). A second button, "Hear it at cruise": one steady run at the project cruise
-  (`cruiseSrc`) at part throttle (manifold half an atmosphere, the target search's own cruise figure: ASSUMED for a steady
-  cruise). Both previews' messages now start with what is left out (the parts `wsndAutoSys` lists), and say that the
-  crossover is in it when the build has one. `wsndAutoSys` no longer says "(Fill in every tab)", and no longer lists the
-  converters as left out when the Cats tab has one (they are in the sound since round seven).
-- **Progress and time.** "Hear my exhaust" was labelled "Hear a misfire" because its fuel-cut part has every cylinder
-  dead; a misfire is now a dead set smaller than the engine. The "(4 designs x 1 speeds)" message counts what is run
-  (each part of the play with its own speeds and the cycle-by-cycle idle). The button carries its time: the last run's on
-  this computer, else a first guess (about 30 s a run for a V8 at 3,750 RPM on a slow 2-core PC, in proportion to the
-  cylinders and the cycle's length, two at a time, plus the cycle-by-cycle idle), with a caption saying which.
-- **Target panel wording follows the engine.** On a twin (and any engine of under six cylinders) the panel says the
-  off-beat gaps are the crank's and no exhaust part evens them; the V8 sentences (banks, true duals, 180° headers, the
-  crossover joining the banks) show only for six cylinders and up, also in "what the best design still misses".
-
-## 6. Mufflers in the Sound tab
-
-**The three-pass layout is playable** (`sndMuf3`; `SND_Q.m3` 'perf', the default; 'stubs' is round seven's two
-flow-reversing chambers). A catalogue "turbo" (reverse-flow, three-pass) muffler now runs as three perforated tubes through
-one shared centre cavity with two end chambers, the proportions and perforation of the published lab copy of a production
-three-pass (C05: left end chamber 0.168 and right 0.247 of the case, two 12.7 mm (0.5 in) baffles, 4.5 % open 2.34 mm
-(0.092 in) holes in a 0.8 mm (0.031 in) wall, 8.5 % unperforated at each end of the cavity; tubes the line's bore, at most
-half the shell's area for the three): ASSUMED for a catalogue case, whose inside is not published. The solver gained what it
-needed: a perforate record may share one annulus line with others (`c.share`, `c.La`, `c.Aa`, `c.xa`) and run the other
-way along it (`c.rev`, the middle tube), each bank's line keeping its own cavity; a shared annulus is walled and stepped once.
-
-Check (tools/sound/snd8/tl3w.js: the page's own layout on tl.js's two-station test, C05's shell 165.1 mm (6.50 in) x 607 mm
-(23.9 in), 48.9 mm (1.93 in) tubes, 10 mm cells, against c05_tmm_target.csv): peak 30.4 dB at 270 Hz (target 34.5 dB at
-245 Hz), the dome 17.6 dB at 410 Hz (15.1), the curve within about 1 dB of the target from 50 to 210 Hz and 290 to 1,000 Hz
-except at the peak (230 Hz: 21.2 against 30.4) and 590 Hz (5.5 against 3.1).
-
 ## 2. Why the street test reads high
 
 The default V8 (4-Stroke tab, Headers unequal lengths, every cylinder), 3,750 RPM, the panel's own level (0.5 m (20 in) at
@@ -238,6 +137,107 @@ above its rms, and the snap-off can add 0-12 dB(A) on real cars, so the model's 
 high. One real defect found next to it (Sound tab tables, not the street test): `wamLevels` left the tip's jet noise out
 of every level since round six, because it tested `!x.intake` and every run has an intake mouth now; fixed (the intake's
 own playback twin has no jet speeds, so nothing else needed the test).
+
+## 3. Valve swing
+
+**Code.** The bypass works round any muffler now. A muffler with stubs, perforates or side branches inside (the three-pass,
+a packed can, a chamber with a Helmholtz pocket) keeps them: the bypass is its own pipe leaving the line 5 mm before the
+muffler's inlet and joining it 5 mm after its outlet, two three-way nodes (`lineWithPieces` piece `{x, bypass: {x1, segs}}`,
+built by `wsndExt`), the butterfly in its middle as before. A muffler of pipes alone still takes round seven's two
+parallel paths. `SND_Q.bypass` 'side' forces the side pipe for any muffler (used to compare the two forms).
+
+**Re-measured** (stock8.js with `VALVE`; the default V8, each bank to its own tip, open minus closed, differences only;
+the test point is the stationary panel's 0.5 m (20 in) at 45°, "25 ft" the Sound tab's 7.6 m reckoning):
+
+| full throttle, 4,500 RPM | open / closed, test point | swing | open / closed at 25 ft | swing |
+|---|---|---|---|---|
+| 3 in line + converter + the generic two-chamber can (round seven's case) | 110.8 / 111.0 | -0.2 | 96.5 / 94.4 | +2.1 |
+| 3 in line + converter + three-pass 9 x 7 x 30 in (229 x 178 x 762 mm) | 109.0 / 101.2 | **+7.8** | 94.1 / 86.4 | **+7.7** |
+| stock-like (two converters and the resonator stay in line; the bypass skips the three-pass only) | 97.1 / 92.6 | +4.5 | 85.0 / 82.5 | +2.5 |
+| measured on two factory cars (differences only, no geometry published) | | +6 (stationary) to +8.9 (full load, 7.5 m) | | |
+
+VALVE_ROWS2
+With a real muffler the swing reaches the measured range: the generic can took so little out at low frequency that
+skipping it changed nothing (round seven's +0.7 to +2.2 MISS was the muffler, as it said). With the resonator and the
+converters left in the closed path the swing is smaller, as on a car whose map keeps more in line (the measured +1.5 dB(A)
+case).
+
+## 4. Bikes
+
+- **"How loud" now changes the can that is heard** (`wsndAutoSys`). Every motorcycle silencer in the parts data is one
+  packed can rated "Aggressive" and has no width, so none of them reached the sound: the Mufflers tab's 6 x 14 in
+  (152 x 356 mm) chamber played whatever How loud said (measured on the 660 twin preset: the same chamber for Stock quiet,
+  Moderate and Race). The bike's silencer is now a round packed straight-through can sized by the volume rule the Quick
+  tab states (bikeLoudTxt: at least 10 x the displacement for Stock quiet and Mild, 6 to 10 x for Moderate, under 6 x for
+  Aggressive and Race), at 12 / 10 / 8 / 5 / 3.5 x for How loud 1-5 (ASSUMED points inside the rule's bands), the listed
+  can's height across (else 100 mm, 3.9 in), 250 to 500 mm (9.8 to 19.7 in) long; the core and packing are the Mufflers
+  tab's. On the 660 twin: 7.9 L (483 cu in), 142 x 500 mm for Stock quiet; 5.3 L (322 cu in), 140 x 342 mm for Moderate;
+  2.3 L (141 cu in) for Race. "Playing" names it. The Quick tab's sentence that said the Sound tab hears "the same can,
+  whatever you pick" now says it hears a can of the stated volume.
+- **The street panel opens with the motorcycle rule for the region** (section 5): `qLegalBikeRule` is called.
+- **Measured** (web/tests/bikeloud_ui.js, new): the 660 twin at its stationary-test speed (SAE J2825, 2,000 RPM), no
+  load: Stock quiet 75.5, Moderate 79.6, Race 81.7 dB(A): Race louder than Moderate, Moderate louder than Stock quiet
+  (PASS). For scale: stock motorcycles read a median 93 dB(A) (90-99) on the register; the model reads a bike low by some
+  12-17 dB here, the other way from the cars. Not investigated in the time (the twin's no-load runs at 2,000 RPM are near
+  its idle, where round six found its source weak; recorded as an open item).
+- **The 660 twin's top-end power and the burn law** (tools/sound/snd8/twinpow.js, results/twinpow.log; full throttle,
+  open headers, the sound path, indicated power = the run's net indicated torque x speed, no friction). Round seven's law
+  makes the burn's duration in crank degrees grow as (RPM / 4,000)^0.2. Its source (MIT 2.61 lecture 9, via
+  docs/SOURCE_AUDIT_2026-11-23.md) states it for "modern fast-burn engines at medium speed and part load" and gives no
+  speed range; nothing in it covers 10,000 RPM on a four-valve, high-tumble head, where the turbulence (and so the flame)
+  keeps pace with the piston and the duration in degrees stays nearer constant. Measured here: 68.6 / 74.2 / 65.6 kW at
+  7,000 / 9,000 / 10,400 RPM with the law; with its growth held above 6,500 RPM, 68.8 / 60.3 / 67.4 kW. The 9,000 RPM run
+  moved 19 % with a change that should move it about 4 %, so the twin's runs at these speeds are not steady enough to
+  settle the law on (VE 1.02 against 0.93 at the same speed); the cap was taken back out and the law is unchanged. Against
+  the maker: 77.2 kW (105 PS) at 10,400 RPM at the crank (the 2025-on engine; 73.5 kW at 10,500 for the 2020-24 engine).
+  Indicated power must sit above the crank figure (friction takes about 15 % at that speed, an estimate), so the model
+  reads about 25 % low at 10,400 RPM, of which the burn law is at most 8 % (round seven's before / after). **Decision for
+  the owner** (below): hold the law above a stated speed, or let it apply only to two-valve heads.
+
+## 5. Sound-tab usability (the usability round's hand-off list)
+
+- **Street-legal loudness panel** (`legalHtml`). A motorcycle opens with the rule where it is registered: the Quick
+  tab's own `qLegalBikeRule` is called (not copied). The verdict now carries a line with "the model reads high for
+  stock-type systems", the stock-like check's level (item 2) and the real-car band beside it as a tile
+  (`QLEG_REAL[qLegalClass(C)]`, the register data). Under "Likely over" or "Near the limit" the Quick tab's fix list
+  (`QLEG_FIX`, `legalFixHtml`): each opens its Options card (`data-optcard`), and the muffler one can set How loud a step
+  quieter. A result is never stale: the panel's own check (`LEGAL.res`) is shown only while its build key `_qk` is
+  `qLegalKey(legalCtx())` (after `qLegalSync`); otherwise "Not checked for this build" and the run button, whose label
+  now carries its time ("about 30 s").
+- **Drone near cruise** (`renderSound`, `sndLenAssumed`). While the Sound tab's pipe length is the page's example
+  (102 in, 2,591 mm: not written by the Quick build, not typed, no sections) the tile says "Not checked" with "pipe length
+  assumed", and a note names the tone to watch (order and Hz at the project cruise: 1.5 x at 55 Hz at 2,200 RPM on the
+  default page) and says "Enter the real head-to-tip length on the Quick tab", which the page's fix rules turn into the
+  "Go to Exhaust length" button. With a real length, a crossing is named by order, Hz and RPM.
+- **Quick preview** (`startHear`). A second button, "Hear it at cruise": one steady run at the project cruise
+  (`cruiseSrc`) at part throttle (manifold half an atmosphere, the target search's own cruise figure: ASSUMED for a steady
+  cruise). Both previews' messages now start with what is left out (the parts `wsndAutoSys` lists), and say that the
+  crossover is in it when the build has one. `wsndAutoSys` no longer says "(Fill in every tab)", and no longer lists the
+  converters as left out when the Cats tab has one (they are in the sound since round seven).
+- **Progress and time.** "Hear my exhaust" was labelled "Hear a misfire" because its fuel-cut part has every cylinder
+  dead; a misfire is now a dead set smaller than the engine. The "(4 designs x 1 speeds)" message counts what is run
+  (each part of the play with its own speeds and the cycle-by-cycle idle). The button carries its time: the last run's on
+  this computer, else a first guess (about 30 s a run for a V8 at 3,750 RPM on a slow 2-core PC, in proportion to the
+  cylinders and the cycle's length, two at a time, plus the cycle-by-cycle idle), with a caption saying which.
+- **Target panel wording follows the engine.** On a twin (and any engine of under six cylinders) the panel says the
+  off-beat gaps are the crank's and no exhaust part evens them; the V8 sentences (banks, true duals, 180° headers, the
+  crossover joining the banks) show only for six cylinders and up, also in "what the best design still misses".
+
+## 6. Mufflers in the Sound tab
+
+**The three-pass layout is playable** (`sndMuf3`; `SND_Q.m3` 'perf', the default; 'stubs' is round seven's two
+flow-reversing chambers). A catalogue "turbo" (reverse-flow, three-pass) muffler now runs as three perforated tubes through
+one shared centre cavity with two end chambers, the proportions and perforation of the published lab copy of a production
+three-pass (C05: left end chamber 0.168 and right 0.247 of the case, two 12.7 mm (0.5 in) baffles, 4.5 % open 2.34 mm
+(0.092 in) holes in a 0.8 mm (0.031 in) wall, 8.5 % unperforated at each end of the cavity; tubes the line's bore, at most
+half the shell's area for the three): ASSUMED for a catalogue case, whose inside is not published. The solver gained what it
+needed: a perforate record may share one annulus line with others (`c.share`, `c.La`, `c.Aa`, `c.xa`) and run the other
+way along it (`c.rev`, the middle tube), each bank's line keeping its own cavity; a shared annulus is walled and stepped once.
+
+Check (tools/sound/snd8/tl3w.js: the page's own layout on tl.js's two-station test, C05's shell 165.1 mm (6.50 in) x 607 mm
+(23.9 in), 48.9 mm (1.93 in) tubes, 10 mm cells, against c05_tmm_target.csv): peak 30.4 dB at 270 Hz (target 34.5 dB at
+245 Hz), the dome 17.6 dB at 410 Hz (15.1), the curve within about 1 dB of the target from 50 to 210 Hz and 290 to 1,000 Hz
+except at the peak (230 Hz: 21.2 against 30.4) and 590 Hz (5.5 against 3.1).
 
 ## 7. Not done, and what remains
 
