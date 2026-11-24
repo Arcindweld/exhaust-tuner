@@ -1,0 +1,15 @@
+item,rule_or_limit,value,unit,value_alt,source_id,tag,note
+underbody coating near exhaust,keep-out distance,203.4,mm,8 in,S_FORD_BBLB2025,verified,increase if the coating softens or runs below 125 C (257 F); no coating directly above exhaust without a drip shield
+paint / coatings on components near exhaust,keep-out distance,203.4,mm,8 in,S_FORD_BBLB2025,verified,includes heat shields and exhaust/emission parts themselves
+floor underlayment / insulation / chassis-mounted parts within 4 in (101.6 mm) of exhaust without Ford shields,must withstand,371 (482 near catalyst),C,700 (900) F,S_FORD_BBLB2025,verified,"during normal operation"
+added wiring near exhaust,minimum clearance,"231 mm as printed; the paired inch value is 6 in (152 mm)",mm,6 in,S_FORD_BBLB2025,verified (source inconsistent),use 6 in (152 mm) or a heat shield; the mm figure in the source does not match its inch figure
+exhaust extensions,material,same diameter / gauge / material as original; cut with saw or tube cutter on a straight horizontal section; add hangers or isolators if length changes; no rigid body connections; allow for thermal expansion,,,S_FORD_BBLB2025,verified,
+heat shields for new segments,rule,equivalent underbody and top shields of equivalent material and thickness; banding preferred; drain holes where fluid can collect,,,S_FORD_BBLB2025,verified,
+fuel lines (GM G-van 2000),clearance,12 in (305 mm) or a metal shield,,,S_GM2000G,verified,same as the P-chassis rule already in the repo; GM C/K 2015 says 5 in (127 mm)
+brake hoses (GM G-van 2000),clearance,2.0 in (51 mm) in closest positions; shielding likely needed even beyond that,,,S_GM2000G,verified,
+tailpipe outlet (GM),rule,not ahead of the rear wheels; test static and moving for gas entry,,,S_GM2000G,verified,
+hydraulic brake hose,FMVSS 106 high-temperature test,146 C for 150 pressure cycles to 1600 psi,C,295 F,S_FMVSS106,verified,a test condition not a service rating; fluid compatibility test 120 C (248 F) 70 h
+air brake hose,FMVSS 106 heat test,100 C 70 h bent,C,212 F,S_FMVSS106,verified,
+vacuum brake hose,FMVSS 106 heat test,125 C 96 h at 26 inHg,C,257 F,S_FMVSS106,verified,
+automotive cable temperature classes,ISO 19642-1 Table 1,A 85 / B 100 / C 125 / D 150 / E 175 / F 200 / G 225 / H 250,C,185 / 212 / 257 / 302 / 347 / 392 / 437 / 482 F,S_ISO19642_1,verified (sample pages),"Prysmian maps materials: PVC class A-B; XLPE/PP class C-D; ETFE 175 C; silicone and FEP 200 C; PTFE/PFA 250 C (its letters differ from ISO for 175-225 C)"
+cable insulation materials,rating,PVC 85-105 / XLPE 125-150 / ETFE 175 / silicone or FEP 200 / PTFE or PFA 250,C,,S_PRYSMIAN,maker's claim,3000 h class ratings

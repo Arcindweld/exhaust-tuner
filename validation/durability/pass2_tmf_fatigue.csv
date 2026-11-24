@@ -1,0 +1,21 @@
+material,test,condition,strain_or_constraint,cycles,source_id,tag,note
+304,isothermal strain-controlled LCF fully reversed,650 C (1202 F),total strain range 2.1 %,261-566 (Nf),S_CONWAY_LCF,verified,triangular wave; strain rates 4e-3 to 4e-5 /s; no hold
+304,isothermal LCF,650 C,1.1 %,660-1740,S_CONWAY_LCF,verified,
+304,isothermal LCF,650 C,0.6 %,2134-7944,S_CONWAY_LCF,verified,
+304,isothermal LCF,816 C (1500 F),2.1 %,130-260,S_CONWAY_LCF,verified,
+304,isothermal LCF,816 C,1.06 %,307-784,S_CONWAY_LCF,verified,
+304,isothermal LCF,816 C,0.54 %,788-2477,S_CONWAY_LCF,verified,
+316,isothermal LCF,430 C (806 F),0.49 % / 0.91 % / 1.8 %,80231 / 6325 / ~2000,S_CONWAY_LCF,verified,
+316,isothermal LCF,650 C,0.51 % / 0.95 % / 2.1 %,11761-13527 / 2089-2333 / 98-223,S_CONWAY_LCF,verified,source pairing partly garbled for 316 at 650 C
+316,isothermal LCF,816 C,0.54 % / 1.0 % / 2.1 %,4961-6443 / 712-1485 / 165-278,S_CONWAY_LCF,verified,
+444 (ferritic),thermal fatigue ERW pipe 38.1 mm OD machined to 1 mm wall,200 <-> 880 C,20 % constraint,1075,S_NSC126_13,verified,
+NSSC EM-T (Nb-Cu-W ferritic),thermal fatigue ERW pipe,200 <-> 950 C,20 % constraint,1557,S_NSC126_13,verified,
+444,thermal fatigue round bar,200 <-> 1000 C 2 min hold,20 % constraint,290,S_NSC126_13,verified,failure = stress drop to 75 % of 10th-cycle value
+429 / 429NF (14Cr-Si-Nb ferritic),thermal fatigue ERW pipe 38.1 x 2 mm,200 <-> 700 C 120 s hold,50 % restraint,through-wall crack at 2600 (87 h at Tmax),S_NSC126_14,verified,
+444 / 429 / Cu ferritic,thermal fatigue,200 <-> 900 C,20 % restraint,940 / 500 / 980,S_NISSHIN90,verified,
+444 / Cu ferritic,thermal fatigue,200 <-> 900 C,30 % restraint,410 / 390,S_NISSHIN90,verified,raising restraint from 20 to 30 % cut life by ~2.4x
+stainless (motorcycle exhaust),fatigue limit at high temperature,in service,,~1/2 of room-temperature value,S_HONDA2017,verified,
+stainless (motorcycle exhaust),crack location in durability test,vibration + thermal,,weld bead toe most vulnerable; high stress at pipe-to-manifold weld and catalyst-to-casing spot weld,S_HONDA2017,verified,
+321 (aircraft bleed duct),field failure,230-250 C air 220 kPa,,7 years; fatigue from flange-to-tube butt weld,S_RAGHAVENDRA2022,verified,cause: 4.2 mm flange butt-welded to 1.4 mm tube without taper; fix: bevel the thick flange (or use a fillet joint)
+316L (naval gas-turbine exhaust),field cracking,<=500 C,,cracks from weld toes of fillet and butt joints; main cause thermal shock,S_SOARES2011,verified (abstract-level),fix: more uniform plate thickness or a different material
+fabricated ferritic manifold,DIC strain map on bench,200 <-> 750 C,,compressive strain concentrates in the collecting chamber of ports 2-3; tensile upstream; thermal strains several % or less,S_NSC126_15,verified,
