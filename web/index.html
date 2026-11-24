@@ -10394,11 +10394,12 @@ if(typeof window!=="undefined") window.__camSeat=camSeat;   // for tests/cam_ui.
 // prediction builds them and its worker runs this model; the Rust model would run such a spec without them, so rustSpec
 // refuses it and every caller of the WebAssembly checks jsOnly first and runs the JavaScript instead.
 function jsOnly(spec){
-  const w=[], o=spec&&spec.opt||{}, has=c=>!!c&&((c.pieces&&c.pieces.length>0)||!!c.parallel||(c.branches&&c.branches.length>0));
+  const w=[], o=spec&&spec.opt||{}, has=c=>!!c&&((c.pieces&&c.pieces.length>0)||!!c.parallel||(c.branches&&c.branches.length>0)||(c.perfs&&c.perfs.length>0));
   if(o.crossover) w.push('opt.crossover');
   if(has(o.collector)) w.push('opt.collector pieces/branches');
   if((o.collectors||[]).some(has)) w.push('opt.collectors pieces/branches');
   if(o.merge&&o.merge.branches&&o.merge.branches.length) w.push('opt.merge branches');
+  if(o.merge&&o.merge.perfs&&o.merge.perfs.length) w.push('opt.merge perfs');
   if(spec&&spec.e&&spec.e.dead&&spec.e.dead.length) w.push('e.dead');
   if(spec&&spec.e&&spec.e.cyc) w.push('e.cyc');   // (2026-11-22) the sound's cycle-by-cycle combustion
   if(spec&&spec.intake&&spec.intake.idleMan) w.push('intake.idleMan');   // (2026-11-22) the sound's idle intake manifold
@@ -10637,6 +10638,54 @@ function junctionW(J,dt){
 }
 // a node of any law: J.kind 'mom' (junctionM), 'win' (junctionW, needs the step), else the constant-pressure junctionN
 function jnode(J,dt){ return J.kind==='mom'?junctionM(J):J.kind==='win'?junctionW(J,dt):junctionN(J); }
+/* (2026-11-24, sound round seven, docs/RESEARCH_PERFORATE_TIME_DOMAIN_2026-11-24.md section 5) a perforated core inside a
+   shell as two coupled lines: the core (the line's own pipe cells) and the annulus, a pipe of its own of the annulus's
+   open area between two rigid end plates (wallEnd), coupled cell by cell through the holes. Until round seven the annulus
+   was a row of separate lumped slices, all tuned to the same note (742 Hz for the published C04 resonator), which made a
+   false notch there; the real annulus is a waveguide whose length modes set the resonator's peaks and troughs.
+   c: {x (m from the line's start), L (m), D (shell bore), d (core bore), tw (core wall), dh (hole), por (open share of the
+   core wall), leq (hole mass length; default tw + 0.75 dh, Sullivan and Crocker), Rlin (the hole's linear resistance re
+   rho c; default 0.006, Sullivan and Crocker as Selamet 1999 eq. 68 and Dickey 1998 use), Cd (the holes' contraction in
+   the quadratic exit loss; default PERF_CC 0.61), graz (grazing-flow resistance re rho |u core|; default 0.53, Rao and
+   Munjal, the Mufflers tab's perfZ), Rf (the packing's flow resistivity, Pa s / m2; 0 none), phi (the packing's
+   porosity, default 0.95), Tw}. One hole velocity U per annulus cell (U > 0 core to annulus) with
+   rho leq dU/dt = (p_core - p_ann) - rho (Rlin c + graz |u_core|) U - rho U |U| / (2 Cd^2), the losses and the two cells'
+   own pressure response to the moved gas (dp = rho c^2 dV / V in each) taken implicitly, so any hole and any cell size is
+   stable (the brief's rule omega_h dt <= 0.5 then only bounds the accuracy). The mass moved carries the donor cell's total
+   enthalpy and fresh share (upwinded); the donor loses its own axial momentum with it, the receiver gains none (a radial
+   jet): mass and energy conserved to rounding. The packing, when given, is a Darcy momentum sink R u in the annulus
+   (implicit), its open share phi left at 1 in the cell's storage (phi 0.95 changes the stiffness 5 %: an assumption). */
+function perfOf(c,coreLine,dx,T0,G){
+  const D=+c.D, d=+c.d, tw=c.tw>0?+c.tw:0.001, dO=d+2*tw, Aan=Math.PI/4*(D*D-dO*dO);
+  if(!(Aan>0&&c.L>0&&c.por>0)) throw new Error('a perforate needs a shell wider than its core, a length and an open share');
+  const Pa=makePipe({L:+c.L,dx:Math.min(dx,c.L/6),area:()=>Aan,T0,Tw:c.Tw>0?+c.Tw:T0,gas:G});
+  Pa.start=+c.x; Pa.perf=true;
+  const pairs=[];
+  for(let j=0;j<Pa.n;j++){ const X=c.x+(j+0.5)*Pa.dx; let q=coreLine.findIndex(P=>X>=P.start&&X<P.start+P.n*P.dx); if(q<0) continue;
+    const P=coreLine[q], i=Math.min(P.n-1,Math.max(0,Math.floor((X-P.start)/P.dx)));
+    pairs.push({P,i,j,Ah:c.por*Math.PI*dO*Pa.dx,U:0}); }
+  return {Pa,pairs,leq:c.leq>0?+c.leq:tw+0.75*(c.dh>0?+c.dh:0.003),Rlin:c.Rlin>=0?+c.Rlin:0.006,Cd:c.Cd>0?+c.Cd:PERF_CC,graz:c.graz>=0?+c.graz:0.53,
+    Rf:c.Rf>0?+c.Rf:0,Aan,acc:{m:0,e:0}};
+}
+function perfStep(pf,dt){
+  const Pa=pf.Pa, L=pf.leq, cd2=2*pf.Cd*pf.Cd;
+  for(const q of pf.pairs){ const P=q.P, i=q.i, j=q.j;
+    const pc=P.p[i], pa=Pa.p[j], up=q.U>=0, rho=up?P.r[i]:Pa.r[j], gm=up?P.g[i]:Pa.g[j], c2=gm*(up?pc:pa)/rho;
+    const Vc=P.A[i]*P.dx, Va=Pa.A[j]*Pa.dx, K=rho*c2*q.Ah*dt*(1/Vc+1/Va);
+    const R=rho*(pf.Rlin*Math.sqrt(c2)+pf.graz*Math.abs(P.u[i]));
+    q.U=(q.U+dt*(pc-pa)/(rho*L))/(1+dt*(R+rho*Math.abs(q.U)/cd2+K)/(rho*L));
+    const dm=rho*q.U*q.Ah*dt;
+    if(dm>=0){ const h0=(P.q3[i]/P.A[i]+pc)/P.r[i], xf=P.x[i];
+      P.q1[i]-=dm/P.dx; P.q3[i]-=dm*h0/P.dx; P.q4[i]-=dm*xf/P.dx; P.q2[i]-=dm*P.u[i]/P.dx;
+      Pa.q1[j]+=dm/Pa.dx; Pa.q3[j]+=dm*h0/Pa.dx; Pa.q4[j]+=dm*xf/Pa.dx; pf.acc.e+=dm*h0; }
+    else { const m=-dm, h0=(Pa.q3[j]/Pa.A[j]+pa)/Pa.r[j], xf=Pa.x[j];
+      Pa.q1[j]-=m/Pa.dx; Pa.q3[j]-=m*h0/Pa.dx; Pa.q4[j]-=m*xf/Pa.dx; Pa.q2[j]-=m*Pa.u[j]/Pa.dx;
+      P.q1[i]+=m/P.dx; P.q3[i]+=m*h0/P.dx; P.q4[i]+=m*xf/P.dx; pf.acc.e-=m*h0; }
+    pf.acc.m+=dm; }
+  if(pf.Rf>0) for(let j=0;j<Pa.n;j++){ const r=Pa.q1[j]/Pa.A[j], m0=Pa.q2[j], f=1/(1+dt*pf.Rf/r), m1=m0*f;
+    // the momentum the packing takes, and the kinetic energy with it (to heat: the cell's total energy unchanged)
+    Pa.q2[j]=m1; }
+}
 /* e: {bore, stroke, rod (m), cr, cd, nIn, dIn, liftIn, nEx, dEx, liftEx (m), cam {ivo, ivc, evo, evc} in degrees as on a cam card,
        burn {start (degrees before firing TDC), dur}, afr, eta (share of the fuel heat that stays in the gas)}
    intake, exhaust: {segs:[{L, d0, d1}] in m from the valve outward (intake: from the airbox to the valve), Tw K,
@@ -11087,6 +11136,12 @@ function freshState(eng,dx){
   if(coll) onLine(C1R.blines,eng.collector.branches);
   if(nets) nets.forEach((n,i)=>{ const c=eng.collectors[i]; if(c&&c.branches&&(n.blines||n.main)) onLine(n.blines||n.main,c.branches); });
   if(nets&&nets.merge) onLine(nets.merge.blines,nets.merge.branches);   // side volumes on the one pipe after a Y-merge
+  // (round seven) perforated cores with their annulus lines (perfOf): collector.perfs / collectors[i].perfs / merge.perfs
+  const perfs=[], pT=700, onPerf=(line,ps,Tw)=>(ps||[]).forEach(c=>{ const f=perfOf(Object.assign({Tw},c),line,dx,c.Tw>0?+c.Tw:pT,G); perfs.push(f); });
+  if(coll) onPerf(C1R.blines,eng.collector.perfs,eng.collector.Tw);
+  if(nets) nets.forEach((n,i)=>{ const c=eng.collectors[i]; if(c&&c.perfs&&(n.blines||n.main)) onPerf(n.blines||n.main,c.perfs,c.Tw); });
+  if(nets&&nets.merge&&eng.merge&&eng.merge.perfs) onPerf(nets.merge.blines,eng.merge.perfs,eng.merge.Tw);
+  const pwalls=[].concat(...perfs.map(f=>[{P:f.Pa,side:-1},{P:f.Pa,side:+1}]));
   const walls=(C1R?C1R.walls:[]).concat(...(nets||[]).map(n=>n.walls||[]));
   // the intake plenum (plenumOf): its inlet line from the air filter, of the intake's gas; filled with still outside air
   let plen=null;
@@ -11099,7 +11154,7 @@ function freshState(eng,dx){
   // the turbine's downpipe (exhaust.turbine.down), burned gas at 700 K
   const turb=eng.turbine?{down:buildLine({segs:eng.turbine.down.segs,Tw:eng.turbine.down.Tw},dx,700,0,G),fd:{m:0,h:G?gasH(G,700,0):CP*700,x:0,uj:0},acc:null}:null;
   if(turb&&!turb.down.length) throw new Error('exhaust.turbine.down has no pipe');
-  return {ins,prims,coll,nets,chambers,cyls,jn:{p:0,ends:null},th:eng.ivc,xj,xl,ctail,walls,plen,turb};      // th: cylinder 1's crank angle, carried on from run to run
+  return {ins,prims,coll,nets,chambers,cyls,jn:{p:0,ends:null},th:eng.ivc,xj,xl,ctail,walls:walls.concat(pwalls),plen,turb,perfs};      // th: cylinder 1's crank angle, carried on from run to run
 }
 const NOOP=()=>{};
 /* the port injector (the default; not with spec.e.fuel 'air'): vIn[k] is the intake valve's flow as the pipe sees it (air and burned gas of
@@ -11136,7 +11191,7 @@ function runSpeed(eng,opts){
   const IM=eng.im&&!PL?(st.im&&st.im.n===eng.im.vols.length?st.im:(st.im=imFresh(eng,pNew))):null;
   if(IM) IM.g.forEach((g,i)=>{ g.CdA=eng.im.vols[i].CdA*(opts.imK>0?opts.imK:1); });
   const TB=st.turb||null, TS=eng.turbine;
-  const all=[].concat(...ins,...prims,coll||[],...(st.xl||[]).map(L=>L),...(nets||[]).map(n=>[].concat(...n.lines)),PL?PL.inlet:[],TB?TB.down:[]);
+  const all=[].concat(...ins,...prims,coll||[],...(st.xl||[]).map(L=>L),...(nets||[]).map(n=>[].concat(...n.lines)),PL?PL.inlet:[],TB?TB.down:[],(st.perfs||[]).map(f=>f.Pa));
   const SLOPE=eng.limiter?LIMITERS[eng.limiter]:null;   // (2026-11-23) opt.limiter; else minmod
   all.forEach(P=>{ P.left=NOOP; P.right=NOOP; P.slope=SLOPE; P.wallLoss=!!eng.wallLoss; });
   (st.walls||[]).forEach(w=>{ if(w.side>0) w.P.right=wallEnd(+1); else w.P.left=wallEnd(-1); });   // dead-end stubs (a reverse-flow can's chamber)
@@ -11218,6 +11273,7 @@ function runSpeed(eng,opts){
       if(coll){ junctionN(st.jn); for(let q=1;q<coll.length;q++) junction(coll[q-1],coll[q]); if(st.xj){ for(const J of st.xj) junctionN(J); for(const L of st.xl) for(let q=1;q<L.length;q++) junction(L[q-1],L[q]); } }
       if(nets) for(const n of nets){ for(const J of n.juncs) jnode(J,dt); for(const L of n.lines) for(let q=1;q<L.length;q++) junction(L[q-1],L[q]); }
       for(const ch of chambers) branchStep(ch,ch.P||prims[ch.cyl][ch.pipe],ch.cell,dt,G);
+      if(st.perfs) for(const pf of st.perfs) perfStep(pf,dt);
       if(TB){
         const D=TB.down, D0=D[0], nE=ents.length, At=TS.CdA/nE, Ag=TS.wgCdA/nE, pT=D0.p[0], pG=TS.wgAtm?PATM:pT, b=Math.floor(st.th%720);
         for(let q=1;q<D.length;q++) junction(D[q-1],D[q]);
@@ -11365,7 +11421,7 @@ function sweep(eng,rpms,opts,onStep){
   });
   return res;
 }
-return {junctionM,junctionW,jnode,jCosT,jEnd,jAt,lineWithPieces,piecesOf,ENDRAD,endRadOf,radEnd,openState,LIMITERS,WL,WL_FIT,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
+return {junctionM,junctionW,jnode,jCosT,jEnd,jAt,perfOf,perfStep,lineWithPieces,piecesOf,ENDRAD,endRadOf,radEnd,openState,LIMITERS,WL,WL_FIT,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
   tfmep,friction:{name:'Heywood (1988) total motored fmep of SI engines, 0.97 + 0.15 (N/1000) + 0.05 (N/1000)^2 bar, taken off the gross indicated work',basis:'gross'},
   port:{PORT_NU,portLaw,portH,muAir,kAir,PORT_IN_NU,PORT_IN_TW,portInLaw},
   gas:{RU,TREF,SPEC,AFR_ST,K_WGS,LHV_F,ETA_C,HFORM,HF_FUEL,F_GAS,LV_GAS,LV_ETH,LV_METH,AIR_M,fuelOf,heatRelease,burnedMoles,gasPoly,makeGas,at:(G,T,x)=>{ gasAt(G,T,x); return {cp:GV.cp,h:GV.h,R:GV.R,e:GV.h-GV.R*T,gamma:GV.cp/(GV.cp-GV.R)}; },
