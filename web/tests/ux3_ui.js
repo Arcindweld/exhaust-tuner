@@ -89,6 +89,29 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     await pg.close();
   }
 
+  // 3. the Headers tab's checks that change the order or the build reach the build sheet, the order list and the traveller
+  if (part('durab')) {
+    const pg = await open('quick');
+    await pick(pg, 'Camaro SS 350');
+    const r = await pg.evaluate(() => ({ badge: document.getElementById('tab-headers').dataset.count, tabText: document.getElementById('tab-headers').textContent.trim(),
+      dur: [...document.querySelectorAll('#q-dur li[data-dur]')].map(l => ({ k: l.dataset.dur, t: l.textContent })),
+      buy: [...document.querySelectorAll('ul.buy li')].map(l => l.textContent), trav: [...document.querySelectorAll('table.jobd tbody tr')].length,
+      torque: [...document.querySelectorAll('table.jobt tr')].map(x => x.textContent).filter(x => /^Header bolts/.test(x)) }));
+    const ks = r.dur.map(x => x.k);
+    ok(ks.includes('V-band clamp at the collector') && ks.includes('Port flange bolts or studs') && ks.includes('collector') && ks.includes('Restraint across a rigid tie') && ks.includes('Leg flexibility'), 'clamp, bolts, collector straight, restraint and leg flexibility reach the build sheet (' + ks.join('; ') + ')');
+    ok(r.dur.every(x => /how sure:/.test(x.t) && /Threshold/.test(x.t)), 'each with its threshold, source and how sure');
+    ok(r.buy.some(t => /^V-band clamps/.test(t) && /high-temperature band/.test(t)), 'the order list asks for a high-temperature V-band');
+    ok(r.buy.some(t => /^Port flange studs or bolts/.test(t) && /rated to at least/.test(t)), 'and adds a fastener line with the grade it needs');
+    ok(r.torque.length === 2 && r.torque.every(t => /Not class 8\.8 or 10\.9 at this heat/.test(t)), 'the torque table says the header bolts must not be class 8.8 or 10.9');
+    ok(r.trav === r.dur.length, 'the traveller lists the same checks to tick off (' + r.trav + ')');
+    ok(+r.badge === r.dur.length && r.tabText === 'Headers', 'the Headers tab carries a count badge (' + r.badge + ') without changing its text');
+    await pg.evaluate(() => document.querySelector('button[data-copy="traveller"]').click()); await pg.waitForTimeout(400);
+    const txt = await pg.evaluate(async () => { try { return await navigator.clipboard.readText(); } catch (e) { return document.getElementById('quick-copybox').value; } });
+    ok(/BEFORE YOU BUILD \(Headers tab checks\)/.test(txt) && /NOT class 8\.8 or 10\.9/.test(txt), 'the copied traveller carries them too');
+    ok(pg.errs.length === 0, 'no page errors' + (pg.errs.length ? ': ' + pg.errs.join(' | ') : ''));
+    await pg.close();
+  }
+
   await b.close();
   console.log((fails ? fails + ' FAILED' : 'ALL PASS') + ' in ' + Math.round((Date.now() - t0) / 1000) + ' s'); process.exit(fails ? 1 : 0);
 })();
