@@ -24297,6 +24297,123 @@ function quickSheet(p,r){
   }
   return {rows,buy,steps:steps.filter(Boolean),alts,notes,sides,x,xs:scope==='axle'?null:xs,xp,neck:neckOut,bike:!!r.bike,scope,kept};
 }
+/* ===== Job outputs (workshop round 2026-11-24; docs/RESEARCH_JOB_OUTPUTS_2026-11-23.md, validation/job-outputs/) =====
+   The Quick build sheet as a traveller (numbered joints, a fit-up hold point, a leak test, torques, growth, sign-off),
+   the order list with prices and a total, an hours ESTIMATE with the shop's own multiplier from its job log, and the
+   consumables. No rate, price or name is stored in the page: every money figure and every shop time is an input, kept
+   with the project (PROJ_UI.job). */
+var JOB_UI={price:{},counts:{},extra:{design:'',mockup:'',hanger:'',flange:'',bung:'',install:''},log:[],logRead:'',gas:{bottle:80,cfh:20,purge:8},clamp:'',leak:''};
+// a joint's fit-and-weld minutes for an OD in inches: arc = π OD ÷ travel (2 to 4 in/min), weld = arc ÷ the manual TIG
+// operating factor (0.25 to 0.40, TWI Job Knowledge 96), prep (cut, face, clean, fit, tack) taken equal to the weld
+// (Plymouth Tube on Eng-Tips: at least equal); low = fast travel and high operating factor
+const jobJointMin=odIn=>{ const c=Math.PI*odIn; return [2*(c/4)/0.40,2*(c/2)/0.25]; };
+const jobArcMin=odIn=>{ const c=Math.PI*odIn; return [c/4,c/2]; };
+function jobJoints(sh,r){
+  const J=[], h=r.header, sides=sh.sides||1, W=WALL_STD, add=(what,n,odMm,cls,why,welds)=>{ if(n>0) J.push({what,n,od:odMm,cls,why,welds:welds==null?1:welds}); };
+  const hdr=sh.rows.some(o=>o.g==='hdr'), mainOd=(r.main&&r.main.id>0?r.main.id:(h&&!h.separate?h.dc:h?h.dp:50))+2*W;
+  if(h&&hdr){ const n=r.n, pOd=h.od||(h.dp+2*W);
+    if(h.separate) add('Header pipe to head flange',n,pOd,'bench','on the flange plate, in the jig');
+    else { add('Primary to head flange',n,pOd,'bench','on the flange plate, in the jig'); add('Primary into the collector merge',n,pOd,'bench','all primaries tacked in the jig, then welded');
+      if(sh.rows.some(o=>/Megaphone|Reducer/.test(o.name))) add('Collector to its cone',sides,mainOd,'bench',''); }
+    add('V-band ring on the collector outlet',sides,mainOd,'bench','a clamp joint: the ring is welded on the bench, the clamp closed on the car'); }
+  const branch=o=>/Helmholtz|J-pipe|side branch/i.test(o.name), run=sh.rows.filter(o=>o.g!=='hdr'&&!branch(o));
+  for(let i=1;i<run.length;i++) add(run[i-1].name.replace(/, each side$/,'')+' to '+run[i].name.replace(/, each side$/,'').toLowerCase(),sides,mainOd,'car','tack in place on the car, take it off to weld');
+  sh.rows.filter(branch).forEach(o=>add(o.name.replace(/, each side$/,'')+': tee into the main pipe',sides,mainOd,'car','coped to the main pipe where the drone check puts it'));
+  if(run.length&&hdr) add('Collector outlet to '+run[0].name.replace(/, each side$/,'').toLowerCase()+' (V-band ring)',sides,mainOd,'car','the mating ring, positioned on the car');
+  const bung=sh.buy.find(b=>/sensor bung/i.test(b[0])); if(bung) add('Oxygen sensor bung',parseInt(bung[2])||sides,25.4,'bench','boss above horizontal so water drains; weld before the pipe goes on');
+  const bp=+JOB_UI.counts.bend||0; if(bp>0) add('Extra joints from bend pieces cut from stock (the cut list)',bp,h&&hdr?(h.od||h.dp+2*W):mainOd,'bench','one joint per piece');
+  let k=0; J.forEach(j=>{ j.first=k+1; k+=j.n; j.last=k; }); return J;
+}
+// the shop's multiplier from its own logged jobs: k = median of actual ÷ estimate, spread s = SD of ln(ratio) (brief §1.5)
+function jobFit(log){ const r=log.map(x=>x.act/x.est).filter(v=>Number.isFinite(v)&&v>0).sort((a,b)=>a-b); if(!r.length) return null;
+  const k=r.length%2?r[(r.length-1)/2]:(r[r.length/2-1]+r[r.length/2])/2, ln=r.map(Math.log), m=ln.reduce((a,b)=>a+b,0)/ln.length;
+  const s=r.length>1?Math.sqrt(ln.reduce((a,b)=>a+(b-m)**2,0)/(ln.length-1)):0; return {k,s,n:r.length}; }
+// the job-log CSV (validation/job-outputs/job_log_template.csv): est_hours_model and actual_total_h, or ratio_actual_over_est
+function jobParseLog(text){ const L=String(text||'').split(/\r?\n/).filter(l=>l.trim()); if(L.length<2) return [];
+  const sp=l=>{ const o=[]; let c='', q=false; for(const ch of l){ if(ch==='"') q=!q; else if(ch===','&&!q){ o.push(c); c=''; } else c+=ch; } o.push(c); return o.map(x=>x.trim()); };
+  const H=sp(L[0]).map(x=>x.toLowerCase()), ix=n=>H.indexOf(n), iE=ix('est_hours_model'), iA=ix('actual_total_h'), iR=ix('ratio_actual_over_est'), iT=ix('job_type'), iD=ix('date_done');
+  return L.slice(1).map(sp).map(c=>{ let est=parseFloat(c[iE]), act=parseFloat(c[iA]); const rr=parseFloat(c[iR]); if(!(est>0)&&rr>0){ est=1; act=rr; } if(!(act>0)&&rr>0&&est>0) act=rr*est;
+    return {est,act,type:iT>=0?c[iT]||'':'',date:iD>=0?c[iD]||'':''}; }).filter(x=>x.est>0&&x.act>0); }
+const jobH=v=>v<10?v.toFixed(1):Math.round(v)+'';
+function jobEstimate(J){
+  const E=JOB_UI.extra, num=v=>Number.isFinite(parseFloat(v))?parseFloat(v):0, cnt=k=>Math.max(0,+JOB_UI.counts[k]||0);
+  let lo=0, hi=0; J.forEach(j=>{ const t=jobJointMin(j.od/MM); lo+=j.n*j.welds*t[0]; hi+=j.n*j.welds*t[1]; }); lo/=60; hi/=60;
+  const shop=num(E.design)+num(E.mockup)+num(E.install)+cnt('hanger')*num(E.hanger)+cnt('flange')*num(E.flange)+cnt('bung')*num(E.bung);
+  const fit=jobFit(JOB_UI.log)||{k:1,s:0,n:0};
+  return {weldLo:lo,weldHi:hi,shop,k:fit.k,s:fit.s,n:fit.n,lo:(lo+shop)*fit.k*Math.exp(-fit.s),hi:(hi+shop)*fit.k*Math.exp(fit.s)};
+}
+function jobGas(J){ const G=JOB_UI.gas, cfh=+G.cfh>0?+G.cfh:20, purge=+G.purge>=0?+G.purge:0, bottle=+G.bottle>0?+G.bottle:80;
+  let arcLo=0, arcHi=0, n=0; J.forEach(j=>{ const a=jobArcMin(j.od/MM); arcLo+=j.n*j.welds*a[0]; arcHi+=j.n*j.welds*a[1]; n+=j.n*j.welds; });
+  // torch gas on for the arc plus 0.5 min of pre- and post-flow a joint (this tool's assumption); purge 1.3 min a joint at its
+  // flow (five volume changes of a 914 mm (36 in) section of 60 mm (2.37 in) bore at 10 L/min: derived, the count of changes unsourced)
+  const torch=[cfh*(arcLo+0.5*n)/60,cfh*(arcHi+0.5*n)/60], pg=purge*1.3*n/60, tot=[torch[0]+pg,torch[1]+pg];
+  const filler=J.reduce((a,j)=>a+j.n*j.welds*4.9*(j.od/MM)/2.5,0);
+  return {arcLo,arcHi,n,torch,pg,tot,bottle,cfh,purge,hours:bottle/(cfh+purge),bottles:[tot[0]/bottle,tot[1]/bottle],filler}; }
+const JOB_TORQUE=[['V-band clamp','',"the clamp maker’s figure (fill in). For reference: Ace Race Parts 10-14 ft-lb dry (13.6-19.0 N·m), 7.2-10 lubed (9.8-13.6 N·m); MagnaFlow’s downpipe V-band 70 in-lb (7.9 N·m); NORMA 6 N·m (53 in-lb) M6 to 12 N·m (106 in-lb) M8. Low end first, lock nut for the final, no impact wrench",'Ace Race Parts; MagnaFlow; NORMA (makers’ claims)'],
+  ['Oxygen sensor, M18 × 1.5','26-33 ft-lb (35-45 N·m)','new gasket, anti-seize supplied with the sensor; or finger tight + ½ to ¾ turn; no impact wrench','NGK/NTK (maker’s claim)'],
+  ['Header bolts, 3/8 in','25 ft-lb (34 N·m)','anti-seize on the threads; check at 50 and 500 miles (80 and 800 km)','Blueprint Engines (maker’s claim)'],
+  ['Header bolts, 5/16 in','18 ft-lb (24 N·m)','the same','Blueprint Engines (maker’s claim)'],
+  ['Band clamp','40-45 ft-lb (54-61 N·m)','re-check after 25 to 50 miles (40 to 80 km)','MagnaFlow (maker’s claim)'],
+  ['Muffler bracket, M6','14 ft-lb (19 N·m)','tube bracket with at least 3-4 back-side welds','Borla 60578 (maker’s claim)']];
+function jobHtml(sh,p,r){
+  const J=jobJoints(sh,r), E=jobEstimate(J), G=jobGas(J), nJ=J.length?J[J.length-1].last:0, W=JOB_UI;
+  const inp=(k,sub,lab,unit,ph)=>{ const v=sub?(W[sub]||{})[k]:W[k]; return '<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="jobx" data-k="'+k+'"'+(sub?' data-sub="'+sub+'"':'')+' type="number" step="any" inputmode="decimal" value="'+(v===''||v==null?'':esc(String(v)))+'"'+(ph!=null?' placeholder="'+esc(String(ph))+'"':'')+'>'+(unit?'<em>'+unit+'</em>':'')+'</span></label>'; };
+  const lenTot=sh.x>0?sh.x:0, grow=heatGrowth('ss304',420,lenTot);
+  // 1 traveller: joints
+  let h='<p class="sub u-mt0">Traveller: joints in order</p><p class="cap u-mt0">Every joint numbered. <b>Weld on the bench</b>: made in the jig, off the car. <b>Fit on the car</b>: tacked in place on the car, then taken off to weld; these joints take up the tolerance (the spool practice in the research brief, §2). '+(sh.sides>1?'Counts are for both sides.':'')+'</p>'+
+    '<div class="tblwrap"><table class="jobj"><thead><tr><th>Joints</th><th>What</th><th>Tube</th><th>Where</th><th>Done</th></tr></thead><tbody>'+
+    J.map(j=>'<tr><td>J'+j.first+(j.last>j.first?'-J'+j.last:'')+'</td><td>'+esc(j.what)+(j.why?'<br><small>'+esc(j.why)+'</small>':'')+'</td><td>'+tubBoth(j.od)+'</td><td>'+(j.cls==='bench'?'weld on the bench':'fit on the car')+'</td><td>☐</td></tr>').join('')+'</tbody></table></div>'+
+    '<div class="note warn"><b>Hold point: fit-up checked before final weld.</b> Every joint tacked, gaps and alignment checked, clocking against the cut list, the whole system tried on the car. Initials ______ date ______</div>'+
+    '<p class="cap"><b>Leak test</b> (this tool’s suggestion, not a standard): '+(Number.isFinite(parseFloat(W.leak))?esc(String(W.leak))+' psi':'2 psi (14 kPa)')+' of shop air through a regulator, outlets plugged, cold and engine off, soapy water on every weld; no more than about 3 psi (21 kPa) on thin tube. The sources: a smoke machine at 0.5 psi (3.4 kPa) (Redline Detection), 2 to 20 psi (14 to 138 kPa) with soapy water on headers (a forum), and a light shone through flange and collector welds shows pinholes (Hedman, via Hagerty). Heat can seal a small leak, so test cold. Passed ______</p>';
+  // torque table
+  h+='<p class="sub u-mt14">Torque</p><div class="tblwrap"><table class="jobt"><thead><tr><th>Fastener</th><th>Torque</th><th>How</th><th>Source</th><th>Done</th></tr></thead><tbody>'+
+    JOB_TORQUE.map((t,i)=>'<tr><td>'+esc(t[0])+'</td><td>'+(i===0?'<input class="jobt-in" data-k="clamp" type="text" value="'+esc(W.clamp||'')+'" placeholder="maker’s value" aria-label="V-band clamp torque from its maker">':esc(t[1]))+'</td><td><small>'+esc(t[2])+'</small></td><td><small>'+esc(t[3])+'</small></td><td>☐</td></tr>').join('')+
+    '</tbody></table></div><p class="cap">ARP fasteners: ARP’s own figures, which assume its lube; stainless fasteners gall, and nothing is re-torqued on a hot engine (ARP).</p>';
+  if(lenTot>0) h+='<p class="cap"><b>Heat growth:</b> the '+clen(lenTot)+' system in 304 grows about '+cdim(grow)+' end to end at +400 °C (720 °F) mean (derived: '+(alphaAt('ss304',420)*1e6).toFixed(1)+' µm/m·°C, Atlas Steels, × 400 °C × the length). Hangers must let it slide, and keep the hot clearances on the Headers tab. Re-check hangers and clamps after the first heat cycles.</p>';
+  h+='<div class="note"><b>Sign-off.</b> Built by ______ · Fit-up checked ______ · Leak test ______ · Torques ______ · Hot re-check at 50 miles (80 km) ______ · Date ______</div>';
+  // 2 order list with prices
+  const qty=s=>{ const m=String(s).match(/^\s*(\d+)/); return m?+m[1]:1; };
+  let tot=0, priced=0;
+  const rows=sh.buy.map(b=>{ const k=b[0], pr=parseFloat(W.price[k]), q=qty(b[2]); if(Number.isFinite(pr)){ tot+=pr*q; priced++; }
+    return '<tr><td>'+esc(b[2])+'</td><td>'+esc(b[0])+'<br><small>'+esc(b[1])+'</small></td><td><input class="jobp" data-k="'+esc(k)+'" type="number" step="any" inputmode="decimal" value="'+(Number.isFinite(pr)?pr:'')+'" placeholder="each" aria-label="Price each for '+esc(k)+'"></td><td>'+(Number.isFinite(pr)?(pr*q).toFixed(2):'')+'</td></tr>'; });
+  const bl=(typeof BUILD!=='undefined'?BUILD.items:[]).filter(q=>Number.isFinite(+q.price)&&+q.price>0);
+  bl.forEach(q=>{ tot+=+q.price; priced++; });
+  h+='<p class="sub u-mt14">Order list with prices</p><p class="cap u-mt0">Type what you pay for each line; the parts data has list prices only for some throttle bodies, and none of them has the date it was read, so those are shown as “date read not recorded”. Prices are kept with the project, never in the page.</p>'+
+    '<div class="tblwrap"><table class="jobo"><thead><tr><th>Qty</th><th>Part</th><th>Price each</th><th>Line</th></tr></thead><tbody>'+rows.join('')+
+    bl.map(q=>'<tr><td>1</td><td>'+esc((q.brand||'')+' '+(q.model||q.name||''))+'<br><small>list price as read from '+esc(q.srcName||'its seller')+'; date read not recorded in the parts data</small></td><td>'+(+q.price).toFixed(2)+'</td><td>'+(+q.price).toFixed(2)+'</td></tr>').join('')+
+    '<tr><td></td><td><b>Total of the priced lines</b> ('+priced+' of '+(sh.buy.length+bl.length)+')</td><td></td><td><b>'+tot.toFixed(2)+'</b></td></tr></tbody></table></div>';
+  // 3 hours estimate
+  const fit=jobFit(W.log);
+  h+='<p class="sub u-mt14">Hours: an estimate</p><div class="grid2 u-w640">'+
+    inp('bend','counts','Bend pieces cut from stock (the cut list’s count)','')+inp('hanger','counts','Hangers','')+inp('flange','counts','Flanges and V-bands to fit','')+inp('bung','counts','Bungs to fit','')+
+    inp('design','extra','Design and scan','h')+inp('mockup','extra','Mock-up and routing','h')+inp('hanger','extra','Each hanger','h')+inp('flange','extra','Each flange or V-band','h')+inp('bung','extra','Each bung','h')+inp('install','extra','Finish and install','h')+'</div>'+
+    '<div class="figs">'+figT('Estimate',jobH(E.lo)+' to '+jobH(E.hi),'h',(fit?'with your multiplier '+fit.k.toFixed(2)+' from '+fit.n+' logged job'+(fit.n===1?'':'s')+(W.logRead?' ('+esc(W.logRead)+')':''):'not calibrated: import your job log below'),'')+figT('Fit and weld',jobH(E.weldLo)+' to '+jobH(E.weldHi),'h',nJ+' joints','')+'</div>'+
+    '<p class="cap">Fit and weld per joint: arc time = π × OD ÷ travel speed, 2 to 4 in/min (51 to 102 mm/min: the 2 in/min anchor is a forum figure, 4 in/min this tool’s fast case), ÷ the manual TIG operating factor 0.25 to 0.40 (TWI Job Knowledge 96, verified), and the same again for cutting, facing, cleaning and tacking (Plymouth Tube on Eng-Tips: at least equal). Everything else is your own time per item: the research found no published hours by job type, and mock-up, not welding, is the big unknown (Burns: about 40 h by hand against 10 h with a mock-up system on V8 headers, maker’s claim). The range is your multiplier × e^(± the spread of your logged jobs), about two jobs in three inside it; without a log it is only the welding range.</p>'+
+    '<p class="cap"><label>Job log (CSV, the columns of validation/job-outputs/job_log_template.csv; est_hours_model and actual_total_h are read): <input type="file" class="joblog" accept=".csv,text/csv"></label>'+(W.log.length?' '+W.log.length+' jobs read. <button type="button" class="btn" data-joblogclear="1">Forget the log</button>':'')+'</p>';
+  // 4 consumables
+  h+='<p class="sub u-mt14">Consumables</p><div class="grid2 u-w640">'+inp('bottle','gas','Argon bottle','cu ft')+inp('cfh','gas','Torch flow','cfh')+inp('purge','gas','Purge flow (0: no purge)','cfh')+'</div>'+
+    rowT('Arc time',Math.round(G.arcLo)+' to '+Math.round(G.arcHi)+' min',G.n+' welds')+
+    rowT('Argon',G.tot[0].toFixed(0)+' to '+G.tot[1].toFixed(0)+' cu ft ('+(G.tot[0]*28.317).toFixed(0)+' to '+(G.tot[1]*28.317).toFixed(0)+' L)','about '+G.bottles[0].toFixed(1)+' to '+G.bottles[1].toFixed(1)+' bottles of '+G.bottle+' cu ft; a bottle lasts '+G.hours.toFixed(1)+' h at '+(G.cfh+G.purge)+' cfh ('+((G.cfh+G.purge)*0.4719).toFixed(1)+' L/min)')+
+    rowT('Filler rod','about '+Math.round(G.filler)+' g ('+(G.filler/28.35).toFixed(1)+' oz)','about 4.9 g a 2.5 in 16 ga joint, scaled by OD')+
+    '<p class="cap">Bottle hours: Stainless Headers’ argon calculator (80 cu ft lasts 8.0 / 5.3 / 4.0 h at 10 / 15 / 20 cfh, maker’s claim). Torch gas is the arc time plus 0.5 min of pre- and post-flow a weld (this tool’s assumption). Purge 1.3 min a weld at its flow: five volume changes of a 36 in (914 mm) section (derived; the number of changes is not sourced, and an oxygen meter reading 0.1 % or less for stainless is the real test). Filler: TWI’s 1.1 × the weld metal, with a light-filler bead of 2.8 mm² assumed (not sourced).</p>';
+  JOB_LAST={J,E,G,tot,priced};
+  return h;
+}
+var JOB_LAST=null;
+function jobText(sh,p,r){ const J=jobJoints(sh,r), E=jobEstimate(J), L=['TRAVELLER'];
+  J.forEach(j=>L.push('J'+j.first+(j.last>j.first?'-J'+j.last:'')+' '+j.what+' ('+tubBoth(j.od)+'): '+(j.cls==='bench'?'weld on the bench':'fit on the car')+'  [ ]'));
+  L.push('HOLD: fit-up checked before final weld. Initials ____ date ____','Leak test (this tool’s suggestion): '+(Number.isFinite(parseFloat(JOB_UI.leak))?JOB_UI.leak+' psi':'2 psi (14 kPa)')+' shop air, soapy water, cold. Passed ____','','TORQUE');
+  JOB_TORQUE.forEach((t,i)=>L.push('- '+t[0]+': '+(i===0?(JOB_UI.clamp||'maker’s value ____'):t[1])+' ('+t[3]+')  [ ]'));
+  L.push('','HOURS (estimate): '+jobH(E.lo)+' to '+jobH(E.hi)+' h'+(E.n?' (your multiplier '+E.k.toFixed(2)+', '+E.n+' jobs)':' (not calibrated)'),'','SIGN-OFF: built by ____ fit-up ____ leak test ____ torques ____ hot re-check ____ date ____');
+  return L.join('\n'); }
+document.addEventListener('input',e=>{ const el=e.target.closest('input.jobx,input.jobp,input.jobt-in'); if(!el) return;
+  if(el.classList.contains('jobp')) JOB_UI.price[el.dataset.k]=el.value===''?'':+el.value;
+  else if(el.classList.contains('jobt-in')) JOB_UI[el.dataset.k]=el.value;
+  else if(el.dataset.sub) JOB_UI[el.dataset.sub][el.dataset.k]=el.value===''?'':+el.value; else JOB_UI[el.dataset.k]=el.value; });
+document.addEventListener('change',e=>{ if(e.target.closest('input.jobx,input.jobp,input.jobt-in')) renderActive();
+  const f=e.target.closest('input.joblog'); if(f&&f.files&&f.files[0]){ f.files[0].text().then(t=>{ JOB_UI.log=jobParseLog(t).map(x=>({est:x.est,act:x.act,type:x.type,date:x.date})); JOB_UI.logRead=new Date().toISOString().slice(0,10); renderActive(); }); } });
+document.addEventListener('click',e=>{ if(e.target.closest('button[data-joblogclear]')){ JOB_UI.log=[]; JOB_UI.logRead=''; renderActive(); } });
+window.__job={ui:JOB_UI,joints:jobJoints,est:jobEstimate,gas:jobGas,fit:jobFit,parse:jobParseLog,jointMin:jobJointMin,last:()=>JOB_LAST};
 function sheetHtml(sh){
   const where=o=>o.free?(o.tee?'where it goes depends on the whole length (enter it above)':'where the '+(sh.bike?'bike':'floor')+' has room'):'starts '+cutLen(o.at)+' from the head flange';
   const item=(o,i)=>'<li data-part="'+esc(o.name)+'" data-size="'+esc(o.size)+'" data-at="'+(o.free?'':clen(o.at))+'"><b>'+esc(o.name)+'</b>: '+esc(o.size)+
@@ -24416,6 +24533,7 @@ function renderQuick(){
   B.push('Measure the space before you cut: the Headers tab checks runner and collector fit, and the Fusion add-in measures routes in your model.');
   const sh=quickSheet(p,r);
   if(sh) html+=sec('Build sheet',sheetHtml(sh));
+  if(sh&&!r.two) html+=sec('Traveller, order list and estimate',jobHtml(sh,p,r)+'<div class="actions"><button type="button" class="btn" data-copy="traveller" data-panel="quick">Copy traveller</button></div>');
   html+=sec('Before you build','<ul class="list">'+B.map(t=>'<li>'+t+'</li>').join('')+'</ul>');
 
   html+='<div class="actions"><button type="button" class="btn primary" data-qapply="1" title="Every tab already follows this build; this also puts it back in the fields you changed by hand">Reset every tab to this build</button>'+
@@ -24429,7 +24547,7 @@ function renderQuick(){
     'Goals: '+LOUD[p.loud]+', '+{deep:'deep',bal:'in-between',high:'higher, smoother'}[p.tone]+' tone, '+BAND_TXT[p.band]+', '+{street:'street',track:'track or strip',off:'off-road or show'}[p.use]]
     .concat(L1.map(t=>t.replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ')))
     .concat(r.drone?['Cruise tone: '+Math.round(r.drone.f)+' Hz at '+f0(r.drone.cruise)+' RPM'+(r.drone.lengths.length?'; drone lengths '+r.drone.lengths.map(x=>plain(x,'l')).join(', '):'')]:[]).join('\n'),
-    sheet:sh?'QUICK BUILD · '+e2name(r.e)+'\n'+sheetText(sh):''};
+    sheet:sh?'QUICK BUILD · '+e2name(r.e)+'\n'+sheetText(sh):'',traveller:sh&&!r.two?'QUICK BUILD · '+e2name(r.e)+'\n'+jobText(sh,p,r):''};
 }
 // what the Quick build puts in the detailed tabs: a list of {id, v} (a number field's base value, or a select's or text
 // field's value), in order, with the tabs it covers. (Usability round 1, 2026-11-23: was quickApply, which wrote the
@@ -32540,6 +32658,7 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
   aug:[AUG,[]],   // the Mufflers tab's auger designer (2026-11-16: was not saved)
   md:[MD,null,['tl','f0','f1','kinds','inst']],   // the muffler designer's targets and choices (2026-11-16); never its list or runs
   tt:[TT,[]],   // the tuned-tube set (2026-11-16)
+  job:[JOB_UI,[]], dur:[DUR_UI,[]], hgl:[HG_LOAD,[]],   // (workshop round 2026-11-24) prices, shop times and the job log; durability and hanger-load inputs
   tgt:[TGT,null,['target','desc','pri','w','opt']]};   // (2026-11-22) the sound target and the search's choices (a new key; never the recording, the runs or the results)
 function projLoadAll(){ try{ const a=JSON.parse(localStorage.getItem(PROJ_KEY)||'[]'); return Array.isArray(a)?a.filter(p=>p&&p.data&&p.name):[]; }catch(e){ return []; } }
 function projStoreAll(a){ try{ localStorage.setItem(PROJ_KEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
