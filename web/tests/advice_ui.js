@@ -129,6 +129,22 @@ const { settle } = require('./settle');
   await p.evaluate(() => { const f = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }; f('v-class', 'car'); f('v-mode', 'veh');
     const o = [...document.getElementById('v-pick').options].find(o => /LO206/.test(o.text)); if (o) f('v-pick', o.value); }); await settle(p);
   await tab('quick'); t = await txt(); ok(/Locked class\./.test(t) && /444\.5 mm/.test(t), 'Quick: the locked class note shows for the kart preset');
+  // ---- item 7: durability and flow (docs/RESEARCH_DURABILITY_2026-11-23.md pass 2, proposed_checks_pass2.csv; docs/RESEARCH_GASPATH_PARTS_2026-11-23.md flow losses)
+  const a7 = await p.evaluate(() => { const A = window.__adv; return { bp: A.bpPowerBand(10342, 11.6), ceil: A.flowCeiling(60.2, 1.5 * 3386.39), kb: A.flowKbench(373, 60.2, 1.5 * 3386.39), or: [0.2, 0.5].map(A.orificeK), pk: A.pieK(90, 1.5, 7, 0.018) }; });
+  ok(Math.abs(a7.bp.lo - 0.89) < 0.02 && Math.abs(a7.bp.hi - 5.35) < 0.05, 'back pressure → power: 1.5 psi (10.3 kPa) at 11.6 bar: ' + a7.bp.lo.toFixed(2) + ' to ' + a7.bp.hi.toFixed(2) + ' % (k 1–6; Davis measured 5 %)');
+  ok(Math.abs(a7.ceil - 554) < 3 && Math.abs(a7.kb - 2.2) < 0.1, 'flow ceiling 2.5 in (60.2 mm ID) at 1.5 inHg: ' + Math.round(a7.ceil) + ' cfm (brief 554); 373 cfm → K_bench ' + a7.kb.toFixed(2) + ' (brief 2.2)');
+  ok(Math.abs(a7.pk.mandrel - 0.25) < 0.03 && a7.pk.lo / a7.pk.mandrel > 1.1 && a7.pk.lo / a7.pk.mandrel < 1.25 && a7.pk.hi / a7.pk.mandrel < 1.4, '8-piece 90° pie cut at 1.5 D: ' + a7.pk.lo.toFixed(2) + ' to ' + a7.pk.hi.toFixed(2) + ' against mandrel ' + a7.pk.mandrel.toFixed(2));
+  ok(Math.abs(a7.or[1] - 4.0) < 0.6, 'thin-plate orifice K at n 0.5: ' + a7.or[1].toFixed(2));
+  await p.goto('file://' + __dirname + '/../index.html'); await p.waitForTimeout(800);   // a fresh page: the kart preset above has one cylinder
+  await tab('headers'); t = await txt();
+  const dr = await p.evaluate(() => window.__dur.last());
+  ok(dr && dr.rows.some(r => /Heat cycles before a crack/.test(r.check) && /optimistic/.test(r.text)), 'restraint check: heat-cycle life, labelled optimistic');
+  ok(dr.rows.some(r => /Gas temperature down the system/.test(r.check)) && dr.rows.some(r => /Wire insulation/.test(r.check)), 'D21 gas by station and D25 wire class rows');
+  ok(/rule only/.test(t) && /8 in \(203 mm\)/.test(t), 'D24: Ford undercoat 8 in (203 mm) rule in the clearance table');
+  ok(/ferritic exhaust-pipe tests/.test(t), 'ferritic test range named');
+  ok(await p.evaluate(() => window.__designFix.lim.mild === 677), 'mild TMAX 677 °C kept (sourced: aluminized type 1), labelled in the code');
+  await tab('cats'); t = await txt(); ok(/Power lost to this back pressure, wide band/.test(t) && /k from 1/.test(t), 'Cats tab: back pressure → power as a wide band');
+  await tab('mufflers'); t = await txt(); ok(/Muffler flow rating check/.test(t) && /Ceiling for this inlet/.test(t), 'Mufflers tab: flow-rating ceiling check');
   // ---- end
   ok(!errs.length, 'no page errors ' + errs.slice(0, 3).join(' | '));
   await b.close(); console.log(fails.length ? fails.length + ' FAILED' : 'ALL PASS'); process.exit(fails.length ? 1 : 0);

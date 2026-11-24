@@ -7477,6 +7477,8 @@ const ALLOY_LIM={mild:{cont:677,txt:'aluminized type 1 steel is rated to '+'677 
   // (docs/RESEARCH_DURABILITY_2026-11-23.md item 5) grades the pipe-material list does not offer yet, for the text
   ss439:{cont:870,inter:920,txt:'439: 870 °C (1,598 °F) continuous, 920 °C (1,688 °F) intermittent (Atlas Steels 439, 2021)'},
   ss441:{cont:950,txt:'441: about 950 °C (1,742 °F), the maker’s claim (Aperam)'},ti64:{cont:350,txt:'Ti-6Al-4V: properties to about 350 °C (662 °F) (TIMET 2000)'}};
+// (advice round 2026-11-24, item 7) mild 677 °C is Cleveland-Cliffs' rating for ALUMINIZED type 1 steel (sourced, ALLOY_LIM above);
+// the 500 °C the durability brief quoted was this page's earlier, unsourced figure. Plain uncoated mild steel has no mill limit.
 const TMAX={mild:677,ss409:675,ss304:925,ti2:650};
 const heatGrowth=(mat,tWall,len)=>alphaAt(mat,tWall)*(tWall-20)*len;   // mm of growth over len mm, from 20 °C
 const ETAB={ // modulus, 10^6 psi, against °F (ASME B31.1)
@@ -20708,7 +20710,11 @@ const NEAR_PARTS=[
   {name:'Nylon fuel line, long-term (SAE J2260)',lim:90,src:'SAE J2260: 115 °C peak, 90 °C continuous',rule:305,ruleTxt:'12 in (305 mm) from the exhaust, or a metal shield: the stricter figure, from GM’s 2003 medium-duty upfitter guide (non-metallic fuel lines); another GM guide gives 5 in (127 mm)'},
   {name:'Brake fluid, kept under boiling water',lim:100,src:'GM: below the boiling point of water at all times',rule:51,ruleTxt:'GM: brake hoses 2 in (51 mm) from all exhaust parts'},
   {name:'Neoprene CV or steering boot',lim:110,src:'SAE 880311'},{name:'XLPE wire insulation (GXL, TXL)',lim:125,src:'Sycor'},
-  {name:'Rubber fuel hose (SAE J30R9)',lim:150,src:'one maker’s rating'},{name:'Silicone wire insulation',lim:200,src:'Hi-Line'}];
+  {name:'Rubber fuel hose (SAE J30R9)',lim:150,src:'one maker’s rating'},{name:'Silicone wire insulation',lim:200,src:'Hi-Line'},
+  // (advice round 2026-11-24, item 7: D24) the body-builder rules (Ford BBLB 2025; GM upfitter guides)
+  {name:'Added wiring (Ford body builders)',lim:null,rule:152,ruleTxt:'Ford: 6 in (152 mm) from the exhaust'},
+  {name:'Undercoating or paint (Ford body builders)',lim:null,rule:203,ruleTxt:'Ford: 8 in (203 mm) from the exhaust'},
+  {name:'Any part not rated to 371 °C (700 °F) (Ford body builders)',lim:371,rule:102,ruleTxt:'Ford: 4 in (102 mm) unless it withstands 371 °C (700 °F); 482 °C (900 °F) near a catalyst'}];
 const HEAT_UI={Tg:'',load:100,fin:'ox',mat:'304',Ta:40,v:0,ve:95,afr:12.5,caf:2.5,Lf:300};
 // the skin section's fields in the units chosen (HEAT_UI: °C, m/s, mm): shown, read back, and the other unit
 const heatUnit=k=>k==='temp'?(U==='imp'?'°F':'°C'):k==='speed'?(U==='imp'?'mph':'m/s'):k==='len'?(U==='imp'?'in':'mm'):'';
@@ -20738,13 +20744,14 @@ function heatSection(r,p,e){
   if(sk.err) return sec('Skin temperature and clearance',h+'<div class="note">'+esc(sk.err)+'</div>');
   const P=sk.pts, at=f=>P[Math.round(f*(P.length-1))], C=v=>Math.round(v)+' °C ('+Math.round(v*9/5+32)+' °F)';
   const top=P.reduce((a,x)=>x.Tsurf>a.Tsurf?x:a,P[0]);
-  HEAT_LAST={port:P[0].Tsteel,coll:P[P.length-1].Tsteel,mean:P.reduce((a,x)=>a+x.Tsteel,0)/P.length,max:Math.max(...P.map(x=>x.Tsteel)),L:r.tube>0?r.tube:r.total,
+  HEAT_LAST={gasColl:P[P.length-1].Tg,gasPort:P[0].Tg,port:P[0].Tsteel,coll:P[P.length-1].Tsteel,mean:P.reduce((a,x)=>a+x.Tsteel,0)/P.length,max:Math.max(...P.map(x=>x.Tsteel)),L:r.tube>0?r.tube:r.total,
     od:p.dp+2*wall,wall,mat:H.mat,wrap:sk.wrap,fin:H.fin,surf:top.Tsurf};   // for the durability checks below (durSection)
   h+='<div class="tblwrap u-mt12"><table><thead><tr><th>Along the primary</th><th>Gas</th><th>Steel</th><th>'+(sk.wrap?'Wrap outside':'Outside surface')+'</th><th>Heat loss</th></tr></thead><tbody>'+
     [[0,'At the port'],[0.25,'Quarter way'],[0.5,'Halfway'],[1,'At the collector']].map(([f,l])=>{ const x=at(f); return '<tr><td>'+l+', '+clen(x.x)+'</td><td>'+C(x.Tg)+'</td><td>'+C(x.Tsteel)+'</td><td>'+C(x.Tsurf)+'</td><td>'+(x.q/1000).toFixed(2)+' kW/m</td></tr>'; }).join('')+
     '</tbody></table></div>';
   h+='<p class="cap">'+(mdot*1000).toFixed(1)+' g/s through each primary ('+ncyl+' cylinders, '+Math.round(H.ve||95)+'% volumetric efficiency, air-fuel '+(H.afr||12.5)+', '+Math.round(H.load||100)+'% airflow at '+Math.round(rpm)+' RPM). Each primary sheds about '+(sk.Q/1000).toFixed(2)+' kW. Emissivity '+sk.eps+' for this finish'+(sk.lowRe?'. The flow is below Gnielinski’s range (Reynolds number under 10,000), so read these as rough':'')+(sk.wrap?'. Wrap keeps the outside cooler but runs the steel hotter, which shortens the life of thin stainless':'')+'.</p>';
-  const rows=NEAR_PARTS.map(q=>{ const s=clearFor(top.Tsurf,sk.Do,+H.Ta,q.lim,+H.Lf>0?+H.Lf:300,sk.eps); const d=s==null?'over 1 m (39 in)':(s===0?'any gap':(s/25.4).toFixed(1)+' in ('+Math.round(s)+' mm)');
+  const rows=NEAR_PARTS.map(q=>{ if(q.lim==null) return '<tr><td>'+esc(q.name)+'</td><td>–</td><td>rule only</td><td>'+esc(q.ruleTxt)+'</td></tr>';
+    const s=clearFor(top.Tsurf,sk.Do,+H.Ta,q.lim,+H.Lf>0?+H.Lf:300,sk.eps); const d=s==null?'over 1 m (39 in)':(s===0?'any gap':(s/25.4).toFixed(1)+' in ('+Math.round(s)+' mm)');
     return '<tr><td>'+esc(q.name)+'</td><td>'+C(q.lim)+'</td><td>'+d+'</td><td>'+(q.rule?esc(q.ruleTxt):'')+'</td></tr>'; }).join('');
   h+='<p class="sub u-mt14">How close things can sit, at the hottest point ('+C(top.Tsurf)+' outside, '+clen(top.x)+' from the port)</p><div class="tblwrap"><table><thead><tr><th>Part</th><th>Limit</th><th>Gap to stay under it</th><th>Published rule</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
     '<p class="cap">The gap is to a flat part facing '+clen(+H.Lf>0?+H.Lf:300)+' of tube with nothing between them, cooled only by the still air on its face, held at the full-throttle temperature for as long as it takes to soak through, so it errs long; a metal heat shield or moving air shortens it a lot. Where a published rule asks for more, follow the rule. Limits: Sycor, GM upfitter guides, SAE J2260 and 880311, Hi-Line.</p>';
@@ -20784,7 +20791,12 @@ const durFlex=(pr,Lmm,ODmm,guided)=>pr.sy*Lmm*Lmm/((guided?6:3)*pr.E*1000*ODmm/2
 // 80A 760-820 (Carpenter): the low end of each range is the limit used
 const DUR_BOLT=[['cs','Carbon steel, class 8.8 or 10.9',370,'MacLean-Fogg: tempered at 370 to 425 °C (700 to 800 °F), softens above'],['431','431 stainless',540,'Carpenter: about 540 °C (1,000 °F)'],
   ['a286','A-286',537,'Carpenter: 537 to 700 °C (1,000 to 1,300 °F)'],['718','Inconel 718',537,'Carpenter: 537 to 700 °C (1,000 to 1,300 °F)'],['80a','Nimonic 80A',760,'Carpenter: 760 to 820 °C (1,400 to 1,500 °F)']];
-var DUR_UI={mat:'',tie:'',leg:300,push:'',dtc:100,turbo:'no',joint:'vband',bolt:'cs',salt:'yes'};
+var DUR_UI={mat:'',tie:'',leg:300,push:'',dtc:100,turbo:'no',joint:'vband',bolt:'cs',salt:'yes',flt:''};
+// (advice round 2026-11-24, D2) heat-cycle life at a fully restrained tie from 304 isothermal fatigue (Conway fits):
+// Nf = (Δε% ÷ 21.48)^(1 ÷ −0.421) at 650 °C, (Δε% ÷ 26.80)^(1 ÷ −0.523) at 816 °C; austenitic grades only
+function durLife(mk,dT,aUm){ if(!['304','321','347'].includes(mk)||!(dT>0)) return null; const e=aUm*1e-6*dT*100;
+  const n650=Math.pow(e/21.48,1/-0.421), n816=Math.pow(e/26.80,1/-0.523), f=n=>n>1e6?'over a million':Math.round(n).toLocaleString('en-US');
+  return {e,n650,n816,txt:'About '+f(n650)+' cycles at 650 °C (1,202 °F), '+f(n816)+' at 816 °C (1,500 °F): an isothermal estimate, labelled optimistic'}; }
 const durC=v=>Math.round(v)+' °C ('+Math.round(v*9/5+32)+' °F)', durDC=v=>Math.round(v)+' °C ('+Math.round(v*1.8)+' °F)';
 function durSection(r,p,e){
   const Hh=HEAT_LAST; if(!Hh||!Number.isFinite(Hh.port)) return '';
@@ -20802,7 +20814,8 @@ function durSection(r,p,e){
     '<label class="f"><span class="lab">A turbo hangs on this manifold</span>'+sel('turbo',[['no','No'],['yes','Yes']])+'</label>'+
     '<label class="f"><span class="lab">Joint at the collector</span>'+sel('joint',[['vband','V-band clamp'],['flange','Bolted flange'],['slip','Slip joint']])+'</label>'+
     '<label class="f"><span class="lab">Port flange bolts or studs</span>'+sel('bolt',DUR_BOLT.map(b=>[b[0],b[1]]))+'</label>'+
-    '<label class="f"><span class="lab">Road salt (winter roads, coast)</span>'+sel('salt',[['yes','Yes, or not known'],['no','No: dry climate, show car']])+'</label></div>';
+    '<label class="f"><span class="lab">Road salt (winter roads, coast)</span>'+sel('salt',[['yes','Yes, or not known'],['no','No: dry climate, show car']])+'</label>'+
+    num('flt','Head flange thickness (blank: skip the step check)','len',NaN)+'</div>';
   const rows=[];   // [check, result, state, threshold, source, confidence]
   const pr=durProps(mk,hot), prC=durProps(mk,Hh.mean);
   // D2 restraint
@@ -20811,6 +20824,8 @@ function durSection(r,p,e){
       'yield ÷ (modulus × expansion) for '+M.name+' at '+durC(pr.T0)+(pr.clamp?' (the nearest temperature the sheet gives)':'')+': '+Math.round(pr.sy)+' MPa ÷ ('+Math.round(pr.E)+' GPa × '+pr.a.toFixed(1)+' µm/m·°C)',
       'Calculated from mill data: '+M.src+'. Full restraint is the worst case.',M.conf]);
     if(tie>dty) rows[rows.length-1][1]+='. Add a slip joint, a bend or a pivot instead of the rigid tie.';
+    // (advice round 2026-11-24, D2 and D22) heat-cycle life: strain = α ΔT (full restraint); 304 Conway fits at 650 and 816 °C
+    const L=durLife(mk,tie,pr.a); if(L) rows.push(['Heat cycles before a crack at the tie',L.txt,L.n650<1e4?'warn':'ok','strain = expansion × ΔT × restraint (full restraint taken): '+(L.e).toFixed(2)+' %; a cold start is one cycle','Fit to Conway’s isothermal fatigue data for 304 (derived). Optimistic: real heating and cooling under load usually gives fewer cycles; ferritic exhaust-pipe tests at 20 to 30 % restraint and 880 to 950 °C (1,616 to 1,742 °F) lasted 400 to 1,600 cycles.','medium']);
   } else rows.push(['Restraint across a rigid tie','Not worked out: '+M.src,'info','','',M.conf]);
   // D3 leg flexibility
   if(prC){ const Lm=+D.leg>0?+D.leg:300, dc=durFlex(prC,Lm,Hh.od,false), dg=durFlex(prC,Lm,Hh.od,true);
@@ -20825,6 +20840,20 @@ function durSection(r,p,e){
   // D4 turbo weight
   if(D.turbo==='yes') rows.push(['Turbo weight on the runners',hot>600?'Support the turbo separately: the runners reach '+durC(hot)+', where 321H creeps 1 % in 10,000 h at only 30 MPa (4.4 ksi), and 10 MPa (1.45 ksi) at 700 °C (1,292 °F)':hot>500?'Brace it: '+durC(hot)+'; creep strength falls fast above 500 °C (85 MPa at 500 °C)':'The runners stay at '+durC(hot)+': creep is not the limit',hot>600?'bad':hot>500?'warn':'ok',
     'support separately above about 600 °C (1,112 °F)','Euro Inox, Stainless Steels at High Temperatures (321H 1 % creep in 10,000 h: 85 / 30 / 10 MPa at 500 / 600 / 700 °C). One 1¾ in × 16 ga runner with an assumed 9 kg (20 lb) turbo on a 150 mm (5.9 in) lever is at 5.8 MPa standing and 17 MPa at an assumed 3 g (derived in the brief). Support from the turbine inlet flange or the centre housing, or a brace with a pivoting rod end (Precision Turbo, SINCO).','medium']);
+  // (advice round 2026-11-24) D21 gas temperature down the system: T(x) = Ta + (T0 − Ta) e^(−x/L), L = m cp ÷ (U π D); typical L
+  // about 2.5 m idle, 4 m cruise, 12 to 17 m full load (derived from the skin model in the brief)
+  if(Number.isFinite(Hh.gasColl)){ const T0=Hh.gasColl, Ta=20, at=(x,L)=>Ta+(T0-Ta)*Math.exp(-x/L);
+    rows.push(['Gas temperature down the system','From '+durC(T0)+' at the collector: 1 m (39 in) on, about '+durC(at(1,2.5))+' at idle, '+durC(at(1,4))+' at cruise, '+durC(at(1,14.5))+' at full load; 3 m (118 in) on, '+durC(at(3,2.5))+' / '+durC(at(3,4))+' / '+durC(at(3,14.5)),'info','T(x) = Ta + (T0 − Ta) e^(−x/L), L about 2.5 m idle, 4 m cruise, 12 to 17 m full load','Derived from this page’s own skin model with an assumed outside film; no open dataset of measured stations was found. Measure one station with a thermocouple to replace it. The Quick tab’s 343 °C (650 °F) in the pipe is an assumption.','medium']); }
+  // D23 flange-to-tube step
+  { const ft=parseFloat(D.flt), tw=Hh.wall;
+    if(ft>0&&tw>0) rows.push(['Flange to tube thickness step',(ft/tw>2?'A step of '+(ft/tw).toFixed(1)+' × at the butt joint: taper or bevel the flange there, or use a socket (fillet) joint':'Within 2 ×: '+(ft/tw).toFixed(1)+' ×')+' ('+cdim(ft)+' flange to '+cdim(tw)+' tube)',ft/tw>2?'warn':'ok','about 2 × (a proposal, not a sourced limit)','Case: a 4.2 mm flange butt-welded to a 1.4 mm tube failed in fatigue (published failure analyses). Weld toes start the cracks: keep braces and bungs off the collector and the first 100 mm (4 in) of a primary.','medium']); }
+  // D25 wire insulation class at the outside surface
+  { const ts=Hh.surf, cls=[['A',85],['B',100],['C',125],['D',150],['E',175],['F',200],['G',225],['H',250]], need=cls.find(c=>c[1]>=ts);
+    rows.push(['Wire insulation touching the outside',need?'Class '+need[0]+' ('+durC(need[1])+') or better for a wire on the '+durC(ts)+' surface':'No insulation class reaches '+durC(ts)+': keep wires off and shield them','info','ISO 19642-1 classes A 85, B 100, C 125, D 150, E 175, F 200, G 225, H 250 °C','ISO 19642-1; PVC is class A to B, XLPE C to D, silicone or FEP 200 °C, PTFE 250 °C (maker data).','high']); }
+  // D26 304 in cyclic heat above about 800 °C; D27 filler for hot sustained-load welds
+  if(mk==='304'&&hot>800) rows.push(['304 in repeated heat above about 800 °C','304 spalls its scale under on-off heating at 816 °C (1,500 °F) and its yield is about 90 MPa there: for a turbo manifold or glowing primaries use 321 or 347, 439 or 441, or 625','warn','about 800 °C (1,472 °F)','Cleveland-Cliffs cyclic oxidation table; Jacquet 304 hot yield (makers’ claims).','medium']);
+  if(hot>510) rows.push(['Filler for welds that carry load hot','Above 510 °C (950 °F) weld creep strength is reduced (factor 1.0 at 510 °C falling to 0.5 at 815 °C, 1,500 °F); low-carbon 308L or 316L filler on 304 or 316 is a poor choice for creep service; ER347 on 321','info','510 °C (950 °F)','ASME B31.3 (2004) weld strength reduction, secondary summary.','medium']);
+  if(mk==='mild') rows.push(['Mild or aluminized steel limit','677 °C (1,250 °F) is the rating for aluminized type 1 steel; plain mild steel has no mill figure, and its coating stops protecting above 427 °C (800 °F)','info','677 °C (1,250 °F), aluminized only','Cleveland-Cliffs aluminized type 1 sheet (sourced). An earlier 500 °C on this page had no source.','medium']);
   // D13 bolts and D14 V-band
   { const b=DUR_BOLT.find(x=>x[0]===D.bolt)||DUR_BOLT[0], fl=Hh.port;
     rows.push(['Port flange bolts or studs',(fl>b[2]?'Too hot for these: ':'Within their limit: ')+'the flange runs near '+durC(fl)+' (the steel at the port) against '+durC(b[2])+' for '+b[1].toLowerCase(),fl>b[2]?'bad':'ok',
@@ -21919,6 +21948,9 @@ function pieCutHtml(P){
       '<tr><td>Smooth long-radius (mandrel) bend</td><td>'+Hp.lr.toFixed(3)+'</td></tr></tbody></table></div>'+
       '<p class="cap" id="pc-loss-cap">Your '+P.nW+'-weld bend loses about '+(Hp.K/Hp.lr).toFixed(2)+' × a smooth bend’s pressure at the same flow. Hooper’s 2-K method (Chemical Engineering, 1981, as tabulated in the python-fluids library): K = K∞ (1 + 1 in ÷ D) at high Reynolds number, D the inside diameter, '+pcB(Hp.Din*MM)+' here; the K₁ ÷ Re term he adds (800 ÷ Re) is under 0.008 above Re 100,000 and left out, as this section has no airflow. Hooper’s figures are for R/D 1.5'+(Math.abs(P.R/P.od-1.5)>0.05?'; yours is '+(P.R/P.od).toFixed(2)+', so read it as a guide':'')+'.</p>'; }
   else h+='<p class="cap" id="pc-loss-cap">Pressure loss against a mandrel bend: this section uses Hooper’s 2-K figures only for a 90° bend ending square with 1 to 5 welds (Hooper also tabulates a 45° mitre of 1 or 2 welds, which this section does not use); for '+(P.sq?(+P.T.toFixed(2))+'° in '+P.nW+' welds':'the equal-piece layout')+' no published figure was verified, so none is given.</p>';
+  { const rd=P.R/P.od, pk=pieK(P.T,rd,Math.max(1,P.nW));
+    h+='<p class="sub u-mt12">Pressure loss as a pie cut, any angle</p>'+rowT('This bend, '+P.nW+' welds at '+rd.toFixed(2)+' D',pk.lo.toFixed(2)+' to '+pk.hi.toFixed(2),'K = K mandrel ('+pk.mandrel.toFixed(2)+', this tool’s bend formula, friction 0.018) + c ÷ welds, c 0.25 to 0.52: '+(pk.lo/pk.mandrel).toFixed(2)+' to '+(pk.hi/pk.mandrel).toFixed(2)+' × a mandrel bend')+
+      '<p class="cap" id="pc-pie-cap">The c ÷ welds rule is fitted to duct and plant tables (Hooper 1981; Locklin 1950 via ASHRAE), not to exhaust tube: an estimate. Summing one mitre per weld overstates a pie cut 1.4 to 2.3 times. Two bends closer than about 8 diameters share their losses: a pair costs 1.4 to 1.7 × one bend, not 2 × (Idelchik’s offset factor), so a tight run of bends summed in full reads up to 30 % high.</p>'; }
   h+='<p class="cap">Geometry, worked here: each piece’s axis is tangent to the centre-line circle at its middle'+(sqs?'':' (equal pieces: the welds sit on the circle and each piece is a chord, its middle R cos(cut) from the centre)')+', so a full piece is 2 × (R ∓ OD/2) × tan(cut) inside and outside and 2R tan(cut) on the centre line'+(sqs?'':' (equal pieces: 2 (R cos(cut) ∓ OD/2) tan(cut), 2R sin(cut))')+'. Each weld is an ellipse with half-axes (OD/2) ÷ cos(cut) and OD/2, whose exact perimeter is 4a E(sin² cut) (the complete elliptic integral of the second kind), worked out as its arc-length integral. A blade k thick takes k ÷ cos(cut) along the tube.</p>';
   return h;
 }
@@ -22159,6 +22191,36 @@ document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.clos
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('button[data-mffill]')) mfFill(); });
 window.__adv=Object.assign(window.__adv||{},{MF_UI,MF_FAM,MF_PACK,MF_PERF,mfPitch,mfFill});
 
+
+/* ===== Flow checks (advice round 2026-11-24, item 7; docs/RESEARCH_GASPATH_PARTS_2026-11-23.md "flow losses" F2, F4, F5, F6, F8).
+   Calculators outside the wave solver. */
+// back pressure -> power, a wide band: loss % = k × 100 × Δp ÷ BMEP, k 1 (pumping work alone: a low-speed diesel lost 1.0 to
+// 1.2 × it) to 6 (a high-overlap V8 at peak power, Davis 351C), 3 in the middle; BMEP 11.6 bar for a naturally aspirated
+// engine (the Quick tab's estimate) unless given
+function bpPowerBand(dp,bmepBar){ const B=(bmepBar>0?bmepBar:11.6)*1e5, f=k=>k*100*dp/B; return {lo:f(1),mid:f(3),hi:f(6),bmep:B/1e5}; }
+function bpPowerRow(dp){ if(!(dp>0)) return ''; const b=bpPowerBand(dp);
+  return rowT('Power lost to this back pressure, wide band',b.lo.toFixed(1)+' to '+b.hi.toFixed(1)+' % (about '+b.mid.toFixed(1)+' % in the middle)','loss % = k × 100 × Δp ÷ BMEP, k from 1 (pumping work alone, a low-speed diesel test) to 6 (a high-overlap V8, the dyno test above); BMEP '+b.bmep.toFixed(1)+' bar ('+Math.round(b.bmep*14.504)+' psi) assumed for a naturally aspirated engine. On a turbo engine use the pressure before the turbine: a change after it reaches the cylinder multiplied (estimate; two engines bracket it)'); }
+// a maker's cfm rating against its ceiling: nothing that discharges to air beats Q = A √(2 Δp ÷ ρ) (K_bench ≥ 1, the exit alone)
+function flowCeiling(dInMm,dpPa,rho){ const A=Math.PI/4*(dInMm/1000)**2, q=A*Math.sqrt(2*dpPa/(rho||1.204)); return q*2118.88; }
+function flowKbench(cfm,dInMm,dpPa,rho){ const A=Math.PI/4*(dInMm/1000)**2, v=cfm/2118.88/A; return dpPa/(0.5*(rho||1.204)*v*v); }
+// thin-plate orifice on the approach head (Idelchik's thin-orifice form; reproduces his perforated-plate table within 3 %)
+const orificeK=n=>(1+0.707*Math.sqrt(1-n)-n)**2/(n*n);
+// a pie-cut bend: the mandrel bend of the same radius plus c ÷ welds, c 0.25 to 0.30 (Hooper, R/D 1.5) up to 0.36 to 0.52 (Locklin, R/D 0.75 to 1.5)
+function pieK(deg,rd,welds,f){ const m=bendK(deg,rd,f||0.018); return {mandrel:m,lo:m+0.25/welds,hi:m+0.52/welds}; }
+var MFR_UI={cfm:'',inhg:1.5};
+function mufFlowRateHtml(dpipe){
+  const u=MFR_UI, dp=(+u.inhg>0?+u.inhg:1.5)*3386.39, ceil=flowCeiling(dpipe,dp), cfm=parseFloat(u.cfm);
+  let h='<p class="cap u-mt0"><b>What to do first:</b> type the maker’s flow rating and the depression it was tested at. <b>Why:</b> a rating above what an open pipe of the same inlet could pass at that depression cannot be a like-for-like figure.</p><div class="grid2 u-w640">'+
+    '<label class="f"><span class="lab">Maker’s rating</span><span class="inp"><input class="mfrx" data-k="cfm" type="number" step="any" inputmode="decimal" value="'+esc(String(u.cfm))+'" placeholder="blank: none"><em>cfm</em></span></label>'+
+    '<label class="f"><span class="lab">Tested at</span><span class="inp"><input class="mfrx" data-k="inhg" type="number" step="any" inputmode="decimal" value="'+esc(String(u.inhg))+'"><em>inHg</em></span></label></div>'+
+    rowT('Ceiling for this inlet',Math.round(ceil)+' cfm ('+Math.round(ceil*0.4719474)+' L/s)','Q = A √(2 Δp ÷ ρ) through the main pipe’s '+cdim(dpipe)+' bore at '+(dp/3386.39).toFixed(2)+' inHg ('+(dp/1000).toFixed(2)+' kPa), air 1.204 kg/m³: an open pipe discharging to air (derived)');
+  if(cfm>0){ const K=flowKbench(cfm,dpipe,dp), over=cfm>ceil*1.005;
+    h+=rowT('Bench loss coefficient',K.toFixed(2),'K = Δp ÷ (½ ρ (Q/A)²) on the inlet head; a straight pipe on a bench reads about 1.6, so the part’s own share is K − 1.6 (rough: benches differ)')+
+      (over?'<div class="note warn">'+Math.round(cfm)+' cfm is above the '+Math.round(ceil)+' cfm ceiling: the rating’s test basis must differ from its label (another depression, a bigger inlet, or a different gas). Compare it with other parts only on the same basis.</div>':''); }
+  return h+'<p class="cap">Sourced arithmetic (docs/RESEARCH_GASPATH_PARTS_2026-11-23.md, F8). One maker sheet claims 841 cfm at 1.5 inHg on a 2.5 in (63.5 mm) part, against a ceiling of about 554 cfm.</p>'; }
+document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('input.mfrx'); if(!el) return; MFR_UI[el.dataset.k]=el.value; renderActive(); });
+window.__adv=Object.assign(window.__adv||{},{bpPowerBand,flowCeiling,flowKbench,orificeK,pieK,MFR_UI});
+
 function renderMuf(){
   // (2026-11-16) the Mach note sits in the static form and was written only on the full path: an early error return left
   // the last design's (A2, S4)
@@ -22330,7 +22392,9 @@ function renderMuf(){
       // the pipe's × pipe area ÷ hole area (n); physics audit 2026-11-11: the holes were charged the pipe's head
       const L2=mufElemLoss(E,1.4*101325*M*M/2), tot=L2.total; MUF_BP.baffle=tot; const show=v=>U==='imp'?(v/6894.757).toFixed(2)+' psi':(v/1000).toFixed(1)+' kPa';
       // Crane TP-410 (ch. 1, compressible flow): incompressible losses hold within about 10% of the inlet pressure
-      return rowT('Back pressure at Mach '+M.toFixed(2),show(tot),'each baffle hole is a contraction and an expansion at the hole’s own speed, Mach '+(M*n).toFixed(2)+' (Munjal 1987, eq. 8.4), on top of the chamber’s own'+(tot>0.1*101325?'; <b>over 10% of the pressure, past where Crane TP-410 lets these incompressible losses stand: read it as a lower bound and open the holes up</b>':'')); })()+
+      return rowT('Back pressure at Mach '+M.toFixed(2),show(tot),'each baffle hole is a contraction and an expansion at the hole’s own speed, Mach '+(M*n).toFixed(2)+' (Munjal 1987, eq. 8.4), on top of the chamber’s own'+(tot>0.1*101325?'; <b>over 10% of the pressure, past where Crane TP-410 lets these incompressible losses stand: read it as a lower bound and open the holes up</b>':''))+
+        (()=>{ const nc=(E.d/(+mufInputs().dch||E.d))**2, nh=(E.dh/(+mufInputs().dch||E.dh))**2, Hc=1.4*101325*M*M/2*nc*nc, Kor=orificeK(Math.min(0.99,nh)), orT=L2.pipe, or=orT+(E.N-1)*Kor*Hc;
+          return Number.isFinite(or)&&or>0?rowT('Back pressure by the thin-plate orifice formula',show(or),'each baffle as a thin plate with one hole: K = (1 + 0.707 √(1 − n) − n)² ÷ n² on the chamber’s head, n = hole ÷ chamber area (Idelchik’s thin-orifice form). On an engine it landed within −11 to +26 % of measurement, where the contraction-plus-expansion sum above read about half. Shown beside it, not in place of it, until the owner decides (estimate)'):''; })(); })()+
     '<p class="cap">Morse and Ingard’s chain filter (<i>Theoretical Acoustics</i>, 9.1, eqs. 9.1.31–35): a row of equal chambers joined by holes is a ladder of air masses (the holes) and springs (the chambers), a chamber at each end next to the pipes, so the same baffles as the back-pressure row (Kinsler and Frey’s low-pass: a chamber between two pipes is a spring with the pipes on both sides). Below f₀ = (c ÷ π) √(S₀ ÷ (D₀ S l)) it passes nearly everything, above the cut-off 2 f₀ true wave motion through the chain is impossible and each baffle with its chamber adds 8.69 acosh(½ (f ÷ f₀)² − 1) dB. It is the closed form behind the baffle rules quoted under Muffler types (a smaller or farther-apart hole lowers f₀; more chambers steepen the roll-off). Lossless and long-wave only: real baffles leak round the edges and the holes make flow noise, so take the dB per baffle as an upper bound, and read the plain-chamber curve for the chambers’ own length resonances.</p>');
   } else html+=sec('Packed straight-through can','<div class="note bad">'+esc(ab.err)+'</div>');
 
@@ -22424,6 +22488,7 @@ function renderMuf(){
     }
   }
   html+=sec('Muffler family (fills this tab)',mfHtml());
+  if(val('m-dp')>0) html+=sec('Muffler flow rating check',mufFlowRateHtml(val('m-dp')));
   html+=sec('Muffler types','<dl class="guide u-m0">'+
     '<dt>Straight-through, packed</dt><dd>A perforated pipe wrapped in packing. Generally the least restrictive; often called the loudest, but on one V8 test of 15 mufflers three of these were among the quietest. Glasspacks are the classic example.</dd>'+
     '<dt>Chambered</dt><dd>Internal walls bounce sound waves into each other to cancel parts of the sound. Usually between packed and turbo mufflers in loudness.</dd>'+
@@ -22682,7 +22747,7 @@ function renderCat(){
       rowT('Total back pressure'+per,'<b>'+pres(m.total)+'</b>',presAlt(m.total))+
       rowT('Pumping power',powr(m.power),'back pressure × swept volume per second')+
       (r.dyno?rowT('Power lost in a dyno test at this back pressure',(r.dyno.beyond?'more than 7%':r.dyno.power.toFixed(1)+'%')+' of peak',(r.dyno.beyond?'more than 7%':r.dyno.torque.toFixed(1)+'%')+' of peak torque')+
-        '<p class="cap">Kevin Davis ran a modified 351 Cleveland on an engine dyno at set back pressures: with none it made 423 lb-ft and 441 hp; 1.5 psi (10.3 kPa) cost 4% of peak torque and 5% of peak power, and 2.5 psi (17.2 kPa) cost 7% of both. That is several times the pumping work alone, because back pressure also hurts blowdown and the scavenging during overlap. It is one engine, so read it as a guide, interpolated between the test points and not beyond 2.5 psi (17.2 kPa).</p>':''));
+        '<p class="cap">Kevin Davis ran a modified 351 Cleveland on an engine dyno at set back pressures: with none it made 423 lb-ft and 441 hp; 1.5 psi (10.3 kPa) cost 4% of peak torque and 5% of peak power, and 2.5 psi (17.2 kPa) cost 7% of both. That is several times the pumping work alone, because back pressure also hurts blowdown and the scavenging during overlap. It is one engine, so read it as a guide, interpolated between the test points and not beyond 2.5 psi (17.2 kPa).</p>':'')+bpPowerRow(r.main.total));
     html+=sec('Sound',
       rowT('Firing rate through each converter',Math.round(r.fCruise)+' Hz cruise · '+Math.round(r.fPeak)+' Hz peak',(r.ppr).toFixed(1)+' pulses per turn: the rate the pulses arrive, not always the loudest tone')+
       (qd?rowT('Drone tone, from the Quick build',Math.round(qd.f)+' Hz at '+Math.round(qd.cruise)+' RPM','the strongest tone in each pipe ('+ordTxt(qd.order)+' crank), the one the Quick, Sound and Mufflers tabs name; the converter removes '+r.snd.fn(qd.f).toFixed(1)+' dB of it'):'')+
