@@ -5,15 +5,16 @@
 // Every case: full-throttle runs on the 20 mm grid, played as a 5 s pull through the page's own sound path (wsndRender,
 // which now mixes the intake mouth: sndInMix), heard 6 ft behind the tips. A pair shares one gain (its common peak to 0.9).
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const { wav16 } = require('../render_page.js'), { spec: rsSpec } = require('../rs660_stock.js');
+const { wav16raw } = require('../render_page.js'), { spec: rsSpec } = require('../rs660_stock.js');
 const ROOT = path.resolve(__dirname, '..', '..', '..'), out = process.argv[2], want = (process.argv[3] || 'rs660,v8,glass,xpipe,muf').split(',');
 fs.mkdirSync(out, { recursive: true });
 const LV = path.join(out, 'levels.txt');
 if (!fs.existsSync(LV)) fs.writeFileSync(LV, '# written by tools/sound/snd6/render6.js with each WAV, from the samples written\n# file\tgain_dB\trms_dBFS\tpeak_dBFS\tmodel_dB_re_20uPa_at_listener\tnote\n');
 const db = v => 20 * Math.log10(Math.max(1e-12, v));
 function writePair(name, sides, notes) { let pk = 0; for (const k in sides) for (const v of sides[k]) pk = Math.max(pk, Math.abs(v)); const g = 0.9 / (pk || 1);
-  for (const k in sides) { const x = sides[k], y = x.map(v => v * g), f = name + '_' + k + '.wav'; fs.writeFileSync(path.join(out, f), wav16(y, 48000));
-    let s2 = 0, p = 0, s0 = 0; for (const v of y) { s2 += v * v; p = Math.max(p, Math.abs(v)); } for (const v of x) s0 += v * v;
+  for (const k in sides) { const x = sides[k], y = x.map(v => v * g), f = name + '_' + k + '.wav', W = wav16raw(y, 48000); fs.writeFileSync(path.join(out, f), W.buf);
+    // the levels from the very int16 samples written (wav16raw does not rescale; the old wav16 did, per file)
+    let s2 = 0, p = 0, s0 = 0; for (const q of W.q) { const v = q / 32767; s2 += v * v; p = Math.max(p, Math.abs(v)); } for (const v of x) s0 += v * v;
     fs.appendFileSync(LV, [f, db(g).toFixed(1), db(Math.sqrt(s2 / y.length)).toFixed(1), db(p).toFixed(1), db(Math.sqrt(s0 / x.length) / 20e-6).toFixed(1), (notes && notes[k]) || ''].join('\t') + '\n'); console.log(f); } }
 (async () => {
   const b = await chromium.launch();
@@ -41,10 +42,11 @@ function writePair(name, sides, notes) { let pk = 0; for (const k in sides) for 
     writePair('v8_wot_pull', s, n); await p.close(); }
   if (want.includes('glass')) { const p = await page(), s = {};
     for (const [k, por, ph] of [['roundhole_10pct', 10, 3], ['louvred_3pct', 3, 2.97]]) {
-      await p.evaluate(([por, ph]) => { const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; }; set('m-pack', 100); set('m-por', por); set('m-ph', ph); set('m-pw', 1); }, [por, ph]);
+      await p.evaluate(([por, ph]) => { const c = document.getElementById('m-core'); c.value = por === 3 ? 'louvre' : 'round'; c.dispatchEvent(new Event('change', { bubbles: true })); }, [por, ph]);   // the Mufflers tab's own core-pattern rule sets 3 % / 2.97 mm / 1 mm or 10 % / 3 mm / 1 mm
+      console.log('core', await p.evaluate(() => { const X = window.__wsnd; return ['m-por', 'm-ph', 'm-pw', 'm-pack'].map(X.val).join(' '); }));
       await runsOf(p, { parts: { sys: line({ d: 63.5, L: 3250, mufKind: 'packed', mufDims: { D: 102, L: 584, la: 0, lb: 0, rev: false, type: 'straight' } }), line: true, whole: false }, rpms: [2500, 4000] });
       s[k] = (await play(p, { pos: 'off', play: 'ex' })).x; }
-    writePair('v8_glasspack', s, { roundhole_10pct: 'Thrush-size 4 x 23 in can, 100 kg/m3, round holes 10 % open 3 mm', louvred_3pct: 'the same can, louvred core 3 % open, 2.97 mm effective' }); await p.close(); }
+    writePair('v8_glasspack', s, { roundhole_10pct: 'Thrush-size 4 x 23 in can, the Mufflers tab packing, round holes 10 % open 3 mm', louvred_3pct: 'the same can, louvred core 3 % open, 2.97 mm effective' }); await p.close(); }
   if (want.includes('muf')) { const p = await page(), s = {};
     for (const [k, ty, says] of [['chambered', 'chambered', 'two chambers'], ['threepass_generic', 'turbo', '']]) {
       await runsOf(p, { parts: { sys: line({ d: 63.5, L: 2000, mufKind: 'chamber', mufDims: { D: 179, L: 330, la: 0, lb: 0, rev: false, type: ty, says } }), line: true, whole: false }, rpms: [2500, 4000] });

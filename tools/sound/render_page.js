@@ -17,13 +17,21 @@ function wav16(x, sr) {
   let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v)); const k = pk > 0 ? 0.9 / pk : 1;
   for (let i = 0; i < x.length; i++) b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, x[i] * k)) * 32767), 44 + 2 * i); return b;
 }
+// (round six) NOTE: wav16 above scales EVERY file to a 0.9 peak, so a pair given one gain before it does not keep its level
+// difference in the files (why round five's levels.txt did not match its WAVs). wav16raw writes the samples as given (clipped
+// at full scale) and returns the int16 samples it wrote, so a levels line can be made from exactly them.
+function wav16raw(x, sr) {
+  const b = Buffer.alloc(44 + 2 * x.length); b.write('RIFF', 0); b.writeUInt32LE(36 + 2 * x.length, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(2 * sr, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(2 * x.length, 40);
+  const q = new Int16Array(x.length); for (let i = 0; i < x.length; i++) { q[i] = Math.round(Math.max(-1, Math.min(1, x[i])) * 32767); b.writeInt16LE(q[i], 44 + 2 * i); } return { buf: b, q };
+}
 function wav16st(L, R, sr) {
   const n = L.length, b = Buffer.alloc(44 + 4 * n); b.write('RIFF', 0); b.writeUInt32LE(36 + 4 * n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16);
   b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(4 * sr, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(4 * n, 40);
   let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); const k = pk > 0 ? 0.9 / pk : 1;
   for (let i = 0; i < n; i++) { b.writeInt16LE(Math.round(L[i] * k * 32767), 44 + 4 * i); b.writeInt16LE(Math.round(R[i] * k * 32767), 46 + 4 * i); } return b;
 }
-module.exports = { wav16, wav16st };
+module.exports = { wav16, wav16st, wav16raw };
 if (require.main === module) (async () => {
   fs.mkdirSync(outDir, { recursive: true });
   const rpms = String(rpmArg).split(',').map(Number), old = flag('--old');
