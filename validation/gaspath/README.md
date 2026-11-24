@@ -17,3 +17,15 @@ in the note or reproducible from `docs/RESEARCH_GASPATH_PARTS_2026-11-23.md` App
 | `turbo_tl_followup.json` | (pass 2) Compressor upstream TL vs ka (CCGEx poster) and derived ka for exhaust ducts | values (read from figure), stated, derived_ka |
 
 All pressures: psi gauge unless stated; 1 psi = 6.895 kPa. Lengths: mm (in = mm / 25.4).
+
+Follow-up 2026-11-24 pass (flow losses and the cost of back pressure). CSV files, one source and tag per row; K on the
+pipe velocity head q = ½ρV² unless the K_basis column says otherwise.
+
+| File | What | Fields |
+|---|---|---|
+| `bend_loss.csv` | Smooth, gored (pie-cut) and mitred bends; method comparison incl. the tool's `bendK`; bend-pair interaction; Miller outlet factor; compressibility factor; derived weld-ring, mismatch, crush and pie-cut rule rows | row; element; rd_CLR_over_D; angle_deg; pieces_or_welds; conditions; K; K_basis; method; source; tag; note |
+| `junction_loss.csv` | Converging wyes and tees (incl. symmetric Y), Crane tee formula, conical expansions/contractions, slip joints, probes, screens, perforated plates, bellows pointer | row; element; geometry; flow_split; K; K_basis; method; source; tag; note |
+| `element_flow.csv` | cfm-to-K conversion and ceiling, maker muffler ratings converted to K, heavy-duty muffler K, flow-bench catalysts (forum), network-vs-measured mufflers, perforate friction, DPF, exits and tips, hot scaling | row; element; size_in; size_mm; test_condition; measured_or_stated; K_derived; K_basis; source; tag; note |
+| `roughness.csv` | Roughness values, Haaland sensitivity, hot gas properties at 20–900 °C, pulsating-flow mean-loss factor | row; item; value; units; conditions; source; tag; note |
+| `backpressure_power.csv` | Measured power/BSFC/VE against back pressure (NA diesel, NA V8, turbo cases), pumping-only estimate, maker limits and targets | row; engine; aspiration; test; rpm_load; back_pressure_kPa/psi/inH2O; effect; pct_per_kPa; source; tag; note |
+| `system_checks.csv` | Measured systems against the tool's way of summing and the handbook way (orifice engine test, Holdener three post-turbine systems, Munjal plug mufflers) | row; system; geometry_known; flow_condition; measured; tool_method_prediction; handbook_data_prediction; verdict; source; tag |
