@@ -127,7 +127,12 @@ porsche-9a2-30,VEH,"2016–19 Porsche 911 Carrera (991.2, 3.0 twin-turbo)",f6,29
 porsche-9a2-30,VEH,"2016–19 Porsche 911 Carrera S (991.2, 3.0 twin-turbo)",f6,2981,91,76.4,7500,
 porsche-9a2-30,VEH,"2017–19 Porsche 911 Carrera GTS (991.2, 3.0 twin-turbo)",f6,2981,91,76.4,7500,
 porsche-9a2-30,VEH,"2018–19 Porsche 911 Carrera T (991.2, 3.0 twin-turbo)",f6,2981,91,76.4,7500,
-honda-cbx,VEH,1979–80 Honda CBX (inline six),m6,1047,64.5,53.4,,idle comes from class default 1000; source 700
+honda-cbx,VEH,1979–80 Honda CBX (inline six),m6,1047,64.5,53.4,9500,idle comes from class default 1000; source 700
+honda-cbx,VEH,"1981–82 Honda CBX Pro-Link (inline six, crossover)",m6,1047,64.5,53.4,9500,idle comes from class default 1000; source 700
+kaw-kz1300,VEH,1979–81 Kawasaki KZ1300 / Z1300 (inline six),m6,1286,62,71,,
+honda-cb750-hornet,VEH,2023+ Honda CB750 Hornet (270° parallel twin),p2_270,755,87,63.5,,
+gm-duramax-l5p,VEH,2024+ Duramax L5P 6.6 (V8 diesel),dmax,6604,103,99,3450,
+briggs-lo206,VEH,"Briggs LO206 kart (fixed-exhaust class, locked)",m1,205,68.27,55.9,6150,
 aprilia-660,VEH,"2025+ Aprilia RS 660 (US 2026, Euro 5+, 270° parallel twin)",p2_270,659,81,63.93,,
 aprilia-660,VEH,2021–24 Aprilia RS 660 / Tuono 660 (270° parallel twin),p2_270,659,81,63.93,,
 subaru-ej251,VEH,2004 Subaru Outback 2.5i (EJ251 SOHC),f4,2457,99.5,79,6500,
@@ -142,7 +147,8 @@ ford-coyote-gen4-p2,MOTORS,Gen 4 Coyote 5.0 V8 (2024+ Mustang GT),coy,5037,93,92
 ford-coyote-gen4-p2,VEH,2024+ Ford Mustang GT (Coyote 5.0),coy,5037,93,92.7,,
 ford-coyote-gen4-p2,VEH,2024+ Ford Mustang GT with active exhaust (Coyote 5.0),coy,5037,93,92.7,,
 ford-coyote-gen4-p2,VEH,2024+ Ford Mustang Dark Horse (Coyote 5.0),coy,5037,93,92.7,,
-honda-cbx-p2,VEH,1979–80 Honda CBX (inline six),m6,1047,64.5,53.4,,
+honda-cbx-p2,VEH,1979–80 Honda CBX (inline six),m6,1047,64.5,53.4,9500,
+honda-cbx-p2,VEH,"1981–82 Honda CBX Pro-Link (inline six, crossover)",m6,1047,64.5,53.4,9500,
 bmw-s54,MOTORS,"S54B32 3.2 I6 (M3 E46, Z4 M, Z3 M)",i6,3246,87,91,8000,
 bmw-s54,VEH,2001–06 BMW M3 E46 (S54),i6,3246,87,91,8000,
 bmw-s54,VEH,"2001–02 BMW Z3 M Coupe / Roadster (S54, Europe)",i6,3246,87,91,8000,

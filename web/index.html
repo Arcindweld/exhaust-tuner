@@ -1065,7 +1065,9 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
           <span class="inp"><input id="f-ceff" type="number" step="0.01" inputmode="decimal" data-kind="num" data-dp="3" data-base=""></span></label>
         <span class="hint u-span">“Match a dyno curve” under Run it in OpenWAM fills these two from your dyno numbers. The valve flow coefficient sets how freely the ports breathe (it shapes the top end); the combustion efficiency scales the whole curve.</span>
         <label class="f"><span class="lab">Cam events measured at</span>
-          <span class="inp"><select id="f-camat"><option value="seat" selected>Seat to seat (advertised)</option><option value="050">0.050 in lift (most cam cards)</option><option value="1mm">1 mm lift (Honda and Kelford K-series figures)</option></select></span></label>
+          <span class="inp"><select id="f-camat"><option value="seat" selected>Seat to seat (advertised)</option><option value="050">0.050 in lift (most cam cards)</option><option value="1mm">1 mm valve lift (most OHC cards)</option></select></span></label>
+        <label class="f"><span class="lab">Cam type (sets the seat estimate)</span>
+          <span class="inp"><select id="f-camtype"></select></span></label>
         <span class="hint u-span" id="f-cam-hint"></span>
         <div class="grp" style="grid-column:1/-1;margin-top:6px">Intake cam phasing (VTC) and two cam profiles (VTEC)</div>
         <label class="f"><span class="lab">Intake cam advance from the events above, blank for 0</span>
@@ -1966,7 +1968,9 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
         <label class="f evof"><span class="lab">Exhaust valve opens</span>
           <span class="inp"><input id="h-evo" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base="60"><em>° BBDC</em></span><span class="hint" id="h-evobasis"></span></label>
         <label class="f evof"><span class="lab">That opening is measured</span>
-          <span class="inp"><select id="h-evoat"><option value="seat" selected>Seat to seat (advertised)</option><option value="050">At 0.050 in lift (most cam cards)</option><option value="1mm">At 1 mm lift (Honda and Kelford figures)</option></select></span></label>
+          <span class="inp"><select id="h-evoat"><option value="seat" selected>Seat to seat (advertised)</option><option value="050">At 0.050 in lift (most cam cards)</option><option value="1mm">At 1 mm valve lift (most OHC cards)</option><option value="053">At 0.053 in lift (Harley-Davidson aftermarket cards)</option></select></span></label>
+        <label class="f evof"><span class="lab">Cam type (sets the seat estimate)</span>
+          <span class="inp"><select id="h-camtype"></select></span></label>
         <details class="camcard u-span"><summary>Exhaust opening from a cam card</summary>
           <div class="grid2 u-mt8">
             <label class="f"><span class="lab">Exhaust duration</span>
@@ -2809,7 +2813,7 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
       <li><b>Spiral sound traps and auger mufflers.</b> The spiral trap inside a Spintech (a wall bent a little over one turn standing across the case, the main flow crossing its opening, vents in its back face drawn out by the venturi between the trap and the case wall, no packing) is the design of <a href="https://patents.justia.com/patent/5824972" target="_blank" rel="noopener">US 5,824,972</a> (Boyd L. Butler, filed 1997); Spintech says only that its “spin sound trap” is patented, so the link is the match of the design, not a confirmed assignment. The patent compares, at 2½ in inlet and outlet and 5 in of water: friction mufflers 13 to 20 dBA at 70 to 100 CFM, straight-through absorption 2 to 7 dBA at about 200 CFM, the spiral traps 8 to 15 dBA at about 175 CFM. The Mufflers tab scales those with inlet area and the square law (drop ∝ density × flow²) to this engine’s redline flow, and lists Spintech’s case sizes against the space limits (<a href="https://spintechmufflers.com/spintech-muffler-case-size-chart/" target="_blank" rel="noopener">case size chart</a>). Auger mufflers (the Lobak, by forum accounts later Moroso’s; the Moroso Spiral Flow; the design of <a href="https://patents.justia.com/patent/3963092" target="_blank" rel="noopener">US 3,963,092</a>, Soares, 1976) wind a helical baffle round a straight centre tube; the tab models the tube and the helical channel (N √((π Dm)² + p²) long) as two parallel paths with the same transfer matrices as the tube bundle. No maker data for the Lobak was found; Moroso claims 5 to 7 dB and 850 CFM with no method.</li>
       <li><b>Plain chamber.</b> Transmission loss is 10 log [1 + ¼ (m − 1/m)² sin²(kL)], with m the area ratio and L the chamber length; it drops to zero wherever the chamber is a whole number of half waves long (<a href="https://en.wikipedia.org/wiki/Transmission_loss_(duct_acoustics)" target="_blank" rel="noopener">Wikipedia</a>). The formula assumes plane waves, which a round chamber carries only below its first cross mode, at k × radius = 1.8412. Potente (“General Design Principles for an Automotive Muffler,” Proc. Acoustics 2005, Australian Acoustical Society) recommends a chamber at least 1.5 times as long as its diameter, inlet and outlet extensions at least 1.5 chamber diameters apart, and notes that a bigger expansion ratio gives more loss; a GT-Power study of a 15 L muffler on a 1.6 L engine found a bigger shell quieter and trusted its plane-wave model only to about 1 kHz (<a href="https://doi.org/10.11113/jt.v79.12263" target="_blank" rel="noopener">Mohammad et al. 2017</a>). <b>Extended tubes.</b> When the inlet or outlet pipe runs on into the chamber, the ring of space behind it is a closed quarter-wave pocket of area S₂ − S₁ at the tube’s mouth, a shunt −j (ρc ÷ (S₂ − S₁)) cot kl (Munjal, <i>Acoustics of Ducts and Mufflers</i>, 1987, 2.13–2.14 and 3.7, stationary medium; with mean flow his eq. 3.97 adds the loss K of Table 3.1, left out here as the chamber is lossless). The open chamber between the mouths is a plain duct and the three are multiplied as transfer matrices. Munjal’s double-tuned chamber, inlet at half and outlet at a quarter of the chamber length, tunes out the first two troughs; the Mufflers tab sets those with one button and reports each pocket’s quarter-wave note.</li>
       <li><b>Resonator placement.</b> Side resonators attenuate most at or near the pressure antinodes of the mode they target and least at the nodes (<a href="https://saemobilus.sae.org/content/940614" target="_blank" rel="noopener">SAE 940614</a>). The page places antinodes every half wavelength from the closed end (valve or turbine), using the same closed-open pipe as the drone check.</li>
-      <li><b>Muffler types.</b> Packed straight-through designs are generally the loudest and least restrictive (<a href="https://www.cjponyparts.com/resources/muffler-types" target="_blank" rel="noopener">CJ Pony Parts</a>), turbo mufflers generally the quietest, and chambered ones in between (<a href="https://www.thedrive.com/guides-and-gear/what-is-a-muffler-and-what-does-it-do.md" target="_blank" rel="noopener">The Drive</a>). In the parts list, a sound level marked “maker’s words” is the maker’s own rating or description. Where the maker gives none, the level is estimated from the type using that order, and is marked so. The measured Yoshimura RS-3 figures and the 20% perforated core come from Potente (Acoustics 2005); the shell-thickness and valve figures come from Faurecia’s engineers (<a href="https://doi.org/10.1007/978-3-319-24055-8_6" target="_blank" rel="noopener">Bönnen et al., Automotive NVH Technology, 2016</a>).</li>
+      <li><b>Muffler types.</b> The type is a weak guide to loudness: on one V8 dyno test of 15 mufflers, brands of one type spread 7–8 dB at idle and cruise, as wide as between types, and three straight-through packed ones were among the quietest (docs/RESEARCH_GEOMETRY_TO_SOUND_2026-11-23.md, quality B-), so a level estimated from the type carries ±4 dB. The common telling, kept as background: packed straight-through designs are generally the loudest and least restrictive (<a href="https://www.cjponyparts.com/resources/muffler-types" target="_blank" rel="noopener">CJ Pony Parts</a>), turbo mufflers generally the quietest, and chambered ones in between (<a href="https://www.thedrive.com/guides-and-gear/what-is-a-muffler-and-what-does-it-do.md" target="_blank" rel="noopener">The Drive</a>). In the parts list, a sound level marked “maker’s words” is the maker’s own rating or description. Where the maker gives none, the level is estimated from the type using that order, and is marked so. The measured Yoshimura RS-3 figures and the 20% perforated core come from Potente (Acoustics 2005); the shell-thickness and valve figures come from Faurecia’s engineers (<a href="https://doi.org/10.1007/978-3-319-24055-8_6" target="_blank" rel="noopener">Bönnen et al., Automotive NVH Technology, 2016</a>).</li>
       <li><b>Parts tab.</b> Mufflers, resonators, flex pipes, mandrel bends, merge collectors and crossovers by brand and model, including Flowmaster, Borla, MagnaFlow, Vibrant, Black Widow, Spintech, Stainless Bros, Ticon, JMD Tubes and Formula Z. A part a maker does not publish dimensions for is left out rather than guessed; add it as a custom part with your own measurements. In Fusion, the build list is placed along an auto-routed pipe: each part slides along the route and turns about its axis until its case clears the scan by the most, and the pipe is then routed into and out of it. Where a maker says an inlet is offset but not by how much, the offset is taken as close to the case edge as the pipe allows and flagged so you can measure it.</li>
       <li><b>Auto-routing through a scan.</b> In Fusion, the scan (a mesh body) and any solids are the space limits. The router finds a way through on a grid, then fits a polyline whose corners are rounded to your bend radius, keeping your gap from the scan and between tubes, the straight you need at each end and between bends, and the target length when there is one (header primaries come out within a hundredth of a millimeter of each other in testing). The finished centerline is then checked against the scan’s actual triangles all along its length, so the gap shown is proven, not estimated. The tube is a sketch plus a pipe feature sized by user parameters, so it stays editable. A route that needs bends tighter than one tube diameter, or more bending than a bender can clamp, is flagged with the way to build it: welded mandrel sections, pie cuts, or a short metal-printed section (Protolabs DMLS design guide; ESAB on 304 to 316 filler).</li>
       <li><b>Norbye, <i>The Wankel Engine</i> (1971).</b> Read for the rotary port-timing card on the Headers tab: the Curtiss-Wright RC2-60 U10 and U5 port events (pp. 244, 456) converted from eccentric-shaft to crank-equivalent degrees by 2/3, Jones’s 20% peak-power gain and back-pressure sensitivity of peripheral intake ports (p. 210), NSU’s 30% at 6,000 rpm and its best 50° intake closing on the KKM-502 (pp. 124 to 125), the geometric rule that side ports cannot overlap (p. 263), the Ro-80’s separate silencer train per rotor (p. 146), the reactor-core temperatures of 1,700 to 1,900 °F (p. 344) and NSU’s 36% exhaust heat share (p. 121). Rejected: Daimler-Benz’s “volumetric efficiency 110 to 115% at 2,000 rpm” (p. 264), which can only be a delivery ratio with short-circuited charge or a misprint, and Norbye’s “4 to 5° of advance corresponds to 27 to 30° in a piston engine”, which uses an unexplained factor of six. The book has no exhaust-system design content; it is a journalist’s history that lifts its numbers from SAE papers, cited as such. This book, Smith and Wenner and Vizard had been thought image-only scans; read locally all three carried a usable text layer, so the figures were read from page images and the text from the layer.</li>
@@ -7473,6 +7477,8 @@ const ALLOY_LIM={mild:{cont:677,txt:'aluminized type 1 steel is rated to '+'677 
   // (docs/RESEARCH_DURABILITY_2026-11-23.md item 5) grades the pipe-material list does not offer yet, for the text
   ss439:{cont:870,inter:920,txt:'439: 870 °C (1,598 °F) continuous, 920 °C (1,688 °F) intermittent (Atlas Steels 439, 2021)'},
   ss441:{cont:950,txt:'441: about 950 °C (1,742 °F), the maker’s claim (Aperam)'},ti64:{cont:350,txt:'Ti-6Al-4V: properties to about 350 °C (662 °F) (TIMET 2000)'}};
+// (advice round 2026-11-24, item 7) mild 677 °C is Cleveland-Cliffs' rating for ALUMINIZED type 1 steel (sourced, ALLOY_LIM above);
+// the 500 °C the durability brief quoted was this page's earlier, unsourced figure. Plain uncoated mild steel has no mill limit.
 const TMAX={mild:677,ss409:675,ss304:925,ti2:650};
 const heatGrowth=(mat,tWall,len)=>alphaAt(mat,tWall)*(tWall-20)*len;   // mm of growth over len mm, from 20 °C
 const ETAB={ // modulus, 10^6 psi, against °F (ASME B31.1)
@@ -9635,7 +9641,11 @@ function boreStroke(cc,cyl,bore,stroke){
 // Norbye, The Wankel Engine (1971), p. 244 and p. 456: Curtiss-Wright RC2-60 port events in eccentric-shaft degrees after combustion TDC on the 1,080°
 // rotor cycle (expansion BDC 270, exhaust TDC 540, intake BDC 810). × 2/3 gives the four-stroke crank equivalent.
 const ROT_PORTS=[{k:'u10',name:'RC2-60 U10: peripheral intake and exhaust (1965 heavy-fuel engine)',io:443,ic:840,eo:215,ec:609,extra:'intake port 2.00 to 2.40 in² per 60 in³ chamber'},
-  {k:'u5',name:'RC2-60 U5: side intake, peripheral exhaust (the Mustang engine, the Mazda layout)',io:583,ic:840,eo:202,ec:598,extra:'castings allow intake 583 to 855 and exhaust 202 to 611'}];
+  {k:'u5',name:'RC2-60 U5: side intake, peripheral exhaust (the Mustang engine, the Mazda layout)',io:583,ic:840,eo:202,ec:598,extra:'castings allow intake 583 to 855 and exhaust 202 to 611'},
+  // (advice round 2026-11-24, item 6) Mazda's own figures, validation/special-engines/rotary_port_timing.csv: EO 75° BBDC / EC 48° ATDC (13B-REW), 50 / -3 (Renesis 6-port), 40 / -3 (4-port); primary intake ports
+  {k:'13brew',sh:'13B-REW',name:'Mazda 13B-REW (FD RX-7): peripheral exhaust, primary side intake (Mazda Technical Review 21, 2003)',io:585,ic:860,eo:195,ec:588,extra:'secondary intake opens 32° ATDC'},
+  {k:'ren6',sh:'Renesis 6-port',name:'Mazda 13B-MSP Renesis 6-port: side exhaust, primary side intake (RX-8 service manual)',io:543,ic:875,eo:220,ec:537,extra:'side exhaust ports cannot overlap the intake'},
+  {k:'ren4',sh:'Renesis 4-port',name:'Mazda 13B-MSP Renesis 4-port: side exhaust, primary side intake (RX-8 service manual)',io:543,ic:870,eo:230,ec:537,extra:''}];
 function rotaryEvents(q){
   const k=2/3, ipo=540-q.io, ipc=q.ic-810, epo=270-q.eo, epc=q.ec-540, inDur=q.ic-q.io, exDur=q.ec-q.eo, ovl=q.ec-q.io;   // + is BTDC, ABDC, BBDC, ATDC
   return {ipo,ipc,epo,epc,inDur,exDur,ovl,c:{ipo:ipo*k,ipc:ipc*k,epo:epo*k,epc:epc*k,inDur:inDur*k,exDur:exDur*k,ovl:ovl*k}};
@@ -11421,15 +11431,34 @@ const EVO_SEAT_ADD=27;
 const EVO_CLASS={stock:{seat:66,at050:40,txt:'stock cam (GM LS3: 66° seat to seat, 38° at 0.050 in; GM stock cams 38 to 57.5° at 0.050 in)'},
   street:{seat:78,at050:52,txt:'street cam (Comp Cams XR282HR and Nitrous HP cards: 77 to 78° seat, 52 to 53° at 0.050 in)'},
   race:{seat:78,at050:60,txt:'drag race cam (Comp Cams 288BR-6: 76 to 80° seat, 58 to 62° at 0.050 in)'}};
-function evoSeat(evo,at,libk){
+/* (advice round 2026-11-24, item 3; docs/RESEARCH_CAM_LIBRARY_2026-11-24.md 1, validation/cam-library/seat_vs_050_offsets.csv)
+   The seat − 0.050 in gap depends on the lifter type and on the card's own seat basis, so the single +27° becomes a table:
+   EVO(seat) − EVO(at the card's lift), the recommended row for each type, with its range and the number of cams behind it.
+   "Not sure" keeps +27° (the old average) and says the type range. 1 mm cards default to the overhead-cam row. */
+const EVO_OFFS={unsure:{d:27,rng:'17 to 28',n:0,lab:'Not sure (+27°, the old average)'},
+  hr006:{d:24,rng:'23.5 to 26.5',n:16,lab:'Hydraulic roller, card seat at 0.006 in (COMP, Lingenfelter)'},
+  hr004:{d:28,rng:'27 to 31',n:247,lab:'Hydraulic roller, seat at 0.004 in or “SAE” (GM, Ford Racing, Crane)'},
+  hf006:{d:25,rng:'19 to 27',n:76,lab:'Hydraulic flat tappet, seat at 0.006 in'},
+  hfcr:{d:28,rng:'28 to 35',n:211,lab:'Hydraulic flat tappet, Crane-style advertised'},
+  sflat:{d:18,rng:'16 to 31',n:121,lab:'Solid flat tappet'},
+  sroll:{d:17,rng:'15 to 25',n:168,lab:'Solid roller'},
+  ohc:{d:20,rng:'17.5 to 23',n:301,lab:'Overhead cam, card at 1 mm valve lift'},
+  hondak:{d:26.5,rng:'21 to 28',n:12,lab:'Honda K20 / K24 (VTEC high lobe), 1 mm card'},
+  harley:{d:27,rng:'no seat data found',n:0,lab:'Harley-Davidson (0.050 or 0.053 in cards)'}};
+const evoTypeOpts=sel=>Object.entries(EVO_OFFS).map(([k,o])=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(o.lab)+'</option>').join('');
+function evoSeat(evo,at,libk,type){
   if(!Number.isFinite(evo)) return {evo,how:'none',txt:''};
   if(!at||at==='seat') return {evo,how:'seat',txt:'The length rule reads '+(+evo.toFixed(1))+'° as seat-to-seat (advertised) timing, the basis of its source’s worked examples.'};
-  const c=typeof CAM_LIB!=='undefined'&&libk?CAM_LIB.find(x=>x.k===libk):null, lift=at==='1mm'?'1 mm':'0.050 in';
-  if(c&&c.seat&&Math.abs(c.cam.evo-evo)<0.05) return {evo:c.seat.evo,how:'lib',txt:'The length rule uses '+c.seat.evo+'° seat to seat: '+esc(c.name)+'’s own figure at '+c.seat.at+' (the '+(+evo.toFixed(1))+'° typed is at '+lift+').'};
-  return {evo:evo+EVO_SEAT_ADD,how:'est',txt:'The length rule uses '+(+(evo+EVO_SEAT_ADD).toFixed(1))+'° seat to seat, ESTIMATED: the '+(+evo.toFixed(1))+'° at '+lift+' plus 27°, the typical seat − 0.050 in difference on published cam cards (25 to 28°). Type the seat figure if the card gives it.'};
+  const c=typeof CAM_LIB!=='undefined'&&libk?CAM_LIB.find(x=>x.k===libk):null, lift=at==='1mm'?'1 mm':at==='053'?'0.053 in':'0.050 in';
+  if(c&&c.seat&&Math.abs(c.cam.evo-evo)<=0.5) return {evo:c.seat.evo,how:'lib',off:c.seat.evo-evo,txt:'The length rule uses '+c.seat.evo+'° seat to seat: '+esc(c.name)+'’s own figure at '+c.seat.at+' (the '+(+evo.toFixed(1))+'° typed is at '+lift+').'};
+  let t=c&&c.ctype&&Math.abs(c.cam.evo-evo)<=0.5?c.ctype:type;   // (the field shows whole degrees: a 58.5° card reads 59)
+  if(!t||!EVO_OFFS[t]||t==='unsure') t=at==='1mm'?'ohc':at==='053'?'harley':'unsure';
+  const o=EVO_OFFS[t], s=evo+o.d;
+  if(t==='unsure') return {evo:s,how:'est',type:t,off:o.d,txt:'The length rule uses '+(+s.toFixed(1))+'° seat to seat, ESTIMATED: the '+(+evo.toFixed(1))+'° at '+lift+' plus 27°, the typical seat − 0.050 in difference on published cam cards (25 to 28°). By cam type the gap runs from 17° (solid roller) to 28°: pick the cam type for a closer figure, or type the seat figure if the card gives it.'};
+  return {evo:s,how:'est',type:t,off:o.d,txt:'The length rule uses '+(+s.toFixed(1))+'° seat to seat, ESTIMATED: the '+(+evo.toFixed(1))+'° at '+lift+' plus '+o.d+'° for a '+o.lab.charAt(0).toLowerCase()+o.lab.slice(1)+' ('+(o.n?'range '+o.rng+'° over '+o.n+' cams, docs/RESEARCH_CAM_LIBRARY_2026-11-24.md':'no seat data found for this type: the old +27° average, labelled')+'). Type the seat figure if the card gives it.'};
 }
 const evoAtH=()=>$('h-evoat')?$('h-evoat').value:'seat', evoAtF=()=>$('f-camat')?$('f-camat').value:'seat';
-window.__evo={evoSeat,EVO_CLASS,EVO_SEAT_ADD};
+window.__evo={evoSeat,EVO_CLASS,EVO_SEAT_ADD,EVO_OFFS};
 const QUICK_TPIPE=343.333;                          // °C, pipe gas at cruise (the Sound tab default)
 const QUICK_TBRANCH=43.333;                         // °C, still gas in a side branch (the Mufflers tab default)
 // (workshop round 2026-11-24; docs/SOURCE_AUDIT_2026-11-23.md pass 2, H17) mean effective pressure at peak power, bar:
@@ -11630,6 +11659,82 @@ function calcQuick(p){
   return {e,n,cyc,grp,car,bike,vee,hp,hpGiven,tq,tqGiven,tune,nPipes,header,two,rotary,main,mSize,partsSize,partsUp,cross,mufType,parts:ranked.slice(0,3),partsAll:ranked.length,partsFit,pipeIn,
     drone,reso,cruise,notes,evo:QUICK_EVO};
 }
+
+
+/* ===== Cabin drone from gearing and body (advice round 2026-11-24, item 4; docs/RESEARCH_LOUDNESS_AND_DRONE_2026-11-23.md,
+   "Follow-up 2026-11-24 pass 2", P0 items 1-4 and 7; validation/loudness/cabin_boom_band.csv, cruise_firing_frequency.csv,
+   drone_cures_measured.csv). Predicts WHERE (speed and rpm) a car is likely to drone, not how loud inside: no open source
+   gives a tailpipe-to-ear figure by body style. */
+var DR_UI={trans:'',gear:'',axle:'',tyre:'',speed:'',deac:'none',body:'',len:''};
+const DR_TRANS=[['','Not set (the 2,200 rpm guess)',null],['th350','TH350 / TH400 (3-speed, 1.00)',1.0],['2004r','200-4R (0.67)',0.67],['700r4','700R4 / 4L60E (0.70)',0.70],['4l80e','4L80E (0.75)',0.75],
+  ['6l80','6L80 / 6L90 (0.67)',0.67],['8l80','8L80 / 8L90 (0.65)',0.65],['10l80','10L80 / 10R80 (0.64)',0.64],['t5','T5 (0.63)',0.63],['tkx68','TKX, 0.68 top',0.68],['tkx72','TKX, 0.72 top',0.72],['tkx81','TKX, 0.81 top',0.81],
+  ['t56a','T56 Magnum / TR6060, 0.50 top',0.50],['tr57','TR6060, 0.57 top',0.57],['t56b','T56 Magnum / TR6060, 0.63 top',0.63],['m21','4-speed with a direct top gear (1.00, assumed)',1.0],['own','Type the top-gear ratio',null]];
+// body styles: interior length range (m), measured first mode where one was found; low bands (trunk-coupled, pumping panels)
+const DR_BODY={coupe:{n:'Coupe or 2-seater (dash to rear glass or bulkhead)',L:[1.9,2.3],meas:null},
+  classic:{n:'Classic muscle-era coupe (dash to rear glass)',L:[2.0,2.4],meas:null},
+  sedan:{n:'Sedan, trunk separate (dash to rear seat back)',L:[2.2,2.6],meas:'a fully trimmed car with a trunk measured 51 Hz',trunk:true},
+  hatch:{n:'Hatchback or wagon (dash to tailgate)',L:[2.4,3.0],meas:'Honda wagons and minivans measured 40–50 Hz',pump:true},
+  suv2:{n:'2-row SUV or crossover (dash to tailgate)',L:[2.6,3.2],meas:'a mid-size SUV measured about 45 Hz',pump:true},
+  suv3:{n:'3-row SUV or minivan (dash to tailgate)',L:[3.2,3.9],meas:'a minivan with seats in measured 38.6 Hz',pump:true},
+  regcab:{n:'Regular-cab pickup (dash to back wall)',L:[1.2,1.5],meas:null},
+  extcab:{n:'Extended-cab pickup (dash to back wall)',L:[1.6,1.9],meas:null},
+  crewcab:{n:'Crew-cab pickup (dash to back wall)',L:[2.0,2.4],meas:null},
+  conv:{n:'Convertible, top up',L:[1.9,2.4],meas:null}};
+const DR_SPEEDS=[55,65,70,80];
+// locked converter: rpm = mph × axle × top gear × 336.13 ÷ tyre inches (= km/h × axle × gear × 5,305 ÷ tyre mm)
+const drRpm=(mph,axle,gear,tyreMm)=>mph*axle*gear*336.13/(tyreMm/MM);
+function drGear(u){ u=u||DR_UI; const t=DR_TRANS.find(x=>x[0]===u.trans); if(!t||!t[0]) return null; const g=t[0]==='own'?parseFloat(u.gear):t[2]; return g>0?g:null; }
+function drCruise(u){ u=u||DR_UI; const g=drGear(u), a=parseFloat(u.axle), d=parseFloat(u.tyre), s=parseFloat(u.speed);
+  if(!(g>0&&a>0&&d>0)) return null; const mph=s>0?(U==='imp'?s:s/1.609344):70; return {rpm:drRpm(mph,a,g,d),mph,g,a,d}; }
+// furnished first longitudinal mode 0.90 c / 2L, band ±15 % (seats pull f1 down about 10 %; measured damping gives ±6 to ±14 %)
+function drBand(body,lenM){ const B=DR_BODY[body]; if(!B) return null; const L=lenM>0?lenM:(B.L[0]+B.L[1])/2, f1=0.90*343/(2*L);
+  // with no length typed, the band covers the body style's whole length range (cabin_boom_band.csv)
+  const fA=lenM>0?f1:0.90*343/(2*B.L[1]), fB=lenM>0?f1:0.90*343/(2*B.L[0]);
+  const bands=[{k:'f1',lo:fA*0.85,hi:fB*1.15,what:'first cabin mode'}];
+  if(B.trunk) bands.push({k:'trunk',lo:0.6*fA*0.85,hi:0.6*fB*1.15,what:'trunk-coupled mode (about 0.6 × the first)'});
+  if(B.pump) bands.push({k:'pump',lo:25,hi:50,what:'panel “pumping” band (tailgate, roof)'});
+  bands.push({k:'f2',lo:2*fA*0.85,hi:2*fB*1.15,what:'second cabin mode'});
+  return {f1,L,typed:lenM>0,bands,meas:B.meas,name:B.n}; }
+// notch width of an ideal closed side branch: TL = 10 log10(1 + (r tan kL)²), r = branch / main area ÷ 2; TL ≥ T dB within
+// ±δ of the tuned frequency, δ = (2/π) atan(r ÷ sqrt(10^(T/10) − 1))
+const drNotch=(db,dm,T)=>{ const r=(db/dm)**2/2; return 2/Math.PI*Math.atan(r/Math.sqrt(10**((T||10)/10)-1)); };
+function drTones(n,rpm,deac){ const out=[{o:n/2,what:'firing tone (order '+(n/2)+')'}];
+  if(n===8) out.push({o:2,what:'order 2 (the V8’s half-firing tone)'});
+  if(deac==='v4'&&n===8) out.push({o:2,what:'V4 mode firing tone (order 2)',deac:1});
+  if(deac==='v3'&&n===6) out.push({o:1.5,what:'three-cylinder mode firing tone (order 1.5)',deac:1});
+  return out.map(t=>Object.assign(t,{f:t.o*rpm/60})); }
+function droneCabinHtml(r,p){
+  const f0=x=>Math.round(x).toLocaleString('en-US'), u=DR_UI, n=r.n, sel=(k,opts,lab)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><select class="dgx" data-k="'+k+'">'+opts.map(([v,t])=>'<option value="'+v+'"'+(String(u[k])===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></span></label>',
+    num=(k,lab,unit,len)=>{ const v=u[k]; const shown=v===''||v==null?'':(len?(U!=='imp'?Math.round(+v):+(+v/MM).toFixed(1)):v); return '<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="dgx" data-k="'+k+'"'+(len?' data-len="1"':'')+' type="number" step="any" inputmode="decimal" value="'+shown+'" placeholder="blank: not set"><em>'+(len?(U!=='imp'?'mm':'in'):unit)+'</em></span></label>'; };
+  const C=drCruise(u), B=u.body?drBand(u.body,parseFloat(u.len)>0?parseFloat(u.len)/1000:0):null;
+  let h='<p class="cap u-mt0"><b>What to do first:</b> pick the transmission, then type the axle ratio and the tyre diameter; then the body style and, if you can, the inside length from the dash to the rear seat back (tailgate or back wall). <b>Why:</b> the drone speed is plain arithmetic from the gearing, and the cabin’s own boom band comes from its length. This predicts <b>where</b> a car drones, not how loud it is inside.</p>'+
+    '<div class="grid2 u-w640">'+sel('trans',DR_TRANS.map(x=>[x[0],x[1]]),'Transmission (top gear)')+(u.trans==='own'?num('gear','Top-gear ratio',''):'')+num('axle','Axle ratio','')+num('tyre','Tyre diameter','',1)+num('speed','Cruise speed','',0).replace('<em></em>','<em>'+(U==='imp'?'mph':'km/h')+'</em>')+
+    sel('deac',[['none','No cylinder deactivation'],['v4','V8 that runs on 4 (AFM, DOD, MDS)'],['v3','V6 that runs on 3 (VCM)']],'Cylinder deactivation')+
+    sel('body',[['','Not set']].concat(Object.entries(DR_BODY).map(([k,b])=>[k,b.n])),'Body style')+num('len','Inside length (dash to rear seat back, tailgate or back wall)','',1)+'</div>';
+  if(C){ const kmh=C.mph*1.609344;
+    h+=rowT('Cruise speed',f0(C.rpm)+' RPM at '+f0(C.mph)+' mph ('+f0(kmh)+' km/h)','locked converter or manual: mph × axle × top gear × 336.13 ÷ tyre in (derived); an unlocked converter adds slip')+
+      '<div class="tblwrap"><table class="drt"><thead><tr><th>Speed</th><th>RPM</th>'+drTones(n,1000,u.deac).map(t=>'<th>'+esc(t.what)+'</th>').join('')+'</tr></thead><tbody>'+
+      DR_SPEEDS.map(s=>{ const rp=drRpm(s,C.a,C.g,C.d), T=drTones(n,rp,u.deac);
+        return '<tr><td>'+s+' mph ('+Math.round(s*1.609344)+' km/h)</td><td>'+f0(rp)+'</td>'+T.map(t=>{ const hit=B&&B.bands.find(b=>t.f>=b.lo&&t.f<=b.hi); return '<td'+(hit?' class="st-warn"':'')+'>'+Math.round(t.f)+' Hz'+(hit?' · in the '+esc(hit.what):'')+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>';
+    if(u.deac==='v4'&&n===8) h+='<div class="note warn">V4 mode at 1,100 to 1,400 RPM fires at 37 to 47 Hz: inside the truck and SUV cabin band. GM’s own bulletin for 2014–17 trucks and SUVs lists drone and “body pressure booming” there; its fix moved the exhaust valve ahead of the muffler (GM PIT5404D, sourced).</div>';
+  } else h+='<p class="cap">No gearing yet: the drone check above uses '+f0(r.cruise)+' RPM, '+(Number.isFinite(p.cruise)&&p.cruise>0?'the cruise RPM you typed':'a guess for a car (2,200 RPM)')+'.</p>';
+  if(B){ h+=B.bands.map(b=>rowT('Cabin '+b.what,Math.round(b.lo)+' to '+Math.round(b.hi)+' Hz',b.k==='f1'?'0.90 × c ÷ 2L, ±15 %, '+(B.typed?'L = '+plain(B.L*1000,'l')+' (as measured)':'L over this body style’s range, '+plain(DR_BODY[u.body].L[0]*1000,'l')+' to '+plain(DR_BODY[u.body].L[1]*1000,'l')+': measure yours to narrow it'):b.k==='pump'?'every hatch, wagon, SUV and minivan source found boomed somewhere in 25 to 50 Hz':'')).join('')+
+      '<p class="cap">'+(B.meas?'Check: '+esc(B.meas)+', inside this kind of band (sourced). ':'<b>Formula only:</b> no measured cabin of this kind was found, so this band is the box formula (estimate). ')+'Seats pull the first mode down about 10 %, which the 0.90 allows for. Tones marked in the table land in a band at that speed.</p>'; }
+  // side branch lengths at three temperatures, and the notch width
+  const fD=r.drone?r.drone.f:null, dm=r.main&&r.main.id>0?r.main.id:null;
+  if(fD&&dm){ const L3=[20,43.333,95].map(t=>calcQW({f:fD,db:dm,dpipe:dm,tres:t})), ok3=L3.every(x=>!x.err);
+    if(ok3) h+=rowT('J-pipe for '+Math.round(fD)+' Hz, the main pipe’s size',L3.map((x,i)=>clen(x.L)+' at '+['20 °C (68 °F)','43 °C (110 °F)','95 °C (203 °F)'][i]).join(' · '),'the gas in a dead-end branch is not one temperature: measured from about 30 °C at a narrow closed end to about 95 °C effective, 60 to 121 °C in a car’s tuned can (sourced)')+
+      '<div class="note"><b>Cut long, trim back.</b> Cut the branch at the longest length, '+clen(L3[2].L)+', fit it, measure the drone, and trim ½ in (13 mm) at a time; each ½ in on a branch this long moves the notch about '+(12.7/L3[1].L*100).toFixed(1)+' %. A branch tuned at 43 °C (110 °F) that runs at 95 °C (203 °F) notches about 8 % high.</div>';
+    const rows=[[1,'the main pipe’s size (the default)'],[(dm-12.7)/dm,'one size smaller (½ in, 13 mm less)'],[0.5,'half the main pipe']].map(([x,lab])=>{ const db=dm*x, d=drNotch(db,dm,10), rpm=r.drone.cruise;
+      return '<tr><td>'+esc(lab)+', '+cdim(db)+' ID</td><td>±'+(d*100).toFixed(1)+' %</td><td>'+Math.round(fD*(1-d))+' to '+Math.round(fD*(1+d))+' Hz</td><td>'+f0(rpm*(1-d))+' to '+f0(rpm*(1+d))+' RPM</td></tr>'; });
+    h+='<p class="sub u-mt14">How wide the notch is (at least 10 dB off, ideal branch)</p><div class="tblwrap"><table><thead><tr><th>Branch</th><th>Width</th><th>Hz</th><th>RPM</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'+
+      '<p class="cap">TL = 10 log₁₀(1 + (r tan kL)²), r = branch area ÷ (2 × pipe area) (derived from the tool’s own formula; measured peaks were 15 to 30 dB). A fixed branch can <b>raise</b> the level just outside its notch: in one patent test the peak went from 91 dB with no resonator to 93 dB with a fixed tube tuned to one side of it (US 9394864, sourced). Fix the sound in the pipe first: the tailpipe’s airborne sound dominated cabin boom in the two path studies found.</p>'; }
+  h+='<p class="cap">The tool predicts where a car drones (the speed, the RPM and the tone), not how loud it is inside: no open source gives a tailpipe-to-ear figure by body style. The 10-minute speaker test on the Sound tab measures your own car.</p>';
+  return h;
+}
+document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('.dgx'); if(!el) return; let v=el.value;
+  if(el.dataset.len&&v!=='') v=String(U!=='imp'?+v:+v*MM); DR_UI[el.dataset.k]=v; renderActive(); });
+window.__adv=Object.assign(window.__adv||{},{DR_UI,drRpm,drCruise,drBand,drNotch,drTones,DR_BODY});
 
 /* ----- intake: cold air intake sizing, intake air temperature, inlet shape, tuned lengths and induction noise ----- */
 // Sources, all in the Books folder or linked in Method and sources:
@@ -12209,13 +12314,13 @@ function chamberSection(ch,type,r,p){
 // or a project loaded, on another tab left them on the previous engine until the 4-Stroke tab was opened, and a fresh page
 // that had not opened it said "Open the 4-Stroke tab". Called by renderActive for the other tabs and by refreshTabResults;
 // an input error leaves no inputs (null), as the tab itself shows the error.
-function fourParams(){ return {n:+$('f-n').value,rpm:val('f-rpm'),evo:evoSeat(val('f-evo'),evoAtF(),$('f-camlib')&&$('f-camlib').value).evo,egt:val('f-egt'),dp:val('f-dp'),cr:val('f-cr'),cs:val('f-cs'),
+function fourParams(){ return {evoCard:val('f-evo'),n:+$('f-n').value,rpm:val('f-rpm'),evo:evoSeat(val('f-evo'),evoAtF(),$('f-camlib')&&$('f-camlib').value,$('f-camtype')&&$('f-camtype').value).evo,egt:val('f-egt'),dp:val('f-dp'),cr:val('f-cr'),cs:val('f-cs'),
     place:$('f-place').value,tail:val('f-tail'),ang:val('f-ang'),er:val('f-er'),port:val('f-port')}; }
 function fourChamber(p,r){ const chType=$('f-ch').value; if(chType==='none') return null; const tch=Number.isFinite(val('f-cht'))?val('f-cht'):p.egt;
   return calcHdrChamber({type:chType,x:val('f-chx')+r.port,dp:p.dp,wall:val('f-wall'),dc:val('f-chd'),lc:val('f-chl'),nh:val('f-chn'),dh:val('f-chh'),tch,len:r.lp,ft:val('f-chf')}); }
 function simInpRefresh(){ try{ const p=fourParams(), r=calcFour(p); SIM.inp=r.err?null:simInputs(r,p,fourChamber(p,r)); }catch(e){ SIM.inp=null; } }
 function renderFour(){
-  const evS=evoSeat(val('f-evo'),evoAtF(),$('f-camlib')&&$('f-camlib').value); if($('f-evobasis')) $('f-evobasis').innerHTML=evS.txt;
+  const evS=evoSeat(val('f-evo'),evoAtF(),$('f-camlib')&&$('f-camlib').value,$('f-camtype')&&$('f-camtype').value); if($('f-evobasis')) $('f-evobasis').innerHTML=evS.txt;
   const p={n:+$('f-n').value,rpm:val('f-rpm'),evo:evS.evo,egt:val('f-egt'),dp:val('f-dp'),cr:val('f-cr'),cs:val('f-cs'),
     place:$('f-place').value,tail:val('f-tail'),ang:val('f-ang'),er:val('f-er'),port:val('f-port')};
   $('f-tail-wrap').hidden=p.place!=='tail';
@@ -12324,7 +12429,11 @@ function renderTwo(){
   html+=sec('Timing',
     rowT('Wave speed at '+tempStr(p.egt),Math.round(r.c)+' m/s',Math.round(r.c*3.28084)+' ft/s')+
     rowT('Port open time',r.ms.toFixed(2)+' ms',p.ed+'° at '+Math.round(p.rpm)+' RPM')+
-    rowL('Tuned length, port face to reflection',r.lt,'l'));
+    rowL('Tuned length, port face to reflection',r.lt,'l')+
+    rowT('Which port event this length times','the whole exhaust-open period, '+p.ed+'° (exhaust opens to exhaust closes)','the form the page uses: tuned length = duration × c ÷ (12 × RPM)')+
+    (()=>{ const td=parseFloat(TW2_UI.td), alt=td>0?(p.ed/2+td/2):null; return '<div class="grid2 u-w640"><label class="f"><span class="lab">Transfer port duration (for the other convention)</span><span class="inp"><input class="twx" data-k="td" type="number" step="any" inputmode="decimal" value="'+esc(String(TW2_UI.td))+'" placeholder="blank: skip"><em>°</em></span></label></div>'+
+      (alt?rowL('Other convention: exhaust opens to transfers close, '+alt+'°',alt*r.c/(12*p.rpm)*1000,'l'):'')+
+      '<p class="cap">Both are called “Jennings”. His 1964 pipe timed the closed end from 140° (exhaust open to transfers close) at 6,500 RPM and 1,700 ft/s (518 m/s): 35.75 in (908 mm) as printed; the full 160° exhaust duration gives 41.8 in (1,063 mm), 17 % longer. Pick one and say which on the drawing (sourced arithmetic).</p>'; })());
   html+=sec('A · Header',rowL('Length from the port face',r.hl,'l')+(r.port>0?rowL('Pipe to build, flange to diffuser',r.build,'l')+rowL('Port inside the cylinder',r.port,'l'):'')+rowL('Inside diameter',p.dh,'d')+rowT('Share of tuned length',r.lt>0?Math.round(r.hl/r.lt*100)+'%':'n/a'));
   html+=sec('B · Diffuser',rowL('Length',r.ld,'l')+rowL('Large end diameter',r.db,'d')+rowT('Included · half angle',p.da.toFixed(1)+'° · '+(p.da/2).toFixed(2)+'°')+rowT('Area ratio, belly ÷ header',r.areaDiff.toFixed(2)));
   html+=sec('C · Belly',rowL('Straight length',r.lbel,'l')+rowL('Inside diameter',r.db,'d'));
@@ -17511,7 +17620,7 @@ function b5RotaryCard(){
   const ev=ROT_PORTS.map(q=>Object.assign({q},rotaryEvents(q)));
   const f=(x,suf)=>Math.round(Math.abs(x))+'° '+suf(x), tdc=x=>x>=0?'BTDC':'ATDC', abdc=x=>x>=0?'ABDC':'BBDC', bbdc=x=>x>=0?'BBDC':'ABDC', atdc=x=>x>=0?'ATDC':'BTDC';
   const line=(label,get,suf)=>'<tr><td>'+label+'</td>'+ev.map(e=>'<td>'+(suf?f(get(e),suf):Math.round(get(e))+'°')+'</td><td>'+(suf?f(get(e.c),suf):Math.round(get(e.c))+'°')+'</td>').join('')+'</tr>';
-  const tbl='<div class="tblwrap"><table><thead><tr><th>Event</th><th>U10 shaft</th><th>U10 crank-equivalent</th><th>U5 shaft</th><th>U5 crank-equivalent</th></tr></thead><tbody>'+
+  const tbl='<div class="tblwrap"><table><thead><tr><th>Event</th>'+ev.map(e=>{ const s=e.q.sh||e.q.k.toUpperCase(); return '<th>'+esc(s)+' shaft</th><th>'+esc(s)+' crank-equivalent</th>'; }).join('')+'</tr></thead><tbody>'+
     line('Intake opens',e=>e.ipo,tdc)+line('Intake closes',e=>e.ipc,abdc)+line('Exhaust opens',e=>e.epo,bbdc)+line('Exhaust closes',e=>e.epc,atdc)+
     line('Intake duration',e=>e.inDur)+line('Exhaust duration',e=>e.exDur)+line('Overlap',e=>e.ovl)+'</tbody></table></div>';
   return sec('Port timing: what a rotary’s “cam” looks like',
@@ -17624,7 +17733,7 @@ const GUIDE={
     ['Resonator size','The can volume and the neck set the frequency. A bigger can or neck covers a wider RPM range.'],
     ['Placement','Tap a side resonator in where the tone’s pressure peaks. Near the tailpipe tip it does very little.'],
     ['J-pipe length','The length sets the frequency. The branch runs cool, so it is tuned for near-ambient air, not exhaust heat.'],
-    ['Muffler type','Packed straight-through mufflers are generally the loudest, turbo mufflers the quietest, and chambered ones in between.'],
+    ['Muffler type','The type alone is a ±4 dB guide: brands of one type measured 7–8 dB apart on one V8. The common telling is that packed straight-through mufflers are the loudest, turbo mufflers the quietest, and chambered ones in between, but in that test three straight-through ones were among the quietest.'],
     ['Inline resonator','A packed resonator trims rasp and some drone; it is not tuned to one frequency.'],
     ['Volume','Production cars now carry roughly 12 times the engine’s displacement in muffler volume, up from about 5 times; more volume is the surest way to quiet the low notes. Munjal: 20 dB(A) takes 3.5 to 12.5 times the displacement, and each extra dB(A) about 0.38 times more.'],
     ['Straight-through chambers','Davies (1996) replaced a small car’s high-loss muffler with straight-through side-branch chambers, the lowest back-pressure kind, and needed about 60% more volume for the same quieting; on a turbo truck taking the pipe from 100 to 125 mm before a 180° bend cut the dynamic pressure 2.4 times, and an abrupt expansion in place of a diffusing bend raised the system loss from 25 to 35 mm Hg (3.3 to 4.7 kPa): diffuse every step.'],
@@ -17803,7 +17912,7 @@ function partCard(q,i){
   if(q.kind==='bend'&&q.clr) btn+='<button type="button" class="btn" data-usebend="'+i+'">Use this bend radius for auto-routing</button>';
   if(q.kind==='collector'&&q.outOD&&q.length) btn+='<button type="button" class="btn" data-usecol="'+i+'">Use for the header collector</button>';
   return '<div class="pcard"><div class="ph"><b>'+esc(q.brand+' '+q.model)+'</b><span>'+esc(q.pn||'')+'</span></div>'+
-    '<div class="pm">'+((q.kind==='muffler'||q.kind==='resonator')&&q.type!=='moto'&&partVeh(q)==='bike'?'<span class="tag">motorcycle part</span> ':'')+((q.kind==='muffler'||q.kind==='resonator')&&TYPE_NAME[q.type]?TYPE_NAME[q.type]:esc((PKIND_NAME[q.kind]||q.kind)+(q.type&&!/^straight$/.test(q.type)&&q.type!==q.kind?' · '+q.type:'')))+(q.loud?' · <b>'+LOUD[q.loud]+'</b> <span class="tag">'+(q.basis==='maker'?'maker’s words':'estimated from type')+'</span>':'')+'</div>'+
+    '<div class="pm">'+((q.kind==='muffler'||q.kind==='resonator')&&q.type!=='moto'&&partVeh(q)==='bike'?'<span class="tag">motorcycle part</span> ':'')+((q.kind==='muffler'||q.kind==='resonator')&&TYPE_NAME[q.type]?TYPE_NAME[q.type]:esc((PKIND_NAME[q.kind]||q.kind)+(q.type&&!/^straight$/.test(q.type)&&q.type!==q.kind?' · '+q.type:'')))+(q.loud?' · <b>'+LOUD[q.loud]+'</b> <span class="tag">'+(q.basis==='maker'?'maker’s words':'estimated from type, ±4 dB')+'</span>':'')+'</div>'+
     '<div class="pd">'+partDims(q)+(q.mat?' · '+esc(q.mat)+(/Ti$/.test(q.mat)?' titanium':/^(304|316|321|409)$/.test(q.mat)?' stainless':/^INC/.test(q.mat)?' Inconel':''):'')+'</div>'+(q.says?'<div class="pd">'+esc(q.says)+'</div>':'')+
     (q.offroad?'<div class="pd st-warn">Race or off-road use: the maker does not intend it for the street.</div>':'')+
     (q.cad?'<div class="pd"><span class="tag">CAD model</span> A STEP model named “'+esc(q.cad)+'” in your CAD library is imported by the Fusion add-in when this part is placed.</div>':'')+
@@ -20607,7 +20716,11 @@ const NEAR_PARTS=[
   {name:'Nylon fuel line, long-term (SAE J2260)',lim:90,src:'SAE J2260: 115 °C peak, 90 °C continuous',rule:305,ruleTxt:'12 in (305 mm) from the exhaust, or a metal shield: the stricter figure, from GM’s 2003 medium-duty upfitter guide (non-metallic fuel lines); another GM guide gives 5 in (127 mm)'},
   {name:'Brake fluid, kept under boiling water',lim:100,src:'GM: below the boiling point of water at all times',rule:51,ruleTxt:'GM: brake hoses 2 in (51 mm) from all exhaust parts'},
   {name:'Neoprene CV or steering boot',lim:110,src:'SAE 880311'},{name:'XLPE wire insulation (GXL, TXL)',lim:125,src:'Sycor'},
-  {name:'Rubber fuel hose (SAE J30R9)',lim:150,src:'one maker’s rating'},{name:'Silicone wire insulation',lim:200,src:'Hi-Line'}];
+  {name:'Rubber fuel hose (SAE J30R9)',lim:150,src:'one maker’s rating'},{name:'Silicone wire insulation',lim:200,src:'Hi-Line'},
+  // (advice round 2026-11-24, item 7: D24) the body-builder rules (Ford BBLB 2025; GM upfitter guides)
+  {name:'Added wiring (Ford body builders)',lim:null,rule:152,ruleTxt:'Ford: 6 in (152 mm) from the exhaust'},
+  {name:'Undercoating or paint (Ford body builders)',lim:null,rule:203,ruleTxt:'Ford: 8 in (203 mm) from the exhaust'},
+  {name:'Any part not rated to 371 °C (700 °F) (Ford body builders)',lim:371,rule:102,ruleTxt:'Ford: 4 in (102 mm) unless it withstands 371 °C (700 °F); 482 °C (900 °F) near a catalyst'}];
 const HEAT_UI={Tg:'',load:100,fin:'ox',mat:'304',Ta:40,v:0,ve:95,afr:12.5,caf:2.5,Lf:300};
 // the skin section's fields in the units chosen (HEAT_UI: °C, m/s, mm): shown, read back, and the other unit
 const heatUnit=k=>k==='temp'?(U==='imp'?'°F':'°C'):k==='speed'?(U==='imp'?'mph':'m/s'):k==='len'?(U==='imp'?'in':'mm'):'';
@@ -20637,13 +20750,14 @@ function heatSection(r,p,e){
   if(sk.err) return sec('Skin temperature and clearance',h+'<div class="note">'+esc(sk.err)+'</div>');
   const P=sk.pts, at=f=>P[Math.round(f*(P.length-1))], C=v=>Math.round(v)+' °C ('+Math.round(v*9/5+32)+' °F)';
   const top=P.reduce((a,x)=>x.Tsurf>a.Tsurf?x:a,P[0]);
-  HEAT_LAST={port:P[0].Tsteel,coll:P[P.length-1].Tsteel,mean:P.reduce((a,x)=>a+x.Tsteel,0)/P.length,max:Math.max(...P.map(x=>x.Tsteel)),L:r.tube>0?r.tube:r.total,
+  HEAT_LAST={gasColl:P[P.length-1].Tg,gasPort:P[0].Tg,port:P[0].Tsteel,coll:P[P.length-1].Tsteel,mean:P.reduce((a,x)=>a+x.Tsteel,0)/P.length,max:Math.max(...P.map(x=>x.Tsteel)),L:r.tube>0?r.tube:r.total,
     od:p.dp+2*wall,wall,mat:H.mat,wrap:sk.wrap,fin:H.fin,surf:top.Tsurf};   // for the durability checks below (durSection)
   h+='<div class="tblwrap u-mt12"><table><thead><tr><th>Along the primary</th><th>Gas</th><th>Steel</th><th>'+(sk.wrap?'Wrap outside':'Outside surface')+'</th><th>Heat loss</th></tr></thead><tbody>'+
     [[0,'At the port'],[0.25,'Quarter way'],[0.5,'Halfway'],[1,'At the collector']].map(([f,l])=>{ const x=at(f); return '<tr><td>'+l+', '+clen(x.x)+'</td><td>'+C(x.Tg)+'</td><td>'+C(x.Tsteel)+'</td><td>'+C(x.Tsurf)+'</td><td>'+(x.q/1000).toFixed(2)+' kW/m</td></tr>'; }).join('')+
     '</tbody></table></div>';
   h+='<p class="cap">'+(mdot*1000).toFixed(1)+' g/s through each primary ('+ncyl+' cylinders, '+Math.round(H.ve||95)+'% volumetric efficiency, air-fuel '+(H.afr||12.5)+', '+Math.round(H.load||100)+'% airflow at '+Math.round(rpm)+' RPM). Each primary sheds about '+(sk.Q/1000).toFixed(2)+' kW. Emissivity '+sk.eps+' for this finish'+(sk.lowRe?'. The flow is below Gnielinski’s range (Reynolds number under 10,000), so read these as rough':'')+(sk.wrap?'. Wrap keeps the outside cooler but runs the steel hotter, which shortens the life of thin stainless':'')+'.</p>';
-  const rows=NEAR_PARTS.map(q=>{ const s=clearFor(top.Tsurf,sk.Do,+H.Ta,q.lim,+H.Lf>0?+H.Lf:300,sk.eps); const d=s==null?'over 1 m (39 in)':(s===0?'any gap':(s/25.4).toFixed(1)+' in ('+Math.round(s)+' mm)');
+  const rows=NEAR_PARTS.map(q=>{ if(q.lim==null) return '<tr><td>'+esc(q.name)+'</td><td>–</td><td>rule only</td><td>'+esc(q.ruleTxt)+'</td></tr>';
+    const s=clearFor(top.Tsurf,sk.Do,+H.Ta,q.lim,+H.Lf>0?+H.Lf:300,sk.eps); const d=s==null?'over 1 m (39 in)':(s===0?'any gap':(s/25.4).toFixed(1)+' in ('+Math.round(s)+' mm)');
     return '<tr><td>'+esc(q.name)+'</td><td>'+C(q.lim)+'</td><td>'+d+'</td><td>'+(q.rule?esc(q.ruleTxt):'')+'</td></tr>'; }).join('');
   h+='<p class="sub u-mt14">How close things can sit, at the hottest point ('+C(top.Tsurf)+' outside, '+clen(top.x)+' from the port)</p><div class="tblwrap"><table><thead><tr><th>Part</th><th>Limit</th><th>Gap to stay under it</th><th>Published rule</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
     '<p class="cap">The gap is to a flat part facing '+clen(+H.Lf>0?+H.Lf:300)+' of tube with nothing between them, cooled only by the still air on its face, held at the full-throttle temperature for as long as it takes to soak through, so it errs long; a metal heat shield or moving air shortens it a lot. Where a published rule asks for more, follow the rule. Limits: Sycor, GM upfitter guides, SAE J2260 and 880311, Hi-Line.</p>';
@@ -20683,7 +20797,12 @@ const durFlex=(pr,Lmm,ODmm,guided)=>pr.sy*Lmm*Lmm/((guided?6:3)*pr.E*1000*ODmm/2
 // 80A 760-820 (Carpenter): the low end of each range is the limit used
 const DUR_BOLT=[['cs','Carbon steel, class 8.8 or 10.9',370,'MacLean-Fogg: tempered at 370 to 425 °C (700 to 800 °F), softens above'],['431','431 stainless',540,'Carpenter: about 540 °C (1,000 °F)'],
   ['a286','A-286',537,'Carpenter: 537 to 700 °C (1,000 to 1,300 °F)'],['718','Inconel 718',537,'Carpenter: 537 to 700 °C (1,000 to 1,300 °F)'],['80a','Nimonic 80A',760,'Carpenter: 760 to 820 °C (1,400 to 1,500 °F)']];
-var DUR_UI={mat:'',tie:'',leg:300,push:'',dtc:100,turbo:'no',joint:'vband',bolt:'cs',salt:'yes'};
+var DUR_UI={mat:'',tie:'',leg:300,push:'',dtc:100,turbo:'no',joint:'vband',bolt:'cs',salt:'yes',flt:''};
+// (advice round 2026-11-24, D2) heat-cycle life at a fully restrained tie from 304 isothermal fatigue (Conway fits):
+// Nf = (Δε% ÷ 21.48)^(1 ÷ −0.421) at 650 °C, (Δε% ÷ 26.80)^(1 ÷ −0.523) at 816 °C; austenitic grades only
+function durLife(mk,dT,aUm){ if(!['304','321','347'].includes(mk)||!(dT>0)) return null; const e=aUm*1e-6*dT*100;
+  const n650=Math.pow(e/21.48,1/-0.421), n816=Math.pow(e/26.80,1/-0.523), f=n=>n>1e6?'over a million':Math.round(n).toLocaleString('en-US');
+  return {e,n650,n816,txt:'About '+f(n650)+' cycles at 650 °C (1,202 °F), '+f(n816)+' at 816 °C (1,500 °F): an isothermal estimate, labelled optimistic'}; }
 const durC=v=>Math.round(v)+' °C ('+Math.round(v*9/5+32)+' °F)', durDC=v=>Math.round(v)+' °C ('+Math.round(v*1.8)+' °F)';
 function durSection(r,p,e){
   const Hh=HEAT_LAST; if(!Hh||!Number.isFinite(Hh.port)) return '';
@@ -20701,7 +20820,8 @@ function durSection(r,p,e){
     '<label class="f"><span class="lab">A turbo hangs on this manifold</span>'+sel('turbo',[['no','No'],['yes','Yes']])+'</label>'+
     '<label class="f"><span class="lab">Joint at the collector</span>'+sel('joint',[['vband','V-band clamp'],['flange','Bolted flange'],['slip','Slip joint']])+'</label>'+
     '<label class="f"><span class="lab">Port flange bolts or studs</span>'+sel('bolt',DUR_BOLT.map(b=>[b[0],b[1]]))+'</label>'+
-    '<label class="f"><span class="lab">Road salt (winter roads, coast)</span>'+sel('salt',[['yes','Yes, or not known'],['no','No: dry climate, show car']])+'</label></div>';
+    '<label class="f"><span class="lab">Road salt (winter roads, coast)</span>'+sel('salt',[['yes','Yes, or not known'],['no','No: dry climate, show car']])+'</label>'+
+    num('flt','Head flange thickness (blank: skip the step check)','len',NaN)+'</div>';
   const rows=[];   // [check, result, state, threshold, source, confidence]
   const pr=durProps(mk,hot), prC=durProps(mk,Hh.mean);
   // D2 restraint
@@ -20710,6 +20830,8 @@ function durSection(r,p,e){
       'yield ÷ (modulus × expansion) for '+M.name+' at '+durC(pr.T0)+(pr.clamp?' (the nearest temperature the sheet gives)':'')+': '+Math.round(pr.sy)+' MPa ÷ ('+Math.round(pr.E)+' GPa × '+pr.a.toFixed(1)+' µm/m·°C)',
       'Calculated from mill data: '+M.src+'. Full restraint is the worst case.',M.conf]);
     if(tie>dty) rows[rows.length-1][1]+='. Add a slip joint, a bend or a pivot instead of the rigid tie.';
+    // (advice round 2026-11-24, D2 and D22) heat-cycle life: strain = α ΔT (full restraint); 304 Conway fits at 650 and 816 °C
+    const L=durLife(mk,tie,pr.a); if(L) rows.push(['Heat cycles before a crack at the tie',L.txt,L.n650<1e4?'warn':'ok','strain = expansion × ΔT × restraint (full restraint taken): '+(L.e).toFixed(2)+' %; a cold start is one cycle','Fit to Conway’s isothermal fatigue data for 304 (derived). Optimistic: real heating and cooling under load usually gives fewer cycles; ferritic exhaust-pipe tests at 20 to 30 % restraint and 880 to 950 °C (1,616 to 1,742 °F) lasted 400 to 1,600 cycles.','medium']);
   } else rows.push(['Restraint across a rigid tie','Not worked out: '+M.src,'info','','',M.conf]);
   // D3 leg flexibility
   if(prC){ const Lm=+D.leg>0?+D.leg:300, dc=durFlex(prC,Lm,Hh.od,false), dg=durFlex(prC,Lm,Hh.od,true);
@@ -20724,6 +20846,20 @@ function durSection(r,p,e){
   // D4 turbo weight
   if(D.turbo==='yes') rows.push(['Turbo weight on the runners',hot>600?'Support the turbo separately: the runners reach '+durC(hot)+', where 321H creeps 1 % in 10,000 h at only 30 MPa (4.4 ksi), and 10 MPa (1.45 ksi) at 700 °C (1,292 °F)':hot>500?'Brace it: '+durC(hot)+'; creep strength falls fast above 500 °C (85 MPa at 500 °C)':'The runners stay at '+durC(hot)+': creep is not the limit',hot>600?'bad':hot>500?'warn':'ok',
     'support separately above about 600 °C (1,112 °F)','Euro Inox, Stainless Steels at High Temperatures (321H 1 % creep in 10,000 h: 85 / 30 / 10 MPa at 500 / 600 / 700 °C). One 1¾ in × 16 ga runner with an assumed 9 kg (20 lb) turbo on a 150 mm (5.9 in) lever is at 5.8 MPa standing and 17 MPa at an assumed 3 g (derived in the brief). Support from the turbine inlet flange or the centre housing, or a brace with a pivoting rod end (Precision Turbo, SINCO).','medium']);
+  // (advice round 2026-11-24) D21 gas temperature down the system: T(x) = Ta + (T0 − Ta) e^(−x/L), L = m cp ÷ (U π D); typical L
+  // about 2.5 m idle, 4 m cruise, 12 to 17 m full load (derived from the skin model in the brief)
+  if(Number.isFinite(Hh.gasColl)){ const T0=Hh.gasColl, Ta=20, at=(x,L)=>Ta+(T0-Ta)*Math.exp(-x/L);
+    rows.push(['Gas temperature down the system','From '+durC(T0)+' at the collector: 1 m (39 in) on, about '+durC(at(1,2.5))+' at idle, '+durC(at(1,4))+' at cruise, '+durC(at(1,14.5))+' at full load; 3 m (118 in) on, '+durC(at(3,2.5))+' / '+durC(at(3,4))+' / '+durC(at(3,14.5)),'info','T(x) = Ta + (T0 − Ta) e^(−x/L), L about 2.5 m idle, 4 m cruise, 12 to 17 m full load','Derived from this page’s own skin model with an assumed outside film; no open dataset of measured stations was found. Measure one station with a thermocouple to replace it. The Quick tab’s 343 °C (650 °F) in the pipe is an assumption.','medium']); }
+  // D23 flange-to-tube step
+  { const ft=parseFloat(D.flt), tw=Hh.wall;
+    if(ft>0&&tw>0) rows.push(['Flange to tube thickness step',(ft/tw>2?'A step of '+(ft/tw).toFixed(1)+' × at the butt joint: taper or bevel the flange there, or use a socket (fillet) joint':'Within 2 ×: '+(ft/tw).toFixed(1)+' ×')+' ('+cdim(ft)+' flange to '+cdim(tw)+' tube)',ft/tw>2?'warn':'ok','about 2 × (a proposal, not a sourced limit)','Case: a 4.2 mm flange butt-welded to a 1.4 mm tube failed in fatigue (published failure analyses). Weld toes start the cracks: keep braces and bungs off the collector and the first 100 mm (4 in) of a primary.','medium']); }
+  // D25 wire insulation class at the outside surface
+  { const ts=Hh.surf, cls=[['A',85],['B',100],['C',125],['D',150],['E',175],['F',200],['G',225],['H',250]], need=cls.find(c=>c[1]>=ts);
+    rows.push(['Wire insulation touching the outside',need?'Class '+need[0]+' ('+durC(need[1])+') or better for a wire on the '+durC(ts)+' surface':'No insulation class reaches '+durC(ts)+': keep wires off and shield them','info','ISO 19642-1 classes A 85, B 100, C 125, D 150, E 175, F 200, G 225, H 250 °C','ISO 19642-1; PVC is class A to B, XLPE C to D, silicone or FEP 200 °C, PTFE 250 °C (maker data).','high']); }
+  // D26 304 in cyclic heat above about 800 °C; D27 filler for hot sustained-load welds
+  if(mk==='304'&&hot>800) rows.push(['304 in repeated heat above about 800 °C','304 spalls its scale under on-off heating at 816 °C (1,500 °F) and its yield is about 90 MPa there: for a turbo manifold or glowing primaries use 321 or 347, 439 or 441, or 625','warn','about 800 °C (1,472 °F)','Cleveland-Cliffs cyclic oxidation table; Jacquet 304 hot yield (makers’ claims).','medium']);
+  if(hot>510) rows.push(['Filler for welds that carry load hot','Above 510 °C (950 °F) weld creep strength is reduced (factor 1.0 at 510 °C falling to 0.5 at 815 °C, 1,500 °F); low-carbon 308L or 316L filler on 304 or 316 is a poor choice for creep service; ER347 on 321','info','510 °C (950 °F)','ASME B31.3 (2004) weld strength reduction, secondary summary.','medium']);
+  if(mk==='mild') rows.push(['Mild or aluminized steel limit','677 °C (1,250 °F) is the rating for aluminized type 1 steel; plain mild steel has no mill figure, and its coating stops protecting above 427 °C (800 °F)','info','677 °C (1,250 °F), aluminized only','Cleveland-Cliffs aluminized type 1 sheet (sourced). An earlier 500 °C on this page had no source.','medium']);
   // D13 bolts and D14 V-band
   { const b=DUR_BOLT.find(x=>x[0]===D.bolt)||DUR_BOLT[0], fl=Hh.port;
     rows.push(['Port flange bolts or studs',(fl>b[2]?'Too hot for these: ':'Within their limit: ')+'the flange runs near '+durC(fl)+' (the steel at the port) against '+durC(b[2])+' for '+b[1].toLowerCase(),fl>b[2]?'bad':'ok',
@@ -20825,7 +20961,7 @@ function renderHeaders(){
   $('h-uel-wrap').hidden=!uelOn||e.cyc==='r';
   if(e.cyc==='r') return renderHeadersRotary(e);
   const groups=$('h-groups').value.split('|').map(g=>parseList(g)).filter(g=>g.length);
-  const evSH=evoSeat(val('h-evo'),evoAtH()); if($('h-evobasis')) $('h-evobasis').innerHTML=evSH.txt;
+  const evSH=evoSeat(val('h-evo'),evoAtH(),'',$('h-camtype')&&$('h-camtype').value); if($('h-evobasis')) $('h-evobasis').innerHTML=evSH.txt;
   const p={order,banks,gaps:e.gaps,cycle:720,groups,mode:$('h-grp').value,merge,prof,rpm:val('h-rpm'),evo:evSH.evo,dp:val('h-dp'),cr:val('h-cr'),cs:val('h-cs'),
     first:val('h-first'),yr:val('h-yr'),inc:val('h-inc'),cone:val('h-cone'),port:val('h-port'),wall:val('h-wall'),
     ypairs:merge==='triy'?$('h-pairs').value.split('|').map(g=>parseList(g)).filter(g=>g.length):[]};
@@ -21143,24 +21279,44 @@ function camCardFill(){
 }
 window.__camEvents=camEvents;
 const CAM_LIB=[
-  {k:'ls3',name:'GM LS3 6.2 L (2008 on)',bore:4.065,stroke:3.622,cr:10.7,cyl:8,cam:{ivo:-19,ivc:43,evo:38,evc:-7},seat:{ivo:7,ivc:80,evo:66,evc:29,at:'0.004 in',src:'cac'},lift:[0.551,0.525],valves:[2.165,1.590],
+  {k:'ls3',name:'GM LS3 6.2 L (2008 on)',bore:4.065,stroke:3.622,cr:10.7,cyl:8,cam:{ivo:-19,ivc:43,evo:38,evc:-7},seat:{ivo:7,ivc:80,evo:66,evc:29,at:'0.004 in',src:'cac'},ctype:'hr004',checkLift_in:0.004,lift:[0.551,0.525],valves:[2.165,1.590],
    rated:'430 hp at 5,900 rpm, 425 lb-ft at 4,600 (crate engine sheet)',src:['cac','gm3','hr11'],
    flow:{dp:28,lift:[0.050,0.100,0.200,0.300,0.400,0.500,0.600,0.650,0.700],in:[34,67,147,211,259,297,312,312,314],ex:[24,59,116,157,188,207,216,219,223],src:'hr11'}},
-  {k:'ls9',name:'GM LS9 6.2 L supercharged (ZR1)',bore:4.065,stroke:3.622,cr:9.1,cyl:8,cam:{ivo:-17,ivc:48,evo:57.5,evc:-7.5},lift:[0.558,0.553],valves:[2.165,1.590],
+  {k:'ls9',name:'GM LS9 6.2 L supercharged (ZR1)',ctype:'hr004',bore:4.065,stroke:3.622,cr:9.1,cyl:8,cam:{ivo:-17,ivc:48,evo:57.5,evc:-7.5},lift:[0.558,0.553],valves:[2.165,1.590],
    rated:'638 hp at 6,300 rpm (with its supercharger; this simulation is naturally aspirated)',src:['ls9']},
   // (corrections 2026-11-23, item 1) GM service cam 12638426: 211 / 230 at 0.050 in, 121° LSA, two GM-parts dealers agree (medium confidence; PSI gives 210 / 230 at 120.5)
-  {k:'ls7',name:'GM LS7 7.0 L (Z06)',bore:4.125,stroke:4.000,cr:11.0,cyl:8,cam:straightUp(211,230,121),assumed:true,lift:[0.593,0.588],valves:[2.205,1.610],
+  {k:'ls7',name:'GM LS7 7.0 L (Z06)',ctype:'hr004',bore:4.125,stroke:4.000,cr:11.0,cyl:8,cam:straightUp(211,230,121),assumed:true,lift:[0.593,0.588],valves:[2.205,1.610],
    rated:'505 hp at 6,300 rpm, 470 to 481 lb-ft at 4,800',src:['gmls7c','hawks7c','oac7']},
-  {k:'ls6',name:'GM LS6 5.7 L (2002 to 2004)',bore:3.898,stroke:3.622,cr:10.5,cyl:8,cam:straightUp(204,218,117.5),assumed:true,lift:[0.555,0.551],valves:[2.000,1.550],
+  {k:'ls6',name:'GM LS6 5.7 L (2002 to 2004)',ctype:'hr004',bore:3.898,stroke:3.622,cr:10.5,cyl:8,cam:straightUp(204,218,117.5),assumed:true,lift:[0.555,0.551],valves:[2.000,1.550],
    rated:'385 to 405 hp (no rpm in the source)',src:['oac6']},
-  {k:'ls1',name:'GM LS1 5.7 L (1997 to 1999 Corvette)',bore:3.898,stroke:3.622,cr:10.2,cyl:8,cam:straightUp(199,207,117),assumed:true,lift:[0.472,0.479],valves:[2.000,1.550],
+  {k:'ls1',name:'GM LS1 5.7 L (1997 to 1999 Corvette)',ctype:'hr004',bore:3.898,stroke:3.622,cr:10.2,cyl:8,cam:straightUp(199,207,117),assumed:true,lift:[0.472,0.479],valves:[2.000,1.550],
    rated:'305 to 350 hp across the LS1’s years (no rpm in the source)',src:['oac1']},
-  {k:'lt1',name:'GM LT1 6.2 L Gen V (2014 on)',bore:4.065,stroke:3.622,cr:11.5,cyl:8,cam:straightUp(200,207,116.5),assumed:true,vvt:true,lift:[0.551,0.524],valves:[2.126,1.590],
+  {k:'lt1',name:'GM LT1 6.2 L Gen V (2014 on)',ctype:'hr004',bore:4.065,stroke:3.622,cr:11.5,cyl:8,cam:straightUp(200,207,116.5),assumed:true,vvt:true,lift:[0.551,0.524],valves:[2.126,1.590],
    rated:'455 hp at 6,000 rpm, 460 lb-ft at 4,600',src:['oact','el1'],
    flow:{dp:28,lift:[0.100,0.200,0.300,0.400,0.500,0.550,0.600,0.700],in:[64,134,207,258,295,304,290,295],ex:[45,120,151,184,210,214,223,228],src:'el1'}}];
+// (advice round 2026-11-24, item 3) aftermarket cams with events on a stated basis, quality A, from validation/cam-library/cams.csv
+// (generated: kind != stock, quality A, events given or derived from the card centrelines; seat events only where the card gives them)
+const CAM_LIB_AFTER=[{"k":"fr-b303","name":"Ford Racing B303 (Ford small-block)","camOnly":true,"ctype":"hr004","at":"050","cam":{"ivo":5.0,"ivc":39.0,"evo":49.0,"evc":5.0},"q":"A","pn":"M-6250-B303","lift":[0.48,0.48],"srcName":"Ford Racing, Ford Racing camshaft specification chart (small-block V8 hydraulic roller)","srcUrl":"https://www-performanceparts.app.ford.com/download/pdfs/FordRacingCamshaftSpecs.pdf"},{"k":"fr-e303","name":"Ford Racing E303 (Ford small-block)","camOnly":true,"ctype":"hr004","at":"050","cam":{"ivo":0.0,"ivc":40.0,"evo":40.0,"evc":0.0},"q":"A","pn":"M-6250-E303","lift":[0.498,0.498],"srcName":"Ford Racing, Ford Racing camshaft specification chart (small-block V8 hydraulic roller)","srcUrl":"https://www-performanceparts.app.ford.com/download/pdfs/FordRacingCamshaftSpecs.pdf"},{"k":"fr-f303","name":"Ford Racing F303 (Ford small-block)","camOnly":true,"ctype":"hr004","at":"050","cam":{"ivo":4.0,"ivc":42.0,"evo":52.0,"evc":6.0},"q":"A","pn":"M-6250-F303","lift":[0.512,0.512],"srcName":"Ford Racing, Ford Racing camshaft specification chart (small-block V8 hydraulic roller)","srcUrl":"https://www-performanceparts.app.ford.com/download/pdfs/FordRacingCamshaftSpecs.pdf"},{"k":"fr-x303","name":"Ford Racing X303 (Ford small-block)","camOnly":true,"ctype":"hr004","at":"050","cam":{"ivo":5.0,"ivc":39.0,"evo":49.0,"evc":5.0},"q":"A","pn":"M-6250-X303","lift":[0.542,0.542],"srcName":"Ford Racing, Ford Racing camshaft specification chart (small-block V8 hydraulic roller)","srcUrl":"https://www-performanceparts.app.ford.com/download/pdfs/FordRacingCamshaftSpecs.pdf"},{"k":"fr-z303","name":"Ford Racing Z303 (Ford small-block)","camOnly":true,"ctype":"hr004","at":"050","cam":{"ivo":7.0,"ivc":41.0,"evo":51.0,"evc":-3.0},"q":"A","pn":"M-6250-Z303","lift":[0.552,0.552],"srcName":"Ford Racing, Ford Racing camshaft specification chart (small-block V8 hydraulic roller)","srcUrl":"https://www-performanceparts.app.ford.com/download/pdfs/FordRacingCamshaftSpecs.pdf"},{"k":"comp-lsr-235","name":"COMP Cams LSR 235/243 (GM LS)","camOnly":true,"ctype":"hr006","at":"050","cam":{"ivo":8.5,"ivc":46.5,"evo":58.5,"evc":4.5},"q":"A","seat":{"evo":82.0,"at":"0.006 in"},"derived":true,"lift":[0.621,0.624],"srcName":"COMP Cams, LSR Cathedral Port 235/243 hydraulic roller cam (product page)","srcUrl":"https://www.compcams.com/lsr-cathedral-port-235-243-hydraulic-roller-cam-for-gm-ls-gen-iii-iv.html"},{"k":"comp-lsr-219","name":"COMP Cams LSR 219/227 (GM LS)","camOnly":true,"ctype":"hr006","at":"050","cam":{"ivo":2.5,"ivc":36.5,"evo":50.5,"evc":-3.5},"q":"A","seat":{"evo":74.0,"at":"0.006 in"},"derived":true,"lift":[0.607,0.614],"srcName":"COMP Cams, LSR Cathedral Port 219/227 hydraulic roller cam (product page)","srcUrl":"https://www.compcams.com/lsr-cathedral-port-219-227-hydraulic-roller-cam-for-gm-ls-gen-iii-iv.html"},{"k":"comp-146-456-11","name":"COMP Cams LSR 269LrR HR13 (GM LS)","camOnly":true,"ctype":"hr006","at":"050","cam":{"ivo":0.5,"ivc":38.5,"evo":54.5,"evc":0.5},"q":"A","pn":"146-456-11","seat":{"evo":78.0,"at":"0.006 in"},"derived":true,"lift":[0.607,0.621],"srcName":"COMP Cams cam card 146-456-11 (forum attachment), Cam card 146-456-11, grind 269LrR HR13","srcUrl":"https://www.corvetteforum.com/forums/attachments/northeast/48298950d1542318118-northern-ct-posse-and-others-sunday-ride-146-456-11-lsr-broad-power-band_excellent-torque.pdf"},{"k":"lpe-gt9","name":"Lingenfelter GT9 (GM LS)","camOnly":true,"ctype":"hr006","at":"050","cam":{"ivo":13.5,"ivc":48.5,"evo":64.5,"evc":2.5},"q":"A","pn":"L210150309","lift":[0.629,0.656],"srcName":"Lingenfelter Performance Engineering, Cam card L210150309 (GT9)","srcUrl":"https://www.lingenfelter.com/PDFdownloads/L210150309.pdf"},{"k":"lpe-gt19","name":"Lingenfelter GT19 (GM LS)","camOnly":true,"ctype":"hr006","at":"050","cam":{"ivo":-0.5,"ivc":47.5,"evo":53.5,"evc":5.5},"q":"A","pn":"L210116006","lift":[0.639,0.649],"srcName":"Lingenfelter Performance Engineering, Cam card L210116006 (GT19)","srcUrl":"https://www.lingenfelter.com/PDFdownloads/L210116006.pdf"},{"k":"lpe-065297","name":"Lingenfelter GT11 (as noted on card) (GM LS)","camOnly":true,"ctype":"hr006","at":"050","cam":{"ivo":10.5,"ivc":45.5,"evo":53.5,"evc":2.5},"q":"A","pn":"L210065297","lift":[0.629,0.643],"srcName":"Lingenfelter Performance Engineering, Cam card L210065297","srcUrl":"https://www.lingenfelter.com/PDFdownloads/L210065297.pdf"},{"k":"edl-2215","name":"Edelbrock Performer RPM / Rollin Thunder (GM LS)","camOnly":true,"ctype":"hr006","at":"050","cam":{"ivo":2.0,"ivc":38.0,"evo":44.0,"evc":-4.0},"q":"A","pn":"2215","lift":[0.51,0.51],"srcName":"Edelbrock, Performer RPM hydraulic roller cams 2215 / 2216 for LS1 (brochure 63-0300 / sheet 63-0294, via Speedway Motors)","srcUrl":"https://static.speedwaymotors.com/pdf/325-2215.pdf"},{"k":"edl-2216","name":"Edelbrock Performer RPM (GM LS)","camOnly":true,"ctype":"hr006","at":"050","cam":{"ivo":9.0,"ivc":41.0,"evo":52.0,"evc":5.0},"q":"A","pn":"2216","lift":[0.54,0.54],"srcName":"Edelbrock, Performer RPM hydraulic roller cams 2215 / 2216 for LS1 (brochure 63-0300 / sheet 63-0294, via Speedway Motors)","srcUrl":"https://static.speedwaymotors.com/pdf/325-2215.pdf"},{"k":"comp-xr282hr","name":"COMP Cams Xtreme Energy XR282HR-10 (GM small-block V8)","camOnly":true,"ctype":"hr006","at":"050","cam":{"ivo":9.0,"ivc":41.0,"evo":52.0,"evc":4.0},"q":"A","pn":"12-432-8","derived":true,"lift":[0.51,0.52],"srcName":"COMP Cams, Xtreme Energy 236/242 (XR282HR-10, 12-432-8) product page","srcUrl":"https://www.compcams.com/xtreme-energy-236-242-hydraulic-roller-cam-and-lifter-kit-chevrolet-small-block.html"},{"k":"comp-nhp218","name":"COMP Cams Nitrous HP 218/230 (GM small-block V8)","camOnly":true,"ctype":"hf006","at":"050","cam":{"ivo":1.0,"ivc":37.0,"evo":53.0,"evc":-3.0},"q":"A","seat":{"evo":78.0,"at":"0.006 in"},"derived":true,"srcName":"this repo, source audit pass 2, validation/source-audit/pass2_evo_by_class.csv (Comp product page / Mancini / Summit listings), 2026","srcUrl":"validation/source-audit/pass2_evo_by_class.csv"},{"k":"edl-7102","name":"Edelbrock Performer RPM (GM small-block V8)","camOnly":true,"ctype":"hf006","at":"050","cam":{"ivo":10.0,"ivc":44.0,"evo":59.0,"evc":5.0},"q":"A","pn":"7102","lift":[0.488,0.51],"srcName":"Edelbrock, Catalog #7102 Performer RPM camshaft kit instructions","srcUrl":"https://cdn.shopify.com/s/files/1/0829/0477/6985/files/EDL_7102Instructions.pdf"},{"k":"edl-2162","name":"Edelbrock Performer-Plus (GM big-block V8)","camOnly":true,"ctype":"hf006","at":"050","cam":{"ivo":0.0,"ivc":38.0,"evo":53.0,"evc":-5.0},"q":"A","pn":"2162","lift":[0.5,0.5],"srcName":"Edelbrock, Catalog #2162 Performer-Plus camshaft instructions (via CJ Pony Parts)","srcUrl":"https://www.cjponyparts.com/media/images/install-pdf/install_edl2162-2.pdf"},{"k":"comp-274wi16","name":"COMP Cams XFI 274WI16 (Mopar Gen III Hemi)","camOnly":true,"ctype":"hr006","at":"050","cam":{"ivo":-6.0,"ivc":52.0,"evo":50.0,"evc":4.0},"q":"A","pn":"201-428-17","seat":{"evo":80.0,"at":"0.006 in"},"derived":true,"lift":[0.619,0.612],"vvt":"phaser limiter kit 5760/5761","srcName":"COMP Cams spec sheet (hosted by CARiD), 201-428-17 specifications","srcUrl":"https://images.carid.com/comp-cams/automotive-accessories/pdf/201-428-17-specifications.pdf"},{"k":"feuling-1340","name":"Feuling 405 Gen1 (Harley M8)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":4.0,"ivc":24.0,"evo":36.0,"evc":11.0},"q":"A","pn":"1340","lift":[0.395,0.405],"srcName":"Feuling Parts, Cam specs (Milwaukee-Eight, Twin Cam, Evo, XL)","srcUrl":"https://feulingparts.com/tech/camspecs"},{"k":"feuling-1343","name":"Feuling 465 Gen1 (Harley M8)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":4.0,"ivc":23.0,"evo":50.0,"evc":6.0},"q":"A","pn":"1343","lift":[0.445,0.465],"srcName":"Feuling Parts, Cam specs (Milwaukee-Eight, Twin Cam, Evo, XL)","srcUrl":"https://feulingparts.com/tech/camspecs"},{"k":"feuling-1350","name":"Feuling 472 Gen1 (Harley M8)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":8.0,"ivc":25.0,"evo":50.7,"evc":7.75},"q":"A","pn":"1350","lift":[0.468,0.472],"srcName":"Feuling Parts, Cam specs (Milwaukee-Eight, Twin Cam, Evo, XL)","srcUrl":"https://feulingparts.com/tech/camspecs"},{"k":"feuling-1354","name":"Feuling 487 Gen1 (Harley M8)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":20.5,"ivc":37.0,"evo":44.0,"evc":17.5},"q":"A","pn":"1354","lift":[0.478,0.487],"srcName":"Feuling Parts, Cam specs (Milwaukee-Eight, Twin Cam, Evo, XL)","srcUrl":"https://feulingparts.com/tech/camspecs"},{"k":"feuling-1349","name":"Feuling 508 Gen2 (Harley M8)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":20.5,"ivc":37.0,"evo":44.0,"evc":17.5},"q":"A","pn":"1349","lift":[0.508,0.511],"srcName":"Feuling Parts, Cam specs (Milwaukee-Eight, Twin Cam, Evo, XL)","srcUrl":"https://feulingparts.com/tech/camspecs"},{"k":"feuling-1346","name":"Feuling 521 Gen2 (Harley M8)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":17.0,"ivc":34.0,"evo":51.5,"evc":11.5},"q":"A","pn":"1346","lift":[0.518,0.521],"srcName":"Feuling Parts, Cam specs (Milwaukee-Eight, Twin Cam, Evo, XL)","srcUrl":"https://feulingparts.com/tech/camspecs"},{"k":"feuling-1351","name":"Feuling 538 Gen2 (Harley M8)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":20.5,"ivc":38.5,"evo":48.0,"evc":18.0},"q":"A","pn":"1351","lift":[0.538,0.542],"srcName":"Feuling Parts, Cam specs (Milwaukee-Eight, Twin Cam, Evo, XL)","srcUrl":"https://feulingparts.com/tech/camspecs"},{"k":"feuling-1348","name":"Feuling 592 Big Nasty (Harley M8)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":20.0,"ivc":34.0,"evo":68.0,"evc":16.0},"q":"A","pn":"1348","lift":[0.578,0.592],"srcName":"Feuling Parts, Cam specs (Milwaukee-Eight, Twin Cam, Evo, XL)","srcUrl":"https://feulingparts.com/tech/camspecs"},{"k":"feuling-1352","name":"Feuling 618 Race (Harley M8)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":20.0,"ivc":42.0,"evo":70.0,"evc":19.0},"q":"A","pn":"1352","lift":[0.608,0.618],"srcName":"Feuling Parts, Cam specs (Milwaukee-Eight, Twin Cam, Evo, XL)","srcUrl":"https://feulingparts.com/tech/camspecs"},{"k":"feuling-tc-525","name":"Feuling 525 (Harley Twin Cam)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":4.0,"ivc":42.0,"evo":51.0,"evc":5.0},"q":"A","lift":[0.525,0.535],"srcName":"Feuling Parts, Cam specs (Milwaukee-Eight, Twin Cam, Evo, XL)","srcUrl":"https://feulingparts.com/tech/camspecs"},{"k":"feuling-tc-574","name":"Feuling 574 (Harley Twin Cam)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":15.0,"ivc":45.0,"evo":61.0,"evc":14.0},"q":"A","lift":[0.574,0.574],"srcName":"Feuling Parts, Cam specs (Milwaukee-Eight, Twin Cam, Evo, XL)","srcUrl":"https://feulingparts.com/tech/camspecs"},{"k":"feuling-tc-594","name":"Feuling 594 (Harley Twin Cam)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":19.0,"ivc":56.0,"evo":64.0,"evc":16.0},"q":"A","lift":[0.594,0.604],"srcName":"Feuling Parts, Cam specs (Milwaukee-Eight, Twin Cam, Evo, XL)","srcUrl":"https://feulingparts.com/tech/camspecs"},{"k":"ss-tc-475","name":"S&S Cycle S&S 475 (Harley Twin Cam)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":2.0,"ivc":34.0,"evo":36.0,"evc":4.0},"q":"A","lift":[0.475,0.475],"basisNote":"the maker prints no lift basis; the Harley aftermarket convention is 0.053 in","srcName":"S&S Cycle, Cam specs and overview","srcUrl":"https://sscycle.com/tech-info/cam-specs-overview"},{"k":"ss-tc-509","name":"S&S Cycle S&S 509 (Harley Twin Cam)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":18.0,"ivc":18.0,"evo":46.0,"evc":11.0},"q":"A","lift":[0.509,0.509],"basisNote":"the maker prints no lift basis; the Harley aftermarket convention is 0.053 in","srcName":"S&S Cycle, Cam specs and overview","srcUrl":"https://sscycle.com/tech-info/cam-specs-overview"},{"k":"ss-tc-551","name":"S&S Cycle S&S 551 (Harley Twin Cam)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":17.0,"ivc":19.0,"evo":41.0,"evc":17.0},"q":"A","lift":[0.55,0.55],"basisNote":"the maker prints no lift basis; the Harley aftermarket convention is 0.053 in","srcName":"S&S Cycle, Cam specs and overview","srcUrl":"https://sscycle.com/tech-info/cam-specs-overview"},{"k":"ss-tc-570","name":"S&S Cycle S&S 570 (Harley Twin Cam)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":20.0,"ivc":40.0,"evo":55.0,"evc":20.0},"q":"A","lift":[0.57,0.57],"basisNote":"the maker prints no lift basis; the Harley aftermarket convention is 0.053 in","srcName":"S&S Cycle, Cam specs and overview","srcUrl":"https://sscycle.com/tech-info/cam-specs-overview"},{"k":"ss-tc-585","name":"S&S Cycle S&S 585 (Harley Twin Cam)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":20.0,"ivc":45.0,"evo":60.0,"evc":20.0},"q":"A","lift":[0.585,0.585],"basisNote":"the maker prints no lift basis; the Harley aftermarket convention is 0.053 in","srcName":"S&S Cycle, Cam specs and overview","srcUrl":"https://sscycle.com/tech-info/cam-specs-overview"},{"k":"ss-tc-625","name":"S&S Cycle S&S 625 (Harley Twin Cam)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":20.0,"ivc":55.0,"evo":60.0,"evc":20.0},"q":"A","lift":[0.625,0.625],"basisNote":"the maker prints no lift basis; the Harley aftermarket convention is 0.053 in","srcName":"S&S Cycle, Cam specs and overview","srcUrl":"https://sscycle.com/tech-info/cam-specs-overview"},{"k":"ss-tc-640","name":"S&S Cycle S&S 640 (Harley Twin Cam)","camOnly":true,"ctype":"harley","at":"050","cam":{"ivo":25.0,"ivc":60.0,"evo":65.0,"evc":25.0},"q":"A","lift":[0.64,0.64],"basisNote":"the maker prints no lift basis; the Harley aftermarket convention is 0.053 in","srcName":"S&S Cycle, Cam specs and overview","srcUrl":"https://sscycle.com/tech-info/cam-specs-overview"},{"k":"kel-1-tx272","name":"Kelford 1-TX272-L (Mitsubishi 4G63)","camOnly":true,"ctype":"ohc","at":"1mm","cam":{"ivo":6.0,"ivc":40.0,"evo":48.0,"evc":-2.0},"q":"A","pn":"1-TX272-L","derived":true,"lift":[0.394,0.394],"srcName":"Kelford Cams, Catalogue 2020 global (hosted by epartrade), 2020","srcUrl":"https://www.epartrade.com/uploads/contents/82d37f0f-640b-11e8-be4b-560001755c9c/2021/06/Catalogue_2020_global.pdf"},{"k":"kel-1-tx258","name":"Kelford 1-TX258 (Mitsubishi 4G63)","camOnly":true,"ctype":"ohc","at":"1mm","cam":{"ivo":-3.0,"ivc":31.0,"evo":41.0,"evc":-1.0},"q":"A","pn":"1-TX258","derived":true,"lift":[0.413,0.413],"srcName":"Kelford Cams, Catalogue 2020 global (hosted by epartrade), 2020","srcUrl":"https://www.epartrade.com/uploads/contents/82d37f0f-640b-11e8-be4b-560001755c9c/2021/06/Catalogue_2020_global.pdf"},{"k":"kel-254a","name":"Kelford 254-A (Ford Zetec)","camOnly":true,"ctype":"ohc","at":"1mm","cam":{"ivo":6.0,"ivc":38.0,"evo":42.0,"evc":2.0},"q":"A","pn":"254-A","derived":true,"lift":[0.39,0.39],"srcName":"Kelford Cams, Catalogue 2020 global (hosted by epartrade), 2020","srcUrl":"https://www.epartrade.com/uploads/contents/82d37f0f-640b-11e8-be4b-560001755c9c/2021/06/Catalogue_2020_global.pdf"}];
+
+CAM_LIB.push(...CAM_LIB_AFTER);
+// an aftermarket cam: its events, lifts and basis only; the engine stays as it is
+function camLibFillCam(c,hint){
+  const inch=x=>x*25.4;
+  setBase('f-evo',c.cam.evo); setBase('f-ivo',c.cam.ivo); setBase('f-ivc',c.cam.ivc); setBase('f-evc',c.cam.evc);
+  if(c.lift){ setBase('f-lin',inch(c.lift[0])); setBase('f-lex',inch(c.lift[1])); }
+  $('f-camat').value=c.at; if($('f-camtype')) $('f-camtype').value=c.ctype||'unsure';
+  const k2=camCard(c.cam), sd=evoSeat(c.cam.evo,c.at,c.k);
+  hint.hidden=false;
+  hint.innerHTML=esc(c.name)+(c.pn?' ('+esc(c.pn)+')':'')+': '+Math.round(k2.inDur)+'° / '+Math.round(k2.exDur)+'° at '+(c.at==='1mm'?'1 mm valve lift':'0.050 in')+(c.lift?', '+c.lift[0].toFixed(3)+' / '+c.lift[1].toFixed(3)+' in ('+inch(c.lift[0]).toFixed(1)+' / '+inch(c.lift[1]).toFixed(1)+' mm) valve lift':'')+', lobe separation '+k2.LSA.toFixed(1)+'°'+
+    (c.derived?' (events derived from the card’s centrelines, assuming symmetric lobes)':' (events as printed)')+(c.basisNote?'; '+esc(c.basisNote):'')+(c.vvt?'; '+esc(c.vvt)+': one phaser position, range not published':'')+
+    '. Seat basis for the length rule: '+(sd.how==='lib'?c.seat.evo+'° seat at '+esc(c.seat.at)+', from the card':'estimated, +'+sd.off+'° for its type')+'. Fills the cam only: the engine is left as it is. Source: <a href="'+esc(c.srcUrl)+'" target="_blank" rel="noopener">'+esc(c.srcName)+'</a> (sourced).';
+  $('f-evo').dispatchEvent(new Event('input',{bubbles:true}));
+}
 function camLibFill(k){
   const c=CAM_LIB.find(x=>x.k===k), hint=$('f-camlib-hint'); if(!c){ if(hint) hint.hidden=true; return; }
   const inch=x=>x*25.4;
+  if(c.camOnly){ camLibFillCam(c,hint); return; }
+  if($('f-camtype')) $('f-camtype').value=c.ctype||'unsure';
   setBase('f-bore',inch(c.bore)); setBase('f-stroke',inch(c.stroke)); setBase('f-cratio',c.cr); setBase('f-cyl',c.cyl);
   setBase('f-disp',Math.PI/4*inch(c.bore)**2*inch(c.stroke)*c.cyl/1000);
   setBase('f-evo',c.cam.evo); setBase('f-ivo',c.cam.ivo); setBase('f-ivc',c.cam.ivc); setBase('f-evc',c.cam.evc);
@@ -21169,12 +21325,15 @@ function camLibFill(k){
   const k2=camCard(c.cam);
   hint.hidden=false;
   hint.innerHTML=esc(c.name)+': '+Math.round(k2.inDur)+'° / '+Math.round(k2.exDur)+'° at 0.050 in, '+c.lift[0].toFixed(3)+' / '+c.lift[1].toFixed(3)+' in lift, lobe separation '+k2.LSA.toFixed(1)+'°, intake centreline '+k2.ICL.toFixed(1)+'° ATDC'+
-    (c.assumed?' (assumed: the source gives durations and lobe separation only, so the cam is placed straight up)':' (as published)')+(c.vvt?'. The engine moves its cam with a phaser; this is one fixed position':'')+
+    (c.assumed?' (assumed: the source gives durations and lobe separation only, so the cam is placed straight up)':' (as published)')+(c.vvt?'. The engine moves its cam with a phaser; this is one phaser position, range not published':'')+(c.checkLift_in?'. Its seat events are at '+c.checkLift_in.toFixed(3)+' in ('+(c.checkLift_in*25.4).toFixed(4)+' mm) tappet lift, GM’s own basis, not the usual 0.006 in (0.152 mm)':'')+
     '. Rated '+esc(c.rated)+'. Sources: '+c.src.map(x=>'<a href="'+CAM_SRC[x][1]+'" target="_blank" rel="noopener">'+esc(CAM_SRC[x][0])+'</a>').join(', ')+'.';
   $('f-evo').dispatchEvent(new Event('input',{bubbles:true}));
 }
 (()=>{ const sel=$('f-camlib'); if(!sel) return;
-  CAM_LIB.forEach(c=>{ const o=document.createElement('option'); o.value=c.k; o.textContent=c.name+(c.assumed?' (cam timing assumed straight up)':''); sel.appendChild(o); });
+  const g1=document.createElement('optgroup'), g2=document.createElement('optgroup'); g1.label='Engines with their stock cam (fills the engine too)'; g2.label='Aftermarket cams (fills the cam only)';
+  CAM_LIB.forEach(c=>{ const o=document.createElement('option'); o.value=c.k; o.textContent=c.name+(c.assumed?' (cam timing assumed straight up)':'')+(c.camOnly?' · events at '+(c.at==='1mm'?'1 mm valve':'0.050 in')+(c.seat?', seat given':''):''); (c.camOnly?g2:g1).appendChild(o); });
+  sel.appendChild(g1); sel.appendChild(g2);
+  for(const id of ['f-camtype','h-camtype']){ const s=$(id); if(s) s.innerHTML=evoTypeOpts('unsure'); }
   sel.addEventListener('change',()=>{ CAM_SWAP=null; camSwapShow(); camLibFill(sel.value); }); })();
 /* A cam from the list above and an engine preset chosen after it (2026-11-16, docs/SPEC_PARITY_AUDIT_2026-11-16.md A3).
    The library fills the engine, its cam card (events at 0.050 in), lifts and valves; an engine preset sets the engine but
@@ -21795,6 +21954,9 @@ function pieCutHtml(P){
       '<tr><td>Smooth long-radius (mandrel) bend</td><td>'+Hp.lr.toFixed(3)+'</td></tr></tbody></table></div>'+
       '<p class="cap" id="pc-loss-cap">Your '+P.nW+'-weld bend loses about '+(Hp.K/Hp.lr).toFixed(2)+' × a smooth bend’s pressure at the same flow. Hooper’s 2-K method (Chemical Engineering, 1981, as tabulated in the python-fluids library): K = K∞ (1 + 1 in ÷ D) at high Reynolds number, D the inside diameter, '+pcB(Hp.Din*MM)+' here; the K₁ ÷ Re term he adds (800 ÷ Re) is under 0.008 above Re 100,000 and left out, as this section has no airflow. Hooper’s figures are for R/D 1.5'+(Math.abs(P.R/P.od-1.5)>0.05?'; yours is '+(P.R/P.od).toFixed(2)+', so read it as a guide':'')+'.</p>'; }
   else h+='<p class="cap" id="pc-loss-cap">Pressure loss against a mandrel bend: this section uses Hooper’s 2-K figures only for a 90° bend ending square with 1 to 5 welds (Hooper also tabulates a 45° mitre of 1 or 2 welds, which this section does not use); for '+(P.sq?(+P.T.toFixed(2))+'° in '+P.nW+' welds':'the equal-piece layout')+' no published figure was verified, so none is given.</p>';
+  { const rd=P.R/P.od, pk=pieK(P.T,rd,Math.max(1,P.nW));
+    h+='<p class="sub u-mt12">Pressure loss as a pie cut, any angle</p>'+rowT('This bend, '+P.nW+' welds at '+rd.toFixed(2)+' D',pk.lo.toFixed(2)+' to '+pk.hi.toFixed(2),'K = K mandrel ('+pk.mandrel.toFixed(2)+', this tool’s bend formula, friction 0.018) + c ÷ welds, c 0.25 to 0.52: '+(pk.lo/pk.mandrel).toFixed(2)+' to '+(pk.hi/pk.mandrel).toFixed(2)+' × a mandrel bend')+
+      '<p class="cap" id="pc-pie-cap">The c ÷ welds rule is fitted to duct and plant tables (Hooper 1981; Locklin 1950 via ASHRAE), not to exhaust tube: an estimate. Summing one mitre per weld overstates a pie cut 1.4 to 2.3 times. Two bends closer than about 8 diameters share their losses: a pair costs 1.4 to 1.7 × one bend, not 2 × (Idelchik’s offset factor), so a tight run of bends summed in full reads up to 30 % high.</p>'; }
   h+='<p class="cap">Geometry, worked here: each piece’s axis is tangent to the centre-line circle at its middle'+(sqs?'':' (equal pieces: the welds sit on the circle and each piece is a chord, its middle R cos(cut) from the centre)')+', so a full piece is 2 × (R ∓ OD/2) × tan(cut) inside and outside and 2R tan(cut) on the centre line'+(sqs?'':' (equal pieces: 2 (R cos(cut) ∓ OD/2) tan(cut), 2R sin(cut))')+'. Each weld is an ellipse with half-axes (OD/2) ÷ cos(cut) and OD/2, whose exact perimeter is 4a E(sin² cut) (the complete elliptic integral of the second kind), worked out as its arc-length integral. A blade k thick takes k ÷ cos(cut) along the tube.</p>';
   return h;
 }
@@ -21969,6 +22131,102 @@ document.addEventListener('change',e=>{ const el=e.target.closest('input.ttr'); 
 document.addEventListener('click',e=>{ if(!e.target.closest('#tt-tune')) return; const L=TT.last; if(!(L&&L.f0>0)) return;
   ttTune(5,L.f0,L.c).forEach((x,i)=>{ TT.L[i]=Math.max(10,x.L); }); renderActive(); });
 window.__tt={ttMatrix,ttTune,TT};
+
+/* ===== Muffler families (advice round 2026-11-24, item 5; docs/RESEARCH_MUFFLERS_2026-11-23.md "pass 3 — internals library",
+   validation/parts-data/muffler_internals.json, packing_materials.csv, perforate_patterns.csv). A pick-list by family, not
+   brand: it fills this tab's inputs with the family's internals inside the case size you give, each number badged
+   measured (a lab copy of production hardware, A), patent (B: the maker's own claim, "approximately"), maker (catalogue or
+   datasheet) or assumed. No patent names the catalogue model it embodies. */
+var MF_UI={fam:'straight',w:'',h:'',l:'',pk:'roving',wear:'new',perf:''};
+const MF_FAM={
+  straight:{n:'Straight-through packed (round or oval)',por:[25,'maker','stock perforated exhaust tube, 3 mm holes on 5.66 mm triangular pitch, 25 % open (stockist datasheet)'],ph:[3.0,'maker','same tube'],pw:[1.2,'maker','same tube, 1.2 mm (0.047 in) wall'],pack:[100,'assumed','lab cans 100–200 kg/m³ (measured, A); no maker publishes its fill'],core:'round',lay:'through'},
+  glasspack:{n:'Glasspack (louvred straight-through, packed)',por:[3.0,'measured','two production louvre patterns measured 2.18 and 3.83 % open (lab, A)'],ph:[2.97,'measured','effective hole size of the louvre, 2.97 mm (lab, A)'],pw:[1.0,'measured','nominal 1.0 mm (0.039 in) wall'],pack:[100,'assumed','no maker publishes its fill'],core:'louvre',lay:'through'},
+  multicore:{n:'Multi-core straight-through (nested perforated tubes)',por:[29.6,'patent','20–40 % open preferred, about 29.6 % typical (patent, B)'],ph:[3.0,'assumed','not given'],pw:[1.2,'assumed','not given'],pack:[100,'assumed','steel wool named by the maker, no density'],core:'round',lay:'through',note:'This tab models one core: the nested tubes are not modelled (assumed).'},
+  bullet:{n:'Bullet or bottle resonator (short packed straight-through)',por:[25,'maker','stock perforated tube'],ph:[3.0,'maker','stock tube'],pw:[1.2,'maker','stock tube'],pack:[100,'assumed','not published'],core:'round',lay:'through',note:'Give the short case length (6 to 12 in, 152 to 305 mm, is common).'},
+  moto:{n:'Motorcycle can with a dB killer',por:[20,'measured','a packed race silencer core about 20 % open (Potente 2005, A)'],ph:[3.2,'measured','1,160 holes of 3.2 mm (Potente 2005, A)'],pw:[1.0,'assumed','not given'],pack:[100,'assumed','not published'],core:'round',lay:'through',note:'The dB killer insert (a narrowed outlet) is not modelled here (assumed).'},
+  turbo:{n:'Reverse-flow “turbo” (three tubes, three chambers)',pack:[0,'patent','no packing in the patent layout'],lay:'reverse',note:'This tab models it as one reversal chamber: the three louvred tubes and flow-director plates of the patent (B) are not modelled (assumed).'},
+  chambered:{n:'Chambered or deflector (partition array)',pack:[0,'patent','no packing'],lay:'through',note:'This tab models it as one plain chamber. The patent layout (B): partitions about 1-9/16 in (39.7 mm) apart, a 3 in (76 mm) expansion chamber and 5 in (127 mm) Helmholtz chambers in a 13 × 9-1/2 × 4 to 5 in (330 × 241 × 102 to 127 mm) case; openings and angles are not given (assumed).'}};
+const MF_PACK={eglass:{n:'E-glass mat',t:427,s:'about 800 °F (427 °C) (patent, B)',fib:'eglass'},roving:{n:'Texturized E-glass roving (continuous strand)',t:740,s:'use below 740 °C (1,364 °F); sinters at 800 °C (1,472 °F) (maker)',fib:'roving'},
+  basalt:{n:'Basalt loose wool',t:750,s:'750 °C (1,382 °F) maximum surface (maker)',fib:'basalt'},ceramic:{n:'Ceramic fibre blanket',t:1093,s:'continuous 1,093 to 1,180 °C (2,000 to 2,150 °F) (maker)',fib:'basalt'},
+  steel:{n:'Stainless steel wool (as a wrap)',t:null,s:'temperature limit and acoustic data not found',fib:'basalt'}};
+const MF_PERF=[['','Keep the core as it is'],['a6011','3 mm on 5.66 mm triangular, 25 % (stock exhaust tube, 1.2 mm wall)',25.5,3.0,1.2],['p332_532','3/32 on 5/32 in staggered, 32 % (sheet)',32.6,2.38,null],['p18_316','1/8 on 3/16 in staggered, 41 % (sheet)',40.3,3.18,null],
+  ['p332_14','3/32 on 1/4 in staggered, 13 % (sheet)',12.8,2.38,null],['p18_12','1/8 on 1/2 in straight, 5 % (sheet)',4.9,3.18,null],['lab3p','2.34 mm holes, 4.5 % (lab copy of a three-pass, A)',4.5,2.34,0.8],['louv','production louvre, 3.8 % (lab, A)',3.83,2.97,1.0]];
+// staggered (60°) pattern: open area σ = 0.9069 (d/p)², so the pitch for an open area is p = d √(0.9069 / σ); a square pattern 0.7854
+const mfPitch=(d,por,stag)=>d*Math.sqrt((stag===false?0.7854:0.9069)/(por/100));
+function mfFill(){
+  const F=MF_FAM[MF_UI.fam]; if(!F) return; const put=(id,v)=>{ const el=$(id); if(el&&Number.isFinite(v)){ el._b=v; showInput(el); } }, sel=(id,v)=>{ const el=$(id); if(el&&v!=null) el.value=v; };
+  const w=parseFloat(MF_UI.w), h=parseFloat(MF_UI.h), l=parseFloat(MF_UI.l), wall=1.2;
+  if(w>0&&h>0){ const a=Math.min(w,h)-2*wall, b=Math.max(w,h)-2*wall, A=(b-a)*a+Math.PI*a*a/4; put('m-dch',Math.sqrt(4*A/Math.PI)); sel('m-case',Math.abs(w-h)<0.5?'round':'oval'); if(Math.abs(w-h)>=0.5) put('m-caseh',Math.min(w,h)); }
+  if(l>0) put('m-lch',l);
+  sel('m-chlay',F.lay); put('m-lin',0); put('m-lout',0); put('m-nbaf',0);
+  if(F.pack) put('m-pack',MF_UI.wear==='empty'?0:F.pack[0]);
+  if(F.por){ put('m-por',F.por[0]); put('m-ph',F.ph[0]); put('m-pw',F.pw[0]); sel('m-core',F.core); }
+  const P=MF_PACK[MF_UI.pk]; if(P&&F.pack&&F.pack[0]>0) sel('m-fibre',P.fib);
+  renderActive();
+}
+function mfHtml(){
+  const u=MF_UI, F=MF_FAM[u.fam], P=MF_PACK[u.pk], tg=val('m-tmain');
+  const sel=(k,opts,lab)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><select class="mfx" data-k="'+k+'">'+opts.map(([v,t])=>'<option value="'+v+'"'+(String(u[k])===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></span></label>',
+    num=(k,lab)=>{ const v=u[k]; const shown=v===''||v==null?'':(U!=='imp'?Math.round(+v):+(+v/MM).toFixed(2)); return '<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="mfx" data-k="'+k+'" data-len="1" type="number" step="any" inputmode="decimal" value="'+shown+'" placeholder="blank: keep"><em>'+(U!=='imp'?'mm':'in')+'</em></span></label>'; };
+  const badge=b=>'<span class="tag">'+({measured:'measured',patent:'patent',maker:'maker',assumed:'assumed'}[b]||b)+'</span>';
+  let h='<p class="cap u-mt0"><b>What to do first:</b> pick the family, type the case size (outside width, height and body length, from the maker’s listing), then press Fill. <b>Why:</b> makers publish the case, not the inside; the family record supplies the inside, and every number says where it came from. Nothing here is a brand’s own internals.</p>'+
+    '<div class="grid2 u-w640">'+sel('fam',Object.entries(MF_FAM).map(([k,f])=>[k,f.n]),'Family')+num('w','Case width, outside')+num('h','Case height, outside')+num('l','Case body length')+
+    sel('pk',Object.entries(MF_PACK).map(([k,p])=>[k,p.n+(p.t?' (to '+p.t+' °C)':'')]),'Packing')+sel('wear',[['new','New packing'],['settled','Settled: a void under 10 % of the fill'],['empty','Emptied: no packing left']],'Packing wear')+'</div>'+
+    '<div class="actions"><button type="button" class="btn" data-mffill="1">Fill this tab with the family</button></div>';
+  const rows=[];
+  if(F.por) rows.push(['Core open area',F.por[0]+' %',F.por],['Core hole diameter',F.ph[0]+' mm ('+(F.ph[0]/MM).toFixed(3)+' in)',F.ph],['Core wall',F.pw[0]+' mm ('+(F.pw[0]/MM).toFixed(3)+' in)',F.pw]);
+  if(F.pack) rows.push(['Packing density',F.pack[0]+' kg/m³ ('+(F.pack[0]/16.02).toFixed(1)+' lb/ft³)',F.pack]);
+  rows.push(['Case and length','from your numbers (wall taken as 1.2 mm, 0.047 in: assumed)',[0,'maker','the maker’s listing']]);
+  h+='<div class="tblwrap"><table><thead><tr><th>Number</th><th>Value</th><th>From</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+badge(r[2][1])+' <small>'+esc(r[2][2])+'</small></td></tr>').join('')+'</tbody></table></div>'+(F.note?'<div class="note">'+esc(F.note)+'</div>':'');
+  // packing temperature
+  if(P){ const over=P.t&&Number.isFinite(tg)&&tg>P.t; h+=rowT('Packing limit',P.s,P.t&&Number.isFinite(tg)?'gas in the main pipe on this tab: '+Math.round(tg)+' °C ('+Math.round(tg*9/5+32)+' °F)':'');
+    if(over) h+='<div class="note warn">The gas temperature on this tab is above the '+esc(P.n.toLowerCase())+' limit: pick a packing rated higher, or move the can further from the engine.</div>'; }
+  // packing wear: only the two sourced end points
+  h+='<p class="sub u-mt14">Packing wear (two measured points only)</p><ul class="list"><li><b>A void under 10 % of the fill:</b> at most 2 dB at the peak of the can’s attenuation, nothing below 250 Hz (lab, measured, A).</li><li><b>Fully emptied:</b> about 9 dB(A) louder overall at 4,750 rpm in one account, 4 to 5 dB(A) in a second (owner reports, C).</li><li>Between these: <b>no measurement found</b>, so the tool does not draw a curve. Settled leaves the density as it is (the tab cannot model a void); Emptied sets it to 0, a bare perforated core.</li></ul>';
+  // perforate patterns and the pitch rule
+  const por=val('m-por'), ph=val('m-ph');
+  h+='<p class="sub u-mt14">Perforated core: real patterns</p><div class="grid2 u-w640">'+sel('perf',MF_PERF.map(x=>[x[0],x[1]]),'Pattern you can buy or punch')+'</div>'+
+    (por>0&&ph>0?rowT('Pitch for this tab’s core',mfPitch(ph,por).toFixed(2)+' mm ('+(mfPitch(ph,por)/MM).toFixed(3)+' in) staggered, '+mfPitch(ph,por,false).toFixed(2)+' mm square','pitch = d × √(0.9069 ÷ open area) for a staggered (60°) pattern, √(0.7854 ÷ open area) square (derived); '+ph.toFixed(2)+' mm holes at '+por+' %'):'')+
+    '<p class="cap">Patterns: stockist and perforator datasheets (maker) and lab copies of production parts (A), validation/parts-data/perforate_patterns.csv. Holes larger than about 1/16 to 1/8 in (1.6 to 3.2 mm) facing loose fibre, with no mesh or wool wrap, let packing blow out; makers wrap the core to stop it.</p>';
+  return h;
+}
+document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('.mfx'); if(!el) return; let v=el.value;
+  if(el.dataset.len&&v!=='') v=String(U!=='imp'?+v:+v*MM); MF_UI[el.dataset.k]=v;
+  if(el.dataset.k==='perf'){ const P=MF_PERF.find(x=>x[0]===v); if(P&&P[2]){ const put=(id,x)=>{ const f=$(id); if(f&&Number.isFinite(x)){ f._b=x; showInput(f); } }; put('m-por',P[2]); put('m-ph',P[3]); if(P[4]) put('m-pw',P[4]); if(P[0]==='louv'&&$('m-core')) $('m-core').value='louvre'; } }
+  renderActive(); });
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('button[data-mffill]')) mfFill(); });
+window.__adv=Object.assign(window.__adv||{},{MF_UI,MF_FAM,MF_PACK,MF_PERF,mfPitch,mfFill});
+
+
+/* ===== Flow checks (advice round 2026-11-24, item 7; docs/RESEARCH_GASPATH_PARTS_2026-11-23.md "flow losses" F2, F4, F5, F6, F8).
+   Calculators outside the wave solver. */
+// back pressure -> power, a wide band: loss % = k × 100 × Δp ÷ BMEP, k 1 (pumping work alone: a low-speed diesel lost 1.0 to
+// 1.2 × it) to 6 (a high-overlap V8 at peak power, Davis 351C), 3 in the middle; BMEP 11.6 bar for a naturally aspirated
+// engine (the Quick tab's estimate) unless given
+function bpPowerBand(dp,bmepBar){ const B=(bmepBar>0?bmepBar:11.6)*1e5, f=k=>k*100*dp/B; return {lo:f(1),mid:f(3),hi:f(6),bmep:B/1e5}; }
+function bpPowerRow(dp){ if(!(dp>0)) return ''; const b=bpPowerBand(dp);
+  return rowT('Power lost to this back pressure, wide band',b.lo.toFixed(1)+' to '+b.hi.toFixed(1)+' % (about '+b.mid.toFixed(1)+' % in the middle)','loss % = k × 100 × Δp ÷ BMEP, k from 1 (pumping work alone, a low-speed diesel test) to 6 (a high-overlap V8, the dyno test above); BMEP '+b.bmep.toFixed(1)+' bar ('+Math.round(b.bmep*14.504)+' psi) assumed for a naturally aspirated engine. On a turbo engine use the pressure before the turbine: a change after it reaches the cylinder multiplied (estimate; two engines bracket it)'); }
+// a maker's cfm rating against its ceiling: nothing that discharges to air beats Q = A √(2 Δp ÷ ρ) (K_bench ≥ 1, the exit alone)
+function flowCeiling(dInMm,dpPa,rho){ const A=Math.PI/4*(dInMm/1000)**2, q=A*Math.sqrt(2*dpPa/(rho||1.204)); return q*2118.88; }
+function flowKbench(cfm,dInMm,dpPa,rho){ const A=Math.PI/4*(dInMm/1000)**2, v=cfm/2118.88/A; return dpPa/(0.5*(rho||1.204)*v*v); }
+// thin-plate orifice on the approach head (Idelchik's thin-orifice form; reproduces his perforated-plate table within 3 %)
+const orificeK=n=>(1+0.707*Math.sqrt(1-n)-n)**2/(n*n);
+// a pie-cut bend: the mandrel bend of the same radius plus c ÷ welds, c 0.25 to 0.30 (Hooper, R/D 1.5) up to 0.36 to 0.52 (Locklin, R/D 0.75 to 1.5)
+function pieK(deg,rd,welds,f){ const m=bendK(deg,rd,f||0.018); return {mandrel:m,lo:m+0.25/welds,hi:m+0.52/welds}; }
+var MFR_UI={cfm:'',inhg:1.5};
+function mufFlowRateHtml(dpipe){
+  const u=MFR_UI, dp=(+u.inhg>0?+u.inhg:1.5)*3386.39, ceil=flowCeiling(dpipe,dp), cfm=parseFloat(u.cfm);
+  let h='<p class="cap u-mt0"><b>What to do first:</b> type the maker’s flow rating and the depression it was tested at. <b>Why:</b> a rating above what an open pipe of the same inlet could pass at that depression cannot be a like-for-like figure.</p><div class="grid2 u-w640">'+
+    '<label class="f"><span class="lab">Maker’s rating</span><span class="inp"><input class="mfrx" data-k="cfm" type="number" step="any" inputmode="decimal" value="'+esc(String(u.cfm))+'" placeholder="blank: none"><em>cfm</em></span></label>'+
+    '<label class="f"><span class="lab">Tested at</span><span class="inp"><input class="mfrx" data-k="inhg" type="number" step="any" inputmode="decimal" value="'+esc(String(u.inhg))+'"><em>inHg</em></span></label></div>'+
+    rowT('Ceiling for this inlet',Math.round(ceil)+' cfm ('+Math.round(ceil*0.4719474)+' L/s)','Q = A √(2 Δp ÷ ρ) through the main pipe’s '+cdim(dpipe)+' bore at '+(dp/3386.39).toFixed(2)+' inHg ('+(dp/1000).toFixed(2)+' kPa), air 1.204 kg/m³: an open pipe discharging to air (derived)');
+  if(cfm>0){ const K=flowKbench(cfm,dpipe,dp), over=cfm>ceil*1.005;
+    h+=rowT('Bench loss coefficient',K.toFixed(2),'K = Δp ÷ (½ ρ (Q/A)²) on the inlet head; a straight pipe on a bench reads about 1.6, so the part’s own share is K − 1.6 (rough: benches differ)')+
+      (over?'<div class="note warn">'+Math.round(cfm)+' cfm is above the '+Math.round(ceil)+' cfm ceiling: the rating’s test basis must differ from its label (another depression, a bigger inlet, or a different gas). Compare it with other parts only on the same basis.</div>':''); }
+  return h+'<p class="cap">Sourced arithmetic (docs/RESEARCH_GASPATH_PARTS_2026-11-23.md, F8). One maker sheet claims 841 cfm at 1.5 inHg on a 2.5 in (63.5 mm) part, against a ceiling of about 554 cfm.</p>'; }
+document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('input.mfrx'); if(!el) return; MFR_UI[el.dataset.k]=el.value; renderActive(); });
+window.__adv=Object.assign(window.__adv||{},{bpPowerBand,flowCeiling,flowKbench,orificeK,pieK,MFR_UI});
+
 function renderMuf(){
   // (2026-11-16) the Mach note sits in the static form and was written only on the full path: an early error return left
   // the last design's (A2, S4)
@@ -22140,7 +22398,9 @@ function renderMuf(){
       // the pipe's × pipe area ÷ hole area (n); physics audit 2026-11-11: the holes were charged the pipe's head
       const L2=mufElemLoss(E,1.4*101325*M*M/2), tot=L2.total; MUF_BP.baffle=tot; const show=v=>U==='imp'?(v/6894.757).toFixed(2)+' psi':(v/1000).toFixed(1)+' kPa';
       // Crane TP-410 (ch. 1, compressible flow): incompressible losses hold within about 10% of the inlet pressure
-      return rowT('Back pressure at Mach '+M.toFixed(2),show(tot),'each baffle hole is a contraction and an expansion at the hole’s own speed, Mach '+(M*n).toFixed(2)+' (Munjal 1987, eq. 8.4), on top of the chamber’s own'+(tot>0.1*101325?'; <b>over 10% of the pressure, past where Crane TP-410 lets these incompressible losses stand: read it as a lower bound and open the holes up</b>':'')); })()+
+      return rowT('Back pressure at Mach '+M.toFixed(2),show(tot),'each baffle hole is a contraction and an expansion at the hole’s own speed, Mach '+(M*n).toFixed(2)+' (Munjal 1987, eq. 8.4), on top of the chamber’s own'+(tot>0.1*101325?'; <b>over 10% of the pressure, past where Crane TP-410 lets these incompressible losses stand: read it as a lower bound and open the holes up</b>':''))+
+        (()=>{ const nc=(E.d/(+mufInputs().dch||E.d))**2, nh=(E.dh/(+mufInputs().dch||E.dh))**2, Hc=1.4*101325*M*M/2*nc*nc, Kor=orificeK(Math.min(0.99,nh)), orT=L2.pipe, or=orT+(E.N-1)*Kor*Hc;
+          return Number.isFinite(or)&&or>0?rowT('Back pressure by the thin-plate orifice formula',show(or),'each baffle as a thin plate with one hole: K = (1 + 0.707 √(1 − n) − n)² ÷ n² on the chamber’s head, n = hole ÷ chamber area (Idelchik’s thin-orifice form). On an engine it landed within −11 to +26 % of measurement, where the contraction-plus-expansion sum above read about half. Shown beside it, not in place of it, until the owner decides (estimate)'):''; })(); })()+
     '<p class="cap">Morse and Ingard’s chain filter (<i>Theoretical Acoustics</i>, 9.1, eqs. 9.1.31–35): a row of equal chambers joined by holes is a ladder of air masses (the holes) and springs (the chambers), a chamber at each end next to the pipes, so the same baffles as the back-pressure row (Kinsler and Frey’s low-pass: a chamber between two pipes is a spring with the pipes on both sides). Below f₀ = (c ÷ π) √(S₀ ÷ (D₀ S l)) it passes nearly everything, above the cut-off 2 f₀ true wave motion through the chain is impossible and each baffle with its chamber adds 8.69 acosh(½ (f ÷ f₀)² − 1) dB. It is the closed form behind the baffle rules quoted under Muffler types (a smaller or farther-apart hole lowers f₀; more chambers steepen the roll-off). Lossless and long-wave only: real baffles leak round the edges and the holes make flow noise, so take the dB per baffle as an upper bound, and read the plain-chamber curve for the chambers’ own length resonances.</p>');
   } else html+=sec('Packed straight-through can','<div class="note bad">'+esc(ab.err)+'</div>');
 
@@ -22209,7 +22469,7 @@ function renderMuf(){
   const found=findParts(fp);
   const inch=v=>inchTxt(v);   // handles a range given as an array, a numeric string or null
   const card=({q,unknown})=>'<div class="pcard"><div class="ph"><b>'+esc(q.brand+' '+q.model)+'</b><span>'+esc(q.pn)+'</span></div>'+
-    '<div class="pm">'+TYPE_NAME[q.type]+(q.loud?' · <b class="st-'+(Math.abs(q.loud-fp.loud)===0?'ok':'warn')+'">'+LOUD[q.loud]+'</b> <span class="tag">'+(q.basis==='maker'?'maker’s words':(q.basis==='line'?'product line':'estimated from type'))+'</span>':'')+'</div>'+
+    '<div class="pm">'+TYPE_NAME[q.type]+(q.loud?' · <b class="st-'+(Math.abs(q.loud-fp.loud)===0?'ok':'warn')+'">'+LOUD[q.loud]+'</b> <span class="tag">'+(q.basis==='maker'?'maker’s words':(q.basis==='line'?'product line':'estimated from type, ±4 dB'))+'</span>':'')+'</div>'+
     '<div class="pd">'+inch(q.inD)+' '+(q.inPos||'')+' in → '+inch(q.outD)+' '+(q.outPos||'')+' out · '+(q.shape||'')+' '+(q.w!=null?inch(q.w)+' × '+inch(q.h):'size not published')+(q.body!=null?' × '+inch(q.body)+' body':'')+(q.oal!=null?' · '+inch(q.oal)+' overall':'')+(q.mat?' · '+esc(q.mat):'')+'</div>'+
     '<div class="pd">'+esc(q.says)+'</div>'+(q.offroad?'<div class="pd st-warn">Race or off-road use: the maker does not intend it for the street.</div>':'')+(unknown?'<div class="pd st-warn">Some dimensions are not published, so check the fit before you order.</div>':'')+
     '<a href="'+q.src+'" target="_blank" rel="noopener">Specs at '+esc(q.srcName)+'</a></div>';
@@ -22233,10 +22493,13 @@ function renderMuf(){
         '<p class="cap">David Vizard’s test rule (PowerTech 10): once a system flows about 2.3 cfm per open-exhaust horsepower, measured at 1.5 inHg like a carburettor, the power lost to it cannot be seen on a dyno; a 704 hp, 608 lb-ft Corvette kept exactly those numbers through tuned headers, merge collectors, a large termination box and two mufflers totalling 1,700 cfm. The empty box lets the wave reflect as if the pipe were open, so the tuned length still works, and the muffler after it only has to flow. Few makers publish flow (Walker does; Borla was flow-tested on a bench in the video), so the parts list carries no cfm figure and the rule is a target to ask a maker for. His other points: “needs some back pressure” is wrong; a straight-through glasspack can flow well yet spoil the tuned length; an anti-reversion cone in the collector or tailpipe gave a small but consistent gain in a follow-up dyno session (the curves overlaid within the line width), and a Tesla valve in a tailpipe cost 4 hp and, fitted backwards, raised back pressure to 9 psi (a separate channel’s test). <a href="https://youtu.be/vJt-fM8wNkg" target="_blank" rel="noopener">Vizard, no-loss muffled system</a> · <a href="https://youtu.be/cHuZEYFjeME" target="_blank" rel="noopener">anti-reversion test</a> · <a href="https://youtu.be/hWLRpMOm7JM" target="_blank" rel="noopener">Tesla valve test</a>.</p>');
     }
   }
+  html+=sec('Muffler family (fills this tab)',mfHtml());
+  if(val('m-dp')>0) html+=sec('Muffler flow rating check',mufFlowRateHtml(val('m-dp')));
   html+=sec('Muffler types','<dl class="guide u-m0">'+
-    '<dt>Straight-through, packed</dt><dd>A perforated pipe wrapped in packing. Generally the loudest and least restrictive. Glasspacks are the classic example.</dd>'+
+    '<dt>Straight-through, packed</dt><dd>A perforated pipe wrapped in packing. Generally the least restrictive; often called the loudest, but on one V8 test of 15 mufflers three of these were among the quietest. Glasspacks are the classic example.</dd>'+
     '<dt>Chambered</dt><dd>Internal walls bounce sound waves into each other to cancel parts of the sound. Usually between packed and turbo mufflers in loudness.</dd>'+
-    '<dt>Turbo-style</dt><dd>Gas snakes through perforated tubes. Usually the quietest of the three, and often the most restrictive.</dd>'+
+    '<dt>Turbo-style</dt><dd>Gas snakes through perforated tubes. Usually the quietest of the three, and often said to be the most restrictive.</dd>'+
+    '<dt>How sure is the type?</dt><dd>±4 dB. Brands of one type measured 7–8 dB apart at idle and cruise on one V8, as wide as the gap between types (one dyno test, quality B-; docs/RESEARCH_GEOMETRY_TO_SOUND_2026-11-23.md). Enter the internals on this tab for a closer figure.</dd>'+
     '<dt>Resonator</dt><dd>An inline packed can trims rasp. A side branch (Helmholtz can or J-pipe) cancels one drone frequency.</dd>'+
     '<dt>Motorcycle silencer</dt><dd>A straight-through packed can, usually 51 or 60 mm at the inlet, often with a removable baffle (dB killer) that narrows the outlet and quiets it.</dd>'+
     '<dt>What the numbers look like</dt><dd>Perforated cores are usually about 20% open. A packed Yoshimura RS-3 on a Formula SAE car (57 mm core, 112 mm shell, 457 mm long, 1,160 holes of 3.2 mm) took the exhaust from 128 to 110 dBA at 11,000 RPM, an 18 dBA cut (Potente, Acoustics 2005). Packing burns and clogs with time; a muffler with no packing keeps its performance.</dd>'+
@@ -22490,7 +22753,7 @@ function renderCat(){
       rowT('Total back pressure'+per,'<b>'+pres(m.total)+'</b>',presAlt(m.total))+
       rowT('Pumping power',powr(m.power),'back pressure × swept volume per second')+
       (r.dyno?rowT('Power lost in a dyno test at this back pressure',(r.dyno.beyond?'more than 7%':r.dyno.power.toFixed(1)+'%')+' of peak',(r.dyno.beyond?'more than 7%':r.dyno.torque.toFixed(1)+'%')+' of peak torque')+
-        '<p class="cap">Kevin Davis ran a modified 351 Cleveland on an engine dyno at set back pressures: with none it made 423 lb-ft and 441 hp; 1.5 psi (10.3 kPa) cost 4% of peak torque and 5% of peak power, and 2.5 psi (17.2 kPa) cost 7% of both. That is several times the pumping work alone, because back pressure also hurts blowdown and the scavenging during overlap. It is one engine, so read it as a guide, interpolated between the test points and not beyond 2.5 psi (17.2 kPa).</p>':''));
+        '<p class="cap">Kevin Davis ran a modified 351 Cleveland on an engine dyno at set back pressures: with none it made 423 lb-ft and 441 hp; 1.5 psi (10.3 kPa) cost 4% of peak torque and 5% of peak power, and 2.5 psi (17.2 kPa) cost 7% of both. That is several times the pumping work alone, because back pressure also hurts blowdown and the scavenging during overlap. It is one engine, so read it as a guide, interpolated between the test points and not beyond 2.5 psi (17.2 kPa).</p>':'')+bpPowerRow(r.main.total));
     html+=sec('Sound',
       rowT('Firing rate through each converter',Math.round(r.fCruise)+' Hz cruise · '+Math.round(r.fPeak)+' Hz peak',(r.ppr).toFixed(1)+' pulses per turn: the rate the pulses arrive, not always the loudest tone')+
       (qd?rowT('Drone tone, from the Quick build',Math.round(qd.f)+' Hz at '+Math.round(qd.cruise)+' RPM','the strongest tone in each pipe ('+ordTxt(qd.order)+' crank), the one the Quick, Sound and Mufflers tabs name; the converter removes '+r.snd.fn(qd.f).toFixed(1)+' dB of it'):'')+
@@ -22506,6 +22769,7 @@ function renderCat(){
     '<li>Metal-foil substrates stand up to violent pressure pulses better than ceramic, which is why race and high-flow converters favour them.</li>'+
     '<li>On a tuned header, keep the converter downstream of the collector’s tuned length so the collector still sees a clean open end.</li></ul>');
   html+=sec('Street use (reference)','<p class="cap u-mt0">In California, a converter on a street car has to be an approved replacement for that vehicle, and other emissions parts need a CARB Executive Order number; removing a converter is tampering under federal law. Only vehicles built from new purely for competition are outside federal emissions law; a street-registered car stays covered even if it is raced or shown (EPA tampering policy, 2020). Information, not legal advice.</p>');
+  html+=sec('Legal check for this design',emisHtml());
   html+=guideHtml('cat');
   html+=actions('cat');
   FX.cat={title:'Catalytic converter'};
@@ -22516,6 +22780,94 @@ function renderCat(){
     none?'':'Back pressure at peak: '+pres(r.main.total)+', pumping power '+powr(r.main.power)+(r.dyno?', about '+(r.dyno.beyond?'more than 7':r.dyno.power.toFixed(1))+'% of peak power by one dyno test':''),
     none?'':'Sound removed: '+r.snd.cruise.toFixed(1)+' dB at cruise tone, '+r.snd.band.toFixed(1)+' dB across 1-4 kHz'].filter(Boolean).join('\n');
 }
+
+/* ===== Emissions-legal card (advice round 2026-11-24; docs/RESEARCH_EMISSIONS_LEGAL_BUILDS_2026-11-23.md, validation/emissions-legal/)
+   Information, not legal advice. The tool never advises removing or defeating emissions equipment. One line per design from
+   the "where is the change" rule (BAR Smog Check Manual, Apr 2025, App. C), the California replacement-converter position
+   check (13 CCR 2222(h) procedures: front face within 3 in (76 mm) of the factory one, sensors unchanged), the oxygen-sensor
+   placement check (makers' thresholds, sensor_placement.csv), the readiness note, the light-off delay estimate. */
+var EMIS_UI={zone:'after',where:'ca',year:2008,catOff:'',stock:'yes',ang:'',after:'',exit:'',bend:'no',joint:'no',ds:''};
+const EM_ZONES={after:'After the last converter or particulate filter (cat-back)',ahead:'Ahead of the last converter (headers, down-pipe, a mid-pipe holding converters)',conv:'The converters themselves (count, position or replacement)',tune:'The engine computer (a tune or a plug-in module)'};
+const EM_WHERE={ca:'California street car',fed:'Another US state',eu:'EU or UK'};
+function emisCard(u){
+  u=u||EMIS_UI; const yr=+u.year, z=u.zone, w=u.where, pre76=w==='ca'&&yr>0&&yr<1976, out={zone:z,where:w,line:'',word:'',src:[],checks:[],notes:[]};
+  const L={
+    ca:{after:['Not checked for emissions at a California Smog Check; noise law (95 dB(A)) still applies.','fine for emissions','BAR Smog Check Manual Apr 2025, App. C'],
+        ahead:['Needs a CARB Executive Order (EO) number for this exact vehicle; without one it fails the Smog Check visual as “Modified”.','needs an EO','BAR Smog Check Manual Apr 2025, App. C; 13 CCR 2222(e)'],
+        conv:['Only under an Executive Order: a replacement converter must be on the EO list for this vehicle, its front face within 3 in (76 mm) of the factory one, oxygen sensors in the same place, one for one. Moving, consolidating or removing a converter otherwise is tampering.','EO and position rule','13 CCR 2222(h); CARB evaluation procedures (h); BAR App. C'],
+        tune:['Needs a CARB Executive Order; a header EO is void if its instructions call for non-stock tuning.','needs an EO','BAR Smog Check Manual Apr 2025, App. C; EOs D-167-34, D-200-20']},
+    fed:{after:['Federal: fine if no emission part is touched. State noise and inspection rules still apply.','fine for emissions','EPA tampering policy 2020'],
+        ahead:['Federal: keep a documented reasonable basis before install (identical to certified, tested, EPA certified or a CARB EO). Without one it is an enforcement risk.','reasonable basis','EPA tampering policy 2020, pp. 6–9'],
+        conv:['Federal: a labelled replacement converter is allowed on a car past its warranty (1986 aftermarket converter policy); removing one, or a straight pipe in its place, is tampering.','labelled replacement only','EPA tampering policy 2020, p. 4; 1986 policy'],
+        tune:['Federal: a tune that changes emissions controls is a defeat-device risk unless it has a reasonable basis.','defeat-device risk','CAA 203(a)(3)(B); EPA tampering policy 2020']},
+    eu:{after:['A replacement silencer needs UN R59 approval: noise within +1 dB(A) drive-by and +2 dB(A) stationary of the original, back pressure at most 125 % of it.','R59 approval','UN R59 6.3.3'],
+        ahead:['Type approval or individual approval for the vehicle.','type approval','national approval rules'],
+        conv:['A replacement converter must be type approved and e-marked (UK: cars first registered on or after 1 March 2001); missing or obviously modified emission equipment is an MOT major defect.','type approved only','UK MOT; EU type approval'],
+        tune:['Needs type approval; a change to the emissions calibration is not allowed without it.','type approval','EU type approval']}};
+  const r=(L[w]||L.ca)[z]||L.ca.after;
+  out.line=EM_ZONES[z]+': '+r[0]; out.word=r[1]; out.src.push(r[2]);
+  if(pre76){ out.line=EM_ZONES[z]+': a 1975 or older gasoline car is exempt from the Smog Check, but tampering law (VC 27156) still applies; keep every emissions part it came with.'; out.word='no Smog Check'; out.src=['BAR Smog Check Reference Guide rev. 6.0, 1.1.5']; }
+  // converter position (California replacement rule, 3 in / 76 mm)
+  const off=parseFloat(u.catOff);
+  if(Number.isFinite(off)){
+    const ok=Math.abs(off)<=76.2, inch=off/MM;
+    out.checks.push({k:ok?'ok':'bad',t:'Converter front face '+(off===0?'at':Math.abs(inch).toFixed(1)+' in ('+Math.round(Math.abs(off))+' mm) '+(off>0?'behind':'ahead of'))+' the factory position: '+(ok?'within':'outside')+' the 3 in (76 mm) California replacement rule'+(w==='ca'?'':' (shown for reference; the rule is California’s)')+'.',src:'CARB evaluation procedures (h)'});
+    if(off>0) out.checks.push({k:'info',t:'Light-off later by about '+Math.round(off*0.09)+' s (estimate: about 2 s per inch, 0.09 s per mm, from one engine, where moving the converter from 5.9 to 35.4 in (150 to 900 mm) moved CO light-off from 44 to 109 s). A converter further back also runs cooler and can be slower to set its readiness monitor.',src:'Mahadevan and Sendilvelan 2017 (one engine; estimate)'});
+  }
+  // oxygen sensors
+  if(u.stock==='yes') out.checks.push({k:'ok',t:'Oxygen sensors at the factory position and orientation: what CARB converter and header EOs require on a street car.',src:'EO D-193-155; EO D-167-34'});
+  else {
+    if(w==='ca'&&(z==='ahead'||z==='conv')) out.checks.push({k:'bad',t:'A street car keeps its oxygen sensors in the factory location, position and orientation; the makers’ rules below are for tuning sensors.',src:'CARB evaluation procedures (h); EO D-193-155'});
+    const a=parseFloat(u.ang), af=parseFloat(u.after), ex=parseFloat(u.exit);
+    if(Number.isFinite(a)) out.checks.push({k:a>=10?'ok':'bad',t:'Sensor '+a+'° above horizontal: '+(a>=10?'at least 10°, so condensate drains off the tip.':'below 10°: water collects on the tip and can crack it. Clock it into the top half (9 to 3 o’clock, 12 ideal).'),src:'14point7; MSD 2931; Innovate (maker’s claim)'});
+    if(Number.isFinite(af)) out.checks.push({k:af>=50.8?'ok':'bad',t:'Sensor '+(af/MM).toFixed(1)+' in ('+Math.round(af)+' mm) after the collector: '+(af>=50.8?'past the full merge, so it sees every cylinder (MSD says 2 to 4 in, 51 to 102 mm).':'too close: put it after the full merge of the bank, 2 to 4 in (51 to 102 mm) past the collector.'),src:'MSD 2931 (maker’s claim)'});
+    if(Number.isFinite(ex)) out.checks.push({k:ex>457.2?'ok':'bad',t:'Sensor '+(ex/MM).toFixed(1)+' in ('+Math.round(ex)+' mm) ahead of the tailpipe exit: '+(ex>457.2?'more than 18 in (457 mm), clear of air drawn back in at the exit.':'less than 18 in (457 mm): outside air drawn back in reads false lean.'),src:'MSD 2931 (maker’s claim)'});
+    if(u.bend==='yes') out.checks.push({k:'bad',t:'On the outside of a bend: move it to a straight run.',src:'MSD 2931 (maker’s claim)'});
+    if(u.joint==='yes') out.checks.push({k:'bad',t:'A slip joint or leak ahead of the sensor draws air in between pulses: the sensor reads lean and the computer richens. Weld it or use a band clamp.',src:'Bosch lambda brochure 2018; Innovate'});
+    out.checks.push({k:'info',t:'Sensor hex below 570 °C (1,058 °F) and element above 350 °C (662 °F): check both on the Sound tab’s gas temperature along the pipe.',src:'Bosch LSM 11 data sheet; NGK/NTK'});
+  }
+  const ds=parseFloat(u.ds);
+  if(Number.isFinite(ds)) out.checks.push({k:ds>=381?'ok':'warn',t:'Downstream (catalyst-monitor) sensor: '+(ds/MM).toFixed(1)+' in ('+Math.round(ds)+' mm) of leak-free pipe ahead of it '+(ds>=381?'(at least 15 in, 381 mm).':'(less than 15 in, 381 mm: a leak this close is a named cause of catalyst-efficiency codes).'),src:'Vehicle Service Pros, Aug 2025 (secondary)'});
+  out.notes.push('Readiness: clearing codes or unplugging a sensor resets the monitors. A 2000 or newer California gasoline car may show only the evaporative monitor incomplete at a Smog Check; on 2010 and newer a permanent code fails until 15 warm-ups and 200 mi (322 km). Finish a drive cycle and confirm the monitors are ready before the car leaves.');
+  out.notes.push('If the factory manifold had secondary-air (AIR) or EGR ports, the header must keep them: both are on the Smog Check visual list.');
+  out.notes.push('Never: a straight pipe in place of a converter, spacers or simulators on the downstream sensor, or a tune that deletes monitors.');
+  return out;
+}
+const EM_CHECKLIST=['Vehicle: year, make, model, engine family or test group (photo of the emission label), state of registration, OBD I or II.',
+  'Photos of the original system: manifolds or headers, each converter (with its part and EO marks), each oxygen sensor position (clock angle and distance from a fixed point), AIR and EGR ports, hangers.',
+  'Zone of the change: after the last converter / ahead of it / the converter itself / the engine computer.',
+  'Parts ahead of the converter: EO number(s) and the listed application checked in CARB’s database (print it).',
+  'Replacement converter: EO number, part number, date, flow arrow; front face within 3 in (76 mm) of the factory one; one for one; warranty card signed; vehicle over 7 years or 70,000 mi (112,700 km) and out of factory warranty.',
+  'Oxygen sensors: same location, position and orientation as the factory; M18 × 1.5 torqued 26–33 ft-lb (35–45 N·m).',
+  'No leaks ahead of any sensor (smoke or pressure test); the downstream sensor leak-free for at least 15 in (381 mm) ahead of it.',
+  'AIR and EGR ports and pipes refitted.',
+  'Noise check at 20 in (508 mm), 45°, ¾ of maximum rpm, loudest mode.',
+  'Drive cycle done; monitors ready (2000 and newer California: all but evaporative); no pending or permanent codes; fuel trims recorded.',
+  'Records kept 4 years (13 CCR 2222(f), (h)).',
+  'Customer signed the “information, not legal advice” sheet.'];
+function emisHtml(){
+  const u=EMIS_UI, c=emisCard(u), sel=(k,opts,lab)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><select class="emx" data-k="'+k+'">'+Object.entries(opts).map(([v,t])=>'<option value="'+v+'"'+(u[k]===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></span></label>',
+    num=(k,lab,unit,len)=>{ const v=u[k]; const shown=v===''||v==null?'':(len?(U!=='imp'?Math.round(+v):+(+v/MM).toFixed(2)):v); return '<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="emx" data-k="'+k+'"'+(len?' data-len="1"':'')+' type="number" step="any" inputmode="decimal" value="'+shown+'" placeholder="blank: skip"><em>'+(len?(U!=='imp'?'mm':'in'):unit)+'</em></span></label>'; };
+  const yn={yes:'Yes',no:'No'};
+  let h='<p class="cap u-mt0"><b>What to do first:</b> pick where the change is. <b>Why:</b> that one choice decides the paperwork. Information, not legal advice; this tool never advises removing or defeating emissions equipment.</p>'+
+    '<div class="grid2 u-w640">'+sel('zone',EM_ZONES,'Where is the change?')+sel('where',EM_WHERE,'Registered in')+num('year','Model year','')+num('catOff','Converter front face behind the factory one (minus: ahead)','',1)+
+    sel('stock',{yes:'Yes, factory position',no:'No, a new bung'},'Oxygen sensors at the factory position?')+
+    (u.stock==='no'?num('ang','Sensor angle above horizontal','°')+num('after','Sensor distance after the collector','',1)+num('exit','Sensor distance ahead of the tailpipe exit','',1)+sel('bend',yn,'On the outside of a bend?')+sel('joint',yn,'A slip joint or leak ahead of it?'):'')+
+    num('ds','Leak-free pipe ahead of the downstream sensor','',1)+'</div>'+
+    '<div class="note '+(/fine|no Smog/.test(c.word)?'':'warn')+'" data-emis="line"><b>'+esc(c.word.charAt(0).toUpperCase()+c.word.slice(1))+'.</b> '+esc(c.line)+' <small>Source: '+esc(c.src.join('; '))+' (sourced).</small></div>'+
+    c.checks.map(x=>'<div class="note '+(x.k==='ok'?'':x.k==='info'?'':x.k)+'">'+(x.k==='ok'?'✓ ':x.k==='bad'?'✗ ':'')+esc(x.t)+' <small>'+esc(x.src)+'</small></div>').join('')+
+    '<ul class="list">'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>'+
+    '<p class="cap">The emissions job-sheet checklist prints with the Quick tab’s traveller. Rules: validation/emissions-legal/rules_table.csv; sensor thresholds: sensor_placement.csv (makers’ claims unless marked).</p>';
+  return h;
+}
+function emisChecklistHtml(){ const c=emisCard();
+  return '<p class="sub u-mt14">Emissions job sheet (information, not legal advice)</p><div class="note" data-emis="trav"><b>This design:</b> '+esc(c.line)+'</div>'+
+    '<div class="tblwrap"><table class="jobl"><thead><tr><th>Check</th><th>Done</th></tr></thead><tbody>'+EM_CHECKLIST.map(t=>'<tr><td>'+esc(t)+'</td><td>☐</td></tr>').join('')+'</tbody></table></div>'+
+    '<p class="cap">Customer sheet wording: “This system keeps every emissions part in its factory place. Changes after the last catalytic converter are not checked for emissions at a California Smog Check, but noise limits still apply. Any change ahead of the converter, or to the converter, needs a CARB Executive Order number for this exact vehicle. We do not remove or bypass emissions equipment.” Set the zone on the Cats tab.</p>'; }
+function emisChecklistText(){ const c=emisCard(); return ['','EMISSIONS JOB SHEET (information, not legal advice)','This design: '+c.line].concat(EM_CHECKLIST.map(t=>'[ ] '+t)).join('\n'); }
+document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('.emx'); if(!el) return; let v=el.value;
+  if(el.dataset.len&&v!=='') v=String(U!=='imp'?+v:+v*MM); EMIS_UI[el.dataset.k]=v; renderActive(); });
+window.__adv=Object.assign(window.__adv||{},{EMIS_UI,emisCard,EM_CHECKLIST});
 
 /* ===== boom tubes ===== */
 function drawBoom(svg,r,p){
@@ -22756,35 +23108,35 @@ const OPTS=[
   why:'Printing frees the merge geometry: Stainless Headers sells a 4-1 in 316 with a blended internal spike and 16° inlet bends, and a student team printed a titanium collector half the length of their welded one.'},
  {cat:'collect',name:'Collector length and megaphone',what:'The straight after the merge, and a cone at its end.',tone:'Megaphones are loud',loud:1,drone:0,power:'Broadens the band; megaphone adds top end',street:'noise',tab:'four-stroke',goals:['top','louder'],src:['jennings'],
   why:'A gentle cone, about 8° included, recovers the most pulse energy.'},
- {cat:'cross',name:'True duals, no crossover',what:'Each bank runs to its own tailpipe.',tone:'Deepest, lumpy muscle-car burble',loud:0,drone:0,power:'Gives up a little top end',street:'ok',tab:'sound',goals:['deeper'],src:['holley'],
+ {cat:'cross',name:'True duals, no crossover',what:'Each bank runs to its own tailpipe.',tone:'Deepest, lumpy muscle-car burble',loud:0,drone:0,meas:{t:'No measured number was found anywhere for no crossover against an H or an X on a V8.',q:'none',n:0},power:'Gives up a little top end',street:'ok',tab:'sound',goals:['deeper'],src:['holley'],
   why:'Each pipe of a cross-plane V8 carries one bank’s uneven pulses, which adds the low half-order tones.'},
- {cat:'cross',name:'H-pipe',what:'A balance tube between the two pipes.',tone:'Deeper, traditional',loud:0,drone:0,power:'Small gain',street:'ok',tab:'crossover',goals:['deeper'],src:['holley','pypes'],
+ {cat:'cross',name:'H-pipe',what:'A balance tube between the two pipes.',tone:'Deeper, traditional',loud:0,drone:0,meas:{t:'On a V6 (engineering paper), an H-pipe measured 3.3 dB(A) louder outside at idle than a Y-merge and 1.0 dB(A) louder at 3,750 rpm. No V8 case.',q:'A-',n:1},power:'Small gain',street:'ok',tab:'crossover',goals:['deeper'],src:['holley','pypes'],
   why:'Only pressure waves pass through the tube, not the flow, so it can be smaller than the main pipes.'},
- {cat:'cross',name:'X-pipe',what:'The pipes merge and cross over.',tone:'Smoother, higher-pitched, raspier at speed',loud:0,drone:0,power:'Small gain at higher RPM',street:'ok',tab:'crossover',goals:['exotic','top'],src:['holley','pypes'],
+ {cat:'cross',name:'X-pipe',what:'The pipes merge and cross over.',tone:'Smoother, higher-pitched, raspier at speed',loud:0,drone:0,meas:{t:'No measured number was found anywhere for an X against an H or no crossover on a V8.',q:'none',n:0},power:'Small gain at higher RPM',street:'ok',tab:'crossover',goals:['exotic','top'],src:['holley','pypes'],
   why:'The banks’ pulses mix at the cross, so each outlet hears a more even train and the half-order lope fades.'},
- {cat:'cross',name:'Y-pipe into one',what:'Both pipes merge into a single pipe.',tone:'Smooth, single-pipe note',loud:0,drone:0,power:'Limited by the single pipe size',street:'ok',tab:'crossover',goals:['quieter'],src:[],
+ {cat:'cross',name:'Y-pipe into one',what:'Both pipes merge into a single pipe.',tone:'Smooth, single-pipe note',loud:0,drone:0,meas:{t:'On a V6 (engineering paper), the Y-merge measured 3.3 dB(A) quieter outside at idle than an H-pipe and 1.0 dB(A) quieter at 3,750 rpm.',q:'A-',n:1},power:'Limited by the single pipe size',street:'ok',tab:'crossover',goals:['quieter'],src:[],
   why:'All cylinders feed one pipe, so it carries the even firing tone.'},
  {cat:'cross',name:'Z-pipe',what:'A compact offset crossover; printed 316L stainless versions exist, and equal-length Z midpipes are sold for BMW’s twin-turbo sixes.',tone:'Maker claims: less rasp, deeper idle',loud:0,drone:0,power:'Packaging; equal-length flow',street:'ok',tab:'crossover',goals:['rasp','new','clear'],src:['acez','dti'],isNew:true,
   why:'The internal shapes are not published, so the Crossover tab gives the packaging geometry only.'},
- {cat:'cross',name:'Resonator delete or straight mid-pipe',what:'The factory resonators replaced with straight pipe.',tone:'Louder and raspier',loud:1,drone:1,power:'Small',street:'noise',tab:'mufflers',goals:['louder'],src:[],
+ {cat:'cross',name:'Resonator delete or straight mid-pipe',what:'The factory resonators replaced with straight pipe.',tone:'Louder and raspier',loud:1,drone:1,meas:{t:'The middle resonator out of a 3 in (76 mm) turbo five: 4 to 6 dB louder at idle, 7 to 14 dB louder at ¾ revs, 5 to 7 dB louder in a drive-by.',q:'B',n:1},power:'Small',street:'noise',tab:'mufflers',goals:['louder'],src:[],
   why:'The resonators were trimming the harsh upper range and sometimes a drone tone; take them out and both come back.'},
- {cat:'cats',name:'Factory converter',what:'400 to 900 cells per square inch, usually ceramic.',tone:'Quieter, less rasp',loud:-1,drone:0,power:'Most restriction',street:'ok',tab:'cats',goals:['quieter','rasp'],src:['hpa'],
+ {cat:'cats',name:'Factory converter',what:'400 to 900 cells per square inch, usually ceramic.',tone:'Quieter, less rasp',loud:-1,meas:{t:'The catalyst you keep is worth roughly 3 to 10 dB of quieting standing still, 2 to 6 dB at a warm idle and 6 to 12 dB at a cold idle (two cars agree on direction and size). The model counts it.',q:'B',n:2},drone:0,power:'Most restriction',street:'ok',tab:'cats',goals:['quieter','rasp'],src:['hpa'],
   why:'Narrow channels damp sound and also cost flow; the Cats tab works out both for your size.'},
  {cat:'cats',name:'High-flow converter',what:'100 to 400 cells per square inch, usually metal foil.',tone:'Louder, sharper at high RPM',loud:1,drone:0,power:'Less back pressure',street:'eo',tab:'cats',goals:['louder','top'],src:['hpa','aero'],
   why:'Fewer, larger cells flow more and damp less. Metal foil handles pressure pulses better than ceramic.'},
- {cat:'cats',name:'Test pipe or converter delete',what:'A straight pipe in place of the converter.',tone:'Loudest and raspiest',loud:2,drone:0,power:'Least restriction',street:'race',tab:'cats',goals:['louder','race'],src:[],
+ {cat:'cats',name:'Test pipe or converter delete',what:'A straight pipe in place of the converter.',tone:'Loudest and raspiest',loud:2,meas:{t:'Information only, not advice: the converter is worth 3 to 10 dB of quieting on two measured cars, so a pipe without one is that much louder. On a street car, taking it out is tampering.',q:'B',n:2},drone:0,power:'Least restriction',street:'race',tab:'cats',goals:['louder','race'],src:[],
   why:'Removing a converter from a street car is tampering; for race and show builds the Cats tab shows what it frees up.'},
- {cat:'cats',name:'Gasoline particulate filter',what:'A filter added to many direct-injection cars since about 2018.',tone:'Noticeably muted; fewer pops',loud:-1,drone:0,power:'An extra restriction',street:'ok',tab:'cats',goals:['quieter'],src:['gpf'],
+ {cat:'cats',name:'Gasoline particulate filter',what:'A filter added to many direct-injection cars since about 2018.',tone:'Noticeably muted; fewer pops',loud:-1,meas:{t:'No measured before-and-after on a car was found; the direction comes from press reports.',q:'none',n:0},drone:0,power:'An extra restriction',street:'ok',tab:'cats',goals:['quieter'],src:['gpf'],
   why:'Another restriction in the path damps the sound; the Audi R8 facelift and others got quieter, and pops and bangs got harder to add.'},
- {cat:'muf',name:'Turbo-style muffler',what:'Gas snakes through perforated tubes.',tone:'Quiet, mellow',loud:-1,drone:0,power:'Often the most restrictive',street:'ok',tab:'mufflers',goals:['quieter','drone'],src:['drive'],why:'Reverse flow and perforations damp a wide band.'},
- {cat:'muf',name:'Chambered muffler',what:'Internal walls bounce the waves into each other.',tone:'Classic muscle-car rumble',loud:0,drone:1,power:'Moderate',street:'ok',tab:'mufflers',goals:['deeper'],src:['drive'],why:'Reflections cancel bands of sound while the low firing tones pass.'},
- {cat:'muf',name:'Straight-through packed muffler',what:'A perforated core wrapped in packing.',tone:'Loud, smooth, deep',loud:1,drone:0,power:'Least restrictive muffler',street:'noise',tab:'mufflers',goals:['louder','top'],src:['cjp'],why:'Packing absorbs the higher frequencies while the flow goes straight through.'},
- {cat:'muf',name:'Glasspack',what:'The classic straight-through packed tube.',tone:'Loud; raspier as the packing wears',loud:1,drone:0,power:'Low restriction',street:'noise',tab:'mufflers',goals:['louder'],src:['cjp'],why:'A straight-through tube in packing; as the packing breaks down it absorbs less of the upper range.'},
- {cat:'muf',name:'Race and shorty mufflers',what:'Very short mufflers, close to open pipe.',tone:'Near open-pipe',loud:2,drone:1,power:'Minimal restriction',street:'race',tab:'mufflers',goals:['louder','race'],src:[],why:'There is too little length or volume to cancel the low tones.'},
- {cat:'muf',name:'Inline packed resonator',what:'A small packed can in the line.',tone:'Trims rasp',loud:0,drone:0,power:'Little effect',street:'ok',tab:'mufflers',goals:['rasp'],src:[],why:'Packing soaks up the harsh upper range without targeting one tone.'},
- {cat:'muf',name:'Helmholtz resonator',what:'A can on a neck tuned to one frequency.',tone:'Removes one drone tone',loud:0,drone:-2,power:'No flow loss',street:'ok',tab:'mufflers',goals:['drone'],src:[],why:'The can and neck resonate against the target tone. Tap it in where that tone’s pressure peaks.'},
- {cat:'muf',name:'J-pipe (quarter-wave tube)',what:'A capped side branch a quarter wavelength long.',tone:'Removes one drone tone',loud:0,drone:-2,power:'No flow loss',street:'ok',tab:'mufflers',goals:['drone'],src:['sh1'],why:'The wave reflected from the cap returns half a cycle late and cancels the target tone.'},
- {cat:'muf',name:'Muffler delete or straight pipe',what:'Nothing in the line but pipe.',tone:'Loudest',loud:2,drone:1,power:'Least restriction',street:'race',tab:'sound',goals:['louder','race'],src:[],why:'Every tone reaches the tip; the Sound tab shows where drone lands.'},
+ {cat:'muf',name:'Turbo-style muffler',what:'Gas snakes through perforated tubes.',tone:'Quiet, mellow',loud:-1,drone:0,power:'Often said to be the most restrictive; on one V8 dyno test it made near the top power of 15',meas:{t:'One V8 test: a turbo-style muffler measured 80 dB at idle and 90 at cruise, the quietest group, and 373.5 rwhp, near the top. Brands of one type spread 7–8 dB (±4 dB on the type).',q:'B-',n:1},street:'ok',tab:'mufflers',goals:['quieter','drone'],src:['drive'],why:'Reverse flow and perforations damp a wide band.'},
+ {cat:'muf',name:'Chambered muffler',what:'Internal walls bounce the waves into each other.',tone:'Classic muscle-car rumble',loud:0,drone:1,power:'Moderate',meas:{t:'One V8 test: chambered brands measured 82–87 dB at idle and 93–98 at cruise, two of them among the loudest of 15. Brands of one type spread 7–8 dB (±4 dB on the type).',q:'B-',n:1},street:'ok',tab:'mufflers',goals:['deeper'],src:['drive'],why:'Reflections cancel bands of sound while the low firing tones pass.'},
+ {cat:'muf',name:'Straight-through packed muffler',what:'A perforated core wrapped in packing.',tone:'Smooth, deep; not reliably loud: on one V8 three of these were among the quietest',loud:0,drone:0,power:'Least restrictive muffler',street:'noise',tab:'mufflers',goals:['top'],src:['cjp'],meas:{t:'On one 370 rwhp V8, three straight-through packed brands measured 80–83 dB at idle and 90–94 dB at cruise, among the quietest of 15; two chambered ones were among the loudest (87 / 94–98). Brands of one type spread 7–8 dB, so the type alone is a ±4 dB guide. A longer can is a little quieter: 17 to 22 in (432 to 559 mm) took 1.3 dB(A) off at 50 ft (15 m).',q:'B-',n:2},why:'Packing absorbs the higher frequencies while the flow goes straight through.'},
+ {cat:'muf',name:'Glasspack',what:'The classic straight-through packed tube.',tone:'Raspier as the packing wears; the level depends on the can more than the type',loud:0,meas:{t:'One magazine test (method missing): a glasspack 92 dB at idle against 89–90 for turbo-style mufflers, a 2–3 dB gap, inside the 7–8 dB spread between brands of one type (±4 dB on the type). 24 hours of riding on packed silencers changed them by −2 to +1.3 dB.',q:'C',n:2},drone:0,power:'Low restriction',street:'noise',tab:'mufflers',goals:['louder'],src:['cjp'],why:'A straight-through tube in packing; as the packing breaks down it absorbs less of the upper range.'},
+ {cat:'muf',name:'Race and shorty mufflers',what:'Very short mufflers, close to open pipe.',tone:'Near open-pipe',loud:2,drone:1,power:'Minimal restriction',meas:{t:'Can length, one test: a 17 in (432 mm) absorptive can lengthened to 22 in (559 mm) measured 1.3 dB(A) quieter at 50 ft (15 m) with 1 % more power. No measured case for a very short can.',q:'B',n:1},street:'race',tab:'mufflers',goals:['louder','race'],src:[],why:'There is too little length or volume to cancel the low tones.'},
+ {cat:'muf',name:'Inline packed resonator',what:'A small packed can in the line.',tone:'Trims rasp; at high revs it can be a big cut',loud:-1,meas:{t:'A straight-through resonator added to a 3 in (76 mm) line: 10 to 12 dB(A) quieter at 3 ft (0.9 m), 3,000 rpm (one car, B-). The middle resonator taken out of a 3 in (76 mm) turbo five: 4 to 6 dB louder at idle, 7 to 14 dB louder at ¾ revs, 5 to 7 dB louder in a drive-by (one car, B).',q:'B',n:2},drone:0,power:'Little effect',street:'ok',tab:'mufflers',goals:['rasp'],src:[],why:'Packing soaks up the harsh upper range without targeting one tone.'},
+ {cat:'muf',name:'Helmholtz resonator',what:'A can on a neck tuned to one frequency.',tone:'Removes one drone tone',loud:0,drone:-2,meas:{t:'No measured cabin case on a car with dimensions. On a test rig: about 15–20 dB at 0.85–0.9 of the tuned frequency, 12 dB at 0.78.',q:'none on a car',n:0},power:'No flow loss',street:'ok',tab:'mufflers',goals:['drone'],src:[],why:'The can and neck resonate against the target tone. Tap it in where that tone’s pressure peaks.'},
+ {cat:'muf',name:'J-pipe (quarter-wave tube)',what:'A capped side branch a quarter wavelength long.',tone:'Removes one drone tone',loud:0,drone:-2,meas:{t:'No one has published a measured cabin number for a J-pipe with its dimensions.',q:'none',n:0},power:'No flow loss',street:'ok',tab:'mufflers',goals:['drone'],src:['sh1'],why:'The wave reflected from the cap returns half a cycle late and cancels the target tone.'},
+ {cat:'muf',name:'Muffler delete or straight pipe',what:'Nothing in the line but pipe.',tone:'Loudest',loud:2,drone:1,meas:{t:'No muffler against 15 mufflers on one V8: 4 to 11 dB louder at idle, 5 to 13 dB louder at 2,000 rpm cruise, and the least power of the lot (B-). Straight drag pipes against stock on a V-twin: 18 dB louder at 20 in (0.5 m) (B).',q:'B-',n:2},power:'Least restriction',street:'race',tab:'sound',goals:['louder','race'],src:[],why:'Every tone reaches the tip; the Sound tab shows where drone lands.'},
  {cat:'valves',name:'Active exhaust valves',what:'Butterfly valves that send gas through or around the mufflers.',tone:'Quiet at cruise, open at full throttle',loud:0,drone:-1,power:'Open position flows freely',street:'ok',tab:null,goals:['drone','new'],src:['valve','faur'],isNew:true,why:'Electric actuators have replaced vacuum ones; factory cars open them in Sport modes. Faurecia’s engineers report that a valve the gas has to pass through cuts the sound 5 to 10 dB across the band, and up to 20 dB at a pipe resonance when it sits at the end of the resonating pipe, which lets the mufflers shrink by 25 to 35%. A valve that only routes gas around a muffler saves 15 to 25%. It has to open as flow rises, or the back pressure gets too high.'},
  {cat:'valves',name:'Valved two-stage silencer with tuned tailpipes (Lexus LFA)',what:'Equal-length manifolds and a dual system into a multistage titanium silencer, with a valve that opens a second path at speed and tailpipes of different lengths for different jobs.',tone:'Quieter and deeper cruising, a sharp, high, even howl at full throttle',loud:0,drone:-1,power:'Valve opening frees flow at high RPM',street:'ok',tab:'sound',goals:['exotic','drone'],src:['lfatoy','lfajal','yamlfa'],
   why:'Toyota describes equal-length exhaust manifolds and an equal-length dual exhaust into a multistage titanium muffler, tuned so the exhaust and intake sounds overlap across the RPM range. As reported from a Japanese video review, the silencer’s valve opens at about 3,000 RPM, merging the upper two tailpipes for the high-frequency sound, while the longer lower tailpipe is tuned to filter low frequencies at full throttle. A former Lexus engineer’s book credits the exhaust tuning to the supplier Sango, using formant analysis, the method used to study vowel sounds in the voice. The 72° V10 fires evenly, so each bank of five sees a pulse every 144°: on the Headers tab that is two even 5-into-1 collectors. To copy the idea: equal-length primaries, a valved bypass sized for top-end flow, and a tailpipe length picked on the Sound tab to keep its mode off the cruise firing tone.'},
@@ -22793,15 +23145,15 @@ const OPTS=[
  {cat:'valves',name:'Intake sound tube (no electronics)',what:'A duct that carries intake sound into the cabin, tuned with a resonance of its own, as Yamaha did on the Lexus LFA.',tone:'Louder engine note inside the car under load',loud:0,drone:0,power:'None',street:'ok',tab:'sound',goals:['new'],src:['yamlfa'],why:'Yamaha tuned the LFA intake surge tank’s walls (thickness and ribs) so it radiates sound, and piped it to the cabin through a duct with a side path resonating at 500 Hz. The driver hears a harmonic structure centered on about 250 Hz at 3,000 RPM and 500 Hz at 6,000 RPM: exactly the firing tone of an even-fire V10, 5 pulses per turn of the crank. The Sound tab gives the same firing tone for any engine. It is quiet in town because the sound only builds under hard acceleration. Nothing changes outside the car.'},
  {cat:'valves',name:'Speaker in the exhaust (active sound)',what:'A loudspeaker that cancels some tones and adds others, such as Eberspächer’s ActiveSilence.',tone:'Tuned by software',loud:0,drone:-1,power:'None',street:'ok',tab:null,goals:['drone','new'],src:['eber','faur'],isNew:true,why:'Anti-noise cancels drone; the same speaker can play tones the engine does not make. Faurecia describes heat-proof speakers of up to 8 in and 100 to 150 W in a side branch off the pipe, about 3.5 kg in all, with engine tones starting around 30 Hz. With cancellation working, a 200 kW turbo four’s muffler could shrink from 30 to 12 L.'},
  {cat:'valves',name:'Overrun pops and crackles',what:'An engine-tune change that fires fuel on overrun.',tone:'Pops and bangs on lift',loud:1,drone:0,power:'None; extra heat in the converter',street:'noise',tab:null,goals:['louder'],src:['gpf'],why:'Unburnt fuel lights in the hot exhaust. Particulate filters make it hard to add.'},
- {cat:'pipe',name:'Pipe diameter',what:'The size of the pipes after the collectors.',tone:'Often deeper and louder when bigger',loud:1,drone:0,power:'Bigger helps the top end, can soften low-end',street:'ok',tab:'sound',goals:['deeper','top'],src:[],why:'Too large slows the gas and weakens low-RPM scavenging; too small restricts high RPM.'},
- {cat:'pipe',name:'Pipe length and size changes',what:'Where the pipe steps up or down, and how long it runs.',tone:'Moves drone up or down the rev range',loud:0,drone:1,power:'Little',street:'ok',tab:'sound',goals:['drone'],src:[],why:'Length and every size change set the pipe’s resonances; enter sections on the Sound tab to see them.'},
+ {cat:'pipe',name:'Pipe diameter',what:'The size of the pipes after the collectors.',tone:'Often deeper and louder when bigger',loud:1,drone:0,meas:{t:'Bigger pipe is often said to be louder; no measured test was found (2.25 to 3 in, 57 to 76 mm).',q:'none',n:0},power:'Bigger helps the top end, can soften low-end',street:'ok',tab:'sound',goals:['deeper','top'],src:[],why:'Too large slows the gas and weakens low-RPM scavenging; too small restricts high RPM.'},
+ {cat:'pipe',name:'Pipe length and size changes',what:'Where the pipe steps up or down, and how long it runs.',tone:'Moves drone up or down the rev range',loud:0,drone:1,meas:{t:'An old aircraft test: 10.5 ft (3.2 m) of tailpipe after the muffler took off another 5 dB at 50 ft (15 m) (A). A single-cylinder straight pipe 16 to 51 in (0.4 to 1.3 m) long: 5.3 dB louder at its peak (A).',q:'A',n:2},power:'Little',street:'ok',tab:'sound',goals:['drone'],src:[],why:'Length and every size change set the pipe’s resonances; enter sections on the Sound tab to see them.'},
  {cat:'pipe',name:'Oval and flat-oval tube',what:'Tube flattened or formed oval to fit low cars.',tone:'Shell rings lower than round',loud:0,drone:0,power:'Keep the flow area up',street:'ok',tab:'boom-tubes',goals:['clear'],src:[],why:'Flattening keeps the perimeter but loses area, and flat sides bend easily; the Sound and Boom tubes tabs work out both.'},
  {cat:'pipe',name:'Titanium',what:'Thin-wall titanium tube and mufflers.',tone:'Sharper, higher-pitched; some sound tinny',loud:1,drone:0,power:'About half the weight of stainless',street:'ok',tab:'sound',goals:['exotic','light'],src:['cobb'],why:'Thin titanium shells ring more; same-wall tube rings at nearly the same frequency as steel, so wall and span matter more than the metal.'},
  {cat:'pipe',name:'Stainless and mild steel',what:'304, 321 and 409 stainless or mild steel.',tone:'Small differences',loud:0,drone:0,power:'None',street:'ok',tab:'sound',goals:[],src:[],why:'Steels share nearly the same stiffness to weight, so the same tube rings alike; stainless lasts.'},
  {cat:'pipe',name:'Flex pipe or bellows',what:'A corrugated flexible section, lined or unlined.',tone:'Unlined ones can whistle',loud:0,drone:-1,power:'Small loss from the corrugations',street:'ok',tab:'sound',goals:['drone'],src:['flex','decoup'],why:'It stops engine rocking from shaking the rest of the pipe. Flow over bare grooves can whistle near Strouhal 0.25 to 0.38; a liner stops it.'},
  {cat:'pipe',name:'Rubber, poly or solid hangers',what:'How the system hangs from the body.',tone:'Soft hangers keep shake out of the cabin',loud:0,drone:-1,power:'None',street:'ok',tab:'sound',goals:['drone'],src:['hang'],why:'Isolation starts above 1.4 times the system’s bounce frequency on its hangers; solid mounts pass everything into the body and load the welds.'},
- {cat:'out',name:'Tips',what:'Rolled, double-wall or resonated tips.',tone:'Mostly looks',loud:0,drone:0,power:'None',street:'ok',tab:null,goals:[],src:[],why:'A tip is too short to change the system’s tones much.'},
- {cat:'out',name:'Turndowns and side exits',what:'Exits pointed at the road or out the side.',tone:'Louder beside the car',loud:0,drone:0,power:'Shorter pipe',street:'noise',tab:'sound',goals:['clear'],src:[],why:'A shorter pipe raises its resonances, which moves drone; the Sound tab shows where.'},
+ {cat:'out',name:'Tips',what:'Rolled, double-wall or resonated tips.',tone:'Mostly looks',loud:0,drone:0,meas:{t:'No measured case except a turndown (below).',q:'none',n:0},power:'None',street:'ok',tab:null,goals:[],src:[],why:'A tip is too short to change the system’s tones much.'},
+ {cat:'out',name:'Turndowns and side exits',what:'Exits pointed at the road or out the side.',tone:'About 2–3 dB(A) quieter at a roadside meter in one test',loud:0,drone:0,power:'Shorter pipe',street:'noise',tab:'sound',goals:['clear'],src:[],meas:{t:'A turndown on the tip measured 2 to 3 dB(A) quieter at a meter 50 ft (15 m) from the course edge (one car). It points the outlet at the ground and away from a side meter, so the change depends on where the microphone is. Side exits against rear: no measured case.',q:'B',n:1},why:'A shorter pipe raises its resonances, which moves drone (a model claim); the Sound tab shows where.'},
  {cat:'out',name:'Side pipes and lake pipes',what:'Pipes run along the rockers.',tone:'Loud, classic hot rod',loud:1,drone:0,power:'Short and free-flowing',street:'noise',tab:'sound',goals:['louder'],src:[],why:'Short pipes with little muffling, close to the occupants.'},
  {cat:'out',name:'Zoomies and open headers',what:'Short individual pipes or open collectors, as on drag cars.',tone:'Raw and very loud',loud:2,drone:0,power:'Tuned very short for high RPM',street:'race',tab:'four-stroke',goals:['louder','race','top'],src:[],why:'Each pipe is a primary on its own; the 4-Stroke tab gives the length for your RPM.'},
  {cat:'out',name:'NASCAR-style boom tubes',what:'Flattened, flared pipes run under the car to a wide side exit.',tone:'Open and very loud',loud:2,drone:0,power:'Flare limits back pressure',street:'race',tab:'boom-tubes',goals:['louder','clear','race'],src:['boom','boomP'],why:'They exist for ground clearance; the flare lets the gas expand, and ribs keep the flat sheet from cracking.'},
@@ -22809,6 +23161,7 @@ const OPTS=[
  {cat:'boost',name:'Wastegate screamer pipe',what:'The wastegate dumped to air through its own pipe.',tone:'Very loud on boost',loud:2,drone:0,power:'None',street:'race',tab:'sound',goals:['louder','race'],src:['scream'],why:'That gas skips the mufflers; plumbing it back in quiets it.'},
  {cat:'boost',name:'Supercharger',what:'A belt-driven blower on the intake side.',tone:'Intake whine; same exhaust tones',loud:1,drone:0,power:'Boost',street:'eo',tab:'sound',goals:['top','low'],src:[],why:'It does not change the exhaust pulse spacing, but stronger pulses make the same pipe louder.'}
 ];
+window.__adv=Object.assign(window.__adv||{},{OPTS});   // advice round 2026-11-24 test hook (tests/advice_ui.js)
 const LOUD_TXT={'-2':'much quieter','-1':'quieter','0':'about the same','1':'louder','2':'much louder'};
 const DRONE_TXT={'-2':'cures drone','-1':'less drone','0':'no change','1':'more drone risk','2':'much more drone risk'};
 const STREET_TXT={ok:'Street: usually fine',noise:'Street: watch the 95 dBA limit for cars',eo:'Street in CA: needs a CARB EO',race:'Race or off-road'};
@@ -22825,11 +23178,11 @@ function renderOpt(){
   let list=OPTS.filter(o=>(!cat||o.cat===cat)&&(!q||(o.name+' '+o.what+' '+o.tone+' '+o.why).toLowerCase().indexOf(q)>=0)&&(!goals.length||goals.some(g=>o.goals.indexOf(g)>=0||(g==='new'&&o.isNew)||(g==='quieter'&&o.loud<0)||(g==='louder'&&o.loud>0)||(g==='drone'&&o.drone<0))));
   const score=o=>goals.filter(g=>o.goals.indexOf(g)>=0).length;
   if(goals.length) list=list.slice().sort((a,b)=>score(b)-score(a));
-  $('o-count').textContent=list.length+' of '+OPTS.length+' options'+(goals.length?', best matches first':'')+'. Loudness and drone are against a stock-style system. Street status is a California reference, not a filter.';
+  $('o-count').textContent=list.length+' of '+OPTS.length+' options'+(goals.length?', best matches first':'')+'. Loudness and drone are against a stock-style system. Street status is a California reference, not a filter. “Measured” lines come from one-change-at-a-time tests (quality A: measured with the method stated; B: method partly stated; C: method missing); a muffler’s type alone is a ±4 dB guide, because brands of one type spread 7–8 dB.';
   const meter=v=>'<span class="lv">'+[-2,-1,0,1,2].map(i=>'<i class="'+(i===0?'':(v<0&&i<0&&i>=v?'dn':(v>0&&i>0&&i<=v?'on':'')))+'"></i>').join('')+'</span>';
   const card=o=>'<div class="ocard"><div class="badges">'+(o.isNew?'<span class="tag new">new tech</span>':'')+(o.street==='race'?'<span class="tag race">race or show</span>':'')+'</div>'+
     '<h4>'+esc(o.name)+'</h4><p>'+esc(o.what)+'</p>'+
-    '<dl class="eff"><dt>Tone</dt><dd>'+esc(o.tone)+'</dd><dt>Loudness</dt><dd>'+meter(o.loud)+LOUD_TXT[o.loud]+'</dd><dt>Drone</dt><dd>'+DRONE_TXT[o.drone]+'</dd><dt>Power</dt><dd>'+esc(o.power)+'</dd><dt>Street</dt><dd>'+STREET_TXT[o.street]+'</dd></dl>'+
+    '<dl class="eff"><dt>Tone</dt><dd>'+esc(o.tone)+'</dd><dt>Loudness</dt><dd>'+meter(o.loud)+LOUD_TXT[o.loud]+'</dd><dt>Drone</dt><dd>'+DRONE_TXT[o.drone]+'</dd><dt>Power</dt><dd>'+esc(o.power)+'</dd><dt>Street</dt><dd>'+STREET_TXT[o.street]+'</dd>'+(o.meas?'<dt>Measured</dt><dd class="meas">'+esc(o.meas.t)+' <span class="tag">'+(o.meas.n?'sourced, quality '+esc(o.meas.q)+', '+o.meas.n+' case'+(o.meas.n>1?'s':''):'no measured case')+'</span></dd>':'')+'</dl>'+
     '<details><summary>Why</summary><p>'+esc(o.why)+'</p></details>'+
     (o.src.length?'<div class="src">Sources: '+o.src.map(k=>SRC[k][1]?'<a href="'+SRC[k][1]+'" target="_blank" rel="noopener">'+esc(SRC[k][0])+'</a>':esc(SRC[k][0])).join(', ')+'</div>':'')+
     (o.tab?'<button type="button" class="btn" data-goto="'+o.tab+'">Work it out on the '+TAB_NAME[o.tab]+' tab</button>':'')+'</div>';
@@ -24765,6 +25118,55 @@ Object.assign(ENG_MAKER,{fv6:'Ford',vr6:'Volkswagen',toyv8:'Toyota',mv4ap:'April
 VEH_GROUPS.push(...VEH_GROUPS_NEW.filter(([g])=>g!=='swap'),['daily','Everyday cars and trucks'],...VEH_GROUPS_BIKES);
 Object.assign(VTYP,{truck:[650,1800],hot:[800,2800],kor:[800,2800],bike2t:[1200,null],daily:[700,2200]});
 VEH.push(...VEH_NEW,...VEH_BIKES,...VEH_BIKES2);
+/* (advice round 2026-11-24, item 6) Preset corrections and new presets: docs/RESEARCH_MOTORCYCLE_EXHAUST_2026-11-23.md pass 2
+   (P2.6 corrections list), validation/other-engines/preset_candidates.csv (quality A/B rows only: maker data, or two
+   secondary sources that agree), docs/RESEARCH_DIESEL_POWERSPORTS_SMALL_ENGINES_2026-11-23.md (the kart class as a locked
+   preset). Sources in VS_ADV. */
+const VS_ADV={kz1300:'https://www.amervoyassoc.org/Documents/manuals/KZ1300%20Kawasaki%20Service%20Manual%2063.2%20meg%20366%20pages.pdf',
+  cbx81:'https://issues.cycleworld.com/article/1981/7/1/honda-cbx',cbxpl:'https://www.motorcyclespecs.co.za/model/Honda/honda_cbx1000_pro_link.htm',
+  k16now:'https://www.bmw-motorrad.co.uk/en/models/tour/k1600gt/technicaldata.html',hornet:'https://www.pupkewitz-motors.com/honda/news/23ym-honda-cb750-hornet/',
+  c67:'https://www.media.stellantisnorthamerica.com/text.do?id=20519',c67b:'https://www.cummins.com/sites/default/files/2019-06/QSB7G5.pdf',
+  l5p:'https://poweredsolutions.gm.com/products/engines/l5p-diesel-engine',ps67:'https://www.ford.com/power-stroke-diesel/',ps67b:'https://www.enginelabs.com/?p=131842',
+  r1630:'https://www.rotax.com/files/userdata/content/powertrains/powertrains/Specifications%20Sheet%20Rotax%201630%20ACE.pdf',
+  r900:'https://www.rotax.com/files/userdata/content/powertrains/powertrains/Specifications%20Sheet%20Rotax%20900%20ACE.pdf',
+  gx:'https://cdn.powerequipment.honda.com/engines/pdf/Brochures/GX-Series-Brochure-2021.pdf',
+  lo206:'https://cdn.shopify.com/s/files/1/0051/3282/files/BS_LO206_Info_and_Parts.pdf',lo206r:'https://roadamerica.com/sites/main/files/file-attachments/briggs_206_us_rule_set_2025.pdf'};
+Object.assign(VS,VS_ADV);
+Object.assign(ENGLIB,{dmax:{grp:'car',name:'Duramax 6.6 diesel V8 · 1-2-7-8-4-5-6-3',cyc:'4',order:[1,2,7,8,4,5,6,3],banks:[[1,3,5,7],[2,4,6,8]],xp:true,src:VS_ADV.l5p}});
+Object.assign(ENG_MAKER,{dmax:'GM'});
+VEH_GROUPS.push(['diesel','Diesel trucks'],['power','Powersports, karts and small engines']);
+Object.assign(VTYP,{diesel:[700,1800],power:[1400,null]});
+// the inline-six corrections: torque and redline on the 1979-80 CBX (period spec 53 lb-ft at 6,500; Cycle World 1980: 9,500 rpm)
+(()=>{ const cbx=VEH.find(v=>v.name==='1979–80 Honda CBX (inline six)');
+  if(cbx) Object.assign(cbx,{tq:53,tqRpm:6500,red:9500,note:'Torque is the period specification, about 53 lb-ft (71.8 N·m) at 6,500 rpm (a 1979 test measured 52.27 lb-ft at the wheel at 6,500); no source gives the 63 lb-ft at 8,000 this preset had. Redline 9,500 rpm (Cycle World, February 1980). Two plain 3-into-1 systems; the 1981–82 bikes add a crossover.'});
+  const k16=VEH.find(v=>v.name==='2011+ BMW K1600GT / GTL (inline-six)');
+  if(k16) k16.note='The 2011–21 launch rating. BMW’s current page gives 160 hp at 6,750 rpm and 180 N·m (132.8 lb-ft) at 5,250: the “current maker rating” preset. The year of the change is not confirmed.'; })();
+const VEH_ADV=[
+ {g:'bikec',name:'1981–82 Honda CBX Pro-Link (inline six, crossover)',code:'Honda CBX',eng:'m6',cc:1047,bore:64.5,stroke:53.4,cr:9.3,valves:4,hp:100,hpRpm:9000,tq:53,tqRpm:6500,red:9500,ind:'na',est:['tq','tqRpm'],src:VS_ADV.cbx81,
+  note:'100 bhp at 9,000 rpm claimed (European CBX1000B); torque taken from the 1979–80 period figure (estimate). Valve lift 8.0 / 7.5 mm; the intake closes 5° earlier and the exhaust events run 5° later than 1979.',
+  stockTxt:'exhaust layout: six head pipes into two 3-into-1 collectors with a crossover tube just behind the collectors (Cycle World July 1981)',stockSrc:[VS_ADV.cbx81,VS_ADV.cbxpl]},
+ {g:'bikec',name:'1979–81 Kawasaki KZ1300 / Z1300 (inline six)',code:'Kawasaki KZ1300',eng:'m6',cc:1286,bore:62,stroke:71,cr:9.9,valves:2,hp:120,hpRpm:8000,tq:85.3,tqRpm:6500,red:null,idle:850,idleTxt:'(800 to 900 rpm)',idleSrc:VS_ADV.kz1300,idleQ:'maker service manual',ind:'na',src:VS_ADV.kz1300,bsSrc:VS_ADV.kz1300,bsQ:'maker data',
+  note:'Maker service manual: 120 HP at 8,000 rpm, 11.8 kg-m (115.7 N·m, 85.3 lb-ft) at 6,500; firing order 1-5-3-6-2-4, cylinders numbered left to right; valve timing inlet 20° BTDC / 70° ABDC, exhaust 70° BBDC / 30° ATDC (the manual does not say at what lift); idle 800 to 900 rpm; 3 × Mikuni BSW32.',
+  stockTxt:'exhaust layout: head pipes of both sides into an under-engine “power chamber”',stockSrc:[VS_ADV.kz1300]},
+ {g:'bike',name:'BMW K1600GT / GTL (inline-six, current maker rating)',code:'BMW K1600',eng:'m6',cc:1649,bore:72,stroke:67.5,cr:12.2,hp:160,hpRpm:6750,tq:132.8,tqRpm:5250,red:null,ind:'na',src:VS_ADV.k16now,note:'BMW’s current page: 160 hp at 6,750 rpm, 180 N·m (132.8 lb-ft) at 5,250. The year it changed from the 7,750 rpm launch rating is not confirmed.'},
+ {g:'bike',name:'2023+ Honda CB750 Hornet (270° parallel twin)',code:'Honda CB750 Hornet',eng:'p2_270',cc:755,bore:87,stroke:63.5,cr:11.0,hp:90.5,hpRpm:9500,tq:55.3,tqRpm:7250,red:null,ind:'na',src:VS_ADV.hornet,bsSrc:VS_ADV.hornet,bsQ:'maker data',
+  note:'67.5 kW (90.5 hp) at 9,500 rpm, 75 N·m (55.3 lb-ft) at 7,250; valves 35.5 / 29 mm, lift 9.3 / 8.2 mm; 46 mm throttles.'},
+ // diesel trucks: after-treatment stays (DOC, DPF, SCR); see the 4-Stroke tab's diesel sizing
+ {g:'diesel',name:'2019 Ram HD Cummins 6.7 High Output (inline-six diesel)',code:'Cummins 6.7',eng:'i6',cc:6690,bore:107,stroke:124,cr:16.2,hp:400,hpRpm:2800,tq:1000,tqRpm:1800,red:null,ind:'turbo',src:VS_ADV.c67,bsSrc:VS_ADV.c67b,bsQ:'maker data',
+  note:'Maker release: 400 hp (298 kW) at 2,800 rpm, 1,000 lb-ft (1,356 N·m) at 1,800; compression 16.2:1 by the maker (a secondary page says 16.5: conflict noted). Variable-geometry turbo. After-treatment: oxidation catalyst, particulate filter and SCR: they stay.'},
+ {g:'diesel',name:'2024+ Duramax L5P 6.6 (V8 diesel)',code:'Duramax L5P',eng:'dmax',cc:6604,bore:103,stroke:99,cr:16.0,hp:470,hpRpm:2800,tq:975,tqRpm:1600,red:3450,ind:'turbo',src:VS_ADV.l5p,bsSrc:VS_ADV.l5p,bsQ:'maker data',
+  note:'Maker data: 470 hp (350 kW) at 2,800 rpm, 975 lb-ft (1,322 N·m) at 1,600; maximum powered speed 3,450 rpm; firing order 1-2-7-8-4-5-6-3. After-treatment: cooled EGR, SCR and a particulate filter: they stay.'},
+ {g:'diesel',name:'Ford 6.7 Power Stroke (V8 diesel, current standard rating)',code:'Power Stroke 6.7',eng:'f351',cc:6650,bore:99.1,stroke:108,cr:16.2,hp:475,hpRpm:2600,tq:1050,tqRpm:1600,red:null,ind:'turbo',src:VS_ADV.ps67,bsSrc:VS_ADV.ps67b,bsQ:'secondary: enthusiast reference',
+  note:'Ford: 475 hp at 2,600 rpm, 1,050 lb-ft (1,424 N·m) at 1,600. Bore and stroke 3.90 × 4.25 in from two secondary pages that agree; firing order 1-3-7-2-6-5-4-8 (secondary). Reverse-flow heads: the exhaust ports and the turbo sit in the valley. After-treatment: EGR, SCR and a particulate filter: they stay.'},
+ // powersports and small engines (maker data)
+ {g:'power',name:'Rotax 900 ACE (inline-3, 90 hp)',code:'Rotax 900 ACE',eng:'i3',cc:899,bore:74,stroke:69.7,cr:11.0,hp:90,hpRpm:8000,tq:55,tqRpm:6500,red:8000,ind:'na',est:['tq','tqRpm'],src:VS_ADV.r900,bsSrc:VS_ADV.r900,bsQ:'maker data',note:'Rotax sheet: 90 hp, maximum 8,000 rpm (also a 60 hp version, maximum 7,000). Torque not on the sheet: estimated.'},
+ {g:'power',name:'Rotax 1630 ACE (inline-3, 130 hp)',code:'Rotax 1630 ACE',eng:'i3',cc:1630,bore:100,stroke:69.2,cr:11.0,hp:130,hpRpm:7300,tq:105,tqRpm:5500,red:7300,ind:'na',est:['tq','tqRpm'],src:VS_ADV.r1630,bsSrc:VS_ADV.r1630,bsQ:'maker data',note:'Rotax sheet: 130 hp, 11.0:1, maximum 7,300 rpm (also 170 hp; supercharged 230 and 300 hp at 8.3–8.4:1, maximum 8,000). Torque not on the sheet: estimated.'},
+ {g:'power',name:'Honda GX200 (196 cc single)',code:'Honda GX200',eng:'m1',cc:196,bore:68,stroke:54,cr:8.5,hp:5.5,hpRpm:3600,tq:9.1,tqRpm:2500,red:3600,ind:'na',src:VS_ADV.gx,bsSrc:VS_ADV.gx,bsQ:'maker data',note:'Honda brochure: 5.5 hp (4.1 kW) at 3,600 rpm, 9.1 lb-ft (12.4 N·m) at 2,500. 3,600 rpm is the power-rating speed; the governor setting is not stated.'},
+ {g:'power',name:'Honda GX390 (389 cc single)',code:'Honda GX390',eng:'m1',cc:389,bore:88,stroke:64,cr:8.2,hp:11.7,hpRpm:3600,tq:19.5,tqRpm:2500,red:3600,ind:'na',src:VS_ADV.gx,bsSrc:VS_ADV.gx,bsQ:'maker data',note:'Honda brochure: 11.7 hp (8.7 kW) at 3,600 rpm, 19.5 lb-ft (26.4 N·m) at 2,500.'},
+ {g:'power',name:'Briggs LO206 kart (fixed-exhaust class, locked)',code:'Briggs LO206',eng:'m1',cc:205,bore:68.27,stroke:55.9,cr:8.5,hp:9,hpRpm:5800,tq:9,tqRpm:3500,red:6150,ind:'na',est:['hp','hpRpm','tq','tqRpm'],src:VS_ADV.lo206r,bsSrc:VS_ADV.lo206,bsQ:'maker data',
+  locked:{hdr:444.5,tol:6.35,txt:'Class rules fix the exhaust: header RLV EXF5520 at 17.50 in (444.5 mm) short side, or EXF5507/5511 at 18.75 in (476.3 mm), ±0.25 in (6.4 mm); silencer RLV B91XL (4104) with all four baffles; 6,150 rpm ignition limit (Briggs 206 rules 2025). The tool’s tuned lengths are for reference only: build to the rule.'},
+  note:'Bore 2.6875–2.6885 in (68.26–68.29 mm), stroke 2.2 in (55.9 mm), 205 cc, 8.5:1 (Briggs sheet); 6,150 rpm limit (2025 rules). Power is not in the sources opened: about 9 hp is an estimate, the GX200’s 5.5 hp at 3,600 rpm scaled to 5,800 rpm at the same mean pressure.'}];
+VEH.push(...VEH_ADV);
 MOTORS.push(...MOTORS_NEW);
 
 // engine code of a vehicle preset: its code field, else the bracketed code in the name, else the ENGLIB family
@@ -24852,7 +25254,9 @@ function fillVehicles(){
   $('v-pick').innerHTML=h;
   if([...$('v-pick').options].some(o=>o.value===keep)) $('v-pick').value=keep;
 }
+var VEH_LOCK=null;   // (advice round 2026-11-24) a fixed-exhaust class preset's rule, shown on the Quick tab
 function applyVehicle(v){
+  VEH_LOCK=v.locked||null; VEH_CUR=v;
   const e=ENGLIB[v.eng], n=e.order.length, cyc=e.cyc, red=vehRed(v), idle=vehIdle(v), cruise=vehCruise(v);
   $('s-eng').value=v.eng; $('s-cyc').value=cyc; setBase('s-cyl',n); $('s-feed').value='all'; $('s-ind').value=v.ind;
   setBase('s-idle',idle); setBase('s-cruise',cruise); setBase('s-red',red); setBase('s-disp',v.cc);
@@ -24958,7 +25362,7 @@ const MUF_WHY={turbo:'Turbo-style mufflers are usually the quietest of the commo
   spiral:'Spiral sound-trap mufflers (Spintech) swirl part of the flow through open traps; their patent puts them between packed and chambered mufflers in loudness, nearly as free-flowing as packed ones.',straight:'Straight-through packed mufflers are generally the loudest and least restrictive of the common types.',moto:'Bike silencers are straight-through packed cans; most have a removable baffle that quiets them.'};
 const BAND_TXT={low:'low-end torque',mid:'all-round pull',top:'top-end power'};
 function quickParams(){
-  return {eng:$('q-eng').value,cc:val('q-disp'),rpm:val('q-rpm'),hp:val('q-hp'),tq:val('q-tq'),cruise:val('q-cruise'),sys:val('q-sys'),ind:$('q-ind').value,
+  return {eng:$('q-eng').value,cc:val('q-disp'),rpm:val('q-rpm'),hp:val('q-hp'),tq:val('q-tq'),cruise:Number.isFinite(val('q-cruise'))&&val('q-cruise')>0?val('q-cruise'):(typeof drCruise==='function'&&drCruise()?Math.round(drCruise().rpm):NaN),sys:val('q-sys'),ind:$('q-ind').value,
     // (corrections 2026-11-23, item 3b) the exhaust port and valves, for a boosted build's runner size (the preset's kd figures)
     portEx:val('i-mport'),vEx:val('f-vde'),lEx:val('f-lex'),valves:+$('f-valves').value||2,
     loud:+$('q-loud').value,tone:$('q-tone').value,band:$('q-band').value,use:$('q-use').value,pipes:$('q-pipes').value,scope:$('q-scope')?$('q-scope').value:'full',
@@ -25304,6 +25708,7 @@ function jobHtml(sh,p,r){
     rowT('Argon',G.tot[0].toFixed(0)+' to '+G.tot[1].toFixed(0)+' cu ft ('+(G.tot[0]*28.317).toFixed(0)+' to '+(G.tot[1]*28.317).toFixed(0)+' L)','about '+G.bottles[0].toFixed(1)+' to '+G.bottles[1].toFixed(1)+' bottles of '+G.bottle+' cu ft; a bottle lasts '+G.hours.toFixed(1)+' h at '+(G.cfh+G.purge)+' cfh ('+((G.cfh+G.purge)*0.4719).toFixed(1)+' L/min)')+
     rowT('Filler rod','about '+Math.round(G.filler)+' g ('+(G.filler/28.35).toFixed(1)+' oz)','about 4.9 g a 2.5 in 16 ga joint, scaled by OD')+
     '<p class="cap">Bottle hours: Stainless Headers’ argon calculator (80 cu ft lasts 8.0 / 5.3 / 4.0 h at 10 / 15 / 20 cfh, maker’s claim). Torch gas is the arc time plus 0.5 min of pre- and post-flow a weld (this tool’s assumption). Purge 1.3 min a weld at its flow: five volume changes of a 36 in (914 mm) section (derived; the number of changes is not sourced, and an oxygen meter reading 0.1 % or less for stainless is the real test). Filler: TWI’s 1.1 × the weld metal, with a light-filler bead of 2.8 mm² assumed (not sourced).</p>';
+  h+=emisChecklistHtml();
   JOB_LAST={J,E,G,tot,priced};
   return h;
 }
@@ -25313,7 +25718,7 @@ function jobText(sh,p,r){ const J=jobJoints(sh,r), E=jobEstimate(J), L=['TRAVELL
   L.push('HOLD: fit-up checked before final weld. Initials ____ date ____','Leak test (this tool’s suggestion): '+(Number.isFinite(parseFloat(JOB_UI.leak))?JOB_UI.leak+' psi':'2 psi (14 kPa)')+' shop air, soapy water, cold. Passed ____','','TORQUE');
   JOB_TORQUE.forEach((t,i)=>L.push('- '+t[0]+': '+(i===0?(JOB_UI.clamp||'maker’s value ____'):t[1])+' ('+t[3]+')  [ ]'));
   L.push('','HOURS (estimate): '+jobH(E.lo)+' to '+jobH(E.hi)+' h'+(E.n?' (your multiplier '+E.k.toFixed(2)+', '+E.n+' jobs)':' (not calibrated)'),'','SIGN-OFF: built by ____ fit-up ____ leak test ____ torques ____ hot re-check ____ date ____');
-  return L.join('\n'); }
+  return L.join('\n')+'\n'+emisChecklistText(); }
 document.addEventListener('input',e=>{ const el=e.target.closest('input.jobx,input.jobp,input.jobt-in'); if(!el) return;
   if(el.classList.contains('jobp')) JOB_UI.price[el.dataset.k]=el.value===''?'':+el.value;
   else if(el.classList.contains('jobt-in')) JOB_UI[el.dataset.k]=el.value;
@@ -25348,6 +25753,48 @@ function sheetText(sh){
   return L.join('\n');
 }
 window.__quick={quickParams:()=>quickParams(),calcQuick:p=>calcQuick(p),quickSheet:(p,r)=>quickSheet(p,r),calcPlace:p=>calcPlace(p),coneLen:(a,b,c)=>coneLen(a,b,c),coneFlat:(a,b,c,d)=>coneFlat(a,b,c,d),TPIPE:QUICK_TPIPE};   // for the tests
+
+/* ===== Other engines (advice round 2026-11-24, item 8; docs/RESEARCH_DIESEL_POWERSPORTS_SMALL_ENGINES_2026-11-23.md items 1-4,
+   validation/other-engines/backpressure_limits.csv, ohv_sound_limits.csv, spark_arrester_rules.csv). The emissions rule
+   carries through: on a diesel the DOC, DPF, SCR, DEF dosing and EGR stay; these numbers are for a pipe after the last
+   after-treatment part, or for sizing a pipe that keeps the whole train. */
+var VEH_CUR=null;
+var DS_UI={len:4000,port:''};
+// exhaust mass flow of a turbo diesel at rated power: about 0.0013 kg/s per kW (0.13 lb/min per hp), from a 6.7 genset sheet
+// (1,439 cfm at 512 °C at 306 bhp: 0.305 kg/s, A/F about 22.5); post-turbine gas about 500 °C (485 to 512 °C on the sheet)
+function dslPipe(hp,odIn,lenMm,tC){ const m=hp*0.7457*0.0013, T=(tC||500)+273.15, rho=101325/(287*T), c=Math.sqrt(1.36*287*T), id=odIn*MM-2*WALL_STD, A=Math.PI/4*(id/1000)**2, v=m/(rho*A), q=0.5*rho*v*v;
+  return {m,v,M:v/c,dp:0.018*(lenMm/1000)/(id/1000)*q,id}; }
+function dieselHtml(r){
+  const hp=r.hp, L=+DS_UI.len>0?+DS_UI.len:4000, v=VEH_CUR||{}, l5p=/L5P/.test(v.name||'');
+  const rows=[3.5,4,5].map(od=>{ const x=dslPipe(hp,od,L); return '<tr><td>'+od+' in ('+(od*MM).toFixed(1)+' mm) OD</td><td>Mach '+x.M.toFixed(2)+' ('+Math.round(x.v)+' m/s, '+Math.round(x.v*3.28084)+' ft/s)</td><td>'+(x.dp/1000).toFixed(1)+' kPa ('+(x.dp/6894.757).toFixed(2)+' psi)</td></tr>'; }).join('');
+  const m=dslPipe(hp,4,L).m;
+  let h='<p class="cap u-mt0"><b>What to do first:</b> keep every after-treatment part (oxidation catalyst, particulate filter, SCR and its DEF dosing, EGR) and size only the pipe after the last one. <b>Why:</b> the engine maker sets a back-pressure budget for the whole train, and the pipe is a small share of it.</p>'+
+    rowT('Exhaust mass flow at '+Math.round(hp)+' hp',(m).toFixed(3)+' kg/s ('+(m*132.277).toFixed(1)+' lb/min)','about 0.13 lb/min per hp (0.0013 kg/s per kW), from a 6.7 genset sheet at rated power (derived); lean gas, γ about 1.36, about 500 °C (932 °F) after the turbine')+
+    '<div class="grid2 u-w640"><label class="f"><span class="lab">Straight pipe after the last after-treatment part</span><span class="inp"><input class="dsx" data-k="len" type="number" step="any" inputmode="decimal" value="'+(U==='imp'?+(L/MM).toFixed(0):Math.round(L))+'"><em>'+(U==='imp'?'in':'mm')+'</em></span></label></div>'+
+    '<div class="tblwrap"><table><thead><tr><th>Pipe</th><th>Gas speed at rated power</th><th>Loss over '+clen(L)+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    rowT('The maker’s budget, whole exhaust','29 to 35 kPa (4.2 to 5.1 psi, 8.5 to 10.3 inHg)','a 6.7 medium-duty engine with its one-box DOC/DPF/SCR, by rating (body builder manual, sourced); the after-treatment takes most of it')+
+    '<div class="note warn"><b>Too much restriction</b> costs power and heat: a pipe whose loss pushes the total past the budget. <b>Too little</b> can set a code: on 2024–26 L5P trucks a drop of “a couple of psi” (about 14 kPa) after the particulate filter can set a fault (maker’s claim). '+(l5p?'This preset is an L5P: keep the post-filter pressure near stock.':'Check your engine’s own post-filter pressure sensor range.')+' One psi less after the turbine is worth about 3 to 4 psi less before it (maker’s claim).</div>'+
+    '<p class="cap">Friction only (f 0.018, straight pipe); bends add to it (the Parts list pie-cut calculator has the bend loss). The 4 in against 5 in gap is about 2 to 3 kPa on a 470 to 500 hp pickup: small against the budget (derived).</p>';
+  return h;
+}
+function offroadHtml(v){
+  const red=+v.red>0?+v.red:null, port=parseFloat(DS_UI.port);
+  let h='<p class="cap u-mt0"><b>What to do first:</b> check the sound limit at the test speed and fit a qualified spark arrester for public land. <b>Why:</b> both are checked at the trailhead, and a straight-through can never qualifies as an arrester. Information, not legal advice.</p>'+
+    rowT('Off-road sound limit (California, Forest Service)','96 dB(A) at 20 in (0.5 m), 45° off the outlet, at outlet height','SAE J1287 stationary; OHVs built 1986 or later (101 dB(A) earlier); competition OHVs 96 from 1998 (101 earlier); the Forest Service uses 96 where no state law applies (sourced)')+
+    rowT('Test speed',red?Math.round(red/2).toLocaleString('en-US')+' RPM, half of the '+Math.round(red).toLocaleString('en-US')+' RPM maximum':'half of the maximum rated speed','from the state’s table where the model is listed; if not, half the redline and a 3 dB tolerance. The tool’s level at 0.5 m is good to about ±3 dB against the test (estimate)')+
+    rowT('Snowmobiles','88 dB stationary (SAE J2567), 78 dB(A) pass-by','machines from July 1975 on (one state’s statute, sourced)')+
+    '<p class="sub u-mt14">Spark arrester</p><div class="grid2 u-w640"><label class="f"><span class="lab">Smallest exhaust-port diameter</span><span class="inp"><input class="dsx" data-k="port" data-len="1" type="number" step="any" inputmode="decimal" value="'+(port>0?(U==='imp'?+(port/MM).toFixed(2):Math.round(port)):'')+'" placeholder="blank: skip"><em>'+(U==='imp'?'in':'mm')+'</em></span></label></div>'+
+    rowT('Screen holes','no larger than 0.023 in (0.58 mm)','all the exhaust through the screen; 100 h life (USDA Forest Service, sourced)')+
+    (port>0?rowT('Screen open area needed','at least '+(2*Math.PI/4*(port/MM)**2).toFixed(2)+' sq in ('+Math.round(2*Math.PI/4*port**2)+' mm²)','200 % of the smallest port area ('+cdim(port)+' port)'):'')+
+    '<p class="cap">Trap and centrifugal types: at least 80 % carbon retained cold. Exempt: a turbo with all the flow through the turbine, an unmodified particulate filter, a qualified catalyst. Not acceptable: straight-through glass-packs and any change from the listed drawing (validation/other-engines/spark_arrester_rules.csv).</p>';
+  return h;
+}
+document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('input.dsx'); if(!el) return; let v=el.value;
+  if(el.dataset.len&&v!=='') v=String(U!=='imp'?+v:+v*MM); else if(el.dataset.k==='len'&&v!=='') v=String(U!=='imp'?+v:+v*MM); DS_UI[el.dataset.k]=v; renderActive(); });
+var TW2_UI={td:''};
+document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('input.twx'); if(!el) return; TW2_UI[el.dataset.k]=el.value; renderActive(); });
+window.__adv=Object.assign(window.__adv||{},{dslPipe,DS_UI,TW2_UI,vehCur:()=>VEH_CUR});
+
 function renderQuick(){
   const p=quickParams(), r=calcQuick(p), key=$('q-key'), det=$('q-details'), svg=$('q-svg');
   QLAST=r.err?null:{p,r};
@@ -25398,11 +25845,11 @@ function renderQuick(){
   else if(r.two||(h&&!h.separate)) L1.push('<b>Pipe:</b> about '+cdim(m.id)+' inside from the '+(r.two?'stinger':'collector')+' to the silencer.');
   if(r.cross) L1.push('<b>Crossover:</b> an <b>'+XNAME[r.cross.type]+'</b> about '+clen(r.cross.pos)+' behind the collectors. '+(r.cross.type==='h'?'It gives the deeper note.':'It gives the smoother, higher note and evens out the bank pulses.'));
   else if(r.nPipes===2&&r.car) L1.push('<b>Crossover:</b> none needed for this layout.');
-  if(r.cyc!=='2') L1.push('<b>Muffler:</b> '+TYPE_NAME[r.mufType]+', aiming for “'+LOUD[p.loud]+'”. '+MUF_WHY[r.mufType]+(r.parts.length?'':' Nothing in the parts list fits this pipe size; the Mufflers tab can still size a resonator for it.'));
+  if(r.cyc!=='2') L1.push('<b>Muffler:</b> '+TYPE_NAME[r.mufType]+', aiming for “'+LOUD[p.loud]+'” (the type is a ±4 dB guide: brands of one type measure 7–8 dB apart). '+MUF_WHY[r.mufType]+(r.parts.length?'':' Nothing in the parts list fits this pipe size; the Mufflers tab can still size a resonator for it.'));
   else L1.push('<b>Silencer:</b> a packed two-stroke silencer that slips over the stinger. None in the parts list fit a stinger, so match its size.');
   if((p.scope==='cat'||p.scope==='axle')&&h) L1.unshift('<b>What you build:</b> '+(p.scope==='cat'?'a cat-back, from the converter outlets back. The stock manifolds or headers and the converters stay, so the header and collector figures here are for reference only; the build sheet leaves them out.':
     'an axle-back, the '+(r.bike?'silencer':'mufflers')+' and tailpipes only. Everything ahead of '+(r.bike?'the silencer':'the rear axle')+' stays stock, so the header, pipe and resonator figures here are for reference only; the build sheet leaves them out.'));
-  let html=sec('Your starting build','<ol class="list">'+L1.map(t=>'<li>'+t+'</li>').join('')+'</ol>');
+  let html=(VEH_LOCK?'<div class="note warn" data-locked="1"><b>Locked class.</b> '+esc(VEH_LOCK.txt)+'</div>':'')+sec('Your starting build','<ol class="list">'+L1.map(t=>'<li>'+t+'</li>').join('')+'</ol>');
 
   /* drone */
   if(r.drone){
@@ -25417,7 +25864,10 @@ function renderQuick(){
       t+=rows.join('')+'<p class="cap">Tap it in near the front of the pipe, where the tone’s pressure peaks. The Mufflers tab works out the best spot for your actual pipe.'+(hm?' The can above is on a '+clen(76.2)+' neck; the build sheet below lengthens the neck when that can would be too big to fit (a longer neck needs less volume), so its can can be smaller.':'')+'</p>';
     }
     html+=sec('Drone check',t);
+    html+=sec('Cabin drone: gearing and body',droneCabinHtml(r,p));
   }
+  if(VEH_CUR&&VEH_CUR.g==='diesel') html+=sec('Diesel: pipe size on mass flow',dieselHtml(r));
+  if(VEH_CUR&&(VEH_CUR.g==='power'||VEH_CUR.g==='mx')) html+=sec('Off-road: sound limit and spark arrester',offroadHtml(VEH_CUR));
 
   /* parts */
   if(r.parts.length){
