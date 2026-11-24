@@ -136,7 +136,8 @@ const { settle } = require('./settle');
   // 6. the score's parts are shown, never one number as a "match %"
   const H = await pg.evaluate(() => document.getElementById('tgt-results').parentElement.innerText);
   ok(/Pitch \d+\.\d · /.test(H) && /Target against this design, quantity by quantity/.test(H) && !/match\s*%|% match/i.test(H), 'each design shows the parts of its score and a quantity-by-quantity table; no “match %”');
-  ok(await pg.evaluate(() => { const t = document.querySelector('.tgt-row details'); t.open = true; return /How far|semitones|Lines to 2.5 kHz only|7 to 14 dB RMS/.test(t.innerText); }), 'beside the table: how far each quantity can be trusted, from the validation notes');
+  // (sound round nine) the card's hearing fold now comes first: the quantity table's own details is the one read
+  ok(await pg.evaluate(() => { const t = [...document.querySelectorAll('.tgt-row details')].find(d => /^Target against this design/.test(d.querySelector('summary').textContent)); t.open = true; return /How far|semitones|Lines to 2.5 kHz only|7 to 14 dB RMS/.test(t.innerText); }), 'beside the table: how far each quantity can be trusted, from the validation notes');
 
   // Why: from the design now to a design, one part at a time
   const wid = await pg.evaluate(() => { const R = window.__tgt.TGT.res; const c = R.list.find(c => c.parts.xo === 'x' && c.parts.muf.k === 'none') || R.list[0]; return String(c.id); });
@@ -175,8 +176,10 @@ const { settle } = require('./settle');
   const SQ = await pg.evaluate(() => { const S = window.__sqm, n = S.loudLines([{ f: 1000, L: 60 }]).N, sh = S.sharpness(S.loudness(S.bandsLines([{ f: 1000, L: 60 }])));
     return { n, sh, phon: S.phon(n), lufs: S.kgain(1000, 48000) }; });
   ok(Math.abs(SQ.n / 4.019 - 1) < 0.05 && SQ.phon > 59 && SQ.phon < 61 && Math.abs(SQ.lufs - 0.698) < 0.01, 'the metrics block runs in the page: 1 kHz at 60 dB = ' + SQ.n.toFixed(3) + ' sone (ISO 532-1: 4.019), ' + SQ.phon.toFixed(1) + ' phon; the K-weighting at 1 kHz ' + SQ.lufs.toFixed(3) + ' dB (the full unit tests: tests/sqm_unit.js)');
-  const hear = await pg.evaluate(() => [...document.querySelectorAll('.tgt-hear')].map(e => e.textContent));
-  ok(hear.length >= 2 && /phon \(\d+\.\d sone\)/.test(hear[0]) && /acum/.test(hear[0]) && /firing-order dominance/.test(hear[0]) && /vacil at idle/.test(hear[0]) && /asper \(shown, not ranked\)/.test(hear[0]) && /dB\(C\) at cruise/.test(hear[0]), 'each design shows its hearing measures: ' + (hear[0] || '').slice(0, 220));
+  // (sound round nine; usability audit three, change 19) the card leads with plain words; the measures and their units are in its fold (.tgt-hear-u)
+  const hear = await pg.evaluate(() => [...document.querySelectorAll('.tgt-hear-u')].map(e => e.textContent));
+  const lead = await pg.evaluate(() => [...document.querySelectorAll('p.tgt-hear')].map(e => e.textContent));
+  ok(lead.length >= 2 && /^How it sounds/.test(lead[0]) && !/phon|sone|acum/.test(lead[0]) && hear.length >= 2 && /phon \(\d+\.\d sone\)/.test(hear[0]) && /acum/.test(hear[0]) && /firing-order dominance/.test(hear[0]) && /vacil at idle/.test(hear[0]) && /asper \(shown, not ranked\)/.test(hear[0]) && /dB\(C\) at cruise/.test(hear[0]), 'each design shows its hearing measures: ' + (hear[0] || '').slice(0, 220));
   const NJ = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'validation', 'target-sounds', 'targets_draft.json'), 'utf8'));
   const NT = await pg.evaluate(() => { const T = window.__tgt, names = T.TGT_NAMED_SRC.targets.map(t => t.name), groups = T.TGT_NGROUP.map(g => g[2]).flat();
     return { names, groups, json: JSON.stringify(T.TGT_NAMED_SRC.targets), turbo: T.tgtNamedCan(T.tgtNamedGet('turbo_muted_note')), street: T.tgtNamedCan(T.tgtNamedGet('street_cap_95')), mx: [-1, 0, 1].map(m => T.tgtFromNamed('muscle_to_exotic', m, 4).q.dom.top), ex: T.tgtFromNamed('exotic_crossplane_paired', 0, 4).q, sp: T.tgtFromNamed('sporty', 0, 4).q.rel, rf: T.tgtFromNamed('refined', 0, 4).q }; });
