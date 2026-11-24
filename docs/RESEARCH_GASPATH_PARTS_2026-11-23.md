@@ -573,3 +573,261 @@ temperatures). Still no measured effect of wrap, coating or double wall on gas t
 16. M. Durat et al., "CFD and experimental analysis on thermal performance of exhaust system of a spark ignition engine", J. Thermal Sci. Tech. 33(2), 2013. https://dergipark.org.tr/en/download/article-file/400727
 17. Wikipedia, "Exhaust heat management". https://en.wikipedia.org/wiki/Exhaust_heat_management
 18. turboford.org forum thread relaying a 1996 MM&FF muffler dyno test (unverified). https://turboford.org/thread-an-interesting-comparison-of-mufflers-results-may-surprise-you
+
+
+---
+
+## Follow-up 2026-11-24 pass — flow losses and the cost of back-pressure
+
+Reading and writing only; no solver, sound or CFD runs. Small scripts (seconds) evaluated published tables and the
+tool's own formulas. New data files in `validation/gaspath/`: `bend_loss.csv`, `junction_loss.csv`, `element_flow.csv`,
+`roughness.csv`, `backpressure_power.csv`, `system_checks.csv` (README updated). Tags as before. Units: 1 psi =
+6.895 kPa = 27.68 inH₂O; 1 inHg = 3.386 kPa; 1 cfm = 4.72 × 10⁻⁴ m³/s; q = ½ρV² (velocity head); K is on the pipe head
+unless a row says otherwise. Statements about the tool are from grepping `web/index.html` on windows-app (commit
+253c951); line numbers approximate.
+
+### Summary for the fabricator (this pass): what to build, ranked
+
+| # | Change | Kind | Why (evidence) | Status | Effort |
+|---|---|---|---|---|---|
+| F1 | **Tailpipe exit: stop adding 0.4 q of static pressure at the tip.** Handbooks put the static pressure at a straight exit equal to the outside air, with a total-pressure loss of 1.0 q (1.04–1.10 for a developed turbulent profile). The tool's march sets the tip at P_atm + 0.4 q (Munjal's "free jet 0.4 H", `exhMarch`, `mufBackPressureH` 'tail'). At 3 in (76 mm) and 100 m/s (330 ft/s) hot gas that is about 1 kPa (0.15 psi) too much; on the open 4 in (102 mm) Holdener pipe it is 60–75 % of the tool's predicted total. | rule change | ASHRAE fitting 2-1 (Idelchik 11-1); Rennels via `fluids` | sourced (re-read Munjal's table before changing; the 0.4 may be a different reference point) | S |
+| F2 | **Orifices and baffle holes: use the thin-plate orifice formula, not contraction + expansion.** K = (1 + 0.707√(1 − n) − n)² / n² on the pipe head (Idelchik's thin-orifice form, written from memory; verified here only in that it reproduces Idelchik's thin perforated-plate table, ASHRAE 6-8, within 3 % for n 0.2–0.9). The tool's baffle-hole sum, (1 − n)/2 + (1 − n)² on the hole head, is **half** of it at every n checked (0.14–0.56). Measured on an engine (32 mm / 1.26 in pipe, 24/20/16 mm orifices) the orifice formula lands within −11 to +26 %; the tool-style sum about half. | rule change + new check | Gülmez & Özmen 2021 measured; ASHRAE 6-8 | sourced | S |
+| F3 | **Turbo exhaust march: use the user's real bends.** `xPipeBack` fixes every bend at 90° and 1.5 D (`rd=1.5`, `n90`). The Parts and Fusion sides know the real angles and radii; pass them through `bendK`. A 1 D bend costs 1.4 × a 1.5 D bend; a 45° costs 0.6 ×. | rule change | tool code; bend tables below | sourced | S |
+| F4 | **Pie-cut bends: K = K_mandrel(R/D, θ) + c / N_welds**, c 0.25–0.30 (Hooper, R/D 1.5) to 0.36–0.52 (Locklin, R/D 0.75–1.5); angle factor as for smooth bends. A typical 8-piece (7-weld) 90° at 1.5 D: about 0.19–0.22 against 0.15–0.25 for a mandrel bend, **1.2–1.4 × mandrel**. Summing N single mitres (the earlier "6 × 15° mitre" upper estimate) is 1.4–2.3 × too high. | new feature (pie-cut option in the march and the pie-cut calculator) | Locklin 1950 via ASHRAE 3-2; Hooper 1981 via `fluids` | estimated (c fitted here to two tables; HVAC/plant data, not exhaust) | S |
+| F5 | **Keep `bendK` for mandrel bends; add the interaction factor.** For 1–3 D and 45–90°, `bendK` is within −2 to +17 % of the mean of Miller, Rennels, Crane and Ito at Re 10⁵. Two bends closer than about 10 D share losses: Idelchik's S-offset factor is 1.4–1.7 (not 2.0) for a 90° pair 0–8 D apart, Miller's outlet factor 0.6–0.8 at 2–8 D. Summing in full overstates a tight run of bends by up to 30 %. | rule change (optional) | Idelchik 6-16 via ASHRAE 3-13/3-14; Miller via `fluids` | sourced | M |
+| F6 | **Back pressure → power estimate with a band.** Loss % = k × 100 × Δp / BMEP. k = 1 is the pumping work alone (measured: a low-speed NA diesel lost 4.0 % for +25 kPa at 7.4 bar BMEP, k 1.2; torque −0.83 % for +6.2 kPa, k 1.0). k ≈ 6 for a high-overlap V8 at peak power (Davis 351C: 5 % at 10.3 kPa / 1.5 psi). Show k 1–6, default 3, and keep the Davis interpolation as the "race cam" end. Turbo engines: apply it to the **pre-turbine** pressure; the post-turbine change reaches the cylinder multiplied (Banks: −0.7 psi after the turbine gave −4.5 psi before it). | new feature | Gülmez 2021; Davis; Banks; SwRI/EPA 2018 | estimated (two engines bracket it) | S |
+| F7 | **Knock warning for turbo pre-turbine pressure.** On a 1.6 L turbo GDI, a pre-turbine pressure about 40 kPa (5.8 psi) higher left the engine 4 bar (20 %) short of its 20 bar BMEP target at 1,750–2,000 rpm through hot residual and knock. When p3/p2 rises, say so. | new check | SAE 2018-01-1423 (SwRI/EPA) | sourced (one engine) | S |
+| F8 | **Muffler cfm ratings: add a converter and a sanity check.** K_bench = Δp / (½ρ(Q/A)²); subtract a straight pipe on the same bench; refuse ratings above A√(2Δp/ρ) (K_bench < 1 is impossible for a part discharging to air). A maker sheet claims 841 scfm at 1.5 inHg on 2.5 in (63.5 mm); the ceiling is about 554 scfm. | new feature + new check | DynoMax 2013 sheet (maker's claim); derived | sourced (arithmetic) | S |
+| F9 | **Mean-flow loss × (1 + 0.35 η²) for pulsation**, η = oscillating ÷ mean velocity, where the user gives or the wave model supplies η. Measured on 90° bends: +9 % at η 0.5, +23 % at η 0.8. Primaries (η > 1) are outside the data. | rule change (scaled flow factor) | Sumida & Senoo 2023 | sourced (water, η ≤ 0.8) | S |
+| F10 | **Diffuser cones: show Idelchik beside Rennels below 20°.** At area ratio 0.25 Idelchik gives 0.16 (10°) and 0.30 (20°); the tool's Rennels + friction gives 0.09 and 0.24. They agree at 30°. The tool picks the "least loss" angle from Rennels, which may therefore be optimistic for short cones after a turbine. | new check | ASHRAE 4-1; tool `tsStep` | sourced | S |
+| F11 | **Small parts as fixed K** (all small next to a bend, worth listing so nobody worries): slip joint 0.01 with the male end pointing downstream against 0.035–0.045 the other way; a full ring of 1 mm (0.04 in) weld drop-through 0.02–0.04, 2 mm 0.04–0.14 (2–4 in tube); 1–2 mm butt mismatch 0.007–0.03; O2 sensor tip 0.04–0.06; turn-down tip +0.4–0.5 over a straight exit; a 10° flared tip recovers 0.6–0.8 of the exit head. | new data | ASHRAE 2-4, 2-10, 6-9; derived from Rennels and Borda–Carnot | sourced / estimated as tagged | S |
+| F12 | **Hot cat from cold data: ×6 for channel friction, ×3 for face and cone terms** (20 → 600 °C at fixed mass flow). The tool already evaluates `catDp` at local temperature; this is for users entering a cold flow-bench number. | new data | derived (Sutherland, ideal gas) | derived | S |
+
+Not built (no usable data): measured loss of interlock-lined or braid-lined flex, any exhaust-specific flow bench of
+pie-cut against mandrel, merge against formed collectors, spike/pyramid effect, X/H/Y flow coefficients, and any
+traceable independent muffler flow-bench table by type.
+
+### Q1. Bends as fabricators make them (`bend_loss.csv`)
+
+**What the tool does today (checked).** `bendK(deg, rd, f)` (≈ line 11679) = Crane TP-410's 90° multiplier at r/D
+(20, 14, 12, 12, 14, 17, 24, 30 at 1, 1.5, 2, 3, 4, 6, 8, 10 D) × Idelchik's angle factor A1 × the tube's own
+smooth-Haaland f (`fSmooth`, ks 1.5 µm); below 1 D × (1/rd)². Beij's NBS points are shown as a cross-check text
+(`bendNbsTxt`). The turbo exhaust march (`xPipeBack`, ≈ line 30536) calls `bendK(90, 1.5, f)` × the count of
+90s for every run, whatever the real bends are. Pie cuts: the Parts tab's calculator shows Hooper's 2-K for a 90° of
+1–5 welds only (`HOOPER_MITRE90`, ≈ line 21114); the march has no pie-cut option.
+
+**Findings.**
+- *Smooth (mandrel) bends* (**verified** handbooks, **derived** comparison at Re 10⁵, 20 D straight after): at 1.5 D,
+  90°: Miller 0.26, Rennels 0.22, Crane (fT 0.017) 0.24, Ito 0.23, tool 0.25; Locklin's die-stamped elbow 0.15 and
+  Beij's measured 0.21 at 1.47 D. At 1 D, 90°: 0.29–0.34 across methods, tool 0.36, Beij 0.36 (0.97 D). At 45°:
+  0.12–0.16. Loss falls with Reynolds number: Miller's correction is 1.5 at Re 5 × 10⁴ and 1.0 near 2 × 10⁵ for a 1 D
+  bend (the Re range of exhaust pipes, 5 × 10⁴–2 × 10⁵, sits on the slope; Beij found little Re effect at 2 × 10⁴–
+  4 × 10⁵). Minimum near 3–5 D (Beij, Crane, Miller agree).
+- *Pie-cut / gored bends* (**verified**, Locklin 1950 via ASHRAE 3-2; Hooper 1981 via `fluids`): 90°, 5 pieces:
+  0.46, 0.33, 0.24, 0.19 at 0.75, 1, 1.5, 2 D; 4 pieces 0.50, 0.37, 0.27, 0.24; 3 pieces 0.54, 0.42, 0.34, 0.33
+  (smooth: 0.33, 0.22, 0.15, 0.13). Hooper at 1.5 D: 2 welds 0.35, 3 0.30, 4 0.27, 5 0.25, smooth 0.20 (K∞, × (1 + 1 in
+  / D)). **Derived rule:** the excess over smooth falls about as 1/N_welds: excess × N ≈ 0.25–0.30 (Hooper) and
+  0.36–0.52 (Locklin). Single mitre (one cut, Idelchik 6-5): 0.08, 0.16, 0.34, 0.55, 0.81, 1.2 at 20, 30, 45, 60, 75,
+  90°, × 1.40 at Re 10⁴ falling to 1.0 at 1.4 × 10⁵. Rennels: K = 0.42 sin(θ/2) + 2.56 sin³(θ/2) per cut. Summing six
+  15° cuts gives 0.36: too high against the composite data (**derived**). Test conditions of Locklin (duct size, Re)
+  were not in the supplement: treat the pie-cut numbers as medium confidence.
+- *Measured on a car* (**verified** article, no geometry): the Lancer test found pie cuts and mitres "higher than most
+  bends" in back pressure yet the same power; an all-bend pipe doubled back pressure (1.42 → 2.83 psi, 9.8 → 19.5 kPa)
+  for −0.3 % power. No exhaust flow-bench comparison of pie-cut against mandrel with numbers was found.
+- *Crush/press and wrinkle bends:* **no measured K found.** RogueFab (maker) states 0.9 % deformation for a 2.75 in
+  (69.9 mm) 1 D mandrel bend. Estimate (**derived**): a throat with 10 % / 20 % less area multiplies the bend K by
+  1.23 / 1.56 and adds 0.01 / 0.06 of re-expansion loss. The Lancer test's crush bends made with the next tube size up
+  matched mandrel power.
+- *Bends in series* (**verified**, Idelchik 6-16 via ASHRAE 3-13/3-14): two 90° elbows in one plane, opposite turns,
+  cost 1.70, 1.67, 1.40, 1.38, 1.55, 1.70, 1.92, 2.0 × one elbow at L/D 0, 1, 2, 4, 8, 12, 20, 40; out of plane (90°
+  apart) 2.0, 1.60, 1.55, 1.80, 1.98 at 0, 2, 4, 8, 14 D. Miller's outlet-length factor (evaluated from the encoded
+  spline, **derived**): for bend K 0.2 it is 0.69, 0.67, 0.72, 0.80, 0.90 at 1, 2, 4, 8, 15 D of straight after.
+- *Weld drop-through and mismatched joints:* **no measured K found** (NIST TN 2206, 2022, states that the effect of
+  fitting connections is rarely measured). Upper-bound estimates (**derived**, full ring, Rennels sharp contraction +
+  Borda–Carnot, as the tool codes them): 1 mm (0.04 in) ring in 2, 2.5, 3, 4 in tube (16 ga): 0.041, 0.028, 0.020,
+  0.013; 2 mm (0.08 in): 0.142, 0.091, 0.065, 0.039. A 1–2 mm offset butt joint: 0.007–0.03.
+- *Compressibility* (**verified**, Dynatech report 261, 1961, from Young & Higginbotham): factor on the low-speed bend
+  loss 1.07 at inlet Mach 0.46, 1.09 at 0.49, 1.29 at 0.7; round bends choke near Mach 0.7–0.75. Morimune et al. (Bull.
+  JSME 1980) give K/K_i = 1 + αM^β (constants not read). The tool's march is compressible but applies the bend as a
+  lumped K on the local head with no such factor: about +7–9 % missing at Mach 0.5 (**derived**).
+
+**Proposed.** F3, F4, F5 above. Show "pie cut, N pieces" as a bend type with the rule and its sources; keep Hooper
+as the 90°/1–5 weld anchor already on the Parts tab. **Validate:** the rule reproduces Locklin within ±0.04 and Hooper
+within ±0.03 (both tables are in the CSV); an owner flow-bench comparison of one mandrel and one 8-piece pie-cut 90° in
+the same tube at one depression would settle the exhaust case (see F8 for the conversion).
+
+### Q2. Area changes and junctions (`junction_loss.csv`)
+
+**The tool today (checked).** Steps: Borda–Carnot (widening), Rennels (narrowing), Rennels cones + friction at the
+least-loss angle (`tsStep`); the wave model's junctions are constant-pressure nodes (pass 1); the steady march treats a
+Y as a plain step with no loss (`F.push({k:'step',…,y:atY})`, dp 0).
+
+**Findings (verified, ASHRAE supplement citing Idelchik 1986 unless noted).**
+- Symmetric converging wye (Idelchik 7-30), equal flows from both branches, on the common-pipe head: 0.10 (15°), 0.28
+  (30°), 0.56 (45°); one branch flowing alone: 1.0, 1.6, 2.3. Dovetail symmetric wye (r/W 1.5): 0.23 at branch/common
+  area 0.5, 0.07 at 1.0. Straight-main wyes (7-1/7-2) and tees (7-4) with the full Q tables; the branch coefficient
+  goes negative when the other stream drives it. Crane's converging-tee formula with F 1.74, 1.41, 1.0, 0 at 30, 45,
+  60, 90° (as encoded in `fluids`).
+- So a V8 Y-pipe merging at 30° costs about 0.28 common heads at steady equal flow; but a bank's pulse arrives alone,
+  when the instantaneous coefficient is nearer 1.6 (**derived reading** of the table; no pulsating junction data).
+- Expansions/contractions (Idelchik 5-2/5-22): see F10. The 180° column matches Borda–Carnot (that is how the velocity
+  basis was confirmed, **derived**).
+- O2 sensor or EGT probe: cylinder in the stream (Idelchik 10-1): 0.07 per 0.05 of blocked area ratio at probe Re
+  500–2 × 10⁵. Screens and spark-arrester mesh (8-6): 0.97 at 60 % open, 0.32 at 80 %.
+- Merge collectors, spikes, choke diameter, X-pipes as flow elements, flex with interlock or braid liners: **no
+  numbers found** (Burns' collector page gives no figures; Vibrant's flex sheet lists ID and flex length only, interlock
+  "for forced induction", braid to stop whistle).
+
+**Proposed.** Give the march's Y a loss: the symmetric-wye row at the merge angle (default 30°: 0.28 on the common
+head), labelled steady. Add probe, screen and slip-joint K as optional parts (F11). Collector loss: keep the junction
+formulas from pass 2 (Bingham–Blair, Winterbone–Bassett) for the wave model; no steady collector K without data.
+
+### Q3. Mufflers, resonators, catalysts, tips (`element_flow.csv`)
+
+- **How cfm ratings work (derived).** A flow bench pulls or pushes air through the part at a set depression (the
+  sheet found uses 1.5 inHg = 5.08 kPa = 20.4 inH₂O; a forum bench 28 inH₂O = 6.97 kPa). The rating is Q at that
+  depression. K_bench = Δp / (½ρ_test(Q/A_in)²) includes the fixture's entry and the discharge of the jet. Worked
+  example: a chambered muffler rated 373 scfm at 1.5 inHg on 2.5 in (63.5 mm, ID 60.2 mm assumed): V = 61.8 m/s
+  (203 ft/s), q = 2.30 kPa, K_bench = 2.2; a straight 2.5 in pipe on a 28 inH₂O bench gives 1.6; so the muffler's own
+  K is roughly 0.6 on its inlet head (different benches: rough). Hot on the car at the same mass flow the loss is that
+  K × the hot head, about 3 × the cold-bench Δp at 600 °C.
+- **Ceiling check (derived).** No part discharging to air can have K_bench < 1 (the exit alone): Q_max =
+  A_in√(2Δp/ρ) = 554 scfm for a 2.5 in bore at 1.5 inHg. A maker's 841 scfm for a 2.5 in straight-through valved
+  muffler (DynoMax sheet, competitor test of the same layout) breaks it: its test basis must differ from the label.
+- **Heavy-duty mufflers (maker's claim, Donaldson guide; K derived assuming the restriction is at the listed hot
+  flow).** Cat 3406B 350 hp, 2,255 cfm at 739 °F (393 °C): on a 5 in (127 mm) inlet, 14 inH₂O (3.5 kPa) "low
+  back pressure" model K 1.7; 28–30 inH₂O (7.0–7.5 kPa) models K 3.4–3.6.
+- **Network sum against measurement.** Munjal, Vijayasree and Chaitanya (2013) predicted seven plug mufflers' Δp/H at
+  +2 to +59 % (median +12 %) of measurement with the same cross-flow formulas the tool uses (`plug13`); the worst case
+  had perforate open-area ratio 0.87. Expect the tool to read 10–20 % high on plug mufflers (**derived** from their
+  table).
+- **Perforated straight-through cores (verified, CFD poster).** Neihguk, Prasad and Munjal (2015): Δp/H = 0.38 +
+  0.3σ for a 400 mm (15.7 in), 32 mm (1.26 in) pipe with 2 d of perforate; equivalent f = 0.0304 + 0.15σ. The
+  perforate costs about 0.3σ heads (0.06 at 20 % open area); hole size and wall thickness barely matter. A packed
+  straight-through core is close to plain pipe for flow (consistent with the Lancer and Holdener muffler-in, muffler-
+  out results).
+- **Catalysts.** Pass 1's Quadri check stands (bare 400 cpsi, cold, tool −6 to +14 %). New: hot scaling (F12); a
+  forum flow bench: a 100-cell metal cat 512 against 514 cfm for the empty pipe at 28 inH₂O (net K ≈ 0.01); an OEM
+  Corvette Z06 cat 482 cfm forward, 410 reversed (net K ≈ 2.3 forward; direction about 40 %); on-car, a supercharged
+  Coyote's stock cats lost 2 psi (14 kPa) and its aftermarket cats 5 psi (34 kPa) at about 7,400 rpm (forum,
+  **unverified**). No substrate maker's Δp against mass flow was opened.
+- **DPF clean:** less than 1 kPa (0.15 psi) over the OEM muffler (DieselNet, B3.9). Loaded: still not found.
+- **Tips** (Idelchik via ASHRAE): straight exit 1.0 (total), turn-down (90° elbow, r/D 1, 0.9–1.3 D) 1.4–1.5 total, a
+  10° flared tip 0.33 (area ×2) or 0.21 (×4) on the pipe head. Slash cut: no data.
+
+### Q4. Cold bench to hot engine (`roughness.csv`)
+
+- **Roughness is second order for exhaust tube (derived).** At 0.15 kg/s (19.8 lb/min) in 3 in (76.2 mm) 16 ga tube:
+  Re 8 × 10⁴ at 400 °C. Haaland f: 0.0187 at ks 1.5 µm (59 µin, drawn), 0.0192 at 10 µm (390 µin, a rough seam),
+  0.0211 at 45 µm (1,770 µin, commercial pipe). The tool's 1.5 µm is right for drawn or DOM tube; a welded tube's
+  seam is bounded by DIN 11866's inside-weld Ra < 3.2 µm (H1/H2) for hygienic tube (Butting, **verified**), ks about
+  19 µm at most with the tool's 5.863 × Ra rule. No measured roughness of aluminized or 409/304 exhaust tube was found.
+- **Hot properties (derived, air-like gas, Sutherland).** Same 0.15 kg/s in 3 in: 20 °C ρ 1.20 kg/m³, μ 1.81 × 10⁻⁵ Pa·s,
+  30 m/s, q 0.54 kPa; 600 °C ρ 0.40, μ 3.83 × 10⁻⁵, 89 m/s (292 ft/s), Mach 0.15, q 1.6 kPa; 900 °C 0.30, 4.56 × 10⁻⁵,
+  119 m/s, q 2.1 kPa. Turbulent K-type losses scale ×3.0 from 20 to 600 °C at fixed mass flow, friction a further +17 %
+  (lower Re); laminar catalyst channels ×6.3.
+- **Pulsation (verified).** Sumida & Senoo (2023), 90° bends R/d 2, 4, 6, water, Womersley 10–50, mean Re 7,000–22,000:
+  time-mean Δp / steady Δp = h₀ = 1 + 0.3471η² + 0.00582η⁴, η = 0.3–0.8 (F9). Quasi-steady holds for the mean.
+- **Summed K against a whole measured system (derived, `system_checks.csv`).** On the single-cylinder diesel with
+  orifices the thin-orifice K summed at mean flow lands within −11 to +26 % for 24, 20, 16 mm (0.94, 0.79, 0.63 in)
+  orifices over the 350–550 °C gas-temperature band (not published); the 12 mm (0.47 in) orifice reads 15–35 % low
+  (its jet is near Mach 0.5–0.6, plus single-cylinder pulsation). Munjal's plug mufflers: +2 to +59 %.
+
+### Q5. What back pressure costs (`backpressure_power.csv`)
+
+- **Measured, NA (verified).** Gülmez & Özmen (2021), 817 cc single-cylinder DI diesel, 1,600 rpm, orifices raising
+  back pressure 1.29 → 1.80 → 3.09 → 7.48 → 26.26 kPa (0.19 → 3.8 psi; 5 → 105 inH₂O) at full load: brake power 8.07 →
+  8.05 → 8.03 → 7.94 → 7.75 kW (−4.0 %), PMEP 0.32 → 0.52 bar, peak cylinder pressure 78.4 → 70.7 bar, combustion
+  up to 4° CA later; volumetric efficiency 86.6 → 83.4 % (40 Nm). BSFC +0.34 % at 0.49 kPa, +1.05 % at 6.04 kPa,
+  +3.29 % at 24.66 kPa. The power loss is 1.0–1.2 × the pumping work Δp/BMEP (**derived**).
+- **Measured, NA V8 (as already in the tool):** Davis 351C, 1.5 psi (10.3 kPa) −5 % power, 2.5 psi (17.2 kPa) −7 %:
+  about 6 × the pumping work, the overlap and scavenging route. These two bracket the estimate in F6.
+- **Turbo.** Pre-turbine 140 → 98 kPa (20.3 → 14.2 psi) with a tubular manifold, +47 hp (+6.5 %) at matched boost
+  (Holdener 2019, about 0.15 %/kPa, other changes included). 40 kPa (5.8 psi) lower pre-turbine pressure lifted a
+  knock-limited 1.6 L turbo GDI by 4 bar BMEP (SAE 2018-01-1423). Post-turbine changes act through the turbine:
+  Banks' 6.7 Ram, 9.2 → 8.5 psi after, 49.5 → 45 psi before (maker's claim). The Lancer's doubled post-turbine back
+  pressure cost 0.3 %, inside dyno repeatability.
+- **Targets and their origins.** Maker limits (verified in earlier briefs): Cummins ISB6.7 1.5 psi (10.3 kPa) at the
+  turbo outlet; B6.7 with aftertreatment 29–35 kPa (4.2–5.1 psi) total; gensets 6.7–10.2 kPa; Honda GX630 6.5–14.0
+  kPa; a shop rule of ≤ 4 psi (27.6 kPa) ahead of the converter at WOT; EU R59 +25 % over the original. The popular
+  NA "under 1.5–2 psi at peak power": **no engineering origin found**; Tuner University's 8–10 / 4–5 / 1–2 psi tiers
+  have no test (unverified).
+- **"Some back pressure is needed."** No source opened shows a power gain from added back pressure; the gains people
+  remember come from pipe size and length (velocity, wave tuning, scavenging), covered in the design and turbo briefs.
+  Banks puts the belief down to 1950s muffler sales (maker's theory, via Hagerty and EngineLabs). Measured above:
+  every added kPa cost power, from about pumping work (low-speed diesel) to six times it (high-overlap V8).
+
+### Q6. Check the tool (`system_checks.csv`, report only)
+
+| System (measured) | Measured | Tool's way | Handbook data way | Verdict |
+|---|---|---|---|---|
+| Single-cyl. diesel, 16 mm (0.63 in) orifice in 32 mm (1.26 in) pipe, 1,600 rpm | 6.15 kPa (0.89 psi) added | ≈ 3.0 kPa (baffle-hole sum, K 15) | 5.1–6.7 kPa (orifice K 29.7, 350–550 °C) | handbook fits; tool-style half (F2) |
+| same, 20 mm and 24 mm | 1.86 / 0.62 kPa | ≈ 0.93 / 0.28 kPa | 1.6–2.1 / 0.47–0.63 kPa | as above |
+| same, 12 mm (0.47 in) | 24.75 kPa (3.6 psi) | ≈ 9.4 kPa | 16–21 kPa | all low: compressible jet + pulsation |
+| 6.0 L + S480, 3.0 in, 90° bends, muffler, 847 hp | 1.9 psi (13.1 kPa) post-turbo | 11–19 psi | 9–16 psi (Mach 0.67–0.88) | not reproducible: geometry/tap unknown, needs Σ K 0.22–0.38 |
+| same, 3.5 in, 45° bends, muffler, 884 hp | 0.9 psi | 5.1–8.5 psi | 4.0–6.6 psi | same |
+| same, 4.0 in open, 920 hp | 0.7 psi | 1.0–1.7 psi | 0.4–0.6 psi | between; F1 explains most of the tool's excess |
+| Munjal plug mufflers, 7 cases | Δp/H 4.1–27.9 | (same formulas as published) +2 to +59 % | — | tool ≈ +12 % median |
+
+Assumptions for the Holdener rows: 3 m (10 ft) of pipe, four bends at 1.5 D, muffler K 0.3, 0.72–0.89 kg/s,
+650–750 °C; any reasonable choice keeps the 3.0 and 3.5 in rows 4–8 × high, so the case should not be used to tune K
+until the tap location and layout are confirmed (the turbo brief already listed the tap as unknown).
+
+### Could not verify (updated list for this brief)
+
+- ~~Butterfly part-open loss~~ (pass 2). ~~Flex: unlined bellows~~ (pass 2). **Still open:** interlock- or braid-lined
+  flex loss; flex acoustic leakage and life.
+- ~~Pie-cut loss beyond Hooper's 90°/1–5 welds~~ (Locklin 3–5 pieces at 0.75–2 D, this pass); exhaust-specific pie-cut
+  against mandrel flow bench, and the Re of Locklin's tests: **open**.
+- Crush and wrinkle bend K and area loss measured: **open** (estimate only). Weld-bead and mismatch K measured: **open**.
+- Merge against formed collector, spike/pyramid, collector choke, X/H/Y steady K and flow-bench numbers: **open**.
+- ~~Muffler cfm test depression~~ (one maker sheet: 1.5 inHg); an independent muffler flow-bench table by type with
+  method: **open**; the DynoMax 841 scfm basis: **open**.
+- Catalyst substrate maker Δp against mass flow, hot washcoated brick Δp, oblique-entry equation layout: **open**.
+- Roughness of real exhaust tube (aluminized, 409, 304 welded) measured: **open**.
+- Pulsating-flow loss with flow reversal (η > 1, primaries) and at junctions: **open**.
+- Measured NA gasoline back-pressure sweep with a valve (beyond Davis): **open** (SAE 2004-01-2974 abstract only, no
+  numbers). Origin of the "1.5–2 psi" NA target: **open**.
+- Munjal's free-jet 0.4 H: its reference point (static or total, where measured) not re-read: **open** (F1 depends on it).
+- Holdener tap location and system layout: **open**.
+- Earlier items still open: stock vs high-flow converter on-car pressures (forum figures only), converter TL figure
+  (SAE 2011-24-0219), turbine TL values, X vs H vs none on one car, wraps and gas temperature, CARB converter page,
+  GPF TL in dB, loaded DPF Δp.
+- Not retrieved this pass: JEGS bend article (client error), MDPI Applied Sciences 12(4) 1855 (redirect to mdpi.com,
+  not on the allowlist), journals.ekb.eg valve-timing/back-pressure paper (connection closed), MSU thesis repository
+  (access limited).
+
+### Sources opened in this pass
+
+1. C. Bell, `fluids` library fittings.py (MIT; Crane TP-410 2009, Rennels & Hudson 2012, Miller 1990, Ito 1960, Hooper 1981, Blevins 1984 as encoded). https://raw.githubusercontent.com/CalebBell/fluids/master/fluids/fittings.py
+2. ASHRAE, Principles of HVAC 9th ed., online supplement "Fitting Loss Coefficients" (Locklin 1950; Idelchik et al. 1986 diagrams 5-2/5-22, 6-1, 6-5, 6-16, 7-1, 7-2, 7-4, 7-24, 7-30, 8-6, 10-1, 11-1, 11-3, 11-14). https://xp20.ashrae.org/SupplementalFiles/PHVAC9/Fitting_Loss_Coefficients.pdf
+3. Y. Gülmez, G. Özmen, "Effects of Exhaust Backpressure Increment on the Performance and Exhaust Emissions of a Single Cylinder Diesel Engine", J. ETA Maritime Science 9(3) 177–191, 2021. https://pdf.journalagent.com/jems/pdfs/JEMS_9_3_177_191.pdf
+4. G. Conway, D. Robertson, C. Chadwell, J. McDonald et al., "Evaluation of Emerging Technologies on a 1.6 L Turbocharged GDI Engine", SAE 2018-01-1423. https://www.epa.gov/sites/default/files/2018-10/documents/sae-paper-2018-01-1423.pdf
+5. A. Hield (DSTO), back pressure on a submarine diesel, simulation (DTIC ADA542327). https://apps.dtic.mil/sti/pdfs/ADA542327.pdf
+6. H. Jääskeläinen, DieselNet "Engine Exhaust Back Pressure" (preview copy, re-read). https://fms-filtration.com/wp-content/uploads/2023/09/Engine_Exhaust_Back_Pressure.pdf
+7. J. Jang, K. Yeom, C. Bae, "Effects of Exhaust Throttling on Engine Performance and Residual Gas in an SI Engine", SAE 2004-01-2974 (abstract). https://www.researchgate.net/publication/242109964
+8. L. Lin, M. Duarte Batista, N. Milesi Ferretti, NIST TN 2206, 2022. https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.2206.pdf
+9. RogueFab, exhaust pipe benders page. https://www.roguefab.com/exhaust-pipe-benders/
+10. The Drive, "Exhaust shape matters and this dyno test shows why with visual proof". https://www.thedrive.com/news/exhaust-shape-matters-and-this-dyno-test-shows-why-with-visual-proof
+11. T. Morimune, N. Hirayama, T. Maeda, Bull. JSME 23(186) 1997–2004, 1980 (abstract). https://www.jstage.jst.go.jp/article/jsme1958/23/186/23_186_1997/_article/-char/en
+12. J. R. Turner, T. R. Yoos, "Pressure Loss Calculation Procedures for High Speed Gas Flow in Ducts", Dynatech Rpt 261, 1961. https://apps.dtic.mil/sti/pdfs/AD0707416.pdf
+13. Donaldson, Exhaust Product Guide (copy filed with the CPUC). https://ia.cpuc.ca.gov/Environment/Info/dudek/Egbert/Egbert-CPUC-DR4_Attachment2_Exhaust-Product-Guide.pdf
+14. Vibrant Performance, stainless flex couplings product information. https://images.carid.com/vibrant-performance/products/pdf/stainless-steel-flex-couplings-product-information.pdf
+15. DynoMax, 2013 VT muffler catalogue sheet. https://www.dynomax.com/downloads/product-catalog/2013/2013_Dynomax_vt_muffler.pdf
+16. D. Neihguk, A. Prasad, M. L. Munjal, "Friction Factor for Perforated Pipes", COMSOL Conference 2015 (page, poster, abstract). https://www.comsol.com/paper/friction-factor-for-perforated-pipes-27583 ; https://uk.comsol.com/paper/download/295491/neihguk_poster.pdf
+17. SAE 2015-01-2309 (abstract). https://saemobilus.sae.org/content/2015-01-2309
+18. M. L. Munjal, N. K. Vijayasree, P. Chaitanya, "Flow resistance network analysis of the back-pressure of automotive mufflers", IJEMS 20, 2013. https://eprints.soton.ac.uk/435591/1/IJEMS_20_5_339_349_2.pdf
+19. M. Sumida, T. Senoo, "Flow Resistance Characteristics of Pulsating Turbulent Flow Through a 90° Bend", IJFMS 16(3), 2023. https://www.jstage.jst.go.jp/article/ijfms/16/3/16_257/_pdf
+20. M. Sumida, K. Sudou, T. Takami, "Pulsating Flow in Curved Pipes, 2nd Report", Bull. JSME 27(234), 1984 (abstract). https://www.jstage.jst.go.jp/article/jsme1958/27/234/27_234_2714/_article/-char/en
+21. BUTTING, "Execution of surface" (DIN 11866 extract). https://www.butting.com/fileadmin/daten/redakteure/Download/EN/Tabellen_Dokumente_EN/BUTTING_Execution_of_surface.pdf
+22. R. Holdener, "Baby Got Back: Turbo Exhaust Size Comparison Test", EngineLabs (re-opened). https://www.enginelabs.com/?p=252762
+23. Banks Power, "Exhaust Backpressure Is Never Good". https://official.bankspower.com/?p=41531
+24. mustang6g.com forum, "Exhaust pressure testing" (thread 162791). https://www.mustang6g.com/forums/threads/exhaust-pressure-testing.162791/
+25. EngineLabs, "Elementary Answers: Is Exhaust Backpressure Really Beneficial?". https://www.enginelabs.com/?p=295417
+26. Hagerty, "Is All Exhaust Backpressure Bad?". https://hagerty.com/media/?p=396908
+27. Holley, "Exhaust back pressure: how to get it right". https://www.holley.com/blog/post/exhaust_back_pressure_how_to_get_it_right/
+28. Burns Stainless, "4 steps in specifying the best merge collector". https://burnsstainless.com/blogs/articles-1/merge-collectors
+29. Fine Tubes, tube surface finishes (no stainless values). https://www.finetubes.co.uk/resources/technical-reference-library/tube-surface-finishes
+30. Zhejiang Guanyu, stainless tube surface roughness review (no tube values). https://tubingchina.com/Stainless-Steel-Tubes-Surface-Roughness-Review-018.htm
+31. K. I. Hamada et al., IJAME 19(4), 2022 (intake throttling; not about exhaust, not used). https://journal.ump.edu.my/ijame/article/download/5457/2637
+32. M. I. N. Ma'arof et al., INTI Journal 2019:20 (short review, no data used). https://iuojs.intimal.edu.my/index.php/intijournal/article/download/285/281/533
