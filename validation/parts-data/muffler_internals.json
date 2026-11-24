@@ -1,0 +1,1563 @@
+{
+ "what": "Muffler/resonator internals library, pass 3 follow-up (internals) of docs/RESEARCH_MUFFLERS_2026-11-23.md. One record per family. Numbers with citation only; no figures copied. Every dimension in inches and mm (mm derived from inches or vice versa, rounded).",
+ "flags": {
+  "sourced": "true = value printed in the source named; false or ESTIMATED = assumption for modelling",
+  "quality": "A = measured on production hardware or a lab replica of it (peer-reviewed); B = patent text (maker's claim, dimensions as printed, often 'approximately'); C = marketplace listing, information site, forum relay; maker = maker catalogue/listing"
+ },
+ "caveat": "No patent names the catalogue model it embodies. Linking a patent to a product is inference unless the maker says so (DynoMax names 'patented flow director' for Super Turbo; that patent number is inferred from assignee and subject).",
+ "date_read": "2026-11-23",
+ "records": [
+  {
+   "id": "chambered_divider_converger_1986",
+   "family": "chambered / deflector (diverging divider + converging partition, 'delta' type)",
+   "maker_type": "Flowmaster-type (assignee of the patents); the patent does not name a catalogue model",
+   "quality": "B",
+   "elements": [
+    {
+     "element": "case_oval",
+     "width_to_height": {
+      "value": 2.4,
+      "range": [
+       2.0,
+       4.5
+      ],
+      "sourced": true
+     },
+     "case_to_inlet_area": {
+      "value": 4.0,
+      "range": [
+       3,
+       8
+      ],
+      "sourced": true
+     },
+     "source": "R. T. Flugger (Flowmaster), US 4,574,914, 1986, https://patents.google.com/patent/US4574914",
+     "note": "case not much taller than inlet pipe"
+    },
+    {
+     "element": "diverging_divider",
+     "included_faces_angle_deg": {
+      "range": [
+       45,
+       70
+      ],
+      "sourced": true
+     },
+     "imperforate": true,
+     "stops_short_of_side_walls": true,
+     "source": "R. T. Flugger (Flowmaster), US 4,574,914, 1986, https://patents.google.com/patent/US4574914"
+    },
+    {
+     "element": "converging_partition",
+     "angle_deg": {
+      "range": [
+       45,
+       70
+      ],
+      "sourced": true
+     },
+     "central_opening": "one; size not stated",
+     "source": "R. T. Flugger (Flowmaster), US 4,574,914, 1986, https://patents.google.com/patent/US4574914",
+     "note": "back pressure said to rise 3-4 x when angle goes from about 65 to 80 deg (maker's claim)"
+    },
+    {
+     "element": "divider_edge_lips",
+     "length": [
+      {
+       "in": 0.5,
+       "mm": 12.7
+      },
+      {
+       "in": 0.75,
+       "mm": 19.0
+      }
+     ],
+     "context": "12 in (305 mm) wide case",
+     "claimed_effect": "+20-30 % attenuation (maker's claim)",
+     "sourced": true,
+     "source": "R. T. Flugger (Flowmaster), US 4,574,914, 1986, https://patents.google.com/patent/US4574914"
+    },
+    {
+     "element": "pairs_in_series",
+     "count": {
+      "range": [
+       1,
+       3
+      ]
+     },
+     "sourced": true,
+     "source": "R. T. Flugger (Flowmaster), US 4,574,914, 1986, https://patents.google.com/patent/US4574914"
+    },
+    {
+     "element": "optional_helmholtz_in_divider",
+     "fed_by": "tube coaxial with inlet",
+     "dims": "not stated",
+     "source": "R. T. Flugger (Flowmaster), US 4,809,812, 1989, https://patents.google.com/patent/US4809812"
+    }
+   ],
+   "catalogue_match": "tool catalogue 50 Series Delta Flow 843051: 9.75 x 4 in (248 x 102 mm) on 3 in (76.2 mm): width/height 2.44, case/inlet area 4.3 (derived, pass 2)",
+   "estimated_for_model": {
+    "chamber_lengths": "not given; estimate each divider/partition pair as about one case height long (assumption, flag ESTIMATED)"
+   }
+  },
+  {
+   "id": "chambered_partition_array_2000",
+   "family": "chambered / deflector, partition array + collector (later Flugger patent)",
+   "maker_type": "Flowmaster (assignee); model not named",
+   "quality": "B",
+   "elements": [
+    {
+     "element": "case",
+     "height": [
+      {
+       "in": 4,
+       "mm": 101.6
+      },
+      {
+       "in": 5,
+       "mm": 127.0
+      }
+     ],
+     "length_fig1": {
+      "in": 13,
+      "mm": 330.2
+     },
+     "width_fig1": {
+      "in": 9.5,
+      "mm": 241.3
+     },
+     "length_fig3": {
+      "in": 17,
+      "mm": 431.8
+     },
+     "width_fig3": {
+      "in": 10,
+      "mm": 254.0
+     },
+     "material": "16 gauge aluminized steel",
+     "sourced": true,
+     "source": "R. T. Flugger (Flowmaster), US 6,089,347, 2000, https://patents.google.com/patent/US6089347A/en",
+     "note": "all values 'approximately'"
+    },
+    {
+     "element": "expansion_chamber_128",
+     "length": {
+      "in": 3,
+      "mm": 76.2
+     },
+     "sourced": true,
+     "source": "R. T. Flugger (Flowmaster), US 6,089,347, 2000, https://patents.google.com/patent/US6089347A/en FIG. 3"
+    },
+    {
+     "element": "expansion_chamber_328",
+     "length": {
+      "in": 4,
+      "mm": 101.6
+     },
+     "alt_length_in_text": {
+      "in": 3,
+      "mm": 76.2
+     },
+     "sourced": true,
+     "source": "R. T. Flugger (Flowmaster), US 6,089,347, 2000, https://patents.google.com/patent/US6089347A/en FIG. 6",
+     "note": "patent text internally inconsistent (4 in vs 3 in)"
+    },
+    {
+     "element": "helmholtz_chambers_337",
+     "length": {
+      "in": 5,
+      "mm": 127.0
+     },
+     "neck": "not stated",
+     "sourced": true,
+     "source": "R. T. Flugger (Flowmaster), US 6,089,347, 2000, https://patents.google.com/patent/US6089347A/en FIG. 6"
+    },
+    {
+     "element": "partition_array_fig4",
+     "X_partition135_to_divider_apex": {
+      "in": 0.5,
+      "mm": 12.7
+     },
+     "Y_spacing_between_partitions": {
+      "in": 1.562,
+      "mm": 39.7
+     },
+     "Z_last_partition_to_collector": {
+      "in": 1.25,
+      "mm": 31.8
+     },
+     "centreline_to_divider_end": {
+      "in": 1.125,
+      "mm": 28.6
+     },
+     "centreline_to_first_intermediate_end": {
+      "in": 1.938,
+      "mm": 49.2
+     },
+     "centreline_to_second_intermediate_end": {
+      "in": 2.688,
+      "mm": 68.3
+     },
+     "sourced": true,
+     "source": "R. T. Flugger (Flowmaster), US 6,089,347, 2000, https://patents.google.com/patent/US6089347A/en FIG. 4"
+    },
+    {
+     "element": "reflector_fig5",
+     "W_partition_to_reflector": {
+      "in": 2,
+      "mm": 50.8
+     },
+     "Z_wings_to_collector": {
+      "in": 1.25,
+      "mm": 31.8
+     },
+     "sourced": true,
+     "source": "R. T. Flugger (Flowmaster), US 6,089,347, 2000, https://patents.google.com/patent/US6089347A/en FIG. 5"
+    },
+    {
+     "element": "divider_intermediate_angle",
+     "angle_deg": {
+      "value": 90,
+      "max": 100
+     },
+     "sourced": true,
+     "source": "R. T. Flugger (Flowmaster), US 6,089,347, 2000, https://patents.google.com/patent/US6089347A/en"
+    },
+    {
+     "element": "vents",
+     "size": "'small vents or openings', not dimensioned",
+     "sourced": false,
+     "source": "R. T. Flugger (Flowmaster), US 6,089,347, 2000, https://patents.google.com/patent/US6089347A/en"
+    }
+   ],
+   "test_claims": [
+    "> 7 dB quieter than a standard muffler at 205.35 Hz, 1,500 rpm (FIG. 10)",
+    "3-6 dB(A) total reduction above 3,500 rpm vs no intermediate partitions; resonances at 1,700-2,500 rpm removed",
+    "up to 10 dB(A) for the reflector version (stated as belief)"
+   ],
+   "test_claims_tag": "maker's claim in a patent; engine, microphone position not stated in the fetched summary",
+   "catalogue_match": "case 13 x 9.5-10 x 4-5 in is the same envelope as the tool's Super 40/44 entries (13-13.5 in body, 9.75-10 x 4-5 in); that the patent embodies those models is NOT stated (inference only)"
+  },
+  {
+   "id": "chambered_intermediate_partition_1995",
+   "family": "chambered / deflector with cupped intermediate partition",
+   "maker_type": "Flugger patent (no assignee on record)",
+   "quality": "B",
+   "elements": [
+    {
+     "element": "first_partition_V",
+     "apex": "centred; splits flow into equal substreams",
+     "angles": "not stated",
+     "source": "R. T. Flugger, US 5,444,197, 1995 (no assignee on the record), https://uspto.report/patent/grant/5444197"
+    },
+    {
+     "element": "intermediate_partition_cupped",
+     "spacing_from_first_preferred": {
+      "in": 2.25,
+      "mm": 57.1
+     },
+     "spacings_tested": [
+      {
+       "in": 2,
+       "mm": 50.8
+      },
+      {
+       "in": 1.5,
+       "mm": 38.1
+      },
+      {
+       "in": 1,
+       "mm": 25.4
+      }
+     ],
+     "note": "at 1 in (25.4 mm) 'high resonance' occurred; claims: spacing >= opening width, >= half inlet width, >= inlet diameter",
+     "opening_area": "about equal to first-partition opening",
+     "sourced": true,
+     "source": "R. T. Flugger, US 5,444,197, 1995 (no assignee on the record), https://uspto.report/patent/grant/5444197"
+    },
+    {
+     "element": "second_partition_converging",
+     "spacing_from_first": "about 2 x intermediate spacing",
+     "central_opening": "not dimensioned",
+     "sourced": true,
+     "source": "R. T. Flugger, US 5,444,197, 1995 (no assignee on the record), https://uspto.report/patent/grant/5444197"
+    },
+    {
+     "element": "casing",
+     "material": "sheet steel 14-20 gauge by engine size",
+     "shape": "height < width preferred",
+     "sourced": true,
+     "source": "R. T. Flugger, US 5,444,197, 1995 (no assignee on the record), https://uspto.report/patent/grant/5444197"
+    }
+   ],
+   "test_data": {
+    "engine": "Chevrolet 350 cu in (5.7 L) V8, dual exhaust, dynamometer room, microphone 4 ft (1.22 m) from pipe ends, 250 rpm steps",
+    "back_pressure_psi": {
+     "prior_FIG1": {
+      "1500rpm": 0.2,
+      "5500rpm": 0.9
+     },
+     "new_FIG2": {
+      "1500rpm": 0.2,
+      "5500rpm": 0.6
+     }
+    },
+    "back_pressure_kPa": {
+     "prior_FIG1": {
+      "1500rpm": 1.4,
+      "5500rpm": 6.2
+     },
+     "new_FIG2": {
+      "1500rpm": 1.4,
+      "5500rpm": 4.1
+     }
+    },
+    "level_dBA": {
+     "prior": [
+      109,
+      128
+     ],
+     "new": [
+      106,
+      127
+     ]
+    },
+    "tag": "maker's claim in a patent (values read from the patent's text, 'about'); kPa derived x 6.895"
+   }
+  },
+  {
+   "id": "packed_dispersing_shell_1999",
+   "family": "straight-through packed with conical gas-dispersing perforated shell and ceramic thermal layer",
+   "maker_type": "Flowmaster (assignee), later B&M; model not named",
+   "quality": "B",
+   "elements": [
+    {
+     "element": "dispersing_shell",
+     "shape": "conical: converges inlet to mid-length transverse wall, diverges to outlet",
+     "taper_angle": "not stated",
+     "source": "R. T. Flugger (Flowmaster; now B&M), US 5,892,186, 1999, https://patents.google.com/patent/US5892186"
+    },
+    {
+     "element": "area_rules",
+     "rule": "A3 (annulus at transverse wall), A4 (upstream perforation area), A5 (outlet orifice) each >= A1 (inlet area); A2 outlet >= A1",
+     "sourced": true,
+     "source": "R. T. Flugger (Flowmaster; now B&M), US 5,892,186, 1999, https://patents.google.com/patent/US5892186"
+    },
+    {
+     "element": "retaining_shell",
+     "hole_d": {
+      "in": 0.062,
+      "mm": 1.6
+     },
+     "open_area_min": 0.4,
+     "gauge": "18 gauge",
+     "pattern": "staggered rows",
+     "sourced": true,
+     "source": "R. T. Flugger (Flowmaster; now B&M), US 5,892,186, 1999, https://patents.google.com/patent/US5892186"
+    },
+    {
+     "element": "fiberglass_layer",
+     "thickness": {
+      "in": 0.75,
+      "mm": 19.0
+     },
+     "form": "long-strand woven mat stitched with glass thread",
+     "temp_limit_F": 800,
+     "temp_limit_C": 427,
+     "sourced": true,
+     "source": "R. T. Flugger (Flowmaster; now B&M), US 5,892,186, 1999, https://patents.google.com/patent/US5892186",
+     "note": "degC derived"
+    },
+    {
+     "element": "ceramic_layer",
+     "thickness_preferred": {
+      "in": 0.5,
+      "mm": 12.7
+     },
+     "thickness_range": [
+      {
+       "in": 0.25,
+       "mm": 6.3
+      },
+      {
+       "in": 0.75,
+       "mm": 19.0
+      }
+     ],
+     "service_temp_F": [
+      2300,
+      3000
+     ],
+     "service_temp_C": [
+      1260,
+      1649
+     ],
+     "claim": "1/2 in barrier cuts boundary-layer gas temperature by up to 50 % (maker's claim)",
+     "sourced": true,
+     "source": "R. T. Flugger (Flowmaster; now B&M), US 5,892,186, 1999, https://patents.google.com/patent/US5892186"
+    }
+   ]
+  },
+  {
+   "id": "straight_through_packed_generic",
+   "family": "straight-through perforated/louvred packed can (MagnaFlow, DynoMax Ultra Flo, Borla ProXS, Pypes, Granatelli type)",
+   "quality": "A for lab internals / maker for case sizes / C for which internals a given brand uses",
+   "elements": [
+    {
+     "element": "core_perforate_lab",
+     "open_area_range": [
+      0.084,
+      0.4
+     ],
+     "hole_d": [
+      {
+       "mm": 2.49,
+       "in": 0.098
+      },
+      {
+       "mm": 3.5,
+       "in": 0.138
+      },
+      {
+       "mm": 4.98,
+       "in": 0.196
+      },
+      {
+       "mm": 5.0,
+       "in": 0.197
+      }
+     ],
+     "wall": [
+      {
+       "mm": 0.9,
+       "in": 0.035
+      },
+      {
+       "mm": 1.0,
+       "in": 0.039
+      }
+     ],
+     "source": "Lee, Selamet, JASA 120(6) 2006 (case C08), https://mae.osu.edu/sites/default/files/2021-12/J69.pdf; Kirby, JSV 243(3) 2001 (case C07), https://opus.lib.uts.edu.au/bitstream/10453/114525/1/JSV%20243%202001.pdf; Lee, Selamet, Huff, Hrdlicka, SAE 2005-01-2349 (case C12), https://mae.osu.edu/sites/default/files/2021-12/J67.pdf",
+     "sourced": true,
+     "note": "lab replicas; Lee 2005 is a production-engine prototype (40 %, 5 mm)"
+    },
+    {
+     "element": "core_perforate_supplier_standard",
+     "pattern": "6011: 3 mm (0.118 in) holes on 5.66 mm (0.223 in) triangular pitch, 25 % open, 1.2 mm (0.047 in) wall, 32-76.2 mm (1.26-3.00 in) OD, 409 or 304",
+     "sourced": true,
+     "source": "Aalco datasheet, see perforate_patterns.csv",
+     "note": "a European exhaust-tube stockist's standard pattern; which muffler makers use it: unverified"
+    },
+    {
+     "element": "mesh_wrap",
+     "present": "MagnaFlow 14419 (stainless mesh), Pypes MVR44 (mesh), Granatelli (fiberglass + stainless)",
+     "dims": "not published",
+     "source": "JEGS listing MagnaFlow 14419, https://www.jegs.com/i/magnaflow-642-14419-round-straight-through-performance-exhaust-muffler-brushed; Summit Racing listing Pypes MVR44, https://www.summitracing.com/parts/PYE-MVR44; Speedway Motors listing, Granatelli 91001322, https://www.speedwaymotors.com/Perforated-Tube-Muffler-w-Packing-Stainless-Steel-3-Inch-Oval,486660.html"
+    },
+    {
+     "element": "packing",
+     "type_by_maker": {
+      "DynoMax Ultra Flo / Race Bullet / VT": "CRF continuous roving fiberglass",
+      "Borla ProXS": "CFF continuous-filament fibre",
+      "Borla XR-1 Multicore": "steel wool",
+      "Pypes MVR44": "basalt"
+     },
+     "density": "not published by any maker; lab 100-200 g/L",
+     "source": "Tenneco, DynoMax All Products Guide (catalogue PDF, read 2026-11-23), https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf; Borla Pro Installer Catalog (PDF, read 2026-11-23), https://www.borla.com/media/pro-installer-catalog.pdf; Summit Racing listing Pypes MVR44, https://www.summitracing.com/parts/PYE-MVR44"
+    }
+   ],
+   "case_sizes_maker": [
+    {
+     "pn": "DynoMax Ultra Flo 17218/17219",
+     "body": "4.5 x 9.75 in (114 x 248 mm) oval",
+     "shell": {
+      "in": 14,
+      "mm": 355.6
+     },
+     "oal": {
+      "in": 19,
+      "mm": 482.6
+     },
+     "in_out": {
+      "in": 2.5,
+      "mm": 63.5
+     },
+     "config": "C/C, O/C",
+     "source": "Tenneco, DynoMax All Products Guide (catalogue PDF, read 2026-11-23), https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf"
+    },
+    {
+     "pn": "DynoMax Ultra Flo 17230",
+     "body": "6 in (152 mm) round",
+     "shell": {
+      "in": 16,
+      "mm": 406.4
+     },
+     "oal": {
+      "in": 21,
+      "mm": 533.4
+     },
+     "in_out": {
+      "in": 2.5,
+      "mm": 63.5
+     },
+     "source": "Tenneco, DynoMax All Products Guide (catalogue PDF, read 2026-11-23), https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf"
+    },
+    {
+     "pn": "DynoMax Ultra Flo 21172",
+     "body": "9 in (229 mm) round",
+     "shell": {
+      "in": 15,
+      "mm": 381.0
+     },
+     "oal": {
+      "in": 22,
+      "mm": 558.8
+     },
+     "in_out": {
+      "in": 4,
+      "mm": 101.6
+     },
+     "source": "Tenneco, DynoMax All Products Guide (catalogue PDF, read 2026-11-23), https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf"
+    },
+    {
+     "pn": "DynoMax Ultra Flo 17557",
+     "body": "8.25 x 11.5 in (210 x 292 mm)",
+     "shell": {
+      "in": 25,
+      "mm": 635.0
+     },
+     "oal": {
+      "in": 30,
+      "mm": 762.0
+     },
+     "in_out": {
+      "in": 4,
+      "mm": 101.6
+     },
+     "config": "O/O",
+     "source": "Tenneco, DynoMax All Products Guide (catalogue PDF, read 2026-11-23), https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf"
+    },
+    {
+     "pn": "Borla ProXS 40359 / 400482",
+     "body": "4 x 9.5 in (102 x 241 mm) oval",
+     "dims_printed": [
+      {
+       "in": 19,
+       "mm": 482.6
+      },
+      {
+       "in": 14,
+       "mm": 355.6
+      }
+     ],
+     "in_out": {
+      "in": 3,
+      "mm": 76.2
+     },
+     "source": "Borla Pro Installer Catalog (PDF, read 2026-11-23), https://www.borla.com/media/pro-installer-catalog.pdf"
+    },
+    {
+     "pn": "Borla ProXS 40657 / 400477",
+     "body": "4.25 x 7.88 in (108 x 200 mm) oval",
+     "dims_printed": [
+      {
+       "in": 19,
+       "mm": 482.6
+      },
+      {
+       "in": 14,
+       "mm": 355.6
+      }
+     ],
+     "in_out": {
+      "in": 2,
+      "mm": 50.8
+     },
+     "source": "Borla Pro Installer Catalog (PDF, read 2026-11-23), https://www.borla.com/media/pro-installer-catalog.pdf"
+    },
+    {
+     "pn": "MagnaFlow 12589",
+     "body": "11 x 5 in (279 x 127 mm) oval",
+     "shell": {
+      "in": 22,
+      "mm": 558.8
+     },
+     "oal": {
+      "in": 28,
+      "mm": 711.2
+     },
+     "in_out": {
+      "in": 3,
+      "mm": 76.2
+     },
+     "config": "C/O",
+     "source": "Summit Racing listing MagnaFlow 12589, https://www.summitracing.com/parts/MPE-12589"
+    },
+    {
+     "pn": "Granatelli 91001322",
+     "body": "9.5 x 6 in (241 x 152 mm) oval",
+     "oal": {
+      "in": 13,
+      "mm": 330.2
+     },
+     "in_out": {
+      "in": 3,
+      "mm": 76.2
+     },
+     "source": "Speedway Motors listing, Granatelli 91001322, https://www.speedwaymotors.com/Perforated-Tube-Muffler-w-Packing-Stainless-Steel-3-Inch-Oval,486660.html"
+    }
+   ],
+   "derived": "annulus thickness = (body minor dimension - core OD)/2: e.g. Ultra Flo 4.5 in body on 2.5 in core -> 1.0 in (25.4 mm) on the minor axis (derived, shell wall ignored)"
+  },
+  {
+   "id": "straight_through_reactive_dissipative_1994",
+   "family": "straight-through with packed sleeve + annular resonating chamber (reactive + dissipative)",
+   "maker_type": "Tenneco patent (DynoMax parent); which catalogue model: not stated",
+   "quality": "B",
+   "elements": [
+    {
+     "element": "flow_tube",
+     "form": "constant diameter, smooth, perforated only where sleeved",
+     "source": "Kraai, Sager, Hill (Tenneco), US 5,365,025, 1994, https://patents.google.com/patent/US5365025"
+    },
+    {
+     "element": "end_chambers",
+     "count": 2,
+     "dims": "not stated",
+     "source": "Kraai, Sager, Hill (Tenneco), US 5,365,025, 1994, https://patents.google.com/patent/US5365025"
+    },
+    {
+     "element": "volume_ratio",
+     "dissipative_to_resonating": {
+      "range": [
+       0.1,
+       0.9
+      ],
+      "pinch_can": [
+       0.1,
+       0.5
+      ],
+      "inner_shell": [
+       0.5,
+       0.9
+      ]
+     },
+     "sourced": true,
+     "source": "Kraai, Sager, Hill (Tenneco), US 5,365,025, 1994, https://patents.google.com/patent/US5365025"
+    },
+    {
+     "element": "apertures",
+     "type": "louvres preferred in inner end plates and sleeve",
+     "dims": "not stated",
+     "source": "Kraai, Sager, Hill (Tenneco), US 5,365,025, 1994, https://patents.google.com/patent/US5365025"
+    },
+    {
+     "element": "packing",
+     "type": "fiberglass preferred; wire mesh, steel wool, basalt alternatives",
+     "density": "not stated",
+     "source": "Kraai, Sager, Hill (Tenneco), US 5,365,025, 1994, https://patents.google.com/patent/US5365025"
+    }
+   ],
+   "context_numbers": [
+    "passenger-car muffler back pressure 3-7 psi (21-48 kPa) at maximum power (patent background)",
+    "dissipative mufflers effective above about 500 Hz (patent background)"
+   ]
+  },
+  {
+   "id": "straight_through_conical_outlet_tuning_2000",
+   "family": "straight-through with tuning chamber and conical-ended outlet",
+   "maker_type": "Tenneco patent",
+   "quality": "B",
+   "elements": [
+    {
+     "element": "tuning_chamber",
+     "length": "3-4 x inlet tube diameter D",
+     "tuned_to_Hz": [
+      20,
+      40
+     ],
+     "sourced": true,
+     "source": "Hanson, Sterrett (Tenneco), US 6,158,546, 2000, https://patents.google.com/patent/US6158546"
+    },
+    {
+     "element": "expansion_chamber",
+     "length": "3-4 x D (funnel flange to end cap); funnel junction to cap 2-3 x D",
+     "sourced": true,
+     "source": "Hanson, Sterrett (Tenneco), US 6,158,546, 2000, https://patents.google.com/patent/US6158546"
+    },
+    {
+     "element": "inlet_end_gap",
+     "length": "2-3 x D from inlet tube end to funnel junction",
+     "sourced": true,
+     "source": "Hanson, Sterrett (Tenneco), US 6,158,546, 2000, https://patents.google.com/patent/US6158546"
+    },
+    {
+     "element": "outlet_chamber_fill",
+     "type": "fiberglass or other",
+     "density": "not stated",
+     "source": "Hanson, Sterrett (Tenneco), US 6,158,546, 2000, https://patents.google.com/patent/US6158546"
+    }
+   ],
+   "derived_check": "for D = 2.5 in (63.5 mm) in a 4.5 x 9.75 in oval (about 222 cm2, 34.5 in2), a 3.5 D chamber is about 4.9 L (300 in3); a 30 Hz Helmholtz at c = 500 m/s needs neck L_eff/A about 1,430 1/m, e.g. a 1 in (25.4 mm) ID tube 0.72 m (28 in) long (derived). Treat the 20-40 Hz claim as needing a long internal neck; flag ESTIMATED if modelled."
+  },
+  {
+   "id": "multi_core_straight_through",
+   "family": "multi-core straight-through (nested perforated tubes)",
+   "maker_type": "Borla patents and XR-1 Multicore catalogue",
+   "quality": "B (patent ratios) / maker (sizes)",
+   "elements": [
+    {
+     "element": "cores",
+     "count": 7,
+     "arrangement": "nested equal perforated tubes, optional crimps",
+     "perforation_open_area": {
+      "preferred": [
+       0.2,
+       0.4
+      ],
+      "typical": 0.296
+     },
+     "hole_d": "not stated",
+     "sourced": true,
+     "source": "A. Borla, US 5,198,625 (1993) and US 8,439,159 (2013), https://uspto.report/patent/grant/5198625 ; https://uspto.report/patent/grant/8,439,159"
+    },
+    {
+     "element": "packing",
+     "type": "optional (patent); XR-1 Multicore listed with steel wool",
+     "source": "A. Borla, US 5,198,625 (1993) and US 8,439,159 (2013), https://uspto.report/patent/grant/5198625 ; https://uspto.report/patent/grant/8,439,159; Borla Pro Installer Catalog (PDF, read 2026-11-23), https://www.borla.com/media/pro-installer-catalog.pdf"
+    }
+   ],
+   "case_sizes_maker": [
+    {
+     "pn": "Borla XR-1 Multicore 400115",
+     "body": "5.56 x 8.56 in (141 x 217 mm) oval",
+     "dims_printed": [
+      {
+       "in": 39.25,
+       "mm": 996.9
+      },
+      {
+       "in": 34,
+       "mm": 863.6
+      }
+     ],
+     "in_out": {
+      "in": 3,
+      "mm": 76.2
+     },
+     "source": "Borla Pro Installer Catalog (PDF, read 2026-11-23), https://www.borla.com/media/pro-installer-catalog.pdf"
+    },
+    {
+     "pn": "Borla XR-1 Multicore 400069",
+     "body": "5.5 x 8.5 in (140 x 216 mm) oval",
+     "dims_printed": [
+      {
+       "in": 28,
+       "mm": 711.2
+      },
+      {
+       "in": 23,
+       "mm": 584.2
+      }
+     ],
+     "in_out": {
+      "in": 4,
+      "mm": 101.6
+     },
+     "source": "Borla Pro Installer Catalog (PDF, read 2026-11-23), https://www.borla.com/media/pro-installer-catalog.pdf"
+    },
+    {
+     "pn": "Borla XR-1 Multicore 400372",
+     "body": "4.25 x 7.88 in (108 x 200 mm) oval",
+     "dims_printed": [
+      {
+       "in": 17,
+       "mm": 431.8
+      },
+      {
+       "in": 12,
+       "mm": 304.8
+      }
+     ],
+     "in_out": {
+      "in": 3,
+      "mm": 76.2
+     },
+     "source": "Borla Pro Installer Catalog (PDF, read 2026-11-23), https://www.borla.com/media/pro-installer-catalog.pdf"
+    }
+   ],
+   "estimated_for_model": {
+    "core_d": "not published: estimate each core so that total core area = 1.0-1.2 x inlet area (ASSUMPTION)"
+   }
+  },
+  {
+   "id": "glasspack_louvred",
+   "family": "glasspack: louvred straight-through, packed",
+   "quality": "A (louvre open area, production samples) / B (patent layout) / maker (sizes)",
+   "elements": [
+    {
+     "element": "louvre_core",
+     "open_area": [
+      0.0218,
+      0.0383
+     ],
+     "effective_d": [
+      {
+       "mm": 2.25,
+       "in": 0.089
+      },
+      {
+       "mm": 2.97,
+       "in": 0.117
+      }
+     ],
+     "wall": {
+      "mm": 1.0,
+      "in": 0.039
+     },
+     "layout": "4 rows x 4 pairs (8 openings) per patch, butterfly pattern, stamped metal projects into the gas duct",
+     "sourced": true,
+     "source": "Dickey, Selamet, Ciray, JASA 110(5) 2001, Table I, https://mae.osu.edu/sites/default/files/2021-12/J46.pdf",
+     "quality": "A"
+    },
+    {
+     "element": "multi_duct_variant",
+     "tubes": {
+      "preferred": 2,
+      "tested": 3
+     },
+     "louvres": "protrude into tube",
+     "wrap": "each tube in glass or ceramic mat, then common wrap",
+     "dims": "not stated",
+     "source": "US 4,234,054 Multi-duct muffler, filed 1978, https://patents.google.com/patent/US4234054",
+     "quality": "B"
+    },
+    {
+     "element": "packing",
+     "type": "high-temperature fiberglass around perforated tube (Cherry Bomb information site)",
+     "source": "cherry-bomb.org, 'Glasspack mufflers' (information site), https://cherry-bomb.org/glasspack-mufflers.html",
+     "quality": "C"
+    }
+   ],
+   "case_sizes_maker": [
+    {
+     "pn": "Cherry Bomb 87522",
+     "envelope": "13.8 x 4.3 x 4.2 in (351 x 109 x 107 mm), round body",
+     "in": {
+      "in": 2.5,
+      "mm": 63.5
+     },
+     "source": "cherry-bomb.org, 'Glasspack mufflers' (information site), https://cherry-bomb.org/glasspack-mufflers.html",
+     "quality": "C"
+    },
+    {
+     "pn": "Thrush 24214 (already in tool)",
+     "body": "4 in (101.6 mm) round",
+     "shell": {
+      "in": 23,
+      "mm": 584.2
+     },
+     "in_out": {
+      "in": 2.5,
+      "mm": 63.5
+     }
+    }
+   ],
+   "measured_relay": "Car Craft relay: Thrush Magnum glasspack 507 cfm at 28 in H2O, 92 dB idle, 128 dB WOT (C); see muffler_measured_relay in README"
+  },
+  {
+   "id": "turbo_reverse_flow_flow_director",
+   "family": "reverse-flow 'turbo' (three tubes, three chambers, louvred tubes in the middle chamber, curved flow-director plates)",
+   "maker_type": "Tenneco patent; DynoMax Super Turbo catalogue cites 'patented internal flow director technology'",
+   "quality": "B",
+   "elements": [
+    {
+     "element": "chambers",
+     "count": 3,
+     "layout": "end chamber - centre chamber - end chamber; two transverse partitions",
+     "source": "H. C. Macaluso (Tenneco), US 4,735,283, 1988, https://patents.google.com/patent/US4735283"
+    },
+    {
+     "element": "tubes",
+     "count": 3,
+     "example_od": {
+      "in": 2.25,
+      "mm": 57.1
+     },
+     "louvred_in": "centre chamber only",
+     "louvre_dims": "not stated",
+     "sourced": true,
+     "source": "H. C. Macaluso (Tenneco), US 4,735,283, 1988, https://patents.google.com/patent/US4735283"
+    },
+    {
+     "element": "flow_director_plates",
+     "height": "about 1/2 of the end-chamber length",
+     "example_width": {
+      "in": 2.5,
+      "mm": 63.5
+     },
+     "shape": "curved, concave to flow, welded to header",
+     "sourced": true,
+     "source": "H. C. Macaluso (Tenneco), US 4,735,283, 1988, https://patents.google.com/patent/US4735283"
+    },
+    {
+     "element": "centre_chamber_fill",
+     "type": "optional glass fibre pack",
+     "source": "H. C. Macaluso (Tenneco), US 4,735,283, 1988, https://patents.google.com/patent/US4735283"
+    },
+    {
+     "element": "perforate_for_model",
+     "open_area": 0.045,
+     "hole_d": {
+      "mm": 2.34,
+      "in": 0.092
+     },
+     "wall": {
+      "mm": 0.8,
+      "in": 0.031
+     },
+     "sourced": true,
+     "source": "Selamet, Easwaran, Falkowski, JASA 105(3) 1999 (case C05), https://mae.osu.edu/sites/default/files/2021-12/J32.pdf",
+     "note": "lab copy of a production three-pass; use as default (ESTIMATED for any brand)"
+    },
+    {
+     "element": "internal_tube_d_seen",
+     "values": [
+      {
+       "mm": 40,
+       "in": 1.575
+      },
+      {
+       "mm": 42,
+       "in": 1.654
+      },
+      {
+       "mm": 45,
+       "in": 1.772
+      }
+     ],
+     "source": "J. Edgar, G. Pring, 'Giant Muffler Comparison', AutoSpeed (exterior descriptions; pass 3, C16), https://autospeed.com.au/a_0381/article",
+     "quality": "C"
+    }
+   ],
+   "case_sizes_maker": [
+    {
+     "pn": "DynoMax Super Turbo 17730/17733",
+     "body": "4.25 x 9.75 in (108 x 248 mm) oval",
+     "shell": {
+      "in": 14,
+      "mm": 355.6
+     },
+     "oal": {
+      "in": 18.5,
+      "mm": 469.9
+     },
+     "in_out": [
+      {
+       "in": 2,
+       "mm": 50.8
+      },
+      {
+       "in": 2.5,
+       "mm": 63.5
+      }
+     ],
+     "config": "O/C",
+     "source": "Tenneco, DynoMax All Products Guide (catalogue PDF, read 2026-11-23), https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf"
+    },
+    {
+     "pn": "DynoMax Super Turbo 17673",
+     "body": "5.5 x 11 in (140 x 279 mm)",
+     "shell": {
+      "in": 16,
+      "mm": 406.4
+     },
+     "oal": {
+      "in": 20,
+      "mm": 508.0
+     },
+     "in_out": {
+      "in": 3,
+      "mm": 76.2
+     },
+     "config": "C/C",
+     "source": "Tenneco, DynoMax All Products Guide (catalogue PDF, read 2026-11-23), https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf"
+    }
+   ],
+   "measured_relay": "Car Craft relay: DynoMax Super Turbo 334 cfm at 28 in H2O, 89 dB idle, 123 dB WOT (C)"
+  },
+  {
+   "id": "tri_flow_three_pass_oem",
+   "family": "tri-flow / OEM three-pass with end resonators (tuning tubes)",
+   "quality": "A (lab replica of a production unit) / B (patents)",
+   "elements": [
+    {
+     "element": "replica_selamet1999",
+     "shell": {
+      "mm": 165.1,
+      "in": 6.5
+     },
+     "tubes_id": {
+      "mm": 48.9,
+      "in": 1.925
+     },
+     "tube_wall": {
+      "mm": 0.8,
+      "in": 0.031
+     },
+     "perforated_length": {
+      "mm": 274.3,
+      "in": 10.799
+     },
+     "plain_each_side": {
+      "mm": 27.9,
+      "in": 1.098
+     },
+     "end_cavities": [
+      {
+       "mm": 150,
+       "in": 5.906
+      },
+      {
+       "mm": 102,
+       "in": 4.016
+      }
+     ],
+     "baffle": {
+      "mm": 12.7,
+      "in": 0.5
+     },
+     "holes": {
+      "count_per_tube": 448,
+      "d": {
+       "mm": 2.34,
+       "in": 0.092
+      },
+      "open_area": 0.045
+     },
+     "sourced": true,
+     "source": "Selamet, Easwaran, Falkowski, JASA 105(3) 1999 (case C05), https://mae.osu.edu/sites/default/files/2021-12/J32.pdf",
+     "quality": "A"
+    },
+    {
+     "element": "replica_dickey1998",
+     "tubes_od": {
+      "mm": 50.8,
+      "in": 2.0
+     },
+     "casing_id": {
+      "mm": 165.1,
+      "in": 6.5
+     },
+     "centre_cavity": {
+      "mm": 255,
+      "in": 10.039
+     },
+     "end_volumes_cm3": [
+      831,
+      892
+     ],
+     "end_volumes_in3": [
+      50.7,
+      54.4
+     ],
+     "holes": {
+      "count_per_tube": 400,
+      "d": {
+       "mm": 2.49,
+       "in": 0.098
+      },
+      "open_area": 0.048
+     },
+     "sourced": true,
+     "source": "Dickey, Selamet, Novak, JSV 211(3) 1998 (case C06), https://mae.osu.edu/sites/default/files/2021-12/J24.pdf",
+     "quality": "A"
+    },
+    {
+     "element": "tenneco_oval_triflow",
+     "chambers": 5,
+     "louver_tubes": 3,
+     "cartridge": "oval, about 3.9 x 10.3 in (99 x 262 mm), case about 0.5 in (12.7 mm), three holes lined with perforated sleeves",
+     "fibre": "unbonded glass about 7 um",
+     "tuning_tubes": "in end chambers, dims not stated",
+     "sourced": true,
+     "source": "T. W. Hetherington (Tenneco), US 4,846,302, 1989, https://patents.google.com/patent/US4846302A/en",
+     "quality": "B"
+    },
+    {
+     "element": "stamped_triflow",
+     "note": "press-formed troughs, louvred, explicitly no Helmholtz tuning",
+     "source": "H. C. Macaluso (Tennessee Gas Pipeline), US 5,012,891, 1991, https://uspto.report/patent/grant/5012891",
+     "quality": "B"
+    },
+    {
+     "element": "complete_louver_flow",
+     "inlet_louvre_patch_area": "100-110 % of tube area",
+     "resonator_orifice_flow": "5-15 % of total flow",
+     "shell": {
+      "in": 6,
+      "mm": 152.4
+     },
+     "example_tube_od": {
+      "in": 1.75,
+      "mm": 44.4
+     },
+     "bands_Hz": {
+      "low": [
+       40,
+       700
+      ],
+      "mid": [
+       700,
+       2000
+      ],
+      "high": [
+       2000,
+       4000
+      ]
+     },
+     "sourced": true,
+     "source": "Deaver, Sterrett (Tenneco), US 4,192,401, 1980, https://patentimages.storage.googleapis.com/78/db/ea/f88c884ee40c0c/US4192401.pdf",
+     "quality": "B"
+    }
+   ],
+   "case_sizes_maker": [
+    {
+     "pn": "Thrush (DynoMax) 17931 / 17631 (TRI-FLOW)",
+     "body": "4.25 x 9.75 in (108 x 248 mm)",
+     "shell": {
+      "in": 14,
+      "mm": 355.6
+     },
+     "oal": {
+      "in": 18.5,
+      "mm": 469.9
+     },
+     "in_out": {
+      "in": 2.25,
+      "mm": 57.1
+     },
+     "config": "O/C",
+     "source": "Tenneco, DynoMax All Products Guide (catalogue PDF, read 2026-11-23), https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf"
+    }
+   ]
+  },
+  {
+   "id": "louver_flow_helmholtz_1978",
+   "family": "OEM louvre-flow muffler with Helmholtz resonator (tuning tube = unperforated end of flow tube)",
+   "maker_type": "Tenneco patent",
+   "quality": "B",
+   "elements": [
+    {
+     "element": "louvre_patch",
+     "open_area": "100-110 % of tube cross-section",
+     "sourced": true,
+     "source": "D. E. Sterrett (Tenneco), US 4,111,279, 1978, https://patentimages.storage.googleapis.com/6f/72/63/60ae3b7a8c4dd2/US4111279.pdf"
+    },
+    {
+     "element": "tuning_tube",
+     "form": "imperforate section of tube 29 between patch and open end in resonator chamber; holes near its end raise the tuned frequency",
+     "dims": "not stated",
+     "source": "D. E. Sterrett (Tenneco), US 4,111,279, 1978, https://patentimages.storage.googleapis.com/6f/72/63/60ae3b7a8c4dd2/US4111279.pdf"
+    },
+    {
+     "element": "bands",
+     "helmholtz_Hz": [
+      40,
+      700
+     ],
+     "louvre_section_Hz": [
+      700,
+      4000
+     ],
+     "sourced": true,
+     "source": "D. E. Sterrett (Tenneco), US 4,111,279, 1978, https://patentimages.storage.googleapis.com/6f/72/63/60ae3b7a8c4dd2/US4111279.pdf"
+    }
+   ]
+  },
+  {
+   "id": "two_layer_oem_dissipative_2000",
+   "family": "OEM dissipative, two fibre layers separated by a perforated partition (thermal + acoustic)",
+   "maker_type": "Owens Corning / Futaba patent",
+   "quality": "B (patent gives real dimensions)",
+   "elements": [
+    {
+     "element": "outer_housing",
+     "inner_d": {
+      "in": 5,
+      "mm": 127.0
+     },
+     "inner_d_mm_as_printed": 120,
+     "note": "patent prints '5 inch (120 mm)': 5 in is 127 mm, so one value is wrong",
+     "sourced": true,
+     "source": "Cofer, Knutsson, Komori, Sakai (Owens Corning / Futaba), AU2001276892A1 (WO2002006643), priority 2000, https://patents.google.com/patent/AU2001276892A1/en"
+    },
+    {
+     "element": "partition",
+     "od": {
+      "in": 3.3,
+      "mm": 83.8
+     },
+     "id": {
+      "in": 3.2,
+      "mm": 81.3
+     },
+     "mm_as_printed": [
+      83,
+      80
+     ],
+     "perforation_d": {
+      "in": 0.25,
+      "mm": 6.3
+     },
+     "sourced": true,
+     "source": "Cofer, Knutsson, Komori, Sakai (Owens Corning / Futaba), AU2001276892A1 (WO2002006643), priority 2000, https://patents.google.com/patent/AU2001276892A1/en"
+    },
+    {
+     "element": "inner_housing",
+     "od": {
+      "in": 2.0,
+      "mm": 50.8
+     },
+     "mm_as_printed": 50,
+     "perforation_d": {
+      "in": 0.25,
+      "mm": 6.3
+     },
+     "sourced": true,
+     "source": "Cofer, Knutsson, Komori, Sakai (Owens Corning / Futaba), AU2001276892A1 (WO2002006643), priority 2000, https://patents.google.com/patent/AU2001276892A1/en"
+    },
+    {
+     "element": "fibre_layers",
+     "density_g_L": {
+      "inner": [
+       80,
+       200
+      ],
+      "outer": [
+       80,
+       200
+      ],
+      "max": 300
+     },
+     "fibre_d_um": [
+      10,
+      30
+     ],
+     "min_inner_layer": {
+      "mm": 10,
+      "in": 0.394
+     },
+     "sourced": true,
+     "source": "Cofer, Knutsson, Komori, Sakai (Owens Corning / Futaba), AU2001276892A1 (WO2002006643), priority 2000, https://patents.google.com/patent/AU2001276892A1/en"
+    },
+    {
+     "element": "thermal",
+     "gas_C": [
+      650,
+      900
+     ],
+     "gradient_C_per_mm": [
+      10,
+      15
+     ],
+     "note": "10 mm inner layer gives 100-150 C lower interface temperature",
+     "sourced": true,
+     "source": "Cofer, Knutsson, Komori, Sakai (Owens Corning / Futaba), AU2001276892A1 (WO2002006643), priority 2000, https://patents.google.com/patent/AU2001276892A1/en"
+    }
+   ],
+   "derived": "layer thicknesses: inner (3.2 - 2.0)/2 = 0.6 in (15 mm); outer (5 - 3.3)/2 = 0.85 in (22 mm) from the inch values (derived)"
+  },
+  {
+   "id": "frustoconical_dissipative_2012",
+   "family": "dissipative through-pipe with loose fibre layer inside a frusto-conical resonant shell",
+   "maker_type": "Huff patent (individual)",
+   "quality": "B",
+   "elements": [
+    {
+     "element": "pipe",
+     "d": {
+      "in": 2.5,
+      "mm": 63.5
+     },
+     "sourced": true,
+     "source": "D. L. Huff, R. G. Huff, US 8,256,569, 2012, https://patents.google.com/patent/US8256569"
+    },
+    {
+     "element": "dissipative_layer",
+     "density_g_L": {
+      "example": 150,
+      "limit_max": 300,
+      "preferred_max": 150
+     },
+     "thickness_range": [
+      {
+       "in": 0.5,
+       "mm": 12.7
+      },
+      {
+       "in": 6,
+       "mm": 152.4
+      }
+     ],
+     "effective_above_Hz": 400,
+     "operating_F": [
+      500,
+      1000
+     ],
+     "operating_C": [
+      260,
+      538
+     ],
+     "sourced": true,
+     "source": "D. L. Huff, R. G. Huff, US 8,256,569, 2012, https://patents.google.com/patent/US8256569",
+     "note": "degC derived"
+    }
+   ]
+  },
+  {
+   "id": "bullet_bottle_resonator",
+   "family": "bullet / bottle resonator (short packed straight-through)",
+   "quality": "maker (sizes) / C (internals)",
+   "elements": [
+    {
+     "element": "internals",
+     "form": "straight-through perforated core with CRF packing (DynoMax Race Bullet); 'up to 4 dBA' reduction from CRF (maker's claim)",
+     "source": "Tenneco, DynoMax All Products Guide (catalogue PDF, read 2026-11-23), https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf"
+    },
+    {
+     "element": "model_as",
+     "rule": "packed straight-through (straight_through_packed_generic) with the catalogue body; not a tuned Helmholtz",
+     "source": "pass 1 section 4"
+    }
+   ],
+   "case_sizes_maker": [
+    {
+     "pn": "DynoMax Race Bullet 24215",
+     "body": "4 in (102 mm) round",
+     "shell": {
+      "in": 12,
+      "mm": 304.8
+     },
+     "oal": {
+      "in": 16.5,
+      "mm": 419.1
+     },
+     "in_out": {
+      "in": 2.5,
+      "mm": 63.5
+     },
+     "source": "Tenneco, DynoMax All Products Guide (catalogue PDF, read 2026-11-23), https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf"
+    },
+    {
+     "pn": "DynoMax Race Bullet 24219",
+     "body": "4 in (102 mm) round",
+     "shell": {
+      "in": 16,
+      "mm": 406.4
+     },
+     "oal": {
+      "in": 23.5,
+      "mm": 596.9
+     },
+     "in_out": {
+      "in": 3,
+      "mm": 76.2
+     },
+     "source": "Tenneco, DynoMax All Products Guide (catalogue PDF, read 2026-11-23), https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf"
+    },
+    {
+     "pn": "DynoMax Race Bullet 24233",
+     "body": "6 in (152 mm) round",
+     "shell": {
+      "in": 16,
+      "mm": 406.4
+     },
+     "oal": {
+      "in": 21,
+      "mm": 533.4
+     },
+     "in_out": {
+      "in": 5,
+      "mm": 127.0
+     },
+     "source": "Tenneco, DynoMax All Products Guide (catalogue PDF, read 2026-11-23), https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf"
+    },
+    {
+     "pn": "DynoMax Mini Race Bullet 24250",
+     "body": "4 in (102 mm) round",
+     "shell": {
+      "in": 6.5,
+      "mm": 165.1
+     },
+     "oal": {
+      "in": 9,
+      "mm": 228.6
+     },
+     "in_out": {
+      "in": 3,
+      "mm": 76.2
+     },
+     "source": "Tenneco, DynoMax All Products Guide (catalogue PDF, read 2026-11-23), https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf"
+    },
+    {
+     "pn": "Borla universal resonator 400937",
+     "dims_printed": [
+      {
+       "in": 15,
+       "mm": 381.0
+      },
+      {
+       "in": 10,
+       "mm": 254.0
+      },
+      {
+       "in": 3.5,
+       "mm": 88.9
+      }
+     ],
+     "in_out": {
+      "in": 2.25,
+      "mm": 57.1
+     },
+     "source": "Borla Pro Installer Catalog (PDF, read 2026-11-23), https://www.borla.com/media/pro-installer-catalog.pdf"
+    }
+   ]
+  },
+  {
+   "id": "fiber_metal_liner_2003",
+   "family": "dissipative can with fibre-metal (sintered metal fibre) liner instead of punched perforate",
+   "maker_type": "Quiet Storm patent",
+   "quality": "B",
+   "elements": [
+    {
+     "element": "liner",
+     "product": "fibre-metal sheet (example FM109)",
+     "thickness": {
+      "in": 0.125,
+      "mm": 3.2
+     },
+     "normalized_flow_resistance": {
+      "target": [
+       0.2,
+       2.0
+      ],
+      "liner_about": 1.0
+     },
+     "sourced": true,
+     "source": "M. Storm (Quiet Storm LLC), US 6,571,910, 2003, https://patents.google.com/patent/US6571910"
+    },
+    {
+     "element": "fill",
+     "type": "fiberglass or steel wool layers",
+     "density": "not stated",
+     "source": "M. Storm (Quiet Storm LLC), US 6,571,910, 2003, https://patents.google.com/patent/US6571910"
+    }
+   ],
+   "derived": "normalized flow resistance 1.0 at 0.125 in (3.175 mm) = 413 Pa s/m (rho c at 20 C) -> about 130,000 Pa s/m2 bulk resistivity (derived); treat as a resistive screen R_s/rho c = 0.2-2.0 in the model"
+  },
+  {
+   "id": "basalt_continuous_with_steel_wool_2002",
+   "family": "OEM straight-through with stainless wool under continuous basalt yarn",
+   "maker_type": "Nakagawa Sangyo / Toyota patent",
+   "quality": "B",
+   "elements": [
+    {
+     "element": "inner_wrap",
+     "material": "stainless wool wound on perforated pipe",
+     "dims": "not stated",
+     "source": "Y. Nakagawa (Nakagawa Sangyo / Toyota), US 6,467,571, 2002, https://patents.google.com/patent/US6467571"
+    },
+    {
+     "element": "fill",
+     "material": "fibrillated continuous basalt yarn",
+     "fibre_d_um": [
+      9,
+      24
+     ],
+     "filaments_per_bundle": [
+      1000,
+      4000
+     ],
+     "claim": "continuous yarn is not drawn into the perforated pipe by the flow (maker's claim)",
+     "sourced": true,
+     "source": "Y. Nakagawa (Nakagawa Sangyo / Toyota), US 6,467,571, 2002, https://patents.google.com/patent/US6467571"
+    }
+   ]
+  },
+  {
+   "id": "motorcycle_straight_through_dbkiller",
+   "family": "motorcycle straight-through silencer with removable dB-killer insert",
+   "quality": "C (marketplace listings) + maker's claims via motorcycle brief",
+   "elements": [
+    {
+     "element": "insert_51mm_listing",
+     "fits_pipe": {
+      "mm": 51,
+      "in": 2.008
+     },
+     "od_listed": [
+      {
+       "mm": 37,
+       "in": 1.457
+      },
+      {
+       "mm": 51,
+       "in": 2.008
+      }
+     ],
+     "length": {
+      "mm": 150,
+      "in": 5.906
+     },
+     "material": "stainless",
+     "hole_pattern": "not stated",
+     "source": "Walmart listing '51mm Universal Motorbike Exhaust Silencer Insert' (marketplace), https://www.walmart.com/ip/51mm-Universal-Motorbike-Exhaust-Silencer-Exhaust-Insert-Muffler-Pipe-Baffle-Silver-Tone/877790155",
+     "quality": "C"
+    },
+    {
+     "element": "insert_bores_listing",
+     "inner_bore": [
+      {
+       "mm": 20,
+       "in": 0.787
+      },
+      {
+       "mm": 25,
+       "in": 0.984
+      },
+      {
+       "mm": 30,
+       "in": 1.181
+      },
+      {
+       "mm": 35,
+       "in": 1.378
+      }
+     ],
+     "source": "AliExpress wiki 'dB killer insert' (marketplace article), https://www.aliexpress.com/s/wiki-ssr/article/db-killer-insert",
+     "quality": "C"
+    },
+    {
+     "element": "effect",
+     "static_dB": "-2 to -4 dB with insert (makers, four systems)",
+     "source": "docs/RESEARCH_MOTORCYCLE_EXHAUST_2026-11-23.md (makers' static dB claims, repack intervals)",
+     "quality": "maker's claim"
+    }
+   ],
+   "model_as": "orifice/short reduced-bore tube in series with the packed core (inner bore as listed), plus its perforated wall if present (ESTIMATED: perforation not published)"
+  },
+  {
+   "id": "valved_pointer",
+   "family": "variable / valved mufflers",
+   "quality": "see other brief",
+   "elements": [
+    {
+     "element": "pointer",
+     "note": "valve types, closed-valve leak 80-97 % coverage, passive spring valves, NSX path switch: see the valved-exhaust brief; DynoMax VT is a 4.5 x 9.75 in (114 x 248 mm) straight-through CRF-packed body with a valve (catalogue)",
+     "source": "docs/RESEARCH_VALVED_EXHAUST_2026-11-23.md (valve types, leak model, patents); Tenneco, DynoMax All Products Guide (catalogue PDF, read 2026-11-23), https://www.usautoforce.com/wp-content/uploads/2023/03/Dynomax-All-Products-Guide.pdf"
+    }
+   ]
+  }
+ ]
+}

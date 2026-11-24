@@ -1,0 +1,8 @@
+application,density_g_L,density_lb_ft3,quality,tag,source
+lab packed silencers (OSU),100 and 200,6.2 and 12.5,A,verified,"Selamet et al. 2003; Lee and Selamet 2006 (cases C08, C09)"
+lab packed silencer (Kirby),120,7.5,A,verified,"Kirby 2001 (case C07)"
+production-engine hybrid prototype,100,6.2,A,verified,"Lee et al. SAE 2005-01-2349 (case C12)"
+OEM filling machine patent,80-200 (preferred about 100),5.0-12.5 (about 6.2),B,maker's claim in a patent,"US 7,077,922 (pass 1)"
+OEM two-layer fill patent,80-200 per layer; max about 300,5.0-12.5; max 18.7,B,maker's claim in a patent,"AU2001276892A1 (Owens Corning / Futaba)"
+dissipative muffler patent (loose fibre),150 example; < 300 limit,9.4; < 18.7,B,maker's claim in a patent,"US 8,256,569"
+motorsport race can basalt repack (bag count),270-326,16.9-20.4,C,derived from a supplier's '3 kg for 24 x 6 in' statement (pass 1),"Merlin Motorsport knowledge base (pass 1)"

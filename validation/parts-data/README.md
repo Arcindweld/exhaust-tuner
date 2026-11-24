@@ -30,3 +30,20 @@ fixture zone). New files:
 | jig_heat_distance_pass2_derived.csv | DERIVED tack and full-weld keep-out distances on 16 ga 300-series using the loaded limit (HDT 1.8 MPa, or Tg for amorphous and as a worst case for nylons) instead of HDT 0.45 MPa. Same model as jig_heat_distance_derived.csv. | tube_material, wall_mm/_in, net_heat_input_J_per_mm, plastic_generic, limit_C, limit_basis, tack_5mm_min_distance_mm/_in, full_weld_min_distance_mm/_in, model |
 | scanner_accuracy.csv | VDI/VDE 2634-3 parameter definitions and published handheld-scanner test results by class (no models named). | item, value, units, scanner_class, meaning, source_title, source_url, date_read, evidence |
 | mesh_libraries.csv | Offline mesh-check libraries: licence, wheel type, numpy need, stated checks; Autodesk's rule for extra modules in Fusion's Python. | library, version_seen, released, licence, needs_numpy, wheel, python, checks_offered_stated, fit_for_fusion_bundled_python, source_url, date_read, evidence |
+
+## Added in muffler internals pass (2026-11-23, docs/RESEARCH_MUFFLERS_2026-11-23.md "pass 3 — internals library")
+
+Quality letters: A = measured on production hardware or a peer-reviewed lab replica; B = patent text (maker's claim;
+dimensions as printed, often "approximately"); C = marketplace listing, information site or forum relay; maker = maker
+catalogue, listing or datasheet. Derived values show their method in the row. No patent drawings or catalogue images
+are copied: numbers with citation only.
+
+| File | What | Fields |
+|---|---|---|
+| muffler_internals.json | 19 family records (chambered/deflector x3, packed dispersing shell, straight-through packed, reactive+dissipative straight-through, conical-outlet tuning, multi-core, glasspack, reverse-flow turbo, tri-flow/three-pass, louvre-flow Helmholtz, OEM two-layer dissipative, frusto-conical dissipative, bullet/bottle resonator, fibre-metal liner, basalt over stainless wool, motorcycle dB-killer, valved pointer). Each has `elements` (dimension objects `{in, mm}`, `sourced` flag, `source`), optional `case_sizes_maker`, `test_claims`/`test_data`, `derived`, `estimated_for_model`, `quality`. | id, family, maker_type, quality, elements[], case_sizes_maker[], catalogue_match, derived |
+| packing_materials.csv | Flow resistivity vs density by fibre (measured, fitted, Bies-Hansen fibre-diameter law), fibre diameters, temperature limits from makers and patents. | material, form, fibre_diameter_um, bulk_density_kg_m3, bulk_density_lb_ft3, flow_resistivity_Pa_s_m2, temp_limit, quality, tag, source, where_or_method |
+| packing_density_by_application.csv | Fill densities actually used, lab to race can. | application, density_g_L, density_lb_ft3, quality, tag, source |
+| perforate_patterns.csv | Hole diameter, pitch, arrangement and open area: stock exhaust tube, sheet-perforator standard patterns, lab and production cores, louvres, patent rules. `open_area_pct_check` = 0.9069 (d/p)^2 for 60 deg stagger or 0.7854 (d/p)^2 for square, worked here. | pattern, hole_d_in, hole_d_mm, pitch_in, pitch_mm, arrangement, open_area_pct_stated, open_area_pct_check, wall_in, wall_mm, use, quality, tag, source |
+
+Measured-relay table (quality C, kept in the brief, not as a data file): a Car Craft muffler shootout relayed on a forum
+(flow at 28 in H2O, idle and WOT dB, average hp on a 355 cu in V8; microphone position and issue not given).

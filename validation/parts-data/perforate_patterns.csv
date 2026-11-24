@@ -1,0 +1,28 @@
+pattern,hole_d_in,hole_d_mm,pitch_in,pitch_mm,arrangement,open_area_pct_stated,open_area_pct_check,wall_in,wall_mm,use,quality,tag,source
+Aalco 6011 (exhaust perforated tube),0.118,3.0,0.223,5.66,60 deg staggered (triangular),25,25.5,0.047,1.2,"stock perforated exhaust tube, 409 or 304, OD 32-76.2 mm (1.26-3.00 in)",maker,verified (stockist datasheet); check = 0.9069 (d/p)^2,"Aalco, Stainless Steel Automotive Exhaust Tubing datasheet; https://www.aalco.co.uk/datasheets/Stainless-Steel-Automotive-Exhaust-Tubing-Tube_459.ashx"
+WPS perforated exhaust tube (main pattern 6011),,,,,,,,"0.022/0.028/0.047","0.55/0.70/1.20","OD 35-76.2 mm (1.38-3.00 in), 304/409/316L; OE and aftermarket exhaust",maker,verified (hole data not on page),"WPS International via steel-technology.com; https://www.steel-technology.com/products/wps-international/stainless-steel-perforated-tube"
+Accurate Perforating 3/32 on 5/32,0.094,2.38,0.156,3.97,staggered (check fits),32,32.6,,,sheet pattern (not exhaust-specific),maker,verified (pattern booklet),"Accurate Perforating Patterns Booklet 2023; https://accurateperforating.com/sites/default/files/2025-03/Patterns%20Booklet%202023.pdf"
+Accurate Perforating 3/32 on 3/16,0.094,2.38,0.188,4.76,staggered (check fits),22,22.7,,,sheet pattern,maker,verified,same
+Accurate Perforating 3/32 on 1/4,0.094,2.38,0.250,6.35,staggered (check fits),13,12.8,,,sheet pattern; open area near lab three-pass values only at wider pitch,maker,verified,same
+Accurate Perforating 3/32 on .325,0.094,2.38,0.325,8.26,staggered (check fits),8,7.6,,,sheet pattern; near Lee-Selamet 8.4 % core,maker,verified,same
+Accurate Perforating 1/8 on 3/16,0.125,3.18,0.188,4.76,staggered (check fits),41,40.3,,,sheet pattern; near Lee 2005 40 % core,maker,verified,same
+Accurate Perforating 1/8 on 1/4,0.125,3.18,0.250,6.35,staggered,23,22.7,,,sheet pattern,maker,verified,same
+Accurate Perforating 1/8 on 1/4 (RST series),0.125,3.18,0.250,6.35,straight (square) by check,20,19.6,,,sheet pattern,maker,verified; arrangement inferred from the open-area check,same
+Accurate Perforating 1/8 on 1/2 (RST),0.125,3.18,0.500,12.70,straight by check,5,4.9,,,sheet pattern; near three-pass 4.5-4.8 %,maker,verified; arrangement inferred,same
+Accurate Perforating 1/8 on .433,0.125,3.18,0.433,11.00,staggered (check fits),8,7.6,,,sheet pattern,maker,verified,same
+Accurate Perforating 5/32 on 1/4,0.156,3.97,0.250,6.35,staggered (check fits),35,35.4,,,sheet pattern,maker,verified,same
+Accurate Perforating 3/16 on 5/16,0.188,4.76,0.313,7.94,staggered (check fits),33,32.6,,,sheet pattern; near 4.98 mm lab holes,maker,verified,same
+Accurate Perforating 3/16 on 1/2 (RST),0.188,4.76,0.500,12.70,straight by check,13,11.0 (straight) / 12.8 (staggered),,,sheet pattern; arrangement ambiguous,maker,verified,same
+lab three-pass (copy of production),0.092,2.34,,,448 holes per 274.3 mm (10.80 in) tube,4.5,,0.031,0.8,three-pass (C05),A,verified,"Selamet, Easwaran, Falkowski 1999"
+lab three-pass (Dickey),0.098,2.49,,,400 holes per tube,4.8,,0.031,0.8,three-pass (C06),A,verified,"Dickey, Selamet, Novak 1998"
+lab concentric resonator long (Sullivan-Crocker geometry),0.098,2.49,,,,2.0,,0.031,0.79,resonator (C04),A,verified,same
+lab packed cores,0.098 / 0.196,2.49 / 4.98,,,,8.4 / 25.7,,0.035,0.9,packed (C08),A,verified,"Lee and Selamet 2006"
+lab packed core (Kirby),0.138,3.5,,,,26.3,,0.039,1.0,packed (C07),A,verified,"Kirby 2001"
+production-engine hybrid prototype,0.197,5.0,,,,40,,,,packed (C12),A,verified,"Lee et al. 2005"
+production louvre 1,0.117 (effective),2.97 (effective),,,"4 rows x 4 pairs per patch, butterfly, projecting into duct",3.83,,0.039 (nominal),1.0 (nominal),glasspack / louvred core,A,verified,"Dickey, Selamet, Ciray 2001, Table I; https://mae.osu.edu/sites/default/files/2021-12/J46.pdf"
+production louvre 2,0.089 (effective),2.25 (effective),,,same,2.18,,0.039 (nominal),1.0 (nominal),glasspack / louvred core,A,verified,same
+round orifice plate (Dickey),0.098,2.49,about 5 d minimum,about 12.5,staggered rows,2.10,,0.036,0.91,grazing-flow impedance sample,A,verified,same
+OEM louvre-flow patch (Tenneco),,,,,"rectangular flat louvres, rows staggered","patch area 100-110 % of tube area",see louvre_open_area rule in brief,,,OEM louvre-flow mufflers,B,maker's claim in a patent,"US 4,111,279; US 4,192,401"
+retaining shell (packed patent),0.0625,1.59,,,staggered rows,>= 40,,0.048 (18 ga),1.2 (18 ga),packed can retaining shell,B,maker's claim in a patent; gauge-to-mm from the usual sheet table,"US 5,892,186"
+OEM two-layer partition and inner housing,0.25,6.35 (printed 6),,,,not stated,,,,OEM dissipative,B,maker's claim in a patent,"AU2001276892A1"
+multi-core tubes (Borla),,,,,,20-40 preferred (about 29.6 typical),,,,multi-core straight-through,B,maker's claim in a patent,"US 5,198,625; US 8,439,159"
