@@ -33,6 +33,16 @@ tests ran one at a time from web/.
    open-against-closed swing on the default V8 with the generic two-chamber muffler is only +0.7 to +2.2 dB(A), under
    the +6 to +9 dB(A) measured on two factory cars: a documented MISS (below).
 
+7. **A fix the advice round found** (coordinator's message): a cam card typed at 0.050 in reached the wave model
+   converted to seat twice (the LS3 library cam's 38 deg exhaust opening arrived as 66 deg). Fixed in `simInputs`
+   (`simEvo`): the solver now gets the figure as typed with its own check lift. On the 4-Stroke tab's LS3 library cam
+   (default engine, full throttle): power +2.8 % at 3,000, +0.3 % at 4,500, -1.6 % at 6,000 RPM; order 8 +2 to +6 dB. The
+   Quick-tab LS3 vehicle (seat basis) is unchanged.
+8. **Absolute level** (the coordinator's benchmark: stock V8s median 88 dB(A), a stock-like 5.7-6.2 L dual system about
+   86, 81-94): even with a converter and a muffler on each side the model reads 102.8 dB(A), and adding a 2 L Helmholtz
+   resonator 103.3. No stock-like system on this branch lands in the range, so no change to Quick's default is proposed
+   beyond its label (section 4).
+
 **Decisions for the owner.** (a) The momentum X is the default (the brief's first choice; the only one that gives the
 throttle dependence); the window coupling and the old point are on the Sound tab. (b) The converter is in the sound by
 default whenever the Cats tab has one (its default is a 200 cpsi high-flow); "leave it out" is one click. (c) The
@@ -177,6 +187,30 @@ brief's section 5.
   -0.8 / -1.0; full throttle 3,750: -4.1 / -4.6; 4,500: -2.4 / -3.4. **Partly in the measured 3-10 dB** (those cars had
   factory converters, against a de-cat pipe); at the higher no-load speed it falls short.
 - **Stationary test, default V8**: **101.0 dB(A)** (legalnoise_ui; round six 103.7). Still above the published 80-95.
+- **The ladder** (tools/sound/snd7/stock.js; 4-Stroke default V8, all cylinders, each bank to its own tip; 3,750 RPM no load
+  unless said; the panel's own 0.5 m / 45 deg level; results/stock.json):
+
+  | system | dB(A) at the test point | order 4 at 1 m |
+  |---|---|---|
+  | open collectors, no load | 112.9 | 101.1 |
+  | open collectors, full throttle | 119.7 | 110.5 |
+  | 3 in line, no converter | 116.7 | 107.4 |
+  | 3 in line + converter | 114.0 | 99.2 |
+  | + generic two-chamber muffler (179 x 330 mm), no converter | 104.4 | 90.6 |
+  | + converter + that muffler | 102.8 | 89.4 |
+  | + converter + muffler + a 2 L Helmholtz resonator | 103.3 | 87.3 |
+  | stock-like target (validation/absolute-levels, estimate) | 81-94, about 86 | |
+
+  So the model's no-load open pipe is 6.8 dB under its full-throttle level (the brief estimates 10-14 dB): the source at no
+  load is relatively strong. The generic two-chamber muffler takes 12.3 dB(A) and the converter 1.6-2.7 dB(A); a
+  production system removes about 28. The Quick build's muffler (two chambers 179 x 141 mm, 60 mm hole) has a 1-D TL of
+  only 9.1 dB at 250 Hz (order 4 at 3,750 RPM; tl.js: 2.5 / 5.8 / 7.9 / 9.1 / 8.5 / 2.7 / 21.3 dB at 62.5 / 125 / 187.5 /
+  250 / 375 / 500 / 1,000 Hz): a 7 in x 11 in can is small for a 6 L V8. **Proposal (Quick is the other agent's area):**
+  label the Quick default "a small generic muffler: louder than a stock system", and offer a stock-like preset with two
+  real mufflers per side once the model has one that lands in range; the 16 dB gap is mostly the source at no load and
+  the small muffler, not the converter.
+- **Panel caption** (`legal-release`): the figure is the steady hold; the test's reading is the maximum over the hold and
+  the throttle snapping shut (0 to +12 dB(A) on ordinary cars), not modelled; stock V8s median 88 dB(A).
 
 ## 5. Driving it
 
@@ -206,6 +240,14 @@ Checks (tests/drive7_ui.js): K/K0 1 / 1.78 / 3.54 / 8.11 / 22.4 / 80.4; steady l
 at low frequency (its baffle holes are the full pipe bore), so bypassing it gains little; the measured cars' closed paths
 were real mufflers. A muffler with a perforate or side branches cannot take the bypass yet (a note says so).
 
+## 6b. The coordinator's other notes
+
+- 0.053 in check lift for Harley cards: `CAM_CHECK_053` 1.3462 mm and `camAt '053'` in simSpec (and simCheck); the
+  4-Stroke tab's basis select needs the option (the advice round's area).
+- The engine-simulator export uses `CAM_CHECK_SEAT` 0.1524 mm (0.006 in) on the seat basis where library cams carry
+  their own seat check lift (LS3 0.004 in): not changed (export code), reported.
+- targetpolicy_ui is on windows-app only (a8cb511); not on this branch: run it after the merge.
+
 ## 7. Not done (item 7 and the rest)
 
 The tip exit term and baffle-hole loss, weak-cylinder control, the firing-order dominance readout, the turbine error band,
@@ -214,7 +256,48 @@ in the Sound tab; the H and window rows of the crossover table; base-against-bra
 
 ## 8. Tests
 
-(see the report table; filled from the runs)
+One at a time from web/ (some alongside my own measurement runs on the 2-core machine, so times are high).
+
+| test | result | time |
+|---|---|---|
+| junction7_ui (new) | 35 PASS, 1 documented MISS (WBP 15 deg against Idelchik) | 29 s |
+| drive7_ui (new) | 12 PASS | 4 s |
+| camevo7_ui (new) | 4 PASS | 2 s |
+| cam_ui | 29 PASS (its "LS3: GM events at 0.050 in" FAILED before the EVO fix) | 8 s |
+| mufval_ui | 18 PASS, 7 documented MISS (C02 600 Hz as before; C04 peak 2; C05 and C06 peak heights and the troughs beside them) | 604 s |
+| intakesnd_ui | 22 PASS | 21 s |
+| idle6_ui | 3 PASS, 1 documented MISS (round six's alternation) | 178 s |
+| legalnoise_ui | 20 PASS (default build 101.0 dB(A), was 103.7) | 40 s |
+| endrad_ui | 45 PASS | 15 s |
+| wavegas_ui | 136 PASS | 40 s |
+| specparity_ui | 44 PASS (first run 1 FAIL: the new JavaScript-only paths were not on the allow-list; added, jsOnly refuses valves) | 291 s |
+| wave_wasm | 50 PASS (the rebuilt WebAssembly) | 445 s |
+| wsnd_ui | 26 PASS | 216 s |
+| wsndxo_ui | 7 PASS | 211 s |
+| ls3sig_ui | 16 PASS (first run 2 FAIL: the X half-order expectation, changed, below) | 203 s |
+| rec_ui | 17 PASS | 21 s |
+| hearstep_ui | 8 PASS | 25 s |
+| consistency_ui | 70 PASS | 8 s |
+| jobs_ui | 59 PASS | 20 s |
+| irregular_ui | 24 PASS | 794 s |
+| target_ui | 53 PASS, 1 FAIL ("while it runs, the best so far is shown": the same FAIL on the base commit 9c1132c, 339 s: the "nx is not defined" defect fixed on windows-app in a8cb511) | 531 s |
+| sqm_unit | 39 of 40, R3 the known failure (the same on the base) | 10 s |
+| ui_ui | see the report | |
+
+**Changed expectations.**
+- ls3sig_ui, "long tubes + X: no half orders behind the X": before `half < -40` dB (re the loudest order); after
+  `-40 < half < -15`. Source: docs/RESEARCH_JUNCTION_MODELS_2026-11-24.md section 3.2 (momentum: 24-27 dB under one bank at
+  full throttle, an estimate) and the coordinator's item 1. Measured now -28 dB (3,000) and -22 dB (5,600).
+- mufval_ui gained sections 5 and 6 (new expectations from the perforate brief's section 5.5); no old one changed.
+- legalnoise_ui: only its INFO text (the converter is now in the sound). No tolerance was loosened.
+
+**target_ui against the base commit** (the target search reads the two-tip levels, so its numbers move; the target
+block was not edited): small-space scores cur/none 2.71, cur/x 2.91, cur/none 4.36 -> cur/x 2.69, cur/none 4.40, cur/x
+5.91; re-rank 1.93 / 2.29 / 4.43 -> 2.59 / 3.44 / 5.81; the design now 4.29 -> 5.94 steps; the default design's idle
+loudness 84.5 -> 89.0 phon, cruise 92.9 -> 91.8, dominance +9.0 over order 3 -> +4.2 over order 3.5. **The round trip
+(a design played and read back as the target) now finds it #2 at 5.51 steps instead of #1 at 0.32**: still a PASS by the
+test, but plainly worse; the played sound (listener 3 ft aside, the plane-wave flow noise, the converter) and what the
+search scores no longer match as closely. The target block's owner should look (its scoring may need the same listener).
 
 ## 9. Listening files
 
