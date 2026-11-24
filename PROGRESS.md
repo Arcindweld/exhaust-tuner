@@ -10,3 +10,5 @@ Order: 1 crossovers, 2 perforates, 3 engine breathing, 4 listener/levels, 5 driv
   - C06 three-pass (snd7/tl3.js, 5 mm): curve shape right, 450 Hz peak 36.6 (TMM 45.5); with Rlin 0 46.5: extra damping in the network (investigating; c06_fine0.json at 2.5 mm)
   - wsndExt packed -> ext.perfs (SND_Q.perf 'line' default, 'slices' old), wsndSpec passes perfs (merge too), Sound tab select wsnd-perf
   - render7.js (glass, xpipe) written
+- [~] 3 breathing: solver e.capIn/e.capEx (default 0.85: unchanged when absent), e.burnN/burnRef (BDUR) in JS and Rust; wasm rebuilt with tools/build_wave_wasm.sh (base source rebuild reproduced the embedded module byte for byte first); HEAD_LAW in simSpec (2-valve capEx 1.10, 4-valve 0.85, burnN 0.2). Per-preset flow tables NOT attached (CAM_LIB is the advice agent's). breath.js running -> scratchpad/snd7/breath.json
+  - NOTE: render7 glass slices WAV was overwritten by a levels.py misuse: re-render all listening files at the end
