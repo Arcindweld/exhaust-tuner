@@ -12,3 +12,6 @@ Order: 1 crossovers, 2 perforates, 3 engine breathing, 4 listener/levels, 5 driv
   - render7.js (glass, xpipe) written
 - [~] 3 breathing: solver e.capIn/e.capEx (default 0.85: unchanged when absent), e.burnN/burnRef (BDUR) in JS and Rust; wasm rebuilt with tools/build_wave_wasm.sh (base source rebuild reproduced the embedded module byte for byte first); HEAD_LAW in simSpec (2-valve capEx 1.10, 4-valve 0.85, burnN 0.2). Per-preset flow tables NOT attached (CAM_LIB is the advice agent's). breath.js running -> scratchpad/snd7/breath.json
   - NOTE: render7 glass slices WAV was overwritten by a levels.py misuse: re-render all listening files at the end
+  - breath.json: V8 kW 159.0/295.0/388.5 -> 160.6/295.2/388.1 (2500/4000/5500), D 5.2/5.1/5.8 -> 4.6/4.9/4.8; LS3 (has flow table: burn law only) 209.4/354.0/383.0 -> 210.1/354.9/389.0, o8 at 3000 +4.7; RS 660 (4-valve: burn only) 28.9/55.1/79.8 -> 28.9/52.7/73.7 (4000/7000/10000)
+  - sensitivity: cap 0.99 (-10 % exhaust area at full lift) power within 0.3 %, firing order within 0.6 dB (breath_sens.json); +10 % is above the curtain limit (cam lift 0.28 d)
+  - Sound tab note on the valve law added. CF_LD relabel and per-preset tables: advice agent's area (report)

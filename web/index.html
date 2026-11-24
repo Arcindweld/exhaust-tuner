@@ -14015,6 +14015,8 @@ function wsndSpec(q,parts){
     else { let cut=false; spec.exhaust.per_cyl=pc.map((sg,i)=>{ const a=JSON.parse(JSON.stringify(sg||spec.exhaust.segs)); let k=-1; a.forEach((g,j)=>{ if(g.primary&&!g.port) k=j; }); if(k<0) k=a.length-1;
       const L=a[k].L+SND_Q.primDL[i]; if(L<0.02){ cut=true; } a[k].L=Math.max(0.02,L); return a; });
       notes.push('Primary lengths as built: '+SND_Q.primDL.map((v,i)=>'#'+(i+1)+' '+(v>=0?'+':'')+(v/0.0254).toFixed(2)+' in ('+Math.round(v*1000)+' mm)').join(', ')+(cut?'; a primary would be shorter than 20 mm (0.8 in) and is held there':'')+'.'); } }
+  // (round seven, item 3) the valve law's label when the head has no flow table
+  if(spec.e&&!spec.e.flowEx&&spec.e.capEx>0.85) notes.push('Exhaust valve flow: estimated from 42 two-valve flow-bench curves (seat cap 1.10; cold, steady bench flow, where the valve really sees a 2 to 5 times pressure drop at blowdown). On the default V8, 10 % less exhaust flow at full lift moved power under 0.3 % and the firing note under 0.6 dB.');
   wsndStubify(spec,SND_Q.stub===false);   // (2026-11-24) side branches as 1-D stubs at a node (SND_Q.stub false: lumped, as before)
   return {spec,notes,whole,nIn,what:(mgWhat?mgWhat+'; then ':'')+extWhat+(xoWhat?', '+xoWhat:''),pack:ext.pack,xo:!!xoWhat,merge:!!mgWhat,shell:ext.shell||null,flow:ext.flow||[]};
 }

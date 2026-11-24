@@ -5,7 +5,7 @@
 //   node tools/sound/snd7/breath.js [v8,ls3,rs660] [before,after]
 const { chromium } = require('playwright'), path = require('path'), { spec: rsSpec } = require('../rs660_stock.js');
 const WANT = (process.argv[2] || 'v8,ls3,rs660').split(','), MODES = (process.argv[3] || 'before,after').split(',');
-const LAW = { before: { capEx2v: 0.85, burnN: 0 }, after: { capEx2v: 1.10, burnN: 0.2 } };
+const LAW = { before: { capEx2v: 0.85, burnN: 0 }, after: { capEx2v: 1.10, burnN: 0.2 }, m10: { capEx2v: 0.99, burnN: 0.2 }, p10: { capEx2v: 1.21, burnN: 0.2 } };   // m10 / p10: the exhaust's effective area -10 / +10 % at full lift (the sensitivity note)
 (async () => {
   const b = await chromium.launch(), out = [];
   const open = async h => { const pg = await (await b.newContext()).newPage(); pg.on('pageerror', e => console.error('page error', e.message)); await pg.goto('file://' + path.resolve(__dirname, '..', '..', '..', 'web', 'index.html') + '#' + h); await pg.waitForTimeout(1200); return pg; };
