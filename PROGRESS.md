@@ -26,3 +26,10 @@ After the current items; each needs a test that fails before and passes after; a
 - I [22] "Exhaust valve: Closed (10 % leak past the plate)" (item 2): hint says what closed means in the model and how it compares with no valve.
 
 ## Phase: final test runs (runner /tmp/.../scratchpad/snd9/runt.sh, summary in scratchpad/snd9/t/summary.txt); doc written docs/SOUND_ROUND9_2026-11-24.md (tests table and listening table to fill)
+
+## Second conductor addition (usability round three hand-offs, docs/USABILITY_ROUND3_2026-11-24.md on windows-app)
+- J packed resonator one-tap fix: wsndAutoSys sets W.res (round-eight stock-like defaults) when a Quick build flag is on; flag in qLegalKey; name the flag (key, default off, where read); optionally a fix-list button in the street panel.
+- K pre-1975 cars (catNoneByYear() true) -> wsndCatOf null unless the user chose "Work out converters I add" on the Cats tab.
+- L crossover after the factory converters in the played layout; play message says converter position is factory, assumed at a stated distance.
+- M repo paths in Sound-tab text (docs/SOUND_REALISM..., docs/SOUND_TARGET...) -> Method and sources.
+- N = H (done).
