@@ -163,6 +163,11 @@ and exhaust-pressure table.
 
 **Header and muffler guidance.** Racing Beat sells long-primary road-race headers and recommends presilencers on early
 cars but publishes no lengths (opened, no numbers). Ro-80 separate silencer per rotor (Norbye) is already on the page.
+One documented street build (MotoIQ FD RX-7, 13B-REW bridge and semi-peripheral port, turbo, recirculated gates): 4 in
+(102 mm) downpipe, 3.5 in (89 mm) system, a 8 × 5 × 13 in resonator plus a 10 × 7 × 16 in oval muffler, 1,640 in³
+(26.9 L) of boxes, about 20 × the 1.3 L rated displacement (**derived**); the author calls rotaries hot and loud and
+chose the largest boxes that fit; no dB measured. A volume check for rotary builds could start from that ratio
+(proposal, unvalidated).
 
 ## 4. Two-stroke expansion chambers
 
@@ -185,6 +190,14 @@ The tool already implements Blair (temperatures 650 / 600 / 500 / 350 °C by cla
   velocity, A the outlet area, ρ₀ and c₀ atmospheric, hemispherical (monopole above a reflecting plane), compact outlet,
   no jet turbulence term — already the page's default. Order content: one pulse per cylinder per revolution (in the
   tool). Silencer: Astrup 0.62 → 1.85 L, −4 to −5 dB, no power loss (in repo). Limits: row 10.
+- **Diffuser angle, steady-flow evidence:** Ishikawa and Nakamura (JSME Int. J. 32(4), 1989, abstract) correlate conical
+  diffuser effectiveness as ηp = 1 − 0.0415α for cone angles 2α of 6.8–30° and area ratio above 3 (steady, uniform
+  inlet). Read with α as the half-angle: 8° included → 0.83, 15° → 0.69, 30° → 0.38 (**derived**; if α is the full
+  angle the numbers fall faster: check the paper before coding). It supports Jennings's 7–10° diffusers on recovery
+  grounds; it says nothing about unsteady pulse reflection, which is what sets band width.
+- **Measured pipe-length optimum:** Kelsay and Margolis (SAE 750859, 1975) ran a variable-length chamber with five
+  tailpipes on a Yamaha 360 and found an optimum; Blair and Johnston (SAE 700123, 1970) proposed design from measured
+  port pressure diagrams. Abstracts only, no numbers.
 - **Bell, Naitoh & Nomura, Cartwright & Fleck:** not opened (a full-book copy found online was not used: copyright).
 
 ## 5. Check cases
@@ -229,7 +242,11 @@ The rest are partial and say so.
 32. FIA, "Noise limitation and control in Karting", 2012. https://www.fia.com/news/noise-limitation-and-control-karting-directions-use
 33. A. Bevilacqua et al., "Racing in Kart Dromes", Acoustics 6(4) 64, 2024. https://mdpi.com/2624-599X/6/4/64
 34. Motocross Action, speed dents test. https://motocrossactionmag.com/this-much-we-know-the-truth-about-speed-dents-rock-dings-and-pipe-catastrophies
-35. Opened, no usable numbers: Perrin exhaust decibel testing (charts not in text); Brusa et al. Energies 18 1721 (T4 model, no pairs); Usai et al. 2022 (cold gas stand); ih8mud 1HD-FTE thread (data in images); mvdirona Cummins (post-turbo only).
+35. MotoIQ, Project FD RX7 part 27, exhaust. https://motoiq.com/project-fd-rx7-restomod-part-27-fabricating-the-exhaust-with-vibrant-performance-and-sp-mufflers/
+36. K. Ishikawa, I. Nakamura, conical diffusers, JSME Int. J. Ser. 2 32(4), 1989 (abstract). https://www.jstage.jst.go.jp/article/jsmeb1988/32/4/32_4_559/_article/-char/en
+37. R. E. Kelsay, D. Margolis, SAE 750859 (abstract). https://saemobilus.sae.org/content/750859 ; G. P. Blair, M. B. Johnston, SAE 700123 (abstract). https://saemobilus.sae.org/content/700123
+38. M.-H. Lu, M. U. Jen, "Gain and Loss of NVH Characteristics from Naturally Aspirated to Turbocharged Engine", SAE 2007-01-2282 (abstract, no numbers). https://saemobilus.sae.org/content/2007-01-2282
+39. Opened, no usable numbers: Perrin exhaust decibel testing (charts not in text); Brusa et al. Energies 18 1721 (T4 model, no pairs); Usai et al. 2022 (cold gas stand); ih8mud 1HD-FTE thread (data in images); mvdirona Cummins (post-turbo only).
 
 ## Could not verify / not retrieved
 
@@ -238,7 +255,8 @@ The rest are partial and say so.
   contentdm failed). UFC Table B-19 octave corrections not legible.
 - Screamer vs plumbed-back gate: no measured level or spectrum. Blow-off valve acoustics: none.
 - Downpipe sizing with measured backing beyond Holdener; where Holdener's post-turbo pressure tap sits (single 3.0 in pipe confirmed).
-- Measured T3/T4 pairs on a piston gasoline turbo engine.
+- Measured T3/T4 pairs on a piston gasoline turbo engine (Aghaali's KTH thesis refused by robots rules).
+- A same-engine NA vs turbo exhaust noise comparison (SAE 2007-01-2282 has one; abstract gives no numbers).
 - Bridge- and peripheral-port race timing for 13B / 20B / 26B; measured rotary exhaust order spectra (787B or any);
   published rotary header lengths; SAE 920309 full text.
 - Bell, Naitoh & Nomura, Cartwright & Fleck constants; measured stinger-diameter effects on temperature and power;
