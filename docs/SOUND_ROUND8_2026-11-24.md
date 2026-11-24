@@ -178,7 +178,14 @@ the test point is the stationary panel's 0.5 m (20 in) at 45°, "25 ft" the Soun
 | stock-like (two converters and the resonator stay in line; the bypass skips the three-pass only) | 97.1 / 92.6 | +4.5 | 85.0 / 82.5 | +2.5 |
 | measured on two factory cars (differences only, no geometry published) | | +6 (stationary) to +8.9 (full load, 7.5 m) | | |
 
-VALVE_ROWS2
+| full throttle, 2,500 RPM | | | | |
+|---|---|---|---|---|
+| 3 in + converter + the generic two-chamber can | 104.4 / 104.0 | +0.4 | 91.2 / 90.5 | +0.7 |
+| 3 in + converter + three-pass 9 x 7 x 30 in | 103.7 / 97.6 | **+6.1** | 90.5 / 82.2 | **+8.3** |
+| stock-like | 97.5 / 91.0 | +6.5 | 82.2 / 77.2 | +5.0 |
+
+NOLOAD_VALVE
+
 With a real muffler the swing reaches the measured range: the generic can took so little out at low frequency that
 skipping it changed nothing (round seven's +0.7 to +2.2 MISS was the muffler, as it said). With the resonator and the
 converters left in the closed path the swing is smaller, as on a car whose map keeps more in line (the measured +1.5 dB(A)

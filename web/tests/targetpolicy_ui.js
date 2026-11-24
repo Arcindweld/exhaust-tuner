@@ -3,8 +3,9 @@
 // so every search that was not exhaustive stopped with "nx is not defined"; target_ui only searches a tiny space whole
 // and never reached that step.) This test starts a search on the default, large space on the 40 mm grid, waits for the
 // "designs tried so far" line that the next-step code writes, and fails if the search stops with an error instead.
-// (round eight) It then lets the search finish on a small budget (8 designs' worth of short runs): it must take a few of the
-// policy's steps and end with a ranked list on full runs, all in under 6 minutes.
+// (round eight) It then lets the search finish under a time limit of 4.5 minutes (the search's own "stop after", which
+// leaves the final full runs a quarter of it): it must take a few of the policy's steps and end with a ranked list on full
+// runs, all in under 6 minutes.
 //   node tests/targetpolicy_ui.js   (from web/)
 const { chromium } = require('playwright');
 const { settle } = require('./settle');
@@ -16,7 +17,7 @@ const { settle } = require('./settle');
   await pg.selectOption('#tgt-preset', 'race'); await settle(pg);
   await pg.click('button[data-tgt="desc"]'); await settle(pg);
   // the default search space (not narrowed), the coarse grid to keep the short runs short, and no time limit in the way
-  const space = await pg.evaluate(() => { const T = window.__tgt; window.__wsnd.WSND.dx = 0.04; T.TGT.opt.n = 6; T.TGT.opt.refine = false; T.TGT.lim = { budget: 8 };
+  const space = await pg.evaluate(() => { const T = window.__tgt; window.__wsnd.WSND.dx = 0.04; T.TGT.opt.n = 6; T.TGT.opt.refine = false; T.TGT.lim = null; T.TGT.opt.tmax = 4.5;
     window.__steps = []; setInterval(() => { const m = T.TGT.msg && T.TGT.msg.t || ''; if (/designs tried so far/.test(m) && window.__steps[window.__steps.length - 1] !== m) window.__steps.push(m); }, 250); return { lim: T.TGT.lim ? JSON.stringify(T.TGT.lim).length : 0 }; });
   await settle(pg);
   await pg.click('button[data-tgt="run"]');
@@ -35,7 +36,7 @@ const { settle } = require('./settle');
   const fin = await pg.waitForFunction(() => { const T = window.__tgt.TGT; if (/The search stopped/i.test((T.msg && T.msg.t) || '')) return { bad: T.msg.t }; return !T.busy && T.res && T.res.stage === 'done' ? { done: true } : false; }, null, { timeout: Math.max(1000, 360000 - (Date.now() - t0)), polling: 1000 }).then(h => h.jsonValue()).catch(e => ({ bad: 'not done in 6 minutes' }));
   const tot = (Date.now() - t0) / 1000;
   const RS = await pg.evaluate(() => { const R = window.__tgt.TGT.res; return { steps: window.__steps.length, tried: R && R.nTried, nCand: R && R.nCand, list: R && R.list ? R.list.map(c => c.score && c.score.total) : [], msg: window.__tgt.TGT.msg && window.__tgt.TGT.msg.t }; });
-  ok(!!fin.done && RS.steps >= 2 && RS.tried < RS.nCand, 'on a budget of 8 designs it takes ' + RS.steps + ' of the policy’s steps (at least 2), ' + RS.tried + ' of ' + RS.nCand + ' designs tried on short runs' + (fin.bad ? ': ' + fin.bad : ''));
+  ok(!!fin.done && RS.steps >= 2 && RS.tried < RS.nCand, 'with a 4.5-minute limit it takes ' + RS.steps + ' of the policy’s steps (at least 2), ' + RS.tried + ' of ' + RS.nCand + ' designs tried on short runs' + (fin.bad ? ': ' + fin.bad : ''));
   ok(!!fin.done && RS.list.length >= 3 && RS.list.every((v, i) => Number.isFinite(v) && (i === 0 || RS.list[i - 1] <= v)), 'and ends with a ranked list on full runs (' + RS.list.map(v => Number.isFinite(v) ? v.toFixed(2) : '?').join(', ') + ')');
   ok(tot < 360, 'the whole search took ' + tot.toFixed(0) + ' s (under 6 minutes)');
   if (await pg.evaluate(() => window.__tgt.TGT.busy)) { await pg.click('button[data-tgt="cancel"]'); await settle(pg); }
