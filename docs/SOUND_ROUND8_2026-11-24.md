@@ -339,7 +339,7 @@ and the other agent's tests ran beside them, so the times are high.
 | target_ui | 55 PASS: the round trip finds the design first, true duals **0.09** steps from itself, X-pipe **0.09** (round seven: X-pipe #2 at 5.51) | 883 s (over 10 min with my measurement scripts beside it; 531 s in round seven) |
 | targettwin_ui (new) | 3 PASS: the twin's round trip #1 at **0.08** steps; no V8 words in its engine panel | 85 s |
 | targetpolicy_ui | 6 PASS, 1 documented MISS: two policy steps on three families (204 designs, budget 10) and a ranked short-run list; the full runs did not finish inside 6 minutes on this machine (a search's full runs take 1-2 minutes a design here) | 363 s |
-| bikeloud_ui (new) | 4 PASS (Race 81.7 > Moderate 79.6 > Stock quiet 75.5 dB(A)) | 92 s |
+| bikeloud_ui (new) | 4 PASS (Race 81.7 > Moderate 79.6 > Stock quiet 75.5 dB(A)) | about 95 s (run from a measurement chain) |
 | legalnoise_ui | 21 PASS, 1 documented MISS (stock-like 79.5 dB(A), 1.5 under 81-94); default build 101.0 dB(A) as before | 130 s |
 | sqm_unit | 39 of 40, R3 the known failure (the same as round seven's base) | 28 s |
 | junction7_ui | 35 PASS, 1 documented MISS (WBP 15° against Idelchik, as round seven) | 60 s |
