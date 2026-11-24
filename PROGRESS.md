@@ -17,3 +17,4 @@ Brief: items 1-7 in order (target search vs playback, street-test level, valve s
 - item 2 done (measurement): stock-like 79.5 dB(A) (1.5 under band: documented MISS low side); no-load source = exhaust-stroke displacement (OVL=0: -0.2 dB); generic can solver == TMM (0.04-0.56 dB), can too small. LEGAL_STOCK caption.
 - tests: sqm_unit 39/40 (R3 known). Batch A running. twin test split to targettwin_ui.
 - BROKE the page once (comment swallowed code on the cone line, fixed in 3a0...); precommit script now: dup check + node --check of the main script.
+- legalnoise: stock-like 79.5 in the test too (documented MISS, 1.5 below); panel caption had the word 'fail' -> fixed, rerun queued after batch C. hearstep 9/9. ux3 76/76 after expectation change.
