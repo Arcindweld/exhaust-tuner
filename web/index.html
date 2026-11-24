@@ -408,6 +408,9 @@ input.oor{color:var(--bad);text-decoration:underline wavy var(--bad);text-underl
 .lab{font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.25}
 .inp{display:flex;align-items:center;min-height:40px;background:var(--field);border:1px solid var(--line-2);border-radius:9px;
   transition:border-color .15s,box-shadow .15s}
+/* (workshop round 2026-11-24) the traveller's price and clamp-torque fields sit in table cells, outside .inp: the same 40 px touch height */
+input.joblog{min-height:40px;box-sizing:border-box}
+input.jobp,input.jobt-in{min-height:40px;box-sizing:border-box;width:100%;min-width:6em;font:inherit;padding:0 8px;background:var(--field);border:1px solid var(--line-2);border-radius:9px;color:inherit}
 .inp:hover{border-color:var(--faint)}
 .inp:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);outline:none}
 .inp input,.inp select{flex:1;min-width:0;border:0;background:transparent;font:500 15px/1.2 var(--f-ui);font-variant-numeric:tabular-nums;padding:9px 10px;border-radius:9px}

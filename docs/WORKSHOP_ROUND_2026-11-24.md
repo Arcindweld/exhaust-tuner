@@ -250,6 +250,56 @@ The Quick tab's Build sheet is followed by **Traveller, order list and estimate*
   - print densities from the sheets.
 - The 304 expansion at header temperature was already done in the corrections round (`alphaAt` interpolates).
 
+## Tests
+
+New, all passing:
+
+| Test | Passes | Time |
+|---|---|---|
+| addinwire_ui | 25 | 9 s |
+| presetfix2_ui | 25 | 2 s |
+| durability_ui | 24 | 11 s |
+| traveller_ui | 29 | 7 s |
+| estimate | 14 | 4 s |
+| motocheck | 16 | 7 s |
+| sourcefix_ui | 26 | 8 s |
+| fusion-addin/tests/test_install_list.py | 5 | under 1 s |
+| cargo test et_host fusion_addin | 2 | 38 s build |
+
+Requested set, one at a time, on the shared machine:
+
+| Test | Passes | Fails | Time |
+|---|---|---|---|
+| consistency_ui | 70 | 0 | 7 s |
+| bothunits_ui | 20 | 0 | 3 s |
+| hearstep_ui | 8 | 0 | 20 s |
+| jobs_ui | 59 | 0 | 17 s |
+| jobfix_ui | 76 | 0 | 14 s |
+| fabfix_ui | 14 | 0 | 5 s |
+| designfix_ui | 19 | 0 | 8 s |
+| intakefix_ui | 22 | 0 | 4 s |
+| presetfix_ui | 56 | 0 | 4 s |
+| es_ui | 67 | 0 | 13 s |
+| staleness_ui | 12 | 0 | 81 s |
+| multi_ui | 18 | 0 | 85 s |
+| ui_ui | 311 | 1 | 747 s |
+
+- consistency_ui passed after its pin was updated (see the table below).
+- ui_ui was run three times:
+  1. 302 pass, 10 fail: real failures plus four field-edit timing checks. The load average was about 6 during that run,
+     and the timing checks passed on the next two runs.
+  2. 310 pass, 2 fail.
+  3. 311 pass, 1 fail. The one failure was the job-log file field at 21 px tall. It was then fixed in CSS and checked with
+     a targeted script, and ui_ui was not run again.
+
+Changed test expectations:
+
+| Test | Before | After | Why (source) |
+|---|---|---|---|
+| presetfix_ui | 6.2 Boss key `coy`, medium | `f351` (1-3-7-2-6-5-4-8), 9.8:1, the owner's-guide conflict in the note | three Ford F-150 owner's guides against one F-550 guide (RESEARCH_PRESETS pass 4, item 1) |
+| consistency_ui | default page 39.9 in (1012 mm) | 38.2 in (969 mm) at 4,956 rpm | all-round tuning without a torque figure (0.77 + 1) ÷ 2 = 0.885 × power RPM (pass2_torque_ratio.csv) |
+| ui_ui | the words of older pages | `SHOP_GONE` lists what left on purpose | see the comments in the test: Quick's old lengths, 377 hp and 4,760 rpm; the cam hint; the hanger, MAF and coupler captions; the vehicle pick-list's tokens after six new presets |
+
 ## Needs a live Fusion run
 
 - The job path end to end: hostCall → events → hostDone → hostChunk in real Fusion, with the page's bar moving, Stop
