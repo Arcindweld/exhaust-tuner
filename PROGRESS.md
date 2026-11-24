@@ -18,3 +18,10 @@ Scope: fusion-addin/ only (plus fusion-addin/tests/). Nothing here was run insid
 - tests/test_firstrun_safety.py: 46 checks pass; run against the windows-app add-in it gives 27 FAIL (every item fails).
 - Next: run every fusion-addin/tests/test_*.py one at a time and record results here.
 - Fixed during the full run: _cmd_waiting re-took _host_qlock (deadlock on its timeout path), the give-up check only ran with a second chunk queued, a given-up chunk went back to the same command, and nothing woke the event after a command that never ran. Now: a timer fires the event after CMD_WAIT_S, the chunk runs directly, and after 2 give-ups the command path is left for the session. Covered in test_firstrun_safety section 1. Print split's timeline group is not made while the job's design is closing.
+
+## Test results (one at a time, this machine)
+All fusion-addin/tests/test_*.py pass (36 files). test_native skips (the Rust core is not built here). Several older
+tests print "FAILS: []" as their summary line: that means none failed. After the last cadtools edits these were run
+again and pass: test_firstrun_safety (47 checks), test_jobs (41), test_hostrun (20), test_persist (19),
+test_live_scripts (46), test_install_list (5), test_printsplit_fusion_fake (22), test_chargeroute_fusion_fake (21).
+Slowest: test_header_uel 207 s, test_turbomani 195 s, test_turbomani_fusion_fake 179 s.

@@ -6080,7 +6080,8 @@ class _BuildCreated(adsk.core.CommandCreatedEventHandler):
             ex, de = _BuildExecute(), _BuildDestroy()
             cmd.execute.add(ex)
             cmd.destroy.add(de)
-            _cmd_handlers[:] = [ex, de]         # the last command's handlers kept alive (one command at a time)
+            _cmd_handlers.extend([ex, de])      # kept alive: a command's destroy can come after the next one starts
+            del _cmd_handlers[:-16]
         except Exception:
             _CMD['def'] = None                  # from now on chunks run directly, as before round two
 
