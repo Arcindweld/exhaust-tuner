@@ -25,14 +25,30 @@ TYPE_KEY = {'HYDRAULIC FLAT TAPPET': 'hydraulic flat tappet', 'HYDRAULIC ROLLER'
             'MECHANICAL FOLLOWER': 'OHC solid follower', 'MECHANICAL ROLLER FOLLOWER': 'OHC solid roller follower'}
 
 
+PART = re.compile(r'(?<![\d.-])(\d{6,9})(?![\d.-])')
+RPM = re.compile(r'(?<![\d.])(\d{3,4})-(\d{4})(?![\d.])')
+
+
+def near(lines, i, rx, back, fwd, lo=0, hi=None):
+    for d in sorted(range(-back, fwd + 1), key=abs):
+        j = i + d
+        if 0 <= j < len(lines):
+            seg = lines[j][lo:hi]
+            m = rx.search(seg)
+            if m:
+                return m
+    return None
+
+
 def parse(path):
     rows, typ, fam = [], None, None
-    for line in open(path, encoding='utf-8', errors='replace'):
+    lines = open(path, encoding='utf-8', errors='replace').read().split('\n')
+    for i, line in enumerate(lines):
         m = TYPE.match(line)
         if m:
             typ = TYPE_KEY[m.group(1)]
             continue
-        f = FAMILY.match(line.rstrip('\n'))
+        f = FAMILY.match(line)
         if f and not ROW.search(line):
             fam = re.sub(r'\s{2,}', ' ', f.group(1)).strip()
         r = ROW.search(line)
@@ -41,7 +57,10 @@ def parse(path):
             # sanity: advertised must exceed 0.050 in duration by a plausible margin
             if not (20 <= ai - d5i <= 110 and 20 <= ae - d5e <= 110):
                 continue
-            rows.append(dict(family=fam, type=typ, set_in=r.group(1), set_ex=r.group(2), lift_in=float(r.group(3)),
+            pm = near(lines, i, PART, 2, 0, 80, 130)
+            rm = near(lines, i, RPM, 2, 2, 0, 60)
+            rows.append(dict(family=fam, type=typ, part=pm.group(1) if pm else '',
+                             rpm=(rm.group(1) + '-' + rm.group(2)) if rm else '', set_in=r.group(1), set_ex=r.group(2), lift_in=float(r.group(3)),
                              lift_ex=float(r.group(4)), adv_in=ai, adv_ex=ae, d050_in=d5i, d050_ex=d5e,
                              lsa=float(r.group(9)), off_in=(ai - d5i) / 2, off_ex=(ae - d5e) / 2))
     return rows

@@ -5,4 +5,4 @@
 - [ ] Q3 aftermarket cams
 - [ ] Q4 overlap / idle vacuum
 - [ ] brief, corrections list, could-not-verify
-Searches used: 0
+Searches used: 9 (Crane 2019 + Kelford 2020 catalogues parsed; Comp LSR pages; S&S, Feuling HD tables)
