@@ -10733,8 +10733,10 @@ function perfOf(c,coreLine,dx,T0,G){
   // each annulus cell paired with every core cell it overlaps, the holes in proportion to the perforated overlap (the
   // unperforated core lengths plain0 / plain1 at the ends have none): the cell-by-cell segmentation of the brief, exact
   // in geometry when the two lines' cells do not line up
-  const pl0=c.plain0>0?+c.plain0:0, pl1=c.plain1>0?+c.plain1:0, h0=c.x+pl0, h1=c.x+c.L-pl1, off=c.x-xa;
-  for(let j=0;j<Pa.n;j++){ const a0=Math.max(h0,off+j*Pa.dx), a1=Math.min(h1,off+(j+1)*Pa.dx); if(!(a1>a0)) continue;
+  // (round eight) c.rev: the core runs the other way along the shared annulus (a three-pass's middle tube): the core's
+  // position s meets the annulus at xa + (c.x + c.L - s) in place of xa + (s - c.x)
+  const pl0=c.plain0>0?+c.plain0:0, pl1=c.plain1>0?+c.plain1:0, h0=c.x+pl0, h1=c.x+c.L-pl1, off=c.x-xa, rv=!!(c.Pa&&c.rev), offR=c.x+c.L+xa;
+  for(let j=0;j<Pa.n;j++){ const a0=Math.max(h0,rv?offR-(j+1)*Pa.dx:off+j*Pa.dx), a1=Math.min(h1,rv?offR-j*Pa.dx:off+(j+1)*Pa.dx); if(!(a1>a0)) continue;
     for(const P of coreLine){ const s0=P.start, s1=P.start+P.n*P.dx; if(s1<=a0||s0>=a1) continue;
       for(let i=Math.max(0,Math.floor((a0-s0)/P.dx));i<P.n;i++){ const c0=s0+i*P.dx, c1=c0+P.dx; if(c0>=a1) break; const ov=Math.min(a1,c1)-Math.max(a0,c0);
         if(ov>1e-12) pairs.push({P,i,j,Ah:c.por*Math.PI*dO*ov,U:0}); } } }
@@ -11239,11 +11241,16 @@ function freshState(eng,dx){
   if(nets) nets.forEach((n,i)=>{ const c=eng.collectors[i]; if(c&&c.branches&&(n.blines||n.main)) onLine(n.blines||n.main,c.branches); });
   if(nets&&nets.merge) onLine(nets.merge.blines,nets.merge.branches);   // side volumes on the one pipe after a Y-merge
   // (round seven) perforated cores with their annulus lines (perfOf): collector.perfs / collectors[i].perfs / merge.perfs
-  const perfs=[], pT=700, onPerf=(line,ps,Tw)=>(ps||[]).forEach(c=>{ const f=perfOf(Object.assign({Tw},c),line,dx,c.Tw>0?+c.Tw:pT,G); perfs.push(f); });
+  // (round eight) c.share: cores that share one annulus line (a three-pass muffler's cavity), made by the first record of
+  // that key: c.La its length, c.Aa its area (m, m2); c.xa where this core starts on it, c.rev a core running the other way
+  const perfs=[], pT=700, onPerf=(line,ps,Tw)=>{ const shareP={}; (ps||[]).forEach(c=>{ let cc=Object.assign({Tw},c);
+    if(c.share!=null){ const T0s=c.Tw>0?+c.Tw:pT; let Pa=shareP[c.share]; if(!Pa){ if(!(c.La>0&&c.Aa>0)) throw new Error('a shared annulus needs its length and area'); Pa=shareP[c.share]=makePipe({L:+c.La,dx:Math.min(dx,c.La/6),area:()=>+c.Aa,T0:T0s,Tw:T0s,gas:G}); Pa.perf=true; Pa.start=0; }
+      cc.Pa=Pa; }
+    const f=perfOf(cc,line,dx,c.Tw>0?+c.Tw:pT,G); perfs.push(f); }); };   // (one line's records share among themselves only: each bank's muffler has its own cavity)
   if(coll) onPerf(C1R.blines,eng.collector.perfs,eng.collector.Tw);
   if(nets) nets.forEach((n,i)=>{ const c=eng.collectors[i]; if(c&&c.perfs&&(n.blines||n.main)) onPerf(n.blines||n.main,c.perfs,c.Tw); });
   if(nets&&nets.merge&&eng.merge&&eng.merge.perfs) onPerf(nets.merge.blines,eng.merge.perfs,eng.merge.Tw);
-  const pwalls=[].concat(...perfs.map(f=>[{P:f.Pa,side:-1},{P:f.Pa,side:+1}]));
+  const pwalls=[].concat(...[...new Set(perfs.map(f=>f.Pa))].map(Pa=>[{P:Pa,side:-1},{P:Pa,side:+1}]));   // (round eight) a shared annulus walled once
   // (round seven) catalyst substrates' channel loss (sinkOf): collector.sinks / collectors[i].sinks / merge.sinks
   const sinks=[], onSink=(line,ks)=>(ks||[]).forEach(c=>sinks.push(sinkOf(c,line)));
   if(coll) onSink(C1R.blines,eng.collector.sinks);
@@ -11301,7 +11308,7 @@ function runSpeed(eng,opts){
   const IM=eng.im&&!PL?(st.im&&st.im.n===eng.im.vols.length?st.im:(st.im=imFresh(eng,pNew))):null;
   if(IM) IM.g.forEach((g,i)=>{ g.CdA=eng.im.vols[i].CdA*(opts.imK>0?opts.imK:1); });
   const TB=st.turb||null, TS=eng.turbine;
-  const all=[].concat(...ins,...prims,coll||[],...(st.xl||[]).map(L=>L),...(nets||[]).map(n=>[].concat(...n.lines)),PL?PL.inlet:[],TB?TB.down:[],(st.perfs||[]).map(f=>f.Pa));
+  const all=[].concat(...ins,...prims,coll||[],...(st.xl||[]).map(L=>L),...(nets||[]).map(n=>[].concat(...n.lines)),PL?PL.inlet:[],TB?TB.down:[],[...new Set((st.perfs||[]).map(f=>f.Pa))]);
   const SLOPE=eng.limiter?LIMITERS[eng.limiter]:null;   // (2026-11-23) opt.limiter; else minmod
   all.forEach(P=>{ P.left=NOOP; P.right=NOOP; P.slope=SLOPE; P.wallLoss=!!eng.wallLoss; });
   (st.walls||[]).forEach(w=>{ if(w.side>0) w.P.right=wallEnd(+1); else w.P.left=wallEnd(-1); });   // dead-end stubs (a reverse-flow can's chamber)
