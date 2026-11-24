@@ -1,0 +1,16 @@
+item,test_or_rule,result,source_id,tag,note
+hot salt test (mass loss mg/cm2 after 10 / 20 cycles),Cleveland-Cliffs 409 data sheet Table 10,18Cr-Cb 26 / 46; 439 26 / 54; 11Cr-Cb 62 / 117; 409 76 / 143,S_CLF409UF,maker's claim,439 and 18Cr-Cb lose about 1/3 of what 409 loses
+cyclic oxidation 564 cycles at 816 C (1500 F) (weight change mg/cm2),Table 12,409 +1.50; 439 +0.22; 11Cr-Cb +0.22; 304 -21.8 (spalling),S_CLF409UF,maker's claim,304 sheds scale under on-off heating at 816 C; ferritics hold their scale (lower expansion)
+cyclic oxidation plus 10 cycles at 899 C (1650 F),Table 12,409 +1.59; 439 +0.45; 11Cr-Cb +0.37; 304 -39.2,S_CLF409UF,maker's claim,
+continuous scaling 100 h (mg/cm2) at 760 / 843 C,Table 11,409 0.06 / 0.14; 430 0.04 / 0.14; 304 0.03 / 0.08,S_CLF409UF,maker's claim,in steady heat 304 scales least; in cycling it spalls most
+439 cyclic oxidation (25 min hot / 5 min cool),Cleveland-Cliffs 439 Ultra Form,816 C <2 mg/in2 after 1100 cycles; 871 C ~10 mg/in2; 926 C 320 mg/in2 after 1000 cycles (not catastrophic),S_CLF439UF,maker's claim,
+muffler condensate and cyclic salt pit depth,409 and 439 sheets,figures only (pit depth vs days),S_CLF409UF; S_CLF439UF,not retrieved (figures),
+heat tint removal - grinding,Euro Inox post-fabrication guide,rough 40-60 grit then 180 grit or finer; flapper wheel often enough; iron-free abrasives only for stainless,S_EUROINOX_POSTFAB,verified,pass 1 TWI: 360 grit or finer before pickling
+heat tint removal - brushing,same,nylon or never-used stainless brushes; brushing does not guarantee removal of the Cr-depleted layer,S_EUROINOX_POSTFAB,verified,
+heat tint removal - blasting,same,clean glass bead / iron-free silica / alumina; never steel shot or grit; minimal PPE and no chemical waste,S_EUROINOX_POSTFAB,verified,lowest-hazard option for a small shop but does not restore the depleted layer
+pickling paste,same,apply below 40 C after degreasing; wash off within 15-30 min; reapply if it dries; rinse then deionised final rinse,S_EUROINOX_POSTFAB,verified,
+immersion pickling,same,>=16 % Cr: 15-25 % HNO3 + 1-8 % HF at 20-60 C 5-30 min; lower-Cr ferritic (409): 10-15 % HNO3 + 0.5-1.5 % HF at ~20 C; never HCl; max 30 min,S_EUROINOX_POSTFAB,verified,matches Atlas (pass 1)
+passivation,same,20-40 % HNO3 at 50-60 C; citric acid or H2O2 products as alternatives; citric + sodium nitrate least hazardous for free iron,S_EUROINOX_POSTFAB,verified,nitric alone passivates but does not pickle (Euro Inox Vol 4)
+safety and waste,same,"face shield, rubber gloves and clothing; ventilation (noxious gases); neutralise rinse water with slaked lime or soda to ~pH 9.5; sludge (Cr, Ni) is hazardous waste",S_EUROINOX_POSTFAB,verified,
+when to send out,Euro Inox Vol 4,tank immersion by a specialist gives the most uniform result and best health and safety; pastes or gels and electrochemical cleaning suit local weld areas,S_EUROINOX_PICKLE,verified,
+verification,Euro Inox Vol 4,ferroxyl test (ASTM A380 7.3.4) for free iron; water or humidity rust-stain tests (ASTM A380 / A967),S_EUROINOX_PICKLE,verified,

@@ -1,0 +1,35 @@
+material,property,temp_C,temp_F,value,unit,value_alt,source_id,tag,note
+304/304L,0.2% yield (typical short-time),205,400,160,MPa,23 ksi,S_JACQUET304,maker's claim (typical),
+304/304L,0.2% yield (typical short-time),427,800,130,MPa,19 ksi,S_JACQUET304,maker's claim (typical),Rolled Alloys 304 sheet gives the same 23/19/15.5/13 ksi
+304/304L,0.2% yield (typical short-time),650,1200,105,MPa,15.5 ksi,S_JACQUET304; S_RA304,maker's claim (typical),closes the 304 hot-yield gap of pass 1
+304/304L,0.2% yield (typical short-time),815,1500,90,MPa,13 ksi,S_JACQUET304; S_RA304,maker's claim (typical),
+304/304L,tensile (typical),650 / 815,1200 / 1500,330 / 160,MPa,48 / 23 ksi,S_JACQUET304,maker's claim (typical),
+304/304L,fatigue strength 1e7 cycles (RT),20,68,~35% of tensile,ratio,,S_JACQUET304,maker's claim,austenitic group rule
+1.4301 (304),Rp0.2 EN minimum,100 / 200 / 400,212 / 392 / 752,157 / 127 / 98,MPa,,S_OTK_GLOBAL,verified (EN minimum),design minimum is ~60-75 % of the typical values above
+1.4307 (304L),Rp0.2 EN minimum,100 / 200 / 400,212 / 392 / 752,147 / 118 / 89,MPa,,S_OTK_GLOBAL,verified (EN minimum),
+1.4541 (321),Rp0.2 EN minimum,100 / 200 / 400,212 / 392 / 752,176 / 157 / 125,MPa,,S_OTK_GLOBAL,verified (EN minimum),
+1.4404 (316L),Rp0.2 EN minimum,100 / 200 / 400,212 / 392 / 752,166 / 137 / 108,MPa,,S_OTK_GLOBAL,verified (EN minimum),
+1.4512 (409),Rp0.2 EN minimum,100 / 200,212 / 392,200 / 190,MPa,,S_OTK_GLOBAL,verified (EN minimum),
+1.4509 (441),Rp0.2 EN minimum,100 / 200,212 / 392,230 / 210,MPa,,S_OTK_GLOBAL,verified (EN minimum),
+1.4510 (439),Rp0.2 EN minimum,100 / 200,212 / 392,195 / 185,MPa,,S_OTK_GLOBAL,verified (EN minimum),
+1.4016 (430),Rp0.2 EN minimum,100 / 200 / 400,212 / 392 / 752,220 / 210 / 190,MPa,,S_OTK_GLOBAL,verified (EN minimum),
+1.4828 (309-type),1% creep 10000 h,600 / 700 / 800 / 900,1112 / 1292 / 1472 / 1652,80 / 25 / 10 / 4,MPa,,S_OTK_GLOBAL,verified,
+1.4878 (321H),1% creep 10000 h,600 / 700 / 800,1112 / 1292 / 1472,85 / 30 / 10,MPa,,S_OTK_GLOBAL,verified,agrees with Euro Inox (pass 1)
+1.4878 (321H),rupture 100000 h,600 / 700 / 800,1112 / 1292 / 1472,65 / 22 / 10,MPa,,S_OTK_GLOBAL,verified,
+316/316L,0.2% yield (typical),204 / 316 / 427 / 538 / 649 / 760 / 871,400 / 600 / 800 / 1000 / 1200 / 1400 / 1600,241 / 214 / 190 / 165 / 145 / 124 / 110,MPa,35 / 31 / 28 / 24 / 21 / 18 / 16 ksi,S_CLF316,maker's claim (typical),
+316/316L,rupture 1000 / 10000 h,649,1200,165 / 114,MPa,24 / 16.5 ksi,S_CLF316,maker's claim,
+316/316L,rupture 1000 / 10000 h,760,1400,69 / 41,MPa,10 / 6 ksi,S_CLF316,maker's claim,
+316/316L,rupture 1000 / 10000 h,816,1500,41 / 24,MPa,6 / 3.5 ksi,S_CLF316,maker's claim,
+409,0.2% yield (short-time),204 / 427 / 538 / 649 / 704 / 760 / 816 / 871,400 / 700 / 1000 / 1200 / 1300 / 1400 / 1500 / 1600,172 / 159 / 120 / 86 / 52 / 30 / 21 / 16,MPa,25 / 23 / 17.4 / 12.5 / 7.5 / 4.4 / 3.0 / 2.4 ksi,S_CLF409UF,maker's claim,"falls fast above 650 C (1200 F): at 760 C 409 has ~1/3 the yield of 304"
+409,stress rupture 100 / 1000 h,704,1300,27.5 / 22.0,MPa,4.1 / 3.2 ksi,S_CLF409UF,maker's claim,
+409,stress rupture 100 / 1000 h,816,1500,10.3 / 6.2,MPa,1.5 / 0.9 ksi,S_CLF409UF,maker's claim,
+409,destructive scaling in air,789,1450,start,,,S_CLF409UF,maker's claim,brief excursions above 871 C (1600 F) tolerated
+439,0.2% yield (short-time),538 / 650 / 705 / 761 / 817 / 862,1000 / 1200 / 1300 / 1400 / 1500 / 1584,146 / 83 / 48 / 32 / 23 / 18,MPa,21.2 / 12.0 / 7.0 / 4.6 / 3.3 / 2.6 ksi,S_CLF439UF,maker's claim,
+439,stress rupture 100 / 1000 h,704 / 815,1300 / 1500,~28 / ~21 ; ~11 / ~7,MPa,4.0 / 3.0 ; 1.6 / 1.0 ksi,S_CLF439UF,maker's claim,
+Inconel 625 sheet (annealed 1052 C),0.2% yield,RT / 538 / 649 / 760 / 871 / 982,RT / 1000 / 1200 / 1400 / 1600 / 1800,491 / 388 / 380 / 371 / 204 / 68,MPa,71.2 / 56.3 / 55.1 / 53.8 / 29.6 / 9.9 ksi,S_HAYNES625,maker's claim,keeps ~75 % of RT yield to 760 C; closes the 625 hot-strength gap
+Inconel 625 sheet,1% creep in 1000 h,593 / 649 / 704 / 760 / 816 / 871,1100 / 1200 / 1300 / 1400 / 1500 / 1600,462 / 352 / 186 / 79 / 29 / 11,MPa,67 / 51 / 27 / 11.5 / 4.2 / 1.6 ksi,S_HAYNES625,maker's claim,
+Inconel 625 sheet,rupture 1000 h,593 / 649 / 704 / 760 / 816 / 871 / 927 / 982,1100-1800 by 100 F,552 / 379 / 228 / 123 / 68 / 29 / 19 / 10,MPa,,S_HAYNES625,maker's claim,
+Inconel 625,mean expansion from 25 C,to 100 / 300 / 500 / 700 / 900,to 212 / 572 / 932 / 1292 / 1652,12.8 / 13.4 / 14.2 / 15.4 / 16.7,um/m C,7.1-9.6 uin/in F,S_HAYNES625,maker's claim,agrees with Special Metals (D19)
+Ti grade 2 (typical),0.2% yield,20 / 100 / 200 / 300 / 400 / 450,68 / 212 / 392 / 572 / 752 / 842,345 / 255 / 193 / 124 / 90 / 76,MPa,50 / 37 / 28 / 18 / 13 / 11 ksi,S_RA_TI2,maker's claim (typical),grade not labelled explicitly in the extracted table (under Grade 2/2H); at 400 C keeps only ~26 % of RT yield
+Ti grade 2,mean expansion 20-100 C,20-100,68-212,8.6,um/m C,4.8 uin/in F,S_RA_TI2,maker's claim,
+weldments (B31.3 2004 general),weld joint strength reduction factor W,510 -> 815,950 -> 1500,1.0 -> 0.5 linear,factor,,S_B313_W,verified (secondary: littlepeng summary of B31.3),applies to longitudinal welds under sustained (creep) load; not to displacement (thermal) stress range; low-carbon filler (<0.04 % C) on 304/316 drops sharply 510-538 C and is called a poor high-temperature choice

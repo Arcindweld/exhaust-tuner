@@ -25,3 +25,17 @@ Notes:
   1100 and 1150 °F); it is not used. Euro Inox's 321H values are.
 * Densities: 304/321 8.00 g/cm³ (Superior Tube), 441 7.711 (ATI), 625 8.44, 718 8.19 (Special Metals, 0.296 lb/in³), Ti grade 2
   4.51 (Nippon Steel), Ti-6Al-4V 4.42 (TIMET), mild 7.87 and 409 7.75 (the page's `MATS`).
+
+## Follow-up 2026-11-23 pass 2 files
+
+| File | Fields |
+|---|---|
+| `temperatures_by_station.csv` | system_type, engine_vehicle, station, distance_from_valve_mm, quantity (gas / skin), condition, value_C, value_F, source_id, tag, note. Measured or OEM-stated temperatures by position; diesel rows are for scale only. |
+| `pass2_hot_strength.csv` | material, property, temp_C, temp_F, value, unit, value_alt, source_id, tag, note. Hot 0.2 % yield, EN minimum Rp0.2, creep and rupture, expansion, weld strength reduction. |
+| `pass2_tmf_fatigue.csv` | material, test, condition, strain_or_constraint, cycles, source_id, tag, note. Isothermal LCF of 304/316, ferritic pipe thermal-fatigue lives by restraint, crack locations from failure cases. |
+| `pass2_derived.csv` | item, case, inputs, result, formula, tag, note. Gas temperature decay length, restraint strain and estimated heat-cycle life, radiant flux versus clearance. |
+| `pass2_heat_protection.csv` | item, rule_or_limit, value, unit, value_alt, source_id, tag, note. OEM clearance rules, brake hose test temperatures, cable classes. |
+| `pass2_corrosion_finish.csv` | item, test_or_rule, result, source_id, tag, note. Hot-salt and cyclic oxidation by grade; heat-tint removal, pickling, passivation, safety. |
+| `proposed_checks_pass2.csv` | id, status_pass2, change_or_new_threshold, source_id, tag, confidence. Status of D1–D20 after this pass (sourced / still calculated) and new checks D21–D27. |
+
+All new source ids are appended to `sources.csv` (rows after `TOOL_MATS`).
