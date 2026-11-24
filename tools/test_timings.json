@@ -212,6 +212,8 @@
   "xflow_ui": 15.7,
   "target_ui": 511.0,
   "targetpolicy_ui": 190.0,
+  "targettwin_ui": 85.0,
+  "bikeloud_ui": 95.0,
   "sqm_unit": 13.0
  }
 }

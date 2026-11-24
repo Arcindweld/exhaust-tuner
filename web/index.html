@@ -482,6 +482,7 @@ th:first-child,td:first-child{padding-left:10px}
 thead th{border-top:0;border-bottom:1px solid var(--line-2)}
 tbody tr:hover td{background:var(--panel)}
 tr.cur td{font-weight:650;background:var(--accent-soft)}
+tr.cur td a,tr.u-hl td a{color:var(--ink)}   /* a link in a highlighted row: the accent on the soft accent is 4.43:1, under the 4.5 the page keeps */
 ul.list,ol.list{margin:8px 0 0;padding-left:20px;font-size:14px}
 ol.list{padding-left:28px}
 ul.list li+li,ol.list li+li{margin-top:6px}
@@ -846,7 +847,7 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
       <li data-step="pick"><span class="st-n" aria-hidden="true">1</span><div><b>Pick your engine or car</b><span class="st-why">From the list just below, or describe the engine under Engine on this tab.</span><div class="st-do"><button type="button" class="btn" data-start="pick">Choose from the list</button></div></div></li>
       <li data-step="build"><span class="st-n" aria-hidden="true">2</span><div><b>Say what you are building</b><span class="st-why">Each one opens the tab that works it out.</span><div class="st-do" role="group" aria-label="What you are building"><button type="button" class="btn" data-start="exhaust" aria-pressed="false">Exhaust</button><button type="button" class="btn" data-start="intake" aria-pressed="false">Intake</button><button type="button" class="btn" data-start="turbo" aria-pressed="false">Turbo build</button></div><p class="st-opt"><a href="#options" id="start-opt">Or start from what you want to change: deeper, quieter, less drone (Options)</a></p></div></li>
       <li data-step="sheet"><span class="st-n" aria-hidden="true">3</span><div><b>Read your build sheet</b><span class="st-why">Every part and size in flow order: what to order and what to cut.</span><div class="st-do"><button type="button" class="btn primary" data-start="sheet">Open the build sheet</button></div></div></li>
-      <li data-step="hear"><span class="st-n" aria-hidden="true">4</span><div><b>Hear it</b><span class="st-why">A short preview of your build at full throttle, worked out in under a minute on most computers. The full idle-and-rev run is on the Sound tab.</span><div class="st-do"><button type="button" class="btn" data-start="hear">Hear a quick preview</button></div></div></li>
+      <li data-step="hear"><span class="st-n" aria-hidden="true">4</span><div><b>Hear it</b><span class="st-why">A short preview of your build at full throttle, worked out in under a minute on most computers. The full idle-and-rev run is on the Sound tab.</span><div class="st-do"><button type="button" class="btn" data-start="hear">Hear a quick preview</button><button type="button" class="btn" data-start="hear-cruise">Hear it at cruise</button></div></div></li>
     </ol>
     <p class="cap st-foot">Hide this when you know your way round; Start here under Settings brings it back.</p>
   </section>
@@ -10759,8 +10760,10 @@ function perfOf(c,coreLine,dx,T0,G){
   // each annulus cell paired with every core cell it overlaps, the holes in proportion to the perforated overlap (the
   // unperforated core lengths plain0 / plain1 at the ends have none): the cell-by-cell segmentation of the brief, exact
   // in geometry when the two lines' cells do not line up
-  const pl0=c.plain0>0?+c.plain0:0, pl1=c.plain1>0?+c.plain1:0, h0=c.x+pl0, h1=c.x+c.L-pl1, off=c.x-xa;
-  for(let j=0;j<Pa.n;j++){ const a0=Math.max(h0,off+j*Pa.dx), a1=Math.min(h1,off+(j+1)*Pa.dx); if(!(a1>a0)) continue;
+  // (round eight) c.rev: the core runs the other way along the shared annulus (a three-pass's middle tube): the core's
+  // position s meets the annulus at xa + (c.x + c.L - s) in place of xa + (s - c.x)
+  const pl0=c.plain0>0?+c.plain0:0, pl1=c.plain1>0?+c.plain1:0, h0=c.x+pl0, h1=c.x+c.L-pl1, off=c.x-xa, rv=!!(c.Pa&&c.rev), offR=c.x+c.L+xa;
+  for(let j=0;j<Pa.n;j++){ const a0=Math.max(h0,rv?offR-(j+1)*Pa.dx:off+j*Pa.dx), a1=Math.min(h1,rv?offR-j*Pa.dx:off+(j+1)*Pa.dx); if(!(a1>a0)) continue;
     for(const P of coreLine){ const s0=P.start, s1=P.start+P.n*P.dx; if(s1<=a0||s0>=a1) continue;
       for(let i=Math.max(0,Math.floor((a0-s0)/P.dx));i<P.n;i++){ const c0=s0+i*P.dx, c1=c0+P.dx; if(c0>=a1) break; const ov=Math.min(a1,c1)-Math.max(a0,c0);
         if(ov>1e-12) pairs.push({P,i,j,Ah:c.por*Math.PI*dO*ov,U:0}); } } }
@@ -11033,11 +11036,17 @@ function splitSegs(segs,pos){ const a=[], b=[]; let x=0;
 // each node, its x carried on so side branches find their places. off (m): where this line starts on its collector's
 // coordinate. {head, tail, juncs, lines, blines, walls}
 function lineWithPieces(segs,pieces,dx,Tw,off,G){
-  off=off||0; const ps=(pieces||[]).filter(q=>q.x>0).sort((a,b)=>a.x-b.x), juncs=[], lines=[], main=[], walls=[];
+  // (round eight) a bypass {x, bypass: {x1, segs}}: a pipe of its own leaving the line at x and joining it again at x1, the
+  // line between keeping whatever it carries (a muffler's stubs, perforates, side branches): two three-way nodes
+  off=off||0; const ps=[].concat(...(pieces||[]).filter(q=>q.x>0).map(q=>q.bypass?[{x:q.x,byA:q},{x:q.bypass.x1,byB:q}]:[q])).sort((a,b)=>a.x-b.x||(a.byB?-1:0)-(b.byB?-1:0)), juncs=[], lines=[], main=[], walls=[], byL=new Map();
   let rest=segs, at=0, prev=null;
   const part=(sg,x0)=>{ const L=buildLine({segs:sg,Tw},dx,700,0,G); L.forEach(P=>{ P.start+=off+x0; }); return L; };
   ps.forEach(q=>{ const [a,b]=splitSegs(rest,q.x-at), A=part(a,at); if(prev) prev(A); lines.push(A); main.push(A);
-    if(q.paths){ const Ps=q.paths.map(pth=>buildLine({segs:pth,Tw},dx,700,0,G)); lines.push(...Ps);
+    if(q.byA){ const Bp=buildLine({segs:q.byA.bypass.segs,Tw},dx,700,0,G); Bp.forEach(P=>{ P.start=-1e9; }); lines.push(Bp); byL.set(q.byA,Bp);
+      const J={p:0,ends:[{P:A[A.length-1],side:+1},{P:Bp[0],side:-1}]}; juncs.push(J); prev=B=>{ J.ends.push({P:B[0],side:-1}); }; }
+    else if(q.byB){ const Bp=byL.get(q.byB); if(!Bp) throw new Error('a bypass ends before it starts');
+      const J={p:0,ends:[{P:A[A.length-1],side:+1},{P:Bp[Bp.length-1],side:+1}]}; juncs.push(J); prev=B=>{ J.ends.push({P:B[0],side:-1}); }; }
+    else if(q.paths){ const Ps=q.paths.map(pth=>buildLine({segs:pth,Tw},dx,700,0,G)); lines.push(...Ps);
       juncs.push({p:0,ends:[{P:A[A.length-1],side:+1}].concat(Ps.map(L=>({P:L[0],side:-1})))});
       const J={p:0,ends:Ps.map(L=>({P:L[L.length-1],side:+1}))}; juncs.push(J); prev=B=>{ J.ends.push({P:B[0],side:-1}); }; }
     else { const S=buildLine({segs:q.stub,Tw},dx,700,0,G); lines.push(S); walls.push({P:S[S.length-1],side:+1});
@@ -11089,7 +11098,7 @@ function collectorNets(cols,prims,dx,xo,G,mg){
     const feed=prev||cyls.map(c=>prims[c]);
     if(feed.length<2) throw new Error('collector '+(ci+1)+': the last junction needs at least two inlets');
     if(xo&&cols.length===2){ const pos=xo.pos[ci], [sa,sb]=splitSegs(col.segs,pos);
-      const mA=buildLine({segs:sa,Tw:col.Tw},dx,700,0,G), R=lineWithPieces(sb,piecesOf(col).filter(q=>q.x>pos).map(q=>Object.assign({},q,{x:q.x-pos})),dx,col.Tw,pos,G);
+      const mA=buildLine({segs:sa,Tw:col.Tw},dx,700,0,G), R=lineWithPieces(sb,piecesOf(col).filter(q=>q.x>pos).map(q=>Object.assign({},q,{x:q.x-pos},q.bypass?{bypass:Object.assign({},q.bypass,{x1:q.bypass.x1-pos})}:{})),dx,col.Tw,pos,G);
       juncs.push({p:0,ends:feed.map(L=>({P:L[L.length-1],side:+1})).concat([{P:mA[0],side:-1}])});
       juncs.push(...R.juncs); lines.push(mA,...R.lines); return {cyls,juncs,lines,main:R.tail,mainA:mA,mainB0:R.head,blines:mA.concat(R.blines),walls:R.walls}; }
     const R=lineWithPieces(MG?splitSegs(col.segs,MG.pos[ci])[0]:col.segs,piecesOf(col),dx,col.Tw,0,G);
@@ -11265,11 +11274,16 @@ function freshState(eng,dx){
   if(nets) nets.forEach((n,i)=>{ const c=eng.collectors[i]; if(c&&c.branches&&(n.blines||n.main)) onLine(n.blines||n.main,c.branches); });
   if(nets&&nets.merge) onLine(nets.merge.blines,nets.merge.branches);   // side volumes on the one pipe after a Y-merge
   // (round seven) perforated cores with their annulus lines (perfOf): collector.perfs / collectors[i].perfs / merge.perfs
-  const perfs=[], pT=700, onPerf=(line,ps,Tw)=>(ps||[]).forEach(c=>{ const f=perfOf(Object.assign({Tw},c),line,dx,c.Tw>0?+c.Tw:pT,G); perfs.push(f); });
+  // (round eight) c.share: cores that share one annulus line (a three-pass muffler's cavity), made by the first record of
+  // that key: c.La its length, c.Aa its area (m, m2); c.xa where this core starts on it, c.rev a core running the other way
+  const perfs=[], pT=700, onPerf=(line,ps,Tw)=>{ const shareP={}; (ps||[]).forEach(c=>{ let cc=Object.assign({Tw},c);
+    if(c.share!=null){ const T0s=c.Tw>0?+c.Tw:pT; let Pa=shareP[c.share]; if(!Pa){ if(!(c.La>0&&c.Aa>0)) throw new Error('a shared annulus needs its length and area'); Pa=shareP[c.share]=makePipe({L:+c.La,dx:Math.min(dx,c.La/6),area:()=>+c.Aa,T0:T0s,Tw:T0s,gas:G}); Pa.perf=true; Pa.start=0; }
+      cc.Pa=Pa; }
+    const f=perfOf(cc,line,dx,c.Tw>0?+c.Tw:pT,G); perfs.push(f); }); };   // (one line's records share among themselves only: each bank's muffler has its own cavity)
   if(coll) onPerf(C1R.blines,eng.collector.perfs,eng.collector.Tw);
   if(nets) nets.forEach((n,i)=>{ const c=eng.collectors[i]; if(c&&c.perfs&&(n.blines||n.main)) onPerf(n.blines||n.main,c.perfs,c.Tw); });
   if(nets&&nets.merge&&eng.merge&&eng.merge.perfs) onPerf(nets.merge.blines,eng.merge.perfs,eng.merge.Tw);
-  const pwalls=[].concat(...perfs.map(f=>[{P:f.Pa,side:-1},{P:f.Pa,side:+1}]));
+  const pwalls=[].concat(...[...new Set(perfs.map(f=>f.Pa))].map(Pa=>[{P:Pa,side:-1},{P:Pa,side:+1}]));   // (round eight) a shared annulus walled once
   // (round seven) catalyst substrates' channel loss (sinkOf): collector.sinks / collectors[i].sinks / merge.sinks
   const sinks=[], onSink=(line,ks)=>(ks||[]).forEach(c=>sinks.push(sinkOf(c,line)));
   if(coll) onSink(C1R.blines,eng.collector.sinks);
@@ -11327,7 +11341,7 @@ function runSpeed(eng,opts){
   const IM=eng.im&&!PL?(st.im&&st.im.n===eng.im.vols.length?st.im:(st.im=imFresh(eng,pNew))):null;
   if(IM) IM.g.forEach((g,i)=>{ g.CdA=eng.im.vols[i].CdA*(opts.imK>0?opts.imK:1); });
   const TB=st.turb||null, TS=eng.turbine;
-  const all=[].concat(...ins,...prims,coll||[],...(st.xl||[]).map(L=>L),...(nets||[]).map(n=>[].concat(...n.lines)),PL?PL.inlet:[],TB?TB.down:[],(st.perfs||[]).map(f=>f.Pa));
+  const all=[].concat(...ins,...prims,coll||[],...(st.xl||[]).map(L=>L),...(nets||[]).map(n=>[].concat(...n.lines)),PL?PL.inlet:[],TB?TB.down:[],[...new Set((st.perfs||[]).map(f=>f.Pa))]);
   const SLOPE=eng.limiter?LIMITERS[eng.limiter]:null;   // (2026-11-23) opt.limiter; else minmod
   all.forEach(P=>{ P.left=NOOP; P.right=NOOP; P.slope=SLOPE; P.wallLoss=!!eng.wallLoss; });
   (st.walls||[]).forEach(w=>{ if(w.side>0) w.P.right=wallEnd(+1); else w.P.left=wallEnd(-1); });   // dead-end stubs (a reverse-flow can's chamber)
@@ -13194,6 +13208,10 @@ function indNoteSound(){
     'The Intake tab has a Roots or twin-screw supercharger; the induction here says naturally aspirated. Pick the kind under Induction: a supercharger adds intake whine.')+'</div>';
 }
 $('s-ind').addEventListener('change',e=>{ if(e.isTrusted) SIND_HAND=true; });
+// (round eight) the Sound tab's pipe length is still the page's example: not written by the Quick build (BL.nb), not typed
+// here, and the sections are not in use
+function sndLenAssumed(p){ if(p&&p.secs&&p.secs.length) return false; const nb=(typeof BL!=='undefined'&&BL.nb)||{}, v=val('s-len');
+  if(('s-len' in nb)&&Math.abs(v-nb['s-len'])<0.5) return false; if(typeof BL!=='undefined'&&BL.touched&&BL.touched.has('s-len')) return false; return Math.abs(v-2590.8)<0.5; }
 function renderSound(){
   const ind=$('s-ind').value, turbo=ind==='turbo1'||ind==='turbo2';
   $('s-turbo-wrap').hidden=!turbo; $('s-roots-wrap').hidden=ind!=='roots'; $('s-screw-wrap').hidden=ind!=='screw'; $('s-centri-wrap').hidden=ind!=='centri';
@@ -13218,10 +13236,13 @@ function renderSound(){
     mlobes:val('s-mlobes'),sratio:val('s-sratio'),belt:val('s-belt'),step:val('s-step'),blades:val('s-blades')});
   const main=r.po.main, ranked=[...r.po.top].sort((a,b)=>b.s-a.s||a.o-b.o), o2=ranked[1];
   const hz=hzs;
-  const stTxt={ok:'Clear',warn:'Minor',bad:'Likely'}[r.status];
-  const stAlt=r.near.length?r.near.length+' crossing'+(r.near.length>1?'s':'')+' within ±10% of cruise':'No crossings near cruise';
+  // (round eight, the usability round's hand-off) the verdict says "not checked" while the pipe's length is the page's
+  // example (102 in, 2,591 mm: not entered on the Quick tab, not typed here); a crossing found is named by order and Hz
+  const lenAs=sndLenAssumed(p), nr0=r.near[0];
+  const stTxt=lenAs?'Not checked':{ok:'Clear',warn:'Minor',bad:'Likely'}[r.status];
+  const stAlt=lenAs?'pipe length assumed: '+clen(val('s-len')):r.near.length?r.near.map(x=>ordTxt(x.o)+' at '+Math.round(x.o*x.rpm/60)+' Hz, '+Math.round(x.rpm).toLocaleString('en-US')+' RPM').join('; ')+' (within ±10% of cruise)':'No crossings near cruise';
   key.innerHTML='<div class="figs">'+figT('Strongest tone at cruise',r.tone(p.cruise).toFixed(0),'Hz',ordTxt(main.o)+(rot?' shaft':' crank')+' at '+Math.round(p.cruise)+' RPM')+
-    figT('Pipe’s own lowest note',r.res[0].f.toFixed(0),'Hz',secs?(secs.split?'pipe split into two; its first resonance':secs.length+' pipe sections; its first resonance'):'its first resonance (a quarter wave)')+figT('Drone near cruise',stTxt,'',stAlt,'st-'+r.status)+'</div>'+indNoteSound();
+    figT('Pipe’s own lowest note',r.res[0].f.toFixed(0),'Hz',secs?(secs.split?'pipe split into two; its first resonance':secs.length+' pipe sections; its first resonance'):'its first resonance (a quarter wave)')+figT('Drone near cruise',stTxt,'',stAlt,lenAs?'':'st-'+r.status)+'</div>'+(lenAs?'<div class="note warn" id="s-len-assumed">Pipe length assumed: '+clen(val('s-len'))+' is the page’s example, not your car’s, so drone is not checked. The tone to watch at cruise is '+ordTxt(main.o)+' at '+Math.round(r.tone(p.cruise))+' Hz ('+Math.round(p.cruise).toLocaleString('en-US')+' RPM). On the example length the check would read “'+{ok:'Clear',warn:'Minor',bad:'Likely'}[r.status]+'” ('+(r.near.length?r.near.length+' crossing'+(r.near.length>1?'s':'')+' within ±10% of cruise':'no crossings near cruise')+'): not your car’s. Enter the real head-to-tip length on the Quick tab (Exhaust length).</div>':'')+indNoteSound();
   const smodes=sh.err?[]:sh.beam.map(q=>({f:q.f,label:'span '+q.n}));
   drawCampbell(svg,p,r,smodes);
   $('sound-legend').innerHTML=r.po.top.map((o,i)=>'<span><i class="sw" style="--c:var('+ORDCOL[i%ORDCOL.length]+')"></i>'+ordTxt(o.o)+(rot?' shaft':' crank')+'</span>').join('')+
@@ -13454,7 +13475,7 @@ function renderSound(){
     'Tones in this pipe: '+r.po.top.map(o=>ordTxt(o.o)+' ('+strength(o.s)+')').join(', '),
     'Main tone: '+(r.tone(p.idle)).toFixed(0)+' Hz idle, '+r.tone(p.cruise).toFixed(0)+' Hz cruise, '+r.tone(p.red).toFixed(0)+' Hz redline',
     'Pipe resonances (Hz): '+r.res.slice(0,5).map(q=>q.f.toFixed(0)).join(', '),
-    'Drone near cruise: '+stTxt+(r.near.length?' ('+r.near.map(x=>ordTxt(x.o)+' meets mode '+x.n+' at '+Math.round(x.rpm)+' RPM').join('; ')+')':''),
+    'Drone near cruise: '+stTxt+(lenAs?' (pipe length assumed)':'')+(!lenAs&&r.near.length?' ('+r.near.map(x=>ordTxt(x.o)+' meets mode '+x.n+' at '+Math.round(x.rpm)+' RPM').join('; ')+')':''),
     'Boom at idle: '+(r.nearIdle.length?r.nearIdle.map(x=>ordTxt(x.o)+' meets mode '+x.n+' at '+Math.round(x.rpm)+' RPM').join('; '):'none found')].concat(indSum,shSum,[mountSum,flexSum].filter(Boolean),
     ['Resonator for '+Math.round(p.hf)+' Hz: '+q.liters.toFixed(1)+' L volume, neck '+plain(p.hd,'d')+' by '+plain(p.hl,'l')]).join('\n');
   recDraw();
@@ -14111,11 +14132,33 @@ function sndMufLayout(W,M,dmm){
     return {segs,stubs:[],len:L,kind,n,dh:dh*1000,generic,tm,
       what:n+' chambers '+cdim(D*1000)+' × '+clen(lc*1000)+' joined by '+cdim(dh*1000)+' baffle holes'+(generic?' (a generic chambered layout: the maker does not publish the inside)':''),
       note:generic?'The chambered muffler’s inside is not published: it runs as '+n+' chambers of its case in series joined by holes the size of the pipe (generic, not the maker’s baffles).':null}; }
+  if(kind==='3pass'&&SND_Q.m3!=='stubs'){ const P3=sndMuf3(D,L,d); if(P3) return P3; }
   const h=L/2, stubs=[{at:0,stub:[{L:h,d0:D,d1:D}]},{at:h,stub:[{L:h,d0:D,d1:D}]}];
   return {segs:[{L:h,d0:d,d1:d},{L:h,d0:d,d1:d}],stubs,len:L,kind,generic,tm:[{stub:h,d:D},{L:h,d},{stub:h,d:D},{L:h,d}],
     what:'turbo-style: two flow-reversing chambers '+cdim(D*1000)+' × '+clen(h*1000)+' joined by '+cdim(dmm)+' tubes (a generic three-pass layout)',
     note:'The turbo muffler’s inside is not published: it runs as two flow-reversing chambers of its case joined by tubes of the pipe’s size (generic, not the maker’s).'};
 }
+/* (round eight, item 6) the turbo-style (three-pass, reverse-flow) muffler as the published three-pass test mufflers are
+   built (validation/muffler-cases C05: Selamet, Easwaran and Falkowski 1999, a lab copy of a production muffler; the
+   reverse-flow "turbo" patent family in docs/RESEARCH_MUFFLERS_2026-11-23.md I1.5 is the same three tubes louvred in the
+   centre chamber): an inlet tube T1, a pass tube T2 and an outlet tube T3 through one shared centre cavity, each joined to it
+   through its holes (the solver's perforate with a shared annulus: perfOf c.share), the tubes' mouths meeting the two end
+   chambers (closed stubs of the shell less one tube). The case is split as C05's: left end chamber 0.168, right 0.247 and
+   the cavity the rest less two 12.7 mm (0.5 in) baffles; the perforate C05's (4.5 % open, 2.34 mm (0.092 in) holes, 0.8 mm
+   (0.031 in) wall), unperforated 8.5 % at each end of the cavity; the tubes the line's bore, at most half the shell's area
+   for the three; the mouth through the baffle lengthened by Ingard's 0.425 d (1 - 1.25 d / D_eff) (tools/sound/snd7/tl3.js).
+   ASSUMED for a catalogue case: the inside proportions are C05's, not the maker's (not published). */
+function sndMuf3(D,L,d){ const tb=0.0127, lec=0.168*L, rec=0.247*L, Lc=L-lec-rec-2*tb; if(!(Lc>0.06)) return null;
+  const dt=Math.min(d,Math.sqrt(0.5/3)*D), dO=dt+2*0.0008, As=Math.PI/4*D*D, Aa=As-3*Math.PI/4*dO*dO, Ar=As-Math.PI/4*dO*dO; if(!(Aa>0.2*As)) return null;
+  const Deff=Math.sqrt(D*D-dO*dO), lm=tb+0.425*dt*(1-1.25*dt/Deff), pl=0.085*Lc, Dr=Math.sqrt(4*Ar/Math.PI);
+  const L1=lec+tb+Lc+lm, L2=2*lm+Lc, L3=lm+Lc+tb+rec, pf=(x,rev)=>({x,L:Lc,D,d:dt,dO,tw:0.0008,dh:0.00234,por:0.045,plain0:pl,plain1:pl,share:'m3',La:Lc,Aa,xa:0,rev:!!rev});
+  const segs=[];
+  if(Math.abs(dt-d)>1e-6) segs.push({L:0.03,d0:d,d1:dt});
+  const x0=segs.reduce((a,g)=>a+g.L,0); segs.push({L:L1,d0:dt,d1:dt},{L:L2,d0:dt,d1:dt},{L:L3,d0:dt,d1:dt}); if(Math.abs(dt-d)>1e-6) segs.push({L:0.03,d0:dt,d1:d});
+  const len=segs.reduce((a,g)=>a+g.L,0);
+  return {segs,stubs:[{at:x0+L1,stub:[{L:rec,d0:Dr,d1:Dr}]},{at:x0+L1+L2,stub:[{L:lec,d0:Dr,d1:Dr}]}],perfs:[pf(x0+lec+tb,false),pf(x0+L1+lm,true),pf(x0+L1+L2+lm,false)],len,kind:'3pass',generic:true,
+    what:'turbo-style three-pass: three '+cdim(dt*1000)+' tubes through a '+clen(Lc*1000)+' centre cavity, 4.5 % perforated, end chambers '+clen(lec*1000)+' and '+clen(rec*1000)+' (a generic layout with the proportions of a published three-pass test muffler)',
+    note:'The turbo muffler’s inside is not published: it runs as a three-pass muffler of its case with the proportions and perforation of a published lab copy of a production three-pass (Selamet and others, 1999): ASSUMED, not the maker’s.'}; }
 // the transfer matrix of a layout's chain (tm), gas at c and rho: for the wave model's insertion-loss check
 function sndMufTm(tm,f,c,rho){ const k=Cx(2*Math.PI*f/c,0); let T=[C1,Cx(0,0),Cx(0,0),C1];
   tm.forEach(e=>{ const S=Math.PI/4*e.d*e.d; if(e.stub){ const y=Math.tan(k.re*e.stub)*S/(rho*c); T=tmMul(T,[C1,Cx(0,0),Cx(0,Number.isFinite(y)?y:0),C1]); } else T=tmMul(T,tmSeg(k,Cx(rho*c/S,0),e.L)); }); return T; }
@@ -14141,15 +14184,28 @@ function wsndExt(parts){
     if(Db<=d) notes.push('The Cats tab’s substrate is no wider than the line: the converter is left out of the sound.');
     else if(!(rest>=0.05)) notes.push('The line is too short for the converter ('+clen(Lc*1000)+' with its cones): left out of the sound.');
     else { segs.splice(0,1,...(CT.cone>0?[{L:CT.cone,d0:d,d1:Db}]:[]),{L:CT.len,d0:de,d1:de},...(CT.cone>0?[{L:CT.cone,d0:Db,d1:d}]:[]),{L:rest,d0:d,d1:d});
-      sinks.push({x:CT.cone,L:CT.len,w:CT.w}); what.push('catalytic converter ('+CT.name+', '+cdim(Db*1000)+' × '+clen(CT.len*1000)+')'); } }
-  if(W.cone&&W.cone.L>0&&W.cone.d0>0){ segs.unshift({L:W.cone.L/1000,d0:W.cone.d0/1000,d1:d}); x+=W.cone.L/1000; what.unshift((W.cone.d0<+W.d?'megaphone ':'reducer ')+cdim(W.cone.d0)+' to '+cdim(+W.d)+' × '+clen(W.cone.L)); }
+      sinks.push({x:CT.cone,L:CT.len,w:CT.w}); what.push('catalytic converter ('+CT.name+', '+cdim(Db*1000)+' × '+clen(CT.len*1000)+')');
+      // (round eight) W.cat2: a second converter of the same substrate under the floor, W.cat2x (m, default 0.6) after the
+      // first one's outlet cone (a production V8's close-coupled and under-floor pair: ASSUMED spacing)
+      if(W.cat2){ const gap=W.cat2x>0?+W.cat2x:0.6, r2=rest-gap-Lc;
+        if(!(r2>=0.05)) notes.push('The line is too short for the second converter: left out of the sound.');
+        else { const x2=segs.reduce((a,g)=>a+g.L,0)-rest+gap; segs.splice(segs.length-1,1,{L:gap,d0:d,d1:d},...(CT.cone>0?[{L:CT.cone,d0:d,d1:Db}]:[]),{L:CT.len,d0:de,d1:de},...(CT.cone>0?[{L:CT.cone,d0:Db,d1:d}]:[]),{L:r2,d0:d,d1:d});
+          sinks.push({x:x2+CT.cone,L:CT.len,w:CT.w}); what.push('a second converter under the floor'); } } } }
+  if(W.cone&&W.cone.L>0&&W.cone.d0>0){ segs.unshift({L:W.cone.L/1000,d0:W.cone.d0/1000,d1:d}); x+=W.cone.L/1000; sinks.forEach(k=>{ k.x+=W.cone.L/1000; }); what.unshift((W.cone.d0<+W.d?'megaphone ':'reducer ')+cdim(W.cone.d0)+' to '+cdim(+W.d)+' × '+clen(W.cone.L)); }   // (round eight) the converters' channels move with the line when the cone goes in front (round seven left them a cone's length early)
+  // (round eight) W.res: a packed straight-through resonator just before the muffler {D, L (mm), por (0-1), dh, tw (mm), rho
+  // (kg/m3)}: its core a perforate (perfOf), its packing the after-the-run filter when the muffler has none of its own
+  if(W.res&&W.res.D>0&&W.res.L>0){ const R=W.res, Dr=R.D/1000, Lr=R.L/1000, dh=(R.dh>0?R.dh:3)/1000, tw=(R.tw>0?R.tw:1.2)/1000, por=Math.min(0.5,Math.max(0.02,R.por>0?+R.por:0.2));
+    if(Dr>d+2*tw+0.005){ segs.push({L:Lr,d0:d,d1:d}); perfs.push(twLine({x,L:Lr,D:Dr,d,tw,dh,por,what:'resonator core'}));
+      if(R.rho>0) pack={dpipe:d*1000,dsh:Dr*1000,len:Lr*1000,dh:dh*1000,tw:tw*1000,rho:+R.rho,sigma:por,tC:val('m-tmain')>0?val('m-tmain'):400,M:0,r3:P.pack3!==false,fib:packFibre().k,fibName:packFibre().name,res:true};
+      x+=Lr; what.push('packed resonator '+cdim(Dr*1000)+' × '+clen(Lr*1000)); }
+    else notes.push('The resonator needs a shell wider than the pipe: left out.'); }
   const s0m=segs.length, x0m=x, nB0=br.length, nP0=pieces.length, nF0=perfs.length;
   if(P.muf){
     if(W.mufKind==='chamber'){ const D=M?M.D:val('m-dch'), L=M?M.L:val('m-lch');
       // (round 2) the inside layout (sndMufLayout): chambers in series joined by baffle holes, or the turbo's two
       // flow-reversing chambers joined by its tubes; otherwise one chamber as before
       const lay=D>0&&L>0&&W.mufLay!==false?sndMufLayout(W,M,d*1000):null;
-      if(lay){ lay.segs.forEach(g=>{ segs.push(g); }); lay.stubs.forEach(q=>{ pieces.push({x:x+q.at,stub:q.stub}); }); x+=lay.len; what.push(lay.what); if(lay.note) notes.push(lay.note);
+      if(lay){ lay.segs.forEach(g=>{ segs.push(g); }); lay.stubs.forEach(q=>{ pieces.push({x:x+q.at,stub:q.stub}); }); (lay.perfs||[]).forEach(q=>{ perfs.push(twLine(Object.assign({},q,{x:x+q.x,what:'three-pass tube'}))); }); x+=lay.len; what.push(lay.what); if(lay.note) notes.push(lay.note);
         const Dm=D/1000, Sc=Math.PI/4*Dm*Dm, rd=Math.pow(d/Dm,2), rh=lay.kind==='baffle'?Math.pow(lay.dh/1000/Dm,2):rd, nn=lay.kind==='baffle'?lay.n:2;
         for(let i=0;i<nn;i++) flow.push({what:i?'baffle hole '+i:'inlet into the first chamber',Ac:Math.PI/4*Math.pow(i&&lay.kind==='baffle'?lay.dh/1000:d,2),S:Sc,D:Dm,tr:Math.pow(rh,nn-1-i)*rd}); }
       else if(D>0&&L>0){ const Dm=D/1000; flow.push({what:'inlet into the chamber',Ac:Math.PI/4*d*d,S:Math.PI/4*Dm*Dm,D:Dm,tr:Math.pow(d/Dm,2)}); const la=Math.max(0,(M?M.la:val('m-lin'))||0)/1000, lb=Math.max(0,(M?M.lb:val('m-lout'))||0)/1000, rev=M?!!M.rev:$('m-chlay')&&$('m-chlay').value==='reverse';
@@ -14194,8 +14250,13 @@ function wsndExt(parts){
   // the loop out and back (ASSUMED), with the butterfly in its middle (valveOf, junctionV). Only a muffler built from pipes
   // alone (no side branches, stubs or perforate in it)
   const VS=SND_Q.valve||'none';
+  // (round eight, item 3) a muffler with side branches, stubs or a perforate inside keeps them: the bypass is then its own
+  // pipe from a node at the muffler's inlet to a node at its outlet (lineWithPieces' bypass), the line between unchanged
   if(VS!=='none'&&P.muf&&segs.length>s0m){
-    if(br.length!==nB0||pieces.length!==nP0||perfs.length!==nF0) notes.push('The valve bypass needs a muffler built from pipes alone (this one has side branches or a perforate inside): no bypass.');
+    if(br.length!==nB0||pieces.length!==nP0||perfs.length!==nF0||SND_Q.bypass==='side'){ const Lm=x-x0m, Lb=Lm+0.3, vv=VS==='closed'?{closed:true}:{theta:VS==='part'?(+SND_Q.vth||25):0};
+      if(!(x0m>0.02)||!(+W.tail>10)) notes.push('The valve bypass needs some pipe before the muffler and a tailpipe after it: no bypass.');
+      else { pieces.push({x:x0m-0.005,bypass:{x1:x+0.005,segs:[{L:Lb/2,d0:d,d1:d},{L:Lb/2,d0:d,d1:d,valve:vv}]}});
+        what.push('a bypass round the muffler ('+clen(Lb*1000)+', its own pipe joining the line at the muffler’s inlet and outlet) with a butterfly '+(VS==='closed'?'closed (10 % leak)':VS==='part'?(+SND_Q.vth||25)+' degrees from open':'open')); } }
     else { const ms=segs.splice(s0m), Lm=x-x0m, Lb=Lm+0.3, vv=VS==='closed'?{closed:true}:{theta:VS==='part'?(+SND_Q.vth||25):0};
       pieces.push({x:x0m,paths:[ms,[{L:Lb/2,d0:d,d1:d},{L:Lb/2,d0:d,d1:d,valve:vv}]]}); x=x0m;
       what.push('a bypass round the muffler ('+clen(Lb*1000)+') with a butterfly '+(VS==='closed'?'closed (10 % leak)':VS==='part'?(+SND_Q.vth||25)+' degrees from open':'open')); } }
@@ -14225,7 +14286,7 @@ function wsndSpec(q,parts){
   if(H&&H.uel&&WAM_UI.src!=='four'){ const a=uelLayoutSpec(q,sp,false); if(a&&!a.err){ spec=JSON.parse(JSON.stringify(a.spec)); whole=true; } }
   if(!spec&&parts&&parts.whole){ const w=wsndWholeSpec(q,sp); if(w){ spec=w.spec; whole=true; notes.push(w.note); } }
   if(!spec) spec=JSON.parse(JSON.stringify(sp));
-  const L0s=[], add=c=>{ const L0=(c.segs||[]).reduce((a,g)=>a+g.L,0); L0s.push(L0); c.segs=(c.segs||[]).concat(ext.segs); c.branches=ext.branches.map(b=>{ const o=Object.assign({},b,{x:b.x+L0},b.stubX!=null?{stubX:b.stubX+L0}:{}); if(o.lineTw){ delete o.lineTw; o.Tw=c.Tw>0?+c.Tw:650; } return o; }); if(ext.pieces.length) c.pieces=ext.pieces.map(q=>Object.assign({},q,{x:q.x+L0})); if(ext.perfs&&ext.perfs.length) c.perfs=ext.perfs.map(q=>{ const o=Object.assign({},q,{x:q.x+L0}); delete o.what; if(o.lineTw){ delete o.lineTw; o.Tw=c.Tw>0?+c.Tw:650; } return o; }); if(ext.sinks&&ext.sinks.length) c.sinks=ext.sinks.map(q=>Object.assign({},q,{x:q.x+L0})); };
+  const L0s=[], add=c=>{ const L0=(c.segs||[]).reduce((a,g)=>a+g.L,0); L0s.push(L0); c.segs=(c.segs||[]).concat(ext.segs); c.branches=ext.branches.map(b=>{ const o=Object.assign({},b,{x:b.x+L0},b.stubX!=null?{stubX:b.stubX+L0}:{}); if(o.lineTw){ delete o.lineTw; o.Tw=c.Tw>0?+c.Tw:650; } return o; }); if(ext.pieces.length) c.pieces=ext.pieces.map(q=>Object.assign({},q,{x:q.x+L0},q.bypass?{bypass:Object.assign({},q.bypass,{x1:q.bypass.x1+L0})}:{})); if(ext.perfs&&ext.perfs.length) c.perfs=ext.perfs.map(q=>{ const o=Object.assign({},q,{x:q.x+L0}); delete o.what; if(o.lineTw){ delete o.lineTw; o.Tw=c.Tw>0?+c.Tw:650; } return o; }); if(ext.sinks&&ext.sinks.length) c.sinks=ext.sinks.map(q=>Object.assign({},q,{x:q.x+L0})); };
   if(spec.opt&&spec.opt.collectors) spec.opt.collectors.forEach(add);
   // the crossover between the two banks' lines, from the Crossover tab (as the OpenWAM case takes it)
   const PP=Object.assign({line:true,xo:true,merge:true},parts||{}), W=PP.sys||WAM_UI.line; let xoWhat='', mgWhat='';
@@ -14337,7 +14398,17 @@ function wsndAutoSys(q){
   // the muffler: Quick's part (its case as one empty shell of the same cross-section) or the Mufflers tab's chamber
   const part=r&&r.parts&&r.parts.length?r.parts[0].q:null;
   // (round 4) a round case's bore is its width (round three took every case as a w x h rectangle, 27 % too much area for a round one)
-  if(part&&part.w>0&&part.h>0&&(part.body>0||part.oal>0)){ const w=part.w*MM, h=part.h*MM, Lc=(part.body||part.oal)*MM, D=part.shape==='round'?Math.sqrt(w*h):Math.sqrt(4*w*h/Math.PI);
+  // (round eight, item 4) a motorcycle: every bike silencer in the parts data is one packed can rated "Aggressive" and has no
+  // width (so none reached the sound: the Mufflers tab's chamber played whatever How loud said). Its silencer is now sized by
+  // the volume rule the Quick tab states (bikeLoudTxt: at least 10 x the displacement for Stock quiet and Mild, 6 to 10 x for
+  // Moderate, under 6 x for Aggressive and Race), at 12 / 10 / 8 / 5 / 3.5 x for How loud 1-5 (ASSUMED points inside the
+  // rule's bands), as a round packed straight-through can (docs/RESEARCH_MUFFLERS_2026-11-23.md I1.9) of the listed can's
+  // height (else 100 mm, 3.9 in) across, 250 to 500 mm (9.8 to 19.7 in) long (narrower or wider past those); its core and packing the Mufflers tab's
+  let bikeV=null; try{ const lp=Q&&Q.p, ld=lp&&+lp.loud, cc=lp&&+lp.cc; if(sndIsBike()&&ld>=1&&ld<=5&&cc>0){ const k=[0,12,10,8,5,3.5][ld], V=k*cc*1e3; let Dc=part&&part.h>0?part.h*MM:100; Dc=Math.max(Dc,d+20); let Lb=V/(Math.PI/4*Dc*Dc); if(Lb>500){ Lb=500; Dc=Math.sqrt(V/(Math.PI/4*Lb)); } if(Lb<250){ Lb=250; Dc=Math.max(d+10,Math.sqrt(V/(Math.PI/4*Lb))); } bikeV={k,L:V/1e6,ld,D:Dc,Lc:Lb}; } }catch(e){}
+  if(bikeV){ W.mufKind='packed'; W.mufDims={D:bikeV.D,L:bikeV.Lc,la:0,lb:0,rev:false,type:'straight',says:''}; used+=bikeV.Lc;
+    out.mufWhat='a packed silencer sized for “'+LOUD[bikeV.ld]+'”: '+bikeV.L.toFixed(1)+' L ('+Math.round(bikeV.L*61.024)+' cu in), '+bikeV.k+' × the displacement, '+cdim(bikeV.D)+' × '+clen(bikeV.Lc)+' (the volume rule of thumb; the listed cans are all rated one loudness)'; out.bikeV=bikeV;
+    out.notIn.push('the silencer’s own inside (a straight-through packed can of the rule’s volume is played, not a maker’s can)'); out.change.push(['the muffler','quick']); }
+  else if(part&&part.w>0&&part.h>0&&(part.body>0||part.oal>0)){ const w=part.w*MM, h=part.h*MM, Lc=(part.body||part.oal)*MM, D=part.shape==='round'?Math.sqrt(w*h):Math.sqrt(4*w*h/Math.PI);
     const packed=part.type==='straight'||part.type==='glasspack', rev=part.type==='turbo';
     W.mufKind=packed?'packed':'chamber'; W.mufDims={D,L:Lc,la:0,lb:0,rev,w,h,type:part.type,says:part.says||''}; used+=Lc;
     out.mufWhat=TYPE_NAME[part.type].toLowerCase()+' muffler '+part.brand+' '+part.model+' ('+(+part.w)+' × '+(+part.h)+' × '+(+(part.body||part.oal))+' in case, '+Math.round(w)+' × '+Math.round(h)+' × '+Math.round(Lc)+' mm)';
@@ -14367,8 +14438,9 @@ function wsndAutoSys(q){
   const Yc=CROSS_LAST&&CROSS_LAST.type==='y'?CROSS_LAST:null;
   if((r&&r.nPipes===1&&q.cyl>=6)||Yc){ W.merge={pos:Yc&&Yc.pos>0?Math.max(31,+Yc.pos):305,from:Yc&&Yc.pos>0?'crossover':'assumed'}; if(Yc&&Yc.dL>0) W.merge.dL=+Yc.dL; if(Yc&&W.xo!=='none') out.notIn.push('the Quick build’s '+(W.xoC&&W.xoC.name||'crossover')+': the Crossover tab’s Y-pipe merges both banks instead'); W.xo='none'; delete W.xoC; out.change.push(['the Y-merge',Yc?'crossover':'quick']); }
   out.notIn.push('the engine’s own mechanical, combustion and intake noise (only the exhaust is modelled: on a motorcycle heard from behind much of the 300 Hz-5 kHz sound is the engine itself)');
-  if(r&&Q.p.use==='street') out.notIn.push('the catalytic converters (the wave model has no converter; the Cats tab gives their back pressure)');
-  out.W=W; out.src=Q?'quick':'mufflers'; out.from=Q?'the Quick build (Fill in every tab)':'the Mufflers tab';
+  // (round eight) the converter is in the sound since round seven whenever the Cats tab has one (wsndExt, SND_Q.cat)
+  if(r&&Q.p.use==='street'&&(SND_Q.cat==='off'||!wsndCatOf())) out.notIn.push(SND_Q.cat==='off'?'the catalytic converters (left out on the Sound tab: “Converter in the sound” is off)':'the catalytic converters (the Cats tab has none set: set one there and it is in the sound)');
+  out.W=W; out.src=Q?'quick':'mufflers'; out.from=Q?'the Quick build':'the Mufflers tab';
   out.change.unshift(['the pipe and its length','mufflers']);
   return out;
 }
@@ -14453,8 +14525,20 @@ function wsndSeqMin(q,n){ const c=q&&q.cyl?q.cyl:4, t=(n+SND_SEQ.xf+9)*0.85*c*(W
 function wsndSeqWant(q,parts,rpm){ if(SND_Q.on==='off') return null;
   const J=SND_B.J>0?+SND_B.J:sndJDefault(); let key=null; try{ key=JSON.stringify([wsndSpec(q,parts).spec,rpm,SND_Q.n,SND_Q.seed,J,WSND.dx||0.02,SND_SEQ,SND_Q.man,typeof WAM_MIC!=='undefined'?WAM_MIC:null,sndIdleOpts()]); }catch(e){}
   const C=key&&SND_Q.cache.get(key); return {rpm,n:SND_Q.n,seed:SND_Q.seed,J,key,idle:sndIdleOpts(),cached:C?C.Q:null,cachedBuilt:C?C.B:null}; }
+/* (round eight, the usability round's hand-off) the time "Hear my exhaust" is expected to take, for its button: the last
+   time it ran here when it has (WSND.listenMs), else a first guess: about 30 s a run for a V8 with no load at 3,750 RPM on
+   a slow 2-core PC (the street test's own figure), in proportion to the cylinders and to the cycle's length (3,750 / RPM,
+   held between 0.5 and 3), two runs at a time, plus the cycle-by-cycle idle (wsndSeqMin) when it is not cached */
+function wsndListenEst(q){ if(WSND.listenMs>0){ const t=WSND.listenMs/1000; return {t,how:'as last time'}; }
+  if(!q) return null; let t=0; const c=q.cyl||4, one=r=>30*c/8*Math.max(0.5,Math.min(3,3750/Math.max(500,r)));
+  if(WSND.listenHow!=='show'){ const pl=wsndBlipPlan(q); t=(one(pl.idle)+pl.wot.reduce((u,r)=>u+one(r),0)*(SND_L.blip3?2:1)+pl.motor.reduce((u,r)=>u+one(r),0))/2; }
+  else t=wsndListenRpms(q).reduce((u,r)=>u+one(r),0)/2;
+  if(SND_Q.on!=='off'){ const m=wsndSeqMin(q,SND_Q.n), v=parseFloat(m); t+=/min/.test(m)?60*v:v; }
+  return {t,how:'a first guess'}; }
+const wsndEstTxt=E=>!E?'':E.t<90?'about '+Math.max(10,Math.round(E.t/10)*10)+' s':'about '+Math.round(E.t/60)+' min';
 function wsndListen(){
   const q=SIM.inp; if(!q){ wsndJob([],()=>{}); return; }
+  const tL0=Date.now();
   const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true};
   if(WSND.listenHow!=='show'){ const pl=wsndBlipPlan(q), nc=(()=>{ try{ const S=wsndSpec(q,parts); return S.spec.opt&&S.spec.opt.phases?S.spec.opt.phases.length:1; }catch(e){ return 1; } })();
     try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
@@ -14463,7 +14547,8 @@ function wsndListen(){
       const runs=[].concat(...sets.map(s=>s.runs)), S={key:'full',label:'Your exhaust',what:sets[0].what.replace(/; no load$/,'')+'; idle with no load, full throttle at '+pl.wot.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM, fuel cut at '+pl.motor.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM',rpms:[...new Set(runs.map(r=>r.rpm))].sort((a,b)=>a-b),load:'blip',runs,notIn:A.notIn,sys:A};
       WSND.sets=[S]; WSND.A=0; WSND.B=null; const n=wsndSetRuns([S]); WSND.play.how='blip'; WSND.play.rpm=pl.idle;
       const bad=!runs.some(r=>!r.err&&r.mode==='wot')||!runs.some(r=>!r.err&&(r.mode||'idle')==='idle');
-      WSND.msg={t:bad?'The simulation did not finish the idle and the full-throttle runs.':'Done: '+n+' runs (idle with no load, full throttle, the fuel cut). Playing idle, a blip to '+pl.top.toLocaleString('en-US')+' RPM and back to idle.',bad}; renderActive();
+      if(!bad) WSND.listenMs=Date.now()-tL0;
+      WSND.msg={t:bad?'The simulation did not finish the idle and the full-throttle runs.':'Done: '+n+' runs (idle with no load, full throttle, the fuel cut) in '+wsndEstTxt({t:(Date.now()-tL0)/1000}).replace('about ','')+'. Playing idle, a blip to '+pl.top.toLocaleString('en-US')+' RPM and back to idle.',bad}; renderActive();
       if(!bad){ ENG.via=true; wsndPlay('playA'); } },{rpms:[pl.idle],load:'none'});
     return; }
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
@@ -14593,7 +14678,7 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
 const SND_SEQ={settle:60,tdC:2,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},sparkLoop:true,ignMax:7,pmS:50}};
-const SND_Q={vac:null,altM:0,sync:0,throb:{on:'off',g:1.8,d:1},xlen:0.12,xmodel:'mom',xang:20,primDL:null,perf:'line',cat:'auto',valve:'none',vth:25,stub:true,on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
+const SND_Q={m3:'perf',vac:null,altM:0,sync:0,throb:{on:'off',g:1.8,d:1},xlen:0.12,xmodel:'mom',xang:20,primDL:null,perf:'line',cat:'auto',valve:'none',vth:25,stub:true,on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
 // one sequence run (also in the sound's worker): from the converged idle state o.state (at o.pIn and o.rpm, its VE o.ve and
 // burned-gas share o.resid), o.n cycles (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the
 // raw tip recording on the global crank angle, the cylinders' records, the speed, manifold and burned-gas budget of every
@@ -15031,7 +15116,7 @@ function wsndJob(variants,done,o){ o=o||{};
   const ran={variants:variants.map(v=>({key:v.key,label:v.label,parts:v.parts,dead:v.dead})),load:(o.load||WSND.load)==='none'?'none':'wot',fixed:!!o.rpms}; ran.sig=wsndSig(ran,q,rpms);
   WSND.notes=[...new Set([].concat(...Ss.map(S=>S.notes)))]; WSND.busy=true; const tok=WSND.tok=(WSND.tok||0)+1;
   const got=Ss.map(()=>[]), seqGot=Ss.map(()=>null), seqN=Ss.map(S=>S.seq&&!S.seq.cached?S.seq.n+SND_SEQ.xf+3:0), seqAt=Ss.map(()=>0), total=Ss.reduce((a,S,k)=>a+(S.rpms||rpms).length+seqN[k],0); let n=0;   // (2026-11-22) the sequence run's cycles count in the progress
-  progEnd('wsnd'); progSet('wsnd',0,total,'',{name:Ss.some(S=>S.dead&&S.dead.length)?'Hear a misfire':Ss[0]&&Ss[0].key==='open'?'Hear each part':'Estimate the sound'});
+  progEnd('wsnd'); progSet('wsnd',0,total,'',{name:Ss.some(S=>S.dead&&S.dead.length&&S.dead.length<(q.cyl||99))?'Hear a misfire':Ss[0]&&Ss[0].key==='open'?'Hear each part':Ss.some(S=>S.key==='motor')?'Hear my exhaust':'Estimate the sound'});   // (round eight) a fuel cut has every cylinder dead: it is not a misfire
   const finish=()=>{ WSND.busy=false; progEnd('wsnd','done');
     const sets=Ss.map((S,k)=>({key:S.key,label:S.label,what:wsndHeaderWhat(q)+'; '+S.what+((S.load||job.load)==='none'?'; no load':S.load==='motor'?'; fuel cut, closed throttle':''),rpms:S.rpms||rpms,load:S.load||job.load,mode:S.mode||null,runs:got[k].map(m=>{ try{ return wsndEntry(m,q,S,S.label); }catch(e){ return {name:S.label+' '+m.rpm,rpm:m.rpm,err:e.message,src:'wave'}; } })}));
     // (2026-11-22) the sequence run onto its idle run (sndSeqBuild); kept for this design (SND_Q.cache)
@@ -15039,7 +15124,7 @@ function wsndJob(variants,done,o){ o=o||{};
       try{ w.seq=Ss[k].seq.cached&&!seqGot[k]?Ss[k].seq.cachedBuilt:sndSeqBuild(Q,q,Ss[k],w); if(seqGot[k]&&Ss[k].seq.key) sndSeqKeep(Ss[k].seq.key,Q,w.seq); }catch(e){ w.seqErr=e.message; } });
     WSND.ran=ran; done(sets); };
   const job={variants:Ss.map(S=>({spec:S.spec,rpms:S.rpms||null,load:S.load||null,mode:S.mode||null,pFix:S.pFix||null,seq:S.seq&&!S.seq.cached?{rpm:S.seq.rpm,n:S.seq.n,seed:S.seq.seed,J:S.seq.J,idle:S.seq.idle||null}:null})),rpms,dx:WSND.dx||0.02,load:(o.load||WSND.load)==='none'?'none':'wot',pFix:o.pFix||null};
-  say('Simulating '+total+' run'+(total>1?'s':'')+(job.load==='none'?' with no load (a free-rev hold)':' at full throttle')+(Ss.length>1?' ('+Ss.length+' designs × '+rpms.length+' speeds)':'')+'…');
+  say('Simulating '+total+' run'+(total>1?'s':'')+(job.load==='none'?' with no load (a free-rev hold)':' at full throttle')+(Ss.length>1?' ('+(Ss.every(S=>!S.rpms&&!(seqN[Ss.indexOf(S)]>0))?Ss.length+' designs × '+rpms.length+' speed'+(rpms.length===1?'':'s'):Ss.length+' parts of the play: '+Ss.map((S,k)=>(S.rpms||rpms).length+(seqN[k]>0?' + '+seqN[k]+' cycle-by-cycle':'')).join(', '))+')':'')+'…');   // (round eight) the counts as they are run
   const prog=d=>{ if(tok!==WSND.tok) return;
     if(d.type==='seqprog'||d.type==='seq'){ if(d.type==='seq'){ seqGot[d.v]=d.seq; if(d.seq&&d.seq.p0>0) SND_Q.lastP0=d.seq.p0; } else { const add=Math.max(0,Math.min(seqN[d.v],d.c+1)-seqAt[d.v]); seqAt[d.v]+=add; n+=add; }
       WSND.msg={t:d.settle?'Simulating uneven combustion: letting the idle settle first (cycle '+d.settle+')…':'Simulating uneven combustion cycle by cycle at idle: '+seqAt[d.v]+' of '+seqN[d.v]+' steps…'}; const el=$('wsnd-msg'); if(el){ el.textContent=WSND.msg.t; runPct(el); } progSet('wsnd',n,total,'uneven combustion, cycle '+seqAt[d.v]+' of '+seqN[d.v]); return; }
@@ -15112,7 +15197,8 @@ function wsndPart(sp){
   let h='<p class="cap u-mt0">No recording or OpenWAM file needed: the page’s own wave simulation runs the 4-Stroke tab’s engine and header at full throttle'+(WAM_UI.line.on?', with the line, muffler, resonator and tailpipe from the OpenWAM panel,':'')+' and the sound is worked out from the flow leaving the tailpipe, the same way an OpenWAM run is read. It is an estimate: a 1-D plane-wave model, the open end as a point source, no shell noise or intake. Checked against OpenWAM on the default V8 with a 2.5 m line and no muffler: the firing orders within 1 to 9 dB, the overall level within 4 to 10 dB. With identical cylinders firing evenly a settled model has only the firing orders; a real engine adds weaker orders between them from cylinder-to-cylinder differences, which the playback stands in for with a little pulse-to-pulse variation. For a design you will build, the OpenWAM run is the better answer. This estimate always runs the page’s JavaScript wave model (the in-line pieces, side branches, crossover and a cylinder not firing exist only there); the 4-Stroke tab’s runs take the WebAssembly copy of the same model when the browser has it, which gives the same numbers for what both have.</p>';
   if(!q) return h+'<div class="note">Open the 4-Stroke tab and fill it in: the estimate runs its engine and header.</div>';
   const AS=wsndAutoSys(q); WSND.auto=AS; const lr=wsndListenRpms(q);
-  h+='<div class="actions"><button type="button" class="btn primary" data-wsnd="listen"'+(WSND.busy?' disabled':'')+'>Hear my exhaust</button></div>'+
+  const LE=wsndListenEst(q);
+  h+='<div class="actions"><button type="button" class="btn primary" data-wsnd="listen"'+(WSND.busy?' disabled':'')+'>Hear my exhaust'+(LE?' ('+wsndEstTxt(LE)+')':'')+'</button></div>'+(LE?'<p class="cap" id="wsnd-est">The time on the button is '+(LE.how==='as last time'?'how long it took last time on this computer.':'a first guess for a slow 2-core PC (about 30 s a run for a V8 at 3,750 RPM); once it has run here, the button shows how long it took.')+'</p>':'')+
     '<div class="grid2 u-w640"><label class="f span2"><span class="lab">System to hear</span><span class="inp"><select id="wsnd-sys"><option value="auto"'+(WSND.sysMode==='open'?'':' selected')+'>'+(AS.W?'The exhaust you set up ('+esc(AS.from)+')':'Nothing is set after the headers: open headers')+'</option><option value="open"'+(WSND.sysMode==='open'?' selected':'')+'>Open headers, no system (a race engine on open pipes)</option></select></span></label>'+
       '<label class="f"><span class="lab">Simulate uneven combustion (cycle by cycle)</span><span class="inp"><select id="wsnd-seq"><option value="auto"'+(SND_Q.on==='auto'?' selected':'')+'>On for “Hear my exhaust” at idle, off for A / B</option><option value="on"'+(SND_Q.on==='on'?' selected':'')+'>On for every play that has it</option><option value="off"'+(SND_Q.on==='off'?' selected':'')+'>Off (one averaged cycle, as before)</option></select></span></label>'+
       '<label class="f"><span class="lab">Idle cycles simulated</span><span class="inp"><select id="wsnd-seqn">'+[20,40,80].map(v=>'<option value="'+v+'"'+(SND_Q.n===v?' selected':'')+'>'+v+(v===SND_Q.n?' (about '+wsndSeqMin(q,v)+')':'')+'</option>').join('')+'</select></span></label>'+
@@ -16684,6 +16770,7 @@ if(typeof window!=='undefined') window.__sqm=SQM;
    carries, ranks them with a cheap screen (one wave run a family on a coarse grid plus the line's transfer matrix), runs the
    best on the page's wave model at idle, cruise and the top, refines the best few, and scores each against the target
    quantity by quantity. Every number is shown with what it rests on and how far the model can be trusted for it. */
+const TGT_DOMTIE=3;   // dB (round eight): a recording's lines this close to its loudest count as its pitch too (tgtQuant, tgtFromCard): a design's own clip read back moved its lines by up to 3.3 dB (tools/sound/snd8/roundtrip.js)
 const TGT_FMAX=2500;   // Hz: the lines used for the brightness figures (the 20 mm wave model's limit is about 2.3-3 kHz)
 const TGT_STEP={pitch:2,emph:2,burble:3,slope:2,hf:3,la:3,lvl:3,drone:3};   // one "step" of each quantity (semitones, dB, dB/oct)
 const TGT_ANCH=['idle','cruise','top'];
@@ -16801,7 +16888,9 @@ function tgtQuant(lev,rpm,kf,fMax){
   const bk=Object.keys(bands).map(Number).sort((a,b)=>a-b); let slope=null;
   if(bk.length>=3){ const x=bk.map(b=>b/3), y=bk.map(b=>10*Math.log10(bands[b])), mx=x.reduce((a,b)=>a+b,0)/x.length, my=y.reduce((a,b)=>a+b,0)/y.length;
     let sxy=0,sxx=0; x.forEach((v,i)=>{ sxy+=(v-mx)*(y[i]-my); sxx+=(v-mx)**2; }); if(sxx>0) slope=sxy/sxx; }
-  return {rpm,kf,fF,dom:{o:dom,f:dom*rpm/60,ratio:dom/kf},bal,burble,cent:sp>0?sfp/sp:null,slope,hf:fMax>=1500&&sall>0?10*Math.log10((s1k||1e-30)/sall):null,fMax};
+  // (round eight) every line within TGT_DOMTIE dB of the loudest: for a recording, which of them is loudest is not known
+  const near=ords.filter(o=>10*Math.log10(P(dom)/P(o))<=TGT_DOMTIE);
+  return {rpm,kf,fF,dom:{o:dom,f:dom*rpm/60,ratio:dom/kf,near},bal,burble,cent:sp>0?sfp/sp:null,slope,hf:fMax>=1500&&sall>0?10*Math.log10((s1k||1e-30)/sall):null,fMax};
 }
 /* Zwicker and Fastl's fluctuation strength (Psychoacoustics 2007, eq. 10.1) and roughness (eq. 11.1, 0.3 (fmod / kHz) x the
    modulation depth over the critical bands) as tools/sound/analyze.py approximates them: each of 24 one-Bark bands (band-
@@ -16919,9 +17008,24 @@ async function tgtReadAudio(x,sr,o,onProg){
 // each line (half order m/2) as pressure at 1 m, free field: the tip as a monopole, p = (1 / 4 pi r) d(mdot)/dt, so a
 // harmonic of the cycle's flow with DFT magnitude |Y| on N points gives p_hat = rpm m |Y| / (120 N) Pa (wamInsOrders);
 // from the 4,096-point playback cycle (both exits summed at the microphone) when the run has it, else its 24 half orders
+/* (round eight, item 1) what the listener of the target search hears, one path for the cards and the played clips: the
+   exhaust's lines at the Sound tab's listener (wsndEntry: both tips at WAM_MIC, 3 ft (0.9 m) off the centre line, 6 ft
+   (1.83 m) behind) and, as the player mixes it (sndInMix), the intake mouth's lines at its own place and gain, the two
+   cycles on one crank angle with no delay between them (the player renders both without a travel delay). Round seven's
+   cards left the intake out while the clips played it, so a design read back from its own clip landed 5.5 steps from
+   itself (the X-pipe's order 8 is the intake's). Returns {gEx, gIn}: the intake's gain against the exhaust's 1 m level
+   (its direction and shield, the listening distances' ratio), 0 when the intake is not heard. */
+function tgtInMixG(){ try{ const play=SND_IN.play||'both', gEx=play==='in'?0:Math.pow(10,(+SND_IN.lvEx||0)/20); if(play==='ex') return {gEx,gIn:0};
+    const P=tgtClipP(), L=Object.assign({},SND_L,P.listen), G=sndInGeo(P,L); if(!G) return {gEx,gIn:0}; const dEx=sndListenFt(P,L)*0.3048;
+    return {gEx,gIn:Math.pow(10,(G.dB+(+SND_IN.lvIn||0))/20)*dEx/G.d}; }catch(e){ return {gEx:1,gIn:0}; } }
+// a run's playback cycle as heard (the exhaust, and the intake when it is heard: tgtInMixG); null without a fine cycle
+function tgtHeardCyc(x){ if(!x||!x.cycF||x.cycF.length<1024) return null; const g=tgtInMixG(), I=x.intake&&x.intake.cycF&&x.intake.cycF.length===x.cycF.length?x.intake.cycF:null;
+  if(!I||!(g.gIn>0)) return g.gEx===1?x.cycF:Float64Array.from(x.cycF,v=>v*g.gEx); const y=new Float64Array(x.cycF.length); for(let i=0;i<y.length;i++) y[i]=g.gEx*x.cycF[i]+g.gIn*I[i]; return y; }
 function tgtLines(x,dx){
   const lim=sndLimit(x,dx||0.02), fMax=Math.min(TGT_FMAX,lim.f), lev={};
-  if(x.cycF&&x.cycF.length>=1024){ const N=x.cycF.length, re=Float64Array.from(x.cycF), im=new Float64Array(N); fftIP(re,im,false);
+  if(x.slim&&x.cx){ const H=tgtSlimCx(x), fM=x.fMax>0?x.fMax:fMax; for(const k in H){ const m=Math.round(2*+k), f=m*x.rpm/120; if(f>fM*1.05) continue; lev[k]=20*Math.log10(Math.max(1e-12,x.rpm*m*Math.hypot(H[k][0],H[k][1])/(120*Math.SQRT2*20e-6))); } return {lev,fMax:fM,lim}; }
+  const cyc=tgtHeardCyc(x);
+  if(cyc){ const N=cyc.length, re=Float64Array.from(cyc), im=new Float64Array(N); fftIP(re,im,false);
     for(let m=1;m<N/2;m++){ const f=m*x.rpm/120; if(f>fMax*1.05) break; const ph=x.rpm*m*Math.hypot(re[m],im[m])/(120*N); lev[(m/2).toFixed(1)]=20*Math.log10(Math.max(1e-12,ph/Math.SQRT2/20e-6)); } }
   else (x.spl24||[]).forEach((L,i)=>{ if(Number.isFinite(L)) lev[((i+1)/2).toFixed(1)]=L; });
   return {lev,fMax,lim};
@@ -16932,12 +17036,12 @@ function tgtDrone(lev,rpm,ft){ const r=ft*0.3048; let b=null; for(const k in lev
 // a design's card from its runs at idle, cruise and the top ({idle, cruise, top}: run entries); kf the engine's firing order
 function tgtModelCard(runs,kf,dx,ft){
   const out={src:'model',kf,anchors:{},la:{},drone:null};
-  for(const a of TGT_ANCH){ const x=runs[a]; if(!x||x.err) continue; const L=x.slim?{lev:x.lev,fMax:x.fMax}:tgtLines(x,dx), q=tgtQuant(L.lev,x.rpm,kf,L.fMax); if(!q) continue;
-    q.lev=L.lev; out.anchors[a]=q; out.la[a]=x.slim?x.la:wsndLA(x,ft);
+  for(const a of TGT_ANCH){ const x=runs[a]; if(!x||x.err) continue; const L=tgtLines(x,dx), q=tgtQuant(L.lev,x.rpm,kf,L.fMax); if(!q) continue;
+    q.lev=L.lev; out.anchors[a]=q; { const jl=x.slim?x.jetLa:(()=>{ const v=wamLevels(x,ft||25,null); return v&&v.jet?v.jet.La:null; })(); out.la[a]=tgtLA(L.lev,x.rpm,ft||25,jl); }   // (round eight) from the heard lines (tgtLines), as the screen's cards
     // (round three) the standard measures of this speed at the listener (25 ft, hard ground): loudness, sharpness, dominance,
     // the drone line in dB(C), audible orders; fluctuation strength at idle and roughness at the faster speeds from the lines'
     // phases (the averaged cycle: the exhaust's own lope, not the playback's cycle-to-cycle variation)
-    try{ q.m=sqmEngineCard(L.lev,x.slim?x.cx:tgtCx(x,L.fMax),x.rpm,kf,ft||25,L.fMax,{fluct:a==='idle',rough:a!=='idle'}); }catch(e){ q.m=null; }
+    try{ q.m=sqmEngineCard(L.lev,x.slim?tgtSlimCx(x):tgtCx(x,L.fMax),x.rpm,kf,ft||25,L.fMax,{fluct:a==='idle',rough:a!=='idle'}); }catch(e){ q.m=null; }
     if(a==='cruise') out.drone=tgtDrone(L.lev,x.rpm,ft); }
   const I=out.anchors.idle, T=out.anchors.top; out.lvl=I&&T&&Number.isFinite(out.la.idle)&&Number.isFinite(out.la.top)?(out.la.top-out.la.idle)/Math.log2(T.rpm/I.rpm):null;
   return out;
@@ -16951,7 +17055,9 @@ function tgtFromCard(C,name){
   // only idle and the top are scored from a recording: its "cruise" is the middle of a rev in the driveway (no load, the speed
   // rising), not the designs' steady cruise; it is shown on the card. (A design's own rev read back gave 6 steps at that
   // anchor against 0.0-0.4 at idle and the top: docs/SOUND_TARGET_2026-11-22.md, 5.1.)
-  ['top'].forEach(a=>{ if(A[a]){ q.pitch[a]=tgtBand(A[a].dom.f,A[a].dom.f); q.emph[a]=tgtBand(A[a].dom.ratio,A[a].dom.ratio); if(A[a].slope!=null) q.slope[a]=tgtBand(A[a].slope,A[a].slope); } });
+  // (round eight) the loudest line and those within TGT_DOMTIE of it: a design whose loudest line is any of them is on the
+  // target's pitch (a design played and read back moved its lines by up to about 3 dB, so a 1 dB lead is not a reading)
+  ['top'].forEach(a=>{ if(A[a]){ const nr=(A[a].dom.near||[A[a].dom.o]); q.pitch[a]=Object.assign(tgtBand(A[a].dom.f,A[a].dom.f),nr.length>1?{set:nr.map(o=>o*A[a].rpm/60)}:{}); q.emph[a]=Object.assign(tgtBand(A[a].dom.ratio,A[a].dom.ratio),nr.length>1?{set:nr.map(o=>o/A[a].kf)}:{}); if(A[a].slope!=null) q.slope[a]=tgtBand(A[a].slope,A[a].slope); } });
   ['idle'].forEach(a=>{ if(A[a]&&A[a].burble!=null) q.burble[a]=tgtBand(A[a].burble,A[a].burble); });
   if(A.top&&A.top.hf!=null) q.hf.top=tgtBand(A.top.hf,A.top.hf);
   // (round three) the firing-order dominance at the top (a level difference: the recording's own calibration does not enter)
@@ -17060,7 +17166,7 @@ function tgtFromNamed(name,mx,kfNow){ const t=tgtNamedGet(name); if(!t) return n
 function tgtNamedLines(T){ const t=tgtNamedGet(T.named); if(!t) return []; const L=[], g=TGT_NGROUP.find(g=>g[2].indexOf(t.name)>=0);
   L.push('<b>'+esc(TGT_NLABEL[t.name]||t.name)+'</b>: '+esc(t.description)+(g?' <span class="hint">('+esc(g[1].replace(/ \(.*$/,''))+')</span>':''));
   const nb=t.number_basis||{}; const kk=Object.keys(nb); if(kk.length) L.push('What its numbers rest on: '+kk.map(k=>esc(k.replace(/_/g,' '))+' — '+esc(TGT_NBASIS[nb[k]]||nb[k])).join('; ')+'.');
-  L.push('Confidence: '+esc(t.confidence||'not stated')+'.');
+  { const cf=String(t.confidence||'not stated'); L.push('Confidence: '+esc(cf.replace(/\s*\((one [^,)]*)([^)]*)\)/i,', but from $1 only$2'))+'.'); }   // (round eight) "high (one bike)" read as a contradiction: "high, but from one bike only"
   if(t.basis&&t.basis.length) L.push('Sources: '+t.basis.map(esc).join(' · '));
   if(t.notes) L.push('<span class="hint">'+esc(t.notes)+'</span>');
   if(t.reference_only) L.push('<b>A reference, not reachable on a road engine:</b> its numbers are shown so the distance can be read; the search aims at the nearest character a road engine can have (see what the exhaust can and cannot do, below).');
@@ -17075,7 +17181,8 @@ function tgtConstrain(T){ if(!T||!T.q) return T; const q=T.q, o=TGT.opt;
   if(cap&&(!q.drone||q.drone.cap)) q.drone={rpm:Math.max(800,+o.cruise||2000),max:cap,gear:'',cap:true}; else if(!cap&&q.drone&&q.drone.cap) q.drone=null;
   return T; }
 /* ---- the score: per quantity, distance to the band in its own unit, divided by one step of it ---- */
-function tgtDist(v,b,unit){ if(v==null||!b||!Number.isFinite(v)) return null; if(unit==='semi'){ if(!(v>0)) return null; return v<b.lo?tgtSemi(b.lo,v):v>b.hi?tgtSemi(v,b.hi):0; }
+// (round eight) b.set: a recording's loudest line read within its accuracy (TGT_DOMTIE): the distance to the nearest of them
+function tgtDist(v,b,unit){ if(v==null||!b||!Number.isFinite(v)) return null; if(b.set&&b.set.length>1){ const ds=b.set.map(x=>tgtDist(v,{lo:x,hi:x},unit)).filter(x=>x!=null); return ds.length?Math.min(...ds):null; } if(unit==='semi'){ if(!(v>0)) return null; return v<b.lo?tgtSemi(b.lo,v):v>b.hi?tgtSemi(v,b.hi):0; }
   if(unit==='ln'){ const g=x=>Math.log(Math.max(0,x)+0.02); return v<b.lo?g(b.lo)-g(v):v>b.hi?g(v)-g(b.hi):0; } return v<b.lo?b.lo-v:v>b.hi?v-b.hi:0; }
 // (round two's score, kept for the comparison: the same targets, its own figures and steps)
 function tgtScoreOld(C,T,w){
@@ -17226,14 +17333,16 @@ function tgtSrcFit(loads,rpm,T){
   return out;
 }
 // a design's line levels (1 m, dB) from a family's fitted source and its own line
-function tgtSrcLev(fit,ext,rpm,T){ const g=tgtGas(T), pk=tgtPackFn(ext,T), lev={};
+// (round eight) icx: the family's intake lines (a short run's), added as the player mixes them (tgtInMixG)
+function tgtSrcLev(fit,ext,rpm,T,icx){ const g=tgtGas(T), pk=tgtPackFn(ext,T), lev={}, G=icx?tgtInMixG():null;
   for(const k in fit){ const f=+k*rpm/60, s=fit[k], t=tgtTm(ext,f,g.c,g.rho,true); let u=s.Us?cdiv(s.Us,t.D):cdiv(s.Ps,cadd(cmul(s.Zs,t.D),t.B));
-    let a=cabs(u); if(pk) a*=Math.pow(10,-pk(f)/20); const m=2*(+k); lev[k]=20*Math.log10(Math.max(1e-12,tgtX2p(a,rpm,m))); }
+    if(pk) u=cscale(u,Math.pow(10,-pk(f)/20)); if(G){ u=cscale(u,G.gEx); if(G.gIn>0&&icx[k]) u=cadd(u,Cx(G.gIn*icx[k][0],G.gIn*icx[k][1])); }
+    const a=cabs(u), m=2*(+k); lev[k]=20*Math.log10(Math.max(1e-12,tgtX2p(a,rpm,m))); }
   return lev; }
 const tgtX2p=(a,rpm,m)=>rpm*m*a/120/Math.SQRT2/20e-6;
 // a design's card from its family's source fits ({anchor: {fit, T, jetLa}}), as tgtModelCard reads a run
 function tgtSrcCard(fits,ext,X){ const card={src:'screen',kf:X.kf,anchors:{},la:{},drone:null};
-  for(const a of TGT_ANCH){ const F=fits[a]; if(!F) continue; const lev=tgtSrcLev(F.fit,ext,X[a],F.T), q=tgtQuant(lev,X[a],X.kf,F.fMax); if(!q) continue; q.lev=lev; q.m=sqmEngineCard(lev,null,X[a],X.kf,X.ft,F.fMax); card.anchors[a]=q; card.la[a]=tgtLA(lev,X[a],X.ft,F.jetLa); if(a==='cruise') card.drone=tgtDrone(lev,X[a],X.ft); }
+  for(const a of TGT_ANCH){ const F=fits[a]; if(!F) continue; const lev=tgtSrcLev(F.fit,ext,X[a],F.T,F.icx), q=tgtQuant(lev,X[a],X.kf,F.fMax); if(!q) continue; q.lev=lev; q.m=sqmEngineCard(lev,null,X[a],X.kf,X.ft,F.fMax); card.anchors[a]=q; card.la[a]=tgtLA(lev,X[a],X.ft,F.jetLa); if(a==='cruise') card.drone=tgtDrone(lev,X[a],X.ft); }
   const I=card.anchors.idle, T=card.anchors.top; card.lvl=I&&T&&Number.isFinite(card.la.idle)&&Number.isFinite(card.la.top)?(card.la.top-card.la.idle)/Math.log2(T.rpm/I.rpm):null;
   return card; }
 // the parts a design is made of, as the line the Sound tab plays (wsndExt's W), from a base system and choices
@@ -17333,7 +17442,7 @@ function tgtRep(F,cands,base){ const sc=c=>(Math.abs(c.W.d-base.d)>1?4:0)+(c.par
 function tgtExt(W){ return wsndExt({sys:W}); }
 function tgtCardShift(rep,runs,c,X){
   const card={src:'screen',kf:X.kf,anchors:{},la:{},drone:null}, eR=tgtExt(rep.W), eC=tgtExt(c.W);
-  for(const a of (rep.anch||['cruise','top'])){ const x=runs[a]; if(!x||x.err) continue; const L=x.slim?{lev:x.lev,fMax:x.fMax}:tgtLines(x,x._dx||0.02), T=x.slim?x.T:x.jet&&x.jet.T&&x.jet.T.length?x.jet.T.reduce((u,v)=>u+v,0)/x.jet.T.length:700;
+  for(const a of (rep.anch||['cruise','top'])){ const x=runs[a]; if(!x||x.err) continue; const L=tgtLines(x,x._dx||0.02), T=x.slim?x.T:x.jet&&x.jet.T&&x.jet.T.length?x.jet.T.reduce((u,v)=>u+v,0)/x.jet.T.length:700;
     const lev=c===rep?L.lev:tgtShift(L.lev,x.rpm,eR,eC,T), q=tgtQuant(lev,x.rpm,X.kf,L.fMax); if(!q) continue; q.lev=lev; card.anchors[a]=q;
     const jl=x.slim?x.jetLa:(()=>{ const v=wamLevels(x,X.ft,null); return v&&v.jet?v.jet.La:null; })(); card.la[a]=tgtLA(lev,x.rpm,X.ft,jl);
     if(a==='cruise') card.drone=tgtDrone(lev,x.rpm,X.ft); }
@@ -17389,11 +17498,16 @@ function tgtWorkerSrc(){
     ' self.postMessage({type:"done"});};';
 }
 // what a short (screen) run keeps: the lines and levels its card needs, not the playback cycle (it is never played)
-function tgtSlim(e,ft){ if(!e||e.err) return e; const L=tgtLines(e,e._dx||0.02), v=wamLevels(e,ft||25,null);
+// (round eight) the exhaust's and the intake's lines kept apart (cx, icx) and mixed when the card is read (tgtSlimCx), so a
+// cached short run follows the intake's settings as the played clips do
+function tgtSlim(e,ft){ if(!e||e.err) return e; const L=tgtLines(e,e._dx||0.02), v=wamLevels(e,ft||25,null), I=e.intake&&e.intake.cycF&&e.cycF&&e.intake.cycF.length===e.cycF.length?e.intake.cycF:null;
   return {rpm:e.rpm,src:'wave',slim:true,short:!!e._short,_dx:e._dx,_ms:e._ms,_nc:e._nc,pMap:e.pMap,lev:L.lev,fMax:L.fMax,la:wsndLA(e,ft||25),jetLa:v&&v.jet?v.jet.La:null,T:e.jet&&e.jet.T&&e.jet.T.length?e.jet.T.reduce((u,w)=>u+w,0)/e.jet.T.length:700,
-    cx:tgtCx(e,L.fMax)}; }
+    cx:tgtCx(e,L.fMax,e.cycF),icx:I?tgtCx(e,L.fMax,I):null}; }
+// a short run's heard lines: its exhaust lines and its intake's at tgtInMixG's gains
+function tgtSlimCx(x){ const g=tgtInMixG(), out={}; for(const k in x.cx){ const a=x.cx[k], b=x.icx&&x.icx[k]&&g.gIn>0?x.icx[k]:[0,0]; out[k]=[g.gEx*a[0]+g.gIn*b[0],g.gEx*a[1]+g.gIn*b[1]]; } return out; }
 // the tip's lines as complex amplitudes (the playback cycle's transform, phase on the cycle's crank angle): half-order m/2 -> [re, im]
-function tgtCx(e,fMax){ const out={}; if(!e||!e.cycF||e.cycF.length<1024) return out; const N=e.cycF.length, re=Float64Array.from(e.cycF), im=new Float64Array(N); fftIP(re,im,false);
+// (round eight: of the cycle as heard, tgtHeardCyc, unless a cycle y is given; a short run's own are mixed by tgtSlimCx)
+function tgtCx(e,fMax,y){ const out={}; if(e&&e.slim&&e.cx&&!y) return tgtSlimCx(e); const cyc=y||tgtHeardCyc(e); if(!cyc||cyc.length<1024) return out; const N=cyc.length, re=Float64Array.from(cyc), im=new Float64Array(N); fftIP(re,im,false);
   for(let m=1;m<N/2;m++){ if(m*e.rpm/120>fMax*1.05) break; out[(m/2).toFixed(1)]=[+(re[m]/N).toPrecision(5),+(im[m]/N).toPrecision(5)]; } return out; }
 // TGT_CACHE_MAX: how many runs the session keeps (a fine run is about 0.1 MB with its playback cycle, a short one about 10 kB);
 // past it the oldest fine runs are dropped first
@@ -17483,7 +17597,7 @@ function tgtSearch(){
   // the screen's estimate of a design from its family's short runs (a source fitted to them, the line's transfer matrix)
   const famRuns={}, fitCache={};
   const estimate=c=>{ const F=famRuns[c.fam]; if(!F||!F.length) return null; const key=c.fam+'|'+F.length; let fits=fitCache[key];
-    if(!fits){ fits={}; for(const a of anS){ const xs=F.filter(z=>z.sruns&&z.sruns[a]&&!z.sruns[a].err&&z.sruns[a].cx).slice(-4).map(z=>({ext:z._ext||(z._ext=tgtExt(z.W)),x:z.sruns[a]})); if(!xs.length) continue; const Tg=xs.reduce((u,z)=>u+z.x.T,0)/xs.length; fits[a]={fit:tgtSrcFit(xs,X[a],Tg),T:Tg,jetLa:xs[0].x.jetLa,fMax:xs[0].x.fMax}; } fitCache[key]=fits; }
+    if(!fits){ fits={}; for(const a of anS){ const xs=F.filter(z=>z.sruns&&z.sruns[a]&&!z.sruns[a].err&&z.sruns[a].cx).slice(-4).map(z=>({ext:z._ext||(z._ext=tgtExt(z.W)),x:z.sruns[a]})); if(!xs.length) continue; const Tg=xs.reduce((u,z)=>u+z.x.T,0)/xs.length; fits[a]={fit:tgtSrcFit(xs,X[a],Tg),T:Tg,jetLa:xs[0].x.jetLa,fMax:xs[0].x.fMax,icx:xs[0].x.icx||null}; } fitCache[key]=fits; }
     try{ const e=tgtSrcCard(fits,c._ext||(c._ext=tgtExt(c.W)),X); return tgtScore(e,T,TGT.w).total; }catch(e){ return null; } };
   const seen=new Set();   // designs given short runs (by spec)
   /* short runs in two stages: the faster speeds first (top, then cruise, one chain), and the idle (whose cycles are the
@@ -17709,13 +17823,14 @@ function tgtEngineHtml(X,T){
   h+='<p class="cap u-mt0">The firing tone is cylinders × RPM ÷ 120 (a four-stroke fires each cylinder every second turn): '+E.rows.map(r=>r.w+' '+tgtF0(r.r)+' RPM → <b>'+tgtF0(r.f)+' Hz</b>').join(', ')+' on this '+E.n+'-cylinder engine. No exhaust part changes it.</p>';
   if(E.pitch){ const P=E.pitch;
     h+='<p class="cap">'+(P.firing?'The target’s firing tone is '+tgtF0(P.firing.f)+' Hz at '+tgtF0(P.firing.rpm)+' RPM ('+tgtEngName(P.firing.cyl)+'); its loudest line '+tgtF0(P.want)+' Hz.':'The target’s loudest line at the top of the revs is '+tgtF0(P.lo)+' to '+tgtF0(P.hi)+' Hz.')+' This engine’s firing tone reaches '+tgtF0(P.fr)+' Hz at '+tgtF0(X.red)+' RPM. '+
-      (P.reach==='below'?'The target’s pitch is <b>below</b> this engine’s firing tone at the top: an exhaust can bring up the orders below the firing order (the uneven, burble orders: true duals with no crossover on a cross-plane V8 keep them), but the firing tone itself stays where the engine puts it, so the sound keeps a higher note under it.':P.reach==='firing'?'That is enough: the firing tone itself can carry the target pitch.':P.reach==='emph'?'An exhaust cannot change that, but it can move the emphasis to a higher multiple: the 2nd at '+tgtF0(2*P.fr)+' Hz and the 3rd at '+tgtF0(3*P.fr)+' Hz at redline, which can reach the target’s band.':
+      (P.reach==='below'?'The target’s pitch is <b>below</b> this engine’s firing tone at the top: an exhaust can bring up the orders below the firing order (the uneven, burble orders'+(E.n>=6?': true duals with no crossover on a cross-plane V8 keep them':'')+'), but the firing tone itself stays where the engine puts it, so the sound keeps a higher note under it.':P.reach==='firing'?'That is enough: the firing tone itself can carry the target pitch.':P.reach==='emph'?'An exhaust cannot change that, but it can move the emphasis to a higher multiple: the 2nd at '+tgtF0(2*P.fr)+' Hz and the 3rd at '+tgtF0(3*P.fr)+' Hz at redline, which can reach the target’s band.':
        '<b>An exhaust cannot change that.</b> Even with the emphasis on the 3rd multiple ('+tgtF0(P.maxEmph)+' Hz at redline) it stays '+(P.gap/12).toFixed(1)+' octaves ('+P.gap.toFixed(0)+' semitones) below the target.')+
       (P.reach!=='firing'&&P.reach!=='below'?' Only the engine changes the firing tone: '+tgtF0(P.needRpm)+' RPM on these '+E.n+' cylinders, or '+P.needCyl+' cylinders at '+tgtF0(X.red)+' RPM, would put it at '+tgtF0(P.firing?P.firing.f:P.lo)+' Hz.':'')+'</p>'; }
   h+='<p class="cap">What an exhaust <b>can</b> do: move which multiple of the firing tone is loudest (the common telling: smaller pipes, megaphones and straight-through mufflers lift the higher ones, long pipes and big chambers the low ones; in this page’s wave model, changed one part at a time on a V8, none of them lifted the loudest line above the firing tone, and some mufflers and a longer tailpipe dropped it: only combinations did, e.g. 180° headers with a Y, a cone and a three-pass case at 3 × the firing tone), even out the pulses (less burble), brighten or darken the top end, and set the level and any drone.</p>';
   if(E.crank){ const K=E.crank;
-    h+='<p class="cap">The pulses each collector gets now ('+esc(K.name)+'): '+K.groups.map((g,i)=>g+' at '+K.gaps[i].join('-')+'°').join('; ')+' — '+(K.even?'<b>even</b>: no burble from the collectors themselves.':'<b>uneven</b>: the source of the burble on true duals (a cross-plane V8’s banks each fire at uneven gaps).')+
-      ' On a V8 a 180° header (each collector takes alternate cylinders in the firing order) evens each collector’s pulses, as the Headers tab says (“A 180° layout … evens them out”), at the price of runners that cross between the banks. A crossover joins the banks instead: the Crossover tab’s sources say an X evens the pulses and gives the smoother, higher note, an H the deeper one (Holley); in the wave model joining the banks took 9 to 10 dB off the uneven orders (docs/SOUND_REALISM_2026-11-21.md). A flat-plane crank fires each bank evenly, which only an engine change gives.</p>'; }
+    h+='<p class="cap">The pulses each collector gets now ('+esc(K.name)+'): '+K.groups.map((g,i)=>g+' at '+K.gaps[i].join('-')+'°').join('; ')+' — '+(K.even?'<b>even</b>: no burble from the collectors themselves.':(E.n>=6?'<b>uneven</b>: the source of the burble on true duals (a cross-plane V8’s banks each fire at uneven gaps).':'<b>uneven</b>: the crank’s own off-beat gaps, which no exhaust part evens out.'))+
+      (E.n<6?' On '+(E.n===1?'a single':'a '+E.n+'-cylinder engine')+' the gaps are the crank’s: joining the pipes (a 2-into-1) mixes the pulses but keeps their spacing; only a different crank changes it.</p>':'')+(E.n<6?'':
+      ' On a V8 a 180° header (each collector takes alternate cylinders in the firing order) evens each collector’s pulses, as the Headers tab says (“A 180° layout … evens them out”), at the price of runners that cross between the banks. A crossover joins the banks instead: the Crossover tab’s sources say an X evens the pulses and gives the smoother, higher note, an H the deeper one (Holley); in the wave model joining the banks took 9 to 10 dB off the uneven orders (docs/SOUND_REALISM_2026-11-21.md). A flat-plane crank fires each bank evenly, which only an engine change gives.</p>'); }
   return h+'</div>';
 }
 // (round three) the named targets: a list grouped by what the numbers rest on, the chosen one's basis, the muscle-exotic slider
@@ -17815,7 +17930,7 @@ function tgtMissingHtml(c,X){
     if(k==='pitch'&&E.pitch&&E.pitch.reach==='below'){ const a=c.card.anchors.top, d=a?tgtSemi(a.dom.f,E.pitch.hi):0; out.push('Pitch: the best design’s loudest line at '+tgtF0(X.top)+' RPM is '+tgtF0(a?a.dom.f:0)+' Hz, '+(d/12).toFixed(1)+' octaves above the target’s '+tgtF0(E.pitch.hi)+' Hz. This engine’s firing tone at that speed is '+tgtF0(X.kf*X.top/60)+' Hz: an exhaust can bring up the orders below it but not take it away; only fewer cylinders or lower RPM put the whole sound that low.'); }
     else     if(k==='pitch'&&E.pitch&&E.pitch.reach!=='firing'){ const a=c.card.anchors.top, d=a?tgtSemi(E.pitch.lo,a.dom.f):0; out.push('Pitch: the best design’s loudest line at '+tgtF0(X.top)+' RPM is '+tgtF0(a?a.dom.f:0)+' Hz, '+(d/12).toFixed(1)+' octaves under the target’s band. Only more cylinders or more RPM change that: '+tgtF0(E.pitch.needRpm)+' RPM, or '+E.pitch.needCyl+' cylinders.'); }
     else if(k==='pitch'||k==='emph') out.push('Which multiple leads: no searched design moves the emphasis far enough. In the wave model single parts did not move the loudest line above the firing tone (smaller pipes, megaphones and straight-through mufflers, the common advice, did not); some combinations of headers, primary length, merge and muffler did, so a Thorough search, which tries more of them, may get closer; the order balance is the model’s weakest figure (7 to 14 dB).');
-    else if(k==='burble') out.push('Burble: '+(c.card.anchors.cruise&&T.q.burble&&T.q.burble.cruise&&c.card.anchors.cruise.burble>T.q.burble.cruise.hi?'even the smoothest design keeps more than the target. On a cross-plane V8 the banks fire unevenly; an X-pipe or 180° headers even it out most; a flat-plane crank (an engine change) removes it.':'the designs are smoother than the target. True duals with no crossover keep the most; unequal primaries (Headers tab, not searched here) add more.'));
+    else if(k==='burble') out.push('Burble: '+(c.card.anchors.cruise&&T.q.burble&&T.q.burble.cruise&&c.card.anchors.cruise.burble>T.q.burble.cruise.hi?(X.cyl>=6?'even the smoothest design keeps more than the target. On a cross-plane V8 the banks fire unevenly; an X-pipe or 180° headers even it out most; a flat-plane crank (an engine change) removes it.':'even the smoothest design keeps more than the target: the off-beat gaps are the crank’s, and no exhaust part evens them.'):(X.cyl>=6?'the designs are smoother than the target. True duals with no crossover keep the most; unequal primaries (Headers tab, not searched here) add more.':'the designs are smoother than the target: separate pipes to the end keep the most; unequal primary lengths (Headers tab, not searched here) add more.')));
     else if(k==='bright') out.push('Brightness: the model predicts the lines only to about 2.5 kHz; rasp above that is not in it. Within that, straight-through mufflers and smaller pipes are the brightest it found.');
     else if(k==='loud') out.push('Loudness: the closest design is '+TGT_ANCH.filter(a=>T.q.la&&T.q.la[a]&&Number.isFinite(c.card.la[a])).map(a=>tgtF0(X[a])+' RPM '+c.card.la[a].toFixed(0)+' dB(A) against '+tgtBandTxt(T.q.la[a],'dB(A)')).join(', ')+'. The model’s overall level is within 4 to 10 dB of OpenWAM and unchecked against a calibrated microphone.');
     else if(k==='drone') out.push('Drone: no searched design gets the line under the limit. A resonator tuned to '+tgtF0(X.kf*X.cruise/60)+' Hz (the firing tone at '+tgtF0(X.cruise)+' RPM) was in the search; a different place on the pipe or a larger can may be needed.'); }
@@ -17857,8 +17972,13 @@ function tgtPart(sp){
 function tgtSection(sp){ return sec('Design to a target sound',tgtPart(sp)); }
 /* ---- playing ---- */
 function tgtFind(id){ const R=TGT.res; if(!R) return null; return [R.cur].concat(R.list).find(c=>String(c.id)===String(id))||null; }
+// (round eight, item 1) the target search's one listener, for its cards (tgtInMixG) and its clips alike: 6 ft (1.83 m) from
+// the tips, the two tips at WAM_MIC (3 ft, 0.9 m, off the centre line), free field (the ground's comb is left out: it
+// moves with the tip and ear heights, which no target states), the intake mouth where the Sound tab puts it
+const TGT_EAR={ft:6};
+function tgtClipP(){ return Object.assign({},WSND.play,{eng:null,engCyc:false,how:'rev',ft:TGT_EAR.ft,listen:{path:false}}); }
 function tgtClip(c){ const R=c.runs||{}, runs=TGT_ANCH.map(a=>R[a]).filter(x=>x&&!x.err).map(x=>Object.assign({},x,{mode:null})); if(!runs.length) return null;
-  const P=Object.assign({},WSND.play,{eng:null,engCyc:false,how:'rev'}); return wsndSound(runs,'rev',P); }
+  return wsndSound(runs,'rev',tgtClipP()); }
 const tgtRms=x=>{ let s=0; for(let i=0;i<x.length;i++) s+=x[i]*x[i]; return Math.sqrt(s/(x.length||1)); };
 function tgtRecClip(){ const r=TGT.rec; if(!r) return null; const n=Math.min(r.x.length,Math.round(15*r.sr)), k=r.sr/48000, m=Math.floor(n/k), y=new Float32Array(m); for(let i=0;i<m;i++){ const t=i*k, j=Math.floor(t), u=t-j; y[i]=r.x[j]*(1-u)+(j+1<n?r.x[j+1]:0)*u; } return y; }
 /* (round three) matched by loudness, not RMS: ISO 532-1 loudness on 0.17 s frames of each clip (the SQM block; stationary frames, not
@@ -17880,9 +18000,9 @@ function tgtPlay(ids,withTarget){
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
   let say='';
   if(des.length>1&&des.every(z=>Number.isFinite(z.dBA))){ const d=des[1].dBA-des[0].dBA, g=des[1].gain;
-    say=TGT.opt.match?' Matched by loudness (ISO 532-1): '+des[1].name+' played '+Math.abs(g).toFixed(1)+' dB '+(g<0?'quieter':'louder')+' than it is; as built it is '+Math.abs(d).toFixed(1)+' dB(A) '+(d>=0?'louder':'quieter')+' than '+des[0].name+' at '+(WSND.play.ft||25)+' ft.':' At their real levels: '+des[1].name+' is '+Math.abs(d).toFixed(1)+' dB(A) '+(d>=0?'louder':'quieter')+'.'; }
-  wsndPlayList(clips,'Playing '+names.join(', then ')+': idle, then a slow rev, the exhaust model only.'+say);
-  const el=$('tgt-play-msg'); if(el) el.textContent='Playing '+names.join(', then ')+': idle, then a slow rev, the exhaust model only.'+say;
+    say=TGT.opt.match?' Matched by loudness (ISO 532-1): '+des[1].name+' played '+Math.abs(g).toFixed(1)+' dB '+(g<0?'quieter':'louder')+' than it is; as built it is '+Math.abs(d).toFixed(1)+' dB(A) '+(d>=0?'louder':'quieter')+' than '+des[0].name+' at '+TGT_EAR.ft+' ft ('+(TGT_EAR.ft*0.3048).toFixed(2)+' m) behind, free field.':' At their real levels: '+des[1].name+' is '+Math.abs(d).toFixed(1)+' dB(A) '+(d>=0?'louder':'quieter')+'.'; }
+  wsndPlayList(clips,'Playing '+names.join(', then ')+': idle, then a slow rev, the wave model’s exhaust (and the intake mouth when the Sound tab plays it), '+TGT_EAR.ft+' ft ('+(TGT_EAR.ft*0.3048).toFixed(2)+' m) behind, free field.'+say);
+  const el=$('tgt-play-msg'); if(el) el.textContent='Playing '+names.join(', then ')+': idle, then a slow rev, the wave model’s exhaust (and the intake mouth when the Sound tab plays it), '+TGT_EAR.ft+' ft ('+(TGT_EAR.ft*0.3048).toFixed(2)+' m) behind, free field.'+say;
 }
 // (round three) what the listener's device and level do to the drone (text only, sourced: docs/RESEARCH_LOUDNESS_AND_DRONE_2026-11-23.md
 // pass 2, F2; validation/loudness/playback_devices.csv; ISO 226:2023 from validation/sound-metrics)
@@ -17980,7 +18100,7 @@ document.addEventListener('change',e=>{ const t=e.target;
 window.__tgt={tgtLB,tgtLA,tgtGuide,tgtSpace,tgtPolicy,tgtPolicyNext,tgtDims,tgtAnchFor,tgtLiveHtml,TGT_DEPTH,tgtExt,tgtSrcFit,tgtSrcLev,tgtSrcCard,tgtPackFn,tgtGas,tgtRep,TGT_PCRUISE,tgtRunG,tgtShortRun,tgtWorkerSrc,tgtSlim,tgtCx,TGT_CACHE_MAX,TGT,TGT_MAP,TGT_PRESETS,TGT_ACC,tgtReadAudio,tgtQuant,tgtLines,tgtModelCard,tgtFromDesc,tgtFromCard,tgtScore,tgtFluctRough,tgtCoarse,tgtFrames,tgtCtx,tgtLayouts,tgtCandidates,tgtSpec,tgtTm,tgtShift,tgtCardShift,tgtRun,tgtJobsFor,tgtSearch,tgtRank,tgtWhy,tgtEngine,tgtPlay,tgtClip,tgtUse,tgtUndo,tgtLoad,tgtFind,tgtStop,tgtWords,tgtScoreOld,TGT_STEP3,TGT_MAP3,tgtFromNamed,tgtNamedGet,tgtNamedCan,tgtNamedLines,TGT_NGROUP,TGT_NAMED_SRC,tgtConstrain,tgtLimits,tgtLimitsHtml,tgtStreetJob,tgtStreetOf,tgtSig,tgtListenHtml,TGT_DEV,tgtCard,tgtHearHtml,TGT_PRI};
 /* ===== (sound target) end of the core ===== */
 window.__snd7={sndGearsPlan,SND_GEARS,sndDfcoDelay,wamMicR,wamMicDelay,wsndCatOf,mic:()=>WAM_MIC};   // (round seven) for tests/drive7_ui.js
-window.__wsnd={HEAD_LAW,sndWhistle,sndIsBike,sndIdleOpts,sndIdlePman,sndBaroKPa,wsndStubify,SND_IN,SND_IN_POS,SND_IN_DIR,sndInGeo,sndInPosKey,sndInThrottle,sndInBoxF,sndInBoxG,sndIntakeOf,sndInTwin,sndInMix,wsndRender1,sndSrcOf,SND_RHO0,sndRasp,sndRaspHtml,SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
+window.__wsnd={simInpRefresh,sndMuf3,tgtInMixG,wsndLA,HEAD_LAW,sndWhistle,sndIsBike,sndIdleOpts,sndIdlePman,sndBaroKPa,wsndStubify,SND_IN,SND_IN_POS,SND_IN_DIR,sndInGeo,sndInPosKey,sndInThrottle,sndInBoxF,sndInBoxG,sndIntakeOf,sndInTwin,sndInMix,wsndRender1,sndSrcOf,SND_RHO0,sndRasp,sndRaspHtml,SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
 
 /* ===== primary size, headers and crossover ===== */
 const cdim=mm=>{const v=L(mm,'d');return v.n+' '+v.u+' ('+v.a+')';};
@@ -26598,7 +26718,7 @@ function bikeLoudTxt(r,p){ const L=p.cc/1000, f1=x=>x.toFixed(1), ci=x=>Math.rou
   const want=k[0]&&k[1]?'between '+f1(k[0]*L)+' and '+f1(k[1]*L)+' L ('+ci(k[0]*L)+' to '+ci(k[1]*L)+' cu in), 6 to 10 × the displacement':k[0]?'at least '+f1(k[0]*L)+' L ('+ci(k[0]*L)+' cu in), 10 × the displacement':'under '+f1(k[1]*L)+' L ('+ci(k[1]*L)+' cu in), less than 6 × the displacement';
   const ld=[...new Set(r.parts.map(x=>x.q.loud).filter(Boolean))];
   return ' <span id="q-bikeloud">For “'+LOUD[p.loud]+'” the can should be '+want+' (an industry rule of thumb; the Headers tab has it with makers’ examples).'+
-    (r.parts.length?' The silencers listed are all '+(ld.length===1?'rated “'+LOUD[ld[0]]+'”':'packed cans')+', so the Sound tab and the street test hear the first of them, the same can, whatever you pick here: size your own can to the volume above.':'')+'</span>'; }
+    (r.parts.length?' The silencers listed are all '+(ld.length===1?'rated “'+LOUD[ld[0]]+'”':'packed cans')+', so the Sound tab and the street test hear a packed can of the volume above instead (a rule-of-thumb can, not one of these): size your own can to it.':'')+'</span>'; }
 function renderQuick(){
   const p=quickParams(), r=calcQuick(p), key=$('q-key'), det=$('q-details'), svg=$('q-svg');
   // the legal check's zone follows what is built (a full system starts ahead of the converters), unless set on the Cats tab
@@ -26906,8 +27026,9 @@ document.addEventListener('change',()=>{ evoCls('f'); evoCls('h'); }); document.
 // already has: one steady full-throttle run at the build's cruise RPM (the run "Compare: …" makes per design), played as a
 // hold, with what it leaves out said plainly and "Hear my exhaust" (idle, a rev, the fuel cut, uneven combustion) next to
 // it. No new physics: the same wave model, system (wsndAutoSys) and playback as the Sound tab's buttons.
-function startHear(){
+function startHear(mode){
   buildSync(); simInpRefresh();
+  const cr=mode==='cruise';
   if(location.hash!=='#sound') location.hash='sound';
   const q=SIM.inp;
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
@@ -26916,11 +27037,17 @@ function startHear(){
   const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true};
   // the speed the headers are tuned for: a pull, and the quickest steady run (the model's time step is fixed by the pipe
   // grid, so a cycle at a higher speed takes fewer steps); a two-stroke or rotary build has no tuned header on the 4-Stroke tab
-  const rp=Math.max(1500,Math.round((q.tune>0?q.tune:QLAST&&QLAST.r.tune>0?QLAST.r.tune:wsndListenRpms(q)[1])/100)*100);
+  // (round eight) mode 'cruise': the project's cruise (cruiseSrc, the speed every tab uses), held at the target search's part
+  // throttle (manifold 0.5 atm, TGT_PCRUISE: ASSUMED for a steady cruise), in place of the full-throttle pull
+  const cs=cr?cruiseSrc():null, cr0=cs&&cs.rpm>0?cs.rpm:val('s-cruise');
+  const rp=cr?Math.max(800,Math.round((cr0>0?cr0:2200)/50)*50):Math.max(1500,Math.round((q.tune>0?q.tune:QLAST&&QLAST.r.tune>0?QLAST.r.tune:wsndListenRpms(q)[1])/100)*100);
   const full=wsndSeqMin(q,SND_Q.n);
-  wsndJob([{key:'full',label:'Your exhaust, quick preview',parts,notIn:A.notIn}],sets=>{ sets.forEach(s=>{ s.notIn=A.notIn; s.sys=A; s.what+='; quick preview, full throttle at '+rp.toLocaleString('en-US')+' RPM only'; });
+  // what is not in the preview, said first (the crossover named either way: it is in whenever the Quick build has one)
+  const xoN=A.W&&A.W.xo&&A.W.xo!=='none'&&A.W.xoC?A.W.xoC.name:null, left=(WSND.sysMode==='open'||!A.W?['everything after the collectors (the Sound tab plays open headers)']:(A.notIn||[]).filter(t=>!/engine’s own mechanical/.test(t)));
+  const first=(left.length?'Left out of this preview: '+left.join('; ')+'.':'Nothing of the exhaust is left out of this preview.')+(xoN?' The '+xoN+' is in it.':'')+' ';
+  wsndJob([Object.assign({key:'full',label:'Your exhaust, quick preview',parts,notIn:A.notIn},cr?{rpms:[rp],load:'fixed',pFix:TGT_PCRUISE,mode:'part'}:{})],sets=>{ sets.forEach(s=>{ s.notIn=A.notIn; s.sys=A; s.what+='; quick preview, '+(cr?'cruise (part throttle) at ':'full throttle at ')+rp.toLocaleString('en-US')+' RPM only'; });
     WSND.sets=sets; WSND.A=0; WSND.B=null; const n=wsndSetRuns(sets); WSND.play.how='hold'; WSND.play.rpm=rp;
-    WSND.msg={t:n?'Quick preview: your build held at full throttle at '+rp.toLocaleString('en-US')+' RPM (the speed the headers are tuned for, a pull), from one steady run of the wave model. It leaves out idle, the rev and the fuel cut, the uneven firing a real idle has, and the parts listed under “Playing”. For those, press “Hear my exhaust” (the idle part takes about '+full+').':'The simulation did not finish the preview run.',bad:!n};
+    WSND.msg={t:n?first+(cr?'Quick preview: your build held at the project’s cruise, '+rp.toLocaleString('en-US')+' RPM, at part throttle (manifold half an atmosphere: an assumption for a steady cruise), from one steady run of the wave model.':'Quick preview: your build held at full throttle at '+rp.toLocaleString('en-US')+' RPM (the speed the headers are tuned for, a pull), from one steady run of the wave model.')+' It leaves out idle, the rev and the fuel cut, the uneven firing a real idle has. For those, press “Hear my exhaust” (the idle part takes about '+full+').':'The simulation did not finish the preview run.',bad:!n};
     renderActive(); near(); if(n){ ENG.via=true; wsndPlay('playA'); } },{rpms:[rp],load:'wot'});
   near();
 }
@@ -26987,6 +27114,15 @@ function legalSpl(run){ const E=run&&run.exitOrd; if(!E||E.length<2) return run?
       const pr=Math.hypot(re,im); en+=pr*pr; out.push(20*Math.log10(Math.max(1e-12,pr/20e-6))); }
     if(en>bestE){ bestE=en; best=out; } });
   return best; }
+// (round eight) the Sound tab's fix list under "Likely over" / "Near the limit": the Quick tab's list (QLEG_FIX), each
+// opening the Options card that holds its measured figure and source (nothing copied), as on the Quick tab
+function legalFixHtml(w){ let loud=NaN; try{ loud=+$('q-loud').value; }catch(e){}
+  const fx=QLEG_FIX.filter(x=>!(x.loud&&!(loud>1))&&(typeof OPTS==='undefined'||OPTS.some(o=>o.name===x.card)));
+  if(!fx.length) return '';
+  return '<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.</p><ol class="list" id="legal-fix">'+
+    fx.map(x=>'<li><b>'+esc(x.t)+'</b>: '+esc(x.eff)+'. '+(x.loud?'<button type="button" class="btn" data-qloud="'+(loud-1)+'">Set How loud to “'+esc(LOUD[loud-1])+'”</button> ':'')+'<button type="button" class="btn" data-optcard="'+esc(x.card)+'">Show on Options</button></li>').join('')+'</ol>'; }
+// (round eight, item 2) the stock-like check's level (tools/sound/snd8/stock8.js, legalnoise_ui): the panel's caption quotes it
+const LEGAL_STOCK={la:'79.5'};   // (tools/sound/snd8/results/stock8.json, the stock-like row; legalnoise_ui re-measures it)
 function legalVerdict(L,lim,unc){ const lo=L-unc, hi=L+unc; return {lo,hi,word:hi<lim?'well under':lo>lim?'likely over':'near'}; }
 function legalCtx(){
   const eng=ENGLIB[$('q-eng').value]||ENGLIB[$('s-eng').value]||{}, bike=$('v-class').value==='bike'||eng.grp==='moto';
@@ -27012,17 +27148,27 @@ function legalHtml(){
   const C=legalCtx(), f0=x=>Math.round(x).toLocaleString('en-US'), d1=x=>x.toFixed(0);
   let h='<p class="cap u-mt0">The street noise test is a <b>stationary</b> test: parked, in neutral, no load, the engine held at one speed, then the throttle snapped shut; the highest A-weighted reading, 20 in (0.5 m) from the outlet at 45°, at the outlet’s height. California’s limit is 95 dBA for cars under 6,000 lb (2,722 kg) GVWR ('+legalLink('vc')+'); the state referee tests to SAE J1492 ('+legalLink('bar')+'), which replaced the cancelled J1169.</p>';
   if(!C.T) return sec('Street-legal loudness (stationary test)',h+'<div class="note">Enter the peak power RPM on the Quick tab: the test speed follows from it.</div>');
+  // (round eight, the usability round's hand-off) a motorcycle: the rule where it is registered first (the Quick tab's own)
+  if(C.bike){ try{ h=qLegalBikeRule(C,qLegalLim(C))+h; }catch(e){} }
   h+='<p class="cap">Test speed for this build: <b>'+f0(C.T.rpm)+' RPM</b>, '+esc(C.T.rule)+' ('+C.T.src.map(legalLink).join('; ')+').'+(C.bike?' California’s referee does not test motorcycles.':'')+'</p>';
-  const run=legalRunAt(C.T.rpm,'none');
+  // (round eight) never a stale result: the panel's own check (LEGAL.res) is shown only while its build key is this build's
+  // (qLegalKey, as the Quick tab compares it); a no-load run of the Sound tab's own at the speed is the build it ran
+  try{ qLegalSync(); }catch(e){}
+  let run=legalRunAt(C.T.rpm,'none'), stale=false;
+  if(run&&LEGAL.res&&run===LEGAL.res.run){ let key=null; try{ key=qLegalKey(C); }catch(e){} if(LEGAL.res._qk&&key&&LEGAL.res._qk!==key){ stale=true; run=null; } }
+  const cls=(()=>{ try{ return QLEG_REAL[qLegalClass(C)]; }catch(e){ return null; } })();
   if(run){ const SP=legalSpl(run), L=legalLevel(SP,run.rpm,C.h), lim=C.bike?(C.cyl>=3&&C.cyl<=4?100:96):95, V=legalVerdict(L.la,lim,LEGAL.unc), L6=legalLevel(SP,run.rpm,C.h,true);
     const g50=legalTwoRay(50,C.h), nul=343/(2*(Math.hypot(0.5,2*Math.max(0.2,C.h))-0.5));
     h+='<div class="figs">'+figT('Model at the test point',d1(L.la),'dB(A)','no-load hold at '+f0(run.rpm)+' RPM; '+d1(L.lc)+' dB(C)')+figT('Likely range',d1(V.lo)+' to '+d1(V.hi),'dB(A)','± '+LEGAL.unc.toFixed(1)+' dB before calibration')+
-      figT('Against '+lim+' dB(A)',V.word==='well under'?'Well under':V.word==='near'?'Near the limit':'Likely over','',C.bike?'SAE J2825 limit (NH RSA 266:59-a)':'California VC 27151',V.word==='well under'?'st-ok':V.word==='near'?'st-warn':'st-bad')+'</div>'+
+      figT('Against '+lim+' dB(A)',V.word==='well under'?'Well under':V.word==='near'?'Near the limit':'Likely over','',C.bike?'SAE J2825 limit (NH RSA 266:59-a)':'California VC 27151',V.word==='well under'?'st-ok':V.word==='near'?'st-warn':'st-bad')+
+      (cls?figT('Real '+(C.bike?'bikes':'cars')+' of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'):'')+'</div>'+
+      '<p class="cap" id="legal-verdict"><b>'+(V.word==='well under'?'Well under':V.word==='near'?'Near the limit':'Likely over')+'</b> by the model: '+d1(L.la)+' dB(A), likely '+d1(V.lo)+' to '+d1(V.hi)+'. <b>Read a high figure as “check it”, not as a measured result.</b> The model is not calibrated against a microphone. A small or open system reads far above stock cars; a stock-like dual system on the default V8 (on each side two converters, a packed resonator and a large reverse-flow (turbo-type) muffler) reads '+LEGAL_STOCK.la+' dB(A) on this model, against about 86 (81 to 94) measured on such cars.'+(cls?' Real '+esc(cls.what)+' read a median of '+cls.med+' dB(A), most between '+cls.lo+' and '+cls.hi+' ('+esc(QLEG_SRC)+').':'')+'</p>'+
+      (V.word!=='well under'?legalFixHtml(V.word):'')+
       (L.la>100?'<div class="note warn" id="legal-check">Check the model: over 100 dB(A) at 20 in (0.5 m) with no load is above every measured stationary reading the research found for a road car (a stock car 80 to 81, a loud cat-back 88 to 89 dB(A); the only higher one had an overrun “pops and bangs” map: AJJV for the UK DfT, 2023, validation/loudness/measured_levels.csv). The wave model’s level is unchecked against a calibrated microphone; one measured reading of the car settles it.</div>':'');
     h+='<p class="cap" id="legal-release">This figure is the steady hold only. The test takes the highest reading over the hold and the throttle snapping shut, which on ordinary cars adds 0 to 12 dB(A) (published tests); the snap is not modelled here. For scale: stock V8s read a median 88 dB(A) on this test (most between 78 and 94).</p>';
     h+='<p class="cap" id="legal-cap">How this is worked out: the wave model’s no-load hold at the test speed (the Sound tab’s free-rev run), each order’s level taken from 1 m to 0.5 m (20 in) and given the ground reflection for a tip '+clen(C.h*1000)+' up: '+(g50>=0?'+':'')+g50.toFixed(1)+' dB at 50 Hz, a cancellation near '+f0(nul)+' Hz (two-ray, hard ground, '+legalLink('iso')+'), in place of the flat +6 dB the old figure used (that reckoning gives '+d1(L6.la)+' dB(A) here). The snap-off is not simulated: on a measured car the start of the deceleration added up to 12 dB(A) ('+legalLink('ab')+'), and an overrun “pops and bangs” map adds more, so a car with one can read well above this. '+
       'The range is about ±5 to 6 dB before calibration: the test’s own errors add up to about ±4.2 dB (engine speed ±3.5, meter ±1.5, temperature up to 1.5, position ±1, background 0.5), plus the directivity at 45° (about 3) and the ground (about 2) (validation/loudness/uncertainty_budget.csv). With one measured reading of this car to set the offset, a change on the same car is good to about ±2 to 3 dB. Both tips are summed as the Sound tab’s microphone sees them; the test measures each outlet more than 12 in (0.3 m) apart on its own and keeps the higher. dB(C) is shown beside dB(A) because A-weighting takes 30 dB off at 50 Hz and hides drone ('+legalLink('scca')+').</p>'; }
-  else h+='<div class="actions"><button type="button" class="btn" id="legal-run"'+(LEGAL.busy?' disabled':'')+'>Work out the street test level</button></div><p class="cap">This runs the wave model once with no load at '+f0(C.T.rpm)+' RPM (about 30 s on a slow 2-core PC). A no-load run at that speed already on the Sound tab is used as it is.</p>';
+  else h+=(stale?'<div class="note" id="legal-stale"><b>Not checked for this build.</b> The last check was for an earlier version of the build, so it is not shown as a result.</div>':'')+'<div class="actions"><button type="button" class="btn" id="legal-run"'+(LEGAL.busy?' disabled':'')+'>Work out the street test level (about 30 s)</button></div><p class="cap">This runs the wave model once with no load at '+f0(C.T.rpm)+' RPM (about 30 s on a slow 2-core PC). A no-load run at that speed already on the Sound tab is used as it is.</p>';
   if(LEGAL.msg) h+='<div class="note'+(LEGAL.msg.bad?' bad':'')+'" id="legal-msg">'+esc(LEGAL.msg.t)+'</div>';
   // the old figure, kept and labelled: full throttle at the top speed the Sound tab ran, the old +6 dB reckoning
   const wot=[].concat(...(WSND.sets||[]).filter(s=>(s.load||'wot')==='wot').map(s=>s.runs||[])).filter(x=>!x.err&&x.spl24&&x.mode!=='motor'&&x.mode!=='part').sort((a,b)=>b.rpm-a.rpm)[0];
@@ -28524,7 +28670,9 @@ function wamLevels(x,rFt,target){
   // the tip's jet (realism.py's Lighthill law on the run's own gas speed): its mean power as a broadband floor at the roadside,
   // A-weighted at its spectrum's peak St 0.2 U / d
   let jet=null;
-  if(!x.intake&&x.jet&&x.jet.u&&x.jet.u.length){ const N=x.jet.u.length, wj=x.jet.u.map((U,i)=>jetPower(U,x.jet.T[i],x.jet.d)), W=wj.reduce((a,b)=>a+b,0)/N;
+  // (round eight) every wave run carries its intake mouth (W.intake) since round six, and the test here was !x.intake, so the
+  // tip's jet had dropped out of every level; the intake's playback twin has no jet speeds (jet.u), so it needs no test
+  if(!x.isIntake&&x.jet&&x.jet.u&&x.jet.u.length){ const N=x.jet.u.length, wj=x.jet.u.map((U,i)=>jetPower(U,x.jet.T[i],x.jet.d)), W=wj.reduce((a,b)=>a+b,0)/N;
     const Ue=Math.pow(x.jet.u.reduce((a,U)=>a+Math.pow(Math.abs(U),8),0)/N,1/8), fp=JET_ST*Ue/x.jet.d;
     if(W>0){ const L=10*Math.log10(1.2*343*W/(4*Math.PI*r*r)/(20e-6)**2)+6; jet={W,fp,L,La:L+aWeight(fp)}; } }
   const tot=10*Math.log10(rows.reduce((a,q)=>a+Math.pow(10,q.La/10),0)+(jet?Math.pow(10,jet.La/10):0)), totZ=10*Math.log10(rows.reduce((a,q)=>a+Math.pow(10,q.L/10),0)+(jet?Math.pow(10,jet.L/10):0));
@@ -35144,7 +35292,7 @@ function startDo(k){
     const ind=$('i-ind'); if(k==='turbo'&&ind.value!=='turbo'){ ind.value='turbo'; ind.dispatchEvent(new Event('change',{bubbles:true})); }
     if(location.hash!=='#intake') location.hash='intake'; else renderActive();
     setTimeout(()=>{ const g=k==='turbo'?$('tg-glance'):null; if(g){ g.scrollIntoView({block:'start'}); const h=g.querySelector('h3'); if(h){ h.tabIndex=-1; h.focus({preventScroll:true}); } } else goTo('i-rpm'); },80); return; }
-  if(k==='hear'){ START_ST.hear=1; startMark(); startHear(); return; }
+  if(k==='hear'||k==='hear-cruise'){ START_ST.hear=1; startMark(); startHear(k==='hear-cruise'?'cruise':null); return; }
   if(k==='sheet'){ START_ST.sheet=1;
     if(START_ST.build==='turbo'||START_ST.build==='intake'&&$('i-ind').value!=='na'){ if(location.hash!=='#intake') location.hash='intake'; setTimeout(()=>{ const x=document.querySelector('#panel-intake .sec[data-sec="build-sheet"],#tg-glance'); if(x) x.scrollIntoView({block:'start'}); },80); return; }
     if(location.hash!=='#quick') location.hash='quick';

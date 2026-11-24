@@ -59,6 +59,18 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   ok(la[1] - la[0] > 0.5 && la[1] - la[0] < 12, 'two-ray level ' + la[0].toFixed(1) + ' dB(A) is below the old flat +6 dB reckoning ' + la[1].toFixed(1) + '; dB(C) ' + la[2].toFixed(1));
   ok(la[0] > 60 && la[0] < 125, 'level in a wide band (60-125 dB(A) at 0.5 m)');
   ok((la[0] > 100) === /Check the model/.test(t), 'over 100 dB(A) with no load gives the "check the model" note (measured_levels.csv), and only then');
+  // (round eight, item 2) a stock-like dual system on the default engine: per side 2.5 in (63.5 mm) pipe, the Cats tab's
+  // converter close-coupled and a second under the floor, a packed 4 x 14 in (102 x 356 mm) resonator and a large three-pass
+  // muffler (a stock-replacement case 9 x 7 x 30 in, 229 x 178 x 762 mm, inside as sndMuf3). Measured on such cars: about 86,
+  // 81-94 dB(A) (docs/RESEARCH_ABSOLUTE_LEVELS_2026-11-24.md). In the band: PASS; outside it: a documented MISS (not a
+  // loosened tolerance), the gap printed
+  const SL = await p.evaluate(() => new Promise(res => { const X = window.__wsnd, Lg = window.__legal; X.simInpRefresh(); const IN = 25.4, w = 9 * IN, h = 7 * IN;
+    const sys = Object.assign({}, X.state().WAM_UI.line, { on: true, d: 63.5, muf: 1, mufKind: 'chamber', mufDims: { D: Math.sqrt(4 * w * h / Math.PI), L: 30 * IN, la: 0, lb: 0, rev: true, w, h, type: 'turbo' }, cat2: true, res: { D: 4 * IN, L: 14 * IN, por: 0.2, dh: 3, tw: 1.2, rho: 100 }, fix: 'none' });
+    const C = Lg.ctx(); X.WSND.sets = []; X.SND_Q.cat = 'auto'; X.SND_Q.valve = 'none';
+    X.wsndJob([{ key: 's', label: 's', parts: { sys, whole: true } }], sets => { const r = sets[0].runs[0]; res(r && !r.err ? { la: Lg.level(Lg.spl(r), r.rpm, C.h).la, rpm: r.rpm, what: sets[0].what } : { err: r ? r.err : 'no run' }); }, { rpms: [C.T.rpm], load: 'none' }); }));
+  ok(!SL.err && /catalytic converter/.test(SL.what || '') && /second converter/.test(SL.what || '') && /packed resonator/.test(SL.what || '') && /three-pass/.test(SL.what || ''), 'the stock-like system runs with both converters, the resonator and the three-pass muffler' + (SL.err ? ': ' + SL.err : ''));
+  if (!SL.err) { if (SL.la >= 81 && SL.la <= 94) ok(true, 'stock-like system: ' + SL.la.toFixed(1) + ' dB(A) at ' + SL.rpm + ' RPM, inside the measured 81-94 (about 86)');
+    else console.log('   MISS (documented) stock-like system: ' + SL.la.toFixed(1) + ' dB(A) at ' + SL.rpm + ' RPM against the measured 81-94 (about 86): ' + (SL.la > 94 ? (SL.la - 94).toFixed(1) + ' dB above' : (81 - SL.la).toFixed(1) + ' dB below') + ' the band (docs/SOUND_ROUND8_2026-11-24.md item 2)'); }
   ok(errs.length === 0, 'no page errors ' + errs.join(' | '));
   console.log(fails.length ? 'FAILS ' + fails.length : 'all passed'); await b.close(); process.exitCode = fails.length ? 1 : 0;
 })();

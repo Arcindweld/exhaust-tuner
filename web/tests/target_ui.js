@@ -77,16 +77,20 @@ const { settle } = require('./settle');
     const shortOk = R.short.every((c, i) => i === 0 || R.short[i - 1].sscore.total <= c.sscore.total), sameT = R.short.every(c => Math.abs(c.sscore.total - T.tgtScore(c.scard, T.TGT.target, T.TGT.w).total) < 1e-9);
     T.TGT.target.q.pitch.top = { lo: 1000, hi: 1800 }; T.tgtRank(); return { ms, shortOk, sameT, size: T.TGT.cache.size }; });
   ok(RR.ms < 300 && RR.shortOk && RR.sameT && RR.size === size0, 'an edited target re-ranks the short and the full runs from the cache in ' + RR.ms.toFixed(0) + ' ms, with no new runs');
-  // a round trip on the small space: one of its designs played, read back as the target, searched for (all cached) -> first
-  const RT = await pg.evaluate(async () => { const T = window.__tgt, R = T.TGT.res, A = R.list[R.list.length - 1], W = window.__wsnd, X = R.X;
+  // a round trip on the small space: one of its designs played, read back as the target, searched for (all cached) -> first.
+  // (round eight) for the true duals and for the X-pipe each: the design itself must come first and within one step of
+  // itself (round seven: the X-pipe was found #2 at 5.51 steps, the best 1.67, because the clips played the intake mouth
+  // and the cards left it out; round six: #1 at 0.32)
+  const roundTrip = fam => pg.evaluate(async fam => { const T = window.__tgt, R = T.TGT.res, A = R.list.find(c => c.fam === fam), W = window.__wsnd, X = R.X; if (!A) return { none: true };
     const sv = W.SND_L.path; W.SND_L.path = false; let x; try { x = T.tgtClip(A); } finally { W.SND_L.path = sv; } let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v));
     const f = new File([W.wavPcm16(Float32Array.from(x, v => 0.9 * v / pk), 48000)], 'A.wav', { type: 'audio/wav' }); T.TGT.opt.refCyl = X.cyl; T.TGT.opt.refIdle = X.idle; T.TGT.opt.refTop = X.top; await T.tgtLoad(f);
     const self = T.tgtScore(A.card, T.TGT.target, T.TGT.w).total, n0 = T.TGT.cache.size, k0 = new Set(T.TGT.cache.keys()); T.tgtSearch(); await new Promise(r => { const k = setInterval(() => { if (!T.TGT.busy) { clearInterval(k); r(); } }, 200); });
     const L = T.TGT.res.list, i = L.findIndex(c => c.id === A.id); // (the new target can rank a design into the final stage that the first search's final stage left out: its idle full run is
     // then new; every screen run must come from the cache)
     const nk = [...T.TGT.cache.keys()].filter(k => !k0.has(k)), screenNew = nk.filter(k => { const K = JSON.parse(k); return !(K[1] === T.TGT.res.X.idle && K[2] === 'fixed' && K[K.length - 1] !== 'short' && k0.has(JSON.stringify(K.concat(['short'])))); }).length;
-    return { i, self, best: L[0].score.total, n: L.length, newRuns: nk.length, screenNew, src: T.TGT.target.src }; });
-  ok(RT.src === 'rec' && RT.i >= 0 && RT.i < 3 && RT.screenNew === 0, 'a round trip on the small space: a design played and read back as the target is found again, #' + (RT.i + 1) + ' (its own distance ' + RT.self.toFixed(2) + ' steps, the best ' + RT.best.toFixed(2) + '), every screen run from the cache (' + RT.newRuns + ' new idle full run' + (RT.newRuns === 1 ? '' : 's') + ' for designs the new target brought into the final stage)');
+    return { i, self, best: L[0].score.total, n: L.length, newRuns: nk.length, screenNew, src: T.TGT.target.src }; }, fam);
+  for (const [fam, name] of [['cur/none', 'true duals'], ['cur/x', 'an X-pipe']]) { const RT = await roundTrip(fam);
+    ok(!RT.none && RT.src === 'rec' && RT.i === 0 && RT.self <= 1.0 && RT.screenNew === 0, 'a round trip on the small space, ' + name + ': a design played and read back as the target is found again first, #' + (RT.i + 1) + ', ' + (RT.self == null ? '?' : RT.self.toFixed(2)) + ' steps from itself (at most 1; the best ' + (RT.best == null ? '?' : RT.best.toFixed(2)) + '), every screen run from the cache (' + RT.newRuns + ' new idle full run' + (RT.newRuns === 1 ? '' : 's') + ' for designs the new target brought into the final stage)'); }
   await pg.evaluate(() => { const T = window.__tgt; T.TGT.target = T.tgtFromDesc(Object.assign({}, T.TGT.desc, T.TGT_PRESETS.race, { preset: 'race' })); T.tgtRank(); });
 
   // 4b. the local search on a constructed case (no wave runs): 288 designs in six parts, a score that is a sum over the parts

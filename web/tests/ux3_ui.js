@@ -128,7 +128,7 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     ok(/R92/.test(await text(pg, '#q-legal-rule')), 'EU or UK: the replacement-silencer approval rule');
     await set(pg, 'q-legal-where', 'ca');
     const l3 = await text(pg, '#q-bikeloud'); await set(pg, 'q-loud', '5'); const l5 = await text(pg, '#q-bikeloud');
-    ok(l3 !== l5 && /6 to 10 ×/.test(l3) && /less than 6 ×/.test(l5) && /same can/.test(l5), 'How loud changes the can volume the build asks for, and says the model hears the same can');
+    ok(l3 !== l5 && /6 to 10 ×/.test(l3) && /less than 6 ×/.test(l5) && /hear a packed can of the volume above/.test(l5), 'How loud changes the can volume the build asks for, and says the model hears a can of that volume');   // (round eight, sound item 4: was /same can/; the Sound tab now sizes the bike's can by this rule)
     await set(pg, 'q-loud', '1'); ok(/10 × the displacement/.test(await text(pg, '#q-bikeloud')), 'Stock quiet asks for 10 × the displacement');
     ok(pg.errs.length === 0, 'no page errors' + (pg.errs.length ? ': ' + pg.errs.join(' | ') : ''));
     await pg.close();
