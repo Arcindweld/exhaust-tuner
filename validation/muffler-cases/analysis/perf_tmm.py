@@ -45,17 +45,19 @@ def zeta_page(k, t, dh, s):
     return (0.006 + 1j * k * (t + 0.85 * dh * F)) / s
 
 
-def Bmat(k, d, D, zetas):
-    """coupling matrix for N tubes (diameters d, zetas or None for unperforated) + 1 cavity"""
+def Bmat(k, d, D, zetas, do=None):
+    """coupling matrix for N tubes (inner diameters d, outer do (porosity basis; default d), zetas or None for
+    unperforated) + 1 cavity. Tube: p'' + k^2 p - 4 i k do / (d^2 zeta) (p - p_c); cavity area pi/4 (D^2 - sum do^2)."""
     N = len(d); n = N + 1
-    Dsq = D * D - sum(x * x for x in d)
+    do = do or d
+    Dsq = D * D - sum(x * x for x in do)
     K = np.zeros((n, n), complex)   # p'' = K p
     for j in range(N):
         K[j, j] = -k * k
         if zetas[j] is not None:
-            a = 4j * k / (d[j] * zetas[j])
+            a = 4j * k * do[j] / (d[j] * d[j] * zetas[j])
             K[j, j] += a; K[j, N] -= a
-            b = 4j * k * d[j] / (Dsq * zetas[j])
+            b = 4j * k * do[j] / (Dsq * zetas[j])
             K[N, j] -= b; K[N, N] += b
     K[N, N] += -k * k
     B = np.zeros((2 * n, 2 * n), complex)
@@ -64,12 +66,13 @@ def Bmat(k, d, D, zetas):
     return B
 
 
-def chain(k, d, D, segs):
+def chain(k, d, D, segs, do=None):
     """segs: list of (length, [zeta_j or None]); returns F with y(L) = F y(0)"""
     n = len(d) + 1
     F = np.eye(2 * n, dtype=complex)
     for l, z in segs:
-        F = expm(Bmat(k, d, D, z) * l) @ F
+        if l > 0:
+            F = expm(Bmat(k, d, D, z, do) * l) @ F
     return F
 
 
@@ -101,9 +104,10 @@ def rows(n, F=None):
     return M
 
 
-def concentric(f, c, d, D, L, t, dh, s, zf=zeta_sc):
+def concentric(f, c, d, D, L, t, dh, s, zf=zeta_sc, do=None, lpl=0.0):
+    """do: tube outer diameter (porosity basis); lpl: unperforated length at each end inside the cavity"""
     k = 2 * math.pi * f / c
-    F = chain(k, [d], D, [(L, [zf(k, t, dh, s)])])
+    F = chain(k, [d], D, [(lpl, [None]), (L - 2 * lpl, [zf(k, t, dh, s)]), (lpl, [None])], [do or d])
     n = 2
     I = np.eye(4, dtype=complex)
     w = lambda M, j: 1j / k * M[n + j]     # w = i p' / k
@@ -133,12 +137,13 @@ def three_pass(f, c, g, zf=zeta_sc):
     tube 1 passes through), t, dh, s. Inlet tube 1 at x = 0, outlet tube 3 at x = L."""
     k = 2 * math.pi * f / c; d = g['d']; D = g['D']; ds = [d, d, d]
     z = zf(k, g['t'], g['dh'], g['s'])
-    F = chain(k, ds, D, [(g['la'], [None] * 3), (g['lp'], [z] * 3), (g['lb'], [None] * 3)])
+    F = chain(k, ds, D, [(g['la'], [None] * 3), (g['lp'], [z] * 3), (g['lb'], [None] * 3)], [g.get('do', d)] * 3)
     n = 4; I = np.eye(8, dtype=complex)
     P = lambda M, j: M[j]; W = lambda M, j: 1j / k * M[n + j]
     A = math.pi * d * d / 4
-    Arec = math.pi / 4 * (D * D - d * d); Alec = Arec
-    Deff = math.sqrt(D * D - d * d)
+    do = g.get('do', d)
+    Arec = math.pi / 4 * (D * D - do * do); Alec = Arec      # one tube passes through each end chamber
+    Deff = math.sqrt(D * D - do * do)
     de = end_corr(d, Deff); lm = g['tb'] + de
     # mouths: right end (x = L) through +lm: [p;w]_mouth = T2(-lm) [p;w]_L ; left end: [p;w]_mouth = T2(lm) [p;w]_0
     def mouthR(j):
@@ -158,7 +163,7 @@ def two_pass_cross(f, c, g, zf=zeta_sc):
     """inlet tube 1 sealed at x = L, outlet tube 2 sealed at x = 0, both perforated over lp, cavity rigid ends"""
     k = 2 * math.pi * f / c; d = g['d']; D = g['D']; ds = [d, d]
     z = zf(k, g['t'], g['dh'], g['s'])
-    F = chain(k, ds, D, [(g['la'], [None] * 2), (g['lp'], [z] * 2), (g['lb'], [None] * 2)])
+    F = chain(k, ds, D, [(g['la'], [None] * 2), (g['lp'], [z] * 2), (g['lb'], [None] * 2)], [g.get('do', d)] * 2)
     n = 3; I = np.eye(6, dtype=complex)
     W = lambda M, j: 1j / k * M[n + j]
     G = np.array([I[n + 2], F[n + 2], W(F, 0), W(I, 1)])
@@ -199,21 +204,24 @@ def main():
     J = json.load(open(os.path.join(CASES, 'C04_concentric_tube_resonator_long_and_short.json')))
     c = 343.0   # room air (the paper gives no c for these figures; 343 m/s at 20 C assumed)
     fs = list(range(20, 3001, 10))
-    long_ = dict(d=0.0508, D=0.1015, L=0.2572, t=0.00079, dh=0.00249, s=0.020)
-    short = dict(d=0.0508, D=0.0762, L=0.0667, t=0.00079, dh=0.00249, s=0.037)
+    # tube OD 5.08 cm (porosity basis, Dickey et al. 2000 Table I), wall 0.079 cm -> ID 4.922 cm; 0.36 cm unperforated
+    # at each end inside the cavity (Dickey 2000 Table I, column lp, resonators 1 and 3)
+    long_ = dict(d=0.04922, do=0.0508, D=0.1015, L=0.2572, t=0.00079, dh=0.00249, s=0.020, lpl=0.0036)
+    short = dict(d=0.04922, do=0.0508, D=0.0762, L=0.0667, t=0.00079, dh=0.00249, s=0.037, lpl=0.0036)
+    lump = dict(d=0.0508, D=0.1015, L=0.2572, t=0.00079, dh=0.00249, s=0.020)   # as tools/sound/snd6/tl_cases.js builds it
     Lsc = [concentric(f, c, **long_) for f in fs]
     Lpg = [concentric(f, c, **long_, zf=zeta_page) for f in fs]
-    Llu = [concentric_lumped(f, c, **long_) for f in fs]
+    Llu = [concentric_lumped(f, c, **lump) for f in fs]
     Ssc = [concentric(f, c, **short) for f in fs]
     write(os.path.join(out, 'c04_tmm_target.csv'), ['f_Hz', 'TL_long_SC_dB', 'TL_long_pageZ_dB', 'TL_long_lumped_slices_today_dB', 'TL_short_SC_dB'],
           [fs, [round(x, 2) for x in Lsc], [round(x, 2) for x in Lpg], [round(x, 2) for x in Llu], [round(x, 2) for x in Ssc]])
     meas = J['measured']['long_resonator']
-    rep['C04_long_at_measured'] = [(m['f_Hz'], m['value_dB'], round(concentric(m['f_Hz'], c, **long_), 1), round(concentric(m['f_Hz'], c, **long_, zf=zeta_page), 1), round(concentric_lumped(m['f_Hz'], c, **long_), 1)) for m in meas]
+    rep['C04_long_at_measured'] = [(m['f_Hz'], m['value_dB'], round(concentric(m['f_Hz'], c, **long_), 1), round(concentric(m['f_Hz'], c, **long_, zf=zeta_page), 1), round(concentric_lumped(m['f_Hz'], c, **lump), 1)) for m in meas]
     rep['C04_long_SC_extrema'] = extrema(fs, Lsc)
     rep['C04_long_lumped_extrema'] = extrema(fs, Llu)
     rep['C04_short_SC_extrema'] = extrema(fs, Ssc)
     # slice Helmholtz frequency of today's lumped model (derived)
-    g = long_; Le = g['t'] + 0.85 * g['dh']; Aan = math.pi / 4 * (g['D'] ** 2 - (g['d'] + 2 * g['t']) ** 2)
+    g = lump; Le = g['t'] + 0.85 * g['dh']; Aan = math.pi / 4 * (g['D'] ** 2 - (g['d'] + 2 * g['t']) ** 2)
     rep['C04_lumped_slice_helmholtz_Hz'] = round(c / (2 * math.pi) * math.sqrt(g['s'] * math.pi * g['d'] / (Aan * Le)), 1)
     # ---------- C05 (Selamet, Easwaran, Falkowski 1999, Fig. 6 caption) ----------
     c = 343.7
@@ -232,19 +240,19 @@ def main():
     c = 344.0
     d6, D6 = 0.0492, 0.1651
     Aend = math.pi / 4 * (D6 ** 2 - 0.0508 ** 2)          # one tube (OD) passes through each end chamber
-    l831, l892 = 831e-6 / Aend, 892e-6 / Aend
+    l831, l892 = 831e-6 / Aend, 892e-6 / Aend              # derived; Dickey et al. 2000 Table I prints 4.29 and 4.60 cm
     de = end_corr(d6, D6)
-    l0 = 0.0444 - 2 * de                                   # Dickey eq. 14: l0 + 2 delta = 4.44 cm
-    lpl = max(0.0, l0 - 0.0127)                            # plain tube inside the cavity before the first hole row
-    g6 = dict(d=d6, D=D6, la=lpl, lp=0.255 - 2 * lpl, lb=lpl, tb=0.0127, l_rec=l831, l_lec=l892, t=0.0008, dh=0.00249, s=0.048)
+    l0 = 0.0444 - 2 * de                                   # Dickey 1998 eq. 14: l0 + 2 delta = 4.44 cm
+    lpl = 0.0055                                           # Dickey 2000 Table I (lp, muffler 1): 0.55 cm; derived from l0 - tb: %.4f
+    g6 = dict(d=d6, do=0.0508, D=D6, la=lpl, lp=0.2548 - 2 * lpl, lb=lpl, tb=0.0127, l_rec=0.0429, l_lec=0.0460, t=0.00081, dh=0.00249, s=0.048)
     g6b = dict(g6, l_rec=l892, l_lec=l831)
     fs6 = list(range(10, 1201, 5))
     A6 = [three_pass(f, c, g6) for f in fs6]; B6 = [three_pass(f, c, g6b) for f in fs6]
     T6 = [two_pass_cross(f, c, g6) for f in fs6]
-    write(os.path.join(out, 'c06_tmm_target.csv'), ['f_Hz', 'TL_3pass_SC_rec831_lec892_dB', 'TL_3pass_SC_rec892_lec831_dB', 'TL_2pass_crossflow_SC_dB'],
+    write(os.path.join(out, 'c06_tmm_target.csv'), ['f_Hz', 'TL_3pass_SC_dB', 'TL_3pass_SC_chambers_swapped_dB', 'TL_2pass_crossflow_SC_dB'],
           [fs6, [round(x, 2) for x in A6], [round(x, 2) for x in B6], [round(x, 2) for x in T6]])
     J6 = json.load(open(os.path.join(CASES, 'C06_three_pass_and_two_pass_dickey1998.json')))
-    rep['C06_geometry_derived'] = dict(end_len_831_m=round(l831, 4), end_len_892_m=round(l892, 4), end_corr_m=round(de, 4), l0_m=round(l0, 4), plain_in_cavity_m=round(lpl, 4), lp_m=round(g6['lp'], 4))
+    rep['C06_geometry_derived_vs_Dickey2000'] = dict(end_len_831_m=round(l831, 4), end_len_892_m=round(l892, 4), table_I=[0.0429, 0.0460], end_corr_m=round(de, 4), l0_m=round(l0, 4), plain_from_l0_m=round(l0 - 0.0127, 4), table_I_lp=0.0055, lp_m=round(g6['lp'], 4))
     rep['C06_3pass_at_measured'] = [(m['f_Hz'], m['value_dB'], round(three_pass(m['f_Hz'], c, g6), 1), round(three_pass(m['f_Hz'], c, g6b), 1)) for m in J6['measured']['three_pass']]
     rep['C06_2pass_at_measured'] = [(m['f_Hz'], m['value_dB'], round(two_pass_cross(m['f_Hz'], c, g6), 1)) for m in J6['measured']['two_pass_cross_flow']]
     rep['C06_3pass_extrema'] = extrema(fs6, A6)
