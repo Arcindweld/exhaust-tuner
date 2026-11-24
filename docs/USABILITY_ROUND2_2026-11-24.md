@@ -94,8 +94,9 @@ and the browser's one-line notes); all pass.
 
 Standing tests, one at a time from web/: consistency_ui 13 s, bothunits_ui 4 s, jobs_ui 26 s, hearstep_ui 28 s,
 advice_ui 12 s, presetfix_ui 5 s, presetfix2_ui 3 s, sourcefix_ui 9 s, durability_ui 12 s, traveller_ui 8 s,
-motocheck 7 s, addinwire_ui 14 s, legalnoise_ui 46 s, targetpolicy_ui 135 s: all pass. target_ui and ui_ui: see the
-report at the end of this file.
+motocheck 7 s, addinwire_ui 14 s, legalnoise_ui 46 s, targetpolicy_ui 135 s, target_ui about 450 s (after its one
+changed expectation, below): all pass. ui_ui (about 9 min) passes at the end, after the expectations below; ux3_ui
+(all parts) passes in 39 s.
 
 ## Changed expectations
 
@@ -104,6 +105,9 @@ report at the end of this file.
 | ui_ui, tabs by keyboard | End lands on Options (`tab-opt`) | End lands on Boom tubes (`tab-boom`) | the strip now follows a job; Boom tubes is last, under More calculators |
 | ui_ui, words kept | "blank" on Quick | in `UX3_GONE` (commented) | the label "Cruise RPM, blank for typical" became "Highway cruise RPM" with a line under it |
 | ui_ui, words kept (all tabs) | the picker drawn open | `__expandAll` also opens the picker (`body.vopen`) and shows Parts at every size | the picker is one line behind "change", not removed; Parts opens filtered |
+| target_ui, the firing-tone line | "cruise 2,000 RPM → 133 Hz" (the target panel's own default) | "cruise 2,200 RPM → 147 Hz" | the target search's cruise is the project's (audit change 17) |
+| ui_ui, words kept on Crossover | "5in" (a textContent join of 3.6 in) | in `UX3_GONE` | the tube length is the cut length, 3.5 in, as on Quick |
+| ui_ui, words kept on Parts | the count line's "(the first 300 are shown; narrow by brand, size or search)" | in `UX3_GONE` | Parts opens at the build's size, under 300 cards; the other sizes stay in the page, hidden, until "Show every size" |
 | Quick build sheet, pre-1975 car | converters and 2 OBD-II bungs per side | none; one wideband bung per side, with the reason and source | EPA timeline: first-generation converters 1975; brief §1.6 "n/a if no cat fitted originally" |
 | Quick cruise with a preset and gearing | the preset's typical value | the gearing's figure | gearing is the car's own; advice round's intent |
 | Crossover tab "Tube length" | S − inside diameter (3.6 in) | S − outside diameter (3.5 in), the cut length; the gas path shown beside it | audit change 20; `CROSS_LAST.tube` (sound path) unchanged |

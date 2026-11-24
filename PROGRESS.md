@@ -26,3 +26,4 @@ is not ours. Screenshots in the session scratchpad ux3/ (not committed).
 - Item 7: FHOST resolves busy/design_intent/ended_by answers; fxAnswer words them; 'nothing partial' only after a Stop pressed here; .fx-off line on each fx-<tab> host, hanger and mount panels outside Fusion.
 - ui_ui run 2: Parts words (filtered by size) and 'Show the full engine notes' (fit ran while folded) -> expandAll shows every size; resize event after opening the picker.
 
+- Standing tests all pass one at a time; target_ui expectation 2,000 -> 2,200 (project cruise); ui_ui passes after UX3_GONE (quick blank, crossover 5in, parts count words) and the keyboard End change. Round doc written.
