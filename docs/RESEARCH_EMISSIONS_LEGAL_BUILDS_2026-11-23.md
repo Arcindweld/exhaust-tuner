@@ -1,7 +1,30 @@
 # Emissions-legal exhaust builds: rules, catalysts, oxygen sensors, engine computer (2026-11-23)
 
-Information, not legal advice. The tool must never advise removing or defeating emissions equipment.
-(Work in progress; summary written at the end.)
+
+**Information, not legal advice.** The tool never advises removing or defeating emissions equipment; it tells the
+user what a change does to legality and to the engine computer, and how to keep everything working.
+
+## One-page summary for the fabricator (ranked)
+
+| # | Change to the tool | Type | Benefit | Effort |
+|---|---|---|---|---|
+| 1 | **Fix the Cats-tab sentence** "Off-road, race and show builds are outside these rules" (≈ line 21392). Only vehicles *originally built and used solely* for competition are outside the Clean Air Act; a converted street car is not exempted and "show" has no exemption (EPA 2020 policy p. 2). Suggested text: "Only vehicles built from new purely for competition are outside federal emissions law. A street-registered car stays covered even if raced or shown." | rule change (sourced) | Removes a wrong legal statement | S |
+| 2 | **Legality card per design** using the "where is the change?" rule from the BAR Smog Check Manual (Apr 2025, App. C): after the last after-treatment part = not verified for emissions (noise law still applies); ahead of it (headers, down-pipes, mid-pipes holding cats) = needs a CARB EO for that vehicle; converter count/location change = only under EO; ECU tune = EO. Rows in `rules_table.csv`. | new feature (sourced) | Answers the commonest customer question in one line | M |
+| 3 | **Converter-position check**: California replacement converters must have their front face within **3 in (76 mm)** of the OEM front face, one-for-one, with oxygen sensors in the same location and orientation (CARB procedures (h)). Show the design's offset and a pass/fail on California street jobs. | new check (sourced) | Catches the change that makes a legal cat illegal | S |
+| 4 | **Light-off delay estimate**: ≈ 2 s per inch (0.09 s/mm) of extra distance from the manifold; 150 → 900 mm (5.9 → 35.4 in) moved CO light-off 44 → 109 s and cut bed temperature at 180 s from 516 to 328 °C (961 → 622 °F) on one engine (Mahadevan 2017). Light-off ~286–323 °C (547–613 °F). | new data (one engine; estimated slope) | Shows why moving a cat rearward hurts cold-start and readiness | S |
+| 5 | **Oxygen-sensor placement check**: OEM position on street cars; otherwise after the full merge of a bank, ≥ 10° above horizontal (top half, 9–3 o'clock), not on the outside of a bend, ≥ 18 in (457 mm) ahead of the exit, no slip joint or leak ahead of it, hex below 570 °C (1,058 °F), element above 350 °C (662 °F). Downstream sensor: after the last brick, leak-free ≥ 15 in (381 mm). Rows in `sensor_placement.csv`. | new check (makers' claims + OEM rule) | Prevents fuel-trim and P0420 comebacks | M |
+| 6 | **Readiness note on the job sheet**: California 2000+ gasoline cars may have only the evap monitor incomplete at Smog Check; 2010+ permanent codes fail until 15 warm-ups and 200 mi (322 km) (BAR). | new data | Customer doesn't fail smog the week after delivery | S |
+| 7 | **Back-pressure target for street designs**: EU R59 caps a replacement silencing system at +25 % back pressure over original (6.3.3); shop limit ≤ 4 psi (27.6 kPa) ahead of the converter at WOT (MOTOR 1999). | new check | Gives the flow model a pass/fail line | S |
+| 8 | **Header port-retention check**: if the OEM manifold had secondary-air (AIR) or EGR ports, the header must keep them — both are on the Smog Check visual list. | new check | Avoids a visual fail | S |
+| 9 | **Converter overheat warning**: bed above ~1,000 °C (1,832 °F) from predicted EGT, or misfire/rich running → washcoat damage from ~760 °C (1,400 °F) shell-level; cordierite melts ~1,500 °C (2,732 °F). | new check (estimated thresholds) | Explains melted cats after rich tunes | S |
+| 10 | **Speed-density retune flag**: headers change VE; speed-density ECUs need re-mapping, MAF cars usually trim — and in California the tune itself needs an EO. | new data (secondary) | Sets customer expectations | S |
+| 11 | **Catalyst sizing hint**: monolith 0.5–1.0 × displacement (NPTEL); show the design's ratio. | new data | Rough sanity check | S |
+| 12 | Owner measurement: idle and cruise fuel trims before/after a header job on a speed-density and a MAF car, plus O2 sensor warm-up time. | needs an owner measurement | Validates items 5 and 10 | M |
+
+**Wording for the customer sheet (draft):** "This system keeps every emissions part in its factory place. Changes after
+the last catalytic converter are not checked for emissions at a California Smog Check, but noise limits still apply.
+Any change ahead of the converter, or to the converter, needs a CARB Executive Order number for this exact vehicle. We
+do not remove or bypass emissions equipment."
 
 ## 1. The rules
 
@@ -256,5 +279,113 @@ Information, not legal advice. The tool must never advise removing or defeating 
   ports, or the car fails visual. No opened source gives port sizes — measure the OEM part.
 - **Not affected:** evaporative and crankcase monitors (no exhaust connection) — derived from the system descriptions;
   not stated in a source.
-- **Motorcycles:** Euro 5+ requires upstream and downstream lambda sensors for OBD (motorcycle brief, press). Exhaust
-  valve servo fault codes: **not found** in an opened maker document.
+- **Motorcycles (EU, verified: Reg. (EU) 2019/129 amending 168/2013 Art. 21, Annex IV 1.8):** OBD stage I (circuit
+  and electronics faults, plus reporting of torque-reducing modes) and stage II (emission-control degradation) apply to
+  L3e motorcycles; stage II **without catalyst monitoring** under B1 thresholds (new types 2020, all 2021), **with catalyst
+  monitoring** under B2 thresholds (new types 1 Jan 2024, all 1 Jan 2025 — "Euro 5+"). Enduro and trial bikes exempt.
+  So on a 2025+ EU bike a replacement exhaust with a different or relocated catalyst can set a catalyst fault just as on
+  a car. Euro 5+ uses upstream and downstream lambda sensors (motorcycle brief, press). Exhaust-valve servo fault codes:
+  **not found** in an opened maker document. US: highway bikes are Smog Check exempt in California, but 2222(j) EOs
+  cover aftermarket catalyst exhausts.
+
+## 5. Practical design rules for a compliant custom system
+
+1. **Keep every converter and sensor where the factory put it.** On a California car, a replacement converter only
+   moves 3 in (76 mm) at most and sensors not at all (CARB (h)); engine swaps keep after-treatment in place (BAR App. D).
+2. **Design freedom lives after the last converter** — BAR does not verify it for emissions (App. C). Noise law,
+   VC 27150/27151 at 95 dB(A), still applies (RESEARCH_VALVED_EXHAUST).
+3. **Ahead of the converter, use EO-numbered parts for that vehicle** (headers: e.g. D-167-34 requires the sensor at the
+   stock collector location and the stock connecting pipe). A custom header or mid-pipe without an EO is "Modified" at
+   Smog Check. An EO part used inside a custom system is only covered as listed — do not alter it or combine it outside
+   its conditions (EOs are void for changes that affect emissions; components may not be sold separately — K-002).
+4. **Federal states:** keep a documented "reasonable basis" (identical to certified, tested, or CARB EO) *before*
+   install (EPA 2020 p. 6). Florida: equivalent-part replacement only (316.2935).
+5. **Never** straight-pipe a catalyst, add downstream-sensor spacers/simulators, or delete monitors in a tune.
+6. **Sensors:** OEM position; weld bungs fully; no slip joints ahead of sensors; route leads off hot parts.
+7. **After the job:** clear nothing you don't need to; complete a drive cycle; confirm monitors ready and no pending or
+   permanent codes before release.
+
+### Job-sheet checklist (printable)
+- [ ] Vehicle: year, make, model, engine family / test group (emission label photo), state of registration, OBD I/II.
+- [ ] Photos of the original system: manifolds/headers, each converter (with part and EO marks), each O2 sensor
+      position (clock angle and distance from a fixed point), AIR/EGR ports, hangers.
+- [ ] Zone of the change: after last after-treatment / ahead of it / converter itself / ECU.
+- [ ] Parts ahead of the converter: EO number(s) and listed application checked in CARB's database (print).
+- [ ] Replacement converter: EO number, part number, date, flow arrow, front face within 3 in (76 mm) of OEM,
+      one-for-one, warranty card signed, vehicle > 7 yr or > 70,000 mi (112,700 km) and out of OEM warranty.
+- [ ] O2 sensors: same location, position, orientation as OEM; threads M18 × 1.5 torqued 35–45 N·m (26–33 lbf·ft).
+- [ ] No leaks ahead of any sensor (smoke or pressure test); downstream sensor leak-free ≥ 15 in (381 mm).
+- [ ] AIR/EGR ports and pipes refitted.
+- [ ] Noise check at 20 in (508 mm) / 45° / ¾ max rpm, loudest mode (see valved-exhaust brief).
+- [ ] Drive cycle done; monitors ready (2000+ CA: all but evap); no pending/permanent DTCs; fuel trims recorded.
+- [ ] Records kept 4 years (13 CCR 2222(f), (h)).
+- [ ] Customer signed the "information, not legal advice" sheet.
+
+## How to validate
+- Compare the light-off slope with the owner's own measurement: thermocouple at the converter inlet, cold start, time to
+  300 °C (572 °F), stock vs moved position (MEASUREMENT_PROTOCOL thermocouple rules).
+- Log fuel trims and O2 sensor switching (OBD PIDs) before and after a header job.
+- Spot-check five rows of `rules_table.csv` against the live CARB EO database each year.
+
+## Sources (opened)
+1. US EPA, Tampering Policy: The EPA Enforcement Policy on Vehicle and Engine Tampering and Aftermarket Defeat Devices, 23 Nov 2020. https://www.epa.gov/sites/production/files/2020-12/documents/epatamperingpolicy-enforcementpolicyonvehicleandenginetampering.pdf
+2. J. R. Bobka, T. S. Mikolop, "DOJ Curbs Criminal Prosecutions for Motor Vehicle Tampering…", National Law Review, 19 Feb 2026. https://natlawreview.com/article/doj-curbs-criminal-prosecutions-motor-vehicle-tampering-noncompliance-remains
+3. SEMA, "Keeping Up With the Trump EPA: September 2025 Update", 23 Sep 2025. https://www.sema.org/news-media/enews/2025/39/keeping-trump-epa-september-2025-update
+4. 13 CCR 2222 (Cornell LII). https://law.cornell.edu/regulations/california/13-CCR-2222
+5. CARB, California Evaluation Procedures for New Aftermarket Catalytic Converters (2007 text). https://ww2.arb.ca.gov/sites/default/files/barcu/regact/2007/amcat07/evalpro.pdf
+6. CARB, ISOR for 2017 amendments (8 Aug 2017). https://ww2.arb.ca.gov/sites/default/files/barcu/regact/2017/amcat2017/amcat17isor.pdf
+7. CARB, Aftermarket, Performance and Add-on Parts (program and About pages). https://ww2.arb.ca.gov/our-work/programs/aftermarket-performance-and-add-parts
+8. CARB, Aftermarket Catalytic Converter Database page. https://ww2.arb.ca.gov/aftermarket-catalytic-converter-database
+9. BAR, Smog Check Manual, Apr 2025. https://www.bar.ca.gov/pdf/smog-check-manual.pdf
+10. BAR, On-Board Diagnostic Test Reference rev. 2.22, 27 Jul 2020. https://www.bar.ca.gov/pdf/on-board-diagnostic-test-reference.pdf
+11. BAR, Smog Check Reference Guide rev. 6.0, 21 Nov 2025. https://www.bar.ca.gov/pdf/smog-check-reference-guide.pdf
+12. BAR, Smog Check inspections page. https://www.bar.ca.gov/smog
+13. California H&S Code 44017.4 (public.law). https://california.public.law/codes/health_and_safety_code_section_44017.4
+14. CARB EO K-002 (BUB Enterprises), Jan 2010. https://ww2.arb.ca.gov/sites/default/files/aftermarket/devices/eo/kseries/k-002.pdf
+15. CARB EO D-193-155 (Magnaflow converters), Sep 2023. https://ww2.arb.ca.gov/sites/default/files/aftermarket/devices/eo/d-193-155.pdf
+16. CARB EO D-200-20 (Doug Thorley headers), Jul 1999. https://ww2.arb.ca.gov/sites/default/files/aftermarket/devices/eo/d-200-20.pdf
+17. CARB EO D-167-34 (Hedman headers), 24 May 2016. https://ww2.arb.ca.gov/sites/default/files/aftermarket/devices/eo/d-167-34.pdf
+18. Texas DPS, "Vehicle Safety Inspection Program Changes Now in Effect", 2025; inspection criteria page (19 Mar 2026). https://www.dps.texas.gov/news/vehicle-safety-inspection-program-changes-now-effect
+19. Florida Statutes 316.2935 (2025). https://flsenate.gov/Laws/Statutes/2025/0316.2935
+20. UN Regulation No 59, 03 series, OJ L 2025/844. https://eur-lex.europa.eu/eli/reg/2025/844/oj
+21. Commission Regulation (EC) 692/2008 Annex XIII (legislation.gov.uk). https://legislation.gov.uk/eur/2008/692/annex/XIII?view=plain
+22. GOV.UK, Catalytic converters and diesel particulate filters, 30 May 2023. https://www.gov.uk/government/publications/catalytic-convertors/catalytic-converters-and-diesel-particulate-filters
+23. DVSA, MOT inspection manual section 8 (nuisance). https://www.gov.uk/guidance/mot-inspection-manual-for-private-passenger-and-light-commercial-vehicles/8-nuisance
+24. Regulation (EU) 2019/129 (legislation.gov.uk). https://legislation.gov.uk/eur/2019/129/data.pdf
+25. G. Mahadevan, S. Sendilvelan, "Temperature analysis of dynamic catalytic convertor system with pre-catalyst…", Int. J. Heat & Technology 35(1), 2017. https://www.iieta.org/download/file/fid/13866
+26. NPTEL (IIT), Engine emissions course, Module 5 lectures 21 and 25. https://archive.nptel.ac.in/content/storage2/courses/112104033/lecture25/25_3.htm ; https://archive.nptel.ac.in/content/storage2/courses/112104033/lecture21/21_9.htm
+27. US EPA, Review of Catalyst Overheating Issue (1983), TCEQ copy. https://www.tceq.texas.gov/airquality/mobilesource/vetech/catfire.html
+28. M. Warren, "Cat Smarts", MOTOR Magazine, May 1999. https://www.motor.com/magazine/pdfs/051999_10.pdf
+29. K. Seyfert, "Slow Death", MOTOR, Feb 2009. https://www.motor.com/magazine/pdfs/022009_02.pdf
+30. E. Screeden, "Cracking the code on catalyst efficiency", Vehicle Service Pros, 12 Aug 2025. https://www.vehicleservicepros.com/service-repair/article/55301756/cracking-the-code-on-catalyst-efficiency
+31. G-Sport, Catalytic Converter Technology FAQ. https://www.gsportbygesi.com/g-sport-catalytic-converter-technology-faq
+32. Rennlist forum, "Flow bench tested the Kline 100cell cat vs bypass pipe". https://rennlist.com/forums/991-turbo/1123739-flow-bench-tested-the-kline-100cell-cat-vs-bypass-pipe-printthread.html
+33. Bosch Motorsport, Lambda Sensor LSM 11 data sheet, Oct 2007. https://www.bosch-motorsport.com/media/downloads/lambda_sensor_lsm_11.pdf
+34. Bosch, Lambda sensors (aftermarket brochure), Oct 2018. https://www.boschaftermarket.com/xrm/media/images/country_specific/sg/services_and_support_6/downloads_18/lambda_sensors.pdf
+35. NGK/NTK, Oxygen Sensors. https://ngksparkplugs.com/wp-content/uploads/2019/04/Oxygen-Sensors.pdf
+36. NTK, Universal oxygen sensor installation instructions. https://images.carid.com/ntk/emission-control/pdf/universal-oxygen-sensor-installation-instructions.pdf
+37. 14point7, Oxygen sensor installation issues. https://www.wbo2.com/lsu/position.htm
+38. MSD, O2 Sensor Bung and Plug 2931 instructions. https://images.oreillyauto.com/parts/img/documents/msd/2931.pdf
+39. Innovate Motorsports, O2 sensor placement. https://www.innovatemotorsports.com/?p=223
+40. HP Tuners forum, Transport Delay / Transport Time Constant. https://forum.hptuners.com/showthread.php?63189-Transport-Delay-Transport-Time-Constant=&p=488613#post488613
+41. Mishimoto, "Air Metering 101: MAF vs. Speed Density", 2021. https://www.mishimoto.com/engineering/2021/05/maf-vs-speed-density
+Opened with no usable data: MDPI Catalysts 13(12) 1458 (2023, propane TWC, T50 only in figures).
+
+## Could not verify / left for the next pass
+- 42 U.S.C. 7522 statute text itself (Cornell page refused); quoted via EPA's policy.
+- Current consolidated CARB converter procedure (2017 amendment adopted text) — the 3 in rule is from the 2007 text;
+  the 2017 ISOR proposed no change to it.
+- CARB motorcycle aftermarket parts page and 2008 rulemaking page (site errors): exact list of "critical emission
+  control parts" for motorcycles.
+- CARB aftermarket-parts database page; 13 CCR 1968.2 OBD II text (catalyst 1.75× threshold, O2 sensor monitor,
+  catalyst-damaging misfire) — arb.ca.gov pages failed.
+- BAR software (CVN / calibration ID) tampering check at Smog Check — not in the OBD reference opened.
+- SB 100 (2001) bill page found, not opened.
+- Texas emissions-inspection item list; New York inspection rules; German §19 StVZO / ABE; UN R92 and R103 §5 back
+  pressure / volume rules for replacement catalysts.
+- Inlet cone angle and flow-uniformity-index effect on conversion and durability; mat type, orientation and distance
+  from flex joints; measured pressure drop vs mass flow for high-flow metallic and ceramic substrates from makers
+  (only one forum flow-bench set found); makers' flow ratings with stated test conditions.
+- Light-off vs cell density; Euro 5 motorcycle catalyst placement numbers; open measured data on long-tube headers vs
+  fuel trim and sensor response; secondary-air port sizes; motorcycle exhaust-valve servo fault codes.
+- Denso O2 sensor installation bulletin (not reached).

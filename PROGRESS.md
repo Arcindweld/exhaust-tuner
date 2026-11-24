@@ -5,5 +5,5 @@
 - [x] Q2 catalyst placement/sizing (cone uniformity, mat: not found)
 - [x] Q3 O2 sensors
 - [x] Q4 ECU side effects
-- [ ] Q5 design rules + checklist
-Searches used: 31
+- [x] Q5 design rules, checklist, summary, sources, could-not-verify
+Searches used: 32; sources opened: 41
