@@ -44,7 +44,21 @@ muffler's inlet and joining it 5 mm after its outlet, two three-way nodes (`line
 built by `wsndExt`), the butterfly in its middle as before. A muffler of pipes alone still takes round seven's two
 parallel paths. `SND_Q.bypass` 'side' forces the side pipe for any muffler (used to compare the two forms).
 
-VALVE_ROWS
+**Re-measured** (stock8.js with `VALVE`; the default V8, each bank to its own tip, open minus closed, differences only;
+the test point is the stationary panel's 0.5 m (20 in) at 45°, "25 ft" the Sound tab's 7.6 m reckoning):
+
+| full throttle, 4,500 RPM | open / closed, test point | swing | open / closed at 25 ft | swing |
+|---|---|---|---|---|
+| 3 in line + converter + the generic two-chamber can (round seven's case) | 110.8 / 111.0 | -0.2 | 96.5 / 94.4 | +2.1 |
+| 3 in line + converter + three-pass 9 x 7 x 30 in (229 x 178 x 762 mm) | 109.0 / 101.2 | **+7.8** | 94.1 / 86.4 | **+7.7** |
+| stock-like (two converters and the resonator stay in line; the bypass skips the three-pass only) | 97.1 / 92.6 | +4.5 | 85.0 / 82.5 | +2.5 |
+| measured on two factory cars (differences only, no geometry published) | | +6 (stationary) to +8.9 (full load, 7.5 m) | | |
+
+VALVE_ROWS2
+With a real muffler the swing reaches the measured range: the generic can took so little out at low frequency that
+skipping it changed nothing (round seven's +0.7 to +2.2 MISS was the muffler, as it said). With the resonator and the
+converters left in the closed path the swing is smaller, as on a car whose map keeps more in line (the measured +1.5 dB(A)
+case).
 
 ## 4. Bikes
 
