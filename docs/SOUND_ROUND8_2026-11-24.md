@@ -144,6 +144,7 @@ tl.js) against the plane-wave transfer matrix of the same pieces, case 179 mm (7
 | 2.36 in (60 mm) | 2.1 | 4.2 | 4.0 | 0.9 | 10.4 | 18.7 | 23.5 | 17.9 | within 0.56 dB |
 | 1.5 in (38 mm) | 2.0 | 3.3 | 1.1 | 3.4 | 17.5 | 24.0 | 26.8 | 19.1 | within 1.3 dB (1 kHz) |
 | 1.0 in (25 mm) | 1.8 | 1.8 | 1.2 | 11.1 | 22.9 | 28.4 | 29.9 | 20.5 | within 2.3 dB (1 kHz) |
+| the three-pass layout (`sndMuf3`) in the same case, 5 mm cells | 3.0 | 7.2 | 10.8 | 13.9 | 20.2 | 29.1 | 7.4 | 8.2 | (solver only) |
 
 The solver is right for this geometry; the can is the limit. The same matrix in hot gas (500 m/s): 1.1 / 3.1 / 4.5 / 5.0 /
 2.7 / 1.9 / 20.8 dB at 62.5 / 125 / 187.5 / 250 / 375 / 500 / 1,000 Hz for the bore-sized hole, and a smaller hole does not
