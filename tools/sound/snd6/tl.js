@@ -20,6 +20,9 @@ function run(M, o) {
   pipes[0].left = WS.wallEnd(-1); pipes[pipes.length - 1].right = WS.wallEnd(+1); LP.walls.forEach(w => { w.P.right = WS.wallEnd(+1); });
   const R0 = WS.RG, at = X => { let q = pipes.findIndex(P => X >= P.start && X < P.start + P.n * P.dx); if (q < 0) q = pipes.length - 1; const P = pipes[q]; return { P, i: Math.min(P.n - 1, Math.max(0, Math.floor((X - P.start) / P.dx))) }; };
   const ch = o.ref ? [] : (M.branches || []).map(b => { const s = at(Lu + b.x); return WS.branchOf({ P: s.P, cell: s.i, V: b.V, CdA: b.CdA, Le: b.Le, Rp: b.Rp || 0, cc: CC != null ? +CC : b.cc }, T0, null, R0); });
+  // (round seven) perforated cores as coupled annulus lines (the page's perfOf / perfStep): M.perfs [{x (m from the element's start), L, D, d, tw, dh, por, ...}]
+  const pf = o.ref ? [] : (M.perfs || []).map(q => WS.perfOf(Object.assign({}, q, { x: q.x + Lu }), pipes, DX, T0, null));
+  pf.forEach(f => { f.Pa.slope = WS.LIMITERS.mc; f.Pa.left = WS.wallEnd(-1); f.Pa.right = WS.wallEnd(+1); every.push(f.Pa); });
   const P0 = WS.PATM, gm = WS.GAM, rho0 = P0 / (R0 * T0), c0 = Math.sqrt(gm * P0 / rho0), xP = Lu * 0.4, sg = o.sg || 1.5 * DX;
   every.forEach(P => { const main = pipes.indexOf(P) >= 0; for (let i = 0; i < P.n; i++) { const X = main ? P.start + (i + 0.5) * P.dx : -1e9, pp = AMP * Math.exp(-0.5 * ((X - xP) / sg) ** 2), p = P0 + pp, r = rho0 * Math.pow(p / P0, 1 / gm), uu = pp / (rho0 * c0);
     P.q1[i] = r * P.A[i]; P.q2[i] = r * uu * P.A[i]; P.q3[i] = (p / (gm - 1) + 0.5 * r * uu * uu) * P.A[i]; P.q4[i] = r * P.A[i]; } });
@@ -31,8 +34,9 @@ function run(M, o) {
     for (const Ln of LP.lines) for (let q = 1; q < Ln.length; q++) WS.junction(Ln[q - 1], Ln[q]);
     for (const J of LP.juncs) WS.junctionN(J);
     for (const b of ch) WS.branchStep(b, b.P, b.cell, dt, null);
+    for (const f of pf) WS.perfStep(f, dt);
     every.forEach(P => WS.stepPipe(P, dt)); }
-  return { p1, p3, pb, pq, dt, c0, tEnd, ch };
+  return { p1, p3, pb, pq, dt, c0, tEnd, ch, pf };
 }
 function dft(x, dt, f) { let re = 0, im = 0; for (let i = 0; i < x.length; i++) { const w = -2 * Math.PI * f * i * dt; re += x[i] * Math.cos(w); im += x[i] * Math.sin(w); } return [re, im]; }
 const mag = a => Math.hypot(a[0], a[1]);

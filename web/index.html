@@ -10646,32 +10646,44 @@ function jnode(J,dt){ return J.kind==='mom'?junctionM(J):J.kind==='win'?junction
    c: {x (m from the line's start), L (m), D (shell bore), d (core bore), tw (core wall), dh (hole), por (open share of the
    core wall), leq (hole mass length; default tw + 0.75 dh, Sullivan and Crocker), Rlin (the hole's linear resistance re
    rho c; default 0.006, Sullivan and Crocker as Selamet 1999 eq. 68 and Dickey 1998 use), Cd (the holes' contraction in
-   the quadratic exit loss; default PERF_CC 0.61), graz (grazing-flow resistance re rho |u core|; default 0.53, Rao and
+   the quadratic exit loss; default 0.61, the page's PERF_CC), graz (grazing-flow resistance re rho |u core|; default 0.53, Rao and
    Munjal, the Mufflers tab's perfZ), Rf (the packing's flow resistivity, Pa s / m2; 0 none), phi (the packing's
-   porosity, default 0.95), Tw}. One hole velocity U per annulus cell (U > 0 core to annulus) with
+   porosity, default 0.95), plain0 / plain1 (m of unperforated core at each end inside the shell), Tw}. One hole velocity U per annulus cell (U > 0 core to annulus) with
    rho leq dU/dt = (p_core - p_ann) - rho (Rlin c + graz |u_core|) U - rho U |U| / (2 Cd^2), the losses and the two cells'
-   own pressure response to the moved gas (dp = rho c^2 dV / V in each) taken implicitly, so any hole and any cell size is
-   stable (the brief's rule omega_h dt <= 0.5 then only bounds the accuracy). The mass moved carries the donor cell's total
+   own pressure response to the moved gas (dp = rho c^2 dV / V in each) taken implicitly where the hole's own oscillation
+   would be under-resolved (omega_h dt > 0.5, the brief's rule), so any hole and any cell size is stable; explicit below it
+   (measured on C04 at 10 mm: the implicit form there puts 1-3 dB on the curve). The mass moved carries the donor cell's total
    enthalpy and fresh share (upwinded); the donor loses its own axial momentum with it, the receiver gains none (a radial
    jet): mass and energy conserved to rounding. The packing, when given, is a Darcy momentum sink R u in the annulus
    (implicit), its open share phi left at 1 in the cell's storage (phi 0.95 changes the stiffness 5 %: an assumption). */
 function perfOf(c,coreLine,dx,T0,G){
-  const D=+c.D, d=+c.d, tw=c.tw>0?+c.tw:0.001, dO=d+2*tw, Aan=Math.PI/4*(D*D-dO*dO);
+  // c.Pa: an annulus line shared with other cores (a three-pass muffler's cavity), c.xa its position (m from its start)
+  // where the core's c.x falls; else the annulus is built here over [c.x, c.x + L]. c.dO: the porosity's basis diameter
+  // (default the core's outside, d + 2 tw)
+  const D=+c.D, d=+c.d, tw=c.tw>0?+c.tw:0.001, dO=c.dO>0?+c.dO:d+2*tw, Aan=c.Pa?c.Pa.A[0]:Math.PI/4*(D*D-dO*dO);
   if(!(Aan>0&&c.L>0&&c.por>0)) throw new Error('a perforate needs a shell wider than its core, a length and an open share');
-  const Pa=makePipe({L:+c.L,dx:Math.min(dx,c.L/6),area:()=>Aan,T0,Tw:c.Tw>0?+c.Tw:T0,gas:G});
-  Pa.start=+c.x; Pa.perf=true;
-  const pairs=[];
-  for(let j=0;j<Pa.n;j++){ const X=c.x+(j+0.5)*Pa.dx; let q=coreLine.findIndex(P=>X>=P.start&&X<P.start+P.n*P.dx); if(q<0) continue;
-    const P=coreLine[q], i=Math.min(P.n-1,Math.max(0,Math.floor((X-P.start)/P.dx)));
-    pairs.push({P,i,j,Ah:c.por*Math.PI*dO*Pa.dx,U:0}); }
-  return {Pa,pairs,leq:c.leq>0?+c.leq:tw+0.75*(c.dh>0?+c.dh:0.003),Rlin:c.Rlin>=0?+c.Rlin:0.006,Cd:c.Cd>0?+c.Cd:PERF_CC,graz:c.graz>=0?+c.graz:0.53,
-    Rf:c.Rf>0?+c.Rf:0,Aan,acc:{m:0,e:0}};
+  const Pa=c.Pa||makePipe({L:+c.L,dx:Math.min(dx,c.L/6),area:()=>Aan,T0,Tw:c.Tw>0?+c.Tw:T0,gas:G});
+  if(!c.Pa){ Pa.start=+c.x; Pa.perf=true; }
+  const pairs=[], xa=c.Pa?(+c.xa||0):0;
+  // each annulus cell paired with every core cell it overlaps, the holes in proportion to the perforated overlap (the
+  // unperforated core lengths plain0 / plain1 at the ends have none): the cell-by-cell segmentation of the brief, exact
+  // in geometry when the two lines' cells do not line up
+  const pl0=c.plain0>0?+c.plain0:0, pl1=c.plain1>0?+c.plain1:0, h0=c.x+pl0, h1=c.x+c.L-pl1, off=c.x-xa;
+  for(let j=0;j<Pa.n;j++){ const a0=Math.max(h0,off+j*Pa.dx), a1=Math.min(h1,off+(j+1)*Pa.dx); if(!(a1>a0)) continue;
+    for(const P of coreLine){ const s0=P.start, s1=P.start+P.n*P.dx; if(s1<=a0||s0>=a1) continue;
+      for(let i=Math.max(0,Math.floor((a0-s0)/P.dx));i<P.n;i++){ const c0=s0+i*P.dx, c1=c0+P.dx; if(c0>=a1) break; const ov=Math.min(a1,c1)-Math.max(a0,c0);
+        if(ov>1e-12) pairs.push({P,i,j,Ah:c.por*Math.PI*dO*ov,U:0}); } } }
+  return {Pa,pairs,leq:c.leq>0?+c.leq:tw+0.75*(c.dh>0?+c.dh:0.003),Rlin:c.Rlin>=0?+c.Rlin:0.006,Cd:c.Cd>0?+c.Cd:0.61,graz:c.graz>=0?+c.graz:0.53,
+    Rf:c.Rf>0?+c.Rf:0,impl:c.impl===true||c.impl===false?c.impl:'auto',Aan,acc:{m:0,e:0}};
 }
 function perfStep(pf,dt){
   const Pa=pf.Pa, L=pf.leq, cd2=2*pf.Cd*pf.Cd;
   for(const q of pf.pairs){ const P=q.P, i=q.i, j=q.j;
     const pc=P.p[i], pa=Pa.p[j], up=q.U>=0, rho=up?P.r[i]:Pa.r[j], gm=up?P.g[i]:Pa.g[j], c2=gm*(up?pc:pa)/rho;
-    const Vc=P.A[i]*P.dx, Va=Pa.A[j]*Pa.dx, K=rho*c2*q.Ah*dt*(1/Vc+1/Va);
+    // the hole's own oscillation between the two cells, (omega_h dt)^2 = K dt / (rho leq): explicit while omega_h dt <= 0.5
+    // (the brief's accuracy rule; the explicit form is the more accurate one there), the cells' pressure response implicit
+    // above it (a 25 % punched core at 20 mm cells) so it stays stable; pf.impl true / false forces either
+    const Vc=P.A[i]*P.dx, Va=Pa.A[j]*Pa.dx, K0=rho*c2*q.Ah*dt*(1/Vc+1/Va), K=pf.impl===true||(pf.impl!==false&&K0*dt/(rho*L)>0.25)?K0:0;
     const R=rho*(pf.Rlin*Math.sqrt(c2)+pf.graz*Math.abs(P.u[i]));
     q.U=(q.U+dt*(pc-pa)/(rho*L))/(1+dt*(R+rho*Math.abs(q.U)/cd2+K)/(rho*L));
     const dm=rho*q.U*q.Ah*dt;
@@ -10935,7 +10947,7 @@ function mergeOf(cols,mg){
   const pos=mg.pos, len=c=>(c.segs||[]).reduce((a,g)=>a+(g.L>1e-6?g.L:0),0);
   if(!pos||pos.length!==2) throw new Error('opt.merge.pos needs one distance per collector');
   cols.forEach((c,i)=>{ if(!(pos[i]>0&&pos[i]<len(c))) throw new Error('opt.merge.pos['+i+'] must lie on collector '+(i+1)+'\u2019s line (0 to '+len(c)+' m)');
-    const late=piecesOf(c).concat(c.branches||[]).filter(q=>q.x>=pos[i]); if(late.length) throw new Error('collector '+(i+1)+': a side branch or piece at or beyond the merge'); });
+    const late=piecesOf(c).concat(c.branches||[],c.perfs||[]).filter(q=>q.x>=pos[i]); if(late.length) throw new Error('collector '+(i+1)+': a side branch or piece at or beyond the merge'); });
   if(!(mg.segs&&mg.segs.some(g=>g.L>1e-6))) throw new Error('opt.merge.segs: the pipe after the merge has no length');
   return {pos:[+pos[0],+pos[1]],segs:mg.segs,Tw:mg.Tw||cols[0].Tw,branches:mg.branches||[]};
 }
@@ -13855,7 +13867,7 @@ function wsndExt(parts){
   // (2026-11-21) parts.sys: a line built from the other tabs (wsndAutoSys) in place of the OpenWAM panel's; W.mufDims its
   // muffler's sizes (mm) where the panel reads the Mufflers tab's fields; W.cone a cone from the collector into the line
   if(!W.on||!P.line) return {segs:[],branches:[],pieces:[],par:null,pack:null,notes:W.on?[]:['No line after the collector is set (OpenWAM panel on the 4-Stroke tab), so this is the collector as the 4-Stroke tab draws it, open to the air.'],what:'the headers and collector, open'};
-  const d=+W.d/1000, Ad=Math.PI*d*d/4, segs=[{L:Math.max(0.05,+W.L/1000),d0:d,d1:d}], flow=[]; let x=segs[0].L, what=[cdim(+W.d)+' line, '+clen(+W.L)], pack=null; const pieces=[];
+  const d=+W.d/1000, Ad=Math.PI*d*d/4, segs=[{L:Math.max(0.05,+W.L/1000),d0:d,d1:d}], flow=[]; let x=segs[0].L, what=[cdim(+W.d)+' line, '+clen(+W.L)], pack=null; const pieces=[], perfs=[];
   if(W.cone&&W.cone.L>0&&W.cone.d0>0){ segs.unshift({L:W.cone.L/1000,d0:W.cone.d0/1000,d1:d}); x+=W.cone.L/1000; what.unshift((W.cone.d0<+W.d?'megaphone ':'reducer ')+cdim(W.cone.d0)+' to '+cdim(+W.d)+' × '+clen(W.cone.L)); }
   if(P.muf){
     if(W.mufKind==='chamber'){ const D=M?M.D:val('m-dch'), L=M?M.L:val('m-lch');
@@ -13889,7 +13901,11 @@ function wsndExt(parts){
         // waves dying in the fibre as they run along the annulus, which lumped slices cannot carry (their Darcy loss moved
         // the level under 1 dB from 0 to 150 kg/m3 where the transfer-matrix model gives 9 to 26 dB more at 1 kHz), so it
         // is applied to the run's outflow afterwards: the packed can's transmission loss less the bare can's (calcAbsorb).
-        for(let k=0;k<n;k++) br.push(twLine({x:x+(k+0.5)*ls,V:Math.max(1e-7,Aan*(1-0)*ls),CdA:por*Af,Le:tw+0.85*dh,cc:PERF_CC,what:'perforated slice'}));
+        // (round seven) the annulus as its own line coupled to the core hole by hole (perfOf, perfStep: the solver's
+        // perforate), the hole's linear resistance 0.006 rho c and Rao and Munjal's grazing-flow term; SND_Q.perf 'slices'
+        // keeps round six's lumped slices (which all resonate at one note and make a false notch)
+        if(SND_Q.perf==='slices') for(let k=0;k<n;k++) br.push(twLine({x:x+(k+0.5)*ls,V:Math.max(1e-7,Aan*(1-0)*ls),CdA:por*Af,Le:tw+0.85*dh,cc:PERF_CC,what:'perforated slice'}));
+        else perfs.push(twLine({x,L,D,d,tw,dh,por,what:'perforated core'}));
         if(rhoF>0) pack={dpipe:d*1000,dsh:D*1000,len:L*1000,dh:dh*1000,tw:tw*1000,rho:rhoF,sigma:por,tC:val('m-tmain')>0?val('m-tmain'):400,M:0,r3:P.pack3!==false,fib:packFibre().k,fibName:packFibre().name};
         { if(perfRangeNote(por*100,dh*1000,tw*1000)) notes.push('The core ('+(+(por*100).toFixed(1))+' % open, '+(dh*1000).toFixed(2)+' mm holes, '+(tw*1000).toFixed(2)+' mm wall) is outside the perforate law’s fitted range (Rao and Munjal: 3 to 10 % open, 1.75 to 7 mm holes, 1 to 3 mm wall): read its effect as a trend; a louvred core is modelled as round holes of its effective size.'); }   // (2026-11-24) the validity flag in the sound path
         x+=L; what.push('packed can '+cdim(D*1000)+' × '+clen(L*1000)+(rhoF>0?', '+Math.round(rhoF)+' kg/m³':', no packing')); }
@@ -13910,14 +13926,14 @@ function wsndExt(parts){
     else if(W.fix==='helm'){ const hd=+W.hd/1000, A=Math.PI*hd*hd/4; br.push(twFix({x:at,V:+W.hV/1000,CdA:A,Le:+W.hL/1000+HELM_END*hd,what:'Helmholtz can',stub:helmStub(hd,+W.hL/1000,+W.hV/1000)})); what.push('Helmholtz can '+(+W.hV)+' L at '+clen(at*1000)); } }
   // (round 2) the case's flat faces for the shell stage (sndShellGain): only a catalogue case with its width and height
   const shell=P.muf&&M&&M.w>0&&M.h>0&&M.L>0?{w:M.w,h:M.h,L:M.L,tail:+W.tail||0}:null;
-  return {segs,branches:br,notes,what:what.join(', '),pack,par,pieces,shell,flow:P.muf?flow:[]};
+  return {segs,branches:br,notes,what:what.join(', '),pack,par,pieces,perfs,shell,flow:P.muf?flow:[]};
 }
 function wsndSpec(q,parts){
   const sp=simSpec(q), H=HDR_LAST, ext=wsndExt(parts); let spec, whole=false; const notes=ext.notes.slice();
   if(H&&H.uel&&WAM_UI.src!=='four'){ const a=uelLayoutSpec(q,sp,false); if(a&&!a.err){ spec=JSON.parse(JSON.stringify(a.spec)); whole=true; } }
   if(!spec&&parts&&parts.whole){ const w=wsndWholeSpec(q,sp); if(w){ spec=w.spec; whole=true; notes.push(w.note); } }
   if(!spec) spec=JSON.parse(JSON.stringify(sp));
-  const L0s=[], add=c=>{ const L0=(c.segs||[]).reduce((a,g)=>a+g.L,0); L0s.push(L0); c.segs=(c.segs||[]).concat(ext.segs); c.branches=ext.branches.map(b=>{ const o=Object.assign({},b,{x:b.x+L0},b.stubX!=null?{stubX:b.stubX+L0}:{}); if(o.lineTw){ delete o.lineTw; o.Tw=c.Tw>0?+c.Tw:650; } return o; }); if(ext.pieces.length) c.pieces=ext.pieces.map(q=>Object.assign({},q,{x:q.x+L0})); };
+  const L0s=[], add=c=>{ const L0=(c.segs||[]).reduce((a,g)=>a+g.L,0); L0s.push(L0); c.segs=(c.segs||[]).concat(ext.segs); c.branches=ext.branches.map(b=>{ const o=Object.assign({},b,{x:b.x+L0},b.stubX!=null?{stubX:b.stubX+L0}:{}); if(o.lineTw){ delete o.lineTw; o.Tw=c.Tw>0?+c.Tw:650; } return o; }); if(ext.pieces.length) c.pieces=ext.pieces.map(q=>Object.assign({},q,{x:q.x+L0})); if(ext.perfs&&ext.perfs.length) c.perfs=ext.perfs.map(q=>{ const o=Object.assign({},q,{x:q.x+L0}); delete o.what; if(o.lineTw){ delete o.lineTw; o.Tw=c.Tw>0?+c.Tw:650; } return o; }); };
   if(spec.opt&&spec.opt.collectors) spec.opt.collectors.forEach(add);
   // the crossover between the two banks' lines, from the Crossover tab (as the OpenWAM case takes it)
   const PP=Object.assign({line:true,xo:true,merge:true},parts||{}), W=PP.sys||WAM_UI.line; let xoWhat='', mgWhat='';
@@ -13935,10 +13951,13 @@ function wsndSpec(q,parts){
       // match); 0 or absent: both legs pos long, the spec as before
       const dL2=MG.dL>0?MG.dL/1000:0;
       C0.forEach((c,i)=>{ const own=c.segs.slice(0,c.segs.length-ext.segs.length), g=own[own.length-1], dc=g?(g.d1||g.d0):+W.d/1000;
-        c.segs=own.concat([{L:pos+(i===1?dL2:0)+0.02,d0:dc,d1:dc}]); delete c.branches; delete c.pieces; });   // (the solver cuts each line at pos: 20 mm past it, replaced)
+        c.segs=own.concat([{L:pos+(i===1?dL2:0)+0.02,d0:dc,d1:dc}]); delete c.branches; delete c.pieces; delete c.perfs; });   // (the solver cuts each line at pos: 20 mm past it, replaced)
       spec.opt.merge={pos:C0.map(c=>c.segs.reduce((a,g)=>a+g.L,0)-0.02),segs:cut[1],Tw};
       const br=ext.branches.filter(b=>b.x>pos).map(b=>{ const o=Object.assign({},b,{x:b.x-pos}); if(o.lineTw){ delete o.lineTw; o.Tw=Tw; } return o; });
       if(br.length) spec.opt.merge.branches=br;
+      const pfs=(ext.perfs||[]).filter(q=>q.x>=pos).map(q=>{ const o=Object.assign({},q,{x:q.x-pos}); delete o.what; if(o.lineTw){ delete o.lineTw; o.Tw=Tw; } return o; });
+      if(pfs.length) spec.opt.merge.perfs=pfs;
+      if((ext.perfs||[]).some(q=>q.x<pos)) notes.push('A perforated core before the Y is left out of the merged system.');
       if(ext.branches.some(b=>b.x<=pos)) notes.push('A side volume before the Y is left out of the merged system.');
       mgWhat='two banks merged into one '+cdim(1000*(cut[1][0].d0))+' pipe '+clen(MG.pos)+' from the collectors (a Y'+(dL2>0?', the second leg '+clen(MG.dL)+' longer':'')+')'; } }
   if(mgWhat){}
@@ -14278,7 +14297,7 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
 const SND_SEQ={settle:60,tdC:2,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},sparkLoop:true,ignMax:7,pmS:50}};
-const SND_Q={vac:null,altM:0,sync:0,throb:{on:'off',g:1.8,d:1},xlen:0.12,xmodel:'mom',xang:20,primDL:null,stub:true,on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
+const SND_Q={vac:null,altM:0,sync:0,throb:{on:'off',g:1.8,d:1},xlen:0.12,xmodel:'mom',xang:20,primDL:null,perf:'line',stub:true,on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
 // one sequence run (also in the sound's worker): from the converged idle state o.state (at o.pIn and o.rpm, its VE o.ve and
 // burned-gas share o.resid), o.n cycles (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the
 // raw tip recording on the global crank angle, the cylinders' records, the speed, manifold and burned-gas budget of every
@@ -15101,6 +15120,7 @@ function sndIdleUi(){ const pm=sndIdlePman(), b=sndBaroKPa(SND_Q.altM), last=SND
     '<label class="f"><span class="lab">Altitude (for the barometer)</span><span class="inp"><input id="wsnd-alt" type="number" step="100" min="0" max="15000" inputmode="decimal" value="'+Math.round((SND_Q.altM||0)/0.3048)+'"><em>ft</em></span><span class="hint">'+Math.round(SND_Q.altM||0)+' m: barometer '+b.toFixed(1)+' kPa ('+(b/3.38639).toFixed(2)+' inHg), the standard atmosphere.</span></label>'+
     '<label class="f"><span class="lab">Throttle-body balance (ITB idle)</span><span class="inp"><input id="wsnd-sync" type="number" step="0.1" min="0" max="5" inputmode="decimal" value="'+(+SND_Q.sync||0)+'"><em>kPa</em></span><span class="hint">'+((+SND_Q.sync||0)*0.2953).toFixed(2)+' inHg. One body’s manifold above the other’s; the service limit is 1.33 kPa (0.39 inHg).</span></label>'+
     '<label class="f"><span class="lab">Idle alternation (one bike’s recording)</span><span class="inp"><select id="wsnd-throb"><option value="off"'+(SND_Q.throb.on!=='on'?' selected':'')+'>Off</option><option value="on"'+(SND_Q.throb.on==='on'?' selected':'')+'>On: per-cycle correction, gain '+SND_Q.throb.g+', next cycle (fitted to one RS 660 recording)</option></select></span></label>'+
+    '<label class="f"><span class="lab">Perforated cores (packed cans, glasspacks)</span><span class="inp"><select id="wsnd-perf"><option value="line"'+(SND_Q.perf!=='slices'?' selected':'')+'>The space around the core as its own pipe, joined hole by hole (round seven)</option><option value="slices"'+(SND_Q.perf==='slices'?' selected':'')+'>Separate little pockets (before round seven)</option></select></span><span class="hint">The pockets all ring at one note and make a false dip there; the pipe matches a published resonator test.</span></label>'+
     '<label class="f"><span class="lab">How an X or H joins the two banks</span><span class="inp"><select id="wsnd-xmodel">'+[['mom','Gas carries straight through (momentum; default)'],['win','Shared opening only (window, no momentum)'],['point','One ideal point (as before round seven)']].map(([v,t])=>'<option value="'+v+'"'+((SND_Q.xmodel||'mom')===v?' selected':'')+'>'+t+'</option>').join('')+'</select></span><span class="hint">At idle all three sound alike. At full throttle the gas from each bank runs mostly straight on, so each tip keeps some of its own bank’s in-between notes (an estimate from a steady-flow law; no two-tip measurement of an X has been published).</span></label>'+
     '<label class="f"><span class="lab">X-pipe: each pipe’s crossing angle (assumed)</span><span class="inp"><input id="wsnd-xang" type="number" step="1" min="5" max="45" inputmode="decimal" value="'+(+SND_Q.xang||20)+'"><em>deg</em></span><span class="hint">A bank turns twice this into the far tailpipe.</span></label>'+
     '<label class="f"><span class="lab">X-pipe merged length (assumed)</span><span class="inp"><input id="wsnd-xlen" type="number" step="0.5" min="0" max="20" inputmode="decimal" value="'+((SND_Q.xlen||0)/0.0254).toFixed(1)+'"><em>in</em></span><span class="hint">'+Math.round((SND_Q.xlen||0)*1000)+' mm where the two pipes share one opening (sets the opening of the “shared opening” choice). Typical parts, not published.</span></label>'+
@@ -15648,6 +15668,7 @@ document.addEventListener('change',e=>{ const t=e.target, P=WSND.play;
   if(t.id==='wsnd-sync'){ const v=+t.value; if(v>=0&&v<=5) SND_Q.sync=v; renderActive(); return; }
   if(t.id==='wsnd-throb'){ SND_Q.throb.on=t.value==='on'?'on':'off'; renderActive(); return; }
   if(t.id==='wsnd-xlen'){ const v=+t.value; if(v>=0&&v<=20) SND_Q.xlen=v*0.0254; renderActive(); return; }
+  if(t.id==='wsnd-perf'){ SND_Q.perf=t.value==='slices'?'slices':'line'; renderActive(); return; }
   if(t.id==='wsnd-xmodel'){ if(['mom','win','point'].indexOf(t.value)>=0) SND_Q.xmodel=t.value; renderActive(); return; }
   if(t.id==='wsnd-xang'){ const v=+t.value; if(v>=5&&v<=45) SND_Q.xang=v; renderActive(); return; }
   if(t.id==='wsnd-primdl'){ const a=String(t.value).split(/[,; ]+/).filter(x=>x!=='').map(Number); if(!a.length) SND_Q.primDL=null; else if(a.every(v=>Number.isFinite(v)&&Math.abs(v)<=40)) SND_Q.primDL=a.map(v=>v*0.0254); return; }
