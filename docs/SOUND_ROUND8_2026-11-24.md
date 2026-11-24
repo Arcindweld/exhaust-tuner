@@ -348,6 +348,18 @@ TEST_ROWS
   can of the volume above/`. Source: item 4 (the Sound tab now sizes the bike's can by the rule).
 - hearstep_ui: a new check of the cruise preview. No tolerance was loosened anywhere.
 
+## Listening files
+
+/tmp/claude-0/-home-claude/edc59f9c-4fbd-54e8-940b-111545c463b9/scratchpad/snd8_ab/ (tools/sound/snd8/render8.js; 5 s
+full-throttle pulls on the default V8, 2,500-5,500 RPM, 6 ft (1.83 m) behind, exhaust only; each pair shares one gain;
+levels.txt written by the same script from the samples written):
+
+| pair | model level at the listener | RMS dBFS (shared gain) |
+|---|---|---|
+| v8_muffler8: generic two-chamber can / three-pass 9 x 7 x 30 in, both with the converter, 3 in line | 110.9 / 99.8 dB | -12.6 / -23.6 |
+| v8_turbo_layout: a 9.75 x 4.25 x 14 in turbo case, round seven's chambers / the perforated three-pass | 104.4 / 102.2 dB | -15.0 / -17.2 |
+| v8_valve_threepass: bypass round the 9 x 7 x 30 in three-pass, closed / open | 101.6 / 106.4 dB | -25.6 / -20.9 |
+
 ## Decisions for the owner
 
 1. **The target search's listener** is now one stated place: 6 ft (1.83 m) behind the tips, 3 ft (0.9 m) to one side,
