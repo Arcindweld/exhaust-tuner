@@ -6,13 +6,13 @@ Scripts and screenshots: session scratchpad ux4/ (not in the repo). common.js = 
 - [x] worktree + read audit two, round two, flow fix, sound round eight
 - [x] first look (tabs, Start here) 1280/400 light/dark: no errors, no h-scroll; phone hides step hints still; tab strip grouped
 - [x] A V8 street car (notes below)
-- [ ] B 270 twin
-- [ ] C target
-- [ ] D build it
-- [ ] E legal
-- [ ] new items (street panel, drone tile, cruise preview, hear time, target caption, valve/three-pass, budget, Quick caption)
-- [ ] broken checks (errors, 400 px overflow, stale)
-- [ ] report + commit
+- [x] B 270 twin
+- [x] C target
+- [x] D build it
+- [x] E legal
+- [x] new items (street panel, drone tile, cruise preview, hear time, target caption, valve/three-pass, budget, Quick caption)
+- [x] broken checks (errors, 400 px overflow, stale)
+- [x] report + commit
 
 ## Notes A (Camaro SS 350, 400 px)
 - pick: Choose from list focuses v-make; maker+car 2 picks; Exhaust scrolls to What you want; cruise field visible (2800, typical)
