@@ -7,7 +7,7 @@ Test: web/tests/ux5_ui.js (parts per item).
 | Item | State | Notes |
 |---|---|---|
 | 1 converter position on build sheet | done | quickSheet catFact; rows where/noLen; test ux5 conv (fails before, passes after) |
-| 2 test pipe on street car | todo | |
+| 2 test pipe on street car | done | emisCard out.top (EM_TESTPIPE, catTestPipe); Cats explain+compare+summary; traveller; test ux5 testpipe |
 | 3 pre-1975 cats count | todo | |
 | 4 back-pressure budget | todo | |
 | 5 fix list resonator one tap | todo | |

@@ -23499,7 +23499,7 @@ function renderCat(){
   $('c-cap').textContent='Top: sound removed by the converter at each frequency, from a narrow-channel model with no gas flow; dashed lines are other converter types the same size. Bottom: back pressure the converters add at full throttle, assuming the volumetric efficiency holds across the range.';
   // details
   const fl=r.fl, m=r.main;
-  let html=explainBox(none?['With no converter there is nothing in the way, so the exhaust is at its loudest and least restricted. For a street car this is an emissions problem; the comparison below shows what each kind of converter costs and saves.']:[
+  let html=explainBox(none?['With no converter there is nothing in the way, so the exhaust is at its loudest and least restricted. This setting is here to show what a converter costs, not as a build choice: on a street-registered vehicle that came with converters, running without one is tampering under federal law (the legal check below says so first). The comparison below shows what each kind of converter costs and saves.']:[
     'At '+Math.round(p.rpm)+' RPM and full throttle the converter'+(r.count>1?'s add':' adds')+' about <b>'+presB(m.total)+'</b> of back pressure, which costs roughly <b>'+powr(m.power)+'</b> in pumping work alone.'+
       (r.dyno?' On a dyno, one V8 lost '+(r.dyno.beyond?'more than 7%':'about <b>'+r.dyno.power.toFixed(1)+'%</b>')+' of its peak power to that much back pressure, because it also spoils the scavenging.':''),
     'It takes about <b>'+r.snd.cruise.toFixed(1)+' dB</b> off the main tone at cruise and <b>'+r.snd.band.toFixed(1)+' dB</b> off the 1 to 4 kHz range, where the harsh, raspy part of the sound sits. Higher cell counts and longer bricks remove more and cost more.',
@@ -23522,7 +23522,7 @@ function renderCat(){
       rowT('Removed at cruise tone',r.snd.cruise.toFixed(1)+' dB')+rowT('Removed at peak-power tone',r.snd.peak.toFixed(1)+' dB')+rowT('Removed across 1 to 4 kHz',r.snd.band.toFixed(1)+' dB','power average')+
       '<p class="cap">Transmission loss of the converter on its own, with the substrate as a bundle of narrow channels and the cones as short pipe steps. It is a guide to how much quieter, not a promise: the rest of the system and the gas flow move the real number.</p>');
   }
-  const rows=r.compare.map(c=>'<tr'+(c.k===type?' class="cur"':'')+'><td>'+esc(c.name)+'</td><td>'+(c.dp?presB(c.dp):'0')+'</td><td>'+(c.power?powr(c.power):'0')+'</td><td>'+c.cruise.toFixed(1)+'</td><td>'+c.band.toFixed(1)+'</td></tr>').join('');
+  const rows=r.compare.map(c=>'<tr'+(c.k===type?' class="cur"':'')+'><td>'+esc(c.name)+(c.k==='none'?' <small>(for comparison only: not for a street car that came with converters)</small>':'')+'</td><td>'+(c.dp?presB(c.dp):'0')+'</td><td>'+(c.power?powr(c.power):'0')+'</td><td>'+c.cruise.toFixed(1)+'</td><td>'+c.band.toFixed(1)+'</td></tr>').join('');
   html+=sec('Compare converter types, same size and flow','<div class="tblwrap"><table><thead><tr><th>Type</th><th>Back pressure</th><th>Power</th><th>dB cruise</th><th>dB 1–4 kHz</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
     '<p class="cap">Cell density and wall set both columns. Factory converters use 400 to 900 cells per square inch; high-flow and race converters use 100 to 400, usually on metal foil. The power column is pumping work only; lost scavenging adds to it on a tuned header.</p>');
   html+=sec('Placement and heat','<ul class="list">'+
@@ -23537,7 +23537,7 @@ function renderCat(){
   FX.cat={title:'Catalytic converter'};
   det.innerHTML=html; addToc(det);
   S.cat.summary=['CATALYTIC CONVERTER CHECK',(rot?Math.round(p.cyl)+'-rotor':Math.round(p.cyl)+'-cylinder')+', '+Math.round(p.disp)+' cc, peak '+Math.round(p.rpm)+' RPM',
-    none?'No converter':CAT_TYPES[type]?CAT_TYPES[type].name:'Custom '+p.cpsi+' cpsi, '+p.mil+' mil',
+    none?'No converter (for comparison only: not for a street car that came with converters)':CAT_TYPES[type]?CAT_TYPES[type].name:'Custom '+p.cpsi+' cpsi, '+p.mil+' mil',
     'Substrate: '+sizeTxt(sub)+' × '+plain(p.len*1000,'l')+', '+r.count+' side by side, '+r.series+' in a row',
     none?'':'Back pressure at peak: '+pres(r.main.total)+', pumping power '+powr(r.main.power)+(r.dyno?', about '+(r.dyno.beyond?'more than 7':r.dyno.power.toFixed(1))+'% of peak power by one dyno test':''),
     none?'':'Sound removed: '+r.snd.cruise.toFixed(1)+' dB at cruise tone, '+r.snd.band.toFixed(1)+' dB across 1-4 kHz'].filter(Boolean).join('\n');
@@ -23551,6 +23551,8 @@ function renderCat(){
 var EMIS_UI={zone:'after',where:'ca',year:2008,catOff:'',stock:'yes',ang:'',after:'',exit:'',bend:'no',joint:'no',ds:''};
 const EM_ZONES={after:'After the last converter or particulate filter (cat-back)',ahead:'Ahead of the last converter (headers, down-pipe, a mid-pipe holding converters)',conv:'The converters themselves (count, position or replacement)',tune:'The engine computer (a tune or a plug-in module)'};
 const EM_WHERE={ca:'California street car',fed:'Another US state',eu:'EU or UK'};
+const EM_TESTPIPE='No converter (the Cats tab is set to “None, test pipe”): this vehicle came with catalytic converters, and running a street-registered vehicle without a converter it requires is tampering under federal law; a straight pipe in place of a converter is the EPA’s own example. Only vehicles built from new purely for competition are outside federal emissions law; a street-registered car stays covered even if it is raced or shown. Information, not legal advice.';
+function catTestPipe(){ const t=$('c-type'); return !!(t&&t.value==='none'); }
 function emisCard(u){
   u=u||EMIS_UI; const yr=+u.year, z=u.zone, w=u.where, pre76=w==='ca'&&yr>0&&yr<1976, out={zone:z,where:w,line:'',word:'',src:[],checks:[],notes:[]};
   const L={
@@ -23571,6 +23573,8 @@ function emisCard(u){
   if(pre76){ out.line=EM_ZONES[z]+': a 1975 or older gasoline car is exempt from the Smog Check, but tampering law (VC 27156) still applies; keep every emissions part it came with.'; out.word='no Smog Check'; out.src=['BAR Smog Check Reference Guide rev. 6.0, 1.1.5']; }
   // converter position (California replacement rule, 3 in / 76 mm)
   const off=parseFloat(u.catOff), noCat=emisCats(u)==='no';
+  // (usability round three, item 2) the Cats tab set to "None, test pipe" on a vehicle that came with converters: said first
+  if(!noCat&&catTestPipe()) out.top={k:'bad',t:EM_TESTPIPE,src:'Clean Air Act 203(a)(3)(A); EPA tampering policy 2020, pp. 2 and 4'};
   if(noCat) out.notes.push('Built without catalytic converters: the converter-position and factory-sensor rules are for vehicles that have them. Keep every emissions part it came with (VC 27156).');
   if(!noCat&&Number.isFinite(off)){
     const ok=Math.abs(off)<=76.2, inch=off/MM;
@@ -23628,7 +23632,7 @@ function emisHtml(){
   const u=EMIS_UI, c=emisCard(u), sel=(k,opts,lab)=>'<label class="f"><span class="lab">'+lab+'</span><span class="inp"><select class="emx" data-k="'+k+'">'+Object.entries(opts).map(([v,t])=>'<option value="'+v+'"'+(u[k]===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></span></label>',
     num=(k,lab,unit,len)=>{ const v=u[k]; const shown=v===''||v==null?'':(len?(U!=='imp'?Math.round(+v):+(+v/MM).toFixed(2)):v); return '<label class="f"><span class="lab">'+lab+'</span><span class="inp"><input class="emx" data-k="'+k+'"'+(len?' data-len="1"':'')+' type="number" step="any" inputmode="decimal" value="'+shown+'" placeholder="blank: skip"><em>'+(len?(U!=='imp'?'mm':'in'):unit)+'</em></span></label>'; };
   const yn={yes:'Yes',no:'No'}, noCat=emisCats(u)==='no';
-  let h='<p class="cap u-mt0"><b>What to do first:</b> pick where the change is. <b>Why:</b> that one choice decides the paperwork. Information, not legal advice; this tool never advises removing or defeating emissions equipment.</p>'+
+  let h=(c.top?'<div class="note bad" data-emis="testpipe">✗ '+esc(c.top.t)+' <small>Source: '+esc(c.top.src)+' (sourced).</small></div>':'')+'<p class="cap u-mt0"><b>What to do first:</b> pick where the change is. <b>Why:</b> that one choice decides the paperwork. Information, not legal advice; this tool never advises removing or defeating emissions equipment.</p>'+
     '<div class="grid2 u-w640">'+sel('zone',EM_ZONES,'Where is the change?')+sel('where',EM_WHERE,'Registered in')+num('year','Model year','')+
     (+u.year>0&&+u.year<1976?sel('cats',{'':'Not set: '+(emisCats(u)==='no'?'no, built before 1975':'yes'),yes:'Yes',no:'No'},'Came with catalytic converters'):'')+
     (noCat?'':num('catOff','Converter front face behind the factory one (minus: ahead)','',1))+
@@ -23643,10 +23647,10 @@ function emisHtml(){
   return h;
 }
 function emisChecklistHtml(){ const c=emisCard();
-  return '<p class="sub u-mt14">Emissions job sheet (information, not legal advice)</p><div class="note" data-emis="trav"><b>This design:</b> '+esc(c.line)+'</div>'+
+  return '<p class="sub u-mt14">Emissions job sheet (information, not legal advice)</p>'+(c.top?'<div class="note bad" data-emis="trav-testpipe">✗ '+esc(c.top.t)+'</div>':'')+'<div class="note" data-emis="trav"><b>This design:</b> '+esc(c.line)+'</div>'+
     '<div class="tblwrap"><table class="jobl"><thead><tr><th>Check</th><th>Done</th></tr></thead><tbody>'+EM_CHECKLIST.map(t=>'<tr><td>'+esc(t)+'</td><td>☐</td></tr>').join('')+'</tbody></table></div>'+
     '<p class="cap">Customer sheet wording: “This system keeps every emissions part in its factory place. Changes after the last catalytic converter are not checked for emissions at a California Smog Check, but noise limits still apply. Any change ahead of the converter, or to the converter, needs a CARB Executive Order number for this exact vehicle. We do not remove or bypass emissions equipment.” Set the zone on the Cats tab.</p>'; }
-function emisChecklistText(){ const c=emisCard(); return ['','EMISSIONS JOB SHEET (information, not legal advice)','This design: '+c.line].concat(EM_CHECKLIST.map(t=>'[ ] '+t)).join('\n'); }
+function emisChecklistText(){ const c=emisCard(); return ['','EMISSIONS JOB SHEET (information, not legal advice)'].concat(c.top?['NOT FOR THE STREET: '+c.top.t]:[]).concat(['This design: '+c.line]).concat(EM_CHECKLIST.map(t=>'[ ] '+t)).join('\n'); }
 document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('.emx'); if(!el) return; let v=el.value;
   if(el.dataset.len&&v!=='') v=String(U!=='imp'?+v:+v*MM); EMIS_UI[el.dataset.k]=v; if(el.dataset.k==='year') EMIS_UI.yearOwn=true; if(el.dataset.k==='zone') EMIS_UI.zoneOwn=true; renderActive(); });
 window.__adv=Object.assign(window.__adv||{},{EMIS_UI,emisCard,EM_CHECKLIST});

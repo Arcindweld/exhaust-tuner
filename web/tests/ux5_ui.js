@@ -48,6 +48,30 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     await done(pg);
   }
 
+  // 2. (audit change 9) "None, test pipe" on a street car that came with converters is caught at the top of the legal check
+  if (part('testpipe')) {
+    const pg = await open('quick');
+    await pick(pg, 'Camaro SS (LT1)');
+    await go(pg, 'cats');
+    ok(!(await pg.$('[data-emis="testpipe"]')), 'with a converter type picked there is no test-pipe flag');
+    await set(pg, 'c-type', 'none');
+    const r = await pg.evaluate(() => { const f = document.querySelector('[data-emis="testpipe"]'), l = document.querySelector('[data-emis="line"]');
+      const prev = f && f.previousElementSibling, first = !!f && (!prev || /^(SUMMARY|H2|H3|H4)$/.test(prev.tagName));
+      return { t: f ? f.innerText : '', first, prev: prev ? prev.tagName + ' ' + prev.className : '', before: !!(f && l && (f.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING)), cls: f ? f.className : '' }; });
+    ok(/tampering under federal law/.test(r.t) && /Information, not legal advice/.test(r.t) && /EPA tampering policy 2020/.test(r.t) && /bad/.test(r.cls), 'the legal check flags it plainly, with its source (' + r.t.slice(0, 80) + '…)');
+    ok(r.first && r.before, 'and it is the first thing in the legal check, above the zone answer (' + (r.prev || 'first child') + ')');
+    ok(/built from new purely for competition/.test(r.t) && !/off-road|race and show builds are outside/i.test(r.t), 'the only exemption named is the one already on the Cats tab');
+    const cmp = await text(pg, '#c-details');
+    ok(/not as a build choice/.test(cmp) && /No converter \(test pipe\) \(for comparison only/.test(cmp), 'the Cats tab says the setting is for comparison, not a build choice');
+    await go(pg, 'quick');
+    const trav = await pg.evaluate(() => { const e = document.querySelector('[data-emis="trav-testpipe"]'); return e ? e.innerText : ''; });
+    ok(/tampering under federal law/.test(trav), 'the Quick traveller\'s emissions job sheet says it too, so the job sheet never shows it as a normal street build');
+    await pick(pg, 'Camaro SS 350');
+    await go(pg, 'cats');
+    ok(!(await pg.$('[data-emis="testpipe"]')), 'a 1967 car built without converters gets no tampering flag for "None"');
+    await done(pg);
+  }
+
   console.log((fails ? 'FAILED ' + fails : 'ALL PASS') + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)');
   await b.close(); process.exit(fails ? 1 : 0);
 })();
