@@ -225,6 +225,19 @@ high. One real defect found next to it (Sound tab tables, not the street test): 
 of every level since round six, because it tested `!x.intake` and every run has an intake mouth now; fixed (the intake's
 own playback twin has no jet speeds, so nothing else needed the test).
 
+## 7. Not done, and what remains
+
+- Item 7 (warm-up pitch drift, a weak-cylinder control and a firing-order-dominance readout, the 15° junction loss
+  against Idelchik): not started in the time. junction7_ui still prints its documented MISS (0.256 against 0.1).
+- Packing as the solver's sink stays off (section 6: 3.4 dB off at 750 Hz).
+- The stock-like system reads 1.5 dB under the band; the default page still reads 101.0 dB(A) because the Quick tab's
+  default muffler is the small chambered can (proposal in 2b, the build rules' owner to decide).
+- Bikes read 12-17 dB under stock motorcycles on the stationary test (section 4): not investigated.
+- The twin's full-throttle runs at 9,000-10,400 RPM are not steady enough to decide the burn law on (section 4).
+- target_ui's screen estimates shift a combined exhaust-and-intake line by the exhaust's transfer matrix in `tgtCardShift`
+  (the intake moves with it, a small error on the screen only; the final ranking is on full runs).
+- The momentum X's 1.6 / 5.5 dB tip imbalance at idle and cruise (round seven) was not looked at.
+
 ## Tests
 
 One at a time from web/ (`node tests/<name>.js index.html`), on the shared 2-core machine while my own measurement scripts
