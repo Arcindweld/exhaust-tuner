@@ -4,4 +4,5 @@
 - [x] Q2 data: 90 head records in heads.json -> port_flow.csv
 - [x] Q3 patterns (script run)
 - [x] Q4 tool_comparison.csv
-- searches used: 35 / 60; next: README + brief
+- searches used: 35 / 60
+- [x] brief docs/RESEARCH_PORT_FLOW_2026-11-24.md + README; DONE

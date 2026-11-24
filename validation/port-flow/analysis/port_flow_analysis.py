@@ -204,7 +204,7 @@ def main():
         for k, v in sorted(fit.items()):
             w.writerow(list(k) + list(v))
     PROPOSED_CAP = {'2v wedge (incl. LS, BBC, SBF, SBC, Modular 2V)': {'int': 0.85, 'exh': 1.10},
-                    '2v hemi / canted': {'int': 0.95, 'exh': 1.00},
+                    '2v hemi / canted': {'int': 0.85, 'exh': 1.00},
                     '4v pent-roof (car)': {'int': 0.85, 'exh': 0.85}}
 
     # ---------------- tool comparison for chosen heads ----------------
