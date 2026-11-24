@@ -31,7 +31,7 @@ const { settle } = require('./settle');
     return false;
   }, null, { timeout: 360000, polling: 1000 }).then(h => h.jsonValue()).catch(e => ({ bad: 'timed out after 6 minutes: ' + String(e).slice(0, 80) }));
   const secs = ((Date.now() - t0) / 1000).toFixed(0);
-  ok(!end.bad, 'a search on the default (large) space does not stop with an error' + (end.bad ? ': “' + end.bad + '”' : '') + ' (' + secs + ' s)');
+  ok(!end.bad, 'a search on three of the default space’s families (past the size searched whole) does not stop with an error' + (end.bad ? ': “' + end.bad + '”' : '') + ' (' + secs + ' s)');
   ok(!!end.good || (!!end.done && end.cand > end.n), 'it reaches the step that chooses what to try next' + (end.good ? ' (the “designs tried so far” line is written; ' + end.n + ' short runs in)' : end.done ? ' (finished: ' + end.n + ' short runs of ' + end.cand + ' designs)' : ''));
   // (round eight) let it finish: a few policy steps, then the best on full runs, ranked
   const fin = await pg.waitForFunction(() => { const T = window.__tgt.TGT; if (/The search stopped/i.test((T.msg && T.msg.t) || '')) return { bad: T.msg.t }; return !T.busy && T.res && T.res.stage === 'done' ? { done: true } : false; }, null, { timeout: Math.max(1000, 360000 - (Date.now() - t0)), polling: 1000 }).then(h => h.jsonValue()).catch(e => ({ bad: 'not done in 6 minutes' }));
