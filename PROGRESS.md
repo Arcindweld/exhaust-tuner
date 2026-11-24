@@ -4,4 +4,4 @@
 - [x] Q3 rotary (Mazda port timing, DOT EGT, Turner 1-D, R26B)
 - [x] Q4 two-stroke (Jennings 1964 constants, kart/MX limits, Caton thermocouple, dent test)
 - [x] Q5 cases.json
-- [ ] remaining searches: rotary spectrum, Bell/Naitoh, more turbine TL
+- [x] follow-up searches done (Holdener re-read, Kabral gate TL, diffuser effectiveness, rotary muffler example); still open listed in brief

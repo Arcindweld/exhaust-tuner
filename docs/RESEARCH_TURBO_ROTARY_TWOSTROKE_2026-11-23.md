@@ -30,6 +30,7 @@ unverified. Quotes under 15 words. Data: `validation/special-engines/` (README t
 | 11 | **Stinger by displacement as a sanity range** (Jennings 1964): 250 cc 1.25 in (31.8 mm), 125 cc 1.0 in (25.4 mm), 80 cc 0.875 in (22.2 mm), 50 cc 0.75 in (19.1 mm). | new data | catches typo-sized stingers | S | high (old source) |
 | 12 | **Which temperature to type in:** a thermocouple reads about 20 K below the time-averaged gas, and energy from a time-average is about 10 % below the mass-averaged (Caton SAE 820050). Note this beside every EGT input. | rule change | consistent inputs | S | high |
 | 13 | **Measure:** pre- and post-turbine EGT and pressure on one customer turbo car at 3 loads; a rotary tailpipe recording at 3 rpm with EGT. | needs an owner measurement | closes rows 4 and 7 | M | — |
+| 14 | **Post-turbine pipe check against Holdener with a Mach readout.** Same 6.0 L S480: single 3.0 in (76 mm) with 90° bends and a muffler 847 hp, 3.5 in (89 mm) 884 hp, open 4.0 in (102 mm) 920 hp; 1.9 / 0.9 / 0.7 psi (13.1 / 6.2 / 4.8 kPa) after the turbine. Derived exhaust flow 0.82–0.89 kg/s (108–118 lb/min) puts the 3.0 in near Mach 0.8, so compare *static* pressure and show Mach; flag post-turbine Mach above about 0.5. | new check | catches undersized downpipes at high power | S | medium (tap location unknown) |
 
 ---
 
