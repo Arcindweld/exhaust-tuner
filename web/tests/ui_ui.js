@@ -106,7 +106,10 @@ const SHOP_GONE = ['39', '9in', '1012', '377', '760', '12', 'opens', 'An', 'rang
 const UX3_GONE = { quick: ['blank'],
   // the Crossover tab's tube length is the cut length now, outside wall to outside wall (3.6 in -> 3.5 in on the default page,
   // as on the Quick build sheet; audit 2 change 20): '5in' is a textContent join of the old figure
-  crossover: ['5in'] };
+  crossover: ['5in'],
+  // Parts opens at the build's pipe size (audit 2 change 21), under 300 cards, so its count line has no "(the first 300 are
+  // shown; narrow by brand, size or search)"; "Show every size" brings the full list and that line back
+  parts: ['brand', 'first', 'are', 'narrow', 'search'] };
 const ADV_GONE = { options: ['Louder', 'smooth', 'Loud', 'raspier', 'beside', 'Street'], mufflers: ['Packed', 'generally'], 'four-stroke': ['K'] };
 const round1Ok = t => e => { const w = e.replace(/^[^:]*: /, '').replace(/^sheet: /, '').split(' ×')[0];
   return (ROUND1_GONE[t] || []).includes(w) || FIX_GONE.includes(w) || SHOP_GONE.includes(w) || (FIX_NUM_TABS[t] && /^\d+$/.test(w)) || (t === 'intake' && w === 'as') || (t === 'cats' && CATS_GONE.includes(w)) || (ADV_GONE[t] || []).includes(w) || (UX3_GONE[t] || []).includes(w); };
