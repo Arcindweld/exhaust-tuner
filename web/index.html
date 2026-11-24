@@ -213,6 +213,19 @@ h1{margin:0;font:700 17px/1.1 var(--f-display);font-stretch:118%;letter-spacing:
 .lede{margin:22px 0 0;max-width:72ch;font-size:16px;line-height:1.55;color:var(--muted)}
 @media (max-width:699px){.lede{margin-top:16px;font-size:14px;line-height:1.5}}
 body[data-tab]:not([data-tab="quick"]) .lede{display:none}
+/* (usability round two, audit 2 changes 9 and 10) one plain line at the top of each tab; the vehicle picker as one line with
+   "change" on every tab but Quick; the Simple-mode sentence on Quick only */
+.tabintro{margin:0 0 10px;font:500 var(--fs-base)/1.45 var(--f-ui);color:var(--ink);max-width:var(--measure)}
+.tabintro:empty{display:none}
+.vsum{display:none;grid-column:1/-1;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font:500 var(--fs-md)/1.4 var(--f-ui)}
+.vsum .linkbtn{margin:0}
+body[data-tab]:not([data-tab="quick"]) .vsum{display:flex}
+body[data-tab]:not([data-tab="quick"]):not(.vopen) #vbar>:not(.vsum){display:none}
+body[data-tab]:not([data-tab="quick"]):not(.vopen) #vbar{padding-block:10px}
+body[data-tab]:not([data-tab="quick"]) p.tabcap{display:none}
+body[data-tab="quick"] .tabintro{display:none}   /* Quick's first screen is Start here and the line under it */
+.st-opt{margin:8px 0 0;font-size:var(--fs-sm)}
+small{font-size:max(12px,.85em)}
 /* (usability round two) a count on a tab: the Headers tab's checks that change the build; generated content, so the tab's text is unchanged */
 .tabs [role=tab][data-count]::after{content:attr(data-count);display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:6px;border-radius:10px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);font-size:12px;font-weight:700;line-height:1}
 .vbar{margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;align-items:end}
@@ -301,7 +314,7 @@ body.simple .advbox.open label.adv:not([hidden]){display:flex!important}
 @media (max-width:599px){.fig{padding:12px 12px 13px}.figs:has(>.fig:nth-child(4):last-child) .fig{flex-basis:40%}}
 .fl{display:block;font:500 var(--fs-sm)/1.3 var(--f-ui);color:var(--muted)}
 .fv{display:block;margin-top:9px;font:650 var(--fs-fig)/1 var(--f-display);font-variant-numeric:tabular-nums;font-stretch:116%;letter-spacing:-.012em;overflow-wrap:anywhere}
-.fv small{font-size:.4em;font-weight:500;font-stretch:100%;letter-spacing:0;color:var(--muted);margin-left:5px}
+.fv small{font-size:max(12px,.4em);font-weight:500;font-stretch:100%;letter-spacing:0;color:var(--muted);margin-left:5px}
 .fa{display:block;margin-top:8px;font:400 12.5px/1.35 var(--f-ui);color:var(--muted);overflow-wrap:anywhere}
 .st-ok{color:var(--ok)} .st-warn{color:var(--warn)} .st-bad{color:var(--bad)}
 /* a shape as well as a colour: circle ok, diamond warn, square bad */
@@ -500,7 +513,7 @@ ul.list li+li,ol.list li+li{margin-top:6px}
 .pcard .pm{margin-top:6px;font-size:13.5px}
 .pcard .pd{margin-top:6px;font-size:13px;color:var(--muted)}
 .pcard a{display:inline-block;margin-top:8px;font-size:13px}
-.tag{display:inline-block;font:500 11.5px/1.3 var(--f-ui);color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.tag{display:inline-block;font:500 12px/1.3 var(--f-ui);color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:1px 8px;white-space:nowrap}
 .tag.new{color:var(--accent);border-color:var(--accent-line)}
 .tag.race{color:var(--bad);border-color:currentColor}
 
@@ -663,8 +676,11 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
   .tblwrap.stk td:empty{display:none}
   .tblwrap.stk tr.cur{border-color:var(--accent-line)}
 }
-/* touch widths (Fusion's palette, a phone): every control at least 40 px tall */
+/* touch widths (Fusion's palette, a phone): every control at least 44 px tall (usability round two: was 40) */
 @media (max-width:699px),(pointer:coarse){
+  :root{--hit:44px}
+  .inp{min-height:44px}
+  .bovx .linkbtn,.bovbar .linkbtn,input.jobp,input.jobt-in{min-height:var(--hit)}
   .seg button{min-height:var(--hit)}
   .iconbtn{width:var(--hit);height:var(--hit)}
   .tabs button{min-height:var(--hit)}
@@ -797,22 +813,22 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
   <nav class="tabs" role="tablist" aria-label="Calculators">
     <span class="navgrp" aria-hidden="true">Start</span>
     <button type="button" role="tab" id="tab-quick" data-tab="quick" aria-controls="panel-quick" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.5h6.5l-1 8 8.5-11h-6.5z"/></svg><span>Quick</span></button>
-    <span class="navgrp" aria-hidden="true">Engine</span>
-    <button type="button" role="tab" id="tab-four" data-tab="four-stroke" aria-controls="panel-four" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11v6.5h-11zM6.5 6h11M10 9.5l2 7 2-7"/><circle cx="12" cy="18.6" r="2.2"/></svg><span>4-Stroke</span></button>
-    <button type="button" role="tab" id="tab-two" data-tab="two-stroke" aria-controls="panel-two" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 10.8h3.4l4-3.3h5.6l4.3 2.9h3.1v3.2h-3.1l-4.3 2.9H9.2l-4-3.3H1.8z"/></svg><span>2-Stroke</span></button>
-    <span class="navgrp" aria-hidden="true">Sound and intake</span>
-    <button type="button" role="tab" id="tab-sound" data-tab="sound" aria-controls="panel-sound" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h3l2-5.5 3 11 3-13 3 13 2-5.5h3"/></svg><span>Sound</span></button>
-    <button type="button" role="tab" id="tab-intake" data-tab="intake" aria-controls="panel-intake" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5.5c3 0 4.5 1.6 5.6 3.3C9.2 10.4 10.2 11 12 11h9.5M2.5 18.5c3 0 4.5-1.6 5.6-3.3C9.2 13.6 10.2 13 12 13h9.5"/></svg><span>Intake</span></button>
-    <span class="navgrp" aria-hidden="true">Exhaust parts</span>
+    <button type="button" role="tab" id="tab-opt" data-tab="options" aria-controls="panel-opt" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h9M17.5 7h3M3.5 17h3M11.5 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg><span>Options</span></button>
+    <span class="navgrp" aria-hidden="true">Exhaust parts, in flow order</span>
     <button type="button" role="tab" id="tab-headers" data-tab="headers" aria-controls="panel-headers" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4.5c5 0 7.4 3.4 9.5 6.6M2.5 9.4c4.2 0 6.9 1.2 9.5 2.4M2.5 14.6c4.2 0 6.9-1.2 9.5-2.4M2.5 19.5c5 0 7.4-3.4 9.5-6.6M12 12h9.5"/></svg><span>Headers</span></button>
     <button type="button" role="tab" id="tab-cross" data-tab="crossover" aria-controls="panel-cross" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h3c5.5 0 7.5 11 13 11h3M2.5 17.5h3c5.5 0 7.5-11 13-11h3"/></svg><span>Crossover</span></button>
-    <button type="button" role="tab" id="tab-muf" data-tab="mufflers" aria-controls="panel-muf" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7h11a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zM1 12h2.5M20.5 12H23M8 12h8"/></svg><span>Mufflers</span></button>
     <button type="button" role="tab" id="tab-cat" data-tab="cats" aria-controls="panel-cat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 6h13a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 15.5v-7A2.5 2.5 0 0 1 5.5 6zM9 6v12M15 6v12M3 12h18"/></svg><span>Cats</span></button>
-    <button type="button" role="tab" id="tab-boom" data-tab="boom-tubes" aria-controls="panel-boom" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-16M5.5 12c1.6-2.2 3.2-2.2 4.8 0s3.2 2.2 4.8 0"/></svg><span>Boom tubes</span></button>
-    <button type="button" role="tab" id="tab-hang" data-tab="hangers" aria-controls="panel-hang" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5h18M12 3.5v4.5"/><circle cx="12" cy="10.5" r="2.5"/><path d="M9.6 11.4 7.5 17h9l-2.1-5.6"/></svg><span>Hangers</span></button>
-    <span class="navgrp" aria-hidden="true">Library</span>
+    <button type="button" role="tab" id="tab-muf" data-tab="mufflers" aria-controls="panel-muf" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7h11a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zM1 12h2.5M20.5 12H23M8 12h8"/></svg><span>Mufflers</span></button>
+    <span class="navgrp" aria-hidden="true">Hear and check</span>
+    <button type="button" role="tab" id="tab-sound" data-tab="sound" aria-controls="panel-sound" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h3l2-5.5 3 11 3-13 3 13 2-5.5h3"/></svg><span>Sound</span></button>
+    <span class="navgrp" aria-hidden="true">Order and fit</span>
     <button type="button" role="tab" id="tab-parts" data-tab="parts" aria-controls="panel-parts" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-6.5A8.5 8.5 0 0 1 12.5 6H20M8.5 21v-6.5a4 4 0 0 1 4-4H20M20 4v8"/></svg><span>Parts</span></button>
-    <button type="button" role="tab" id="tab-opt" data-tab="options" aria-controls="panel-opt" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h9M17.5 7h3M3.5 17h3M11.5 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg><span>Options</span></button>
+    <button type="button" role="tab" id="tab-hang" data-tab="hangers" aria-controls="panel-hang" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5h18M12 3.5v4.5"/><circle cx="12" cy="10.5" r="2.5"/><path d="M9.6 11.4 7.5 17h9l-2.1-5.6"/></svg><span>Hangers</span></button>
+    <span class="navgrp" aria-hidden="true">More calculators</span>
+    <button type="button" role="tab" id="tab-four" data-tab="four-stroke" aria-controls="panel-four" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11v6.5h-11zM6.5 6h11M10 9.5l2 7 2-7"/><circle cx="12" cy="18.6" r="2.2"/></svg><span>4-Stroke</span></button>
+    <button type="button" role="tab" id="tab-two" data-tab="two-stroke" aria-controls="panel-two" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 10.8h3.4l4-3.3h5.6l4.3 2.9h3.1v3.2h-3.1l-4.3 2.9H9.2l-4-3.3H1.8z"/></svg><span>2-Stroke</span></button>
+    <button type="button" role="tab" id="tab-intake" data-tab="intake" aria-controls="panel-intake" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5.5c3 0 4.5 1.6 5.6 3.3C9.2 10.4 10.2 11 12 11h9.5M2.5 18.5c3 0 4.5-1.6 5.6-3.3C9.2 13.6 10.2 13 12 13h9.5"/></svg><span>Intake</span></button>
+    <button type="button" role="tab" id="tab-boom" data-tab="boom-tubes" aria-controls="panel-boom" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-16M5.5 12c1.6-2.2 3.2-2.2 4.8 0s3.2 2.2 4.8 0"/></svg><span>Boom tubes</span></button>
   </nav>
   <div class="tabpop" id="tabpop" role="group" aria-label="All calculators" hidden></div>
   <div class="vh" id="live" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -827,7 +843,7 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
     <div class="st-hd"><h2 id="start-h" tabindex="-1">Start here</h2><button type="button" class="linkbtn" id="start-x">Hide this</button></div>
     <ol class="st-steps">
       <li data-step="pick"><span class="st-n" aria-hidden="true">1</span><div><b>Pick your engine or car</b><span class="st-why">From the list just below, or describe the engine under Engine on this tab.</span><div class="st-do"><button type="button" class="btn" data-start="pick">Choose from the list</button></div></div></li>
-      <li data-step="build"><span class="st-n" aria-hidden="true">2</span><div><b>Say what you are building</b><span class="st-why">Each one opens the tab that works it out.</span><div class="st-do" role="group" aria-label="What you are building"><button type="button" class="btn" data-start="exhaust" aria-pressed="false">Exhaust</button><button type="button" class="btn" data-start="intake" aria-pressed="false">Intake</button><button type="button" class="btn" data-start="turbo" aria-pressed="false">Turbo build</button></div></div></li>
+      <li data-step="build"><span class="st-n" aria-hidden="true">2</span><div><b>Say what you are building</b><span class="st-why">Each one opens the tab that works it out.</span><div class="st-do" role="group" aria-label="What you are building"><button type="button" class="btn" data-start="exhaust" aria-pressed="false">Exhaust</button><button type="button" class="btn" data-start="intake" aria-pressed="false">Intake</button><button type="button" class="btn" data-start="turbo" aria-pressed="false">Turbo build</button></div><p class="st-opt"><a href="#options" id="start-opt">Or start from what you want to change: deeper, quieter, less drone (Options)</a></p></div></li>
       <li data-step="sheet"><span class="st-n" aria-hidden="true">3</span><div><b>Read your build sheet</b><span class="st-why">Every part and size in flow order: what to order and what to cut.</span><div class="st-do"><button type="button" class="btn primary" data-start="sheet">Open the build sheet</button></div></div></li>
       <li data-step="hear"><span class="st-n" aria-hidden="true">4</span><div><b>Hear it</b><span class="st-why">A short preview of your build at full throttle, worked out in under a minute on most computers. The full idle-and-rev run is on the Sound tab.</span><div class="st-do"><button type="button" class="btn" data-start="hear">Hear a quick preview</button></div></div></li>
     </ol>
@@ -835,7 +851,9 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
   </section>
   <p class="lede">Headers, collectors, crossovers, megaphones, two-stroke chambers, resonators, mufflers, catalytic converters and boom tubes, with drone, pipe vibration and turbo or supercharger tones, for anything from a single-cylinder bike to a rotary or a V12. Round, oval and flat-oval tube all work. Every figure is a first cut to build, listen to and trim; the Options tab shows what each change does.</p>
 
+  <p class="tabintro" id="tabintro"></p>
   <div class="vbar card" id="vbar">
+    <div class="vsum" id="vsum"><span id="vsum-t"></span> <button type="button" class="linkbtn" id="vsum-x" aria-expanded="false" aria-controls="vbar">change</button></div>
     <div class="grid2">
       <label class="f"><span class="lab">Start from (optional)</span>
         <span class="inp"><select id="v-mode"><option value="veh">A stock vehicle</option><option value="eng">An engine on its own: swaps, crate motors</option></select></span></label>
@@ -17922,6 +17940,9 @@ function partCard(q,i){
     '<a href="'+q.src+'" target="_blank" rel="noopener">Specs at '+esc(q.srcName||'the seller')+'</a>'+
     (btn?'<div class="actions u-mt8">'+btn+'</div>':'')+'</div>';
 }
+let PARTS_SIZE_OWN=false;   // a size picked on the Parts tab (or "Show every size") stays; until then the build's size shows
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='p-size') PARTS_SIZE_OWN=true; },true);
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='p-all'){ PARTS_SIZE_OWN=true; $('p-size').value=''; renderParts(); } });
 function renderParts(){
   const kEl=$('p-kind'), bEl=$('p-brand'), zEl=$('p-size');
   const kinds=PKINDS.filter(([k])=>PARTS.some(q=>q.kind===k));
@@ -17933,6 +17954,9 @@ function renderParts(){
   bEl.innerHTML='<option value="">Every brand</option>'+brands.map(b=>'<option'+(b===bPrev?' selected':'')+'>'+esc(b)+'</option>').join('');
   const sizes=[...new Set(ofKind.map(partSize).filter(v=>v!=null))].sort((a,b)=>a-b);
   zEl.innerHTML='<option value="">Every size</option>'+sizes.map(s=>'<option value="'+s+'"'+(String(s)===zPrev?' selected':'')+'>'+inchTxt(s)+'</option>').join('');
+  // (usability round two, change 21) the build's pipe size by default, until a size is picked here
+  const bsz=QLAST&&QLAST.r&&QLAST.r.partsSize>0?sizes.find(z=>Math.abs(z-QLAST.r.partsSize)<1e-6):null;
+  if(!PARTS_SIZE_OWN&&bsz!=null) zEl.value=String(bsz);
   const brand=bEl.value, size=zEl.value, q=$('p-q').value.trim().toLowerCase();
   const list=ofKind.filter(p=>(!brand||p.brand===brand)&&(!size||Math.abs(partSize(p)-(+size))<1e-6)&&
     (!q||(p.brand+' '+p.model+' '+(p.pn||'')+' '+(p.says||'')).toLowerCase().indexOf(q)>=0));
@@ -17940,7 +17964,8 @@ function renderParts(){
   $('p-count').textContent=list.length+' of '+ofKind.length+' '+kinds.find(k=>k[0]===kind)[1].toLowerCase()+(list.length>CAP?' (the first '+CAP+' are shown; narrow by brand, size or search)':'')+'. Every number comes from the seller or maker page linked on the card, as listed in October 2026; check fitment and stock before ordering.'+
     (CATALOG_READY?(CATALOG_ERR?' '+CATALOG_ERR:''):' The vendor catalogs are still loading…');
   const idx=new Map(PARTS.map((p,i)=>[p,i]));
-  $('p-list').innerHTML='<div class="pgrid">'+shown.map(p=>partCard(p,idx.get(p))).join('')+'</div>';
+  const fb=!PARTS_SIZE_OWN&&bsz!=null&&size===String(bsz);
+  $('p-list').innerHTML=(fb?'<p class="cap" id="p-fbuild">Shown for your build’s '+inchTxt(bsz)+' pipe. <button type="button" class="btn" id="p-all">Show every size</button></p>':'')+'<div class="pgrid">'+shown.map(p=>partCard(p,idx.get(p))).join('')+'</div>';
   renderBuild();
 }
 function renderBuild(){
@@ -33612,9 +33637,31 @@ function renderActive(){ const pan=$(TABS[cur].panel), keep=typeof keepBefore===
   // someone else's)
   shOwn(()=>{ tblPolish(pan); if(typeof uiPass2==='function') uiPass2(pan); }); shDecorated(pan);
   if(typeof uiPass2==='function') keepAfter(pan,keep); window.__renderCount=(window.__renderCount||0)+1; }
+// (usability round two) what each tab is for and what to do first, one plain line
+const TAB_INTRO={quick:'Start here: pick your vehicle or describe the engine, say what you want, then read the build sheet. Every other tab starts from this build.',
+  options:'What each change does to tone, loudness, drone, power and street use. Tap what you want to change; each card says which tab works it out.',
+  headers:'Primary length, tube size and collector for your engine, filled in from the Quick build. Read the length and the warnings first.',
+  crossover:'Where the H-pipe or X-pipe goes and how long its tubes are. Check the spacing between your two pipes first.',
+  cats:'Catalytic converters: what they cost in back pressure and sound, and the legal check. On a street car, start with the legal check.',
+  mufflers:'A resonator for the drone tone, or a muffler designed from scratch. Check the tone and pipe length it designs for, stated at the top.',
+  sound:'Hear the build, check drone at cruise and the street noise test. Press “Hear my exhaust”, or use the quick preview on the Quick tab.',
+  parts:'Off-the-shelf mufflers, resonators and other parts, shown for your build’s pipe size. Add the ones you use to the build list.',
+  hangers:'Hanger tabs, brackets and isolators to cut and fit. Pick the part first, then enter the weight it carries.',
+  'four-stroke':'One cylinder’s wave tuning and the wave simulation, to check a header in detail. Most builds need only the Headers tab.',
+  'two-stroke':'An expansion chamber for a two-stroke. Enter the exhaust port timing and the RPM it should pull at first.',
+  intake:'Intake runners, the air filter and, on a turbo or supercharger build, the charge piping. Pick what you are building first.',
+  'boom-tubes':'Boom tubes: flattened pipes run flat under the car to a side exit, for ground clearance. Enter the space you have first.'};
+function vSumText(){ const pk=$('v-pick'), o=pk&&pk.selectedOptions&&pk.selectedOptions[0];
+  if(pk&&pk.value&&o) return '<b>Vehicle:</b> '+esc(o.textContent);
+  const e=$('q-eng'), eo=e&&e.selectedOptions&&e.selectedOptions[0];
+  return '<b>Engine, from the Quick tab:</b> '+esc(eo?eo.textContent.split(' · ')[0]:'')+(val('q-disp')>0?', '+esc($('q-disp').value)+' '+esc(($('q-disp').nextElementSibling||{}).textContent||''):'')+(val('q-rpm')>0?', peak power at '+Math.round(val('q-rpm')).toLocaleString('en-US')+' RPM':''); }
+function tabIntro(){ const t=$('tabintro'); if(t) t.textContent=TAB_INTRO[cur]||''; const v=$('vsum-t'); if(v) v.innerHTML=vSumText();
+  document.body.classList.remove('vopen'); const x=$('vsum-x'); if(x){ x.setAttribute('aria-expanded','false'); x.textContent='change'; } }
+$('vsum-x').addEventListener('click',()=>{ const o=!document.body.classList.contains('vopen'); document.body.classList.toggle('vopen',o); const x=$('vsum-x'); x.setAttribute('aria-expanded',o?'true':'false'); x.textContent=o?'done':'change'; if(o){ const pk=$('v-pick'); if(pk) pk.focus(); } });
+document.addEventListener('change',e=>{ if(e.target&&/^(v-pick|v-make|v-class|v-mode|q-eng)$/.test(e.target.id)) setTimeout(()=>{ const v=$('vsum-t'); if(v) v.innerHTML=vSumText(); },0); });
 function showTab(){
   const h=location.hash.replace('#','');
-  cur=TABS[h]?h:'quick';
+  cur=TABS[h]?h:'quick'; tabIntro();
   for(const name in TABS){
     const t=TABS[name], on=name===cur;
     $(t.panel).hidden=!on; $(t.tab).setAttribute('aria-selected',on);
