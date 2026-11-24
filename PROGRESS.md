@@ -45,3 +45,13 @@ Scripts and screenshots: session scratchpad ux4/ (not in the repo). common.js = 
 - "Catalytic converters are not in the played sound, so they are not searched" vs round 8: converters in the sound since round 7
 - twin design names say "true duals (no crossover)"
 - tgt-cruise follows project (2800 / 3600) fixed
+
+## Notes D/E/new/broken [done]
+- D: sheet 1 tap (lands y 4621 in Quick); Copy traveller/summary/build sheet; crossover 3.8 in both tabs (6.0-2.25=3.75); pie-cut named in text not link; hours 3.8-12 h; Fusion sentences unchanged + "fusion-addin/README.txt, INSTALL" note; Nimonic 80A bolts; Playing line: generic chamber 6.00 x 14.0 in not the Flowmaster; "Change: ... H-pipe"
+- E: Is this legal? on Quick (2) + Options -> Cats legal check unfolded, year 2016, zone ahead; converters themselves: 3 in rule, 12 in -> X, light-off +27 s; new bung -> sensor fields; Never list; 2016 build sheet puts converters at 67 15/16 in (1725 mm) after H-pipe; Cats "None, test pipe" -> legal check does not react; Options flat-plane/cam swap "usually fine" still
+- 1967: Cats tab 2 converters 0.89 psi; Mufflers budget converters 0.25 psi (1.71 kPa) at redline -> two numbers for same parts
+- Sound street (V8) 28.7 s: fix list, band, stale -> "Not checked for this build" ok; Mild 96 Near (62 s loaded), Stock quiet 96 (same)
+- tab click keeps scroll: from Quick y 6000 -> Crossover lands at its bottom (y 2236)
+- 400 px all tabs: no overflow, no text <12 px; field wrapper 44, field 36-39 px; desktop fold buttons 27 px
+- no page errors / console errors anywhere
+- tally audit-two: fixed 19 / partly 13 / not 3 / worse 0 (of 25 + 10)
