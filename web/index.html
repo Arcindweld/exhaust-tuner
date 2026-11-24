@@ -846,7 +846,7 @@ body[data-tab]:not([data-tab="quick"]) .start{display:none}
       <li data-step="pick"><span class="st-n" aria-hidden="true">1</span><div><b>Pick your engine or car</b><span class="st-why">From the list just below, or describe the engine under Engine on this tab.</span><div class="st-do"><button type="button" class="btn" data-start="pick">Choose from the list</button></div></div></li>
       <li data-step="build"><span class="st-n" aria-hidden="true">2</span><div><b>Say what you are building</b><span class="st-why">Each one opens the tab that works it out.</span><div class="st-do" role="group" aria-label="What you are building"><button type="button" class="btn" data-start="exhaust" aria-pressed="false">Exhaust</button><button type="button" class="btn" data-start="intake" aria-pressed="false">Intake</button><button type="button" class="btn" data-start="turbo" aria-pressed="false">Turbo build</button></div><p class="st-opt"><a href="#options" id="start-opt">Or start from what you want to change: deeper, quieter, less drone (Options)</a></p></div></li>
       <li data-step="sheet"><span class="st-n" aria-hidden="true">3</span><div><b>Read your build sheet</b><span class="st-why">Every part and size in flow order: what to order and what to cut.</span><div class="st-do"><button type="button" class="btn primary" data-start="sheet">Open the build sheet</button></div></div></li>
-      <li data-step="hear"><span class="st-n" aria-hidden="true">4</span><div><b>Hear it</b><span class="st-why">A short preview of your build at full throttle, worked out in under a minute on most computers. The full idle-and-rev run is on the Sound tab.</span><div class="st-do"><button type="button" class="btn" data-start="hear">Hear a quick preview</button></div></div></li>
+      <li data-step="hear"><span class="st-n" aria-hidden="true">4</span><div><b>Hear it</b><span class="st-why">A short preview of your build at full throttle, worked out in under a minute on most computers. The full idle-and-rev run is on the Sound tab.</span><div class="st-do"><button type="button" class="btn" data-start="hear">Hear a quick preview</button><button type="button" class="btn" data-start="hear-cruise">Hear it at cruise</button></div></div></li>
     </ol>
     <p class="cap st-foot">Hide this when you know your way round; Start here under Settings brings it back.</p>
   </section>
@@ -13153,6 +13153,10 @@ function indNoteSound(){
     'The Intake tab has a Roots or twin-screw supercharger; the induction here says naturally aspirated. Pick the kind under Induction: a supercharger adds intake whine.')+'</div>';
 }
 $('s-ind').addEventListener('change',e=>{ if(e.isTrusted) SIND_HAND=true; });
+// (round eight) the Sound tab's pipe length is still the page's example: not written by the Quick build (BL.nb), not typed
+// here, and the sections are not in use
+function sndLenAssumed(p){ if(p&&p.secs&&p.secs.length) return false; const nb=(typeof BL!=='undefined'&&BL.nb)||{}, v=val('s-len');
+  if(('s-len' in nb)&&Math.abs(v-nb['s-len'])<0.5) return false; if(typeof BL!=='undefined'&&BL.touched&&BL.touched.has('s-len')) return false; return Math.abs(v-2590.8)<0.5; }
 function renderSound(){
   const ind=$('s-ind').value, turbo=ind==='turbo1'||ind==='turbo2';
   $('s-turbo-wrap').hidden=!turbo; $('s-roots-wrap').hidden=ind!=='roots'; $('s-screw-wrap').hidden=ind!=='screw'; $('s-centri-wrap').hidden=ind!=='centri';
@@ -13177,10 +13181,13 @@ function renderSound(){
     mlobes:val('s-mlobes'),sratio:val('s-sratio'),belt:val('s-belt'),step:val('s-step'),blades:val('s-blades')});
   const main=r.po.main, ranked=[...r.po.top].sort((a,b)=>b.s-a.s||a.o-b.o), o2=ranked[1];
   const hz=hzs;
-  const stTxt={ok:'Clear',warn:'Minor',bad:'Likely'}[r.status];
-  const stAlt=r.near.length?r.near.length+' crossing'+(r.near.length>1?'s':'')+' within ±10% of cruise':'No crossings near cruise';
+  // (round eight, the usability round's hand-off) the verdict says "not checked" while the pipe's length is the page's
+  // example (102 in, 2,591 mm: not entered on the Quick tab, not typed here); a crossing found is named by order and Hz
+  const lenAs=sndLenAssumed(p), nr0=r.near[0];
+  const stTxt=lenAs?'Not checked':{ok:'Clear',warn:'Minor',bad:'Likely'}[r.status];
+  const stAlt=lenAs?'pipe length assumed: '+clen(val('s-len')):r.near.length?r.near.map(x=>ordTxt(x.o)+' at '+Math.round(x.o*x.rpm/60)+' Hz, '+Math.round(x.rpm).toLocaleString('en-US')+' RPM').join('; ')+' (within ±10% of cruise)':'No crossings near cruise';
   key.innerHTML='<div class="figs">'+figT('Strongest tone at cruise',r.tone(p.cruise).toFixed(0),'Hz',ordTxt(main.o)+(rot?' shaft':' crank')+' at '+Math.round(p.cruise)+' RPM')+
-    figT('Pipe’s own lowest note',r.res[0].f.toFixed(0),'Hz',secs?(secs.split?'pipe split into two; its first resonance':secs.length+' pipe sections; its first resonance'):'its first resonance (a quarter wave)')+figT('Drone near cruise',stTxt,'',stAlt,'st-'+r.status)+'</div>'+indNoteSound();
+    figT('Pipe’s own lowest note',r.res[0].f.toFixed(0),'Hz',secs?(secs.split?'pipe split into two; its first resonance':secs.length+' pipe sections; its first resonance'):'its first resonance (a quarter wave)')+figT('Drone near cruise',stTxt,'',stAlt,lenAs?'':'st-'+r.status)+'</div>'+(lenAs?'<div class="note warn" id="s-len-assumed">Pipe length assumed: '+clen(val('s-len'))+' is the page’s example, not your car’s, so drone is not checked. The tone to watch at cruise is '+ordTxt(main.o)+' at '+Math.round(r.tone(p.cruise))+' Hz ('+Math.round(p.cruise).toLocaleString('en-US')+' RPM). Enter the real head-to-tip length on the Quick tab (Exhaust length).</div>':'')+indNoteSound();
   const smodes=sh.err?[]:sh.beam.map(q=>({f:q.f,label:'span '+q.n}));
   drawCampbell(svg,p,r,smodes);
   $('sound-legend').innerHTML=r.po.top.map((o,i)=>'<span><i class="sw" style="--c:var('+ORDCOL[i%ORDCOL.length]+')"></i>'+ordTxt(o.o)+(rot?' shaft':' crank')+'</span>').join('')+
@@ -13413,7 +13420,7 @@ function renderSound(){
     'Tones in this pipe: '+r.po.top.map(o=>ordTxt(o.o)+' ('+strength(o.s)+')').join(', '),
     'Main tone: '+(r.tone(p.idle)).toFixed(0)+' Hz idle, '+r.tone(p.cruise).toFixed(0)+' Hz cruise, '+r.tone(p.red).toFixed(0)+' Hz redline',
     'Pipe resonances (Hz): '+r.res.slice(0,5).map(q=>q.f.toFixed(0)).join(', '),
-    'Drone near cruise: '+stTxt+(r.near.length?' ('+r.near.map(x=>ordTxt(x.o)+' meets mode '+x.n+' at '+Math.round(x.rpm)+' RPM').join('; ')+')':''),
+    'Drone near cruise: '+stTxt+(lenAs?' (pipe length assumed)':'')+(!lenAs&&r.near.length?' ('+r.near.map(x=>ordTxt(x.o)+' meets mode '+x.n+' at '+Math.round(x.rpm)+' RPM').join('; ')+')':''),
     'Boom at idle: '+(r.nearIdle.length?r.nearIdle.map(x=>ordTxt(x.o)+' meets mode '+x.n+' at '+Math.round(x.rpm)+' RPM').join('; '):'none found')].concat(indSum,shSum,[mountSum,flexSum].filter(Boolean),
     ['Resonator for '+Math.round(p.hf)+' Hz: '+q.liters.toFixed(1)+' L volume, neck '+plain(p.hd,'d')+' by '+plain(p.hl,'l')]).join('\n');
   recDraw();
@@ -14361,8 +14368,9 @@ function wsndAutoSys(q){
   const Yc=CROSS_LAST&&CROSS_LAST.type==='y'?CROSS_LAST:null;
   if((r&&r.nPipes===1&&q.cyl>=6)||Yc){ W.merge={pos:Yc&&Yc.pos>0?Math.max(31,+Yc.pos):305,from:Yc&&Yc.pos>0?'crossover':'assumed'}; if(Yc&&Yc.dL>0) W.merge.dL=+Yc.dL; if(Yc&&W.xo!=='none') out.notIn.push('the Quick build’s '+(W.xoC&&W.xoC.name||'crossover')+': the Crossover tab’s Y-pipe merges both banks instead'); W.xo='none'; delete W.xoC; out.change.push(['the Y-merge',Yc?'crossover':'quick']); }
   out.notIn.push('the engine’s own mechanical, combustion and intake noise (only the exhaust is modelled: on a motorcycle heard from behind much of the 300 Hz-5 kHz sound is the engine itself)');
-  if(r&&Q.p.use==='street') out.notIn.push('the catalytic converters (the wave model has no converter; the Cats tab gives their back pressure)');
-  out.W=W; out.src=Q?'quick':'mufflers'; out.from=Q?'the Quick build (Fill in every tab)':'the Mufflers tab';
+  // (round eight) the converter is in the sound since round seven whenever the Cats tab has one (wsndExt, SND_Q.cat)
+  if(r&&Q.p.use==='street'&&(SND_Q.cat==='off'||!wsndCatOf())) out.notIn.push(SND_Q.cat==='off'?'the catalytic converters (left out on the Sound tab: “Converter in the sound” is off)':'the catalytic converters (the Cats tab has none set: set one there and it is in the sound)');
+  out.W=W; out.src=Q?'quick':'mufflers'; out.from=Q?'the Quick build':'the Mufflers tab';
   out.change.unshift(['the pipe and its length','mufflers']);
   return out;
 }
@@ -14447,8 +14455,20 @@ function wsndSeqMin(q,n){ const c=q&&q.cyl?q.cyl:4, t=(n+SND_SEQ.xf+9)*0.85*c*(W
 function wsndSeqWant(q,parts,rpm){ if(SND_Q.on==='off') return null;
   const J=SND_B.J>0?+SND_B.J:sndJDefault(); let key=null; try{ key=JSON.stringify([wsndSpec(q,parts).spec,rpm,SND_Q.n,SND_Q.seed,J,WSND.dx||0.02,SND_SEQ,SND_Q.man,typeof WAM_MIC!=='undefined'?WAM_MIC:null,sndIdleOpts()]); }catch(e){}
   const C=key&&SND_Q.cache.get(key); return {rpm,n:SND_Q.n,seed:SND_Q.seed,J,key,idle:sndIdleOpts(),cached:C?C.Q:null,cachedBuilt:C?C.B:null}; }
+/* (round eight, the usability round's hand-off) the time "Hear my exhaust" is expected to take, for its button: the last
+   time it ran here when it has (WSND.listenMs), else a first guess: about 30 s a run for a V8 with no load at 3,750 RPM on
+   a slow 2-core PC (the street test's own figure), in proportion to the cylinders and to the cycle's length (3,750 / RPM,
+   held between 0.5 and 3), two runs at a time, plus the cycle-by-cycle idle (wsndSeqMin) when it is not cached */
+function wsndListenEst(q){ if(WSND.listenMs>0){ const t=WSND.listenMs/1000; return {t,how:'as last time'}; }
+  if(!q) return null; let t=0; const c=q.cyl||4, one=r=>30*c/8*Math.max(0.5,Math.min(3,3750/Math.max(500,r)));
+  if(WSND.listenHow!=='show'){ const pl=wsndBlipPlan(q); t=(one(pl.idle)+pl.wot.reduce((u,r)=>u+one(r),0)*(SND_L.blip3?2:1)+pl.motor.reduce((u,r)=>u+one(r),0))/2; }
+  else t=wsndListenRpms(q).reduce((u,r)=>u+one(r),0)/2;
+  if(SND_Q.on!=='off'){ const m=wsndSeqMin(q,SND_Q.n), v=parseFloat(m); t+=/min/.test(m)?60*v:v; }
+  return {t,how:'a first guess'}; }
+const wsndEstTxt=E=>!E?'':E.t<90?'about '+Math.max(10,Math.round(E.t/10)*10)+' s':'about '+Math.round(E.t/60)+' min';
 function wsndListen(){
   const q=SIM.inp; if(!q){ wsndJob([],()=>{}); return; }
+  const tL0=Date.now();
   const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true};
   if(WSND.listenHow!=='show'){ const pl=wsndBlipPlan(q), nc=(()=>{ try{ const S=wsndSpec(q,parts); return S.spec.opt&&S.spec.opt.phases?S.spec.opt.phases.length:1; }catch(e){ return 1; } })();
     try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
@@ -14457,7 +14477,8 @@ function wsndListen(){
       const runs=[].concat(...sets.map(s=>s.runs)), S={key:'full',label:'Your exhaust',what:sets[0].what.replace(/; no load$/,'')+'; idle with no load, full throttle at '+pl.wot.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM, fuel cut at '+pl.motor.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM',rpms:[...new Set(runs.map(r=>r.rpm))].sort((a,b)=>a-b),load:'blip',runs,notIn:A.notIn,sys:A};
       WSND.sets=[S]; WSND.A=0; WSND.B=null; const n=wsndSetRuns([S]); WSND.play.how='blip'; WSND.play.rpm=pl.idle;
       const bad=!runs.some(r=>!r.err&&r.mode==='wot')||!runs.some(r=>!r.err&&(r.mode||'idle')==='idle');
-      WSND.msg={t:bad?'The simulation did not finish the idle and the full-throttle runs.':'Done: '+n+' runs (idle with no load, full throttle, the fuel cut). Playing idle, a blip to '+pl.top.toLocaleString('en-US')+' RPM and back to idle.',bad}; renderActive();
+      if(!bad) WSND.listenMs=Date.now()-tL0;
+      WSND.msg={t:bad?'The simulation did not finish the idle and the full-throttle runs.':'Done: '+n+' runs (idle with no load, full throttle, the fuel cut) in '+wsndEstTxt({t:(Date.now()-tL0)/1000}).replace('about ','')+'. Playing idle, a blip to '+pl.top.toLocaleString('en-US')+' RPM and back to idle.',bad}; renderActive();
       if(!bad){ ENG.via=true; wsndPlay('playA'); } },{rpms:[pl.idle],load:'none'});
     return; }
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
@@ -15025,7 +15046,7 @@ function wsndJob(variants,done,o){ o=o||{};
   const ran={variants:variants.map(v=>({key:v.key,label:v.label,parts:v.parts,dead:v.dead})),load:(o.load||WSND.load)==='none'?'none':'wot',fixed:!!o.rpms}; ran.sig=wsndSig(ran,q,rpms);
   WSND.notes=[...new Set([].concat(...Ss.map(S=>S.notes)))]; WSND.busy=true; const tok=WSND.tok=(WSND.tok||0)+1;
   const got=Ss.map(()=>[]), seqGot=Ss.map(()=>null), seqN=Ss.map(S=>S.seq&&!S.seq.cached?S.seq.n+SND_SEQ.xf+3:0), seqAt=Ss.map(()=>0), total=Ss.reduce((a,S,k)=>a+(S.rpms||rpms).length+seqN[k],0); let n=0;   // (2026-11-22) the sequence run's cycles count in the progress
-  progEnd('wsnd'); progSet('wsnd',0,total,'',{name:Ss.some(S=>S.dead&&S.dead.length)?'Hear a misfire':Ss[0]&&Ss[0].key==='open'?'Hear each part':'Estimate the sound'});
+  progEnd('wsnd'); progSet('wsnd',0,total,'',{name:Ss.some(S=>S.dead&&S.dead.length&&S.dead.length<(q.cyl||99))?'Hear a misfire':Ss[0]&&Ss[0].key==='open'?'Hear each part':Ss.some(S=>S.key==='motor')?'Hear my exhaust':'Estimate the sound'});   // (round eight) a fuel cut has every cylinder dead: it is not a misfire
   const finish=()=>{ WSND.busy=false; progEnd('wsnd','done');
     const sets=Ss.map((S,k)=>({key:S.key,label:S.label,what:wsndHeaderWhat(q)+'; '+S.what+((S.load||job.load)==='none'?'; no load':S.load==='motor'?'; fuel cut, closed throttle':''),rpms:S.rpms||rpms,load:S.load||job.load,mode:S.mode||null,runs:got[k].map(m=>{ try{ return wsndEntry(m,q,S,S.label); }catch(e){ return {name:S.label+' '+m.rpm,rpm:m.rpm,err:e.message,src:'wave'}; } })}));
     // (2026-11-22) the sequence run onto its idle run (sndSeqBuild); kept for this design (SND_Q.cache)
@@ -15033,7 +15054,7 @@ function wsndJob(variants,done,o){ o=o||{};
       try{ w.seq=Ss[k].seq.cached&&!seqGot[k]?Ss[k].seq.cachedBuilt:sndSeqBuild(Q,q,Ss[k],w); if(seqGot[k]&&Ss[k].seq.key) sndSeqKeep(Ss[k].seq.key,Q,w.seq); }catch(e){ w.seqErr=e.message; } });
     WSND.ran=ran; done(sets); };
   const job={variants:Ss.map(S=>({spec:S.spec,rpms:S.rpms||null,load:S.load||null,mode:S.mode||null,pFix:S.pFix||null,seq:S.seq&&!S.seq.cached?{rpm:S.seq.rpm,n:S.seq.n,seed:S.seq.seed,J:S.seq.J,idle:S.seq.idle||null}:null})),rpms,dx:WSND.dx||0.02,load:(o.load||WSND.load)==='none'?'none':'wot',pFix:o.pFix||null};
-  say('Simulating '+total+' run'+(total>1?'s':'')+(job.load==='none'?' with no load (a free-rev hold)':' at full throttle')+(Ss.length>1?' ('+Ss.length+' designs × '+rpms.length+' speeds)':'')+'…');
+  say('Simulating '+total+' run'+(total>1?'s':'')+(job.load==='none'?' with no load (a free-rev hold)':' at full throttle')+(Ss.length>1?' ('+(Ss.every(S=>!S.rpms&&!(seqN[Ss.indexOf(S)]>0))?Ss.length+' designs × '+rpms.length+' speed'+(rpms.length===1?'':'s'):Ss.length+' parts of the play: '+Ss.map((S,k)=>(S.rpms||rpms).length+(seqN[k]>0?' + '+seqN[k]+' cycle-by-cycle':'')).join(', '))+')':'')+'…');   // (round eight) the counts as they are run
   const prog=d=>{ if(tok!==WSND.tok) return;
     if(d.type==='seqprog'||d.type==='seq'){ if(d.type==='seq'){ seqGot[d.v]=d.seq; if(d.seq&&d.seq.p0>0) SND_Q.lastP0=d.seq.p0; } else { const add=Math.max(0,Math.min(seqN[d.v],d.c+1)-seqAt[d.v]); seqAt[d.v]+=add; n+=add; }
       WSND.msg={t:d.settle?'Simulating uneven combustion: letting the idle settle first (cycle '+d.settle+')…':'Simulating uneven combustion cycle by cycle at idle: '+seqAt[d.v]+' of '+seqN[d.v]+' steps…'}; const el=$('wsnd-msg'); if(el){ el.textContent=WSND.msg.t; runPct(el); } progSet('wsnd',n,total,'uneven combustion, cycle '+seqAt[d.v]+' of '+seqN[d.v]); return; }
@@ -15106,7 +15127,8 @@ function wsndPart(sp){
   let h='<p class="cap u-mt0">No recording or OpenWAM file needed: the page’s own wave simulation runs the 4-Stroke tab’s engine and header at full throttle'+(WAM_UI.line.on?', with the line, muffler, resonator and tailpipe from the OpenWAM panel,':'')+' and the sound is worked out from the flow leaving the tailpipe, the same way an OpenWAM run is read. It is an estimate: a 1-D plane-wave model, the open end as a point source, no shell noise or intake. Checked against OpenWAM on the default V8 with a 2.5 m line and no muffler: the firing orders within 1 to 9 dB, the overall level within 4 to 10 dB. With identical cylinders firing evenly a settled model has only the firing orders; a real engine adds weaker orders between them from cylinder-to-cylinder differences, which the playback stands in for with a little pulse-to-pulse variation. For a design you will build, the OpenWAM run is the better answer. This estimate always runs the page’s JavaScript wave model (the in-line pieces, side branches, crossover and a cylinder not firing exist only there); the 4-Stroke tab’s runs take the WebAssembly copy of the same model when the browser has it, which gives the same numbers for what both have.</p>';
   if(!q) return h+'<div class="note">Open the 4-Stroke tab and fill it in: the estimate runs its engine and header.</div>';
   const AS=wsndAutoSys(q); WSND.auto=AS; const lr=wsndListenRpms(q);
-  h+='<div class="actions"><button type="button" class="btn primary" data-wsnd="listen"'+(WSND.busy?' disabled':'')+'>Hear my exhaust</button></div>'+
+  const LE=wsndListenEst(q);
+  h+='<div class="actions"><button type="button" class="btn primary" data-wsnd="listen"'+(WSND.busy?' disabled':'')+'>Hear my exhaust'+(LE?' ('+wsndEstTxt(LE)+')':'')+'</button></div>'+(LE?'<p class="cap" id="wsnd-est">The time on the button is '+(LE.how==='as last time'?'how long it took last time on this computer.':'a first guess for a slow 2-core PC (about 30 s a run for a V8 at 3,750 RPM); once it has run here, the button shows how long it took.')+'</p>':'')+
     '<div class="grid2 u-w640"><label class="f span2"><span class="lab">System to hear</span><span class="inp"><select id="wsnd-sys"><option value="auto"'+(WSND.sysMode==='open'?'':' selected')+'>'+(AS.W?'The exhaust you set up ('+esc(AS.from)+')':'Nothing is set after the headers: open headers')+'</option><option value="open"'+(WSND.sysMode==='open'?' selected':'')+'>Open headers, no system (a race engine on open pipes)</option></select></span></label>'+
       '<label class="f"><span class="lab">Simulate uneven combustion (cycle by cycle)</span><span class="inp"><select id="wsnd-seq"><option value="auto"'+(SND_Q.on==='auto'?' selected':'')+'>On for “Hear my exhaust” at idle, off for A / B</option><option value="on"'+(SND_Q.on==='on'?' selected':'')+'>On for every play that has it</option><option value="off"'+(SND_Q.on==='off'?' selected':'')+'>Off (one averaged cycle, as before)</option></select></span></label>'+
       '<label class="f"><span class="lab">Idle cycles simulated</span><span class="inp"><select id="wsnd-seqn">'+[20,40,80].map(v=>'<option value="'+v+'"'+(SND_Q.n===v?' selected':'')+'>'+v+(v===SND_Q.n?' (about '+wsndSeqMin(q,v)+')':'')+'</option>').join('')+'</select></span></label>'+
@@ -17725,13 +17747,14 @@ function tgtEngineHtml(X,T){
   h+='<p class="cap u-mt0">The firing tone is cylinders × RPM ÷ 120 (a four-stroke fires each cylinder every second turn): '+E.rows.map(r=>r.w+' '+tgtF0(r.r)+' RPM → <b>'+tgtF0(r.f)+' Hz</b>').join(', ')+' on this '+E.n+'-cylinder engine. No exhaust part changes it.</p>';
   if(E.pitch){ const P=E.pitch;
     h+='<p class="cap">'+(P.firing?'The target’s firing tone is '+tgtF0(P.firing.f)+' Hz at '+tgtF0(P.firing.rpm)+' RPM ('+tgtEngName(P.firing.cyl)+'); its loudest line '+tgtF0(P.want)+' Hz.':'The target’s loudest line at the top of the revs is '+tgtF0(P.lo)+' to '+tgtF0(P.hi)+' Hz.')+' This engine’s firing tone reaches '+tgtF0(P.fr)+' Hz at '+tgtF0(X.red)+' RPM. '+
-      (P.reach==='below'?'The target’s pitch is <b>below</b> this engine’s firing tone at the top: an exhaust can bring up the orders below the firing order (the uneven, burble orders: true duals with no crossover on a cross-plane V8 keep them), but the firing tone itself stays where the engine puts it, so the sound keeps a higher note under it.':P.reach==='firing'?'That is enough: the firing tone itself can carry the target pitch.':P.reach==='emph'?'An exhaust cannot change that, but it can move the emphasis to a higher multiple: the 2nd at '+tgtF0(2*P.fr)+' Hz and the 3rd at '+tgtF0(3*P.fr)+' Hz at redline, which can reach the target’s band.':
+      (P.reach==='below'?'The target’s pitch is <b>below</b> this engine’s firing tone at the top: an exhaust can bring up the orders below the firing order (the uneven, burble orders'+(E.n>=6?': true duals with no crossover on a cross-plane V8 keep them':'')+'), but the firing tone itself stays where the engine puts it, so the sound keeps a higher note under it.':P.reach==='firing'?'That is enough: the firing tone itself can carry the target pitch.':P.reach==='emph'?'An exhaust cannot change that, but it can move the emphasis to a higher multiple: the 2nd at '+tgtF0(2*P.fr)+' Hz and the 3rd at '+tgtF0(3*P.fr)+' Hz at redline, which can reach the target’s band.':
        '<b>An exhaust cannot change that.</b> Even with the emphasis on the 3rd multiple ('+tgtF0(P.maxEmph)+' Hz at redline) it stays '+(P.gap/12).toFixed(1)+' octaves ('+P.gap.toFixed(0)+' semitones) below the target.')+
       (P.reach!=='firing'&&P.reach!=='below'?' Only the engine changes the firing tone: '+tgtF0(P.needRpm)+' RPM on these '+E.n+' cylinders, or '+P.needCyl+' cylinders at '+tgtF0(X.red)+' RPM, would put it at '+tgtF0(P.firing?P.firing.f:P.lo)+' Hz.':'')+'</p>'; }
   h+='<p class="cap">What an exhaust <b>can</b> do: move which multiple of the firing tone is loudest (the common telling: smaller pipes, megaphones and straight-through mufflers lift the higher ones, long pipes and big chambers the low ones; in this page’s wave model, changed one part at a time on a V8, none of them lifted the loudest line above the firing tone, and some mufflers and a longer tailpipe dropped it: only combinations did, e.g. 180° headers with a Y, a cone and a three-pass case at 3 × the firing tone), even out the pulses (less burble), brighten or darken the top end, and set the level and any drone.</p>';
   if(E.crank){ const K=E.crank;
-    h+='<p class="cap">The pulses each collector gets now ('+esc(K.name)+'): '+K.groups.map((g,i)=>g+' at '+K.gaps[i].join('-')+'°').join('; ')+' — '+(K.even?'<b>even</b>: no burble from the collectors themselves.':'<b>uneven</b>: the source of the burble on true duals (a cross-plane V8’s banks each fire at uneven gaps).')+
-      ' On a V8 a 180° header (each collector takes alternate cylinders in the firing order) evens each collector’s pulses, as the Headers tab says (“A 180° layout … evens them out”), at the price of runners that cross between the banks. A crossover joins the banks instead: the Crossover tab’s sources say an X evens the pulses and gives the smoother, higher note, an H the deeper one (Holley); in the wave model joining the banks took 9 to 10 dB off the uneven orders (docs/SOUND_REALISM_2026-11-21.md). A flat-plane crank fires each bank evenly, which only an engine change gives.</p>'; }
+    h+='<p class="cap">The pulses each collector gets now ('+esc(K.name)+'): '+K.groups.map((g,i)=>g+' at '+K.gaps[i].join('-')+'°').join('; ')+' — '+(K.even?'<b>even</b>: no burble from the collectors themselves.':(E.n>=6?'<b>uneven</b>: the source of the burble on true duals (a cross-plane V8’s banks each fire at uneven gaps).':'<b>uneven</b>: the crank’s own off-beat gaps, which no exhaust part evens out.'))+
+      (E.n<6?' On '+(E.n===1?'a single':'a '+E.n+'-cylinder engine')+' the gaps are the crank’s: joining the pipes (a 2-into-1) mixes the pulses but keeps their spacing; only a different crank changes it.</p>':'')+(E.n<6?'':
+      ' On a V8 a 180° header (each collector takes alternate cylinders in the firing order) evens each collector’s pulses, as the Headers tab says (“A 180° layout … evens them out”), at the price of runners that cross between the banks. A crossover joins the banks instead: the Crossover tab’s sources say an X evens the pulses and gives the smoother, higher note, an H the deeper one (Holley); in the wave model joining the banks took 9 to 10 dB off the uneven orders (docs/SOUND_REALISM_2026-11-21.md). A flat-plane crank fires each bank evenly, which only an engine change gives.</p>'); }
   return h+'</div>';
 }
 // (round three) the named targets: a list grouped by what the numbers rest on, the chosen one's basis, the muscle-exotic slider
@@ -17831,7 +17854,7 @@ function tgtMissingHtml(c,X){
     if(k==='pitch'&&E.pitch&&E.pitch.reach==='below'){ const a=c.card.anchors.top, d=a?tgtSemi(a.dom.f,E.pitch.hi):0; out.push('Pitch: the best design’s loudest line at '+tgtF0(X.top)+' RPM is '+tgtF0(a?a.dom.f:0)+' Hz, '+(d/12).toFixed(1)+' octaves above the target’s '+tgtF0(E.pitch.hi)+' Hz. This engine’s firing tone at that speed is '+tgtF0(X.kf*X.top/60)+' Hz: an exhaust can bring up the orders below it but not take it away; only fewer cylinders or lower RPM put the whole sound that low.'); }
     else     if(k==='pitch'&&E.pitch&&E.pitch.reach!=='firing'){ const a=c.card.anchors.top, d=a?tgtSemi(E.pitch.lo,a.dom.f):0; out.push('Pitch: the best design’s loudest line at '+tgtF0(X.top)+' RPM is '+tgtF0(a?a.dom.f:0)+' Hz, '+(d/12).toFixed(1)+' octaves under the target’s band. Only more cylinders or more RPM change that: '+tgtF0(E.pitch.needRpm)+' RPM, or '+E.pitch.needCyl+' cylinders.'); }
     else if(k==='pitch'||k==='emph') out.push('Which multiple leads: no searched design moves the emphasis far enough. In the wave model single parts did not move the loudest line above the firing tone (smaller pipes, megaphones and straight-through mufflers, the common advice, did not); some combinations of headers, primary length, merge and muffler did, so a Thorough search, which tries more of them, may get closer; the order balance is the model’s weakest figure (7 to 14 dB).');
-    else if(k==='burble') out.push('Burble: '+(c.card.anchors.cruise&&T.q.burble&&T.q.burble.cruise&&c.card.anchors.cruise.burble>T.q.burble.cruise.hi?'even the smoothest design keeps more than the target. On a cross-plane V8 the banks fire unevenly; an X-pipe or 180° headers even it out most; a flat-plane crank (an engine change) removes it.':'the designs are smoother than the target. True duals with no crossover keep the most; unequal primaries (Headers tab, not searched here) add more.'));
+    else if(k==='burble') out.push('Burble: '+(c.card.anchors.cruise&&T.q.burble&&T.q.burble.cruise&&c.card.anchors.cruise.burble>T.q.burble.cruise.hi?(X.cyl>=6?'even the smoothest design keeps more than the target. On a cross-plane V8 the banks fire unevenly; an X-pipe or 180° headers even it out most; a flat-plane crank (an engine change) removes it.':'even the smoothest design keeps more than the target: the off-beat gaps are the crank’s, and no exhaust part evens them.'):(X.cyl>=6?'the designs are smoother than the target. True duals with no crossover keep the most; unequal primaries (Headers tab, not searched here) add more.':'the designs are smoother than the target: separate pipes to the end keep the most; unequal primary lengths (Headers tab, not searched here) add more.')));
     else if(k==='bright') out.push('Brightness: the model predicts the lines only to about 2.5 kHz; rasp above that is not in it. Within that, straight-through mufflers and smaller pipes are the brightest it found.');
     else if(k==='loud') out.push('Loudness: the closest design is '+TGT_ANCH.filter(a=>T.q.la&&T.q.la[a]&&Number.isFinite(c.card.la[a])).map(a=>tgtF0(X[a])+' RPM '+c.card.la[a].toFixed(0)+' dB(A) against '+tgtBandTxt(T.q.la[a],'dB(A)')).join(', ')+'. The model’s overall level is within 4 to 10 dB of OpenWAM and unchecked against a calibrated microphone.');
     else if(k==='drone') out.push('Drone: no searched design gets the line under the limit. A resonator tuned to '+tgtF0(X.kf*X.cruise/60)+' Hz (the firing tone at '+tgtF0(X.cruise)+' RPM) was in the search; a different place on the pipe or a larger can may be needed.'); }
@@ -26808,8 +26831,9 @@ document.addEventListener('change',()=>{ evoCls('f'); evoCls('h'); }); document.
 // already has: one steady full-throttle run at the build's cruise RPM (the run "Compare: …" makes per design), played as a
 // hold, with what it leaves out said plainly and "Hear my exhaust" (idle, a rev, the fuel cut, uneven combustion) next to
 // it. No new physics: the same wave model, system (wsndAutoSys) and playback as the Sound tab's buttons.
-function startHear(){
+function startHear(mode){
   buildSync(); simInpRefresh();
+  const cr=mode==='cruise';
   if(location.hash!=='#sound') location.hash='sound';
   const q=SIM.inp;
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
@@ -26818,11 +26842,17 @@ function startHear(){
   const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true};
   // the speed the headers are tuned for: a pull, and the quickest steady run (the model's time step is fixed by the pipe
   // grid, so a cycle at a higher speed takes fewer steps); a two-stroke or rotary build has no tuned header on the 4-Stroke tab
-  const rp=Math.max(1500,Math.round((q.tune>0?q.tune:QLAST&&QLAST.r.tune>0?QLAST.r.tune:wsndListenRpms(q)[1])/100)*100);
+  // (round eight) mode 'cruise': the project's cruise (cruiseSrc, the speed every tab uses), held at the target search's part
+  // throttle (manifold 0.5 atm, TGT_PCRUISE: ASSUMED for a steady cruise), in place of the full-throttle pull
+  const cs=cr?cruiseSrc():null, cr0=cs&&cs.rpm>0?cs.rpm:val('s-cruise');
+  const rp=cr?Math.max(800,Math.round((cr0>0?cr0:2200)/50)*50):Math.max(1500,Math.round((q.tune>0?q.tune:QLAST&&QLAST.r.tune>0?QLAST.r.tune:wsndListenRpms(q)[1])/100)*100);
   const full=wsndSeqMin(q,SND_Q.n);
-  wsndJob([{key:'full',label:'Your exhaust, quick preview',parts,notIn:A.notIn}],sets=>{ sets.forEach(s=>{ s.notIn=A.notIn; s.sys=A; s.what+='; quick preview, full throttle at '+rp.toLocaleString('en-US')+' RPM only'; });
+  // what is not in the preview, said first (the crossover named either way: it is in whenever the Quick build has one)
+  const xoN=A.W&&A.W.xo&&A.W.xo!=='none'&&A.W.xoC?A.W.xoC.name:null, left=(WSND.sysMode==='open'||!A.W?['everything after the collectors (the Sound tab plays open headers)']:(A.notIn||[]).filter(t=>!/engine’s own mechanical/.test(t)));
+  const first=(left.length?'Left out of this preview: '+left.join('; ')+'.':'Nothing of the exhaust is left out of this preview.')+(xoN?' The '+xoN+' is in it.':'')+' ';
+  wsndJob([Object.assign({key:'full',label:'Your exhaust, quick preview',parts,notIn:A.notIn},cr?{rpms:[rp],load:'fixed',pFix:TGT_PCRUISE,mode:'part'}:{})],sets=>{ sets.forEach(s=>{ s.notIn=A.notIn; s.sys=A; s.what+='; quick preview, '+(cr?'cruise (part throttle) at ':'full throttle at ')+rp.toLocaleString('en-US')+' RPM only'; });
     WSND.sets=sets; WSND.A=0; WSND.B=null; const n=wsndSetRuns(sets); WSND.play.how='hold'; WSND.play.rpm=rp;
-    WSND.msg={t:n?'Quick preview: your build held at full throttle at '+rp.toLocaleString('en-US')+' RPM (the speed the headers are tuned for, a pull), from one steady run of the wave model. It leaves out idle, the rev and the fuel cut, the uneven firing a real idle has, and the parts listed under “Playing”. For those, press “Hear my exhaust” (the idle part takes about '+full+').':'The simulation did not finish the preview run.',bad:!n};
+    WSND.msg={t:n?first+(cr?'Quick preview: your build held at the project’s cruise, '+rp.toLocaleString('en-US')+' RPM, at part throttle (manifold half an atmosphere: an assumption for a steady cruise), from one steady run of the wave model.':'Quick preview: your build held at full throttle at '+rp.toLocaleString('en-US')+' RPM (the speed the headers are tuned for, a pull), from one steady run of the wave model.')+' It leaves out idle, the rev and the fuel cut and the uneven firing a real idle has. For those, press “Hear my exhaust” (the idle part takes about '+full+').':'The simulation did not finish the preview run.',bad:!n};
     renderActive(); near(); if(n){ ENG.via=true; wsndPlay('playA'); } },{rpms:[rp],load:'wot'});
   near();
 }
@@ -26889,6 +26919,15 @@ function legalSpl(run){ const E=run&&run.exitOrd; if(!E||E.length<2) return run?
       const pr=Math.hypot(re,im); en+=pr*pr; out.push(20*Math.log10(Math.max(1e-12,pr/20e-6))); }
     if(en>bestE){ bestE=en; best=out; } });
   return best; }
+// (round eight) the Sound tab's fix list under "Likely over" / "Near the limit": the Quick tab's list (QLEG_FIX), each
+// opening the Options card that holds its measured figure and source (nothing copied), as on the Quick tab
+function legalFixHtml(w){ let loud=NaN; try{ loud=+$('q-loud').value; }catch(e){}
+  const fx=QLEG_FIX.filter(x=>!(x.loud&&!(loud>1))&&(typeof OPTS==='undefined'||OPTS.some(o=>o.name===x.card)));
+  if(!fx.length) return '';
+  return '<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.</p><ol class="list" id="legal-fix">'+
+    fx.map(x=>'<li><b>'+esc(x.t)+'</b>: '+esc(x.eff)+'. '+(x.loud?'<button type="button" class="btn" data-qloud="'+(loud-1)+'">Set How loud to “'+esc(LOUD[loud-1])+'”</button> ':'')+'<button type="button" class="btn" data-optcard="'+esc(x.card)+'">Show on Options</button></li>').join('')+'</ol>'; }
+// (round eight, item 2) the stock-like check's level (tools/sound/snd8/stock8.js, legalnoise_ui): the panel's caption quotes it
+const LEGAL_STOCK={la:'—'};
 function legalVerdict(L,lim,unc){ const lo=L-unc, hi=L+unc; return {lo,hi,word:hi<lim?'well under':lo>lim?'likely over':'near'}; }
 function legalCtx(){
   const eng=ENGLIB[$('q-eng').value]||ENGLIB[$('s-eng').value]||{}, bike=$('v-class').value==='bike'||eng.grp==='moto';
@@ -26914,17 +26953,27 @@ function legalHtml(){
   const C=legalCtx(), f0=x=>Math.round(x).toLocaleString('en-US'), d1=x=>x.toFixed(0);
   let h='<p class="cap u-mt0">The street noise test is a <b>stationary</b> test: parked, in neutral, no load, the engine held at one speed, then the throttle snapped shut; the highest A-weighted reading, 20 in (0.5 m) from the outlet at 45°, at the outlet’s height. California’s limit is 95 dBA for cars under 6,000 lb (2,722 kg) GVWR ('+legalLink('vc')+'); the state referee tests to SAE J1492 ('+legalLink('bar')+'), which replaced the cancelled J1169.</p>';
   if(!C.T) return sec('Street-legal loudness (stationary test)',h+'<div class="note">Enter the peak power RPM on the Quick tab: the test speed follows from it.</div>');
+  // (round eight, the usability round's hand-off) a motorcycle: the rule where it is registered first (the Quick tab's own)
+  if(C.bike){ try{ h=qLegalBikeRule(C,qLegalLim(C))+h; }catch(e){} }
   h+='<p class="cap">Test speed for this build: <b>'+f0(C.T.rpm)+' RPM</b>, '+esc(C.T.rule)+' ('+C.T.src.map(legalLink).join('; ')+').'+(C.bike?' California’s referee does not test motorcycles.':'')+'</p>';
-  const run=legalRunAt(C.T.rpm,'none');
+  // (round eight) never a stale result: the panel's own check (LEGAL.res) is shown only while its build key is this build's
+  // (qLegalKey, as the Quick tab compares it); a no-load run of the Sound tab's own at the speed is the build it ran
+  try{ qLegalSync(); }catch(e){}
+  let run=legalRunAt(C.T.rpm,'none'), stale=false;
+  if(run&&LEGAL.res&&run===LEGAL.res.run){ let key=null; try{ key=qLegalKey(C); }catch(e){} if(LEGAL.res._qk&&key&&LEGAL.res._qk!==key){ stale=true; run=null; } }
+  const cls=(()=>{ try{ return QLEG_REAL[qLegalClass(C)]; }catch(e){ return null; } })();
   if(run){ const SP=legalSpl(run), L=legalLevel(SP,run.rpm,C.h), lim=C.bike?(C.cyl>=3&&C.cyl<=4?100:96):95, V=legalVerdict(L.la,lim,LEGAL.unc), L6=legalLevel(SP,run.rpm,C.h,true);
     const g50=legalTwoRay(50,C.h), nul=343/(2*(Math.hypot(0.5,2*Math.max(0.2,C.h))-0.5));
     h+='<div class="figs">'+figT('Model at the test point',d1(L.la),'dB(A)','no-load hold at '+f0(run.rpm)+' RPM; '+d1(L.lc)+' dB(C)')+figT('Likely range',d1(V.lo)+' to '+d1(V.hi),'dB(A)','± '+LEGAL.unc.toFixed(1)+' dB before calibration')+
-      figT('Against '+lim+' dB(A)',V.word==='well under'?'Well under':V.word==='near'?'Near the limit':'Likely over','',C.bike?'SAE J2825 limit (NH RSA 266:59-a)':'California VC 27151',V.word==='well under'?'st-ok':V.word==='near'?'st-warn':'st-bad')+'</div>'+
+      figT('Against '+lim+' dB(A)',V.word==='well under'?'Well under':V.word==='near'?'Near the limit':'Likely over','',C.bike?'SAE J2825 limit (NH RSA 266:59-a)':'California VC 27151',V.word==='well under'?'st-ok':V.word==='near'?'st-warn':'st-bad')+
+      (cls?figT('Real '+(C.bike?'bikes':'cars')+' of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'):'')+'</div>'+
+      '<p class="cap" id="legal-verdict"><b>'+(V.word==='well under'?'Well under':V.word==='near'?'Near the limit':'Likely over')+'</b> by the model: '+d1(L.la)+' dB(A), likely '+d1(V.lo)+' to '+d1(V.hi)+'. <b>The model reads high for stock-type systems</b> (round eight: a stock-like dual system with two converters, a resonator and a large three-pass muffler on each side reads '+LEGAL_STOCK.la+' dB(A) here, against about 86 measured on such cars), so read “likely over” as “check it”, not as a measured fail.'+(cls?' Real '+esc(cls.what)+' read a median of '+cls.med+' dB(A), most between '+cls.lo+' and '+cls.hi+' ('+esc(QLEG_SRC)+').':'')+'</p>'+
+      (V.word!=='well under'?legalFixHtml(V.word):'')+
       (L.la>100?'<div class="note warn" id="legal-check">Check the model: over 100 dB(A) at 20 in (0.5 m) with no load is above every measured stationary reading the research found for a road car (a stock car 80 to 81, a loud cat-back 88 to 89 dB(A); the only higher one had an overrun “pops and bangs” map: AJJV for the UK DfT, 2023, validation/loudness/measured_levels.csv). The wave model’s level is unchecked against a calibrated microphone; one measured reading of the car settles it.</div>':'');
     h+='<p class="cap" id="legal-release">This figure is the steady hold only. The test takes the highest reading over the hold and the throttle snapping shut, which on ordinary cars adds 0 to 12 dB(A) (published tests); the snap is not modelled here. For scale: stock V8s read a median 88 dB(A) on this test (most between 78 and 94).</p>';
     h+='<p class="cap" id="legal-cap">How this is worked out: the wave model’s no-load hold at the test speed (the Sound tab’s free-rev run), each order’s level taken from 1 m to 0.5 m (20 in) and given the ground reflection for a tip '+clen(C.h*1000)+' up: '+(g50>=0?'+':'')+g50.toFixed(1)+' dB at 50 Hz, a cancellation near '+f0(nul)+' Hz (two-ray, hard ground, '+legalLink('iso')+'), in place of the flat +6 dB the old figure used (that reckoning gives '+d1(L6.la)+' dB(A) here). The snap-off is not simulated: on a measured car the start of the deceleration added up to 12 dB(A) ('+legalLink('ab')+'), and an overrun “pops and bangs” map adds more, so a car with one can read well above this. '+
       'The range is about ±5 to 6 dB before calibration: the test’s own errors add up to about ±4.2 dB (engine speed ±3.5, meter ±1.5, temperature up to 1.5, position ±1, background 0.5), plus the directivity at 45° (about 3) and the ground (about 2) (validation/loudness/uncertainty_budget.csv). With one measured reading of this car to set the offset, a change on the same car is good to about ±2 to 3 dB. Both tips are summed as the Sound tab’s microphone sees them; the test measures each outlet more than 12 in (0.3 m) apart on its own and keeps the higher. dB(C) is shown beside dB(A) because A-weighting takes 30 dB off at 50 Hz and hides drone ('+legalLink('scca')+').</p>'; }
-  else h+='<div class="actions"><button type="button" class="btn" id="legal-run"'+(LEGAL.busy?' disabled':'')+'>Work out the street test level</button></div><p class="cap">This runs the wave model once with no load at '+f0(C.T.rpm)+' RPM (about 30 s on a slow 2-core PC). A no-load run at that speed already on the Sound tab is used as it is.</p>';
+  else h+=(stale?'<div class="note" id="legal-stale"><b>Not checked for this build.</b> The last check was for an earlier version of the build, so it is not shown as a result.</div>':'')+'<div class="actions"><button type="button" class="btn" id="legal-run"'+(LEGAL.busy?' disabled':'')+'>Work out the street test level (about 30 s)</button></div><p class="cap">This runs the wave model once with no load at '+f0(C.T.rpm)+' RPM (about 30 s on a slow 2-core PC). A no-load run at that speed already on the Sound tab is used as it is.</p>';
   if(LEGAL.msg) h+='<div class="note'+(LEGAL.msg.bad?' bad':'')+'" id="legal-msg">'+esc(LEGAL.msg.t)+'</div>';
   // the old figure, kept and labelled: full throttle at the top speed the Sound tab ran, the old +6 dB reckoning
   const wot=[].concat(...(WSND.sets||[]).filter(s=>(s.load||'wot')==='wot').map(s=>s.runs||[])).filter(x=>!x.err&&x.spl24&&x.mode!=='motor'&&x.mode!=='part').sort((a,b)=>b.rpm-a.rpm)[0];
@@ -35022,7 +35071,7 @@ function startDo(k){
     const ind=$('i-ind'); if(k==='turbo'&&ind.value!=='turbo'){ ind.value='turbo'; ind.dispatchEvent(new Event('change',{bubbles:true})); }
     if(location.hash!=='#intake') location.hash='intake'; else renderActive();
     setTimeout(()=>{ const g=k==='turbo'?$('tg-glance'):null; if(g){ g.scrollIntoView({block:'start'}); const h=g.querySelector('h3'); if(h){ h.tabIndex=-1; h.focus({preventScroll:true}); } } else goTo('i-rpm'); },80); return; }
-  if(k==='hear'){ START_ST.hear=1; startMark(); startHear(); return; }
+  if(k==='hear'||k==='hear-cruise'){ START_ST.hear=1; startMark(); startHear(k==='hear-cruise'?'cruise':null); return; }
   if(k==='sheet'){ START_ST.sheet=1;
     if(START_ST.build==='turbo'||START_ST.build==='intake'&&$('i-ind').value!=='na'){ if(location.hash!=='#intake') location.hash='intake'; setTimeout(()=>{ const x=document.querySelector('#panel-intake .sec[data-sec="build-sheet"],#tg-glance'); if(x) x.scrollIntoView({block:'start'}); },80); return; }
     if(location.hash!=='#quick') location.hash='quick';
