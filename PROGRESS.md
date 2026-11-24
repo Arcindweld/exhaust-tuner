@@ -1,11 +1,11 @@
 # PROGRESS agent104/p33 — muffler internals library (follow-up)
 - [x] Q1 patents: internal geometry by family
-- [ ] Q2 teardowns
-- [ ] Q3 packing materials
-- [ ] Q4 packing aging
-- [ ] Q5 perforate details
-- [ ] brief section + JSON/CSV + README
-Searches used: ~50 / 60
+- [x] Q2 teardowns
+- [x] Q3 packing materials
+- [x] Q4 (no measured mass-loss data found) packing aging
+- [x] Q5 perforate details
+- [x] brief section + JSON/CSV + README
+Searches used: about 52 / 60; pages opened about 60
 
 ## Notes so far (searches used ~24)
 - US 5,444,197 Flugger 1995: V partition + cupped intermediate partition spacing 2.25 in preferred (2,1.5,1 tested; 1 in -> resonance); 2nd partition ~2x spacing; 14-20 ga; 350 V8 test FIG1 0.2->0.9 psi 1500->5500 rpm, FIG2 0.2->0.6 psi; 109-128 vs 106-127 dBA at 4 ft.
