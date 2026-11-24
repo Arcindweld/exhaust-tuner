@@ -1,0 +1,7 @@
+cam,adv_basis,check,half_dur_diff_ex,evo_offset,evc_offset,ivo_offset,ivc_offset
+gm-ls3,0.004 in tappet (GM),events given on both bases,32.0,28,36,26,37
+comp-lsr-235,0.006 in tappet,seat-event centreline 110.0 vs card ICL 109,25.0,23.5,25.5,23.5,25.5
+comp-lsr-219,0.006 in tappet,seat-event centreline 108.0 vs card ICL 107,25.0,23.5,25.5,23.5,25.5
+comp-146-456-11,0.006 in tappet,seat-event centreline 110.0 vs card ICL 109,25.0,23.5,25.5,23.5,25.5
+comp-nhp218,0.006 in tappet,0.050 in events rebuilt from card ICL (seat ICL not checkable),25.0,25.0,,,
+comp-274wi16,0.006 in tappet,"seat-event centreline 116.0 vs card ICL 119: INCONSISTENT (card ICL is an installed/phaser position), excluded",26.5,30.0,22.0,27.0,21.0
