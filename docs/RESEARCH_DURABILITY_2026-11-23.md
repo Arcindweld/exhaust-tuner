@@ -380,19 +380,22 @@ flex fitting).
 ---
 
 ## What could not be found or verified
-* 304/304L hot yield, and fatigue limits versus temperature for 304/321/441. They exist only as figures in the
-  Nickel Institute 2980 and Euro Inox documents.
-* 625 hot strength and creep (figures only). Ti grade 1/2 hot strength (TIMET 50A PDF had no text layer). 6061 at
-  temperatures other than 150 °C.
+* ~~304/304L hot yield~~ (closed in pass 2: Jacquet / Rolled Alloys tables). Fatigue versus temperature: ~~304~~
+  (pass 2: Conway isothermal LCF at 650 and 816 °C, plus 316); 321 and 441 still open (pass 2 has ferritic pipe
+  thermal-fatigue lives for 444/429 only).
+* ~~625 hot strength and creep~~ (pass 2: Haynes sheet tables). ~~Ti grade 1/2 hot strength~~ (pass 2: Rolled Alloys
+  grade 2 typical to 450 °C). 6061 at temperatures other than 150 °C: still open.
 * Rolled Alloys' 321 creep table (the extraction looked column-shifted, so it was not used).
 * The Aperam K41X PDF datasheet: its URL was not on the fetch allowlist, so not retrieved.
-* Engine roll and movement amplitudes under torque. OEM rubber hanger stiffness in N/mm. Maximum hanger spacing used
-  by makers.
+* Engine roll and movement amplitudes under torque: partly closed in pass 2 (Honda mount travel −8 to +6 mm in city
+  driving, −18 mm peak; no roll angle). OEM rubber hanger stiffness in N/mm, and maximum hanger spacing used by makers:
+  still open.
 * Measured skin temperatures along a full system at load: the Pontiac G6 thesis (48 locations) and Linköping thesis
   show figures only. SAE 2009-01-0013 and 2018-01-1436 numbers (abstracts only).
 * Thermocouple data comparing a naturally aspirated header with a turbo manifold on the same engine.
-* Wrap-induced corrosion or cracking measured in a controlled test. Heat-shield standoff tables. Floor-pan paint and
-  undercoat limits.
+* Wrap-induced corrosion or cracking measured in a controlled test. Heat-shield standoff tables. ~~Floor-pan paint and
+  undercoat limits~~ (pass 2: Ford BBLB 2025 keeps them 8 in / 203 mm away and requires 371 °C / 700 °F parts within
+  4 in).
 * Life and leak data for slip and ball joints. V-band misalignment tolerances in degrees. Independent turbo gasket
   ratings (MLS stainless or Inconel).
 * Wall rules from racing bodies (NHRA, SCCA, FIA).
@@ -400,9 +403,244 @@ flex fitting).
   temperatures. Sigma formation times.
 * The TWI case study's root cause (truncated). Full texts of SAE 2007-01-0564, 2016-01-0374, 2026-26-0488,
   2003-01-1649 and 2004-01-0858 (abstracts only).
-* Left for the next pass: Outokumpu's high-temperature handbook, Sandvik, an ASM handbook summary of exhaust
-  failures, and University of Michigan and Tenneco papers on weld fatigue.
+* Left for the next pass: Outokumpu's high-temperature handbook (pass 2 read only Outokumpu's global-standards
+  tables), Sandvik, an ASM handbook summary of exhaust failures, and University of Michigan and Tenneco papers on weld
+  fatigue. See also "Could not find or verify (pass 2)" at the end.
 
 ## Sources opened
 All in `validation/durability/sources.csv` (71 entries with URL and what was read), plus the repo notes listed at the
 top.
+
+---
+
+## Follow-up 2026-11-23 pass 2 (temperatures, fatigue, hot strength, mounting, heat protection, finish)
+
+New data in `validation/durability/`: `temperatures_by_station.csv`, `pass2_hot_strength.csv`, `pass2_tmf_fatigue.csv`,
+`pass2_derived.csv`, `pass2_heat_protection.csv`, `pass2_corrosion_finish.csv` and `proposed_checks_pass2.csv`. The 40 new
+sources are appended to `sources.csv`. Tags are as above. No tool code was changed.
+
+### One-page summary for the fabricator (ranked)
+
+1. **A tie that stops growth gives a header a life counted in cold starts** — *new check* (D2/D22), S. Mill fatigue
+   data for 304 at 650 °C (1202 °F) and 816 °C (1500 °F) turn the restraint check into a number of heat cycles.
+   * Suppose a collector or brace holds a runner fully while it heats 500 °C (900 °F) above the cold part. The strain is
+     0.92 %, which gives about **1,800 cycles at 650 °C and about 640 at 816 °C** (derived from Conway's tables).
+   * At half restraint the strain is 0.46 %, which gives roughly 9,000 and 2,400 cycles.
+   * Every cold start, or every hard pull followed by a cool-down, is one cycle. Daily driving is about 365 cycles a
+     year.
+   * Ferritic exhaust pipe tests in OEM steel reports cracked in **400–1,600 cycles** with only 20–30 % restraint at
+     880–950 °C (1616–1742 °F). Raising restraint from 20 % to 30 % cut life by about 2.4×.
+   * So real hot-end life is shorter than the isothermal estimate. The page should print the estimate with that
+     warning.
+2. **Gas temperature falls along the pipe at a rate that depends on flow** — *new feature* (D21), M. The excess over
+   ambient decays as exp(−x/L), where L = ṁ·c_p ÷ (U·π·D). Using the page's own heat-transfer chain (Dittus–Boelter ×
+   CAF 2.5 inside, an assumed outside coefficient), L comes out at:
+   * about **2.5 m (8 ft) at idle**;
+   * about **4 m (13 ft) at a 20 g/s cruise**;
+   * **12–17 m (38–57 ft) at full load** (derived).
+
+   Worked example: a 600 °C (1112 °F) collector with 3 m (10 ft) of pipe to the muffler gives about 300 °C (570 °F)
+   at the muffler inlet at cruise. That is near the Quick tab's assumed 650 °F (343 °C), which can now be labelled
+   "derived, cruise" instead of "no source". Pass 1 of the source audit found no measured cruise main-pipe
+   temperature, and this pass found none either with distances. The only open steady-cruise gas reading with a stated
+   speed is **612 °C (1134 °F) in the manifold at 34 mph (55 km/h)** (NHTSA test via UW).
+3. **OEM clearance numbers** — *new check* (D24), S. Ford's 2025 General Body Builder Layout Book gives four rules:
+   * No undercoat or paint within **8 in (203 mm)** of any exhaust part.
+   * Anything within **4 in (102 mm)** without Ford shields must withstand **371 °C (700 °F)**, or **482 °C (900 °F)**
+     near the catalyst, in normal operation.
+   * Added wiring at **6 in (152 mm)**, or shield it.
+   * Extensions in the same diameter, gauge and material, with extra isolators and no rigid body ties.
+
+   GM vans: fuel lines 12 in (305 mm) or a metal shield; brake hoses 2 in (51 mm). Radiant flux from a long pipe falls
+   only as 1 ÷ distance. From a 2½ in pipe at 600 °C the flux is **6.2 kW/m² at 4 in** and 2.4 kW/m² at 12 in; full
+   sun is about 1 kW/m² (derived).
+4. **Hot yield for every common alloy, from tables** — *new data* (D1, D3), S. Typical 0.2 % yield:
+
+   | Alloy | Yield at stated temperature |
+   |---|---|
+   | 304 | 105 MPa at 650 °C; 90 at 815 °C (15.5 / 13 ksi) |
+   | 409 | 86 at 649 °C; 30 at 760 °C |
+   | 439 | 83 at 650 °C; 32 at 761 °C |
+   | 625 sheet | 380 at 649 °C; 371 at 760 °C; 204 at 871 °C |
+   | Ti grade 2 | 90 at 400 °C (13 ksi), against 345 at room temperature |
+
+   Above about 700 °C the ferritics have a third of 304's yield. 625 keeps about three quarters of its room-temperature
+   yield to 760 °C.
+5. **Crack starters are weld toes and thickness steps** — *new check* (D23), S.
+   * Honda's motorcycle exhaust durability work found the weld bead toe most vulnerable, with high thermal stress at
+     the pipe-to-manifold weld. The fatigue limit at temperature is about half the room-temperature value.
+   * A 321 duct with a 4.2 mm flange butt-welded to a 1.4 mm tube failed in fatigue at that weld. The fix was to bevel
+     the thick part.
+   * Nippon Steel's strain maps put the compressive strain peak in the collecting chamber. On their bench the
+     collector ran at about 750 °C while the head flange stayed at or below 400 °C.
+   * Flag big wall steps. Keep bungs and braces off the collector and the first 100 mm (4 in) of a primary (the 100 mm
+     is a proposal).
+6. **304 sheds scale when cycled hot; ferritics don't** — *build-sheet note* (D26), S. After 564 cycles at 816 °C
+   (1500 °F), 304 lost 21.8 mg/cm² (spalling) while 409 gained 1.5 and 439 gained 0.22. In a hot-salt test, 409 lost
+   143 mg/cm² and 439 lost 54 (Cleveland-Cliffs). For glowing or turbo parts that cycle, suggest 321/347, 439/441 or
+   625.
+7. **Wire classes** — *new check* (D25), S. ISO 19642-1: A 85, B 100, C 125, D 150, E 175, F 200, G 225, H 250 °C. PVC
+   is A–B, XLPE C–D, silicone or FEP 200 °C, PTFE 250 °C. FMVSS 106 tests hydraulic brake hose at 146 °C (295 °F); it
+   is a test, not a service rating.
+8. **Heat tint, what a small shop can do** — *build-sheet note*, S.
+   * Blast with clean glass bead or alumina; never steel shot. Blasting needs minimal PPE and leaves no chemical
+     waste, but it does not restore the chromium-depleted layer.
+   * Pickling paste does: apply below 40 °C (104 °F), wash off within 15–30 min, then rinse. Neutralise the rinse
+     water to about pH 9.5 and treat the sludge as hazardous waste.
+   * Brushing does not guarantee removal of the depleted layer. Citric-based passivation is the least hazardous.
+   * Send large parts to a tank pickler (Euro Inox).
+9. **Creep and weld factor for hot sustained loads** — *note* (D4, D27), S. Outokumpu confirms the 321H creep figures,
+   and 409 ruptures at only 22 MPa in 1,000 h at 704 °C. The B31.3 general weld strength reduction runs from 1.0 at
+   510 °C (950 °F) to 0.5 at 815 °C (1500 °F), for sustained load only. Low-carbon filler on 304/316 is reported as a
+   poor choice for creep service (secondary summary). This adds to D4 when a turbo hangs on the manifold.
+10. **Mounting numbers are still thin** — *needs an owner measurement*. Honda measured engine-mount travel of **−8 to
+    +6 mm** on a small car in city driving, and up to **−18 mm** (0.7 in) at the rear mount in a hill-start tyre skid.
+    That is an order of magnitude for flex-joint travel at the flange. No exhaust hanger catalogue with N/mm, no
+    hanger-spacing rule from muffler makers, and no flex-joint movement rating were found. The MEIC 2014 model's
+    exhaust had 11 modes below 50 Hz (5.6–49 Hz), with idle excitation at 22–28 Hz.
+
+### P2.1 Temperatures along real systems
+
+**Findings.** `temperatures_by_station.csv` holds 23 rows.
+* **Paywalled, not retrievable:** the Colwell–Biswas six-vehicle constant-speed study (SAE 2009-01-0013) and the
+  Fournier MVFRI four-vehicle under-hood report (SAE 2007-01-1393). Both are the right data, but only their abstracts
+  could be read.
+* **Open sources with stations give distances or values, not both.**
+  * Bannister and Taylor (Bath/Mahle 2014): stations at 0, 120, 490 and 790 mm from the head (0, 4.7, 19.3 and
+    31.1 in) on a tubular manifold, with values in figures. Their model was within +1.7 / −0.8 / −0.6 % downstream.
+  * Honda 2017: header stations at 200 / 300 / 400 mm on a 399 cc twin at 9,000 rpm WOT, with figures only.
+    Surfaces near the engine or catalyst exceed 500 °C (932 °F).
+  * Leeds 2005: catalyst inlet 300–500 °C on an urban cycle; downpipe metal settles at 100–120 °C.
+  * Nippon Steel bench: collector about 750 °C, flange at or below 400 °C.
+* **Correlation accuracy.**
+  * Durat et al. (2013, idle, Re 9,400–12,000): Meisner–Sorenson was the best match, Shayler and Depcik–Assanis were
+    close, and Gnielinski read low. No single correlation covered the whole warm-up.
+  * Near the valve the measured heat transfer was 20–30× fully-developed pipe flow (Spyrounakos 2025, single-cylinder
+    diesel). Downstream values are usually below 10.
+  * The page's CAF menu (2.5 whole system, Wendland 2.3 / 3.0 / 1.6) matches this.
+* **Turbo.** Only an envelope is available: about 1,050 °C before the catalyst and about 650 °C after it (BMW data as a
+  TEG model input), and a 930 °C turbine-inlet limit (repo). No open turbine-in/turbine-out pair at a stated
+  operating point was found.
+* **Diesel rows are kept for scale only.** They run about 300 °C cooler than gasoline at the same place, and from no
+  load to full load the inlet gas rose 178 → 579 °C (generator).
+
+**Decay law (derived, `pass2_derived.csv`).** T(x) − T_a = (T₀ − T_a)·exp(−x/L), with L = ṁ c_p ÷ (U π D).
+
+| Case | Flow | 1¾ in (44.5 mm) | 2½ in (63.5 mm) | 3 in (76.2 mm) | Excess left after 3 m (10 ft) |
+|---|---|---|---|---|---|
+| idle | 5 g/s | 2.8 m (9.3 ft) | 2.5 m | 2.5 m | 30–35 % |
+| cruise | 20 g/s | 4.7 m (15.3 ft) | 4.0 m | 3.8 m | 45–52 % |
+| full load | 120 g/s | 17.4 m (57 ft) | 13.2 m | 11.7 m | 77–84 % |
+
+Assumptions: air properties at 600 K; outside coefficient 20 / 45 / 60 W/m²K for idle / cruise / full load; CAF 2.5. L
+grows roughly as ṁ^0.2 when the inside film dominates and as ṁ when the outside does, so the outside value matters
+most at full load. **Scatter cannot be stated:** no open dataset gave temperatures at known distances at steady state.
+
+**What the tool does today.**
+* `calcSkin` (web/index.html ~19609) already marches gas temperature along one tube with CAF and wrap.
+* The sound model uses single gas temperatures (`f-egt`, `t-egt`, `s-egt`, `s-ttip`). The Quick drone uses 650 °F.
+* Whether calcSkin's output feeds the sound speed per segment: not checked.
+
+**Proposed change (D21).** Run calcSkin's march over the whole route at the user's flow (from rpm, displacement and an
+idle / cruise / WOT load choice), and use the local temperature for each segment's sound speed. Accept measured
+stations to override it. Label the 650 °F as "derived cruise estimate".
+
+**Validate.** Use the owner thermocouple runs (§9) at the collector, 300 mm after it, and the muffler inlet at a
+steady 2,000 rpm cruise. Fit L and compare it with the table above.
+
+### P2.2 Support for the two calculated checks
+
+* **Restraint (D2): supported in mechanism, now with a life number.**
+  * Nippon Steel confirms that restraint ratio drives life. Their bench strain maps show compressive strain
+    concentrating in the collector.
+  * Nisshin: raising restraint from 20 % to 30 % at 200–900 °C cut life from about 940 to about 410 cycles.
+  * Conway's isothermal strain-controlled data for 304/316 fit Δε% = 21.48 N^−0.421 at 650 °C and 26.80 N^−0.523 at
+    816 °C (log-sd about 0.25; derived).
+  * The thresholds themselves stay "calculated here". No published allowable strain per cycle for exhaust headers was
+    found.
+* **Leg flexibility (D3): still calculated.** The physics stands, and 304's yield is now sourced. No FE study of a
+  tubular header with measured crack positions was found in open text. The MDPI 2025 and IIETA 2023 manifold models
+  have no measured cracks, and the IIETA stresses (3,699 MPa) are not physical, so they are not used.
+* **Failure cases.**
+  * Weld toe: Honda motorcycle exhaust; naval 316L turbine exhaust; carbon-steel pipe flange.
+  * Flange-to-tube thickness step: 321 bleed duct.
+  * Collector: Nippon Steel.
+
+### P2.3 Hot strength and fatigue tables
+
+* **Closed from pass 1:**
+  * 304/304L hot yield (Jacquet and Rolled Alloys, identical typical tables).
+  * 625 hot strength and creep (Haynes sheet tables).
+  * Ti grade 2 hot strength (Rolled Alloys typical table, to 450 °C).
+  * 409 and 439 short-time hot yield and rupture (Cleveland-Cliffs).
+* **EN minimum Rp0.2 at 100 / 200 / 400 °C** (Outokumpu): 1.4301 157 / 127 / 98 MPa; 1.4541 176 / 157 / 125; 1.4509
+  230 / 210 (to 200 °C). Design minimums run about 60–75 % of typical values.
+* **Fatigue versus temperature:** isothermal LCF only (Conway). Honda gives "about half of RT" for the
+  high-temperature fatigue limit.
+* **Weld factors:** B31.3 general W runs from 1.0 at 510 °C to 0.5 at 815 °C. It applies to sustained load on
+  longitudinal welds, not to thermal (displacement) stress range. No thin TIG butt or fillet joint fatigue reduction
+  factor for exhaust tube was found.
+
+### P2.4 Mounting
+
+* **Engine movement at the mounts** (Honda 2007): −8 to +6 mm in city driving on a small car; up to −18 mm (0.71 in) at
+  the rear mount of a medium car in a hill-start skid. Sao Paulo roads gave about 10× the large-displacement events of
+  Boston. The flange moves by a similar order, set by the geometry (not measured).
+* **Mode list** (MEIC 2014, exhaust with powertrain): 11 modes from 5.64 to 49.25 Hz; 22 within 200 Hz. The design
+  aim is clear of 22–28 Hz idle, with hanger force below 5 N. Hanger Z stiffness was studied from 30 to 300 N/mm. The
+  ADDOFD method picks hanger nodes with the lowest average driving-point displacement over the modes below 200 Hz
+  (MEIC; Fouzi, abstract).
+* **Not found:** OEM rubber hanger N/mm catalogues; makers' hanger-spacing rules (Borla's guide says only "factory
+  hangers, 12 ft·lb"); flex-joint movement and life ratings (Vibrant's sheet gives materials only).
+  `HANGERS` stiffness stays class C (source audit P2.5).
+
+### P2.5 Heat protection
+
+See summary items 3 and 7 and `pass2_heat_protection.csv`.
+* The Ram chassis-cab notes give no distances, only "never remove OEM heat shields".
+* Isuzu's article points to its body-builder guide; not retrieved.
+* Ford Transit 2022 manual: the URL was not on the fetch allowlist; not retrieved.
+* The printed-plastics limits already sit in the source audit P2.8 (rows P01–P09) and are not repeated here.
+
+### P2.6 Corrosion and finish
+
+See summary items 6 and 8 and `pass2_corrosion_finish.csv`. Muffler-condensate pit depths by grade remain
+figures-only (Cleveland-Cliffs 409 and 439 sheets).
+
+### Sources opened this pass
+
+40, listed in `validation/durability/sources.csv` from `S_UW_VEHFIRE` onward. Opened but not usable:
+* Dybala (KONES 2012): already in the repo.
+* Spyrounakos 2025: already cited.
+* Unibo 2025 T4 model: no measured values.
+* Polimi 2019: cold turbine rig.
+* DOT 1978 Buick turbo report: the OCR is unreadable.
+* MDPI Energies 2022 and 2018: no values in text.
+* Rakosi 2015: diesel, figures only.
+* Copernicus AMT 2021: no exhaust temperatures.
+* American BOA (SlideShare): no ratings.
+* Isuzu upfitter article: no numbers.
+* Prysmian: used for materials only.
+
+Not retrieved:
+* SAE 2009-01-0013 and 2007-01-1393 (paywalled; abstract only).
+* Chalmers thesis (site error).
+* Ford Transit 2022 manual, the J-STAGE hanger paper and an IUST hanger PDF (allowlist or robots).
+* The JEGS installation PDF (site error).
+* PubMed motorcycle burn paper (captcha).
+
+### Could not find or verify (pass 2)
+
+* A steady-state gas temperature dataset with distances from the valve, for a gasoline car at a stated cruise speed
+  and load. Colwell–Biswas and Fournier hold it, but both are paywalled. Turbine-inlet/outlet pairs at stated
+  points.
+* TMF (out-of-phase) life data for 304/321/441 tube, as distinct from isothermal LCF. A published allowable strain
+  range per cycle for headers.
+* Thin-wall TIG weld fatigue reduction factors.
+* Hanger stiffness catalogues (N/mm) and hanger spacing rules. Flex-joint movement and life ratings. Typical first
+  bending mode measured on a full car system.
+* Heat-shield standoff-versus-temperature tables, and measured radiated heat against distance from a pipe (only
+  derived here).
+* Muffler condensate life by grade (figures only).
+
+---
