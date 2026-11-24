@@ -438,9 +438,58 @@ def _name(ent):
         return 'Selection'
 
 
-def _selected():
-    sels = _ui.activeSelections
-    return [sels.item(i).entity for i in range(sels.count)]
+# The selection of the action now running (4.27.0, round three). Measured in live Fusion (2706.1.17): ANY change to the
+# design clears the active selection, an attribute write included (root.attributes.add took activeSelections.count from
+# 2 to 0; so did a write on a selected sketch line and a body added through a base feature). So the selection is read
+# ONCE, at the very start of each panel action (dispatch) and of each job (the job starter), before the keep-outs are
+# read back (that may rewrite their records), before any attribute write, any model change and before the hidden build
+# command starts; every action and job reads it from here (_sel_picks / _selected) and hands it on to its helpers. Never
+# read ui.activeSelections again later in an action or a job: it may be empty by then.
+_SEL = [None]           # [(entity, point or None)] captured for the action now running; None: none held
+
+
+def _read_selection():
+    """ui.activeSelections as [(entity, point or None)], read now; None when there is no selection to read."""
+    try:
+        sels = _ui.activeSelections
+        out = []
+        for i in range(sels.count):
+            it = sels.item(i)
+            try:
+                pt = it.point
+            except Exception:
+                pt = None
+            out.append((it.entity, pt))
+        return out
+    except Exception:
+        return None
+
+
+def _hold_selection():
+    """Capture the selection for the action starting now (once: an action inside another keeps the outer capture).
+    Returns True when this call made the capture (the caller lets go of it with _let_go_selection when it ends)."""
+    if _SEL[0] is not None:
+        return False
+    _SEL[0] = _read_selection() or []
+    return True
+
+
+def _let_go_selection(held):
+    if held:
+        _SEL[0] = None
+
+
+def _sel_picks():
+    """The selection of this action, [(entity, point)]: the capture when one is held, else read now (a direct call from
+    a script, outside the panel: then the caller's first statement must be this call, before it changes anything)."""
+    if _SEL[0] is not None:
+        return list(_SEL[0])
+    return _read_selection() or []
+
+
+def _selected(picks=None):
+    """The selected entities (of picks when given, else of this action's selection)."""
+    return [e for e, _p in (picks if picks is not None else _sel_picks())]
 
 
 def _bodies_of(ents):
@@ -708,8 +757,11 @@ def _save_keepouts():
         for ent, _v, h in st.find('keepout'):
             if ent is None or _token(ent) not in now:
                 st.drop(h)
-        # one record per native body (an attribute set through a proxy lands on the native body): the occurrence
-        # paths it was picked in go with it, so a restart puts it back where it was (round two)
+        # one record per native body, written through the first proxy it was picked as: the occurrence paths it was
+        # picked in go with it, so a restart puts it back where it was (round two). Measured live (round three): a
+        # record written through a proxy is found by Design.findAttributes (which is how the add-in reads keep-outs
+        # back: _AttrStore.find) but NOT by the native body's attributes.itemByName, so the add-in never reads a
+        # keep-out with get(); get() is only used on the root component (routeInputs, clearance).
         groups = []
         for tok, name, b in _keepouts:
             nat = _native(b)
@@ -914,7 +966,7 @@ def act_saved_state(_data):
 
 
 def act_measure(_data):
-    ents = _selected()
+    ents = _selected()                  # first: reading the selection (nothing here changes the design)
     if not ents:
         raise ValueError('Select a sketch path, an edge, a tube face or a tube body in the model first.')
     items, seen = [], set()
@@ -996,9 +1048,9 @@ def act_clearance(data):
 def _clearance_job(data, ctx):
     """Minimum distance from each selected tube body to each keep-out: Fusion's measure for solids (main thread, one
     tube per chunk), the add-in's own distance for scan meshes (the triangles copied here, the distance in the worker)."""
+    tubes = _bodies_of(_selected())     # first (round three): before the clearance record is written
     if not _keepouts:
         raise ValueError('Set the keep-out bodies first: select them and press Set keep-outs.')
-    tubes = _bodies_of(_selected())
     if not tubes:
         raise ValueError('Select the tube bodies to check.')
     tubes = [t for t in tubes if _kind(t) == 'BRepBody']
@@ -1038,12 +1090,16 @@ def _clearance_job(data, ctx):
 
 
 def act_pipe(data):
+    # first (round three): the selection, once. Each route's J-pipe end search used to read it again AFTER the route
+    # before it had been built, when live Fusion has already cleared it (so a selected main-pipe face was lost from
+    # the second route on)
+    picks = _sel_picks()
     od = float(data.get('od_mm', 0)) / 10.0
     wall = float(data.get('wall_mm', 0)) / 10.0
     noun = str(data.get('noun') or 'runner')
     if od <= 0 or wall <= 0 or wall >= od / 2:
         raise ValueError('The tube size from the page is not valid. Check the inside diameter and wall.')
-    ents = [e for e in _selected() if _kind(e) in ('sketch', 'BRepEdge')]
+    ents = [e for e in _selected(picks) if _kind(e) in ('sketch', 'BRepEdge')]
     if not ents:
         raise ValueError('Select one curve of each route. A connected sketch path is picked up automatically.')
     jpipe = bool(data.get('cap') or data.get('tee'))
@@ -1059,7 +1115,7 @@ def act_pipe(data):
             continue
         seen.add(key)
         comp = _component_of(e)
-        ends = _jpipe_ends(segs, data, od, notes) if jpipe else None     # before the tube exists
+        ends = _jpipe_ends(segs, data, od, notes, picks) if jpipe else None     # before the tube exists
         fr = _comp_frame(comp, e) if ends else None
         if fr:
             ends = _ends_in(ends, fr)
@@ -1241,7 +1297,12 @@ def build_boom(design, title, sections, wall, z_up=True):
         combines = comp.features.combineFeatures
         ci = combines.createInput(body, tools)
         ci.operation = adsk.fusion.FeatureOperations.JoinFeatureOperation
+        n0 = _body_count(comp)
         body = combines.add(ci).bodies.item(0)
+        if not joined_all(n0, _body_count(comp), len(bodies) - 1):
+            # round three, measured live: a Join of pieces that do not touch succeeds and leaves them separate
+            raise ValueError('The boom tube\'s %d pieces did not join into one body (Fusion left them separate: they do not '
+                             'touch end to end). Nothing was shelled; check the sections\' stations.' % len(bodies))
 
     x0, x1 = sections[0][0], sections[-1][0]
     ends = adsk.core.ObjectCollection.create()
@@ -1427,9 +1488,9 @@ def _marker_of(e):
     return None
 
 
-def _markers():
+def _markers(picks=None):
     out = []
-    for e in _selected():
+    for e in _selected(picks):
         m = _marker_of(e)
         if m:
             out.append(m)
@@ -2638,14 +2699,17 @@ def _route_job(data, ctx):
     manifold settings), 'bundle180' (eight port markers in
     cylinder order, then both collector markers: the 180-degree template) or 'parts' (start and end,
     with the page's parts in line)."""
+    # (4.26.1, found on the first live run) read the selection BEFORE anything is written to the design: in live Fusion
+    # an attribute write, like any other change to the model, clears the active selection, so the markers picked for
+    # this route were gone by the time they were read ("Select two marker lines" on every route). Round three: the
+    # selection is taken once, here, and handed on: the J-pipe's main-pipe face is read from it after the scan (a
+    # later chunk, after the routeInputs write), when the live selection is long gone.
+    picks = _sel_picks()
     t0 = __import__('time').time()
     del _LAST_TUBES[:]
     mode = data.get('mode') or 'single'
     sp = _route_spec(data)
-    # (4.26.1, found on the first live run) read the selection BEFORE anything is written to the design: in live Fusion
-    # an attribute write, like any other change to the model, clears the active selection, so the markers picked for
-    # this route were gone by the time they were read ("Select two marker lines" on every route).
-    mk = _markers()
+    mk = _markers(picks)
     st_, r_ = _store(), _root()
     if st_ is not None and r_ is not None:
         try:
@@ -2697,7 +2761,7 @@ def _route_job(data, ctx):
     od, wall = sp['od'], sp['wall']
     rspec = {k: v for k, v in sp.items() if k != 'wall'}
     try:
-        msg = yield from _route_modes(data, mode, sp, rspec, mk, ends, nfl, scene, log, notes, title, od, wall, items, built, hold)
+        msg = yield from _route_modes(data, mode, sp, rspec, mk, ends, nfl, scene, log, notes, title, od, wall, items, built, hold, picks)
     except JB.Cancelled:
         for c in hold:
             _drop_component(c)
@@ -2718,7 +2782,7 @@ def _route_job(data, ctx):
     return _route_result(msg, notes, built, items, coped, scene, data)
 
 
-def _route_modes(data, mode, sp, rspec, mk, ends, nfl, scene, log, notes, title, od, wall, items, built, hold):
+def _route_modes(data, mode, sp, rspec, mk, ends, nfl, scene, log, notes, title, od, wall, items, built, hold, picks=()):
     """The route job's modes: each routes in the worker (Compute) and builds one tube per main-thread chunk (Step).
     Fills items, built and hold (the component); returns the message."""
     if mode == 'bundle180':
@@ -2886,7 +2950,7 @@ def _route_modes(data, mode, sp, rspec, mk, ends, nfl, scene, log, notes, title,
             msg += ' Some pieces need attention (see below).'
     else:
         jpipe = bool(data.get('cap') or data.get('tee'))
-        main = _main_pipe(mk[0]['p'], mk[0]['d'], data, notes, scene) if data.get('tee') else None
+        main = _main_pipe(mk[0]['p'], mk[0]['d'], data, notes, scene, picks) if data.get('tee') else None
         r = yield JB.Compute(RT.route, scene, dict(rspec, start=mk[0]['p'], start_dir=mk[0]['d'], end=ends['p'], end_dir=ends['d']), log=log)
         if not r.get('elems'):
             raise ValueError(r.get('msg') or 'No route was found.')
@@ -2958,11 +3022,12 @@ _LAST_CHARGE = {}       # the last recommendation: the plan with its elements, f
 def act_set_hot(data):
     """Mark the selected bodies as hot keep-outs (added to the keep-outs when they are not in them yet), or with
     data['clear'] unmark them all."""
+    picks = _sel_picks()                # first (round three): _save_keepouts below writes to the design
     if data.get('clear'):
         _hot_tokens.clear()
         _save_keepouts()
         return {'ok': True, 'msg': 'No keep-outs are marked hot now.', 'hot': []}
-    bodies = _bodies_of(_selected())
+    bodies = _bodies_of(_selected(picks))
     if not bodies:
         raise ValueError('Select the exhaust manifold, turbine housing or a body drawn round them, then press Mark hot.')
     have = set(k[0] for k in _keepouts)
@@ -3004,10 +3069,10 @@ def scenes_split_build(meshes, lo, hi, pad):
     return (cold if nc else None), (hot if nh else None)
 
 
-def _charge_markers(legs):
+def _charge_markers(legs, picks=None):
     """Two markers per leg, in the page's leg order (start, end, start, end, ...), each start pointed toward its end
-    and each end pointed onward (away from its start)."""
-    mk = _markers()
+    and each end pointed onward (away from its start). picks: the selection captured at the job's start."""
+    mk = _markers(picks)
     need = 2 * len(legs)
     if len(mk) != need:
         order = '; '.join('%d and %d: %s (start, then end)' % (2 * i + 1, 2 * i + 2, L.get('name') or L['kind'])
@@ -3044,6 +3109,7 @@ def _charge_route_job(data, ctx):
     hot, cold), name, id_mm, wall_mm, gap_mm, stock [{clr_mm, angles}] and flow {m_kg_s, T_C, p_Pa, rho_amb}; and
     hot_gap_mm, coupler_mm, joints ('weld' or 'coupler'), min_straight_mm, gap_tt_mm, time_s, max_radii. Nothing is
     built: the answer lists each leg's routes, ranked; chargeRouteBuild builds the ones chosen."""
+    picks = _sel_picks()                # first (round three)
     t0 = time.time()
     legs_in = data.get('legs') or []
     if not legs_in:
@@ -3058,7 +3124,7 @@ def _charge_route_job(data, ctx):
             raise ValueError('%s: fill in the clearance to the scan.' % nm)
         legs.append({'kind': L.get('kind') or 'hot', 'name': nm, 'od': (idm + 2 * wm) / 10.0, 'wall': wm / 10.0,
                      'gap': float(L['gap_mm']) / 10.0, 'stock': L.get('stock') or [], 'flow': L.get('flow')})
-    pairs = _charge_markers(legs)
+    pairs = _charge_markers(legs, picks)
     for L, (a, b) in zip(legs, pairs):
         L.update({'start': a['p'], 'start_dir': a['d'], 'end': b['p'], 'end_dir': b['d']})
     pts = [m['p'] for ab in pairs for m in ab]
@@ -3292,10 +3358,11 @@ def _pipe_from_scan(p, d, R0, notes, scene=None):
     return {'p': f['p'], 'd': f['d'], 'R': f['R'], 'R_in': None, 'name': 'the scan', 'how': 'scan', 'fit': f}
 
 
-def _main_pipe(p, d, data, notes, scene=None):
+def _main_pipe(p, d, data, notes, scene=None, picks=None):
     """The main pipe under a branch start: a selected round face, else a solid the start sits on, else the scan.
-    None when none of them gives one (the branch's end is then left square). Run it before building the branch."""
-    for e in _selected():
+    None when none of them gives one (the branch's end is then left square). Run it before building the branch.
+    picks: the selection the action captured at its start (round three: never read it again here)."""
+    for e in _selected(picks):
         try:
             if _kind(e) == 'BRepFace' and _cyl(e.geometry):
                 m = _pipe_of_face(e, p)
@@ -3419,14 +3486,35 @@ def _envelope(main, R, start, d, r_o, reach):
                                     _P3(tuple(q[k] + a[k] * half for k in range(3))), R)
 
 
+def _body_count(comp):
+    try:
+        return comp.bRepBodies.count
+    except Exception:
+        return None
+
+
+def joined_all(before, after, n_tools):
+    """Did a Join take in every tool? Measured live (round three): combineFeatures.add with Join on bodies that do not
+    touch SUCCEEDS (health 0) and leaves them as separate bodies ("X" and "X (1)"), so a Join's success says nothing.
+    A Join that took in its n tools leaves the component n bodies fewer. Unknown counts: True (as before)."""
+    if before is None or after is None:
+        return True
+    return after <= before - n_tools
+
+
 def _join(comp, target, tools):
+    """Join tools into target. Raises ValueError when Fusion left any of them a separate body (they did not touch)."""
     coll = adsk.core.ObjectCollection.create()
     for t in tools:
         coll.add(t)
     ci = comp.features.combineFeatures.createInput(target, coll)
     ci.operation = adsk.fusion.FeatureOperations.JoinFeatureOperation
     ci.isKeepToolBodies = False
-    return comp.features.combineFeatures.add(ci)
+    n0 = _body_count(comp)
+    feat = comp.features.combineFeatures.add(ci)
+    if not joined_all(n0, _body_count(comp), len(tools)):
+        raise ValueError('Fusion joined them but they stayed separate bodies (they do not touch)')
+    return feat
 
 
 def _cope_tube(comp, tube, piece, main, c, start, d, od, notes, name):
@@ -3547,7 +3635,7 @@ def _off_pipe(p, m):
     return abs(_norm(_sub(w, tuple(a[k] * t for k in range(3)))) - m['R'])
 
 
-def _jpipe_ends(segs, data, od, notes):
+def _jpipe_ends(segs, data, od, notes, picks=None):
     """Which end of a sketched J-pipe tees into the main pipe: the end on a selected round face, else the end on a
     solid, else the end nearer the scan. The other end gets the cap. Directions point away from the main pipe at
     the tee and out of the tube at the cap."""
@@ -3556,7 +3644,7 @@ def _jpipe_ends(segs, data, od, notes):
     keep = {'tee': a_p, 'tee_d': a_d, 'cap': b_p, 'cap_d': b_d, 'main': None, 'note': ''}
     flip = {'tee': b_p, 'tee_d': _neg(b_d), 'cap': a_p, 'cap_d': _neg(a_d), 'main': None, 'note': ''}
     sel = []
-    for e in _selected():
+    for e in _selected(picks):
         try:
             if _kind(e) == 'BRepFace' and _cyl(e.geometry):
                 sel.append(e)
@@ -3629,8 +3717,9 @@ def act_helmholtz(data):
     outside where the neck tees in, out the way the neck goes. The can's axis follows the neck. Sizes come from the
     Mufflers tab: the neck (inside diameter, length from the main pipe's outside to its open end, wall), the can's
     inside diameter and the gas volume; the can's inside length is set so the gas round the neck is that volume."""
+    picks = _sel_picks()                # first (round three); the main-pipe face is read from it below too
     t0 = time.time()
-    mk = [m for m in _markers() if m['signed']]
+    mk = [m for m in _markers(picks) if m['signed']]
     if len(mk) != 1:
         raise ValueError('Select one sketch line, drawn on the main pipe\'s outside where the neck tees in and '
                          'pointing out the way the neck goes. Ctrl+click the main pipe\'s outside face too if it is a body.')
@@ -3648,7 +3737,7 @@ def act_helmholtz(data):
             scene = _scene(tuple(start[k] - reach for k in range(3)), tuple(start[k] + reach for k in range(3)), 1.0, notes)
         except ValueError:
             scene = None
-    main = _main_pipe(start, d, data, notes, scene)
+    main = _main_pipe(start, d, data, notes, scene, picks)
     if main is not None and TPL._radial_cos(main, start, d) < 0.15:
         raise ValueError('The marker points into the main pipe (or along its surface). Draw it from the main pipe\'s '
                          'outside, pointing away from the pipe the way the neck goes.')
@@ -3912,10 +4001,11 @@ def act_export_cfd_stl(data, path=None):
     """The exhaust CFD case's STL from the model: the user selects the gas-space body's openings in order (the
     roles the page sends, e.g. inlet1..inlet4 then outlet) and this writes every face of that body, each
     selected face under its role and all others as wall, as one ASCII STL in millimetres."""
+    picks = _sel_picks()                # first (round three)
     roles = [str(r) for r in (data.get('roles') or [])]
     if not roles or roles[-1] != 'outlet':
         return {'ok': False, 'msg': 'The page sent no face roles.'}
-    faces = [e for e in _selected() if _kind(e) == 'BRepFace']
+    faces = [e for e in _selected(picks) if _kind(e) == 'BRepFace']
     if len(faces) != len(roles):
         raise ValueError('Select the %d openings of the gas-space body in this order (Ctrl+click): %s. Selected now: %d face%s.'
                          % (len(roles), ', '.join(roles), len(faces), '' if len(faces) == 1 else 's'))
@@ -3974,11 +4064,11 @@ def _stl_export_roundness(regions):
 # Tack jig: printable cradles under the routed tubes (jig.py plans them)
 # --------------------------------------------------------------------------
 
-def _jig_tubes(data):
+def _jig_tubes(data, picks=None):
     """Selected centreline sketches or edges (with the page's tube OD), else the tubes the last auto-route built."""
     od = _cm(data, 'od_mm')
     tubes, seen = [], set()
-    for e in _selected():
+    for e in _selected(picks):
         if _kind(e) not in ('sketch', 'BRepEdge'):
             continue
         segs = _path_segs(_path_for(e))
@@ -4120,7 +4210,8 @@ def act_jig(data):
 def _jig_job(data, ctx):
     """The tack jig: planned in the worker (jig.plan_fab), each part made as a temporary body in its own main-thread
     chunk, then all added to the new component at once."""
-    tubes, src = _jig_tubes(data)
+    picks = _sel_picks()                # first (round three)
+    tubes, src = _jig_tubes(data, picks)
     z_up = _z_up()
     o = _jig_opts(data)
     plan = yield JB.Compute(JIG.plan_fab, tubes, (0.0, 0.0, 1.0) if z_up else (0.0, 1.0, 0.0), o, label='Planning the jig')
@@ -4168,11 +4259,10 @@ def _jig_job(data, ctx):
 # Hangers and brackets: the page's flat parts (Hangers tab) put on the tube where the user clicked (hangers.py)
 # --------------------------------------------------------------------------
 
-def _hang_frame(data):
+def _hang_frame(data, picks=None):
     """The tube frame from the selection: the pipe's outside face clicked where the hanger goes (or a straight
     centreline: a sketch line or linear edge), and optionally a second pick on the body where it mounts."""
-    sels = _ui.activeSelections
-    picks = [(sels.item(i).entity, sels.item(i).point) for i in range(sels.count)]
+    picks = list(picks) if picks is not None else _sel_picks()
     if not picks:
         raise ValueError('Click the pipe’s outside face where the hanger goes (Ctrl+click a mount point on the body too, if you want the reach measured).')
     ent, click = picks[0]
@@ -4211,7 +4301,7 @@ def _hang_frame(data):
 
 
 def act_hang_pick(data):
-    fr, od = _hang_frame(data)
+    fr, od = _hang_frame(data, _sel_picks())
     out = {'ok': True}
     bits = []
     if od:
@@ -4306,8 +4396,9 @@ def _hang_rod(comp, rd):
 
 
 def act_hang(data):
+    picks = _sel_picks()                # first (round three): before the component is made
     h = data.get('hanger') or {}
-    fr, od = _hang_frame(data)
+    fr, od = _hang_frame(data, picks)
     if od and h.get('od_mm') and abs(10.0 * od - float(h['od_mm'])) > 0.5:
         raise ValueError('The tube clicked is %.1f mm (%.3f in) across but the page has %.1f mm: press Read the tube and reach first.'
                          % (10 * od, 10 * od / 25.4, float(h['od_mm'])))
@@ -4383,8 +4474,7 @@ def _dir_label(v):
 
 
 def _sel_items():
-    sels = _ui.activeSelections
-    return [(sels.item(i).entity, getattr(sels.item(i), 'point', None)) for i in range(sels.count)]
+    return _sel_picks()
 
 
 def _mount_point(ent, pt, chassis):
@@ -4439,11 +4529,11 @@ def _part_box(ent):
 def act_mount_place(data):
     """A stand-in for the part: a box L x H x W (page across, up, fore-aft) or a cylinder L long and H across, its
     axis across, centred on the picked point (or the origin)."""
+    picks = _sel_items()                # first (round three): before the stand-in is added
     L, H, W = (float(data.get(k) or 0) / 10.0 for k in ('L_mm', 'H_mm', 'W_mm'))
     shape = data.get('shape') or 'box'
     if not (L > 0 and H > 0 and (W > 0 or shape == 'cyl')):
         raise ValueError('Fill in the part’s size on the page first.')
-    picks = _sel_items()
     c = (0.0, 0.0, 0.0)
     if picks:
         c, _n = _mount_point(picks[0][0], picks[0][1], False)
@@ -4565,8 +4655,9 @@ def act_chamber(data):
     Sizes come from the Mufflers tab (pipe inside diameter and wall, chamber inside diameter and length, the two
     extensions, the chamber wall); each stub runs 2 in past the end plates for the slip joint or weld. Three
     sketch-driven revolves in one component: the shell with its end plates, the inlet tube, the outlet tube."""
+    picks = _sel_picks()                # first (round three)
     t0 = time.time()
-    mk = [m for m in _markers() if m['signed']]
+    mk = [m for m in _markers(picks) if m['signed']]
     if len(mk) != 1:
         raise ValueError('Select one sketch line, drawn along the pipe\'s centreline where the chamber\'s near end plate '
                          'goes, pointing the way the gas flows.')
@@ -4632,8 +4723,9 @@ def act_revchamber(data):
     chamber bore, or a flat oval of the same area at the given height, inside), its wall, the inside length, the
     tubes' run-in and centre spacing, the stubs. Built as a shell (an outer extrusion with the inside cut away between
     the end plates), two holes cut through the pipe plate, and the two tubes as revolves."""
+    picks = _sel_picks()                # first (round three)
     t0 = time.time()
-    mk = [m for m in _markers() if m['signed']]
+    mk = [m for m in _markers(picks) if m['signed']]
     if len(mk) != 1:
         raise ValueError('Select one sketch line, drawn along the case\'s centreline from the middle of the pipe end plate, pointing into the case.')
     start, d = mk[0]['p'], _unit(mk[0]['d'])
@@ -4732,7 +4824,9 @@ def _ps_pipe_path_ents(pf):
     tl = des.timeline
     mark = tl.markerPosition
     sels = adsk.core.Application.get().userInterface.activeSelections
-    kept = [sels.item(k).entity for k in range(sels.count)]      # rolling the timeline clears the selection
+    # rolling the timeline clears the selection: what is selected NOW is put back afterwards, for the owner's sake only.
+    # No action reads its input from here (round three): each took its own copy of the selection when it started.
+    kept = [sels.item(k).entity for k in range(sels.count)]
     tlo.rollTo(True)
     try:
         path = pf.path
@@ -4909,25 +5003,7 @@ def _ps_radii_at(body, q, on_straight):
 def _ps_keepouts(body, st, r_in, r_out):
     """Stretches of the tube (mm along it) with anything but plain wall on them: lettering, bosses, end lips. Samples
     a 5 x 5 grid on each face, keeping only the samples on the face itself (a trimmed face's grid runs off it)."""
-    faces = []
-    for fi in range(body.faces.count):
-        ev = body.faces.item(fi).evaluator
-        try:
-            rng = ev.parametricRange()            # a BoundingBox2D (not a tuple)
-            pts = []
-            for a in range(5):
-                for b in range(5):
-                    prm = adsk.core.Point2D.create(rng.minPoint.x + (rng.maxPoint.x - rng.minPoint.x) * a / 4.0,
-                                                   rng.minPoint.y + (rng.maxPoint.y - rng.minPoint.y) * b / 4.0)
-                    if not ev.isParameterOnFace(prm):
-                        continue
-                    ok_, p = ev.getPointAtParameter(prm)
-                    if ok_:
-                        pts.append(tuple(10.0 * c for c in _t(p)))
-        except Exception:
-            continue
-        faces.append(pts)
-    return PS.keepouts_from_samples(faces, st, r_in, r_out)
+    return PS.keepouts_from_samples(_face_samples(body), st, r_in, r_out)
 
 
 def _ps_body_at(comp, p_mm):
@@ -5198,10 +5274,202 @@ def mesh_release(model, idx, joints, r_out_mm):
     return mc, walks
 
 
+def _along(st, pitch=REL.SECTION_PITCH_MM):
+    """Stations every pitch mm along the centreline stations st (p, t, s in mm), half a pitch in from the first (so none
+    falls on an end face): [{'p', 't', 's'}], p and t interpolated between the stations either side."""
+    if not st or len(st) < 2:
+        return []
+    out, j = [], 0
+    s = st[0]['s'] + 0.5 * pitch
+    while s < st[-1]['s']:
+        while j + 1 < len(st) - 1 and st[j + 1]['s'] < s:
+            j += 1
+        a, b = st[j], st[j + 1]
+        f = (s - a['s']) / max(1e-12, b['s'] - a['s'])
+        f = max(0.0, min(1.0, f))
+        p = tuple(a['p'][k] + f * (b['p'][k] - a['p'][k]) for k in range(3))
+        t = _unit(tuple(a['t'][k] + f * (b['t'][k] - a['t'][k]) for k in range(3)))
+        out.append({'p': p, 't': t, 's': s})
+        s += pitch
+    return out
+
+
+def _face_samples(body):
+    """Points (mm) on each face of body: a 5 x 5 grid of its parameter range, only the ones on the face itself."""
+    faces = []
+    for fi in range(body.faces.count):
+        ev = body.faces.item(fi).evaluator
+        try:
+            rng = ev.parametricRange()            # a BoundingBox2D (not a tuple)
+            pts = []
+            for a in range(5):
+                for b in range(5):
+                    prm = adsk.core.Point2D.create(rng.minPoint.x + (rng.maxPoint.x - rng.minPoint.x) * a / 4.0,
+                                                   rng.minPoint.y + (rng.maxPoint.y - rng.minPoint.y) * b / 4.0)
+                    if not ev.isParameterOnFace(prm):
+                        continue
+                    ok_, p = ev.getPointAtParameter(prm)
+                    if ok_:
+                        pts.append(tuple(10.0 * c for c in _t(p)))
+        except Exception:
+            continue
+        faces.append(pts)
+    return faces
+
+
+def feature_stretches(faces, st, r_in, r_out, tol=REL.FEATURE_TOL_MM, pad=0.5):
+    """Pure: the stretches (s0, s1 mm along the tube) the section check leaves alone: the whole extent of every face
+    that has a sample more than tol off the wall (bore or outside radius): a cone, lettering, a boss, a lap, a groove
+    deeper than tol (the seam walk judges those at their edges). Unlike printsplit.keepouts_from_samples, the whole face
+    counts, so a cone's first millimetres, still near the wall radius, are not measured against the tube either. A face
+    within tol everywhere (a shallow groove, a dip, a 0.05 mm step) is wall: it is measured."""
+    out = []
+    for pts in faces:
+        ss, off = [], False
+        for p in pts:
+            i = min(range(len(st)), key=lambda k: math.dist(p, st[k]['p']))
+            d = _sub(p, st[i]['p'])
+            ax = _dot(d, st[i]['t'])
+            rad = math.sqrt(max(0.0, _dot(d, d) - ax * ax))
+            ss.append(st[i]['s'] + ax)
+            if not (abs(rad - r_in) < tol or abs(rad - r_out) < tol):
+                off = True
+        if off and ss:
+            out.append((min(ss) - pad, max(ss) + pad))
+    return PS.merge_intervals(out) if out else []
+
+
+def _feature_stretches(body, st, r_in, r_out):
+    try:
+        return feature_stretches(_face_samples(body), st, r_in, r_out)
+    except Exception:
+        return []
+
+
+def _in_avoid(p, avoid):
+    return any(abs(_dot(_sub(p, a['o']), _unit(a['n']))) <= a['half'] for a in avoid)
+
+
+def _piece_ends(body, st, r_in, r_out):
+    """Where the piece really ends along its centreline: [(end point mm, outward direction, 'start' / 'end')]. The first
+    and last station inside the wall, then the circular edge at the outside radius nearest beyond each (the end face's
+    rim), else stepped out 0.05 mm at a time to where the wall stops."""
+    r_mid = 0.5 * (r_in + r_out)
+    ins = [any(_ps_inside(body, _ps_ring_point(q, 0.0, r_mid, a)) for a in _PS_ANGLES[::3]) for q in st]
+    if not any(ins):
+        return []
+    i0, i1 = ins.index(True), len(ins) - 1 - ins[::-1].index(True)
+    C3, A3 = adsk.core.Curve3DTypes.Circle3DCurveType, adsk.core.Curve3DTypes.Arc3DCurveType
+    rims = []
+    for i in range(body.edges.count):
+        try:
+            g = body.edges.item(i).geometry
+            if g.curveType in (C3, A3) and abs(10.0 * g.radius - r_out) <= REL.NEIGHBOUR_RADIUS_MM:
+                rims.append(tuple(10.0 * v for v in _t(g.center)))
+        except Exception:
+            continue
+    out = []
+    for q, sgn, which in ((st[i0], -1.0, 'start'), (st[i1], 1.0, 'end')):
+        n = tuple(sgn * v for v in q['t'])
+        best = None
+        for c in rims:
+            d = _sub(c, q['p'])
+            ax = _dot(d, n)
+            off = math.sqrt(max(0.0, _dot(d, d) - ax * ax))
+            if off <= 0.1 and -6.0 <= ax <= 12.0 and (best is None or ax > best[0]):
+                best = (ax, c)
+        if best is not None:
+            e = best[1]
+        else:
+            e, k = q['p'], 0
+            while k < 240 and _ps_inside(body, _ps_ring_point({'p': e, 't': n}, 0.05, r_mid, _PS_ANGLES[0])):
+                e = tuple(e[j] + 0.05 * n[j] for j in range(3))
+                k += 1
+        out.append((e, n, which))
+    return out
+
+
+def unjoined_neighbours(ends, others, r_out, name):
+    """Pure: ends [(point mm, outward unit, 'start'/'end')]; others [(name, [(radius mm, axis origin mm, axis unit,
+    [points on the face's rims or corners, mm])])], one entry per other solid with its cylinder faces. An other solid is
+    reported when one of its cylinder faces has the piece's outside radius (within NEIGHBOUR_RADIUS_MM), lies on the
+    line of the piece's end (axis within NEIGHBOUR_ANGLE_DEG, the end's centre within NEIGHBOUR_AXIS_MM of its axis) and
+    its near end is within NEIGHBOUR_GAP_MM of the piece's end (beyond it, or overlapping it by no more)."""
+    found = []
+    cos_lim = math.cos(math.radians(REL.NEIGHBOUR_ANGLE_DEG))
+    for oname, cyls in others:
+        best = None
+        for E, n, which in ends:
+            for r, o, ax, pts in cyls:
+                if abs(r - r_out) > REL.NEIGHBOUR_RADIUS_MM or not pts:
+                    continue
+                ax = _unit(ax)
+                if abs(_dot(ax, n)) < cos_lim:
+                    continue
+                d = _sub(E, o)
+                if math.sqrt(max(0.0, _dot(d, d) - _dot(d, ax) ** 2)) > REL.NEIGHBOUR_AXIS_MM:
+                    continue
+                near = min(_dot(_sub(p, E), n) for p in pts)
+                far = max(_dot(_sub(p, E), n) for p in pts)
+                if far <= 0.0:
+                    continue                    # all of it lies back along the piece: not past this end
+                if -REL.NEIGHBOUR_GAP_MM <= near <= REL.NEIGHBOUR_GAP_MM and (best is None or abs(near) < abs(best[0])):
+                    best = (near, which)
+        if best is not None:
+            found.append({'name': oname, 'gap_mm': best[0], 'end': 'the %s of %s' % (best[1], name)})
+    return found
+
+
+def _cyl_faces(b):
+    """(radius mm, axis origin mm, axis unit, rim points mm) of every cylinder face of b."""
+    out = []
+    C3, A3 = adsk.core.Curve3DTypes.Circle3DCurveType, adsk.core.Curve3DTypes.Arc3DCurveType
+    for i in range(b.faces.count):
+        f = b.faces.item(i)
+        try:
+            g = f.geometry
+            if g.surfaceType != adsk.core.SurfaceTypes.CylinderSurfaceType:
+                continue
+            pts = []
+            for j in range(f.edges.count):
+                eg = f.edges.item(j).geometry
+                if eg.curveType in (C3, A3):
+                    pts.append(tuple(10.0 * v for v in _t(eg.center)))
+            if not pts:
+                for j in range(f.vertices.count):
+                    pts.append(tuple(10.0 * v for v in _t(f.vertices.item(j).geometry)))
+            out.append((10.0 * g.radius, tuple(10.0 * v for v in _t(g.origin)), _t(g.axis), pts))
+        except Exception:
+            continue
+    return out
+
+
+def _unjoined_neighbours(body, st, r_in, r_out, name, exclude=(), which=('start', 'end')):
+    """Other solids that look like the rest of this tube, not joined to it (REL.neighbour_check's input)."""
+    try:
+        ends = [e for e in _piece_ends(body, st, r_in, r_out) if e[2] in which]
+        if not ends:
+            return []
+        mine = set([_token(body), _token(_native(body))]) | set(exclude)
+        others = []
+        for b in _all_solids():
+            try:
+                if _token(b) in mine or _token(_native(b)) in mine or not b.isSolid:
+                    continue
+            except Exception:
+                continue
+            others.append((_bname(b), _cyl_faces(b)))
+        return unjoined_neighbours(ends, others, r_out, name)
+    except Exception:
+        return []
+
+
 def _release_job(body, name, r_out_mm, model, idx, roundness, folder, declared=(), avoid=(), fit=(), pictures=True, r_in_mm=None,
-                 auto=True):
+                 auto=True, along=None, features=(), neighbours=None):
     """The release check of one piece (yield from it): B-rep facts and the exact walk here (one chunk per 15 slices),
-    the mesh check and mesh walk in the worker. Returns (ok, report lines)."""
+    the exact sections along the tube (round three: along, every 1 mm, less the feature stretches and the avoided lap
+    stretches; None: not checked, the file is refused), the mesh check and mesh walk in the worker. neighbours: the
+    caller's REL.neighbour_check (another body on the same axis, not joined). Returns (ok, report lines)."""
     solid = REL.solid_check(_brep_facts(body), name)
     joints = _seam_joints(body, r_out_mm, declared, avoid, r_in_mm, auto)
     walks, tbm = [], None
@@ -5227,13 +5495,34 @@ def _release_job(body, name, r_out_mm, model, idx, roundness, folder, declared=(
         w = REL.walk_check(name, dict(j), rows, j.get('declared'))
         if not w.get('end'):
             walks.append(w)
+    if along is None:
+        sec = {'ok': False, 'problems': ['no centreline'],
+               'line': '2 Sections along the tube: NOT CHECKED (no centreline to slice square to), so the file is refused'}
+    else:
+        srows = []
+        try:
+            for k, q in enumerate(along):
+                if any(a_ - 1e-9 <= q['s'] <= b_ + 1e-9 for a_, b_ in features) or _in_avoid(q['p'], avoid):
+                    srows.append((q['s'], None))
+                    continue
+                srows.append((q['s'], REL.summarise(REL.loops_from_polylines(_brep_slice(tbm, body, q['p'], q['t']), q['p'], q['t']),
+                                                    r_out_mm + 1.0)))
+                if k % 25 == 24:
+                    yield JB.Step('Release check %s: sections along the tube' % name)
+            sec = REL.section_check(srows, skipped=list(features))
+        except JB.Cancelled:
+            raise
+        except Exception as ex:
+            sec = {'ok': False, 'problems': [str(ex)], 'line': '2 Sections along the tube: NOT CHECKED (the exact sections could '
+                   'not be made: %s), so the file is refused' % (str(ex).splitlines()[0][:80] if str(ex) else type(ex).__name__)}
     faces, edges = _brep_small(body)
     sl = REL.sliver_check(faces, edges, joints, r_out_mm)
     mc, mwalks = yield JB.Compute(mesh_release, model, idx, joints, r_out_mm, label='Release check %s: the mesh' % name)
     lg = roundness.get('largest') if isinstance(roundness, dict) else None
     fc = REL.facet_check(r_out_mm, lg['facets'] if lg else None, roundness)
     pics = _seam_pictures(joints, folder, name, r_out_mm) if pictures else None
-    return REL.release(name, solid, walks + mwalks, sl, mc, fc, REL.fit_check(list(fit)), pics)
+    return REL.release(name, solid, walks + mwalks, sl, mc, fc, REL.fit_check(list(fit)), pics, sections=sec,
+                       neighbours=neighbours if neighbours is not None else REL.neighbour_check([]))
 
 
 def _ps_round_words(reps):
@@ -5264,7 +5553,7 @@ def _export_print_job(data, ctx):
     (its outside face); its Pipe path is found, or Ctrl+click the centreline curves; Ctrl+click circular edges to name
     the seams to walk (else every circular edge at the outside radius is walked). data: format 'stl' (default),
     '3mf' or 'both'; folder (else the print folder)."""
-    sels = _selected()
+    sels = _selected(_sel_picks())      # first (round three): the selection is never read again in this job
     bodies = _bodies_of([e for e in sels if _kind(e) in ('BRepBody', 'BRepFace')])
     C3, A3 = adsk.core.Curve3DTypes.Circle3DCurveType, adsk.core.Curve3DTypes.Arc3DCurveType
     seam_edges, curves = [], []
@@ -5309,10 +5598,15 @@ def _export_print_job(data, ctx):
     model, idx, ms, mnotes = _ps_mesh(body, r_out)
     rep = yield JB.Compute(ps_roundness, model, idx, ms, mnotes, [q['p'] for q in st] if len(st) > 1 else None, (), 0.0, None, name,
                            label='Measuring %s' % name)
+    # round three: the exact sections every 1 mm along the whole tube (less the faces that leave the wall on purpose),
+    # and any other body on the same axis ending within 1 mm of this one (two parts of one tube left unjoined: live,
+    # a Join of parts that do not touch leaves two bodies without a word) unless the page says it is meant to end there
+    feats = _feature_stretches(body, st, r_in, r_out)
+    nb = REL.neighbour_check(_unjoined_neighbours(body, st, r_in, r_out, name), bool(data.get('meant_to_end')))
     # seams named by the user are the ones walked; else every circular edge at the outside or bore radius
     ok, lines = yield from _release_job(body, name, r_out, model, idx, rep, folder, declared,
                                         fit=[(True, 'one piece, no joint to another piece in this file')], r_in_mm=r_in,
-                                        auto=not seam_edges)
+                                        auto=not seam_edges, along=_along(st), features=feats, neighbours=nb)
     safe = ''.join(ch for ch in name if ch not in '<>:"/\\|?*')
     written = []
     paths = [(os.path.join(folder, safe + '.stl'), 'stl'), (os.path.join(folder, safe + '.3mf'), '3mf')]
@@ -5344,7 +5638,7 @@ def _print_split_job(data, ctx):
     """Split the selected tube for printing. Planned in the worker (printsplit.plan); the Fusion features one cut and
     one lap joint per main-thread chunk; each STL meshed here, measured in the worker, written only when it passes the
     release check (releasecheck.py)."""
-    sels = _selected()
+    sels = _selected(_sel_picks())      # first (round three): the selection is never read again in this job
     bodies = _bodies_of([e for e in sels if _kind(e) in ('BRepBody', 'BRepFace')])
     curves = [e for e in sels if _kind(e) in ('sketch', 'BRepEdge')]
     if not bodies:
@@ -5486,7 +5780,11 @@ def _print_split_job(data, ctx):
             ci = comp.features.combineFeatures.createInput(grower, tools)
             ci.operation = FE.JoinFeatureOperation
             ci.isKeepToolBodies = False
+            n0 = _body_count(comp)
             comp.features.combineFeatures.add(ci).name = 'PRINT SPLIT %d TONGUE JOIN' % n
+            if not joined_all(n0, _body_count(comp), 1):
+                # round three, measured live: a Join that does not touch succeeds and leaves two bodies
+                raise ValueError('the tongue at cut %d did not join its piece (Fusion left it a separate body)' % n)
             far = tuple(p[k] - sg * (L / 10.0) * t[k] for k in range(3))
             for r_mm, size, label, pc in ((jr['tongue_in'], jr['shoulder'], 'SHOULDER', pr), (jr['tongue_out'], jr['tip'], 'TONGUE TIP', pg)):
                 if size <= 0:
@@ -5557,7 +5855,14 @@ def _print_split_job(data, ctx):
         fit = [(cj['ok'], 'lap tongues %s and %s thick with a %s gap per side%s' % (
                     PS.mm_in(jr['inner_t']), PS.mm_in(jr['outer_t']), PS.mm_in(clr, 2), ('; ' + ' '.join(cj['notes'])) if cj['notes'] else '')),
                (not mine, 'overlaps %s' % ', '.join(x for cc in mine for x in cc if x != b.name) if mine else 'no overlap with the other pieces')]
-        ok_rel, lines = yield from _release_job(b, b.name, r_out, model, idx, rep, folder, declared, avoid, fit, r_in_mm=r_in)
+        # round three: the sections along the piece (its laps and any feature face left out), and, at the tube's two
+        # outer ends only (the cut ends meet the other pieces on purpose), any other body left unjoined on its axis
+        outer = tuple(w for w, at in (('start', k == 1), ('end', k == len(pieces))) if at)
+        nb = REL.neighbour_check(_unjoined_neighbours(b, st, r_in, r_out, b.name, exclude=[_token(x) for x in pieces],
+                                                      which=outer) if outer else [], bool(data.get('meant_to_end')))
+        ok_rel, lines = yield from _release_job(b, b.name, r_out, model, idx, rep, folder, declared, avoid, fit, r_in_mm=r_in,
+                                                along=_along(cl), features=_feature_stretches(b, st, r_in, r_out) + list(keep),
+                                                neighbours=nb)
         release_lines.extend(lines)
         if ok_rel:
             _stl_write(fn, PS.stand_points(model, st[i]['p'], axis, pc['spin_deg']), idx)
@@ -5729,9 +6034,8 @@ def act_cfd_tube(data):
     tab's inputs for it. data: {mouth: 'auto' | 'other', mount: 'flange' (default) | 'free' | 'auto'}: mouth auto = the
     end whose end face was clicked, or the end nearer where the tube was clicked; other = the opposite end. mount: the
     mouth flush in a plenum wall, standing free in open air, or free when no other body is against the mouth face."""
-    sels = _ui.activeSelections
-    items = [sels.item(i) for i in range(sels.count)]
-    ents = [it.entity for it in items]
+    items = _sel_picks()                # first (round three): (entity, click point), read once
+    ents = [e for e, _p in items]
     bodies = _bodies_of([e for e in ents if _kind(e) in ('BRepBody', 'BRepFace', 'MeshBody')])
     if not bodies:
         raise ValueError('Select the intake tube first: click its outside face near the end the air goes in (or that end face). '
@@ -5746,10 +6050,10 @@ def act_cfd_tube(data):
     # the click, read before anything rolls the timeline (which clears the selection); a selection this module put
     # back is not a click, so the last real click on this body stands in for it
     pick = None
-    for it in items:
+    for ent_, pt_ in items:
         try:
-            if _kind(it.entity) == 'BRepFace' and it.point is not None:
-                raw = _t(it.point)
+            if _kind(ent_) == 'BRepFace' and pt_ is not None:
+                raw = _t(pt_)
                 if tuple(round(c, 6) for c in raw) not in _PS_RESTORED:
                     pick = tuple(10.0 * c for c in raw)
                 break
@@ -5836,6 +6140,20 @@ ACTIONS = {'measure': act_measure, 'setKeepouts': act_set_keepouts, 'clearance':
 
 
 def dispatch(action, data_str):
+    # round three: the selection first, before anything else here or in the action can change the design (reading the
+    # keep-outs back may rewrite their records, and in live Fusion any write clears the selection)
+    held = _hold_selection() if action not in _NO_SELECTION else False
+    try:
+        return _dispatch(action, data_str)
+    finally:
+        _let_go_selection(held)
+
+
+# palette calls that never look at the selection (the page polls some of them): no capture
+_NO_SELECTION = ('pageReady', 'probeResult', 'hostInfo', 'hostChunk', 'hostCancel', 'saveText', 'saveBase64', 'saveFiles')
+
+
+def _dispatch(action, data_str):
     try:
         data = json.loads(data_str) if data_str else {}
     except ValueError:
@@ -6319,6 +6637,15 @@ def _job_starter(action):
     make = JOB_ACTIONS[action]
 
     def start(jid, data, hjob, emit, done):
+        # round three: the selection first (held for the job's first chunk, which runs inside RUNNER.start and takes
+        # its own copy as its first statement), before the keep-outs are read back and before any write
+        held = _hold_selection()
+        try:
+            return _start(jid, data, hjob, emit, done)
+        finally:
+            _let_go_selection(held)
+
+    def _start(jid, data, hjob, emit, done):
         busy = busy_answer(action)
         if busy:
             return busy

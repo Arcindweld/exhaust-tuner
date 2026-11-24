@@ -132,6 +132,12 @@ lap = tube(plain_o, [(0.0, RI), (50.0, RI), (50.0, 24.1), (100.0, 24.1)])
 ok(not walk(lap)['ok'], 'a bore step that nobody declared is refused')
 wl = walk(lap, declared={1: (RI, 24.1)})
 ok(wl['ok'], 'the same step declared as the lap tongue\'s (bore %.1f to %.1f mm) passes' % (RI, 24.1))
+ok_l, lines_l = REL.release('PIECE 2', REL.solid_check({'is_solid': True, 'lumps': 1, 'shells': [(True, False)]}),
+                            [dict(wl, label='the tongue join at cut 1')], REL.sliver_check([], [], [J], RO), REL.mesh_check(*lap),
+                            REL.facet_check(RO, N, None), REL.fit_check([(True, 'lap')]))
+seams_l = [l for l in lines_l if 'Seams' in l][0]
+ok(ok_l and 'walked: the tongue join at cut 1 (mesh; the bore steps 23.000 mm (0.90551 in) to 24.100 mm (0.94882 in) as declared)' in seams_l,
+   'round three: a passing report names each joint walked and the step declared at it: ' + seams_l.strip()[-150:])
 wl2 = walk(lap, declared={1: (RI, 23.5)})
 ok(not wl2['ok'] and 'should step' in wl2['problems'][0], 'declared 0.5 mm but stepping 1.1 mm: refused')
 t15 = math.tan(math.radians(15))
@@ -213,7 +219,10 @@ core.Point3D, core.Vector3D, core.Plane = P3, P3, Plane
 core.Curve3DTypes = types.SimpleNamespace(Circle3DCurveType='circle', Arc3DCurveType='arc', Line3DCurveType='line')
 core.VisualStyles = types.SimpleNamespace(ShadedWithVisibleEdgesOnlyVisualStyle='edges')
 import cadtools as CT    # noqa: E402
+import fusion_facts as FF  # noqa: E402  (round three: live Fusion's planeIntersection)
 import jobs as JB        # noqa: E402
+import printsplit as PS  # noqa: E402
+ALONG = CT._along(PS.stations_from_polyline([(0.0, 0.0, float(z)) for z in range(0, 101, 5)], [0] * 21))
 
 
 def coll(xs):
@@ -231,14 +240,16 @@ def exact_body(ro_of, ri_of, seams, facts=None, small=()):
     def plane_x(body, plane):
         z = plane.o.z * 10.0
         es = []
-        if not 0.0 < z < 100.0:          # past the tube's ends
-            return types.SimpleNamespace(edges=coll(es))
+        if not 0.0 <= z <= 100.0:        # past the tube's ends: live Fusion raises (fact b); at an end face it cuts
+            FF.plane_misses()
         for r in (ro_of(z), ri_of(z)):
             if r is None:
                 continue
             for q in range(2):
                 es.append(StrokeEdge([(r * math.cos(math.pi * (q + f / 60.0)) / 10.0, r * math.sin(math.pi * (q + f / 60.0)) / 10.0, z / 10.0)
                                       for f in range(61)]))
+        if not es:                       # in a gap between two lumps the plane misses the body: live Fusion raises
+            FF.plane_misses()
         return types.SimpleNamespace(edges=coll(es))
     edges = [types.SimpleNamespace(geometry=types.SimpleNamespace(curveType='circle', radius=RO / 10.0, center=P3(0, 0, z / 10.0),
                                                                   normal=P3(0, 0, 1)), length=2 * math.pi * RO / 10.0,
@@ -286,28 +297,29 @@ td = tempfile.mkdtemp()
 rr = RND.check(good, centreline=[(0.0, 0.0, 0.0), (0.0, 0.0, 100.0)])
 flat_idx = [i for t in good[1] for i in t]
 body = exact_body(lambda z: RO, lambda z: RI, [0.0, 50.0, 100.0])
-ok_r, lines_r = JB.run_sync(CT._release_job(body, 'TUBE', RO, good[0], flat_idx, rr, td, fit=[(True, 'one piece')]))
+ok_r, lines_r = JB.run_sync(CT._release_job(body, 'TUBE', RO, good[0], flat_idx, rr, td, fit=[(True, 'one piece')], along=ALONG))
 txt = '\n'.join(lines_r)
-ok(ok_r and '1 exact' not in txt and '2 Seams: 1 joint walk on the exact B-rep and 1 on the mesh' in txt,
+ok(ok_r and '1 exact' not in txt and '2 Seams: 1 joint walk on the exact B-rep and 1 on the mesh' in txt and
+   '2 Sections along the tube: 100 exact sections' in txt,
    'cadtools: the plain tube passes; the seam at 50 mm is walked exactly and on the mesh, its two ends are not seams:\n' + txt)
 ok(len(SAVED) == 3 and all(s[3] == 'edges' and s[1:3] == (1200, 900) for s in SAVED) and VP._cam.tag == 'original' and VP.visualStyle == 'shaded',
    'a picture per circular edge found (%d), shaded with edges, camera and style put back' % len(SAVED))
 gapb = exact_body(lambda z: None if 49.9 < z < 50.1 else RO, lambda z: None if 49.9 < z < 50.1 else RI, [0.0, 49.9, 50.1, 100.0],
                   facts={'is_solid': True, 'lumps': 2, 'shells': [(True, False), (True, False)]})
 ok_g, lines_g = JB.run_sync(CT._release_job(gapb, 'TUBE', RO, gap[0], [i for t in gap[1] for i in t], RND.check(gap, centreline=[(0, 0, 0), (0, 0, 100)]), td,
-                                            fit=[(True, 'one piece')], pictures=False))
+                                            fit=[(True, 'one piece')], pictures=False, along=ALONG))
 tg = '\n'.join(lines_g)
 ok(not ok_g and 'separate pieces' in tg and 'exact B-rep' in tg and 'gap between the parts' in tg and '0.20 mm (0.0079 in) wide' in tg,
    'cadtools: the 0.2 mm gap is refused by the B-rep facts, the exact walk and the mesh:\n' + tg[:600])
 grb = exact_body(lambda z: RO - 0.1 if 49.85 < z < 50.15 else RO, lambda z: RI, [0.0, 49.85, 50.15, 100.0],
                  small=[(0.05, (RO, 0.0, 50.0))])
-ok_gr, lines_gr = JB.run_sync(CT._release_job(grb, 'TUBE', RO, groove[0], [i for t in groove[1] for i in t], rr, td, fit=[(True, 'one piece')], pictures=False))
+ok_gr, lines_gr = JB.run_sync(CT._release_job(grb, 'TUBE', RO, groove[0], [i for t in groove[1] for i in t], rr, td, fit=[(True, 'one piece')], pictures=False, along=ALONG))
 tgr = '\n'.join(lines_gr)
 ok(not ok_gr and 'groove or step' in tgr and 'short edge of 0.050 mm' in tgr, 'cadtools: the groove refused on the exact walk, its short edge listed')
 
 # exportPrint: written only on a pass, an old file removed on a refusal
 CT.PRINT_DIR = td
-CT._selected = lambda: [SELBODY[0]]
+CT._selected = lambda *a: [SELBODY[0]]
 CT._bodies_of = lambda ents: list(ents)
 CT._kind = lambda e: 'BRepBody'
 CT._ps_native = lambda b: b

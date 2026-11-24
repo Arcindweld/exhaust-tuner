@@ -67,6 +67,14 @@ class SPoint(object):
         self.worldGeometry = P3(*p)
 
 
+def live_sel(items):
+    """ui.activeSelections as live Fusion has it (tests/fusion_facts.py): emptied by any change to the design."""
+    s = FF.Selections()
+    for e, p in items:
+        s.add(e, None if p is None else P3(*p))
+    return s
+
+
 class Sel(object):
     def __init__(self, items):
         self.items = items
@@ -81,12 +89,13 @@ class Sel(object):
 
 
 import cadtools as CT          # noqa: E402
+import fusion_facts as FF      # noqa: E402  (round three: live Fusion's selection)
 from test_chargeroute import box   # noqa: E402
 
 PLATES = []
 CT._hang_plate = lambda comp, pl: (PLATES.append(pl) or types.SimpleNamespace(name=pl['name']))
-CT._new_component = lambda name: types.SimpleNamespace(name=name, sketches=types.SimpleNamespace(count=0), constructionPlanes=types.SimpleNamespace(count=0))
-CT._add_bodies = lambda comp, named: (MADE.extend(named) or [types.SimpleNamespace(name=n) for _b, n in named])
+CT._new_component = lambda name: FF.changed('new component') or types.SimpleNamespace(name=name, sketches=types.SimpleNamespace(count=0), constructionPlanes=types.SimpleNamespace(count=0))
+CT._add_bodies = lambda comp, named: (FF.changed('bodies added') or MADE.extend(named) or [types.SimpleNamespace(name=n) for _b, n in named])
 fails = []
 
 
@@ -97,7 +106,7 @@ def ok(c, m):
 
 
 def select(items):
-    CT._ui = types.SimpleNamespace(activeSelections=Sel(items), palettes=types.SimpleNamespace(itemById=lambda i: None))
+    CT._ui = types.SimpleNamespace(activeSelections=live_sel(items), palettes=types.SimpleNamespace(itemById=lambda i: None))
 
 
 def call(action, data):

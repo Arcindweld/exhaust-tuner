@@ -81,6 +81,7 @@ fusion.TriangleMeshQualityOptions = types.SimpleNamespace(HighQualityTriangleMes
 fusion.FeatureOperations = types.SimpleNamespace(NewBodyFeatureOperation='new', JoinFeatureOperation='join', CutFeatureOperation='cut')
 
 import cadtools as CT     # noqa: E402
+import fusion_facts as FF  # noqa: E402  (round three: live Fusion's Join)
 import roundcheck as RND  # noqa: E402
 
 add = lambda a, b: tuple(x + y for x, y in zip(a, b))
@@ -309,6 +310,14 @@ class Feat(object):
 class Comp(object):
     def __init__(self):
         self.revolves, self.lofts, self.shells, self.sketch_list, self.refuse_revolve = [], [], [], [], False
+        self.bodies, self.gap = [], 0.0      # gap (cm): each new piece starts that far past where it should (a defect)
+        comp_ = self
+
+        class _Bodies(object):
+            @property
+            def count(self):
+                return len(comp_.bodies)
+        self.bRepBodies = _Bodies()
         self.xYConstructionPlane, self.yZConstructionPlane = ('plane', 'xy', 0.0), ('plane', 'yz', 0.0)
         comp = self
 
@@ -338,7 +347,9 @@ class Comp(object):
                 raise RuntimeError('the revolve was refused')
             xs = [q.x for ln in inp.prof.sk.lines if not ln.isConstruction for q in (ln.a, ln.b)]
             comp.revolves.append(inp)
-            return Feat(Body(min(xs), max(xs), 'revolve'))
+            b = Body(min(xs) + (comp.gap if comp.bodies else 0.0), max(xs), 'revolve')
+            comp.bodies.append(b)
+            return Feat(b)
 
         class LoftIn(object):
             def __init__(self, op):
@@ -347,15 +358,29 @@ class Comp(object):
         def loft_add(li):
             xs = [p.sk.plane[2] for p in li.loftSections]
             comp.lofts.append(li)
-            return Feat(Body(min(xs), max(xs), 'loft'))
+            b = Body(min(xs) + (comp.gap if comp.bodies else 0.0), max(xs), 'loft')
+            comp.bodies.append(b)
+            return Feat(b)
 
         class CombIn(object):
             def __init__(self, target, tools):
                 self.target, self.tools, self.operation = target, tools, None
 
         def comb_add(ci):
-            bs = [ci.target] + list(ci.tools)
-            return Feat(Body(min(b.x0 for b in bs), max(b.x1 for b in bs), 'joined'))
+            # live fact (c): the Join succeeds, but a tool that touches nothing it is joined to stays its own body
+            bs = [ci.target]
+            grown = True
+            rest = list(ci.tools)
+            while grown:
+                grown = False
+                for t in list(rest):
+                    if any(FF.spans_touch((b.x0, b.x1), (t.x0, t.x1)) for b in bs):
+                        bs.append(t)
+                        rest.remove(t)
+                        grown = True
+            j = Body(min(b.x0 for b in bs), max(b.x1 for b in bs), 'joined')
+            comp.bodies[:] = [b for b in comp.bodies if b not in bs] + [j]
+            return Feat(j)
 
         class ShellIn(object):
             def __init__(self, ends, tangent):
@@ -397,6 +422,17 @@ comp2 = Comp()
 comp2.refuse_revolve = True
 CT.build_boom(design_with(comp2), 'Boom', secs, 0.12, True)
 ok(len(comp2.revolves) == 0 and len(comp2.lofts) == 4 and len(comp2.shells) == 1, 'the revolve refused: every piece lofted as before, still shelled')
+
+comp3 = Comp()
+comp3.gap = 0.02            # each piece starts 0.2 mm (0.008 in) past the last one ends: they do not touch
+try:
+    CT.build_boom(design_with(comp3), 'Boom', secs, 0.12, True)
+    gap_err = None
+except ValueError as ex:
+    gap_err = str(ex)
+ok(gap_err and 'did not join' in gap_err and not comp3.shells and len(comp3.bodies) == 4,
+   'round three (live: a Join of bodies that do not touch succeeds and leaves them separate): pieces 0.2 mm apart are '
+   'refused, not shelled as one: %s (%d bodies left)' % (gap_err, len(comp3.bodies)))
 
 print('test_roundcheck_fusion_fake: ' + ('%d FAIL' % len(FAILS) if FAILS else 'all pass'))
 sys.exit(1 if FAILS else 0)
