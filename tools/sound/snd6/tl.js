@@ -22,8 +22,11 @@ function run(M, o) {
   const R0 = WS.RG, at = X => { let q = pipes.findIndex(P => X >= P.start && X < P.start + P.n * P.dx); if (q < 0) q = pipes.length - 1; const P = pipes[q]; return { P, i: Math.min(P.n - 1, Math.max(0, Math.floor((X - P.start) / P.dx))) }; };
   const ch = o.ref ? [] : (M.branches || []).map(b => { const s = at(Lu + b.x); return WS.branchOf({ P: s.P, cell: s.i, V: b.V, CdA: b.CdA, Le: b.Le, Rp: b.Rp || 0, cc: CC != null ? +CC : b.cc }, T0, null, R0); });
   // (round seven) perforated cores as coupled annulus lines (the page's perfOf / perfStep): M.perfs [{x (m from the element's start), L, D, d, tw, dh, por, ...}]
-  const pf = o.ref ? [] : (M.perfs || []).map(q => WS.perfOf(Object.assign({}, q, { x: q.x + Lu }), pipes, DX, T0, null));
-  pf.forEach(f => { f.Pa.slope = WS.LIMITERS.mc; f.Pa.left = WS.wallEnd(-1); f.Pa.right = WS.wallEnd(+1); every.push(f.Pa); });
+  // (round eight) q.share: cores sharing one annulus (a three-pass cavity, length q.La, area q.Aa), as the page's makeEngine
+  const shP = {}, pf = o.ref ? [] : (M.perfs || []).map(q => { const c = Object.assign({}, q, { x: q.x + Lu });
+    if (q.share != null) { c.Pa = shP[q.share] || (shP[q.share] = WS.makePipe({ L: q.La, dx: Math.min(DX, q.La / 6), area: () => q.Aa, T0, Tw: T0 })); c.Pa.start = 0; }
+    return WS.perfOf(c, pipes, DX, T0, null); });
+  [...new Set(pf.map(f => f.Pa))].forEach(Pa => { Pa.slope = WS.LIMITERS.mc; Pa.left = WS.wallEnd(-1); Pa.right = WS.wallEnd(+1); every.push(Pa); });
   const P0 = WS.PATM, gm = WS.GAM, rho0 = P0 / (R0 * T0), c0 = Math.sqrt(gm * P0 / rho0), xP = Lu * 0.4, sg = o.sg || 1.5 * DX;
   every.forEach(P => { const main = pipes.indexOf(P) >= 0; for (let i = 0; i < P.n; i++) { const X = main ? P.start + (i + 0.5) * P.dx : -1e9, pp = AMP * Math.exp(-0.5 * ((X - xP) / sg) ** 2), p = P0 + pp, r = rho0 * Math.pow(p / P0, 1 / gm), uu = pp / (rho0 * c0);
     P.q1[i] = r * P.A[i]; P.q2[i] = r * uu * P.A[i]; P.q3[i] = (p / (gm - 1) + 0.5 * r * uu * uu) * P.A[i]; P.q4[i] = r * P.A[i]; } });

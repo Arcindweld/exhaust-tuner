@@ -14069,11 +14069,33 @@ function sndMufLayout(W,M,dmm){
     return {segs,stubs:[],len:L,kind,n,dh:dh*1000,generic,tm,
       what:n+' chambers '+cdim(D*1000)+' × '+clen(lc*1000)+' joined by '+cdim(dh*1000)+' baffle holes'+(generic?' (a generic chambered layout: the maker does not publish the inside)':''),
       note:generic?'The chambered muffler’s inside is not published: it runs as '+n+' chambers of its case in series joined by holes the size of the pipe (generic, not the maker’s baffles).':null}; }
+  if(kind==='3pass'&&SND_Q.m3!=='stubs'){ const P3=sndMuf3(D,L,d); if(P3) return P3; }
   const h=L/2, stubs=[{at:0,stub:[{L:h,d0:D,d1:D}]},{at:h,stub:[{L:h,d0:D,d1:D}]}];
   return {segs:[{L:h,d0:d,d1:d},{L:h,d0:d,d1:d}],stubs,len:L,kind,generic,tm:[{stub:h,d:D},{L:h,d},{stub:h,d:D},{L:h,d}],
     what:'turbo-style: two flow-reversing chambers '+cdim(D*1000)+' × '+clen(h*1000)+' joined by '+cdim(dmm)+' tubes (a generic three-pass layout)',
     note:'The turbo muffler’s inside is not published: it runs as two flow-reversing chambers of its case joined by tubes of the pipe’s size (generic, not the maker’s).'};
 }
+/* (round eight, item 6) the turbo-style (three-pass, reverse-flow) muffler as the published three-pass test mufflers are
+   built (validation/muffler-cases C05: Selamet, Easwaran and Falkowski 1999, a lab copy of a production muffler; the
+   reverse-flow "turbo" patent family in docs/RESEARCH_MUFFLERS_2026-11-23.md I1.5 is the same three tubes louvred in the
+   centre chamber): an inlet tube T1, a pass tube T2 and an outlet tube T3 through one shared centre cavity, each joined to it
+   through its holes (the solver's perforate with a shared annulus: perfOf c.share), the tubes' mouths meeting the two end
+   chambers (closed stubs of the shell less one tube). The case is split as C05's: left end chamber 0.168, right 0.247 and
+   the cavity the rest less two 12.7 mm (0.5 in) baffles; the perforate C05's (4.5 % open, 2.34 mm (0.092 in) holes, 0.8 mm
+   (0.031 in) wall), unperforated 8.5 % at each end of the cavity; the tubes the line's bore, at most half the shell's area
+   for the three; the mouth through the baffle lengthened by Ingard's 0.425 d (1 - 1.25 d / D_eff) (tools/sound/snd7/tl3.js).
+   ASSUMED for a catalogue case: the inside proportions are C05's, not the maker's (not published). */
+function sndMuf3(D,L,d){ const tb=0.0127, lec=0.168*L, rec=0.247*L, Lc=L-lec-rec-2*tb; if(!(Lc>0.06)) return null;
+  const dt=Math.min(d,Math.sqrt(0.5/3)*D), dO=dt+2*0.0008, As=Math.PI/4*D*D, Aa=As-3*Math.PI/4*dO*dO, Ar=As-Math.PI/4*dO*dO; if(!(Aa>0.2*As)) return null;
+  const Deff=Math.sqrt(D*D-dO*dO), lm=tb+0.425*dt*(1-1.25*dt/Deff), pl=0.085*Lc, Dr=Math.sqrt(4*Ar/Math.PI);
+  const L1=lec+tb+Lc+lm, L2=2*lm+Lc, L3=lm+Lc+tb+rec, pf=(x,rev)=>({x,L:Lc,D,d:dt,dO,tw:0.0008,dh:0.00234,por:0.045,plain0:pl,plain1:pl,share:'m3',La:Lc,Aa,xa:0,rev:!!rev});
+  const segs=[];
+  if(Math.abs(dt-d)>1e-6) segs.push({L:0.03,d0:d,d1:dt});
+  const x0=segs.reduce((a,g)=>a+g.L,0); segs.push({L:L1,d0:dt,d1:dt},{L:L2,d0:dt,d1:dt},{L:L3,d0:dt,d1:dt}); if(Math.abs(dt-d)>1e-6) segs.push({L:0.03,d0:dt,d1:d});
+  const len=segs.reduce((a,g)=>a+g.L,0);
+  return {segs,stubs:[{at:x0+L1,stub:[{L:rec,d0:Dr,d1:Dr}]},{at:x0+L1+L2,stub:[{L:lec,d0:Dr,d1:Dr}]}],perfs:[pf(x0+lec+tb,false),pf(x0+L1+lm,true),pf(x0+L1+L2+lm,false)],len,kind:'3pass',generic:true,
+    what:'turbo-style three-pass: three '+cdim(dt*1000)+' tubes through a '+clen(Lc*1000)+' centre cavity, 4.5 % perforated, end chambers '+clen(lec*1000)+' and '+clen(rec*1000)+' (a generic layout with the proportions of a published three-pass test muffler)',
+    note:'The turbo muffler’s inside is not published: it runs as a three-pass muffler of its case with the proportions and perforation of a published lab copy of a production three-pass (Selamet and others, 1999): ASSUMED, not the maker’s.'}; }
 // the transfer matrix of a layout's chain (tm), gas at c and rho: for the wave model's insertion-loss check
 function sndMufTm(tm,f,c,rho){ const k=Cx(2*Math.PI*f/c,0); let T=[C1,Cx(0,0),Cx(0,0),C1];
   tm.forEach(e=>{ const S=Math.PI/4*e.d*e.d; if(e.stub){ const y=Math.tan(k.re*e.stub)*S/(rho*c); T=tmMul(T,[C1,Cx(0,0),Cx(0,Number.isFinite(y)?y:0),C1]); } else T=tmMul(T,tmSeg(k,Cx(rho*c/S,0),e.L)); }); return T; }
@@ -14107,7 +14129,7 @@ function wsndExt(parts){
       // (round 2) the inside layout (sndMufLayout): chambers in series joined by baffle holes, or the turbo's two
       // flow-reversing chambers joined by its tubes; otherwise one chamber as before
       const lay=D>0&&L>0&&W.mufLay!==false?sndMufLayout(W,M,d*1000):null;
-      if(lay){ lay.segs.forEach(g=>{ segs.push(g); }); lay.stubs.forEach(q=>{ pieces.push({x:x+q.at,stub:q.stub}); }); x+=lay.len; what.push(lay.what); if(lay.note) notes.push(lay.note);
+      if(lay){ lay.segs.forEach(g=>{ segs.push(g); }); lay.stubs.forEach(q=>{ pieces.push({x:x+q.at,stub:q.stub}); }); (lay.perfs||[]).forEach(q=>{ perfs.push(twLine(Object.assign({},q,{x:x+q.x,what:'three-pass tube'}))); }); x+=lay.len; what.push(lay.what); if(lay.note) notes.push(lay.note);
         const Dm=D/1000, Sc=Math.PI/4*Dm*Dm, rd=Math.pow(d/Dm,2), rh=lay.kind==='baffle'?Math.pow(lay.dh/1000/Dm,2):rd, nn=lay.kind==='baffle'?lay.n:2;
         for(let i=0;i<nn;i++) flow.push({what:i?'baffle hole '+i:'inlet into the first chamber',Ac:Math.PI/4*Math.pow(i&&lay.kind==='baffle'?lay.dh/1000:d,2),S:Sc,D:Dm,tr:Math.pow(rh,nn-1-i)*rd}); }
       else if(D>0&&L>0){ const Dm=D/1000; flow.push({what:'inlet into the chamber',Ac:Math.PI/4*d*d,S:Math.PI/4*Dm*Dm,D:Dm,tr:Math.pow(d/Dm,2)}); const la=Math.max(0,(M?M.la:val('m-lin'))||0)/1000, lb=Math.max(0,(M?M.lb:val('m-lout'))||0)/1000, rev=M?!!M.rev:$('m-chlay')&&$('m-chlay').value==='reverse';
@@ -14551,7 +14573,7 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
 const SND_SEQ={settle:60,tdC:2,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},sparkLoop:true,ignMax:7,pmS:50}};
-const SND_Q={vac:null,altM:0,sync:0,throb:{on:'off',g:1.8,d:1},xlen:0.12,xmodel:'mom',xang:20,primDL:null,perf:'line',cat:'auto',valve:'none',vth:25,stub:true,on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
+const SND_Q={m3:'perf',vac:null,altM:0,sync:0,throb:{on:'off',g:1.8,d:1},xlen:0.12,xmodel:'mom',xang:20,primDL:null,perf:'line',cat:'auto',valve:'none',vth:25,stub:true,on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
 // one sequence run (also in the sound's worker): from the converged idle state o.state (at o.pIn and o.rpm, its VE o.ve and
 // burned-gas share o.resid), o.n cycles (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the
 // raw tip recording on the global crank angle, the cylinders' records, the speed, manifold and burned-gas budget of every
