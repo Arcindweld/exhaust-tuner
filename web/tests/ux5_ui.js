@@ -127,6 +127,28 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     await done(pg);
   }
 
+  // 6. (audit change 10) a tab opens at its intro line, whatever the last tab's scroll; a jump to a section still lands there
+  if (part('scroll')) {
+    const pg = await open('quick', 400);
+    await pg.evaluate(() => window.scrollTo(0, 6000)); await settle(pg);
+    const y0 = await pg.evaluate(() => scrollY);
+    for (const [tab, name] of [['#tab-cross', 'Crossover'], ['#tab-sound', 'Sound']]) {
+      await pg.click(tab); await settle(pg); await pg.waitForTimeout(150);
+      const r = await pg.evaluate(() => { const t = document.getElementById('tabintro'), b = t.getBoundingClientRect(); return { top: Math.round(b.top), bot: Math.round(b.bottom), y: Math.round(scrollY), txt: t.textContent.slice(0, 40), h: innerHeight }; });
+      ok(r.top >= 0 && r.bot <= r.h && r.txt.length > 0, name + ' opens with its intro line in view (from ' + y0 + ' px down Quick: intro at ' + r.top + ' px, page at ' + r.y + ' px)');
+      await pg.evaluate(() => window.scrollTo(0, 3000)); await settle(pg);
+    }
+    // a link that jumps to a section on purpose: "Is this legal?" opens the Cats tab at the legal check
+    await pg.evaluate(() => { location.hash = 'quick'; }); await settle(pg);
+    await pg.evaluate(() => window.scrollTo(0, 0)); await settle(pg);
+    const lb = await pg.$('#panel-quick button[data-legal="1"]');
+    if (lb) { await lb.scrollIntoViewIfNeeded(); await lb.click(); await settle(pg); await pg.waitForTimeout(400);
+      const j = await pg.evaluate(() => { const x = document.querySelector('#panel-cat .sec[data-sec="legal-check-for-this-design"]'); return { hash: location.hash, top: x ? Math.round(x.getBoundingClientRect().top) : null, h: innerHeight }; });
+      ok(j.hash === '#cats' && j.top != null && j.top >= 0 && j.top < j.h / 2, '"Is this legal?" still jumps to the legal check on the Cats tab (' + JSON.stringify(j) + ')');
+    } else ok(false, 'no "Is this legal?" button on Quick');
+    await done(pg);
+  }
+
   console.log((fails ? 'FAILED ' + fails : 'ALL PASS') + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)');
   await b.close(); process.exit(fails ? 1 : 0);
 })();

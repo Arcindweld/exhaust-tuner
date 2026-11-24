@@ -34498,7 +34498,7 @@ function tabIntro(){ const t=$('tabintro'); if(t) t.textContent=TAB_INTRO[cur]||
 $('vsum-x').addEventListener('click',()=>{ const o=!document.body.classList.contains('vopen'); document.body.classList.toggle('vopen',o); const x=$('vsum-x'); x.setAttribute('aria-expanded',o?'true':'false'); x.textContent=o?'done':'change'; requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))); if(o){ const pk=$('v-pick'); if(pk) pk.focus(); } });
 document.addEventListener('change',e=>{ if(e.target&&/^(v-pick|v-make|v-class|v-mode|q-eng)$/.test(e.target.id)) setTimeout(()=>{ const v=$('vsum-t'); if(v) v.innerHTML=vSumText(); },0); });
 function showTab(){
-  const h=location.hash.replace('#','');
+  const h=location.hash.replace('#',''), was=cur;
   cur=TABS[h]?h:'quick'; tabIntro();
   for(const name in TABS){
     const t=TABS[name], on=name===cur;
@@ -34508,7 +34508,13 @@ function showTab(){
   renderActive();
   // after the render (2026-11-18): read before it, the strip's width laid the whole page out once more just for this
   tabIntoView();
+  if(was!==cur) tabTop();
 }
+// (usability round three, item 6) a tab opens at its intro line, not at the scroll position the last tab was left at. A
+// link that jumps to a section on purpose scrolls after this (each waits for the render with a timer), so it still lands
+// where it meant to; a page already above the intro line stays where it is
+function tabTop(){ const t=$('tabintro'); if(!t||!t.getClientRects().length) return; const stick=typeof STICK==='number'?STICK:0;
+  if(t.getBoundingClientRect().top<stick) t.scrollIntoView({block:'start'}); }
 // below 1180 px the calculators sit in one scrolling strip: keep the chosen one in view (the wide rail never scrolls sideways)
 function tabIntoView(){
   const nav=document.querySelector('.tabs'), b=nav&&nav.querySelector('[aria-selected="true"]');
