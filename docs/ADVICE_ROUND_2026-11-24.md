@@ -169,7 +169,12 @@ New: `web/tests/advice_ui.js`, all pass (items 1–8).
 
 Standing tests, run one at a time from `web/` (`node tests/<name>.js index.html`):
 
-RESULTS_PLACEHOLDER
+All pass: consistency_ui (13 s), bothunits_ui (4 s), jobs_ui (26 s), hearstep_ui (27 s), presetfix_ui, presetfix2_ui,
+sourcefix_ui (9 s), durability_ui (12 s), traveller_ui (7 s), motocheck (7 s), addinwire_ui (9 s), legalnoise_ui (50 s), and
+ui_ui at the end. ui_ui first failed only on the words removed on purpose (items 1 and 3); these are now listed in its
+ADV_GONE list with a comment, and it passes. Also run: presetdata_ui (passes after the new presets got encoded source
+addresses and idle sources) and cam_ui. cam_ui fails at "LS3: GM events at 0.050 in", and it fails the same way on
+windows-app without this branch (handover item 1 below).
 
 ## Changed expectations (before → after, source)
 
@@ -186,7 +191,7 @@ RESULTS_PLACEHOLDER
 | Quick cruise rpm | 2,200 (car) | unchanged until the gearing is entered; then the computed rpm | LOUDNESS P4 |
 
 No existing test expectation was edited. The `ui_ui` "gone on purpose" list (ADV_GONE) holds the words removed on
-purpose, with a comment.
+purpose, with a comment: options Louder, smooth, Loud, raspier, beside, Street; mufflers Packed, generally; four-stroke K.
 
 ## Handed to the sound agent (not edited here)
 
