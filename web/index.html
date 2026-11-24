@@ -14260,7 +14260,11 @@ function wsndEntry(m,q,sp,label){
   const W=Object.assign({name:(label||'Wave model')+' '+m.rpm+(m.mode==='motor'?' fuel cut':m.mode==='wot'?' full throttle':m.mode==='part'?' part throttle':m.pIn>0?' no load':''),rpm:m.rpm,exits:outs.length,src:'wave',pMap:m.pIn>0?m.pIn:null,tq:m.imep*m.Vd/(4*Math.PI)*(sp.nIn||1),vd:m.Vd*(sp.nIn||1)},wamInsOrders(base,12,more,m.rpm),
     {db24:o24.db,spl24:o24.spl1,per:A.spread,spread:A.spread,nAvg:A.n,kf:Math.max(1,Math.round((sp.whole?q.cyl:sp.nIn)/2)),phases:sp.spec&&sp.spec.opt&&sp.spec.opt.phases?sp.spec.opt.phases.slice():null,
      cycF,shell:sp.shell||null,mode:m.mode||null,ve:m.ve,flow:sp.flow&&sp.flow.length?sp.flow:null,packAt:pk&&pk.r3?{tC:pk.tC,M:pk.M,Rk:pk.Rk}:null,steep:m.rec&&m.rec.steep?m.rec.steep:null});
-  try{ const I=sndIntakeOf(m,W); if(I) W.intake=I; }catch(e){ W.intakeErr=e.message; }   // (2026-11-24) the intake mouths as a sound source
+  try{ const I=sndIntakeOf(m,W); if(I) W.intake=I; }catch(e){ W.intakeErr=e.message; }
+  // (2026-11-24) each exit's own order phasors at 1 m (rms Pa, harmonics 1-24 of the 720-degree cycle: half orders 0.5-12),
+  // no microphone delay: for the stationary test, which puts the microphone at one outlet (legalSpl)
+  W.exitOrd=outs.map(o=>{ const N=720, y=o.mdot; let mu=0; for(let i=0;i<N;i++) mu+=y[i]/N; const r=[];
+    for(let k=1;k<=24;k++){ let re=0,im=0; for(let i=0;i<N;i++){ const a=2*Math.PI*k*i/N; re+=(y[i]-mu)*Math.cos(a); im-=(y[i]-mu)*Math.sin(a); } const g=m.rpm*k/(120*N)/Math.SQRT2; r.push([re*g,im*g]); } return r; });   // (2026-11-24) the intake mouths as a sound source
   return W;
 }
 /* ===== (2026-11-24, docs/SOUND_ROUND6_2026-11-24.md item 1) the intake mouth as a second playback source =====
@@ -24579,6 +24583,24 @@ function legalLevel(spl24,rpm,h,flat6){ let sa=0, sc=0; const rows=[];
     sa+=Math.pow(10,(Lp+aWeight(f))/10); sc+=Math.pow(10,(Lp+cWeight(f))/10); rows.push({o,f,L:Lp,g}); });
   return {la:10*Math.log10(sa+1e-30),lc:10*Math.log10(sc+1e-30),rows}; }
 // a range and a likelihood against a limit, never pass or fail
+/* (2026-11-24, docs/SOUND_ROUND6_2026-11-24.md, the coordinator's stationary-test check) a run's half orders for the test
+   microphone: 0.5 m at 45 degrees from ONE outlet (R51.03 Annex 3 measures each outlet more than 0.3 m apart on its own and
+   keeps the highest; docs/RESEARCH_LOUDNESS_AND_DRONE_2026-11-23.md 2: "use the nearer tip plus the other at its own
+   distance and phase, not +3 dB"). Until now the panel used the run's spl24, the Sound tab's microphone sum (WAM_MIC 'centre':
+   both tips equally far and in phase, up to +6 dB on the firing orders). Each tip's own phasor (W.exitOrd), the others at
+   d = |(0.5 sin 45 + k sep, 0.5 cos 45)| m (sep: WAM_MIC.sep, the tips' spacing, an assumption shown on the Sound tab) with
+   their delay; the nearer tip is the louder one (each tried as the near one, the highest kept, as the test does); returned
+   as 1 m-equivalent levels for legalLevel, whose ground term then stands for the near tip's path (the far tip's own
+   ground not modelled: it is 11 dB or more down). Falls back to spl24 without phasors. */
+function legalSpl(run){ const E=run&&run.exitOrd; if(!E||E.length<2) return run?run.spl24:null;
+  const sep=(typeof WAM_MIC!=='undefined'&&WAM_MIC.sep>0?WAM_MIC.sep:1.5), r0=0.5, x0=r0*Math.SQRT1_2, z0=r0*Math.SQRT1_2;
+  let best=null, bestE=-1;
+  E.forEach((_,n)=>{ const out=[]; let en=0;
+    for(let k=0;k<24;k++){ const f=(k+1)/2*run.rpm/60, w=2*Math.PI*f/343; let re=0, im=0;
+      E.forEach((P,j)=>{ const d=j===n?r0:Math.hypot(x0+Math.abs(j-n)*sep,z0), g=r0/d, ph=-w*(d-r0), c=Math.cos(ph), s=Math.sin(ph); re+=g*(P[k][0]*c-P[k][1]*s); im+=g*(P[k][0]*s+P[k][1]*c); });
+      const pr=Math.hypot(re,im); en+=pr*pr; out.push(20*Math.log10(Math.max(1e-12,pr/20e-6))); }
+    if(en>bestE){ bestE=en; best=out; } });
+  return best; }
 function legalVerdict(L,lim,unc){ const lo=L-unc, hi=L+unc; return {lo,hi,word:hi<lim?'well under':lo>lim?'likely over':'near'}; }
 function legalCtx(){
   const eng=ENGLIB[$('q-eng').value]||ENGLIB[$('s-eng').value]||{}, bike=$('v-class').value==='bike'||eng.grp==='moto';
@@ -24606,7 +24628,7 @@ function legalHtml(){
   if(!C.T) return sec('Street-legal loudness (stationary test)',h+'<div class="note">Enter the peak power RPM on the Quick tab: the test speed follows from it.</div>');
   h+='<p class="cap">Test speed for this build: <b>'+f0(C.T.rpm)+' RPM</b>, '+esc(C.T.rule)+' ('+C.T.src.map(legalLink).join('; ')+').'+(C.bike?' California’s referee does not test motorcycles.':'')+'</p>';
   const run=legalRunAt(C.T.rpm,'none');
-  if(run){ const L=legalLevel(run.spl24,run.rpm,C.h), lim=C.bike?(C.cyl>=3&&C.cyl<=4?100:96):95, V=legalVerdict(L.la,lim,LEGAL.unc), L6=legalLevel(run.spl24,run.rpm,C.h,true);
+  if(run){ const SP=legalSpl(run), L=legalLevel(SP,run.rpm,C.h), lim=C.bike?(C.cyl>=3&&C.cyl<=4?100:96):95, V=legalVerdict(L.la,lim,LEGAL.unc), L6=legalLevel(SP,run.rpm,C.h,true);
     const g50=legalTwoRay(50,C.h), nul=343/(2*(Math.hypot(0.5,2*Math.max(0.2,C.h))-0.5));
     h+='<div class="figs">'+figT('Model at the test point',d1(L.la),'dB(A)','no-load hold at '+f0(run.rpm)+' RPM; '+d1(L.lc)+' dB(C)')+figT('Likely range',d1(V.lo)+' to '+d1(V.hi),'dB(A)','± '+LEGAL.unc.toFixed(1)+' dB before calibration')+
       figT('Against '+lim+' dB(A)',V.word==='well under'?'Well under':V.word==='near'?'Near the limit':'Likely over','',C.bike?'SAE J2825 limit (NH RSA 266:59-a)':'California VC 27151',V.word==='well under'?'st-ok':V.word==='near'?'st-warn':'st-bad')+'</div>'+
@@ -24626,7 +24648,7 @@ function legalHtml(){
   return sec('Street-legal loudness (stationary test)',h);
 }
 document.addEventListener('click',e=>{ if(e.target&&e.target.id==='legal-run') legalRun(); });
-window.__legal={job:(rpms,load)=>new Promise(res=>{ simInpRefresh(); if(!SIM.inp) return res({err:'no 4-Stroke inputs'}); wsndJob([{key:'t',label:'test',parts:{line:false,whole:true}}],sets=>{ const r=sets[0]&&sets[0].runs[0]; res(r?{err:r.err||null,spl:!!r.spl24,rpm:r.rpm}:{err:'no run'}); },{rpms,load}); }),LEGAL,target:legalTarget,twoRay:legalTwoRay,cWeight,level:legalLevel,verdict:legalVerdict,ctx:legalCtx,run:legalRun,html:legalHtml};
+window.__legal={job:(rpms,load)=>new Promise(res=>{ simInpRefresh(); if(!SIM.inp) return res({err:'no 4-Stroke inputs'}); wsndJob([{key:'t',label:'test',parts:{line:false,whole:true}}],sets=>{ const r=sets[0]&&sets[0].runs[0]; res(r?{err:r.err||null,spl:!!r.spl24,rpm:r.rpm}:{err:'no run'}); },{rpms,load}); }),LEGAL,target:legalTarget,twoRay:legalTwoRay,cWeight,level:legalLevel,verdict:legalVerdict,ctx:legalCtx,run:legalRun,html:legalHtml,spl:legalSpl};
 function quickApply(){ const res=buildSync('force'); return res?'Filled in on '+res.done.join(', ')+res.indFrom+'.':''; }
 // for the tests only: the fields the build writes put back to what the page held before the build link (each field's
 // value when the page opened, or what the last vehicle preset wrote), so ui_ui's text comparisons with older pages compare like with like

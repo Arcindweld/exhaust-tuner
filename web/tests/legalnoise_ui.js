@@ -44,7 +44,12 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   ok(res.rpm === tgt && res.spl, 'no-load run at the test speed ' + tgt + ' RPM in ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s ' + JSON.stringify(res));
   ok(/Likely range\s*\d+ to \d+/.test(t) && /(Well under|Near the limit|Likely over)/.test(t) && /dB\(C\)/.test(t) && !/\bpass\b|\bfail\b/i.test(t.replace(/passes|failed/g, '')), 'panel: range, likelihood word, dB(C), no pass/fail');
   ok(/two-ray/.test(t) && /snap-off is not simulated/.test(t) && /±5 to 6 dB before calibration/.test(t), 'caption: two-ray ground, snap-off not simulated, ±5 to 6 dB');
-  const la = await p.evaluate(() => { const C = window.__legal.ctx(), r = window.__legal.LEGAL.res.run, a = window.__legal.level(r.spl24, r.rpm, C.h), o = window.__legal.level(r.spl24, r.rpm, C.h, true); return [a.la, o.la, a.lc]; });
+  // (2026-11-24, round six) the panel's level is the test microphone at ONE outlet with the other tip at its own distance and
+  // phase (legalSpl; R51.03 Annex 3, docs/RESEARCH_LOUDNESS_AND_DRONE_2026-11-23.md 2), no longer the Sound tab's centre sum
+  const la = await p.evaluate(() => { const C = window.__legal.ctx(), r = window.__legal.LEGAL.res.run, sp = window.__legal.spl(r), a = window.__legal.level(sp, r.rpm, C.h), o = window.__legal.level(sp, r.rpm, C.h, true),
+    one = (r.exitOrd || []).map(E => window.__legal.level(E.map(([x, y]) => 20 * Math.log10(Math.max(1e-12, Math.hypot(x, y) / 20e-6))), r.rpm, C.h).la), old = window.__legal.level(r.spl24, r.rpm, C.h).la; return [a.la, o.la, a.lc, one, old, r.exits]; });
+  ok(la[5] < 2 || (la[3].length === la[5] && la[0] >= Math.max(...la[3]) - 1 && la[0] <= Math.max(...la[3]) + 3), 'stationary microphone at one outlet: ' + la[0].toFixed(1) + ' dB(A) against the louder tip alone ' + (la[3].length ? Math.max(...la[3]).toFixed(1) : '-') + ' (within -1 / +3 dB); the old centre sum ' + la[4].toFixed(1));
+  console.log('   INFO the published scale (docs/RESEARCH_LOUDNESS_AND_DRONE 3: stock-like 80-90, a loud cat-back 90-95 dB(A) at 0.5 m; measured_levels.csv): this build ' + la[0].toFixed(1) + (la[0] > 95 ? ' - above it (no catalysts in the sound path; a generic chambered muffler): see docs/SOUND_ROUND6_2026-11-24.md' : ''));
   ok(la[1] - la[0] > 0.5 && la[1] - la[0] < 12, 'two-ray level ' + la[0].toFixed(1) + ' dB(A) is below the old flat +6 dB reckoning ' + la[1].toFixed(1) + '; dB(C) ' + la[2].toFixed(1));
   ok(la[0] > 60 && la[0] < 125, 'level in a wide band (60-125 dB(A) at 0.5 m)');
   ok((la[0] > 100) === /Check the model/.test(t), 'over 100 dB(A) with no load gives the "check the model" note (measured_levels.csv), and only then');
