@@ -23003,7 +23003,7 @@ window.__adv=Object.assign(window.__adv||{},{bpPowerBand,flowCeiling,flowKbench,
 // (flow-fix round 2026-11-24) test hooks
 if(typeof window!=='undefined') window.__flowfix={bendPairF,bendRunK,bendCountK,bendOneK,orificeKthick,orificeCc,coneHiRatio,tsStep:o=>tsStep(o),portFlowFor,pfYear,PORT_FLOW_PRESET,CAM_LIB,esSeatCheck,mufBudgetParts,mufBP:(M,items)=>mufBackPressure(M,101325,items),mufElems,mufInputs};
 // (usability round three) test hooks: the converter back pressure as the Cats tab and the budget work it out
-window.__ux5={calcCat:(...a)=>calcCat(...a),catDp:(...a)=>catDp(...a),catGeom:(...a)=>catGeom(...a),xCats:(...a)=>xCats(...a),engineFlow:(...a)=>engineFlow(...a),soundParams:(...a)=>soundParams(...a),boreOf:(...a)=>boreOf(...a),val:(...a)=>val(...a),sosExh:(...a)=>sosExh(...a),rhoGas:(...a)=>rhoGas(...a),visc:(...a)=>visc(...a),insideSection:(...a)=>insideSection(...a),shapeIn:(...a)=>shapeIn(...a)};
+window.__ux5={loudStep:(...a)=>qLoudStep(...a),calcCat:(...a)=>calcCat(...a),catDp:(...a)=>catDp(...a),catGeom:(...a)=>catGeom(...a),xCats:(...a)=>xCats(...a),engineFlow:(...a)=>engineFlow(...a),soundParams:(...a)=>soundParams(...a),boreOf:(...a)=>boreOf(...a),val:(...a)=>val(...a),sosExh:(...a)=>sosExh(...a),rhoGas:(...a)=>rhoGas(...a),visc:(...a)=>visc(...a),insideSection:(...a)=>insideSection(...a),shapeIn:(...a)=>shapeIn(...a)};
 
 // (usability round two, audit 2 finding 3) the tone and the pipe length this tab designs for, with what each rests on; a
 // length nobody entered is said to be an assumption, with the way to replace it
@@ -26742,6 +26742,13 @@ function qLegalState(){ qLegalSync(); const C=legalCtx(); if(!C.T) return {C}; c
   const lim=qLegalLim(C), L=legalLevel(legalSpl(R.run),R.run.rpm,C.h); return {C,key,L,lim,V:legalVerdict(L.la,lim,LEGAL.unc)}; }
 function qLegalTile(){ const S=qLegalState(), w=S.V&&S.V.word;
   return figT('Street test',w?(w==='well under'?'Well under':w==='near'?'Near the limit':'Likely over'):LEGAL.busy?'Checking…':'Not checked','',w?Math.round(S.L.la)+' dB(A) against '+S.lim+' · model estimate':'<button type="button" class="linkbtn" data-qlegalgo="1">check it below</button>',w==='well under'?'st-ok':w==='near'?'st-warn':w?'st-bad':''); }
+// (usability round three, item 5) the one-tap "How loud" step, or, when the quieter setting orders the very same muffler
+// (the muffler rule picks the part rated nearest the setting, and the parts list may hold none quieter at this pipe size),
+// a line saying so instead of a button that changes nothing the test hears
+function qLoudStep(r,p,C){
+  let same=null; if(!C.bike) try{ const r2=calcQuick(Object.assign({},p,{loud:p.loud-1})), a=r.parts&&r.parts[0]&&r.parts[0].q, b=!r2.err&&r2.parts&&r2.parts[0]&&r2.parts[0].q; if(a&&a===b) same=a; }catch(e){ same=null; }
+  if(same) return '<span class="cap" data-qsame="1">“'+esc(LOUD[p.loud-1])+'” orders the same muffler on this build ('+esc(same.brand+' '+same.model+' '+same.pn)+', rated “'+esc(LOUD[same.loud]||'not rated')+'”): the parts list has none rated quieter at '+tubBoth(r.partsSize*MM)+', so it would not change the reading.</span> ';
+  return '<button type="button" class="btn" data-qloud="'+(p.loud-1)+'">Set How loud to “'+esc(LOUD[p.loud-1])+'”</button> '; }
 function qLegalSec(r,p){
   const S=qLegalState(), C=S.C, f0=x=>Math.round(x).toLocaleString('en-US');
   if(!C.T) return sec('Street noise test','<div class="note" id="q-legal" data-verdict="unchecked">Not checked yet: enter the peak power RPM above. The test speed follows from it.</div>');
@@ -26756,7 +26763,7 @@ function qLegalSec(r,p){
     if(w!=='well under'){
       const fx=QLEG_FIX.filter(x=>!(x.loud&&p.loud<=1)&&OPTS.some(o=>o.name===x.card));
       h+='<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.</p><ol class="list" id="q-legal-fix">'+
-        fx.map(x=>'<li><b>'+esc(x.t)+'</b>: '+esc(x.eff)+'. '+(x.loud?'<button type="button" class="btn" data-qloud="'+(p.loud-1)+'">Set How loud to “'+esc(LOUD[p.loud-1])+'”</button> ':'')+'<button type="button" class="btn" data-optcard="'+esc(x.card)+'">Show on Options</button></li>').join('')+'</ol>'+
+        fx.map(x=>'<li><b>'+esc(x.t)+'</b>: '+esc(x.eff)+'. '+(x.loud?qLoudStep(r,p,C):'')+'<button type="button" class="btn" data-optcard="'+esc(x.card)+'">Show on Options</button></li>').join('')+'</ol>'+
         '<p class="cap"><button type="button" class="linkbtn" data-optgoal="quieter">All the “Quieter” options</button></p>';
     }
     return sec('Street noise test',h+qLegalEntry());

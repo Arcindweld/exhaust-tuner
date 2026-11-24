@@ -115,6 +115,18 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     await done(pg);
   }
 
+  // 5. (audit change 5) Mild and Stock quiet order the same can on the classic V8: the fix list says so instead of a button
+  //    that changes nothing. (The packed resonator as a one-tap build change is a hand-off to the sound round: see the doc.)
+  if (part('fix')) {
+    const pg = await open('quick');
+    await pick(pg, 'Camaro SS 350');
+    const step = l => pg.evaluate(l => { const Q = window.__quick, p = Object.assign(Q.quickParams(), { loud: l }), r = Q.calcQuick(p); return window.__ux5.loudStep(r, p, { bike: false }); }, l);
+    const s2 = await step(2), s3 = await step(3);
+    ok(/data-qsame/.test(s2) && /Stock quiet/.test(s2) && /same muffler/.test(s2) && /Cherry Bomb/.test(s2) && !/data-qloud/.test(s2), 'at Mild the list says Stock quiet orders the same muffler, with no button (' + s2.replace(/<[^>]+>/g, '').slice(0, 110) + '…)');
+    ok(/data-qloud="2"/.test(s3) && !/data-qsame/.test(s3), 'at Moderate the one-tap step to Mild stays (it changes the muffler)');
+    await done(pg);
+  }
+
   console.log((fails ? 'FAILED ' + fails : 'ALL PASS') + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)');
   await b.close(); process.exit(fails ? 1 : 0);
 })();
