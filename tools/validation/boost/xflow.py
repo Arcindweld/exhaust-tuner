@@ -173,6 +173,15 @@ def pipe_back(gas, m, d, L, n90, T0x, sd):
         sol = solve_ivp(rhs, (Lm, Lm / 2), [V], rtol=1e-11, atol=1e-10); V = sol.y[0][-1]
         sm = st(V, Lm / 2)
         Kb = n90 * 14 * haaland(4 * m / (math.pi * D * mu(sm.T)), D)
+        # flow-fix round 2026-11-24: two bends closer than 8 D share their loss (Idelchik 6-16 via ASHRAE 3-13: 1.70, 1.67,
+        # 1.40, 1.38, 1.55 x one bend at 0, 1, 2, 4, 8 D), the bends taken evenly spread, gap = straight / (n + 1); the
+        # page's documented choice, taken here the same way
+        if n90 >= 2:
+            gap = max(0, L - n90 * arc) / (math.ceil(n90) + 1) / d
+            if gap < 8:
+                T = [(0, 1.70), (1, 1.67), (2, 1.40), (4, 1.38), (8, 1.55)]
+                pf = next(a[1] + (b[1] - a[1]) * (gap - a[0]) / (b[0] - a[0]) for a, b in zip(T, T[1:]) if gap <= b[0])
+                pr = math.floor(n90 / 2); Kb = Kb / n90 * (pf * pr + (n90 - 2 * pr))
         su = lump(gas, m, A, sm, lambda u: Kb * u.q); V = su.v; x0 = Lm / 2
     sol = solve_ivp(rhs, (x0, 0), [V], rtol=1e-11, atol=1e-10); V = sol.y[0][-1]
     return st(V, 0)
