@@ -30,6 +30,8 @@ const { chromium } = require('playwright');
           jobs: ['chargeRoute', 'chargeRouteBuild', 'clearance', 'exportPrint', 'jig', 'printSplit', 'route'] } : { ok: true, where: 'fusion', engines: { openwam: false, openfoam: false } }));
         if (a === 'savedState') return Promise.resolve(JSON.stringify(mode === 'jobs' ? { ok: true, msg: '2 keep-outs', keepouts: [{ name: 'Scan', hot: false }, { name: 'Turbo', hot: true }],
           route_inputs: { mode: 'header' }, stale: ['Primary 2 was changed after it was built.'] } : { ok: false, msg: 'Unknown action savedState' }));
+        if (a === 'hostCall' && window.__hcOver) { const o = window.__hcOver; window.__hcOver = null; return Promise.resolve(JSON.stringify(o)); }
+        if (window.__dirOver && a === window.__dirOver.a) { const o = window.__dirOver.r; window.__dirOver = null; return Promise.resolve(JSON.stringify(o)); }
         if (a === 'hostCall') { window.__res[q.id] = JSON.stringify(answer(q.action)); window.__lastJob = q; return Promise.resolve(JSON.stringify({ ok: true, started: q.id })); }
         if (a === 'hostChunk') return Promise.resolve(JSON.stringify({ ok: true, text: window.__res[q.id], last: true }));
         if (a === 'hostCancel') return Promise.resolve(JSON.stringify({ ok: true }));
@@ -91,6 +93,21 @@ const { chromium } = require('playwright');
       const j5 = await p.evaluate(() => window.__lastJob);
       ok(j5.action === 'jig' && j5.data.jig.material === 'PA6-CF' && j5.data.jig.weld_gap_mm === 24, 'jobs: jig plastic PA6-CF sent as jig.material with the 24 mm gap');
       await p.evaluate(id => window.__done(id), j5.id); await p.waitForTimeout(200);
+      // (usability round two) the add-in's round-two answers, worded by the page
+      await p.evaluate(() => { window.__hcOver = { ok: false, busy: true, running: 'jig', running_id: '7', msg: 'Exhaust Tuner is still working on the jig.' }; });
+      await click('#fx-headers button[data-fx="routeHeader"]'); await p.waitForTimeout(400); t = await outText();
+      ok(/Not started: Fusion is still busy with another job, building the fabrication jig/.test(t) && !/nothing partial/.test(t), 'round two: busy says another job is running and which');
+      await p.evaluate(() => { window.__hcOver = { ok: false, design_intent: 'assembly', msg: 'This design is an Assembly design.' }; });
+      await click('#fx-headers button[data-fx="routeHeader"]'); await p.waitForTimeout(400); t = await outText();
+      ok(/Nothing was built: this is an Assembly design/.test(t) && /Switch to a Hybrid design/.test(t), 'round two: an Assembly design says what to switch to');
+      await click('#fx-headers button[data-fx="routeHeader"]'); await p.waitForTimeout(200);
+      const j6 = await p.evaluate(() => window.__lastJob);
+      await p.evaluate(id => { window.__res[id] = JSON.stringify({ ok: false, ended_by: 'document', msg: 'The design the job was building in was closed.' }); window.__done(id); }, j6.id); await p.waitForTimeout(400); t = await outText();
+      ok(/The job ended before it finished: its design was closed/.test(t) && /may still be in that design/.test(t) && !/nothing partial is left/.test(t), 'round two: ended_by document says the job ended and parts may remain, not the Stop text');
+      await click('#fx-headers button[data-fx="routeHeader"]'); await p.waitForTimeout(200);
+      const j7 = await p.evaluate(() => window.__lastJob);
+      await p.evaluate(id => { window.__res[id] = JSON.stringify({ ok: false, ended_by: 'stopped', msg: 'The add-in was stopped.' }); window.__done(id); }, j7.id); await p.waitForTimeout(400); t = await outText();
+      ok(/the add-in was stopped/.test(t) && /may still be in that design/.test(t) && !/nothing partial is left/.test(t), 'round two: ended_by stopped likewise');
     } else {
       ok(await p.evaluate(() => !window.__fxjob.ok('route')), 'old add-in: no jobs list, no job path');
       ok(await p.evaluate(() => (document.querySelector('#fx-headers .fx-saved') || {}).hidden === true), 'old add-in: savedState not known, nothing shown');
@@ -101,9 +118,19 @@ const { chromium } = require('playwright');
       await click('#fx-headers button[data-fx="jig"]'); await p.waitForTimeout(300);
       const jg = (await sent('jig')).pop();
       ok(jg && jg.jig.material === 'ASA' && jg.jig.weld_gap_mm === 30, 'old add-in: jig sent directly with material ASA and 30 mm');
+      await p.evaluate(() => { window.__dirOver = { a: 'route', r: { ok: false, design_intent: 'assembly', msg: 'This design is an Assembly design.' } }; });
+      await click('#fx-headers button[data-fx="routeHeader"]'); await p.waitForTimeout(400);
+      ok(/Nothing was built: this is an Assembly design/.test(await outText()), 'round two, direct call: an Assembly design worded the same');
     }
     await ctx.close();
   }
+  // outside Fusion: one line on each tab says why the add-in's tools are not there and what they do
+  { const p = await (await b.newContext()).newPage(); p.on('pageerror', e => errs.push('browser: ' + e.message));
+    await p.goto('file://' + process.cwd() + '/index.html#headers'); await p.waitForTimeout(1200);
+    const o = await p.evaluate(() => ({ h: (document.querySelector('#fx-headers .fx-off') || {}).textContent || '', n: document.querySelectorAll('.fx-off').length, i: !!document.getElementById('cr-standalone') }));
+    ok(/not running inside Fusion/.test(o.h) && /build runner along selected path/.test(o.h) && o.n >= 9 && o.i, 'browser: each tab says in one line why the Fusion tools are unavailable and what they do (' + o.n + ' tabs), the charge-piping note kept');
+    await p.evaluate(() => { location.hash = 'hangers'; }); await p.waitForTimeout(600);
+    ok(await p.evaluate(() => /build the hanger in place/.test(document.getElementById('panel-hang').textContent)), 'browser: the Hangers tab too'); }
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close();
   console.log((fails.length ? 'FAILED ' + fails.length : 'ALL PASS') + ' (' + (fails.length ? fails.join('; ') : 'addinwire_ui') + ')');

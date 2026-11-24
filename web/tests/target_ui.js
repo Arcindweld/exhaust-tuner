@@ -28,7 +28,9 @@ const { settle } = require('./settle');
 
   // 2. the engine panel: firing tone = cylinders x RPM / 120 at idle, cruise and redline, and what the exhaust cannot change
   const E = await pg.evaluate(() => document.getElementById('tgt-engine').innerText);
-  ok(/idle 750 RPM → 50 Hz/.test(E) && /cruise 2,000 RPM → 133 Hz/.test(E) && /redline 6,500 RPM → 433 Hz/.test(E), 'the firing tone: 8 × 750 / 120 = 50 Hz, 8 × 2,000 / 120 = 133 Hz, 8 × 6,500 / 120 = 433 Hz');
+  // (usability round two, audit 2 change 17) the target's cruise is the project's cruise (2,200 RPM on the default page;
+  // was the panel's own 2,000)
+  ok(/idle 750 RPM → 50 Hz/.test(E) && /cruise 2,200 RPM → 147 Hz/.test(E) && /redline 6,500 RPM → 433 Hz/.test(E), 'the firing tone: 8 × 750 / 120 = 50 Hz, 8 × 2,200 / 120 = 147 Hz (the project cruise), 8 × 6,500 / 120 = 433 Hz');
   ok(/3rd at 1,300 Hz/.test(E) && /16,500 RPM on these 8 cylinders, or 21 cylinders/.test(E), 'what only the engine changes: 1,100 Hz needs 16,500 RPM (120 × 1,100 / 8) or 21 cylinders at 6,500 RPM; the 3rd multiple reaches 1,300 Hz');
   ok(/uneven/.test(E) && /180° header/.test(E) && /flat-plane crank/.test(E), 'the crank and header layout and what each does to the burble, with the page’s sources');
 
