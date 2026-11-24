@@ -10880,7 +10880,12 @@ function branchStep(ch,P,i,dt,G){
   // a packed branch also loses Rp Q CdA across its packing (Darcy: R x depth x face velocity), taken implicitly so a dense
   // packing stays stable at any step
   const A=ch.CdA;
-  ch.Q=(ch.Q+dt*(A*A*(p-ch.p)-0.5*rhoX*ch.Q*Math.abs(ch.Q))/M)/(1+(ch.Rp?dt*A*A*ch.Rp/M:0));
+  // (2026-11-24, docs/SOUND_ROUND6_2026-11-24.md 2a) ch.cc, the holes' contraction coefficient: a sharp-edged hole's jet is cc
+  // of the hole's area, so the exit loss is rho Q |Q| / (2 cc^2 A^2) on the geometric area A (which keeps the slug's inertia):
+  // 0.61-0.65 measured for sharp-edged orifices (Cummings 1986, via docs/RESEARCH_MUFFLERS_2026-11-23.md P3-2; Bauer's
+  // high-level resistance 1.15 v / (c sigma) is this law at 0.61). Set on the perforated slices (PERF_CC); 1 elsewhere
+  const kc=ch.cc>0?1/(ch.cc*ch.cc):1;
+  ch.Q=(ch.Q+dt*(A*A*(p-ch.p)-0.5*kc*rhoX*ch.Q*Math.abs(ch.Q))/M)/(1+(ch.Rp?dt*A*A*ch.Rp/M:0));
   const dv=dt*ch.Q;
   let mP=0, eP=0, xP=0;                             // mass, energy and fresh charge into the pipe cell
   let U=G?ch.m*gasE(G,ch.T,ch.x):ch.m*CV*ch.T, X=ch.m*ch.x, dmc=0;
@@ -10946,7 +10951,7 @@ function freshState(eng,dx){
   // resistance, Pa s / m3 times density)}], the same lumped neck as above
   const onLine=(line,brs)=>(brs||[]).forEach(c=>{ let q=line.findIndex(P=>c.x>=P.start&&c.x<P.start+P.n*P.dx); if(q<0) q=line.length-1;
     const P=line[q], cell=Math.min(P.n-1,Math.max(0,Math.floor((c.x-P.start)/P.dx)));
-    chambers.push(branchOf({P,cell,V:c.V,CdA:c.CdA,Le:c.Le,Rp:c.Rp||0},c.Tw,G,R0)); });
+    chambers.push(branchOf(Object.assign({P,cell,V:c.V,CdA:c.CdA,Le:c.Le,Rp:c.Rp||0},c.cc>0&&c.cc<1?{cc:+c.cc}:{}),c.Tw,G,R0)); });   // cc (2026-11-24): the holes' contraction in the exit loss
   if(coll) onLine(C1R.blines,eng.collector.branches);
   if(nets) nets.forEach((n,i)=>{ const c=eng.collectors[i]; if(c&&c.branches&&(n.blines||n.main)) onLine(n.blines||n.main,c.branches); });
   if(nets&&nets.merge) onLine(nets.merge.blines,nets.merge.branches);   // side volumes on the one pipe after a Y-merge
@@ -11228,7 +11233,7 @@ function sweep(eng,rpms,opts,onStep){
   });
   return res;
 }
-return {ENDRAD,endRadOf,radEnd,openState,LIMITERS,WL,WL_FIT,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
+return {lineWithPieces,piecesOf,ENDRAD,endRadOf,radEnd,openState,LIMITERS,WL,WL_FIT,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
   tfmep,friction:{name:'Heywood (1988) total motored fmep of SI engines, 0.97 + 0.15 (N/1000) + 0.05 (N/1000)^2 bar, taken off the gross indicated work',basis:'gross'},
   port:{PORT_NU,portLaw,portH,muAir,kAir,PORT_IN_NU,PORT_IN_TW,portInLaw},
   gas:{RU,TREF,SPEC,AFR_ST,K_WGS,LHV_F,ETA_C,HFORM,HF_FUEL,F_GAS,LV_GAS,LV_ETH,LV_METH,AIR_M,fuelOf,heatRelease,burnedMoles,gasPoly,makeGas,at:(G,T,x)=>{ gasAt(G,T,x); return {cp:GV.cp,h:GV.h,R:GV.R,e:GV.h-GV.R*T,gamma:GV.cp/(GV.cp-GV.R)}; },
@@ -13550,6 +13555,32 @@ window.__wamIns=()=>WAM_UI.ins; window.__wamSigNow=()=>SIM.inp?wamSigNow(SIM.inp
    "Keep for comparison" holds any design's runs beside the next. The full design's runs join the OpenWAM runs list. */
 const WSND={dx:0.02,rpms:'',load:'wot',dead:'c1',busy:false,msg:null,notes:[],src:'wave',sets:[],kept:[],A:null,B:null,
   play:{rpm:null,jet:true,mph:30,ft:25,cov:2,pull0:null,pull1:null,how:'hold'},worker:null};
+/* (2026-11-24, docs/SOUND_ROUND6_2026-11-24.md 2b) THE SIDE-BRANCH DEFECT, found and fixed. A lumped side volume (branchStep)
+   exchanges its flow with ONE cell of the pipe; a finite-volume cell holds one gas speed, so the wave leaving it downstream
+   still carries the incident wave's speed: the branch can pull the cell's pressure to its own, but about half the incident
+   wave passes it at every frequency (measured in tools/sound/snd6/tl.js: the C03 Helmholtz branch 5.9-6.5 dB flat from 60 to
+   120 Hz where the published test measured 9-38 dB; the branch's own impedance p / Q was checked against the lumped theory
+   and agrees). A side branch on a pipe is a T-junction: one pressure at the node and the flows summed, which the solver has
+   (junctionN, the collectors' node) with the branch as a dead-end pipe (pieces: stub, closed at its end). So the Sound tab's
+   Helmholtz can, J-pipe and the extended tubes' pockets now carry a 1-D stub that wsndSpec uses where the line can take
+   pieces (wsndStubify): the 1-D axial model that agrees with 2-D for cavity l/d above 0.1 (Selamet, Radavich, Dickey and
+   Novak, JASA 101 (1997) 41-51); the lumped branch stays where the line cannot (after a Y-merge, before a crossover). */
+const helmStub=(hd,hL,V)=>{ const D=Math.cbrt(4*V/Math.PI);   // the cavity's shape is not an input: as long as it is wide (l/d 1, ASSUMED; C03: the resonance moves under 3 % for l/d 0.32-2.77)
+  return [{L:hL+HELM_END*hd,d0:hd,d1:hd},{L:D,d0:D,d1:D}]; };
+const pocketStub=(Aan,l,d)=>{ const da=Math.sqrt(4*Aan/Math.PI); return [{L:l+0.3*d,d0:da,d1:da}]; };   // the annulus as a closed quarter-wave tube, + 0.6 a of the tube (Selamet and Ji 1999)
+function wsndStubify(spec,off){ const o=spec.opt||{}, xo=o.crossover||null;
+  // a stub needs every one of its pipes at least 4 grid cells long (a shorter one would set a finer cell and slow every
+  // step) and a node at least 4 cells from a diameter step (else it moves onto the step, where it cannot cut a sliver)
+  const g=4*((typeof WSND!=='undefined'&&WSND.dx)||0.02);
+  const one=(c,minX)=>{ if(!c||!c.branches||!c.branches.length) return; const keep=[], P=(c.pieces||[]).slice(), bd=[0]; (c.segs||[]).forEach(q=>{ bd.push(bd[bd.length-1]+q.L); });
+    c.branches.forEach(b=>{ let x=b.stubX!=null?b.stubX:b.x; const nb=bd.reduce((a,v)=>Math.abs(v-x)<Math.abs(a-x)?v:a,bd[0]); if(Math.abs(nb-x)<g) x=nb;
+      const fits=b.stub&&b.stub.every(q=>q.L>=g)&&x>minX+g&&x<bd[bd.length-1]-1e-6&&!P.some(q=>Math.abs(q.x-x)<1e-6);
+      if(!off&&fits) P.push({x,stub:b.stub,what:b.what}); else { const q=Object.assign({},b); delete q.stub; delete q.stubX; keep.push(q); } });
+    c.branches=keep; if(P.length) c.pieces=P.sort((a,b)=>a.x-b.x); };
+  (o.collectors||[]).forEach((c,i)=>one(c,xo?xo.pos[i]:0)); if(o.collector) one(o.collector,0);
+  if(o.merge&&o.merge.branches) o.merge.branches=o.merge.branches.map(b=>{ const q=Object.assign({},b); delete q.stub; delete q.stubX; return q; });
+  return spec; }
+const PERF_CC=0.61;   // (2026-11-24) a perforate hole's contraction coefficient in the solver's exit loss (branchStep ch.cc; Cummings: 0.61-0.65)
 const POCKET_LE=l=>4*l/Math.PI**2;    // a closed tube's first resonance from a lumped volume A l on a neck of area A (see wamChamberEls)
 /* (round 2, docs/SOUND_REALISM_ROUND2_2026-11-21.md, C) a muffler's inside as the wave model's own elements, segments
    (each a uniform pipe; a step between two is the solver's characteristic junction) and dead-end stubs off a node:
@@ -13615,9 +13646,9 @@ function wsndExt(parts){
           pieces.push({x,stub:[{L:L/1000,d0:Dm,d1:Dm}]});
           if(la>0||lb>0) notes.push('The reverse-flow can’s tube extensions are left out: its chamber runs as a closed pipe off the end plate.');
           what.push('reverse-flow chamber '+cdim(D)+' × '+clen(L)); }
-        else { if(la>0) br.push(twLine({x:x+1e-4,V:Aan*la,CdA:Aan,Le:POCKET_LE(la),what:'inlet pocket'}));
+        else { if(la>0) br.push(twLine({x:x+1e-4,V:Aan*la,CdA:Aan,Le:POCKET_LE(la),what:'inlet pocket',stub:pocketStub(Aan,la,d),stubX:x}));
           segs.push({L:Lc,d0:Dm,d1:Dm}); x+=Lc;
-          if(lb>0) br.push(twLine({x:x-1e-4,V:Aan*lb,CdA:Aan,Le:POCKET_LE(lb),what:'outlet pocket'}));
+          if(lb>0) br.push(twLine({x:x-1e-4,V:Aan*lb,CdA:Aan,Le:POCKET_LE(lb),what:'outlet pocket',stub:pocketStub(Aan,lb,d),stubX:x}));
           what.push(la>0||lb>0?'chamber '+cdim(D)+' × '+clen(L)+' with extended tubes':'chamber '+cdim(D)+' × '+clen(L)); } }
       else notes.push('The line’s muffler is the Mufflers tab’s chamber, which is not filled in: no muffler.'); }
     else if(W.mufKind==='packed'){ const D=(M?M.D:val('m-dch'))/1000, L=(M?M.L:val('m-lch'))/1000;
@@ -13632,7 +13663,7 @@ function wsndExt(parts){
         // waves dying in the fibre as they run along the annulus, which lumped slices cannot carry (their Darcy loss moved
         // the level under 1 dB from 0 to 150 kg/m3 where the transfer-matrix model gives 9 to 26 dB more at 1 kHz), so it
         // is applied to the run's outflow afterwards: the packed can's transmission loss less the bare can's (calcAbsorb).
-        for(let k=0;k<n;k++) br.push(twLine({x:x+(k+0.5)*ls,V:Math.max(1e-7,Aan*(1-0)*ls),CdA:por*Af,Le:tw+0.85*dh,what:'perforated slice'}));
+        for(let k=0;k<n;k++) br.push(twLine({x:x+(k+0.5)*ls,V:Math.max(1e-7,Aan*(1-0)*ls),CdA:por*Af,Le:tw+0.85*dh,cc:PERF_CC,what:'perforated slice'}));
         if(rhoF>0) pack={dpipe:d*1000,dsh:D*1000,len:L*1000,dh:dh*1000,tw:tw*1000,rho:rhoF,sigma:por,tC:val('m-tmain')>0?val('m-tmain'):400,M:0,r3:P.pack3!==false};
         x+=L; what.push('packed can '+cdim(D*1000)+' × '+clen(L*1000)+(rhoF>0?', '+Math.round(rhoF)+' kg/m³':', no packing')); }
       else notes.push('The line’s muffler is the Mufflers tab’s packed can, which is not filled in (it needs a shell wider than the line): no muffler.'); }
@@ -13648,8 +13679,8 @@ function wsndExt(parts){
     else { const toM=ps=>ps.map(g=>({L:g.L_mm/1000,d0:g.d0_mm/1000,d1:g.d1_mm/1000}));
       par={x:px,paths:R.single?[toM(R.single)]:R.paths.map(toM)}; pieces.push(par); what.push(R.what); } }
   if(P.fix&&W.fix&&W.fix!=='none'){ const at=Math.min(x-0.01,Math.max(0.01,+W.x/1000));
-    if(W.fix==='jpipe'){ const qd=+W.qd/1000, l=+W.qL/1000+0.6133*qd/2, A=Math.PI*qd*qd/4; br.push(twFix({x:at,V:A*l,CdA:A,Le:POCKET_LE(l),what:'J-pipe'})); what.push('J-pipe '+cdim(+W.qd)+' × '+clen(+W.qL)+' at '+clen(at*1000)); }
-    else if(W.fix==='helm'){ const hd=+W.hd/1000, A=Math.PI*hd*hd/4; br.push(twFix({x:at,V:+W.hV/1000,CdA:A,Le:+W.hL/1000+HELM_END*hd,what:'Helmholtz can'})); what.push('Helmholtz can '+(+W.hV)+' L at '+clen(at*1000)); } }
+    if(W.fix==='jpipe'){ const qd=+W.qd/1000, l=+W.qL/1000+0.6133*qd/2, A=Math.PI*qd*qd/4; br.push(twFix({x:at,V:A*l,CdA:A,Le:POCKET_LE(l),what:'J-pipe',stub:[{L:l,d0:qd,d1:qd}]})); what.push('J-pipe '+cdim(+W.qd)+' × '+clen(+W.qL)+' at '+clen(at*1000)); }
+    else if(W.fix==='helm'){ const hd=+W.hd/1000, A=Math.PI*hd*hd/4; br.push(twFix({x:at,V:+W.hV/1000,CdA:A,Le:+W.hL/1000+HELM_END*hd,what:'Helmholtz can',stub:helmStub(hd,+W.hL/1000,+W.hV/1000)})); what.push('Helmholtz can '+(+W.hV)+' L at '+clen(at*1000)); } }
   // (round 2) the case's flat faces for the shell stage (sndShellGain): only a catalogue case with its width and height
   const shell=P.muf&&M&&M.w>0&&M.h>0&&M.L>0?{w:M.w,h:M.h,L:M.L,tail:+W.tail||0}:null;
   return {segs,branches:br,notes,what:what.join(', '),pack,par,pieces,shell,flow:P.muf?flow:[]};
@@ -13659,7 +13690,7 @@ function wsndSpec(q,parts){
   if(H&&H.uel&&WAM_UI.src!=='four'){ const a=uelLayoutSpec(q,sp,false); if(a&&!a.err){ spec=JSON.parse(JSON.stringify(a.spec)); whole=true; } }
   if(!spec&&parts&&parts.whole){ const w=wsndWholeSpec(q,sp); if(w){ spec=w.spec; whole=true; notes.push(w.note); } }
   if(!spec) spec=JSON.parse(JSON.stringify(sp));
-  const L0s=[], add=c=>{ const L0=(c.segs||[]).reduce((a,g)=>a+g.L,0); L0s.push(L0); c.segs=(c.segs||[]).concat(ext.segs); c.branches=ext.branches.map(b=>{ const o=Object.assign({},b,{x:b.x+L0}); if(o.lineTw){ delete o.lineTw; o.Tw=c.Tw>0?+c.Tw:650; } return o; }); if(ext.pieces.length) c.pieces=ext.pieces.map(q=>Object.assign({},q,{x:q.x+L0})); };
+  const L0s=[], add=c=>{ const L0=(c.segs||[]).reduce((a,g)=>a+g.L,0); L0s.push(L0); c.segs=(c.segs||[]).concat(ext.segs); c.branches=ext.branches.map(b=>{ const o=Object.assign({},b,{x:b.x+L0},b.stubX!=null?{stubX:b.stubX+L0}:{}); if(o.lineTw){ delete o.lineTw; o.Tw=c.Tw>0?+c.Tw:650; } return o; }); if(ext.pieces.length) c.pieces=ext.pieces.map(q=>Object.assign({},q,{x:q.x+L0})); };
   if(spec.opt&&spec.opt.collectors) spec.opt.collectors.forEach(add);
   // the crossover between the two banks' lines, from the Crossover tab (as the OpenWAM case takes it)
   const PP=Object.assign({line:true,xo:true,merge:true},parts||{}), W=PP.sys||WAM_UI.line; let xoWhat='', mgWhat='';
@@ -13702,6 +13733,7 @@ function wsndSpec(q,parts){
   // with the acoustic boundary layer's loss at the walls (wallLossStep) and the less dissipative monotonised central slope
   // limiter (LIMITERS): the three together are the round-5 pipe acoustics; 'ideal' keeps the model before it
   if((SND_Q.end||'rad')==='rad') spec.opt=Object.assign({},spec.opt||{},{endRad:'unflanged',wallLoss:true,limiter:'mc'});
+  wsndStubify(spec,SND_Q.stub===false);   // (2026-11-24) side branches as 1-D stubs at a node (SND_Q.stub false: lumped, as before)
   return {spec,notes,whole,nIn,what:(mgWhat?mgWhat+'; then ':'')+extWhat+(xoWhat?', '+xoWhat:''),pack:ext.pack,xo:!!xoWhat,merge:!!mgWhat,shell:ext.shell||null,flow:ext.flow||[]};
 }
 // (round 3) a list of segments cut at x m from its start: [before, after], a cone split where it is cut; null past the end
