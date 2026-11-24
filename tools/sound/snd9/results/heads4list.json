@@ -1,0 +1,293 @@
+{
+ "n": 905,
+ "curve": [
+  {
+   "name": "1969 Chevrolet Camaro COPO 427 (L72)",
+   "g": "m60",
+   "valves": null,
+   "cc": 6997,
+   "y": 1969,
+   "eng": "sbc",
+   "curve": "bbc-858-l72",
+   "iron": false
+  },
+  {
+   "name": "1982 Ford Mustang GT 5.0 HO (2-bbl)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 4942,
+   "y": 1982,
+   "eng": "sbf",
+   "curve": "ford-e7te-stock",
+   "iron": false
+  },
+  {
+   "name": "1983–84 Ford Mustang GT 5.0 HO (4-bbl)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 4942,
+   "y": 1983,
+   "eng": "sbf",
+   "curve": "ford-e7te-stock",
+   "iron": false
+  },
+  {
+   "name": "1985 Ford Mustang GT 5.0 HO (4-bbl, roller cam)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 4942,
+   "y": 1985,
+   "eng": "f351",
+   "curve": "ford-e7te-stock",
+   "iron": false
+  },
+  {
+   "name": "1986 Ford Mustang GT 5.0 HO (SEFI)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 4942,
+   "y": 1986,
+   "eng": "f351",
+   "curve": "ford-e7te-stock",
+   "iron": false
+  },
+  {
+   "name": "1994–95 Ford Mustang GT (5.0)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 4942,
+   "y": 1994,
+   "eng": "f351",
+   "curve": "ford-e7te-stock",
+   "iron": false
+  },
+  {
+   "name": "1983–86 Chevrolet Camaro Z28 (5.0 HO L69)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 5001,
+   "y": 1983,
+   "eng": "sbc",
+   "curve": "ford-e7te-stock",
+   "iron": false
+  },
+  {
+   "name": "2011–23 Dodge Charger R/T (5.7 Hemi)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 5654,
+   "y": 2011,
+   "eng": "sbc",
+   "curve": "hemi57-eagle",
+   "iron": false
+  },
+  {
+   "name": "2020 Dodge Challenger R/T manual (5.7 Hemi)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 5654,
+   "y": 2020,
+   "eng": "sbc",
+   "curve": "hemi57-eagle",
+   "iron": false
+  },
+  {
+   "name": "2020 Dodge Challenger R/T automatic (5.7 Hemi)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 5654,
+   "y": 2020,
+   "eng": "sbc",
+   "curve": "hemi57-eagle",
+   "iron": false
+  }
+ ],
+ "iron": [
+  [
+   "1965–67 Ford Mustang 289 Hi-Po (K-code)",
+   1965,
+   "sbf",
+   null
+  ],
+  [
+   "1967 Shelby GT500 (428 Police Interceptor)",
+   1967,
+   "sbf",
+   null
+  ],
+  [
+   "1967–69 Chevrolet Camaro SS 350 (L48)",
+   1967,
+   "sbc",
+   null
+  ],
+  [
+   "1967–69 Chevrolet Camaro SS 396 (L78)",
+   1967,
+   "sbc",
+   null
+  ],
+  [
+   "1967–69 Chevrolet Camaro Z/28 302",
+   1967,
+   "sbc",
+   null
+  ],
+  [
+   "1968 Dodge Charger R/T (440 Magnum)",
+   1968,
+   "sbc",
+   null
+  ],
+  [
+   "1968–70 Ford Mustang 428 Cobra Jet",
+   1968,
+   "sbf",
+   null
+  ],
+  [
+   "1969 Pontiac GTO Ram Air IV (400)",
+   1969,
+   "sbc",
+   null
+  ],
+  [
+   "1969–70 Ford Mustang Boss 302",
+   1969,
+   "sbf",
+   null
+  ],
+  [
+   "1969–70 Ford Mustang Boss 429",
+   1969,
+   "sbf",
+   null
+  ],
+  [
+   "1970 Buick GSX 455",
+   1970,
+   "sbc",
+   null
+  ],
+  [
+   "1970 Chevrolet Chevelle SS 454 (LS6)",
+   1970,
+   "sbc",
+   null
+  ],
+  [
+   "1970 Plymouth Hemi ’Cuda 426",
+   1970,
+   "sbc",
+   null
+  ],
+  [
+   "1971 Mopar 440 Six Pack (440+6)",
+   1971,
+   "sbc",
+   null
+  ],
+  [
+   "1987 Buick GNX",
+   1987,
+   "v6b",
+   null
+  ],
+  [
+   "1987 Buick Grand National",
+   1987,
+   "v6b",
+   null
+  ],
+  [
+   "1985 Chevrolet Camaro IROC-Z (5.0 TPI LB9)",
+   1985,
+   "sbc",
+   null
+  ],
+  [
+   "1989 Chevrolet Camaro IROC-Z (5.0 TPI, manual, dual exhaust)",
+   1989,
+   "sbc",
+   null
+  ],
+  [
+   "1987 Chevrolet Camaro IROC-Z (5.7 TPI L98)",
+   1987,
+   "sbc",
+   null
+  ],
+  [
+   "1988 Chevrolet Camaro IROC-Z (5.7 TPI L98)",
+   1988,
+   "sbc",
+   null
+  ],
+  [
+   "1989–92 Chevrolet Camaro Z28/IROC-Z (5.7 TPI L98)",
+   1989,
+   "sbc",
+   null
+  ],
+  [
+   "1967 Chevrolet Corvette 427 Tri-Power (L71)",
+   1967,
+   "sbc",
+   null
+  ],
+  [
+   "1970 Chevrolet Corvette 350 (LT-1)",
+   1970,
+   "sbc",
+   null
+  ],
+  [
+   "1970 Chevrolet Corvette 454 (LS5)",
+   1970,
+   "sbc",
+   null
+  ],
+  [
+   "1971 Chevrolet Corvette 454 (LS6)",
+   1971,
+   "sbc",
+   null
+  ],
+  [
+   "1972 Chevrolet Corvette 350 (LT-1, SAE net)",
+   1972,
+   "sbc",
+   null
+  ],
+  [
+   "1973–74 Chevrolet Corvette 350 (L82)",
+   1973,
+   "sbc",
+   null
+  ],
+  [
+   "1978 Chevrolet Corvette 350 (L82)",
+   1978,
+   "sbc",
+   null
+  ],
+  [
+   "1985–86 Chevrolet Corvette (L98 TPI)",
+   1985,
+   "sbc",
+   null
+  ],
+  [
+   "1984–85 Buick Regal Grand National (3.8 turbo)",
+   1984,
+   "v6b",
+   null
+  ],
+  [
+   "1986 Buick Regal Grand National / T-Type (3.8 turbo, intercooled)",
+   1986,
+   "v6b",
+   null
+  ]
+ ]
+}

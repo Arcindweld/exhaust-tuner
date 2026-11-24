@@ -29,7 +29,8 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     ok(/Not checked/.test(await text(pg, '#q-key')), 'a "Street test: Not checked" tile is among the key figures');
     const real = await text(pg, '#q-legal-real');
     ok(/88 dB\(A\)|88, most 78 to 94/.test(real) && /78/.test(real) && /94/.test(real) && /RDW/.test(real) && /measured/.test(real), 'what real V8 cars read (88 dB(A), 78 to 94) with its source and confidence word');
-    ok(/model currently reads high for stock-type systems/.test(real), 'the caption says the model reads high for stock-type systems');
+    // (sound round nine, item 7) the caption now gives both readings: the default's small can high, a stock-type system near stock cars
+    ok(/Why the default reads high/.test(real) && /101 dB\(A\)/.test(real) && /79\.5 dB\(A\)/.test(real) && /81 to 94/.test(real) && !/16 dB above/.test(real), 'the caption says why the default reads high and what a stock-type system reads (both readings)');
     ok(await pg.isVisible('#q-legal-run'), 'one button runs the check');
     await pg.click('#q-legal-run');
     await pg.waitForFunction(() => !window.__legal.LEGAL.busy, null, { timeout: 400000 }); await settle(pg);

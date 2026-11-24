@@ -31,6 +31,7 @@ function run(M, o) {
   every.forEach(P => { const main = pipes.indexOf(P) >= 0; for (let i = 0; i < P.n; i++) { const X = main ? P.start + (i + 0.5) * P.dx : -1e9, pp = AMP * Math.exp(-0.5 * ((X - xP) / sg) ** 2), p = P0 + pp, r = rho0 * Math.pow(p / P0, 1 / gm), uu = pp / (rho0 * c0);
     P.q1[i] = r * P.A[i]; P.q2[i] = r * uu * P.A[i]; P.q3[i] = (p / (gm - 1) + 0.5 * r * uu * uu) * P.A[i]; P.q4[i] = r * P.A[i]; } });
   const S1 = at(Lu * 0.6), S3 = at(Lu + Lm + Ld * 0.25), dmin = Math.min(...every.map(P => P.dx)), dt = 0.8 * dmin / c0;
+  if (WS.setJdt) WS.setJdt(dt);   // (round nine) the closed valve's leak mass needs the step
   const pb = [], pq = [];
   const tEnd = Math.min((2 * Lu * 0.6 + 0.6 * Lu) / c0, (Lu * 0.6 + Lm + 1.5 * Ld) / c0) * 0.98, ns = Math.ceil(tEnd / dt), p1 = [], p3 = [];
   for (let s = 0; s < ns; s++) { every.forEach(P => WS.prim(P));

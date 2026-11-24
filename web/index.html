@@ -10405,8 +10405,9 @@ function junction(a,b){
 }
 const JR0=[0,0], JR1=[0,0], JR2=[0,0];
 // (round seven) the valve joint (valveOf): one mass flow, the total-pressure loss K 1/2 rho u |u|; at no flow one pressure
+let JDT=0;   // (round nine) the step's dt (s), set by the engine's step before its joints: the closed valve's leak mass needs it
 function junctionV(a,b){
-  const i=a.n-1, A1=a.Af[a.n], A2=b.Af[0], G=a.G, K=b.valve.K;
+  const i=a.n-1, A1=a.Af[a.n], A2=b.Af[0], G=a.G, K=b.valve.K, LI=b.valve.closed&&b.valve.leff>0&&JDT>0?b.valve.leff/(b.valve.leak*A2)/JDT:0, m0=b.vm0||0;
   const rL=a.r[i], uL=a.u[i], pL=a.p[i], rR=b.r[0], uR=b.u[0], pR=b.p[0], gL=a.g[i], gR=b.g[0];
   const cL=Math.sqrt(gL*pL/rL), cR=Math.sqrt(gR*pR/rR), k2=2/(gL-1), ex=(gL-1)/(2*gL), ig=1/gL, k2R=2/(gR-1), exR=(gR-1)/(2*gR), igR=1/gR;
   const JL=uL+k2*cL, JR=uR-k2R*cR;
@@ -10415,7 +10416,7 @@ function junctionV(a,b){
   const s2=p2=>{ const s=p2/pR; c2=cR*Math.pow(s,exR); r2=rR*Math.pow(s,igR); u2=JR+k2R*c2; };
   const pt=(p,r,u,gm)=>p*Math.pow(1+0.5*(gm-1)*r*u*u/(gm*p),gm/(gm-1));
   const F=(p1,p2,o)=>{ s1(p1); s2(p2); const m=A1*r1*u1; o[0]=m-A2*r2*u2; const up=m>=0, ru=up?r1:r2, uu=up?u1:u2;
-    o[1]=pt(p1,r1,u1,gL)-pt(p2,r2,u2,gR)-K*0.5*ru*uu*Math.abs(uu); };
+    o[1]=pt(p1,r1,u1,gL)-pt(p2,r2,u2,gR)-K*0.5*ru*uu*Math.abs(uu)-LI*(m-m0); };
   const R0=JR0, R1=JR1, R2=JR2;
   let p1=a.jp>0?a.jp:0.5*(pL+pR), p2=a.jq>0?a.jq:p1, ok=false;
   for(let it=0;it<16;it++){
@@ -10427,9 +10428,9 @@ function junctionV(a,b){
     const done=Math.abs(d1)<1e-9*p1&&Math.abs(d2)<1e-9*p2; p1=n1; p2=n2;
     if(done){ ok=true; break; } }
   if(ok){ s1(p1); s2(p2); ok=Math.abs(u1)<c1&&Math.abs(u2)<c2; }
-  if(!ok){ b.vfb=(b.vfb||0)+1; const vv=b.valve; b.valve=null; junction(a,b); b.valve=vv; return; }   // counted: the plain joint for that step
+  if(!ok){ b.vfb=(b.vfb||0)+1; const vv=b.valve; b.valve=null; junction(a,b); b.valve=vv; b.vm0=a.f1[a.n]; return; }   // counted: the plain joint for that step
   a.jp=p1; a.jq=p2;
-  const m=A1*r1*u1, up=m>=0, xx=up?a.x[i]:b.x[0];
+  const m=A1*r1*u1, up=m>=0, xx=up?a.x[i]:b.x[0]; b.vm0=m; b.vok=(b.vok||0)+1;
   const h0=G?(up?gasH(G,p1/(r1*a.Rm[i]),xx)+0.5*u1*u1:gasH(G,p2/(r2*b.Rm[0]),xx)+0.5*u2*u2):up?c1*c1/G1+0.5*u1*u1:c2*c2/G1+0.5*u2*u2;
   a.f1[a.n]=m; a.f2[a.n]=m*u1+p1*A1; a.f3[a.n]=m*h0; a.f4[a.n]=m*xx;
   b.f1[0]=m; b.f2[0]=m*u2+p2*A2; b.f3[0]=m*h0; b.f4[0]=m*xx;
@@ -11020,8 +11021,14 @@ function buildLine(line,dx,T0,x0,G,p0){
    4112: flow at equal dp ~ (1 - sin theta)^1.51; held at 50 beyond it), K0 0.19 open (the round damper's C0 at 0 deg,
    pass 1: ASSUMED for an exhaust butterfly). Closed: the leak past the plate, leak x the bore (default 10 %: patents give
    80-97 % coverage), through a vena contracta cd (default 0.65): K = (1 / (cd leak) - 1)^2 (Borda-Carnot on the jet);
-   the leak's mass (above about 1 kHz) is left out. */
-function valveOf(v){ if(v.closed){ const lk=v.leak>0?+v.leak:0.10, cd=v.cd>0?+v.cd:0.65; return {K:Math.pow(1/(cd*lk)-1,2),closed:true,leak:lk}; }
+   the leak's mass (above about 1 kHz) is left out.
+   (sound round nine, item 2) The leak's mass is now in: the gas in the gap is a slug of effective length leff (default
+   5 mm, 0.2 in: the valved-exhaust brief's flagged assumption for an annular gap round a shut disc, pass 1 3.2; a round hole
+   would be its plate plus 8D/(3 pi)) on the leak's area, so the joint also needs (leff / (leak A)) dm/dt of pressure (junctionV,
+   backward Euler in the step's dt). Without it a closed valve with little gas through it had no impedance at all at small
+   amplitude (the jet loss K 1/2 rho u|u| goes to zero with u), whatever the leak: a nearly sealed flap passed sound like an
+   open pipe, so "closed" could not approach "no bypass" as the leak went to zero. leff 0 gives round seven's form. */
+function valveOf(v){ if(v.closed){ const lk=v.leak>0?+v.leak:0.10, cd=v.cd>0?+v.cd:0.65, le=v.leff>=0&&v.leff!==''&&v.leff!=null?+v.leff:0.005; return {K:Math.pow(1/(cd*lk)-1,2),closed:true,leak:lk,leff:le}; }
   const th=Math.max(0,Math.min(50,+v.theta||0))*Math.PI/180, K0=v.K0>0?+v.K0:0.19; return {K:K0*Math.pow(1-Math.sin(th),-3.02),closed:false,theta:+v.theta||0}; }
 // a line's segments cut at pos (m from its start): [before, after], a cone split at its diameter there
 function splitSegs(segs,pos){ const a=[], b=[]; let x=0;
@@ -11417,7 +11424,7 @@ function runSpeed(eng,opts){
       }
       if(IM) for(const g of IM.g){ if(GI){ gasAt(GI,g.T,g.x); g.R=GV.R; } g.p=g.m*g.R*g.T/g.V; }
       let dt=0.8*dmin/Math.max(smax,sj);
-      const dth=Math.min(dt*w,0.5); dt=dth/w;
+      const dth=Math.min(dt*w,0.5); dt=dth/w; JDT=dt;
       for(let k=0;k<N;k++){ for(let q=1;q<ins[k].length;q++) junction(ins[k][q-1],ins[k][q]); for(let q=1;q<prims[k].length;q++) junction(prims[k][q-1],prims[k][q]); }
       if(PL) for(let q=1;q<PL.inlet.length;q++) junction(PL.inlet[q-1],PL.inlet[q]);
       if(coll){ junctionN(st.jn); for(let q=1;q<coll.length;q++) junction(coll[q-1],coll[q]); if(st.xj){ for(const J of st.xj) junctionN(J); for(const L of st.xl) for(let q=1;q<L.length;q++) junction(L[q-1],L[q]); } }
@@ -11572,7 +11579,7 @@ function sweep(eng,rpms,opts,onStep){
   });
   return res;
 }
-return {junctionV,valveOf,junctionM,junctionW,jnode,jCosT,jEnd,jAt,perfOf,perfStep,sinkOf,sinkStep,lineWithPieces,piecesOf,ENDRAD,endRadOf,radEnd,openState,LIMITERS,WL,WL_FIT,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
+return {junctionV,valveOf,setJdt:v=>{ JDT=+v||0; },junctionM,junctionW,jnode,jCosT,jEnd,jAt,perfOf,perfStep,sinkOf,sinkStep,lineWithPieces,piecesOf,ENDRAD,endRadOf,radEnd,openState,LIMITERS,WL,WL_FIT,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
   tfmep,friction:{name:'Heywood (1988) total motored fmep of SI engines, 0.97 + 0.15 (N/1000) + 0.05 (N/1000)^2 bar, taken off the gross indicated work',basis:'gross'},
   port:{PORT_NU,portLaw,portH,muAir,kAir,PORT_IN_NU,PORT_IN_TW,portInLaw},
   gas:{RU,TREF,SPEC,AFR_ST,K_WGS,LHV_F,ETA_C,HFORM,HF_FUEL,F_GAS,LV_GAS,LV_ETH,LV_METH,AIR_M,fuelOf,heatRelease,burnedMoles,gasPoly,makeGas,at:(G,T,x)=>{ gasAt(G,T,x); return {cp:GV.cp,h:GV.h,R:GV.R,e:GV.h-GV.R*T,gamma:GV.cp/(GV.cp-GV.R)}; },
@@ -11625,7 +11632,7 @@ const CAM_CHECK_050=1.27, CAM_CHECK_SEAT=0.1524, CAM_CHECK_1MM=1.0, CAM_CHECK_05
    stop at 0.46-0.51 of the seat and read about 0.70 x 0.70: they need their own flow tables (not attached yet).
    burnN 0.2: the burn's duration in crank degrees grows about as RPM^0.2 (MIT 2.61 lecture 9, via
    docs/SOURCE_AUDIT_2026-11-23.md pass 2), 55 degrees held at 4,000 RPM (48 at 2,000, 60 at 6,000). */
-const HEAD_LAW={capEx2v:1.10,capEx4v:0.85,burnN:0.2,burnRef:4000};
+const HEAD_LAW={capEx2v:1.10,capEx2vIron:0.70,capEx4v:0.85,burnN:0.2,burnRef:4000,presetFlow:true};   // presetFlow false, capEx2vIron 0: the round-eight behaviour (for the before / after runs)
 function simSpec(p){
   const per=p.cc/p.cyl*1e-6;
   let B=p.bore>0?p.bore/1000:null, S=p.stroke>0?p.stroke/1000:null;
@@ -11638,7 +11645,7 @@ function simSpec(p){
     cam:LO?{ivo:LO.ivo,ivc:LO.ivc,evo,evc}:{ivo:Number.isFinite(p.ivo)?p.ivo:evc,ivc:Number.isFinite(p.ivc)?p.ivc:evo,evo,evc},burn:{start:18,dur:55},afr:12.8,eta:0.72};
   // intake cam advance (crank degrees, Hondata's cam angle): the intake opens and closes that much earlier
   // (2026-11-24, round seven) the head's breathing without a flow table (HEAD_LAW) and the burn's growth with speed
-  if(!(p.valves===4)) e.capEx=HEAD_LAW.capEx2v; else if(HEAD_LAW.capEx4v!==0.85) e.capEx=HEAD_LAW.capEx4v;
+  if(!(p.valves===4)) e.capEx=p.iron2v&&HEAD_LAW.capEx2vIron>0?HEAD_LAW.capEx2vIron:HEAD_LAW.capEx2v; else if(HEAD_LAW.capEx4v!==0.85) e.capEx=HEAD_LAW.capEx4v;
   if(HEAD_LAW.burnN>0){ e.burnN=HEAD_LAW.burnN; e.burnRef=HEAD_LAW.burnRef; }
   if(p.vtc){ e.cam.ivo+=p.vtc; e.cam.ivc-=p.vtc; }   // eta: read only by the constant gas (spec.e.gas 'const'); the default gas's heat is the chemistry's (wsFactory "heat release")
   if(p.camAt==='050') e.cam.checkLift_mm=CAM_CHECK_050;
@@ -14250,16 +14257,20 @@ function wsndExt(parts){
   // the loop out and back (ASSUMED), with the butterfly in its middle (valveOf, junctionV). Only a muffler built from pipes
   // alone (no side branches, stubs or perforate in it)
   const VS=SND_Q.valve||'none';
+  // (round nine, item 2) the closed butterfly's leak: SND_Q.vleak (fraction of the bore's area, default 0.10, ASSUMED: patents
+  // give 80-97 % coverage, i.e. 3-20 %) and SND_Q.vleff (the gap's effective length, m, default 5 mm, ASSUMED)
+  const wsndVClosed=()=>Object.assign({closed:true},SND_Q.vleak>0?{leak:+SND_Q.vleak}:{},SND_Q.vleff>=0&&SND_Q.vleff!=null?{leff:+SND_Q.vleff}:{});
+  const wsndVLeakTxt=()=>(+(((SND_Q.vleak>0?+SND_Q.vleak:0.10)*100).toFixed(2)))+' % leak, an assumption';
   // (round eight, item 3) a muffler with side branches, stubs or a perforate inside keeps them: the bypass is then its own
   // pipe from a node at the muffler's inlet to a node at its outlet (lineWithPieces' bypass), the line between unchanged
   if(VS!=='none'&&P.muf&&segs.length>s0m){
-    if(br.length!==nB0||pieces.length!==nP0||perfs.length!==nF0||SND_Q.bypass==='side'){ const Lm=x-x0m, Lb=Lm+0.3, vv=VS==='closed'?{closed:true}:{theta:VS==='part'?(+SND_Q.vth||25):0};
+    if(br.length!==nB0||pieces.length!==nP0||perfs.length!==nF0||SND_Q.bypass==='side'){ const Lm=x-x0m, Lb=Lm+0.3, vv=VS==='closed'?wsndVClosed():{theta:VS==='part'?(+SND_Q.vth||25):0};
       if(!(x0m>0.02)||!(+W.tail>10)) notes.push('The valve bypass needs some pipe before the muffler and a tailpipe after it: no bypass.');
       else { pieces.push({x:x0m-0.005,bypass:{x1:x+0.005,segs:[{L:Lb/2,d0:d,d1:d},{L:Lb/2,d0:d,d1:d,valve:vv}]}});
-        what.push('a bypass round the muffler ('+clen(Lb*1000)+', its own pipe joining the line at the muffler’s inlet and outlet) with a butterfly '+(VS==='closed'?'closed (10 % leak)':VS==='part'?(+SND_Q.vth||25)+' degrees from open':'open')); } }
-    else { const ms=segs.splice(s0m), Lm=x-x0m, Lb=Lm+0.3, vv=VS==='closed'?{closed:true}:{theta:VS==='part'?(+SND_Q.vth||25):0};
+        what.push('a bypass round the muffler ('+clen(Lb*1000)+', its own pipe joining the line at the muffler’s inlet and outlet) with a butterfly '+(VS==='closed'?'closed ('+wsndVLeakTxt()+')':VS==='part'?(+SND_Q.vth||25)+' degrees from open':'open')); } }
+    else { const ms=segs.splice(s0m), Lm=x-x0m, Lb=Lm+0.3, vv=VS==='closed'?wsndVClosed():{theta:VS==='part'?(+SND_Q.vth||25):0};
       pieces.push({x:x0m,paths:[ms,[{L:Lb/2,d0:d,d1:d},{L:Lb/2,d0:d,d1:d,valve:vv}]]}); x=x0m;
-      what.push('a bypass round the muffler ('+clen(Lb*1000)+') with a butterfly '+(VS==='closed'?'closed (10 % leak)':VS==='part'?(+SND_Q.vth||25)+' degrees from open':'open')); } }
+      what.push('a bypass round the muffler ('+clen(Lb*1000)+') with a butterfly '+(VS==='closed'?'closed ('+wsndVLeakTxt()+')':VS==='part'?(+SND_Q.vth||25)+' degrees from open':'open')); } }
   if(+W.tail>0){ segs.push({L:+W.tail/1000,d0:d,d1:d}); x+=+W.tail/1000; what.push(clen(+W.tail)+' tailpipe'); }
   // the auger or tube bundle in line: its parallel paths (wamParPaths, the same as the OpenWAM case) from px on the line pipe
   let par=null;
@@ -14352,6 +14363,7 @@ function wsndSpec(q,parts){
       notes.push('Primary lengths as built: '+SND_Q.primDL.map((v,i)=>'#'+(i+1)+' '+(v>=0?'+':'')+(v/0.0254).toFixed(2)+' in ('+Math.round(v*1000)+' mm)').join(', ')+(cut?'; a primary would be shorter than 20 mm (0.8 in) and is held there':'')+'.'); } }
   // (round seven, item 3) the valve law's label when the head has no flow table
   if(spec.e&&!spec.e.flowEx&&spec.e.capEx>0.85) notes.push('Exhaust valve flow: estimated from 42 two-valve flow-bench curves (seat cap 1.10; cold, steady bench flow, where the valve really sees a 2 to 5 times pressure drop at blowdown). On the default V8, 10 % less exhaust flow at full lift moved power under 0.3 % and the firing note under 0.6 dB.');
+  if(spec.e&&!spec.e.flowEx&&spec.e.capEx>0&&spec.e.capEx<0.85) notes.push('Exhaust valve flow: a pre-1990 two-valve head with no bench curve (most were iron): seat cap 0.70, the type default for early iron heads, whose ports stop at about half the seat area (port-flow brief; an estimate, not this head’s own curve).');
   wsndStubify(spec,SND_Q.stub===false);   // (2026-11-24) side branches as 1-D stubs at a node (SND_Q.stub false: lumped, as before)
   return {spec,notes,whole,nIn,what:(mgWhat?mgWhat+'; then ':'')+extWhat+(xoWhat?', '+xoWhat:''),pack:ext.pack,xo:!!xoWhat,merge:!!mgWhat,shell:ext.shell||null,flow:ext.flow||[]};
 }
@@ -18158,17 +18170,17 @@ function b5LengthSection(rpm,lp,o){
 function portFlowSection(nv){
   const inH=x=>x+' in H₂O ('+(x*0.249089).toFixed(2)+' kPa)', pipeTxt=f=>f.pipe==='y'?'with a '+(f.pipeD?cdim(f.pipeD*25.4):'stub')+' pipe on the exhaust':f.pipe==='n'?'no exhaust pipe (an engine always has one: about 8 to 13 % low above 0.22 lift ÷ valve on the one head flowed both ways)':'exhaust pipe not stated (about ±10 % at high lift)';
   const dpTxt=f=>f.dpStated===false?'not printed (28 in H₂O, 6.97 kPa, assumed; at 25 in the curve reads 5 % high)':inH(f.dp);
-  const used=simFlowOf(), c=CAM_LIB.find(x=>x.k===($('f-camlib')||{}).value), v=typeof VEH_CUR!=='undefined'?VEH_CUR:null, pre=portFlowFor(v), yr=pfYear(v);
+  const used=simFlowOf(), c=CAM_LIB.find(x=>x.k===($('f-camlib')||{}).value), v=typeof VEH_CUR!=='undefined'?VEH_CUR:null, pre=(r=>r&&!(PF_FAM[r.id]&&PF_FAM[r.id].indexOf(v.eng)<0)?r:null)(portFlowFor(v)), yr=pfYear(v);
   let now;
   if(used) now='<b>Measured:</b> '+esc(used.head||used.name)+' ('+esc(CAM_SRC[used.src][0])+'), depression '+dpTxt(used)+', '+pipeTxt(used)+', quality '+(used.q||'B')+(used.closest?'. <b>Closest sourced head, not this engine’s own:</b> '+esc(used.closest):'')+'. Cold, steady bench flow at a pressure ratio of about 1.07; the exhaust valve sees 2 to 5 at blowdown (±10 % above 0.1 lift ÷ valve, up to −20 % at small lift).';
   else if($('f-vflow')&&$('f-vflow').value==='const') now='<b>One flow coefficient for every lift</b> (Valve flow above).';
-  else now='<b>Type default</b> (no bench curve read for this engine): effective area 0.70 × the smaller of the curtain π D L and the cap × the seat area π D² ÷ 4, intake cap 0.85'+(nv===4?', exhaust cap 0.85 (four-valve: the few records point both ways; no change)':', exhaust cap 1.10 (estimated: fitted to 42 two-valve bench curves, median seat coefficient 0.80)')+'.'+(c&&c.flow?' The library engine’s curve is not used because the valve sizes differ from its own.':'');
+  else now='<b>Type default</b> (no bench curve read for this engine): effective area 0.70 × the smaller of the curtain π D L and the cap × the seat area π D² ÷ 4, intake cap 0.85'+(nv===4?', exhaust cap 0.85 (four-valve: the few records point both ways; no change)':simIron2v()?', exhaust cap 0.70 (a pre-1990 two-valve head, most were iron: the type default for early iron heads, whose ports stop at a seat coefficient of 0.46 to 0.51; estimated)':', exhaust cap 1.10 (estimated: fitted to 42 two-valve bench curves, median seat coefficient 0.80)')+'.'+(c&&c.flow?' The library engine’s curve is not used because the valve sizes differ from its own.':'');
   let note='';
   const hi=pre&&/e7te/.test(pre.id);   // the early iron port: the type default reads it 16 to 31 % high (tool_comparison.csv)
   if(!used&&pre) note+='<div class="note'+(hi?' warn':'')+'" id="pf-stored">A sourced bench curve exists for this preset: '+esc(pre.head)+' ('+esc(CAM_SRC[pre.src][0])+'; '+esc(pre.matchNote)+'). It is stored with the page’s records but the wave model cannot read it yet (it reads a curve only through the engine list at the top of this tab), so the type default above is what runs.'+(hi?' <b>On this early iron head the type default reads 16 to 31 % high</b> (its ports stop at 0.46 to 0.51 of the seat area): read the wave model’s top-end power and exhaust pulse as high.':'')+'</div>';
-  if(!used&&!pre&&nv!==4&&yr&&yr<1990) note+='<div class="note warn" id="pf-oldiron"><b>No bench curve for this pre-1990 two-valve head</b> (most were iron). The type default reads early iron heads high: on the E7TE and early GT-40 iron heads the ports stop at 0.46 to 0.51 of the seat area, and the default gives 16 to 31 % more flow than measured (more with the exhaust cap of 1.10). Read the wave model’s top-end power and exhaust pulse as high for this engine; a flow sheet of the actual heads (cfm against lift at 28 in) fixes it.</div>';
+  if(!used&&!pre&&nv!==4&&yr&&yr<1990) note+='<div class="note warn" id="pf-oldiron"><b>No bench curve for this pre-1990 two-valve head</b> (most were iron). '+(simIron2v()?'On the E7TE and early GT-40 iron heads (Ford Windsor, as this one) the ports stop at 0.46 to 0.51 of the seat area, so the wave model runs this head on the early-iron exhaust cap of 0.70 in place of 1.10 (the intake keeps the type default, which reads such heads 16 to 31 % high). An estimate for the class, not this head’s own curve':'The type default may read it high: early Ford iron heads stop at 0.46 to 0.51 of the seat area (16 to 31 % under the default), but the one other pre-1990 iron head with a bench curve (the 1966 L72 rectangle port) flows near the default, so the early-iron exhaust cap (0.70) is used on Ford Windsor heads only. Read the wave model’s top-end power and exhaust pulse as possibly high for this engine')+'; a flow sheet of the actual heads (cfm against lift at 28 in) fixes it.</div>';
   const rowsLib=CAM_LIB.filter(x=>!x.camOnly&&x.flow).map(x=>({eng:x.name,f:x.flow,read:'yes, when this engine is picked from the list at the top of the tab with its own valve sizes'})).concat(CAM_LIB.filter(x=>x.flowAlt).map(x=>({eng:x.name+' (second curve)',f:x.flowAlt,read:'stored: the wave model reads the first curve; choosing this one needs a selector'})));
-  const rowsPre=PORT_FLOW_PRESET.map(r=>({eng:r.engine+(r.how==='close'?' (close match)':r.how==='none'?' (no preset of these years)':''),f:r,read:'stored: the wave model cannot read it yet ('+esc(r.matchNote)+')'}));
+  const rowsPre=PORT_FLOW_PRESET.map(r=>({eng:r.engine+(r.how==='close'?' (close match)':r.how==='none'?' (no preset of these years)':''),f:r,read:r.match?'yes, when its preset is picked and the engine and valve sizes are left as the preset’s ('+esc(r.matchNote)+')':'stored: no preset of these years ('+esc(r.matchNote)+')'}));
   const tr=x=>'<tr><td>'+esc(x.eng)+'</td><td>'+esc(x.f.head||'')+'</td><td>'+dpTxt(x.f)+'</td><td>'+pipeTxt(x.f)+'</td><td>'+(x.f.q||'B')+'</td><td style="white-space:normal">'+x.read+'</td></tr>';
   return sec('Valve flow: measured curves and the type default',
     '<p class="cap u-mt0" id="pf-now">'+now+'</p>'+note+
@@ -22971,7 +22983,7 @@ function mufFlowRateHtml(dpipe){
 document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('input.mfrx'); if(!el) return; MFR_UI[el.dataset.k]=el.value; renderActive(); });
 window.__adv=Object.assign(window.__adv||{},{bpPowerBand,flowCeiling,flowKbench,orificeK,pieK,MFR_UI});
 // (flow-fix round 2026-11-24) test hooks
-if(typeof window!=='undefined') window.__flowfix={bendPairF,bendRunK,bendCountK,bendOneK,orificeKthick,orificeCc,coneHiRatio,tsStep:o=>tsStep(o),portFlowFor,pfYear,PORT_FLOW_PRESET,CAM_LIB,esSeatCheck,mufBudgetParts,mufBP:(M,items)=>mufBackPressure(M,101325,items),mufElems,mufInputs};
+if(typeof window!=='undefined') window.__flowfix={bendPairF,bendRunK,bendCountK,bendOneK,orificeKthick,orificeCc,coneHiRatio,tsStep:o=>tsStep(o),portFlowFor,pfYear,PORT_FLOW_PRESET,CAM_LIB,esSeatCheck,mufBudgetParts,mufBP:(M,items)=>mufBackPressure(M,101325,items),mufElems,mufInputs,simFlowOf:()=>simFlowOf(),simIron2v:()=>simIron2v(),HEAD_LAW,vehLists:()=>[...new Set([].concat(VEH,VEH_NEW,VEH_ADV))].map(v=>({name:v.name,g:v.g,valves:v.valves||null,cc:v.cc,y:pfYear(v),eng:v.eng,curve:(portFlowFor(v)||{}).id||null,curveFam:!!portFlowFor(v)&&!(PF_FAM[portFlowFor(v).id]&&PF_FAM[portFlowFor(v).id].indexOf(v.eng)<0),iron:!portFlowFor(v)&&simWindsor(v)&&v.valves!==4&&pfYear(v)>0&&pfYear(v)<1990,old2v:!portFlowFor(v)&&!/^(bike|mx)/.test(v.g||'')&&v.valves!==4&&pfYear(v)>0&&pfYear(v)<1990}))};
 
 // (usability round two, audit 2 finding 3) the tone and the pipe length this tab designs for, with what each rests on; a
 // length nobody entered is said to be an assumption, with the way to replace it
@@ -26682,7 +26694,8 @@ function qLegalSec(r,p){
   if(!C.T) return sec('Street noise test','<div class="note" id="q-legal" data-verdict="unchecked">Not checked yet: enter the peak power RPM above. The test speed follows from it.</div>');
   const lim=qLegalLim(C), cls=QLEG_REAL[qLegalClass(C)], R=LEGAL.res, mine=!!S.V;
   const v8=QLEG_REAL.v8, real='<p class="cap" id="q-legal-real">What real '+(C.bike?'motorcycles':'cars')+' read on '+(C.bike?'the type-approval test (UN R41 / ISO 5130'+(C.TA?', '+f0(C.TA.rpm)+' RPM for this bike':'')+')':'this test')+': '+cls.what+' have a median of <b>'+cls.med+' dB(A)</b>, most between '+cls.lo+' and '+cls.hi+(cls===QLEG_REAL.classic?'; '+v8.what+' '+v8.med+', most '+v8.lo+' to '+v8.hi:'')+' (measured; '+QLEG_SRC+'). '+
-    '<b>The model currently reads high for stock-type systems:</b> the default build reads about 16 dB above a stock V8 car (same source). A fix is being worked on; until then read “likely over” as “check it”, not as a measured fail.</p>';
+    (C.bike?'<b>The model reads motorcycles low on this test:</b> on the 660 twin preset, the type-approval test at 5,250 RPM reads 86 dB(A) with the “Stock quiet” silencer against 96 on its plate (sound round nine; the cause is not settled). Read a “well under” as “check it”, not as a measured pass.</p>':
+    '<b>Why the default reads high, and what a stock-type system reads:</b> the default build’s muffler is a small generic chambered can (7 × 13 in, 179 × 330 mm), which takes little out below 250 Hz: the default V8 reads about 101 dB(A), some 13 dB above the median stock V8 car. A stock-type dual system on the same engine (on each side two converters, a packed resonator and a 9 × 7 × 30 in, 229 × 178 × 762 mm, reverse-flow muffler) reads '+LEGAL_STOCK.la+' dB(A) on this model, against about 86 (81 to 94) measured on such cars: about 1.5 dB under the band (sound round eight). Read “likely over” as “check it”, not as a measured fail.</p>');
   let h=C.bike?qLegalBikeRule(C,lim):'';
   h+='<p class="'+(C.bike?'cap':'u-mt0')+'">The '+(C.bike?'reference ':'street noise ')+'test is parked, in neutral, the engine held at <b>'+f0(C.T.rpm)+' RPM</b> ('+esc(C.T.rule)+'), read 20 in (0.5 m) from the tip. The limit used here is <b>'+lim+' dB(A)</b> ('+esc(qLegalLimSay(C))+')'+(C.bike&&C.T.test!=='r41'&&C.TA?'. The stock band below belongs to the type-approval test at '+f0(C.TA.rpm)+' RPM, not to this one':'')+'; the Sound tab’s Street-legal loudness panel has the rules and sources.</p>';
   if(mine){ const L=S.L, V=S.V, w=V.word;
@@ -27241,12 +27254,26 @@ const SIM={key:'',status:'idle',msg:'',res:null,rpms:null,inp:null,workers:[],ru
 window.__sim={WS,simSpec,simVariants,simRpms,simEntries,simMerge,simVtcSet,simPlan:q=>simPlan(q),simKey:q=>simKey(q),job:()=>{ const q=SIM.inp; if(!q||simCheck(q)) return null; const P=simPlan(q); return P.err?null:{key:P.key,job:simJob(P,q)}; },waveRust:()=>simWaveRust(waveB64()),inp:()=>SIM.inp,state:SIM,simCheck,camSeat:(...a)=>window.__camSeat(...a)};   // for the tests
 const SIM_COL=['--t4','--t2','--t3','--t1','--t5'], SIM_DASH=['','6 4','2 3','9 3','4 2 1 2'];
 // the head's measured flow (CAM_LIB flow) when the engine came from the library and its valves are still the library's
+/* (sound round nine, item 4a; the flow-fix round's hand-off 2) else the picked vehicle preset's stored bench curve
+   (PORT_FLOW_PRESET via portFlowFor: the 5.7 Hemi Eagle, the 427 L72's 858 heads, the 5.0 HO's E7TE), while the 4-Stroke
+   tab still holds that preset's engine (its displacement within 2 %) and the valve sizes are blank (the page scales them)
+   or within 0.05 in (1.3 mm) of the valves the curve was flowed with; a close match (how 'close') is named as the closest
+   sourced head (portFlowSection). */
 function simFlowOf(){
   const el=$('f-vflow'); if(el&&el.value==='const') return null;
-  const c=CAM_LIB.find(x=>x.k===($('f-camlib')||{}).value); if(!c||!c.flow) return null;
-  const near=(a,b)=>Number.isFinite(a)&&Math.abs(a-b*25.4)<0.05;
-  return near(val('f-vdi'),c.valves[0])&&near(val('f-vde'),c.valves[1])?Object.assign({k:c.k,name:c.name,srcName:CAM_SRC[c.flow.src][0]},c.flow):null;
+  const c=CAM_LIB.find(x=>x.k===($('f-camlib')||{}).value);
+  if(c&&c.flow){ const near=(a,b)=>Number.isFinite(a)&&Math.abs(a-b*25.4)<0.05;
+    return near(val('f-vdi'),c.valves[0])&&near(val('f-vde'),c.valves[1])?Object.assign({k:c.k,name:c.name,srcName:CAM_SRC[c.flow.src][0]},c.flow):null; }
+  return simPresetFlow();
 }
+// the engine family a stored curve may serve (portFlowFor matches names: "5.0 HO" is also a Chevrolet L69's name)
+const PF_FAM={'ford-e7te-stock':['sbf','f351'],'bbc-858-l72':['sbc','sbc47']};
+function simPresetFlow(){ const v=typeof VEH_CUR!=='undefined'?VEH_CUR:null, r=v&&HEAD_LAW.presetFlow!==false?portFlowFor(v):null; if(!r||!r.valvesFlowed) return null;
+  if(PF_FAM[r.id]&&PF_FAM[r.id].indexOf(v.eng)<0) return null;
+  if(!(v.cc>0)||!(Math.abs(val('f-disp')/v.cc-1)<=0.02)) return null;
+  const okV=(id,inch)=>{ const x=val(id); return !Number.isFinite(x)||!(x>0)||Math.abs(x-inch*25.4)<=1.3; };
+  if(!okV('f-vdi',r.valvesFlowed[0])||!okV('f-vde',r.valvesFlowed[1])) return null;
+  return Object.assign({k:r.id,name:r.engine,srcName:CAM_SRC[r.src][0],preset:true},r,r.how==='close'?{closest:r.engine+': '+r.matchNote}:{}); }
 /* (2026-11-24, round seven, reported by the advice round) the exhaust opening the wave model gets. fourParams().evo is the
    SEAT figure (evoSeat: the length rule's basis), while a cam card at 0.050 in or 1 mm goes to the solver with its check
    lift (simSpec: e.cam.checkLift_mm) and camSeat converts it to seat there; passing the seat figure as well converted it
@@ -27254,11 +27281,26 @@ function simFlowOf(){
    whenever the basis is not seat: p.evoCard when fourParams gives it, else the field itself. */
 function simEvo(p){ const at=$('f-camat')?$('f-camat').value:'seat'; if(!at||at==='seat') return p.evo;
   if(Number.isFinite(p.evoCard)) return p.evoCard; const v=val('f-evo'); return Number.isFinite(v)?v:p.evo; }
+/* (sound round nine, item 4b; the flow-fix round's hand-off 3) a pre-1990 two-valve car head with no bench curve read (most
+   were iron): the exhaust seat cap 0.70 (HEAD_LAW.capEx2vIron), the port-flow brief's type default for early iron heads
+   (docs/RESEARCH_PORT_FLOW_2026-11-24.md section 4: the E7TE, GT-40 iron and Y303 ports stop at a seat coefficient of 0.46 to
+   0.51, and 0.70 x 0.70 = 0.49), in place of the 1.10 fitted to 42 mostly modern two-valve heads. The year is the preset's
+   (pfYear). Which heads: the brief's early-iron figures are all Ford Windsor-family iron heads (E7TE, GT-40 iron, Y303;
+   seat coefficient 0.46 to 0.51), while the one other pre-1990 iron head it has a bench curve for, the 1966 L72 858
+   rectangle port, sits near 0.64 (its tool comparison: bench 0.93 to 1.02 of the law at cap 0.85), where 0.70 would read
+   it about 25 % low. So the cap goes to the Ford Windsor small-blocks only (ENGLIB sbf or f351, 289 / 302 / 351 / 5.0, not
+   the Boss, Cleveland or FE engines, HEAD_WINDSOR_RE); every other pre-1990 two-valve head keeps 1.10 with the 4-Stroke
+   tab's warning that the default may read it high. Motorcycles are left out; a flow table or a fitted coefficient takes
+   over as before. */
+const HEAD_IRON_ENG=new Set(['sbf','f351']), HEAD_WINDSOR_RE=/\b(289|302|351|5\.0)\b/, HEAD_NOT_WINDSOR_RE=/Boss|Cleveland|\b(390|406|427|428|429)\b/;
+const simWindsor=v=>!/^(bike|mx)/.test(v.g||'')&&HEAD_IRON_ENG.has(v.eng)&&HEAD_WINDSOR_RE.test(v.name||'')&&!HEAD_NOT_WINDSOR_RE.test(v.name||'');
+function simIron2v(){ const v=typeof VEH_CUR!=='undefined'?VEH_CUR:null; if(!v||!simWindsor(v)) return false;
+  if(+$('f-valves').value===4||simFlowOf()) return false; const y=pfYear(v); return !!(y&&y<1990); }
 function simInputs(r,p,ch){
   return {cc:val('f-disp'),cyl:Math.max(1,Math.round(val('f-cyl'))),segs:r.segs.map(s=>({len:s.len,d0:s.d0,d1:s.d1})),port:r.port,dp:p.dp,evo:simEvo(p),
     bore:val('f-bore'),stroke:val('f-stroke'),cr:val('f-cratio'),valves:+$('f-valves').value,intakeL:val('f-intl'),portIn:val('f-pin'),tune:p.rpm,
     intk:$('f-intk')?$('f-intk').value:'open',plv:val('f-plv'),tbd:val('f-tbd'),itl:val('f-itl'),itd:val('f-itd'),tcd:val('f-tcd'),fdp:val('f-fdp'),
-    flow:simFlowOf(),
+    flow:simFlowOf(),iron2v:simIron2v(),
     portD:(()=>{ const r=portEqD($('f-pshape').value,val('f-pw'),val('f-ph'),val('f-pr')); return r&&r.d>0?r.d:null; })(),
     camAt:$('f-camat')?$('f-camat').value:'seat',vflow:$('f-vflow')?$('f-vflow').value:'auto',
     vdi:val('f-vdi'),vde:val('f-vde'),lin:val('f-lin'),lex:val('f-lex'),vcd:val('f-vcd'),ceff:val('f-ceff'),
