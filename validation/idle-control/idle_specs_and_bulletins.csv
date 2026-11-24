@@ -1,0 +1,9 @@
+vehicle,engine,item,value,idle_control_means,tag,source
+Ducati Diavel,V-twin,target idle (warm),1350 rpm,ride-by-wire throttle (bypass modulation); ECU holds idle below a speed threshold or with clutch pulled or in neutral,verified (workshop manual page),https://www.manualslib.com/manual/834200/Ducati-Diavel.html?page=266
+Kawasaki Ninja 650 2013,parallel twin,idle speed,1250-1350 r/min,idle screw; manual: poor throttle-body vacuum sync causes unstable idle,verified (owner's manual),https://www.manualowl.com/am/Kawasaki/2013-NINJA%20650/Manual/10574?page=121
+Honda CBR650F,inline four,idle speed,1250 +- 100 rpm,IACV (not adjustable),verified (service manual page),https://manualslib.com/manual/1663329/Honda-Cbr650f.html?page=77
+Aprilia Mana 850 (model in a thesis),90 deg V-twin,idle speed,1400 +- 100 rpm,not stated,secondary (thesis Table 4.1),https://repositorio-aberto.up.pt/bitstream/10216/130274/2/430676.pdf
+Aprilia RS 660,270 deg twin,idle speed,NOT FOUND (recording: 1500-1545 rpm),ride-by-wire,-,docs/RESEARCH_TWIN_IDLE_THROB_2026-11-23.md
+Suzuki DL1000 V-Strom 2004-06,V-twin,bulletin,surging/hesitation at steady low rpm; check TB sync / valves / idle / TPS then fit revised ECM; cause not named,ECM,verified (TSB),https://static.nhtsa.gov/odi/tsbs/2022/MC-10210753-0001.pdf
+Harley-Davidson 2020 Touring with RDRS,V-twin,bulletin,idle rpm fluctuation; ECM reflash; cause not named,ECM calibration,verified (TSB),https://static.nhtsa.gov/odi/tsbs/2019/MC-10164797-9999.pdf
+Indian Challenger 2020,V-twin,bulletin,poor run quality/misfire; ECU reflash + throttle body sync (< 1.5 inHg / 38 mmHg difference) or replace,ECU + throttle body,verified (TSB),https://static.nhtsa.gov/odi/tsbs/2020/MC-10178886-0001.pdf
