@@ -12,7 +12,7 @@ Test: web/tests/ux5_ui.js (parts per item).
 | 4 back-pressure budget | done | budget quotes catTabBP (old: per-pipe flow /count again, gas at m-tmain: 1.71 vs 6.11 kPa); budQuickMuffler; lead line; Method and sources fold; test ux5 budget; flowfix_ui passes |
 | 5 fix list resonator one tap | partly | qLoudStep: Mild=Stock quiet same can said on page; packed resonator one-tap = HAND-OFF (wsndAutoSys never sets W.res from the build) |
 | 6 tab scroll | done | showTab was/cur, tabTop(); test ux5 scroll (fails before) |
-| 7 drone line for typed length | todo | |
+| 7 drone line for typed length | done | qDroneLenHtml #q-drone-len; test ux5 drone |
 | 8 small leftovers | todo | |
 | 9 fold Quick | todo | |
 | 10 Nimonic proposal (doc only) | todo | |

@@ -149,6 +149,24 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     await done(pg);
   }
 
+  // 7. (audit change 15) Quick's drone check answers for the head-to-tip length typed, in both units
+  if (part('drone')) {
+    const pg = await open('quick');
+    await pick(pg, 'Camaro SS 350');
+    ok(!(await pg.$('#q-drone-len')), 'with no length typed there is no "Your length" line');
+    await set(pg, 'q-sys', '150');
+    let t = await text(pg, '#q-drone-len'), v = await pg.evaluate(() => (document.getElementById('q-drone-len') || {}).dataset || {});
+    const run = await pg.evaluate(() => { const Q = window.__quick, p = Q.quickParams(), r = Q.calcQuick(p); return p.sys - r.header.segs.reduce((a, g) => a + g.len, 0); });
+    ok(/150\.0 in \(3810 mm\) head to tip/.test(t) && new RegExp((run / 25.4).toFixed(1) + ' in \\(' + Math.round(run) + ' mm\\) from the collector').test(t), 'it says what the typed 150 in (3,810 mm) leaves after the collector, in both units (' + t.slice(0, 120) + '…)');
+    ok(/resonance is at about \d+ Hz/.test(t) && /RPM/.test(t) && v.drone === 'clear' && /clear/.test(t), 'which resonance falls where, and the verdict: clear (hand check in the audit: about 100 in (2,540 mm), clear of both)');
+    // a length that lands on a drone length: the collector run on the first drone length
+    const hitSys = await pg.evaluate(() => { const Q = window.__quick, p = Q.quickParams(), r = Q.calcQuick(p); return (r.drone.lengths[0] + r.header.segs.reduce((a, g) => a + g.len, 0)) / 25.4; });
+    await set(pg, 'q-sys', hitSys.toFixed(1));
+    t = await text(pg, '#q-drone-len'); v = await pg.evaluate(() => (document.getElementById('q-drone-len') || {}).dataset || {});
+    ok(v.drone === 'drone' && /expect drone/.test(t), 'a length on a drone length says it will drone (' + t.slice(0, 100) + '…)');
+    await done(pg);
+  }
+
   console.log((fails ? 'FAILED ' + fails : 'ALL PASS') + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)');
   await b.close(); process.exit(fails ? 1 : 0);
 })();

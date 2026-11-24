@@ -26745,6 +26745,20 @@ function qLegalTile(){ const S=qLegalState(), w=S.V&&S.V.word;
 // (usability round three, item 5) the one-tap "How loud" step, or, when the quieter setting orders the very same muffler
 // (the muffler rule picks the part rated nearest the setting, and the parts list may hold none quieter at this pipe size),
 // a line saying so instead of a button that changes nothing the test hears
+// (usability round three, item 7) the drone check answers for the head-to-tip length typed above: the run from the
+// collector (from the head on separate header pipes, as the build sheet counts it), its own resonance nearest the cruise
+// tone and the RPM it falls at, and whether the run is within 10 % of a drone length (the build sheet's rule)
+function qDroneLenHtml(r,p){
+  const d=r.drone, h=r.header, sys=Number.isFinite(p.sys)&&p.sys>0?p.sys:null; if(!d||!sys) return '';
+  const xh=h?(h.separate?0:h.segs.reduce((a,g)=>a+g.len,0)):0, run=sys-xh, from=h&&!h.separate?'collector':'head', f0=x=>Math.round(x).toLocaleString('en-US');
+  if(!(run>0)) return '<p class="note warn" id="q-drone-len">Your '+clen(sys)+' head-to-tip length is shorter than the header ('+clen(xh)+'): check it.</p>';
+  const Le=run/1000+END_CORR*(r.main.id/2000), fk=k=>(2*k-1)*d.c/(4*Le);
+  const k=Math.max(1,Math.round((4*Le*d.f/d.c+1)/2));
+  const fr=fk(k), rpm=fr/d.f*d.cruise, ord=['','first (quarter wave)','second (three-quarter wave)','third (five-quarter wave)'][k]||('number '+k);
+  const hit=d.lengths.find(Ld=>Math.abs(run-Ld)<0.1*Ld), near=d.lengths.length?d.lengths.reduce((a,b)=>Math.abs(b-run)<Math.abs(a-run)?b:a):null;
+  return '<p id="q-drone-len" data-drone="'+(hit?'drone':'clear')+'"><b>Your length:</b> '+clen(sys)+' head to tip leaves about <b>'+clen(run)+'</b> from the '+from+' to the tip. That pipe’s '+ord+' resonance is at about '+Math.round(fr)+' Hz, which the '+Math.round(d.f)+' Hz tone reaches at about '+f0(rpm)+' RPM: '+
+    (hit?'<b>within 10 % of the '+clen(hit)+' drone length, so expect drone at the '+f0(d.cruise)+' RPM cruise</b>; the resonator below is for it, or move the tip '+clen(0.12*hit)+' either way.':
+      '<b>clear</b> of the '+f0(d.cruise)+' RPM cruise'+(near?' (the nearest drone length, '+clen(near)+', is '+Math.round(100*Math.abs(run-near)/near)+' % away)':'')+'.')+'</p>'; }
 function qLoudStep(r,p,C){
   let same=null; if(!C.bike) try{ const r2=calcQuick(Object.assign({},p,{loud:p.loud-1})), a=r.parts&&r.parts[0]&&r.parts[0].q, b=!r2.err&&r2.parts&&r2.parts[0]&&r2.parts[0].q; if(a&&a===b) same=a; }catch(e){ same=null; }
   if(same) return '<span class="cap" data-qsame="1">“'+esc(LOUD[p.loud-1])+'” orders the same muffler on this build ('+esc(same.brand+' '+same.model+' '+same.pn)+', rated “'+esc(LOUD[same.loud]||'not rated')+'”): the parts list has none rated quieter at '+tubBoth(r.partsSize*MM)+', so it would not change the reading.</span> ';
@@ -26864,6 +26878,7 @@ function renderQuick(){
     let t='<p class="u-mt0">At a <b>'+f0(d.cruise)+' RPM</b> cruise the strongest exhaust tone is about <b>'+Math.round(d.f)+' Hz</b> ('+ordTxt(d.order)+' crank speed).</p><p class="cap" id="q-drone-in">'+droneInputs(r)+'</p>';
     if(ls.length) t+='<p>Pipes near these lengths, from the '+(h&&!h.separate?'collector':'engine')+' to the tip, resonate with it and drone: <b>'+ls.map(x=>clen(x)).join(' · ')+'</b>. Keep at least 10% away from each, or add a side resonator for '+Math.round(d.f)+' Hz:</p>';
     else t+='<p>No pipe length that fits '+(r.bike?'on a bike':'under the car')+' resonates with it at cruise.</p>';
+    t+=qDroneLenHtml(r,p);
     if(ls.length&&r.reso){
       const q=r.reso.qw, hm=r.reso.helm, rows=[];
       if(q) rows.push(rowL('J-pipe (closed tube on a tee), '+cdim(m.id)+' ID',q.L,'l'));
