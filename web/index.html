@@ -10435,6 +10435,7 @@ function jsOnly(spec){
   if(spec&&spec.e&&spec.e.dead&&spec.e.dead.length) w.push('e.dead');
   if(spec&&spec.e&&spec.e.cyc) w.push('e.cyc');   // (2026-11-22) the sound's cycle-by-cycle combustion
   if(spec&&spec.intake&&spec.intake.idleMan) w.push('intake.idleMan');   // (2026-11-22) the sound's idle intake manifold
+  try{ if(/"valve":/.test(JSON.stringify(spec))) w.push('a valve (segs valve)'); }catch(e){}   // (round seven) valveOf / junctionV
   if(o.endRad) w.push('opt.endRad');
   if(o.limiter&&o.limiter!=='minmod') w.push('opt.limiter');
   if(o.wallLoss) w.push('opt.wallLoss');   // (2026-11-23) the acoustic boundary layer's loss   // (2026-11-23) the MUSCL slope limiter   // (2026-11-23) the radiating open end (radEnd)
