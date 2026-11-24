@@ -6,4 +6,4 @@
 - [x] Q4 perception (sources)
 - [x] Q5 cases.json
 
-Searches used: about 50/60; brief next
+Searches used: about 50/60; brief written; done
