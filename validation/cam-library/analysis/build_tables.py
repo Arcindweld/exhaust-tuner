@@ -354,6 +354,49 @@ RECOMMEND = [
 ]
 
 
+# ---------------- idle vacuum ----------------
+# cam, engine, displacement_ci, dur050_in, dur050_ex, lsa, overlap050 (given or derived), idle_rpm, vac_lo_inhg, vac_hi_inhg, conditions, source, quality, tag
+VACUUM = [
+ ('COMP XR282HR-10 (12-432-8)', 'small-block Chevrolet (displacement not stated)', None, 230, 236, 110, 13, 800, 9.0, 9.0, 'no load (maker)', 'comp_xr282', 'A', "maker's claim"),
+ ('COMP XR282HR-10 (12-432-8)', 'small-block Chevrolet (displacement not stated)', None, 230, 236, 110, 13, 1000, 11.5, 11.5, 'no load (maker)', 'comp_xr282', 'A', "maker's claim"),
+ ('Edelbrock 2215 Performer RPM', 'LS1 5.7 (346 ci), carburetted', 346, 220, 220, 111, -2, 1000, 12.0, 12.0, 'maker figure', 'edl_2215', 'A', "maker's claim"),
+ ('Edelbrock 2216 Performer RPM', 'LS1 5.7 (346 ci), carburetted', 346, 230, 237, 110, 14, 1000, 10.0, 10.0, 'maker figure', 'edl_2215', 'A', "maker's claim"),
+ ('Clay Smith H-264-0-B', 'small-block Chevrolet', None, 214, 214, 110, -6, None, 15.0, 16.0, 'rpm not stated (maker)', 'clay_h264', 'A', "maker's claim"),
+ ('Summit 8708 (ground 113+3)', 'LS 5.3 (325 ci)', 325, 232, 242, 113, 11, 800, 8.0, 10.0, 'warm idle, 65-70 kPa absolute as logged; A/C on', 'ls1t_vac', 'C', 'owner report'),
+ ('COMP Magnum 280H', 'small-block Chevrolet 355', 355, 230, 230, None, None, 600, 8.0, 8.0, 'owner report', 'cf_vac', 'C', 'owner report'),
+ ('COMP Xtreme Energy XE274H', 'small-block Chevrolet 331', 331, 230, 236, 110, 13, 850, 10.5, 13.0, '10.5 with standard rings, 13 with gapless rings', 'cf_vac', 'C', 'owner report'),
+ ('COMP 294S solid', 'small-block Chevrolet', None, 248, None, None, None, 900, 9.0, 9.0, 'owner report', 'cf_vac', 'C', 'owner report'),
+ ('COMP 288R solid roller', 'small-block Chevrolet', None, 244, None, 110, None, 850, 14.0, 15.0, 'owner report', 'cf_vac', 'C', 'owner report'),
+ ('Crane solid roller 246/254', 'big-block Chevrolet 427', 427, 246, 254, 110, 30, 900, 9.0, 9.0, 'idle 800-1000', 'cf_vac', 'C', 'owner report'),
+ ('Crane 138601 solid roller', 'big-block Chevrolet 427 (L88)', 427, 264, 270, 112, 43, 1200, 7.0, 7.5, "'slightly more than 7'", 'cf_vac', 'C', 'owner report'),
+ ('COMP special grind (246 at 0.050, 298 adv)', 'small-block Chevrolet 406', 406, 246, None, None, None, 550, 16.0, 16.0, 'owner report', 'cf_vac', 'C', 'owner report'),
+ ('COMP Xtreme Energy 268', 'small-block Chevrolet', None, None, None, None, None, 800, 12.0, 12.0, 'owner report', 'cf_vac', 'C', 'owner report'),
+ ('COMP 268H', 'small-block Chevrolet 388', 388, None, None, 110, None, 700, 15.0, 17.0, 'owner report', 'cf_vac', 'C', 'owner report'),
+ ('Lunati 60112 roller', 'small-block Chevrolet 327', 327, None, None, None, None, 1300, 10.5, 10.5, 'owner report', 'cf_vac', 'C', 'owner report'),
+ ('Isky 270/280 Mega Cam (hydraulic)', 'small-block Chevrolet', None, None, None, 112, None, 650, 14.0, 16.0, 'owner report', 'cf_vac', 'C', 'owner report'),
+ ('stock or mild cam, properly tuned', 'any', None, None, None, None, None, None, 15.0, 21.0, 'idle or faster, unloaded', 'olsen14', 'B', 'trade article'),
+]
+
+# ---------------- timing conventions by maker ----------------
+CONVENTIONS = [
+ ('COMP Cams', 'hydraulic: 0.006 in tappet lift (cards and product pages)', '0.050 in tappet', 'seat events on cards at 0.006 in; ICL from the card', 'comp_14645611', 'A'),
+ ('Lingenfelter (LPE)', '0.006 in tappet', '0.050 in tappet (events)', 'cards give 0.050 in events and both durations', 'lpe_gt9', 'A'),
+ ('Crane Cams', "advertised 'not taken at any consistent point of lifter rise'", '0.050 in lifter rise (events for degreeing)', 'valve lift = lobe lift x rocker ratio; centreline is a reference only (asymmetric lobes)', 'crane_m', 'A'),
+ ('Ford Racing', "'SAE' advertised (lift point not printed)", '0.050 in tappet (events)', 'LSA = average of the printed lobe centres', 'fr_cams', 'A'),
+ ('GM (LS3 briefing)', '0.004 in (seat events and duration)', '0.050 in (events)', 'GM centrelines are not the 0.050 in midpoints', 'gm_ls3', 'A'),
+ ('Kelford Cams', 'pushrod: 0.006 in cam lift (most tables), 0.004 in (AU Falcon), 0.010 in (some); OHC: 0.1 mm valve lift', 'pushrod: 0.050 in cam lift; OHC: 1 mm valve lift', 'OEM reference rows given on the same bases', 'kel20', 'A'),
+ ('Edelbrock', "'0.006 in lift' and '0.050 in lift'", '0.050 in (events)', 'its 0.006 in durations run 74-85 deg longer than 0.050 in, against about 50 for COMP: not comparable', 'edl_7102', 'A'),
+ ('Erson / most makers (article)', "'most manufacturers use a lobe lift spec of 0.004 or 0.006 inch'", '0.050 in tappet', '', 'el_erson', 'B'),
+ ('Isky', 'advertised (point not printed on the LS sheet)', '0.050 in', '', 'isky_ls', 'B'),
+ ('Feuling (Harley)', 'not given', '0.050 in (events and duration)', '', 'feuling', 'A'),
+ ("Red Shift / Zipper's (Harley)", 'not given', '0.053 in (duration)', 'TDC lift and total lift at the valve', 'redshift', 'A'),
+ ('S&S Cycle (Harley)', 'not printed', 'not printed (events and durations agree with each other)', '', 'ss_specs', 'B'),
+ ('Ducati (999RS manual page)', 'timing check at 5 mm valve lift with 0 clearance (as the page reads)', '', 'DVT overlap is quoted at 1 mm valve lift', 'duc999rs', 'B'),
+ ('BMW (training manuals)', "'opening period' (lift point not stated)", '', 'VANOS ranges in crank degrees of spread', 'pv', 'A'),
+ ('Mitsubishi / Porsche / FIA forms', 'events given, lift point not stated', '', '', 'pv', 'B'),
+]
+
+
 def num(x):
     return isinstance(x, (int, float))
 
@@ -419,7 +462,7 @@ def main():
     ids = [r['id'] for r in rows]
     assert len(ids) == len(set(ids)), 'duplicate ids'
     with open(os.path.join(OUT, 'cams.csv'), 'w', newline='') as fh:
-        w = csv.DictWriter(fh, fieldnames=F + ['source_title', 'source_url'], extrasaction='ignore')
+        w = csv.DictWriter(fh, fieldnames=F + ['source_title', 'source_url'], extrasaction='ignore', lineterminator='\n')
         w.writeheader()
         for r in rows:
             s = SOURCES[r['source']]
@@ -428,9 +471,9 @@ def main():
             w.writerow({k: ('' if r.get(k) is None else r.get(k, '')) for k in F + ['source_title', 'source_url']})
     fl = flank_offsets(rows)
     with open(os.path.join(HERE, 'flank_offsets.csv'), 'w', newline='') as fh:
-        w = csv.DictWriter(fh, fieldnames=list(fl[0].keys())); w.writeheader(); w.writerows(fl)
+        w = csv.DictWriter(fh, fieldnames=list(fl[0].keys()), lineterminator='\n'); w.writeheader(); w.writerows(fl)
     with open(os.path.join(OUT, 'seat_vs_050_offsets.csv'), 'w', newline='') as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator='\n')
         w.writerow(['maker', 'cam_type', 'seat_basis', 'to_basis', 'side', 'n', 'median_deg', 'p10_deg', 'p90_deg', 'min_deg', 'max_deg', 'method', 'source_title', 'source_url'])
         for t in OFFSET_STATS:
             src = SOURCES[t[-1]]
@@ -439,6 +482,21 @@ def main():
         w.writerow(['RECOMMENDED', 'cam_type', 'seat_basis', '', '', '', 'offset_deg', '', '', 'range_deg', '', 'basis_of_recommendation', '', ''])
         for t in RECOMMEND:
             w.writerow(['recommended', t[0], t[1], '', 'ex', '', '' if t[2] is None else t[2], '', '', t[3], '', t[4], '', ''])
+    with open(os.path.join(OUT, 'idle_vacuum.csv'), 'w', newline='') as fh:
+        w = csv.writer(fh, lineterminator='\n')
+        w.writerow(['cam', 'engine', 'displacement_ci', 'displacement_l', 'dur050_in', 'dur050_ex', 'lsa', 'overlap050_deg', 'idle_rpm', 'vac_lo_inhg', 'vac_hi_inhg',
+                    'vac_lo_kpa', 'vac_hi_kpa', 'conditions', 'quality', 'tag', 'source_title', 'source_url'])
+        for v in VACUUM:
+            src = SOURCES[v[11]]
+            ci = v[2]
+            w.writerow([v[0], v[1], ci or '', round(ci * 0.016387, 2) if ci else '', *['' if x is None else x for x in v[3:10]],
+                        round(v[8] * 3.38639, 1), round(v[9] * 3.38639, 1), v[10], v[12], v[13], '%s, %s' % (src[0], src[1]), src[3]])
+    with open(os.path.join(OUT, 'conventions.csv'), 'w', newline='') as fh:
+        w = csv.writer(fh, lineterminator='\n')
+        w.writerow(['maker', 'seat_or_advertised_basis', 'event_basis', 'note', 'quality', 'source_title', 'source_url'])
+        for c in CONVENTIONS:
+            src = SOURCES[c[4]]
+            w.writerow([c[0], c[1], c[2], c[3], c[5], '%s, %s' % (src[0], src[1]), src[3]])
     print('cams:', len(rows), ' stock/factory:', sum(r['kind'] != 'aftermarket' for r in rows), ' aftermarket:', sum(r['kind'] == 'aftermarket' for r in rows))
     print('cards with both event sets:', len(fl))
     for f in fl:
