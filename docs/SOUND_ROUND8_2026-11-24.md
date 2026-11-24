@@ -80,3 +80,29 @@ Check (tools/sound/snd8/tl3w.js: the page's own layout on tl.js's two-station te
 (23.9 in), 48.9 mm (1.93 in) tubes, 10 mm cells, against c05_tmm_target.csv): peak 30.4 dB at 270 Hz (target 34.5 dB at
 245 Hz), the dome 17.6 dB at 410 Hz (15.1), the curve within about 1 dB of the target from 50 to 210 Hz and 290 to 1,000 Hz
 except at the peak (230 Hz: 21.2 against 30.4) and 590 Hz (5.5 against 3.1).
+
+## 2. Why the street test reads high
+
+The default V8 (4-Stroke tab, Headers unequal lengths, every cylinder), 3,750 RPM, the panel's own level (0.5 m (20 in) at
+45° from one outlet, two-ray ground, A-weighted). Scripts: tools/sound/snd8/noload.js, stock8.js, tl2c.js (results in
+tools/sound/snd8/results/).
+
+### (a) The no-load operating point is right; the no-load pulse is not the blowdown
+
+| at 3,750 RPM, open collectors | no load | full throttle |
+|---|---|---|
+| manifold pressure | 21.2 kPa (round six: 19.8) | open (no throttle) |
+| trapped charge (VE) | 0.163 | 1.034 |
+| net / gross IMEP | 1.265 / 2.36 bar | 14.99 / 15.31 bar |
+| friction target the governor settles to | 1.25 bar (0.5 + 0.012 x RPM / 60) | |
+| cylinder pressure at exhaust opening | 119 kPa | 732 kPa |
+| tip mass flow, rms of the cycle | 0.273 kg/s | 0.344 kg/s (-2.0 dB) |
+| order 4 at 1 m | 101.1 dB | 110.5 dB (-9.4 dB) |
+| stationary-test level | 112.9 dB(A) | 119.7 dB(A) (-6.8 dB) |
+
+The governor settles where net IMEP equals the friction target (1.265 against 1.25 bar), at 21 kPa: inside the range a
+throttled V8 holds with no load (a free rev at 3,000-4,000 RPM is commonly 20-30 kPa; round six's 19.8). It is not opening
+the throttle too far. The blowdown at no load is tiny: the cylinder opens at 119 kPa, 18 kPa above the atmosphere, against
+630 kPa at full throttle. Yet the tip's flow swing drops only 2 dB. What drives the tip at no load is the overlap: the
+exhaust valve is still open when the intake valve opens on a 21 kPa manifold, so each cylinder draws gas back from its
+exhaust port (a pulse of inflow at the tip), the same pulse whatever the load.
