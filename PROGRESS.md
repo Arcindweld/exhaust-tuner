@@ -4,13 +4,14 @@ Scope: fusion-addin/ only (plus fusion-addin/tests/). Nothing here was run insid
 
 | # | Item | State |
 |---|---|---|
-| 1 | One undo per build (hidden command) | todo |
-| 2 | Design type (Part / Assembly / Hybrid) | todo |
-| 3 | Document change cancels the job | todo |
-| 4 | Stop order and single job | todo |
-| 5 | Pipe in a sub-component (creationOccurrence) | todo |
-| 6 | Keep-out restore position | todo |
+| 1 | One undo per build (hidden command) | code in (cadtools host_event_notify, _run_in_command, _Build*), test pending |
+| 2 | Design type (Part / Assembly / Hybrid) | code in (design_intent, assembly_refusal, _root_mark/_rollback_root), test pending |
+| 3 | Document change cancels the job | code in (on_document, _doc_guard, jobs.Ended/abort), test pending |
+| 4 | Stop order and single job | code in (stop, RUNNER.drain, busy_answer), test pending |
+| 5 | Pipe in a sub-component (creationOccurrence) | code in (_creation_occurrence), test pending |
+| 6 | Keep-out restore position | code in (persist occ paths, _place_keepout), test pending |
 | 7 | Live test scripts | todo |
 | 8 | First-run guide, version 4.26.0 | todo |
 
 ## Notes as I go
+- Existing test_jobs, test_persist, test_hostrun, test_install_list pass after the code changes (before new tests).

@@ -33,8 +33,15 @@ def loads(s):
         return None
 
 
-def keepout_value(name, hot, rev):
-    return dumps({'name': name, 'hot': bool(hot), 'rev': rev, 'set': time.strftime('%Y-%m-%d %H:%M')})
+def keepout_value(name, hot, rev, occ=None):
+    """occ (round two): the assembly-context paths (Occurrence.fullPathName, e.g. "Car:1+Scan:1") the body was picked
+    in. An attribute lives on the native body, in its component's own frame, so a keep-out inside a moved
+    sub-component must be put back in its occurrence to sit where it was picked. Left out for a body in the root (the
+    record is then exactly as before)."""
+    v = {'name': name, 'hot': bool(hot), 'rev': rev, 'set': time.strftime('%Y-%m-%d %H:%M')}
+    if occ:
+        v['occ'] = sorted(set(occ))
+    return dumps(v)
 
 
 def route_value(name, od_cm, wall_cm, clr_cm, length_cm, lra, rev, keepout_revs, target_cm=None, gap_cm=None):
@@ -47,28 +54,41 @@ def clearance_value(rows, revs, gap_cm):
     return dumps({'rows': rows, 'revs': revs, 'gap_cm': gap_cm, 'measured': time.strftime('%Y-%m-%d %H:%M')})
 
 
-def restore_keepouts(found, token_of, name_of, rev_of):
+def restore_keepouts(found, token_of, name_of, rev_of, place=None, lost=None):
     """found: store.find('keepout'). Returns (keepouts [(token, name, entity)], hot tokens, changed names, orphans
     [handle]): the bodies that still exist, in the order found, those marked hot, those whose revisionId moved since
     they were set (their current shape is what any check uses; the note says so), and attributes left by deleted
-    bodies."""
+    bodies. place(entity, paths) -> [(entity in its assembly context, or None when that occurrence is gone)]: round
+    two, a body picked inside sub-components comes back as the proxy in each occurrence it was picked in (the attribute
+    hands back the native body); without place, or for a record with no paths, the entity as found. lost: a list that
+    gets the names of keep-outs whose occurrence could not be found (they come back as the native body)."""
     keep, hot, changed, orphans, seen = [], set(), [], [], set()
     for ent, value, handle in found:
         v = loads(value)
         if ent is None or v is None:
             orphans.append(handle)
             continue
-        tok = token_of(ent)
-        if tok in seen:
-            continue
-        seen.add(tok)
-        nm = name_of(ent) or v.get('name') or 'body'
-        keep.append((tok, nm, ent))
-        if v.get('hot'):
-            hot.add(tok)
-        now = rev_of(ent)
-        if v.get('rev') is not None and now is not None and now != v.get('rev'):
-            changed.append(nm)
+        paths = v.get('occ') or []
+        ents = [ent]
+        if paths and place is not None:
+            placed = place(ent, paths)
+            ents = [e for e in placed if e is not None]
+            if len(ents) < len(placed) and lost is not None:
+                lost.append(v.get('name') or name_of(ent) or 'body')
+            if not ents:
+                ents = [ent]
+        for e in ents:
+            tok = token_of(e)
+            if tok in seen:
+                continue
+            seen.add(tok)
+            nm = name_of(e) or v.get('name') or 'body'
+            keep.append((tok, nm, e))
+            if v.get('hot'):
+                hot.add(tok)
+            now = rev_of(e)
+            if v.get('rev') is not None and now is not None and now != v.get('rev'):
+                changed.append(nm)
     return keep, hot, changed, orphans
 
 
