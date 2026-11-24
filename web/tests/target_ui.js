@@ -2,6 +2,9 @@
 // synthetic recording, the engine-limits panel's arithmetic, the screen and the wave-run stages with their progress and a
 // cancel, the ranking on a constructed case, the score's parts shown, Play and A against B making audio, "Use this design"
 // filling the tabs and Undo putting them back, the target kept with the project, the section at 400 px, keyboard reach.
+// Round three adds: the standard measures in the page, the named targets (all of targets_draft.json, grouped, with their basis),
+// the limits panel, the constraints and the new score's steps, the benchmark scored old and new, loudness-matched A/B, the
+// playback notes, the time budget and the saved designs.
 // Deterministic and short: a tiny candidate set (two families, two mufflers) on the 40 mm grid, the runs cached between stages.
 //   node tests/target_ui.js   (from web/)
 const { chromium } = require('playwright');
@@ -142,7 +145,8 @@ const { settle } = require('./settle');
   await pg.check('input[name="tgt-a"][value="' + ids[0] + '"]'); await settle(pg); await pg.check('input[name="tgt-b"][value="' + ids[1] + '"]'); await settle(pg);
   await pg.click('button[data-tgt="ab"]'); await pg.waitForTimeout(300);
   const P2 = await pg.evaluate(() => window.__tgtPlay);
-  ok(P2 && P2.n === 2 && Math.abs(P2.rms[1] / P2.rms[0] - 1) < 0.01, 'A against B plays two clips, level-matched (RMS ratio ' + (P2 && (P2.rms[1] / P2.rms[0]).toFixed(3)) + ')');
+  const pmsg = await pg.evaluate(() => (document.getElementById('tgt-play-msg') || {}).textContent || '');
+  ok(P2 && P2.n === 2 && P2.match && P2.N5.length === 2 && Math.abs(P2.N5[1] / P2.N5[0] - 1) < 0.02 && P2.dBA.every(Number.isFinite) && /Matched by loudness \(ISO 532-1\)/.test(pmsg) && /dB\(A\)/.test(pmsg), 'A against B plays two clips matched by loudness (N5 ' + (P2 && P2.N5.map(v => v.toFixed(2)).join(' / ')) + ' sone, B given ' + (P2 && P2.gain[1].toFixed(1)) + ' dB; RMS ratio ' + (P2 && (P2.rms[1] / P2.rms[0]).toFixed(2)) + '), with the real difference said: “' + pmsg.replace(/^.*Matched/, 'Matched').slice(0, 160) + '”');
 
   // 8. Use this design fills the tabs (the Sound tab then plays exactly it); Undo puts every tab back
   const before = await pg.evaluate(() => ({ line: JSON.stringify(window.__proj.wam.line), xt: document.getElementById('x-type').value, md: document.getElementById('m-dp')._b }));
@@ -160,6 +164,58 @@ const { settle } = require('./settle');
     return { key: !!(snap.ui.tgt && snap.ui.tgt.target), noRec: !('rec' in snap.ui.tgt) && !('res' in snap.ui.tgt), back, err, still: !!T.target }; });
   ok(J.key && J.noRec && J.back, 'the target and the search’s choices are saved under a new project key (never the recording or the runs) and load back');
   ok(!J.err && J.still, 'a project from before the target loads unchanged');
+
+  // 9b. (round three) the standard measures, the named targets, the limits, the constraints, the listening notes
+  const SQ = await pg.evaluate(() => { const S = window.__sqm, n = S.loudLines([{ f: 1000, L: 60 }]).N, sh = S.sharpness(S.loudness(S.bandsLines([{ f: 1000, L: 60 }])));
+    return { n, sh, phon: S.phon(n), lufs: S.kgain(1000, 48000) }; });
+  ok(Math.abs(SQ.n / 4.019 - 1) < 0.05 && SQ.phon > 59 && SQ.phon < 61 && Math.abs(SQ.lufs - 0.698) < 0.01, 'the metrics block runs in the page: 1 kHz at 60 dB = ' + SQ.n.toFixed(3) + ' sone (ISO 532-1: 4.019), ' + SQ.phon.toFixed(1) + ' phon; the K-weighting at 1 kHz ' + SQ.lufs.toFixed(3) + ' dB (the full unit tests: tests/sqm_unit.js)');
+  const hear = await pg.evaluate(() => [...document.querySelectorAll('.tgt-hear')].map(e => e.textContent));
+  ok(hear.length >= 2 && /phon \(\d+\.\d sone\)/.test(hear[0]) && /acum/.test(hear[0]) && /firing-order dominance/.test(hear[0]) && /vacil at idle/.test(hear[0]) && /asper \(shown, not ranked\)/.test(hear[0]) && /dB\(C\) at cruise/.test(hear[0]), 'each design shows its hearing measures: ' + (hear[0] || '').slice(0, 220));
+  const NJ = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'validation', 'target-sounds', 'targets_draft.json'), 'utf8'));
+  const NT = await pg.evaluate(() => { const T = window.__tgt, names = T.TGT_NAMED_SRC.targets.map(t => t.name), groups = T.TGT_NGROUP.map(g => g[2]).flat();
+    return { names, groups, json: JSON.stringify(T.TGT_NAMED_SRC.targets), turbo: T.tgtNamedCan(T.tgtNamedGet('turbo_muted_note')), street: T.tgtNamedCan(T.tgtNamedGet('street_cap_95')), mx: [-1, 0, 1].map(m => T.tgtFromNamed('muscle_to_exotic', m, 4).q.dom.top), ex: T.tgtFromNamed('exotic_crossplane_paired', 0, 4).q, sp: T.tgtFromNamed('sporty', 0, 4).q.rel, rf: T.tgtFromNamed('refined', 0, 4).q }; });
+  ok(NT.names.length === NJ.targets.length && NT.json === JSON.stringify(NJ.targets) && NT.names.every(n => NT.groups.indexOf(n) >= 0), 'all ' + NJ.targets.length + ' named targets of validation/target-sounds/targets_draft.json are in the page, the copy identical to the file, each in a group (owner’s measurements, measured elsewhere, from the firing pattern, listening studies, limits, unsupported)');
+  ok(!NT.turbo.ok && /unsupported/.test(NT.turbo.why) && !NT.street.ok, 'the turbo attenuation target is marked unsupported and not searchable; the street limit is a constraint, not a target');
+  ok(Math.abs(NT.mx[0].lo + 5) < 1e-9 && Math.abs(NT.mx[1].lo - 6) < 1e-9 && Math.abs(NT.mx[2].lo - 17) < 1e-9 && NT.ex.dom.top.lo === 11 && NT.ex.dom.top.hi === 19, 'the muscle ↔ exotic slider sets the firing-order dominance: −1 → −3 ± 2 dB, 0 → 8 ± 2, +1 → 19 ± 2 (the two LS3 measurements at the ends); “exotic” itself 11-19 dB');
+  ok(NT.sp.some(r => r.k === 'power') && NT.sp.some(r => r.k === 'sharp') && NT.rf.rel.some(r => r.k === 'ln' && r.d === -4) && NT.rf.drone && NT.rf.drone.max === 75, '“sporty” (one point more perceived force, sharpness not higher) and “refined” (4 phon quieter, sharpness and lope not higher, drone cap) are separate targets');
+  await pg.evaluate(() => { const d = document.getElementById('tgt-named-sec'); if (d) d.open = true; }); await pg.selectOption('#tgt-named', 'exotic_crossplane_paired'); await settle(pg);
+  const nc = await pg.evaluate(() => (document.getElementById('tgt-named-card') || {}).innerText || '');
+  ok(/measured/.test(nc) && /Confidence: high/.test(nc) && /owner measurement/.test(nc), 'a named target shows its basis and confidence in words (“' + nc.replace(/\n/g, ' ').slice(0, 160) + '…”)');
+  await pg.selectOption('#tgt-named', 'f1_v8_2400'); await settle(pg); await pg.click('button[data-tgt="named"]'); await settle(pg);
+  const LM = await pg.evaluate(() => (document.getElementById('tgt-limits') || {}).innerText || '');
+  ok(/fires at 433 Hz/.test(LM) && /1,200 Hz/.test(LM) && /17\.6 semitones \(1\.47 octaves\) higher/.test(LM) && /cleaner and brighter, not higher/.test(LM) && /Nearest reachable character/.test(LM) && /18,000 RPM on these 8 cylinders/.test(LM), 'before a search the limits panel says what the exhaust cannot do: 433 Hz at 6,500 RPM against 1,200 Hz at 18,000, 17.6 semitones; cleaner and brighter, not higher; the nearest reachable character');
+  ok(/Lope: .* 6\.3 Hz at the 750 RPM idle/.test(LM) && /up to 3,600 RPM/.test(LM) && /roughness is shown but never ranks/.test(LM), 'the lope window (RPM ÷ 120 under 30 Hz up to 3,600 RPM) and why roughness does not rank');
+  // the constraints and the new score's steps on a constructed card
+  await pg.check('#tgt-street'); await settle(pg); await pg.selectOption('#tgt-dronecap', 'normal'); await settle(pg);
+  const CS = await pg.evaluate(() => { const T = window.__tgt, q = T.TGT.target.q; const run = { rpm: 3750, spl24: Array.from({ length: 24 }, (_, i) => i === 7 ? 80 : 40) }, c = { runs: { street: run } }, st = T.tgtStreetOf(c), L = legalLevel(run.spl24, 3750, legalCtx().h), v = legalVerdict(L.la, 95, LEGAL.unc);
+    const A = (D, F, S, LN, LC) => ({ anchors: { idle: { dom: { f: 100, ratio: 1 }, m: { F, LN } }, cruise: { dom: { f: 300, ratio: 1 }, m: { D, S, LN, drone: { f: 133, LC } } }, top: { dom: { f: 800, ratio: 2 }, m: { D, S, LN } } }, la: {}, street: { la: 99, word: 'likely over', rpm: 3750 } });
+    const tg = { q: { dom: { cruise: { lo: -3, hi: 3 } }, fs: { idle: { lo: 0.2, hi: 0.3 } }, sharp: { top: { lo: 0.8, hi: 0.9 } }, ln: { cruise: { lo: 98, hi: 102 } }, drone: { rpm: 2000, max: 75 }, street: { limit: 95 } } };
+    const sc = T.tgtScore(A(7, 0.36, 1.1, 106, 80), tg, {}, { ref: null }), lb = T.tgtLB({ anchors: { top: A(7, 0.36, 1.1, 106, 80).anchors.top }, la: {} }, tg, {});
+    return { street: !!q.street, drone: q.drone && q.drone.max, st, v, parts: sc.parts, rows: sc.rows.map(r => r.key + ' ' + r.steps.toFixed(2)), lb, full: sc.total }; });
+  ok(CS.street && CS.drone === 75 && CS.st && CS.st.word === CS.v.word && Math.abs(CS.st.la - CS.v.lo - CS.st.unc) < 1e-9, 'the boxes add the street test (scored with the street-legal panel’s own legalLevel and legalVerdict: ' + (CS.st && CS.st.la.toFixed(1)) + ' dB(A), “' + (CS.st && CS.st.word) + '”) and a drone cap to the target');
+  ok(Math.abs(CS.parts.burble - (1 + Math.log(0.38 / 0.32) / 0.2) / 2) < 1e-6 && Math.abs(CS.parts.bright - 1) < 1e-9 && Math.abs(CS.parts.loud - 1) < 1e-9 && Math.abs(CS.parts.drone - 1) < 1e-9 && Math.abs(CS.parts.street - 1) < 1e-9 && CS.lb <= CS.full + 1e-9,
+    'one step each: 4 dB of dominance, 20 % of lope (log ratio), 0.2 acum, 4 phon, 5 dB(C) of drone over the cap, 4 dB(A) over the street limit (' + CS.rows.join(', ') + '); the lower bound from the top alone (' + CS.lb.toFixed(2) + ') stays under the full score (' + CS.full.toFixed(2) + ')');
+  await pg.uncheck('#tgt-street'); await settle(pg); await pg.selectOption('#tgt-dronecap', ''); await settle(pg);
+  // the benchmark (no wave runs): every design's card scored the old way and the new way; the slider's ends pick the designs the
+  // dominance says
+  const BM = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'fixtures', 'target_bench_m.json'), 'utf8'));
+  const RC = await pg.evaluate(BM => { const T = window.__tgt, out = {}, rk = a => { const o = a.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0] || x[1] - y[1]), r = new Array(a.length); o.forEach(([, i], j) => { r[i] = j; }); return r; };
+    for (const e in BM) { const D = BM[e].designs.map(d => d.c), ref = BM[e].cur, w = T.TGT_PRI.balanced[1], o = {};
+      for (const p of Object.keys(T.TGT_PRESETS)) { const tg = T.tgtFromDesc(Object.assign({}, T.TGT.desc, T.TGT_PRESETS[p], { preset: p })), a = D.map(c => T.tgtScore(c, tg, w, { ref }).total), b = D.map(c => T.tgtScoreOld(c, tg, w).total), ra = rk(a), rb = rk(b), n = a.length;
+        let s = 0; for (let i = 0; i < n; i++) s += (ra[i] - rb[i]) ** 2; o[p] = +(1 - 6 * s / (n * (n * n - 1))).toFixed(2); }
+      if (BM[e].X.cyl === 8) o.mx = [-1, 1].map(m => { const tg = T.tgtFromNamed('muscle_to_exotic', m, 4), s = D.map((c, i) => [T.tgtScore(c, tg, w, { ref }).total, i]).sort((x, y) => x[0] - y[0]).slice(0, 5); return s.reduce((u, z) => u + D[z[1]].anchors.top.m.D, 0) / 5; });
+      out[e] = o; } return out; }, BM);
+  ok(RC.v8 && RC.v8.mx[0] < 3 && RC.v8.mx[1] > 15 && Object.values(RC).every(o => Object.keys(o).filter(k => k !== 'mx').every(k => Number.isFinite(o[k]))), 'on the benchmark (' + Object.keys(BM).map(e => BM[e].designs.length + ' ' + e).join(', ') + ' designs, no new runs): rank correlation of the new score with the old for the presets ' + Object.keys(RC).map(e => e + ' ' + Object.keys(RC[e]).filter(k => k !== 'mx').map(k => k + ' ' + RC[e][k]).join(' / ')).join('; ') + '; the V8’s five closest at the muscle end have a mean dominance of ' + RC.v8.mx[0].toFixed(1) + ' dB, at the exotic end ' + RC.v8.mx[1].toFixed(1) + ' dB');
+  // after the search: the distance said plainly; the device and quieter-than-real notes; the options; the saved designs
+  await pg.evaluate(() => { const T = window.__tgt; T.TGT.target = T.tgtFromDesc(Object.assign({}, T.TGT.desc, T.TGT_PRESETS.race, { preset: 'race' })); T.tgtRank(); }); await settle(pg);
+  await pg.evaluate(() => { location.hash = 'quick'; }); await pg.waitForTimeout(200); await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
+  const DS = await pg.evaluate(() => ({ d: (document.getElementById('tgt-dist') || {}).innerText || '', saved: window.__tgt.TGT.saved, sig: window.__tgt.tgtSig(window.__tgt.tgtCtx()), tmax: !!document.getElementById('tgt-tmax'), seed: !!document.getElementById('tgt-seed') }));
+  ok(/steps from the target/.test(DS.d) && /(Close|Near, not on it|Still far):/.test(DS.d) && /One step is a change a listener hears/.test(DS.d), 'after a search the distance is said plainly: “' + DS.d.replace(/\n/g, ' ').slice(0, 170) + '…”');
+  ok(DS.tmax && DS.seed && DS.saved && DS.saved.dims.length >= 1 && DS.saved.sig === DS.sig, 'the search can stop after a set time; its best designs are saved (' + (DS.saved && DS.saved.dims.length) + ', with the engine they belong to) for the next search to try first');
+  await pg.selectOption('#tgt-dev', 'phone'); await settle(pg);
+  const DV = await pg.evaluate(() => ({ dev: (document.getElementById('tgt-dev-note') || {}).innerText || '', q: (document.getElementById('tgt-quiet-note') || {}).innerText || '' }));
+  ok(/1 kHz/.test(DV.dev) && /drone/.test(DV.dev) && /Jiang/.test(DV.dev) && /ISO 226:2023/.test(DV.q) && /quieter/.test(DV.q) && /phon/.test(DV.q), 'the playback notes: a phone speaker cannot play the drone (“' + DV.dev.slice(0, 90) + '…”) and quieter than real the bass seems weaker (“' + DV.q.slice(0, 120) + '…”)');
+  await pg.selectOption('#tgt-dev', ''); await settle(pg);
 
   // 10. 400 px: no horizontal scroll; keyboard: every control of the section can be reached and has a name
   await pg.setViewportSize({ width: 400, height: 860 }); await pg.waitForTimeout(500); await settle(pg);
