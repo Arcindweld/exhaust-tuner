@@ -26277,6 +26277,17 @@ function quickSheet(p,r){
   if(p.use!=='street') alts.push('Open megaphone instead of mufflers (race, off-road): '+cone(dEnd,dEnd*Math.SQRT2)+' over '+clen(coneLen(dEnd,dEnd*Math.SQRT2,8))+
     ', 8° included, starting right at the collector. That is twice the collector’s area, the 4-Stroke tab’s default. Expect it to be very loud: the AHRMA test on this page measured an open megaphone about 6 dB over a plain open pipe.');
   tag('hdr');
+  // (usability round three, item 1) a street vehicle that came with converters keeps them where the factory put them (13 CCR
+  // 2222(h): a replacement's front face within 3 in (76 mm) of the factory one). The page does not know that spot, so the
+  // sheet gives no distance for them, lists them ahead of the crossover and puts the crossover after the converter outlets
+  const catFact=p.use==='street'&&emisCats()!=='no';
+  const FACT_AT='at the factory position: measure it before you cut', XAFTER='right after the converter outlets (the converters stay at the factory position): measure from there';
+  if(catFact){
+    add('Catalytic converters'+each,'inlet and outlet for '+tubBoth(od)+' tube',NaN,'Measure the front face of each factory converter from the head flange. In California a street '+(r.bike?'motorcycle':'car')+' needs an approved replacement for that vehicle (CARB Executive Order), its front face within 3 in (76 mm) of the factory one and the oxygen sensors where the factory put them (13 CCR 2222(h)); moving one otherwise needs its own Executive Order. Is this legal? on the Quick tab opens the check.',{side:true,free:true,where:FACT_AT});
+    buy.push(['Catalytic converters',tubBoth(od)+' inlet and outlet',sides+'','CARB-approved for the vehicle on a California street '+(r.bike?'motorcycle':'car')]);
+    buy.push(['Oxygen sensor bungs','M18 × 1.5',(2*sides)+'','one ahead of each converter, one behind it on OBD-II cars, where the factory put them; mount above horizontal so water drains off the sensor']);
+    tag('cat');
+  }
   // ---- crossover ----
   let xs=null, xp=null;
   if(r.cross){
@@ -26285,13 +26296,15 @@ function quickSheet(p,r){
     xs=calcCross(xp);
     if(!xs.err){
       const gap=Math.max(0,xHdr+r.cross.pos-x);
-      if(gap>0) add('Main pipe'+each,idod(mid,od),gap,'Brings the crossover to '+clen(r.cross.pos)+' behind the collectors.');
+      if(gap>0){ const g0=add('Main pipe'+each,idod(mid,od),gap,'Brings the crossover to '+clen(r.cross.pos)+' behind the collectors.');
+        if(catFact) Object.assign(g0,{free:true,noLen:true,where:'from the collector to the converters, and on from the converter outlets to the crossover',note:'Cut to the car: the converters stay at the factory position.'}); }
+      const xRow=o=>{ if(catFact) Object.assign(o,{free:true,where:XAFTER}); return o; };
       if(xs.type==='x'){
-        add('X-pipe',xp.ang+'° each pipe, merged duct '+cdim(xs.dm)+' ID',xs.len,'Pipes '+clen(S)+' apart centre to centre'+(s0>od+25.4?' (the Crossover tab’s spacing)':' (assumed: enter yours on the Crossover tab)')+'. Smoother, higher note; evens out the bank pulses.');
+        xRow(add('X-pipe',xp.ang+'° each pipe, merged duct '+cdim(xs.dm)+' ID',xs.len,'Pipes '+clen(S)+' apart centre to centre'+(s0>od+25.4?' (the Crossover tab’s spacing)':' (assumed: enter yours on the Crossover tab)')+'. Smoother, higher note; evens out the bank pulses.'));
         buy.push(['X-pipe',tubBoth(od)+', '+xp.ang+'° each pipe','1','buy one, or build it from the steps below ('+xs.g.bends+' bends of '+(+xp.ang.toFixed(1))+'°)']);
       } else {
         const Lh=2*xs.stub+xs.dc;
-        add('H-pipe','balance tube '+cdim(xs.dc)+' ID, '+clen(xs.tube)+' between the pipe walls (cut length, outside to outside, before the cope)',Lh,'Pipes '+clen(S)+' apart centre to centre'+(s0>od+25.4?'':' (assumed: enter yours on the Crossover tab)')+'. The deeper, traditional note.');
+        xRow(add('H-pipe','balance tube '+cdim(xs.dc)+' ID, '+clen(xs.tube)+' between the pipe walls (cut length, outside to outside, before the cope)',Lh,'Pipes '+clen(S)+' apart centre to centre'+(s0>od+25.4?'':' (assumed: enter yours on the Crossover tab)')+'. The deeper, traditional note.'));
         buy.push(['H-pipe balance tube',cdim(xs.dc)+' ID',clen(xs.tube),'between the pipe walls, coped to each pipe']);
       }
     }
@@ -26304,12 +26317,7 @@ function quickSheet(p,r){
   if(p.use==='street'&&catsIn==='no'){
     notes.push({k:'info',t:emisNoCatsTxt()});
     buy.push(['Oxygen sensor bung','M18 × 1.5',sides+'','one per side ahead of the muffler, for a wideband while tuning']);
-  } else if(p.use==='street'){
-    add('Catalytic converters'+each,'inlet and outlet for '+tubBoth(od)+' tube',NaN,'In the run of main pipe that follows. Closer to the engine they light off sooner but run hotter (Cats tab). In California a street '+(r.bike?'motorcycle':'car')+' needs an approved replacement for that vehicle (CARB Executive Order), its front face within 3 in (76 mm) of the factory one and the oxygen sensors where the factory put them (13 CCR 2222(h)); moving one otherwise needs its own Executive Order. Is this legal? on the Quick tab opens the check.',{side:true});
-    buy.push(['Catalytic converters',tubBoth(od)+' inlet and outlet',sides+'','CARB-approved for the vehicle on a California street '+(r.bike?'motorcycle':'car')]);
-    buy.push(['Oxygen sensor bungs','M18 × 1.5',(2*sides)+'','one ahead of each converter, one behind it on OBD-II cars; mount above horizontal so water drains off the sensor']);
-    tag('cat');
-  } else buy.push(['Oxygen sensor bung','M18 × 1.5',sides+'','one per side ahead of the muffler, for a wideband while tuning']);
+  } else if(!catFact) buy.push(['Oxygen sensor bung','M18 × 1.5',sides+'','one per side ahead of the muffler, for a wideband while tuning']);
   tag('mid');
   // ---- the drone fix: a Helmholtz can where the cruise tone's pressure peaks ----
   let sheetJ=false;   // a motorcycle's sheet uses the J-pipe instead (below)
@@ -26351,11 +26359,17 @@ function quickSheet(p,r){
       else { let bx=from, ba=-1; for(let k=0;k<=200;k++){ const v=from+(upto-from)*k/200, a=pl.amp(v); if(a>ba+1e-12){ ba=a; bx=v; } } at=bx; amp=ba; }
     }
     if(useJ&&!can) can=pickCan(hm);
+    // (usability round three, item 1) the converters now sit ahead of the crossover (or none were fitted): the run to the tee
+    // no longer offers to hold them; with the factory converters in place the run is cut to the car and the tee keeps its
+    // distance from the head flange (the tone's pressure peak, worked out from the whole length, not from where parts sit)
+    const teeRun=()=>{ const o=add('Main pipe'+each,idod(mid,od),at-x,'');
+      if(catFact){ Object.assign(o,{free:true,noLen:true,where:'from the crossover back to the resonator tee'});
+        notes.push({k:'info',t:'The resonator tee’s distance from the head flange is where the cruise tone’s pressure peaks over the whole length; it does not depend on where the converters sit, as long as the factory converters and the crossover after them end ahead of it. If they reach past it on your car, check the spot on the Mufflers tab with your measured layout.'}); } };
     if(useJ&&hm&&!hm.err&&!sys){
       jRow(0,true);
       notes.push({k:'info',t:'Enter the exhaust length from the head flange to the tip above to place the J-pipe: it goes where the '+Math.round(f)+' Hz tone’s pressure is highest behind the crossover, which depends on the whole length.'});
     } else if(useJ&&at!=null){
-      if(at>x) add('Main pipe'+each,idod(mid,od),at-x,p.use==='street'?'The converters go in this run if they fit in '+clen(at-x)+'; if not, put them ahead of the crossover.':'');
+      if(at>x) teeRun();
       jRow(at,false);
     } else if(hm&&!hm.err&&!sys){
       add('Helmholtz resonator'+each,'can '+cdim(can.D)+' ID × '+clen(can.len)+' inside, on a '+cdim(dn)+' × '+clen(ln)+' neck ('+(U==='imp'?Math.round(hm.in3)+' cu in ('+hm.liters.toFixed(2)+' L)':hm.liters.toFixed(2)+' L ('+Math.round(hm.in3)+' cu in)')+' of gas)',0,
@@ -26364,7 +26378,7 @@ function quickSheet(p,r){
       buy.push(['Resonator necks',idod(dn,dn+2*W)+' × '+clen(ln),sides+'','coped to the main pipe (the Fusion add-in builds the can and cope)']);
       notes.push({k:'info',t:'Enter the exhaust length from the head flange to the tip above to place the resonator: it goes where the '+Math.round(f)+' Hz tone’s pressure is highest behind the crossover, which depends on the whole length.'});
     } else if(at!=null){
-      if(at>x) add('Main pipe'+each,idod(mid,od),at-x,p.use==='street'?'The converters go in this run if they fit in '+clen(at-x)+'; if not, put them ahead of the crossover.':'');
+      if(at>x) teeRun();
       add('Helmholtz resonator'+each,'can '+cdim(can.D)+' ID × '+clen(can.len)+' inside, on a '+cdim(dn)+' × '+clen(ln)+' neck ('+(U==='imp'?Math.round(hm.in3)+' cu in ('+hm.liters.toFixed(2)+' L)':hm.liters.toFixed(2)+' L ('+Math.round(hm.in3)+' cu in)')+' of gas)',0,
         'Tuned to the '+Math.round(f)+' Hz cruise tone at '+f0(r.drone.cruise)+' RPM; it works over about '+Math.round(hm.lo)+' to '+Math.round(hm.hi)+' Hz. '+
         (amp>=0.999?'The neck tees in here, where that tone’s pressure peaks (peaks every '+clen(pl.lam/2)+' from the closed end at the valve).':
@@ -26405,8 +26419,8 @@ function quickSheet(p,r){
     h.separate?'Tack the flange to the head, then build the header pipe out to its length.':'Bolt the flanges to the head, then cut and tack the primaries to length, all the same, measured along the centreline.'+(h.triy?' Join them in pairs at the Tri-Y merges, then the secondaries.':''),
     h.separate?'':'Fit the merge collector'+(h.nColl>1?'s':'')+' and keep '+clen(h.lay.cstraight)+' of straight after the merge.',
     cn?'Weld the '+cn.kind.toLowerCase()+' to the collector outlet, then the V-band so the headers come off.':'Fit the V-band at the collector outlet so the headers come off.',
-    xs&&!xs.err?'Set the '+XNAME[r.cross.type]+' '+clen(r.cross.pos)+' behind the collectors, both sides mirror images (steps below).':'',
-    p.use==='street'&&catsIn!=='no'?'Fit the converters and the oxygen sensor bungs.':'',
+    catFact?'Measure where the factory converters sit (the front face of each from the head flange) before you cut, and fit the converters there, with the oxygen sensor bungs where the factory put them.':'',
+    xs&&!xs.err?'Set the '+XNAME[r.cross.type]+' '+(catFact?'right after the converter outlets':clen(r.cross.pos)+' behind the collectors')+', both sides mirror images (steps below).':'',
     tee&&!tee.free?(sheetJ?'Mark the J-pipe tee '+clen(tee.at)+' from the head flange, cope the tee to the pipe, run the closed tube where the bike has room and cap its far end.':'Mark the resonator tee '+clen(tee.at)+' from the head flange on each pipe, cope the neck to the pipe and fit the can.'):'',
     'Hang the mufflers, then run the tailpipes and tips.',
     weldFacts(),
@@ -26416,7 +26430,7 @@ function quickSheet(p,r){
     scope==='cat'?'Unbolt the stock system behind the catalytic converters. Measure from the converter outlets back and plan the route; mock up with tacks only until the whole system fits.':
       r.bike?'Unbolt the stock silencer at its joint. Measure the space and mock up with tacks only until it fits.':'Cut or unbolt the stock pipe behind the rear axle. Measure the space and mock up with tacks only until it fits.',
     'Join the new tube to the stock '+(scope==='cat'?'converter outlets':'pipe')+' with the same kind of joint (flange, slip joint and clamp, or V-band).',
-    scope==='cat'&&xs&&!xs.err?'Set the '+XNAME[r.cross.type]+' '+clen(r.cross.pos)+' behind the collectors, both sides mirror images (steps below).':'',
+    scope==='cat'&&xs&&!xs.err?'Set the '+XNAME[r.cross.type]+' '+(catFact?'right after the converter outlets':clen(r.cross.pos)+' behind the collectors')+', both sides mirror images (steps below).':'',
     tee&&!tee.free?(sheetJ?'Mark the J-pipe tee '+clen(tee.at)+' from the head flange, cope the tee to the pipe, run the closed tube where the bike has room and cap its far end.':'Mark the resonator tee '+clen(tee.at)+' from the head flange on each pipe, cope the neck to the pipe and fit the can.'):'',
     'Hang the '+(r.bike?'silencer':'mufflers')+', then run the tailpipes and tips.',
     weldFacts(),
@@ -26557,9 +26571,9 @@ document.addEventListener('change',e=>{ if(e.target.closest('input.jobx,input.jo
 document.addEventListener('click',e=>{ if(e.target.closest('button[data-joblogclear]')){ JOB_UI.log=[]; JOB_UI.logRead=''; renderActive(); } });
 window.__job={ui:JOB_UI,joints:jobJoints,est:jobEstimate,gas:jobGas,fit:jobFit,parse:jobParseLog,jointMin:jobJointMin,last:()=>JOB_LAST};
 function sheetHtml(sh){
-  const where=o=>o.free?(o.tee?'where it goes depends on the whole length (enter it above)':'where the '+(sh.bike?'bike':'floor')+' has room'):'starts '+cutLen(o.at)+' from the head flange';
+  const where=o=>o.where?o.where:o.free?(o.tee?'where it goes depends on the whole length (enter it above)':'where the '+(sh.bike?'bike':'floor')+' has room'):'starts '+cutLen(o.at)+' from the head flange';
   const item=(o,i)=>'<li data-part="'+esc(o.name)+'" data-size="'+esc(o.size)+'" data-at="'+(o.free?'':clen(o.at))+'"><b>'+esc(o.name)+'</b>: '+esc(o.size)+
-    '<br><span class="cap">'+where(o)+(o.len>0?' · '+cutLen(o.len)+' long':o.tee?' · a side branch, off the pipe':'')+(o.note?'. '+esc(o.note):'')+'</span></li>';
+    '<br><span class="cap">'+where(o)+(o.len>0&&!o.noLen?' · '+cutLen(o.len)+' long':o.tee?' · a side branch, off the pipe':'')+(o.note?'. '+esc(o.note):'')+'</span></li>';
   let h=(sh.kept?'<div class="note">'+esc(sh.kept)+'</div>':'')+'<p class="sub u-mt0">To cut and fit: the parts in flow order</p><p class="cap u-mt0">In flow order from the head flange'+(sh.sides>1?', for each side (build both sides as mirror images)':'')+'. Distances are along the pipe’s centreline from the head flange.</p>'+
     '<ol class="list sheet">'+sh.rows.map(item).join('')+'</ol>'+notesHtml(sh.notes);
   if(sh.alts.length) h+='<p class="sub u-mt14">Alternatives</p><ul class="list">'+sh.alts.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
@@ -26575,14 +26589,14 @@ document.addEventListener('toggle',e=>{ if(e.target&&e.target.id==='q-xsteps') S
 function sheetText(sh){
   const L=['BUILD SHEET (from the head flange, '+(U==='imp'?'inches':'mm')+')'].concat(sh.kept?[sh.kept]:[]);
   (sh.dur||[]).forEach(o=>L.push('CHECK: '+o.title+': '+o.text+(o.need?'. Needed: '+o.need:'')+' ('+o.src+'; '+o.conf+')'));
-  sh.rows.forEach((o,i)=>L.push((i+1)+'. '+o.name+': '+o.size+(o.free?'':'; starts at '+clen(o.at))+(o.len>0?'; '+clen(o.len)+' long':'')+(o.note?'. '+o.note:'')));
+  sh.rows.forEach((o,i)=>L.push((i+1)+'. '+o.name+': '+o.size+(o.where?'; '+o.where:o.free?'':'; starts at '+clen(o.at))+(o.len>0&&!o.noLen?'; '+clen(o.len)+' long':'')+(o.note?'. '+o.note:'')));
   sh.notes.forEach(n=>L.push('Note: '+n.t));
   sh.alts.forEach(t=>L.push('Alternative: '+t));
   if(sh.buy.length){ L.push('','BUILD LIST'); sh.buy.forEach(b=>L.push('- '+b[0]+': '+b[1]+', '+b[2]+(b[3]?' ('+b[3]+')':''))); }
   L.push('','BUILD ORDER'); sh.steps.forEach((t,i)=>L.push((i+1)+'. '+t));
   return L.join('\n');
 }
-window.__quick={quickParams:()=>quickParams(),calcQuick:p=>calcQuick(p),quickSheet:(p,r)=>quickSheet(p,r),calcPlace:p=>calcPlace(p),coneLen:(a,b,c)=>coneLen(a,b,c),coneFlat:(a,b,c,d)=>coneFlat(a,b,c,d),TPIPE:QUICK_TPIPE};   // for the tests
+window.__quick={quickParams:()=>quickParams(),calcQuick:p=>calcQuick(p),quickSheet:(p,r)=>quickSheet(p,r),sheetText:sh=>sheetText(sh),calcPlace:p=>calcPlace(p),coneLen:(a,b,c)=>coneLen(a,b,c),coneFlat:(a,b,c,d)=>coneFlat(a,b,c,d),TPIPE:QUICK_TPIPE};   // for the tests
 
 /* ===== Other engines (advice round 2026-11-24, item 8; docs/RESEARCH_DIESEL_POWERSPORTS_SMALL_ENGINES_2026-11-23.md items 1-4,
    validation/other-engines/backpressure_limits.csv, ohv_sound_limits.csv, spark_arrester_rules.csv). The emissions rule
@@ -26774,7 +26788,7 @@ function renderQuick(){
     ((m.smsp||m.morris)?' Other published rules: '+[m.smsp?m.smsp.pick+' in ('+mmOf(m.smsp.pick)+') by SMSP’s 60 hp per square inch of inside area':'',m.morris?m.morris.pick+' in ('+mmOf(m.morris.pick)+') by Nathan Morris’s chart for '+(p.cc/1000).toFixed(1)+' L ('+Math.round(p.cc/16.387064)+' cu in) and '+m.morris.hp+' hp':''].filter(Boolean).join(', and ')+'.':''));
   else if(m.stock) L1.push('<b>Pipe:</b> one <b>'+m.pick+' in</b> tube ('+tubBoth(m.od)+' OD, '+cdim(m.id)+' inside) from the '+(h&&h.separate?'header pipe':'collector')+' to the silencer: the stock size nearest the '+tubBoth(m.exactOd)+' OD that a '+cdim(m.exactId)+' inside (the '+(h&&h.separate?'header pipe’s':'collector’s')+') plus two 0.065 in (1.65 mm) walls would need.');
   else if(r.two||(h&&!h.separate)) L1.push('<b>Pipe:</b> about '+cdim(m.id)+' inside from the '+(r.two?'stinger':'collector')+' to the silencer.');
-  if(r.cross) L1.push('<b>Crossover:</b> an <b>'+XNAME[r.cross.type]+'</b> about '+clen(r.cross.pos)+' behind the collectors. '+(r.cross.type==='h'?'It gives the deeper note.':'It gives the smoother, higher note and evens out the bank pulses.'));
+  if(r.cross) L1.push('<b>Crossover:</b> an <b>'+XNAME[r.cross.type]+'</b> '+(p.use==='street'&&emisCats()!=='no'?'right after the converters (they stay at the factory position)':'about '+clen(r.cross.pos)+' behind the collectors')+'. '+(r.cross.type==='h'?'It gives the deeper note.':'It gives the smoother, higher note and evens out the bank pulses.'));
   else if(r.nPipes===2&&r.car) L1.push('<b>Crossover:</b> none needed for this layout.');
   if(r.cyc!=='2') L1.push('<b>Muffler:</b> '+TYPE_NAME[r.mufType]+', aiming for “'+LOUD[p.loud]+'” (the type is a ±4 dB guide: brands of one type measure 7–8 dB apart). '+MUF_WHY[r.mufType]+(r.parts.length?'':' Nothing in the parts list fits this pipe size; the Mufflers tab can still size a resonator for it.')+(r.bike&&p.cc>0?bikeLoudTxt(r,p):''));
   else L1.push('<b>Silencer:</b> a packed two-stroke silencer that slips over the stinger. None in the parts list fit a stinger, so match its size.');
