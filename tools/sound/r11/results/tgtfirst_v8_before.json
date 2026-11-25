@@ -1,0 +1,2184 @@
+{
+ "CASE": "v8",
+ "named": "muscle_crossplane",
+ "start": {
+  "ok": true,
+  "cyl": 8
+ },
+ "first_s": 237.084,
+ "stated_min_first": 1,
+ "stated_min_all": [
+  1
+ ],
+ "log": [
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 0 %",
+   "pct": 0,
+   "t": 1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 1 %",
+   "pct": 1,
+   "t": 2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 1 %",
+   "pct": 1,
+   "t": 3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 1 %",
+   "pct": 1,
+   "t": 4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 1 %",
+   "pct": 1,
+   "t": 5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 2 %",
+   "pct": 2,
+   "t": 6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 2 %",
+   "pct": 2,
+   "t": 7.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 2 %",
+   "pct": 2,
+   "t": 8.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 2 %",
+   "pct": 2,
+   "t": 9.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 3 %",
+   "pct": 3,
+   "t": 10.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 3 %",
+   "pct": 3,
+   "t": 11.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 3 %",
+   "pct": 3,
+   "t": 12.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 3 %",
+   "pct": 3,
+   "t": 13.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 4 %",
+   "pct": 4,
+   "t": 14.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 4 %",
+   "pct": 4,
+   "t": 15.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 4 %",
+   "pct": 4,
+   "t": 16.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 4 %",
+   "pct": 4,
+   "t": 17.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 4 %",
+   "pct": 4,
+   "t": 18.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 4 %",
+   "pct": 4,
+   "t": 19.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 5 %",
+   "pct": 5,
+   "t": 20.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 5 %",
+   "pct": 5,
+   "t": 21.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 5 %",
+   "pct": 5,
+   "t": 22.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 5 %",
+   "pct": 5,
+   "t": 23.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 6 %",
+   "pct": 6,
+   "t": 24.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 6 %",
+   "pct": 6,
+   "t": 25.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 6 %",
+   "pct": 6,
+   "t": 26.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 6 %",
+   "pct": 6,
+   "t": 27.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 7 %",
+   "pct": 7,
+   "t": 28.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 7 %",
+   "pct": 7,
+   "t": 29.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 7 %",
+   "pct": 7,
+   "t": 30.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 7 %",
+   "pct": 7,
+   "t": 31.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 8 %",
+   "pct": 8,
+   "t": 32.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 8 %",
+   "pct": 8,
+   "t": 33.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 8 %",
+   "pct": 8,
+   "t": 34.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 8 %",
+   "pct": 8,
+   "t": 35.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 8 %",
+   "pct": 8,
+   "t": 36.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 8 %",
+   "pct": 8,
+   "t": 37.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 9 %",
+   "pct": 9,
+   "t": 38.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 9 %",
+   "pct": 9,
+   "t": 39.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 9 %",
+   "pct": 9,
+   "t": 40.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 9 %",
+   "pct": 9,
+   "t": 41.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 10 %",
+   "pct": 10,
+   "t": 42.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 10 %",
+   "pct": 10,
+   "t": 43.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 10 % about 7 min left",
+   "pct": 10,
+   "t": 44.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 10 % about 7 min left",
+   "pct": 10,
+   "t": 45.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 11 % about 6 min left",
+   "pct": 11,
+   "t": 46.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 11 % about 6 min left",
+   "pct": 11,
+   "t": 47.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 11 % about 6 min left",
+   "pct": 11,
+   "t": 48.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 11 % about 6 min left",
+   "pct": 11,
+   "t": 49.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 11 % about 6 min left",
+   "pct": 11,
+   "t": 50.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 11 % about 6 min left",
+   "pct": 11,
+   "t": 51.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 12 % about 6 min left",
+   "pct": 12,
+   "t": 52.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 12 % about 6 min left",
+   "pct": 12,
+   "t": 53.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 12 % about 6 min left",
+   "pct": 12,
+   "t": 54.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 12 % about 6 min left",
+   "pct": 12,
+   "t": 55.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 13 % about 6 min left",
+   "pct": 13,
+   "t": 56.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 13 % about 6 min left",
+   "pct": 13,
+   "t": 57.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 13 % about 6 min left",
+   "pct": 13,
+   "t": 58.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 13 % about 6 min left",
+   "pct": 13,
+   "t": 59.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 13 % about 6 min left",
+   "pct": 13,
+   "t": 60.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 13 % about 6 min left",
+   "pct": 13,
+   "t": 61.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 14 % about 6 min left",
+   "pct": 14,
+   "t": 62.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 14 % about 6 min left",
+   "pct": 14,
+   "t": 63.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 14 % about 6 min left",
+   "pct": 14,
+   "t": 64.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 14 % about 6 min left",
+   "pct": 14,
+   "t": 65.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 14 % about 6 min left",
+   "pct": 14,
+   "t": 66.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 14 % about 6 min left",
+   "pct": 14,
+   "t": 67.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 15 % about 6 min left",
+   "pct": 15,
+   "t": 68.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 15 % about 6 min left",
+   "pct": 15,
+   "t": 69.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 15 % about 6 min left",
+   "pct": 15,
+   "t": 70.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 15 % about 6 min left",
+   "pct": 15,
+   "t": 71.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 16 % about 6 min left",
+   "pct": 16,
+   "t": 72.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 16 % about 6 min left",
+   "pct": 16,
+   "t": 73.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 16 % about 6 min left",
+   "pct": 16,
+   "t": 74.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 16 % about 6 min left",
+   "pct": 16,
+   "t": 75.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 16 % about 6 min left",
+   "pct": 16,
+   "t": 76.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 16 % about 6 min left",
+   "pct": 16,
+   "t": 77.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 17 % about 6 min left",
+   "pct": 17,
+   "t": 78.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 17 % about 6 min left",
+   "pct": 17,
+   "t": 79.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 17 % about 6 min left",
+   "pct": 17,
+   "t": 80.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 17 % about 6 min left",
+   "pct": 17,
+   "t": 81.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 17 % about 6 min left",
+   "pct": 17,
+   "t": 82.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 17 % about 6 min left",
+   "pct": 17,
+   "t": 83.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 18 % about 6 min left",
+   "pct": 18,
+   "t": 84.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 18 % about 6 min left",
+   "pct": 18,
+   "t": 85.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 18 % about 6 min left",
+   "pct": 18,
+   "t": 86.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 18 % about 6 min left",
+   "pct": 18,
+   "t": 87.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 18 % about 6 min left",
+   "pct": 18,
+   "t": 88.3
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 18 % about 6 min left",
+   "pct": 18,
+   "t": 89.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 19 % about 6 min left",
+   "pct": 19,
+   "t": 90.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 19 % about 6 min left",
+   "pct": 19,
+   "t": 91.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 19 % about 6 min left",
+   "pct": 19,
+   "t": 92.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 19 % about 6 min left",
+   "pct": 19,
+   "t": 93.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 19 % about 6 min left",
+   "pct": 19,
+   "t": 94.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 19 % about 6 min left",
+   "pct": 19,
+   "t": 95.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 20 % about 6 min left",
+   "pct": 20,
+   "t": 96.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 20 % about 6 min left",
+   "pct": 20,
+   "t": 97.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 20 % about 6 min left",
+   "pct": 20,
+   "t": 98.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 20 % about 6 min left",
+   "pct": 20,
+   "t": 99.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 20 % about 6 min left",
+   "pct": 20,
+   "t": 100.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 20 % about 6 min left",
+   "pct": 20,
+   "t": 101.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 21 % about 6 min left",
+   "pct": 21,
+   "t": 102.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 21 % about 6 min left",
+   "pct": 21,
+   "t": 103.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 21 % about 6 min left",
+   "pct": 21,
+   "t": 104.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 21 % about 6 min left",
+   "pct": 21,
+   "t": 105.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 21 % about 5 min left",
+   "pct": 21,
+   "t": 106.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 21 % about 5 min left",
+   "pct": 21,
+   "t": 107.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 22 % about 5 min left",
+   "pct": 22,
+   "t": 108.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 22 % about 5 min left",
+   "pct": 22,
+   "t": 109.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 22 % about 5 min left",
+   "pct": 22,
+   "t": 110.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 22 % about 5 min left",
+   "pct": 22,
+   "t": 111.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 22 % about 5 min left",
+   "pct": 22,
+   "t": 112.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 22 % about 5 min left",
+   "pct": 22,
+   "t": 113.4
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 23 % about 5 min left",
+   "pct": 23,
+   "t": 114.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 23 % about 5 min left",
+   "pct": 23,
+   "t": 115.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 23 % about 5 min left",
+   "pct": 23,
+   "t": 116.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 23 % about 5 min left",
+   "pct": 23,
+   "t": 117.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 23 % about 5 min left",
+   "pct": 23,
+   "t": 118.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 23 % about 5 min left",
+   "pct": 23,
+   "t": 119.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 24 % about 5 min left",
+   "pct": 24,
+   "t": 120.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 24 % about 5 min left",
+   "pct": 24,
+   "t": 121.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 24 % about 5 min left",
+   "pct": 24,
+   "t": 122.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 24 % about 5 min left",
+   "pct": 24,
+   "t": 123.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 24 % about 5 min left",
+   "pct": 24,
+   "t": 124.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 24 % about 5 min left",
+   "pct": 24,
+   "t": 125.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 24 % about 7 min left",
+   "pct": 24,
+   "t": 126.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 24 % about 7 min left",
+   "pct": 24,
+   "t": 127.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 25 % about 7 min left",
+   "pct": 25,
+   "t": 128.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 25 % about 6 min left",
+   "pct": 25,
+   "t": 129.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 25 % about 6 min left",
+   "pct": 25,
+   "t": 130.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 25 % about 6 min left",
+   "pct": 25,
+   "t": 131.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 25 % about 6 min left",
+   "pct": 25,
+   "t": 132.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 25 % about 6 min left",
+   "pct": 25,
+   "t": 133.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 134.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 135.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 136.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 137.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 138.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 139.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 140.5
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 141.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 142.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 143.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 144.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 145.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 146.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 147.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 148.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 149.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 150.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 151.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 152.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 153.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 154.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 155.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 156.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 157.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 158.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 159.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 160.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 161.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 162.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 163.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 164.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 165.6
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 166.7
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 167.7
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 168.7
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 169.7
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 170.7
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 171.7
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 172.7
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 173.7
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 174.7
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 175.7
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 176.7
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 177.7
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 178.7
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 179.8
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 180.8
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 181.8
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 182.8
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 183.8
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 184.8
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 185.8
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 186.8
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 187.8
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 6 min left",
+   "pct": 26,
+   "t": 188.8
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 189.8
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 190.8
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 191.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 192.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": false,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 193.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 194.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 195.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 196.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 197.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 198.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 199.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 200.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 201.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 202.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 203.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 204.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 205.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 206.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 207.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 208.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 209.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 210.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 211.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 212.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 213.9
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 215
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 216
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 217
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 218
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 219
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 220
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 221
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 222
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 223
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 224
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 225
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 226
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 227
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 228.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 229.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 230.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 231.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 232.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 233.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 234.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 235.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 0,
+   "bar": "Sound target search: the design you have now (first designs in about 1 min on this computer; the bar moves with the time spent until then) · 26 % about 5 min left",
+   "pct": 26,
+   "t": 236.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 1,
+   "bar": "Sound target search: one design of each family · 26 % about 5 min left",
+   "pct": 26,
+   "t": 237.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 1,
+   "bar": "Sound target search: one design of each family · 26 % about 5 min left",
+   "pct": 26,
+   "t": 238.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 2,
+   "bar": "Sound target search: one design of each family · 26 % about 5 min left",
+   "pct": 26,
+   "t": 239.1
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 2,
+   "bar": "Sound target search: one design of each family · 26 % about 5 min left",
+   "pct": 26,
+   "t": 240.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 2,
+   "bar": "Sound target search: one design of each family · 26 % about 5 min left",
+   "pct": 26,
+   "t": 241.2
+  },
+  {
+   "busy": true,
+   "stage": "run",
+   "cur": true,
+   "short": 2,
+   "bar": "Sound target search: one design of each family · 26 % about 5 min left",
+   "pct": 26,
+   "t": 242.2
+  }
+ ]
+}
