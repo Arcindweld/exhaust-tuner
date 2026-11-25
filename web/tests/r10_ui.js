@@ -51,7 +51,8 @@ const want = k => !ONLY.length || ONLY.includes(k);
       return out; });
     ok(R.control, 'res: Quick has a "Packed resonator in the line" control (#q-res)');
     ok(R.ctlOn, 'res: QB_RES.on = true sets the Quick control');
-    ok(R.row && /4\.0+ in \(101\.6 mm\)|4 in \(102 mm\)|101\.6 mm \(4/.test(R.row) && /14(\.0)? in \(356 mm\)|356 mm \(14/.test(R.row) && /ahead of the muffler/.test(R.row) && /perforated core/.test(R.row) && /packing/.test(R.row) && /shell/.test(R.row), 'res: the build sheet has a packed resonator row with its size in both units, where it goes and how it is built (' + (R.row || 'none').slice(0, 160) + ')');
+    ok(R.row && /\d\.\d+ in \(\d+\.\d mm\) ID shell|\d+\.\d mm \(\d\.\d+ in\) ID shell/.test(R.row) &&   // (round eleven, item 4) the shell is sized by the pipe (3.5 in, 88.9 mm, on the default 2.37 in pipe; r11_ui res checks the size)
+       /14(\.0)? in \(356 mm\)|356 mm \(14/.test(R.row) && /ahead of the muffler/.test(R.row) && /perforated core/.test(R.row) && /packing/.test(R.row) && /shell/.test(R.row), 'res: the build sheet has a packed resonator row with its size in both units, where it goes and how it is built (' + (R.row || 'none').slice(0, 160) + ')');
     ok(R.buy && R.buy.length >= 3, 'res: the order list has the shell, the perforated core and the packing (' + (R.buy || []).join(', ') + ')');
     ok(R.joints && R.joints.length >= 1, 'res: the traveller numbers its joints (' + (R.joints || []).join(' | ').slice(0, 120) + ')');
     ok(R.steps && R.steps.length === 1, 'res: the build order has its step');

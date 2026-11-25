@@ -20,14 +20,14 @@ const { settle } = require('./settle');
   // J
   const J = await pg.evaluate(() => { const X = window.__wsnd, Lg = window.__legal; if (!Lg.QB_RES) return { none: true }; X.simInpRefresh(); const q = X.simInp();
     const off = X.wsndAutoSys(q), k0 = Lg.key(), fx = Lg.fixHtml('likely over'); Lg.QB_RES.on = true; const on = X.wsndAutoSys(q), k1 = Lg.key(); Lg.QB_RES.on = false;
-    return { def: off.W ? off.W.res || null : 'noW', on: on.W ? on.W.res || null : 'noW', keyChanged: k0 !== k1, fx: /data-qres="1"/.test(fx) }; });
-  ok(!J.none && J.def === null && J.on && Math.abs(J.on.D - 101.6) < 1e-9 && Math.abs(J.on.L - 355.6) < 1e-9, 'J: QB_RES.on (default off) puts the 4 x 14 in (102 x 356 mm) packed resonator in the played line (' + JSON.stringify(J) + ')');
+    return { def: off.W ? off.W.res || null : 'noW', on: on.W ? on.W.res || null : 'noW', keyChanged: k0 !== k1, fx: /data-qres="1"/.test(fx), want: Lg.qResDims ? Lg.qResDims() : { D: 101.6, L: 355.6 } }; });   // (round eleven, item 4) the size this build's pipe gets
+  ok(!J.none && J.def === null && J.on && Math.abs(J.on.D - J.want.D) < 1e-9 && Math.abs(J.on.L - J.want.L) < 1e-9, 'J: QB_RES.on (default off) puts the packed resonator sized for the build’s pipe in the played line (' + JSON.stringify(J) + ')');
   ok(J.keyChanged, 'J: the flag is in the street test’s build key (a stale result is withdrawn)');
   ok(J.fx, 'J: the street panel’s fix list has the button that adds it');
   // (conductor) on Quick the flag stays visible while the street result is withdrawn, and "Take it out" clears it
   const JQ = await pg.evaluate(async () => { const Lg = window.__legal, w = ms => new Promise(r => setTimeout(r, ms)); location.hash = 'quick'; await w(400);
     const before = !!document.getElementById('q-res-on'); Lg.QB_RES.on = true; window.dispatchEvent(new Event('hashchange')); location.hash = 'sound'; await w(300); location.hash = 'quick'; await w(500);
-    const n = document.getElementById('q-res-on'), shown = !!n, both = shown && /4 × 14 in \(102 × 356 mm\)/.test(n.textContent), btn = n && n.querySelector('button[data-qres="0"]'); if (btn) btn.click(); await w(500);
+    const n = document.getElementById('q-res-on'), shown = !!n, both = shown && /\d+(\.\d+)? × \d+(\.\d+)? in \(\d+ × \d+ mm\)/.test(n.textContent), btn = n && n.querySelector('button[data-qres="0"]'); if (btn) btn.click(); await w(500);
     const after = !!document.getElementById('q-res-on'), off = Lg.QB_RES.on === false; Lg.QB_RES.on = false; location.hash = 'sound'; await w(300); return { before, shown, both, after, off }; });
   await settle(pg);
   ok(!JQ.before && JQ.shown && JQ.both && !JQ.after && JQ.off, 'J: Quick says the resonator is in the sound (both units) while the flag is on, and “Take it out” clears it (' + JSON.stringify(JQ) + ')');

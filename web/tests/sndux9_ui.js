@@ -41,8 +41,8 @@ const { settle } = require('./settle');
   await pg.selectOption('#tgt-preset', 'race'); await settle(pg); await pg.click('button[data-tgt="desc"]'); await settle(pg);
   await pg.evaluate(() => { const T = window.__tgt; window.__wsnd.WSND.dx = 0.04; T.TGT.opt.n = 6; T.TGT.opt.refine = false; T.TGT.lim = { fams: ['cur/none', 'cur/x', 'cur/h'], budget: 10 }; T.TGT.opt.tmax = 0; }); await settle(pg);
   await pg.click('button[data-tgt="run"]'); await pg.waitForTimeout(5000);
-  const P = await pg.evaluate(() => { const b = document.getElementById('prog-tgt') || [...document.querySelectorAll('[id^="prog"]')].find(e => /target/i.test(e.textContent)); return { bar: b ? b.textContent : document.body.innerText.match(/first designs in about[^)]*\)/) ? document.body.innerText.match(/first designs in about[^)]*\)/)[0] : '' }; });
-  ok(/first designs in about \d+ min/.test(P.bar), 'F: before the first design is back the progress says when the first designs are due (' + P.bar.slice(0, 120) + ')');
+  const P = await pg.evaluate(() => { const b = document.getElementById('prog-tgt') || [...document.querySelectorAll('[id^="prog"]')].find(e => /target/i.test(e.textContent)); const re = /(first designs (in about|take)|timing this computer’s first runs)[^)]*\)/; return { bar: b ? b.textContent : document.body.innerText.match(re) ? document.body.innerText.match(re)[0] : '' }; });   // (round eleven, item 2) the time to the first designs from the measured rate, or that it is being timed
+  ok(/first designs in about \d+ min|first designs take (about )?\d+ (s|min) on this computer|timing this computer’s first runs/.test(P.bar), 'F: before the first design is back the progress says when the first designs are due (' + P.bar.slice(0, 120) + ')');
   await pg.click('button[data-tgt="cancel"]'); await settle(pg);
   const src = await pg.evaluate(() => window.__tgt.tgtSearch.toString());
   ok(!/R\.nTried\+' designs tried so far/.test(src) && /the count under “Best so far” below/.test(src), 'F: the step message has no count of its own; the designs are counted once, under “Best so far”');
