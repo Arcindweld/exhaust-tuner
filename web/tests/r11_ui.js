@@ -4,8 +4,9 @@
 //             where the old solve kept its digits, finite and physical where it lost them (a 20-25 % open core); Kirby's
 //             measured silencer A printed against it
 //   bike   1  the bike stationary reading: the hold on the grid the test needs and every harmonic the run resolves
-//   tgt    2  the target search states the time to its first designs from what this computer measured, within a factor
-//             of 1.5 of the measured time, and the bar moves before they come back (default V8 and the 660 twin)
+//   tgt    2  the target search states the time to its first designs from what this computer measured (its first figure,
+//             said once the first solver call has been timed), within a factor of 1.5 of the measured time, and the bar
+//             moves before they come back (default V8 and the 660 twin; about 5 min)
 //   hemi   3  the Gen III Hemi presets have their own engine name and firing order; the model's inputs do not change
 //   res    4  the packed resonator is sized by the build's pipe: the build sheet, the order list, the budget and the sound
 //             all carry the same size; a matching catalogue part is named
@@ -47,6 +48,52 @@ const want = k => !ONLY.length || ONLY.includes(k);
     if (d.every(x => Math.abs(x) <= 3)) ok(true, 'absorb: Kirby silencer A within 3 dB of measured to 1,150 Hz');
     else console.log('   MISS (documented) Kirby silencer A: the model reads ' + Math.min(...d).toFixed(1) + ' to ' + Math.max(...d).toFixed(1) + ' dB against measured to 1,150 Hz (low: less loss than measured, so the packing does not over-attenuate)');
     await ctx.close();
+  }
+
+  // ---------- 1: the bike stationary reading ----------
+  if (want('bike')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    await pick(pg, 'Motorcycles', '2021–24 Aprilia RS 660');
+    // one no-load run at the type-approval speed on the Sound tab's grid: every harmonic it resolves, and the tip's jet
+    const H = await pg.evaluate(() => new Promise(res => { const X = window.__wsnd, Lg = window.__legal; X.simInpRefresh(); const q = X.simInp(), A = X.wsndAutoSys(q), C = Lg.ctx();
+      X.WSND.sets = []; X.wsndJob([{ key: 'b', label: 'b', parts: { sys: A.W, whole: true } }], sets => { const r = sets[0].runs[0]; if (!r || r.err) return res({ err: r ? r.err : 'none' });
+        const sp = Lg.spl(r), L = Lg.level(sp, r.rpm, C.h), L24 = Lg.level(sp.slice(0, 24), r.rpm, C.h);
+        res({ n: sp.length, hz: Math.round(sp.length / 2 * r.rpm / 60), la: L.la, la24: L24.la, jet: L.jet ? L.jet.la : null, dx: r.dx }); }, { rpms: [5250], load: 'none' }); }));
+    ok(!H.err && H.n > 24 && H.hz > 2000, 'bike: the test level carries every harmonic the run resolves (' + H.n + ' half orders, to ' + H.hz + ' Hz; before: 24, to 1,050 Hz)');
+    ok(!H.err && Number.isFinite(H.jet) && H.jet < H.la - 20, 'bike: the tip’s jet is in the test level and is negligible at no load (' + (H.jet == null ? 'none' : H.jet.toFixed(1)) + ' against ' + (H.la || 0).toFixed(1) + ' dB(A))');
+    // the panel's own check: the hold on 5 mm cells
+    const t0 = Date.now();
+    const P = await pg.evaluate(() => new Promise(res => { const Lg = window.__legal; Lg.where('eu'); Lg.LEGAL.res = null; location.hash = 'sound'; setTimeout(() => { Lg.run();
+      const k = setInterval(() => { const L = Lg.LEGAL; if (L.busy) return; if (L.res && (L.res.ev || (L.msg && L.msg.bad))) { clearInterval(k); const C = Lg.ctx(), r = L.res.run; const el = document.getElementById('panel-sound');
+        res({ dx: r && r.dx, la: r ? Lg.level(Lg.spl(r), r.rpm, C.h).la : null, txt: el ? el.innerText : '' }); } else if (!L.res && L.msg && L.msg.bad) { clearInterval(k); res({ err: L.msg.t }); } }, 1000); }, 600); }));
+    const secs = (Date.now() - t0) / 1000;
+    ok(!P.err && P.dx === 0.005, 'bike: the panel’s hold runs on 5 mm cells (' + JSON.stringify({ dx: P.dx, err: P.err || null }) + ', ' + secs.toFixed(0) + ' s with the release)');
+    ok(!P.err && /Cannot show a pass/.test(P.txt) && /packed straight-through/.test(P.txt), 'bike: still “Cannot show a pass”, and the caption says the stock can is a packed straight-through can');
+    if (P.la != null) console.log('   MISS (documented) the 660 twin on the type-approval test: hold ' + P.la.toFixed(1) + ' dB(A) on 5 mm cells against the plate’s 96 (' + (P.la - 96).toFixed(1) + ' dB; round ten 86.8 on 20 mm)');
+    await ctx.close();
+  }
+
+  // ---------- 2: the target search's time to its first designs ----------
+  if (want('tgt')) {
+    for (const CASE of ['v8', 'twin']) {
+      const { ctx, pg } = await fresh(1280, 'quick');
+      if (CASE === 'twin') await pick(pg, 'Motorcycles', '2021–24 Aprilia RS 660');
+      await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
+      const st = await pg.evaluate(named => { const T = window.__tgt, X = window.__wsnd; X.simInpRefresh(); const q = X.simInp(); const t = T.tgtFromNamed(named, T.TGT.opt.mx, q ? q.cyl / 2 : 4);
+        if (!t) return null; T.TGT.target = T.tgtConstrain(t); T.TGT.opt.depth = 'quick'; T.tgtSearch(); return true; }, CASE === 'twin' ? 'twin_270_staccato' : 'muscle_crossplane');
+      const t0 = Date.now(), said = [], pcts = []; let first = null;
+      while (st && (Date.now() - t0) < 900000) { await pg.waitForTimeout(1000);
+        const r = await pg.evaluate(() => { const T = window.__tgt, R = T.TGT.res, bar = document.querySelector('.prog[data-prog="tgt"]'), tx = bar ? bar.innerText.replace(/\s+/g, ' ') : '';
+          const m = tx.match(/first designs take (about )?(\d+) (s|min)/), p = tx.match(/(\d+) %/); return { busy: T.TGT.busy, n: R && R.short ? R.short.length : 0, s: m ? (m[3] === 'min' ? 60 * +m[2] : +m[2]) : null, pct: p ? +p[1] : null }; });
+        const e = (Date.now() - t0) / 1000; if (r.s != null) said.push([e, r.s]); if (r.pct != null) pcts.push(r.pct);
+        if (r.n > 0) { first = e; break; } if (!r.busy) break; }
+      await pg.evaluate(() => { const T = window.__tgt; T.TGT.tok++; (T.TGT.workers || []).forEach(w => { try { w.terminate(); } catch (e) {} }); T.TGT.busy = false; });
+      const s0 = said.length ? said[0] : null, ratio = s0 && first ? s0[1] / first : null;
+      console.log('   INFO ' + CASE + ': first designs after ' + (first == null ? 'none' : first.toFixed(0) + ' s') + '; first stated ' + (s0 ? s0[1] + ' s at ' + s0[0].toFixed(0) + ' s' : 'never') + '; stated later ' + said.filter((_, i) => i % 15 === 0).map(z => z[1] + ' s@' + z[0].toFixed(0)).join(', '));
+      ok(first != null && s0 && ratio >= 1 / 1.5 && ratio <= 1.5, 'tgt ' + CASE + ': the bar states the time to the first designs from this computer’s runs (first said at ' + (s0 ? s0[0].toFixed(0) : '?') + ' s), within a factor of 1.5 of the measured ' + (first == null ? '?' : first.toFixed(0)) + ' s (' + (s0 ? s0[1] + ' s, ratio ' + (ratio == null ? '?' : ratio.toFixed(2)) : 'not stated') + ')');
+      const mv = pcts.filter((v, i) => i && v > pcts[i - 1]).length;
+      ok(pcts.length && mv >= 3 && Math.max(...pcts) > Math.min(...pcts), 'tgt ' + CASE + ': the bar moves before the first designs are back (' + mv + ' rises, ' + (pcts.length ? Math.min(...pcts) + ' to ' + Math.max(...pcts) + ' %' : 'no bar') + ')');
+      await ctx.close(); }
   }
 
   // ---------- 3: Gen III Hemi ----------

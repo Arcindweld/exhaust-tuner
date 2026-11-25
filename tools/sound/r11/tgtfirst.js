@@ -23,8 +23,11 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
     const e = (Date.now() - t0) / 1000; r.t = +e.toFixed(1); log.push(r);
     if (first == null && r.short > 0) { first = e; console.error('first design at', e.toFixed(0), 's'); }
     if ((first != null && e > first + 5) || !r.busy || e > TMAX) break; }
+  const runs = await pg.evaluate(() => [...window.__tgt.TGT.cache.values()].map(e => ({ rpm: e.rpm, ms: e._ms, nc: e._nc, short: !!e._short, pMap: e.pMap ? Math.round(e.pMap / 1000) : null })));
   await pg.evaluate(() => { const T = window.__tgt; T.TGT.tok++; (T.TGT.workers || []).forEach(w => { try { w.terminate(); } catch (e) {} }); T.TGT.busy = false; });
   const said = log.map(x => (x.bar || '').match(/first designs in about (\d+) min/)).filter(Boolean).map(m => +m[1]);
-  const out = { CASE, named, start: st, first_s: first, stated_min_first: said.length ? said[0] : null, stated_min_all: [...new Set(said)], log };
+  // (the page after round eleven: 'the first designs take N s|about N min on this computer')
+  const said11 = log.map(x => { const m = (x.bar || '').match(/first designs take (about )?(\d+) (s|min)/); return m ? { t: x.t, s: m[3] === 'min' ? 60 * +m[2] : +m[2] } : null; }).filter(Boolean);
+  const out = { CASE, named, start: st, first_s: first, stated_min_first: said.length ? said[0] : null, stated11: said11, stated_min_all: [...new Set(said)], runs, log };
   fs.writeFileSync(path.join(__dirname, 'results', process.env.OUT || ('tgtfirst_' + CASE + '.json')), JSON.stringify(out, null, 1));
   console.log(JSON.stringify({ CASE, first_s: first, stated: out.stated_min_all })); await b.close(); })();

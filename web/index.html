@@ -15132,6 +15132,7 @@ function wsndEntry(m,q,sp,label){
   // A-weighted level, and at a bike's test speed the 24th harmonic is only 1 kHz (the 660 twin's open headers: +1.2 dB at 20 mm
   // cells, +2.4 at 5 mm; tools/sound/r11/results/bc_set1.json, bc_set2.json). Up to the solver grid's limit (sndLimit: 8 cells
   // a wavelength in the tip's gas), at most the 720-point cycle's 359th
+  W.dx=m.dx||WSND.dx||0.02;   // (round eleven) the cells the run was on
   const KX=(()=>{ try{ const lim=sndLimit(W,m.dx||WSND.dx||0.02); return Math.max(24,Math.min(359,Math.floor(lim.grid*120/m.rpm))); }catch(e){ return 24; } })();
   const CS=Float64Array.from({length:720},(_,i)=>Math.cos(2*Math.PI*i/720)), SN=Float64Array.from({length:720},(_,i)=>Math.sin(2*Math.PI*i/720));
   W.exitOrd=outs.map(o=>{ const N=720, y=o.mdot; let mu=0; for(let i=0;i<N;i++) mu+=y[i]/N; const r=[], dv=new Float64Array(N); for(let i=0;i<N;i++) dv[i]=y[i]-mu;
@@ -17644,7 +17645,7 @@ function tgtShortRun(WS,eng,rpm,j,st){
 }
 function tgtWorkerSrc(){
   return 'const WS=('+wsFactory.toString()+')();\nconst wsndSpeedRun='+wsndSpeedRun.toString()+';\nconst tgtShortRun='+tgtShortRun.toString()+';\n'+
-    'var NC=0,RS0=WS.runSpeed; WS.runSpeed=function(e,o){NC+=(o&&o.cycles)||0; return RS0(e,o);};\n'+
+    'var NC=0,RS0=WS.runSpeed; WS.runSpeed=function(e,o){var c=(o&&o.cycles)||0,t=Date.now(),r=RS0(e,o); NC+=c; self.postMessage({type:"tick",nc:c,rpm:(o&&o.rpm)||0,ms:Date.now()-t}); return r;};\n'+
     'self.onmessage=function(ev){var j=ev.data,s=j.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null;\n'+
     ' j.runs.forEach(function(q,i){NC=0; var t0=Date.now(),o=q.short?tgtShortRun(WS,eng,q.rpm,q,st):wsndSpeedRun(WS,eng,q.rpm,q,st),y=o.y; st=j.chain===false||!(y.state&&isFinite(y.state.th)&&y.rec&&y.rec.angle&&y.rec.angle.length)?null:y.state;\n'+
     '  self.postMessage({type:"speed",i:i,rpm:q.rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:null,ms:Date.now()-t0,nc:NC});});\n'+
@@ -17670,6 +17671,11 @@ function tgtCachePut(k,e){ TGT.cache.set(k,e); if(TGT.cache.size<=TGT_CACHE_MAX)
 // two background workers; each(job, entry, cached) as each run finishes, done() at the end
 const TGT_AORD={idle0:0,idle:1,cruise:2,top:3};
 let TGT_WD=420000;   // ms: the watchdog (the slowest fine run seen on this machine took about 90 s, with another job on the cores)
+// (round eleven, item 2) the solver cycles a run of each kind takes until finished runs of that kind say otherwise (MEASURED on
+// this page, tools/sound/r11/results/tgtfirst_*_after.json: a no-load idle 27 on the default V8 and 43 on the 660 twin, a run at a
+// fixed manifold pressure 15 on both, full throttle 11 on the V8 and 23 to 27 on the twin; the means), and an idle short run
+// (tgtShortRun's own count: 5 from cold, up to 4 to settle, 2 recorded; not measured here)
+const TGT_NC={none:35,fixed:15,wot:19,short:9};
 function tgtRunG(jobs,X,each,done,tok){
   const groups=[], gk=new Map(), seen={};
   jobs.forEach(j=>{ const hit=TGT.cache.get(j.key); if(hit){ each(j,hit,true); return; } if(seen[j.key]){ seen[j.key].push(j); return; } seen[j.key]=[j];
@@ -17685,7 +17691,7 @@ function tgtRunG(jobs,X,each,done,tok){
   const src=URL.createObjectURL(new Blob([tgtWorkerSrc()],{type:'text/javascript'}));
   const arm=w=>{ clearTimeout(w._wd); w._wd=setTimeout(()=>{ if(tok!==TGT.tok) return; const g=w._g; try{ w.terminate(); }catch(e){} for(let i=w._i;i<g.jobs.length;i++) fin(g,g.jobs[i],{rpm:g.jobs[i].rpm,rec:null,err:true}); const v=mk(); TGT.workers=TGT.workers.filter(z=>z!==w).concat([v]); send(v); },TGT_WD); };
   const send=w=>{ clearTimeout(w._wd); if(tok!==TGT.tok) return; if(next>=groups.length){ w.terminate(); live--; if(!live){ TGT.workers=[]; done(); } return; } const g=groups[next++]; w._g=g; w._i=0; arm(w); w.postMessage(msg(g)); };
-  const mk=()=>{ const w=new Worker(src); w.onmessage=ev=>{ if(tok!==TGT.tok){ clearTimeout(w._wd); w.terminate(); return; } const d=ev.data; if(d.type==='speed'){ const g=w._g; arm(w); fin(g,g.jobs[d.i],d); w._i=d.i+1; } else if(d.type==='done') send(w); };
+  const mk=()=>{ const w=new Worker(src); w.onmessage=ev=>{ if(tok!==TGT.tok){ clearTimeout(w._wd); w.terminate(); return; } const d=ev.data; if(d.type==='tick'){ if(TGT.onTick) TGT.onTick(d); return; } if(d.type==='speed'){ const g=w._g; arm(w); fin(g,g.jobs[d.i],d); w._i=d.i+1; } else if(d.type==='done') send(w); };
     w.onerror=()=>{ if(tok!==TGT.tok) return; const g=w._g; for(let i=w._i;i<g.jobs.length;i++) fin(g,g.jobs[i],{rpm:g.jobs[i].rpm,rec:null,err:true}); send(w); }; return w; };
   let ws=[]; try{ for(let i=0;i<nW;i++) ws.push(mk()); }catch(e){ ws.forEach(w=>w.terminate()); ws=[]; }
   if(ws.length){ TGT.workers=ws; live=ws.length; ws.forEach(w=>send(w)); return; }
@@ -17693,7 +17699,7 @@ function tgtRunG(jobs,X,each,done,tok){
   const flat=[].concat(...groups.map(g=>g.jobs.map(j=>[g,j]))); let i=0, st=null, lastG=null;
   const step=()=>{ if(tok!==TGT.tok) return; if(i>=flat.length){ done(); return; } const [g,j]=flat[i++], s=g.c.S.spec; if(g!==lastG){ g.eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt); st=null; lastG=g; }
     const t0=Date.now(), o=j.short?tgtShortRun(WS,g.eng,j.rpm,j,st):wsndSpeedRun(WS,g.eng,j.rpm,{dx:j.dx||0.02,load:j.load,pFix:j.pFix},st); st=o.y.state;
-    fin(g,j,{rpm:j.rpm,ve:o.y.ve,imep:o.y.imep,Vd:g.eng.Vd,rec:o.y.rec,pIn:o.pIn,mode:null,ms:Date.now()-t0}); setTimeout(step,0); };
+    fin(g,j,{rpm:j.rpm,ve:o.y.ve,imep:o.y.imep,Vd:g.eng.Vd,rec:o.y.rec,pIn:o.pIn,mode:null,ms:Date.now()-t0}); if(TGT.onTick) TGT.onTick({ms:Date.now()-t0,nc:TGT_NC[j.short?'short':j.load==='none'?'none':j.load==='wot'?'wot':'fixed'],rpm:j.rpm}); setTimeout(step,0); };
   setTimeout(step,0);
 }
 
@@ -17736,7 +17742,23 @@ function tgtSearch(){
   const R=TGT.res={X:{idle:X.idle,cruise:X.cruise,top:X.top,kf:X.kf,cyl:X.q.cyl,ft:X.ft,scope:X.scope},lays,cur,list:[],short:[],screen:[],nCand:list.length,nFam:fams.length,t:{},stage:'run',anS,budget:Bud,N,expanded:0,conv:false,nShort:0,depth:TGT.opt.depth||'normal',space:null,tune:X.q.tune};
   // the time left: each kind of run's mean time on this machine so far (a first guess before any has run), the plan's runs left
   const tm={}, tAdd=(k,ms)=>{ if(!(ms>0)) return; const z=tm[k]||(tm[k]={n:0,s:0}); z.n++; z.s+=ms; }, tGet=k=>tm[k]&&tm[k].n?tm[k].s/tm[k].n:null;
-  const guess=(sh,a)=>{ const f=tGet((sh?'s':'f')+a); if(f) return f; const o=tGet((sh?'f':'s')+a); if(o) return sh?0.8*o:o/0.8; const any=Object.keys(tm).map(tGet).filter(Boolean); const m=any.length?any.reduce((u,v)=>u+v,0)/any.length:20000; return m*(a==='idle'?1.6:a==='cruise'?1:0.6); };
+  /* (round eleven, item 2; usability audit three, "looked broken" 4) this computer's own rate: wall-clock ms per second of
+     simulated engine time, from every solver call the workers report (a tick after each, a few cycles: the first comes within
+     seconds) and so from the start, not a fixed first guess. A run's time is then its cycles x 120 / RPM x the rate, its
+     cycles the mean of the finished runs of its kind or TGT_NC (measured on this page, tools/sound/r11/results/tgtfirst_*.json).
+     The work per simulated second does not depend on the speed (the step is set by the cells and the sound speed). */
+  const rate={ms:0,sim:0}, rateGet=()=>rate.sim>0.01&&rate.ms>200?rate.ms/rate.sim:null, ncM={};
+  TGT.onTick=d=>{ if(d&&d.ms>0&&d.nc>0&&d.rpm>0){ rate.ms+=d.ms; rate.sim+=d.nc*120/d.rpm; } };
+  const ncOf=k=>ncM[k]&&ncM[k].n?ncM[k].s/ncM[k].n:TGT_NC[k], ncKey=(sh,a,ld)=>sh?'short':ld==='none'?'none':ld==='wot'?'wot':'fixed';
+  const runMs=(sh,a,ld)=>{ const r=rateGet(); return r?r*ncOf(ncKey(sh,a,ld))*120/X[a]:null; };
+  const guess=(sh,a)=>{ const f=tGet((sh?'s':'f')+a); if(f) return f; const o=tGet((sh?'f':'s')+a); if(o) return sh?0.8*o:o/0.8; const rm=runMs(sh&&a==='idle',a,null); if(rm) return rm; const any=Object.keys(tm).map(tGet).filter(Boolean); const m=any.length?any.reduce((u,v)=>u+v,0)/any.length:20000; return m*(a==='idle'?1.6:a==='cruise'?1:0.6); };
+  // the time to the first designs: the design now's full runs (its no-load idle, then cruise and the top on one worker), then
+  // the first family design's faster speeds; when the target scores the idle too, the whole first batch's faster speeds (one
+  // design of each family, shared by the workers: the idle short runs start after them) and one design's idle short run
+  const first=()=>{ const rm=(sh,a,ld)=>tGet((sh?'s':'f')+a)||runMs(sh,a,ld)||guess(sh,a), c=cur.runs||{}, nR=Math.min(fams.length,Math.max(1,Math.floor(Bud/Math.max(1e-6,stA.length?u1:u2))));
+    const got=(a,f)=>c[a]?(c[a]._ms>0?c[a]._ms:0):f();   // a finished run counts its own time, so the total stays the total
+    const curMs=got('idle',()=>rm(false,'idle','none'))+['cruise','top'].reduce((u,a)=>u+got(a,()=>rm(false,a,a==='top'?'wot':'fixed')),0)+(T.q.street?got('street',()=>rm(false,'top','none')):0);
+    return curMs+(hasI?Math.ceil(nR/nW):1)*stA.reduce((u,a)=>u+rm(false,a,a==='top'?'wot':'fixed'),0)+(hasI?rm(true,'idle','fixed'):0); };
   const nW=Math.max(1,Math.min(2,navigator.hardwareConcurrency||2));
   // (the short runs left: at the rate the budget has been spent so far, once some of it has; designs stopped early cost less)
   let doneMs=0, shortMs=0; const left=()=>{ const sL=R.stage!=='run'?0:R.nShort>0.5&&shortMs>0?Math.max(0,Bud-R.nShort)*shortMs/R.nShort:Math.max(0,Bud-R.nShort)*anS.reduce((u,a)=>u+guess(true,a),0), fL=Math.max(0,(R.fineWant||N)-R.list.length)*TGT_ANCH.reduce((u,a)=>u+guess(false,a),0); return (sL+fL)/nW; };
@@ -17744,10 +17766,11 @@ function tgtSearch(){
   // spent (a tick every 2 s) and says when the first designs are due (the first guess of one design's short runs per worker)
   let lastLab='';
   const prog=lab=>{ if(lab!=null) lastLab=lab; const L=left(), el=doneMs>0?doneMs/nW:(Date.now()-t0), fr=el/(el+L||1);
-    const due=doneMs>0?'':' (first designs in about '+Math.max(1,Math.round(anS.reduce((u,a)=>u+guess(true,a),0)/60000))+' min on this computer; the bar moves with the time spent until then)';
+    const fT=R.short.length?null:first(), fL=fT!=null?Math.max(0,fT-(Date.now()-t0)):null, mn=x=>x<90000?Math.max(10,Math.round(x/10000)*10)+' s':'about '+Math.round(x/60000)+' min';
+    const due=fL==null?'':rateGet()?' (the first designs take '+mn(fT)+' on this computer, measured from its runs so far: '+(fL>5000?mn(fL)+' to go':'nearly there')+'; the bar moves with the time spent until then)':' (timing this computer’s first runs…)';
     progSet('tgt',Math.round(1000*Math.min(0.999,fr)),1000,lastLab+due,{name:'Sound target search',pct:true}); };
-  const tick=setInterval(()=>{ if(bail()||!TGT.busy){ clearInterval(tick); return; } if(doneMs===0) prog(); },2000);
-  const runP=jobs=>new Promise(res=>tgtRunG(jobs,X,(j,e,hit)=>{ const sl=j.stg==='s'?'sruns':'runs'; (j.c[sl]=j.c[sl]||{})[j.a]=e; if(!hit&&e&&e._ms){ tAdd((j.short?'s':'f')+j.a,e._ms); doneMs+=e._ms; if(j.stg==='s') shortMs+=e._ms; } if(j.each) j.each(j,e,hit); },res,tok));
+  const tick=setInterval(()=>{ if(bail()||!TGT.busy){ clearInterval(tick); return; } if(!R.short.length) prog(); },2000);   // (round eleven) the bar and the time to the first designs move until they are back
+  const runP=jobs=>new Promise(res=>tgtRunG(jobs,X,(j,e,hit)=>{ const sl=j.stg==='s'?'sruns':'runs'; (j.c[sl]=j.c[sl]||{})[j.a]=e; if(!hit&&e&&e._ms){ tAdd((j.short?'s':'f')+j.a,e._ms); doneMs+=e._ms; if(j.stg==='s') shortMs+=e._ms; if(e._nc>0){ const k=ncKey(j.short,j.a,j.load), z=ncM[k]||(ncM[k]={n:0,s:0}); z.n++; z.s+=e._nc; } } if(j.each) j.each(j,e,hit); },res,tok));
   // (the screen's runs: at the top and cruise the full run itself (its cycles are short; two recorded cycles there read the
   // slope up to 2.6 dB per octave off on the four), so the final stage finds them in the cache; at idle a short run)
   const shortJobs=(c,pIdle)=>{ c.S=c.S||tgtSpec(c,lays); return tgtJobsFor(c,X,lays,anS.filter(a=>a!=='idle'),pIdle,TGT.dx).concat(anS.indexOf('idle')>=0?tgtJobsFor(c,X,lays,['idle'],pIdle,TGT.dx,true):[]).map(j=>Object.assign(j,{stg:'s',ord:{top:1,cruise:2,idle:3}[j.a]})); };

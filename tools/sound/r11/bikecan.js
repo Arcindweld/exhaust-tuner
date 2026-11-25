@@ -10,6 +10,7 @@
 //      by the page's own rule (wsndAutoSys bikeV: the listed can's height, else 100 mm, across; 250-500 mm long);
 //   nocan: the line with the can replaced by pipe of its length; por, dh, tw: the core (0-1, mm, mm); rho: packing density kg/m3 (0 = bare); pack 'car': the round-two filter (the
 //      Mufflers tab's design temperature, no flow); open: no line (the open headers).
+//   ctype: the Cats tab's converter type (set and left set for the variants after it); cat: SND_Q.cat for the spec ('on' a converter from the Cats tab's substrate where the page allows it).
 //   sys: a whole line object merged over the page's (with PICK=none: the default page, no vehicle picked; rpm the speed).
 //   PAGE=<abs page> VARS='[...]' OUT=<file> [PICK=none] node tools/sound/r11/bikecan.js
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
@@ -23,8 +24,9 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
   let curLoud = null;
   for (const V of VARS) {
     const ld = V.loud || 1; if (process.env.PICK !== 'none' && ld !== curLoud) { await chg('q-loud', ld); curLoud = ld; }
+    if (V.ctype) await chg('c-type', V.ctype);   // a converter type on the Cats tab (its own default substrate size: ASSUMED for a bike)
     const t0 = Date.now();
-    const R = await pg.evaluate(V => { const X = window.__wsnd, Lg = window.__legal; X.simInpRefresh(); if (V.base === 'wam') { X.SND_Q.cat = 'auto'; X.SND_Q.valve = 'none'; } const q = X.simInp(), WS = window.__sim.WS, A = X.wsndAutoSys(q), C = Lg.ctx();
+    const R = await pg.evaluate(V => { const X = window.__wsnd, Lg = window.__legal; X.simInpRefresh(); if (V.base === 'wam') { X.SND_Q.cat = 'auto'; X.SND_Q.valve = 'none'; } const cat0 = X.SND_Q.cat; if (V.cat) X.SND_Q.cat = V.cat; const q = X.simInp(), WS = window.__sim.WS, A = X.wsndAutoSys(q), C = Lg.ctx();
       const rpm = V.rpm || 5250, dx = V.dx || 0.02, W0 = JSON.parse(JSON.stringify(V.base === 'wam' ? X.state().WAM_UI.line : A.W));   // base 'wam': the OpenWAM panel's line (legalnoise_ui builds its stock-like system on it)
       if (V.k && A.bikeV) { const cc = q.disp || (A.bikeV.L * 1e6 / A.bikeV.k), V3 = V.k * (A.bikeV.L * 1e6 / A.bikeV.k), d = +W0.d; let Dc = V.D0 || 140;   // the listed can's height on this preset (Moderate plays 140 x 342 mm) Dc = Math.max(Dc, d + 20);
         let Lb = V3 / (Math.PI / 4 * Dc * Dc); if (Lb > 500) { Lb = 500; Dc = Math.sqrt(V3 / (Math.PI / 4 * Lb)); } if (Lb < 250) { Lb = 250; Dc = Math.max(d + 10, Math.sqrt(V3 / (Math.PI / 4 * Lb))); }
@@ -36,6 +38,7 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
       const sp = X.wsndSpec(q, parts), s = sp.spec;
       if (sp.pack) { if (V.rho != null) sp.pack.rho = V.rho; if (V.fib != null) sp.pack.fib = V.fib; if (V.pack === 'car') sp.pack.r3 = false; }
       if (V.pack === 'off' && sp.pack) sp.pack = null;
+      X.SND_Q.cat = cat0; const sysWhat = sp.what || null;
       const eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt), o = X.wsndSpeedRun(WS, eng, rpm, { load: 'none', dx }, null), y = o.y, h = y.history[y.history.length - 1];
       const m = { rpm, rec: y.rec, ve: y.ve, imep: y.imep, Vd: eng.Vd, pIn: o.pIn, mode: null }, W = X.wsndEntry(m, q, sp, 'diag');
       const la12 = Lg.level(Lg.spl(W), rpm, C.h).la;
@@ -62,7 +65,7 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
       const tot = 10 * Math.log10(sAll + (jet ? Math.pow(10, jet.la / 10) : 0));
       return { name: V.name, V, rpm, dx, what: A.mufWhat || '', mufDims: W0.mufDims || null, lineL: W0.L, pIn_kPa: +(o.pIn / 1000).toFixed(1), ve: +h.ve.toFixed(3), imep_bar: +(h.imep / 1e5).toFixed(3),
         la_page: +la12.toFixed(1), la_12: +(10 * Math.log10(s12)).toFixed(1), la_all: +(10 * Math.log10(sAll)).toFixed(1), la_all_jet: +tot.toFixed(1), gridHz: Math.round(lim.grid), limBy: lim.by, limHz: Math.round(lim.f), Tgas: Math.round(lim.T),
-        bands: bands.map(Math.round), bandsA: Array.from(eb, v => +(10 * Math.log10(v + 1e-30)).toFixed(1)), jet, pack: pk, packAt: W.packAt, notes: sp.notes };
+        sysWhat, bands: bands.map(Math.round), bandsA: Array.from(eb, v => +(10 * Math.log10(v + 1e-30)).toFixed(1)), jet, pack: pk, packAt: W.packAt, notes: sp.notes };
     }, V);
     R.secs = +((Date.now() - t0) / 1000).toFixed(0); out.push(R); console.error(JSON.stringify({ name: R.name, la_page: R.la_page, la_all: R.la_all, la_all_jet: R.la_all_jet, jet: R.jet && R.jet.la, secs: R.secs }));
   }
