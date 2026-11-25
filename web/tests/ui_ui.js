@@ -117,9 +117,12 @@ const UX3_GONE = { quick: ['blank'],
 // them (item 1); Options' engine changes are no longer "Street: usually fine" (item 8); the 1970 Buick GSX 455 has its own
 // engine name, so one "Classic GM and Chrysler V8 (small-block Chevy)" label fewer in the K24 journey's lists (item 8)
 const UX5_GONE = { quick: ['In', 'starts', 'Brings', 'behind', 'collectors', 'Closer', 'sooner', 'hotter'], options: ['fine'], k24: ['Chrysler', 'Classic', 'GM'] };
+// round ten (docs/ROUND10_2026-11-24.md item 6): the 396, 427, 454, Pontiac 400, 440 and 426 Hemi presets have their own engine
+// names, so the K24 journey's engine lists carry fewer "Classic GM and Chrysler V8 (small-block Chevy)" labels
+const R10_GONE = { k24: ['small', 'Chevy'] };
 const ADV_GONE = { options: ['Louder', 'smooth', 'Loud', 'raspier', 'beside', 'Street'], mufflers: ['Packed', 'generally'], 'four-stroke': ['K'] };
 const round1Ok = t => e => { const w = e.replace(/^[^:]*: /, '').replace(/^sheet: /, '').split(' ×')[0];
-  return (ROUND1_GONE[t] || []).includes(w) || FIX_GONE.includes(w) || SHOP_GONE.includes(w) || (FIX_NUM_TABS[t] && /^\d+$/.test(w)) || (t === 'intake' && w === 'as') || (t === 'cats' && CATS_GONE.includes(w)) || (ADV_GONE[t] || []).includes(w) || (UX3_GONE[t] || []).includes(w) || (UX5_GONE[t] || []).includes(w); };
+  return (ROUND1_GONE[t] || []).includes(w) || FIX_GONE.includes(w) || SHOP_GONE.includes(w) || (FIX_NUM_TABS[t] && /^\d+$/.test(w)) || (t === 'intake' && w === 'as') || (t === 'cats' && CATS_GONE.includes(w)) || (ADV_GONE[t] || []).includes(w) || (UX3_GONE[t] || []).includes(w) || (UX5_GONE[t] || []).includes(w) || (R10_GONE[t] || []).includes(w); };
 const examples = async g => { await g.evaluate(() => window.__blink && window.__blink.examples()); await settle(g); };
 const BASE4 = 'dc31cea';   // before the field-edit speed work (docs/PERF_2026-11-18.md)
 const FAST = { mufflers: 0.7, intake: 0.85, hangers: 0.7 };   // budgets as a share of the time before: Mufflers and Hangers measure 39-45 %, Intake 61-76 % (noisy on a shared machine), so Intake's guard is 85 %: it catches a regression to the old time, not a few points of noise

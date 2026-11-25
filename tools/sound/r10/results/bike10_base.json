@@ -1,0 +1,104 @@
+{
+ "info": {
+  "qrpm": "10500",
+  "hrpm": "9500",
+  "ctx": {
+   "bike": true,
+   "cyl": 2,
+   "S": 10500,
+   "T": {
+    "rpm": 2000,
+    "rule": "fewer than 3 or more than 4 cylinders: 2,000 RPM or 75 % of the maximum, the lesser (SAE J2825 as SGI runs it)",
+    "src": [
+     "sgi",
+     "nh"
+    ],
+    "test": "j2825"
+   },
+   "TA": {
+    "rpm": 5250,
+    "rule": "50 % of the rated-power speed 10,500 RPM (it is over 5,000): the type-approval stationary test, UN R41 / ISO 5130, whose figure is on the bike’s plate",
+    "src": [
+     "r41"
+    ],
+    "test": "r41"
+   },
+   "where": "ca",
+   "h": 0.35
+  }
+ },
+ "rows": [
+  {
+   "loud": 1,
+   "runs": [
+    {
+     "rpm": 2000,
+     "la": 75.5,
+     "lc": 99.5,
+     "map": null,
+     "ve": 0.12455215825578259,
+     "imep": null,
+     "what": "a packed silencer sized for “Stock quiet”: 7.9 L (483 cu in), 12 × the displacement, 5.59 in (141.9 mm) × 19.7 in (500 mm) (the volume rule of thumb; the listed cans are all rated one loudness)"
+    },
+    {
+     "rpm": 5250,
+     "la": 86.1,
+     "lc": 102.8,
+     "map": null,
+     "ve": 0.16532326497485608,
+     "imep": null,
+     "what": "a packed silencer sized for “Stock quiet”: 7.9 L (483 cu in), 12 × the displacement, 5.59 in (141.9 mm) × 19.7 in (500 mm) (the volume rule of thumb; the listed cans are all rated one loudness)"
+    }
+   ],
+   "secs": 25.294
+  },
+  {
+   "loud": 3,
+   "runs": [
+    {
+     "rpm": 2000,
+     "la": 79.6,
+     "lc": 101.5,
+     "map": null,
+     "ve": 0.1252811010094132,
+     "imep": null,
+     "what": "a packed silencer sized for “Moderate”: 5.3 L (322 cu in), 8 × the displacement, 5.51 in (140.0 mm) × 13.5 in (342 mm) (the volume rule of thumb; the listed cans are all rated one loudness)"
+    },
+    {
+     "rpm": 5250,
+     "la": 89.3,
+     "lc": 104.6,
+     "map": null,
+     "ve": 0.1634013677049645,
+     "imep": null,
+     "what": "a packed silencer sized for “Moderate”: 5.3 L (322 cu in), 8 × the displacement, 5.51 in (140.0 mm) × 13.5 in (342 mm) (the volume rule of thumb; the listed cans are all rated one loudness)"
+    }
+   ],
+   "secs": 23.075
+  },
+  {
+   "loud": 5,
+   "runs": [
+    {
+     "rpm": 2000,
+     "la": 81.7,
+     "lc": 102.9,
+     "map": null,
+     "ve": 0.12756839452152233,
+     "imep": null,
+     "what": "a packed silencer sized for “Race, near open pipe”: 2.3 L (141 cu in), 3.5 × the displacement, 4.27 in (108.4 mm) × 9.8 in (250 mm) (the volume rule of thumb; the listed cans are all rated one loudness)"
+    },
+    {
+     "rpm": 5250,
+     "la": 95.9,
+     "lc": 109.5,
+     "map": null,
+     "ve": 0.165444856194796,
+     "imep": null,
+     "what": "a packed silencer sized for “Race, near open pipe”: 2.3 L (141 cu in), 3.5 × the displacement, 4.27 in (108.4 mm) × 9.8 in (250 mm) (the volume rule of thumb; the listed cans are all rated one loudness)"
+    }
+   ],
+   "secs": 24.31
+  }
+ ]
+}

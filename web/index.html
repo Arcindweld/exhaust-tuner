@@ -915,6 +915,8 @@ details.qfold{margin:6px 0}details.qfold>summary{cursor:pointer;color:var(--acce
           <span class="inp"><select id="q-use"><option value="street" selected>The street</option><option value="track">Track or strip</option><option value="off">Off-road, show</option></select></span></label>
         <label class="f span2"><span class="lab">What are you building?</span>
           <span class="inp"><select id="q-scope"><option value="full" selected>Full system, headers back</option><option value="cat">Cat-back: from the converters back</option><option value="axle">Axle-back: mufflers and tailpipes only</option></select></span></label>
+        <label class="f span2"><span class="lab">Packed resonator in the line</span>
+          <span class="inp"><select id="q-res"><option value="0" selected>None</option><option value="1">One 4 × 14 in (102 × 356 mm) ahead of the muffler, each side</option></select></span></label>
         <label class="f span2 adv"><span class="lab">Pipes out the back</span>
           <span class="inp"><select id="q-pipes"><option value="auto" selected>Pick for me</option><option value="1">One</option><option value="2">Two</option></select></span></label>
       </div>
@@ -1016,6 +1018,7 @@ details.qfold{margin:6px 0}details.qfold>summary{cursor:pointer;color:var(--acce
           <span class="inp"><input id="f-rod" type="number" step="any" inputmode="decimal" data-kind="len" data-base=""><em data-u="len">in</em></span></label>
         <label class="f span2"><span class="lab">Intake runner, valve to the airbox or plenum</span>
           <span class="inp"><input id="f-intl" type="number" step="any" inputmode="decimal" data-kind="len" data-base="300"><em data-u="len">in</em></span></label>
+        <span class="hint u-span" id="f-bikein-hint" hidden></span>
         <label class="f span2"><span class="lab">Of that, the intake port in the head, valve to manifold flange</span>
           <span class="inp"><input id="f-pin" type="number" step="any" inputmode="decimal" data-kind="len" data-base="0"><em data-u="len">in</em></span></label>
         <label class="f span2"><span class="lab">Fill from a K-series intake manifold (published figures only)</span>
@@ -1055,6 +1058,7 @@ details.qfold{margin:6px 0}details.qfold>summary{cursor:pointer;color:var(--acce
           <span class="inp"><input id="f-ivc" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base=""><em>° ABDC</em></span></label>
         <label class="f"><span class="lab">Exhaust closes</span>
           <span class="inp"><input id="f-evc" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base=""><em>° ATDC</em></span></label>
+        <span class="hint u-span" id="f-bikecam-hint" hidden></span>
         <label class="f span2"><span class="lab">Fill from a stock engine and cam</span>
           <span class="inp"><select id="f-camlib"><option value="">Choose one (fills the engine, cam, valves and lift)</option></select></span></label>
         <span class="hint u-span" id="f-camlib-hint" hidden></span>
@@ -8902,6 +8906,17 @@ GM_LS_NAMED.forEach(([k,n])=>{ ENGLIB[k]=Object.assign({},ENGLIB.ls,{name:'GM '+
 // in this page's sources, so its order is assumed to be the small-block's (the page's cross-plane V8 order), said in its
 // name, and it keeps that family for every check
 ENGLIB.b455=Object.assign({},ENGLIB.sbc,{name:'Buick 455 V8 · 1-8-4-3-6-5-7-2 (firing order assumed the same as the small-block Chevy’s: no Buick source here)',family:'sbc'});
+/* (round ten, item 6) the classic big-blocks were shown as the small-block Chevy as the Buick 455 was. Their firing order is
+   1-8-4-3-6-5-7-2 for each (Speedway Motors, "Engine firing order 1-8-4-3-6-5-7-2: GM, Ford, Mopar and more", via the presets
+   brief: Chevrolet small- and big-block, Olds and Pontiac V8s with the odd cylinders on the driver's side; "SBM, BBM and the
+   426 HEMI" for Chrysler). The Chrysler big-block's and the 426 Hemi's cylinder numbering is not in the page's sources, so
+   their banks are ASSUMED to be numbered as GM's (odd cylinders on one bank), said in the name. Every one is a 90-degree V8
+   with the same cross-plane order, so the model's inputs do not change; each keeps the small-block's family for every check. */
+const SRC_SPEEDWAY_FO='https://www.speedwaymotors.com/the-toolbox/engine-firing-order-1-8-4-3-6-5-7-2-gm-ford-mopar-and-more/145781';
+ENGLIB.bbc=Object.assign({},ENGLIB.sbc,{name:'Chevy big-block V8 (396, 427, 454) · 1-8-4-3-6-5-7-2',family:'sbc',src:SRC_SPEEDWAY_FO});
+ENGLIB.pon8=Object.assign({},ENGLIB.sbc,{name:'Pontiac V8 (400) · 1-8-4-3-6-5-7-2',family:'sbc',src:SRC_SPEEDWAY_FO});
+ENGLIB.mopbb=Object.assign({},ENGLIB.sbc,{name:'Chrysler big-block V8 (440) · 1-8-4-3-6-5-7-2 (cylinder numbering assumed: odd cylinders on one bank, as GM’s; no Chrysler source here)',family:'sbc',src:SRC_SPEEDWAY_FO});
+ENGLIB.hemi426=Object.assign({},ENGLIB.sbc,{name:'Chrysler 426 Hemi V8 · 1-8-4-3-6-5-7-2 (cylinder numbering assumed: odd cylinders on one bank, as GM’s; no Chrysler source here)',family:'sbc',src:SRC_SPEEDWAY_FO});
 // an engine's family key: the named LS / LT engines count as 'ls' wherever the page lists or tests family keys
 const engFam=k=>ENGLIB[k]&&ENGLIB[k].family||k;
 const ENG_GROUPS=[['car','Cars and trucks'],['moto','Motorcycles'],['two','Two-strokes'],['rot','Rotary']];
@@ -12695,6 +12710,7 @@ function fourChamber(p,r){ const chType=$('f-ch').value; if(chType==='none') ret
   return calcHdrChamber({type:chType,x:val('f-chx')+r.port,dp:p.dp,wall:val('f-wall'),dc:val('f-chd'),lc:val('f-chl'),nh:val('f-chn'),dh:val('f-chh'),tch,len:r.lp,ft:val('f-chf')}); }
 function simInpRefresh(){ try{ const p=fourParams(), r=calcFour(p); SIM.inp=r.err?null:simInputs(r,p,fourChamber(p,r)); }catch(e){ SIM.inp=null; } }
 function renderFour(){
+  try{ bikeHints(); }catch(e){}
   const evS=evoSeat(val('f-evo'),evoAtF(),$('f-camlib')&&$('f-camlib').value,$('f-camtype')&&$('f-camtype').value); if($('f-evobasis')) $('f-evobasis').innerHTML=evS.txt;
   const p={n:+$('f-n').value,rpm:val('f-rpm'),evo:evS.evo,egt:val('f-egt'),dp:val('f-dp'),cr:val('f-cr'),cs:val('f-cs'),
     place:$('f-place').value,tail:val('f-tail'),ang:val('f-ang'),er:val('f-er'),port:val('f-port')};
@@ -14189,6 +14205,14 @@ function sndMuf3(D,L,d){ const tb=0.0127, lec=0.168*L, rec=0.247*L, Lc=L-lec-rec
 // the transfer matrix of a layout's chain (tm), gas at c and rho: for the wave model's insertion-loss check
 function sndMufTm(tm,f,c,rho){ const k=Cx(2*Math.PI*f/c,0); let T=[C1,Cx(0,0),Cx(0,0),C1];
   tm.forEach(e=>{ const S=Math.PI/4*e.d*e.d; if(e.stub){ const y=Math.tan(k.re*e.stub)*S/(rho*c); T=tmMul(T,[C1,Cx(0,0),Cx(0,Number.isFinite(y)?y:0),C1]); } else T=tmMul(T,tmSeg(k,Cx(rho*c/S,0),e.L)); }); return T; }
+/* (round ten, item 5; docs/RESEARCH_BIKE_INPUTS_AND_TEST_NOISE_2026-11-24.md section 5) the closed valve's leak: a flap of
+   diameter D in a bore with a radial clearance c leaves an annulus of pi D c against pi D^2 / 4, so the open fraction is
+   4 c / D (derived in the brief; shaft bushings not counted). SND_Q.vgap (mm), measured with a feeler gauge, sets it; blank,
+   the assumed 10 % stays (range 0.01 %, a sealing industrial valve, to 20 %, the patents' widest gap). Returns {f, gap, D, txt} */
+function wsndVLeakOf(dmm){ const D=dmm>0?+dmm:val('m-dp')>0?val('m-dp'):63.5, g=SND_Q.vgap>0?+SND_Q.vgap:null, mi=v=>(v/25.4).toFixed(3)+' in';
+  if(g){ const f=Math.min(0.5,4*g/D); return {f,gap:g,D,txt:'open fraction = 4 × gap ÷ bore = 4 × '+g.toFixed(2)+' mm ('+mi(g)+') ÷ '+D.toFixed(1)+' mm ('+(D/25.4).toFixed(2)+' in) = '+(+(f*100).toFixed(2))+' % of the area (measured gap; derived)'+(4*g/D>0.5?', capped at 50 %':'')}; }
+  const f=SND_Q.vleak>0?+SND_Q.vleak:0.10, gi=f*D/4;
+  return {f,gap:null,D,txt:(+(f*100).toFixed(2))+' % of the area, an ASSUMPTION (no exhaust flap’s closed leak is published; range 0.01 %, a sealing industrial valve, to 20 %, the patents’ widest gap). Round this '+D.toFixed(1)+' mm ('+(D/25.4).toFixed(2)+' in) bore it means a gap of '+(+(f*100).toFixed(2))+' % × '+D.toFixed(1)+' ÷ 4 = '+gi.toFixed(2)+' mm ('+mi(gi)+')'}; }
 // what is after the collector, from the OpenWAM line: parts {line, muf, fix} picks the additions (all by default).
 // segs (m) and branches [{x m from the start of these segs, V m3, CdA m2, Le m}]
 function wsndExt(parts){
@@ -14252,7 +14276,7 @@ function wsndExt(parts){
         // annulus's open space (fibre at 2500 kg/m3) through that slice's holes, the neck the wall plus 0.85 of a hole
         // (perforate end corrections, Munjal 3.8), and the packing's Darcy loss R x depth x face velocity, R from its density
         // (packR, Antebas et al. 2013), the depth a quarter of the annulus (the gas moves into half of it and back)
-        const rhoF=Math.max(0,val('m-pack')||0), por=Math.min(0.9,Math.max(0.01,(val('m-por')||10)/100)), dh=Math.max(0.5,val('m-ph')||3.5)/1000, tw=Math.max(0.3,val('m-pw')||1.2)/1000;
+        const rhoF=Math.max(0,val('m-pack')||0), por=Math.min(0.9,Math.max(0.01,M&&M.por>0?+M.por:(val('m-por')||10)/100)), dh=Math.max(0.5,M&&M.dh>0?+M.dh:val('m-ph')||3.5)/1000, tw=Math.max(0.3,M&&M.tw>0?+M.tw:val('m-pw')||1.2)/1000;   // (round ten) M.por/dh/tw: a catalogue part's family core
         const n=Math.max(3,Math.round(L/0.05)), ls=L/n, Aan=Math.PI/4*(D*D-Math.pow(d+2*tw,2)), Af=Math.PI*d*ls;
         segs.push({L,d0:d,d1:d});
         // The slices carry the bare perforated can (the core, the holes, the annulus's volume). The packing's own loss is
@@ -14279,8 +14303,10 @@ function wsndExt(parts){
   const VS=SND_Q.valve||'none';
   // (round nine, item 2) the closed butterfly's leak: SND_Q.vleak (fraction of the bore's area, default 0.10, ASSUMED: patents
   // give 80-97 % coverage, i.e. 3-20 %) and SND_Q.vleff (the gap's effective length, m, default 5 mm, ASSUMED)
-  const wsndVClosed=()=>Object.assign({closed:true},SND_Q.vleak>0?{leak:+SND_Q.vleak}:{},SND_Q.vleff>=0&&SND_Q.vleff!=null?{leff:+SND_Q.vleff}:{});
-  const wsndVLeakTxt=()=>(+(((SND_Q.vleak>0?+SND_Q.vleak:0.10)*100).toFixed(2)))+' % leak, an assumption';
+  // (round ten, item 5) a measured plate-to-bore gap (SND_Q.vgap, mm) gives the open fraction 4 x gap / bore (wsndVLeakOf)
+  const VL=wsndVLeakOf(d*1000);
+  const wsndVClosed=()=>Object.assign({closed:true},VL.gap||SND_Q.vleak>0?{leak:VL.f}:{},SND_Q.vleff>=0&&SND_Q.vleff!=null?{leff:+SND_Q.vleff}:{});
+  const wsndVLeakTxt=()=>(+((VL.f*100).toFixed(2)))+' % leak, '+(VL.gap?'from the measured '+VL.gap.toFixed(2)+' mm gap':'an assumption');
   // (round eight, item 3) a muffler with side branches, stubs or a perforate inside keeps them: the bypass is then its own
   // pipe from a node at the muffler's inlet to a node at its outlet (lineWithPieces' bypass), the line between unchanged
   if(VS!=='none'&&P.muf&&segs.length>s0m){
@@ -14429,7 +14455,11 @@ function wsndWholeSpec(q,sp){
    packed straight-through resonator in the line, the round-eight stock-like one (4 x 14 in, 102 x 356 mm; 20 % open 3 mm
    holes; 100 kg/m3 glass: ASSUMED, tools/sound/snd8/stock8.js). QB_RES.on, default off: the Quick control and the
    build-sheet row set it; the street panel's fix list has a button for it (data-qres); qLegalKey includes it. */
-const QB_RES={on:false}, QB_RES_DIMS={D:101.6,L:355.6,por:0.2,dh:3,tw:1.2,rho:100};
+/* (round ten, item 1) the flag is the Quick form's "Packed resonator in the line" (#q-res), so it is saved and loaded with a
+   project and the last build as How loud is (PROJ_STATIC: every form select); setting QB_RES.on sets the control */
+let QB_RES_V=false;
+const QB_RES={get on(){ const el=document.getElementById('q-res'); return el?el.value==='1':QB_RES_V; },
+  set on(v){ QB_RES_V=!!v; const el=document.getElementById('q-res'); if(el) el.value=v?'1':'0'; }}, QB_RES_DIMS={D:101.6,L:355.6,por:0.2,dh:3,tw:1.2,rho:100};
 function wsndAutoSys(q){
   const L0=WAM_UI.line, out={W:null,src:'none',notIn:[],change:[],from:''};
   if(L0.on){ out.W=L0; out.src='line'; out.from='the OpenWAM line on the 4-Stroke tab'; out.change.push(['the line','four-stroke']); return out; }
@@ -14454,17 +14484,26 @@ function wsndAutoSys(q){
   let bikeV=null; try{ const lp=Q&&Q.p, ld=lp&&+lp.loud, cc=lp&&+lp.cc; if(sndIsBike()&&ld>=1&&ld<=5&&cc>0){ const k=[0,12,10,8,5,3.5][ld], V=k*cc*1e3; let Dc=part&&part.h>0?part.h*MM:100; Dc=Math.max(Dc,d+20); let Lb=V/(Math.PI/4*Dc*Dc); if(Lb>500){ Lb=500; Dc=Math.sqrt(V/(Math.PI/4*Lb)); } if(Lb<250){ Lb=250; Dc=Math.max(d+10,Math.sqrt(V/(Math.PI/4*Lb))); } bikeV={k,L:V/1e6,ld,D:Dc,Lc:Lb}; } }catch(e){}
   if(bikeV){ W.mufKind='packed'; W.mufDims={D:bikeV.D,L:bikeV.Lc,la:0,lb:0,rev:false,type:'straight',says:''}; used+=bikeV.Lc;
     out.mufWhat='a packed silencer sized for “'+LOUD[bikeV.ld]+'”: '+bikeV.L.toFixed(1)+' L ('+Math.round(bikeV.L*61.024)+' cu in), '+bikeV.k+' × the displacement, '+cdim(bikeV.D)+' × '+clen(bikeV.Lc)+' (the volume rule of thumb; the listed cans are all rated one loudness)'; out.bikeV=bikeV;
-    out.notIn.push('the silencer’s own inside (a straight-through packed can of the rule’s volume is played, not a maker’s can)'); out.change.push(['the muffler','quick']); }
+    out.notIn.push('the silencer’s own inside (a straight-through packed can of the rule’s volume is played, not a maker’s can)'); out.change.push(['the muffler','quick']);
+    out.mufSay='The silencer played is a packed straight-through can of the volume rule’s size for “'+LOUD[bikeV.ld]+'”, '+bikeV.L.toFixed(1)+' L ('+Math.round(bikeV.L*61.024)+' cu in), '+cdim(bikeV.D)+' × '+clen(bikeV.Lc)+', not '+(part?'the '+part.brand+' '+part.model+' the build sheet lists (no listed bike can publishes its width)':'a maker’s can')+'; its inside is the assumed layout for its type.'; }
   else if(part&&part.w>0&&part.h>0&&(part.body>0||part.oal>0)){ const w=part.w*MM, h=part.h*MM, Lc=(part.body||part.oal)*MM, D=part.shape==='round'?Math.sqrt(w*h):Math.sqrt(4*w*h/Math.PI);
     const packed=part.type==='straight'||part.type==='glasspack', rev=part.type==='turbo';
     W.mufKind=packed?'packed':'chamber'; W.mufDims={D,L:Lc,la:0,lb:0,rev,w,h,type:part.type,says:part.says||''}; used+=Lc;
+    // (round ten, item 2; usability audit three, change 3) a packed catalogue part's core is its family's (the Mufflers tab's
+    // muffler families, MF_FAM: open area, hole and wall, each badged there), not the Mufflers tab's own core; the packing
+    // density stays the Mufflers tab's. Nothing of the maker's own inside is published: "assumed layout for its type"
+    let fam=null; try{ fam=packed&&MF_FAM[part.type]&&MF_FAM[part.type].por?MF_FAM[part.type]:null; }catch(e){ fam=null; }
+    if(fam) Object.assign(W.mufDims,{por:fam.por[0]/100,dh:fam.ph[0],tw:fam.pw[0],fam:fam.n});
+    const layTxt=part.type==='turbo'?'a three-pass layout with the proportions of a published lab copy of a production three-pass':part.type==='chambered'?'chambers of its case in series joined by holes the pipe’s size':packed&&fam?'a perforated core '+fam.por[0]+' % open, '+fam.ph[0]+' mm holes, '+fam.pw[0]+' mm wall, packed (the '+fam.n.toLowerCase()+' family)':'one empty case of its cross-section';
+    out.mufSay='The muffler played is the one the build sheet orders, '+part.brand+' '+part.model+(part.pn?' '+part.pn:'')+': its published case, '+(+part.w)+' × '+(+part.h)+' × '+(+(part.body||part.oal))+' in ('+Math.round(w)+' × '+Math.round(h)+' × '+Math.round(Lc)+' mm), with the assumed layout for its type ('+TYPE_NAME[part.type].toLowerCase()+': '+layTxt+'), not the maker’s own inside, which is not published.';
     out.mufWhat=TYPE_NAME[part.type].toLowerCase()+' muffler '+part.brand+' '+part.model+' ('+(+part.w)+' × '+(+part.h)+' × '+(+(part.body||part.oal))+' in case, '+Math.round(w)+' × '+Math.round(h)+' × '+Math.round(Lc)+' mm)';
     // (round 2) a chambered or turbo part runs with a generic inside layout (sndMufLayout), said in "Playing" and the notes
-    out.notIn.push(packed?'the muffler’s packing is the Mufflers tab’s packing density, not the maker’s (not published)':(part.type==='chambered'||part.type==='turbo')?'the maker’s own baffles and tubes (not published: a generic '+(part.type==='turbo'?'three-pass':'chambered')+' layout of its case is played)':'the '+TYPE_NAME[part.type].toLowerCase()+' muffler’s internal chambers and baffles (it runs as one empty case of the same cross-section)');
+    out.notIn.push(packed?'the muffler’s packing is the Mufflers tab’s packing density and its core the '+(fam?fam.n.toLowerCase()+' family’s':'Mufflers tab’s')+', not the maker’s (not published)':(part.type==='chambered'||part.type==='turbo')?'the maker’s own baffles and tubes (not published: a generic '+(part.type==='turbo'?'three-pass':'chambered')+' layout of its case is played)':'the '+TYPE_NAME[part.type].toLowerCase()+' muffler’s internal chambers and baffles (it runs as one empty case of the same cross-section)');
     out.change.push(['the muffler','quick']); }
   else { const D=val('m-dch'), Lc=val('m-lch');
     if(D>d&&Lc>0){ const rev=$('m-chlay')&&$('m-chlay').value==='reverse'; W.mufKind='chamber'; W.mufDims={D,L:Lc,la:val('m-lin')||0,lb:val('m-lout')||0,rev}; used+=Lc;
-      out.mufWhat='chamber '+cdim(D)+' × '+clen(Lc)+(rev?', reverse flow':'')+' (Mufflers tab)'; out.change.push(['the muffler','mufflers']); } }
+      out.mufWhat='chamber '+cdim(D)+' × '+clen(Lc)+(rev?', reverse flow':'')+' (Mufflers tab)'; out.change.push(['the muffler','mufflers']);
+      out.mufSay=part?'The muffler played is a generic chamber of the stated size, '+cdim(D)+' × '+clen(Lc)+' (the Mufflers tab’s), not the '+part.brand+' '+part.model+(part.pn?' '+part.pn:'')+' the build sheet orders: its case size is not published.':'The muffler played is the Mufflers tab’s chamber, '+cdim(D)+' × '+clen(Lc)+(Q?' (the build sheet orders no muffler part).':'.'); } }
   // the drone fix: the build sheet's Helmholtz can at its place on the pipe
   if(sh&&sh.rows.some(o=>o.tee&&o.free)) out.notIn.push('the build sheet’s resonator: it has no place on the pipe until the head-to-tip length is entered on the Quick tab');
   if(sh&&r.drone&&sh.neck){ const t=sh.rows.find(o=>o.tee&&!o.free), xh=sh.rows.find(o=>/^(Megaphone|Reducer|Main pipe)/.test(o.name));
@@ -14487,7 +14526,9 @@ function wsndAutoSys(q){
   out.notIn.push('the engine’s own mechanical, combustion and intake noise (only the exhaust is modelled: on a motorcycle heard from behind much of the 300 Hz-5 kHz sound is the engine itself)');
   // (round eight) the converter is in the sound since round seven whenever the Cats tab has one (wsndExt, SND_Q.cat)
   if(r&&Q.p.use==='street'&&(SND_Q.cat==='off'||!wsndCatOf())) out.notIn.push(SND_Q.cat==='off'?'the catalytic converters (left out on the Sound tab: “Converter in the sound” is off)':'the catalytic converters (the Cats tab has none set: set one there and it is in the sound)');
-  if(QB_RES.on){ W.res=Object.assign({},QB_RES_DIMS); out.change.push(['the packed resonator','quick']); }
+  if(QB_RES.on){ W.res=Object.assign({},QB_RES_DIMS); out.change.push(['the packed resonator','quick']);
+    // (round ten, item 1) the build sheet puts it in the line ahead of the muffler, so it takes its length from the pipe
+    if(W.L-QB_RES_DIMS.L>=100) W.L=Math.round(W.L-QB_RES_DIMS.L); else out.notIn.push('the line pipe’s length for the packed resonator: the pipe is too short to give up its '+clen(QB_RES_DIMS.L)+', so the line is that much longer than typed'); }
   out.W=W; out.src=Q?'quick':'mufflers'; out.from=Q?'the Quick build':'the Mufflers tab';
   out.change.unshift(['the pipe and its length','mufflers']);
   return out;
@@ -14596,13 +14637,13 @@ function wsndListen(){
       WSND.sets=[S]; WSND.A=0; WSND.B=null; const n=wsndSetRuns([S]); WSND.play.how='blip'; WSND.play.rpm=pl.idle;
       const bad=!runs.some(r=>!r.err&&r.mode==='wot')||!runs.some(r=>!r.err&&(r.mode||'idle')==='idle');
       if(!bad) WSND.listenMs=Date.now()-tL0;
-      WSND.msg={t:bad?'The simulation did not finish the idle and the full-throttle runs.':'Done: '+n+' runs (idle with no load, full throttle, the fuel cut) in '+wsndEstTxt({t:(Date.now()-tL0)/1000}).replace('about ','')+'. Playing idle, a blip to '+pl.top.toLocaleString('en-US')+' RPM and back to idle.',bad}; renderActive();
+      WSND.msg={t:bad?'The simulation did not finish the idle and the full-throttle runs.':'Done: '+n+' runs (idle with no load, full throttle, the fuel cut) in '+wsndEstTxt({t:(Date.now()-tL0)/1000}).replace('about ','')+'. '+(A.mufSay&&!(WSND.sysMode==='open'||!A.W)?A.mufSay+' ':'')+'Playing idle, a blip to '+pl.top.toLocaleString('en-US')+' RPM and back to idle.',bad}; renderActive();
       if(!bad){ ENG.via=true; wsndPlay('playA'); } },{rpms:[pl.idle],load:'none'});
     return; }
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
   wsndJob([{key:'full',label:'Your exhaust',parts,notIn:A.notIn,seq:wsndSeqWant(q,parts,wsndListenRpms(q)[0])}],sets=>{ sets.forEach(s=>{ s.notIn=A.notIn; s.sys=A; }); WSND.sets=sets; WSND.A=0; WSND.B=null; const n=wsndSetRuns(sets);
     WSND.play.how=n>1?'show':'hold'; WSND.play.rpm=sets[0].runs.filter(x=>!x.err).map(x=>x.rpm)[0]||WSND.play.rpm;
-    WSND.msg={t:n?'Done: '+n+' speed'+(n>1?'s':'')+' with no load. Playing idle, a rev to '+sets[0].rpms[sets[0].rpms.length-1].toLocaleString('en-US')+' RPM and back to idle.':'The simulation did not finish a speed.',bad:!n}; renderActive();
+    WSND.msg={t:n?'Done: '+n+' speed'+(n>1?'s':'')+' with no load. '+(A.mufSay&&!(WSND.sysMode==='open'||!A.W)?A.mufSay+' ':'')+'Playing idle, a rev to '+sets[0].rpms[sets[0].rpms.length-1].toLocaleString('en-US')+' RPM and back to idle.':'The simulation did not finish a speed.',bad:!n}; renderActive();
     if(n){ ENG.via=true; wsndPlay('playA'); } },{rpms:wsndListenRpms(q),load:'none'});
 }
 // (2026-11-21) side-by-side choices on the system being played: the same system with one thing changed, run at one speed
@@ -14726,7 +14767,7 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
 const SND_SEQ={settle:60,tdC:2,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},sparkLoop:true,ignMax:7,pmS:50}};
-const SND_Q={m3:'perf',vac:null,altM:0,sync:0,throb:{on:'off',g:1.8,d:1},xlen:0.12,xmodel:'mom',xang:20,primDL:null,perf:'line',cat:'auto',valve:'none',vth:25,stub:true,on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
+const SND_Q={m3:'perf',vgap:null,vac:null,altM:0,sync:0,throb:{on:'off',g:1.8,d:1},xlen:0.12,xmodel:'mom',xang:20,primDL:null,perf:'line',cat:'auto',valve:'none',vth:25,stub:true,on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
 // one sequence run (also in the sound's worker): from the converged idle state o.state (at o.pIn and o.rpm, its VE o.ve and
 // burned-gas share o.resid), o.n cycles (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the
 // raw tip recording on the global crank angle, the cylinders' records, the speed, manifold and burned-gas budget of every
@@ -15583,6 +15624,8 @@ function sndIdleUi(){ const pm=sndIdlePman(), b=sndBaroKPa(SND_Q.altM), last=SND
     '<label class="f"><span class="lab">Throttle-body balance (ITB idle)</span><span class="inp"><input id="wsnd-sync" type="number" step="0.1" min="0" max="5" inputmode="decimal" value="'+(+SND_Q.sync||0)+'"><em>kPa</em></span><span class="hint">'+((+SND_Q.sync||0)*0.2953).toFixed(2)+' inHg. One body’s manifold above the other’s; the service limit is 1.33 kPa (0.39 inHg).</span></label>'+
     '<label class="f"><span class="lab">Idle alternation (one bike’s recording)</span><span class="inp"><select id="wsnd-throb"><option value="off"'+(SND_Q.throb.on!=='on'?' selected':'')+'>Off</option><option value="on"'+(SND_Q.throb.on==='on'?' selected':'')+'>On: per-cycle correction, gain '+SND_Q.throb.g+', next cycle (fitted to one RS 660 recording)</option></select></span></label>'+
     '<label class="f"><span class="lab">Exhaust valve (a bypass round the muffler)</span><span class="inp"><select id="wsnd-valve">'+[['none','None'],['open','Open: most gas skips the muffler'],['part','Part open ('+(+SND_Q.vth||25)+' degrees from open)'],['closed','Closed (a 10 % gap left round the plate: an assumption)']].map(([v,t])=>'<option value="'+v+'"'+((SND_Q.valve||'none')===v?' selected':'')+'>'+t+'</option>').join('')+'</select></span><span class="hint" id="wsnd-valve-hint"><b>Closed in this model</b> is not the same as no valve: the plate leaves a gap of a tenth of the pipe’s area (sealing is not published for exhaust flaps; patents cover 80 to 97 % of the bore), and the bypass pipe on each side of the plate stays on the line as a dead end. On the default V8 at full throttle round a 9 × 7 × 30 in (229 × 178 × 762 mm) three-pass, closed reads about 3 dB(A) louder than the same system with no bypass at the test point; with a near-perfect seal the dead ends still move it by −5 to +3 dB(A) (sound round nine). Measured on factory cars, open against closed at full throttle: +6 to +9 dB(A) (two cars); one map kept it to +1.5. A part-open valve can whistle near the speed of sound ÷ (2 × pipe bore), about 3.7 kHz in a 3 in pipe: not played. California’s exhaust rules do not say which valve state is tested: plan for the loudest.</span></label>'+
+    (()=>{ const V=wsndVLeakOf(null), im=U==='imp', v=SND_Q.vgap>0?(im?(SND_Q.vgap/25.4).toFixed(3):SND_Q.vgap.toFixed(2)):'';   // (round ten, item 5) the measured gap
+      return '<label class="f adv"><span class="lab">Closed valve: measured gap round the plate (blank: assumed 10 %)</span><span class="inp"><input id="wsnd-vgap" type="number" step="any" min="0" inputmode="decimal" value="'+v+'" placeholder="feeler gauge"><em>'+(im?'in':'mm')+'</em></span><span class="hint" id="wsnd-vgap-hint">'+esc(V.txt)+'. Measure the plate-to-bore gap with a feeler gauge, valve shut and cold: 0.25 mm (0.010 in) in a 63.5 mm (2.5 in) bore is 1.6 %, 0.5 mm (0.020 in) 3.1 %, 1 mm (0.040 in) 6.3 %.</span></label>'; })()+
     (()=>{ const n=(SIM.inp&&SIM.inp.cyl)||0, W=SND_Q.weak||{}; if(!(n>1)) return ''; const cur=W.d>0&&W.cyl>=0?W.cyl+':'+W.d:'none';
       const o=[['none','None: every cylinder the same']].concat(...Array.from({length:n},(_,k)=>[[k+':0.1','Cylinder '+(k+1)+', 10 % short of fuel'],[k+':0.3','Cylinder '+(k+1)+', 30 % short of fuel'],[k+':1','Cylinder '+(k+1)+', not firing']]));
       return '<label class="f adv"><span class="lab">A weak cylinder (a diagnosis check)</span><span class="inp"><select id="wsnd-weak">'+o.map(([v,t])=>'<option value="'+v+'"'+(cur===v?' selected':'')+'>'+t+'</option>').join('')+'</select></span><span class="hint">One cylinder short of fuel adds the tones between the firing tone (the half orders on a V8). On the default V8 at 2,500 RPM, 10 % short puts them about 26 to 32 dB under the firing tone, 30 % about 15 to 22 dB under (sound round nine).</span></label>'; })()+
@@ -16159,6 +16202,7 @@ document.addEventListener('change',e=>{ const t=e.target, P=WSND.play;
   if(t.id==='wsnd-xlen'){ const v=+t.value; if(v>=0&&v<=20) SND_Q.xlen=v*0.0254; renderActive(); return; }
   if(t.id==='wsnd-weak'){ const v=t.value; if(v==='none') SND_Q.weak=null; else { const [c,d]=v.split(':'); SND_Q.weak={cyl:+c,d:+d}; } renderActive(); return; }
   if(t.id==='wsnd-valve'){ if(['none','open','part','closed'].indexOf(t.value)>=0) SND_Q.valve=t.value; renderActive(); return; }
+  if(t.id==='wsnd-vgap'){ const v=+t.value*(U==='imp'?25.4:1); SND_Q.vgap=t.value!==''&&v>0&&v<=10?v:null; renderActive(); return; }
   if(t.id==='wsnd-cat'){ SND_Q.cat=t.value==='off'?'off':'auto'; renderActive(); return; }
   if(t.id==='wsnd-micoff'){ const v=+t.value; if(v>=0&&v<=3){ WAM_MIC.off=v; WAM_MIC.layout='centre'; } renderActive(); return; }
   if(t.id==='wsnd-perf'){ SND_Q.perf=t.value==='slices'?'slices':'line'; renderActive(); return; }
@@ -23027,6 +23071,9 @@ function mufBudgetParts(p,M){ const H=1.4*101325*M*M/2, T=p.tmain, c=sosExh(T), 
   if(bm&&!bm.missing) parts.push(bm);
   else { const E=mufElems(kind,q);
     if(E&&!E.err) parts.push({k:'muf',plain:bm?'Muffler: the Quick build’s '+bm.missing+' has no published case size, so this tab’s '+E.what+' stands in for it':'Muffler: this tab’s '+E.what+' (the Quick build has no muffler part)',what:'muffler: '+E.what,dp:mufElemLoss(E,H).total}); else parts.push({k:'muf',plain:'Muffler: not counted',what:'muffler: not counted ('+(E&&E.err?E.err:'no muffler set')+')',dp:0}); }
+  // (round ten, item 1) the Quick build's packed resonator (#q-res): its straight-through core counted as pipe of its length
+  // at the pipe's bore, the rule used above for a packed muffler (the perforate's own loss is not published: reads low)
+  if(QB_RES.on){ const Lr=QB_RES_DIMS.L; parts.push({k:'res',plain:'Packed resonator: the Quick build’s '+cdim(QB_RES_DIMS.D)+' × '+clen(Lr)+' (straight-through)',what:'packed resonator: the Quick build’s '+cdim(QB_RES_DIMS.D)+' × '+clen(Lr)+', its straight-through core counted as '+clen(Lr)+' of pipe at the pipe’s bore (Haaland, f '+f.toFixed(4)+'); the perforate’s own loss is not published, so this reads low',dp:f*(Lr/1000)/D*H}); }
   // (usability round three, item 4a) the converters are the Cats tab's own figure (catTabBP), not a second working-out: that
   // one divided this pipe's flow by the converter count again and took the gas at this tab's temperature, a third of the
   // Cats tab's figure for the same converters
@@ -23461,7 +23508,7 @@ const ENG_MAKER={v6a:'Chevrolet / GM',v6b:'Buick',v6c:'Buick',f4:'Subaru',f6:'Po
   sbf:'Ford',f351:'Ford',coy:'Ford',fp8:'Ford',bmw8:'BMW',v10b:'BMW',mb2:'BMW',v10v:'Dodge',v12:'Lamborghini',
   mv45:'Harley-Davidson',mv52:'Honda',m6:'Honda',mv4h:'Honda',mv4v:'Honda',mv4c:'Honda',mv4b:'Honda',t4b:'Honda',mv60:'Aprilia',mv60o30:'Harley-Davidson',mv75:'KTM',mv90:'Ducati',mv4d:'Ducati',
   m3t:'Triumph',m4x:'Yamaha',t3:'Suzuki',r2:'Mazda',r3:'Mazda',r4:'Mazda'};
-GM_LS_NAMED.forEach(([k])=>{ ENG_MAKER[k]='Chevrolet / GM'; }); ENG_MAKER.b455='Buick';
+GM_LS_NAMED.forEach(([k])=>{ ENG_MAKER[k]='Chevrolet / GM'; }); ENG_MAKER.b455='Buick'; Object.assign(ENG_MAKER,{bbc:'Chevrolet / GM',pon8:'Pontiac',mopbb:'Chrysler',hemi426:'Chrysler'});   // (round ten, item 6)
 function fillEngineSelects(){
   document.querySelectorAll('select.engsel').forEach(sel=>{
     const allow=(sel.dataset.cycles||'4,2,r').split(',');
@@ -24218,19 +24265,19 @@ const VEH=[
  {g:'m60',name:'1965–67 Ford Mustang 289 Hi-Po (K-code)',eng:'sbf',cc:4736,bore:101.6,stroke:72.9,hp:271,hpRpm:6000,tq:312,tqRpm:3400,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2022/10/21/the-hi-po-289-cid-v-8-and-shelbys-mods/',bsQ:'magazine test',src:VS.k289},
  {g:'m60',name:'1967 Shelby GT500 (428 Police Interceptor)',eng:'sbf',cc:7014,hp:355,hpRpm:5400,tq:420,tqRpm:3200,red:null,ind:'na',gross:true,fo:'xp8',src:VS.fe428,note:'Ford FE big-block.'},
  {g:'m60',name:'1967–69 Chevrolet Camaro SS 350 (L48)',eng:'sbc',cc:5735,bore:101.6,stroke:88.39,hp:295,hpRpm:4800,tq:380,tqRpm:3200,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/03/28/1969-chevrolet-camaro-fact-sheet',bsQ:'magazine test',src:VS.camaro},
- {g:'m60',name:'1967–69 Chevrolet Camaro SS 396 (L78)',eng:'sbc',cc:6489,bore:103.99,stroke:95.5,hp:375,hpRpm:5600,tq:415,tqRpm:3600,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/03/28/1969-chevrolet-camaro-fact-sheet',bsQ:'magazine test',src:VS.camaro},
+ {g:'m60',name:'1967–69 Chevrolet Camaro SS 396 (L78)',eng:'bbc',cc:6489,bore:103.99,stroke:95.5,hp:375,hpRpm:5600,tq:415,tqRpm:3600,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/03/28/1969-chevrolet-camaro-fact-sheet',bsQ:'magazine test',src:VS.camaro},
  {g:'m60',name:'1967–69 Chevrolet Camaro Z/28 302',eng:'sbc',cc:4949,bore:101.65,stroke:76.2,hp:290,hpRpm:5800,tq:290,tqRpm:4200,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/03/28/1969-chevrolet-camaro-fact-sheet',bsQ:'magazine test',src:VS.camaro},
- {g:'m60',name:'1968 Dodge Charger R/T (440 Magnum)',eng:'sbc',cc:7210,bore:109.73,stroke:95.25,cr:10.1,hp:375,hpRpm:4600,tq:480,tqRpm:3200,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/06/19/1968-dodge-mid-size-cars-fact-sheet/',bsQ:'magazine test',src:VS.charger68,src2:VS.rb440,note:'Chrysler RB big-block, firing order 1-8-4-3-6-5-7-2 (second source).'},
+ {g:'m60',name:'1968 Dodge Charger R/T (440 Magnum)',eng:'mopbb',cc:7210,bore:109.73,stroke:95.25,cr:10.1,hp:375,hpRpm:4600,tq:480,tqRpm:3200,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/06/19/1968-dodge-mid-size-cars-fact-sheet/',bsQ:'magazine test',src:VS.charger68,src2:VS.rb440,note:'Chrysler RB big-block, firing order 1-8-4-3-6-5-7-2 (second source).'},
  {g:'m60',name:'1968–70 Ford Mustang 428 Cobra Jet',eng:'sbf',cc:7014,bore:104.9,stroke:101.09,hp:335,hpRpm:5200,tq:440,tqRpm:3400,red:null,ind:'na',gross:true,fo:'xp8',bsSrc:'https://over-drive-magazine.com/2023/11/10/1969-ford-mustang-fact-sheet',bsQ:'magazine test',src:VS.fe428,note:'Ford FE big-block.'},
- {g:'m60',name:'1969 Chevrolet Camaro COPO 427 (L72)',eng:'sbc',cc:6997,bore:107.95,stroke:95.5,cr:11,hp:425,hpRpm:5600,tq:460,tqRpm:4000,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/03/28/1969-chevrolet-camaro-fact-sheet',bsQ:'magazine test',src:VS.camaro},
- {g:'m60',name:'1969 Chevrolet Camaro ZL1 427',eng:'sbc',cc:6997,bore:107.95,stroke:95.5,cr:11,hp:430,hpRpm:5200,tq:450,tqRpm:4400,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/03/28/1969-chevrolet-camaro-fact-sheet',bsQ:'magazine test',src:VS.camaro},
- {g:'m60',name:'1969 Pontiac GTO Ram Air IV (400)',eng:'sbc',cc:6555,bore:104.65,stroke:95.25,cr:10.75,hp:370,hpRpm:5500,tq:445,tqRpm:3400,red:null,ind:'na',gross:true,fo:'xp8',bsSrc:'https://over-drive-magazine.com/2023/03/09/1969-pontiac-mid-size-cars-fact-sheet/',bsQ:'magazine test',src:VS.gto69},
+ {g:'m60',name:'1969 Chevrolet Camaro COPO 427 (L72)',eng:'bbc',cc:6997,bore:107.95,stroke:95.5,cr:11,hp:425,hpRpm:5600,tq:460,tqRpm:4000,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/03/28/1969-chevrolet-camaro-fact-sheet',bsQ:'magazine test',src:VS.camaro},
+ {g:'m60',name:'1969 Chevrolet Camaro ZL1 427',eng:'bbc',cc:6997,bore:107.95,stroke:95.5,cr:11,hp:430,hpRpm:5200,tq:450,tqRpm:4400,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/03/28/1969-chevrolet-camaro-fact-sheet',bsQ:'magazine test',src:VS.camaro},
+ {g:'m60',name:'1969 Pontiac GTO Ram Air IV (400)',eng:'pon8',cc:6555,bore:104.65,stroke:95.25,cr:10.75,hp:370,hpRpm:5500,tq:445,tqRpm:3400,red:null,ind:'na',gross:true,fo:'xp8',bsSrc:'https://over-drive-magazine.com/2023/03/09/1969-pontiac-mid-size-cars-fact-sheet/',bsQ:'magazine test',src:VS.gto69},
  {g:'m60',name:'1969–70 Ford Mustang Boss 302',eng:'sbf',cc:4949,bore:101.6,stroke:76.2,hp:290,hpRpm:5200,tq:290,tqRpm:4300,red:6150,ind:'na',gross:true,fo:'xp8',bsSrc:'https://over-drive-magazine.com/2023/11/10/1969-ford-mustang-fact-sheet',bsQ:'magazine test',src:VS.boss},
  {g:'m60',name:'1969–70 Ford Mustang Boss 429',eng:'sbf',cc:7030,hp:375,hpRpm:5200,tq:450,tqRpm:3400,red:null,ind:'na',gross:true,fo:'xp8',src:VS.boss429},
  {g:'m60',name:'1970 Buick GSX 455',eng:'b455',cc:7456,bore:109.22,stroke:99.06,cr:10,hp:350,hpRpm:4600,tq:510,tqRpm:2800,red:null,ind:'na',gross:true,fo:'xp8',bsSrc:'https://over-drive-magazine.com/2022/12/06/1970-buick-mid-size-car-fact-sheet/',bsQ:'magazine test',src:VS.gsx70,note:'Standard 455; Buick rated the Stage 1 only 10 hp higher.'},
- {g:'m60',name:'1970 Chevrolet Chevelle SS 454 (LS6)',eng:'sbc',cc:7440,bore:107.95,stroke:101.6,hp:450,hpRpm:5600,tq:500,tqRpm:3600,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2025/06/20/1971-corvette-fact-sheet/',bsQ:'magazine test',src:VS.bbc,note:'Big-block Chevy, same firing order as the small-block.'},
- {g:'m60',name:'1970 Plymouth Hemi ’Cuda 426',eng:'sbc',cc:6981,bore:107.95,stroke:95.25,cr:10.2,hp:425,hpRpm:5000,tq:490,tqRpm:4000,red:5500,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/04/18/1970-plymouth-barracuda-fact-sheet',bsQ:'magazine test',src:VS.cuda},
- {g:'m60',name:'1971 Mopar 440 Six Pack (440+6)',eng:'sbc',cc:7210,bore:109.73,stroke:95.25,hp:385,hpRpm:4700,tq:490,tqRpm:3200,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/04/18/1970-plymouth-barracuda-fact-sheet',bsQ:'magazine test',src:VS.rb440,note:'Chrysler’s 1971 rating; the 1969–70 triple-carb 440 was rated 390 hp. Firing order 1-8-4-3-6-5-7-2.'},
+ {g:'m60',name:'1970 Chevrolet Chevelle SS 454 (LS6)',eng:'bbc',cc:7440,bore:107.95,stroke:101.6,hp:450,hpRpm:5600,tq:500,tqRpm:3600,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2025/06/20/1971-corvette-fact-sheet/',bsQ:'magazine test',src:VS.bbc,note:'Big-block Chevy, same firing order as the small-block.'},
+ {g:'m60',name:'1970 Plymouth Hemi ’Cuda 426',eng:'hemi426',cc:6981,bore:107.95,stroke:95.25,cr:10.2,hp:425,hpRpm:5000,tq:490,tqRpm:4000,red:5500,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/04/18/1970-plymouth-barracuda-fact-sheet',bsQ:'magazine test',src:VS.cuda},
+ {g:'m60',name:'1971 Mopar 440 Six Pack (440+6)',eng:'mopbb',cc:7210,bore:109.73,stroke:95.25,hp:385,hpRpm:4700,tq:490,tqRpm:3200,red:null,ind:'na',gross:true,bsSrc:'https://over-drive-magazine.com/2024/04/18/1970-plymouth-barracuda-fact-sheet',bsQ:'magazine test',src:VS.rb440,note:'Chrysler’s 1971 rating; the 1969–70 triple-carb 440 was rated 390 hp. Firing order 1-8-4-3-6-5-7-2.'},
  {g:'m60',name:'1987 Buick GNX',eng:'v6b',cc:3785,bore:96.52,stroke:86.36,cr:8.5,hp:276,hpRpm:4400,tq:360,tqRpm:3000,red:null,ind:'turbo1',bsSrc:'https://over-drive-magazine.com/2022/12/06/1987-buick-regal-rwd-cars-fact-sheet/',bsQ:'magazine test',src:VS.gn},
  {g:'m60',name:'1987 Buick Grand National',eng:'v6b',cc:3785,bore:96.52,stroke:86.36,cr:8.5,hp:245,hpRpm:4400,tq:355,tqRpm:2000,red:null,ind:'turbo1',bsSrc:'https://over-drive-magazine.com/2022/12/06/1987-buick-regal-rwd-cars-fact-sheet/',bsQ:'magazine test',src:VS.gn},
 
@@ -26336,7 +26383,7 @@ function quickParams(){
   return {eng:$('q-eng').value,cc:val('q-disp'),rpm:val('q-rpm'),hp:val('q-hp'),tq:val('q-tq'),cruise:cruiseSrc().rpm,sys:val('q-sys'),ind:$('q-ind').value,
     // (corrections 2026-11-23, item 3b) the exhaust port and valves, for a boosted build's runner size (the preset's kd figures)
     portEx:val('i-mport'),vEx:val('f-vde'),lEx:val('f-lex'),valves:+$('f-valves').value||2,
-    loud:+$('q-loud').value,tone:$('q-tone').value,band:$('q-band').value,use:$('q-use').value,pipes:$('q-pipes').value,scope:$('q-scope')?$('q-scope').value:'full',
+    loud:+$('q-loud').value,tone:$('q-tone').value,band:$('q-band').value,use:$('q-use').value,pipes:$('q-pipes').value,scope:$('q-scope')?$('q-scope').value:'full',res:!!($('q-res')&&$('q-res').value==='1'),
     // with Blair's design picked, the 2-Stroke tab holds the port diameter; the header ends K1 times larger
     ted:val('t-ed'),tegt:val('t-egt'),tdh:val('t-dh')*($('t-shape').value==='blair'&&BLAIR_TYPES[$('t-type').value]?BLAIR_TYPES[$('t-type').value].K1:1)};
 }
@@ -26363,6 +26410,21 @@ const tubBoth=mm=>U==='imp'?String(+(mm/MM).toFixed(3))+' in ('+mm.toFixed(1)+' 
 // a length to cut: inches to the inch-fraction setting with mm, as the cut lists give it
 const cutLen=mm=>U==='imp'?inMm(mm):clen(mm);
 function weldFacts(){ return 'Welding facts: filler 304 to 304 ER308L, 321 ER347 (321 filler’s titanium does not cross the arc), 316 316L, stainless to mild steel ER309L, 409 a matching stabilised ferritic filler (409Ti; 439Ti at the hot end), CP titanium ERTi-2 (The Fabricator 2014; Atlas 321; ESAB; Hobart; Lincoln; Inweld). Back purge: stainless to 0.1 % oxygen (1,000 ppm) or less at the root, titanium under 20 ppm, at about 10 L/min (21 CFH) for small volumes (Huntingdon Fusion Techniques). Torch gas: stainless 12 L/min (25 CFH), cup #12 or larger; titanium 14 L/min (30 CFH), cup #18 or larger with a trailing shield (HP Academy). Fit-up: square ends, zero visible gap, high-low no more than 15 % of the wall (0.010 in, 0.25 mm, on 16 ga). Tack in a printed jig only; finish the welds out of it. Clamps: standard-profile V-band clamps are rated to 400 °C (752 °F) (NORMA), below a header’s wall temperature, so put them where the wall is cooler or use a high-temperature band.'; }
+// (round ten, item 1) the packed resonator's rows: the size the sound plays (QB_RES_DIMS), how it is built (a perforated core of
+// the pipe's bore, packing, a shell), where it goes; a catalogue match when the parts data has one of that size
+function qResSheet(add,buy,steps,o){
+  const R=QB_RES_DIMS, tw=R.tw, fits=R.D>o.mid+2*tw+5, pitch=mfPitch(R.dh,R.por*100), fib=packFibre();
+  const shell=cdim(R.D)+' ID shell × '+clen(R.L)+' body';
+  const match=(PARTS||[]).find(x=>x.kind==='resonator'&&x.shape==='round'&&Math.abs(x.w-R.D/MM)<0.05&&Math.abs((x.body||0)-R.L/MM)<0.05&&Math.abs(+x.inD-o.mid/MM)<0.07);
+  const row=add('Packed resonator'+o.each,fits?shell+', on a perforated core of the pipe’s bore ('+cdim(o.mid)+')':'does not fit: the '+cdim(R.D)+' shell is not wider than this '+cdim(o.mid)+' pipe',fits?R.L:NaN,
+    fits?'How it is built: a perforated core tube of the pipe’s bore, '+Math.round(R.por*100)+' % open with '+R.dh+' mm ('+(R.dh/MM).toFixed(3)+' in) holes ('+pitch.toFixed(2)+' mm ('+(pitch/MM).toFixed(3)+' in) staggered pitch, from pitch = d × √(0.9069 ÷ open area)), '+R.tw+' mm ('+(R.tw/MM).toFixed(3)+' in) wall; packing round the core at '+R.rho+' kg/m³ ('+(R.rho/16.02).toFixed(1)+' lb/ft³) ('+fib.name+', the Mufflers tab’s packing); the shell and two end cones or plates welded to the core. These are the stock-like resonator the sound and the street test play (assumed: no maker publishes a resonator’s inside). The Options card “Inline packed resonator”: 10 to 12 dB(A) quieter at 3 ft (0.9 m), 3,000 RPM, on one car.'+(match?' Off the shelf in the parts list at this size: '+match.brand+' '+match.model+' '+match.pn+' ('+match.inD+' in, '+match.w+' in body, '+match.body+' in body length; '+match.mat+'); its inside is not published.':' None of this size is in the parts list for a '+cdim(o.mid)+' pipe: build it.'):'Pick a pipe smaller than '+cdim(R.D-2*tw-5)+', or leave the resonator out (the sound leaves it out too).',
+    {side:true,free:true,res:true,where:'in the main pipe just ahead of the '+o.muf+(o.sides>1?', one each side':'')});
+  if(!fits) return row;
+  buy.push(['Packed resonator shell',cdim(R.D)+' ID × '+clen(R.L)+', 2 end cones or plates to '+cdim(o.mid),o.sides+'',match?'or the '+match.brand+' '+match.pn+' complete':'shell tube or rolled sheet']);
+  buy.push(['Resonator core (perforated)',cdim(o.mid)+' ID × '+clen(R.L)+', '+Math.round(R.por*100)+' % open, '+R.dh+' mm ('+(R.dh/MM).toFixed(3)+' in) holes, '+R.tw+' mm ('+(R.tw/MM).toFixed(3)+' in) wall',o.sides+'','a stock perforated exhaust tube is 25 % open with 3 mm holes on 1.2 mm wall (maker, the Mufflers tab’s family list)']);
+  buy.push(['Resonator packing',fib.name+', '+R.rho+' kg/m³ ('+(R.rho/16.02).toFixed(1)+' lb/ft³) packed round the core',o.sides+' fills','wrap the core first where the holes are larger than about 1/16 to 1/8 in (1.6 to 3.2 mm), so packing does not blow out']);
+  row.step='Build the packed resonator'+(o.sides>1?'s':'')+': the perforated core, the packing round it, the shell and its end cones; fit '+(o.sides>1?'each':'it')+' in the main pipe just ahead of the '+o.muf+'.';
+  return row; }
 function quickSheet(p,r){
   let neckOut=null;   // the resonator neck the sheet settles on (its diameter and length, mm), for quickApply
   const h=r.header, m=r.main, f0=x=>Math.round(x).toLocaleString('en-US'), W=WALL_STD;
@@ -26543,6 +26605,9 @@ function quickSheet(p,r){
   // ---- mufflers, tailpipes, tips: no rule fixes where these go ----
   // a part sold in several sizes lists them all: the sheet names the one for this pipe (job fixes 2026-11-21)
   const q=r.parts.length?r.parts[0].q:null, pickSz=v=>Array.isArray(v)?(v.find(x=>Math.abs(x-r.partsSize)<=0.01)!=null?r.partsSize:v[0]):v, inch=v=>v==null?'?':tubBoth(pickSz(v)*MM);
+  // (round ten, item 1) the packed resonator (#q-res, QB_RES): the part the sound and the street test play (QB_RES_DIMS, the
+  // round-eight stock-like resonator, ASSUMED), in the line just ahead of the muffler as wsndExt puts it
+  const resRow=p.res?qResSheet(add,buy,steps,{mid,od,sides,each,bike:!!r.bike,muf:sides>1?'mufflers':r.bike?'silencer':'muffler'}):null, resStep=resRow&&resRow.step||'';
   add((sides>1?'Mufflers':'Muffler')+each,q?q.brand+' '+q.model+' '+q.pn+': inlet '+inch(q.inD)+', outlet '+(q.outD>0?inch(q.outD):'not published')+(q.w?', case '+inch(q.w)+' × '+inch(q.h):'')+(q.oal!=null?', '+inch(q.oal)+' overall':''):TYPE_NAME[r.mufType]+' for '+r.mSize+' in pipe',
     q&&q.oal!=null?q.oal*MM:NaN,'Behind the resonator, wherever the '+(r.bike?'bike':'floor')+' has room. Nothing in the model sets this position.',{side:true,free:true});
   if(q) buy.push(['Mufflers',q.brand+' '+q.model+' '+q.pn,sides+'',TYPE_NAME[q.type]+(q.oal!=null?', '+inch(q.oal)+' overall':'')]);
@@ -26573,7 +26638,7 @@ function quickSheet(p,r){
     catFact?'Measure where the factory converters sit (the front face of each from the head flange) before you cut, and fit the converters there, with the oxygen sensor bungs where the factory put them.':'',
     xs&&!xs.err?'Set the '+XNAME[r.cross.type]+' '+(catFact?'right after the converter outlets':clen(r.cross.pos)+' behind the collectors')+', both sides mirror images (steps below).':'',
     tee&&!tee.free?(sheetJ?'Mark the J-pipe tee '+clen(tee.at)+' from the head flange, cope the tee to the pipe, run the closed tube where the bike has room and cap its far end.':'Mark the resonator tee '+clen(tee.at)+' from the head flange on each pipe, cope the neck to the pipe and fit the can.'):'',
-    'Hang the mufflers, then run the tailpipes and tips.',
+    resStep,'Hang the mufflers, then run the tailpipes and tips.',
     weldFacts(),
     'Final-weld everything, back-purging stainless with argon. Leak-test, run it to temperature, let it cool and re-tighten the flanges and clamps.',
     'Drive it at the cruise RPM; the Sound tab compares a recording with the model if anything drones.');
@@ -26583,7 +26648,7 @@ function quickSheet(p,r){
     'Join the new tube to the stock '+(scope==='cat'?'converter outlets':'pipe')+' with the same kind of joint (flange, slip joint and clamp, or V-band).',
     scope==='cat'&&xs&&!xs.err?'Set the '+XNAME[r.cross.type]+' '+(catFact?'right after the converter outlets':clen(r.cross.pos)+' behind the collectors')+', both sides mirror images (steps below).':'',
     tee&&!tee.free?(sheetJ?'Mark the J-pipe tee '+clen(tee.at)+' from the head flange, cope the tee to the pipe, run the closed tube where the bike has room and cap its far end.':'Mark the resonator tee '+clen(tee.at)+' from the head flange on each pipe, cope the neck to the pipe and fit the can.'):'',
-    'Hang the '+(r.bike?'silencer':'mufflers')+', then run the tailpipes and tips.',
+    resStep,'Hang the '+(r.bike?'silencer':'mufflers')+', then run the tailpipes and tips.',
     weldFacts(),
     'Final-weld everything, back-purging stainless with argon. Leak-test, run it to temperature, let it cool and re-tighten the clamps.',
     'Drive it at the cruise RPM; the Sound tab compares a recording with the model if anything drones.');
@@ -26663,17 +26728,21 @@ function jobHtml(sh,p,r){
   const lenTot=sh.x>0?sh.x:0, grow=heatGrowth('ss304',420,lenTot);
   // 1 traveller: joints
   const DL=sh.dur||[], bolt=DL.find(o=>o.k==='Port flange bolts or studs');
-  let h=(DL.length?'<p class="sub u-mt0">Before you build: checks from the Headers tab</p><div class="tblwrap"><table class="jobd"><thead><tr><th>Check</th><th>Needed</th><th>Source, how sure</th><th>Done</th></tr></thead><tbody>'+
-    DL.map(o=>'<tr><td>'+esc(o.title)+'<br><small>'+esc(o.text)+'</small></td><td>'+esc(o.need||'see the result')+'</td><td><small>'+esc(o.src||'')+'; '+esc(o.conf||'')+'</small></td><td>☐</td></tr>').join('')+'</tbody></table></div>':'')+
-    '<p class="sub'+(DL.length?' u-mt14':' u-mt0')+'">Traveller: joints in order</p><p class="cap u-mt0">Every joint numbered. <b>Weld on the bench</b>: made in the jig, off the car. <b>Fit on the car</b>: tacked in place on the car, then taken off to weld; these joints take up the tolerance (the spool practice in the research brief, §2). '+(sh.sides>1?'Counts are for both sides.':'')+'</p>'+
+  // (round ten, item 7) each traveller section folds to one line (what it holds, its key figure), the rest behind a tap, as
+  // round three folded the build sheet's checks (qFold: remembered while you work, open with "expand all" and for printing);
+  // nothing cut to is in here: the cut lengths are the build sheet's, which stays open
+  const nBench=J.filter(j=>j.cls==='bench').reduce((a,j)=>a+j.n,0);
+  let h=(DL.length?'<p class="sub u-mt0">Before you build</p>'+qFold('trav-checks',DL.length+' check'+(DL.length>1?'s':'')+' from the Headers tab to tick off (the build sheet lists what each needs) · the list','<div class="tblwrap"><table class="jobd"><thead><tr><th>Check</th><th>Needed</th><th>Source, how sure</th><th>Done</th></tr></thead><tbody>'+
+    DL.map(o=>'<tr><td>'+esc(o.title)+'<br><small>'+esc(o.text)+'</small></td><td>'+esc(o.need||'see the result')+'</td><td><small>'+esc(o.src||'')+'; '+esc(o.conf||'')+'</small></td><td>☐</td></tr>').join('')+'</tbody></table></div>'):'')+
+    '<p class="sub'+(DL.length?' u-mt14':' u-mt0')+'">Traveller: joints in order</p>'+qFold('trav-joints',nJ+' joints, J1 to J'+nJ+': '+nBench+' welded on the bench, '+(nJ-nBench)+' fitted on the car · the joints','<p class="cap u-mt0">Every joint numbered. <b>Weld on the bench</b>: made in the jig, off the car. <b>Fit on the car</b>: tacked in place on the car, then taken off to weld; these joints take up the tolerance (the spool practice in the research brief, §2). '+(sh.sides>1?'Counts are for both sides.':'')+'</p>'+
     '<div class="tblwrap"><table class="jobj"><thead><tr><th>Joints</th><th>What</th><th>Tube</th><th>Where</th><th>Done</th></tr></thead><tbody>'+
-    J.map(j=>'<tr><td>J'+j.first+(j.last>j.first?'-J'+j.last:'')+'</td><td>'+esc(j.what)+(j.why?'<br><small>'+esc(j.why)+'</small>':'')+'</td><td>'+tubBoth(j.od)+'</td><td>'+(j.cls==='bench'?'weld on the bench':'fit on the car')+'</td><td>☐</td></tr>').join('')+'</tbody></table></div>'+
+    J.map(j=>'<tr><td>J'+j.first+(j.last>j.first?'-J'+j.last:'')+'</td><td>'+esc(j.what)+(j.why?'<br><small>'+esc(j.why)+'</small>':'')+'</td><td>'+tubBoth(j.od)+'</td><td>'+(j.cls==='bench'?'weld on the bench':'fit on the car')+'</td><td>☐</td></tr>').join('')+'</tbody></table></div>')+
     '<div class="note warn"><b>Hold point: fit-up checked before final weld.</b> Every joint tacked, gaps and alignment checked, clocking against the cut list, the whole system tried on the car. Initials ______ date ______</div>'+
-    '<p class="cap"><b>Leak test</b> (this tool’s suggestion, not a standard): '+(Number.isFinite(parseFloat(W.leak))?esc(String(W.leak))+' psi':'2 psi (14 kPa)')+' of shop air through a regulator, outlets plugged, cold and engine off, soapy water on every weld; no more than about 3 psi (21 kPa) on thin tube. The sources: a smoke machine at 0.5 psi (3.4 kPa) (Redline Detection), 2 to 20 psi (14 to 138 kPa) with soapy water on headers (a forum), and a light shone through flange and collector welds shows pinholes (Hedman, via Hagerty). Heat can seal a small leak, so test cold. Passed ______</p>';
+    qFold('trav-leak','<span><b>Leak test</b> (this tool’s suggestion, not a standard): '+(Number.isFinite(parseFloat(W.leak))?esc(String(W.leak))+' psi':'2 psi (14 kPa)')+' of shop air, soapy water, cold. Passed ______ · how and why</span>','<p class="cap">'+(Number.isFinite(parseFloat(W.leak))?esc(String(W.leak))+' psi':'2 psi (14 kPa)')+' of shop air through a regulator, outlets plugged, cold and engine off, soapy water on every weld; no more than about 3 psi (21 kPa) on thin tube. The sources: a smoke machine at 0.5 psi (3.4 kPa) (Redline Detection), 2 to 20 psi (14 to 138 kPa) with soapy water on headers (a forum), and a light shone through flange and collector welds shows pinholes (Hedman, via Hagerty). Heat can seal a small leak, so test cold.</p>');
   // torque table
-  h+='<p class="sub u-mt14">Torque</p><div class="tblwrap"><table class="jobt"><thead><tr><th>Fastener</th><th>Torque</th><th>How</th><th>Source</th><th>Done</th></tr></thead><tbody>'+
+  h+='<p class="sub u-mt14">Torque</p>'+qFold('trav-torque',JOB_TORQUE.length+' fasteners with their torque and source'+(bolt?'; header bolts: not class 8.8 or 10.9 at this heat':'')+'; the V-band clamp’s figure from its maker · the table','<div class="tblwrap"><table class="jobt"><thead><tr><th>Fastener</th><th>Torque</th><th>How</th><th>Source</th><th>Done</th></tr></thead><tbody>'+
     JOB_TORQUE.map((t,i)=>'<tr><td>'+esc(t[0])+'</td><td>'+(i===0?'<input class="jobt-in" data-k="clamp" type="text" value="'+esc(W.clamp||'')+'" placeholder="maker’s value" aria-label="V-band clamp torque from its maker">':esc(t[1]))+'</td><td><small>'+esc(t[2])+'</small>'+(bolt&&/^Header bolts/.test(t[0])?'<br><small class="st-warn">Not class 8.8 or 10.9 at this heat: '+esc(bolt.need)+'. Use that fastener maker’s torque.</small>':'')+'</td><td><small>'+esc(t[3])+'</small></td><td>☐</td></tr>').join('')+
-    '</tbody></table></div><p class="cap">ARP fasteners: ARP’s own figures, which assume its lube; stainless fasteners gall, and nothing is re-torqued on a hot engine (ARP).</p>';
+    '</tbody></table></div><p class="cap">ARP fasteners: ARP’s own figures, which assume its lube; stainless fasteners gall, and nothing is re-torqued on a hot engine (ARP).</p>');
   if(lenTot>0) h+='<p class="cap"><b>Heat growth:</b> the '+clen(lenTot)+' system in 304 grows about '+cdim(grow)+' end to end at +400 °C (720 °F) mean (derived: '+(alphaAt('ss304',420)*1e6).toFixed(1)+' µm/m·°C, Atlas Steels, × 400 °C × the length). Hangers must let it slide, and keep the hot clearances on the Headers tab. Re-check hangers and clamps after the first heat cycles.</p>';
   h+='<div class="note"><b>Sign-off.</b> Built by ______ · Fit-up checked ______ · Leak test ______ · Torques ______ · Hot re-check at 50 miles (80 km) ______ · Date ______</div>';
   // 2 order list with prices
@@ -26683,24 +26752,24 @@ function jobHtml(sh,p,r){
     return '<tr><td>'+esc(b[2])+'</td><td>'+esc(b[0])+'<br><small>'+esc(b[1])+'</small></td><td><input class="jobp" data-k="'+esc(k)+'" type="number" step="any" inputmode="decimal" value="'+(Number.isFinite(pr)?pr:'')+'" placeholder="each" aria-label="Price each for '+esc(k)+'"></td><td>'+(Number.isFinite(pr)?(pr*q).toFixed(2):'')+'</td></tr>'; });
   const bl=(typeof BUILD!=='undefined'?BUILD.items:[]).filter(q=>Number.isFinite(+q.price)&&+q.price>0);
   bl.forEach(q=>{ tot+=+q.price; priced++; });
-  h+='<p class="sub u-mt14">Order list with prices</p><p class="cap u-mt0">Type what you pay for each line; the parts data has list prices only for some throttle bodies, and none of them has the date it was read, so those are shown as “date read not recorded”. Prices are kept with the project, never in the page.</p>'+
+  h+='<p class="sub u-mt14">Order list with prices</p>'+qFold('trav-order',(sh.buy.length+bl.length)+' lines, '+priced+' priced, total of the priced lines '+tot.toFixed(2)+' · the list and its prices','<p class="cap u-mt0">Type what you pay for each line; the parts data has list prices only for some throttle bodies, and none of them has the date it was read, so those are shown as “date read not recorded”. Prices are kept with the project, never in the page.</p>'+
     '<div class="tblwrap"><table class="jobo"><thead><tr><th>Qty</th><th>Part</th><th>Price each</th><th>Line</th></tr></thead><tbody>'+rows.join('')+
     bl.map(q=>'<tr><td>1</td><td>'+esc((q.brand||'')+' '+(q.model||q.name||''))+'<br><small>list price as read from '+esc(q.srcName||'its seller')+'; date read not recorded in the parts data</small></td><td>'+(+q.price).toFixed(2)+'</td><td>'+(+q.price).toFixed(2)+'</td></tr>').join('')+
-    '<tr><td></td><td><b>Total of the priced lines</b> ('+priced+' of '+(sh.buy.length+bl.length)+')</td><td></td><td><b>'+tot.toFixed(2)+'</b></td></tr></tbody></table></div>';
+    '<tr><td></td><td><b>Total of the priced lines</b> ('+priced+' of '+(sh.buy.length+bl.length)+')</td><td></td><td><b>'+tot.toFixed(2)+'</b></td></tr></tbody></table></div>');
   // 3 hours estimate
   const fit=jobFit(W.log);
-  h+='<p class="sub u-mt14">Hours: an estimate</p><div class="grid2 u-w640">'+
+  h+='<p class="sub u-mt14">Hours: an estimate</p>'+qFold('trav-hours','about '+jobH(E.lo)+' to '+jobH(E.hi)+' h, '+(fit?'with your multiplier '+fit.k.toFixed(2):'not calibrated')+'; fit and weld '+jobH(E.weldLo)+' to '+jobH(E.weldHi)+' h for '+nJ+' joints · your times and how it is worked out','<div class="grid2 u-w640">'+
     inp('bend','counts','Bend pieces cut from stock (the cut list’s count)','')+inp('hanger','counts','Hangers','')+inp('flange','counts','Flanges and V-bands to fit','')+inp('bung','counts','Bungs to fit','')+
     inp('design','extra','Design and scan','h')+inp('mockup','extra','Mock-up and routing','h')+inp('hanger','extra','Each hanger','h')+inp('flange','extra','Each flange or V-band','h')+inp('bung','extra','Each bung','h')+inp('install','extra','Finish and install','h')+'</div>'+
     '<div class="figs">'+figT('Estimate',jobH(E.lo)+' to '+jobH(E.hi),'h',(fit?'with your multiplier '+fit.k.toFixed(2)+' from '+fit.n+' logged job'+(fit.n===1?'':'s')+(W.logRead?' ('+esc(W.logRead)+')':''):'not calibrated: import your job log below'),'')+figT('Fit and weld',jobH(E.weldLo)+' to '+jobH(E.weldHi),'h',nJ+' joints','')+'</div>'+
     '<p class="cap">Fit and weld per joint: arc time = π × OD ÷ travel speed, 2 to 4 in/min (51 to 102 mm/min: the 2 in/min anchor is a forum figure, 4 in/min this tool’s fast case), ÷ the manual TIG operating factor 0.25 to 0.40 (TWI Job Knowledge 96, verified), and the same again for cutting, facing, cleaning and tacking (Plymouth Tube on Eng-Tips: at least equal). Everything else is your own time per item: the research found no published hours by job type, and mock-up, not welding, is the big unknown (Burns: about 40 h by hand against 10 h with a mock-up system on V8 headers, maker’s claim). The range is your multiplier × e^(± the spread of your logged jobs), about two jobs in three inside it; without a log it is only the welding range.</p>'+
-    '<p class="cap"><label>Job log (CSV, the columns of validation/job-outputs/job_log_template.csv; est_hours_model and actual_total_h are read): <input type="file" class="joblog" accept=".csv,text/csv"></label>'+(W.log.length?' '+W.log.length+' jobs read. <button type="button" class="btn" data-joblogclear="1">Forget the log</button>':'')+'</p>';
+    '<p class="cap"><label>Job log (CSV, the columns of validation/job-outputs/job_log_template.csv; est_hours_model and actual_total_h are read): <input type="file" class="joblog" accept=".csv,text/csv"></label>'+(W.log.length?' '+W.log.length+' jobs read. <button type="button" class="btn" data-joblogclear="1">Forget the log</button>':'')+'</p>');
   // 4 consumables
-  h+='<p class="sub u-mt14">Consumables</p><div class="grid2 u-w640">'+inp('bottle','gas','Argon bottle','cu ft')+inp('cfh','gas','Torch flow','cfh')+inp('purge','gas','Purge flow (0: no purge)','cfh')+'</div>'+
+  h+='<p class="sub u-mt14">Consumables</p>'+qFold('trav-cons','argon '+G.tot[0].toFixed(0)+' to '+G.tot[1].toFixed(0)+' cu ft ('+(G.tot[0]*28.317).toFixed(0)+' to '+(G.tot[1]*28.317).toFixed(0)+' L), filler rod about '+Math.round(G.filler)+' g ('+(G.filler/28.35).toFixed(1)+' oz) · your bottle and flows, and the sources','<div class="grid2 u-w640">'+inp('bottle','gas','Argon bottle','cu ft')+inp('cfh','gas','Torch flow','cfh')+inp('purge','gas','Purge flow (0: no purge)','cfh')+'</div>'+
     rowT('Arc time',Math.round(G.arcLo)+' to '+Math.round(G.arcHi)+' min',G.n+' welds')+
     rowT('Argon',G.tot[0].toFixed(0)+' to '+G.tot[1].toFixed(0)+' cu ft ('+(G.tot[0]*28.317).toFixed(0)+' to '+(G.tot[1]*28.317).toFixed(0)+' L)','about '+G.bottles[0].toFixed(1)+' to '+G.bottles[1].toFixed(1)+' bottles of '+G.bottle+' cu ft; a bottle lasts '+G.hours.toFixed(1)+' h at '+(G.cfh+G.purge)+' cfh ('+((G.cfh+G.purge)*0.4719).toFixed(1)+' L/min)')+
     rowT('Filler rod','about '+Math.round(G.filler)+' g ('+(G.filler/28.35).toFixed(1)+' oz)','about 4.9 g a 2.5 in 16 ga joint, scaled by OD')+
-    '<p class="cap">Bottle hours: Stainless Headers’ argon calculator (80 cu ft lasts 8.0 / 5.3 / 4.0 h at 10 / 15 / 20 cfh, maker’s claim). Torch gas is the arc time plus 0.5 min of pre- and post-flow a weld (this tool’s assumption). Purge 1.3 min a weld at its flow: five volume changes of a 36 in (914 mm) section (derived; the number of changes is not sourced, and an oxygen meter reading 0.1 % or less for stainless is the real test). Filler: TWI’s 1.1 × the weld metal, with a light-filler bead of 2.8 mm² assumed (not sourced).</p>';
+    '<p class="cap">Bottle hours: Stainless Headers’ argon calculator (80 cu ft lasts 8.0 / 5.3 / 4.0 h at 10 / 15 / 20 cfh, maker’s claim). Torch gas is the arc time plus 0.5 min of pre- and post-flow a weld (this tool’s assumption). Purge 1.3 min a weld at its flow: five volume changes of a 36 in (914 mm) section (derived; the number of changes is not sourced, and an oxygen meter reading 0.1 % or less for stainless is the real test). Filler: TWI’s 1.1 × the weld metal, with a light-filler bead of 2.8 mm² assumed (not sourced).</p>');
   h+=emisChecklistHtml();
   JOB_LAST={J,E,G,tot,priced};
   return h;
@@ -26839,7 +26908,7 @@ const qLegalEntry=()=>'<p class="cap">Noise is one part of it. Headers, converte
 function qLegalState(){ qLegalSync(); const C=legalCtx(); if(!C.T) return {C}; const key=qLegalKey(C), R=LEGAL.res;
   const mine=!!(R&&R.run&&key&&R._qk===key&&Math.abs(R.run.rpm-C.T.rpm)<=0.03*C.T.rpm);
   if(!mine) return {C,key,stale:!!(R&&R.run)};
-  const lim=qLegalLim(C), L=legalLevel(legalSpl(R.run),R.run.rpm,C.h); return {C,key,L,lim,V:legalVerdict(L.la,lim,LEGAL.unc,C.bike)}; }
+  const lim=qLegalLim(C), L0=legalLevel(legalSpl(R.run),R.run.rpm,C.h), L=C.bike&&C.T.test==='r41'?legalEvLevel(L0,R.run):L0; return {C,key,L,lim,V:legalVerdict(L.la,lim,LEGAL.unc,C.bike)}; }
 function qLegalTile(){ const S=qLegalState(), w=S.V&&S.V.word;
   return figT('Street test',w?(legalWordTxt(w)):LEGAL.busy?'Checking…':'Not checked','',w?Math.round(S.L.la)+' dB(A) against '+S.lim+' · model estimate':'<button type="button" class="linkbtn" data-qlegalgo="1">check it below</button>',(w?legalWordCls(w):'')); }
 // (usability round three, item 5) the one-tap "How loud" step, or, when the quieter setting orders the very same muffler
@@ -26873,10 +26942,10 @@ function qLegalSec(r,p){
   let h=C.bike?qLegalBikeRule(C,lim):'';
   h+='<p class="'+(C.bike?'cap':'u-mt0')+'">The '+(C.bike?'reference ':'street noise ')+'test is parked, in neutral, the engine held at <b>'+f0(C.T.rpm)+' RPM</b> ('+esc(C.T.rule)+'), read 20 in (0.5 m) from the tip. The limit used here is <b>'+lim+' dB(A)</b> ('+esc(qLegalLimSay(C))+')'+(C.bike&&C.T.test!=='r41'&&C.TA?'. The stock band below belongs to the type-approval test at '+f0(C.TA.rpm)+' RPM, not to this one':'')+'; the Sound tab’s Street-legal loudness panel has the rules and sources.</p>';
   // (conductor, after round nine's hand-off J) the resonator flag stays visible while the result is withdrawn, with its way out
-  if(QB_RES.on) h+='<p class="note" id="q-res-on">A 4 × 14 in (102 × 356 mm) packed resonator is in this build’s sound and street test. It is not on the build sheet yet: add it to your parts by hand. <button type="button" class="btn" data-qres="0">Take it out</button></p>';
+  if(QB_RES.on) h+='<p class="note" id="q-res-on">A 4 × 14 in (102 × 356 mm) packed resonator is in this build: on the build sheet (in the main pipe ahead of the '+(C.bike?'silencer':'muffler')+'), in the order list, the traveller and the back-pressure budget, and in the sound and this street test. <button type="button" class="btn" data-qres="0">Take it out</button></p>';
   if(mine){ const L=S.L, V=S.V, w=V.word;
     h+='<div class="figs" id="q-legal" data-verdict="'+w+'">'+figT('Street test, this build',legalWordTxt(w),'',Math.round(L.la)+' dB(A), likely '+Math.round(V.lo)+' to '+Math.round(V.hi)+' · model estimate, not calibrated',legalWordCls(w))+
-      (C.bike&&C.T.test!=='r41'?(R.runTA?figT('Model on the type-approval test',Math.round(legalLevel(legalSpl(R.runTA),R.runTA.rpm,C.h).la)+'','dB(A)','at '+f0(R.runTA.rpm)+' RPM · model estimate'):'')+figT('Real bikes on that test',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'):
+      (C.bike&&C.T.test!=='r41'?(R.runTA?(E=>figT('Model on the type-approval test',Math.round(E.la)+'','dB(A)','at '+f0(R.runTA.rpm)+' RPM, '+(E.ev?'hold '+Math.round(E.hold)+', the highest with the release':'the hold')+' · model estimate'))(legalEvLevel(legalLevel(legalSpl(R.runTA),R.runTA.rpm,C.h),R.runTA)):'')+figT('Real bikes on that test',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'):
         figT('Real '+(C.bike?'bikes':'cars')+' of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'))+'</div>'+real;
     if(w!=='well under'){
       const fx=QLEG_FIX.filter(x=>!(x.loud&&p.loud<=1)&&OPTS.some(o=>o.name===x.card));
@@ -27073,6 +27142,7 @@ function quickTargets(Q,force){
   done.push('Sound');
   if(cyc==='4'){
     setBase('f-rpm',r.tune); setBase('f-evo',r.evo); setBase('f-disp',p.cc); setBase('f-cyl',n); setBase('f-wall',WALL_STD);
+    { const B=bikeClass(); if(B&&B.in) setBase('f-intl',B.in.L); }   // (round ten, item 3) a motorcycle's class intake tract (an estimate, kept and marked when typed)
     if(r.tqGiven) setBase('f-trq',r.tq); else setBase('f-trq',tqRatio(r.e)*p.rpm);
     // (corrections 2026-11-23, item 3b) a boosted build's primary is sized to the port (boostPrimary), so it is copied
     // again; the usability round had held it back while Quick sized it from the torque peak (22 mm on a 400 hp 2.5 L five)
@@ -27244,7 +27314,7 @@ function startHear(mode){
   // with the pipe length not entered the message opens with the example length that is played
   let S0=null; try{ S0=wsndSpec(q,parts); }catch(e){}
   const xoIn=!!(S0&&S0.spec&&S0.spec.opt&&S0.spec.opt.crossover), xoWhy=xoN&&!xoIn&&S0?(S0.notes||[]).find(t=>/crossover/i.test(t)):null, lenAs=(()=>{ try{ return sndLenAssumed(null); }catch(e){ return false; } })();
-  const first=(lenAs?'Pipe length not entered: this plays an example '+(val('s-len')/25.4).toFixed(0)+' in ('+Math.round(val('s-len')).toLocaleString('en-US')+' mm)'+(xoN&&!xoIn?', at which the '+xoN+' does not fit':'')+'. ':'')+
+  const first=(lenAs?'Pipe length not entered: this plays an example '+(val('s-len')/25.4).toFixed(0)+' in ('+Math.round(val('s-len')).toLocaleString('en-US')+' mm)'+(xoN&&!xoIn?', at which the '+xoN+' does not fit':'')+'. ':'')+(A.mufSay&&!(WSND.sysMode==='open'||!A.W)?A.mufSay+' ':'')+
     (left.length?'Left out of this preview: '+left.join('; ')+'.':'Nothing of the exhaust is left out of this preview.')+(xoN?(xoIn?' The '+xoN+' is in it.':' The '+xoN+' is not in it'+(xoWhy?': '+xoWhy.replace(/\.$/,''):'')+'.'):'')+((S0&&(S0.notes||[]).find(t=>/assumed factory place/.test(t)))?' '+S0.notes.find(t=>/assumed factory place/.test(t)):'')+' ';
   wsndJob([Object.assign({key:'full',label:'Your exhaust, quick preview',parts,notIn:A.notIn},cr?{rpms:[rp],load:'fixed',pFix:TGT_PCRUISE,mode:'part'}:{})],sets=>{ sets.forEach(s=>{ s.notIn=A.notIn; s.sys=A; s.what+='; quick preview, '+(cr?'cruise (part throttle) at ':'full throttle at ')+rp.toLocaleString('en-US')+' RPM only'; });
     WSND.sets=sets; WSND.A=0; WSND.B=null; const n=wsndSetRuns(sets); WSND.play.how='hold'; WSND.play.rpm=rp;
@@ -27334,7 +27404,7 @@ function legalFixHtml(w){ let loud=NaN; try{ loud=+$('q-loud').value; }catch(e){
   return '<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.</p><ol class="list" id="legal-fix">'+
     fx.map(x=>'<li><b>'+esc(x.t)+'</b>: '+esc(x.eff)+'. '+(x.loud?'<button type="button" class="btn" data-qloud="'+(loud-1)+'">Set How loud to “'+esc(LOUD[loud-1])+'”</button> ':'')+(x.card==='Inline packed resonator'?'<button type="button" class="btn" data-qres="'+(QB_RES.on?'0':'1')+'">'+(QB_RES.on?'Take the resonator out of the sound':'Add a 4 × 14 in (102 × 356 mm) packed resonator to the build’s sound')+'</button> ':'')+'<button type="button" class="btn" data-optcard="'+esc(x.card)+'">Show on Options</button></li>').join('')+'</ol>'; }
 // (round nine, hand-off J) the fix list's resonator button: the Quick build flag QB_RES.on; the street result is withdrawn (qLegalKey)
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button[data-qres]'); if(!b) return; QB_RES.on=b.dataset.qres==='1'; renderActive(); });
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button[data-qres]'); if(!b) return; QB_RES.on=b.dataset.qres==='1'; const el=$('q-res'); if(el) el.dispatchEvent(new Event('change',{bubbles:true})); else renderActive(); });   // (round ten) through the Quick control, as How loud's button does
 // (round eight, item 2) the stock-like check's level (tools/sound/snd8/stock8.js, legalnoise_ui): the panel's caption quotes it
 const LEGAL_STOCK={la:'79.5'};
 // (sound round nine, item 7; usability audit three, change 4) one sentence on both tabs: what reads loud and what a stock-type system reads
@@ -27348,7 +27418,7 @@ const legalPlate=()=>{ const n=VEH_CUR&&VEH_CUR.name||''; return LEGAL_PLATE.fin
    stock bikes about 10 dB low on the type-approval test (the 660 twin preset: 86 dB(A) against its plate's 96, bikestd_ui), so
    a figure under the limit cannot show a pass; it reads "no pass" (Cannot show a pass) until a bike is shown inside the
    measured band on the right test. "Likely over" stands: a model that reads low and still says over is over. */
-const LEGAL_BIKE_LOW={d:10,txt:'The model reads stock motorcycles low on this test: on the 660 twin preset it reads 86 dB(A) on the type-approval test against 96 on the bike’s plate, about 10 dB under (sound round nine), so a figure under the limit cannot show a pass.'};
+const LEGAL_BIKE_LOW={d:9,txt:'The model reads stock motorcycles low on this test: on the 660 twin preset it reads about 87 dB(A) on the type-approval test, the hold and the release together, against 96 on the bike’s plate, about 9 dB under (round ten), so a figure under the limit cannot show a pass.'};
 function legalVerdict(L,lim,unc,bike){ const lo=L-unc, hi=L+unc; let word=hi<lim?'well under':lo>lim?'likely over':'near'; if(bike&&word==='well under') word='no pass'; return {lo,hi,word}; }
 const legalWordTxt=w=>w==='well under'?'Well under':w==='near'?'Near the limit':w==='no pass'?'Cannot show a pass':'Likely over';
 const legalWordCls=w=>w==='well under'?'st-ok':w==='near'||w==='no pass'?'st-warn':'st-bad';
@@ -27366,6 +27436,35 @@ function legalRunAt(rpm,load){ const all=[].concat(...(WSND.sets||[]).filter(s=>
   if(load==='none'&&LEGAL.res&&LEGAL.res.run&&Math.abs(LEGAL.res.run.rpm-rpm)<=0.03*rpm) return LEGAL.res.run;
   if(load==='none'&&LEGAL.res&&LEGAL.res.runTA&&Math.abs(LEGAL.res.runTA.rpm-rpm)<=0.03*rpm) return LEGAL.res.runTA;
   return all.filter(x=>!x.err&&x.spl24&&Math.abs(x.rpm-rpm)<=0.03*rpm).sort((a,b)=>Math.abs(a.rpm-rpm)-Math.abs(b.rpm-rpm))[0]||null; }
+/* (round ten, item 4b) the motorcycle type-approval test as UN R41 Annex 3 2.4.2.2 writes it: held at the test speed for at
+   least 1 s, the throttle then released quickly, and the HIGHEST A-weighted fast-response reading over the hold AND the whole
+   deceleration back to idle counts. Modelled with the Sound tab's own transient (sndBlip3: throttle, manifold, rotating
+   inertia and the fuel-cut delay rule, with its no-load hold at the top, o.hold 2 s) from no-load runs at idle and at the test
+   speed, part and full throttle at three speeds up to it (the rise in, not counted) and the fuel cut at two; the signal at
+   0.5 m (20 in) A-weighted per 10 ms (4,096-point Hann FFT, the IEC 61672 A curve per bin) and fast-weighted (tau 0.125 s).
+   Hold: the mean from 1 s into the hold to the release; maximum: from 1 s into the hold to the end. The panel's reading is
+   the steady hold at the test point (legalLevel) plus what the release adds over the hold (never less than the hold).
+   tools/sound/r10/r41ev.js runs the same steps outside the page. Returns {hold, max, d, tMax, where} (dB) or null. */
+const LEGAL_EV={hold:2,tau:0.125,skip:1.0};
+function legalEventPlan(q,top){ const idle=wsndListenRpms(q)[0], sp=f=>Math.round((idle+(top-idle)*f)/100)*100;
+  return {idle,top,wot:[...new Set([0.35,0.7,1].map(sp))],motor:[...new Set([0.5,1].map(sp))]}; }
+function legalEventOf(runs,top){
+  const ok=(runs||[]).filter(w=>!w.err&&w.cyc); if(!ok.some(w=>w.mode==='wot')||!ok.some(w=>w.mode==='motor')) return null;
+  const L=Object.assign({},SND_L,{vary:false}), R0=ok.map(w=>sndPrep(w,WSND.dx,{fine:L.fine,shell:L.shell,flow:L.flow}));
+  const S=sndBlip3(ok,R0,{},L,0.5,{hold:LEGAL_EV.hold,top}), x=S.x, sr=S.sr, bl=S.info.blip;
+  const N=4096, hop=Math.round(0.01*sr), win=Float64Array.from({length:N},(_,i)=>0.5-0.5*Math.cos(2*Math.PI*i/N)), wsum=win.reduce((a,v)=>a+v*v,0);
+  const gA=Float64Array.from({length:N/2+1},(_,k)=>k?Math.pow(10,aWeight(k*sr/N)/10):0), E=[], T=[];
+  for(let s0=0;s0+N<=x.length;s0+=hop){ const re=new Float64Array(N), im=new Float64Array(N); for(let i=0;i<N;i++) re[i]=x[s0+i]*win[i]; fftIP(re,im,false);
+    let e=0; for(let k=1;k<=N/2;k++) e+=gA[k]*(re[k]*re[k]+im[k]*im[k])*(k===N/2?1:2); E.push(e/(N*wsum)); T.push((s0+N/2)/sr); }
+  const a=Math.exp(-0.01/LEGAL_EV.tau), dB=v=>10*Math.log10(v/4e-10+1e-30), tH=(bl.tTop||0)+LEGAL_EV.skip, tS=bl.tShut; let f=E[0], hs=0, hn=0, mx=-1, tm=null;
+  E.forEach((e,i)=>{ f=a*f+(1-a)*e; if(T[i]>=tH&&T[i]<=tS){ hs+=f; hn++; } if(T[i]>=tH&&f>mx){ mx=f; tm=T[i]; } });
+  if(!hn) return null; const hold=dB(hs/hn), max=dB(mx);
+  return {hold,max,d:max-hold,tMax:tm-tS,where:tm<tS?'hold':bl.tEnd!=null&&tm>bl.tEnd?'idle after':'release and fall'}; }
+// the type-approval reading as the test is written: the steady hold at the test point (L from legalLevel) plus what the
+// release adds over the hold (legalEventOf, never below the hold); {la, lc, hold, ev} (ev null until the release has run)
+function legalEvLevel(L,run){ const R=LEGAL.res, ev=R&&R.ev&&R.evRpm&&run&&Math.abs(run.rpm-R.evRpm)<=0.03*R.evRpm?R.ev:null;
+  if(!ev) return Object.assign({},L,{hold:L.la,ev:null}); const up=Math.max(0,ev.d); return Object.assign({},L,{hold:L.la,la:L.la+up,lc:L.lc+up,ev}); }
+const legalEvTxt=E=>!E||!E.ev?'the hold only (the release has not run)':'hold '+E.hold.toFixed(0)+' dB(A); highest over the hold and the release '+E.la.toFixed(0)+' dB(A) (the release adds '+(E.ev.d>0?'+':'')+E.ev.d.toFixed(1)+' dB, its peak in the '+E.ev.where+')';
 function legalRun(){
   simInpRefresh(); const q=SIM.inp, C=legalCtx();
   if(!C.T){ LEGAL.msg={t:'Enter the peak power RPM on the Quick tab: the test speed follows from it.',bad:true}; renderActive(); return; }
@@ -27376,18 +27475,28 @@ function legalRun(){
   LEGAL.busy=true; LEGAL.msg={t:'Running the wave model with no load at '+rpms.map(r=>r.toLocaleString('en-US')).join(' and ')+' RPM (about '+(two?'1 min':'30 s')+' on a slow 2-core PC)…'}; renderActive();
   wsndJob([{key:'legal',label:'Street test hold',parts}],sets=>{ WSND.ran=keep.ran; WSND.notes=keep.notes; WSND.msg=keep.msg; LEGAL.busy=false;
     const ok=(sets[0]&&sets[0].runs||[]).filter(x=>!x.err&&x.spl24), at=r=>ok.filter(x=>Math.abs(x.rpm-r)<=0.03*r)[0]||null, run=at(C.T.rpm), runTA=two?at(C.TA.rpm):null;
-    LEGAL.res=run?{run,runTA,rpm:C.T.rpm,what:sets[0].what}:null; LEGAL.msg=run?null:{t:'The no-load run did not finish: '+((sets[0]&&sets[0].runs[0]&&sets[0].runs[0].err)||'no result'),bad:true}; renderActive(); },{rpms,load:'none'});
+    LEGAL.res=run?{run,runTA,rpm:C.T.rpm,what:sets[0].what}:null; LEGAL.msg=run?null:{t:'The no-load run did not finish: '+((sets[0]&&sets[0].runs[0]&&sets[0].runs[0].err)||'no result'),bad:true};
+    // (round ten, item 4b) a bike: the type-approval test as written, the hold and then the release (legalEventOf)
+    const evRpm=C.bike&&C.TA?C.TA.rpm:null;
+    if(!run||!evRpm){ renderActive(); return; }
+    const pl=legalEventPlan(q,evRpm), nc=(()=>{ try{ const S=wsndSpec(q,parts); return S.spec.opt&&S.spec.opt.phases?S.spec.opt.phases.length:1; }catch(e){ return 1; } })(), res0=LEGAL.res;
+    LEGAL.busy=true; LEGAL.msg={t:'Now the release: the throttle let go after the hold at '+evRpm.toLocaleString('en-US')+' RPM and the fall back to idle (about 1 to 2 min more)…'}; renderActive();
+    wsndJob([{key:'ei',label:'idle',parts,rpms:[pl.idle],load:'none',mode:'idle'},{key:'eh',label:'hold',parts,rpms:[evRpm],load:'none',mode:'idle'},{key:'ew',label:'wot',parts,rpms:pl.wot,load:'wot',mode:'wot'},
+      {key:'ep',label:'part',parts,rpms:pl.wot,load:'fixed',pFix:SND_B.pMid*101325,mode:'part'},{key:'em',label:'motor',parts,rpms:pl.motor,load:'motor',mode:'motor',dead:Array.from({length:nc},(_,i)=>i)}],sets2=>{
+      WSND.ran=keep.ran; WSND.notes=keep.notes; WSND.msg=keep.msg; LEGAL.busy=false; let ev=null;
+      try{ ev=legalEventOf([].concat(...sets2.map(s=>s.runs||[])),evRpm); }catch(e){ ev=null; }
+      if(LEGAL.res===res0&&res0){ res0.ev=ev; res0.evRpm=evRpm; } LEGAL.msg=ev?null:{t:'The release run did not finish: the reading below is the hold only.',bad:true}; renderActive(); },{rpms:[evRpm],load:'none'}); },{rpms,load:'none'});
 }
 // (round nine, item 1) a bike: which test the stock band and the plate figure belong to, and the model on that test (the
 // type-approval speed), beside the region's own reading; like is compared with like
 function legalTaHtml(C,cls){ if(!C.bike||!C.TA) return ''; const f0=x=>Math.round(x).toLocaleString('en-US'), pl=legalPlate();
   const band=cls?'stock motorcycles read a median '+cls.med+' dB(A), most '+cls.lo+' to '+cls.hi+' (the Dutch register’s recorded figures, 114 variants)':'';
   const plate=pl?'; '+pl.what+': <b>'+pl.la+' dB(A) at '+f0(pl.rpm)+' RPM</b>':'';
-  if(C.T.test==='r41'){ const r=legalRunAt(C.T.rpm,'none'), L=r?legalLevel(legalSpl(r),r.rpm,C.h).la:NaN;
-    return '<p class="cap" id="legal-ta">This is the type-approval test (UN R41 / ISO 5130, '+f0(C.TA.rpm)+' RPM), the test the plate figure and the register’s band belong to: '+band+plate+'.'+(pl&&Number.isFinite(L)?' The model reads '+(L-pl.la>=0?'+':'')+(L-pl.la).toFixed(0)+' dB against the plate.':'')+'</p>'; }
+  if(C.T.test==='r41'){ const r=legalRunAt(C.T.rpm,'none'), E=r?legalEvLevel(legalLevel(legalSpl(r),r.rpm,C.h),r):null, L=E?E.la:NaN;
+    return '<p class="cap" id="legal-ta">This is the type-approval test (UN R41 / ISO 5130, '+f0(C.TA.rpm)+' RPM), the test the plate figure and the register’s band belong to: '+band+plate+'.'+(pl&&Number.isFinite(L)?' The model reads '+(L-pl.la>=0?'+':'')+(L-pl.la).toFixed(0)+' dB against the plate ('+legalEvTxt(E)+').':'')+'</p>'; }
   const r=LEGAL.res&&LEGAL.res.runTA&&Math.abs(LEGAL.res.runTA.rpm-C.TA.rpm)<=0.03*C.TA.rpm?LEGAL.res.runTA:null;
   let h='<div class="figs" id="legal-ta">';
-  if(r){ const L=legalLevel(legalSpl(r),r.rpm,C.h); h+=figT('Model on the type-approval test',L.la.toFixed(0),'dB(A)','no-load hold at '+f0(r.rpm)+' RPM, UN R41 / ISO 5130'); }
+  if(r){ const L=legalEvLevel(legalLevel(legalSpl(r),r.rpm,C.h),r); h+=figT('Model on the type-approval test',L.la.toFixed(0),'dB(A)',(L.ev?'the highest over the hold and the release (hold '+L.hold.toFixed(0)+')':'no-load hold')+' at '+f0(r.rpm)+' RPM, UN R41 / ISO 5130'); }
   if(cls) h+=figT('Real bikes on that test',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured at '+f0(C.TA.rpm)+' RPM-type speeds');
   if(pl) h+=figT('This bike’s plate',String(pl.la),'dB(A)','at '+f0(pl.rpm)+' RPM · register');
   h+='</div><p class="cap" id="legal-ta-cap">The stock band and the plate figure belong to the <b>type-approval test</b> (UN R41 / ISO 5130: '+esc(C.TA.rule.replace(/: the type-approval.*$/,''))+', 0.5 m (20 in) at 45°, '+legalLink('r41')+'), not to the SAE J2825 test above at '+f0(C.T.rpm)+' RPM, so they are compared with the model at '+f0(C.TA.rpm)+' RPM only'+(r?'':': that reading comes with the next check')+'. '+band+plate+'.</p>';
@@ -27407,18 +27516,20 @@ function legalHtml(){
   let run=legalRunAt(C.T.rpm,'none'), stale=false;
   if(run&&LEGAL.res&&run===LEGAL.res.run){ let key=null; try{ key=qLegalKey(C); }catch(e){} if(LEGAL.res._qk&&key&&LEGAL.res._qk!==key){ stale=true; run=null; } }
   const cls=(()=>{ try{ return QLEG_REAL[qLegalClass(C)]; }catch(e){ return null; } })();
-  if(run){ const SP=legalSpl(run), L=legalLevel(SP,run.rpm,C.h), lim=qLegalLim(C), V=legalVerdict(L.la,lim,LEGAL.unc,C.bike), L6=legalLevel(SP,run.rpm,C.h,true), taB=C.bike&&C.T.test!=='r41';
+  if(run){ const SP=legalSpl(run), L0=legalLevel(SP,run.rpm,C.h), L=C.bike&&C.T.test==='r41'?legalEvLevel(L0,run):L0, lim=qLegalLim(C), V=legalVerdict(L.la,lim,LEGAL.unc,C.bike), L6=legalLevel(SP,run.rpm,C.h,true), taB=C.bike&&C.T.test!=='r41';
     const g50=legalTwoRay(50,C.h), nul=343/(2*(Math.hypot(0.5,2*Math.max(0.2,C.h))-0.5));
-    h+='<div class="figs">'+figT('Model at the test point',d1(L.la),'dB(A)','no-load hold at '+f0(run.rpm)+' RPM; '+d1(L.lc)+' dB(C)')+figT('Likely range',d1(V.lo)+' to '+d1(V.hi),'dB(A)','± '+LEGAL.unc.toFixed(1)+' dB before calibration')+
+    h+='<div class="figs">'+figT('Model at the test point',d1(L.la),'dB(A)',(L.ev?'the highest over the hold and the release (hold '+d1(L.hold)+')':'no-load hold')+' at '+f0(run.rpm)+' RPM; '+d1(L.lc)+' dB(C)')+figT('Likely range',d1(V.lo)+' to '+d1(V.hi),'dB(A)','± '+LEGAL.unc.toFixed(1)+' dB before calibration')+
       figT('Against '+lim+' dB(A)',legalWordTxt(V.word),'',C.bike?(C.T.test==='r41'?'the plate + 3 dB(A) (UN R92)':'SAE J2825 limit (NH RSA 266:59-a)'):'California VC 27151',legalWordCls(V.word))+
       (cls&&!taB?figT('Real '+(C.bike?'bikes':'cars')+' of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'+(C.bike?' on this test':'')):'')+'</div>'+legalTaHtml(C,cls)+
       '<p class="cap" id="legal-verdict"><b>'+(legalWordTxt(V.word))+'</b> by the model: '+d1(L.la)+' dB(A), likely '+d1(V.lo)+' to '+d1(V.hi)+'. '+(C.bike?'<b>'+esc(LEGAL_BIKE_LOW.txt)+'</b> ':'<b>Read a high figure as “check it”, not as a measured result.</b> ')+'The model is not calibrated against a microphone. '+(C.bike?'':legalStockTxt())+(cls?' Real '+esc(cls.what)+' read a median of '+cls.med+' dB(A), most between '+cls.lo+' and '+cls.hi+(C.bike?' on the type-approval test (UN R41, at half the rated-power speed above 5,000 RPM)':'')+' ('+esc(QLEG_SRC)+').':'')+'</p>'+
       (V.word!=='well under'?legalFixHtml(V.word):'')+
       (L.la>100?'<div class="note warn" id="legal-check">Check the model: over 100 dB(A) at 20 in (0.5 m) with no load is above every measured stationary reading the research found for a road car (a stock car 80 to 81, a loud cat-back 88 to 89 dB(A); the only higher one had an overrun “pops and bangs” map: AJJV for the UK DfT, 2023, validation/loudness/measured_levels.csv). The wave model’s level is unchecked against a calibrated microphone; one measured reading of the car settles it.</div>':'');
-    h+='<p class="cap" id="legal-release">This figure is the steady hold only. The test takes the highest reading over the hold and the throttle snapping shut, which on ordinary cars adds 0 to 12 dB(A) (published tests); the snap is not modelled here.'+(C.bike?'':' For scale: stock V8s read a median 88 dB(A) on this test (most between 78 and 94).')+'</p>';
+    // (round ten, item 4b) a bike: the type-approval test as written (the release modelled); a car: the hold, as before
+    const EV=C.bike&&C.TA?(LEGAL.res&&LEGAL.res.ev?legalEvLevel(legalLevel(legalSpl(legalRunAt(C.TA.rpm,'none')||run),C.TA.rpm,C.h),legalRunAt(C.TA.rpm,'none')||run):null):null;
+    h+='<p class="cap" id="legal-release">'+(C.bike?'The type-approval test (UN R41 Annex 3) takes the highest A-weighted fast reading over the hold and the whole fall back to idle after the throttle is let go. '+(EV&&EV.ev?'That is modelled here with the Sound tab’s own transient (throttle, manifold, rotating inertia and the fuel-cut delay rule, a rule taken from car engine computers, not measured on a bike): '+esc(legalEvTxt(EV))+'. With the fuel cut at once instead of after the rule’s delay, the 660 twin preset’s release read +3.3 dB over its hold (round ten). Real readings: the release adds 0 to 12 dB(A) on ordinary vehicles (published tests).':'The release is modelled when the check runs (it was not run for this reading, which is the hold only).'):'This figure is the steady hold only. The test takes the highest reading over the hold and the throttle snapping shut, which on ordinary cars adds 0 to 12 dB(A) (published tests); the snap is not modelled here. For scale: stock V8s read a median 88 dB(A) on this test (most between 78 and 94).')+'</p>';
     h+='<p class="cap" id="legal-cap">How this is worked out: the wave model’s no-load hold at the test speed (the Sound tab’s free-rev run), each order’s level taken from 1 m to 0.5 m (20 in) and given the ground reflection for a tip '+clen(C.h*1000)+' up: '+(g50>=0?'+':'')+g50.toFixed(1)+' dB at 50 Hz, a cancellation near '+f0(nul)+' Hz (two-ray, hard ground, '+legalLink('iso')+'), in place of the flat +6 dB the old figure used (that reckoning gives '+d1(L6.la)+' dB(A) here). The snap-off is not simulated: on a measured car the start of the deceleration added up to 12 dB(A) ('+legalLink('ab')+'), and an overrun “pops and bangs” map adds more, so a car with one can read well above this. '+
       'The range is about ±5 to 6 dB before calibration: the test’s own errors add up to about ±4.2 dB (engine speed ±3.5, meter ±1.5, temperature up to 1.5, position ±1, background 0.5), plus the directivity at 45° (about 3) and the ground (about 2) (validation/loudness/uncertainty_budget.csv). With one measured reading of this car to set the offset, a change on the same car is good to about ±2 to 3 dB. Both tips are summed as the Sound tab’s microphone sees them; the test measures each outlet more than 12 in (0.3 m) apart on its own and keeps the higher. dB(C) is shown beside dB(A) because A-weighting takes 30 dB off at 50 Hz and hides drone ('+legalLink('scca')+').</p>'; }
-  else h+=(stale?'<div class="note" id="legal-stale"><b>Not checked for this build.</b> The last check was for an earlier version of the build, so it is not shown as a result.</div>':'')+'<div class="actions"><button type="button" class="btn" id="legal-run"'+(LEGAL.busy?' disabled':'')+'>Work out the street test level (about '+(C.bike&&C.TA&&C.T.test!=='r41'?'1 min':'30 s')+')</button></div><p class="cap">'+(C.bike&&C.TA&&C.T.test!=='r41'?'This runs the wave model with no load at '+f0(C.T.rpm)+' RPM (the SAE J2825 test) and at '+f0(C.TA.rpm)+' RPM (the type-approval test, which the stock band and the plate figure belong to), about 1 min on a slow 2-core PC.':'This runs the wave model once with no load at '+f0(C.T.rpm)+' RPM (about 30 s on a slow 2-core PC). A no-load run at that speed already on the Sound tab is used as it is.')+'</p>';
+  else h+=(stale?'<div class="note" id="legal-stale"><b>Not checked for this build.</b> The last check was for an earlier version of the build, so it is not shown as a result.</div>':'')+'<div class="actions"><button type="button" class="btn" id="legal-run"'+(LEGAL.busy?' disabled':'')+'>Work out the street test level (about '+(C.bike&&C.TA?'2 to 3 min':'30 s')+')</button></div><p class="cap">'+(C.bike&&C.TA&&C.T.test!=='r41'?'This runs the wave model with no load at '+f0(C.T.rpm)+' RPM (the SAE J2825 test) and at '+f0(C.TA.rpm)+' RPM (the type-approval test, which the stock band and the plate figure belong to), about 1 min on a slow 2-core PC.':'This runs the wave model once with no load at '+f0(C.T.rpm)+' RPM (about 30 s on a slow 2-core PC). A no-load run at that speed already on the Sound tab is used as it is.')+'</p>';
   if(LEGAL.msg) h+='<div class="note'+(LEGAL.msg.bad?' bad':'')+'" id="legal-msg">'+esc(LEGAL.msg.t)+'</div>';
   // the old figure, kept and labelled: full throttle at the top speed the Sound tab ran, the old +6 dB reckoning
   const wot=[].concat(...(WSND.sets||[]).filter(s=>(s.load||'wot')==='wot').map(s=>s.runs||[])).filter(x=>!x.err&&x.spl24&&x.mode!=='motor'&&x.mode!=='part').sort((a,b)=>b.rpm-a.rpm)[0];
@@ -27463,7 +27574,7 @@ function simFlowOf(){
   return simPresetFlow();
 }
 // the engine family a stored curve may serve (portFlowFor matches names: "5.0 HO" is also a Chevrolet L69's name)
-const PF_FAM={'ford-e7te-stock':['sbf','f351'],'bbc-858-l72':['sbc','sbc47']};
+const PF_FAM={'ford-e7te-stock':['sbf','f351'],'bbc-858-l72':['sbc','sbc47','bbc']};   // (round ten) 'bbc': the big-block presets' own key
 function simPresetFlow(){ const v=typeof VEH_CUR!=='undefined'?VEH_CUR:null, r=v&&HEAD_LAW.presetFlow!==false?portFlowFor(v):null; if(!r||!r.valvesFlowed) return null;
   if(PF_FAM[r.id]&&PF_FAM[r.id].indexOf(v.eng)<0) return null;
   if(!(v.cc>0)||!(Math.abs(val('f-disp')/v.cc-1)<=0.02)) return null;
@@ -27492,15 +27603,62 @@ const HEAD_IRON_ENG=new Set(['sbf','f351']), HEAD_WINDSOR_RE=/\b(289|302|351|5\.
 const simWindsor=v=>!/^(bike|mx)/.test(v.g||'')&&HEAD_IRON_ENG.has(v.eng)&&HEAD_WINDSOR_RE.test(v.name||'')&&!HEAD_NOT_WINDSOR_RE.test(v.name||'');
 function simIron2v(){ const v=typeof VEH_CUR!=='undefined'?VEH_CUR:null; if(!v||!simWindsor(v)) return false;
   if(+$('f-valves').value===4||simFlowOf()) return false; const y=pfYear(v); return !!(y&&y<1990); }
+/* (round ten, item 3; docs/RESEARCH_BIKE_INPUTS_AND_TEST_NOISE_2026-11-24.md sections 1 and 2) a motorcycle no longer runs
+   the 4-Stroke tab's car example intake (300 mm, 11.8 in) and the cam fallback (seat events from the exhaust opening, 260°).
+   Intake tract, valve seat to bellmouth lip, per class: DERIVED in the brief from the tool's own tuning rule (Engelman with
+   Mariucci's +15 % correction; no production bike length is published). The build writes it into the field (quickTargets),
+   so a typed value is kept and marked as for every build field. Stock cam per class: Kawasaki service-manual events, the
+   checking height not printed ("maker, height not stated"; most likely near-zero lift, so taken as seat events); used by the
+   wave model while the three cam fields are blank and the basis is seat, and the class's exhaust opening while the Exhaust
+   opens field holds the build's 60° (QUICK_EVO, the header rule's assumption); the header keeps its own length. No class: a
+   high-output middleweight twin (over 130 hp per litre, between the brief's mild twins near 105 and the RS 660 near 150: the
+   brief has no published cam for it), a superbike four (over 150 hp per litre), a big V-twin (no seat figure), and any engine
+   outside the classes (triples, sixes, V4s, twins and fours outside the sizes) keep the page's fallback, said so. */
+const BIKE_IN={twin:{L:200,lo:150,hi:300,n:'middleweight twin (650 to 900 cc)'},four:{L:150,lo:120,hi:230,n:'sport four (600 to 1,000 cc)'},
+  vtwin:{L:450,lo:300,hi:650,n:'big air-cooled V-twin'},single:{L:250,lo:140,hi:300,n:'single (400 to 700 cc)'}};
+const BIKE_CAM={twin:{ivo:28,ivc:58,evo:48,evc:28,dur:'266° / 256°, overlap 56°',rng:'intake 260 to 272°, exhaust 252 to 260°, overlap 51 to 61°',src:'Kawasaki Ninja 650R / ER-6f (2005) and Versys 650 (2014) service manuals'},
+  four600:{ivo:57,ivc:83,evo:62,evc:33,dur:'320° / 275°, overlap 90°',rng:'overlap 89 to 92° (three engines)',src:'Kawasaki ZX-6R 636 and ZX-6RR service manuals (2003, 2004)'},
+  four1000:{ivo:38,ivc:66,evo:57,evc:31,dur:'284° / 268°, overlap 69°',rng:'one engine only (a naked 1000)',src:'Kawasaki Z1000 service manual (2003)'},
+  single:{ivo:18,ivc:64,evo:53,evc:27,dur:'262° / 260°, overlap 45°',rng:'intake 260 to 264°, overlap 44 to 46°',src:'Kawasaki KLX650 service manual (1993)'}};
+const BIKE_TWIN_ENG=/^(p2_|mv(45|49|52|60|72|75|90)|mb2|m2[abc])/;
+function bikeClass(){ const v=typeof VEH_CUR!=='undefined'?VEH_CUR:null; if(!v||!/^bike/.test(v.g||'')||!sndIsBike()) return null;
+  const e=String(v.eng||''), cc=+v.cc||0, hpl=+v.hp>0&&cc>0?v.hp/(cc/1000):NaN, L=ENGLIB[e], n=L&&L.order?L.order.length:0;
+  if(!L||L.cyc!=='4') return null;
+  let k=null, cam=null, why='';
+  if(n===1&&cc>=360&&cc<=770){ k='single'; cam='single'; }
+  else if(n===2&&/^mv45/.test(e)&&cc>=800){ k='vtwin'; why='no seat figure is published for a big V-twin’s stock cam (only images of Harley cam cards, and an aftermarket card at 0.050 in)'; }
+  else if(n===2&&BIKE_TWIN_ENG.test(e)&&cc>=585&&cc<=990){ k='twin'; if(hpl>130) why='this is a high-output twin ('+Math.round(hpl)+' hp per litre): no cam timing is published for one (the brief’s band, intake 270 to 290° and overlap 60 to 75°, is an unverified interpolation)'; else cam='twin'; }
+  else if(n===4&&/^m4/.test(e)&&cc>=540&&cc<=1100){ k='four'; if(cc<=800) cam='four600'; else if(hpl>150) why='no stock cam is published for a superbike four ('+Math.round(hpl)+' hp per litre); the one 1000 in the brief is a naked bike'; else cam='four1000'; }
+  if(!k) return {k:null,why:'no class in the research brief for this engine ('+(L.name||e).split(' · ')[0]+', '+Math.round(cc)+' cc)'};
+  return {k,in:BIKE_IN[k],cam:cam?Object.assign({k:cam},BIKE_CAM[cam]):null,why}; }
+// the wave model's cam on a bike while the cam fields are blank (bikeClass): {ivo, ivc, evo, evc} or null
+function bikeCamUse(){ const B=bikeClass(); if(!B||!B.cam) return null; if((($('f-camat')||{}).value||'seat')!=='seat') return null;
+  if(['f-ivo','f-ivc','f-evc'].some(id=>Number.isFinite(val(id)))) return null;
+  const el=$('f-evo'), evoBuild='f-evo' in BL.nb&&el&&blEq(el,blCur(el),BL.nb['f-evo']);
+  return {ivo:B.cam.ivo,ivc:B.cam.ivc,evc:B.cam.evc,evo:evoBuild?B.cam.evo:null,B}; }
+function bikeHints(){ const hi=$('f-bikein-hint'), hc=$('f-bikecam-hint'); if(!hi||!hc) return;
+  const B=bikeClass(); if(!B){ hi.hidden=hc.hidden=true; return; }
+  const both=mm=>(+(mm/MM).toFixed(1))+' in ('+Math.round(mm)+' mm)', I=B.in;
+  if(I){ const own=Math.abs(val('f-intl')-I.L)>0.5;
+    hi.innerHTML='<b>ESTIMATE</b> for a '+esc(I.n)+': '+both(I.L)+', range '+both(I.lo).replace(' in (',' to '+(+(I.hi/MM).toFixed(1))+' in (').replace(' mm)',' to '+I.hi+' mm)')+', valve seat to bellmouth lip (derived from this tool’s own tuning rule; no production bike’s length is published). '+(own?'The field holds your own figure, which the model uses. ':'')+'<b>Measure yours</b>: valve seat to the bellmouth lip, airbox lid off.'; }
+  else hi.innerHTML='The intake runner above is the 4-Stroke tab’s example ('+both(300)+'), not a bike figure: '+esc(B.why)+'. <b>Measure yours</b>: valve seat to the bellmouth lip.';
+  hi.hidden=false;
+  const U2=bikeCamUse();
+  if(B.cam) hc.innerHTML=(U2?'<b>ESTIMATE</b>, while these are blank: ':'Stock cam for this class (not used: a cam field is filled in or the basis is not seat): ')+'intake opens '+B.cam.ivo+'° BTDC, closes '+B.cam.ivc+'° ABDC; exhaust opens '+B.cam.evo+'° BBDC'+(U2&&U2.evo==null?' (not used: the Exhaust opens field is your own)':'')+', closes '+B.cam.evc+'° ATDC ('+B.cam.dur+'; range '+esc(B.cam.rng)+'). Source: '+esc(B.cam.src)+' (maker, checking height not stated; read as near-zero lift). The header’s length still follows the Exhaust opens field. <b>Measure yours</b>: degree one cam at 1 mm (0.040 in) and near zero lift.';
+  else hc.innerHTML='Blank, the cam is estimated from the exhaust opening (seat events 20 / 60 / 60 / 20 at the build’s 60°): '+esc(B.why||'no class figure')+'. <b>Measure yours</b>: degree one cam at 1 mm (0.040 in) and near zero lift.';
+  hc.hidden=false; }
+window.__r10=Object.assign(window.__r10||{},{vleakOf:d=>wsndVLeakOf(d),bikeClass:()=>bikeClass(),bikeCamUse:()=>bikeCamUse(),bikeHints:()=>bikeHints(),BIKE_IN,BIKE_CAM});   // for the tests
 function simInputs(r,p,ch){
-  return {cc:val('f-disp'),cyl:Math.max(1,Math.round(val('f-cyl'))),segs:r.segs.map(s=>({len:s.len,d0:s.d0,d1:s.d1})),port:r.port,dp:p.dp,evo:simEvo(p),
+  const bc=bikeCamUse();   // (round ten, item 3) a bike class's stock cam while the cam fields are blank
+  return {cc:val('f-disp'),cyl:Math.max(1,Math.round(val('f-cyl'))),segs:r.segs.map(s=>({len:s.len,d0:s.d0,d1:s.d1})),port:r.port,dp:p.dp,evo:bc&&bc.evo!=null?bc.evo:simEvo(p),
     bore:val('f-bore'),stroke:val('f-stroke'),cr:val('f-cratio'),valves:+$('f-valves').value,intakeL:val('f-intl'),portIn:val('f-pin'),tune:p.rpm,
     intk:$('f-intk')?$('f-intk').value:'open',plv:val('f-plv'),tbd:val('f-tbd'),itl:val('f-itl'),itd:val('f-itd'),tcd:val('f-tcd'),fdp:val('f-fdp'),
     flow:simFlowOf(),iron2v:simIron2v(),
     portD:(()=>{ const r=portEqD($('f-pshape').value,val('f-pw'),val('f-ph'),val('f-pr')); return r&&r.d>0?r.d:null; })(),
     camAt:$('f-camat')?$('f-camat').value:'seat',vflow:$('f-vflow')?$('f-vflow').value:'auto',
     vdi:val('f-vdi'),vde:val('f-vde'),lin:val('f-lin'),lex:val('f-lex'),vcd:val('f-vcd'),ceff:val('f-ceff'),
-    ivo:Number.isFinite(val('f-ivo'))?val('f-ivo'):null,ivc:Number.isFinite(val('f-ivc'))?val('f-ivc'):null,evc:Number.isFinite(val('f-evc'))?val('f-evc'):null,
+    ivo:bc?bc.ivo:Number.isFinite(val('f-ivo'))?val('f-ivo'):null,ivc:bc?bc.ivc:Number.isFinite(val('f-ivc'))?val('f-ivc'):null,evc:bc?bc.evc:Number.isFinite(val('f-evc'))?val('f-evc'):null,
+    bikeCam:bc?bc.B.cam.k:null,
     n:r.one?1:p.n,gaps:r.one||!$('f-gaps').value.trim()?null:parseNums($('f-gaps').value),
     // (2026-11-15, part 14) rod length, runner bore, intake cam phasing and a second (low-RPM) cam profile: blank / off
     // leaves the spec exactly as before
@@ -35405,6 +35563,8 @@ function projApply0(d){
     d=Object.assign({},d,{vals:Object.assign({},d.vals,add),legacyK14:true}); }
   // and one saved before the Quick tab's "What are you building?" (job fixes 2026-11-21, P3): the full system
   if(!('q-scope' in d.vals)) d=Object.assign({},d,{vals:Object.assign({},d.vals,{'q-scope':{v:'full'}})});
+  // and one saved before round ten's packed resonator control (#q-res): none
+  if(!('q-res' in d.vals)) d=Object.assign({},d,{vals:Object.assign({},d.vals,{'q-res':{v:'0'}})});
   if(d.units==='imp'||d.units==='met') setUnits(d.units);
   if(d.mode==='simple'||d.mode==='expert') setMode(d.mode,false);
   const fire=(el,t)=>el.dispatchEvent(new Event(t,{bubbles:true}));
