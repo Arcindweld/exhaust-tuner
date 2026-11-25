@@ -27,7 +27,8 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   let L = await p.evaluate(() => window.__job.last());
   ok(L.E.n === 3 && Math.abs(L.E.k - 1.25) < 0.001, 'imported: the estimate uses the multiplier from 3 jobs');
   ok(Math.abs(L.E.lo - L.E.weldLo * 1.25 * Math.exp(-fit.s)) < 0.01 && Math.abs(L.E.hi - L.E.weldHi * 1.25 * Math.exp(fit.s)) < 0.01, 'range = (fit and weld + shop times) × k × e^(±s)');
-  const t = await p.evaluate(() => document.querySelector('table.jobj').closest('section,details,div').parentElement.innerText);
+  // (round ten, item 7) the traveller's sections fold: open them all (expand all) and read the traveller around its fold
+  const t = await p.evaluate(() => { if (window.__expandAll) window.__expandAll(true); const j = document.querySelector('table.jobj'), f = j.closest('details.qfold'); return (f ? f.parentElement : j.closest('section,details,div').parentElement).innerText; });
   ok(/Hours: an estimate/.test(t) && /with your multiplier 1\.25 from 3 logged jobs/.test(t) && /TWI Job Knowledge 96/.test(t) && / to /.test(t), 'shown as a range, with the multiplier, its job count and the TWI source');
   // shop times are inputs: mock-up 10 h adds 10 × k
   await p.evaluate(() => { const i = document.querySelector('input.jobx[data-sub="extra"][data-k="mockup"]'); i.value = '10'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(500);
