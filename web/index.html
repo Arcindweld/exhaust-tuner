@@ -14254,7 +14254,7 @@ function wsndExt(parts){
         // annulus's open space (fibre at 2500 kg/m3) through that slice's holes, the neck the wall plus 0.85 of a hole
         // (perforate end corrections, Munjal 3.8), and the packing's Darcy loss R x depth x face velocity, R from its density
         // (packR, Antebas et al. 2013), the depth a quarter of the annulus (the gas moves into half of it and back)
-        const rhoF=Math.max(0,val('m-pack')||0), por=Math.min(0.9,Math.max(0.01,(val('m-por')||10)/100)), dh=Math.max(0.5,val('m-ph')||3.5)/1000, tw=Math.max(0.3,val('m-pw')||1.2)/1000;
+        const rhoF=Math.max(0,val('m-pack')||0), por=Math.min(0.9,Math.max(0.01,M&&M.por>0?+M.por:(val('m-por')||10)/100)), dh=Math.max(0.5,M&&M.dh>0?+M.dh:val('m-ph')||3.5)/1000, tw=Math.max(0.3,M&&M.tw>0?+M.tw:val('m-pw')||1.2)/1000;   // (round ten) M.por/dh/tw: a catalogue part's family core
         const n=Math.max(3,Math.round(L/0.05)), ls=L/n, Aan=Math.PI/4*(D*D-Math.pow(d+2*tw,2)), Af=Math.PI*d*ls;
         segs.push({L,d0:d,d1:d});
         // The slices carry the bare perforated can (the core, the holes, the annulus's volume). The packing's own loss is
@@ -14460,17 +14460,26 @@ function wsndAutoSys(q){
   let bikeV=null; try{ const lp=Q&&Q.p, ld=lp&&+lp.loud, cc=lp&&+lp.cc; if(sndIsBike()&&ld>=1&&ld<=5&&cc>0){ const k=[0,12,10,8,5,3.5][ld], V=k*cc*1e3; let Dc=part&&part.h>0?part.h*MM:100; Dc=Math.max(Dc,d+20); let Lb=V/(Math.PI/4*Dc*Dc); if(Lb>500){ Lb=500; Dc=Math.sqrt(V/(Math.PI/4*Lb)); } if(Lb<250){ Lb=250; Dc=Math.max(d+10,Math.sqrt(V/(Math.PI/4*Lb))); } bikeV={k,L:V/1e6,ld,D:Dc,Lc:Lb}; } }catch(e){}
   if(bikeV){ W.mufKind='packed'; W.mufDims={D:bikeV.D,L:bikeV.Lc,la:0,lb:0,rev:false,type:'straight',says:''}; used+=bikeV.Lc;
     out.mufWhat='a packed silencer sized for “'+LOUD[bikeV.ld]+'”: '+bikeV.L.toFixed(1)+' L ('+Math.round(bikeV.L*61.024)+' cu in), '+bikeV.k+' × the displacement, '+cdim(bikeV.D)+' × '+clen(bikeV.Lc)+' (the volume rule of thumb; the listed cans are all rated one loudness)'; out.bikeV=bikeV;
-    out.notIn.push('the silencer’s own inside (a straight-through packed can of the rule’s volume is played, not a maker’s can)'); out.change.push(['the muffler','quick']); }
+    out.notIn.push('the silencer’s own inside (a straight-through packed can of the rule’s volume is played, not a maker’s can)'); out.change.push(['the muffler','quick']);
+    out.mufSay='The silencer played is a packed straight-through can of the volume rule’s size for “'+LOUD[bikeV.ld]+'”, '+bikeV.L.toFixed(1)+' L ('+Math.round(bikeV.L*61.024)+' cu in), '+cdim(bikeV.D)+' × '+clen(bikeV.Lc)+', not '+(part?'the '+part.brand+' '+part.model+' the build sheet lists (no listed bike can publishes its width)':'a maker’s can')+'; its inside is the assumed layout for its type.'; }
   else if(part&&part.w>0&&part.h>0&&(part.body>0||part.oal>0)){ const w=part.w*MM, h=part.h*MM, Lc=(part.body||part.oal)*MM, D=part.shape==='round'?Math.sqrt(w*h):Math.sqrt(4*w*h/Math.PI);
     const packed=part.type==='straight'||part.type==='glasspack', rev=part.type==='turbo';
     W.mufKind=packed?'packed':'chamber'; W.mufDims={D,L:Lc,la:0,lb:0,rev,w,h,type:part.type,says:part.says||''}; used+=Lc;
+    // (round ten, item 2; usability audit three, change 3) a packed catalogue part's core is its family's (the Mufflers tab's
+    // muffler families, MF_FAM: open area, hole and wall, each badged there), not the Mufflers tab's own core; the packing
+    // density stays the Mufflers tab's. Nothing of the maker's own inside is published: "assumed layout for its type"
+    let fam=null; try{ fam=packed&&MF_FAM[part.type]&&MF_FAM[part.type].por?MF_FAM[part.type]:null; }catch(e){ fam=null; }
+    if(fam) Object.assign(W.mufDims,{por:fam.por[0]/100,dh:fam.ph[0],tw:fam.pw[0],fam:fam.n});
+    const layTxt=part.type==='turbo'?'a three-pass layout with the proportions of a published lab copy of a production three-pass':part.type==='chambered'?'chambers of its case in series joined by holes the pipe’s size':packed&&fam?'a perforated core '+fam.por[0]+' % open, '+fam.ph[0]+' mm holes, '+fam.pw[0]+' mm wall, packed (the '+fam.n.toLowerCase()+' family)':'one empty case of its cross-section';
+    out.mufSay='The muffler played is the one the build sheet orders, '+part.brand+' '+part.model+(part.pn?' '+part.pn:'')+': its published case, '+(+part.w)+' × '+(+part.h)+' × '+(+(part.body||part.oal))+' in ('+Math.round(w)+' × '+Math.round(h)+' × '+Math.round(Lc)+' mm), with the assumed layout for its type ('+TYPE_NAME[part.type].toLowerCase()+': '+layTxt+'), not the maker’s own inside, which is not published.';
     out.mufWhat=TYPE_NAME[part.type].toLowerCase()+' muffler '+part.brand+' '+part.model+' ('+(+part.w)+' × '+(+part.h)+' × '+(+(part.body||part.oal))+' in case, '+Math.round(w)+' × '+Math.round(h)+' × '+Math.round(Lc)+' mm)';
     // (round 2) a chambered or turbo part runs with a generic inside layout (sndMufLayout), said in "Playing" and the notes
-    out.notIn.push(packed?'the muffler’s packing is the Mufflers tab’s packing density, not the maker’s (not published)':(part.type==='chambered'||part.type==='turbo')?'the maker’s own baffles and tubes (not published: a generic '+(part.type==='turbo'?'three-pass':'chambered')+' layout of its case is played)':'the '+TYPE_NAME[part.type].toLowerCase()+' muffler’s internal chambers and baffles (it runs as one empty case of the same cross-section)');
+    out.notIn.push(packed?'the muffler’s packing is the Mufflers tab’s packing density and its core the '+(fam?fam.n.toLowerCase()+' family’s':'Mufflers tab’s')+', not the maker’s (not published)':(part.type==='chambered'||part.type==='turbo')?'the maker’s own baffles and tubes (not published: a generic '+(part.type==='turbo'?'three-pass':'chambered')+' layout of its case is played)':'the '+TYPE_NAME[part.type].toLowerCase()+' muffler’s internal chambers and baffles (it runs as one empty case of the same cross-section)');
     out.change.push(['the muffler','quick']); }
   else { const D=val('m-dch'), Lc=val('m-lch');
     if(D>d&&Lc>0){ const rev=$('m-chlay')&&$('m-chlay').value==='reverse'; W.mufKind='chamber'; W.mufDims={D,L:Lc,la:val('m-lin')||0,lb:val('m-lout')||0,rev}; used+=Lc;
-      out.mufWhat='chamber '+cdim(D)+' × '+clen(Lc)+(rev?', reverse flow':'')+' (Mufflers tab)'; out.change.push(['the muffler','mufflers']); } }
+      out.mufWhat='chamber '+cdim(D)+' × '+clen(Lc)+(rev?', reverse flow':'')+' (Mufflers tab)'; out.change.push(['the muffler','mufflers']);
+      out.mufSay=part?'The muffler played is a generic chamber of the stated size, '+cdim(D)+' × '+clen(Lc)+' (the Mufflers tab’s), not the '+part.brand+' '+part.model+(part.pn?' '+part.pn:'')+' the build sheet orders: its case size is not published.':'The muffler played is the Mufflers tab’s chamber, '+cdim(D)+' × '+clen(Lc)+(Q?' (the build sheet orders no muffler part).':'.'); } }
   // the drone fix: the build sheet's Helmholtz can at its place on the pipe
   if(sh&&sh.rows.some(o=>o.tee&&o.free)) out.notIn.push('the build sheet’s resonator: it has no place on the pipe until the head-to-tip length is entered on the Quick tab');
   if(sh&&r.drone&&sh.neck){ const t=sh.rows.find(o=>o.tee&&!o.free), xh=sh.rows.find(o=>/^(Megaphone|Reducer|Main pipe)/.test(o.name));
@@ -14604,13 +14613,13 @@ function wsndListen(){
       WSND.sets=[S]; WSND.A=0; WSND.B=null; const n=wsndSetRuns([S]); WSND.play.how='blip'; WSND.play.rpm=pl.idle;
       const bad=!runs.some(r=>!r.err&&r.mode==='wot')||!runs.some(r=>!r.err&&(r.mode||'idle')==='idle');
       if(!bad) WSND.listenMs=Date.now()-tL0;
-      WSND.msg={t:bad?'The simulation did not finish the idle and the full-throttle runs.':'Done: '+n+' runs (idle with no load, full throttle, the fuel cut) in '+wsndEstTxt({t:(Date.now()-tL0)/1000}).replace('about ','')+'. Playing idle, a blip to '+pl.top.toLocaleString('en-US')+' RPM and back to idle.',bad}; renderActive();
+      WSND.msg={t:bad?'The simulation did not finish the idle and the full-throttle runs.':'Done: '+n+' runs (idle with no load, full throttle, the fuel cut) in '+wsndEstTxt({t:(Date.now()-tL0)/1000}).replace('about ','')+'. '+(A.mufSay&&!(WSND.sysMode==='open'||!A.W)?A.mufSay+' ':'')+'Playing idle, a blip to '+pl.top.toLocaleString('en-US')+' RPM and back to idle.',bad}; renderActive();
       if(!bad){ ENG.via=true; wsndPlay('playA'); } },{rpms:[pl.idle],load:'none'});
     return; }
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
   wsndJob([{key:'full',label:'Your exhaust',parts,notIn:A.notIn,seq:wsndSeqWant(q,parts,wsndListenRpms(q)[0])}],sets=>{ sets.forEach(s=>{ s.notIn=A.notIn; s.sys=A; }); WSND.sets=sets; WSND.A=0; WSND.B=null; const n=wsndSetRuns(sets);
     WSND.play.how=n>1?'show':'hold'; WSND.play.rpm=sets[0].runs.filter(x=>!x.err).map(x=>x.rpm)[0]||WSND.play.rpm;
-    WSND.msg={t:n?'Done: '+n+' speed'+(n>1?'s':'')+' with no load. Playing idle, a rev to '+sets[0].rpms[sets[0].rpms.length-1].toLocaleString('en-US')+' RPM and back to idle.':'The simulation did not finish a speed.',bad:!n}; renderActive();
+    WSND.msg={t:n?'Done: '+n+' speed'+(n>1?'s':'')+' with no load. '+(A.mufSay&&!(WSND.sysMode==='open'||!A.W)?A.mufSay+' ':'')+'Playing idle, a rev to '+sets[0].rpms[sets[0].rpms.length-1].toLocaleString('en-US')+' RPM and back to idle.':'The simulation did not finish a speed.',bad:!n}; renderActive();
     if(n){ ENG.via=true; wsndPlay('playA'); } },{rpms:wsndListenRpms(q),load:'none'});
 }
 // (2026-11-21) side-by-side choices on the system being played: the same system with one thing changed, run at one speed
@@ -27273,7 +27282,7 @@ function startHear(mode){
   // with the pipe length not entered the message opens with the example length that is played
   let S0=null; try{ S0=wsndSpec(q,parts); }catch(e){}
   const xoIn=!!(S0&&S0.spec&&S0.spec.opt&&S0.spec.opt.crossover), xoWhy=xoN&&!xoIn&&S0?(S0.notes||[]).find(t=>/crossover/i.test(t)):null, lenAs=(()=>{ try{ return sndLenAssumed(null); }catch(e){ return false; } })();
-  const first=(lenAs?'Pipe length not entered: this plays an example '+(val('s-len')/25.4).toFixed(0)+' in ('+Math.round(val('s-len')).toLocaleString('en-US')+' mm)'+(xoN&&!xoIn?', at which the '+xoN+' does not fit':'')+'. ':'')+
+  const first=(lenAs?'Pipe length not entered: this plays an example '+(val('s-len')/25.4).toFixed(0)+' in ('+Math.round(val('s-len')).toLocaleString('en-US')+' mm)'+(xoN&&!xoIn?', at which the '+xoN+' does not fit':'')+'. ':'')+(A.mufSay&&!(WSND.sysMode==='open'||!A.W)?A.mufSay+' ':'')+
     (left.length?'Left out of this preview: '+left.join('; ')+'.':'Nothing of the exhaust is left out of this preview.')+(xoN?(xoIn?' The '+xoN+' is in it.':' The '+xoN+' is not in it'+(xoWhy?': '+xoWhy.replace(/\.$/,''):'')+'.'):'')+((S0&&(S0.notes||[]).find(t=>/assumed factory place/.test(t)))?' '+S0.notes.find(t=>/assumed factory place/.test(t)):'')+' ';
   wsndJob([Object.assign({key:'full',label:'Your exhaust, quick preview',parts,notIn:A.notIn},cr?{rpms:[rp],load:'fixed',pFix:TGT_PCRUISE,mode:'part'}:{})],sets=>{ sets.forEach(s=>{ s.notIn=A.notIn; s.sys=A; s.what+='; quick preview, '+(cr?'cruise (part throttle) at ':'full throttle at ')+rp.toLocaleString('en-US')+' RPM only'; });
     WSND.sets=sets; WSND.A=0; WSND.B=null; const n=wsndSetRuns(sets); WSND.play.how='hold'; WSND.play.rpm=rp;

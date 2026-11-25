@@ -75,6 +75,26 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- 2 ----------
+  if (want('muf')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    const say = async () => pg.evaluate(() => { const X = window.__wsnd; X.simInpRefresh(); const q = X.simInp(); const A = q ? X.wsndAutoSys(q) : null; return A ? { say: A.mufSay || '', kind: A.W && A.W.mufKind, dims: A.W && A.W.mufDims } : null; });
+    const d0 = await say();
+    ok(d0 && /^The muffler played is the one the build sheet orders, Flowmaster 40 Series/.test(d0.say) && /9\.75 × 4 × 13 in \(248 × 102 × 330 mm\)/.test(d0.say) && /assumed layout for its type/.test(d0.say), 'muf: the default build plays its ordered chambered part’s published case, said with "assumed layout for its type" (' + (d0 && d0.say || '').slice(0, 200) + ')');
+    await pg.evaluate(async () => { const el = document.getElementById('q-loud'); el.value = '5'; el.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 800)); });
+    const d4 = await say();
+    ok(d4 && d4.kind === 'packed' && d4.dims && Math.abs(d4.dims.por - 0.25) < 1e-9 && d4.dims.dh === 3 && /straight-through, packed: a perforated core 25 % open/.test(d4.say), 'muf: a straight-through part plays its family’s core (25 % open, 3 mm holes), said so (' + (d4 && d4.say || '').slice(0, 220) + ')');
+    await pg.evaluate(async () => { const el = document.getElementById('q-loud'); el.value = '3'; el.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 500)); });
+    await pick(pg, '', 'Camaro SS 350');
+    const dc = await say();
+    ok(dc && /^The muffler played is a generic chamber of the stated size, 6\.00 in \(152\.4 mm\) × 14\.0 in \(356 mm\)/.test(dc.say) && /not the Flowmaster 50 Series Delta Flow/.test(dc.say) && /case size is not published/.test(dc.say), 'muf: a part with no published case: "a generic chamber of the stated size … not the part ordered" (' + (dc && dc.say || '').slice(0, 200) + ')');
+    // the preview's message says it in its first line (one wave run)
+    const pm = await pg.evaluate(async () => { const b = [...document.querySelectorAll('button')].find(x => /Hear a quick preview/.test(x.textContent)); if (!b) return { none: true }; b.click();
+      const t0 = Date.now(); while (Date.now() - t0 < 240000) { const m = document.getElementById('wsnd-msg'); if (m && /Quick preview: your build/.test(m.textContent)) return { t: m.textContent }; await new Promise(r => setTimeout(r, 500)); } return { t: (document.getElementById('wsnd-msg') || {}).textContent || 'timeout' }; });
+    ok(pm.t && /^(Pipe length not entered: [^.]*?\(\d[\d,]* mm\)[^.]*\. )?The muffler played is a generic chamber of the stated size/.test(pm.t), 'muf: the preview’s first line names the generic chamber (' + (pm.t || '').slice(0, 220) + ')');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();
