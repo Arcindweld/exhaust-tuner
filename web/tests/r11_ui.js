@@ -32,17 +32,16 @@ const want = k => !ONLY.length || ONLY.includes(k);
   if (want('absorb')) {
     const { ctx, pg } = await fresh(1280, 'quick');
     const R = await pg.evaluate(() => { const X = window.__wsnd, F = [250, 500, 1000, 2000], tl = p => { const a = X.calcAbsorb(p); return a.err ? null : F.map(f => a.tl(f)); };
-      const bike = sg => ({ dpipe: 47.5, dsh: 141.9, len: 500, dh: 3, tw: 1.2, rho: 100, sigma: sg, tC: 233, M: 0.012, Rk: 1.39, r3: true });
+      const bike = sg => ({ dpipe: 47.5, dsh: 141.9, len: 500, dh: 3, tw: sg === 0.1 ? 1 : 1.2, rho: 100, sigma: sg, tC: 233.3, M: 0.0123, Rk: 1.3883, r3: true });   // the 660 twin's Stock quiet can at its no-load run's gas (tools/sound/r11/absorb11.js)
       const c07 = { dpipe: 74, dsh: 152.4, len: 315, dh: 3.5, tw: 1, rho: 120, sigma: 0.263, tC: 20, M: 0 }, R1 = X.calcAbsorb(c07).R;
       return { b10: tl(bike(0.1)), b20: tl(bike(0.2)), b25: tl(bike(0.25)), bare25: tl(Object.assign(bike(0.25), { rho: 0 })), dflt: tl({ dpipe: 76.2, dsh: 152.4, len: 356, dh: 3, tw: 1, rho: 100, sigma: 0.1, tC: 400, M: 0.05 }),
         c07: (() => { const a = X.calcAbsorb(Object.assign({}, c07, { Rk: 30716 / R1 })); return [250, 500, 750, 1000, 1150].map(f => a.tl(f)); })() }; });
     const fin = a => a && a.every(Number.isFinite), r1 = a => a ? a.map(v => Number.isFinite(v) ? v.toFixed(1) : String(v)).join(' / ') : 'none';
     // the old solve's own figures where it kept its digits (the Mufflers tab's default can, the bike can at 10 % open), round ten's page
-    const OLD = { dflt: [5.42, 7.66 + 0, 17.28, 25.15], b10: [15.66, 26.72, 40.92, 54.16] };
-    ok(fin(R.dflt) && Math.abs(R.dflt[0] - 5.42) < 0.05 && Math.abs(R.dflt[2] - 17.28) < 0.05, 'absorb: the Mufflers tab’s default can reads as before (250 / 500 / 1,000 / 2,000 Hz: ' + r1(R.dflt) + ' dB; before 5.42 at 250, 17.28 at 1,000)');
+        ok(fin(R.dflt) && Math.abs(R.dflt[0] - 5.42) < 0.05 && Math.abs(R.dflt[2] - 17.28) < 0.05, 'absorb: the Mufflers tab’s default can reads as before (250 / 500 / 1,000 / 2,000 Hz: ' + r1(R.dflt) + ' dB; before 5.42 at 250, 17.28 at 1,000)');
     ok(fin(R.b10) && Math.abs(R.b10[0] - 15.66) < 0.05 && Math.abs(R.b10[2] - 40.92) < 0.05, 'absorb: the bike can at 10 % open reads as before (' + r1(R.b10) + ' dB; before 15.66 at 250, 40.92 at 1,000)');
     ok(fin(R.b25) && fin(R.b20) && R.b25.every((v, i) => v > 0.8 * R.b10[i]) && R.b20.every((v, i) => v > 0.8 * R.b10[i]), 'absorb: at 20 and 25 % open the loss stays finite and near the 10 % core’s (20 %: ' + r1(R.b20) + '; 25 %: ' + r1(R.b25) + ' dB; the old solve gave 0 or NaN at 1 kHz and up)');
-    ok(fin(R.bare25), 'absorb: the bare can at 25 % open is finite at every frequency (' + r1(R.bare25) + ' dB)');
+    ok(fin(R.bare25) && R.bare25.every(v => v > 1), 'absorb: the bare can at 25 % open is finite and above 1 dB at every frequency (' + r1(R.bare25) + ' dB)');
     const meas = [6, 16, 25, 31, 37], d = R.c07.map((v, i) => v - meas[i]);
     console.log('   INFO Kirby 2001 silencer A, no flow, model / measured dB: ' + R.c07.map((v, i) => [250, 500, 750, 1000, 1150][i] + ' Hz ' + v.toFixed(1) + ' / ' + meas[i]).join(', '));
     if (d.every(x => Math.abs(x) <= 3)) ok(true, 'absorb: Kirby silencer A within 3 dB of measured to 1,150 Hz');
@@ -54,6 +53,7 @@ const want = k => !ONLY.length || ONLY.includes(k);
   if (want('bike')) {
     const { ctx, pg } = await fresh(1280, 'quick');
     await pick(pg, 'Motorcycles', '2021–24 Aprilia RS 660');
+    await pg.evaluate(async () => { const e = document.getElementById('q-loud'); e.value = '1'; e.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 600)); });   // Stock quiet, as round ten's figure
     // one no-load run at the type-approval speed on the Sound tab's grid: every harmonic it resolves, and the tip's jet
     const H = await pg.evaluate(() => new Promise(res => { const X = window.__wsnd, Lg = window.__legal; X.simInpRefresh(); const q = X.simInp(), A = X.wsndAutoSys(q), C = Lg.ctx();
       X.WSND.sets = []; X.wsndJob([{ key: 'b', label: 'b', parts: { sys: A.W, whole: true } }], sets => { const r = sets[0].runs[0]; if (!r || r.err) return res({ err: r ? r.err : 'none' });
@@ -69,7 +69,7 @@ const want = k => !ONLY.length || ONLY.includes(k);
     const secs = (Date.now() - t0) / 1000;
     ok(!P.err && P.dx === 0.005, 'bike: the panel’s hold runs on 5 mm cells (' + JSON.stringify({ dx: P.dx, err: P.err || null }) + ', ' + secs.toFixed(0) + ' s with the release)');
     ok(!P.err && /Cannot show a pass/.test(P.txt) && /packed straight-through/.test(P.txt), 'bike: still “Cannot show a pass”, and the caption says the stock can is a packed straight-through can');
-    if (P.la != null) console.log('   MISS (documented) the 660 twin on the type-approval test: hold ' + P.la.toFixed(1) + ' dB(A) on 5 mm cells against the plate’s 96 (' + (P.la - 96).toFixed(1) + ' dB; round ten 86.8 on 20 mm)');
+    if (P.la != null) console.log('   MISS (documented) the 660 twin, Stock quiet, on the type-approval test: hold ' + P.la.toFixed(1) + ' dB(A) on ' + (P.dx ? P.dx * 1000 : 20) + ' mm cells against the plate’s 96 (' + (P.la - 96).toFixed(1) + ' dB; round ten 86.8, the hold and the release, on 20 mm)');
     await ctx.close();
   }
 
