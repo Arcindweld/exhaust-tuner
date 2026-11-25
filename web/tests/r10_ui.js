@@ -156,9 +156,9 @@ const want = k => !ONLY.length || ONLY.includes(k);
     ok(F.n >= 6 && F.closed === F.n, 'fold: the traveller’s sections fold, closed to start (' + F.closed + ' of ' + F.n + ')');
     ok(F.n && F.sumMax <= 90, 'fold: each folded section is a short line or two at 400 px (tallest summary ' + Math.round(F.sumMax) + ' px)');
     ok(F.tblInFold, 'fold: the joints table is behind a fold, the build sheet’s cut list is not');
-    ok(F.openAll && F.h1 > F.h0, 'fold: "expand all" (__expandAll) opens every traveller fold (' + F.h0 + ' -> ' + F.h1 + ' px)');
-    ok(F.back, 'fold: and closing expand-all closes them again');
-    ok(F.pr, 'fold: printing opens every traveller fold');
+    ok(F.n > 0 && F.openAll && F.h1 > F.h0, 'fold: "expand all" (__expandAll) opens every traveller fold (' + F.h0 + ' -> ' + F.h1 + ' px)');
+    ok(F.n > 0 && F.back, 'fold: and closing expand-all closes them again');
+    ok(F.n > 0 && F.pr, 'fold: printing opens every traveller fold');
     console.log('INFO Quick at 400 px: ' + F.h0 + ' px folded, ' + F.h1 + ' px expanded');
     await ctx.close();
   }
