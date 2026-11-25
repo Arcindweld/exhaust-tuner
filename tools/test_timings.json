@@ -215,6 +215,12 @@
   "targetpolicy_ui": 190.0,
   "targettwin_ui": 85.0,
   "bikeloud_ui": 95.0,
+  "bikestd_ui": 60.0,
+  "valveleak_ui": 75.0,
+  "heads9_ui": 30.0,
+  "sndux9_ui": 60.0,
+  "weak9_ui": 70.0,
+  "handoff9_ui": 15.0,
   "sqm_unit": 13.0
  }
 }

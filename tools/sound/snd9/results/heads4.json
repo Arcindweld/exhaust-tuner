@@ -1,0 +1,149 @@
+[
+ {
+  "name": "1969 Chevrolet Camaro COPO 427 (L72)",
+  "before": {
+   "rpm": 4800,
+   "kW": 428.4,
+   "ve": 1.094,
+   "la25": 112.3,
+   "flow": null,
+   "iron": false,
+   "secs": 8.507
+  },
+  "after": {
+   "rpm": 4800,
+   "kW": 446.7,
+   "ve": 1.14,
+   "la25": 112.3,
+   "flow": "bbc-858-l72",
+   "iron": false,
+   "secs": 9.029
+  }
+ },
+ {
+  "name": "1982 Ford Mustang GT 5.0 HO (2-bbl)",
+  "before": {
+   "rpm": 4533,
+   "kW": -2.1,
+   "ve": 1.114,
+   "la25": null,
+   "flow": null,
+   "iron": true,
+   "secs": 1.125
+  },
+  "after": {
+   "rpm": 4533,
+   "kW": 247,
+   "ve": 0.987,
+   "la25": 101.6,
+   "flow": "ford-e7te-stock",
+   "iron": false,
+   "secs": 9.882
+  }
+ },
+ {
+  "name": "1985 Ford Mustang GT 5.0 HO (4-bbl, roller cam)",
+  "before": {
+   "rpm": 4533,
+   "kW": 277.7,
+   "ve": 1.112,
+   "la25": 110.8,
+   "flow": null,
+   "iron": true,
+   "secs": 10.012
+  },
+  "after": {
+   "rpm": 4533,
+   "kW": 239.2,
+   "ve": 0.999,
+   "la25": 109.4,
+   "flow": "ford-e7te-stock",
+   "iron": false,
+   "secs": 9.621
+  }
+ },
+ {
+  "name": "1994–95 Ford Mustang GT (5.0)",
+  "before": {
+   "rpm": 4533,
+   "kW": 277.7,
+   "ve": 1.112,
+   "la25": 110.8,
+   "flow": null,
+   "iron": false,
+   "secs": 10.443
+  },
+  "after": {
+   "rpm": 4533,
+   "kW": 239.2,
+   "ve": 0.999,
+   "la25": 109.4,
+   "flow": "ford-e7te-stock",
+   "iron": false,
+   "secs": 10.271
+  }
+ },
+ {
+  "name": "2011–23 Dodge Charger R/T (5.7 Hemi)",
+  "before": {
+   "rpm": 4725,
+   "kW": 343.7,
+   "ve": 1.11,
+   "la25": 112,
+   "flow": null,
+   "iron": false,
+   "secs": 9.206
+  },
+  "after": {
+   "rpm": 4725,
+   "kW": 366.2,
+   "ve": 1.18,
+   "la25": 113.2,
+   "flow": "hemi57-eagle",
+   "iron": false,
+   "secs": 9.891
+  }
+ },
+ {
+  "name": "1965–67 Ford Mustang 289 Hi-Po (K-code)",
+  "before": {
+   "rpm": 4700,
+   "kW": 290.6,
+   "ve": 1.124,
+   "la25": 110.7,
+   "flow": null,
+   "iron": true,
+   "secs": 8.952
+  },
+  "after": {
+   "rpm": 4700,
+   "kW": 290,
+   "ve": 1.125,
+   "la25": 110.5,
+   "flow": null,
+   "iron": true,
+   "secs": 9.255
+  }
+ },
+ {
+  "name": "1983–86 Chevrolet Camaro Z28 (5.0 HO L69)",
+  "before": {
+   "rpm": 4533,
+   "kW": 292.1,
+   "ve": 1.109,
+   "la25": 108.6,
+   "flow": null,
+   "iron": false,
+   "secs": 11.749
+  },
+  "after": {
+   "rpm": 4533,
+   "kW": 292.1,
+   "ve": 1.109,
+   "la25": 108.6,
+   "flow": null,
+   "iron": false,
+   "secs": 10.102
+  }
+ }
+]

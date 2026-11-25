@@ -1,0 +1,44 @@
+[
+ {
+  "name": "1983–84 Ford Mustang GT 5.0 HO (4-bbl)",
+  "before": {
+   "rpm": 4533,
+   "kW": -2.1,
+   "ve": 1.114,
+   "la25": null,
+   "flow": null,
+   "iron": true,
+   "secs": 1.087
+  },
+  "after": {
+   "rpm": 4533,
+   "kW": 247,
+   "ve": 0.987,
+   "la25": 101.6,
+   "flow": "ford-e7te-stock",
+   "iron": false,
+   "secs": 8.821
+  }
+ },
+ {
+  "name": "1982 Ford Mustang GT 5.0 HO (2-bbl)",
+  "before": {
+   "rpm": 4533,
+   "kW": -2.1,
+   "ve": 1.114,
+   "la25": null,
+   "flow": null,
+   "iron": true,
+   "secs": 1.117
+  },
+  "after": {
+   "rpm": 4533,
+   "kW": 247,
+   "ve": 0.987,
+   "la25": 101.6,
+   "flow": "ford-e7te-stock",
+   "iron": false,
+   "secs": 9.909
+  }
+ }
+]

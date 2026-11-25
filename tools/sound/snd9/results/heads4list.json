@@ -1,0 +1,133 @@
+{
+ "n": 905,
+ "curve": [
+  {
+   "name": "1969 Chevrolet Camaro COPO 427 (L72)",
+   "g": "m60",
+   "valves": null,
+   "cc": 6997,
+   "y": 1969,
+   "eng": "sbc",
+   "curve": "bbc-858-l72",
+   "curveFam": true,
+   "iron": false,
+   "old2v": false
+  },
+  {
+   "name": "1982 Ford Mustang GT 5.0 HO (2-bbl)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 4942,
+   "y": 1982,
+   "eng": "sbf",
+   "curve": "ford-e7te-stock",
+   "curveFam": true,
+   "iron": false,
+   "old2v": false
+  },
+  {
+   "name": "1983–84 Ford Mustang GT 5.0 HO (4-bbl)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 4942,
+   "y": 1983,
+   "eng": "sbf",
+   "curve": "ford-e7te-stock",
+   "curveFam": true,
+   "iron": false,
+   "old2v": false
+  },
+  {
+   "name": "1985 Ford Mustang GT 5.0 HO (4-bbl, roller cam)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 4942,
+   "y": 1985,
+   "eng": "f351",
+   "curve": "ford-e7te-stock",
+   "curveFam": true,
+   "iron": false,
+   "old2v": false
+  },
+  {
+   "name": "1986 Ford Mustang GT 5.0 HO (SEFI)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 4942,
+   "y": 1986,
+   "eng": "f351",
+   "curve": "ford-e7te-stock",
+   "curveFam": true,
+   "iron": false,
+   "old2v": false
+  },
+  {
+   "name": "1994–95 Ford Mustang GT (5.0)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 4942,
+   "y": 1994,
+   "eng": "f351",
+   "curve": "ford-e7te-stock",
+   "curveFam": true,
+   "iron": false,
+   "old2v": false
+  },
+  {
+   "name": "1983–86 Chevrolet Camaro Z28 (5.0 HO L69)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 5001,
+   "y": 1983,
+   "eng": "sbc",
+   "curve": "ford-e7te-stock",
+   "curveFam": false,
+   "iron": false,
+   "old2v": false
+  },
+  {
+   "name": "2011–23 Dodge Charger R/T (5.7 Hemi)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 5654,
+   "y": 2011,
+   "eng": "sbc",
+   "curve": "hemi57-eagle",
+   "curveFam": true,
+   "iron": false,
+   "old2v": false
+  },
+  {
+   "name": "2020 Dodge Challenger R/T manual (5.7 Hemi)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 5654,
+   "y": 2020,
+   "eng": "sbc",
+   "curve": "hemi57-eagle",
+   "curveFam": true,
+   "iron": false,
+   "old2v": false
+  },
+  {
+   "name": "2020 Dodge Challenger R/T automatic (5.7 Hemi)",
+   "g": "mmod",
+   "valves": null,
+   "cc": 5654,
+   "y": 2020,
+   "eng": "sbc",
+   "curve": "hemi57-eagle",
+   "curveFam": true,
+   "iron": false,
+   "old2v": false
+  }
+ ],
+ "iron": [
+  [
+   "1965–67 Ford Mustang 289 Hi-Po (K-code)",
+   1965,
+   "sbf",
+   null
+  ]
+ ]
+}

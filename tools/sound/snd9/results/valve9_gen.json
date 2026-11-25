@@ -1,0 +1,65 @@
+[
+ {
+  "sys": "3 in + converter + generic two-chamber can",
+  "mode": "none",
+  "runs": [
+   {
+    "rpm": 2500,
+    "la": 105.3,
+    "la25": 91.4,
+    "o4": 104,
+    "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), 2 chambers 179.0 mm (7.05 in) × 134 mm (5.3 in) joined by 76.2 mm (3.00 in) baffle holes (a generic chambered layout: the maker does not publish the inside), 500 mm (19.7 in) tailpipe"
+   },
+   {
+    "rpm": 4500,
+    "la": 113.5,
+    "la25": 98.7,
+    "o4": 94.5,
+    "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), 2 chambers 179.0 mm (7.05 in) × 134 mm (5.3 in) joined by 76.2 mm (3.00 in) baffle holes (a generic chambered layout: the maker does not publish the inside), 500 mm (19.7 in) tailpipe"
+   }
+  ],
+  "secs": 83
+ },
+ {
+  "sys": "3 in + converter + generic two-chamber can",
+  "mode": "open",
+  "runs": [
+   {
+    "rpm": 2500,
+    "la": 104.4,
+    "la25": 91.2,
+    "o4": 102.6,
+    "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), 2 chambers 179.0 mm (7.05 in) × 134 mm (5.3 in) joined by 76.2 mm (3.00 in) baffle holes (a generic chambered layout: the maker does not publish the inside), a bypass round the muffler (630 mm (24.8 in)) with a butterfly open, 500 mm (19.7 in) tailpipe"
+   },
+   {
+    "rpm": 4500,
+    "la": 110.8,
+    "la25": 96.5,
+    "o4": 93.6,
+    "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), 2 chambers 179.0 mm (7.05 in) × 134 mm (5.3 in) joined by 76.2 mm (3.00 in) baffle holes (a generic chambered layout: the maker does not publish the inside), a bypass round the muffler (630 mm (24.8 in)) with a butterfly open, 500 mm (19.7 in) tailpipe"
+   }
+  ],
+  "secs": 93
+ },
+ {
+  "sys": "3 in + converter + generic two-chamber can",
+  "mode": "closed",
+  "runs": [
+   {
+    "rpm": 2500,
+    "la": 104,
+    "la25": 90.5,
+    "o4": 103,
+    "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), 2 chambers 179.0 mm (7.05 in) × 134 mm (5.3 in) joined by 76.2 mm (3.00 in) baffle holes (a generic chambered layout: the maker does not publish the inside), a bypass round the muffler (630 mm (24.8 in)) with a butterfly closed (10 % leak, an assumption), 500 mm (19.7 in) tailpipe"
+   },
+   {
+    "rpm": 4500,
+    "la": 110.9,
+    "la25": 94.2,
+    "o4": 88.4,
+    "what": "primaries 41.1 mm (1.62 in) × 969 mm (38.2 in), collector 73.6 mm (2.90 in); 76.2 mm (3.00 in) line, 2500 mm (98.4 in), catalytic converter (High-flow, 200 cpsi metal, 101.6 mm (4.00 in) × 152 mm (6.0 in)), 2 chambers 179.0 mm (7.05 in) × 134 mm (5.3 in) joined by 76.2 mm (3.00 in) baffle holes (a generic chambered layout: the maker does not publish the inside), a bypass round the muffler (630 mm (24.8 in)) with a butterfly closed (10 % leak, an assumption), 500 mm (19.7 in) tailpipe"
+   }
+  ],
+  "secs": 90
+ }
+]

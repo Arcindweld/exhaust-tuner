@@ -125,6 +125,17 @@ const BASE4 = 'dc31cea';   // before the field-edit speed work (docs/PERF_2026-1
 const FAST = { mufflers: 0.7, intake: 0.85, hangers: 0.7 };   // budgets as a share of the time before: Mufflers and Hangers measure 39-45 %, Intake 61-76 % (noisy on a shared machine), so Intake's guard is 85 %: it catches a regression to the old time, not a few points of noise
 const ONLY3 = process.env.UI_ONLY === '3';   // (development) pass three's checks alone
 
+// sound round nine (usability audit three, item E): with no exhaust length typed the Sound tab gives no drone verdict on
+// the example length any more ("Not checked"), so the older page's verdict words are not drawn in that state. They are
+// still on the page for a typed length: a word of the older page missing on the Sound tab may go only if the Sound tab
+// drawn with the example length typed (102 in, 2,591 mm) has it at least as often. Deleting the verdict text still fails.
+async function sndTyped(g) {
+  // typed on the Quick tab as a user would (the field is Quick's), then back to the Sound tab
+  const set = async v => { await g.evaluate(() => { location.hash = 'quick'; }); await settle(g); await g.fill('#q-sys', v); await g.press('#q-sys', 'Tab'); await settle(g); await g.evaluate(() => { location.hash = 'sound'; }); await settle(g); };
+  await set('102'); await expandAll(g);
+  const r = await g.evaluate(() => { const p = document.querySelector('[role=tabpanel]:not([hidden])'); return { inner: document.getElementById('vbar').innerText + '\n' + p.innerText, tc: p.textContent }; });
+  await expandAll(g, false); await set(''); return r;
+}
 async function k24(pg) {
   const setv = async (id, v) => { await pg.evaluate(([id, v]) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, v]); await settle(pg); };
   const chg = async (s, v) => { await pg.evaluate(([s, v]) => { const el = document.querySelector(s); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }, [s, v]); await settle(pg); };
@@ -204,9 +215,10 @@ const FOCUS_CHECK = () => {
   return { n: kinds.size, bad };
 };
 
-async function timeEdits(b, file, font) {
+async function timeEdits(b, file, font, only) {
   const out = {};
   for (const [t, id, vals] of [['mufflers', 'm-f', null], ['intake', 'i-hp', ['440', '450']], ['hangers', 'hg-od', null], ['four-stroke', 'f-rpm', ['6400', '6500']]]) {
+    if (only && only !== t) continue;   // (sound round nine) one tab, for the interleaved repeats below
     const pg = await b.newPage({ viewport: { width: 1440, height: 900 } });
     await pg.goto('file://' + file + '#' + t); await pg.waitForTimeout(600);
     await pg.addStyleTag({ content: font }); await settle(pg);
@@ -419,7 +431,8 @@ async function passThree(b, ok, list, errs) {
       const a = await po.evaluate(TEXT), n = await pn.evaluate(TEXT);
       const A = words(t === 'quick' ? a.all.replace(a.sheet, '') : a.all), A2 = t === 'quick' ? words(a.sheet) : new Map(), B = words(n.all);
       const MW = words(await po.evaluate(MOTO_TEXT));   // job fixes 2026-11-21, P1: the motorcycle-sheet part cards may go
-      for (const [w, k] of A) if ((B.get(w) || 0) + (MW.get(w) || 0) < k && !round1Ok(t)(w)) miss.push(t + ': ' + w + ' ×' + (k - (B.get(w) || 0)));
+      const BT = t === 'sound' ? words((await sndTyped(pn)).inner) : new Map();   // sound round nine: see sndTyped
+      for (const [w, k] of A) if (Math.max(B.get(w) || 0, BT.get(w) || 0) + (MW.get(w) || 0) < k && !round1Ok(t)(w)) miss.push(t + ': ' + w + ' ×' + (k - (B.get(w) || 0)));
       for (const [w, k] of A2) if (/\p{L}/u.test(w) && (B.get(w) || 0) + (MW.get(w) || 0) < k + (A.get(w) || 0) && !round1Ok(t)(w)) miss.push(t + ' sheet: ' + w);
     }
     ok(!miss.length, 'every word and figure of the page before pass three is still there on every tab and the K24 journey (the Quick build sheet: every word; its lengths now read to the inch fraction)' + list(miss, 12));
@@ -536,6 +549,8 @@ async function passThree(b, ok, list, errs) {
           const okM = e => { const [w, k] = e.split(' ×'); return (MW.get(w) || 0) >= +k; };
           m1 = m1.filter(e => !okM(e)); m2 = m2.filter(e => !okM(e) && OW.has(e.split(' ×')[0])); }
         m1 = m1.filter(e => !round1Ok(t)(e)); m2 = m2.filter(e => !round1Ok(t)(e));
+        if (t === 'sound' && (m1.length || m2.length)) { const T = await sndTyped(pn), TI = words(T.inner), TT = words(T.tc), OI = words(oldText), OT = words(oldTc);   // sound round nine: see sndTyped
+          m1 = m1.filter(e => { const w = e.split(' ×')[0]; return (TI.get(w) || 0) < (OI.get(w) || 0); }); m2 = m2.filter(e => { const w = e.split(' ×')[0]; return (TT.get(w) || 0) < (OT.get(w) || 0); }); }
         ok(!m1.length && !m2.length, t + ': every word of the page before pass two is still there (' + words(oldText).size + ' distinct words drawn with everything open; textContent too' + (t === 'quick' ? '; the build sheet\'s figures read to the inch fraction since pass three' : '') + ')' + list(m1.concat(m2), 12));
       }
     }
@@ -642,11 +657,26 @@ async function passThree(b, ok, list, errs) {
     const font = ":root{--f-ui:'Liberation Sans',Arial,sans-serif!important;--f-display:'Liberation Sans',Arial,sans-serif!important}";
     const A = [], A2 = [], A3 = [], A4 = [], B = [];
     for (let k = 0; k < 2; k++) { A.push(await timeEdits(b, f0, font)); A2.push(await timeEdits(b, f1, font)); A3.push(await timeEdits(b, f3, font)); A4.push(await timeEdits(b, f4, font)); B.push(await timeEdits(b, path.join(process.cwd(), 'index.html'), font)); }
-    for (const t of Object.keys(A[0])) { const a = Math.min(A[0][t], A[1][t]), a2 = Math.min(A2[0][t], A2[1][t]); let n = Math.min(B[0][t], B[1][t]);
-      ok(n <= a * 1.2 + 5, t + ': a field edit takes ' + n.toFixed(1) + ' ms against ' + a.toFixed(1) + ' ms before the UI pass (limit +20 % + 5 ms)');
-      ok(n <= a2 * 1.2 + 5, t + ': a field edit takes ' + n.toFixed(1) + ' ms against ' + a2.toFixed(1) + ' ms before pass two (limit +20 % + 5 ms)');
-      const a3 = Math.min(A3[0][t], A3[1][t]); ok(n <= a3 * 1.1 + 5, t + ': a field edit takes ' + n.toFixed(1) + ' ms against ' + a3.toFixed(1) + ' ms before pass three (limit +10 % + 5 ms)');
+    // (sound round nine, item 6) each budget compares the minimum over interleaved repeats of the old page and this one,
+    // taken in the same run: when a budget is not met on the first two pairs, up to three more pairs of this tab alone
+    // (old, then new, back to back) are taken and both minima updated before it is judged. A neighbour job on the shared
+    // machine slows whichever page it overlaps, so one slow sample of either side no longer decides it; the limits and
+    // the old pages are unchanged. (Seen: four-stroke 32.8-33.3 ms against a 31 ms budget while a head-to-head profile showed
+    // no slowdown; minimum about 25 ms both before and after.)
+    const reTry = async (t, fOld, limit, aIn, nIn) => { let a = aIn, n = nIn, k = 0;
+      for (; n > limit(a) && k < 3; k++) { const x = await timeEdits(b, fOld, font, t), y = await timeEdits(b, path.join(process.cwd(), 'index.html'), font, t); a = Math.min(a, x[t]); n = Math.min(n, y[t]); }
+      return { a, n, k }; };
+    const say = r => r.k ? ' (minimum of ' + (2 + r.k) + ' interleaved pairs)' : '';
+    for (const t of Object.keys(A[0])) { let n = Math.min(B[0][t], B[1][t]);
+      const L12 = a => a * 1.2 + 5, L11 = a => a * 1.1 + 5;
+      const r1 = await reTry(t, f0, L12, Math.min(A[0][t], A[1][t]), n); n = Math.min(n, r1.n);
+      ok(r1.n <= L12(r1.a), t + ': a field edit takes ' + r1.n.toFixed(1) + ' ms against ' + r1.a.toFixed(1) + ' ms before the UI pass (limit +20 % + 5 ms)' + say(r1));
+      const r2 = await reTry(t, f1, L12, Math.min(A2[0][t], A2[1][t]), n); n = Math.min(n, r2.n);
+      ok(r2.n <= L12(r2.a), t + ': a field edit takes ' + r2.n.toFixed(1) + ' ms against ' + r2.a.toFixed(1) + ' ms before pass two (limit +20 % + 5 ms)' + say(r2));
+      const r3 = await reTry(t, f3, L11, Math.min(A3[0][t], A3[1][t]), n); n = Math.min(n, r3.n);
+      ok(r3.n <= L11(r3.a), t + ': a field edit takes ' + r3.n.toFixed(1) + ' ms against ' + r3.a.toFixed(1) + ' ms before pass three (limit +10 % + 5 ms)' + say(r3));
       let a4 = Math.min(A4[0][t], A4[1][t]);
+      if (!FAST[t]) { const r4 = await reTry(t, f4, L11, a4, n); a4 = r4.a; n = r4.n; }
       // the budget is a ratio of two timings taken minutes apart; under the suite's -j 2 a neighbour test can slow one of
       // them (seen: Intake 76 % in the suite, 61 % alone). Up to two more pairs, taken back to back, before it fails.
       for (let k = 0; FAST[t] && n > a4 * FAST[t] && k < 2; k++) { const x = await timeEdits(b, f4, font), y = await timeEdits(b, path.join(process.cwd(), 'index.html'), font);

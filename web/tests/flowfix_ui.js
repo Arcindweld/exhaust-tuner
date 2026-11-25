@@ -70,7 +70,8 @@ const path = require('path');
   ok(t4.ls1 === 'pf_sm79' && t4.ls1ex === '24,55,106,141,179,193,203,204,206', 'LS1: the stock 241 head’s curve (heads.json ls1-241-stock) for the wave model');
   ok(t4.ls7 && t4.ls3alt === 'y', 'LS7: the closest sourced head, depression not printed; LS3: the with-stub curve stored as its second curve');
   ok(t4.pre === 'hemi57-eagle,hemi57-0308,bbc-858-l72,ford-e7te-stock' && t4.hemi === 'hemi57-eagle' && t4.ho === 'ford-e7te-stock', 'stored preset curves: both 5.7 Hemi heads, the 427 L72, the 5.0 HO (E7TE), matched to the presets');
-  ok(/Used by the wave model/.test(t4.tab) && /stored: the wave model cannot read it yet/.test(t4.tab) && /28 in H₂O \(6\.97 kPa\)/.test(t4.tab), 'the 4-Stroke tab lists which engines use a measured curve, with depression in both units');
+  // (sound round nine, item 4a) the preset curves are now read when their preset is picked; the 2003-08 Hemi's has no preset
+  ok(/Used by the wave model/.test(t4.tab) && /yes, when its preset is picked/.test(t4.tab) && /stored: no preset of these years/.test(t4.tab) && /28 in H₂O \(6\.97 kPa\)/.test(t4.tab), 'the 4-Stroke tab lists which engines use a measured curve, with depression in both units');
   ok(/Idealised textbook values/.test(t4.cf), 'CF_LD labelled as idealised textbook values (' + t4.cf.slice(0, 60) + ')');
   const pickVeh = (mode, txt) => pg.evaluate(([mode, txt]) => { const s = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }; s('v-mode', mode); const o = [...document.getElementById('v-pick').options].find(o => o.text.startsWith(txt)); if (!o) return null; s('v-pick', o.value); return o.text; }, [mode, txt]);
   ok(!!await pickVeh('veh', '1969–70 Ford Mustang Boss 302'), 'picked a pre-1990 two-valve car with no curve');
@@ -78,7 +79,8 @@ const path = require('path');
   ok(await pg.evaluate(() => !!document.getElementById('pf-oldiron') && /pre-1990 two-valve/.test(document.getElementById('pf-oldiron').innerText)), 'old iron: the page says there is no curve and the default reads high');
   ok(!!await pickVeh('eng', '5.0 HO 302'), 'picked the 5.0 HO engine preset');
   await pg.evaluate(() => { location.hash = 'four-stroke'; }); await pg.waitForTimeout(900);
-  ok(await pg.evaluate(() => { const n = document.getElementById('pf-stored'); return !!n && /E7TE/.test(n.innerText) && /16 to 31 % high/.test(n.innerText); }), '5.0 HO: the stored E7TE curve named, the default flagged as reading this early iron head high');
+  // (sound round nine, item 4a) the stored E7TE curve now runs: the section names it as what the wave model uses (a close match)
+  ok(await pg.evaluate(() => { const n = document.getElementById('pf-now'); return !!n && /Measured:/.test(n.innerText) && /E7TE/.test(n.innerText) && /Closest sourced head/.test(n.innerText) && !document.getElementById('pf-stored'); }), '5.0 HO: the stored E7TE curve is what the wave model runs, named as the closest sourced head');
 
   // ---- 5. basis and export
   ok(await pg.evaluate(() => [...document.getElementById('f-camat').options].some(o => o.value === '053' && /0\.053 in \(1\.35 mm\)/.test(o.text))), 'the 4-Stroke tab’s basis list has 0.053 in (1.35 mm)');

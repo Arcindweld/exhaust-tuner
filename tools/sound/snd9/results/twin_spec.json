@@ -1,0 +1,184 @@
+{
+ "q": {
+  "cc": 659,
+  "cyl": 2,
+  "segs": [
+   {
+    "len": 469.23157894736835,
+    "d0": 37.973,
+    "d1": 37.973
+   },
+   {
+    "len": 38.20462209291435,
+    "d0": 37.973,
+    "d1": 48.03246783582955
+   },
+   {
+    "len": 72.04870175374433,
+    "d0": 48.03246783582955,
+    "d1": 48.03246783582955
+   },
+   {
+    "len": 142.2608800464304,
+    "d0": 48.03246783582955,
+    "d1": 67.92816744767961
+   }
+  ],
+  "port": 0,
+  "dp": 37.973,
+  "evo": 60,
+  "bore": 81,
+  "stroke": 63.93,
+  "cr": 13.5,
+  "valves": 4,
+  "intakeL": 300,
+  "portIn": 0,
+  "tune": 9500,
+  "intk": "open",
+  "plv": 6000,
+  "tbd": 90,
+  "itl": 600,
+  "itd": 101.6,
+  "tcd": 0.83,
+  "fdp": 0,
+  "flow": null,
+  "iron2v": false,
+  "portD": null,
+  "camAt": "seat",
+  "vflow": "auto",
+  "vdi": null,
+  "vde": null,
+  "lin": null,
+  "lex": null,
+  "vcd": null,
+  "ceff": null,
+  "ivo": null,
+  "ivc": null,
+  "evc": null,
+  "n": 2,
+  "gaps": [
+   270,
+   450
+  ],
+  "rod": null,
+  "ird": null,
+  "vtc": 0,
+  "vtcMax": null,
+  "vtcMode": "fixed",
+  "vtec": "one",
+  "vrpm": null,
+  "lo": {
+   "ivo": null,
+   "ivc": null,
+   "evo": null,
+   "evc": null,
+   "lin": null,
+   "lex": null
+  },
+  "chamber": null
+ },
+ "spec": {
+  "e": {
+   "bore": 0.081,
+   "stroke": 0.06393,
+   "rod": 0.108681,
+   "cr": 13.5,
+   "cd": 0.7,
+   "nIn": 2,
+   "dIn": 0.032400000000000005,
+   "liftIn": 0.008424000000000001,
+   "nEx": 2,
+   "dEx": 0.027540000000000002,
+   "liftEx": 0.007711200000000001,
+   "cam": {
+    "ivo": 20,
+    "ivc": 60,
+    "evo": 60,
+    "evc": 20
+   },
+   "burn": {
+    "start": 18,
+    "dur": 55
+   },
+   "afr": 12.8,
+   "eta": 0.72,
+   "burnN": 0.2,
+   "burnRef": 4000
+  },
+  "intake": {
+   "segs": [
+    {
+     "L": 0.3,
+     "d0": 0.035492421726334766,
+     "d1": 0.035492421726334766
+    }
+   ],
+   "Tw": 320
+  },
+  "exhaust": {
+   "segs": [
+    {
+     "L": 0.46923157894736833,
+     "d0": 0.037973,
+     "d1": 0.037973,
+     "primary": true
+    }
+   ],
+   "Tw": 700,
+   "chambers": []
+  },
+  "opt": {
+   "phases": [
+    0,
+    270
+   ],
+   "collector": {
+    "segs": [
+     {
+      "L": 0.03820462209291435,
+      "d0": 0.053701931603993544,
+      "d1": 0.04803246783582955,
+      "primary": false
+     },
+     {
+      "L": 0.07204870175374432,
+      "d0": 0.04803246783582955,
+      "d1": 0.04803246783582955,
+      "primary": false
+     },
+     {
+      "L": 0.1422608800464304,
+      "d0": 0.04803246783582955,
+      "d1": 0.06792816744767961,
+      "primary": false
+     }
+    ],
+    "Tw": 650,
+    "branches": []
+   },
+   "endRad": "unflanged",
+   "wallLoss": true,
+   "limiter": "mc"
+  },
+  "n": 2,
+  "portD": 0.037973
+ },
+ "fields": {
+  "f-ivo": "",
+  "f-ivc": "",
+  "f-evo": "60",
+  "f-evc": "",
+  "f-lin": "",
+  "f-lex": "",
+  "f-vdi": "",
+  "f-vde": "",
+  "f-valves": "4",
+  "f-intl": "11.811",
+  "f-camat": "seat",
+  "f-camlib": "",
+  "f-intk": "open",
+  "f-plv": "366.1",
+  "f-cratio": "13.5",
+  "f-rpm": "9500"
+ }
+}
