@@ -1,0 +1,80 @@
+// Round ten (docs/ROUND10_2026-11-24.md): one check group per item, each failing on the page before the round.
+//   res    1  the packed resonator flag (QB_RES.on, the Quick control #q-res) is part of the build: a build-sheet row (size in
+//            both units, where, how built), the order list, the traveller's joints, the back-pressure budget, Quick's note,
+//            saved with a project, shown when printing
+//   muf    2  the preview's first line says which muffler is played: the ordered part's case with the assumed layout for
+//            its type, or a generic chamber of the stated size, not the part ordered
+//   bike   3  a motorcycle's intake length and cam default per class, shown as an ESTIMATE with range, source and
+//            "measure yours"; a typed value wins; car presets keep their inputs
+//   r41    4  the bike stationary panel reads the test as written (hold, then the closed-throttle fall to idle, the
+//            highest fast reading), shows the hold and the maximum
+//   leak   5  the closed valve's leak from a measured plate-to-bore gap (4 x gap / bore) as an Expert input
+//   eng    6  the big-block presets are not shown under the small-block Chevy's engine name
+//   fold   7  the traveller's sections fold to one line each; expand all and printing open them
+//   node tests/r10_ui.js index.html [part ...]   (from web/)
+const { chromium } = require('playwright');
+const path = require('path');
+const { settle } = require('./settle');
+const PAGE = path.resolve(process.argv[2] || 'index.html');
+const ONLY = process.argv.slice(3);
+const want = k => !ONLY.length || ONLY.includes(k);
+(async () => {
+  const b = await chromium.launch();
+  const fails = []; let pass = 0;
+  const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (c) pass++; else fails.push(m); };
+  const fresh = async (w, hash) => { const ctx = await b.newContext({ viewport: { width: w || 1280, height: 900 } }); const pg = await ctx.newPage();
+    pg.on('pageerror', e => ok(false, 'page error: ' + e.message));
+    await pg.goto('file://' + PAGE + '#' + (hash || 'quick')); await settle(pg); return { ctx, pg }; };
+  const pick = async (pg, cls, name) => pg.evaluate(async ([cls, name]) => { const w = t => new Promise(r => setTimeout(r, t));
+    const c = document.getElementById('v-class'); if (cls && c) { const o = [...c.options].find(o => o.textContent.includes(cls)); if (o) { c.value = o.value; c.dispatchEvent(new Event('change', { bubbles: true })); await w(300); } }
+    const s = document.getElementById('v-pick'); const o = [...s.options].find(o => o.textContent.includes(name)); if (!o) return false; s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); await w(1200); return true; }, [cls, name]);
+
+  // ---------- 1 ----------
+  if (want('res')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    const R = await pg.evaluate(async () => { const w = t => new Promise(r => setTimeout(r, t)), out = {};
+      const el = document.getElementById('q-res'); out.control = !!el && el.tagName === 'SELECT';
+      const Lg = window.__legal; if (!Lg || !Lg.QB_RES) return out;
+      Lg.QB_RES.on = true; if (el) el.dispatchEvent(new Event('change', { bubbles: true })); else window.dispatchEvent(new Event('resize'));
+      location.hash = 'sound'; await w(300); location.hash = 'quick'; await w(800);
+      out.ctlOn = !!el && el.value === '1';
+      const li = [...document.querySelectorAll('#panel-quick ol.sheet li')].find(l => /^Packed resonator/.test(l.dataset.part || ''));
+      out.row = li ? li.textContent : null;
+      out.buy = [...document.querySelectorAll('#panel-quick ul.buy li')].map(l => l.dataset.item).filter(t => /resonator/i.test(t || ''));
+      out.joints = [...document.querySelectorAll('#panel-quick table.jobj td')].map(t => t.textContent).filter(t => /packed resonator/i.test(t));
+      out.steps = [...document.querySelectorAll('#panel-quick ol.steps li')].map(l => l.textContent).filter(t => /packed resonator/i.test(t));
+      const n = document.getElementById('q-res-on'); out.note = n ? n.textContent : null;
+      const Q = window.__quick, p = Q.quickParams(), r = Q.calcQuick(p), sh = Q.quickSheet(p, r); out.text = /Packed resonator/.test(Q.sheetText(sh));
+      location.hash = 'mufflers'; await w(800);
+      const bud = document.querySelector('#m-bud-tab tr[data-k="res"]'); out.bud = bud ? bud.textContent : null;
+      location.hash = 'quick'; await w(500);
+      return out; });
+    ok(R.control, 'res: Quick has a "Packed resonator in the line" control (#q-res)');
+    ok(R.ctlOn, 'res: QB_RES.on = true sets the Quick control');
+    ok(R.row && /4\.0+ in \(101\.6 mm\)|4 in \(102 mm\)|101\.6 mm \(4/.test(R.row) && /14(\.0)? in \(356 mm\)|356 mm \(14/.test(R.row) && /ahead of the muffler/.test(R.row) && /perforated core/.test(R.row) && /packing/.test(R.row) && /shell/.test(R.row), 'res: the build sheet has a packed resonator row with its size in both units, where it goes and how it is built (' + (R.row || 'none').slice(0, 160) + ')');
+    ok(R.buy && R.buy.length >= 3, 'res: the order list has the shell, the perforated core and the packing (' + (R.buy || []).join(', ') + ')');
+    ok(R.joints && R.joints.length >= 1, 'res: the traveller numbers its joints (' + (R.joints || []).join(' | ').slice(0, 120) + ')');
+    ok(R.steps && R.steps.length === 1, 'res: the build order has its step');
+    ok(R.text, 'res: the copied build sheet text has it');
+    ok(R.bud && /Packed resonator/.test(R.bud), 'res: the back-pressure budget has a packed resonator row (' + (R.bud || 'none') + ')');
+    ok(R.note && /on the build sheet/.test(R.note) && !/not on the build sheet|add it to your parts by hand/.test(R.note), 'res: Quick’s note says it is on the sheet (' + (R.note || 'none').slice(0, 120) + ')');
+    // saved with a project, and loaded back off when the project has it off
+    const P = await pg.evaluate(async () => { const w = t => new Promise(r => setTimeout(r, t)); const el = document.getElementById('q-res'); if (!el || !window.__proj) return { none: true };
+      const snap = window.__proj.snapshot('r10'); el.value = '0'; el.dispatchEvent(new Event('change', { bubbles: true })); await w(300);
+      window.__proj.apply(snap); await w(800); const on = el.value === '1'; return { saved: snap.vals['q-res'] && snap.vals['q-res'].v, on }; });
+    ok(!P.none && P.saved === '1' && P.on, 'res: the control is saved with a project and loads back (' + JSON.stringify(P) + ')');
+    // printing shows the row
+    const pr = await pg.evaluate(async () => { const w = t => new Promise(r => setTimeout(r, t)); window.dispatchEvent(new Event('beforeprint')); await w(300);
+      const li = [...document.querySelectorAll('#panel-quick ol.sheet li')].find(l => /^Packed resonator/.test(l.dataset.part || ''));
+      let vis = false; if (li) { const r = li.getBoundingClientRect(); vis = r.height > 0 && getComputedStyle(li).display !== 'none'; let e = li; while (e) { if (e.tagName === 'DETAILS' && !e.open) vis = false; e = e.parentElement; } }
+      window.dispatchEvent(new Event('afterprint')); return vis; });
+    await pg.emulateMedia({ media: 'print' });
+    const pv = await pg.evaluate(() => { const li = [...document.querySelectorAll('#panel-quick ol.sheet li')].find(l => /^Packed resonator/.test(l.dataset.part || '')); return !!li && li.getBoundingClientRect().height > 0; });
+    await pg.emulateMedia({ media: 'screen' });
+    ok(pr && pv, 'res: printing shows the resonator row');
+    await ctx.close();
+  }
+
+  console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
+  await b.close(); process.exit(fails.length ? 1 : 0);
+})();

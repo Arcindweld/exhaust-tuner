@@ -915,6 +915,8 @@ details.qfold{margin:6px 0}details.qfold>summary{cursor:pointer;color:var(--acce
           <span class="inp"><select id="q-use"><option value="street" selected>The street</option><option value="track">Track or strip</option><option value="off">Off-road, show</option></select></span></label>
         <label class="f span2"><span class="lab">What are you building?</span>
           <span class="inp"><select id="q-scope"><option value="full" selected>Full system, headers back</option><option value="cat">Cat-back: from the converters back</option><option value="axle">Axle-back: mufflers and tailpipes only</option></select></span></label>
+        <label class="f span2"><span class="lab">Packed resonator in the line</span>
+          <span class="inp"><select id="q-res"><option value="0" selected>None</option><option value="1">One 4 × 14 in (102 × 356 mm) ahead of the muffler, each side</option></select></span></label>
         <label class="f span2 adv"><span class="lab">Pipes out the back</span>
           <span class="inp"><select id="q-pipes"><option value="auto" selected>Pick for me</option><option value="1">One</option><option value="2">Two</option></select></span></label>
       </div>
@@ -14429,7 +14431,11 @@ function wsndWholeSpec(q,sp){
    packed straight-through resonator in the line, the round-eight stock-like one (4 x 14 in, 102 x 356 mm; 20 % open 3 mm
    holes; 100 kg/m3 glass: ASSUMED, tools/sound/snd8/stock8.js). QB_RES.on, default off: the Quick control and the
    build-sheet row set it; the street panel's fix list has a button for it (data-qres); qLegalKey includes it. */
-const QB_RES={on:false}, QB_RES_DIMS={D:101.6,L:355.6,por:0.2,dh:3,tw:1.2,rho:100};
+/* (round ten, item 1) the flag is the Quick form's "Packed resonator in the line" (#q-res), so it is saved and loaded with a
+   project and the last build as How loud is (PROJ_STATIC: every form select); setting QB_RES.on sets the control */
+let QB_RES_V=false;
+const QB_RES={get on(){ const el=document.getElementById('q-res'); return el?el.value==='1':QB_RES_V; },
+  set on(v){ QB_RES_V=!!v; const el=document.getElementById('q-res'); if(el) el.value=v?'1':'0'; }}, QB_RES_DIMS={D:101.6,L:355.6,por:0.2,dh:3,tw:1.2,rho:100};
 function wsndAutoSys(q){
   const L0=WAM_UI.line, out={W:null,src:'none',notIn:[],change:[],from:''};
   if(L0.on){ out.W=L0; out.src='line'; out.from='the OpenWAM line on the 4-Stroke tab'; out.change.push(['the line','four-stroke']); return out; }
@@ -14487,7 +14493,9 @@ function wsndAutoSys(q){
   out.notIn.push('the engine’s own mechanical, combustion and intake noise (only the exhaust is modelled: on a motorcycle heard from behind much of the 300 Hz-5 kHz sound is the engine itself)');
   // (round eight) the converter is in the sound since round seven whenever the Cats tab has one (wsndExt, SND_Q.cat)
   if(r&&Q.p.use==='street'&&(SND_Q.cat==='off'||!wsndCatOf())) out.notIn.push(SND_Q.cat==='off'?'the catalytic converters (left out on the Sound tab: “Converter in the sound” is off)':'the catalytic converters (the Cats tab has none set: set one there and it is in the sound)');
-  if(QB_RES.on){ W.res=Object.assign({},QB_RES_DIMS); out.change.push(['the packed resonator','quick']); }
+  if(QB_RES.on){ W.res=Object.assign({},QB_RES_DIMS); out.change.push(['the packed resonator','quick']);
+    // (round ten, item 1) the build sheet puts it in the line ahead of the muffler, so it takes its length from the pipe
+    if(W.L-QB_RES_DIMS.L>=100) W.L=Math.round(W.L-QB_RES_DIMS.L); else out.notIn.push('the line pipe’s length for the packed resonator: the pipe is too short to give up its '+clen(QB_RES_DIMS.L)+', so the line is that much longer than typed'); }
   out.W=W; out.src=Q?'quick':'mufflers'; out.from=Q?'the Quick build':'the Mufflers tab';
   out.change.unshift(['the pipe and its length','mufflers']);
   return out;
@@ -23027,6 +23035,9 @@ function mufBudgetParts(p,M){ const H=1.4*101325*M*M/2, T=p.tmain, c=sosExh(T), 
   if(bm&&!bm.missing) parts.push(bm);
   else { const E=mufElems(kind,q);
     if(E&&!E.err) parts.push({k:'muf',plain:bm?'Muffler: the Quick build’s '+bm.missing+' has no published case size, so this tab’s '+E.what+' stands in for it':'Muffler: this tab’s '+E.what+' (the Quick build has no muffler part)',what:'muffler: '+E.what,dp:mufElemLoss(E,H).total}); else parts.push({k:'muf',plain:'Muffler: not counted',what:'muffler: not counted ('+(E&&E.err?E.err:'no muffler set')+')',dp:0}); }
+  // (round ten, item 1) the Quick build's packed resonator (#q-res): its straight-through core counted as pipe of its length
+  // at the pipe's bore, the rule used above for a packed muffler (the perforate's own loss is not published: reads low)
+  if(QB_RES.on){ const Lr=QB_RES_DIMS.L; parts.push({k:'res',plain:'Packed resonator: the Quick build’s '+cdim(QB_RES_DIMS.D)+' × '+clen(Lr)+' (straight-through)',what:'packed resonator: the Quick build’s '+cdim(QB_RES_DIMS.D)+' × '+clen(Lr)+', its straight-through core counted as '+clen(Lr)+' of pipe at the pipe’s bore (Haaland, f '+f.toFixed(4)+'); the perforate’s own loss is not published, so this reads low',dp:f*(Lr/1000)/D*H}); }
   // (usability round three, item 4a) the converters are the Cats tab's own figure (catTabBP), not a second working-out: that
   // one divided this pipe's flow by the converter count again and took the gas at this tab's temperature, a third of the
   // Cats tab's figure for the same converters
@@ -26336,7 +26347,7 @@ function quickParams(){
   return {eng:$('q-eng').value,cc:val('q-disp'),rpm:val('q-rpm'),hp:val('q-hp'),tq:val('q-tq'),cruise:cruiseSrc().rpm,sys:val('q-sys'),ind:$('q-ind').value,
     // (corrections 2026-11-23, item 3b) the exhaust port and valves, for a boosted build's runner size (the preset's kd figures)
     portEx:val('i-mport'),vEx:val('f-vde'),lEx:val('f-lex'),valves:+$('f-valves').value||2,
-    loud:+$('q-loud').value,tone:$('q-tone').value,band:$('q-band').value,use:$('q-use').value,pipes:$('q-pipes').value,scope:$('q-scope')?$('q-scope').value:'full',
+    loud:+$('q-loud').value,tone:$('q-tone').value,band:$('q-band').value,use:$('q-use').value,pipes:$('q-pipes').value,scope:$('q-scope')?$('q-scope').value:'full',res:!!($('q-res')&&$('q-res').value==='1'),
     // with Blair's design picked, the 2-Stroke tab holds the port diameter; the header ends K1 times larger
     ted:val('t-ed'),tegt:val('t-egt'),tdh:val('t-dh')*($('t-shape').value==='blair'&&BLAIR_TYPES[$('t-type').value]?BLAIR_TYPES[$('t-type').value].K1:1)};
 }
@@ -26363,6 +26374,21 @@ const tubBoth=mm=>U==='imp'?String(+(mm/MM).toFixed(3))+' in ('+mm.toFixed(1)+' 
 // a length to cut: inches to the inch-fraction setting with mm, as the cut lists give it
 const cutLen=mm=>U==='imp'?inMm(mm):clen(mm);
 function weldFacts(){ return 'Welding facts: filler 304 to 304 ER308L, 321 ER347 (321 filler’s titanium does not cross the arc), 316 316L, stainless to mild steel ER309L, 409 a matching stabilised ferritic filler (409Ti; 439Ti at the hot end), CP titanium ERTi-2 (The Fabricator 2014; Atlas 321; ESAB; Hobart; Lincoln; Inweld). Back purge: stainless to 0.1 % oxygen (1,000 ppm) or less at the root, titanium under 20 ppm, at about 10 L/min (21 CFH) for small volumes (Huntingdon Fusion Techniques). Torch gas: stainless 12 L/min (25 CFH), cup #12 or larger; titanium 14 L/min (30 CFH), cup #18 or larger with a trailing shield (HP Academy). Fit-up: square ends, zero visible gap, high-low no more than 15 % of the wall (0.010 in, 0.25 mm, on 16 ga). Tack in a printed jig only; finish the welds out of it. Clamps: standard-profile V-band clamps are rated to 400 °C (752 °F) (NORMA), below a header’s wall temperature, so put them where the wall is cooler or use a high-temperature band.'; }
+// (round ten, item 1) the packed resonator's rows: the size the sound plays (QB_RES_DIMS), how it is built (a perforated core of
+// the pipe's bore, packing, a shell), where it goes; a catalogue match when the parts data has one of that size
+function qResSheet(add,buy,steps,o){
+  const R=QB_RES_DIMS, tw=R.tw, fits=R.D>o.mid+2*tw+5, pitch=mfPitch(R.dh,R.por*100), fib=packFibre();
+  const shell=cdim(R.D)+' ID shell × '+clen(R.L)+' body';
+  const match=(PARTS||[]).find(x=>x.kind==='resonator'&&x.shape==='round'&&Math.abs(x.w-R.D/MM)<0.05&&Math.abs((x.body||0)-R.L/MM)<0.05&&Math.abs(+x.inD-o.mid/MM)<0.07);
+  const row=add('Packed resonator'+o.each,fits?shell+', on a perforated core of the pipe’s bore ('+cdim(o.mid)+')':'does not fit: the '+cdim(R.D)+' shell is not wider than this '+cdim(o.mid)+' pipe',fits?R.L:NaN,
+    fits?'How it is built: a perforated core tube of the pipe’s bore, '+Math.round(R.por*100)+' % open with '+R.dh+' mm ('+(R.dh/MM).toFixed(3)+' in) holes ('+pitch.toFixed(2)+' mm ('+(pitch/MM).toFixed(3)+' in) staggered pitch, from pitch = d × √(0.9069 ÷ open area)), '+R.tw+' mm ('+(R.tw/MM).toFixed(3)+' in) wall; packing round the core at '+R.rho+' kg/m³ ('+(R.rho/16.02).toFixed(1)+' lb/ft³) ('+fib.name+', the Mufflers tab’s packing); the shell and two end cones or plates welded to the core. These are the stock-like resonator the sound and the street test play (assumed: no maker publishes a resonator’s inside). The Options card “Inline packed resonator”: 10 to 12 dB(A) quieter at 3 ft (0.9 m), 3,000 RPM, on one car.'+(match?' Off the shelf in the parts list at this size: '+match.brand+' '+match.model+' '+match.pn+' ('+match.inD+' in, '+match.w+' in body, '+match.body+' in body length; '+match.mat+'); its inside is not published.':' None of this size is in the parts list for a '+cdim(o.mid)+' pipe: build it.'):'Pick a pipe smaller than '+cdim(R.D-2*tw-5)+', or leave the resonator out (the sound leaves it out too).',
+    {side:true,free:true,res:true,where:'in the main pipe just ahead of the '+o.muf+(o.sides>1?', one each side':'')});
+  if(!fits) return row;
+  buy.push(['Packed resonator shell',cdim(R.D)+' ID × '+clen(R.L)+', 2 end cones or plates to '+cdim(o.mid),o.sides+'',match?'or the '+match.brand+' '+match.pn+' complete':'shell tube or rolled sheet']);
+  buy.push(['Resonator core (perforated)',cdim(o.mid)+' ID × '+clen(R.L)+', '+Math.round(R.por*100)+' % open, '+R.dh+' mm ('+(R.dh/MM).toFixed(3)+' in) holes, '+R.tw+' mm ('+(R.tw/MM).toFixed(3)+' in) wall',o.sides+'','a stock perforated exhaust tube is 25 % open with 3 mm holes on 1.2 mm wall (maker, the Mufflers tab’s family list)']);
+  buy.push(['Resonator packing',fib.name+', '+R.rho+' kg/m³ ('+(R.rho/16.02).toFixed(1)+' lb/ft³) packed round the core',o.sides+' fills','wrap the core first where the holes are larger than about 1/16 to 1/8 in (1.6 to 3.2 mm), so packing does not blow out']);
+  row.step='Build the packed resonator'+(o.sides>1?'s':'')+': the perforated core, the packing round it, the shell and its end cones; fit '+(o.sides>1?'each':'it')+' in the main pipe just ahead of the '+o.muf+'.';
+  return row; }
 function quickSheet(p,r){
   let neckOut=null;   // the resonator neck the sheet settles on (its diameter and length, mm), for quickApply
   const h=r.header, m=r.main, f0=x=>Math.round(x).toLocaleString('en-US'), W=WALL_STD;
@@ -26543,6 +26569,9 @@ function quickSheet(p,r){
   // ---- mufflers, tailpipes, tips: no rule fixes where these go ----
   // a part sold in several sizes lists them all: the sheet names the one for this pipe (job fixes 2026-11-21)
   const q=r.parts.length?r.parts[0].q:null, pickSz=v=>Array.isArray(v)?(v.find(x=>Math.abs(x-r.partsSize)<=0.01)!=null?r.partsSize:v[0]):v, inch=v=>v==null?'?':tubBoth(pickSz(v)*MM);
+  // (round ten, item 1) the packed resonator (#q-res, QB_RES): the part the sound and the street test play (QB_RES_DIMS, the
+  // round-eight stock-like resonator, ASSUMED), in the line just ahead of the muffler as wsndExt puts it
+  const resRow=p.res?qResSheet(add,buy,steps,{mid,od,sides,each,bike:!!r.bike,muf:sides>1?'mufflers':r.bike?'silencer':'muffler'}):null, resStep=resRow&&resRow.step||'';
   add((sides>1?'Mufflers':'Muffler')+each,q?q.brand+' '+q.model+' '+q.pn+': inlet '+inch(q.inD)+', outlet '+(q.outD>0?inch(q.outD):'not published')+(q.w?', case '+inch(q.w)+' × '+inch(q.h):'')+(q.oal!=null?', '+inch(q.oal)+' overall':''):TYPE_NAME[r.mufType]+' for '+r.mSize+' in pipe',
     q&&q.oal!=null?q.oal*MM:NaN,'Behind the resonator, wherever the '+(r.bike?'bike':'floor')+' has room. Nothing in the model sets this position.',{side:true,free:true});
   if(q) buy.push(['Mufflers',q.brand+' '+q.model+' '+q.pn,sides+'',TYPE_NAME[q.type]+(q.oal!=null?', '+inch(q.oal)+' overall':'')]);
@@ -26573,7 +26602,7 @@ function quickSheet(p,r){
     catFact?'Measure where the factory converters sit (the front face of each from the head flange) before you cut, and fit the converters there, with the oxygen sensor bungs where the factory put them.':'',
     xs&&!xs.err?'Set the '+XNAME[r.cross.type]+' '+(catFact?'right after the converter outlets':clen(r.cross.pos)+' behind the collectors')+', both sides mirror images (steps below).':'',
     tee&&!tee.free?(sheetJ?'Mark the J-pipe tee '+clen(tee.at)+' from the head flange, cope the tee to the pipe, run the closed tube where the bike has room and cap its far end.':'Mark the resonator tee '+clen(tee.at)+' from the head flange on each pipe, cope the neck to the pipe and fit the can.'):'',
-    'Hang the mufflers, then run the tailpipes and tips.',
+    resStep,'Hang the mufflers, then run the tailpipes and tips.',
     weldFacts(),
     'Final-weld everything, back-purging stainless with argon. Leak-test, run it to temperature, let it cool and re-tighten the flanges and clamps.',
     'Drive it at the cruise RPM; the Sound tab compares a recording with the model if anything drones.');
@@ -26583,7 +26612,7 @@ function quickSheet(p,r){
     'Join the new tube to the stock '+(scope==='cat'?'converter outlets':'pipe')+' with the same kind of joint (flange, slip joint and clamp, or V-band).',
     scope==='cat'&&xs&&!xs.err?'Set the '+XNAME[r.cross.type]+' '+(catFact?'right after the converter outlets':clen(r.cross.pos)+' behind the collectors')+', both sides mirror images (steps below).':'',
     tee&&!tee.free?(sheetJ?'Mark the J-pipe tee '+clen(tee.at)+' from the head flange, cope the tee to the pipe, run the closed tube where the bike has room and cap its far end.':'Mark the resonator tee '+clen(tee.at)+' from the head flange on each pipe, cope the neck to the pipe and fit the can.'):'',
-    'Hang the '+(r.bike?'silencer':'mufflers')+', then run the tailpipes and tips.',
+    resStep,'Hang the '+(r.bike?'silencer':'mufflers')+', then run the tailpipes and tips.',
     weldFacts(),
     'Final-weld everything, back-purging stainless with argon. Leak-test, run it to temperature, let it cool and re-tighten the clamps.',
     'Drive it at the cruise RPM; the Sound tab compares a recording with the model if anything drones.');
@@ -26873,7 +26902,7 @@ function qLegalSec(r,p){
   let h=C.bike?qLegalBikeRule(C,lim):'';
   h+='<p class="'+(C.bike?'cap':'u-mt0')+'">The '+(C.bike?'reference ':'street noise ')+'test is parked, in neutral, the engine held at <b>'+f0(C.T.rpm)+' RPM</b> ('+esc(C.T.rule)+'), read 20 in (0.5 m) from the tip. The limit used here is <b>'+lim+' dB(A)</b> ('+esc(qLegalLimSay(C))+')'+(C.bike&&C.T.test!=='r41'&&C.TA?'. The stock band below belongs to the type-approval test at '+f0(C.TA.rpm)+' RPM, not to this one':'')+'; the Sound tab’s Street-legal loudness panel has the rules and sources.</p>';
   // (conductor, after round nine's hand-off J) the resonator flag stays visible while the result is withdrawn, with its way out
-  if(QB_RES.on) h+='<p class="note" id="q-res-on">A 4 × 14 in (102 × 356 mm) packed resonator is in this build’s sound and street test. It is not on the build sheet yet: add it to your parts by hand. <button type="button" class="btn" data-qres="0">Take it out</button></p>';
+  if(QB_RES.on) h+='<p class="note" id="q-res-on">A 4 × 14 in (102 × 356 mm) packed resonator is in this build: on the build sheet (in the main pipe ahead of the '+(C.bike?'silencer':'muffler')+'), in the order list, the traveller and the back-pressure budget, and in the sound and this street test. <button type="button" class="btn" data-qres="0">Take it out</button></p>';
   if(mine){ const L=S.L, V=S.V, w=V.word;
     h+='<div class="figs" id="q-legal" data-verdict="'+w+'">'+figT('Street test, this build',legalWordTxt(w),'',Math.round(L.la)+' dB(A), likely '+Math.round(V.lo)+' to '+Math.round(V.hi)+' · model estimate, not calibrated',legalWordCls(w))+
       (C.bike&&C.T.test!=='r41'?(R.runTA?figT('Model on the type-approval test',Math.round(legalLevel(legalSpl(R.runTA),R.runTA.rpm,C.h).la)+'','dB(A)','at '+f0(R.runTA.rpm)+' RPM · model estimate'):'')+figT('Real bikes on that test',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'):
@@ -27334,7 +27363,7 @@ function legalFixHtml(w){ let loud=NaN; try{ loud=+$('q-loud').value; }catch(e){
   return '<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.</p><ol class="list" id="legal-fix">'+
     fx.map(x=>'<li><b>'+esc(x.t)+'</b>: '+esc(x.eff)+'. '+(x.loud?'<button type="button" class="btn" data-qloud="'+(loud-1)+'">Set How loud to “'+esc(LOUD[loud-1])+'”</button> ':'')+(x.card==='Inline packed resonator'?'<button type="button" class="btn" data-qres="'+(QB_RES.on?'0':'1')+'">'+(QB_RES.on?'Take the resonator out of the sound':'Add a 4 × 14 in (102 × 356 mm) packed resonator to the build’s sound')+'</button> ':'')+'<button type="button" class="btn" data-optcard="'+esc(x.card)+'">Show on Options</button></li>').join('')+'</ol>'; }
 // (round nine, hand-off J) the fix list's resonator button: the Quick build flag QB_RES.on; the street result is withdrawn (qLegalKey)
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button[data-qres]'); if(!b) return; QB_RES.on=b.dataset.qres==='1'; renderActive(); });
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button[data-qres]'); if(!b) return; QB_RES.on=b.dataset.qres==='1'; const el=$('q-res'); if(el) el.dispatchEvent(new Event('change',{bubbles:true})); else renderActive(); });   // (round ten) through the Quick control, as How loud's button does
 // (round eight, item 2) the stock-like check's level (tools/sound/snd8/stock8.js, legalnoise_ui): the panel's caption quotes it
 const LEGAL_STOCK={la:'79.5'};
 // (sound round nine, item 7; usability audit three, change 4) one sentence on both tabs: what reads loud and what a stock-type system reads
@@ -35405,6 +35434,8 @@ function projApply0(d){
     d=Object.assign({},d,{vals:Object.assign({},d.vals,add),legacyK14:true}); }
   // and one saved before the Quick tab's "What are you building?" (job fixes 2026-11-21, P3): the full system
   if(!('q-scope' in d.vals)) d=Object.assign({},d,{vals:Object.assign({},d.vals,{'q-scope':{v:'full'}})});
+  // and one saved before round ten's packed resonator control (#q-res): none
+  if(!('q-res' in d.vals)) d=Object.assign({},d,{vals:Object.assign({},d.vals,{'q-res':{v:'0'}})});
   if(d.units==='imp'||d.units==='met') setUnits(d.units);
   if(d.mode==='simple'||d.mode==='expert') setMode(d.mode,false);
   const fire=(el,t)=>el.dispatchEvent(new Event(t,{bubbles:true}));
