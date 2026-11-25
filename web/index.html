@@ -1018,6 +1018,7 @@ details.qfold{margin:6px 0}details.qfold>summary{cursor:pointer;color:var(--acce
           <span class="inp"><input id="f-rod" type="number" step="any" inputmode="decimal" data-kind="len" data-base=""><em data-u="len">in</em></span></label>
         <label class="f span2"><span class="lab">Intake runner, valve to the airbox or plenum</span>
           <span class="inp"><input id="f-intl" type="number" step="any" inputmode="decimal" data-kind="len" data-base="300"><em data-u="len">in</em></span></label>
+        <span class="hint u-span" id="f-bikein-hint" hidden></span>
         <label class="f span2"><span class="lab">Of that, the intake port in the head, valve to manifold flange</span>
           <span class="inp"><input id="f-pin" type="number" step="any" inputmode="decimal" data-kind="len" data-base="0"><em data-u="len">in</em></span></label>
         <label class="f span2"><span class="lab">Fill from a K-series intake manifold (published figures only)</span>
@@ -1057,6 +1058,7 @@ details.qfold{margin:6px 0}details.qfold>summary{cursor:pointer;color:var(--acce
           <span class="inp"><input id="f-ivc" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base=""><em>° ABDC</em></span></label>
         <label class="f"><span class="lab">Exhaust closes</span>
           <span class="inp"><input id="f-evc" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base=""><em>° ATDC</em></span></label>
+        <span class="hint u-span" id="f-bikecam-hint" hidden></span>
         <label class="f span2"><span class="lab">Fill from a stock engine and cam</span>
           <span class="inp"><select id="f-camlib"><option value="">Choose one (fills the engine, cam, valves and lift)</option></select></span></label>
         <span class="hint u-span" id="f-camlib-hint" hidden></span>
@@ -12697,6 +12699,7 @@ function fourChamber(p,r){ const chType=$('f-ch').value; if(chType==='none') ret
   return calcHdrChamber({type:chType,x:val('f-chx')+r.port,dp:p.dp,wall:val('f-wall'),dc:val('f-chd'),lc:val('f-chl'),nh:val('f-chn'),dh:val('f-chh'),tch,len:r.lp,ft:val('f-chf')}); }
 function simInpRefresh(){ try{ const p=fourParams(), r=calcFour(p); SIM.inp=r.err?null:simInputs(r,p,fourChamber(p,r)); }catch(e){ SIM.inp=null; } }
 function renderFour(){
+  try{ bikeHints(); }catch(e){}
   const evS=evoSeat(val('f-evo'),evoAtF(),$('f-camlib')&&$('f-camlib').value,$('f-camtype')&&$('f-camtype').value); if($('f-evobasis')) $('f-evobasis').innerHTML=evS.txt;
   const p={n:+$('f-n').value,rpm:val('f-rpm'),evo:evS.evo,egt:val('f-egt'),dp:val('f-dp'),cr:val('f-cr'),cs:val('f-cs'),
     place:$('f-place').value,tail:val('f-tail'),ang:val('f-ang'),er:val('f-er'),port:val('f-port')};
@@ -27111,6 +27114,7 @@ function quickTargets(Q,force){
   done.push('Sound');
   if(cyc==='4'){
     setBase('f-rpm',r.tune); setBase('f-evo',r.evo); setBase('f-disp',p.cc); setBase('f-cyl',n); setBase('f-wall',WALL_STD);
+    { const B=bikeClass(); if(B&&B.in) setBase('f-intl',B.in.L); }   // (round ten, item 3) a motorcycle's class intake tract (an estimate, kept and marked when typed)
     if(r.tqGiven) setBase('f-trq',r.tq); else setBase('f-trq',tqRatio(r.e)*p.rpm);
     // (corrections 2026-11-23, item 3b) a boosted build's primary is sized to the port (boostPrimary), so it is copied
     // again; the usability round had held it back while Quick sized it from the torque peak (22 mm on a 400 hp 2.5 L five)
@@ -27530,15 +27534,62 @@ const HEAD_IRON_ENG=new Set(['sbf','f351']), HEAD_WINDSOR_RE=/\b(289|302|351|5\.
 const simWindsor=v=>!/^(bike|mx)/.test(v.g||'')&&HEAD_IRON_ENG.has(v.eng)&&HEAD_WINDSOR_RE.test(v.name||'')&&!HEAD_NOT_WINDSOR_RE.test(v.name||'');
 function simIron2v(){ const v=typeof VEH_CUR!=='undefined'?VEH_CUR:null; if(!v||!simWindsor(v)) return false;
   if(+$('f-valves').value===4||simFlowOf()) return false; const y=pfYear(v); return !!(y&&y<1990); }
+/* (round ten, item 3; docs/RESEARCH_BIKE_INPUTS_AND_TEST_NOISE_2026-11-24.md sections 1 and 2) a motorcycle no longer runs
+   the 4-Stroke tab's car example intake (300 mm, 11.8 in) and the cam fallback (seat events from the exhaust opening, 260°).
+   Intake tract, valve seat to bellmouth lip, per class: DERIVED in the brief from the tool's own tuning rule (Engelman with
+   Mariucci's +15 % correction; no production bike length is published). The build writes it into the field (quickTargets),
+   so a typed value is kept and marked as for every build field. Stock cam per class: Kawasaki service-manual events, the
+   checking height not printed ("maker, height not stated"; most likely near-zero lift, so taken as seat events); used by the
+   wave model while the three cam fields are blank and the basis is seat, and the class's exhaust opening while the Exhaust
+   opens field holds the build's 60° (QUICK_EVO, the header rule's assumption); the header keeps its own length. No class: a
+   high-output middleweight twin (over 130 hp per litre, between the brief's mild twins near 105 and the RS 660 near 150: the
+   brief has no published cam for it), a superbike four (over 150 hp per litre), a big V-twin (no seat figure), and any engine
+   outside the classes (triples, sixes, V4s, twins and fours outside the sizes) keep the page's fallback, said so. */
+const BIKE_IN={twin:{L:200,lo:150,hi:300,n:'middleweight twin (650 to 900 cc)'},four:{L:150,lo:120,hi:230,n:'sport four (600 to 1,000 cc)'},
+  vtwin:{L:450,lo:300,hi:650,n:'big air-cooled V-twin'},single:{L:250,lo:140,hi:300,n:'single (400 to 700 cc)'}};
+const BIKE_CAM={twin:{ivo:28,ivc:58,evo:48,evc:28,dur:'266° / 256°, overlap 56°',rng:'intake 260 to 272°, exhaust 252 to 260°, overlap 51 to 61°',src:'Kawasaki Ninja 650R / ER-6f (2005) and Versys 650 (2014) service manuals'},
+  four600:{ivo:57,ivc:83,evo:62,evc:33,dur:'320° / 275°, overlap 90°',rng:'overlap 89 to 92° (three engines)',src:'Kawasaki ZX-6R 636 and ZX-6RR service manuals (2003, 2004)'},
+  four1000:{ivo:38,ivc:66,evo:57,evc:31,dur:'284° / 268°, overlap 69°',rng:'one engine only (a naked 1000)',src:'Kawasaki Z1000 service manual (2003)'},
+  single:{ivo:18,ivc:64,evo:53,evc:27,dur:'262° / 260°, overlap 45°',rng:'intake 260 to 264°, overlap 44 to 46°',src:'Kawasaki KLX650 service manual (1993)'}};
+const BIKE_TWIN_ENG=/^(p2_|mv(45|49|52|60|72|75|90)|mb2|m2[abc])/;
+function bikeClass(){ const v=typeof VEH_CUR!=='undefined'?VEH_CUR:null; if(!v||!/^bike/.test(v.g||'')||!sndIsBike()) return null;
+  const e=String(v.eng||''), cc=+v.cc||0, hpl=+v.hp>0&&cc>0?v.hp/(cc/1000):NaN, L=ENGLIB[e], n=L&&L.order?L.order.length:0;
+  if(!L||L.cyc!=='4') return null;
+  let k=null, cam=null, why='';
+  if(n===1&&cc>=360&&cc<=770){ k='single'; cam='single'; }
+  else if(n===2&&/^mv45/.test(e)&&cc>=800){ k='vtwin'; why='no seat figure is published for a big V-twin’s stock cam (only images of Harley cam cards, and an aftermarket card at 0.050 in)'; }
+  else if(n===2&&BIKE_TWIN_ENG.test(e)&&cc>=585&&cc<=990){ k='twin'; if(hpl>130) why='this is a high-output twin ('+Math.round(hpl)+' hp per litre): no cam timing is published for one (the brief’s band, intake 270 to 290° and overlap 60 to 75°, is an unverified interpolation)'; else cam='twin'; }
+  else if(n===4&&/^m4/.test(e)&&cc>=540&&cc<=1100){ k='four'; if(cc<=800) cam='four600'; else if(hpl>150) why='no stock cam is published for a superbike four ('+Math.round(hpl)+' hp per litre); the one 1000 in the brief is a naked bike'; else cam='four1000'; }
+  if(!k) return {k:null,why:'no class in the research brief for this engine ('+(L.name||e).split(' · ')[0]+', '+Math.round(cc)+' cc)'};
+  return {k,in:BIKE_IN[k],cam:cam?Object.assign({k:cam},BIKE_CAM[cam]):null,why}; }
+// the wave model's cam on a bike while the cam fields are blank (bikeClass): {ivo, ivc, evo, evc} or null
+function bikeCamUse(){ const B=bikeClass(); if(!B||!B.cam) return null; if((($('f-camat')||{}).value||'seat')!=='seat') return null;
+  if(['f-ivo','f-ivc','f-evc'].some(id=>Number.isFinite(val(id)))) return null;
+  const el=$('f-evo'), evoBuild='f-evo' in BL.nb&&el&&blEq(el,blCur(el),BL.nb['f-evo']);
+  return {ivo:B.cam.ivo,ivc:B.cam.ivc,evc:B.cam.evc,evo:evoBuild?B.cam.evo:null,B}; }
+function bikeHints(){ const hi=$('f-bikein-hint'), hc=$('f-bikecam-hint'); if(!hi||!hc) return;
+  const B=bikeClass(); if(!B){ hi.hidden=hc.hidden=true; return; }
+  const both=mm=>(+(mm/MM).toFixed(1))+' in ('+Math.round(mm)+' mm)', I=B.in;
+  if(I){ const own=Math.abs(val('f-intl')-I.L)>0.5;
+    hi.innerHTML='<b>ESTIMATE</b> for a '+esc(I.n)+': '+both(I.L)+', range '+both(I.lo).replace(' in (',' to '+(+(I.hi/MM).toFixed(1))+' in (').replace(' mm)',' to '+I.hi+' mm)')+', valve seat to bellmouth lip (derived from this tool’s own tuning rule; no production bike’s length is published). '+(own?'The field holds your own figure, which the model uses. ':'')+'<b>Measure yours</b>: valve seat to the bellmouth lip, airbox lid off.'; }
+  else hi.innerHTML='The intake runner above is the 4-Stroke tab’s example ('+both(300)+'), not a bike figure: '+esc(B.why)+'. <b>Measure yours</b>: valve seat to the bellmouth lip.';
+  hi.hidden=false;
+  const U2=bikeCamUse();
+  if(B.cam) hc.innerHTML=(U2?'<b>ESTIMATE</b>, while these are blank: ':'Stock cam for this class (not used: a cam field is filled in or the basis is not seat): ')+'intake opens '+B.cam.ivo+'° BTDC, closes '+B.cam.ivc+'° ABDC; exhaust opens '+B.cam.evo+'° BBDC'+(U2&&U2.evo==null?' (not used: the Exhaust opens field is your own)':'')+', closes '+B.cam.evc+'° ATDC ('+B.cam.dur+'; range '+esc(B.cam.rng)+'). Source: '+esc(B.cam.src)+' (maker, checking height not stated; read as near-zero lift). The header’s length still follows the Exhaust opens field. <b>Measure yours</b>: degree one cam at 1 mm (0.040 in) and near zero lift.';
+  else hc.innerHTML='Blank, the cam is estimated from the exhaust opening (seat events 20 / 60 / 60 / 20 at the build’s 60°): '+esc(B.why||'no class figure')+'. <b>Measure yours</b>: degree one cam at 1 mm (0.040 in) and near zero lift.';
+  hc.hidden=false; }
+window.__r10=Object.assign(window.__r10||{},{bikeClass:()=>bikeClass(),bikeCamUse:()=>bikeCamUse(),bikeHints:()=>bikeHints(),BIKE_IN,BIKE_CAM});   // for the tests
 function simInputs(r,p,ch){
-  return {cc:val('f-disp'),cyl:Math.max(1,Math.round(val('f-cyl'))),segs:r.segs.map(s=>({len:s.len,d0:s.d0,d1:s.d1})),port:r.port,dp:p.dp,evo:simEvo(p),
+  const bc=bikeCamUse();   // (round ten, item 3) a bike class's stock cam while the cam fields are blank
+  return {cc:val('f-disp'),cyl:Math.max(1,Math.round(val('f-cyl'))),segs:r.segs.map(s=>({len:s.len,d0:s.d0,d1:s.d1})),port:r.port,dp:p.dp,evo:bc&&bc.evo!=null?bc.evo:simEvo(p),
     bore:val('f-bore'),stroke:val('f-stroke'),cr:val('f-cratio'),valves:+$('f-valves').value,intakeL:val('f-intl'),portIn:val('f-pin'),tune:p.rpm,
     intk:$('f-intk')?$('f-intk').value:'open',plv:val('f-plv'),tbd:val('f-tbd'),itl:val('f-itl'),itd:val('f-itd'),tcd:val('f-tcd'),fdp:val('f-fdp'),
     flow:simFlowOf(),iron2v:simIron2v(),
     portD:(()=>{ const r=portEqD($('f-pshape').value,val('f-pw'),val('f-ph'),val('f-pr')); return r&&r.d>0?r.d:null; })(),
     camAt:$('f-camat')?$('f-camat').value:'seat',vflow:$('f-vflow')?$('f-vflow').value:'auto',
     vdi:val('f-vdi'),vde:val('f-vde'),lin:val('f-lin'),lex:val('f-lex'),vcd:val('f-vcd'),ceff:val('f-ceff'),
-    ivo:Number.isFinite(val('f-ivo'))?val('f-ivo'):null,ivc:Number.isFinite(val('f-ivc'))?val('f-ivc'):null,evc:Number.isFinite(val('f-evc'))?val('f-evc'):null,
+    ivo:bc?bc.ivo:Number.isFinite(val('f-ivo'))?val('f-ivo'):null,ivc:bc?bc.ivc:Number.isFinite(val('f-ivc'))?val('f-ivc'):null,evc:bc?bc.evc:Number.isFinite(val('f-evc'))?val('f-evc'):null,
+    bikeCam:bc?bc.B.cam.k:null,
     n:r.one?1:p.n,gaps:r.one||!$('f-gaps').value.trim()?null:parseNums($('f-gaps').value),
     // (2026-11-15, part 14) rod length, runner bore, intake cam phasing and a second (low-RPM) cam profile: blank / off
     // leaves the spec exactly as before

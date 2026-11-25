@@ -95,6 +95,29 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- 3 ----------
+  if (want('bike')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    const car = await pg.evaluate(() => { const X = window.__wsnd; X.simInpRefresh(); const q = X.simInp(); return { L: q.intakeL, ivo: q.ivo }; });
+    ok(Math.abs(car.L - 300) < 0.01 && car.ivo === null, 'bike: the default car keeps the 300 mm (11.8 in) runner and its cam estimate (' + JSON.stringify(car) + ')');
+    const chg = async (id, v) => pg.evaluate(async ([id, v]) => { const e = document.getElementById(id); if (e.tagName === 'SELECT') { const o = [...e.options].find(o => o.value === v || o.textContent.includes(v)); if (!o) return false; e.value = o.value; } else e.value = v; e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); await new Promise(r => setTimeout(r, 500)); return true; }, [id, v]);
+    const read = async () => pg.evaluate(async () => { location.hash = 'four-stroke'; await new Promise(r => setTimeout(r, 600)); const X = window.__wsnd; X.simInpRefresh(); const q = X.simInp();
+      const h = id => { const e = document.getElementById(id); return e && !e.hidden ? e.textContent : null; };
+      return { L: q.intakeL, cam: [q.ivo, q.ivc, q.evo, q.evc], field: document.getElementById('f-intl').value, hin: h('f-bikein-hint'), hcam: h('f-bikecam-hint') }; });
+    await chg('v-mode', 'veh'); await chg('v-class', 'bike'); await chg('v-make', 'Yamaha'); await chg('v-pick', '2014+ Yamaha MT-07');
+    const mt = await read();
+    ok(Math.abs(mt.L - 200) < 0.01 && /ESTIMATE/.test(mt.hin || '') && /7\.9 in \(200 mm\)/.test(mt.hin) && /5\.9 to 11\.8 in \(150 to 300 mm\)/.test(mt.hin) && /derived/.test(mt.hin) && /Measure yours/.test(mt.hin), 'bike: a middleweight twin runs a 200 mm (7.9 in) intake, shown as an ESTIMATE with its range, its source tag and "Measure yours" (' + (mt.hin || 'none').slice(0, 140) + ')');
+    ok(mt.cam[0] === 28 && mt.cam[1] === 58 && mt.cam[2] === 48 && mt.cam[3] === 28 && /ESTIMATE/.test(mt.hcam || '') && /checking height not stated/.test(mt.hcam) && /Measure yours/.test(mt.hcam) && /Kawasaki/.test(mt.hcam), 'bike: the mild twin runs the class cam 28 / 58 / 48 / 28 with the checking-height caveat (' + JSON.stringify(mt.cam) + ')');
+    await pg.click('#m-expert'); await pg.waitForTimeout(400);
+    await pg.fill('#f-intl', String(+(250 / 25.4).toFixed(4))); await pg.press('#f-intl', 'Tab'); await pg.waitForTimeout(600);
+    const typed = await read();
+    ok(Math.abs(typed.L - 250) < 0.5, 'bike: a typed intake length wins (' + typed.L + ' mm)');
+    await chg('v-make', 'Aprilia'); await chg('v-pick', '2021–24 Aprilia RS 660');
+    const rs = await read();
+    ok(rs.cam[0] === null && rs.cam[1] === null && rs.cam[2] === 60 && rs.cam[3] === null && /high-output twin/.test(rs.hcam || '') && /Measure yours/.test(rs.hcam || ''), 'bike: the high-output RS 660 keeps the fallback cam, said so, with "Measure yours" (' + JSON.stringify(rs.cam) + ')');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();
