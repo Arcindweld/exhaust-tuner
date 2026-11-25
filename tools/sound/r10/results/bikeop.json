@@ -1,0 +1,102 @@
+[
+ {
+  "sys": "a packed silencer sized for “Stock quiet”: 7.9 L (483 cu in), 12 × the displacement, 5.59 in (141.9 mm) × 19.7 in (500 mm) (the volume rule of thumb; the listed cans are all rated one loudness)",
+  "load": "none",
+  "pIn_kPa": 24,
+  "ve": 0.161,
+  "imep_bar": 1.551,
+  "gimep_bar": 2.405,
+  "fmep_bar": 1.55,
+  "pEvo_kPa": 116,
+  "resid": 0.131,
+  "mdotMean": 0.0067,
+  "mdotPP": 0.0725,
+  "mdotRms": 0.0208,
+  "la_test": 86.4,
+  "cam": {
+   "ivo": 20,
+   "ivc": 60,
+   "evo": 60,
+   "evc": 20
+  },
+  "intakeL": [
+   0.2
+  ],
+  "secs": "9"
+ },
+ {
+  "sys": "a packed silencer sized for “Stock quiet”: 7.9 L (483 cu in), 12 × the displacement, 5.59 in (141.9 mm) × 19.7 in (500 mm) (the volume rule of thumb; the listed cans are all rated one loudness)",
+  "load": "wot",
+  "pIn_kPa": 0,
+  "ve": 0.979,
+  "imep_bar": 14.694,
+  "gimep_bar": 14.996,
+  "fmep_bar": 1.55,
+  "pEvo_kPa": 683,
+  "resid": 0.018,
+  "mdotMean": 0.0385,
+  "mdotPP": 0.2395,
+  "mdotRms": 0.0743,
+  "la_test": 99.5,
+  "cam": {
+   "ivo": 20,
+   "ivc": 60,
+   "evo": 60,
+   "evc": 20
+  },
+  "intakeL": [
+   0.2
+  ],
+  "secs": "6"
+ },
+ {
+  "sys": "open headers",
+  "load": "none",
+  "pIn_kPa": 22.9,
+  "ve": 0.163,
+  "imep_bar": 1.504,
+  "gimep_bar": 2.437,
+  "fmep_bar": 1.55,
+  "pEvo_kPa": 116,
+  "resid": 0.114,
+  "mdotMean": 0.006,
+  "mdotPP": 0.4201,
+  "mdotRms": 0.0996,
+  "la_test": 115.2,
+  "cam": {
+   "ivo": 20,
+   "ivc": 60,
+   "evo": 60,
+   "evc": 20
+  },
+  "intakeL": [
+   0.2
+  ],
+  "secs": "2"
+ },
+ {
+  "sys": "open headers",
+  "load": "wot",
+  "pIn_kPa": 0,
+  "ve": 0.91,
+  "imep_bar": 13.889,
+  "gimep_bar": 13.93,
+  "fmep_bar": 1.55,
+  "pEvo_kPa": 640,
+  "resid": 0.038,
+  "mdotMean": 0.0337,
+  "mdotPP": 0.8136,
+  "mdotRms": 0.2301,
+  "la_test": 121.6,
+  "cam": {
+   "ivo": 20,
+   "ivc": 60,
+   "evo": 60,
+   "evc": 20
+  },
+  "intakeL": [
+   0.2
+  ],
+  "secs": "1"
+ }
+]

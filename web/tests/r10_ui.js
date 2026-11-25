@@ -124,8 +124,8 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await pg.click('#m-expert'); await pg.waitForTimeout(400); await pg.click('#u-met'); await pg.waitForTimeout(400);
     const blank = await pg.evaluate(() => { const h = document.getElementById('wsnd-vgap-hint'), R = window.__r10; return { has: !!document.getElementById('wsnd-vgap'), h: h ? h.textContent : null, f: R && R.vleakOf ? R.vleakOf(63.5).f : null }; });
     ok(blank.has && /ASSUMPTION/.test(blank.h || '') && /10 %/.test(blank.h) && /0\.01 %/.test(blank.h) && /20 %/.test(blank.h) && Math.abs(blank.f - 0.10) < 1e-12, 'leak: blank, the closed valve stays the assumed 10 %, labelled an assumption with the range (' + (blank.h || 'none').slice(0, 120) + ')');
-    await pg.fill('#wsnd-vgap', '0.5'); await pg.press('#wsnd-vgap', 'Tab'); await pg.waitForTimeout(600);
-    const g = await pg.evaluate(() => { const h = document.getElementById('wsnd-vgap-hint'); return { h: h ? h.textContent : null, f: window.__r10.vleakOf(63.5).f }; });
+    if (blank.has) { await pg.fill('#wsnd-vgap', '0.5'); await pg.press('#wsnd-vgap', 'Tab'); await pg.waitForTimeout(600); }
+    const g = await pg.evaluate(() => { const h = document.getElementById('wsnd-vgap-hint'); return { h: h ? h.textContent : null, f: window.__r10 && window.__r10.vleakOf ? window.__r10.vleakOf(63.5).f : NaN }; });
     ok(Math.abs(g.f - 4 * 0.5 / 63.5) < 1e-9 && /4 × gap ÷ bore = 4 × 0\.50 mm/.test(g.h || ''), 'leak: a measured 0.5 mm (0.020 in) gap gives 4 × gap ÷ bore (3.1 % in a 63.5 mm, 2.5 in, bore), the arithmetic on the page (' + (g.h || 'none').slice(0, 160) + ')');
     await ctx.close();
   }
@@ -160,6 +160,23 @@ const want = k => !ONLY.length || ONLY.includes(k);
     ok(F.back, 'fold: and closing expand-all closes them again');
     ok(F.pr, 'fold: printing opens every traveller fold');
     console.log('INFO Quick at 400 px: ' + F.h0 + ' px folded, ' + F.h1 + ' px expanded');
+    await ctx.close();
+  }
+
+  // ---------- 4 ----------
+  if (want('r41')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    const chg = async (id, v) => pg.evaluate(async ([id, v]) => { const e = document.getElementById(id); if (e.tagName === 'SELECT') { const o = [...e.options].find(o => o.value === v || o.textContent.includes(v)); if (!o) return false; e.value = o.value; } else e.value = v; e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); await new Promise(r => setTimeout(r, 500)); return true; }, [id, v]);
+    await chg('v-mode', 'veh'); await chg('v-class', 'bike'); await chg('v-make', 'Aprilia'); await chg('v-pick', '2021–24 Aprilia RS 660'); await chg('q-loud', '1');
+    await pg.evaluate(() => { const Lg = window.__legal; Lg.where('eu'); window.__wsnd.WSND.sets = []; Lg.LEGAL.res = null; location.hash = 'quick'; }); await settle(pg);
+    await pg.click('#q-legal-run'); await pg.waitForTimeout(1000);
+    const R = await pg.evaluate(() => new Promise(res => { const Lg = window.__legal, t0 = Date.now();
+      const t = setInterval(() => { if (Lg.LEGAL.busy && Date.now() - t0 < 600000) return; clearInterval(t); const r = Lg.LEGAL.res; location.hash = 'sound';
+        setTimeout(() => { const rel = document.getElementById('legal-release'); res({ ev: r && r.ev || null, html: Lg.html(), rel: rel ? rel.textContent : '', secs: (Date.now() - t0) / 1000 }); }, 800); }, 500); }));
+    console.log('INFO r41 event: ' + JSON.stringify(R.ev) + ' in ' + R.secs.toFixed(0) + ' s');
+    ok(R.ev && Number.isFinite(R.ev.hold) && Number.isFinite(R.ev.max) && R.ev.max >= R.ev.hold - 0.01, 'r41: the check models the test as written, the hold and then the release, and keeps the highest (' + JSON.stringify(R.ev) + ')');
+    ok(/the highest over the hold and the release \(hold \d+\)/.test(R.html) && /hold \d+ dB\(A\); highest over the hold and the release \d+ dB\(A\)/.test(R.rel), 'r41: the panel shows both figures, the hold and the highest with the release (' + R.rel.slice(0, 200) + ')');
+    ok(/Cannot show a pass/.test(R.html) && !/>Well under</.test(R.html), 'r41: a bike still reads "Cannot show a pass"');
     await ctx.close();
   }
 
