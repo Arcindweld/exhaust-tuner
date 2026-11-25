@@ -1,0 +1,14 @@
+shell,material,wall_mm,mass_kg_m2,TL_125Hz_dB,TL_250Hz_dB,TL_500Hz_dB,TL_1000Hz_dB,TL_2000Hz_dB,min_TL_dB,tag,formula_source
+round 100 mm (3.94 in),steel,1.0,7.85,97.9,82.9,67.9,59.3,57.3,,derived,ASHRAE 1991 round-duct breakout via Strutt DuctTL
+round 100 mm (3.94 in),titanium,0.8,3.60,92.0,77.0,62.0,53.3,51.3,,derived,ASHRAE 1991 via Strutt
+round 100 mm (3.94 in),steel,1.5,11.78,101.0,86.0,71.0,62.4,60.4,,derived,ASHRAE 1991 via Strutt
+round 130 mm (5.12 in),titanium,1.0,4.50,87.4,72.4,57.4,50.8,48.8,,derived,ASHRAE 1991 via Strutt
+oval 200x100 mm L 0.4 m,steel,0.8,6.28,38.3,41.3,44.3,47.3,50.3,10.6,derived,ASHRAE 1991 flat-oval via Strutt
+oval 200x100 mm L 0.4 m,steel,1.0,7.85,40.2,43.3,46.3,49.3,52.3,10.6,derived,ASHRAE 1991 flat-oval via Strutt
+oval 200x100 mm L 0.4 m,steel,1.5,11.78,43.8,46.8,49.8,52.8,55.8,10.6,derived,ASHRAE 1991 flat-oval via Strutt
+oval 200x100 mm L 0.4 m,titanium,0.8,3.60,33.5,36.5,39.5,42.5,45.5,10.6,derived,ASHRAE 1991 flat-oval via Strutt
+oval 200x100 mm L 0.4 m,titanium,1.0,4.50,35.4,38.4,41.4,44.4,47.5,10.6,derived,ASHRAE 1991 flat-oval via Strutt
+oval 160x110 mm L 0.35 m,steel,1.0,7.85,45.6,48.6,51.6,54.7,57.7,10.2,derived,ASHRAE 1991 flat-oval via Strutt
+oval 160x110 mm L 0.35 m,titanium,1.0,4.50,40.8,43.8,46.8,49.8,52.8,10.2,derived,ASHRAE 1991 flat-oval via Strutt
+flat box 300x200 mm L 0.3 m,steel,1.0,7.85,29.2,32.2,35.2,38.2,41.2,7.0,derived,ASHRAE 1991 rectangular via Strutt
+flat box 250x150 mm L 0.25 m,steel,1.0,7.85,30.1,33.1,36.1,39.2,42.2,7.3,derived,ASHRAE 1991 rectangular via Strutt

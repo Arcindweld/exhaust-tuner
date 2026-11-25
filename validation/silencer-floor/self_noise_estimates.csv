@@ -1,0 +1,7 @@
+case,VE,gas_T_K,outlet_ID_mm,peak_factor,mass_flow_kg_s,U_m_s,mach,SRL_attenuator_LwA_dB,SRL_attenuator_LpA_0p5m_dB,Woods_LwA_dB,Woods_LpA_0p5m_dB,VDI3733_Lw_dB_unweighted,jet_Lw_dB_K6e-5,tag,inputs_source
+no load mean,0.161,650,40,1,0.00587,8.6,0.017,15.4,13.5,20.9,18.9,24.5,-1.4,derived,VE from round 10 bikeop.js; T and bore assumed; formulas Strutt (SRL p255; Woods p101) and Donkin 2024 (VDI 3733); jet K from web/index.html JET_K
+no load peak x4,0.161,650,40,4,0.00587,34.4,0.069,48.5,46.6,54.0,52.0,56.5,46.8,derived,peak factor assumed
+no load mean hot small bore,0.161,800,35,1,0.00587,13.8,0.025,26.2,24.2,31.1,29.1,32.6,13.9,derived,T and bore assumed
+no load peak x5 hot small bore,0.161,800,35,5,0.00587,69.1,0.124,64.6,62.7,69.5,67.5,65.7,69.9,derived,peak factor assumed
+full load mean,0.98,900,40,1,0.03573,72.5,0.123,66.3,64.4,71.8,69.8,66.3,72.7,derived,VE from round 10 bikeop.js full-load row; T assumed
+full load peak x3,0.98,900,40,3,0.03573,217.4,0.368,92.6,90.6,98.0,96.1,,110.8,derived,outside every law's tested range; VDI K goes negative above ~100 m/s so left blank

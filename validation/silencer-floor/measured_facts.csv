@@ -1,0 +1,24 @@
+topic,item,value,unit,conditions,tag,source,url
+self-noise,expansion chamber power exponent n (P ~ M^n),4.3-5.3,-,D/d 3; M<0.4,verified,Davies & Holland (IOA),https://www.ioa.org.uk/system/files/proceedings/poal_davies_kr_holland_flow_noise_generation_in_expansion_chambers.pdf
+self-noise,bend: local Mach 0.30 to 0.23 lowers sound power,6,dB,car exhaust bend (Wiemeler via Le Roy),verified,Le Roy MTU thesis 2011,https://core.ac.uk/download/151507867.pdf
+self-noise,VDI 3733 model vs measured outlet jet,within 5,dB,pipes 25.3-47.5 mm ID; M 0.1-0.2,verified,Donkin 2024,https://uknowledge.uky.edu/cgi/viewcontent.cgi?article=1238&context=me_etds
+self-noise,perforate whistle Strouhal,0.20-0.35,-,holes 3.0-4.7 mm; 2-20 % open,verified,Donkin 2024,https://uknowledge.uky.edu/cgi/viewcontent.cgi?article=1238&context=me_etds
+self-noise,45 % open perforate sound power rise above 40 m/s,10-20,dB,3.5 mm holes,verified,Donkin 2024,https://uknowledge.uky.edu/cgi/viewcontent.cgi?article=1238&context=me_etds
+breakout,truck muffler shell,72,dB(A),Detroit 8V71 one bank 2100 rpm at 50 ft,verified,Close & Wesler TRB SR152,https://onlinepubs.trb.org/Onlinepubs/sr/sr152/sr152-003.pdf
+breakout,truck tailpipe discharge,80.4,dB(A),same,verified,Close & Wesler TRB SR152,https://onlinepubs.trb.org/Onlinepubs/sr/sr152/sr152-003.pdf
+breakout,truck pipe and leaks,78.6,dB(A),same,verified,Close & Wesler TRB SR152,https://onlinepubs.trb.org/Onlinepubs/sr/sr152/sr152-003.pdf
+breakout,125 cc MX exhaust pipe surface vs silencer (sound power),106 vs 123,dB(A),full load,verified,Astrup IOA,https://www.ioa.org.uk/system/files/publications/T%20ASTRUP%20REDUCTION%20OF%20NOISE%20FROM%20A%20125%20CC%20MOTO-CROSS%20MOTORCYCLE.pdf
+breakout,shell 0.8 to 1.0 mm (car),about 3,dB(A) shell,1.4 L petrol; 630-660 Hz mode removed,verified,Rajadurai et al. IJISET 2015,https://ijiset.com/vol2/v2s7/IJISET_V2_I6_64.pdf
+breakout,500 g glass wool in first chamber (car),about 6,dB(A) shell,1.6 L petrol; 795-870 Hz,verified,Rajadurai et al. IJISET 2015,https://ijiset.com/vol2/v2s7/IJISET_V2_I6_64.pdf
+breakout,double 0.6+0.6 mm with 2 mm ceramic paper,4 / 1.7,dB(A) shell,diesel; 1000-2600 / 2700-4000 rpm,verified,Rajadurai et al. IJISET 2015,https://ijiset.com/vol2/v2s7/IJISET_V2_I6_64.pdf
+breakout,long-seam round duct below ideal TL,up to 60,dB,356 mm; 1.22 mm; 63 Hz,verified,Cummings 2001 review,https://www.ece.uvic.ca/~bctill/papers/numacoust/Cummings_2001.pdf
+packed,1-D coaxial single-chamber can vs measured,>20 below measured,dB,small single-cylinder bikes; high frequencies,verified,Honda R&D Tech Rev 22-2 2010,https://global.honda/en/technical-review/PDF/022-2/22-2_158e.pdf
+packed,end correction with Mach 0.1 grazing flow,90 and 73,% of no-flow,packed perforates 100 kg/m3,verified,I. Lee OSU thesis,https://mae.osu.edu/media/document/2021-11-24/i_lee_thesis.pdf
+packed,flow resistivity temperature law exponent,0.6,-,(273.15+T)/298.15,verified,Denia et al. c.2015,https://opus.lib.uts.edu.au/bitstream/10453/114495/1/FINEL%20101%202015.pdf
+packed,Sutherland law over-reads resistivity at 500 C,about 10,%,,verified,Denia et al. c.2015,https://opus.lib.uts.edu.au/bitstream/10453/114495/1/FINEL%20101%202015.pdf
+packed,uniform-T model over-predicts TL (radial gradient; E glass),9 / 20 / 28,%,near 1980 / 2060 / 2160 Hz (computed),verified,Denia et al. c.2015,https://opus.lib.uts.edu.au/bitstream/10453/114495/1/FINEL%20101%202015.pdf
+packed,nonlinear threshold for perforated expansion chamber TL change,147,dB peak,115 Hz; M 0.02 (computed; TL rose above),verified,Cummings IOA 1988,https://www.ioa.org.uk/system/files/publications/A%20CUMMINGS%20A%20TIME%20DOMAIN%20ANALYSIS%20OF%20PERFORATED%20TUBE%20EXHAUST%20SILENCERS.pdf
+bike,cruiser can pressure drop straight / with guide valves,35 / 118,mbar,1326 cc V2; measured,verified,Kabral et al. SAE 2012-32-0109,https://pdf.arxiv.org/pdf/1901.07206
+bike,3-pass muffler volumes 150 / 125 / 110 cc,4.7 / 3.6 / 2.2,L,Honda test bikes A/B/C (rows matched by order),verified,Honda R&D Tech Rev 22-2 2010,https://global.honda/en/technical-review/PDF/022-2/22-2_158e.pdf
+regulation,R41-04 Lurban limits class 1 / 2 / 3,73 / 74 / 77,dB(A),PMR <=25 / 25-50 / >50,verified,UN R41 (MLIT copy),https://www.mlit.go.jp/jidosha/un/UN_R041.pdf
+regulation,R41 Annex 5 conditioning road distance class I / II / III,4000 / 6000 / 8000,km,packed silencers,verified,UN R41 (MLIT copy),https://www.mlit.go.jp/jidosha/un/UN_R041.pdf
