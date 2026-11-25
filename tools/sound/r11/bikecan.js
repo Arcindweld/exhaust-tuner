@@ -10,24 +10,26 @@
 //      by the page's own rule (wsndAutoSys bikeV: the listed can's height, else 100 mm, across; 250-500 mm long);
 //   nocan: the line with the can replaced by pipe of its length; por, dh, tw: the core (0-1, mm, mm); rho: packing density kg/m3 (0 = bare); pack 'car': the round-two filter (the
 //      Mufflers tab's design temperature, no flow); open: no line (the open headers).
-//   PAGE=<abs page> VARS='[...]' OUT=<file> node tools/sound/r11/bikecan.js
+//   sys: a whole line object merged over the page's (with PICK=none: the default page, no vehicle picked; rpm the speed).
+//   PAGE=<abs page> VARS='[...]' OUT=<file> [PICK=none] node tools/sound/r11/bikecan.js
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 (async () => {
   const b = await chromium.launch(), pg = await (await b.newContext()).newPage(); pg.on('pageerror', e => console.error('page error', e.message));
   await pg.goto('file://' + path.resolve(process.env.PAGE || path.join(__dirname, '..', '..', '..', 'web', 'index.html')) + '#quick'); await pg.waitForTimeout(1500);
   const chg = async (id, v) => { await pg.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, String(v)]); await pg.waitForTimeout(300); };
-  await chg('v-mode', 'veh'); await chg('v-class', 'bike'); await chg('v-make', 'Aprilia');
-  await chg('v-pick', await pg.evaluate(pk => [...document.getElementById('v-pick').options].find(o => new RegExp(pk).test(o.text)).value, process.env.PICK || '2021–24 Aprilia RS 660'));
+  if (process.env.PICK !== 'none') { await chg('v-mode', 'veh'); await chg('v-class', 'bike'); await chg('v-make', 'Aprilia');
+  await chg('v-pick', await pg.evaluate(pk => [...document.getElementById('v-pick').options].find(o => new RegExp(pk).test(o.text)).value, process.env.PICK || '2021–24 Aprilia RS 660')); }
   const VARS = JSON.parse(process.env.VARS || '[{"name":"base"}]'), out = [];
   let curLoud = null;
   for (const V of VARS) {
-    const ld = V.loud || 1; if (ld !== curLoud) { await chg('q-loud', ld); curLoud = ld; }
+    const ld = V.loud || 1; if (process.env.PICK !== 'none' && ld !== curLoud) { await chg('q-loud', ld); curLoud = ld; }
     const t0 = Date.now();
-    const R = await pg.evaluate(V => { const X = window.__wsnd, Lg = window.__legal; X.simInpRefresh(); const q = X.simInp(), WS = window.__sim.WS, A = X.wsndAutoSys(q), C = Lg.ctx();
-      const rpm = V.rpm || 5250, dx = V.dx || 0.02, W0 = JSON.parse(JSON.stringify(A.W));
+    const R = await pg.evaluate(V => { const X = window.__wsnd, Lg = window.__legal; X.simInpRefresh(); if (V.base === 'wam') { X.SND_Q.cat = 'auto'; X.SND_Q.valve = 'none'; } const q = X.simInp(), WS = window.__sim.WS, A = X.wsndAutoSys(q), C = Lg.ctx();
+      const rpm = V.rpm || 5250, dx = V.dx || 0.02, W0 = JSON.parse(JSON.stringify(V.base === 'wam' ? X.state().WAM_UI.line : A.W));   // base 'wam': the OpenWAM panel's line (legalnoise_ui builds its stock-like system on it)
       if (V.k && A.bikeV) { const cc = q.disp || (A.bikeV.L * 1e6 / A.bikeV.k), V3 = V.k * (A.bikeV.L * 1e6 / A.bikeV.k), d = +W0.d; let Dc = V.D0 || 140;   // the listed can's height on this preset (Moderate plays 140 x 342 mm) Dc = Math.max(Dc, d + 20);
         let Lb = V3 / (Math.PI / 4 * Dc * Dc); if (Lb > 500) { Lb = 500; Dc = Math.sqrt(V3 / (Math.PI / 4 * Lb)); } if (Lb < 250) { Lb = 250; Dc = Math.max(d + 10, Math.sqrt(V3 / (Math.PI / 4 * Lb))); }
         W0.mufDims.D = Dc; W0.mufDims.L = Lb; W0.L = W0.L + (A.bikeV.Lc - Lb); }
+      if (V.sys) Object.assign(W0, JSON.parse(JSON.stringify(V.sys)));   // a whole system given (the V8 stock-like case of legalnoise_ui)
       if (V.nocan && W0.mufDims) { W0.L = W0.L + W0.mufDims.L; W0.mufKind = 'volume'; W0.muf = 0; W0.mufDims = null; }   // the same line with the can taken out, its length given to the pipe
       if (W0.mufDims) { if (V.por != null) W0.mufDims.por = V.por; if (V.dh != null) W0.mufDims.dh = V.dh; if (V.tw != null) W0.mufDims.tw = V.tw; }
       const parts = V.open ? { line: false, whole: true } : { sys: W0, whole: true };

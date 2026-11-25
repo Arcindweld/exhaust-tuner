@@ -1,0 +1,277 @@
+{
+ "note": "bandil.py (round eleven, item 1; the silencer-floor brief's change 1) - the modelled Stock quiet can's loss band by band",
+ "Tgas_K": 506,
+ "shell_mm": 141.9,
+ "cross_mode_Hz": 1827,
+ "oct_c": [
+  125,
+  250,
+  500,
+  1000,
+  2000,
+  4000
+ ],
+ "oct_open": [
+  103.4,
+  106.5,
+  109.7,
+  113.3,
+  107.1,
+  101.2
+ ],
+ "oct_line": [
+  94.2,
+  98.3,
+  99.1,
+  98.4,
+  95.6,
+  80.3
+ ],
+ "oct_can": [
+  84.5,
+  79.3,
+  70.3,
+  63.0,
+  34.3,
+  15.3
+ ],
+ "oct_il_system": [
+  18.9,
+  27.2,
+  39.4,
+  50.3,
+  72.8,
+  85.9
+ ],
+ "oct_il_can": [
+  9.7,
+  19.0,
+  28.8,
+  35.4,
+  61.3,
+  65.0
+ ],
+ "la_open": 116.4,
+ "la_line": 104.5,
+ "la_can": 86.4,
+ "la_can_if_held_to_bound_everywhere": 97.1,
+ "la_can_if_held_above_cross_mode": 86.4,
+ "thirds": [
+  {
+   "f": 50,
+   "open": -300,
+   "line": -300,
+   "can": -300,
+   "il_system": null,
+   "il_can": null,
+   "bound": 0.6
+  },
+  {
+   "f": 63,
+   "open": -300,
+   "line": -300,
+   "can": -300,
+   "il_system": null,
+   "il_can": null,
+   "bound": 0.8
+  },
+  {
+   "f": 79,
+   "open": 85.9,
+   "line": 75.8,
+   "can": 77.6,
+   "il_system": 8.3,
+   "il_can": -1.8,
+   "bound": 0.9
+  },
+  {
+   "f": 100,
+   "open": -300,
+   "line": -300,
+   "can": -300,
+   "il_system": null,
+   "il_can": null,
+   "bound": 1.2
+  },
+  {
+   "f": 126,
+   "open": 101,
+   "line": 89.6,
+   "can": 84.2,
+   "il_system": 16.8,
+   "il_can": 5.4,
+   "bound": 1.5
+  },
+  {
+   "f": 158,
+   "open": 99.7,
+   "line": 92.3,
+   "can": 72.5,
+   "il_system": 27.2,
+   "il_can": 19.8,
+   "bound": 1.9
+  },
+  {
+   "f": 200,
+   "open": 105.6,
+   "line": 82.8,
+   "can": 78.5,
+   "il_system": 27.1,
+   "il_can": 4.3,
+   "bound": 2.4
+  },
+  {
+   "f": 251,
+   "open": 84.9,
+   "line": 95.9,
+   "can": 69.2,
+   "il_system": 15.7,
+   "il_can": 26.7,
+   "bound": 3.0
+  },
+  {
+   "f": 316,
+   "open": 99.1,
+   "line": 94.2,
+   "can": 67.3,
+   "il_system": 31.8,
+   "il_can": 26.9,
+   "bound": 5.3
+  },
+  {
+   "f": 398,
+   "open": 94.7,
+   "line": 85.3,
+   "can": 40.4,
+   "il_system": 54.3,
+   "il_can": 44.9,
+   "bound": 7.5
+  },
+  {
+   "f": 501,
+   "open": 98,
+   "line": 84.3,
+   "can": 44.2,
+   "il_system": 53.8,
+   "il_can": 40.1,
+   "bound": 9.7
+  },
+  {
+   "f": 631,
+   "open": 109.2,
+   "line": 98.8,
+   "can": 70.3,
+   "il_system": 38.9,
+   "il_can": 28.5,
+   "bound": 14.1
+  },
+  {
+   "f": 794,
+   "open": 103.9,
+   "line": 94.3,
+   "can": 62.3,
+   "il_system": 41.6,
+   "il_can": 32.0,
+   "bound": 18.4
+  },
+  {
+   "f": 1000,
+   "open": 111.9,
+   "line": 95.1,
+   "can": 50.6,
+   "il_system": 61.3,
+   "il_can": 44.5,
+   "bound": 22.7
+  },
+  {
+   "f": 1259,
+   "open": 105.3,
+   "line": 89.8,
+   "can": 53,
+   "il_system": 52.3,
+   "il_can": 36.8,
+   "bound": 27.4
+  },
+  {
+   "f": 1585,
+   "open": 98.6,
+   "line": 93.7,
+   "can": 34,
+   "il_system": 64.6,
+   "il_can": 59.7,
+   "bound": 31.0
+  },
+  {
+   "f": 1995,
+   "open": 105.6,
+   "line": 90.5,
+   "can": 20.9,
+   "il_system": 84.7,
+   "il_can": 69.6,
+   "bound": 31.0
+  },
+  {
+   "f": 2512,
+   "open": 99.2,
+   "line": 81.6,
+   "can": 14.4,
+   "il_system": 84.8,
+   "il_can": 67.2,
+   "bound": 31.0
+  },
+  {
+   "f": 3162,
+   "open": 98.8,
+   "line": 77.2,
+   "can": 13.5,
+   "il_system": 85.3,
+   "il_can": 63.7,
+   "bound": 31.0
+  },
+  {
+   "f": 3981,
+   "open": 96.4,
+   "line": 75.7,
+   "can": 9.1,
+   "il_system": 87.3,
+   "il_can": 66.6,
+   "bound": 31.0
+  },
+  {
+   "f": 5012,
+   "open": 91.4,
+   "line": 72.5,
+   "can": 5.7,
+   "il_system": 85.7,
+   "il_can": 66.8,
+   "bound": 31.0
+  },
+  {
+   "f": 6310,
+   "open": 89.5,
+   "line": 67.2,
+   "can": 2.8,
+   "il_system": 86.7,
+   "il_can": 64.4,
+   "bound": 31.0
+  },
+  {
+   "f": 7943,
+   "open": 84.4,
+   "line": 66.8,
+   "can": -0.1,
+   "il_system": 84.5,
+   "il_can": 66.9,
+   "bound": 31.0
+  },
+  {
+   "f": 10000,
+   "open": 81,
+   "line": 64.7,
+   "can": -2.2,
+   "il_system": 83.2,
+   "il_can": 66.9,
+   "bound": 31.0
+  }
+ ]
+}

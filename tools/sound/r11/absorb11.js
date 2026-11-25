@@ -18,6 +18,8 @@ async function run(page) {
     // C07 A: resistivity 30,716 Pa s/m2 (packR of the density times Rk)
     const base = { dpipe: 74, dsh: 152.4, len: 315, dh: 3.5, tw: 1, rho: 120, sigma: 0.263, tC: 20 }, R1 = X.calcAbsorb(Object.assign({}, base, { M: 0 })).R, Rk = 30716 / R1;
     out.c07 = { Rk, M0: Object.assign(tlAt(Object.assign({}, base, { M: 0, Rk }), mA0.map(z => z[0])), { meas: mA0 }), M15: Object.assign(tlAt(Object.assign({}, base, { M: 0.15, Rk }), mA15.map(z => z[0])), { meas: mA15 }) };
+    // (the hole size: the case file's 3.5 mm against the 5.3 mm another reading of the paper's text layer gives; sensitivity only)
+    out.c07h53 = tlAt(Object.assign({}, base, { dh: 5.3, M: 0, Rk }), mA0.map(z => z[0]));
     const F = [63, 100, 160, 250, 400, 630, 1000, 1600, 2500];
     out.dflt = tlAt({ dpipe: 76.2, dsh: 152.4, len: 356, dh: 3, tw: 1, rho: 100, sigma: 0.1, tC: 400, M: 0.05 }, F);
     out.dflt.f = F;
