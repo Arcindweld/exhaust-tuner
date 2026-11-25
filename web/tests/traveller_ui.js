@@ -11,7 +11,8 @@ const { chromium } = require('playwright');
     const ctx = await b.newContext({ viewport: vp, permissions: ['clipboard-read', 'clipboard-write'] });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + __dirname + '/../index.html#quick'); await p.waitForTimeout(1500);
-    const txt = () => p.evaluate(() => { const t = document.querySelector('table.jobj'); return t ? t.closest('section,details,.sec,div').parentElement.innerText : ''; });
+    // (round ten, item 7) the traveller's sections fold: open them all (expand all) and read the traveller around its fold
+    const txt = () => p.evaluate(() => { if (window.__expandAll) window.__expandAll(true); const t = document.querySelector('table.jobj'); if (!t) return ''; const f = t.closest('details.qfold'); return (f ? f.parentElement : t.closest('section,details,.sec,div').parentElement).innerText; });
     let t = await txt();
     const L = await p.evaluate(() => window.__job.last());
     ok(L && L.J.length >= 5 && L.J[0].first === 1 && L.J.every((j, i) => i === 0 || j.first === L.J[i - 1].last + 1), vp.n + ': joints numbered J1 to J' + (L && L.J[L.J.length - 1].last) + ' without gaps');
