@@ -118,6 +118,51 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- 5 ----------
+  if (want('leak')) {
+    const { ctx, pg } = await fresh(1280, 'sound');
+    await pg.click('#m-expert'); await pg.waitForTimeout(400); await pg.click('#u-met'); await pg.waitForTimeout(400);
+    const blank = await pg.evaluate(() => { const h = document.getElementById('wsnd-vgap-hint'), R = window.__r10; return { has: !!document.getElementById('wsnd-vgap'), h: h ? h.textContent : null, f: R && R.vleakOf ? R.vleakOf(63.5).f : null }; });
+    ok(blank.has && /ASSUMPTION/.test(blank.h || '') && /10 %/.test(blank.h) && /0\.01 %/.test(blank.h) && /20 %/.test(blank.h) && Math.abs(blank.f - 0.10) < 1e-12, 'leak: blank, the closed valve stays the assumed 10 %, labelled an assumption with the range (' + (blank.h || 'none').slice(0, 120) + ')');
+    await pg.fill('#wsnd-vgap', '0.5'); await pg.press('#wsnd-vgap', 'Tab'); await pg.waitForTimeout(600);
+    const g = await pg.evaluate(() => { const h = document.getElementById('wsnd-vgap-hint'); return { h: h ? h.textContent : null, f: window.__r10.vleakOf(63.5).f }; });
+    ok(Math.abs(g.f - 4 * 0.5 / 63.5) < 1e-9 && /4 × gap ÷ bore = 4 × 0\.50 mm/.test(g.h || ''), 'leak: a measured 0.5 mm (0.020 in) gap gives 4 × gap ÷ bore (3.1 % in a 63.5 mm, 2.5 in, bore), the arithmetic on the page (' + (g.h || 'none').slice(0, 160) + ')');
+    await ctx.close();
+  }
+
+  // ---------- 6 ----------
+  if (want('eng')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    const L = [['1967–69 Chevrolet Camaro SS 396 (L78)', /^Chevy big-block V8/, false], ['1969 Chevrolet Camaro COPO 427 (L72)', /^Chevy big-block V8/, false], ['1970 Chevrolet Chevelle SS 454 (LS6)', /^Chevy big-block V8/, false],
+      ['1969 Pontiac GTO Ram Air IV (400)', /^Pontiac V8/, false], ['1968 Dodge Charger R/T (440 Magnum)', /^Chrysler big-block V8/, true], ['1970 Plymouth Hemi ’Cuda 426', /^Chrysler 426 Hemi V8/, true]];
+    for (const [nm, re, asm] of L) { await pick(pg, '', nm);
+      const r = await pg.evaluate(() => { const e = document.getElementById('q-eng'), X = window.__wsnd; X.simInpRefresh(); const q = X.simInp(); return { en: e.options[e.selectedIndex].text, cyl: q && q.cyl }; });
+      ok(re.test(r.en) && !/small-block Chevy/.test(r.en) && /1-8-4-3-6-5-7-2/.test(r.en) && (!asm || /assumed/.test(r.en)) && r.cyl === 8, 'eng: ' + nm + ' is "' + r.en + '"'); }
+    await ctx.close();
+  }
+
+  // ---------- 7 ----------
+  if (want('fold')) {
+    const { ctx, pg } = await fresh(400, 'quick');
+    await pg.waitForTimeout(800);
+    const F = await pg.evaluate(async () => { const w = t => new Promise(r => setTimeout(r, t)), q = () => [...document.querySelectorAll('#panel-quick details.qfold[data-qf^="trav-"]')];
+      const H = () => document.getElementById('panel-quick').getBoundingClientRect().height;
+      const d0 = q(), closed = d0.filter(d => !d.open).length, sum = d0.map(d => d.querySelector('summary').getBoundingClientRect().height), h0 = H();
+      const tblInFold = !!document.querySelector('#panel-quick details.qfold table.jobj') && !document.querySelector('#panel-quick ol.sheet') .closest('details.qfold');
+      window.__expandAll(true); await w(400); const openAll = q().every(d => d.open), h1 = H(); window.__expandAll(false); await w(400);
+      const back = q().every(d => !d.open);
+      window.dispatchEvent(new Event('beforeprint')); await w(200); const pr = q().every(d => d.open); window.dispatchEvent(new Event('afterprint')); await w(200);
+      return { n: d0.length, closed, sumMax: Math.max(0, ...sum), h0: Math.round(h0), h1: Math.round(h1), openAll, back, pr, tblInFold }; });
+    ok(F.n >= 6 && F.closed === F.n, 'fold: the traveller’s sections fold, closed to start (' + F.closed + ' of ' + F.n + ')');
+    ok(F.n && F.sumMax <= 90, 'fold: each folded section is a short line or two at 400 px (tallest summary ' + Math.round(F.sumMax) + ' px)');
+    ok(F.tblInFold, 'fold: the joints table is behind a fold, the build sheet’s cut list is not');
+    ok(F.openAll && F.h1 > F.h0, 'fold: "expand all" (__expandAll) opens every traveller fold (' + F.h0 + ' -> ' + F.h1 + ' px)');
+    ok(F.back, 'fold: and closing expand-all closes them again');
+    ok(F.pr, 'fold: printing opens every traveller fold');
+    console.log('INFO Quick at 400 px: ' + F.h0 + ' px folded, ' + F.h1 + ' px expanded');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();
