@@ -27604,12 +27604,16 @@ function legalReading(run,C,lim,o){ const Lr=legalLevel(legalSpl(run),run.rpm,C.
      extrapolations' last steps 0.4 and 1.0 dB). Measured on two V8 systems only.
    - a bike's hold on 5 mm cells (LEGAL_BIKE_DX): Stock quiet 86.60 / 86.86 / 87.16 / 87.31 on 10 / 5 / 2.5 / 1.25 mm, extrapolated
      from 5 / 2.5 / 1.25 mm (order 1.00) to 87.45, +0.59 over the 5 mm reading; Moderate and Race add 0.89 and 0.67 dB at each
-     halving down to 2.5 mm with no sign of settling yet (not extrapolated: their 1.25 mm runs were not made). Added: +0.6 dB,
-     and ±1.2 for the grid (the louder cans' +0.9 a halving, followed as Stock quiet's halves, would reach +1.8 over 5 mm).
+     halving down to 2.5 mm with no sign of settling yet (not extrapolated: their 1.25 mm runs were not made). Round twelve added
+     +0.6 dB, ±1.2. (round thirteen, item 3f) Moderate and Race at 1.25 mm (tools/sound/r13/gridsum13.py → results/gridsum13.txt):
+     Moderate 91.50 / 92.39 / 93.07 on 5 / 2.5 / 1.25 mm (order 0.39), extrapolated +3.77 over 5 mm; Race 98.38 / 99.05 / 99.42
+     (order 0.87), +1.48; Stock quiet +0.59 (order 1.00). Added now: +1.5 dB, the middle of the three, and ±2.3, which reaches
+     both ends (0.6 and 3.8); the grid's share is in the carried temperature slugs, which the coarse cells smear (round thirteen,
+     item 1), and how much a can carries differs.
    A run on any other cells gets no correction and the test's own range only. */
 const L0g=L=>L&&L.grid?L.grid:null;
 const LEGAL_GRID={car:{dx:0.02,add:3.6,unc:1.0,how:'on two V8 systems their 20 mm (0.8 in) cells read 3.5 and 3.7 dB under the value finer cells settle to'},
-  bike:{dx:0.005,add:0.6,unc:1.2,how:'on the 660 twin’s Stock quiet can its 5 mm (0.2 in) cells read 0.6 dB under the value finer cells settle to; louder cans may need up to about 1.8'}};
+  bike:{dx:0.005,add:1.5,unc:2.3,how:'on the 660 twin’s three cans its 5 mm (0.2 in) cells read 0.6, 1.5 and 3.8 dB under the value finer cells settle to (Stock quiet, Race, Moderate)'}};
 function legalGridOf(C,run){ const G=C&&C.bike?LEGAL_GRID.bike:LEGAL_GRID.car, dx=run&&(run.dx||run._dx); return dx>0&&Math.abs(dx-G.dx)<1e-9?G:null; }
 // a range and a likelihood against a limit, never pass or fail
 /* (2026-11-24, docs/SOUND_ROUND6_2026-11-24.md, the coordinator's stationary-test check) a run's half orders for the test
@@ -27660,7 +27664,7 @@ const legalPlate=()=>{ const n=VEH_CUR&&VEH_CUR.name||''; return LEGAL_PLATE.fin
    stock bikes about 10 dB low on the type-approval test (the 660 twin preset: 86 dB(A) against its plate's 96, bikestd_ui), so
    a figure under the limit cannot show a pass; it reads "no pass" (Cannot show a pass) until a bike is shown inside the
    measured band on the right test. "Likely over" stands: a model that reads low and still says over is over. */
-const LEGAL_BIKE_LOW={d:8,txt:'The model reads stock motorcycles low on this test: on the 660 twin preset with its Stock quiet can it reads about 88 dB(A) on the type-approval test, the hold and the release together, with +0.6 dB for the grid, against 96 on the bike’s plate, about 8 dB under (Moderate reads about 92), so a figure under the limit cannot show a pass. The gap is in the silencer model: its stock can is a fresh packed straight-through can (stock systems are catalysts and chambers), and a one-dimensional model of such a can takes out more than a measured one in the bands that set this reading (125 Hz to 1.6 kHz). Not flow noise made in the can or sound through its shell: at no load both are far under the reading (docs/RESEARCH_SILENCER_FLOOR_2026-11-25.md).'};
+const LEGAL_BIKE_LOW={d:7,txt:'The model reads stock motorcycles low on this test: on the 660 twin preset with its Stock quiet can it reads about 89 dB(A) on the type-approval test, the hold and the release together, with +1.5 dB for the grid, against 96 on the bike’s plate, about 7 dB under (Moderate reads about 93), so a figure under the limit cannot show a pass. The gap is in the silencer model: its stock can is a fresh packed straight-through can (stock systems are catalysts and chambers), and a one-dimensional model of such a can takes out more than a measured one in the bands that set this reading (125 Hz to 1.6 kHz). Not flow noise made in the can or sound through its shell: at no load both are far under the reading (docs/RESEARCH_SILENCER_FLOOR_2026-11-25.md).'};
 // the likely range's half-width for one run's reading: the test's own budget (LEGAL.unc) and, with it, the grid's (item 3)
 function legalUncOf(C,run){ const G=legalGridOf(C,run); return G?Math.hypot(LEGAL.unc,G.unc):LEGAL.unc; }
 function legalVerdict(L,lim,unc,bike){ const lo=L-unc, hi=L+unc; let word=hi<lim?'well under':lo>lim?'likely over':'near'; if(bike&&word==='well under') word='no pass'; return {lo,hi,word}; }

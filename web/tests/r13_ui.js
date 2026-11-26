@@ -6,6 +6,7 @@
 //   bikewords 3d  no car wording on a bike: the oxygen-sensor line of the order list, the Sound tab's drone tile with the
 //                 example length; the fix list's "measured on cars" line, from the page's own hook without a run
 //   parts     3e  "Hear each part" marked out of date once the build changes (the 660 twin, How loud)
+//   bikegrid  3f  the bike's grid share set from all three cans (+1.5 dB, ±2.3; it was +0.6, ±1.2 from one can)
 //   choke     2   the 660 twin through its played line at 9,750 RPM runs finite (it broke down in its first cycle)
 //   node tests/r13_ui.js index.html [part ...]   (from web/)
 const { chromium } = require('playwright');
@@ -77,6 +78,16 @@ const want = k => !ONLY.length || ONLY.includes(k);
     const B = await pg.evaluate(() => { const s = document.getElementById('wsnd-stale'); return s ? s.innerText : null; });
     ok(!A, 'parts: right after “Hear each part” nothing is marked');
     ok(B && /Not for this build/.test(B), 'parts: after How loud changes, “Hear each part” is marked for an earlier build (' + (B || 'none').slice(0, 120) + ')');
+    await ctx.close();
+  }
+
+  // ---------- 3f: the bike's grid share from all three cans ----------
+  if (want('bikegrid')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    const R = await pg.evaluate(() => { const Lg = window.__legal, C = Lg.ctx(), sp = Array.from({ length: 24 }, (_, i) => i === 7 ? 95 : 70);
+      const bike = Lg.reading({ rpm: 5250, spl24: sp, dx: 0.005 }, Object.assign({}, C, { bike: true, T: { rpm: 5250, test: 'j2825' } }), 96);
+      return { add: bike.L.la - Lg.level(sp, 5250, C.h).la, half: (bike.V.hi - bike.V.lo) / 2 }; });
+    ok(Math.abs(R.add - 1.5) < 1e-9 && Math.abs(R.half - Math.hypot(5.6, 2.3)) < 1e-9, 'bikegrid: a bike’s 5 mm hold gets +1.5 dB and ± ' + R.half.toFixed(2) + ' (the three cans at 1.25 mm: +0.6, +1.5, +3.8)');
     await ctx.close();
   }
 
