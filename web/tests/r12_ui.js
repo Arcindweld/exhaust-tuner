@@ -259,6 +259,24 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- 3: the street reading carries the grid's measured share and its spread ----------
+  if (want('grid')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    const R = await pg.evaluate(async () => { const Lg = window.__legal, C = Lg.ctx(), sp = Array.from({ length: 24 }, (_, i) => i === 7 ? 95 : 70);
+      if (!Lg.reading) return { none: true };
+      const car = Lg.reading({ rpm: C.T.rpm, spl24: sp, dx: 0.02 }, C, 95), raw = Lg.level(sp, C.T.rpm, C.h).la, car10 = Lg.reading({ rpm: C.T.rpm, spl24: sp, dx: 0.01 }, C, 95);
+      const bike = Lg.reading({ rpm: 5250, spl24: sp, dx: 0.005 }, Object.assign({}, C, { bike: true, T: { rpm: 5250, test: 'j2825' } }), 96);
+      // the panel with that run as its check
+      Lg.LEGAL.res = { run: { rpm: C.T.rpm, spl24: sp, dx: 0.02 }, rpm: C.T.rpm, what: 'test' }; location.hash = 'sound'; await new Promise(r => setTimeout(r, 1500));
+      const lr = [...document.querySelectorAll('#panel-sound .fig')].find(x => /Likely range/.test(x.innerText)), g = document.getElementById('legal-grid');
+      Lg.LEGAL.res = null;
+      return { add: car.L.la - raw, half: (car.V.hi - car.V.lo) / 2, add10: car10.L.la - raw, half10: (car10.V.hi - car10.V.lo) / 2, badd: bike.L.la - Lg.level(sp, 5250, C.h).la, bhalf: (bike.V.hi - bike.V.lo) / 2, fig: lr ? lr.innerText.replace(/\s+/g, ' ') : null, cap: g ? g.innerText : null }; });
+    ok(!R.none && Math.abs(R.add - 3.6) < 1e-9 && Math.abs(R.half - Math.hypot(5.6, 1.0)) < 1e-9 && Math.abs(R.add10) < 1e-9 && Math.abs(R.half10 - 5.6) < 1e-9, 'grid: a car’s 20 mm hold gets +3.6 dB for the grid and its range ± ' + (R.half || 0).toFixed(2) + ' (5.6 and 1.0 together); a hold on other cells gets neither (' + JSON.stringify(R).slice(0, 160) + ')');
+    ok(!R.none && Math.abs(R.badd - 0.6) < 1e-9 && Math.abs(R.bhalf - Math.hypot(5.6, 1.2)) < 1e-9, 'grid: a bike’s 5 mm hold gets +0.6 dB and ± ' + (R.bhalf || 0).toFixed(2));
+    ok(R.fig && /grid’s ± 1\.0/.test(R.fig) && R.cap && /\+3\.6 dB for the grid, measured/.test(R.cap), 'grid: the panel says it, and its likely range carries it (' + (R.fig || 'none') + ' | ' + (R.cap || 'none').slice(0, 120) + ')');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();

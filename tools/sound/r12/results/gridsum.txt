@@ -1,0 +1,13 @@
+SQ: 10 mm 86.60 dB(A) (17 s), 5 mm 86.86 dB(A) (59 s), 2.5 mm 87.16 dB(A) (227 s), 1.25 mm 87.31 dB(A) (878 s)
+   10/5/2.5 mm: steps +0.26, +0.30 dB; observed order -0.22; extrapolated not possible
+   5/2.5/1.25 mm: steps +0.30, +0.15 dB; observed order 1.00; extrapolated 87.45 dB(A), +0.15 over the 1.25 mm reading, +0.30 over the 2.5 mm
+Moderate: 10 mm 90.61 dB(A) (15 s), 5 mm 91.50 dB(A) (49 s), 2.5 mm 92.39 dB(A) (202 s)
+   10/5/2.5 mm: steps +0.89, +0.89 dB; observed order 0.00; extrapolated not possible
+Race: 10 mm 97.73 dB(A) (15 s), 5 mm 98.38 dB(A) (41 s), 2.5 mm 99.05 dB(A) (155 s)
+   10/5/2.5 mm: steps +0.65, +0.67 dB; observed order -0.06; extrapolated not possible
+V8 default: 40 mm 99.68 dB(A) (26 s), 20 mm 101.53 dB(A) (42 s), 10 mm 103.98 dB(A) (73 s), 5 mm 104.82 dB(A) (240 s)
+   40/20/10 mm: steps +1.85, +2.46 dB; observed order -0.41; extrapolated not possible
+   20/10/5 mm: steps +2.46, +0.83 dB; observed order 1.56; extrapolated 105.24 dB(A), +0.42 over the 5 mm reading, +1.26 over the 10 mm
+V8 stock-like: 40 mm 79.52 dB(A) (43 s), 20 mm 82.34 dB(A) (69 s), 10 mm 84.01 dB(A) (123 s), 5 mm 84.88 dB(A) (450 s)
+   40/20/10 mm: steps +2.82, +1.67 dB; observed order 0.76; extrapolated 86.43 dB(A), +2.42 over the 10 mm reading, +4.09 over the 20 mm
+   20/10/5 mm: steps +1.67, +0.87 dB; observed order 0.93; extrapolated 85.84 dB(A), +0.96 over the 5 mm reading, +1.83 over the 10 mm
