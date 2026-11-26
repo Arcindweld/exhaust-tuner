@@ -14771,6 +14771,11 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
   } else r=conv(WS.runSpeed(eng,{rpm:rpm,cycles:st?4:8,dx:j.dx,state:st}),0);
   let y=WS.runSpeed(eng,{rpm:rpm,cycles:7,dx:j.dx,state:r.state,record:true,recordCycles:6,pIn:pIn});
   if(!(isFinite(y.state.th)&&y.rec&&y.rec.angle.length)) y=WS.runSpeed(eng,{rpm:rpm,cycles:12,dx:j.dx,state:null,record:true,recordCycles:6,pIn:pIn});
+  /* (round twelve, item 4) a run whose state is no longer finite after the cold retry has broken down: its figures are the
+     last cycle that finished before it broke (the 660 twin through its played line at full throttle from 9,500 RPM up read
+     69 to 80 kW from such runs, sd 0 over 24 cycles; tools/sound/r12/results/twin12_sweep.json). It is flagged, and
+     wsndEntry turns it into a failed run, not a result */
+  y.broken=!isFinite(y.state.th);
   return {y:y,pIn:pIn};
 }
 /* ===== (2026-11-22, docs/SOUND_IRREGULARITY_2026-11-22.md) uneven combustion simulated cycle by cycle =====
@@ -15040,7 +15045,7 @@ function wsndWorkerSrc(){
     'const SND_SEQ='+JSON.stringify(SND_SEQ)+';\nconst wsndSeqRun='+wsndSeqRun.toString()+';\n'+
     'self.onmessage=function(ev){var j=ev.data,ref=null; j.variants.forEach(function(v,vi){var s=v.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null,jj=Object.assign({},j,{load:v.load||j.load,pFix:v.pFix||j.pFix});\n'+
     ' (v.rpms||j.rpms).forEach(function(rpm,i){jj.pRef=ref; var o=wsndSpeedRun(WS,eng,rpm,jj,st),y=o.y; st=y.state; if(jj.load==="none"&&!ref) ref={rpm:rpm,p:o.pIn};\n'+
-    '  self.postMessage({type:"speed",v:vi,i:i,rpm:rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:v.mode||null});\n'+
+    '  self.postMessage({type:"speed",v:vi,i:i,rpm:rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:v.mode||null,broken:!!y.broken});\n'+
     '  if(v.seq&&rpm===v.seq.rpm&&Math.max(0,Math.min(1,(1-o.pIn/101325)/0.8))*Math.max(0,Math.min(1,(2500-rpm)/1500))>=0.5){ var Q=wsndSeqRun(WS,eng,{state:y.state,pIn:o.pIn,ve:y.ve,resid:y.resid,rpm:rpm,n:v.seq.n,seed:v.seq.seed,dx:jj.dx,J:v.seq.J,M:SND_SEQ,idle:v.seq.idle||null},function(m){ m.v=vi; self.postMessage(m); }); self.postMessage({type:"seq",v:vi,rpm:rpm,seq:Q}); }});});\n'+
     ' self.postMessage({type:"done"});};';
 }
@@ -15117,6 +15122,7 @@ function sndPackAt(pk,o){ if(!pk||!pk.r3||!o||!o.T||!o.T.length) return pk;
   const M=Math.min(0.3,Math.max(0,md/(rho*A*c)));
   return Object.assign({},pk,{tC:+(T-273.15).toFixed(1),M:+M.toFixed(4),Rk:+((pk.fib>0?pk.fib:1)*Math.pow(T/293.15,0.6)).toFixed(4)}); }
 function wsndEntry(m,q,sp,label){
+  if(m&&m.broken) throw new Error('the wave model broke down at '+Math.round(m.rpm).toLocaleString('en-US')+' RPM on this system (its state stopped being finite even from a cold start), so this speed has no result');   // (round twelve, item 4)
   const A=wsndAvg(m.rec,SND_NF), pk=sndPackAt(sp.pack,A.outs[0]), O=A.outs.map(o=>o.src?Object.assign({},o,{mdot:o.src}):o), outs=pk?O.map(o=>wsndPackFilter(o,pk,m.rpm)):O;   // (2026-11-23) o.src: the volume source (sndSrcOf)
   const M=WAM_MIC, [r1,r2]=wamMicR(M);
   const more=outs.slice(1).map(o=>({mdot:o.mdot,g:r1/r2,dDeg:wamMicDelay(M)/343*6*m.rpm}));
@@ -15301,7 +15307,7 @@ function wsndJob(variants,done,o){ o=o||{};
   let vi=0, i=0, eng=null, st=null, ref=null;
   const step=()=>{ if(tok!==WSND.tok) return; if(vi>=Ss.length){ finish(); return; } if(!eng){ const s=Ss[vi].spec; eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt); st=null; }
     const V=job.variants[vi], rr=V.rpms||rpms, jj=Object.assign({},job,{load:V.load||job.load,pFix:V.pFix||job.pFix,pRef:ref}), rpm=rr[i], o=wsndSpeedRun(WS,eng,rpm,jj,st), y=o.y; st=y.state; if(jj.load==='none'&&!ref) ref={rpm,p:o.pIn};
-    prog({v:vi,i,rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:V.mode||null});
+    prog({v:vi,i,rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:V.mode||null,broken:!!y.broken});
     if(V.seq&&rpm===V.seq.rpm&&sndIdleW(o.pIn/101325,rpm)>=0.5){ const Q=wsndSeqRun(WS,eng,{state:y.state,pIn:o.pIn,ve:y.ve,resid:y.resid,rpm,n:V.seq.n,seed:V.seq.seed,dx:jj.dx,J:V.seq.J,M:SND_SEQ,idle:V.seq.idle||null},m=>{ m.v=vi; m.type='seqprog'; prog(m); }); prog({type:'seq',v:vi,seq:Q}); }
     i++; if(i>=rr.length){ i=0; vi++; eng=null; } setTimeout(step,0); };
   setTimeout(step,0);
@@ -17677,7 +17683,7 @@ function tgtWorkerSrc(){
     'var NC=0,RS0=WS.runSpeed; WS.runSpeed=function(e,o){var c=(o&&o.cycles)||0,t=Date.now(),r=RS0(e,o); NC+=c; self.postMessage({type:"tick",nc:c,rpm:(o&&o.rpm)||0,ms:Date.now()-t}); return r;};\n'+
     'self.onmessage=function(ev){var j=ev.data,s=j.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null;\n'+
     ' j.runs.forEach(function(q,i){NC=0; var t0=Date.now(),o=q.short?tgtShortRun(WS,eng,q.rpm,q,st):wsndSpeedRun(WS,eng,q.rpm,q,st),y=o.y; st=j.chain===false||!(y.state&&isFinite(y.state.th)&&y.rec&&y.rec.angle&&y.rec.angle.length)?null:y.state;\n'+
-    '  self.postMessage({type:"speed",i:i,rpm:q.rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:null,ms:Date.now()-t0,nc:NC});});\n'+
+    '  self.postMessage({type:"speed",i:i,rpm:q.rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:null,broken:!!y.broken,ms:Date.now()-t0,nc:NC});});\n'+
     ' self.postMessage({type:"done"});};';
 }
 // what a short (screen) run keeps: the lines and levels its card needs, not the playback cycle (it is never played)
@@ -17728,7 +17734,7 @@ function tgtRunG(jobs,X,each,done,tok){
   const flat=[].concat(...groups.map(g=>g.jobs.map(j=>[g,j]))); let i=0, st=null, lastG=null;
   const step=()=>{ if(tok!==TGT.tok) return; if(i>=flat.length){ done(); return; } const [g,j]=flat[i++], s=g.c.S.spec; if(g!==lastG){ g.eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt); st=null; lastG=g; }
     const t0=Date.now(), o=j.short?tgtShortRun(WS,g.eng,j.rpm,j,st):wsndSpeedRun(WS,g.eng,j.rpm,{dx:j.dx||0.02,load:j.load,pFix:j.pFix},st); st=o.y.state;
-    fin(g,j,{rpm:j.rpm,ve:o.y.ve,imep:o.y.imep,Vd:g.eng.Vd,rec:o.y.rec,pIn:o.pIn,mode:null,ms:Date.now()-t0}); if(TGT.onTick) TGT.onTick({ms:Date.now()-t0,nc:TGT_NC[j.short?'short':j.load==='none'?'none':j.load==='wot'?'wot':'fixed'],rpm:j.rpm}); setTimeout(step,0); };
+    fin(g,j,{rpm:j.rpm,ve:o.y.ve,imep:o.y.imep,Vd:g.eng.Vd,rec:o.y.rec,pIn:o.pIn,mode:null,broken:!!o.y.broken,ms:Date.now()-t0}); if(TGT.onTick) TGT.onTick({ms:Date.now()-t0,nc:TGT_NC[j.short?'short':j.load==='none'?'none':j.load==='wot'?'wot':'fixed'],rpm:j.rpm}); setTimeout(step,0); };
   setTimeout(step,0);
 }
 

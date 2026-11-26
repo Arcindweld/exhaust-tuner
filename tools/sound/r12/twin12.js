@@ -66,4 +66,18 @@ if (MODE === 'len') {
     for (const rpm of RPM) { const y = wsndSpeedRun(WS, eng, rpm, { dx, load: 'wot' }, st).y; st = y.state; runs.push({ rpm, kW: kW(y.imep, rpm), ve: +y.ve.toFixed(3), pmep: +((y.gimep - y.imep) / 1e5).toFixed(3), ovP_kPa: +(y.history[y.history.length - 1].overlapPort / 1000).toFixed(1) }); console.error(name, rpm, runs[runs.length - 1].kW); }
     out.rows.push({ name, segs: s.opt.collector.segs.map(g => +g.L.toFixed(3)), runs }); }
 }
+if (MODE === 'blow') {
+  // which element the run breaks on: the page's system at RPM with one element at a time taken out, and other cells; the
+  // first cycle whose IMEP is not finite, and the run's state
+  const RPMB = +(process.env.RPM || 9750); out.rows = [];
+  const V = [['page', s => {}], ['dx 10 mm', s => {}, 0.01], ['dx 40 mm', s => {}, 0.04], ['no perforated can (perfs off, the can as its shell)', s => { s.opt.collector.perfs = []; }],
+    ['the converter as pipe (brick and its cones at the pipe size)', s => { const g = s.opt.collector.segs; [3, 4, 5].forEach(i => { g[i].d0 = g[i].d1 = 0.0475; }); }],
+    ['no line after the 2-into-1 (the r11 "page" row: open megaphone)', null],
+    ['the converter\'s channel loss off (sinks off), its cones and brick kept', s => { s.opt.collector.sinks = []; }],
+    ['the converter\'s channel loss kept, its cones and brick at the pipe size', s => { const g = s.opt.collector.segs; [3, 4, 5].forEach(i => { g[i].d0 = g[i].d1 = 0.0475; }); }],
+    ['the cones three times longer (the brick kept)', s => { const g = s.opt.collector.segs; g[3].L *= 3; g[5].L *= 3; s.opt.collector.perfs.forEach(q => { q.x += 4 * 0.0508; }); s.opt.collector.sinks.forEach(q => { q.x += 2 * 0.0508; }); }]].filter(v => !process.env.ONLYV || process.env.ONLYV.split('|').some(x => v[0].indexOf(x) === 0));
+  for (const [name, f, dxv] of V) { const s = f ? spec() : JSON.parse(JSON.stringify(T.spec)); if (f) f(s); const eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt);
+    const t0 = Date.now(); let r = WS.runSpeed(eng, { rpm: RPMB, cycles: 14, dx: dxv || dx }); const h = r.history.map(hrow), bad = h.findIndex(x => !Number.isFinite(x.imep));
+    out.rows.push({ name, dx: dxv || dx, finite: isFinite(r.state.th), firstBadCycle: bad, cycles: h.map(x => [x.imep, x.ve]), s: (Date.now() - t0) / 1000 }); console.error(name, 'finite', isFinite(r.state.th), 'bad at', bad, JSON.stringify(h.slice(0, 6).map(x => x.imep))); }
+}
 console.log(JSON.stringify(out, null, 1));

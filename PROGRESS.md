@@ -8,7 +8,7 @@ Scratch: /tmp/claude-0/-home-claude/edc59f9c-4fbd-54e8-940b-111545c463b9/scratch
 | 2 target street score | done | legalReading shared; street12.json: panel 99.609 = search 99.609 (40 mm; old 100.356, -0.75: per-tip phasors not centre mic); rank change on small space: only f1_v6_turbo_hybrid (designs 2/3 swap: 1.086 vs 0.944 old). r12_ui street 2 PASS after, 1 FAIL before |
 | 6 (started) | code in | wsndJob two workers (WSND_PAR, __wsndPar hook), grpA none+motor, grpB wot+fixed; cancel terminates all; prof12.js written, not run |
 | 3 bike grid Richardson | todo | |
-| 4 660 twin dip | todo | |
+| 4 660 twin dip | done | ARTEFACT: through the played line the twin's WOT run breaks down (state not finite, from cycle 0) at 9,500-10,400 RPM (warm and cold); the 69/70/28/80 kW were the frozen last cycle (sd 0). Trigger: the converter's expansion (cones+brick 101.6/98.7 mm in 47.5 line); sinks not; cone length not; dx 40 stable, 20 and 10 unstable. Root cause in the solver NOT found. Fix: wsndSpeedRun y.broken, wsndEntry throws -> failed run; worker messages carry broken. r12_ui twin 2 PASS / 1 FAIL before. Target twin top = 9,900 RPM (in the broken band!). Results twin12_sweep/blow/trace.json |
 | 5 Kirby hole size | done | confirmed 3.5 mm by rendering UTS copy p.26 (pdftoppm) - text says d = 3.5 mm, sigma 0.263, t 1 mm; p.27 u* 2.56. 5.3 came from pdftotext -raw order. C07 note 'verified' added; silencer-floor brief line 498 marked resolved. No expectation change; mufval_ui does not use C07 (r11_ui absorb does, unchanged) |
 | 6 Hear-my-exhaust profile | todo | |
 

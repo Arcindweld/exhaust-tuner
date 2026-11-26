@@ -244,6 +244,21 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- 4: the 660 twin's full-throttle runs through its played system above 9,500 RPM broke down; flagged, not reported ----------
+  if (want('twin')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    await pick(pg, 'Motorcycles', '2021–24 Aprilia RS 660');
+    const R = await pg.evaluate(() => { const X = window.__wsnd, WS = window.__sim.WS; X.simInpRefresh(); const q = X.simInp(), A = X.wsndAutoSys(q), sp = X.wsndSpec(q, { sys: A.W, whole: true }), s = sp.spec;
+      const one = rpm => { const eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt), o = X.wsndSpeedRun(WS, eng, rpm, { dx: 0.02, load: 'wot' }, null), y = o.y; let err = null;
+        try { X.wsndEntry(Object.assign({ rpm, ve: y.ve, imep: y.imep, Vd: eng.Vd, rec: y.rec, pIn: o.pIn, mode: null }, { broken: y.broken }), q, sp, 't'); } catch (e) { err = e.message; }
+        return { rpm, finite: isFinite(y.state.th), broken: y.broken, kW: y.imep * eng.Vd * 2 * rpm / 120 / 1000, err }; };
+      return [one(9000), one(9750)]; });
+    console.log('   INFO the 660 twin through its played system, full throttle: ' + R.map(r => r.rpm + ' RPM ' + (r.finite ? r.kW.toFixed(1) + ' kW' : 'broke down (' + r.kW.toFixed(1) + ' kW frozen)')).join('; '));
+    ok(R[0].finite && !R[0].err, 'twin: at 9,000 RPM the run is finite and gives a result (' + R[0].kW.toFixed(1) + ' kW)');
+    ok(!R[1].finite && R[1].broken === true && R[1].err && /broke down/.test(R[1].err), 'twin: at 9,750 RPM the run breaks down and is reported as failed, not as ' + R[1].kW.toFixed(1) + ' kW (' + (R[1].err || 'no error') + ')');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();

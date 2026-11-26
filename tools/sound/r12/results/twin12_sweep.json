@@ -1,0 +1,2444 @@
+{
+ "mode": "sweep",
+ "spec": "specSys",
+ "dx": 0.02,
+ "cam": {
+  "ivo": 20,
+  "ivc": 60,
+  "evo": 60,
+  "evc": 20
+ },
+ "sysWhat": "a packed silencer sized for “Moderate”: 5.3 L (322 cu in), 8 × the displacement, 5.51 in (140.0 mm) × 13.5 in (342 mm) (the volume rule of thumb; the listed cans are all rated one loudness)",
+ "rows": [
+  {
+   "rpm": 9000,
+   "warm": {
+    "ve": 1.1092,
+    "imep": 16.048,
+    "gimep": 16.839,
+    "pmep": 0.791,
+    "resid": 0.0216,
+    "ovP_kPa": 99.6,
+    "pEvo_kPa": 823,
+    "kW": 79.31,
+    "cycles": 7,
+    "finite": true,
+    "hist": [
+     {
+      "ve": 1.1092,
+      "imep": 16.047,
+      "gimep": 16.841,
+      "pmep": 0.794,
+      "resid": 0.0216,
+      "ovP_kPa": 99.7,
+      "pEvo_kPa": 825
+     },
+     {
+      "ve": 1.1094,
+      "imep": 16.044,
+      "gimep": 16.837,
+      "pmep": 0.793,
+      "resid": 0.0216,
+      "ovP_kPa": 99.5,
+      "pEvo_kPa": 825
+     },
+     {
+      "ve": 1.1093,
+      "imep": 16.047,
+      "gimep": 16.84,
+      "pmep": 0.793,
+      "resid": 0.0216,
+      "ovP_kPa": 99.6,
+      "pEvo_kPa": 824
+     },
+     {
+      "ve": 1.1093,
+      "imep": 16.045,
+      "gimep": 16.837,
+      "pmep": 0.792,
+      "resid": 0.0216,
+      "ovP_kPa": 99.5,
+      "pEvo_kPa": 824
+     },
+     {
+      "ve": 1.1092,
+      "imep": 16.046,
+      "gimep": 16.838,
+      "pmep": 0.792,
+      "resid": 0.0216,
+      "ovP_kPa": 99.6,
+      "pEvo_kPa": 824
+     },
+     {
+      "ve": 1.1092,
+      "imep": 16.046,
+      "gimep": 16.837,
+      "pmep": 0.792,
+      "resid": 0.0216,
+      "ovP_kPa": 99.6,
+      "pEvo_kPa": 824
+     },
+     {
+      "ve": 1.1092,
+      "imep": 16.048,
+      "gimep": 16.839,
+      "pmep": 0.791,
+      "resid": 0.0216,
+      "ovP_kPa": 99.6,
+      "pEvo_kPa": 823
+     }
+    ]
+   },
+   "cold": {
+    "ve": 1.1092,
+    "imep": 16.048,
+    "gimep": 16.839,
+    "pmep": 0.791,
+    "resid": 0.0216,
+    "ovP_kPa": 99.6,
+    "pEvo_kPa": 823,
+    "kW": 79.31,
+    "finite": true
+   },
+   "longFinite": true,
+   "long": {
+    "kW_last8": 79.3,
+    "imep_sd_last8": 0.0011,
+    "ve_last8": 1.109,
+    "cycles": [
+     {
+      "ve": 1.1092,
+      "imep": 16.045,
+      "gimep": 16.836,
+      "pmep": 0.791,
+      "resid": 0.0216,
+      "ovP_kPa": 99.6,
+      "pEvo_kPa": 825
+     },
+     {
+      "ve": 1.1092,
+      "imep": 16.048,
+      "gimep": 16.839,
+      "pmep": 0.791,
+      "resid": 0.0216,
+      "ovP_kPa": 99.6,
+      "pEvo_kPa": 825
+     },
+     {
+      "ve": 1.1092,
+      "imep": 16.046,
+      "gimep": 16.837,
+      "pmep": 0.791,
+      "resid": 0.0216,
+      "ovP_kPa": 99.7,
+      "pEvo_kPa": 823
+     },
+     {
+      "ve": 1.1091,
+      "imep": 16.044,
+      "gimep": 16.835,
+      "pmep": 0.791,
+      "resid": 0.0216,
+      "ovP_kPa": 99.7,
+      "pEvo_kPa": 825
+     },
+     {
+      "ve": 1.1091,
+      "imep": 16.045,
+      "gimep": 16.836,
+      "pmep": 0.791,
+      "resid": 0.0216,
+      "ovP_kPa": 99.7,
+      "pEvo_kPa": 823
+     },
+     {
+      "ve": 1.1091,
+      "imep": 16.045,
+      "gimep": 16.836,
+      "pmep": 0.791,
+      "resid": 0.0216,
+      "ovP_kPa": 99.7,
+      "pEvo_kPa": 823
+     },
+     {
+      "ve": 1.1091,
+      "imep": 16.046,
+      "gimep": 16.837,
+      "pmep": 0.791,
+      "resid": 0.0216,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 823
+     },
+     {
+      "ve": 1.1091,
+      "imep": 16.044,
+      "gimep": 16.834,
+      "pmep": 0.79,
+      "resid": 0.0216,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 825
+     },
+     {
+      "ve": 1.1091,
+      "imep": 16.046,
+      "gimep": 16.836,
+      "pmep": 0.79,
+      "resid": 0.0216,
+      "ovP_kPa": 99.7,
+      "pEvo_kPa": 824
+     },
+     {
+      "ve": 1.1091,
+      "imep": 16.044,
+      "gimep": 16.835,
+      "pmep": 0.79,
+      "resid": 0.0216,
+      "ovP_kPa": 99.7,
+      "pEvo_kPa": 825
+     },
+     {
+      "ve": 1.1091,
+      "imep": 16.044,
+      "gimep": 16.835,
+      "pmep": 0.79,
+      "resid": 0.0216,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 824
+     },
+     {
+      "ve": 1.1091,
+      "imep": 16.045,
+      "gimep": 16.835,
+      "pmep": 0.79,
+      "resid": 0.0217,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 824
+     },
+     {
+      "ve": 1.109,
+      "imep": 16.045,
+      "gimep": 16.835,
+      "pmep": 0.79,
+      "resid": 0.0217,
+      "ovP_kPa": 99.7,
+      "pEvo_kPa": 823
+     },
+     {
+      "ve": 1.109,
+      "imep": 16.045,
+      "gimep": 16.835,
+      "pmep": 0.79,
+      "resid": 0.0217,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 824
+     },
+     {
+      "ve": 1.109,
+      "imep": 16.043,
+      "gimep": 16.833,
+      "pmep": 0.79,
+      "resid": 0.0217,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 824
+     },
+     {
+      "ve": 1.109,
+      "imep": 16.045,
+      "gimep": 16.835,
+      "pmep": 0.79,
+      "resid": 0.0217,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 823
+     },
+     {
+      "ve": 1.109,
+      "imep": 16.044,
+      "gimep": 16.834,
+      "pmep": 0.79,
+      "resid": 0.0217,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 824
+     },
+     {
+      "ve": 1.109,
+      "imep": 16.044,
+      "gimep": 16.834,
+      "pmep": 0.79,
+      "resid": 0.0217,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 824
+     },
+     {
+      "ve": 1.109,
+      "imep": 16.044,
+      "gimep": 16.834,
+      "pmep": 0.79,
+      "resid": 0.0217,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 823
+     },
+     {
+      "ve": 1.109,
+      "imep": 16.044,
+      "gimep": 16.834,
+      "pmep": 0.79,
+      "resid": 0.0217,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 823
+     },
+     {
+      "ve": 1.109,
+      "imep": 16.046,
+      "gimep": 16.836,
+      "pmep": 0.79,
+      "resid": 0.0217,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 823
+     },
+     {
+      "ve": 1.109,
+      "imep": 16.042,
+      "gimep": 16.832,
+      "pmep": 0.79,
+      "resid": 0.0217,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 824
+     },
+     {
+      "ve": 1.109,
+      "imep": 16.044,
+      "gimep": 16.834,
+      "pmep": 0.79,
+      "resid": 0.0217,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 824
+     },
+     {
+      "ve": 1.109,
+      "imep": 16.045,
+      "gimep": 16.835,
+      "pmep": 0.79,
+      "resid": 0.0217,
+      "ovP_kPa": 99.8,
+      "pEvo_kPa": 824
+     }
+    ]
+   }
+  },
+  {
+   "rpm": 9250,
+   "warm": {
+    "ve": 1.1022,
+    "imep": 15.87,
+    "gimep": 16.714,
+    "pmep": 0.844,
+    "resid": 0.02,
+    "ovP_kPa": 89,
+    "pEvo_kPa": 821,
+    "kW": 80.62,
+    "cycles": 7,
+    "finite": true,
+    "hist": [
+     {
+      "ve": 1.102,
+      "imep": 15.864,
+      "gimep": 16.709,
+      "pmep": 0.844,
+      "resid": 0.0201,
+      "ovP_kPa": 89.8,
+      "pEvo_kPa": 820
+     },
+     {
+      "ve": 1.1023,
+      "imep": 15.87,
+      "gimep": 16.714,
+      "pmep": 0.845,
+      "resid": 0.02,
+      "ovP_kPa": 89,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.1017,
+      "imep": 15.872,
+      "gimep": 16.717,
+      "pmep": 0.845,
+      "resid": 0.0202,
+      "ovP_kPa": 90.2,
+      "pEvo_kPa": 820
+     },
+     {
+      "ve": 1.102,
+      "imep": 15.865,
+      "gimep": 16.709,
+      "pmep": 0.844,
+      "resid": 0.0201,
+      "ovP_kPa": 89.7,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.1018,
+      "imep": 15.868,
+      "gimep": 16.713,
+      "pmep": 0.845,
+      "resid": 0.0202,
+      "ovP_kPa": 90,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.102,
+      "imep": 15.866,
+      "gimep": 16.711,
+      "pmep": 0.844,
+      "resid": 0.0201,
+      "ovP_kPa": 89.8,
+      "pEvo_kPa": 820
+     },
+     {
+      "ve": 1.1022,
+      "imep": 15.87,
+      "gimep": 16.714,
+      "pmep": 0.844,
+      "resid": 0.02,
+      "ovP_kPa": 89,
+      "pEvo_kPa": 821
+     }
+    ]
+   },
+   "cold": {
+    "ve": 1.1025,
+    "imep": 15.877,
+    "gimep": 16.723,
+    "pmep": 0.846,
+    "resid": 0.02,
+    "ovP_kPa": 88.8,
+    "pEvo_kPa": 820,
+    "kW": 80.65,
+    "finite": true
+   },
+   "longFinite": true,
+   "long": {
+    "kW_last8": 80.61,
+    "imep_sd_last8": 0.0048,
+    "ve_last8": 1.1019,
+    "cycles": [
+     {
+      "ve": 1.1021,
+      "imep": 15.874,
+      "gimep": 16.717,
+      "pmep": 0.844,
+      "resid": 0.0201,
+      "ovP_kPa": 89.4,
+      "pEvo_kPa": 820
+     },
+     {
+      "ve": 1.1023,
+      "imep": 15.871,
+      "gimep": 16.715,
+      "pmep": 0.844,
+      "resid": 0.02,
+      "ovP_kPa": 89.3,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.1019,
+      "imep": 15.873,
+      "gimep": 16.718,
+      "pmep": 0.845,
+      "resid": 0.0202,
+      "ovP_kPa": 90.1,
+      "pEvo_kPa": 821
+     },
+     {
+      "ve": 1.1023,
+      "imep": 15.867,
+      "gimep": 16.711,
+      "pmep": 0.844,
+      "resid": 0.02,
+      "ovP_kPa": 89.2,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.102,
+      "imep": 15.875,
+      "gimep": 16.719,
+      "pmep": 0.844,
+      "resid": 0.0201,
+      "ovP_kPa": 89.1,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.1021,
+      "imep": 15.872,
+      "gimep": 16.716,
+      "pmep": 0.844,
+      "resid": 0.0201,
+      "ovP_kPa": 89.5,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.1023,
+      "imep": 15.87,
+      "gimep": 16.714,
+      "pmep": 0.844,
+      "resid": 0.02,
+      "ovP_kPa": 89.7,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.1023,
+      "imep": 15.873,
+      "gimep": 16.718,
+      "pmep": 0.845,
+      "resid": 0.02,
+      "ovP_kPa": 89.8,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.1022,
+      "imep": 15.875,
+      "gimep": 16.719,
+      "pmep": 0.844,
+      "resid": 0.02,
+      "ovP_kPa": 89.1,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.1017,
+      "imep": 15.871,
+      "gimep": 16.716,
+      "pmep": 0.845,
+      "resid": 0.0202,
+      "ovP_kPa": 90.3,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.1017,
+      "imep": 15.866,
+      "gimep": 16.709,
+      "pmep": 0.843,
+      "resid": 0.0202,
+      "ovP_kPa": 87.3,
+      "pEvo_kPa": 818
+     },
+     {
+      "ve": 1.1022,
+      "imep": 15.868,
+      "gimep": 16.71,
+      "pmep": 0.842,
+      "resid": 0.0201,
+      "ovP_kPa": 89.5,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.1025,
+      "imep": 15.874,
+      "gimep": 16.718,
+      "pmep": 0.844,
+      "resid": 0.02,
+      "ovP_kPa": 89,
+      "pEvo_kPa": 820
+     },
+     {
+      "ve": 1.1019,
+      "imep": 15.876,
+      "gimep": 16.721,
+      "pmep": 0.845,
+      "resid": 0.0202,
+      "ovP_kPa": 90,
+      "pEvo_kPa": 820
+     },
+     {
+      "ve": 1.1024,
+      "imep": 15.867,
+      "gimep": 16.71,
+      "pmep": 0.844,
+      "resid": 0.02,
+      "ovP_kPa": 89,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.102,
+      "imep": 15.876,
+      "gimep": 16.72,
+      "pmep": 0.845,
+      "resid": 0.0201,
+      "ovP_kPa": 89.5,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.1021,
+      "imep": 15.87,
+      "gimep": 16.714,
+      "pmep": 0.844,
+      "resid": 0.0201,
+      "ovP_kPa": 89.3,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.102,
+      "imep": 15.872,
+      "gimep": 16.715,
+      "pmep": 0.843,
+      "resid": 0.0201,
+      "ovP_kPa": 88.9,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.1018,
+      "imep": 15.869,
+      "gimep": 16.713,
+      "pmep": 0.844,
+      "resid": 0.0202,
+      "ovP_kPa": 90.4,
+      "pEvo_kPa": 820
+     },
+     {
+      "ve": 1.1024,
+      "imep": 15.868,
+      "gimep": 16.712,
+      "pmep": 0.844,
+      "resid": 0.02,
+      "ovP_kPa": 89.5,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.1017,
+      "imep": 15.876,
+      "gimep": 16.719,
+      "pmep": 0.843,
+      "resid": 0.0201,
+      "ovP_kPa": 88.3,
+      "pEvo_kPa": 819
+     },
+     {
+      "ve": 1.1009,
+      "imep": 15.871,
+      "gimep": 16.712,
+      "pmep": 0.841,
+      "resid": 0.0202,
+      "ovP_kPa": 83.5,
+      "pEvo_kPa": 818
+     },
+     {
+      "ve": 1.102,
+      "imep": 15.858,
+      "gimep": 16.699,
+      "pmep": 0.84,
+      "resid": 0.0201,
+      "ovP_kPa": 89.8,
+      "pEvo_kPa": 818
+     },
+     {
+      "ve": 1.1022,
+      "imep": 15.871,
+      "gimep": 16.715,
+      "pmep": 0.844,
+      "resid": 0.02,
+      "ovP_kPa": 89.3,
+      "pEvo_kPa": 821
+     }
+    ]
+   }
+  },
+  {
+   "rpm": 9500,
+   "warm": {
+    "ve": 1.0882,
+    "imep": 13.244,
+    "gimep": 14.263,
+    "pmep": 1.019,
+    "resid": 0.0215,
+    "ovP_kPa": 79,
+    "pEvo_kPa": 694,
+    "kW": 69.1,
+    "cycles": 12,
+    "finite": false,
+    "hist": [
+     {
+      "ve": 1.1415,
+      "imep": 0.263,
+      "gimep": -0.281,
+      "pmep": -0.544,
+      "resid": 0.0042,
+      "ovP_kPa": 101.7,
+      "pEvo_kPa": 0
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     }
+    ]
+   },
+   "cold": {
+    "ve": 1.0882,
+    "imep": 13.244,
+    "gimep": 14.263,
+    "pmep": 1.019,
+    "resid": 0.0215,
+    "ovP_kPa": 79,
+    "pEvo_kPa": 694,
+    "kW": 69.1,
+    "finite": false
+   },
+   "longFinite": false,
+   "long": {
+    "kW_last8": 69.1,
+    "imep_sd_last8": 0,
+    "ve_last8": 1.0882,
+    "cycles": [
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     },
+     {
+      "ve": 1.0882,
+      "imep": 13.244,
+      "gimep": 14.263,
+      "pmep": 1.019,
+      "resid": 0.0215,
+      "ovP_kPa": 79,
+      "pEvo_kPa": 694
+     }
+    ]
+   }
+  },
+  {
+   "rpm": 9750,
+   "warm": {
+    "ve": 1.0948,
+    "imep": 5.308,
+    "gimep": 5.47,
+    "pmep": 0.162,
+    "resid": 0.0133,
+    "ovP_kPa": 96.1,
+    "pEvo_kPa": 272,
+    "kW": 28.42,
+    "cycles": 12,
+    "finite": false,
+    "hist": [
+     {
+      "ve": 1.1219,
+      "imep": 0.258,
+      "gimep": -0.274,
+      "pmep": -0.532,
+      "resid": 0.0043,
+      "ovP_kPa": 101.7,
+      "pEvo_kPa": 0
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     }
+    ]
+   },
+   "cold": {
+    "ve": 1.0948,
+    "imep": 5.308,
+    "gimep": 5.47,
+    "pmep": 0.162,
+    "resid": 0.0133,
+    "ovP_kPa": 96.1,
+    "pEvo_kPa": 272,
+    "kW": 28.42,
+    "finite": false
+   },
+   "longFinite": false,
+   "long": {
+    "kW_last8": 28.42,
+    "imep_sd_last8": 0,
+    "ve_last8": 1.0948,
+    "cycles": [
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     },
+     {
+      "ve": 1.0948,
+      "imep": 5.308,
+      "gimep": 5.47,
+      "pmep": 0.162,
+      "resid": 0.0133,
+      "ovP_kPa": 96.1,
+      "pEvo_kPa": 272
+     }
+    ]
+   }
+  },
+  {
+   "rpm": 10000,
+   "warm": {
+    "ve": 1.0549,
+    "imep": 12.765,
+    "gimep": 13.938,
+    "pmep": 1.173,
+    "resid": 0.0218,
+    "ovP_kPa": 66.3,
+    "pEvo_kPa": 680,
+    "kW": 70.1,
+    "cycles": 12,
+    "finite": false,
+    "hist": [
+     {
+      "ve": 1.1021,
+      "imep": 0.25,
+      "gimep": -0.27,
+      "pmep": -0.52,
+      "resid": 0.0044,
+      "ovP_kPa": 101.6,
+      "pEvo_kPa": 0
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     }
+    ]
+   },
+   "cold": {
+    "ve": 1.0549,
+    "imep": 12.765,
+    "gimep": 13.938,
+    "pmep": 1.173,
+    "resid": 0.0218,
+    "ovP_kPa": 66.3,
+    "pEvo_kPa": 680,
+    "kW": 70.1,
+    "finite": false
+   },
+   "longFinite": false,
+   "long": {
+    "kW_last8": 70.1,
+    "imep_sd_last8": 0,
+    "ve_last8": 1.0549,
+    "cycles": [
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     },
+     {
+      "ve": 1.0549,
+      "imep": 12.765,
+      "gimep": 13.938,
+      "pmep": 1.173,
+      "resid": 0.0218,
+      "ovP_kPa": 66.3,
+      "pEvo_kPa": 680
+     }
+    ]
+   }
+  },
+  {
+   "rpm": 10250,
+   "warm": {
+    "ve": 1.0591,
+    "imep": 5.234,
+    "gimep": 5.469,
+    "pmep": 0.235,
+    "resid": 0.013,
+    "ovP_kPa": 86.4,
+    "pEvo_kPa": 273,
+    "kW": 29.46,
+    "cycles": 12,
+    "finite": false,
+    "hist": [
+     {
+      "ve": 1.0823,
+      "imep": 0.244,
+      "gimep": -0.266,
+      "pmep": -0.51,
+      "resid": 0.0045,
+      "ovP_kPa": 101.6,
+      "pEvo_kPa": 0
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     }
+    ]
+   },
+   "cold": {
+    "ve": 1.0591,
+    "imep": 5.234,
+    "gimep": 5.469,
+    "pmep": 0.235,
+    "resid": 0.013,
+    "ovP_kPa": 86.4,
+    "pEvo_kPa": 273,
+    "kW": 29.46,
+    "finite": false
+   },
+   "longFinite": false,
+   "long": {
+    "kW_last8": 29.46,
+    "imep_sd_last8": 0,
+    "ve_last8": 1.0591,
+    "cycles": [
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     },
+     {
+      "ve": 1.0591,
+      "imep": 5.234,
+      "gimep": 5.469,
+      "pmep": 0.235,
+      "resid": 0.013,
+      "ovP_kPa": 86.4,
+      "pEvo_kPa": 273
+     }
+    ]
+   }
+  },
+  {
+   "rpm": 10400,
+   "warm": {
+    "ve": 1.0149,
+    "imep": 13.964,
+    "gimep": 15.161,
+    "pmep": 1.197,
+    "resid": 0.0222,
+    "ovP_kPa": 70.5,
+    "pEvo_kPa": 757,
+    "kW": 79.75,
+    "cycles": 12,
+    "finite": false,
+    "hist": [
+     {
+      "ve": 1.0706,
+      "imep": 0.243,
+      "gimep": -0.26,
+      "pmep": -0.503,
+      "resid": 0.0046,
+      "ovP_kPa": 101.6,
+      "pEvo_kPa": 0
+     },
+     {
+      "ve": 1.001,
+      "imep": 14.49,
+      "gimep": 15.814,
+      "pmep": 1.323,
+      "resid": 0.0261,
+      "ovP_kPa": 86.6,
+      "pEvo_kPa": 781
+     },
+     {
+      "ve": 1.0137,
+      "imep": 13.878,
+      "gimep": 15.097,
+      "pmep": 1.219,
+      "resid": 0.0225,
+      "ovP_kPa": 71.8,
+      "pEvo_kPa": 754
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     }
+    ]
+   },
+   "cold": {
+    "ve": 1.0149,
+    "imep": 13.964,
+    "gimep": 15.161,
+    "pmep": 1.197,
+    "resid": 0.0222,
+    "ovP_kPa": 70.5,
+    "pEvo_kPa": 757,
+    "kW": 79.75,
+    "finite": false
+   },
+   "longFinite": false,
+   "long": {
+    "kW_last8": 79.75,
+    "imep_sd_last8": 0,
+    "ve_last8": 1.0149,
+    "cycles": [
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     },
+     {
+      "ve": 1.0149,
+      "imep": 13.964,
+      "gimep": 15.161,
+      "pmep": 1.197,
+      "resid": 0.0222,
+      "ovP_kPa": 70.5,
+      "pEvo_kPa": 757
+     }
+    ]
+   }
+  }
+ ]
+}
