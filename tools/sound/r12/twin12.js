@@ -27,7 +27,7 @@ const spec = () => JSON.parse(JSON.stringify(T[SPEC]));
 const hrow = h => ({ ve: +h.ve.toFixed(4), imep: +(h.imep / 1e5).toFixed(3), gimep: +(h.gimep / 1e5).toFixed(3), pmep: +((h.gimep - h.imep) / 1e5).toFixed(3), resid: +h.resid.toFixed(4), ovP_kPa: +(h.overlapPort / 1000).toFixed(1), pEvo_kPa: +(h.pEvo / 1000).toFixed(0) });
 const out = { mode: MODE, spec: SPEC, dx, cam: T[SPEC].e.cam, sysWhat: T.sysWhat };
 if (MODE === 'sweep') {
-  const RPM = []; for (let r = 8500; r <= 11000; r += 250) RPM.push(r);
+  const RPM = (process.env.RPMS || '').split(',').filter(Boolean).map(Number); if (!RPM.length) for (let r = 8500; r <= 11000; r += 250) RPM.push(r);
   out.rows = [];
   { const s = spec(), eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt); let st = null;
     for (const rpm of RPM) { const o = wsndSpeedRun(WS, eng, rpm, { dx, load: 'wot' }, st), y = o.y; st = y.state;
@@ -35,16 +35,16 @@ if (MODE === 'sweep') {
       const z = WS.runSpeed(eng, { rpm, cycles: 24, dx, state: y.state });
       const cold = wsndSpeedRun(WS, WS.makeEngine(s.e, s.intake, s.exhaust, s.opt), rpm, { dx, load: 'wot' }, null).y;
       const zr = z.history.map(hrow), last8 = zr.slice(-8), mean = k => last8.reduce((a, r) => a + r[k], 0) / last8.length, sd = k => Math.sqrt(last8.reduce((a, r) => a + (r[k] - mean(k)) ** 2, 0) / last8.length);
-      const row = { rpm, warm: Object.assign(hrow(y), { kW: kW(y.imep, rpm), cycles: y.history.length }), cold: Object.assign(hrow(cold), { kW: kW(cold.imep, rpm) }),
+      const row = { rpm, warm: Object.assign(hrow(y), { kW: kW(y.imep, rpm), cycles: y.history.length, finite: isFinite(y.state.th), hist: y.history.map(hrow) }), cold: Object.assign(hrow(cold), { kW: kW(cold.imep, rpm), finite: isFinite(cold.state.th) }), longFinite: isFinite(z.state.th),
         long: { kW_last8: +(mean('imep') * 1e5 * Vd * rpm / 120 / 1000).toFixed(2), imep_sd_last8: +sd('imep').toFixed(4), ve_last8: +mean('ve').toFixed(4), cycles: zr } };
-      out.rows.push(row); console.error(rpm, 'warm', row.warm.kW, 'cold', row.cold.kW, 'long', row.long.kW_last8, 'sd', row.long.imep_sd_last8, 'pmep', row.warm.pmep, 'ovP', row.warm.ovP_kPa); } }
+      out.rows.push(row); console.error(rpm, 'finite', row.warm.finite, row.cold.finite, row.longFinite, 'warm', row.warm.kW, 'cold', row.cold.kW, 'long', row.long.kW_last8, 'sd', row.long.imep_sd_last8, 'pmep', row.warm.pmep, 'ovP', row.warm.ovP_kPa); } }
 }
 if (MODE === 'trace') {
   const RPMS = (process.env.RPMS || '9000,9750,10400').split(',').map(Number); out.traces = [];
   for (const rpm of RPMS) { const s = spec(), eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt);
     // the page's way: warm from the speed below (as the Sound tab's run list), then the recorded cycles
     let st = null; for (const r0 of [rpm - 1000, rpm - 500]) st = wsndSpeedRun(WS, eng, r0, { dx, load: 'wot' }, st).y.state;
-    const y = wsndSpeedRun(WS, eng, rpm, { dx, load: 'wot' }, st).y, ep = y.rec.ep[0];
+    const y = wsndSpeedRun(WS, eng, rpm, { dx, load: "wot" }, st).y; if (!y.rec.ep) { console.error("no ep at", rpm, Object.keys(y.rec), y.history.length, isFinite(y.state.th)); continue; } const ep = y.rec.ep[0];
     const bins = Array.from({ length: 360 }, () => [0, 0, 0]);
     ep.forEach(([tk, pe, pc]) => { const b = Math.floor((((tk % 720) + 720) % 720) / 2); bins[b][0] += pe; bins[b][1] += pc; bins[b][2]++; });
     const tr = bins.map((b, i) => [2 * i, b[2] ? +(b[0] / b[2] / 1000).toFixed(1) : null, b[2] ? +(b[1] / b[2] / 1000).toFixed(1) : null]);
