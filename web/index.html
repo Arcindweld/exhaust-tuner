@@ -1004,6 +1004,7 @@ details.qfold{margin:6px 0}details.qfold>summary{cursor:pointer;color:var(--acce
           <span class="hint u-span">Measure along the pipe from the flange to the middle of the holes, or to where the bulge starts. The chamber wall is taken as the tube wall above.</span>
         </div>
       </div>
+      <p class="note" id="f-bike-est" hidden></p>
       <div class="grp adv">Wave simulation</div>
       <div class="grid2 adv">
         <label class="f"><span class="lab">Bore, blank to estimate</span>
@@ -27807,7 +27808,7 @@ function bikeCamUse(){ const B=bikeClass(); if(!B||!B.cam) return null; if((($('
   const el=$('f-evo'), evoBuild='f-evo' in BL.nb&&el&&blEq(el,blCur(el),BL.nb['f-evo']);
   return {ivo:B.cam.ivo,ivc:B.cam.ivc,evc:B.cam.evc,evo:evoBuild?B.cam.evo:null,B}; }
 function bikeHints(){ const hi=$('f-bikein-hint'), hc=$('f-bikecam-hint'); if(!hi||!hc) return;
-  const B=bikeClass(); if(!B){ hi.hidden=hc.hidden=true; return; }
+  const B=bikeClass(); if(!B){ hi.hidden=hc.hidden=true; const se0=$('f-bike-est'); if(se0) se0.hidden=true; return; }
   const both=mm=>(+(mm/MM).toFixed(1))+' in ('+Math.round(mm)+' mm)', I=B.in;
   if(I){ const own=Math.abs(val('f-intl')-I.L)>0.5;
     hi.innerHTML='<b>ESTIMATE</b> for a '+esc(I.n)+': '+both(I.L)+', range '+both(I.lo).replace(' in (',' to '+(+(I.hi/MM).toFixed(1))+' in (').replace(' mm)',' to '+I.hi+' mm)')+', valve seat to bellmouth lip (derived from this tool’s own tuning rule; no production bike’s length is published). '+(own?'The field holds your own figure, which the model uses. ':'')+'<b>Measure yours</b>: valve seat to the bellmouth lip, airbox lid off.'; }
@@ -27816,7 +27817,12 @@ function bikeHints(){ const hi=$('f-bikein-hint'), hc=$('f-bikecam-hint'); if(!h
   const U2=bikeCamUse();
   if(B.cam) hc.innerHTML=(U2?'<b>ESTIMATE</b>, while these are blank: ':'Stock cam for this class (not used: a cam field is filled in or the basis is not seat): ')+'intake opens '+B.cam.ivo+'° BTDC, closes '+B.cam.ivc+'° ABDC; exhaust opens '+B.cam.evo+'° BBDC'+(U2&&U2.evo==null?' (not used: the Exhaust opens field is your own)':'')+', closes '+B.cam.evc+'° ATDC ('+B.cam.dur+'; range '+esc(B.cam.rng)+'). Source: '+esc(B.cam.src)+' (maker, checking height not stated; read as near-zero lift). The header’s length still follows the Exhaust opens field. <b>Measure yours</b>: degree one cam at 1 mm (0.040 in) and near zero lift.';
   else hc.innerHTML='Blank, the cam is estimated from the exhaust opening (seat events 20 / 60 / 60 / 20 at the build’s 60°): '+esc(B.why||'no class figure')+'. <b>Measure yours</b>: degree one cam at 1 mm (0.040 in) and near zero lift.';
-  hc.hidden=false; }
+  hc.hidden=false;
+  // (round twelve, usability audit four K) the same in one line Simple mode shows (the hints above sit with the Expert inputs)
+  const se=$('f-bike-est'); if(se){ const parts=[]; if(I&&Math.abs(val('f-intl')-I.L)<=0.5) parts.push('the intake runner, '+both(I.L)+' (valve seat to bellmouth lip)');
+    if(B.cam&&U2) parts.push('the cam: intake opens '+B.cam.ivo+'° BTDC and closes '+B.cam.ivc+'° ABDC, exhaust closes '+B.cam.evc+'° ATDC');
+    se.hidden=!parts.length; se.innerHTML=parts.length?'<b>Estimates for a '+esc(I?I.n:'motorcycle of this class')+', not measured on this bike:</b> '+esc(parts.join('; '))+'. <b>Measure yours</b> and enter them. <button type="button" class="linkbtn" data-bikeest="1">Show these fields (Expert)</button>':''; } }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button[data-bikeest]'); if(!b) return; setMode('expert',true); renderActive(); setTimeout(()=>goField('f-intl'),80); });
 window.__r10=Object.assign(window.__r10||{},{vleakOf:d=>wsndVLeakOf(d),bikeClass:()=>bikeClass(),bikeCamUse:()=>bikeCamUse(),bikeHints:()=>bikeHints(),BIKE_IN,BIKE_CAM});   // for the tests
 function simInputs(r,p,ch){
   const bc=bikeCamUse();   // (round ten, item 3) a bike class's stock cam while the cam fields are blank

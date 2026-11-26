@@ -209,6 +209,16 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- audit four K: a bike in Simple mode sees that its intake and cam are estimates ----------
+  if (want('bikeest')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    await pick(pg, 'Motorcycles', 'MT-07');
+    const R = await pg.evaluate(async () => { const w = t => new Promise(r => setTimeout(r, t)); document.getElementById('m-simple').click(); await w(400); location.hash = 'four-stroke'; await w(1200);
+      const e = document.getElementById('f-bike-est'); const vis = e && !e.hidden && e.offsetParent !== null; return { vis, t: e ? e.innerText : null, simple: document.body.classList.contains('simple') }; });
+    ok(R.simple && R.vis && /not measured/.test(R.t) && /\d+(\.\d)? in \(\d+ mm\)/.test(R.t) && /Measure yours/.test(R.t), 'bikeest: in Simple mode the MT-07’s 4-Stroke tab says its intake and cam are estimates, in both units, with a way to change them (' + (R.t || 'none').slice(0, 200) + ')');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();
