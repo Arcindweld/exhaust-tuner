@@ -1774,6 +1774,76 @@ fn junction(pipes: &mut [Pipe], ia: usize, ib: usize) {
         }
         p1 = ps;
         p2 = ps;
+        // (round thirteen, item 2; the page's junction, the same arithmetic) a contraction that cannot take the flow: the flow into
+        // the smaller pipe with that side at or above its sound speed is solved as a choked contraction (the upstream end on its
+        // own arriving wave, the throat sonic at the upstream stagnation state, one mass flow by bisection on the upstream
+        // pressure between its own sonic state and three times its cell pressure); no bracket: the one-pressure fallback stands
+        let (c1f, r1f, u1f) = s1(p1);
+        let (c2f, _r2f, u2f) = s2(p2);
+        let upf = a1 * r1f * u1f >= 0.0;
+        if if upf { a2 < a1 && u2f.abs() >= c2f } else { a1 < a2 && u1f.abs() >= c1f } {
+            let (au, ad, gu, pc, dir) = if upf { (a1, a2, gl, pl, 1.0) } else { (a2, a1, gr, pr, -1.0) };
+            let st = |pu: f64| -> (f64, f64, f64, f64, f64, f64) {
+                let (cu, ru, uu) = if upf { s1(pu) } else { s2(pu) };
+                let c0 = (cu * cu + 0.5 * (gu - 1.0) * uu * uu).sqrt();
+                let cs = c0 * (2.0 / (gu + 1.0)).sqrt();
+                let rs = ru * powf(cs / cu, 2.0 / (gu - 1.0));
+                (cu, ru, uu, cs, rs, au * ru * uu * dir - ad * rs * cs)
+            };
+            let ju = if upf { jl } else { -jr };
+            let cuc = if upf { cl } else { cr };
+            let exu = if upf { ex } else { exr };
+            let cson = ju / (1.0 + 2.0 / (gu - 1.0));
+            let pson = if cson > 0.0 { pc * powf(cson / cuc, 1.0 / exu) } else { 0.0 };
+            let mut lo = pson * (1.0 + 1e-9);
+            let mut hi = 3.0 * pc;
+            let fl = if pson > 0.0 { st(lo).5 } else { -1.0 };
+            let fh = st(hi).5;
+            if fl > 0.0 && fh < 0.0 {
+                for _ in 0..60 {
+                    let mid = 0.5 * (lo + hi);
+                    if st(mid).5 > 0.0 {
+                        lo = mid;
+                    } else {
+                        hi = mid;
+                    }
+                }
+                let pu = 0.5 * (lo + hi);
+                let (cu, ru, uu, cs, rs, _) = st(pu);
+                let m = au * ru * uu;
+                let pd = rs * cs * cs / gu;
+                let ud = dir * cs;
+                let xx = if upf { a.x[i] } else { b.x[0] };
+                let h0 = match &a.gas {
+                    Some(g) => {
+                        let rmu = if upf { a.rm[i] } else { b.rm[0] };
+                        gas_h(g, pu / (ru * rmu), xx) + 0.5 * uu * uu
+                    }
+                    None => cu * cu / G1 + 0.5 * uu * uu,
+                };
+                let an = a.n;
+                if upf {
+                    a.jp = pu;
+                    a.jq = pd;
+                    a.f1[an] = m;
+                    a.f2[an] = m * uu + pu * a1;
+                    b.f1[0] = m;
+                    b.f2[0] = m * ud + pd * a2;
+                } else {
+                    a.jp = pd;
+                    a.jq = pu;
+                    a.f1[an] = m;
+                    a.f2[an] = m * ud + pd * a1;
+                    b.f1[0] = m;
+                    b.f2[0] = m * uu + pu * a2;
+                }
+                a.f3[an] = m * h0;
+                a.f4[an] = m * xx;
+                b.f3[0] = m * h0;
+                b.f4[0] = m * xx;
+                return;
+            }
+        }
     }
     a.jp = p1;
     a.jq = p2;

@@ -1,0 +1,492 @@
+{
+ "mode": "chamber",
+ "gas": {
+  "T_K": 700,
+  "c_m_s": 520.8,
+  "rho": 0.5044
+ },
+ "amp_Pa": 100,
+ "rows": [
+  {
+   "lim": "mc",
+   "dx": 0.04,
+   "cfl": 0.8,
+   "f": 100,
+   "chamberCells": 8,
+   "TL_dB": 5.43,
+   "TL_analytic_dB": 5.412,
+   "diff_dB": 0.019
+  },
+  {
+   "lim": "mc",
+   "dx": 0.04,
+   "cfl": 0.8,
+   "f": 250,
+   "chamberCells": 8,
+   "TL_dB": 11.307,
+   "TL_analytic_dB": 11.21,
+   "diff_dB": 0.096
+  },
+  {
+   "lim": "mc",
+   "dx": 0.04,
+   "cfl": 0.8,
+   "f": 400,
+   "chamberCells": 8,
+   "TL_dB": 13.305,
+   "TL_analytic_dB": 13.108,
+   "diff_dB": 0.196
+  },
+  {
+   "lim": "mc",
+   "dx": 0.04,
+   "cfl": 0.8,
+   "f": 566,
+   "chamberCells": 8,
+   "TL_dB": 12.628,
+   "TL_analytic_dB": 12.195,
+   "diff_dB": 0.433
+  },
+  {
+   "lim": "mc",
+   "dx": 0.04,
+   "cfl": 0.8,
+   "f": 800,
+   "chamberCells": 8,
+   "TL_dB": 4.866,
+   "TL_analytic_dB": 3.368,
+   "diff_dB": 1.498
+  },
+  {
+   "lim": "mc",
+   "dx": 0.04,
+   "cfl": 0.8,
+   "f": 1000,
+   "chamberCells": 8,
+   "TL_dB": 9.33,
+   "TL_analytic_dB": 7.141,
+   "diff_dB": 2.189
+  },
+  {
+   "lim": "mc",
+   "dx": 0.04,
+   "cfl": 0.2,
+   "f": 100,
+   "chamberCells": 8,
+   "TL_dB": 5.47,
+   "TL_analytic_dB": 5.412,
+   "diff_dB": 0.058
+  },
+  {
+   "lim": "mc",
+   "dx": 0.04,
+   "cfl": 0.2,
+   "f": 250,
+   "chamberCells": 8,
+   "TL_dB": 11.49,
+   "TL_analytic_dB": 11.21,
+   "diff_dB": 0.279
+  },
+  {
+   "lim": "mc",
+   "dx": 0.04,
+   "cfl": 0.2,
+   "f": 400,
+   "chamberCells": 8,
+   "TL_dB": 13.775,
+   "TL_analytic_dB": 13.108,
+   "diff_dB": 0.666
+  },
+  {
+   "lim": "mc",
+   "dx": 0.04,
+   "cfl": 0.2,
+   "f": 566,
+   "chamberCells": 8,
+   "TL_dB": 13.693,
+   "TL_analytic_dB": 12.195,
+   "diff_dB": 1.498
+  },
+  {
+   "lim": "mc",
+   "dx": 0.04,
+   "cfl": 0.2,
+   "f": 800,
+   "chamberCells": 8,
+   "TL_dB": 8.956,
+   "TL_analytic_dB": 3.368,
+   "diff_dB": 5.589
+  },
+  {
+   "lim": "mc",
+   "dx": 0.04,
+   "cfl": 0.2,
+   "f": 1000,
+   "chamberCells": 8,
+   "TL_dB": 14.343,
+   "TL_analytic_dB": 7.141,
+   "diff_dB": 7.201
+  },
+  {
+   "lim": "mc",
+   "dx": 0.02,
+   "cfl": 0.8,
+   "f": 100,
+   "chamberCells": 15,
+   "TL_dB": 5.419,
+   "TL_analytic_dB": 5.412,
+   "diff_dB": 0.007
+  },
+  {
+   "lim": "mc",
+   "dx": 0.02,
+   "cfl": 0.8,
+   "f": 250,
+   "chamberCells": 15,
+   "TL_dB": 11.249,
+   "TL_analytic_dB": 11.21,
+   "diff_dB": 0.039
+  },
+  {
+   "lim": "mc",
+   "dx": 0.02,
+   "cfl": 0.8,
+   "f": 400,
+   "chamberCells": 15,
+   "TL_dB": 13.149,
+   "TL_analytic_dB": 13.108,
+   "diff_dB": 0.041
+  },
+  {
+   "lim": "mc",
+   "dx": 0.02,
+   "cfl": 0.8,
+   "f": 566,
+   "chamberCells": 15,
+   "TL_dB": 12.279,
+   "TL_analytic_dB": 12.195,
+   "diff_dB": 0.084
+  },
+  {
+   "lim": "mc",
+   "dx": 0.02,
+   "cfl": 0.8,
+   "f": 800,
+   "chamberCells": 15,
+   "TL_dB": 3.667,
+   "TL_analytic_dB": 3.368,
+   "diff_dB": 0.299
+  },
+  {
+   "lim": "mc",
+   "dx": 0.02,
+   "cfl": 0.8,
+   "f": 1000,
+   "chamberCells": 15,
+   "TL_dB": 7.535,
+   "TL_analytic_dB": 7.141,
+   "diff_dB": 0.394
+  },
+  {
+   "lim": "mc",
+   "dx": 0.02,
+   "cfl": 0.2,
+   "f": 100,
+   "chamberCells": 15,
+   "TL_dB": 5.429,
+   "TL_analytic_dB": 5.412,
+   "diff_dB": 0.018
+  },
+  {
+   "lim": "mc",
+   "dx": 0.02,
+   "cfl": 0.2,
+   "f": 250,
+   "chamberCells": 15,
+   "TL_dB": 11.297,
+   "TL_analytic_dB": 11.21,
+   "diff_dB": 0.087
+  },
+  {
+   "lim": "mc",
+   "dx": 0.02,
+   "cfl": 0.2,
+   "f": 400,
+   "chamberCells": 15,
+   "TL_dB": 13.267,
+   "TL_analytic_dB": 13.108,
+   "diff_dB": 0.159
+  },
+  {
+   "lim": "mc",
+   "dx": 0.02,
+   "cfl": 0.2,
+   "f": 566,
+   "chamberCells": 15,
+   "TL_dB": 12.545,
+   "TL_analytic_dB": 12.195,
+   "diff_dB": 0.351
+  },
+  {
+   "lim": "mc",
+   "dx": 0.02,
+   "cfl": 0.2,
+   "f": 800,
+   "chamberCells": 15,
+   "TL_dB": 4.725,
+   "TL_analytic_dB": 3.368,
+   "diff_dB": 1.357
+  },
+  {
+   "lim": "mc",
+   "dx": 0.02,
+   "cfl": 0.2,
+   "f": 1000,
+   "chamberCells": 15,
+   "TL_dB": 8.58,
+   "TL_analytic_dB": 7.141,
+   "diff_dB": 1.439
+  },
+  {
+   "lim": "mc",
+   "dx": 0.01,
+   "cfl": 0.8,
+   "f": 100,
+   "chamberCells": 30,
+   "TL_dB": 5.416,
+   "TL_analytic_dB": 5.412,
+   "diff_dB": 0.005
+  },
+  {
+   "lim": "mc",
+   "dx": 0.01,
+   "cfl": 0.8,
+   "f": 250,
+   "chamberCells": 30,
+   "TL_dB": 11.237,
+   "TL_analytic_dB": 11.21,
+   "diff_dB": 0.027
+  },
+  {
+   "lim": "mc",
+   "dx": 0.01,
+   "cfl": 0.8,
+   "f": 400,
+   "chamberCells": 30,
+   "TL_dB": 13.121,
+   "TL_analytic_dB": 13.108,
+   "diff_dB": 0.013
+  },
+  {
+   "lim": "mc",
+   "dx": 0.01,
+   "cfl": 0.8,
+   "f": 566,
+   "chamberCells": 30,
+   "TL_dB": 12.217,
+   "TL_analytic_dB": 12.195,
+   "diff_dB": 0.023
+  },
+  {
+   "lim": "mc",
+   "dx": 0.01,
+   "cfl": 0.8,
+   "f": 800,
+   "chamberCells": 30,
+   "TL_dB": 3.439,
+   "TL_analytic_dB": 3.368,
+   "diff_dB": 0.071
+  },
+  {
+   "lim": "mc",
+   "dx": 0.01,
+   "cfl": 0.8,
+   "f": 1000,
+   "chamberCells": 30,
+   "TL_dB": 7.233,
+   "TL_analytic_dB": 7.141,
+   "diff_dB": 0.092
+  },
+  {
+   "lim": "mc",
+   "dx": 0.01,
+   "cfl": 0.2,
+   "f": 100,
+   "chamberCells": 30,
+   "TL_dB": 5.419,
+   "TL_analytic_dB": 5.412,
+   "diff_dB": 0.007
+  },
+  {
+   "lim": "mc",
+   "dx": 0.01,
+   "cfl": 0.2,
+   "f": 250,
+   "chamberCells": 30,
+   "TL_dB": 11.249,
+   "TL_analytic_dB": 11.21,
+   "diff_dB": 0.039
+  },
+  {
+   "lim": "mc",
+   "dx": 0.01,
+   "cfl": 0.2,
+   "f": 400,
+   "chamberCells": 30,
+   "TL_dB": 13.149,
+   "TL_analytic_dB": 13.108,
+   "diff_dB": 0.041
+  },
+  {
+   "lim": "mc",
+   "dx": 0.01,
+   "cfl": 0.2,
+   "f": 566,
+   "chamberCells": 30,
+   "TL_dB": 12.282,
+   "TL_analytic_dB": 12.195,
+   "diff_dB": 0.087
+  },
+  {
+   "lim": "mc",
+   "dx": 0.01,
+   "cfl": 0.2,
+   "f": 800,
+   "chamberCells": 30,
+   "TL_dB": 3.69,
+   "TL_analytic_dB": 3.368,
+   "diff_dB": 0.322
+  },
+  {
+   "lim": "mc",
+   "dx": 0.01,
+   "cfl": 0.2,
+   "f": 1000,
+   "chamberCells": 30,
+   "TL_dB": 7.464,
+   "TL_analytic_dB": 7.141,
+   "diff_dB": 0.322
+  },
+  {
+   "lim": "mc",
+   "dx": 0.005,
+   "cfl": 0.8,
+   "f": 100,
+   "chamberCells": 60,
+   "TL_dB": 5.416,
+   "TL_analytic_dB": 5.412,
+   "diff_dB": 0.004
+  },
+  {
+   "lim": "mc",
+   "dx": 0.005,
+   "cfl": 0.8,
+   "f": 250,
+   "chamberCells": 60,
+   "TL_dB": 11.234,
+   "TL_analytic_dB": 11.21,
+   "diff_dB": 0.024
+  },
+  {
+   "lim": "mc",
+   "dx": 0.005,
+   "cfl": 0.8,
+   "f": 400,
+   "chamberCells": 60,
+   "TL_dB": 13.114,
+   "TL_analytic_dB": 13.108,
+   "diff_dB": 0.006
+  },
+  {
+   "lim": "mc",
+   "dx": 0.005,
+   "cfl": 0.8,
+   "f": 566,
+   "chamberCells": 60,
+   "TL_dB": 12.203,
+   "TL_analytic_dB": 12.195,
+   "diff_dB": 0.008
+  },
+  {
+   "lim": "mc",
+   "dx": 0.005,
+   "cfl": 0.8,
+   "f": 800,
+   "chamberCells": 60,
+   "TL_dB": 3.387,
+   "TL_analytic_dB": 3.368,
+   "diff_dB": 0.019
+  },
+  {
+   "lim": "mc",
+   "dx": 0.005,
+   "cfl": 0.8,
+   "f": 1000,
+   "chamberCells": 60,
+   "TL_dB": 7.166,
+   "TL_analytic_dB": 7.141,
+   "diff_dB": 0.024
+  },
+  {
+   "lim": "mc",
+   "dx": 0.005,
+   "cfl": 0.2,
+   "f": 100,
+   "chamberCells": 60,
+   "TL_dB": 5.416,
+   "TL_analytic_dB": 5.412,
+   "diff_dB": 0.005
+  },
+  {
+   "lim": "mc",
+   "dx": 0.005,
+   "cfl": 0.2,
+   "f": 250,
+   "chamberCells": 60,
+   "TL_dB": 11.237,
+   "TL_analytic_dB": 11.21,
+   "diff_dB": 0.027
+  },
+  {
+   "lim": "mc",
+   "dx": 0.005,
+   "cfl": 0.2,
+   "f": 400,
+   "chamberCells": 60,
+   "TL_dB": 13.121,
+   "TL_analytic_dB": 13.108,
+   "diff_dB": 0.013
+  },
+  {
+   "lim": "mc",
+   "dx": 0.005,
+   "cfl": 0.2,
+   "f": 566,
+   "chamberCells": 60,
+   "TL_dB": 12.219,
+   "TL_analytic_dB": 12.195,
+   "diff_dB": 0.024
+  },
+  {
+   "lim": "mc",
+   "dx": 0.005,
+   "cfl": 0.2,
+   "f": 800,
+   "chamberCells": 60,
+   "TL_dB": 3.448,
+   "TL_analytic_dB": 3.368,
+   "diff_dB": 0.08
+  },
+  {
+   "lim": "mc",
+   "dx": 0.005,
+   "cfl": 0.2,
+   "f": 1000,
+   "chamberCells": 60,
+   "TL_dB": 7.22,
+   "TL_analytic_dB": 7.141,
+   "diff_dB": 0.079
+  }
+ ],
+ "seconds": 55.158
+}

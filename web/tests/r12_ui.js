@@ -255,7 +255,9 @@ const want = k => !ONLY.length || ONLY.includes(k);
       return [one(9000), one(9750)]; });
     console.log('   INFO the 660 twin through its played system, full throttle: ' + R.map(r => r.rpm + ' RPM ' + (r.finite ? r.kW.toFixed(1) + ' kW' : 'broke down (' + r.kW.toFixed(1) + ' kW frozen)')).join('; '));
     ok(R[0].finite && !R[0].err, 'twin: at 9,000 RPM the run is finite and gives a result (' + R[0].kW.toFixed(1) + ' kW)');
-    ok(!R[1].finite && R[1].broken === true && R[1].err && /broke down/.test(R[1].err), 'twin: at 9,750 RPM the run breaks down and is reported as failed, not as ' + R[1].kW.toFixed(1) + ' kW (' + (R[1].err || 'no error') + ')');
+    // (round thirteen, item 2: changed expectation) the breakdown was the step junction's fallback overfeeding the converter's
+    // inlet cone; with the choked contraction the 9,750 RPM run is finite and gives a result (docs/ROUND13_2026-11-26.md item 2)
+    ok(R[1].finite && !R[1].broken && !R[1].err, 'twin: at 9,750 RPM the run is finite and gives a result since round thirteen (' + R[1].kW.toFixed(1) + ' kW' + (R[1].err ? ', ' + R[1].err : '') + ')');
     await ctx.close();
   }
 
@@ -272,7 +274,8 @@ const want = k => !ONLY.length || ONLY.includes(k);
       Lg.LEGAL.res = null;
       return { add: car.L.la - raw, half: (car.V.hi - car.V.lo) / 2, add10: car10.L.la - raw, half10: (car10.V.hi - car10.V.lo) / 2, badd: bike.L.la - Lg.level(sp, 5250, C.h).la, bhalf: (bike.V.hi - bike.V.lo) / 2, fig: lr ? lr.innerText.replace(/\s+/g, ' ') : null, cap: g ? g.innerText : null }; });
     ok(!R.none && Math.abs(R.add - 3.6) < 1e-9 && Math.abs(R.half - Math.hypot(5.6, 1.0)) < 1e-9 && Math.abs(R.add10) < 1e-9 && Math.abs(R.half10 - 5.6) < 1e-9, 'grid: a car’s 20 mm hold gets +3.6 dB for the grid and its range ± ' + (R.half || 0).toFixed(2) + ' (5.6 and 1.0 together); a hold on other cells gets neither (' + JSON.stringify(R).slice(0, 160) + ')');
-    ok(!R.none && Math.abs(R.badd - 0.6) < 1e-9 && Math.abs(R.bhalf - Math.hypot(5.6, 1.2)) < 1e-9, 'grid: a bike’s 5 mm hold gets +0.6 dB and ± ' + (R.bhalf || 0).toFixed(2));
+    // (round thirteen, item 3f: changed expectation) the bike's share set from all three cans at 1.25 mm: +1.5 dB, ±2.3
+    ok(!R.none && Math.abs(R.badd - 1.5) < 1e-9 && Math.abs(R.bhalf - Math.hypot(5.6, 2.3)) < 1e-9, 'grid: a bike’s 5 mm hold gets +1.5 dB and ± ' + (R.bhalf || 0).toFixed(2));
     ok(R.fig && /grid’s ± 1\.0/.test(R.fig) && R.cap && /\+3\.6 dB for the grid, measured/.test(R.cap), 'grid: the panel says it, and its likely range carries it (' + (R.fig || 'none') + ' | ' + (R.cap || 'none').slice(0, 120) + ')');
     await ctx.close();
   }

@@ -1,0 +1,42 @@
+{
+ "lineChanged": false,
+ "lineBefore": {
+  "on": false,
+  "L": 2500,
+  "d": 76.2,
+  "muf": 0,
+  "mufKind": "volume",
+  "tail": 500,
+  "fix": "none",
+  "x": 600,
+  "qL": 600,
+  "qd": 50.8,
+  "hV": 2,
+  "hL": 80,
+  "hd": 38,
+  "par": "none",
+  "px": 1500,
+  "xo": "none"
+ },
+ "lineAfter": {
+  "on": false,
+  "L": 2500,
+  "d": 76.2,
+  "muf": 0,
+  "mufKind": "volume",
+  "tail": 500,
+  "fix": "none",
+  "x": 600,
+  "qL": 600,
+  "qd": 50.8,
+  "hV": 2,
+  "hL": 80,
+  "hd": 38,
+  "par": "none",
+  "px": 1500,
+  "xo": "none"
+ },
+ "nDiff": 0,
+ "diff": [],
+ "W0diff": []
+}

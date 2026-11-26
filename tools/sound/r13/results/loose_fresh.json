@@ -1,0 +1,51 @@
+{
+ "legalFirst": false,
+ "specs": {
+  "sameQ": false,
+  "q2null": true,
+  "nDiff": 0,
+  "diff": [],
+  "whatG": "2.50 in (63.5 mm) line, 98.4 in (2500 mm), catalytic converter (High-flow, 200 cpsi metal, 4.00 in (101.6 mm) × 6.0 in (152 mm)), a second converter under the floor, packed resonator 4.00 in (101.6 mm) × 14.0 in (356 mm), turbo-style three-pass: three 2.50 in (63.5 mm) tubes through a 16.6 in (420 mm) centre cavity, 4.5 % perforated, end chambers 5.0 in (128 mm) and 7.4 in (188 mm) (a generic layout with the proportions of a published three-pass test muffler), 19.7 in (500 mm) tailpipe",
+  "whatT": "2.50 in (63.5 mm) line, 98.4 in (2500 mm), catalytic converter (High-flow, 200 cpsi metal, 4.00 in (101.6 mm) × 6.0 in (152 mm)), a second converter under the floor, packed resonator 4.00 in (101.6 mm) × 14.0 in (356 mm), turbo-style three-pass: three 2.50 in (63.5 mm) tubes through a 16.6 in (420 mm) centre cavity, 4.5 % perforated, end chambers 5.0 in (128 mm) and 7.4 in (188 mm) (a generic layout with the proportions of a published three-pass test muffler), 19.7 in (500 mm) tailpipe"
+ },
+ "grid": {
+  "rpm": 3750,
+  "h": 0.35,
+  "la": 79.90784105182145,
+  "pIn": 20068.145809217305,
+  "imep": 123356.73219237657,
+  "ve": 0.1557249792998305,
+  "packAt": {
+   "tC": 323.7,
+   "M": 0.0201,
+   "Rk": 1.5321
+  },
+  "pack": {
+   "dpipe": 63.5,
+   "dsh": 101.6,
+   "len": 355.59999999999997,
+   "dh": 3,
+   "tw": 1.2,
+   "rho": 100,
+   "sigma": 0.2,
+   "tC": 343.333,
+   "M": 0,
+   "r3": true,
+   "fib": 1,
+   "fibName": "texturized glass roving",
+   "res": true
+  }
+ },
+ "test": {
+  "la": 79.90784105182145,
+  "rpm": 3750,
+  "h": 0.35,
+  "dx": 0.02,
+  "pMap": 20068.145809217305,
+  "packAt": {
+   "tC": 323.7,
+   "M": 0.0201,
+   "Rk": 1.5321
+  }
+ }
+}
