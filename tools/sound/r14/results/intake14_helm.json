@@ -1,0 +1,122 @@
+{
+ "part": "helm",
+ "rows": [
+  {
+   "V_L": 5,
+   "neckL_mm": 300,
+   "neckD_mm": 50,
+   "dx": 0.02,
+   "f_measured": 59.14,
+   "f_analytic_model": 59.15,
+   "err_pct": -0.018,
+   "f_lumped": 60.37,
+   "f_with_inner_end_corr": 57.24,
+   "Q": 1173.6,
+   "rings": 15
+  },
+  {
+   "V_L": 5,
+   "neckL_mm": 300,
+   "neckD_mm": 50,
+   "dx": 0.01,
+   "f_measured": 59.14,
+   "f_analytic_model": 59.15,
+   "err_pct": -0.017,
+   "f_lumped": 60.37,
+   "f_with_inner_end_corr": 57.24,
+   "Q": 237.2,
+   "rings": 15
+  },
+  {
+   "V_L": 5,
+   "neckL_mm": 300,
+   "neckD_mm": 50,
+   "dx": 0.005,
+   "f_measured": 59.14,
+   "f_analytic_model": 59.15,
+   "err_pct": -0.017,
+   "f_lumped": 60.37,
+   "f_with_inner_end_corr": 57.24,
+   "Q": 167.7,
+   "rings": 15
+  },
+  {
+   "V_L": 10,
+   "neckL_mm": 200,
+   "neckD_mm": 75,
+   "dx": 0.02,
+   "f_measured": 74.91,
+   "f_analytic_model": 74.91,
+   "err_pct": -0.001,
+   "f_lumped": 76.14,
+   "f_with_inner_end_corr": 70.07,
+   "Q": 686.9,
+   "rings": 18
+  },
+  {
+   "V_L": 10,
+   "neckL_mm": 200,
+   "neckD_mm": 75,
+   "dx": 0.01,
+   "f_measured": 74.91,
+   "f_analytic_model": 74.91,
+   "err_pct": 0.002,
+   "f_lumped": 76.14,
+   "f_with_inner_end_corr": 70.07,
+   "Q": 188.2,
+   "rings": 18
+  },
+  {
+   "V_L": 10,
+   "neckL_mm": 200,
+   "neckD_mm": 75,
+   "dx": 0.005,
+   "f_measured": 74.91,
+   "f_analytic_model": 74.91,
+   "err_pct": 0.002,
+   "f_lumped": 76.14,
+   "f_with_inner_end_corr": 70.07,
+   "Q": 135.3,
+   "rings": 18
+  },
+  {
+   "V_L": 2,
+   "neckL_mm": 150,
+   "neckD_mm": 40,
+   "dx": 0.02,
+   "f_measured": 104.66,
+   "f_analytic_model": 104.67,
+   "err_pct": -0.006,
+   "f_lumped": 106.44,
+   "f_with_inner_end_corr": 99.58,
+   "Q": -708.7,
+   "rings": 25
+  },
+  {
+   "V_L": 2,
+   "neckL_mm": 150,
+   "neckD_mm": 40,
+   "dx": 0.01,
+   "f_measured": 104.67,
+   "f_analytic_model": 104.67,
+   "err_pct": -0.002,
+   "f_lumped": 106.44,
+   "f_with_inner_end_corr": 99.58,
+   "Q": 391.4,
+   "rings": 25
+  },
+  {
+   "V_L": 2,
+   "neckL_mm": 150,
+   "neckD_mm": 40,
+   "dx": 0.005,
+   "f_measured": 104.67,
+   "f_analytic_model": 104.67,
+   "err_pct": 0,
+   "f_lumped": 106.44,
+   "f_with_inner_end_corr": 99.58,
+   "Q": 195,
+   "rings": 25
+  }
+ ]
+}
