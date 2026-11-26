@@ -23867,6 +23867,12 @@ function emisCard(u){
   out.notes.push('Readiness: clearing codes or unplugging a sensor resets the monitors. A 2000 or newer California gasoline car may show only the evaporative monitor incomplete at a Smog Check; on 2010 and newer a permanent code fails until 15 warm-ups and 200 mi (322 km). Finish a drive cycle and confirm the monitors are ready before the car leaves.');
   out.notes.push('If the factory manifold had secondary-air (AIR) or EGR ports, the header must keep them: both are on the Smog Check visual list.');
   out.notes.push('Never: a straight pipe in place of a converter, spacers or simulators on the downstream sensor, or a tune that deletes monitors.');
+  /* (round twelve, usability audit four A) the closing line follows the worst line above it: with the test-pipe line, or any ✗
+     check, the zone's own rule ("fine for emissions" for a cat-back) is not the answer for this build, so it never reads as one */
+  if(out.top||out.checks.some(x=>x.k==='bad')){ out.worst='bad';
+    if(out.top){ out.word='not fine for emissions'; out.checks.forEach(x=>{ if(x.k==='ok') x.k='info'; });   // (no ✓ beside a tampering line)
+      out.line=EM_ZONES[z]+': the zone’s own rule does not decide it while the Cats tab has no converter: running without a converter the vehicle came with is tampering (the first line above).'; }
+    else if(/fine|no Smog/.test(out.word)){ out.word='not fine for emissions as set'; out.line+=' But the ✗ line'+(out.checks.filter(x=>x.k==='bad').length>1?'s':'')+' below must be put right first.'; } }
   return out;
 }
 const EM_CHECKLIST=['Vehicle: year, make, model, engine family or test group (photo of the emission label), state of registration, OBD I or II.',
@@ -23909,7 +23915,7 @@ function emisHtml(){
     (u.stock==='no'||noCat?num('ang','Sensor angle above horizontal','°')+num('after','Sensor distance after the collector','',1)+num('exit','Sensor distance ahead of the tailpipe exit','',1)+sel('bend',yn,'On the outside of a bend?')+sel('joint',yn,'A slip joint or leak ahead of it?'):'')+
     (noCat?'':num('ds','Leak-free pipe ahead of the downstream sensor','',1))+'</div>'+
     (noCat?'<div class="note" data-emis="nocat">'+esc(emisNoCatsTxt())+' The converter-position and downstream-sensor rules are for vehicles that have converters, so they are not asked here. <small>Source: <a href="'+EPA_CAT75[1]+'" target="_blank" rel="noopener">'+esc(EPA_CAT75[0])+'</a> (sourced).</small></div>':'')+
-    '<div class="note '+(/fine|no Smog/.test(c.word)?'':'warn')+'" data-emis="line"><b>'+esc(c.word.charAt(0).toUpperCase()+c.word.slice(1))+'.</b> '+esc(c.line)+' <small>Source: '+esc(c.src.join('; '))+' (sourced).</small></div>'+
+    '<div class="note '+(c.worst==='bad'?'bad':/fine|no Smog/.test(c.word)?'':'warn')+'" data-emis="line"><b>'+esc(c.word.charAt(0).toUpperCase()+c.word.slice(1))+'.</b> '+esc(c.line)+' <small>Source: '+esc(c.src.join('; '))+' (sourced).</small></div>'+
     c.checks.map(x=>'<div class="note '+(x.k==='ok'?'':x.k==='info'?'':x.k)+'">'+(x.k==='ok'?'✓ ':x.k==='bad'?'✗ ':'')+esc(x.t)+' <small>'+esc(x.src)+'</small></div>').join('')+
     '<ul class="list">'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>'+
     '<p class="cap">The emissions job-sheet checklist prints with the Quick tab’s traveller. The rules and the sensor thresholds (makers’ claims unless marked) are tabulated in the files named in Method and sources.</p>';

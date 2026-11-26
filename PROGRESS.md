@@ -11,3 +11,6 @@ Scratch: /tmp/claude-0/-home-claude/edc59f9c-4fbd-54e8-940b-111545c463b9/scratch
 | 4 660 twin dip | todo | |
 | 5 Kirby hole size | done | confirmed 3.5 mm by rendering UTS copy p.26 (pdftoppm) - text says d = 3.5 mm, sigma 0.263, t 1 mm; p.27 u* 2.56. 5.3 came from pdftotext -raw order. C07 note 'verified' added; silencer-floor brief line 498 marked resolved. No expectation change; mufval_ui does not use C07 (r11_ui absorb does, unchanged) |
 | 6 Hear-my-exhaust profile | todo | |
+
+## Audit four (conductor's list A-M, after item 3; then back to 4 and 6)
+| A legal verdict | done | emisCard: out.worst, word 'not fine for emissions' with test pipe / any bad check; ✓ demoted to info beside tampering; r12_ui legal 2 PASS after, 2 FAIL before |

@@ -81,6 +81,21 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- audit four A: the legal check's closing line follows its worst line ----------
+  if (want('legal')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    await pick(pg, '', '2016+ Chevrolet Camaro SS (LT1)');
+    const R = await pg.evaluate(async () => { const w = t => new Promise(r => setTimeout(r, t)), A = window.__adv; A.EMIS_UI.zone = 'after'; A.EMIS_UI.where = 'ca'; A.EMIS_UI.zoneOwn = true;
+      location.hash = 'cats'; await w(700); const t = document.getElementById('c-type'); t.value = 'none'; t.dispatchEvent(new Event('change', { bubbles: true })); await w(900);
+      const sec = document.querySelector('#panel-cat .sec[data-sec="legal-check-for-this-design"]'); if (sec && sec.classList.contains('fc')) { const b = sec.querySelector(':scope>h3>.fbtn'); if (b) b.click(); await w(400); }
+      const tp = document.querySelector('[data-emis="testpipe"]'), ln = document.querySelector('[data-emis="line"]'), all = sec ? sec.innerText : '';
+      return { tp: !!tp, line: ln ? ln.innerText : null, cls: ln ? ln.className : '', ticks: (all.match(/✓/g) || []).length }; });
+    ok(R.tp && R.line && !/fine for emissions\./i.test(R.line.replace(/not fine for emissions/i, '')) && /not fine/i.test(R.line) && /bad/.test(R.cls), 'legal: with “None, test pipe” on a 2016 Camaro SS cat-back the closing line follows the tampering line (“' + (R.line || 'none').slice(0, 140) + '”)');
+    ok(R.tp && R.ticks === 0, 'legal: no ✓ on the panel beside the tampering line (' + R.ticks + ' found)');
+    await pg.evaluate(() => { const t = document.getElementById('c-type'); t.value = t.options[0].value; t.dispatchEvent(new Event('change', { bubbles: true })); });
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();
