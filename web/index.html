@@ -14663,12 +14663,22 @@ function wsndSeqWant(q,parts,rpm){ if(SND_Q.on==='off') return null;
    time it ran here when it has (WSND.listenMs), else a first guess: about 30 s a run for a V8 with no load at 3,750 RPM on
    a slow 2-core PC (the street test's own figure), in proportion to the cylinders and to the cycle's length (3,750 / RPM,
    held between 0.5 and 3), two runs at a time, plus the cycle-by-cycle idle (wsndSeqMin) when it is not cached */
-function wsndListenEst(q){ if(WSND.listenMs>0){ const t=WSND.listenMs/1000; return {t,how:'as last time'}; }
-  if(!q) return null; let t=0; const c=q.cyl||4, one=r=>30*c/8*Math.max(0.5,Math.min(3,3750/Math.max(500,r)));
+/* (round twelve, item 6) the first guess's per-run time (WSND_EST_RUN s for a V8 run at 3,750 RPM on a slow 2-core PC) is
+   measured this round with the jobs on two workers (tools/sound/r12/results/prof12_page.json); "as last time" only for the
+   same build (WSND.listenKey), and for another build this computer's own speed (the last run's time over its own first guess)
+   scales the first guess */
+const WSND_EST_RUN=30;
+function wsndListenKey(q){ try{ const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true}; return JSON.stringify([wsndSpec(q,parts).spec,WSND.dx||0.02,SND_Q.on,WSND.listenHow||'']); }catch(e){ return null; } }
+function wsndListenGuess(q){ let t=0; const c=q.cyl||4, one=r=>WSND_EST_RUN*c/8*Math.max(0.5,Math.min(3,3750/Math.max(500,r)));
   if(WSND.listenHow!=='show'){ const pl=wsndBlipPlan(q); t=(one(pl.idle)+pl.wot.reduce((u,r)=>u+one(r),0)*(SND_L.blip3?2:1)+pl.motor.reduce((u,r)=>u+one(r),0))/2; }
   else t=wsndListenRpms(q).reduce((u,r)=>u+one(r),0)/2;
   if(SND_Q.on!=='off'){ const m=wsndSeqMin(q,SND_Q.n), v=parseFloat(m); t+=/min/.test(m)?60*v:v; }
-  return {t,how:'a first guess'}; }
+  return t; }
+function wsndListenEst(q){ if(!q) return null;
+  if(WSND.listenMs>0&&WSND.listenKey&&WSND.listenKey===wsndListenKey(q)) return {t:WSND.listenMs/1000,how:'as last time'};
+  const g=wsndListenGuess(q);
+  if(WSND.listenMs>0&&WSND.listenGuess>0) return {t:g*WSND.listenMs/1000/WSND.listenGuess,how:'this computer'};
+  return {t:g,how:'a first guess'}; }
 const wsndEstTxt=E=>!E?'':E.t<90?'about '+Math.max(10,Math.round(E.t/10)*10)+' s':'about '+Math.round(E.t/60)+' min';
 function wsndListen(){
   const q=SIM.inp; if(!q){ wsndJob([],()=>{}); return; }
@@ -14681,7 +14691,7 @@ function wsndListen(){
       const runs=[].concat(...sets.map(s=>s.runs)), S={key:'full',label:'Your exhaust',what:sets[0].what.replace(/; no load$/,'')+'; idle with no load, full throttle at '+pl.wot.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM, fuel cut at '+pl.motor.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM',rpms:[...new Set(runs.map(r=>r.rpm))].sort((a,b)=>a-b),load:'blip',runs,notIn:A.notIn,sys:A};
       WSND.sets=[S]; WSND.A=0; WSND.B=null; const n=wsndSetRuns([S]); WSND.play.how='blip'; WSND.play.rpm=pl.idle;
       const bad=!runs.some(r=>!r.err&&r.mode==='wot')||!runs.some(r=>!r.err&&(r.mode||'idle')==='idle');
-      if(!bad) WSND.listenMs=Date.now()-tL0;
+      if(!bad){ WSND.listenMs=Date.now()-tL0; WSND.listenKey=wsndListenKey(q); WSND.listenGuess=wsndListenGuess(q); }
       WSND.msg={t:bad?'The simulation did not finish the idle and the full-throttle runs.':'Done: '+n+' runs (idle with no load, full throttle, the fuel cut) in '+wsndEstTxt({t:(Date.now()-tL0)/1000}).replace('about ','')+'. '+(A.mufSay&&!(WSND.sysMode==='open'||!A.W)?A.mufSay+' ':'')+'Playing idle, a blip to '+pl.top.toLocaleString('en-US')+' RPM and back to idle.',bad}; renderActive();
       if(!bad){ ENG.via=true; wsndPlay('playA'); } },{rpms:[pl.idle],load:'none'});
     return; }
@@ -15373,7 +15383,7 @@ function wsndPart(sp){
   if(!q) return h+'<div class="note">Open the 4-Stroke tab and fill it in: the estimate runs its engine and header.</div>';
   const AS=wsndAutoSys(q); WSND.auto=AS; const lr=wsndListenRpms(q);
   const LE=wsndListenEst(q);
-  h+='<div class="actions"><button type="button" class="btn primary" data-wsnd="listen"'+(WSND.busy?' disabled':'')+'>Hear my exhaust'+(LE?' ('+wsndEstTxt(LE)+')':'')+'</button></div>'+(LE?'<p class="cap" id="wsnd-est">The time on the button is '+(LE.how==='as last time'?'how long it took last time on this computer.':'a first guess for a slow 2-core PC (about 30 s a run for a V8 at 3,750 RPM); once it has run here, the button shows how long it took.')+'</p>':'')+
+  h+='<div class="actions"><button type="button" class="btn primary" data-wsnd="listen"'+(WSND.busy?' disabled':'')+'>Hear my exhaust'+(LE?' ('+wsndEstTxt(LE)+')':'')+'</button></div>'+(LE?'<p class="cap" id="wsnd-est">The time on the button is '+(LE.how==='as last time'?'how long it took last time on this computer.':LE.how==='this computer'?'this computer’s own speed, from the last time it ran here (another build), applied to this build’s runs.':'as measured on a slow 2-core PC (about '+WSND_EST_RUN+' s a run for a V8 at 3,750 RPM, two runs at a time); once it has run here, the button shows how long it took on this computer.')+'</p>':'')+
     '<div class="grid2 u-w640"><label class="f span2"><span class="lab">System to hear</span><span class="inp"><select id="wsnd-sys"><option value="auto"'+(WSND.sysMode==='open'?'':' selected')+'>'+(AS.W?'The exhaust you set up ('+esc(AS.from)+')':'Nothing is set after the headers: open headers')+'</option><option value="open"'+(WSND.sysMode==='open'?' selected':'')+'>Open headers, no system (a race engine on open pipes)</option></select></span></label>'+
       '<label class="f"><span class="lab">Simulate uneven combustion (cycle by cycle)</span><span class="inp"><select id="wsnd-seq"><option value="auto"'+(SND_Q.on==='auto'?' selected':'')+'>On for “Hear my exhaust” at idle, off for A / B</option><option value="on"'+(SND_Q.on==='on'?' selected':'')+'>On for every play that has it</option><option value="off"'+(SND_Q.on==='off'?' selected':'')+'>Off (one averaged cycle, as before)</option></select></span></label>'+
       '<label class="f"><span class="lab">Idle cycles simulated</span><span class="inp"><select id="wsnd-seqn">'+[20,40,80].map(v=>'<option value="'+v+'"'+(SND_Q.n===v?' selected':'')+'>'+v+(v===SND_Q.n?' (about '+wsndSeqMin(q,v)+')':'')+'</option>').join('')+'</select></span></label>'+
