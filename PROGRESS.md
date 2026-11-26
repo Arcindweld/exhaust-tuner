@@ -14,3 +14,4 @@ Scratch: /tmp/claude-0/-home-claude/edc59f9c-4fbd-54e8-940b-111545c463b9/scratch
 
 ## Audit four (conductor's list A-M, after item 3; then back to 4 and 6)
 | A legal verdict | done | emisCard: out.worst, word 'not fine for emissions' with test pipe / any bad check; ✓ demoted to info beside tampering; r12_ui legal 2 PASS after, 2 FAIL before |
+| B target from build | done | tgtCandidates cone d0 = base.cone.d0 (Quick reducer start) when the build has one; tgtHeldTxt on the cur card; r12_ui tgtbuild 4 PASS after / 4 FAIL before. FOUND (not fixed, report): the played spec has the 4-Stroke megaphone (62.2->88 mm, 184 mm on Camaro SS 350) then a step to Quick's reducer at 62.2: preview/Hear/street all play a megaphone Quick does not list. Run target_ui/targettwin_ui later |

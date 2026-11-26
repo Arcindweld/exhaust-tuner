@@ -96,6 +96,19 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- audit four B: the target search starts from the build the Sound tab plays ----------
+  if (want('tgtbuild')) {
+    for (const [cls, name] of [['', 'Camaro SS 350'], ['Motorcycles', 'MT-07']]) {
+      const { ctx, pg } = await fresh(1280, 'quick');
+      const okp = await pick(pg, cls, name);
+      const R = await pg.evaluate(() => { location.hash = 'sound'; const T = window.__tgt, X = T.tgtCtx(); if (X.err) return { err: X.err }; const C = T.tgtCandidates(X), b = X.W.cone;
+        const cones = C.list.filter(c => c.W.cone).map(c => +c.W.cone.d0), words = C.list.filter(c => c.W.cone).slice(0, 2).map(c => T.tgtWords(c, C.lays).find(t => /reducer|megaphone/.test(t)));
+        return { base: b ? +b.d0 : null, n: C.list.length, cones: [...new Set(cones)], words, cur: T.tgtWords(C.cur, C.lays).find(t => /reducer|megaphone/.test(t)) || null, held: T.tgtHeldTxt ? T.tgtHeldTxt(X) : null }; });
+      ok(okp && !R.err && R.base > 0 && R.cones.length >= 1 && R.cones.every(d => Math.abs(d - R.base) < 0.005), 'tgtbuild ' + name + ': every searched design with a reducer starts it where the build’s does (' + (R.base && R.base.toFixed(1)) + ' mm; designs: ' + (R.cones || []).map(d => d.toFixed(1)).join(', ') + ' mm; e.g. “' + (R.words && R.words[0]) + '”, the design now “' + R.cur + '”)');
+      ok(okp && R.held && /Held from your build/.test(R.held) && /Searched:/.test(R.held) && /\d+(\.\d+)? in \(\d/.test(R.held), 'tgtbuild ' + name + ': the design now’s card says what is held from the build (' + (R.held || 'none').slice(0, 160) + ')');
+      await ctx.close(); }
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();
