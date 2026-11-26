@@ -164,6 +164,23 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- audit four G: car wording on a bike's pages ----------
+  if (want('bikewords')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    await pick(pg, 'Motorcycles', 'MT-07');
+    const R = await pg.evaluate(async () => { const A = window.__adv, Q = window.__quick, T = window.__tgt; A.EMIS_UI.zone = 'ahead'; A.EMIS_UI.where = 'ca';
+      const c = A.emisCard(A.EMIS_UI), p = Q.quickParams(), r = Q.calcQuick(p), sh = Q.quickSheet(p, r);
+      const buy = (sh.buy || []).map(b => b.join(' | ')).join('\n'), rows = (sh.rows || []).map(o => o.name + ': ' + (o.where || o.place || o.note || '')).join('\n'), txt = Q.sheetText(sh);
+      let words = []; try { const X = T.tgtCtx(), C = T.tgtCandidates(X); words = C.list.slice(0, 3).map(k => T.tgtWords(k, C.lays).join('; ')); } catch (e) { words = ['err ' + e.message]; }
+      location.hash = 'sound'; await new Promise(r => setTimeout(r, 900)); const lab = (document.getElementById('tgt-street') || { closest: () => null }).closest('label');
+      return { line: c.line, buy, txt, words, lim: T.TGT ? null : null, lab: lab ? lab.innerText : null }; });
+    ok(!/Smog Check visual/.test(R.line) && /does not Smog Check motorcycles/.test(R.line), 'bikewords: the bike’s emissions line in California does not speak of the Smog Check visual (' + R.line.slice(0, 160) + ')');
+    ok(!/up to the resonator/.test(R.txt) && !/Behind the resonator/.test(R.txt), 'bikewords: the order list and sheet name no resonator the build does not have (' + ((R.txt.match(/[^\n]*Main pipe tube[^\n]*/) || [''])[0]).slice(0, 160) + ')');
+    ok(R.words.length && R.words.every(w => !/two separate pipes/.test(w)), 'bikewords: the target designs on a 2-into-1 name no crossover clause (' + (R.words[0] || '').slice(0, 140) + ')');
+    ok(R.lab && !/: 95 dB/.test(R.lab) && /\d+ dB\(A\)/.test(R.lab), 'bikewords: the target search’s street box states the bike’s own limit (' + (R.lab || 'none').slice(0, 90) + ')');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();

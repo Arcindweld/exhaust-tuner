@@ -17350,9 +17350,11 @@ function tgtNamedLines(T){ const t=tgtNamedGet(T.named); if(!t) return []; const
   const n=SIM.inp&&SIM.inp.cyl, cy=t.engine&&t.engine.cylinders; if(n&&cy&&cy!==n) L.push('<b>Made for '+tgtEngName(cy)+'; this engine is '+tgtEngName(n)+'.</b> Its order numbers are read against this engine’s firing order, so the match is approximate.');
   if(t.engine&&t.engine.crank&&t.engine.crank!=='cross-plane'||t.engine&&t.engine.rotors) L.push('Its firing pattern is an engine’s, not an exhaust’s.');
   return L; }
+// (round twelve, usability audit four G) the street limit the panel uses for this vehicle (a bike's own test and limit; 95 dB(A) for a car)
+function tgtStreetLim(){ try{ const C=legalCtx(); return C&&C.T?qLegalLim(C):95; }catch(e){ return 95; } }
 // constraints added to any target (the boxes): the street test as a likelihood (the Sound tab's own street-legal panel) and a drone cap
 function tgtConstrain(T){ if(!T||!T.q) return T; const q=T.q, o=TGT.opt;
-  if(o.street) q.street={limit:95,cap:true}; else if(q.street&&q.street.cap) delete q.street;
+  if(o.street) q.street={limit:tgtStreetLim(),cap:true}; else if(q.street&&q.street.cap) delete q.street;
   const cap={strict:70,normal:75,loose:80}[o.droneCap];
   if(cap&&(!q.drone||q.drone.cap)) q.drone={rpm:Math.max(800,+o.cruise||2000),max:cap,gear:'',cap:true}; else if(!cap&&q.drone&&q.drone.cap) q.drone=null;
   return T; }
@@ -17606,7 +17608,7 @@ function tgtWords(c,lays){
   t.push((L?L.name:P.layName)+(c.prim?', primaries '+cdim(c.primDp||0)+' × '+clen(c.primLen||0):''));
   if(W.merge) t.push('both banks into one pipe '+clen(W.merge.pos)+' after the collectors (a Y)');
   else if(W.xo&&W.xo!=='none'){ const C=W.xoC||CROSS_LAST||{}; t.push((C.name||'crossover')+' '+clen(C.pos)+' after the collectors'); }
-  else if(P.xo==='none'&&c.parts.lay) t.push(/collectors/.test(L?L.name:'')||P.xo==='none'?(sndIsBike()?'two separate pipes (no link)':'true duals (no crossover)'):'');
+  else if(P.xo==='none'&&c.parts.lay&&/collectors/.test(L?L.name:P.layName||'')) t.push(sndIsBike()?'two separate pipes (no link)':'true duals (no crossover)');   // (round twelve, audit four G) a single collector has no crossover to name
   if(W.cone) t.push((W.cone.d0<W.d?'megaphone ':'reducer cone ')+cdim(W.cone.d0)+' to '+cdim(W.d)+' × '+clen(W.cone.L));
   t.push(cdim(+W.d)+' pipe, '+clen(+W.L));
   if(W.fix==='helm') t.push('Helmholtz resonator '+(+W.hV).toFixed(1)+' L ('+(W.hV*61.0237).toFixed(0)+' cu in) on a '+cdim(+W.hd)+' × '+clen(+W.hL)+' neck at '+clen(+W.x));
@@ -18052,7 +18054,7 @@ function tgtNamedHtml(){ const o=TGT.opt, cur=o.named||'muscle_to_exotic', t=tgt
     '<div class="actions"><button type="button" class="btn" data-tgt="named"'+(can.ok?'':' disabled')+'>Use this named target</button></div>'+
     '<p class="cap">The muscle and exotic ends are two measurements of one LS3 (long tubes and an X-pipe: the firing order −3 to +3 dB against order 1 or 1.5; a cross-bank paired header: 11 to 19 dB), the slider linear between them (a choice, not a measurement). “Sporty” and “refined” are separate targets, not one scale: listeners split by market (Honda 2002: sporty chosen by 59 % in Japan, 43 % in the US, none in Germany). The numbers and their sources are under Method and sources.</p>'; return h; }
 function tgtConsHtml(){ const o=TGT.opt;
-  return '<div class="grid2 u-w640 u-mt10"><label class="f span2"><span class="lab"><input type="checkbox" id="tgt-street"'+(o.street?' checked':'')+'> Keep under the street test: 95 dBA at 20 in (0.5 m), 45°, at the stationary test’s speed (scored as a likelihood with the Sound tab’s street-legal reckoning; one more no-load run a design in the final stage)</span></label>'+
+  return '<div class="grid2 u-w640 u-mt10"><label class="f span2"><span class="lab"><input type="checkbox" id="tgt-street"'+(o.street?' checked':'')+'> Keep under the street test: '+tgtStreetLim()+' dB(A) at 20 in (0.5 m), 45°, at the stationary test’s speed (scored as a likelihood with the Sound tab’s street-legal reckoning; one more no-load run a design in the final stage)</span></label>'+
     '<label class="f span2"><span class="lab">Drone cap at cruise (added to any target)</span><span class="inp"><select id="tgt-dronecap"><option value=""'+(o.droneCap?'':' selected')+'>None (or the target’s own)</option>'+[['strict',70],['normal',75],['loose',80]].map(([k,v])=>'<option value="'+k+'"'+(o.droneCap===k?' selected':'')+'>'+k+': the strongest line under 200 Hz at most '+v+' dB(C) at 25 ft</option>').join('')+'</select></span></label></div>'; }
 function tgtDescHtml(){
   const D=TGT.desc, sl=(k,lab,words)=>'<label class="f span2"><span class="lab">'+lab+': <span id="tgt-w-'+k+'">'+esc(words[(D[k]||0)+2])+'</span></span><span class="inp"><input type="range" id="tgt-'+k+'" min="-2" max="2" step="1" value="'+(D[k]||0)+'" aria-valuetext="'+esc(words[(D[k]||0)+2])+'"></span></label>';
@@ -23856,6 +23858,10 @@ function emisCard(u){
         ahead:['Type approval or individual approval for the vehicle.','type approval','national approval rules'],
         conv:['A replacement converter must be type approved and e-marked (UK: cars first registered on or after 1 March 2001); missing or obviously modified emission equipment is an MOT major defect.','type approved only','UK MOT; EU type approval'],
         tune:['Needs type approval; a change to the emissions calibration is not allowed without it.','type approval','EU type approval']}};
+  // (round twelve, usability audit four G) a motorcycle in California: no Smog Check visual to fail, the tampering law still applies
+  if(w==='ca'&&emBike()){ L.ca.after=['California does not Smog Check motorcycles; the noise rules still apply.','fine for emissions','BAR Smog Check Manual Apr 2025 (motorcycles are not tested); VC 27156'];
+    L.ca.ahead=['California does not Smog Check motorcycles, but the tampering law (VC 27156) still applies: a part ahead of the converter needs a CARB Executive Order (EO) number for this motorcycle.','needs an EO','VC 27156; 13 CCR 2222(e)'];
+    L.ca.tune=['California does not Smog Check motorcycles, but a tune that changes the emissions calibration needs a CARB Executive Order (VC 27156).','needs an EO','VC 27156']; }
   const r=(L[w]||L.ca)[z]||L.ca.after;
   out.line=EM_ZONES[z]+': '+r[0]; out.word=r[1]; out.src.push(r[2]);
   if(pre76){ out.line=EM_ZONES[z]+': a 1975 or older gasoline car is exempt from the Smog Check, but tampering law (VC 27156) still applies; keep every emissions part it came with.'; out.word='no Smog Check'; out.src=['BAR Smog Check Reference Guide rev. 6.0, 1.1.5']; }
@@ -26719,14 +26725,15 @@ function quickSheet(p,r){
   // round-eight stock-like resonator, ASSUMED), in the line just ahead of the muffler as wsndExt puts it
   const resRow=p.res?qResSheet(add,buy,steps,{mid,od,sides,each,bike:!!r.bike,muf:sides>1?'mufflers':r.bike?'silencer':'muffler'}):null, resStep=resRow&&resRow.step||'';
   add((sides>1?'Mufflers':'Muffler')+each,q?q.brand+' '+q.model+' '+q.pn+': inlet '+inch(q.inD)+', outlet '+(q.outD>0?inch(q.outD):'not published')+(q.w?', case '+inch(q.w)+' × '+inch(q.h):'')+(q.oal!=null?', '+inch(q.oal)+' overall':''):TYPE_NAME[r.mufType]+' for '+r.mSize+' in pipe',
-    q&&q.oal!=null?q.oal*MM:NaN,'Behind the resonator, wherever the '+(r.bike?'bike':'floor')+' has room. Nothing in the model sets this position.',{side:true,free:true});
+    q&&q.oal!=null?q.oal*MM:NaN,(rows.some(o=>/^(Helmholtz resonator|J-pipe)/.test(o.name))?'Behind the resonator':'Behind the main pipe')+', wherever the '+(r.bike?'bike':'floor')+' has room. Nothing in the model sets this position.',{side:true,free:true});   // (round twelve, audit four G) no resonator named when there is none
   if(q) buy.push(['Mufflers',q.brand+' '+q.model+' '+q.pn,sides+'',TYPE_NAME[q.type]+(q.oal!=null?', '+inch(q.oal)+' overall':'')]);
   add('Tailpipes and tips'+each,idod(mid,od)+', tips to fit '+tubBoth(od),NaN,r.bike?'Out to where the silencer hangs.':'To the bumper.',{side:true,free:true});
   tag('axle');
   // main pipe length: what is known in front of the muffler, and the rest when the whole length is given
   const mainRuns=rows.filter(o=>/^Main pipe/.test(o.name)).reduce((a,o)=>a+o.len,0);
   const known=x+(q&&q.oal!=null?q.oal*MM:0);
-  if(scope!=='axle') buy.push(['Main pipe tube',tubeSz(od),sys&&sys>known?clen(mainRuns+(sys-known))+each:clen(mainRuns)+each+' up to the resonator, plus the run to the muffler and the tailpipe',sys&&sys>known?'from your '+clen(sys)+' head-to-tip length, before bends':'enter the head-to-tip length for the whole run']);
+  const hasTee=rows.some(o=>/^(Helmholtz resonator|J-pipe)/.test(o.name)), runTo=r.bike?'silencer':'muffler';   // (round twelve, audit four G) a sheet with no side branch has no length "up to the resonator"
+  if(scope!=='axle') buy.push(['Main pipe tube',tubeSz(od),sys&&sys>known?clen(mainRuns+(sys-known))+each:hasTee&&mainRuns>0?clen(mainRuns)+each+' up to the resonator, plus the run to the '+runTo+' and the tailpipe':'the run from the collector to the '+runTo+' and the tailpipe'+each+': enter the head-to-tip length on Quick for a figure',sys&&sys>known?'from your '+clen(sys)+' head-to-tip length, before bends':'enter the head-to-tip length for the whole run']);
   else buy.push(['Tailpipe tube',tubeSz(od),'from the stock pipe to the '+(r.bike?'silencer':'mufflers')+' and on to the tips'+each,'measure on the '+(r.bike?'bike':'car')]);
   if(scope!=='full') buy.push(['Clamps or flanges','to join '+tubBoth(od)+' tube to the stock '+(scope==='cat'?'converter outlets':'pipe'),sides+'','match the stock joint: a flange, a slip joint and band clamp, or a V-band']);
   tag('axle');
@@ -27059,7 +27066,7 @@ function qLegalSec(r,p){
         figT('Real '+(C.bike?'bikes':'cars')+' of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'))+'</div>'+real;
     if(w!=='well under'){
       const fx=QLEG_FIX.filter(x=>!(x.loud&&p.loud<=1)&&OPTS.some(o=>o.name===x.card));
-      h+='<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.</p><ol class="list" id="q-legal-fix">'+
+      h+='<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.'+(C.bike?' <b>These effects were measured on cars; none was measured on a motorcycle.</b>':'')+'</p><ol class="list" id="q-legal-fix">'+
         fx.map(x=>'<li><b>'+esc(x.t)+'</b>: '+esc(x.eff)+'. '+(x.loud?qLoudStep(r,p,C):'')+(x.card==='Inline packed resonator'?'<button type="button" class="btn" data-qres="'+(QB_RES.on?'0':'1')+'">'+(QB_RES.on?'Take the resonator out of the sound':'Add a '+qResSize(qResDims())+' packed resonator to the build’s sound')+'</button> ':'')+'<button type="button" class="btn" data-optcard="'+esc(x.card)+'">Show on Options</button></li>').join('')+'</ol>'+
         '<p class="cap"><button type="button" class="linkbtn" data-optgoal="quieter">All the “Quieter” options</button></p>';
     }
@@ -27536,7 +27543,7 @@ function legalSpl(run){ const E=run&&run.exitOrd, J=run?legalJet(run):null, tag=
 function legalFixHtml(w){ let loud=NaN; try{ loud=+$('q-loud').value; }catch(e){}
   const fx=QLEG_FIX.filter(x=>!(x.loud&&!(loud>1))&&(typeof OPTS==='undefined'||OPTS.some(o=>o.name===x.card)));
   if(!fx.length) return '';
-  return '<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.</p><ol class="list" id="legal-fix">'+
+  return '<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.'+(sndIsBike()?' <b>These effects were measured on cars; none was measured on a motorcycle.</b>':'')+'</p><ol class="list" id="legal-fix">'+
     fx.map(x=>'<li><b>'+esc(x.t)+'</b>: '+esc(x.eff)+'. '+(x.loud?'<button type="button" class="btn" data-qloud="'+(loud-1)+'">Set How loud to “'+esc(LOUD[loud-1])+'”</button> ':'')+(x.card==='Inline packed resonator'?'<button type="button" class="btn" data-qres="'+(QB_RES.on?'0':'1')+'">'+(QB_RES.on?'Take the resonator out of the sound':'Add a '+qResSize(qResDims())+' packed resonator to the build’s sound')+'</button> ':'')+'<button type="button" class="btn" data-optcard="'+esc(x.card)+'">Show on Options</button></li>').join('')+'</ol>'; }
 // (round nine, hand-off J) the fix list's resonator button: the Quick build flag QB_RES.on; the street result is withdrawn (qLegalKey)
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button[data-qres]'); if(!b) return; QB_RES.on=b.dataset.qres==='1'; const el=$('q-res'); if(el) el.dispatchEvent(new Event('change',{bubbles:true})); else renderActive(); });   // (round ten) through the Quick control, as How loud's button does
