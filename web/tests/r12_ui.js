@@ -124,6 +124,23 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- audit four D: the preview's message names its parts apart and does not contradict itself ----------
+  if (want('preview')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    await pick(pg, '', 'Camaro SS 350');
+    await pg.evaluate(async () => { const Lg = window.__legal; Lg.QB_RES.on = true; const el = document.getElementById('q-res'); if (el) el.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 600));
+      const b = document.querySelector('button[data-start="hear"]'); if (b) b.click(); });
+    await pg.waitForFunction(() => window.__wsnd.WSND.sets.length && !window.__wsnd.WSND.busy, null, { timeout: 300000 }); await settle(pg);
+    const R = await pg.evaluate(() => ({ msg: (document.getElementById('wsnd-msg') || {}).innerText || '', play: (document.getElementById('wsnd-playing') || {}).innerText || '', notin: (document.getElementById('wsnd-notin') || {}).innerText || '' }));
+    const all = R.msg + ' ' + R.play + ' ' + R.notin, hOut = /H-pipe is not in it/.test(R.msg), chg = (R.play.match(/Change:([^.]*)/) || [])[1] || '';
+    console.log('   INFO preview: ' + R.msg.slice(0, 200) + ' | ' + R.play.slice(0, 200));
+    ok(/packed resonator/.test(R.play) && !/sheet’s resonator(?! *\()/.test(all) && !/(Left out|left out)[^.]*\bthe resonator\b/.test(all), 'preview: the left-out side branch and the played packed resonator are named apart (' + ((all.match(/[^.;]*Helmholtz[^.;]*/) || [''])[0]).slice(0, 120) + ')');
+    ok(!(hOut && /H-pipe/.test(chg)), 'preview: no “Change: … H-pipe” under “The H-pipe is not in it” (' + (hOut ? 'left out' : 'in') + '; Change:' + chg + ')');
+    ok(!/longer than typed/.test(all), 'preview: no “longer than typed” when no length was typed');
+    await pg.evaluate(async () => { const Lg = window.__legal; Lg.QB_RES.on = false; const el = document.getElementById('q-res'); if (el) el.dispatchEvent(new Event('change', { bubbles: true })); });
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();

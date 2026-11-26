@@ -14546,13 +14546,13 @@ function wsndAutoSys(q){
       out.mufWhat='chamber '+cdim(D)+' × '+clen(Lc)+(rev?', reverse flow':'')+' (Mufflers tab)'; out.change.push(['the muffler','mufflers']);
       out.mufSay=part?'The muffler played is a generic chamber of the stated size, '+cdim(D)+' × '+clen(Lc)+' (the Mufflers tab’s), not the '+part.brand+' '+part.model+(part.pn?' '+part.pn:'')+' the build sheet orders: its case size is not published.':'The muffler played is the Mufflers tab’s chamber, '+cdim(D)+' × '+clen(Lc)+(Q?' (the build sheet orders no muffler part).':'.'); } }
   // the drone fix: the build sheet's Helmholtz can at its place on the pipe
-  if(sh&&sh.rows.some(o=>o.tee&&o.free)) out.notIn.push('the build sheet’s resonator: it has no place on the pipe until the head-to-tip length is entered on the Quick tab');
+  if(sh&&sh.rows.some(o=>o.tee&&o.free)) out.notIn.push('the build sheet’s Helmholtz side branch (the drone fix, a can on a neck; not the packed resonator in the line): it has no place on the pipe until the head-to-tip length is entered on the Quick tab');
   if(sh&&r.drone&&sh.neck){ const t=sh.rows.find(o=>o.tee&&!o.free), xh=sh.rows.find(o=>/^(Megaphone|Reducer|Main pipe)/.test(o.name));
     if(t&&xh){ const hm=calcHelm({f:r.drone.f,dn:sh.neck.dn,ln:sh.neck.ln,dpipe:d,tres:QUICK_TBRANCH});
-      if(!hm.err){ W.fix='helm'; W.x=Math.max(40,t.at-xh.at); W.hV=+hm.liters.toFixed(2); W.hL=sh.neck.ln; W.hd=sh.neck.dn; W.tres=QUICK_TBRANCH; out.change.push(['the resonator','quick']); } } }
+      if(!hm.err){ W.fix='helm'; W.x=Math.max(40,t.at-xh.at); W.hV=+hm.liters.toFixed(2); W.hL=sh.neck.ln; W.hd=sh.neck.dn; W.tres=QUICK_TBRANCH; out.change.push(['the Helmholtz side branch','quick']); } } }
   W.L=Math.round(tot-hdr-used-W.tail);
   if(W.L<100){ out.notIn.push('the head-to-tip length ('+clen(tot)+') leaves no room for the pipe after the header, '+(used>0?'the muffler ':'')+'and the tailpipe: the pipe runs at 100 mm'); W.L=100; }
-  if(W.fix==='helm'&&!(W.x<W.L-30)){ W.fix='none'; out.notIn.push('the resonator: its place is past the end of the pipe in front of the muffler'); }
+  if(W.fix==='helm'&&!(W.x<W.L-30)){ W.fix='none'; out.notIn.push('the Helmholtz side branch (the drone fix): its place is past the end of the pipe in front of the muffler'); }
   // two banks into one crossover (Quick's X or H, the Crossover tab's sizes): only with both collectors running
   if(r&&r.cross&&sh&&sh.xs&&!sh.xs.err){ W.xo='quick'; W.xoC={type:r.cross.type==='h'?'h':'x',pos:Math.max(31,r.cross.pos),dc:sh.xs.dc||d*0.8,tube:sh.xs.tube||100,name:XNAME[r.cross.type]}; out.change.push([XNAME[r.cross.type],'crossover']); }
   // (round 3) one pipe for both banks (Quick's single layout or the Crossover tab's Y-pipe): the Y-merge (wsndSpec), at the
@@ -14569,7 +14569,7 @@ function wsndAutoSys(q){
   if(r&&Q.p.use==='street'&&(SND_Q.cat==='off'||!wsndCatOf())) out.notIn.push(SND_Q.cat==='off'?'the catalytic converters (left out on the Sound tab: “Converter in the sound” is off)':'the catalytic converters (the Cats tab has none set: set one there and it is in the sound)');
   if(QB_RES.on){ const R=qResDims(Q?r.main.id:d); W.res={D:R.D,L:R.L,por:R.por,dh:R.dh,tw:R.tw,rho:R.rho}; out.change.push(['the packed resonator','quick']);   // (round eleven, item 4) sized by the build's pipe, as the build sheet orders it
     // (round ten, item 1) the build sheet puts it in the line ahead of the muffler, so it takes its length from the pipe
-    if(W.L-R.L>=100) W.L=Math.round(W.L-R.L); else out.notIn.push('the line pipe’s length for the packed resonator: the pipe is too short to give up its '+clen(R.L)+', so the line is that much longer than typed'); }
+    if(W.L-R.L>=100) W.L=Math.round(W.L-R.L); else out.notIn.push('the line pipe’s length for the packed resonator: the pipe is too short to give up its '+clen(R.L)+', so the line is that much longer than '+((()=>{ try{ return sndLenAssumed(null); }catch(e){ return false; } })()?'the example length':'the length typed on Quick')); }
   out.W=W; out.src=Q?'quick':'mufflers'; out.from=Q?'the Quick build':'the Mufflers tab';
   out.change.unshift(['the pipe and its length','mufflers']);
   return out;
@@ -14604,7 +14604,9 @@ function wsndPlayingHtml(s,A,stale){
   if(!s) return '';
   const open=/headers and collector, open/.test(s.what);
   let h='<p class="note'+(open||stale?' warn':'')+'" id="wsnd-playing"><b>'+(stale?'Playing an earlier version of the build:':'Playing:')+'</b> '+esc(s.what)+(A&&A.from&&!open?' <span class="hint">(from '+esc(A.from)+')</span>':'')+'.';
-  if(A&&A.change&&A.change.length&&!open) h+=' Change: '+A.change.map(c=>'<button type="button" class="linkbtn" data-goto="'+c[1]+'">'+esc(c[0])+'</button>').join(', ')+'.';
+  // (round twelve, usability audit four D) a crossover the run could not place is not offered under "Change" (it is said to be left out)
+  const chg=A&&A.change?A.change.filter(c=>c[1]!=='crossover'||new RegExp(c[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i').test(s.what||'')):[];
+  if(chg.length&&!open) h+=' Change: '+chg.map(c=>'<button type="button" class="linkbtn" data-goto="'+c[1]+'">'+esc(c[0])+'</button>').join(', ')+'.';
   h+='</p>';
   const ES=engCurrent(), ni=(A&&!open?A.notIn:[]).concat(s.notIn||[],(WSND.notes||[]).filter(t=>/left out|: no muffler|not in this model|are not in/.test(t)).map(t=>t.replace(/\.$/,''))).map(t=>ES&&ENG.on!=='off'&&/^the engine’s own mechanical, combustion and intake noise/.test(t)?'the engine’s own mechanical, combustion and intake noise from the model (only the exhaust is modelled; with “Hear my exhaust” it is played as the layer learned from '+ES.name+', see below)':t);
   if(ni.length) h+='<p class="cap" id="wsnd-notin"><b>Not in the sound:</b> '+esc([...new Set(ni)].join('; '))+'.</p>';
