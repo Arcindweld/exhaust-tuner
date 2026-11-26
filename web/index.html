@@ -14674,7 +14674,7 @@ function wsndSeqWant(q,parts,rpm){ if(SND_Q.on==='off') return null;
 const WSND_EST_RUN=21, WSND_EST_IDLE=52, WSND_EST_SEQ=2.0;
 function wsndListenKey(q){ try{ const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true}; return JSON.stringify([wsndSpec(q,parts).spec,WSND.dx||0.02,SND_Q.on,WSND.listenHow||'']); }catch(e){ return null; } }
 function wsndListenGuess(q){ const c=q.cyl||4, k=r=>c/8*Math.max(0.5,Math.min(3,3750/Math.max(500,r))), one=r=>WSND_EST_RUN*k(r);
-  let seq=0; if(SND_Q.on!=='off'){ const m=wsndSeqMin(q,SND_Q.n), v=parseFloat(m); seq=WSND_EST_SEQ*(/min/.test(m)?60*v:v); }
+  const seq=SND_Q.on!=='off'?WSND_EST_SEQ*(SND_Q.n+SND_SEQ.xf+9)*0.85*c*(WSND.dx===0.01?2.5:1):0;   // (wsndSeqMin's own formula, unrounded)
   if(WSND.listenHow!=='show'){ const pl=wsndBlipPlan(q), A=WSND_EST_IDLE*k(pl.idle)+seq, B=pl.wot.reduce((u,r)=>u+one(r),0)*(SND_L.blip3?2:1)+pl.motor.reduce((u,r)=>u+one(r),0);
     return (typeof WSND_PAR!=='undefined'&&WSND_PAR&&(navigator.hardwareConcurrency||1)>=2)?Math.max(A,B):A+B; }
   return wsndListenRpms(q).reduce((u,r)=>u+WSND_EST_IDLE*k(r),0)+seq; }
