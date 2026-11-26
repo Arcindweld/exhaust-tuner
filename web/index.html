@@ -15053,7 +15053,7 @@ function wsndWorkerSrc(){
   return 'const WS=('+wsFactory.toString()+')();\n'+
     'const wsndSpeedRun='+wsndSpeedRun.toString()+';\n'+
     'const SND_SEQ='+JSON.stringify(SND_SEQ)+';\nconst wsndSeqRun='+wsndSeqRun.toString()+';\n'+
-    'self.onmessage=function(ev){var j=ev.data,ref=null; j.variants.forEach(function(v,vi){var s=v.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null,jj=Object.assign({},j,{load:v.load||j.load,pFix:v.pFix||j.pFix});\n'+
+    'self.onmessage=function(ev){var j=ev.data,ref=j.pRef0||null; j.variants.forEach(function(v,vi){var s=v.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null,jj=Object.assign({},j,{load:v.load||j.load,pFix:v.pFix||j.pFix});\n'+
     ' (v.rpms||j.rpms).forEach(function(rpm,i){jj.pRef=ref; var o=wsndSpeedRun(WS,eng,rpm,jj,st),y=o.y; st=y.state; if(jj.load==="none"&&!ref) ref={rpm:rpm,p:o.pIn};\n'+
     '  self.postMessage({type:"speed",v:vi,i:i,rpm:rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:v.mode||null,broken:!!y.broken});\n'+
     '  if(v.seq&&rpm===v.seq.rpm&&Math.max(0,Math.min(1,(1-o.pIn/101325)/0.8))*Math.max(0,Math.min(1,(2500-rpm)/1500))>=0.5){ var Q=wsndSeqRun(WS,eng,{state:y.state,pIn:o.pIn,ve:y.ve,resid:y.resid,rpm:rpm,n:v.seq.n,seed:v.seq.seed,dx:jj.dx,J:v.seq.J,M:SND_SEQ,idle:v.seq.idle||null},function(m){ m.v=vi; self.postMessage(m); }); self.postMessage({type:"seq",v:vi,rpm:rpm,seq:Q}); }});});\n'+
@@ -15303,15 +15303,25 @@ function wsndJob(variants,done,o){ o=o||{};
      the whole job either way), the other the full- and part-throttle runs. Each run starts from the same state as before
      (each design's speeds chained in order, from cold), so every number is the same as on one worker
      (tools/sound/r12/prof12.js compares them); on this 2-core machine the default V8's "Hear my exhaust" took 1 core before. */
-  const grpA=[], grpB=[]; job.variants.forEach((v,k)=>{ const ld=v.load||job.load; (ld==='none'||ld==='motor'?grpA:grpB).push(k); });
-  const nW=WSND_PAR&&grpA.length&&grpB.length&&(navigator.hardwareConcurrency||1)>=2?2:1, groups=nW===2?[grpA,grpB]:[job.variants.map((_,k)=>k)];
+  /* (round twelve, item 6) the default V8's "Hear my exhaust" on one worker: 991 s here; on two with the fuel cut beside the
+     idle: 677 s, the second worker idle from 253 s (tools/sound/r12/results/prof12_v8_*.json). So the fuel-cut runs go to the
+     second worker after its own, once the first no-load run's manifold pressure (their pRef, the only thing they take from
+     another run) has come back; each still starts from cold, as before */
+  const grpA=[], grpB=[], grpM=[]; job.variants.forEach((v,k)=>{ const ld=v.load||job.load; (ld==='none'?grpA:ld==='motor'?grpM:grpB).push(k); });
+  const two=WSND_PAR&&grpA.length&&(grpB.length||grpM.length)&&(navigator.hardwareConcurrency||1)>=2;
+  const groups=two?[grpA,grpB]:[job.variants.map((_,k)=>k)];
   let ws=[]; try{ const src=URL.createObjectURL(new Blob([wsndWorkerSrc()],{type:'text/javascript'})); for(let i=0;i<groups.length;i++) ws.push(new Worker(src)); }catch(e){ ws.forEach(x=>{ try{ x.terminate(); }catch(e2){} }); ws=[]; }
-  if(ws.length){ let live=ws.length; WSND.worker=ws[0]; WSND.workers=ws;
+  if(ws.length){ let live=ws.length, ref0=null, mPend=two&&grpM.length>0, bIdle=two&&!grpB.length; WSND.worker=ws[0]; WSND.workers=ws;
     const stopAll=()=>{ ws.forEach(x=>{ try{ x.terminate(); }catch(e){} }); WSND.worker=null; WSND.workers=null; };
-    ws.forEach((w,gi)=>{ const idx=groups[gi];
-      w.onmessage=ev=>{ if(tok!==WSND.tok) return; const d=ev.data; if(d.v!=null) d.v=idx[d.v]; if(d.type==='speed'||d.type==='seqprog'||d.type==='seq') prog(d); else if(d.type==='done'){ w.terminate(); if(!--live){ WSND.worker=null; WSND.workers=null; finish(); } } };
-      w.onerror=e=>{ stopAll(); WSND.busy=false; progEnd('wsnd','err',e.message||'worker error'); say('The simulation stopped: '+(e.message||'worker error')+'. Press Estimate the sound to try again; if it stops again, reload the page (F5).',true); };
-      w.postMessage(Object.assign({},job,{variants:idx.map(k=>job.variants[k])})); });
+    const post=(w,idx,extra)=>{ w._idx=idx; w.postMessage(Object.assign({},job,{variants:idx.map(k=>job.variants[k])},extra||{})); };
+    const sendM=()=>{ if(!mPend||!bIdle||!ref0) return; mPend=false; bIdle=false; post(ws[1],grpM,{pRef0:ref0}); };
+    ws.forEach((w,gi)=>{
+      w.onmessage=ev=>{ if(tok!==WSND.tok) return; const d=ev.data; if(d.v!=null) d.v=w._idx[d.v];
+        if(d.type==='speed'&&!ref0&&gi===0&&(job.variants[d.v].load||job.load)==='none') ref0={rpm:d.rpm,p:d.pIn};
+        if(d.type==='speed'||d.type==='seqprog'||d.type==='seq'){ prog(d); if(gi===0) sendM(); }
+        else if(d.type==='done'){ if(gi===1&&mPend){ bIdle=true; sendM(); return; } w.terminate(); if(!--live){ WSND.worker=null; WSND.workers=null; finish(); } } };
+      w.onerror=e=>{ stopAll(); WSND.busy=false; progEnd('wsnd','err',e.message||'worker error'); say('The simulation stopped: '+(e.message||'worker error')+'. Press Estimate the sound to try again; if it stops again, reload the page (F5).',true); }; });
+    post(ws[0],groups[0]); if(two){ if(grpB.length) post(ws[1],grpB); else sendM(); }
     return; }
   // no background worker allowed: the same on the page, one run at a time
   let vi=0, i=0, eng=null, st=null, ref=null;

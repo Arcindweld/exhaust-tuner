@@ -53,7 +53,7 @@ const CASES = (process.env.CASES || 'v8,stock,twin,vtwin').split(','), PARS = (p
           res({ ms: t1 - t0, msg: (X.WSND.msg || {}).t || '', runs, wlog: window.__wlog, nJobs: window.__jobs.length }); } }, 500); }), par);
       R.wall = (Date.now() - t0) / 1000;
       if (SAVE && !par) { const J = await pg.evaluate(() => window.__jobs[0]), S = await pg.evaluate(() => window.__wsrc || ''); fs.writeFileSync(path.join(SAVE, CASE + '.job.json'), J || ''); fs.writeFileSync(path.join(SAVE, CASE + '.src.js'), S); }
-      row.runs[par ? 'two' : 'one'] = R; console.error(CASE, par ? 'two workers' : 'one worker', (R.ms / 1000).toFixed(0) + ' s', R.runs.length + ' runs');
+      row.runs[par ? 'two' : 'one'] = R; fs.writeFileSync(path.join(__dirname, 'results', 'prof12_' + CASE + '_' + (par ? 'two' : 'one') + '.json'), JSON.stringify(R)); console.error(CASE, par ? 'two workers' : 'one worker', (R.ms / 1000).toFixed(0) + ' s', R.runs.length + ' runs');
       await ctx.close(); }
     if (row.runs.one && row.runs.two) { const A = row.runs.one.runs, B = row.runs.two.runs; let dmax = 0, dla = 0, dfine = 0;
       A.forEach((r, i) => { const s = B[i]; if (!s || !r.spl24 || !s.spl24) return; r.spl24.forEach((v, k) => { dmax = Math.max(dmax, Math.abs(v - s.spl24[k])); }); if (r.la != null && s.la != null) dla = Math.max(dla, Math.abs(r.la - s.la)); if (r.fine != null && s.fine != null) dfine = Math.max(dfine, Math.abs(r.fine - s.fine)); });
