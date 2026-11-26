@@ -181,6 +181,17 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- audit four H: Quick's visible "Expand all" opens the inner folds ----------
+  if (want('expand')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    const R = await pg.evaluate(async () => { const w = t => new Promise(r => setTimeout(r, t)), all = () => [...document.querySelectorAll('#panel-quick details.qfold')];
+      const n = all().length, b1 = document.querySelector('#panel-quick .foldbar button[data-fold="1"]'); if (b1) b1.click(); await w(400); window.dispatchEvent(new Event('resize')); await w(800);
+      const open = all().filter(d => d.open).length, b0 = document.querySelector('#panel-quick .foldbar button[data-fold="0"]'); if (b0) b0.click(); await w(600);
+      return { n, open, after: all().filter(d => d.open).length }; });
+    ok(R.n >= 10 && R.open === R.n && R.after === 0, 'expand: Quick’s Expand all opens all ' + R.n + ' inner folds (' + R.open + ' open, and after Collapse all ' + R.after + ')');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();

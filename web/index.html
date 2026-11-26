@@ -35307,7 +35307,10 @@ function foldUser(x,open){ const pan=x.closest('[role=tabpanel]'); if(!pan||!x.q
 document.addEventListener('click',e=>{
   const b=e.target.closest('.sec > h3 > .fbtn'); if(b){ const x=b.parentElement.parentElement; foldUser(x,x.classList.contains('fc')); return; }
   const a=e.target.closest('.foldbar button[data-fold]'); if(a){ const pan=a.closest('[role=tabpanel]'), open=a.dataset.fold==='1';
-    if(pan) pan.querySelectorAll('.sec[data-sec]').forEach(x=>{ if(x.querySelector(':scope > h3 > .fbtn')) foldUser(x,open); }); }
+    if(pan) pan.querySelectorAll('.sec[data-sec]').forEach(x=>{ if(x.querySelector(':scope > h3 > .fbtn')) foldUser(x,open); });
+    // (round twelve, usability audit four H) the folds inside the sections too (Quick's traveller parts, the "Why" notes, the
+    // order list: details.qfold), remembered across re-renders as a tap on each would be
+    if(pan) pan.querySelectorAll('details.qfold').forEach(d=>{ d.open=open; if(d.dataset.qf) QFOLD[d.dataset.qf]=open; }); }
 });
 // anything that scrolls to a folded section, or to something in one (the jump list, the glance card's Go, a link to a
 // field), opens it first
