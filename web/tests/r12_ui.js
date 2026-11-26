@@ -200,6 +200,15 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- audit four J: the target list's count agrees with "No design has finished" ----------
+  if (want('tgtcount')) {
+    const { ctx, pg } = await fresh(1280, 'sound');
+    const H = await pg.evaluate(() => { const T = window.__tgt, sv = T.TGT.res; T.TGT.res = { short: [{ id: 1 }, { id: 2 }], nTried: 20, pruned: [], nShort: 0, budget: 20, expanded: 0, list: [], stage: 'run', N: 6, lays: [] };
+      const d = document.createElement('div'); d.innerHTML = T.tgtLiveHtml(); T.TGT.res = sv; return d.innerText; });
+    ok(/No design has finished/.test(H) && !/\d+ designs tried/.test(H) && /20 designs started, 0 of them finished/.test(H), 'tgtcount: while none has finished, the list says 20 started and 0 finished, not “20 designs tried” (' + H.replace(/\s+/g, ' ').slice(0, 160) + ')');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();

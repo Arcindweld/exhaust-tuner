@@ -22,3 +22,4 @@ Scratch: /tmp/claude-0/-home-claude/edc59f9c-4fbd-54e8-940b-111545c463b9/scratch
 | G bike wording | done | CA bike emissions lines; order list main pipe without resonator; muffler row "Behind the main pipe"; fix list "measured on cars" (both tabs, not tested: needs a run); tgtStreetLim (bike limit) in box + q.street; tgtWords no crossover clause for 1 collector. r12_ui bikewords 4/4 FAIL before. Not done: "on OBD-II cars", Sound drone tile "your car's" |
 | H expand all | done | foldbar opens/closes details.qfold + QFOLD; r12_ui expand 1/1 FAIL before |
 | I two resonance figures | done (worded, not unified) | Sound tile names head-to-tip length and says Quick uses the pipe after the collector; r12_ui reson 1/1 FAIL before |
+| J target count | done | "N designs started, M of them finished"; r12_ui tgtcount 1/1 FAIL before |
