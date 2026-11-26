@@ -154,6 +154,16 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- audit four F: the street caption speaks of this build first ----------
+  if (want('caption')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    await pick(pg, '', '1967–69 Chevrolet Camaro SS 350');
+    const R = await pg.evaluate(() => { const e = document.getElementById('q-legal-real'); return e ? e.innerText : ''; });
+    const i1 = R.indexOf('This build'), i2 = R.indexOf('default V8');
+    ok(i1 >= 0 && i2 > i1 && /For comparison/.test(R), 'caption: the 1967 car’s street caption opens with this build, the default V8 kept as a comparison (' + R.slice(Math.max(0, i1), Math.max(0, i1) + 200) + ')');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();
