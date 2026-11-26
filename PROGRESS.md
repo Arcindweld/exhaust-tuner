@@ -26,3 +26,6 @@ Scratch: /tmp/claude-0/-home-claude/edc59f9c-4fbd-54e8-940b-111545c463b9/scratch
 | K bike estimates in Simple | done | #f-bike-est on 4-Stroke (outside .adv), button to Expert + goField; r12_ui bikeest 1/1 FAIL before. NOTE: test leaves localStorage mode=simple only in its own context |
 | M summary resonator | done | S.quick.summary gets "Packed resonator in the line: size (part or rule)"; r12_ui summary |
 | L history/paths Simple | done | devPass in renderActive wraps history ("sound round nine", word numbers only) and docs/validation/tools paths in span.devref hidden by body.simple; empty parens wrapped. r12_ui devref 2 PASS |
+
+## Final (all items, tests run)
+Tests all pass (r12_ui 35/35; ux3_ui and ui_ui after expectation changes; target_ui after renaming data-tgt held). Doc: docs/ROUND12_2026-11-25.md.
