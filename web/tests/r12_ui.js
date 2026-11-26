@@ -255,7 +255,9 @@ const want = k => !ONLY.length || ONLY.includes(k);
       return [one(9000), one(9750)]; });
     console.log('   INFO the 660 twin through its played system, full throttle: ' + R.map(r => r.rpm + ' RPM ' + (r.finite ? r.kW.toFixed(1) + ' kW' : 'broke down (' + r.kW.toFixed(1) + ' kW frozen)')).join('; '));
     ok(R[0].finite && !R[0].err, 'twin: at 9,000 RPM the run is finite and gives a result (' + R[0].kW.toFixed(1) + ' kW)');
-    ok(!R[1].finite && R[1].broken === true && R[1].err && /broke down/.test(R[1].err), 'twin: at 9,750 RPM the run breaks down and is reported as failed, not as ' + R[1].kW.toFixed(1) + ' kW (' + (R[1].err || 'no error') + ')');
+    // (round thirteen, item 2: changed expectation) the breakdown was the step junction's fallback overfeeding the converter's
+    // inlet cone; with the choked contraction the 9,750 RPM run is finite and gives a result (docs/ROUND13_2026-11-26.md item 2)
+    ok(R[1].finite && !R[1].broken && !R[1].err, 'twin: at 9,750 RPM the run is finite and gives a result since round thirteen (' + R[1].kW.toFixed(1) + ' kW' + (R[1].err ? ', ' + R[1].err : '') + ')');
     await ctx.close();
   }
 

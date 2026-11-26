@@ -85,9 +85,9 @@ const want = k => !ONLY.length || ONLY.includes(k);
     const { ctx, pg } = await fresh(1280, 'quick');
     ok(await pick(pg, 'bike', '2021–24 Aprilia RS 660'), 'choke: the 660 twin picked');
     const R = await pg.evaluate(() => { const X = window.__wsnd, WS = window.__sim.WS; X.simInpRefresh(); const q = X.simInp(), A = X.wsndAutoSys(q), sp = X.wsndSpec(q, { sys: A.W, whole: true }), s = sp.spec;
-      const out = {}; for (const rpm of [9000, 9750, 10400]) { const eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt), o = X.wsndSpeedRun(WS, eng, rpm, { load: 'wot', dx: 0.02 }, null);
-        out[rpm] = { broken: !!o.y.broken, kW: +(o.y.imep * eng.Vd * rpm / 120 / 1000).toFixed(1) }; } return out; });
-    ok(!R[9000].broken && !R[9750].broken && !R[10400].broken, 'choke: the twin through its played line runs finite at 9,000, 9,750 and 10,400 RPM (' + JSON.stringify(R) + ')');
+      const out = {}; for (const rpm of [9000, 9750, 9900, 10400]) { const eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt), o = X.wsndSpeedRun(WS, eng, rpm, { load: 'wot', dx: 0.02 }, null);
+        out[rpm] = { broken: !!o.y.broken, imep_bar: +(o.y.imep / 1e5).toFixed(2) }; } return out; });
+    ok(!R[9000].broken && !R[9750].broken && !R[9900].broken && !R[10400].broken, 'choke: the twin through its played line runs finite at 9,000, 9,750, 9,900 (the target search’s top speed) and 10,400 RPM (' + JSON.stringify(R) + ')');
     await ctx.close();
   }
 
