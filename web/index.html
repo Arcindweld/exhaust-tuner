@@ -27230,6 +27230,7 @@ function renderQuick(){
   S.quick={summary:['QUICK BUILD · '+e2name(r.e),f0(p.cc)+' cc, peak power '+f0(p.rpm)+' RPM, '+f0(r.hp)+' hp'+(r.hpGiven?'':' (estimated)'),
     'Goals: '+LOUD[p.loud]+', '+{deep:'deep',bal:'in-between',high:'higher, smoother'}[p.tone]+' tone, '+BAND_TXT[p.band]+', '+{street:'street',track:'track or strip',off:'off-road or show'}[p.use]]
     .concat(L1.map(t=>t.replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ')))
+    .concat(QB_RES.on?(()=>{ const R=qResDims(); return ['Packed resonator in the line: '+qResSize(R)+(R.part?', '+R.part.brand+' '+R.part.pn:R.basis==='rule'?' (sized by rule, not measured)':'')]; })():[])   // (round twelve, usability audit four M)
     .concat(r.drone?['Cruise tone: '+Math.round(r.drone.f)+' Hz at '+f0(r.drone.cruise)+' RPM'+(r.drone.lengths.length?'; drone lengths '+r.drone.lengths.map(x=>plain(x,'l')).join(', '):'')]:[]).join('\n'),
     sheet:sh?'QUICK BUILD · '+e2name(r.e)+'\n'+sheetText(sh):'',traveller:sh&&!r.two?'QUICK BUILD · '+e2name(r.e)+'\n'+(r.bike?jobText(sh,p,r).replace(/on the car\b/g,'on the bike'):jobText(sh,p,r)):''};
 }

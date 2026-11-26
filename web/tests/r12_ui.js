@@ -219,6 +219,17 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- audit four M: the copied summary carries the packed resonator ----------
+  if (want('summary')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    const R = await pg.evaluate(async () => { const w = t => new Promise(r => setTimeout(r, t)), Lg = window.__legal; Lg.QB_RES.on = true; const el = document.getElementById('q-res'); if (el) el.dispatchEvent(new Event('change', { bubbles: true })); await w(900);
+      let got = null; const orig = navigator.clipboard && navigator.clipboard.writeText; try { navigator.clipboard.writeText = t => { got = t; return Promise.resolve(); }; } catch (e) {}
+      const b = document.querySelector('#panel-quick button[data-copy="summary"]'); if (b) b.click(); await w(400);
+      Lg.QB_RES.on = false; if (el) el.dispatchEvent(new Event('change', { bubbles: true })); return { got, size: Lg.qResSize(Lg.qResDims()) }; });
+    ok(R.got && R.got.indexOf(R.size) >= 0 && /Packed resonator/.test(R.got), 'summary: with the packed resonator on, the copied summary names it (' + R.size + '; ' + ((R.got || '').match(/[^\n]*resonator[^\n]*/i) || ['none'])[0] + ')');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();
