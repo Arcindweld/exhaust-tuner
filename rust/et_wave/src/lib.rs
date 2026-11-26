@@ -778,12 +778,6 @@ impl Engine {
         let (cr, rod) = (self.crank, self.rod);
         self.vc + self.ap * (cr + rod - cr * cosf(t) - (rod * rod - cr * cr * s * s).sqrt())
     }
-    fn dvol(&self, th: f64) -> f64 {
-        let t = rad(th);
-        let (s, c) = (sinf(t), cosf(t));
-        let (cr, rod) = (self.crank, self.rod);
-        self.ap * cr * (s + cr * s * c / (rod * rod - cr * cr * s * s).sqrt())
-    }
     #[allow(clippy::too_many_arguments)]
     fn area(&self, th: f64, open: f64, dur: f64, lift: f64, d: f64, nv: f64, t: &Option<FlowTab>, cap: f64) -> f64 {
         let l = lift_at(th, open, dur, lift);
@@ -3215,8 +3209,10 @@ fn run_speed(eng: &Engine, rpm: f64, cycles: f64, dx: f64, state: &mut Option<St
                 }
                 let dxb = jmax(0.0, xb - cy.xb);
                 cy.xb = xb;
+                // dv: the exact change of the volume over the step (round fourteen, item 4a; it was dvol(tk) dth), as the page
                 let v = eng.vol(tk);
-                let dv = eng.dvol(tk) * rad(dth);
+                let v1 = eng.vol(tk + dth);
+                let dv = v1 - v;
                 let m_i = v_in_c[kk].m * dt;
                 let m_e = v_ex[kk].m * dt;
                 let mut qw = 0.0;
@@ -3234,21 +3230,28 @@ fn run_speed(eng: &Engine, rpm: f64, cycles: f64, dx: f64, state: &mut Option<St
                     let aw = 2.0 * eng.ap + 4.0 * (v - eng.vc) / eng.bore + 4.0 * eng.vc / eng.bore;
                     qw = hc * aw * (cy.t - eng.twall) * dt;
                 }
+                // the piston's work: the mean of the step's start and end pressures times dv, the end pressure from the end
+                // state, iterated three times (round fourteen, item 4a; the page's runSpeed, the same arithmetic)
                 let u0 = match &gas { Some(g) => cy.m * gas_e(g, cy.t, cy.x), None => cy.m * CV * cy.t };
-                let u = u0 - cy.p * dv + m_i * v_in_c[kk].h + m_e * v_ex[kk].h + cy.burn_q * dxb - qw;
+                let ub = u0 + m_i * v_in_c[kk].h + m_e * v_ex[kk].h + cy.burn_q * dxb - qw;
                 let mf = cy.m * cy.x + m_i * v_in_c[kk].x + m_e * v_ex[kk].x - cy.fresh * dxb;
-                if let Some(g) = &gas {
-                    cy.m = jmax(1e-7, cy.m + m_i + m_e);
-                    cy.x = jmin(1.0, jmax(0.0, mf / cy.m));
-                    cy.t = jmax(200.0, gas_t(g, u / cy.m, cy.x, cy.t, false).0);
-                } else {
-                    cy.m = jmax(1e-7, cy.m + m_i + m_e);
-                    cy.t = jmax(200.0, u / (cy.m * CV));
-                    cy.x = jmin(1.0, jmax(0.0, mf / cy.m));
+                let m1 = jmax(1e-7, cy.m + m_i + m_e);
+                let x1 = jmin(1.0, jmax(0.0, mf / m1));
+                let r1 = match &gas { Some(g) => gas_r(g, x1), None => RG };
+                let mut t1 = cy.t;
+                let mut pm = cy.p;
+                for _ in 0..3 {
+                    let ui = ub - pm * dv;
+                    t1 = jmax(200.0, match &gas { Some(g) => gas_t(g, ui / m1, x1, t1, false).0, None => ui / (m1 * CV) });
+                    pm = 0.5 * (cy.p + m1 * r1 * t1 / v1);
                 }
-                cy.work += cy.p * dv;
+                let u = ub - pm * dv;
+                cy.m = m1;
+                cy.x = x1;
+                cy.t = jmax(200.0, match &gas { Some(g) => gas_t(g, u / m1, x1, t1, false).0, None => u / (m1 * CV) });
+                cy.work += pm * dv;
                 if tk >= 540.0 || tk < 180.0 {
-                    cy.work_g += cy.p * dv;
+                    cy.work_g += pm * dv;
                 }
                 if cy.p > cy.pmax {
                     cy.pmax = cy.p;

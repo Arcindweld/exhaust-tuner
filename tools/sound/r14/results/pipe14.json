@@ -1,0 +1,167 @@
+{
+ "T0": 700,
+ "c": 520.78,
+ "d_m": 0.05,
+ "rows": [
+  {
+   "L": 0.5,
+   "dx": 0.04,
+   "cfl": 0.8,
+   "cells": 13,
+   "f_measured": 252.647,
+   "f_analytic": 252.685,
+   "err_Hz": -0.038,
+   "err_cents": -0.26
+  },
+  {
+   "L": 0.5,
+   "dx": 0.04,
+   "cfl": 0.34,
+   "cells": 13,
+   "f_measured": 252.759,
+   "f_analytic": 252.685,
+   "err_Hz": 0.074,
+   "err_cents": 0.51
+  },
+  {
+   "L": 0.5,
+   "dx": 0.02,
+   "cfl": 0.8,
+   "cells": 25,
+   "f_measured": 252.652,
+   "f_analytic": 252.685,
+   "err_Hz": -0.033,
+   "err_cents": -0.23
+  },
+  {
+   "L": 0.5,
+   "dx": 0.02,
+   "cfl": 0.34,
+   "cells": 25,
+   "f_measured": 252.681,
+   "f_analytic": 252.685,
+   "err_Hz": -0.004,
+   "err_cents": -0.03
+  },
+  {
+   "L": 0.5,
+   "dx": 0.01,
+   "cfl": 0.8,
+   "cells": 50,
+   "f_measured": 252.655,
+   "f_analytic": 252.685,
+   "err_Hz": -0.029,
+   "err_cents": -0.2
+  },
+  {
+   "L": 0.5,
+   "dx": 0.01,
+   "cfl": 0.34,
+   "cells": 50,
+   "f_measured": 252.662,
+   "f_analytic": 252.685,
+   "err_Hz": -0.023,
+   "err_cents": -0.16
+  },
+  {
+   "L": 0.5,
+   "dx": 0.005,
+   "cfl": 0.8,
+   "cells": 100,
+   "f_measured": 252.656,
+   "f_analytic": 252.685,
+   "err_Hz": -0.028,
+   "err_cents": -0.19
+  },
+  {
+   "L": 0.5,
+   "dx": 0.005,
+   "cfl": 0.34,
+   "cells": 100,
+   "f_measured": 252.658,
+   "f_analytic": 252.685,
+   "err_Hz": -0.027,
+   "err_cents": -0.18
+  },
+  {
+   "L": 1.5,
+   "dx": 0.04,
+   "cfl": 0.8,
+   "cells": 38,
+   "f_measured": 85.919,
+   "f_analytic": 85.924,
+   "err_Hz": -0.005,
+   "err_cents": -0.1
+  },
+  {
+   "L": 1.5,
+   "dx": 0.04,
+   "cfl": 0.34,
+   "cells": 38,
+   "f_measured": 85.923,
+   "f_analytic": 85.924,
+   "err_Hz": -0.001,
+   "err_cents": -0.02
+  },
+  {
+   "L": 1.5,
+   "dx": 0.02,
+   "cfl": 0.8,
+   "cells": 75,
+   "f_measured": 85.92,
+   "f_analytic": 85.924,
+   "err_Hz": -0.004,
+   "err_cents": -0.08
+  },
+  {
+   "L": 1.5,
+   "dx": 0.02,
+   "cfl": 0.34,
+   "cells": 75,
+   "f_measured": 85.92,
+   "f_analytic": 85.924,
+   "err_Hz": -0.004,
+   "err_cents": -0.07
+  },
+  {
+   "L": 1.5,
+   "dx": 0.01,
+   "cfl": 0.8,
+   "cells": 150,
+   "f_measured": 85.92,
+   "f_analytic": 85.924,
+   "err_Hz": -0.004,
+   "err_cents": -0.08
+  },
+  {
+   "L": 1.5,
+   "dx": 0.01,
+   "cfl": 0.34,
+   "cells": 150,
+   "f_measured": 85.919,
+   "f_analytic": 85.924,
+   "err_Hz": -0.004,
+   "err_cents": -0.08
+  },
+  {
+   "L": 1.5,
+   "dx": 0.005,
+   "cfl": 0.8,
+   "cells": 300,
+   "f_measured": 85.919,
+   "f_analytic": 85.924,
+   "err_Hz": -0.004,
+   "err_cents": -0.08
+  },
+  {
+   "L": 1.5,
+   "dx": 0.005,
+   "cfl": 0.34,
+   "cells": 300,
+   "f_measured": 85.919,
+   "f_analytic": 85.924,
+   "err_Hz": -0.004,
+   "err_cents": -0.08
+  }
+ ]
+}
