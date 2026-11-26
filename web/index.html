@@ -27068,7 +27068,7 @@ function qLegalSec(r,p){
   const stale=R&&R.run&&!mine;
   h+='<div class="note'+(LEGAL.msg&&LEGAL.msg.bad?' bad':'')+'" id="q-legal" data-verdict="unchecked"><b>Not checked yet'+(stale?' for this build':'')+'.</b> '+
     (LEGAL.busy?esc(LEGAL.msg&&LEGAL.msg.t||'Running…'):LEGAL.msg&&LEGAL.msg.bad?esc(LEGAL.msg.t):stale?'The last check was for an earlier version of the build, so it is not shown as a result.':'Nothing on this page counts as a pass until the check has run.')+'</div>'+
-    '<div class="actions"><button type="button" class="btn primary" id="q-legal-run"'+(LEGAL.busy||WSND.busy?' disabled':'')+'>Check the street test (about 30 s)</button></div>'+real;
+    '<div class="actions"><button type="button" class="btn primary" id="q-legal-run"'+(LEGAL.busy||WSND.busy?' disabled':'')+'>Check the street test ('+(()=>{ try{ return legalEstTxt(legalCtx()); }catch(e){ return 'about 30 s'; } })()+')</button></div>'+real;
   return sec('Street noise test',h+qLegalEntry());
 }
 // a run started from either button belongs to the build as it was when it started
@@ -27616,22 +27616,34 @@ function legalRun(){
      converged: a model limit, stated on the panel) at about six times the time. The release's rise over the hold is still
      worked out on the Sound tab's grid (it is a difference). A car keeps the Sound tab's grid. */
   const dxT=C.bike?LEGAL_BIKE_DX:null;
-  LEGAL.busy=true; LEGAL.msg={t:'Running the wave model with no load at '+rpms.map(r=>r.toLocaleString('en-US')).join(' and ')+' RPM (about '+(C.bike?(two?'2 min':'1 min')+', on 5 mm cells,':two?'1 min':'30 s')+' on a slow 2-core PC)…'}; renderActive();
+  const kind=legalKind(C), tL0=Date.now(), done=()=>{ LEGAL.ms=LEGAL.ms||{}; LEGAL.ms[kind]=Date.now()-tL0; };
+  LEGAL.busy=true; LEGAL.msg={t:'Running the wave model with no load at '+rpms.map(r=>r.toLocaleString('en-US')).join(' and ')+' RPM'+(C.bike?' on 5 mm cells, then the release':'')+': '+legalEstTxt(C)+' in all ('+legalEstHow(C,true)+')…'}; renderActive();
   wsndJob([{key:'legal',label:'Street test hold',parts}],sets=>{ WSND.ran=keep.ran; WSND.notes=keep.notes; WSND.msg=keep.msg; LEGAL.busy=false;
     const ok=(sets[0]&&sets[0].runs||[]).filter(x=>!x.err&&x.spl24), at=r=>ok.filter(x=>Math.abs(x.rpm-r)<=0.03*r)[0]||null, run=at(C.T.rpm), runTA=two?at(C.TA.rpm):null;
     LEGAL.res=run?{run,runTA,rpm:C.T.rpm,what:sets[0].what}:null; LEGAL.msg=run?null:{t:'The no-load run did not finish: '+((sets[0]&&sets[0].runs[0]&&sets[0].runs[0].err)||'no result'),bad:true};
     // (round ten, item 4b) a bike: the type-approval test as written, the hold and then the release (legalEventOf)
     const evRpm=C.bike&&C.TA?C.TA.rpm:null;
-    if(!run||!evRpm){ renderActive(); return; }
+    if(!run||!evRpm){ if(run) done(); renderActive(); return; }
     const pl=legalEventPlan(q,evRpm), nc=(()=>{ try{ const S=wsndSpec(q,parts); return S.spec.opt&&S.spec.opt.phases?S.spec.opt.phases.length:1; }catch(e){ return 1; } })(), res0=LEGAL.res;
-    LEGAL.busy=true; LEGAL.msg={t:'Now the release: the throttle let go after the hold at '+evRpm.toLocaleString('en-US')+' RPM and the fall back to idle (about 1 to 2 min more)…'}; renderActive();
+    LEGAL.busy=true; LEGAL.msg={t:'Now the release: the throttle let go after the hold at '+evRpm.toLocaleString('en-US')+' RPM and the fall back to idle ('+legalLeftTxt(C,tL0)+')…'}; renderActive();
     wsndJob([{key:'ei',label:'idle',parts,rpms:[pl.idle],load:'none',mode:'idle'},{key:'eh',label:'hold',parts,rpms:[evRpm],load:'none',mode:'idle'},{key:'ew',label:'wot',parts,rpms:pl.wot,load:'wot',mode:'wot'},
       {key:'ep',label:'part',parts,rpms:pl.wot,load:'fixed',pFix:SND_B.pMid*101325,mode:'part'},{key:'em',label:'motor',parts,rpms:pl.motor,load:'motor',mode:'motor',dead:Array.from({length:nc},(_,i)=>i)}],sets2=>{
       WSND.ran=keep.ran; WSND.notes=keep.notes; WSND.msg=keep.msg; LEGAL.busy=false; let ev=null;
       try{ ev=legalEventOf([].concat(...sets2.map(s=>s.runs||[])),evRpm); }catch(e){ ev=null; }
-      if(LEGAL.res===res0&&res0){ res0.ev=ev; res0.evRpm=evRpm; } LEGAL.msg=ev?null:{t:'The release run did not finish: the reading below is the hold only.',bad:true}; renderActive(); },{rpms:[evRpm],load:'none'}); },{rpms,load:'none',dx:dxT});
+      if(LEGAL.res===res0&&res0){ res0.ev=ev; res0.evRpm=evRpm; } if(ev) done(); LEGAL.msg=ev?null:{t:'The release run did not finish: the reading below is the hold only.',bad:true}; renderActive(); },{rpms:[evRpm],load:'none'}); },{rpms,load:'none',dx:dxT});
 }
 const LEGAL_BIKE_DX=0.005;
+/* (round twelve, usability audit four E and item 6) one stated time for the street check, the same on Quick's button, the Sound
+   tab's button, its caption and the running message: how long the same kind of check took on this computer last time
+   (LEGAL.ms), else the times measured for this round on a slow 2-core PC with the page as it is now (LEGAL_EST, seconds;
+   tools/sound/r12/results/legaltime.json: the default V8, the 660 twin on the type-approval test, the MT-07 in California
+   with both tests). Until this round Quick said about 30 s, the Sound tab 3 to 4 min and its caption about 30 s for a bike. */
+const LEGAL_EST={car:30,bike1:150,bike2:200};
+const legalKind=C=>!C.bike?'car':C.TA&&C.T&&Math.abs(C.TA.rpm-C.T.rpm)>0.03*C.T.rpm?'bike2':'bike1';
+function legalEst(C){ const k=legalKind(C), m=LEGAL.ms&&LEGAL.ms[k]; return m>0?{t:m/1000,how:'last'}:{t:LEGAL_EST[k],how:'guess'}; }
+const legalEstTxt=C=>wsndEstTxt({t:legalEst(C).t});
+const legalEstHow=(C,short)=>legalEst(C).how==='last'?(short?'as it took last time on this computer':'The time is how long the same check took last time on this computer.'):(short?'as measured on a slow 2-core PC':'The time is as measured on a slow 2-core PC; once it has run here, it shows how long it took on this computer.');
+const legalLeftTxt=(C,t0)=>{ const left=legalEst(C).t-(Date.now()-t0)/1000; return left>20?wsndEstTxt({t:left})+' to go':'nearly done'; };
 // (round nine, item 1) a bike: which test the stock band and the plate figure belong to, and the model on that test (the
 // type-approval speed), beside the region's own reading; like is compared with like
 function legalTaHtml(C,cls){ if(!C.bike||!C.TA) return ''; const f0=x=>Math.round(x).toLocaleString('en-US'), pl=legalPlate();
@@ -27674,7 +27686,7 @@ function legalHtml(){
     h+='<p class="cap" id="legal-release">'+(C.bike?'The type-approval test (UN R41 Annex 3) takes the highest A-weighted fast reading over the hold and the whole fall back to idle after the throttle is let go. '+(EV&&EV.ev?'That is modelled here with the Sound tab’s own transient (throttle, manifold, rotating inertia and the fuel-cut delay rule, a rule taken from car engine computers, not measured on a bike): '+esc(legalEvTxt(EV))+'. With the fuel cut at once instead of after the rule’s delay, the 660 twin preset’s release read +3.3 dB over its hold (round ten). Real readings: the release adds 0 to 12 dB(A) on ordinary vehicles (published tests).':'The release is modelled when the check runs (it was not run for this reading, which is the hold only).'):'This figure is the steady hold only. The test takes the highest reading over the hold and the throttle snapping shut, which on ordinary cars adds 0 to 12 dB(A) (published tests); the snap is not modelled here. For scale: stock V8s read a median 88 dB(A) on this test (most between 78 and 94).')+'</p>';
     h+='<p class="cap" id="legal-cap">How this is worked out: the wave model’s no-load hold at the test speed (the Sound tab’s free-rev run), each order’s level taken from 1 m to 0.5 m (20 in) and given the ground reflection for a tip '+clen(C.h*1000)+' up: '+(g50>=0?'+':'')+g50.toFixed(1)+' dB at 50 Hz, a cancellation near '+f0(nul)+' Hz (two-ray, hard ground, '+legalLink('iso')+'), in place of the flat +6 dB the old figure used (that reckoning gives '+d1(L6.la)+' dB(A) here). The snap-off is not simulated: on a measured car the start of the deceleration added up to 12 dB(A) ('+legalLink('ab')+'), and an overrun “pops and bangs” map adds more, so a car with one can read well above this. '+
       'The range is about ±5 to 6 dB before calibration: the test’s own errors add up to about ±4.2 dB (engine speed ±3.5, meter ±1.5, temperature up to 1.5, position ±1, background 0.5), plus the directivity at 45° (about 3) and the ground (about 2) (validation/loudness/uncertainty_budget.csv). With one measured reading of this car to set the offset, a change on the same car is good to about ±2 to 3 dB. Both tips are summed as the Sound tab’s microphone sees them; the test measures each outlet more than 12 in (0.3 m) apart on its own and keeps the higher. dB(C) is shown beside dB(A) because A-weighting takes 30 dB off at 50 Hz and hides drone ('+legalLink('scca')+').</p>'; }
-  else h+=(stale?'<div class="note" id="legal-stale"><b>Not checked for this build.</b> The last check was for an earlier version of the build, so it is not shown as a result.</div>':'')+'<div class="actions"><button type="button" class="btn" id="legal-run"'+(LEGAL.busy?' disabled':'')+'>Work out the street test level (about '+(C.bike&&C.TA?'3 to 4 min':'30 s')+')</button></div><p class="cap">'+(C.bike&&C.TA&&C.T.test!=='r41'?'This runs the wave model with no load at '+f0(C.T.rpm)+' RPM (the SAE J2825 test) and at '+f0(C.TA.rpm)+' RPM (the type-approval test, which the stock band and the plate figure belong to), about 1 min on a slow 2-core PC.':'This runs the wave model once with no load at '+f0(C.T.rpm)+' RPM (about 30 s on a slow 2-core PC). A no-load run at that speed already on the Sound tab is used as it is.')+'</p>';
+  else h+=(stale?'<div class="note" id="legal-stale"><b>Not checked for this build.</b> The last check was for an earlier version of the build, so it is not shown as a result.</div>':'')+'<div class="actions"><button type="button" class="btn" id="legal-run"'+(LEGAL.busy?' disabled':'')+'>Work out the street test level ('+legalEstTxt(C)+')</button></div><p class="cap" id="legal-est">'+(C.bike&&C.TA&&C.T.test!=='r41'?'This runs the wave model with no load at '+f0(C.T.rpm)+' RPM (the SAE J2825 test) and at '+f0(C.TA.rpm)+' RPM (the type-approval test, which the stock band and the plate figure belong to), then the release after the hold.':C.bike?'This runs the wave model with no load at '+f0(C.T.rpm)+' RPM, then the release after the hold.':'This runs the wave model once with no load at '+f0(C.T.rpm)+' RPM. A no-load run at that speed already on the Sound tab is used as it is.')+' '+legalEstHow(C)+'</p>';
   if(LEGAL.msg) h+='<div class="note'+(LEGAL.msg.bad?' bad':'')+'" id="legal-msg">'+esc(LEGAL.msg.t)+'</div>';
   // the old figure, kept and labelled: full throttle at the top speed the Sound tab ran, the old +6 dB reckoning
   const wot=[].concat(...(WSND.sets||[]).filter(s=>(s.load||'wot')==='wot').map(s=>s.runs||[])).filter(x=>!x.err&&x.spl24&&x.mode!=='motor'&&x.mode!=='part').sort((a,b)=>b.rpm-a.rpm)[0];

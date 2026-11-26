@@ -141,6 +141,19 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- audit four E: one stated time for the bike street check everywhere ----------
+  if (want('esttime')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    await pick(pg, 'Motorcycles', 'MT-07');
+    const R = await pg.evaluate(async () => { const w = t => new Promise(r => setTimeout(r, t)), tm = t => { const m = (t || '').match(/about (\d+) (s|min)/); return m ? (m[2] === 'min' ? 60 * m[1] : +m[1]) : null; };
+      const q = document.getElementById('q-legal-run'), qt = q ? q.innerText : ''; location.hash = 'sound'; await w(1200);
+      const b = document.getElementById('legal-run'), cap = b ? b.closest('.actions').nextElementSibling : null;
+      const all = (document.getElementById('panel-sound').innerText.match(/[^.\n]*street[^.\n]*about \d+ (s|min)[^.\n]*/gi) || []);
+      return { quick: tm(qt), qt, sound: b ? tm(b.innerText) : null, st: b ? b.innerText : '', cap: cap ? cap.innerText : '', capT: cap ? tm(cap.innerText) : null }; });
+    ok(R.quick != null && R.quick === R.sound && (R.capT == null || R.capT === R.sound) && !/30 s/.test(R.cap), 'esttime: Quick’s button, the Sound tab’s button and its caption state one time for the bike’s street check (' + R.qt + ' | ' + R.st + ' | ' + R.cap.slice(0, 160) + ')');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();

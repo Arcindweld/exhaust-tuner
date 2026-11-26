@@ -1,4 +1,4 @@
-// grid12.js (round twelve, item 3): round eleven's bikecan.js unchanged but for this line, used for the grid study (VARS with
+// grid12.js (round twelve, item 3): round eleven's bikecan.js unchanged but for this header and la_raw (the panel's hold unrounded), used for the grid study (VARS with
 // dx 0.01 / 0.005 / 0.0025 per can, and PICK=none with sys for the V8 street cases); la_page is the panel's hold (legalSpl /
 // legalLevel: every resolved harmonic and the jet since round eleven). Below, round eleven's header:
 // bikecan.js (round eleven, item 1) - which part of the modelled bike silencer takes the level down, one change at a time.
@@ -67,7 +67,7 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
         if (P) { const ab = X.calcAbsorb(P), ab0 = X.calcAbsorb(Object.assign({}, P, { rho: 0 })); pk = { tC: P.tC, M: P.M, Rk: P.Rk, rho: P.rho, dsh: P.dsh, len: P.len, dpipe: P.dpipe, sigma: P.sigma, fCut: ab.fCut, db: bands.map(f => +(ab.tl(Math.min(f, ab.fCut > 0 ? ab.fCut : f)) - ab0.tl(Math.min(f, ab.fCut > 0 ? ab.fCut : f))).toFixed(1)), tlPacked: bands.map(f => +ab.tl(f).toFixed(1)), tlBare: bands.map(f => +ab0.tl(f).toFixed(1)) }; } } catch (e) { pk = { err: e.message }; }
       const tot = 10 * Math.log10(sAll + (jet ? Math.pow(10, jet.la / 10) : 0));
       return { name: V.name, V, rpm, dx, what: A.mufWhat || '', mufDims: W0.mufDims || null, lineL: W0.L, pIn_kPa: +(o.pIn / 1000).toFixed(1), ve: +h.ve.toFixed(3), imep_bar: +(h.imep / 1e5).toFixed(3),
-        la_page: +la12.toFixed(1), la_12: +(10 * Math.log10(s12)).toFixed(1), la_all: +(10 * Math.log10(sAll)).toFixed(1), la_all_jet: +tot.toFixed(1), gridHz: Math.round(lim.grid), limBy: lim.by, limHz: Math.round(lim.f), Tgas: Math.round(lim.T),
+        la_page: +la12.toFixed(1), la_raw: la12, la_12: +(10 * Math.log10(s12)).toFixed(1), la_all: +(10 * Math.log10(sAll)).toFixed(1), la_all_jet: +tot.toFixed(1), gridHz: Math.round(lim.grid), limBy: lim.by, limHz: Math.round(lim.f), Tgas: Math.round(lim.T),
         sysWhat, bands: bands.map(Math.round), bandsA: Array.from(eb, v => +(10 * Math.log10(v + 1e-30)).toFixed(1)), jet, pack: pk, packAt: W.packAt, notes: sp.notes };
     }, V);
     R.secs = +((Date.now() - t0) / 1000).toFixed(0); out.push(R); console.error(JSON.stringify({ name: R.name, la_page: R.la_page, la_all: R.la_all, la_all_jet: R.la_all_jet, jet: R.jet && R.jet.la, secs: R.secs }));
