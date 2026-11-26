@@ -192,6 +192,14 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- audit four I: the two first-resonance figures say which length each uses ----------
+  if (want('reson')) {
+    const { ctx, pg } = await fresh(1280, 'sound');
+    const R = await pg.evaluate(async () => { await new Promise(r => setTimeout(r, 800)); const f = [...document.querySelectorAll('#panel-sound .fig')].find(x => /lowest note/.test(x.innerText)); return f ? f.innerText : null; });
+    ok(R && /head to tip/.test(R) && /after the collector/.test(R), 'reson: the Sound tab’s first resonance names its length and why Quick’s is higher (' + (R || 'none').replace(/\s+/g, ' ').slice(0, 200) + ')');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();
