@@ -1,0 +1,252 @@
+{
+ "mode": "ring",
+ "gas": {
+  "T_K": 700,
+  "c_m_s": 520.8,
+  "rho": 0.5044
+ },
+ "amp_Pa": 100,
+ "rows": [
+  {
+   "lim": "mc",
+   "dx": 0.04,
+   "cfl": 0.8,
+   "rad": "none",
+   "modes": [
+    {
+     "n": 1,
+     "f": 65.1,
+     "cellsPerWavelength": 200,
+     "sigma": 0.057,
+     "Q": 3612,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0009
+    },
+    {
+     "n": 2,
+     "f": 195.3,
+     "cellsPerWavelength": 66.7,
+     "sigma": 0.51,
+     "Q": 1203.9,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0085
+    },
+    {
+     "n": 3,
+     "f": 325.5,
+     "cellsPerWavelength": 40,
+     "sigma": 1.504,
+     "Q": 680,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0251
+    },
+    {
+     "n": 4,
+     "f": 455.7,
+     "cellsPerWavelength": 28.6,
+     "sigma": 3.082,
+     "Q": 464.6,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0514
+    },
+    {
+     "n": 5,
+     "f": 585.9,
+     "cellsPerWavelength": 22.2,
+     "sigma": 5.589,
+     "Q": 329.3,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0932
+    },
+    {
+     "n": 6,
+     "f": 716.1,
+     "cellsPerWavelength": 18.2,
+     "sigma": 6.93,
+     "Q": 324.6,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.1156
+    },
+    {
+     "n": 7,
+     "f": 846.3,
+     "cellsPerWavelength": 15.4,
+     "sigma": 3.578,
+     "Q": 743.1,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0597
+    },
+    {
+     "n": 8,
+     "f": 976.5,
+     "cellsPerWavelength": 13.3,
+     "sigma": 3.636,
+     "Q": 843.8,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0606
+    }
+   ]
+  },
+  {
+   "lim": "mc",
+   "dx": 0.02,
+   "cfl": 0.8,
+   "rad": "none",
+   "modes": [
+    {
+     "n": 1,
+     "f": 65.1,
+     "cellsPerWavelength": 400,
+     "sigma": 0.02,
+     "Q": 10234.4,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0003
+    },
+    {
+     "n": 2,
+     "f": 195.3,
+     "cellsPerWavelength": 133.3,
+     "sigma": 0.144,
+     "Q": 4271.4,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0024
+    },
+    {
+     "n": 3,
+     "f": 325.5,
+     "cellsPerWavelength": 80,
+     "sigma": 0.411,
+     "Q": 2488.7,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0069
+    },
+    {
+     "n": 4,
+     "f": 455.7,
+     "cellsPerWavelength": 57.1,
+     "sigma": 0.789,
+     "Q": 1814.2,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0132
+    },
+    {
+     "n": 5,
+     "f": 585.9,
+     "cellsPerWavelength": 44.4,
+     "sigma": 1.323,
+     "Q": 1390.7,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0221
+    },
+    {
+     "n": 6,
+     "f": 716.1,
+     "cellsPerWavelength": 36.4,
+     "sigma": 2.2,
+     "Q": 1022.7,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0367
+    },
+    {
+     "n": 7,
+     "f": 846.3,
+     "cellsPerWavelength": 30.8,
+     "sigma": 3.034,
+     "Q": 876.2,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0506
+    },
+    {
+     "n": 8,
+     "f": 976.5,
+     "cellsPerWavelength": 26.7,
+     "sigma": 3.187,
+     "Q": 962.5,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0532
+    }
+   ]
+  },
+  {
+   "lim": "mc",
+   "dx": 0.01,
+   "cfl": 0.8,
+   "rad": "none",
+   "modes": [
+    {
+     "n": 1,
+     "f": 65.1,
+     "cellsPerWavelength": 800,
+     "sigma": 0.016,
+     "Q": 12480.7,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0003
+    },
+    {
+     "n": 2,
+     "f": 195.3,
+     "cellsPerWavelength": 266.7,
+     "sigma": 0.049,
+     "Q": 12548.6,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0008
+    },
+    {
+     "n": 3,
+     "f": 325.5,
+     "cellsPerWavelength": 160,
+     "sigma": 0.136,
+     "Q": 7500.3,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0023
+    },
+    {
+     "n": 4,
+     "f": 455.7,
+     "cellsPerWavelength": 114.3,
+     "sigma": 0.225,
+     "Q": 6365,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0038
+    },
+    {
+     "n": 5,
+     "f": 585.9,
+     "cellsPerWavelength": 88.9,
+     "sigma": 0.35,
+     "Q": 5264,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0058
+    },
+    {
+     "n": 6,
+     "f": 716.1,
+     "cellsPerWavelength": 72.7,
+     "sigma": 0.681,
+     "Q": 3303.3,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.0114
+    },
+    {
+     "n": 7,
+     "f": 846.3,
+     "cellsPerWavelength": 61.5,
+     "sigma": 0.897,
+     "Q": 2964.5,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.015
+    },
+    {
+     "n": 8,
+     "f": 976.5,
+     "cellsPerWavelength": 53.3,
+     "sigma": 1.081,
+     "Q": 2837.9,
+     "Q_analytic": "infinite (no loss)",
+     "numerical_dB_per_m": 0.018
+    }
+   ]
+  }
+ ],
+ "seconds": 4.122
+}
