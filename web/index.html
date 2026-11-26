@@ -14600,10 +14600,10 @@ function sndRaspHtml(runs){ const R=sndRasp(runs); if(!R) return '';
   return '<p class="cap" id="wsnd-rasp"><b>Rasp (wave steepening):</b> '+(R.likely.length?'likely: at '+at(w)+' the pulse entering the '+pipe(w)+' sharpens into a weak shock after about '+clen(w.xs*1000)+(R.likely.length>1?' ('+R.likely.length+' pipe and speed cases in this set)':'')+'.':'unlikely in this set: the nearest is the '+pipe(w)+' at '+at(w)+', where a pulse would need '+clen(w.xs*1000)+' to sharpen.')+
     ' From the model’s own steepest pressure rise at each pipe’s start, x = 2γ p c / ((γ + 1) dp/dt) (Rienstra and Hirschberg 2006); a sharpened front is the published source of the metallic rasp under throttle. It is a warning only: the rasp itself is not played (the grid smears the front, and nothing above the stated limit is made up).</p>'; }
 // what is played, in one sentence: "Playing: ..." from a set's description
-function wsndPlayingHtml(s,A){
+function wsndPlayingHtml(s,A,stale){
   if(!s) return '';
   const open=/headers and collector, open/.test(s.what);
-  let h='<p class="note'+(open?' warn':'')+'" id="wsnd-playing"><b>Playing:</b> '+esc(s.what)+(A&&A.from&&!open?' <span class="hint">(from '+esc(A.from)+')</span>':'')+'.';
+  let h='<p class="note'+(open||stale?' warn':'')+'" id="wsnd-playing"><b>'+(stale?'Playing an earlier version of the build:':'Playing:')+'</b> '+esc(s.what)+(A&&A.from&&!open?' <span class="hint">(from '+esc(A.from)+')</span>':'')+'.';
   if(A&&A.change&&A.change.length&&!open) h+=' Change: '+A.change.map(c=>'<button type="button" class="linkbtn" data-goto="'+c[1]+'">'+esc(c[0])+'</button>').join(', ')+'.';
   h+='</p>';
   const ES=engCurrent(), ni=(A&&!open?A.notIn:[]).concat(s.notIn||[],(WSND.notes||[]).filter(t=>/left out|: no muffler|not in this model|are not in/.test(t)).map(t=>t.replace(/\.$/,''))).map(t=>ES&&ENG.on!=='off'&&/^the engine’s own mechanical, combustion and intake noise/.test(t)?'the engine’s own mechanical, combustion and intake noise from the model (only the exhaust is modelled; with “Hear my exhaust” it is played as the layer learned from '+ES.name+', see below)':t);
@@ -14669,7 +14669,7 @@ const wsndEstTxt=E=>!E?'':E.t<90?'about '+Math.max(10,Math.round(E.t/10)*10)+' s
 function wsndListen(){
   const q=SIM.inp; if(!q){ wsndJob([],()=>{}); return; }
   const tL0=Date.now();
-  const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true};
+  const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true,auto:true}:{sys:A.W,whole:true,auto:true};
   if(WSND.listenHow!=='show'){ const pl=wsndBlipPlan(q), nc=(()=>{ try{ const S=wsndSpec(q,parts); return S.spec.opt&&S.spec.opt.phases?S.spec.opt.phases.length:1; }catch(e){ return 1; } })();
     try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
     wsndJob([{key:'idle',label:'Your exhaust',parts,notIn:A.notIn,rpms:[pl.idle],load:'none',mode:'idle',seq:wsndSeqWant(q,parts,pl.idle)},{key:'wot',label:'Your exhaust, full throttle',parts,rpms:pl.wot,load:'wot',mode:'wot'},
@@ -15306,8 +15306,12 @@ function wsndJob(variants,done,o){ o=o||{};
 // built now, the speeds, the load, the grid and the microphone (wsndEntry places it when the run finishes). The estimate's
 // results are shown as out of date when this differs from the one they ran with; until now nothing marked them, so after a
 // change to the header, the line or the engine the sound shown was the design before's, labelled "Your design".
-function wsndSig(ran,q,rpms){ try{ return JSON.stringify([ran.variants.map(v=>{ const S=wsndSpec(q,v.parts); if(v.dead&&v.dead.length) S.spec.e=Object.assign({},S.spec.e,{dead:v.dead.slice()}); return S.spec; }),
-  rpms||wsndRpms(q),ran.load,WSND.dx||0.02,typeof WAM_MIC!=='undefined'?WAM_MIC:null]); }catch(e){ return 'err:'+e.message; } }
+// (round twelve, usability audit four C) a run on the system the build gives (parts.auto: the preview, "Hear my exhaust") is
+// compared with the system the build gives NOW, not with the copy it ran on: a change on Quick (How loud, the resonator) then
+// marks the sound as for an earlier build, as the street test withdraws its result
+const wsndPartsNow=(q,parts)=>{ if(!parts||!parts.auto) return parts; const A=wsndAutoSys(q); return WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true}; };
+function wsndSig(ran,q,rpms){ try{ return JSON.stringify([ran.variants.map(v=>{ const S=wsndSpec(q,wsndPartsNow(q,v.parts)); if(v.dead&&v.dead.length) S.spec.e=Object.assign({},S.spec.e,{dead:v.dead.slice()}); return S.spec; }),
+  rpms||wsndRpms(q),ran.load,WSND.dx||0.02,typeof WAM_MIC!=='undefined'&&WAM_MIC?Object.assign({},WAM_MIC,{dPath:undefined}):null]); }catch(e){ return 'err:'+e.message; } }
 function wsndStale(q){ const r=WSND.ran; if(!r||!WSND.sets.length||!q) return false; return wsndSig(Object.assign({},r,{load:r.fixed?r.load:(WSND.load==='none'?'none':'wot')}),q,r.fixed?JSON.parse(r.sig)[1]:null)!==r.sig; }
 function wsndSetRuns(sets){ // the full design's runs into the OpenWAM runs list, the play speed kept where it can be
   const full=sets[sets.length-1], ok=full.runs.filter(x=>!x.err);
@@ -15376,8 +15380,10 @@ function wsndPart(sp){
     (WSND.sets.length?'<button type="button" class="btn" data-wsnd="keep">Keep this design to compare</button>':'')+(WSND.kept.length?'<button type="button" class="btn" data-wsnd="clear">Clear the kept designs</button>':'')+'</div>'+
     '<div class="grid2" style="max-width:640px;margin-top:8px"><label class="f span2"><span class="lab">For “Hear a misfire”</span><span class="inp"><select id="wsnd-dead">'+wsndDeadOpts(q).map(o=>'<option value="'+o.v+'"'+((WSND.dead||'c1')===o.v?' selected':'')+'>'+esc(o.t)+'</option>').join('')+'</select></span></label></div>'+
     '<p class="cap">“Hear a misfire” runs your design again with cylinder 1, or one collector’s cylinders, not burning, so you can hear what a misfire or a dead bank does to the note and tell it from an exhaust problem. “Hear each part” builds your exhaust up one addition at a time (the open headers, then the line and tailpipe, the muffler, the resonator), runs each, and lets you play any two side by side. “Keep this design” holds the result while you change something (primary length, a different can, another resonator) and estimate again.</p>'+
-    (wsndStale(q)?'<div class="note warn" id="wsnd-stale">The inputs changed since this estimate (the engine, the header, the line, the speeds, the load or the microphone), so the sound below is for the earlier design. Estimate it again to update it.</div>':'')+
-    '<div class="note'+(WSND.msg&&WSND.msg.bad?' bad':'')+'" id="wsnd-msg"'+(WSND.msg?'':' hidden')+'>'+(WSND.msg?esc(WSND.msg.t):'')+'</div>'+
+    (()=>{ const st=!WSND.busy&&wsndStale(q), pv=st&&WSND.sets.length&&/quick preview/.test(WSND.sets[0].what||'');
+      // (round twelve, usability audit four C) a stale result's message (which names the earlier build's parts) is withdrawn, not shown
+      return (st?'<div class="note warn" id="wsnd-stale"><b>Not for this build.</b> The build changed since this '+(pv?'preview':'estimate')+' (the engine, the header, the line, the muffler, the speeds, the load or the microphone), so the sound below is for the earlier version. <button type="button" class="btn" '+(pv?'data-start="hear">Hear a quick preview of this build':'data-wsnd="listen">Hear my exhaust for this build')+'</button></div>':'')+
+        '<div class="note'+(WSND.msg&&WSND.msg.bad?' bad':'')+'" id="wsnd-msg"'+(WSND.msg&&!st?'':' hidden')+'>'+(WSND.msg&&!st?esc(WSND.msg.t):'')+'</div>'; })()+
     (WSND.notes.length?'<ul class="list">'+WSND.notes.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'');
   if(!all.length) return h+(WSND.busy?resvHtml('wsnd',''):'');
   const speeds=[...new Set([].concat(...all.map(s=>s.runs.filter(x=>!x.err).map(x=>x.rpm))))].sort((a,b)=>a-b);
@@ -15399,7 +15405,7 @@ function wsndPart(sp){
     '<label class="f"><span class="lab">Microphone from the road</span><span class="inp"><input id="wsnd-ft" type="number" step="1" min="3" max="300" inputmode="decimal" value="'+P.ft+'"><em>ft</em></span></label>'+
     '<label class="f"><span class="lab">Drive past at</span><span class="inp"><input id="wsnd-mph" type="number" step="5" min="5" max="150" inputmode="decimal" value="'+P.mph+'"><em>mph</em></span></label>'+
     (speeds.length>1?'<label class="f"><span class="lab">Pull from</span><span class="inp"><input id="wsnd-p0" type="number" step="100" inputmode="decimal" value="'+(P.pull0||speeds[0])+'"><em>RPM</em></span></label><label class="f"><span class="lab">to</span><span class="inp"><input id="wsnd-p1" type="number" step="100" inputmode="decimal" value="'+(P.pull1||speeds[speeds.length-1])+'"><em>RPM</em></span></label>':'')+'</div>'+
-    wsndPlayingHtml(all[WSND.A],all[WSND.A]&&all[WSND.A].sys)+
+    wsndPlayingHtml(all[WSND.A],all[WSND.A]&&all[WSND.A].sys,!WSND.busy&&wsndStale(q))+
     '<div class="grid2 u-w640">'+
     '<label class="f"><span class="lab">Engine</span><span class="inp"><select id="wsnd-vary"><option value="1"'+(SND_L.vary?' selected':'')+'>Varies as a running engine does</option><option value="0"'+(SND_L.vary?'':' selected')+'>Every cycle the same (the model’s one cycle)</option></select></span></label>'+
     '<label class="f"><span class="lab">Frequencies</span><span class="inp"><select id="wsnd-band"><option value="1"'+(SND_L.band?' selected':'')+'>Only what the model predicts</option><option value="0"'+(SND_L.band?'':' selected')+'>Everything in its cycle (not all a prediction)</option></select></span></label>'+
@@ -27403,7 +27409,7 @@ function startHear(mode){
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
   const near=()=>setTimeout(()=>{ const m=$('wsnd-msg'); if(m) m.scrollIntoView({block:'center'}); },60);
   if(!q){ wsndJob([],()=>{}); near(); return; }
-  const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true};
+  const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true,auto:true}:{sys:A.W,whole:true,auto:true};
   // the speed the headers are tuned for: a pull, and the quickest steady run (the model's time step is fixed by the pipe
   // grid, so a cycle at a higher speed takes fewer steps); a two-stroke or rotary build has no tuned header on the 4-Stroke tab
   // (round eight) mode 'cruise': the project's cruise (cruiseSrc, the speed every tab uses), held at the target search's part

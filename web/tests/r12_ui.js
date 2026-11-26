@@ -109,6 +109,21 @@ const want = k => !ONLY.length || ONLY.includes(k);
       await ctx.close(); }
   }
 
+  // ---------- audit four C: a preview made for an earlier build is marked, its message withdrawn ----------
+  if (want('stale')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    await pg.evaluate(() => { const b = document.querySelector('button[data-start="hear"]'); if (b) b.click(); });
+    await pg.waitForFunction(() => window.__wsnd.WSND.sets.length && !window.__wsnd.WSND.busy, null, { timeout: 300000 }); await settle(pg);
+    const A = await pg.evaluate(() => ({ stale: !!document.getElementById('wsnd-stale'), msg: (document.getElementById('wsnd-msg') || {}).innerText || '' }));
+    await pg.evaluate(async () => { location.hash = 'quick'; await new Promise(r => setTimeout(r, 600)); const e = document.getElementById('q-loud'); e.value = '2'; e.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 800)); location.hash = 'sound'; await new Promise(r => setTimeout(r, 1200)); });
+    await settle(pg);
+    const B = await pg.evaluate(() => { const m = document.getElementById('wsnd-msg'), p = document.getElementById('wsnd-playing'), st = document.getElementById('wsnd-stale');
+      return { stale: st ? st.innerText : null, msgShown: !!(m && !m.hidden && m.innerText.trim()), playing: p ? p.innerText.slice(0, 80) : null }; });
+    ok(!A.stale && A.msg.length > 0, 'stale: right after the preview its message shows and nothing is marked (' + A.msg.slice(0, 80) + '…)');
+    ok(B.stale && /earlier version/.test(B.stale) && /quick preview/i.test(B.stale) && !B.msgShown && /earlier version/.test(B.playing || ''), 'stale: after How loud → Mild the preview is marked for an earlier build, its message withdrawn and a button to hear this build (' + JSON.stringify(B).slice(0, 220) + ')');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();
