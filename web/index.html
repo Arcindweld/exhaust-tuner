@@ -27699,7 +27699,7 @@ const LEGAL_BIKE_DX=0.005;
    (LEGAL.ms), else the times measured for this round on a slow 2-core PC with the page as it is now (LEGAL_EST, seconds;
    tools/sound/r12/results/legaltime.json: the default V8, the 660 twin on the type-approval test, the MT-07 in California
    with both tests). Until this round Quick said about 30 s, the Sound tab 3 to 4 min and its caption about 30 s for a bike. */
-const LEGAL_EST={car:30,bike1:150,bike2:200};
+const LEGAL_EST={car:37,bike1:95,bike2:209};   // measured with the jobs on two workers: the default V8 37 s (one worker 39), the RS 660 in the EU 95 s (121), the MT-07 in California 209 s (232)
 const legalKind=C=>!C.bike?'car':C.TA&&C.T&&Math.abs(C.TA.rpm-C.T.rpm)>0.03*C.T.rpm?'bike2':'bike1';
 function legalEst(C){ const k=legalKind(C), m=LEGAL.ms&&LEGAL.ms[k]; return m>0?{t:m/1000,how:'last'}:{t:LEGAL_EST[k],how:'guess'}; }
 const legalEstTxt=C=>wsndEstTxt({t:legalEst(C).t});
