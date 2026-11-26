@@ -230,6 +230,20 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- audit four L: no development history or repository paths in Simple mode ----------
+  if (want('devref')) {
+    const { ctx, pg } = await fresh(1280, 'quick');
+    const R = await pg.evaluate(async () => { const w = t => new Promise(r => setTimeout(r, t)), out = {}, re = /\b(sound |usability |advice )?round (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b|\b(docs|validation|tools)\/[A-Za-z0-9_]/gi;
+      document.getElementById('m-simple').click(); await w(300);
+      for (const t of ['quick', 'sound', 'mufflers', 'four-stroke']) { location.hash = t; await w(1200); const p = document.querySelector('section.panel:not([hidden])'); const b = p.querySelector('.foldbar button[data-fold="1"]'); if (b) { b.click(); await w(500); }
+        p.querySelectorAll('details').forEach(d => { d.open = true; }); await w(200); out[t] = (p.innerText.match(re) || []).length; }
+      document.getElementById('m-expert').click(); await w(300); location.hash = 'mufflers'; await w(1200); const pe = document.querySelector('section.panel:not([hidden])'); pe.querySelectorAll('details').forEach(d => { d.open = true; }); out.expert = (pe.innerText.match(re) || []).length;
+      document.getElementById('m-simple').click(); return out; });
+    ok(R.quick === 0 && R.sound === 0 && R.mufflers === 0 && R['four-stroke'] === 0, 'devref: Simple mode shows no “round N” history or repository paths on Quick, Sound, Mufflers and 4-Stroke, folds open (' + JSON.stringify(R) + ')');
+    ok(R.expert > 0, 'devref: Expert mode still shows the sources’ paths (' + R.expert + ' on Mufflers)');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();

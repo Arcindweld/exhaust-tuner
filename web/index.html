@@ -253,6 +253,7 @@ label.bov .inp{box-shadow:0 0 0 2px var(--accent-line);border-radius:var(--r-sm,
 .vbar .linkbtn{grid-column:1/-1;margin-top:-6px}
 .simple-only{}
 body.simple .adv{display:none!important}
+body.simple .devref{display:none}
 body.simple label.evof.evotyp{display:none}
 body:not(.simple) .simple-only{display:none!important}
 /* advanced inputs of the boosted groups (2026-11-14 usability audit): a disclosure, collapsed in Simple mode until opened,
@@ -35007,11 +35008,26 @@ function refreshTabResults(){ if(cur!=='four-stroke') simInpRefresh(); if(PROD_G
 var INPUT_GEN=1, PROD_GEN={headers:0,crossover:0,intake:0};
 document.addEventListener('input',()=>{ INPUT_GEN++; },true); document.addEventListener('change',()=>{ INPUT_GEN++; },true);
 function refreshDeps(){ for(const [n,f] of [['headers',renderHeaders],['crossover',renderCross],['intake',renderIntake]]){ if(n===cur||(PROD_GEN&&PROD_GEN[n]===INPUT_GEN)) continue; try{ f(); }catch(e){} if(PROD_GEN) PROD_GEN[n]=INPUT_GEN; } }
+/* (round twelve, usability audit four L) the page's development history ("sound round nine", "since round seven") and the
+   repository's file paths (docs/…, validation/…, tools/…) are for Expert mode and Method and sources: each is wrapped in a
+   span.devref that Simple mode hides (a parenthesis left with nothing else in it goes with it); Expert shows them as before.
+   Only text is wrapped; nothing is removed from the page. */
+const DEV_RE=/(?:[;,]\s*)?(?:\bsince\s+)?\b(?:sound |usability |advice |the usability )?round (?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b(?:,? (?:item|change|part) \d+[a-z]?)?|(?:[;,]\s*)?\b(?:docs|validation|tools)\/[A-Za-z0-9_\/.\-]*[A-Za-z0-9_](?:,? (?:item |§|section )?[A-Z]?\d+(?:\.\d+)*[a-z]?)?/gi;
+function devPass(root){ if(!root) return; const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{ const t=n.nodeValue; if(!t||t.length<8||!/round|docs\/|validation\/|tools\//i.test(t)) return NodeFilter.FILTER_REJECT;
+    const pe=n.parentElement; if(!pe||pe.closest('.devref,script,style,textarea,option,[data-nodev]')) return NodeFilter.FILTER_REJECT; DEV_RE.lastIndex=0; return DEV_RE.test(t)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT; }});
+  const L=[]; while(W.nextNode()) L.push(W.currentNode);
+  L.forEach(n=>{ const t=n.nodeValue; let html='', last=0; DEV_RE.lastIndex=0; let m;
+    const parts=[]; while((m=DEV_RE.exec(t))){ parts.push([m.index,m.index+m[0].length]); }
+    // a parenthesis whose whole content is history or a path goes with it (with the space before it)
+    const wide=parts.map(([a,b])=>{ const o=t.lastIndexOf('(',a), c=t.indexOf(')',b); if(o>=0&&c>=0&&t.slice(o+1,c).replace(DEV_RE,'').replace(/[\s;,.:]/g,'')===''&&!/[()]/.test(t.slice(o+1,a))&&!/[()]/.test(t.slice(b,c))) return [o>0&&t[o-1]===' '?o-1:o,c+1]; return [a,b]; });
+    const merged=[]; wide.sort((x,y)=>x[0]-y[0]).forEach(r=>{ const z=merged[merged.length-1]; if(z&&r[0]<=z[1]) z[1]=Math.max(z[1],r[1]); else merged.push(r.slice()); });
+    const f=document.createDocumentFragment(); merged.forEach(([a,b])=>{ if(a>last) f.appendChild(document.createTextNode(t.slice(last,a))); const sp=document.createElement('span'); sp.className='devref'; sp.textContent=t.slice(a,b); f.appendChild(sp); last=b; });
+    if(last<t.length) f.appendChild(document.createTextNode(t.slice(last))); n.parentNode.replaceChild(f,n); }); }
 function renderActive(){ const pan=$(TABS[cur].panel), keep=typeof keepBefore==='function'?keepBefore(pan):null;
   syncShapes(); if(cur!=='four-stroke') simInpRefresh(); refreshDeps(); TABS[cur].render(); if(PROD_GEN&&PROD_GEN[cur]!==undefined) PROD_GEN[cur]=INPUT_GEN; if(cur==='headers') renderPieCut(); if(typeof durBadge==='function') try{ durBadge(); }catch(e){}
   // the display passes are the page's own (setHTML's kept nodes get them again each render, so their changes are not
   // someone else's)
-  shOwn(()=>{ tblPolish(pan); if(typeof uiPass2==='function') uiPass2(pan); }); shDecorated(pan);
+  shOwn(()=>{ tblPolish(pan); if(typeof uiPass2==='function') uiPass2(pan); devPass(pan); }); shDecorated(pan);
   if(typeof uiPass2==='function') keepAfter(pan,keep); window.__renderCount=(window.__renderCount||0)+1; }
 // (usability round two) what each tab is for and what to do first, one plain line
 const TAB_INTRO={quick:'Start here: pick your vehicle or describe the engine, say what you want, then read the build sheet. Every other tab starts from this build.',
