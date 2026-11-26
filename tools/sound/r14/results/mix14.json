@@ -1,0 +1,370 @@
+{
+ "U": 30,
+ "L_m": 0.5,
+ "d_m": 0.06,
+ "T0": 700,
+ "cfl": 0.8,
+ "note": "loss in dB over L: scheme with the mixing, analytic, the scheme with no mixing (numerical only)",
+ "rows": [
+  {
+   "K": 0,
+   "dx": 0.02,
+   "f": 31.25,
+   "loss_dB": 0.158,
+   "analytic_dB": 0,
+   "smallKlimit_dB": 0,
+   "lambdaMax": 0,
+   "caps": 0
+  },
+  {
+   "K": 0,
+   "dx": 0.02,
+   "f": 62.5,
+   "loss_dB": 0.747,
+   "analytic_dB": 0,
+   "smallKlimit_dB": 0,
+   "lambdaMax": 0,
+   "caps": 0
+  },
+  {
+   "K": 0,
+   "dx": 0.02,
+   "f": 125,
+   "loss_dB": 4.805,
+   "analytic_dB": 0,
+   "smallKlimit_dB": 0,
+   "lambdaMax": 0,
+   "caps": 0
+  },
+  {
+   "K": 0,
+   "dx": 0.02,
+   "f": 250,
+   "loss_dB": 37.874,
+   "analytic_dB": 0,
+   "smallKlimit_dB": 0,
+   "lambdaMax": 0,
+   "caps": 0
+  },
+  {
+   "K": 0,
+   "dx": 0.01,
+   "f": 31.25,
+   "loss_dB": 0.039,
+   "analytic_dB": 0,
+   "smallKlimit_dB": 0,
+   "lambdaMax": 0,
+   "caps": 0
+  },
+  {
+   "K": 0,
+   "dx": 0.01,
+   "f": 62.5,
+   "loss_dB": 0.169,
+   "analytic_dB": 0,
+   "smallKlimit_dB": 0,
+   "lambdaMax": 0,
+   "caps": 0
+  },
+  {
+   "K": 0,
+   "dx": 0.01,
+   "f": 125,
+   "loss_dB": 0.946,
+   "analytic_dB": 0,
+   "smallKlimit_dB": 0,
+   "lambdaMax": 0,
+   "caps": 0
+  },
+  {
+   "K": 0,
+   "dx": 0.01,
+   "f": 250,
+   "loss_dB": 7.751,
+   "analytic_dB": 0,
+   "smallKlimit_dB": 0,
+   "lambdaMax": 0,
+   "caps": 0
+  },
+  {
+   "K": 0,
+   "dx": 0.005,
+   "f": 31.25,
+   "loss_dB": 0.01,
+   "analytic_dB": 0,
+   "smallKlimit_dB": 0,
+   "lambdaMax": 0,
+   "caps": 0
+  },
+  {
+   "K": 0,
+   "dx": 0.005,
+   "f": 62.5,
+   "loss_dB": 0.04,
+   "analytic_dB": 0,
+   "smallKlimit_dB": 0,
+   "lambdaMax": 0,
+   "caps": 0
+  },
+  {
+   "K": 0,
+   "dx": 0.005,
+   "f": 125,
+   "loss_dB": 0.193,
+   "analytic_dB": 0,
+   "smallKlimit_dB": 0,
+   "lambdaMax": 0,
+   "caps": 0
+  },
+  {
+   "K": 0,
+   "dx": 0.005,
+   "f": 250,
+   "loss_dB": 1.419,
+   "analytic_dB": 0,
+   "smallKlimit_dB": 0,
+   "lambdaMax": 0,
+   "caps": 0
+  },
+  {
+   "K": 0.05,
+   "dx": 0.02,
+   "f": 31.25,
+   "loss_dB": 1.029,
+   "analytic_dB": 0.31,
+   "smallKlimit_dB": 0.31,
+   "lambdaMax": 0.0036,
+   "caps": 0
+  },
+  {
+   "K": 0.05,
+   "dx": 0.02,
+   "f": 62.5,
+   "loss_dB": 1.872,
+   "analytic_dB": 1.237,
+   "smallKlimit_dB": 1.24,
+   "lambdaMax": 0.0036,
+   "caps": 0
+  },
+  {
+   "K": 0.05,
+   "dx": 0.02,
+   "f": 125,
+   "loss_dB": 8.748,
+   "analytic_dB": 4.915,
+   "smallKlimit_dB": 4.961,
+   "lambdaMax": 0.0036,
+   "caps": 0
+  },
+  {
+   "K": 0.05,
+   "dx": 0.02,
+   "f": 250,
+   "loss_dB": 45.92,
+   "analytic_dB": 19.133,
+   "smallKlimit_dB": 19.844,
+   "lambdaMax": 0.0036,
+   "caps": 0
+  },
+  {
+   "K": 0.05,
+   "dx": 0.01,
+   "f": 31.25,
+   "loss_dB": 0.479,
+   "analytic_dB": 0.31,
+   "smallKlimit_dB": 0.31,
+   "lambdaMax": 0.0073,
+   "caps": 0
+  },
+  {
+   "K": 0.05,
+   "dx": 0.01,
+   "f": 62.5,
+   "loss_dB": 1.364,
+   "analytic_dB": 1.237,
+   "smallKlimit_dB": 1.24,
+   "lambdaMax": 0.0073,
+   "caps": 0
+  },
+  {
+   "K": 0.05,
+   "dx": 0.01,
+   "f": 125,
+   "loss_dB": 5.524,
+   "analytic_dB": 4.915,
+   "smallKlimit_dB": 4.961,
+   "lambdaMax": 0.0073,
+   "caps": 0
+  },
+  {
+   "K": 0.05,
+   "dx": 0.01,
+   "f": 250,
+   "loss_dB": 23.485,
+   "analytic_dB": 19.133,
+   "smallKlimit_dB": 19.844,
+   "lambdaMax": 0.0073,
+   "caps": 0
+  },
+  {
+   "K": 0.05,
+   "dx": 0.005,
+   "f": 31.25,
+   "loss_dB": 0.315,
+   "analytic_dB": 0.31,
+   "smallKlimit_dB": 0.31,
+   "lambdaMax": 0.0145,
+   "caps": 0
+  },
+  {
+   "K": 0.05,
+   "dx": 0.005,
+   "f": 62.5,
+   "loss_dB": 1.259,
+   "analytic_dB": 1.237,
+   "smallKlimit_dB": 1.24,
+   "lambdaMax": 0.0145,
+   "caps": 0
+  },
+  {
+   "K": 0.05,
+   "dx": 0.005,
+   "f": 125,
+   "loss_dB": 4.993,
+   "analytic_dB": 4.915,
+   "smallKlimit_dB": 4.961,
+   "lambdaMax": 0.0145,
+   "caps": 0
+  },
+  {
+   "K": 0.05,
+   "dx": 0.005,
+   "f": 250,
+   "loss_dB": 19.451,
+   "analytic_dB": 19.133,
+   "smallKlimit_dB": 19.844,
+   "lambdaMax": 0.0145,
+   "caps": 0
+  },
+  {
+   "K": 0.4545,
+   "dx": 0.02,
+   "f": 31.25,
+   "loss_dB": 3.353,
+   "analytic_dB": 2.69,
+   "smallKlimit_dB": 2.818,
+   "lambdaMax": 0.033,
+   "caps": 0
+  },
+  {
+   "K": 0.4545,
+   "dx": 0.02,
+   "f": 62.5,
+   "loss_dB": 9.982,
+   "analytic_dB": 9.584,
+   "smallKlimit_dB": 11.274,
+   "lambdaMax": 0.033,
+   "caps": 0
+  },
+  {
+   "K": 0.4545,
+   "dx": 0.02,
+   "f": 125,
+   "loss_dB": 27.92,
+   "analytic_dB": 28.528,
+   "smallKlimit_dB": 45.096,
+   "lambdaMax": 0.033,
+   "caps": 0
+  },
+  {
+   "K": 0.4545,
+   "dx": 0.02,
+   "f": 250,
+   "loss_dB": 67.408,
+   "analytic_dB": 67.489,
+   "smallKlimit_dB": 180.382,
+   "lambdaMax": 0.033,
+   "caps": 0
+  },
+  {
+   "K": 0.4545,
+   "dx": 0.01,
+   "f": 31.25,
+   "loss_dB": 2.76,
+   "analytic_dB": 2.69,
+   "smallKlimit_dB": 2.818,
+   "lambdaMax": 0.066,
+   "caps": 0
+  },
+  {
+   "K": 0.4545,
+   "dx": 0.01,
+   "f": 62.5,
+   "loss_dB": 9.331,
+   "analytic_dB": 9.584,
+   "smallKlimit_dB": 11.274,
+   "lambdaMax": 0.066,
+   "caps": 0
+  },
+  {
+   "K": 0.4545,
+   "dx": 0.01,
+   "f": 125,
+   "loss_dB": 27.843,
+   "analytic_dB": 28.528,
+   "smallKlimit_dB": 45.096,
+   "lambdaMax": 0.066,
+   "caps": 0
+  },
+  {
+   "K": 0.4545,
+   "dx": 0.01,
+   "f": 250,
+   "loss_dB": 65.167,
+   "analytic_dB": 67.489,
+   "smallKlimit_dB": 180.382,
+   "lambdaMax": 0.066,
+   "caps": 0
+  },
+  {
+   "K": 0.4545,
+   "dx": 0.005,
+   "f": 31.25,
+   "loss_dB": 2.613,
+   "analytic_dB": 2.69,
+   "smallKlimit_dB": 2.818,
+   "lambdaMax": 0.132,
+   "caps": 0
+  },
+  {
+   "K": 0.4545,
+   "dx": 0.005,
+   "f": 62.5,
+   "loss_dB": 9.343,
+   "analytic_dB": 9.584,
+   "smallKlimit_dB": 11.274,
+   "lambdaMax": 0.132,
+   "caps": 0
+  },
+  {
+   "K": 0.4545,
+   "dx": 0.005,
+   "f": 125,
+   "loss_dB": 28.018,
+   "analytic_dB": 28.528,
+   "smallKlimit_dB": 45.096,
+   "lambdaMax": 0.132,
+   "caps": 0
+  },
+  {
+   "K": 0.4545,
+   "dx": 0.005,
+   "f": 250,
+   "loss_dB": 66.535,
+   "analytic_dB": 67.489,
+   "smallKlimit_dB": 180.382,
+   "lambdaMax": 0.132,
+   "caps": 0
+  }
+ ]
+}
