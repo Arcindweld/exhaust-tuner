@@ -13303,7 +13303,7 @@ function renderSound(){
   const stTxt=lenAs?'Not checked':{ok:'Clear',warn:'Minor',bad:'Likely'}[r.status];
   const stAlt=lenAs?'pipe length assumed: '+clen(val('s-len')):r.near.length?r.near.map(x=>ordTxt(x.o)+' at '+Math.round(x.o*x.rpm/60)+' Hz, '+Math.round(x.rpm).toLocaleString('en-US')+' RPM').join('; ')+' (within ±10% of cruise)':'No crossings near cruise';
   key.innerHTML='<div class="figs">'+figT('Strongest tone at cruise',r.tone(p.cruise).toFixed(0),'Hz',ordTxt(main.o)+(rot?' shaft':' crank')+' at '+Math.round(p.cruise)+' RPM')+
-    figT('Pipe’s own lowest note',r.res[0].f.toFixed(0),'Hz',secs?(secs.split?'pipe split into two; its first resonance':secs.length+' pipe sections; its first resonance'):'its first resonance (a quarter wave) over the whole length, head to tip, '+clen(val('s-len'))+'; Quick’s drone check takes the pipe after the collector, a shorter length, so it gives a higher note')+figT('Drone near cruise',stTxt,'',stAlt,lenAs?'':'st-'+r.status)+'</div>'+(lenAs?'<div class="note warn" id="s-len-assumed">Pipe length assumed: '+clen(val('s-len'))+' is the page’s example, not your car’s, so drone is not checked. The tone to watch at cruise is '+ordTxt(main.o)+' at '+Math.round(r.tone(p.cruise))+' Hz ('+Math.round(p.cruise).toLocaleString('en-US')+' RPM). On the example length the check would read “'+{ok:'Clear',warn:'Minor',bad:'Likely'}[r.status]+'” ('+(r.near.length?r.near.length+' crossing'+(r.near.length>1?'s':'')+' within ±10% of cruise':'no crossings near cruise')+'): not your car’s. Enter the real head-to-tip length on the Quick tab (Exhaust length).</div>':'')+indNoteSound();
+    figT('Pipe’s own lowest note',r.res[0].f.toFixed(0),'Hz',secs?(secs.split?'pipe split into two; its first resonance':secs.length+' pipe sections; its first resonance'):'its first resonance (a quarter wave) over the whole length, head to tip, '+clen(val('s-len'))+'; Quick’s drone check takes the pipe after the collector, a shorter length, so it gives a higher note')+figT('Drone near cruise',stTxt,'',stAlt,lenAs?'':'st-'+r.status)+'</div>'+(lenAs?'<div class="note warn" id="s-len-assumed">Pipe length assumed: '+clen(val('s-len'))+' is the page’s example, not '+(sndIsBike()?'your bike’s':'your car’s')+', so drone is not checked. The tone to watch at cruise is '+ordTxt(main.o)+' at '+Math.round(r.tone(p.cruise))+' Hz ('+Math.round(p.cruise).toLocaleString('en-US')+' RPM). On the example length the check would read “'+{ok:'Clear',warn:'Minor',bad:'Likely'}[r.status]+'” ('+(r.near.length?r.near.length+' crossing'+(r.near.length>1?'s':'')+' within ±10% of cruise':'no crossings near cruise')+'): not '+(sndIsBike()?'your bike’s':'your car’s')+'. Enter the real head-to-tip length on the Quick tab (Exhaust length).</div>':'')+indNoteSound();
   const smodes=sh.err?[]:sh.beam.map(q=>({f:q.f,label:'span '+q.n}));
   drawCampbell(svg,p,r,smodes);
   $('sound-legend').innerHTML=r.po.top.map((o,i)=>'<span><i class="sw" style="--c:var('+ORDCOL[i%ORDCOL.length]+')"></i>'+ordTxt(o.o)+(rot?' shaft':' crank')+'</span>').join('')+
@@ -13347,7 +13347,7 @@ function renderSound(){
   }
   // (sound round nine; usability audit three, change 6) the tile's rule for the Drone check too: no verdict on the example length
   const droneEx=drone;   // the check's reading on the example length, kept in a fold below (not a verdict for this car)
-  if(lenAs) drone='<div class="note" id="s-drone-unchecked"><b>Not checked:</b> the pipe length is the page’s example, '+clen(val('s-len'))+', not your car’s, so no drone verdict is given. Enter the real head-to-tip length on the Quick tab.</div>';
+  if(lenAs) drone='<div class="note" id="s-drone-unchecked"><b>Not checked:</b> the pipe length is the page’s example, '+clen(val('s-len'))+', not '+(sndIsBike()?'your bike’s':'your car’s')+', so no drone verdict is given. Enter the real head-to-tip length on the Quick tab.</div>';
   // the same check at idle, where the tailpipe-to-muffler resonance tends to sit
   let idleTxt;
   if(r.nearIdle.length){
@@ -13533,7 +13533,7 @@ function renderSound(){
       (a0.tail?(a0.shorter||a0.longer?'A last section of about '+[a0.shorter?clen(a0.shorter):'',a0.longer?clen(a0.longer):''].filter(Boolean).join(' or ')+' moves it away':'Changing an earlier section moves it'):'A pipe about '+clen(a0.shorter)+' or '+clen(a0.longer)+' long moves it away')+', or a resonator tuned near '+Math.round(x0.f)+' Hz cancels it. The Mufflers tab designs it and shows where to put it.'), sI=(r.nearIdle.length?'<b>Expect a boom at idle</b>: the '+ordTxt(r.nearIdle[0].o)+' tone sits on the pipe’s '+ordN(r.nearIdle[0].n)+' resonance near '+Math.round(r.nearIdle[0].rpm)+' RPM. The drone check below shows the tailpipe change that moves it.':''); html=html.replace('<!--DRONE_EX-->','<p class="cap">'+sD+(sI?' '+sI:'')+'</p>'); }
   det.innerHTML=explainBox([
     'At '+Math.round(p.cruise)+' RPM cruise, the strongest tone in this pipe is about <b>'+Math.round(r.tone(p.cruise))+' Hz</b>'+(r.po.even?'.':', and the uneven pulse spacing adds lower in-between tones, the lumpy sound.'),
-    lenAs?'<b>Drone not checked</b>: the pipe length is the page’s example ('+clen(val('s-len'))+'), not your car’s.':r.status==='ok'?'<b>No drone expected</b> from the pipe length at cruise.':
+    lenAs?'<b>Drone not checked</b>: the pipe length is the page’s example ('+clen(val('s-len'))+'), not '+(sndIsBike()?'your bike’s':'your car’s')+'.':r.status==='ok'?'<b>No drone expected</b> from the pipe length at cruise.':
       '<b>Drone is '+(r.status==='bad'?'likely':'possible')+'</b>: the '+ordTxt(x0.o)+' tone lines up with the pipe’s own resonance at '+Math.round(x0.rpm)+' RPM ('+Math.round(x0.f)+' Hz). '+
       (a0.tail?(a0.shorter||a0.longer?'A last section of about '+[a0.shorter?clen(a0.shorter):'',a0.longer?clen(a0.longer):''].filter(Boolean).join(' or ')+' moves it away':'Changing an earlier section moves it'):'A pipe about '+clen(a0.shorter)+' or '+clen(a0.longer)+' long moves it away')+', or a resonator tuned near '+Math.round(x0.f)+' Hz cancels it. The Mufflers tab designs it and shows where to put it.',
     !lenAs&&r.nearIdle.length?'<b>Expect a boom at idle</b>: the '+ordTxt(r.nearIdle[0].o)+' tone sits on the pipe’s '+ordN(r.nearIdle[0].n)+' resonance near '+Math.round(r.nearIdle[0].rpm)+' RPM. The drone check below shows the tailpipe change that moves it.':'',
@@ -14609,6 +14609,7 @@ function wsndPlayingHtml(s,A,stale){
   // (round twelve, usability audit four D) a crossover the run could not place is not offered under "Change" (it is said to be left out)
   const chg=A&&A.change?A.change.filter(c=>c[1]!=='crossover'||new RegExp(c[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i').test(s.what||'')):[];
   if(chg.length&&!open) h+=' Change: '+chg.map(c=>'<button type="button" class="linkbtn" data-goto="'+c[1]+'">'+esc(c[0])+'</button>').join(', ')+'.';
+  if(SIM.inp){ const mt=wsndMegaTxt(SIM.inp,open?null:A&&A.W); if(mt) h+=' <span id="wsnd-mega">'+esc(mt)+'</span>'; }   // (round thirteen, item 3a)
   h+='</p>';
   const ES=engCurrent(), ni=(A&&!open?A.notIn:[]).concat(s.notIn||[],(WSND.notes||[]).filter(t=>/left out|: no muffler|not in this model|are not in/.test(t)).map(t=>t.replace(/\.$/,''))).map(t=>ES&&ENG.on!=='off'&&/^the engine’s own mechanical, combustion and intake noise/.test(t)?'the engine’s own mechanical, combustion and intake noise from the model (only the exhaust is modelled; with “Hear my exhaust” it is played as the layer learned from '+ES.name+', see below)':t);
   if(ni.length) h+='<p class="cap" id="wsnd-notin"><b>Not in the sound:</b> '+esc([...new Set(ni)].join('; '))+'.</p>';
@@ -14655,7 +14656,16 @@ function sndIdlePman(){ const v=SND_Q.vac; return v>0&&v<29?(sndBaroKPa(SND_Q.al
 function sndIdleOpts(){ const o={man:SND_Q.man||'auto'}, pm=sndIdlePman(); if(pm>5000) o.pMan=pm; if(SND_Q.sync>0) o.sync=Math.min(5,+SND_Q.sync);
   if(SND_Q.throb&&SND_Q.throb.on==='on') o.throb={g:+SND_Q.throb.g||1.8,d:SND_Q.throb.d===2?2:1}; return o; }
 // a rough run time for the caption: about 1.7 s a cycle per two cylinders on the 20 mm grid (measured, tools/sound/irregular)
-function wsndSeqMin(q,n){ const c=q&&q.cyl?q.cyl:4, t=(n+SND_SEQ.xf+9)*0.85*c*(WSND.dx===0.01?2.5:1); return t<90?Math.round(t/10)*10+' s':Math.round(t/60)+' min'; }
+/* (round thirteen, item 3c) the cycle-by-cycle idle's time, measured (round twelve's runs on two workers, this 2-core machine,
+   tools/sound/r12/results/prof12_*_two.json; tools/sound/r13/esttime13.py): the default V8 427 s at 750 RPM, the 660 twin 40 s
+   at 1,400, the 45-degree V-twin 46 s at 850. Until this round it was 2.0 x 0.85 c (n + 11) s, in proportion to the cylinders,
+   which read the twins 2.6 x long. Now WSND_SEQ_S at 20 cycles x the idle run's own factor (wsndEstK: c / 8 x the cycle's length,
+   3,750 / RPM held between 0.5 and 3) x (c / 8)^0.6, the power the three engines give (0.60 to 0.63): V8 426, twin 41, V-twin 46 s */
+const WSND_SEQ_S=142;
+const wsndEstK=(c,r)=>c/8*Math.max(0.5,Math.min(3,3750/Math.max(500,r)));
+function wsndSeqSecs(q,n){ const c=q&&q.cyl?q.cyl:4; let r=750; try{ r=wsndBlipPlan(q).idle||750; }catch(e){ r=750; }
+  return WSND_SEQ_S*(n+SND_SEQ.xf+9)/31*wsndEstK(c,r)*Math.pow(c/8,0.6)*(WSND.dx===0.01?2.5:1); }
+function wsndSeqMin(q,n){ const t=wsndSeqSecs(q,n); return t<90?Math.round(t/10)*10+' s':Math.round(t/60)+' min'; }
 function wsndSeqWant(q,parts,rpm){ if(SND_Q.on==='off') return null;
   const J=SND_B.J>0?+SND_B.J:sndJDefault(); let key=null; try{ key=JSON.stringify([wsndSpec(q,parts).spec,rpm,SND_Q.n,SND_Q.seed,J,WSND.dx||0.02,SND_SEQ,SND_Q.man,typeof WAM_MIC!=='undefined'?WAM_MIC:null,sndIdleOpts()]); }catch(e){}
   const C=key&&SND_Q.cache.get(key); return {rpm,n:SND_Q.n,seed:SND_Q.seed,J,key,idle:sndIdleOpts(),cached:C?C.Q:null,cachedBuilt:C?C.B:null}; }
@@ -14671,10 +14681,10 @@ function wsndSeqWant(q,parts,rpm){ if(SND_Q.on==='off') return null;
 // run 21 s at 3,750 RPM (the full-throttle, part-throttle and fuel-cut runs: 302 s for 8 of them), the no-load idle 155 s at
 // 750 RPM, the cycle-by-cycle idle 2.0 times wsndSeqMin's figure (427 s against 211 s); the idle and its sequence on one
 // worker and the rest on the other, so the time is the longer of the two
-const WSND_EST_RUN=21, WSND_EST_IDLE=52, WSND_EST_SEQ=2.0;
+const WSND_EST_RUN=21, WSND_EST_IDLE=52;
 function wsndListenKey(q){ try{ const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true}; return JSON.stringify([wsndSpec(q,parts).spec,WSND.dx||0.02,SND_Q.on,WSND.listenHow||'']); }catch(e){ return null; } }
-function wsndListenGuess(q){ const c=q.cyl||4, k=r=>c/8*Math.max(0.5,Math.min(3,3750/Math.max(500,r))), one=r=>WSND_EST_RUN*k(r);
-  const seq=SND_Q.on!=='off'?WSND_EST_SEQ*(SND_Q.n+SND_SEQ.xf+9)*0.85*c*(WSND.dx===0.01?2.5:1):0;   // (wsndSeqMin's own formula, unrounded)
+function wsndListenGuess(q){ const c=q.cyl||4, k=r=>wsndEstK(c,r), one=r=>WSND_EST_RUN*k(r);
+  const seq=SND_Q.on!=='off'?wsndSeqSecs(q,SND_Q.n):0;   // (round thirteen, item 3c: measured, wsndSeqSecs)
   if(WSND.listenHow!=='show'){ const pl=wsndBlipPlan(q), A=WSND_EST_IDLE*k(pl.idle)+seq, B=pl.wot.reduce((u,r)=>u+one(r),0)*(SND_L.blip3?2:1)+pl.motor.reduce((u,r)=>u+one(r),0);
     return (typeof WSND_PAR!=='undefined'&&WSND_PAR&&(navigator.hardwareConcurrency||1)>=2)?Math.max(A,B):A+B; }
   return wsndListenRpms(q).reduce((u,r)=>u+WSND_EST_IDLE*k(r),0)+seq; }
@@ -14743,6 +14753,12 @@ function wsndAbHtml(all,P){ const a=all[WSND.A], b=WSND.B!=null?all[WSND.B]:null
     (fa||fb?' <b>Finding</b>: the strongest order '+(fa?'of A is '+fa:'')+(fa&&fb?'; of B ':fb?'of B is ':'')+(fb?fb:'')+'.':'')+'</p>'; }
 // the header in a few words, for the kept designs
 function wsndHeaderWhat(q){ const s=q.segs||[]; return s.length?'primaries '+cdim(s[0].d0)+' × '+clen(s[0].len)+(s[1]?', collector '+cdim(s[1].d1||s[1].d0):''):''; }
+/* (round thirteen, item 3a) the 4-Stroke tab's megaphone is in every played system (the header's last segment, a cone from the
+   collector's bore up to its exit), and a line after it starts at Quick's reducer (W.cone.d0) or the line's own bore: a step back
+   down. Not changed (the owner has not decided); named in the "Playing:" line, the preview's message and Quick's street panel */
+function wsndMegaOf(q){ const s=q&&q.segs||[], g=s.length>=2?s[s.length-1]:null; return g&&g.len>1&&g.d1>g.d0+0.5?g:null; }
+function wsndMegaTxt(q,W){ const g=wsndMegaOf(q); if(!g) return ''; const on=W&&W.on!==false&&+W.d>0, to=on?(W.cone&&W.cone.d0>0?+W.cone.d0:+W.d):0;
+  return 'The 4-Stroke tab’s header is in the played system with its megaphone, '+cdim(g.d0)+' to '+cdim(g.d1)+' over '+clen(g.len)+(to>0&&to<g.d1-0.5?', then a step back down to '+cdim(to)+' where '+(W.cone&&W.cone.d0>0?'Quick’s reducer':'the line')+' starts':'')+'.'; }
 // the additions one at a time: what "Hear each part" runs
 function wsndSteps(Wo){
   const W=Wo||WAM_UI.line, st=[{key:'open',label:'Headers and collector, open',parts:{line:false}}];
@@ -15343,7 +15359,13 @@ function wsndJob(variants,done,o){ o=o||{};
 // (round twelve, usability audit four C) a run on the system the build gives (parts.auto: the preview, "Hear my exhaust") is
 // compared with the system the build gives NOW, not with the copy it ran on: a change on Quick (How loud, the resonator) then
 // marks the sound as for an earlier build, as the street test withdraws its result
-const wsndPartsNow=(q,parts)=>{ if(!parts||!parts.auto) return parts; const A=wsndAutoSys(q); return WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true}; };
+/* (round thirteen, item 3e) "Hear each part" runs its steps on the Sound tab's own system with some parts left out
+   (parts.autoSys: the steps of wsndSteps over wsndAutoSys's line): compared with the same steps on the system the build gives now,
+   so a build change marks them out of date as it does the preview. ("Estimate the sound" runs the OpenWAM line, parts {}: its
+   signature is already built from the line as it is now.) */
+const wsndPartsNow=(q,parts)=>{ if(!parts||!(parts.auto||parts.autoSys)) return parts; const A=wsndAutoSys(q);
+  if(parts.autoSys) return WSND.sysMode==='open'||!A.W?{line:false,whole:true}:Object.assign({},parts,{sys:A.W});
+  return WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true}; };
 function wsndSig(ran,q,rpms){ try{ return JSON.stringify([ran.variants.map(v=>{ const S=wsndSpec(q,wsndPartsNow(q,v.parts)); if(v.dead&&v.dead.length) S.spec.e=Object.assign({},S.spec.e,{dead:v.dead.slice()}); return S.spec; }),
   rpms||wsndRpms(q),ran.load,WSND.dx||0.02,typeof WAM_MIC!=='undefined'&&WAM_MIC?Object.assign({},WAM_MIC,{dPath:undefined}):null]); }catch(e){ return 'err:'+e.message; } }
 function wsndStale(q){ const r=WSND.ran; if(!r||!WSND.sets.length||!q) return false; return wsndSig(Object.assign({},r,{load:r.fixed?r.load:(WSND.load==='none'?'none':'wot')}),q,r.fixed?JSON.parse(r.sig)[1]:null)!==r.sig; }
@@ -15376,7 +15398,7 @@ function wsndMisfire(){ const q=SIM.inp; if(!q){ wsndJob([],()=>{}); return; }
     WSND.msg={t:'Done: play A (all firing) and B ('+lab.charAt(0).toLowerCase()+lab.slice(1)+'). A cylinder that does not fire still pumps its charge out, so its pulse is weak'+(v==='bank'?': with a whole bank dead, only the other bank’s pulses are left, and the note drops to that bank’s own rhythm, as if it were a smaller engine. ':' and the note loses its even rhythm: a once-per-cycle beat (half an order, '+(q.cyl>1?'one in every '+q.cyl+' pulses':'every cycle')+') comes in that a healthy engine does not make. ')+'If your own car sounds like B, find the dead '+(v==='bank'?'bank (a coil pack, an injector driver or an ECU output)':'cylinder')+' before you change the exhaust.'}; renderActive(); }); }
 function wsndParts(){ const q=SIM.inp, A=q&&!WAM_UI.line.on?wsndAutoSys(q):null;
   // (2026-11-21) with the OpenWAM line off, the steps of the system the Sound tab plays (wsndAutoSys), every cylinder
-  const st=A&&A.W&&WSND.sysMode!=='open'?wsndSteps(A.W).map(v=>Object.assign({},v,{parts:Object.assign({},v.parts,{sys:A.W,whole:true})})):wsndSteps();
+  const st=A&&A.W&&WSND.sysMode!=='open'?wsndSteps(A.W).map(v=>Object.assign({},v,{parts:Object.assign({},v.parts,{sys:A.W,whole:true,autoSys:true})})):wsndSteps();
   wsndJob(st,sets=>{ if(A&&A.W) sets.forEach(s=>{ s.sys=A; }); WSND.sets=sets; WSND.A=Math.max(0,sets.length-2); WSND.B=sets.length-1; wsndSetRuns(sets); window.__wsndSets=sets;
   WSND.msg={t:sets.length>1?'Done: '+sets.length+' steps, each with one more part. Pick any two as A and B, or play every step in order.':'Only the open headers to run: turn on the line after the collector (OpenWAM panel, 4-Stroke tab) to add a line, a muffler and a resonator.'}; renderActive(); }); }
 function wsndKeep(){ const s=WSND.sets[WSND.sets.length-1]; if(!s) return; const k=WSND.kept.length+1;
@@ -23285,7 +23307,7 @@ function mufDesignFor(p,useSecs){ const f0=x=>Math.round(x).toLocaleString('en-U
   if(useSecs) lenTxt='Pipe length: from the Sound tab’s sections.';
   else if(('m-len' in nb)&&Math.abs(val('m-len')-nb['m-len'])<0.5) lenTxt='Pipe length '+clen(p.len)+': the exhaust length entered on the Quick tab.';
   else if(BL.touched&&BL.touched.has('m-len')||Math.abs(val('m-len')-2590.8)>0.5) lenTxt='Pipe length '+clen(p.len)+': your figure.';
-  else { assumed=true; lenTxt='<b>Pipe length '+clen(p.len)+' is an assumed example, not your car’s.</b> Where to tap in and whether the pipe drones depend on it. Enter the real head-to-tip length on the Quick tab (Exhaust length).'; }
+  else { assumed=true; lenTxt='<b>Pipe length '+clen(p.len)+' is an assumed example, not '+(sndIsBike()?'your bike’s':'your car’s')+'.</b> Where to tap in and whether the pipe drones depend on it. Enter the real head-to-tip length on the Quick tab (Exhaust length).'; }
   return '<p class="cap" id="m-for">'+t+'</p><div class="note'+(assumed?' warn':'')+'" id="m-for-len">'+lenTxt+'</div>'; }
 function renderMuf(){
   // (2026-11-16) the Mach note sits in the static form and was written only on the full path: an early error return left
@@ -26646,7 +26668,7 @@ function quickSheet(p,r){
   if(catFact){
     add('Catalytic converters'+each,'inlet and outlet for '+tubBoth(od)+' tube',NaN,'Measure the front face of each factory converter from the head flange. In California a street '+(r.bike?'motorcycle':'car')+' needs an approved replacement for that vehicle (CARB Executive Order), its front face within 3 in (76 mm) of the factory one and the oxygen sensors where the factory put them (13 CCR 2222(h)); moving one otherwise needs its own Executive Order. Is this legal? on the Quick tab opens the check.',{side:true,free:true,where:FACT_AT});
     buy.push(['Catalytic converters',tubBoth(od)+' inlet and outlet',sides+'','CARB-approved for the vehicle on a California street '+(r.bike?'motorcycle':'car')]);
-    buy.push(['Oxygen sensor bungs','M18 × 1.5',(2*sides)+'','one ahead of each converter, one behind it on OBD-II cars, where the factory put them; mount above horizontal so water drains off the sensor']);
+    buy.push(['Oxygen sensor bungs','M18 × 1.5',(2*sides)+'',(sndIsBike()?'one ahead of each converter, one behind it where the factory put them (most bikes carry one sensor ahead of the converter; check yours)':'one ahead of each converter, one behind it on OBD-II cars, where the factory put them')+'; mount above horizontal so water drains off the sensor']);   // (round thirteen, item 3d) no car wording on a bike
     tag('cat');
   }
   // ---- crossover ----
@@ -27081,6 +27103,9 @@ function qLoudStep(r,p,C){
   let same=null; if(!C.bike) try{ const r2=calcQuick(Object.assign({},p,{loud:p.loud-1})), a=r.parts&&r.parts[0]&&r.parts[0].q, b=!r2.err&&r2.parts&&r2.parts[0]&&r2.parts[0].q; if(a&&a===b) same=a; }catch(e){ same=null; }
   if(same) return '<span class="cap" data-qsame="1">“'+esc(LOUD[p.loud-1])+'” orders the same muffler on this build ('+esc(same.brand+' '+same.model+' '+same.pn)+', rated “'+esc(LOUD[same.loud]||'not rated')+'”): the parts list has none rated quieter at '+tubBoth(r.partsSize*MM)+', so it would not change the reading.</span> ';
   return '<button type="button" class="btn" data-qloud="'+(p.loud-1)+'">Set How loud to “'+esc(LOUD[p.loud-1])+'”</button> '; }
+// (round thirteen, item 3a) said once on Quick: the sound uses the 4-Stroke tab's header, its megaphone included (wsndMegaTxt)
+function qMegaCap(){ let g=null; try{ simInpRefresh(); g=SIM.inp?wsndMegaOf(SIM.inp):null; }catch(e){ g=null; } if(!g) return '';
+  return '<p class="cap" id="q-mega">The sound (the quick preview, “Hear my exhaust” and this street check) uses the 4-Stroke tab’s header, including its megaphone ('+cdim(g.d0)+' to '+cdim(g.d1)+' over '+clen(g.len)+'), which this build sheet does not list.</p>'; }
 function qLegalSec(r,p){
   const S=qLegalState(), C=S.C, f0=x=>Math.round(x).toLocaleString('en-US');
   if(!C.T) return sec('Street noise test','<div class="note" id="q-legal" data-verdict="unchecked">Not checked yet: enter the peak power RPM above. The test speed follows from it.</div>');
@@ -27102,13 +27127,13 @@ function qLegalSec(r,p){
         fx.map(x=>'<li><b>'+esc(x.t)+'</b>: '+esc(x.eff)+'. '+(x.loud?qLoudStep(r,p,C):'')+(x.card==='Inline packed resonator'?'<button type="button" class="btn" data-qres="'+(QB_RES.on?'0':'1')+'">'+(QB_RES.on?'Take the resonator out of the sound':'Add a '+qResSize(qResDims())+' packed resonator to the build’s sound')+'</button> ':'')+'<button type="button" class="btn" data-optcard="'+esc(x.card)+'">Show on Options</button></li>').join('')+'</ol>'+
         '<p class="cap"><button type="button" class="linkbtn" data-optgoal="quieter">All the “Quieter” options</button></p>';
     }
-    return sec('Street noise test',h+qLegalEntry());
+    return sec('Street noise test',h+qMegaCap()+qLegalEntry());
   }
   const stale=R&&R.run&&!mine;
   h+='<div class="note'+(LEGAL.msg&&LEGAL.msg.bad?' bad':'')+'" id="q-legal" data-verdict="unchecked"><b>Not checked yet'+(stale?' for this build':'')+'.</b> '+
     (LEGAL.busy?esc(LEGAL.msg&&LEGAL.msg.t||'Running…'):LEGAL.msg&&LEGAL.msg.bad?esc(LEGAL.msg.t):stale?'The last check was for an earlier version of the build, so it is not shown as a result.':'Nothing on this page counts as a pass until the check has run.')+'</div>'+
     '<div class="actions"><button type="button" class="btn primary" id="q-legal-run"'+(LEGAL.busy||WSND.busy?' disabled':'')+'>Check the street test ('+(()=>{ try{ return legalEstTxt(legalCtx()); }catch(e){ return 'about 30 s'; } })()+')</button></div>'+real;
-  return sec('Street noise test',h+qLegalEntry());
+  return sec('Street noise test',h+qMegaCap()+qLegalEntry());
 }
 // a run started from either button belongs to the build as it was when it started
 document.addEventListener('click',e=>{ const t=e.target; if(!t||!t.id) return;
@@ -27467,7 +27492,7 @@ function startHear(mode){
   let S0=null; try{ S0=wsndSpec(q,parts); }catch(e){}
   const xoIn=!!(S0&&S0.spec&&S0.spec.opt&&S0.spec.opt.crossover), xoWhy=xoN&&!xoIn&&S0?(S0.notes||[]).find(t=>/crossover/i.test(t)):null, lenAs=(()=>{ try{ return sndLenAssumed(null); }catch(e){ return false; } })();
   const first=(lenAs?'Pipe length not entered: this plays an example '+(val('s-len')/25.4).toFixed(0)+' in ('+Math.round(val('s-len')).toLocaleString('en-US')+' mm)'+(xoN&&!xoIn?', at which the '+xoN+' does not fit':'')+'. ':'')+(A.mufSay&&!(WSND.sysMode==='open'||!A.W)?A.mufSay+' ':'')+
-    (left.length?'Left out of this preview: '+left.join('; ')+'.':'Nothing of the exhaust is left out of this preview.')+(xoN?(xoIn?' The '+xoN+' is in it.':' The '+xoN+' is not in it'+(xoWhy?': '+xoWhy.replace(/\.$/,''):'')+'.'):'')+((S0&&(S0.notes||[]).find(t=>/assumed factory place/.test(t)))?' '+S0.notes.find(t=>/assumed factory place/.test(t)):'')+' ';
+    (left.length?'Left out of this preview: '+left.join('; ')+'.':'Nothing of the exhaust is left out of this preview.')+(()=>{ const mt=wsndMegaTxt(q,WSND.sysMode==='open'||!A.W?null:A.W); return mt?' '+mt:''; })()+(xoN?(xoIn?' The '+xoN+' is in it.':' The '+xoN+' is not in it'+(xoWhy?': '+xoWhy.replace(/\.$/,''):'')+'.'):'')+((S0&&(S0.notes||[]).find(t=>/assumed factory place/.test(t)))?' '+S0.notes.find(t=>/assumed factory place/.test(t)):'')+' ';
   wsndJob([Object.assign({key:'full',label:'Your exhaust, quick preview',parts,notIn:A.notIn},cr?{rpms:[rp],load:'fixed',pFix:TGT_PCRUISE,mode:'part'}:{})],sets=>{ sets.forEach(s=>{ s.notIn=A.notIn; s.sys=A; s.what+='; quick preview, '+(cr?'cruise (part throttle) at ':'full throttle at ')+rp.toLocaleString('en-US')+' RPM only'; });
     WSND.sets=sets; WSND.A=0; WSND.B=null; const n=wsndSetRuns(sets); WSND.play.how='hold'; WSND.play.rpm=rp;
     WSND.msg={t:n?first+(cr?'Quick preview: your build held at the project’s cruise, '+rp.toLocaleString('en-US')+' RPM, at part throttle (manifold half an atmosphere: an assumption for a steady cruise), from one steady run of the wave model.':'Quick preview: your build held at full throttle at '+rp.toLocaleString('en-US')+' RPM (the speed the headers are tuned for, a pull), from one steady run of the wave model.')+' It leaves out idle, the rev and the fuel cut, the uneven firing a real idle has. For those, press “Hear my exhaust” (the idle part takes about '+full+').':'The simulation did not finish the preview run.',bad:!n};
