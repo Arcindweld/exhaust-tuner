@@ -15252,6 +15252,9 @@ function sndInMix(runs,how,P,render){
 function wsndWeak(spec,q){ const W=SND_Q.weak, n=(q&&q.cyl)||0; if(!W||!(W.d>0)||!(W.cyl>=0)||W.cyl>=n||!spec||!spec.e) return;
   if(W.d>=1){ spec.e=Object.assign({},spec.e,{dead:[...new Set([].concat(spec.e.dead||[],[W.cyl]))]}); return; }
   spec.e=Object.assign({},spec.e,{cyc:Array.from({length:n},(_,k)=>Object.assign({},spec.e.cyc&&spec.e.cyc[k]||{},k===W.cyl?{q0:1-W.d}:{}))}); }
+// (round twelve, item 6) false: every job on one worker, as before round twelve (the timing script's before)
+let WSND_PAR=true;
+window.__wsndPar=v=>{ if(v!=null) WSND_PAR=!!v; return WSND_PAR; };   // test hook
 function wsndJob(variants,done,o){ o=o||{};
   const q=SIM.inp, err=q?simCheck(q):'Fill in the 4-Stroke tab first: the estimate runs its engine and header.';
   const say=(t,bad)=>{ WSND.msg={t,bad:!!bad}; renderActive(); };
@@ -15275,9 +15278,21 @@ function wsndJob(variants,done,o){ o=o||{};
     if(d.type==='seqprog'||d.type==='seq'){ if(d.type==='seq'){ seqGot[d.v]=d.seq; if(d.seq&&d.seq.p0>0) SND_Q.lastP0=d.seq.p0; } else { const add=Math.max(0,Math.min(seqN[d.v],d.c+1)-seqAt[d.v]); seqAt[d.v]+=add; n+=add; }
       WSND.msg={t:d.settle?'Simulating uneven combustion: letting the idle settle first (cycle '+d.settle+')…':'Simulating uneven combustion cycle by cycle at idle: '+seqAt[d.v]+' of '+seqN[d.v]+' steps…'}; const el=$('wsnd-msg'); if(el){ el.textContent=WSND.msg.t; runPct(el); } progSet('wsnd',n,total,'uneven combustion, cycle '+seqAt[d.v]+' of '+seqN[d.v]); return; }
     got[d.v].push(d); n++; WSND.msg={t:'Simulated '+n+' of '+total+'…'}; const el=$('wsnd-msg'); if(el){ el.textContent=WSND.msg.t; runPct(el); } progSet('wsnd',n,total,Ss.length>1?'design '+(d.v+1)+' of '+Ss.length+', '+Ss[d.v].label:''); };
-  let w=null; try{ w=new Worker(URL.createObjectURL(new Blob([wsndWorkerSrc()],{type:'text/javascript'}))); }catch(e){ w=null; }
-  if(w){ WSND.worker=w; w.onmessage=ev=>{ if(tok!==WSND.tok) return; const d=ev.data; if(d.type==='speed'||d.type==='seqprog'||d.type==='seq') prog(d); else if(d.type==='done'){ w.terminate(); WSND.worker=null; finish(); } };
-    w.onerror=e=>{ w.terminate(); WSND.worker=null; WSND.busy=false; progEnd('wsnd','err',e.message||'worker error'); say('The simulation stopped: '+(e.message||'worker error')+'. Press Estimate the sound to try again; if it stops again, reload the page (F5).',true); }; w.postMessage(job); return; }
+  /* (round twelve, item 6) two workers when the computer has two cores and the job has both kinds of run: one takes the no-load
+     and fuel-cut runs (the fuel cut's manifold pressure comes from the first no-load run, which is the first no-load run of
+     the whole job either way), the other the full- and part-throttle runs. Each run starts from the same state as before
+     (each design's speeds chained in order, from cold), so every number is the same as on one worker
+     (tools/sound/r12/prof12.js compares them); on this 2-core machine the default V8's "Hear my exhaust" took 1 core before. */
+  const grpA=[], grpB=[]; job.variants.forEach((v,k)=>{ const ld=v.load||job.load; (ld==='none'||ld==='motor'?grpA:grpB).push(k); });
+  const nW=WSND_PAR&&grpA.length&&grpB.length&&(navigator.hardwareConcurrency||1)>=2?2:1, groups=nW===2?[grpA,grpB]:[job.variants.map((_,k)=>k)];
+  let ws=[]; try{ const src=URL.createObjectURL(new Blob([wsndWorkerSrc()],{type:'text/javascript'})); for(let i=0;i<groups.length;i++) ws.push(new Worker(src)); }catch(e){ ws.forEach(x=>{ try{ x.terminate(); }catch(e2){} }); ws=[]; }
+  if(ws.length){ let live=ws.length; WSND.worker=ws[0]; WSND.workers=ws;
+    const stopAll=()=>{ ws.forEach(x=>{ try{ x.terminate(); }catch(e){} }); WSND.worker=null; WSND.workers=null; };
+    ws.forEach((w,gi)=>{ const idx=groups[gi];
+      w.onmessage=ev=>{ if(tok!==WSND.tok) return; const d=ev.data; if(d.v!=null) d.v=idx[d.v]; if(d.type==='speed'||d.type==='seqprog'||d.type==='seq') prog(d); else if(d.type==='done'){ w.terminate(); if(!--live){ WSND.worker=null; WSND.workers=null; finish(); } } };
+      w.onerror=e=>{ stopAll(); WSND.busy=false; progEnd('wsnd','err',e.message||'worker error'); say('The simulation stopped: '+(e.message||'worker error')+'. Press Estimate the sound to try again; if it stops again, reload the page (F5).',true); };
+      w.postMessage(Object.assign({},job,{variants:idx.map(k=>job.variants[k])})); });
+    return; }
   // no background worker allowed: the same on the page, one run at a time
   let vi=0, i=0, eng=null, st=null, ref=null;
   const step=()=>{ if(tok!==WSND.tok) return; if(vi>=Ss.length){ finish(); return; } if(!eng){ const s=Ss[vi].spec; eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt); st=null; }
@@ -27647,7 +27662,7 @@ function legalHtml(){
   return sec('Street-legal loudness (stationary test)',h);
 }
 document.addEventListener('click',e=>{ if(e.target&&e.target.id==='legal-run') legalRun(); });
-window.__legal={job:(rpms,load)=>new Promise(res=>{ simInpRefresh(); if(!SIM.inp) return res({err:'no 4-Stroke inputs'}); wsndJob([{key:'t',label:'test',parts:{line:false,whole:true}}],sets=>{ const r=sets[0]&&sets[0].runs[0]; res(r?{err:r.err||null,spl:!!r.spl24,rpm:r.rpm}:{err:'no run'}); },{rpms,load}); }),LEGAL,target:legalTarget,twoRay:legalTwoRay,cWeight,level:legalLevel,verdict:legalVerdict,ctx:legalCtx,run:legalRun,html:legalHtml,spl:legalSpl,where:w=>{ if(w) EMIS_UI.where=w; return EMIS_UI.where; },lim:C=>qLegalLim(C||legalCtx()),plate:()=>legalPlate(),QB_RES,qResDims,qResSize,catByYear:()=>wsndCatByYear(),key:()=>qLegalKey(legalCtx()),fixHtml:w=>legalFixHtml(w)};
+window.__legal={reading:(r,C,lim,o)=>legalReading(r,C,lim,o),uncOf:(C,r)=>legalUncOf(C,r),job:(rpms,load)=>new Promise(res=>{ simInpRefresh(); if(!SIM.inp) return res({err:'no 4-Stroke inputs'}); wsndJob([{key:'t',label:'test',parts:{line:false,whole:true}}],sets=>{ const r=sets[0]&&sets[0].runs[0]; res(r?{err:r.err||null,spl:!!r.spl24,rpm:r.rpm}:{err:'no run'}); },{rpms,load}); }),LEGAL,target:legalTarget,twoRay:legalTwoRay,cWeight,level:legalLevel,verdict:legalVerdict,ctx:legalCtx,run:legalRun,html:legalHtml,spl:legalSpl,where:w=>{ if(w) EMIS_UI.where=w; return EMIS_UI.where; },lim:C=>qLegalLim(C||legalCtx()),plate:()=>legalPlate(),QB_RES,qResDims,qResSize,catByYear:()=>wsndCatByYear(),key:()=>qLegalKey(legalCtx()),fixHtml:w=>legalFixHtml(w)};
 function quickApply(){ const res=buildSync('force'); return res?'Filled in on '+res.done.join(', ')+res.indFrom+'.':''; }
 // for the tests only: the fields the build writes put back to what the page held before the build link (each field's
 // value when the page opened, or what the last vehicle preset wrote), so ui_ui's text comparisons with older pages compare like with like
@@ -35365,7 +35380,7 @@ function u2Pass(pan){
 document.addEventListener('click',e=>{ const b=e.target.closest('button[data-runcancel]'); if(!b) return; const k=b.dataset.runcancel; RUN_STOPPED=k; progEnd(k,'stop');
   if(k==='sim'){ SIM.run++; simStop(); SIM.status=SIM.res?'done':'idle'; SIM.msg=''; }
   else if(k==='tsim'){ TSIM.run++; if(TSIM.worker){ try{ TSIM.worker.terminate(); }catch(x){} TSIM.worker=null; } TSIM.status=TSIM.res?'done':'idle'; TSIM.msg=''; }
-  else if(k==='wsnd'){ WSND.tok=(WSND.tok||0)+1; if(WSND.worker){ try{ WSND.worker.terminate(); }catch(x){} WSND.worker=null; } WSND.busy=false;
+  else if(k==='wsnd'){ WSND.tok=(WSND.tok||0)+1; (WSND.workers||(WSND.worker?[WSND.worker]:[])).forEach(w=>{ try{ w.terminate(); }catch(x){} }); WSND.worker=null; WSND.workers=null; WSND.busy=false;
     WSND.msg={t:'Stopped before it finished; the estimate shown (if any) is the one before. Estimate the sound runs it again.'}; }
   renderActive(); });
 let U2_IDLE=0;

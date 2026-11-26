@@ -62,6 +62,25 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await ctx.close();
   }
 
+  // ---------- 2: the target search's street figure is the panel's ----------
+  if (want('street')) {
+    const { ctx, pg } = await fresh(1280, 'sound');
+    // the same build on the same grid (40 mm here, to keep the test short): the panel's own check, then the search's design now
+    // on its own street run through the search's workers
+    const P = await pg.evaluate(() => new Promise(res => { const Lg = window.__legal, X = window.__wsnd; X.WSND.dx = 0.04; Lg.LEGAL.res = null; Lg.run();
+      const k = setInterval(() => { const L = Lg.LEGAL; if (L.busy) return; clearInterval(k); const r = L.res && L.res.run; if (!r) return res({ err: L.msg && L.msg.t });
+        const C = Lg.ctx(), la = Lg.reading ? Lg.reading(r, C, 95).L.la : Lg.level(Lg.spl(r), r.rpm, C.h).la; res({ la, la24: Lg.level(r.spl24, r.rpm, C.h).la, n: Lg.spl(r).length, rpm: r.rpm, tile: (document.getElementById('panel-sound').innerText.match(/Model at the test point\s*(\d+)/) || [])[1] }); }, 500); }));
+    const S = await pg.evaluate(() => new Promise(res => { const T = window.__tgt, X = T.tgtCtx(); if (X.err) return res({ err: X.err }); T.TGT.dx = window.__wsnd.WSND.dx;
+      T.TGT.opt.street = true; T.TGT.target = T.tgtConstrain(T.tgtFromNamed('muscle_crossplane', T.TGT.opt.mx, X.q.cyl / 2));
+      const C = T.tgtCandidates(X), cur = C.cur; cur.S = T.tgtSpec(cur, C.lays); const j = T.tgtStreetJob(cur, X); if (!j) return res({ err: 'no street job' });
+      T.TGT.res = { X: { idle: X.idle, cruise: X.cruise, top: X.top, kf: X.kf, cyl: X.q.cyl, ft: X.ft }, cur, list: [] };
+      T.tgtRunG([j], X, (jj, e) => { cur.runs = cur.runs || {}; cur.runs.street = e; }, () => { const st = T.tgtStreetOf(cur), r = cur.runs && cur.runs.street; res(st ? { la: st.la, word: st.word, rpm: st.rpm, unc: st.unc, err: r && r.err } : { err: 'no street figure' + (r && r.err ? ': ' + r.err : '') }); }, T.TGT.tok); }));
+    console.log('   INFO default V8 on 40 mm cells: the panel ' + (P.la != null ? P.la.toFixed(2) : P.err) + ' dB(A) (its first 24 half orders alone ' + (P.la24 != null ? P.la24.toFixed(2) : '?') + ', ' + P.n + ' half orders); the search ' + (S.la != null ? S.la.toFixed(2) : S.err));
+    ok(P.la != null && S.la != null && Math.abs(P.la - S.la) < 0.05, 'street: the search’s street figure for the design now is the panel’s for the same build (' + (S.la != null ? S.la.toFixed(2) : S.err) + ' against ' + (P.la != null ? P.la.toFixed(2) : P.err) + ' dB(A) at ' + P.rpm + ' RPM; before round twelve the search read the first 24 half orders only)');
+    ok(P.la != null && P.n > 24 && Math.abs(P.la - P.la24) > 0.05, 'street: the panel’s figure (each tip’s own phasors, every resolved harmonic, the jet) differs from the old formula (the run’s first 24 half orders at the Sound tab’s centre microphone) by ' + (P.la - P.la24).toFixed(2) + ' dB, so the check above tells the two apart');
+    await ctx.close();
+  }
+
   console.log('\n' + pass + ' PASS, ' + fails.length + ' FAIL');
   await b.close(); process.exit(fails.length ? 1 : 0);
 })();
