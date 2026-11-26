@@ -253,6 +253,7 @@ label.bov .inp{box-shadow:0 0 0 2px var(--accent-line);border-radius:var(--r-sm,
 .vbar .linkbtn{grid-column:1/-1;margin-top:-6px}
 .simple-only{}
 body.simple .adv{display:none!important}
+body.simple .devref{display:none}
 body.simple label.evof.evotyp{display:none}
 body:not(.simple) .simple-only{display:none!important}
 /* advanced inputs of the boosted groups (2026-11-14 usability audit): a disclosure, collapsed in Simple mode until opened,
@@ -1004,6 +1005,7 @@ details.qfold{margin:6px 0}details.qfold>summary{cursor:pointer;color:var(--acce
           <span class="hint u-span">Measure along the pipe from the flange to the middle of the holes, or to where the bulge starts. The chamber wall is taken as the tube wall above.</span>
         </div>
       </div>
+      <p class="note" id="f-bike-est" hidden></p>
       <div class="grp adv">Wave simulation</div>
       <div class="grid2 adv">
         <label class="f"><span class="lab">Bore, blank to estimate</span>
@@ -9461,22 +9463,10 @@ function perfZ(k0,t,dh,sigma,fb,M){
   return cscale(cadd(Cx(0.006+7.337e-3*72.23*Math.max(0,M||0),0),cmul(CI,cscale(cadd(Cx(t,0),end),k0))),1/s);
 }
 window.__perfZ=perfZ;   // test hook
-// 4 × 4 complex matrices as 16 entries, row by row; exp(A) by scaling and squaring with a Taylor series
-const m4=(f)=>[...Array(16).keys()].map(f);
-const m4mul=(A,B)=>m4(i=>{const r=i>>2,c=i&3; let s=Cx(0,0); for(let k=0;k<4;k++) s=cadd(s,cmul(A[r*4+k],B[k*4+c])); return s;});
-const m4add=(A,B)=>m4(i=>cadd(A[i],B[i])), m4scale=(A,x)=>m4(i=>cscale(A[i],x)), M4I=m4(i=>Cx((i>>2)===(i&3)?1:0,0));
-function m4exp(A){
-  let n=0; A.forEach(z=>{n=Math.max(n,cabs(z));});
-  let s=0; while(n*4>0.25&&s<40){ n/=2; s++; }
-  const X=m4scale(A,Math.pow(2,-s)); let term=M4I, E=M4I;
-  for(let k=1;k<=14;k++){ term=m4scale(m4mul(term,X),1/k); E=m4add(E,term); }
-  for(let i=0;i<s;i++) E=m4mul(E,E);
-  return E;
-}
 // Straight-through packed muffler: a perforated core the size of the pipe inside a packed shell, closed at both ends. Plane waves in the
 // core (gas, k0) and in the annulus (fibre, km, Zm), coupled through the perforate (Sullivan and Crocker 1978, as used by Selamet and by
 // Antebas et al.): p1'' + k0²p1 − α(p1 − p2) = 0 with α = 2j·k0·Z0/(r1·Zp), and p2'' + km²p2 + β(p1 − p2) = 0 with
-// β = 2·r1·j·km·Zm/((r2² − r1²)·Zp). The state [p1, p1', p2, p2'] is carried along the can by a matrix exponential, the annulus ends are rigid
+// β = 2·r1·j·km·Zm/((r2² − r1²)·Zp). The state [p1, p1', p2, p2'] is solved along the can by its modes (ctwModes), the annulus ends are rigid
 // (p2' = 0), and the core’s four-pole gives TL between equal pipes. No mean flow; Davies notes the perforate matters little above 15% porosity
 // at M < 0.2. With no packing the annulus holds plain gas and the result is the classic concentric-tube resonator.
 // p: dpipe (core ID), dsh (shell ID), len, dh, tw (mm); rho (kg/m³); sigma (fraction); tC (°C); M (mean-flow Mach in the core, 0 = none)
@@ -9487,7 +9477,7 @@ function m4exp(A){
 const numKey=x=>JSON.stringify(x,(k,v)=>typeof v==='number'?(Number.isNaN(v)?'NaN':Object.is(v,-0)?'-0':v===Infinity?'Inf':v===-Infinity?'-Inf':v):v);
 // (2026-11-18, docs/PERF_2026-11-18.md) the Mufflers tab's packed can and its loss at each whole hertz, kept for the last
 // six cans worked out: a field edit that does not change the can (its target tone, the other parts) need not work the
-// same 4 × 4 matrix exponentials out again. The key is all calcAbsorb reads: its inputs and the exhaust gas in use
+// same 4 × 4 mode solves out again. The key is all calcAbsorb reads: its inputs and the exhaust gas in use
 // (EXH_GAS, which a fuel picked changes); the rest is constants.
 const AB_KEEP=new Map();
 function absorbKept(p){
@@ -9496,6 +9486,25 @@ function absorbKept(p){
   if(e) AB_KEEP.delete(key); else e={ab:calcAbsorb(p),tl:{}};
   AB_KEEP.set(key,e); if(AB_KEEP.size>6) AB_KEEP.delete(AB_KEEP.keys().next().value);
   return e;
+}
+// (round twelve, item 1) the coupled core-and-annulus waves of a perforated two-duct element over a length L, solved by
+// their modes (round eleven's calcAbsorb solve, taken out so the plug muffler uses it too): p'' = B p with
+// B = [[alpha - k0^2, -alpha], [-beta, beta - km^2]]; each eigenvalue mu_i of B gives a pair of waves e^(+-lambda_i x),
+// lambda_i = sqrt(mu_i) (Re >= 0), on the eigenvector v_i; the growing wave is referred to the far end, e^(lambda_i (x - L)),
+// so no exponential in a boundary system exceeds 1. Unknowns [a1, a2, b1, b2]: p(x) = sum v_i (a_i e^(lambda_i (x - L)) +
+// b_i e^(-lambda_i x)). rowAt(comp, deriv, atL): the row giving p_comp (comp 0 the core, 1 the annulus) or its x-derivative at
+// x = 0 or x = L; solve4: Gaussian elimination with partial pivoting on a 4 x 4 complex system; dot: a row times the unknowns
+function ctwModes(alpha,beta,k0,km2,L){
+  const B11=csub(alpha,Cx(k0*k0,0)), B12=cscale(alpha,-1), B21=cscale(beta,-1), B22=csub(beta,km2);
+  const hT=cscale(cadd(B11,B22),0.5), dsc=csqrt(csub(cmul(hT,hT),csub(cmul(B11,B22),cmul(B12,B21)))), mus=[cadd(hT,dsc),csub(hT,dsc)];
+  const md=mus.map(mu=>{ const la=csqrt(mu), va=[B12,csub(mu,B11)], vb=[csub(mu,B22),B21], v=cabs(va[0])+cabs(va[1])>=cabs(vb[0])+cabs(vb[1])?va:vb;
+    const E=Math.exp(-la.re*L), Ec=Cx(E*Math.cos(-la.im*L),E*Math.sin(-la.im*L)); return {la,v,E:Ec}; });
+  const rowAt=(comp,deriv,atL)=>md.map(q=>{ const w=deriv?cmul(q.v[comp],q.la):q.v[comp]; return atL?w:cmul(w,q.E); }).concat(md.map(q=>{ const w=deriv?cscale(cmul(q.v[comp],q.la),-1):q.v[comp]; return atL?cmul(w,q.E):w; }));
+  const solve4=(Mm,rhs)=>{ const a=Mm.map((r,i)=>r.concat([rhs[i]])); for(let c=0;c<4;c++){ let pv=c; for(let r=c+1;r<4;r++) if(cabs(a[r][c])>cabs(a[pv][c])) pv=r; const t=a[c]; a[c]=a[pv]; a[pv]=t;
+      for(let r=c+1;r<4;r++){ const fct=cdiv(a[r][c],a[c][c]); for(let k=c;k<5;k++) a[r][k]=csub(a[r][k],cmul(fct,a[c][k])); } }
+    const x=[0,0,0,0]; for(let r=3;r>=0;r--){ let sm=a[r][4]; for(let k=r+1;k<4;k++) sm=csub(sm,cmul(a[r][k],x[k])); x[r]=cdiv(sm,a[r][r]); } return x; };
+  const ZZ=Cx(0,0), dot=(r,x)=>r.reduce((u,w,i)=>cadd(u,cmul(w,x[i])),ZZ);
+  return {md,rowAt,solve4,dot};
 }
 function calcAbsorb(p){
   if(!fin(p.dpipe,p.dsh,p.len,p.dh,p.tw,p.rho,p.sigma,p.tC)||p.dpipe<=0||p.dsh<=p.dpipe||p.len<=0||p.dh<=0||p.tw<0||p.rho<0||p.sigma<=0||p.sigma>=1)
@@ -9514,17 +9523,9 @@ function calcAbsorb(p){
     // annulus wave strongly over the can (a long can, or an open area over about 15 %) those entries differ by many orders
     // of magnitude and the subtraction lost every digit, so the loss fell to 0 or to NaN at the higher frequencies (a
     // 659 cc bike's 7.9 L can at 25 % open: 0 dB at 1 kHz; tools/sound/r11/absorb11.js). Same equations, same ends.
-    const B11=csub(alpha,Cx(k0*k0,0)), B12=cscale(alpha,-1), B21=cscale(beta,-1), B22=csub(beta,km2);
-    const hT=cscale(cadd(B11,B22),0.5), dsc=csqrt(csub(cmul(hT,hT),csub(cmul(B11,B22),cmul(B12,B21)))), mus=[cadd(hT,dsc),csub(hT,dsc)];
-    const md=mus.map(mu=>{ const la=csqrt(mu), va=[B12,csub(mu,B11)], vb=[csub(mu,B22),B21], v=cabs(va[0])+cabs(va[1])>=cabs(vb[0])+cabs(vb[1])?va:vb;
-      const E=Math.exp(-la.re*L), Ec=Cx(E*Math.cos(-la.im*L),E*Math.sin(-la.im*L)); return {la,v,E:Ec}; });
-    // unknowns [a1, a2, b1, b2]: p(x) = sum v_i (a_i e^(lambda_i (x - L)) + b_i e^(-lambda_i x))
-    const rowAt=(comp,deriv,atL)=>md.map(q=>{ const w=deriv?cmul(q.v[comp],q.la):q.v[comp]; return atL?w:cmul(w,q.E); }).concat(md.map(q=>{ const w=deriv?cscale(cmul(q.v[comp],q.la),-1):q.v[comp]; return atL?cmul(w,q.E):w; }));
+    const W=ctwModes(alpha,beta,k0,km2,L), rowAt=W.rowAt, solve4=W.solve4, ZZ=Cx(0,0), dot=W.dot;
     const Msys=[rowAt(0,false,false),rowAt(0,true,false),rowAt(1,true,false),rowAt(1,true,true)];
-    const solve4=(Mm,rhs)=>{ const a=Mm.map((r,i)=>r.concat([rhs[i]])); for(let c=0;c<4;c++){ let pv=c; for(let r=c+1;r<4;r++) if(cabs(a[r][c])>cabs(a[pv][c])) pv=r; const t=a[c]; a[c]=a[pv]; a[pv]=t;
-        for(let r=c+1;r<4;r++){ const fct=cdiv(a[r][c],a[c][c]); for(let k=c;k<5;k++) a[r][k]=csub(a[r][k],cmul(fct,a[c][k])); } }
-      const x=[0,0,0,0]; for(let r=3;r>=0;r--){ let sm=a[r][4]; for(let k=r+1;k<4;k++) sm=csub(sm,cmul(a[r][k],x[k])); x[r]=cdiv(sm,a[r][r]); } return x; };
-    const ZZ=Cx(0,0), pLrow=rowAt(0,false,true), dpLrow=rowAt(0,true,true), dot=(r,x)=>r.reduce((u,w,i)=>cadd(u,cmul(w,x[i])),ZZ);
+    const pLrow=rowAt(0,false,true), dpLrow=rowAt(0,true,true);
     // p1'(0) = −j·k0·Z0·u1(0); p2'(0) = p2'(L) = 0 (rigid annulus ends); Z0 taken as 1 (specific impedances normalized)
     const col=(j)=>{ const x=solve4(Msys,[j===0?C1:ZZ,j===1?Cx(0,-k0):ZZ,ZZ,ZZ]);                   // basis: [p1(0), u1(0)] = [1,0] then [0,1]
       return [dot(pLrow,x),cdiv(dot(dpLrow,x),Cx(0,-k0))]; };                                       // u1(L) = p1'(L)/(−j·k0)
@@ -9560,20 +9561,20 @@ function calcPlug(p){
     const zres=M>0?0.514*(2*r1)*M/(l*p.sigma):6e-3, zp=cscale(Cx(zres,0.95*k0*(t+0.75*dh)),1/p.sigma);
     const km=cscale(fb.km,k0), kmZm=cmul(km,fb.Zm);
     const alpha=cdiv(Cx(0,2*k0/r1),zp), beta=cdiv(cscale(cmul(CI,kmZm),2*r1/(r2*r2-r1*r1)),zp), km2=cmul(km,km), Z=Cx(0,0);
-    const A=[Z,C1,Z,Z, csub(alpha,Cx(k0*k0,0)),Z,cscale(alpha,-1),Z, Z,Z,Z,C1, cscale(beta,-1),Z,csub(beta,km2),Z];
-    const F=m4exp(m4scale(A,l));
-    const jk0=Cx(0,-k0), jkm=cscale(kmZm,-1), jkm_=cmul(CI,kmZm);   // (rho c u1) = p1' / (-j k0); (rho c u2) = p2' / (-j km Zm)
-    // cross-flow expansion: in [p1, v1] at 0 (p2'(0) = 0), p2(0) = Q from p1'(l) = 0; out [p2, v2] at l
-    const cfe=(()=>{ const col=j=>{ const P=j===0?C1:Z, dP=j===1?cscale(jk0,Z1):Z;          // v1 = 1 -> p1' = -j k0 Z1
-        const Q=cscale(cdiv(cadd(cmul(F[4],P),cmul(F[5],dP)),F[6]),-1);
-        const pL=cadd(cadd(cmul(F[8],P),cmul(F[9],dP)),cmul(F[10],Q)), dpL=cadd(cadd(cmul(F[12],P),cmul(F[13],dP)),cmul(F[14],Q));
-        return [pL,cscale(cdiv(dpL,cmul(CI,kmZm)),-1/Z2)]; };                                 // v2 = p2' / (-j km Zm) / Z2
+    // (round twelve, item 1) each perforated half solved by its modes (ctwModes, as calcAbsorb since round eleven), not by
+    // the matrix exponential exp(A l) with the far end's condition solved from its entries: on long or open perforates
+    // that subtraction lost its digits as calcAbsorb's did (tools/sound/r12/plug12.js). Same equations, same ends.
+    const W=ctwModes(alpha,beta,k0,km2,l), R_=W.rowAt;
+    const jk0=Cx(0,-k0);   // (rho c u1) = p1' / (-j k0); (rho c u2) = p2' / (-j km Zm)
+    // cross-flow expansion: in [p1, v1] at 0 with p2'(0) = 0 and p1'(l) = 0 (the plug); out [p2, v2] at l
+    const cfe=(()=>{ const Ms=[R_(0,false,false),R_(0,true,false),R_(1,true,false),R_(0,true,true)], oP=R_(1,false,true), oD=R_(1,true,true);
+      const col=j=>{ const x=W.solve4(Ms,[j===0?C1:Z,j===1?cscale(jk0,Z1):Z,Z,Z]);               // v1 = 1 -> p1' = -j k0 Z1
+        return [W.dot(oP,x),cscale(cdiv(W.dot(oD,x),cmul(CI,kmZm)),-1/Z2)]; };                    // v2 = p2' / (-j km Zm) / Z2
       const a=col(0), b=col(1); return inv2([a[0],b[0],a[1],b[1]]); })();
-    // cross-flow contraction: in [p2, v2] at 0 (p1'(0) = 0), p1(0) = Q from p2'(l) = 0; out [p1, v1] at l
-    const cfc=(()=>{ const col=j=>{ const P=j===0?C1:Z, dP=j===1?cscale(cmul(CI,kmZm),-Z2):Z;   // v2 = 1 -> p2' = -j km Zm Z2
-        const Q=cscale(cdiv(cadd(cmul(F[14],P),cmul(F[15],dP)),F[12]),-1);
-        const pL=cadd(cadd(cmul(F[0],Q),cmul(F[2],P)),cmul(F[3],dP)), dpL=cadd(cadd(cmul(F[4],Q),cmul(F[6],P)),cmul(F[7],dP));
-        return [pL,cscale(cdiv(dpL,jk0),1/Z1)]; };                                          // v1 = p1' / (-j k0) / Z1
+    // cross-flow contraction: in [p2, v2] at 0 with p1'(0) = 0 and p2'(l) = 0 (the shell's end); out [p1, v1] at l
+    const cfc=(()=>{ const Ms=[R_(1,false,false),R_(1,true,false),R_(0,true,false),R_(1,true,true)], oP=R_(0,false,true), oD=R_(0,true,true);
+      const col=j=>{ const x=W.solve4(Ms,[j===0?C1:Z,j===1?cscale(cmul(CI,kmZm),-Z2):Z,Z,Z]);    // v2 = 1 -> p2' = -j km Zm Z2
+        return [W.dot(oP,x),cscale(cdiv(W.dot(oD,x),jk0),1/Z1)]; };                               // v1 = p1' / (-j k0) / Z1
       const a=col(0), b=col(1); return inv2([a[0],b[0],a[1],b[1]]); })();
     let T=cfe;
     if(gap>1e-6) T=tmMul(T,tmSeg(km,cscale(fb.Zm,Z2),gap));
@@ -13302,7 +13303,7 @@ function renderSound(){
   const stTxt=lenAs?'Not checked':{ok:'Clear',warn:'Minor',bad:'Likely'}[r.status];
   const stAlt=lenAs?'pipe length assumed: '+clen(val('s-len')):r.near.length?r.near.map(x=>ordTxt(x.o)+' at '+Math.round(x.o*x.rpm/60)+' Hz, '+Math.round(x.rpm).toLocaleString('en-US')+' RPM').join('; ')+' (within ±10% of cruise)':'No crossings near cruise';
   key.innerHTML='<div class="figs">'+figT('Strongest tone at cruise',r.tone(p.cruise).toFixed(0),'Hz',ordTxt(main.o)+(rot?' shaft':' crank')+' at '+Math.round(p.cruise)+' RPM')+
-    figT('Pipe’s own lowest note',r.res[0].f.toFixed(0),'Hz',secs?(secs.split?'pipe split into two; its first resonance':secs.length+' pipe sections; its first resonance'):'its first resonance (a quarter wave)')+figT('Drone near cruise',stTxt,'',stAlt,lenAs?'':'st-'+r.status)+'</div>'+(lenAs?'<div class="note warn" id="s-len-assumed">Pipe length assumed: '+clen(val('s-len'))+' is the page’s example, not your car’s, so drone is not checked. The tone to watch at cruise is '+ordTxt(main.o)+' at '+Math.round(r.tone(p.cruise))+' Hz ('+Math.round(p.cruise).toLocaleString('en-US')+' RPM). On the example length the check would read “'+{ok:'Clear',warn:'Minor',bad:'Likely'}[r.status]+'” ('+(r.near.length?r.near.length+' crossing'+(r.near.length>1?'s':'')+' within ±10% of cruise':'no crossings near cruise')+'): not your car’s. Enter the real head-to-tip length on the Quick tab (Exhaust length).</div>':'')+indNoteSound();
+    figT('Pipe’s own lowest note',r.res[0].f.toFixed(0),'Hz',secs?(secs.split?'pipe split into two; its first resonance':secs.length+' pipe sections; its first resonance'):'its first resonance (a quarter wave) over the whole length, head to tip, '+clen(val('s-len'))+'; Quick’s drone check takes the pipe after the collector, a shorter length, so it gives a higher note')+figT('Drone near cruise',stTxt,'',stAlt,lenAs?'':'st-'+r.status)+'</div>'+(lenAs?'<div class="note warn" id="s-len-assumed">Pipe length assumed: '+clen(val('s-len'))+' is the page’s example, not your car’s, so drone is not checked. The tone to watch at cruise is '+ordTxt(main.o)+' at '+Math.round(r.tone(p.cruise))+' Hz ('+Math.round(p.cruise).toLocaleString('en-US')+' RPM). On the example length the check would read “'+{ok:'Clear',warn:'Minor',bad:'Likely'}[r.status]+'” ('+(r.near.length?r.near.length+' crossing'+(r.near.length>1?'s':'')+' within ±10% of cruise':'no crossings near cruise')+'): not your car’s. Enter the real head-to-tip length on the Quick tab (Exhaust length).</div>':'')+indNoteSound();
   const smodes=sh.err?[]:sh.beam.map(q=>({f:q.f,label:'span '+q.n}));
   drawCampbell(svg,p,r,smodes);
   $('sound-legend').innerHTML=r.po.top.map((o,i)=>'<span><i class="sw" style="--c:var('+ORDCOL[i%ORDCOL.length]+')"></i>'+ordTxt(o.o)+(rot?' shaft':' crank')+'</span>').join('')+
@@ -14547,13 +14548,13 @@ function wsndAutoSys(q){
       out.mufWhat='chamber '+cdim(D)+' × '+clen(Lc)+(rev?', reverse flow':'')+' (Mufflers tab)'; out.change.push(['the muffler','mufflers']);
       out.mufSay=part?'The muffler played is a generic chamber of the stated size, '+cdim(D)+' × '+clen(Lc)+' (the Mufflers tab’s), not the '+part.brand+' '+part.model+(part.pn?' '+part.pn:'')+' the build sheet orders: its case size is not published.':'The muffler played is the Mufflers tab’s chamber, '+cdim(D)+' × '+clen(Lc)+(Q?' (the build sheet orders no muffler part).':'.'); } }
   // the drone fix: the build sheet's Helmholtz can at its place on the pipe
-  if(sh&&sh.rows.some(o=>o.tee&&o.free)) out.notIn.push('the build sheet’s resonator: it has no place on the pipe until the head-to-tip length is entered on the Quick tab');
+  if(sh&&sh.rows.some(o=>o.tee&&o.free)) out.notIn.push('the build sheet’s Helmholtz side branch (the drone fix, a can on a neck; not the packed resonator in the line): it has no place on the pipe until the head-to-tip length is entered on the Quick tab');
   if(sh&&r.drone&&sh.neck){ const t=sh.rows.find(o=>o.tee&&!o.free), xh=sh.rows.find(o=>/^(Megaphone|Reducer|Main pipe)/.test(o.name));
     if(t&&xh){ const hm=calcHelm({f:r.drone.f,dn:sh.neck.dn,ln:sh.neck.ln,dpipe:d,tres:QUICK_TBRANCH});
-      if(!hm.err){ W.fix='helm'; W.x=Math.max(40,t.at-xh.at); W.hV=+hm.liters.toFixed(2); W.hL=sh.neck.ln; W.hd=sh.neck.dn; W.tres=QUICK_TBRANCH; out.change.push(['the resonator','quick']); } } }
+      if(!hm.err){ W.fix='helm'; W.x=Math.max(40,t.at-xh.at); W.hV=+hm.liters.toFixed(2); W.hL=sh.neck.ln; W.hd=sh.neck.dn; W.tres=QUICK_TBRANCH; out.change.push(['the Helmholtz side branch','quick']); } } }
   W.L=Math.round(tot-hdr-used-W.tail);
   if(W.L<100){ out.notIn.push('the head-to-tip length ('+clen(tot)+') leaves no room for the pipe after the header, '+(used>0?'the muffler ':'')+'and the tailpipe: the pipe runs at 100 mm'); W.L=100; }
-  if(W.fix==='helm'&&!(W.x<W.L-30)){ W.fix='none'; out.notIn.push('the resonator: its place is past the end of the pipe in front of the muffler'); }
+  if(W.fix==='helm'&&!(W.x<W.L-30)){ W.fix='none'; out.notIn.push('the Helmholtz side branch (the drone fix): its place is past the end of the pipe in front of the muffler'); }
   // two banks into one crossover (Quick's X or H, the Crossover tab's sizes): only with both collectors running
   if(r&&r.cross&&sh&&sh.xs&&!sh.xs.err){ W.xo='quick'; W.xoC={type:r.cross.type==='h'?'h':'x',pos:Math.max(31,r.cross.pos),dc:sh.xs.dc||d*0.8,tube:sh.xs.tube||100,name:XNAME[r.cross.type]}; out.change.push([XNAME[r.cross.type],'crossover']); }
   // (round 3) one pipe for both banks (Quick's single layout or the Crossover tab's Y-pipe): the Y-merge (wsndSpec), at the
@@ -14570,7 +14571,7 @@ function wsndAutoSys(q){
   if(r&&Q.p.use==='street'&&(SND_Q.cat==='off'||!wsndCatOf())) out.notIn.push(SND_Q.cat==='off'?'the catalytic converters (left out on the Sound tab: “Converter in the sound” is off)':'the catalytic converters (the Cats tab has none set: set one there and it is in the sound)');
   if(QB_RES.on){ const R=qResDims(Q?r.main.id:d); W.res={D:R.D,L:R.L,por:R.por,dh:R.dh,tw:R.tw,rho:R.rho}; out.change.push(['the packed resonator','quick']);   // (round eleven, item 4) sized by the build's pipe, as the build sheet orders it
     // (round ten, item 1) the build sheet puts it in the line ahead of the muffler, so it takes its length from the pipe
-    if(W.L-R.L>=100) W.L=Math.round(W.L-R.L); else out.notIn.push('the line pipe’s length for the packed resonator: the pipe is too short to give up its '+clen(R.L)+', so the line is that much longer than typed'); }
+    if(W.L-R.L>=100) W.L=Math.round(W.L-R.L); else out.notIn.push('the line pipe’s length for the packed resonator: the pipe is too short to give up its '+clen(R.L)+', so the line is that much longer than '+((()=>{ try{ return sndLenAssumed(null); }catch(e){ return false; } })()?'the example length':'the length typed on Quick')); }
   out.W=W; out.src=Q?'quick':'mufflers'; out.from=Q?'the Quick build':'the Mufflers tab';
   out.change.unshift(['the pipe and its length','mufflers']);
   return out;
@@ -14601,11 +14602,13 @@ function sndRaspHtml(runs){ const R=sndRasp(runs); if(!R) return '';
   return '<p class="cap" id="wsnd-rasp"><b>Rasp (wave steepening):</b> '+(R.likely.length?'likely: at '+at(w)+' the pulse entering the '+pipe(w)+' sharpens into a weak shock after about '+clen(w.xs*1000)+(R.likely.length>1?' ('+R.likely.length+' pipe and speed cases in this set)':'')+'.':'unlikely in this set: the nearest is the '+pipe(w)+' at '+at(w)+', where a pulse would need '+clen(w.xs*1000)+' to sharpen.')+
     ' From the model’s own steepest pressure rise at each pipe’s start, x = 2γ p c / ((γ + 1) dp/dt) (Rienstra and Hirschberg 2006); a sharpened front is the published source of the metallic rasp under throttle. It is a warning only: the rasp itself is not played (the grid smears the front, and nothing above the stated limit is made up).</p>'; }
 // what is played, in one sentence: "Playing: ..." from a set's description
-function wsndPlayingHtml(s,A){
+function wsndPlayingHtml(s,A,stale){
   if(!s) return '';
   const open=/headers and collector, open/.test(s.what);
-  let h='<p class="note'+(open?' warn':'')+'" id="wsnd-playing"><b>Playing:</b> '+esc(s.what)+(A&&A.from&&!open?' <span class="hint">(from '+esc(A.from)+')</span>':'')+'.';
-  if(A&&A.change&&A.change.length&&!open) h+=' Change: '+A.change.map(c=>'<button type="button" class="linkbtn" data-goto="'+c[1]+'">'+esc(c[0])+'</button>').join(', ')+'.';
+  let h='<p class="note'+(open||stale?' warn':'')+'" id="wsnd-playing"><b>'+(stale?'Playing an earlier version of the build:':'Playing:')+'</b> '+esc(s.what)+(A&&A.from&&!open?' <span class="hint">(from '+esc(A.from)+')</span>':'')+'.';
+  // (round twelve, usability audit four D) a crossover the run could not place is not offered under "Change" (it is said to be left out)
+  const chg=A&&A.change?A.change.filter(c=>c[1]!=='crossover'||new RegExp(c[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i').test(s.what||'')):[];
+  if(chg.length&&!open) h+=' Change: '+chg.map(c=>'<button type="button" class="linkbtn" data-goto="'+c[1]+'">'+esc(c[0])+'</button>').join(', ')+'.';
   h+='</p>';
   const ES=engCurrent(), ni=(A&&!open?A.notIn:[]).concat(s.notIn||[],(WSND.notes||[]).filter(t=>/left out|: no muffler|not in this model|are not in/.test(t)).map(t=>t.replace(/\.$/,''))).map(t=>ES&&ENG.on!=='off'&&/^the engine’s own mechanical, combustion and intake noise/.test(t)?'the engine’s own mechanical, combustion and intake noise from the model (only the exhaust is modelled; with “Hear my exhaust” it is played as the layer learned from '+ES.name+', see below)':t);
   if(ni.length) h+='<p class="cap" id="wsnd-notin"><b>Not in the sound:</b> '+esc([...new Set(ni)].join('; '))+'.</p>';
@@ -14660,17 +14663,31 @@ function wsndSeqWant(q,parts,rpm){ if(SND_Q.on==='off') return null;
    time it ran here when it has (WSND.listenMs), else a first guess: about 30 s a run for a V8 with no load at 3,750 RPM on
    a slow 2-core PC (the street test's own figure), in proportion to the cylinders and to the cycle's length (3,750 / RPM,
    held between 0.5 and 3), two runs at a time, plus the cycle-by-cycle idle (wsndSeqMin) when it is not cached */
-function wsndListenEst(q){ if(WSND.listenMs>0){ const t=WSND.listenMs/1000; return {t,how:'as last time'}; }
-  if(!q) return null; let t=0; const c=q.cyl||4, one=r=>30*c/8*Math.max(0.5,Math.min(3,3750/Math.max(500,r)));
-  if(WSND.listenHow!=='show'){ const pl=wsndBlipPlan(q); t=(one(pl.idle)+pl.wot.reduce((u,r)=>u+one(r),0)*(SND_L.blip3?2:1)+pl.motor.reduce((u,r)=>u+one(r),0))/2; }
-  else t=wsndListenRpms(q).reduce((u,r)=>u+one(r),0)/2;
-  if(SND_Q.on!=='off'){ const m=wsndSeqMin(q,SND_Q.n), v=parseFloat(m); t+=/min/.test(m)?60*v:v; }
-  return {t,how:'a first guess'}; }
+/* (round twelve, item 6) the first guess's per-run time (WSND_EST_RUN s for a V8 run at 3,750 RPM on a slow 2-core PC) is
+   measured this round with the jobs on two workers (tools/sound/r12/results/prof12_page.json); "as last time" only for the
+   same build (WSND.listenKey), and for another build this computer's own speed (the last run's time over its own first guess)
+   scales the first guess */
+// measured on this 2-core machine with the jobs on two workers (prof12_v8_two.json, the default V8, 582 s in all): a loaded
+// run 21 s at 3,750 RPM (the full-throttle, part-throttle and fuel-cut runs: 302 s for 8 of them), the no-load idle 155 s at
+// 750 RPM, the cycle-by-cycle idle 2.0 times wsndSeqMin's figure (427 s against 211 s); the idle and its sequence on one
+// worker and the rest on the other, so the time is the longer of the two
+const WSND_EST_RUN=21, WSND_EST_IDLE=52, WSND_EST_SEQ=2.0;
+function wsndListenKey(q){ try{ const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true}; return JSON.stringify([wsndSpec(q,parts).spec,WSND.dx||0.02,SND_Q.on,WSND.listenHow||'']); }catch(e){ return null; } }
+function wsndListenGuess(q){ const c=q.cyl||4, k=r=>c/8*Math.max(0.5,Math.min(3,3750/Math.max(500,r))), one=r=>WSND_EST_RUN*k(r);
+  const seq=SND_Q.on!=='off'?WSND_EST_SEQ*(SND_Q.n+SND_SEQ.xf+9)*0.85*c*(WSND.dx===0.01?2.5:1):0;   // (wsndSeqMin's own formula, unrounded)
+  if(WSND.listenHow!=='show'){ const pl=wsndBlipPlan(q), A=WSND_EST_IDLE*k(pl.idle)+seq, B=pl.wot.reduce((u,r)=>u+one(r),0)*(SND_L.blip3?2:1)+pl.motor.reduce((u,r)=>u+one(r),0);
+    return (typeof WSND_PAR!=='undefined'&&WSND_PAR&&(navigator.hardwareConcurrency||1)>=2)?Math.max(A,B):A+B; }
+  return wsndListenRpms(q).reduce((u,r)=>u+WSND_EST_IDLE*k(r),0)+seq; }
+function wsndListenEst(q){ if(!q) return null;
+  if(WSND.listenMs>0&&WSND.listenKey&&WSND.listenKey===wsndListenKey(q)) return {t:WSND.listenMs/1000,how:'as last time'};
+  const g=wsndListenGuess(q);
+  if(WSND.listenMs>0&&WSND.listenGuess>0) return {t:g*WSND.listenMs/1000/WSND.listenGuess,how:'this computer'};
+  return {t:g,how:'a first guess'}; }
 const wsndEstTxt=E=>!E?'':E.t<90?'about '+Math.max(10,Math.round(E.t/10)*10)+' s':'about '+Math.round(E.t/60)+' min';
 function wsndListen(){
   const q=SIM.inp; if(!q){ wsndJob([],()=>{}); return; }
   const tL0=Date.now();
-  const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true};
+  const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true,auto:true}:{sys:A.W,whole:true,auto:true};
   if(WSND.listenHow!=='show'){ const pl=wsndBlipPlan(q), nc=(()=>{ try{ const S=wsndSpec(q,parts); return S.spec.opt&&S.spec.opt.phases?S.spec.opt.phases.length:1; }catch(e){ return 1; } })();
     try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
     wsndJob([{key:'idle',label:'Your exhaust',parts,notIn:A.notIn,rpms:[pl.idle],load:'none',mode:'idle',seq:wsndSeqWant(q,parts,pl.idle)},{key:'wot',label:'Your exhaust, full throttle',parts,rpms:pl.wot,load:'wot',mode:'wot'},
@@ -14678,7 +14695,7 @@ function wsndListen(){
       const runs=[].concat(...sets.map(s=>s.runs)), S={key:'full',label:'Your exhaust',what:sets[0].what.replace(/; no load$/,'')+'; idle with no load, full throttle at '+pl.wot.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM, fuel cut at '+pl.motor.map(r=>r.toLocaleString('en-US')).join(', ')+' RPM',rpms:[...new Set(runs.map(r=>r.rpm))].sort((a,b)=>a-b),load:'blip',runs,notIn:A.notIn,sys:A};
       WSND.sets=[S]; WSND.A=0; WSND.B=null; const n=wsndSetRuns([S]); WSND.play.how='blip'; WSND.play.rpm=pl.idle;
       const bad=!runs.some(r=>!r.err&&r.mode==='wot')||!runs.some(r=>!r.err&&(r.mode||'idle')==='idle');
-      if(!bad) WSND.listenMs=Date.now()-tL0;
+      if(!bad){ WSND.listenMs=Date.now()-tL0; WSND.listenKey=wsndListenKey(q); WSND.listenGuess=wsndListenGuess(q); }
       WSND.msg={t:bad?'The simulation did not finish the idle and the full-throttle runs.':'Done: '+n+' runs (idle with no load, full throttle, the fuel cut) in '+wsndEstTxt({t:(Date.now()-tL0)/1000}).replace('about ','')+'. '+(A.mufSay&&!(WSND.sysMode==='open'||!A.W)?A.mufSay+' ':'')+'Playing idle, a blip to '+pl.top.toLocaleString('en-US')+' RPM and back to idle.',bad}; renderActive();
       if(!bad){ ENG.via=true; wsndPlay('playA'); } },{rpms:[pl.idle],load:'none'});
     return; }
@@ -14768,6 +14785,11 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
   } else r=conv(WS.runSpeed(eng,{rpm:rpm,cycles:st?4:8,dx:j.dx,state:st}),0);
   let y=WS.runSpeed(eng,{rpm:rpm,cycles:7,dx:j.dx,state:r.state,record:true,recordCycles:6,pIn:pIn});
   if(!(isFinite(y.state.th)&&y.rec&&y.rec.angle.length)) y=WS.runSpeed(eng,{rpm:rpm,cycles:12,dx:j.dx,state:null,record:true,recordCycles:6,pIn:pIn});
+  /* (round twelve, item 4) a run whose state is no longer finite after the cold retry has broken down: its figures are the
+     last cycle that finished before it broke (the 660 twin through its played line at full throttle from 9,500 RPM up read
+     69 to 80 kW from such runs, sd 0 over 24 cycles; tools/sound/r12/results/twin12_sweep.json). It is flagged, and
+     wsndEntry turns it into a failed run, not a result */
+  y.broken=!isFinite(y.state.th);
   return {y:y,pIn:pIn};
 }
 /* ===== (2026-11-22, docs/SOUND_IRREGULARITY_2026-11-22.md) uneven combustion simulated cycle by cycle =====
@@ -15035,9 +15057,9 @@ function wsndWorkerSrc(){
   return 'const WS=('+wsFactory.toString()+')();\n'+
     'const wsndSpeedRun='+wsndSpeedRun.toString()+';\n'+
     'const SND_SEQ='+JSON.stringify(SND_SEQ)+';\nconst wsndSeqRun='+wsndSeqRun.toString()+';\n'+
-    'self.onmessage=function(ev){var j=ev.data,ref=null; j.variants.forEach(function(v,vi){var s=v.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null,jj=Object.assign({},j,{load:v.load||j.load,pFix:v.pFix||j.pFix});\n'+
+    'self.onmessage=function(ev){var j=ev.data,ref=j.pRef0||null; j.variants.forEach(function(v,vi){var s=v.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null,jj=Object.assign({},j,{load:v.load||j.load,pFix:v.pFix||j.pFix});\n'+
     ' (v.rpms||j.rpms).forEach(function(rpm,i){jj.pRef=ref; var o=wsndSpeedRun(WS,eng,rpm,jj,st),y=o.y; st=y.state; if(jj.load==="none"&&!ref) ref={rpm:rpm,p:o.pIn};\n'+
-    '  self.postMessage({type:"speed",v:vi,i:i,rpm:rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:v.mode||null});\n'+
+    '  self.postMessage({type:"speed",v:vi,i:i,rpm:rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:v.mode||null,broken:!!y.broken});\n'+
     '  if(v.seq&&rpm===v.seq.rpm&&Math.max(0,Math.min(1,(1-o.pIn/101325)/0.8))*Math.max(0,Math.min(1,(2500-rpm)/1500))>=0.5){ var Q=wsndSeqRun(WS,eng,{state:y.state,pIn:o.pIn,ve:y.ve,resid:y.resid,rpm:rpm,n:v.seq.n,seed:v.seq.seed,dx:jj.dx,J:v.seq.J,M:SND_SEQ,idle:v.seq.idle||null},function(m){ m.v=vi; self.postMessage(m); }); self.postMessage({type:"seq",v:vi,rpm:rpm,seq:Q}); }});});\n'+
     ' self.postMessage({type:"done"});};';
 }
@@ -15114,6 +15136,7 @@ function sndPackAt(pk,o){ if(!pk||!pk.r3||!o||!o.T||!o.T.length) return pk;
   const M=Math.min(0.3,Math.max(0,md/(rho*A*c)));
   return Object.assign({},pk,{tC:+(T-273.15).toFixed(1),M:+M.toFixed(4),Rk:+((pk.fib>0?pk.fib:1)*Math.pow(T/293.15,0.6)).toFixed(4)}); }
 function wsndEntry(m,q,sp,label){
+  if(m&&m.broken) throw new Error('the wave model broke down at '+Math.round(m.rpm).toLocaleString('en-US')+' RPM on this system (its state stopped being finite even from a cold start), so this speed has no result');   // (round twelve, item 4)
   const A=wsndAvg(m.rec,SND_NF), pk=sndPackAt(sp.pack,A.outs[0]), O=A.outs.map(o=>o.src?Object.assign({},o,{mdot:o.src}):o), outs=pk?O.map(o=>wsndPackFilter(o,pk,m.rpm)):O;   // (2026-11-23) o.src: the volume source (sndSrcOf)
   const M=WAM_MIC, [r1,r2]=wamMicR(M);
   const more=outs.slice(1).map(o=>({mdot:o.mdot,g:r1/r2,dDeg:wamMicDelay(M)/343*6*m.rpm}));
@@ -15253,6 +15276,9 @@ function sndInMix(runs,how,P,render){
 function wsndWeak(spec,q){ const W=SND_Q.weak, n=(q&&q.cyl)||0; if(!W||!(W.d>0)||!(W.cyl>=0)||W.cyl>=n||!spec||!spec.e) return;
   if(W.d>=1){ spec.e=Object.assign({},spec.e,{dead:[...new Set([].concat(spec.e.dead||[],[W.cyl]))]}); return; }
   spec.e=Object.assign({},spec.e,{cyc:Array.from({length:n},(_,k)=>Object.assign({},spec.e.cyc&&spec.e.cyc[k]||{},k===W.cyl?{q0:1-W.d}:{}))}); }
+// (round twelve, item 6) false: every job on one worker, as before round twelve (the timing script's before)
+let WSND_PAR=true;
+window.__wsndPar=v=>{ if(v!=null) WSND_PAR=!!v; return WSND_PAR; };   // test hook
 function wsndJob(variants,done,o){ o=o||{};
   const q=SIM.inp, err=q?simCheck(q):'Fill in the 4-Stroke tab first: the estimate runs its engine and header.';
   const say=(t,bad)=>{ WSND.msg={t,bad:!!bad}; renderActive(); };
@@ -15276,14 +15302,36 @@ function wsndJob(variants,done,o){ o=o||{};
     if(d.type==='seqprog'||d.type==='seq'){ if(d.type==='seq'){ seqGot[d.v]=d.seq; if(d.seq&&d.seq.p0>0) SND_Q.lastP0=d.seq.p0; } else { const add=Math.max(0,Math.min(seqN[d.v],d.c+1)-seqAt[d.v]); seqAt[d.v]+=add; n+=add; }
       WSND.msg={t:d.settle?'Simulating uneven combustion: letting the idle settle first (cycle '+d.settle+')…':'Simulating uneven combustion cycle by cycle at idle: '+seqAt[d.v]+' of '+seqN[d.v]+' steps…'}; const el=$('wsnd-msg'); if(el){ el.textContent=WSND.msg.t; runPct(el); } progSet('wsnd',n,total,'uneven combustion, cycle '+seqAt[d.v]+' of '+seqN[d.v]); return; }
     got[d.v].push(d); n++; WSND.msg={t:'Simulated '+n+' of '+total+'…'}; const el=$('wsnd-msg'); if(el){ el.textContent=WSND.msg.t; runPct(el); } progSet('wsnd',n,total,Ss.length>1?'design '+(d.v+1)+' of '+Ss.length+', '+Ss[d.v].label:''); };
-  let w=null; try{ w=new Worker(URL.createObjectURL(new Blob([wsndWorkerSrc()],{type:'text/javascript'}))); }catch(e){ w=null; }
-  if(w){ WSND.worker=w; w.onmessage=ev=>{ if(tok!==WSND.tok) return; const d=ev.data; if(d.type==='speed'||d.type==='seqprog'||d.type==='seq') prog(d); else if(d.type==='done'){ w.terminate(); WSND.worker=null; finish(); } };
-    w.onerror=e=>{ w.terminate(); WSND.worker=null; WSND.busy=false; progEnd('wsnd','err',e.message||'worker error'); say('The simulation stopped: '+(e.message||'worker error')+'. Press Estimate the sound to try again; if it stops again, reload the page (F5).',true); }; w.postMessage(job); return; }
+  /* (round twelve, item 6) two workers when the computer has two cores and the job has both kinds of run: one takes the no-load
+     and fuel-cut runs (the fuel cut's manifold pressure comes from the first no-load run, which is the first no-load run of
+     the whole job either way), the other the full- and part-throttle runs. Each run starts from the same state as before
+     (each design's speeds chained in order, from cold), so every number is the same as on one worker
+     (tools/sound/r12/prof12.js compares them); on this 2-core machine the default V8's "Hear my exhaust" took 1 core before. */
+  /* (round twelve, item 6) the default V8's "Hear my exhaust" on one worker: 991 s here; on two with the fuel cut beside the
+     idle: 677 s, the second worker idle from 253 s (tools/sound/r12/results/prof12_v8_*.json). So the fuel-cut runs go to the
+     second worker after its own, once the first no-load run's manifold pressure (their pRef, the only thing they take from
+     another run) has come back; each still starts from cold, as before */
+  const grpA=[], grpB=[], grpM=[]; job.variants.forEach((v,k)=>{ const ld=v.load||job.load; (ld==='none'?grpA:ld==='motor'?grpM:grpB).push(k); });
+  const two=WSND_PAR&&grpA.length&&(grpB.length||grpM.length)&&(navigator.hardwareConcurrency||1)>=2;
+  const groups=two?[grpA,grpB]:[job.variants.map((_,k)=>k)];
+  let ws=[]; try{ const src=URL.createObjectURL(new Blob([wsndWorkerSrc()],{type:'text/javascript'})); for(let i=0;i<groups.length;i++) ws.push(new Worker(src)); }catch(e){ ws.forEach(x=>{ try{ x.terminate(); }catch(e2){} }); ws=[]; }
+  if(ws.length){ let live=ws.length, ref0=null, mPend=two&&grpM.length>0, bIdle=two&&!grpB.length; WSND.worker=ws[0]; WSND.workers=ws;
+    const stopAll=()=>{ ws.forEach(x=>{ try{ x.terminate(); }catch(e){} }); WSND.worker=null; WSND.workers=null; };
+    const post=(w,idx,extra)=>{ w._idx=idx; w.postMessage(Object.assign({},job,{variants:idx.map(k=>job.variants[k])},extra||{})); };
+    const sendM=()=>{ if(!mPend||!bIdle||!ref0) return; mPend=false; bIdle=false; post(ws[1],grpM,{pRef0:ref0}); };
+    ws.forEach((w,gi)=>{
+      w.onmessage=ev=>{ if(tok!==WSND.tok) return; const d=ev.data; if(d.v!=null) d.v=w._idx[d.v];
+        if(d.type==='speed'&&!ref0&&gi===0&&(job.variants[d.v].load||job.load)==='none') ref0={rpm:d.rpm,p:d.pIn};
+        if(d.type==='speed'||d.type==='seqprog'||d.type==='seq'){ prog(d); if(gi===0) sendM(); }
+        else if(d.type==='done'){ if(gi===1&&mPend){ bIdle=true; sendM(); return; } w.terminate(); if(!--live){ WSND.worker=null; WSND.workers=null; finish(); } } };
+      w.onerror=e=>{ stopAll(); WSND.busy=false; progEnd('wsnd','err',e.message||'worker error'); say('The simulation stopped: '+(e.message||'worker error')+'. Press Estimate the sound to try again; if it stops again, reload the page (F5).',true); }; });
+    post(ws[0],groups[0]); if(two){ if(grpB.length) post(ws[1],grpB); else sendM(); }
+    return; }
   // no background worker allowed: the same on the page, one run at a time
   let vi=0, i=0, eng=null, st=null, ref=null;
   const step=()=>{ if(tok!==WSND.tok) return; if(vi>=Ss.length){ finish(); return; } if(!eng){ const s=Ss[vi].spec; eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt); st=null; }
     const V=job.variants[vi], rr=V.rpms||rpms, jj=Object.assign({},job,{load:V.load||job.load,pFix:V.pFix||job.pFix,pRef:ref}), rpm=rr[i], o=wsndSpeedRun(WS,eng,rpm,jj,st), y=o.y; st=y.state; if(jj.load==='none'&&!ref) ref={rpm,p:o.pIn};
-    prog({v:vi,i,rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:V.mode||null});
+    prog({v:vi,i,rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:V.mode||null,broken:!!y.broken});
     if(V.seq&&rpm===V.seq.rpm&&sndIdleW(o.pIn/101325,rpm)>=0.5){ const Q=wsndSeqRun(WS,eng,{state:y.state,pIn:o.pIn,ve:y.ve,resid:y.resid,rpm,n:V.seq.n,seed:V.seq.seed,dx:jj.dx,J:V.seq.J,M:SND_SEQ,idle:V.seq.idle||null},m=>{ m.v=vi; m.type='seqprog'; prog(m); }); prog({type:'seq',v:vi,seq:Q}); }
     i++; if(i>=rr.length){ i=0; vi++; eng=null; } setTimeout(step,0); };
   setTimeout(step,0);
@@ -15292,8 +15340,12 @@ function wsndJob(variants,done,o){ o=o||{};
 // built now, the speeds, the load, the grid and the microphone (wsndEntry places it when the run finishes). The estimate's
 // results are shown as out of date when this differs from the one they ran with; until now nothing marked them, so after a
 // change to the header, the line or the engine the sound shown was the design before's, labelled "Your design".
-function wsndSig(ran,q,rpms){ try{ return JSON.stringify([ran.variants.map(v=>{ const S=wsndSpec(q,v.parts); if(v.dead&&v.dead.length) S.spec.e=Object.assign({},S.spec.e,{dead:v.dead.slice()}); return S.spec; }),
-  rpms||wsndRpms(q),ran.load,WSND.dx||0.02,typeof WAM_MIC!=='undefined'?WAM_MIC:null]); }catch(e){ return 'err:'+e.message; } }
+// (round twelve, usability audit four C) a run on the system the build gives (parts.auto: the preview, "Hear my exhaust") is
+// compared with the system the build gives NOW, not with the copy it ran on: a change on Quick (How loud, the resonator) then
+// marks the sound as for an earlier build, as the street test withdraws its result
+const wsndPartsNow=(q,parts)=>{ if(!parts||!parts.auto) return parts; const A=wsndAutoSys(q); return WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true}; };
+function wsndSig(ran,q,rpms){ try{ return JSON.stringify([ran.variants.map(v=>{ const S=wsndSpec(q,wsndPartsNow(q,v.parts)); if(v.dead&&v.dead.length) S.spec.e=Object.assign({},S.spec.e,{dead:v.dead.slice()}); return S.spec; }),
+  rpms||wsndRpms(q),ran.load,WSND.dx||0.02,typeof WAM_MIC!=='undefined'&&WAM_MIC?Object.assign({},WAM_MIC,{dPath:undefined}):null]); }catch(e){ return 'err:'+e.message; } }
 function wsndStale(q){ const r=WSND.ran; if(!r||!WSND.sets.length||!q) return false; return wsndSig(Object.assign({},r,{load:r.fixed?r.load:(WSND.load==='none'?'none':'wot')}),q,r.fixed?JSON.parse(r.sig)[1]:null)!==r.sig; }
 function wsndSetRuns(sets){ // the full design's runs into the OpenWAM runs list, the play speed kept where it can be
   const full=sets[sets.length-1], ok=full.runs.filter(x=>!x.err);
@@ -15345,7 +15397,7 @@ function wsndPart(sp){
   if(!q) return h+'<div class="note">Open the 4-Stroke tab and fill it in: the estimate runs its engine and header.</div>';
   const AS=wsndAutoSys(q); WSND.auto=AS; const lr=wsndListenRpms(q);
   const LE=wsndListenEst(q);
-  h+='<div class="actions"><button type="button" class="btn primary" data-wsnd="listen"'+(WSND.busy?' disabled':'')+'>Hear my exhaust'+(LE?' ('+wsndEstTxt(LE)+')':'')+'</button></div>'+(LE?'<p class="cap" id="wsnd-est">The time on the button is '+(LE.how==='as last time'?'how long it took last time on this computer.':'a first guess for a slow 2-core PC (about 30 s a run for a V8 at 3,750 RPM); once it has run here, the button shows how long it took.')+'</p>':'')+
+  h+='<div class="actions"><button type="button" class="btn primary" data-wsnd="listen"'+(WSND.busy?' disabled':'')+'>Hear my exhaust'+(LE?' ('+wsndEstTxt(LE)+')':'')+'</button></div>'+(LE?'<p class="cap" id="wsnd-est">The time on the button is '+(LE.how==='as last time'?'how long it took last time on this computer.':LE.how==='this computer'?'this computer’s own speed, from the last time it ran here (another build), applied to this build’s runs.':'from the run times measured on a slow 2-core PC (the default V8 took about 10 min: the idle and its cycle-by-cycle run on one core, the rest on the other); once it has run here, the button shows how long it took on this computer.')+'</p>':'')+
     '<div class="grid2 u-w640"><label class="f span2"><span class="lab">System to hear</span><span class="inp"><select id="wsnd-sys"><option value="auto"'+(WSND.sysMode==='open'?'':' selected')+'>'+(AS.W?'The exhaust you set up ('+esc(AS.from)+')':'Nothing is set after the headers: open headers')+'</option><option value="open"'+(WSND.sysMode==='open'?' selected':'')+'>Open headers, no system (a race engine on open pipes)</option></select></span></label>'+
       '<label class="f"><span class="lab">Simulate uneven combustion (cycle by cycle)</span><span class="inp"><select id="wsnd-seq"><option value="auto"'+(SND_Q.on==='auto'?' selected':'')+'>On for “Hear my exhaust” at idle, off for A / B</option><option value="on"'+(SND_Q.on==='on'?' selected':'')+'>On for every play that has it</option><option value="off"'+(SND_Q.on==='off'?' selected':'')+'>Off (one averaged cycle, as before)</option></select></span></label>'+
       '<label class="f"><span class="lab">Idle cycles simulated</span><span class="inp"><select id="wsnd-seqn">'+[20,40,80].map(v=>'<option value="'+v+'"'+(SND_Q.n===v?' selected':'')+'>'+v+(v===SND_Q.n?' (about '+wsndSeqMin(q,v)+')':'')+'</option>').join('')+'</select></span></label>'+
@@ -15362,8 +15414,10 @@ function wsndPart(sp){
     (WSND.sets.length?'<button type="button" class="btn" data-wsnd="keep">Keep this design to compare</button>':'')+(WSND.kept.length?'<button type="button" class="btn" data-wsnd="clear">Clear the kept designs</button>':'')+'</div>'+
     '<div class="grid2" style="max-width:640px;margin-top:8px"><label class="f span2"><span class="lab">For “Hear a misfire”</span><span class="inp"><select id="wsnd-dead">'+wsndDeadOpts(q).map(o=>'<option value="'+o.v+'"'+((WSND.dead||'c1')===o.v?' selected':'')+'>'+esc(o.t)+'</option>').join('')+'</select></span></label></div>'+
     '<p class="cap">“Hear a misfire” runs your design again with cylinder 1, or one collector’s cylinders, not burning, so you can hear what a misfire or a dead bank does to the note and tell it from an exhaust problem. “Hear each part” builds your exhaust up one addition at a time (the open headers, then the line and tailpipe, the muffler, the resonator), runs each, and lets you play any two side by side. “Keep this design” holds the result while you change something (primary length, a different can, another resonator) and estimate again.</p>'+
-    (wsndStale(q)?'<div class="note warn" id="wsnd-stale">The inputs changed since this estimate (the engine, the header, the line, the speeds, the load or the microphone), so the sound below is for the earlier design. Estimate it again to update it.</div>':'')+
-    '<div class="note'+(WSND.msg&&WSND.msg.bad?' bad':'')+'" id="wsnd-msg"'+(WSND.msg?'':' hidden')+'>'+(WSND.msg?esc(WSND.msg.t):'')+'</div>'+
+    (()=>{ const st=!WSND.busy&&wsndStale(q), pv=st&&WSND.sets.length&&/quick preview/.test(WSND.sets[0].what||'');
+      // (round twelve, usability audit four C) a stale result's message (which names the earlier build's parts) is withdrawn, not shown
+      return (st?'<div class="note warn" id="wsnd-stale"><b>Not for this build.</b> The build changed since this '+(pv?'preview':'estimate')+' (the engine, the header, the line, the muffler, the speeds, the load or the microphone), so the sound below is for the earlier version. <button type="button" class="btn" '+(pv?'data-start="hear">Hear a quick preview of this build':'data-wsnd="listen">Hear my exhaust for this build')+'</button></div>':'')+
+        '<div class="note'+(WSND.msg&&WSND.msg.bad?' bad':'')+'" id="wsnd-msg"'+(WSND.msg&&!st?'':' hidden')+'>'+(WSND.msg&&!st?esc(WSND.msg.t):'')+'</div>'; })()+
     (WSND.notes.length?'<ul class="list">'+WSND.notes.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'');
   if(!all.length) return h+(WSND.busy?resvHtml('wsnd',''):'');
   const speeds=[...new Set([].concat(...all.map(s=>s.runs.filter(x=>!x.err).map(x=>x.rpm))))].sort((a,b)=>a-b);
@@ -15385,7 +15439,7 @@ function wsndPart(sp){
     '<label class="f"><span class="lab">Microphone from the road</span><span class="inp"><input id="wsnd-ft" type="number" step="1" min="3" max="300" inputmode="decimal" value="'+P.ft+'"><em>ft</em></span></label>'+
     '<label class="f"><span class="lab">Drive past at</span><span class="inp"><input id="wsnd-mph" type="number" step="5" min="5" max="150" inputmode="decimal" value="'+P.mph+'"><em>mph</em></span></label>'+
     (speeds.length>1?'<label class="f"><span class="lab">Pull from</span><span class="inp"><input id="wsnd-p0" type="number" step="100" inputmode="decimal" value="'+(P.pull0||speeds[0])+'"><em>RPM</em></span></label><label class="f"><span class="lab">to</span><span class="inp"><input id="wsnd-p1" type="number" step="100" inputmode="decimal" value="'+(P.pull1||speeds[speeds.length-1])+'"><em>RPM</em></span></label>':'')+'</div>'+
-    wsndPlayingHtml(all[WSND.A],all[WSND.A]&&all[WSND.A].sys)+
+    wsndPlayingHtml(all[WSND.A],all[WSND.A]&&all[WSND.A].sys,!WSND.busy&&wsndStale(q))+
     '<div class="grid2 u-w640">'+
     '<label class="f"><span class="lab">Engine</span><span class="inp"><select id="wsnd-vary"><option value="1"'+(SND_L.vary?' selected':'')+'>Varies as a running engine does</option><option value="0"'+(SND_L.vary?'':' selected')+'>Every cycle the same (the model’s one cycle)</option></select></span></label>'+
     '<label class="f"><span class="lab">Frequencies</span><span class="inp"><select id="wsnd-band"><option value="1"'+(SND_L.band?' selected':'')+'>Only what the model predicts</option><option value="0"'+(SND_L.band?'':' selected')+'>Everything in its cycle (not all a prediction)</option></select></span></label>'+
@@ -17328,9 +17382,11 @@ function tgtNamedLines(T){ const t=tgtNamedGet(T.named); if(!t) return []; const
   const n=SIM.inp&&SIM.inp.cyl, cy=t.engine&&t.engine.cylinders; if(n&&cy&&cy!==n) L.push('<b>Made for '+tgtEngName(cy)+'; this engine is '+tgtEngName(n)+'.</b> Its order numbers are read against this engine’s firing order, so the match is approximate.');
   if(t.engine&&t.engine.crank&&t.engine.crank!=='cross-plane'||t.engine&&t.engine.rotors) L.push('Its firing pattern is an engine’s, not an exhaust’s.');
   return L; }
+// (round twelve, usability audit four G) the street limit the panel uses for this vehicle (a bike's own test and limit; 95 dB(A) for a car)
+function tgtStreetLim(){ try{ const C=legalCtx(); return C&&C.T?qLegalLim(C):95; }catch(e){ return 95; } }
 // constraints added to any target (the boxes): the street test as a likelihood (the Sound tab's own street-legal panel) and a drone cap
 function tgtConstrain(T){ if(!T||!T.q) return T; const q=T.q, o=TGT.opt;
-  if(o.street) q.street={limit:95,cap:true}; else if(q.street&&q.street.cap) delete q.street;
+  if(o.street) q.street={limit:tgtStreetLim(),cap:true}; else if(q.street&&q.street.cap) delete q.street;
   const cap={strict:70,normal:75,loose:80}[o.droneCap];
   if(cap&&(!q.drone||q.drone.cap)) q.drone={rpm:Math.max(800,+o.cruise||2000),max:cap,gear:'',cap:true}; else if(!cap&&q.drone&&q.drone.cap) q.drone=null;
   return T; }
@@ -17552,6 +17608,9 @@ function tgtCandidates(X){
       const fam=L.key+(PR?'~'+(PR.f>1?'long':'short'):'')+'/'+XO.k;
       pipes.forEach(d=>{ const muf=tgtMufCases(X,d), curMuf={k:'cur',what:'the muffler you have now',len:tgtMufLen(base),W:{mufKind:base.mufKind,muf:base.muf,mufDims:base.mufDims?JSON.parse(JSON.stringify(base.mufDims)):null}};
         [curMuf].concat(muf).forEach(M=>{
+          // (round twelve, usability audit four B) a reducer starts where the build's own does (the Quick build's cone from its
+          // collector, as the Sound tab plays it), not at the end of the 4-Stroke tab's megaphone: until now every searched
+          // design with a cone read e.g. "reducer cone 3.47 in (88 mm)" on a V8 whose Quick reducer starts at 2.45 in (62 mm)
           [false,true].forEach(cone=>{ if(X.scope==='axle'&&cone) return;
             [+base.tail||300,(+base.tail||300)+305].forEach((tail,ti)=>{
               const res=[{k:'none'},{k:'helm',at:1/3},{k:'helm',at:2/3},{k:'jpipe',at:1/3}];
@@ -17559,7 +17618,7 @@ function tgtCandidates(X){
                 const W=Object.assign({},base,M.W,{d:+d.toFixed(2),tail,fix:'none',x:0,cone:null,merge:null,xo:'none',xoC:undefined});
                 delete W.xoC;
                 const c0={lay:L.key,W}; let cl=0;
-                if(cone){ const dEnd=tgtCollEnd(X,c0,lays); if(Math.abs(dEnd-d)<3) return; cl=Math.max(30,Math.abs(dEnd-d)/2/Math.tan(4*Math.PI/180)); W.cone={L:+cl.toFixed(1),d0:+dEnd.toFixed(2)}; }
+                if(cone){ const dEnd=base.cone&&base.cone.d0>0?+base.cone.d0:tgtCollEnd(X,c0,lays); if(Math.abs(dEnd-d)<3) return; cl=Math.max(30,Math.abs(dEnd-d)/2/Math.tan(4*Math.PI/180)); W.cone={L:+cl.toFixed(1),d0:base.cone&&base.cone.d0>0?+base.cone.d0:+dEnd.toFixed(2)}; }
                 W.L=Math.round(tot-cl-M.len-tail); if(W.L<150) return;
                 if(XO.k==='h'||XO.k==='x'){ const pos=Math.min(xpos,W.L-60); if(pos<40) return; W.xo='cmp'; W.xoC=tgtXo(XO.k,pos,d); }
                 if(XO.k==='y'){ const pos=Math.min(Number.isFinite(CROSS_LAST&&CROSS_LAST.pos)&&CROSS_LAST.type==='y'&&CROSS_LAST.pos>0?CROSS_LAST.pos:305,W.L-60); if(pos<40) return; W.merge={pos,from:'assumed'}; }
@@ -17581,7 +17640,7 @@ function tgtWords(c,lays){
   t.push((L?L.name:P.layName)+(c.prim?', primaries '+cdim(c.primDp||0)+' × '+clen(c.primLen||0):''));
   if(W.merge) t.push('both banks into one pipe '+clen(W.merge.pos)+' after the collectors (a Y)');
   else if(W.xo&&W.xo!=='none'){ const C=W.xoC||CROSS_LAST||{}; t.push((C.name||'crossover')+' '+clen(C.pos)+' after the collectors'); }
-  else if(P.xo==='none'&&c.parts.lay) t.push(/collectors/.test(L?L.name:'')||P.xo==='none'?(sndIsBike()?'two separate pipes (no link)':'true duals (no crossover)'):'');
+  else if(P.xo==='none'&&c.parts.lay&&/collectors/.test(L?L.name:P.layName||'')) t.push(sndIsBike()?'two separate pipes (no link)':'true duals (no crossover)');   // (round twelve, audit four G) a single collector has no crossover to name
   if(W.cone) t.push((W.cone.d0<W.d?'megaphone ':'reducer cone ')+cdim(W.cone.d0)+' to '+cdim(W.d)+' × '+clen(W.cone.L));
   t.push(cdim(+W.d)+' pipe, '+clen(+W.L));
   if(W.fix==='helm') t.push('Helmholtz resonator '+(+W.hV).toFixed(1)+' L ('+(W.hV*61.0237).toFixed(0)+' cu in) on a '+cdim(+W.hd)+' × '+clen(+W.hL)+' neck at '+clen(+W.x));
@@ -17648,7 +17707,7 @@ function tgtWorkerSrc(){
     'var NC=0,RS0=WS.runSpeed; WS.runSpeed=function(e,o){var c=(o&&o.cycles)||0,t=Date.now(),r=RS0(e,o); NC+=c; self.postMessage({type:"tick",nc:c,rpm:(o&&o.rpm)||0,ms:Date.now()-t}); return r;};\n'+
     'self.onmessage=function(ev){var j=ev.data,s=j.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null;\n'+
     ' j.runs.forEach(function(q,i){NC=0; var t0=Date.now(),o=q.short?tgtShortRun(WS,eng,q.rpm,q,st):wsndSpeedRun(WS,eng,q.rpm,q,st),y=o.y; st=j.chain===false||!(y.state&&isFinite(y.state.th)&&y.rec&&y.rec.angle&&y.rec.angle.length)?null:y.state;\n'+
-    '  self.postMessage({type:"speed",i:i,rpm:q.rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:null,ms:Date.now()-t0,nc:NC});});\n'+
+    '  self.postMessage({type:"speed",i:i,rpm:q.rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:null,broken:!!y.broken,ms:Date.now()-t0,nc:NC});});\n'+
     ' self.postMessage({type:"done"});};';
 }
 // what a short (screen) run keeps: the lines and levels its card needs, not the playback cycle (it is never played)
@@ -17699,7 +17758,7 @@ function tgtRunG(jobs,X,each,done,tok){
   const flat=[].concat(...groups.map(g=>g.jobs.map(j=>[g,j]))); let i=0, st=null, lastG=null;
   const step=()=>{ if(tok!==TGT.tok) return; if(i>=flat.length){ done(); return; } const [g,j]=flat[i++], s=g.c.S.spec; if(g!==lastG){ g.eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt); st=null; lastG=g; }
     const t0=Date.now(), o=j.short?tgtShortRun(WS,g.eng,j.rpm,j,st):wsndSpeedRun(WS,g.eng,j.rpm,{dx:j.dx||0.02,load:j.load,pFix:j.pFix},st); st=o.y.state;
-    fin(g,j,{rpm:j.rpm,ve:o.y.ve,imep:o.y.imep,Vd:g.eng.Vd,rec:o.y.rec,pIn:o.pIn,mode:null,ms:Date.now()-t0}); if(TGT.onTick) TGT.onTick({ms:Date.now()-t0,nc:TGT_NC[j.short?'short':j.load==='none'?'none':j.load==='wot'?'wot':'fixed'],rpm:j.rpm}); setTimeout(step,0); };
+    fin(g,j,{rpm:j.rpm,ve:o.y.ve,imep:o.y.imep,Vd:g.eng.Vd,rec:o.y.rec,pIn:o.pIn,mode:null,broken:!!o.y.broken,ms:Date.now()-t0}); if(TGT.onTick) TGT.onTick({ms:Date.now()-t0,nc:TGT_NC[j.short?'short':j.load==='none'?'none':j.load==='wot'?'wot':'fixed'],rpm:j.rpm}); setTimeout(step,0); };
   setTimeout(step,0);
 }
 
@@ -17898,8 +17957,8 @@ function tgtLive(){ if(TGT._lv) return; TGT._lv=setTimeout(()=>{ TGT._lv=0; cons
 function tgtStreetJob(c,X){ let C; try{ C=legalCtx(); }catch(e){ return null; } if(!C||!C.T||!(C.T.rpm>0)) return null; c.S=c.S||tgtSpec(c,TGT.res&&TGT.res.lays);
   return {c,a:'street',ord:0,rpm:C.T.rpm,load:'none',pFix:null,dx:TGT.dx||0.02,key:JSON.stringify([c.S.spec,C.T.rpm,'none',0,TGT.dx||0.02,WAM_MIC])}; }
 function tgtStreetOf(c){ const st=c.runs&&c.runs.street; if(!st||st.err||!st.spl24) return null; let C; try{ C=legalCtx(); }catch(e){ return null; }
-  const lim=TGT.target&&TGT.target.q&&TGT.target.q.street&&TGT.target.q.street.limit||95, L=legalLevel(st.spl24,st.rpm,C.h), v=legalVerdict(L.la,lim,LEGAL.unc);
-  return {la:L.la,lc:L.lc,rpm:st.rpm,word:v.word,lo:v.lo,hi:v.hi,limit:lim,unc:LEGAL.unc}; }
+  const lim=TGT.target&&TGT.target.q&&TGT.target.q.street&&TGT.target.q.street.limit||95, G=legalReading(st,C,lim,{ev:false}), L=G.L, v=G.V;
+  return {la:L.la,lc:L.lc,rpm:st.rpm,word:v.word,lo:v.lo,hi:v.hi,limit:lim,unc:legalUncOf(C,st)}; }
 function tgtCard(c,X){ const R=c.runs||{}; if(c.prim&&!c.primLen){ try{ const qq=tgtQ(c); c.primLen=qq.segs[0].len; c.primDp=qq.segs[0].d0; }catch(e){} } c.card=tgtModelCard({idle:R.idle,cruise:R.cruise,top:R.top},X.kf,TGT.dx||0.02,X.ft); c.card.street=tgtStreetOf(c); c.score=TGT.target?tgtScore(c.card,TGT.target,TGT.w):null; c.words=c.words||tgtWords(c,TGT.res&&TGT.res.lays); }
 // re-rank everything already run against the target and priorities now: no new runs
 function tgtRank(){ const R=TGT.res; if(!R) return; const T=TGT.target; if(!T) return;
@@ -18027,7 +18086,7 @@ function tgtNamedHtml(){ const o=TGT.opt, cur=o.named||'muscle_to_exotic', t=tgt
     '<div class="actions"><button type="button" class="btn" data-tgt="named"'+(can.ok?'':' disabled')+'>Use this named target</button></div>'+
     '<p class="cap">The muscle and exotic ends are two measurements of one LS3 (long tubes and an X-pipe: the firing order −3 to +3 dB against order 1 or 1.5; a cross-bank paired header: 11 to 19 dB), the slider linear between them (a choice, not a measurement). “Sporty” and “refined” are separate targets, not one scale: listeners split by market (Honda 2002: sporty chosen by 59 % in Japan, 43 % in the US, none in Germany). The numbers and their sources are under Method and sources.</p>'; return h; }
 function tgtConsHtml(){ const o=TGT.opt;
-  return '<div class="grid2 u-w640 u-mt10"><label class="f span2"><span class="lab"><input type="checkbox" id="tgt-street"'+(o.street?' checked':'')+'> Keep under the street test: 95 dBA at 20 in (0.5 m), 45°, at the stationary test’s speed (scored as a likelihood with the Sound tab’s street-legal reckoning; one more no-load run a design in the final stage)</span></label>'+
+  return '<div class="grid2 u-w640 u-mt10"><label class="f span2"><span class="lab"><input type="checkbox" id="tgt-street"'+(o.street?' checked':'')+'> Keep under the street test: '+tgtStreetLim()+' dB(A) at 20 in (0.5 m), 45°, at the stationary test’s speed (scored as a likelihood with the Sound tab’s street-legal reckoning; one more no-load run a design in the final stage)</span></label>'+
     '<label class="f span2"><span class="lab">Drone cap at cruise (added to any target)</span><span class="inp"><select id="tgt-dronecap"><option value=""'+(o.droneCap?'':' selected')+'>None (or the target’s own)</option>'+[['strict',70],['normal',75],['loose',80]].map(([k,v])=>'<option value="'+k+'"'+(o.droneCap===k?' selected':'')+'>'+k+': the strongest line under 200 Hz at most '+v+' dB(C) at 25 ft</option>').join('')+'</select></span></label></div>'; }
 function tgtDescHtml(){
   const D=TGT.desc, sl=(k,lab,words)=>'<label class="f span2"><span class="lab">'+lab+': <span id="tgt-w-'+k+'">'+esc(words[(D[k]||0)+2])+'</span></span><span class="inp"><input type="range" id="tgt-'+k+'" min="-2" max="2" step="1" value="'+(D[k]||0)+'" aria-valuetext="'+esc(words[(D[k]||0)+2])+'"></span></label>';
@@ -18049,6 +18108,14 @@ function tgtDescHtml(){
     '<p class="cap">Loudness is the loudness level in phon (ISO 532-1, Zwicker: the level of a 1 kHz tone that sounds as loud; +10 phon is twice as loud) at the Sound tab’s 25 ft (7.6 m), ±2 phon; steps of 4 phon (one point of perceived force in a listening test). On these engine sounds it reads about 12 above their dB(A) (the median on the model’s V8 designs). The older dB(A) figures of a target are kept only for the comparison score. Street cars: watch the 95 dBA limit (California’s stationary test, measured 20 in (0.5 m) from the tip, SAE J1169); the results give the model’s level there too. The drone limit is the level of the strongest line under 200 Hz at that RPM at a steady cruise, 25 ft away.</p></details>';
 }
 const tgtPartsTxt=c=>(c.words||[]).map(esc).join('; ');
+// (round twelve, usability audit four B) what every searched design keeps from the build the Sound tab plays (the Quick build
+// when it is the source), said on the "Your design now" card
+function tgtHeldTxt(X){ const W=X&&X.W||{}, q=X&&X.q||{}, L=[];
+  L.push('the engine, its primaries'+(X&&X.scope==='full'?' (the search also tries them 12 % longer and shorter)':'')+' and collectors as the 4-Stroke tab sizes them');
+  if(W.cone&&W.cone.d0>0) L.push('the reducer’s start at the collector, '+cdim(+W.cone.d0)+' (with or without the reducer is searched)');
+  L.push('the length from the collectors to the tip, '+clen((+W.L||0)+(W.cone?+W.cone.L:0)+tgtMufLen(W)+(+W.tail||0)));
+  L.push('the converters and the closed-valve settings as the Sound tab has them');
+  return 'Held from your build, as the Sound tab plays it'+(QLAST?' (the Quick build)':'')+': '+L.join('; ')+'. Searched: the header layout, the crossover, the pipe size, the reducer, the muffler, a resonator and the tailpipe.'; }
 // a rough fabrication count from the design's parts (the Quick tab's build sheet gives the real list for its own design)
 function tgtFab(c,R){ const W=c.W, two=!W.merge&&c.S&&c.S.spec.opt&&c.S.spec.opt.collectors&&c.S.spec.opt.collectors.length===2, n=two?2:1;
   let tube=n*(+W.L+(+W.tail)), bends=0, cones=W.cone?n:0, tees=0, muf=W.mufKind==='packed'||W.mufKind==='chamber'||+W.muf>0?n:0;
@@ -18084,7 +18151,7 @@ function tgtResHtml(){
     const rows=S?S.rows.map(r=>{ const fm=v=>v==null||!Number.isFinite(v)?'—':r.unit==='semi'?(r.key==='emph'?v.toFixed(2)+' ×':tgtF0(v)+' Hz'):r.unit==='ln'?v.toFixed(2)+' vacil':r.unit==='acum'||r.unit==='points'?v.toFixed(2)+' '+r.unit:v.toFixed(1)+' '+r.unit; const tb=r.b?(r.b.lo<=-1e8?'≤ '+fm(r.b.hi):r.b.hi>=1e8?'≥ '+fm(r.b.lo):r.b.lo===r.b.hi?fm(r.b.lo):fm(r.b.lo)+' to '+fm(r.b.hi)):'';
       return '<tr><td>'+esc(r.label)+' ('+esc(r.a)+')</td><td>'+tb+'</td><td>'+fm(r.v)+'</td><td>'+(r.d===0?'on target':(r.unit==='semi'?r.d.toFixed(1)+' semitones':r.unit==='ln'?(100*(Math.exp(r.d)-1)).toFixed(0)+' %':r.d.toFixed(r.unit==='acum'||r.unit==='points'?2:1)+' '+r.unit)+' off ('+r.steps.toFixed(1)+' steps)')+'</td></tr>'; }).join(''):'';
     return '<div class="card tgt-row'+(c.isCur?' tgt-cur':'')+'" data-tgtid="'+esc(id)+'"><p class="u-mt0"><b>'+(c.isCur?'Your design now':'#'+rank)+'</b>'+(S&&S.total!=null?' · distance <b>'+S.total.toFixed(2)+'</b> steps':'')+(c.refine?' <span class="hint">(refined: '+esc(c.refine)+')</span>':'')+'</p>'+
-      '<p class="cap">'+tgtPartsTxt(c)+'</p><p class="cap">'+esc(comp(c))+'</p>'+
+      '<p class="cap">'+tgtPartsTxt(c)+'</p>'+(c.isCur?'<p class="cap" data-tgtheld="1">'+esc(tgtHeldTxt(Object.assign({},X,{W:c.W,scope:R&&R.X?R.X.scope:X.scope})))+'</p>':'')+'<p class="cap">'+esc(comp(c))+'</p>'+
       '<p class="cap">Levels: '+tgtLevelsTxt(c,X)+' at 25 ft'+(c.runs&&c.runs.top&&!c.runs.top.err?'; at 20 in (0.5 m) from the tip, full throttle, '+wsndLA(c.runs.top,20/12).toFixed(0)+' dB(A) by the same point-source reckoning (the 95 dBA test is at idle-to-¾-redline, so this is the top of the range)':'')+'.</p>'+
       tgtHearHtml(c,X)+
       '<p class="cap">To build: '+esc(tgtFab(c,R))+'.</p>'+
@@ -18110,7 +18177,7 @@ function tgtDistHtml(R){ const b=R.list.filter(c=>c.score&&c.score.total!=null).
 function tgtLiveHtml(){ const R=TGT.res; if(!R||!R.short) return '<div id="tgt-live"></div>';
   const rk=R.short.filter(c=>c.sscore&&c.sscore.total!=null).sort((a,b)=>a.sscore.total-b.sscore.total||a.id-b.id).slice(0,5);
   const st=R.stage==='done'?'':R.stage==='fine'?' Now the best on the full runs.':R.stage==='stopped'?' Stopped: what was found is kept.':' Still searching: this list re-ranks as runs finish.';
-  return '<div class="card" id="tgt-live"><p class="u-mt0"><b>Best so far on the short runs</b> ('+R.nTried+' designs tried, '+R.short.length+' at every speed the target scores, '+(R.pruned||[]).length+' stopped early as out of reach; '+tgtF0(R.nShort)+' of at most '+R.budget+' designs’ worth of runs; '+R.expanded+' searched around one part at a time'+(R.conv?', settled':'')+(R.list.length?'; '+R.list.length+' of '+(R.fineWant||R.N)+' on full runs':'')+').'+st+'</p>'+
+  return '<div class="card" id="tgt-live"><p class="u-mt0"><b>Best so far on the short runs</b> ('+R.nTried+' designs started, '+R.short.filter(c=>c.sscore&&c.sscore.total!=null).length+' of them finished at every speed the target scores, '+(R.pruned||[]).length+' stopped early as out of reach; '+tgtF0(R.nShort)+' of at most '+R.budget+' designs’ worth of runs; '+R.expanded+' searched around one part at a time'+(R.conv?', settled':'')+(R.list.length?'; '+R.list.length+' of '+(R.fineWant||R.N)+' on full runs':'')+').'+st+'</p>'+
     (rk.length?'<ol class="list">'+rk.map(c=>'<li>'+esc((c.words||(c.words=tgtWords(c,R.lays))).join('; '))+' · <b>'+c.sscore.total.toFixed(2)+'</b> steps on short runs'+(R.list.indexOf(c)>=0&&c.score?', '+c.score.total.toFixed(2)+' on full runs':'')+'</li>').join('')+'</ol>':'<p class="cap">No design has finished its short runs yet.</p>')+
     '<p class="cap">'+esc(TGT_SHORT_NOTE)+'</p></div>'; }
 function tgtMissingHtml(c,X){
@@ -18286,7 +18353,7 @@ document.addEventListener('change',e=>{ const t=e.target;
   if(t.id==='tgt-street'||t.id==='tgt-dronecap'){ if(t.id==='tgt-street') TGT.opt.street=t.checked; else TGT.opt.droneCap=t.value; if(TGT.target){ tgtConstrain(TGT.target); tgtRank(); } renderActive(); return; }
   if(t.id==='tgt-dev'){ TGT.opt.dev=t.value; renderActive(); return; } if(t.id==='tgt-tmax'){ TGT.opt.tmax=+t.value||0; return; } if(t.id==='tgt-seed'){ TGT.opt.seed=t.checked; return; }
   if(t.id==='tgt-mx'){ TGT.opt.mx=Math.max(-1,Math.min(1,+t.value||0)); if(TGT.target&&TGT.target.src==='named'&&TGT.target.named==='muscle_to_exotic'){ TGT.target=tgtConstrain(tgtFromNamed('muscle_to_exotic',TGT.opt.mx,SIM.inp?SIM.inp.cyl/2:4)); tgtRank(); } renderActive(); return; } });
-window.__tgt={tgtLevelsTxt,tgtHearHtml,tgtRanOk,tgtLB,tgtLA,tgtGuide,tgtSpace,tgtPolicy,tgtPolicyNext,tgtDims,tgtAnchFor,tgtLiveHtml,TGT_DEPTH,tgtExt,tgtSrcFit,tgtSrcLev,tgtSrcCard,tgtPackFn,tgtGas,tgtRep,TGT_PCRUISE,tgtRunG,tgtShortRun,tgtWorkerSrc,tgtSlim,tgtCx,TGT_CACHE_MAX,TGT,TGT_MAP,TGT_PRESETS,TGT_ACC,tgtReadAudio,tgtQuant,tgtLines,tgtModelCard,tgtFromDesc,tgtFromCard,tgtScore,tgtFluctRough,tgtCoarse,tgtFrames,tgtCtx,tgtLayouts,tgtCandidates,tgtSpec,tgtTm,tgtShift,tgtCardShift,tgtRun,tgtJobsFor,tgtSearch,tgtRank,tgtWhy,tgtEngine,tgtPlay,tgtClip,tgtUse,tgtUndo,tgtLoad,tgtFind,tgtStop,tgtWords,tgtScoreOld,TGT_STEP3,TGT_MAP3,tgtFromNamed,tgtNamedGet,tgtNamedCan,tgtNamedLines,TGT_NGROUP,TGT_NAMED_SRC,tgtConstrain,tgtLimits,tgtLimitsHtml,tgtStreetJob,tgtStreetOf,tgtSig,tgtListenHtml,TGT_DEV,tgtCard,tgtHearHtml,TGT_PRI};
+window.__tgt={tgtHeldTxt,tgtLevelsTxt,tgtHearHtml,tgtRanOk,tgtLB,tgtLA,tgtGuide,tgtSpace,tgtPolicy,tgtPolicyNext,tgtDims,tgtAnchFor,tgtLiveHtml,TGT_DEPTH,tgtExt,tgtSrcFit,tgtSrcLev,tgtSrcCard,tgtPackFn,tgtGas,tgtRep,TGT_PCRUISE,tgtRunG,tgtShortRun,tgtWorkerSrc,tgtSlim,tgtCx,TGT_CACHE_MAX,TGT,TGT_MAP,TGT_PRESETS,TGT_ACC,tgtReadAudio,tgtQuant,tgtLines,tgtModelCard,tgtFromDesc,tgtFromCard,tgtScore,tgtFluctRough,tgtCoarse,tgtFrames,tgtCtx,tgtLayouts,tgtCandidates,tgtSpec,tgtTm,tgtShift,tgtCardShift,tgtRun,tgtJobsFor,tgtSearch,tgtRank,tgtWhy,tgtEngine,tgtPlay,tgtClip,tgtUse,tgtUndo,tgtLoad,tgtFind,tgtStop,tgtWords,tgtScoreOld,TGT_STEP3,TGT_MAP3,tgtFromNamed,tgtNamedGet,tgtNamedCan,tgtNamedLines,TGT_NGROUP,TGT_NAMED_SRC,tgtConstrain,tgtLimits,tgtLimitsHtml,tgtStreetJob,tgtStreetOf,tgtSig,tgtListenHtml,TGT_DEV,tgtCard,tgtHearHtml,TGT_PRI};
 /* ===== (sound target) end of the core ===== */
 window.__snd7={sndGearsPlan,SND_GEARS,sndDfcoDelay,wamMicR,wamMicDelay,wsndCatOf,mic:()=>WAM_MIC};   // (round seven) for tests/drive7_ui.js
 window.__wsnd={wsndWeak,simInpRefresh,sndMuf3,tgtInMixG,wsndLA,HEAD_LAW,sndWhistle,sndIsBike,sndIdleOpts,sndIdlePman,sndBaroKPa,wsndStubify,SND_IN,SND_IN_POS,SND_IN_DIR,sndInGeo,sndInPosKey,sndInThrottle,sndInBoxF,sndInBoxG,sndIntakeOf,sndInTwin,sndInMix,wsndRender1,sndSrcOf,SND_RHO0,sndRasp,sndRaspHtml,SND_Q,SND_SEQ,wsndSeqRun,sndSeqBuild,sndSeqPrep,sndSeqSynth,sndSeqStats,sndSeqCaption,sndSeqOn,sndSeqRun,wsndSeqWant,ENG,ENG_SETS,ENG_LIM,ENG_T3,ENG_OB,engStretch,engStats,engCross,engBuildSet,engSetOk,engCalSrc,engAt,engLevels,engLayer,engFirPrep,engFirGen,engRank,engFamily,engChoices,engCurrent,engActive,recWav,recFrames,recTrack,recHolds,sndBlip3,sndBlipTrack3,SND_B,SND_CYC,sndCycZ,sndFlowPrep,sndFlowOut,sndKD,sndCutSegs,sndPackAt,sndSynthMix,sndJDefault,calcPlace:p=>calcPlace(p),calcAbsorb:p=>calcAbsorb(p),val:id=>val(id),sndBlip,sndBlipTrack,wsndBlipPlan,SND_J,sndMufLayout,sndMufTm,insertionLoss,sndFaddeeva,sndGroundQ,SND_GROUND,SND_IDLE,SND_SHELL,sndShellGain,sndListenFt,sndIdleW,sndCov,SND_NF,QUICK_TPIPE,wsndCompare,wsndCmpKinds,wsndJob,wsndPlayList,SND_V,SND_VC,SND_SPACES,sndSpaceIR,sndEyring,sndSchroeder,sndConvolve,sndVerb,sndLoadIR,wavPcm16st,wsndAutoSys,wsndListen,wsndListenRpms,wsndPlayingHtml,wsndRender,sndPrep,sndLimit,sndSynth,sndPath,sndAirAlpha,sndTrack,SND_L,wsndWholeSpec,state:()=>({HDR_LAST,QLAST,CROSS_LAST,WAM_UI,WAM_MIC}),simInp:()=>SIM.inp,wavPcm16,wsndSaveWav,WSND,wsndSpeedRun,wsndAvg,wamInsOrders,WS,wsndSpec,wsndExt,wsndSteps,wsndRun,wsndParts,wsndMisfire,wsndDeadOpts,wsndDead,wsndKeep,wsndRuns,wsndHold,wsndEntry,wsndPlay,wsndSound};
@@ -23823,6 +23890,10 @@ function emisCard(u){
         ahead:['Type approval or individual approval for the vehicle.','type approval','national approval rules'],
         conv:['A replacement converter must be type approved and e-marked (UK: cars first registered on or after 1 March 2001); missing or obviously modified emission equipment is an MOT major defect.','type approved only','UK MOT; EU type approval'],
         tune:['Needs type approval; a change to the emissions calibration is not allowed without it.','type approval','EU type approval']}};
+  // (round twelve, usability audit four G) a motorcycle in California: no Smog Check visual to fail, the tampering law still applies
+  if(w==='ca'&&emBike()){ L.ca.after=['California does not Smog Check motorcycles; the noise rules still apply.','fine for emissions','BAR Smog Check Manual Apr 2025 (motorcycles are not tested); VC 27156'];
+    L.ca.ahead=['California does not Smog Check motorcycles, but the tampering law (VC 27156) still applies: a part ahead of the converter needs a CARB Executive Order (EO) number for this motorcycle.','needs an EO','VC 27156; 13 CCR 2222(e)'];
+    L.ca.tune=['California does not Smog Check motorcycles, but a tune that changes the emissions calibration needs a CARB Executive Order (VC 27156).','needs an EO','VC 27156']; }
   const r=(L[w]||L.ca)[z]||L.ca.after;
   out.line=EM_ZONES[z]+': '+r[0]; out.word=r[1]; out.src.push(r[2]);
   if(pre76){ out.line=EM_ZONES[z]+': a 1975 or older gasoline car is exempt from the Smog Check, but tampering law (VC 27156) still applies; keep every emissions part it came with.'; out.word='no Smog Check'; out.src=['BAR Smog Check Reference Guide rev. 6.0, 1.1.5']; }
@@ -23853,6 +23924,12 @@ function emisCard(u){
   out.notes.push('Readiness: clearing codes or unplugging a sensor resets the monitors. A 2000 or newer California gasoline car may show only the evaporative monitor incomplete at a Smog Check; on 2010 and newer a permanent code fails until 15 warm-ups and 200 mi (322 km). Finish a drive cycle and confirm the monitors are ready before the car leaves.');
   out.notes.push('If the factory manifold had secondary-air (AIR) or EGR ports, the header must keep them: both are on the Smog Check visual list.');
   out.notes.push('Never: a straight pipe in place of a converter, spacers or simulators on the downstream sensor, or a tune that deletes monitors.');
+  /* (round twelve, usability audit four A) the closing line follows the worst line above it: with the test-pipe line, or any ✗
+     check, the zone's own rule ("fine for emissions" for a cat-back) is not the answer for this build, so it never reads as one */
+  if(out.top||out.checks.some(x=>x.k==='bad')){ out.worst='bad';
+    if(out.top){ out.word='not fine for emissions'; out.checks.forEach(x=>{ if(x.k==='ok') x.k='info'; });   // (no ✓ beside a tampering line)
+      out.line=EM_ZONES[z]+': the zone’s own rule does not decide it while the Cats tab has no converter: running without a converter the vehicle came with is tampering (the first line above).'; }
+    else if(/fine|no Smog/.test(out.word)){ out.word='not fine for emissions as set'; out.line+=' But the ✗ line'+(out.checks.filter(x=>x.k==='bad').length>1?'s':'')+' below must be put right first.'; } }
   return out;
 }
 const EM_CHECKLIST=['Vehicle: year, make, model, engine family or test group (photo of the emission label), state of registration, OBD I or II.',
@@ -23895,7 +23972,7 @@ function emisHtml(){
     (u.stock==='no'||noCat?num('ang','Sensor angle above horizontal','°')+num('after','Sensor distance after the collector','',1)+num('exit','Sensor distance ahead of the tailpipe exit','',1)+sel('bend',yn,'On the outside of a bend?')+sel('joint',yn,'A slip joint or leak ahead of it?'):'')+
     (noCat?'':num('ds','Leak-free pipe ahead of the downstream sensor','',1))+'</div>'+
     (noCat?'<div class="note" data-emis="nocat">'+esc(emisNoCatsTxt())+' The converter-position and downstream-sensor rules are for vehicles that have converters, so they are not asked here. <small>Source: <a href="'+EPA_CAT75[1]+'" target="_blank" rel="noopener">'+esc(EPA_CAT75[0])+'</a> (sourced).</small></div>':'')+
-    '<div class="note '+(/fine|no Smog/.test(c.word)?'':'warn')+'" data-emis="line"><b>'+esc(c.word.charAt(0).toUpperCase()+c.word.slice(1))+'.</b> '+esc(c.line)+' <small>Source: '+esc(c.src.join('; '))+' (sourced).</small></div>'+
+    '<div class="note '+(c.worst==='bad'?'bad':/fine|no Smog/.test(c.word)?'':'warn')+'" data-emis="line"><b>'+esc(c.word.charAt(0).toUpperCase()+c.word.slice(1))+'.</b> '+esc(c.line)+' <small>Source: '+esc(c.src.join('; '))+' (sourced).</small></div>'+
     c.checks.map(x=>'<div class="note '+(x.k==='ok'?'':x.k==='info'?'':x.k)+'">'+(x.k==='ok'?'✓ ':x.k==='bad'?'✗ ':'')+esc(x.t)+' <small>'+esc(x.src)+'</small></div>').join('')+
     '<ul class="list">'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>'+
     '<p class="cap">The emissions job-sheet checklist prints with the Quick tab’s traveller. The rules and the sensor thresholds (makers’ claims unless marked) are tabulated in the files named in Method and sources.</p>';
@@ -26680,14 +26757,15 @@ function quickSheet(p,r){
   // round-eight stock-like resonator, ASSUMED), in the line just ahead of the muffler as wsndExt puts it
   const resRow=p.res?qResSheet(add,buy,steps,{mid,od,sides,each,bike:!!r.bike,muf:sides>1?'mufflers':r.bike?'silencer':'muffler'}):null, resStep=resRow&&resRow.step||'';
   add((sides>1?'Mufflers':'Muffler')+each,q?q.brand+' '+q.model+' '+q.pn+': inlet '+inch(q.inD)+', outlet '+(q.outD>0?inch(q.outD):'not published')+(q.w?', case '+inch(q.w)+' × '+inch(q.h):'')+(q.oal!=null?', '+inch(q.oal)+' overall':''):TYPE_NAME[r.mufType]+' for '+r.mSize+' in pipe',
-    q&&q.oal!=null?q.oal*MM:NaN,'Behind the resonator, wherever the '+(r.bike?'bike':'floor')+' has room. Nothing in the model sets this position.',{side:true,free:true});
+    q&&q.oal!=null?q.oal*MM:NaN,(rows.some(o=>/^(Helmholtz resonator|J-pipe)/.test(o.name))?'Behind the resonator':'Behind the main pipe')+', wherever the '+(r.bike?'bike':'floor')+' has room. Nothing in the model sets this position.',{side:true,free:true});   // (round twelve, audit four G) no resonator named when there is none
   if(q) buy.push(['Mufflers',q.brand+' '+q.model+' '+q.pn,sides+'',TYPE_NAME[q.type]+(q.oal!=null?', '+inch(q.oal)+' overall':'')]);
   add('Tailpipes and tips'+each,idod(mid,od)+', tips to fit '+tubBoth(od),NaN,r.bike?'Out to where the silencer hangs.':'To the bumper.',{side:true,free:true});
   tag('axle');
   // main pipe length: what is known in front of the muffler, and the rest when the whole length is given
   const mainRuns=rows.filter(o=>/^Main pipe/.test(o.name)).reduce((a,o)=>a+o.len,0);
   const known=x+(q&&q.oal!=null?q.oal*MM:0);
-  if(scope!=='axle') buy.push(['Main pipe tube',tubeSz(od),sys&&sys>known?clen(mainRuns+(sys-known))+each:clen(mainRuns)+each+' up to the resonator, plus the run to the muffler and the tailpipe',sys&&sys>known?'from your '+clen(sys)+' head-to-tip length, before bends':'enter the head-to-tip length for the whole run']);
+  const hasTee=rows.some(o=>/^(Helmholtz resonator|J-pipe)/.test(o.name)), runTo=r.bike?'silencer':'muffler';   // (round twelve, audit four G) a sheet with no side branch has no length "up to the resonator"
+  if(scope!=='axle') buy.push(['Main pipe tube',tubeSz(od),sys&&sys>known?clen(mainRuns+(sys-known))+each:hasTee&&mainRuns>0?clen(mainRuns)+each+' up to the resonator, plus the run to the '+runTo+' and the tailpipe':'the run from the collector to the '+runTo+' and the tailpipe'+each+': enter the head-to-tip length on Quick for a figure',sys&&sys>known?'from your '+clen(sys)+' head-to-tip length, before bends':'enter the head-to-tip length for the whole run']);
   else buy.push(['Tailpipe tube',tubeSz(od),'from the stock pipe to the '+(r.bike?'silencer':'mufflers')+' and on to the tips'+each,'measure on the '+(r.bike?'bike':'car')]);
   if(scope!=='full') buy.push(['Clamps or flanges','to join '+tubBoth(od)+' tube to the stock '+(scope==='cat'?'converter outlets':'pipe'),sides+'','match the stock joint: a flange, a slip joint and band clamp, or a V-band']);
   tag('axle');
@@ -26979,7 +27057,7 @@ const qLegalEntry=()=>'<p class="cap">Noise is one part of it. Headers, converte
 function qLegalState(){ qLegalSync(); const C=legalCtx(); if(!C.T) return {C}; const key=qLegalKey(C), R=LEGAL.res;
   const mine=!!(R&&R.run&&key&&R._qk===key&&Math.abs(R.run.rpm-C.T.rpm)<=0.03*C.T.rpm);
   if(!mine) return {C,key,stale:!!(R&&R.run)};
-  const lim=qLegalLim(C), L0=legalLevel(legalSpl(R.run),R.run.rpm,C.h), L=C.bike&&C.T.test==='r41'?legalEvLevel(L0,R.run):L0; return {C,key,L,lim,V:legalVerdict(L.la,lim,LEGAL.unc,C.bike)}; }
+  const lim=qLegalLim(C), G=legalReading(R.run,C,lim); return {C,key,L:G.L,lim,V:G.V}; }
 function qLegalTile(){ const S=qLegalState(), w=S.V&&S.V.word;
   return figT('Street test',w?(legalWordTxt(w)):LEGAL.busy?'Checking…':'Not checked','',w?Math.round(S.L.la)+' dB(A) against '+S.lim+' · model estimate':'<button type="button" class="linkbtn" data-qlegalgo="1">check it below</button>',(w?legalWordCls(w):'')); }
 // (usability round three, item 5) the one-tap "How loud" step, or, when the quieter setting orders the very same muffler
@@ -27009,18 +27087,18 @@ function qLegalSec(r,p){
   const lim=qLegalLim(C), cls=QLEG_REAL[qLegalClass(C)], R=LEGAL.res, mine=!!S.V;
   const v8=QLEG_REAL.v8, real='<p class="cap" id="q-legal-real">What real '+(C.bike?'motorcycles':'cars')+' read on '+(C.bike?'the type-approval test (UN R41 / ISO 5130'+(C.TA?', '+f0(C.TA.rpm)+' RPM for this bike':'')+')':'this test')+': '+cls.what+' have a median of <b>'+cls.med+' dB(A)</b>, most between '+cls.lo+' and '+cls.hi+(cls===QLEG_REAL.classic?'; '+v8.what+' '+v8.med+', most '+v8.lo+' to '+v8.hi:'')+' (measured; '+QLEG_SRC+'). '+
     (C.bike?'<b>'+esc(LEGAL_BIKE_LOW.txt)+'</b> The model has no “well under” for a motorcycle until it reads stock bikes inside the measured band.</p>':
-    '<b>'+legalStockTxt()+'</b> Read “likely over” as “check it”, not as a measured fail.</p>');
+    '<b>'+legalStockTxt(S.L?S.L.la:NaN)+'</b> Read “likely over” as “check it”, not as a measured fail.</p>');
   let h=C.bike?qLegalBikeRule(C,lim):'';
   h+='<p class="'+(C.bike?'cap':'u-mt0')+'">The '+(C.bike?'reference ':'street noise ')+'test is parked, in neutral, the engine held at <b>'+f0(C.T.rpm)+' RPM</b> ('+esc(C.T.rule)+'), read 20 in (0.5 m) from the tip. The limit used here is <b>'+lim+' dB(A)</b> ('+esc(qLegalLimSay(C))+')'+(C.bike&&C.T.test!=='r41'&&C.TA?'. The stock band below belongs to the type-approval test at '+f0(C.TA.rpm)+' RPM, not to this one':'')+'; the Sound tab’s Street-legal loudness panel has the rules and sources.</p>';
   // (conductor, after round nine's hand-off J) the resonator flag stays visible while the result is withdrawn, with its way out
   if(QB_RES.on) h+='<p class="note" id="q-res-on">A '+qResSize(qResDims())+' packed resonator ('+(qResDims().basis==='ref'?'the size for a 3 in, 76.2 mm, pipe':'sized by rule for this pipe, not measured')+') is in this build: on the build sheet (in the main pipe ahead of the '+(C.bike?'silencer':'muffler')+'), in the order list, the traveller and the back-pressure budget, and in the sound and this street test. <button type="button" class="btn" data-qres="0">Take it out</button></p>';
   if(mine){ const L=S.L, V=S.V, w=V.word;
     h+='<div class="figs" id="q-legal" data-verdict="'+w+'">'+figT('Street test, this build',legalWordTxt(w),'',Math.round(L.la)+' dB(A), likely '+Math.round(V.lo)+' to '+Math.round(V.hi)+' · model estimate, not calibrated',legalWordCls(w))+
-      (C.bike&&C.T.test!=='r41'?(R.runTA?(E=>figT('Model on the type-approval test',Math.round(E.la)+'','dB(A)','at '+f0(R.runTA.rpm)+' RPM, '+(E.ev?'hold '+Math.round(E.hold)+', the highest with the release':'the hold')+' · model estimate'))(legalEvLevel(legalLevel(legalSpl(R.runTA),R.runTA.rpm,C.h),R.runTA)):'')+figT('Real bikes on that test',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'):
+      (C.bike&&C.T.test!=='r41'?(R.runTA?(E=>figT('Model on the type-approval test',Math.round(E.la)+'','dB(A)','at '+f0(R.runTA.rpm)+' RPM, '+(E.ev?'hold '+Math.round(E.hold)+', the highest with the release':'the hold')+' · model estimate'))(legalEvLevel(legalReading(R.runTA,C,95,{ev:false}).L0,R.runTA)):'')+figT('Real bikes on that test',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'):
         figT('Real '+(C.bike?'bikes':'cars')+' of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'))+'</div>'+real;
     if(w!=='well under'){
       const fx=QLEG_FIX.filter(x=>!(x.loud&&p.loud<=1)&&OPTS.some(o=>o.name===x.card));
-      h+='<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.</p><ol class="list" id="q-legal-fix">'+
+      h+='<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.'+(C.bike?' <b>These effects were measured on cars; none was measured on a motorcycle.</b>':'')+'</p><ol class="list" id="q-legal-fix">'+
         fx.map(x=>'<li><b>'+esc(x.t)+'</b>: '+esc(x.eff)+'. '+(x.loud?qLoudStep(r,p,C):'')+(x.card==='Inline packed resonator'?'<button type="button" class="btn" data-qres="'+(QB_RES.on?'0':'1')+'">'+(QB_RES.on?'Take the resonator out of the sound':'Add a '+qResSize(qResDims())+' packed resonator to the build’s sound')+'</button> ':'')+'<button type="button" class="btn" data-optcard="'+esc(x.card)+'">Show on Options</button></li>').join('')+'</ol>'+
         '<p class="cap"><button type="button" class="linkbtn" data-optgoal="quieter">All the “Quieter” options</button></p>';
     }
@@ -27029,7 +27107,7 @@ function qLegalSec(r,p){
   const stale=R&&R.run&&!mine;
   h+='<div class="note'+(LEGAL.msg&&LEGAL.msg.bad?' bad':'')+'" id="q-legal" data-verdict="unchecked"><b>Not checked yet'+(stale?' for this build':'')+'.</b> '+
     (LEGAL.busy?esc(LEGAL.msg&&LEGAL.msg.t||'Running…'):LEGAL.msg&&LEGAL.msg.bad?esc(LEGAL.msg.t):stale?'The last check was for an earlier version of the build, so it is not shown as a result.':'Nothing on this page counts as a pass until the check has run.')+'</div>'+
-    '<div class="actions"><button type="button" class="btn primary" id="q-legal-run"'+(LEGAL.busy||WSND.busy?' disabled':'')+'>Check the street test (about 30 s)</button></div>'+real;
+    '<div class="actions"><button type="button" class="btn primary" id="q-legal-run"'+(LEGAL.busy||WSND.busy?' disabled':'')+'>Check the street test ('+(()=>{ try{ return legalEstTxt(legalCtx()); }catch(e){ return 'about 30 s'; } })()+')</button></div>'+real;
   return sec('Street noise test',h+qLegalEntry());
 }
 // a run started from either button belongs to the build as it was when it started
@@ -27183,6 +27261,7 @@ function renderQuick(){
   S.quick={summary:['QUICK BUILD · '+e2name(r.e),f0(p.cc)+' cc, peak power '+f0(p.rpm)+' RPM, '+f0(r.hp)+' hp'+(r.hpGiven?'':' (estimated)'),
     'Goals: '+LOUD[p.loud]+', '+{deep:'deep',bal:'in-between',high:'higher, smoother'}[p.tone]+' tone, '+BAND_TXT[p.band]+', '+{street:'street',track:'track or strip',off:'off-road or show'}[p.use]]
     .concat(L1.map(t=>t.replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ')))
+    .concat(QB_RES.on?(()=>{ const R=qResDims(); return ['Packed resonator in the line: '+qResSize(R)+(R.part?', '+R.part.brand+' '+R.part.pn:R.basis==='rule'?' (sized by rule, not measured)':'')]; })():[])   // (round twelve, usability audit four M)
     .concat(r.drone?['Cruise tone: '+Math.round(r.drone.f)+' Hz at '+f0(r.drone.cruise)+' RPM'+(r.drone.lengths.length?'; drone lengths '+r.drone.lengths.map(x=>plain(x,'l')).join(', '):'')]:[]).join('\n'),
     sheet:sh?'QUICK BUILD · '+e2name(r.e)+'\n'+sheetText(sh):'',traveller:sh&&!r.two?'QUICK BUILD · '+e2name(r.e)+'\n'+(r.bike?jobText(sh,p,r).replace(/on the car\b/g,'on the bike'):jobText(sh,p,r)):''};
 }
@@ -27372,7 +27451,7 @@ function startHear(mode){
   try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC){ REC_AB.ac=REC_AB.ac||new AC(); if(REC_AB.ac.resume) REC_AB.ac.resume(); } }catch(e){}
   const near=()=>setTimeout(()=>{ const m=$('wsnd-msg'); if(m) m.scrollIntoView({block:'center'}); },60);
   if(!q){ wsndJob([],()=>{}); near(); return; }
-  const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true}:{sys:A.W,whole:true};
+  const A=wsndAutoSys(q), parts=WSND.sysMode==='open'||!A.W?{line:false,whole:true,auto:true}:{sys:A.W,whole:true,auto:true};
   // the speed the headers are tuned for: a pull, and the quickest steady run (the model's time step is fixed by the pipe
   // grid, so a cycle at a higher speed takes fewer steps); a two-stroke or rotary build has no tuned header on the 4-Stroke tab
   // (round eight) mode 'cruise': the project's cruise (cruiseSrc, the speed every tab uses), held at the target search's part
@@ -27463,6 +27542,29 @@ function legalJet(run){ const J=run&&run.jet; if(!J||!J.u||!J.u.length||!(J.d>0)
   if(!(Wm>0)) return null; const st=Math.pow(2,1/24), fs=[]; for(let f=20;f<20000;f*=st) fs.push(f);
   const g=fs.map(f=>{ const x=f/f0; return x*x/(1+x*x*x)/f*f*(st-1); }), gs=g.reduce((a,v)=>a+v,0), p2=1.2*343*Wm/(4*Math.PI);
   return {fp,W:Wm,bands:fs.map((f,i)=>[f,p2*g[i]/gs])}; }
+/* (round twelve, item 2) the street reading of one no-load hold, one function for the Sound tab's panel, the Quick tab's tile and
+   the target search's own street score: every harmonic the run resolves and the tip's jet (legalSpl, legalLevel), and, on a
+   bike's type-approval test, what the panel's release run adds (legalEvLevel; o.ev false leaves it out: the target search runs
+   the hold only, and a release run belongs to the build it was run on). Until this round the search read the run's first 24
+   half orders by itself (spl24), up to about 0.5 dB under the panel on the default V8 (round eleven). Returns {L0, L, V}: the
+   hold, the reading, the verdict (legalVerdict, with legalUncOf's range). */
+function legalReading(run,C,lim,o){ const Lr=legalLevel(legalSpl(run),run.rpm,C.h), G=legalGridOf(C,run), L0=G?Object.assign({},Lr,{la:Lr.la+G.add,lc:Lr.lc+G.add,grid:G,raw:Lr.la}):Lr, L=C.bike&&C.T&&C.T.test==='r41'&&!(o&&o.ev===false)?legalEvLevel(L0,run):L0;
+  return {L0,L,V:legalVerdict(L.la,lim,legalUncOf(C,run),C.bike)}; }
+/* (round twelve, item 3) the grid's share of the stationary reading, measured (tools/sound/r12/grid12.js, gridsum.py →
+   results/gridsum.txt; the panel's hold level, no load, the test speed):
+   - a car's hold on the Sound tab's 20 mm cells: the default V8 99.68 / 101.53 / 103.98 / 104.82 dB(A) on 40 / 20 / 10 / 5 mm
+     cells, extrapolated from 20 / 10 / 5 mm (observed order 1.56) to 105.24, +3.71 over the 20 mm reading; the stock-like V8
+     79.52 / 82.34 / 84.01 / 84.88, to 85.84 (order 0.93), +3.50. Added: +3.6 dB, ±1.0 for the grid (the two cases 0.2 apart; the
+     extrapolations' last steps 0.4 and 1.0 dB). Measured on two V8 systems only.
+   - a bike's hold on 5 mm cells (LEGAL_BIKE_DX): Stock quiet 86.60 / 86.86 / 87.16 / 87.31 on 10 / 5 / 2.5 / 1.25 mm, extrapolated
+     from 5 / 2.5 / 1.25 mm (order 1.00) to 87.45, +0.59 over the 5 mm reading; Moderate and Race add 0.89 and 0.67 dB at each
+     halving down to 2.5 mm with no sign of settling yet (not extrapolated: their 1.25 mm runs were not made). Added: +0.6 dB,
+     and ±1.2 for the grid (the louder cans' +0.9 a halving, followed as Stock quiet's halves, would reach +1.8 over 5 mm).
+   A run on any other cells gets no correction and the test's own range only. */
+const L0g=L=>L&&L.grid?L.grid:null;
+const LEGAL_GRID={car:{dx:0.02,add:3.6,unc:1.0,how:'on two V8 systems their 20 mm (0.8 in) cells read 3.5 and 3.7 dB under the value finer cells settle to'},
+  bike:{dx:0.005,add:0.6,unc:1.2,how:'on the 660 twin’s Stock quiet can its 5 mm (0.2 in) cells read 0.6 dB under the value finer cells settle to; louder cans may need up to about 1.8'}};
+function legalGridOf(C,run){ const G=C&&C.bike?LEGAL_GRID.bike:LEGAL_GRID.car, dx=run&&(run.dx||run._dx); return dx>0&&Math.abs(dx-G.dx)<1e-9?G:null; }
 // a range and a likelihood against a limit, never pass or fail
 /* (2026-11-24, docs/SOUND_ROUND6_2026-11-24.md, the coordinator's stationary-test check) a run's half orders for the test
    microphone: 0.5 m at 45 degrees from ONE outlet (R51.03 Annex 3 measures each outlet more than 0.3 m apart on its own and
@@ -27489,14 +27591,20 @@ function legalSpl(run){ const E=run&&run.exitOrd, J=run?legalJet(run):null, tag=
 function legalFixHtml(w){ let loud=NaN; try{ loud=+$('q-loud').value; }catch(e){}
   const fx=QLEG_FIX.filter(x=>!(x.loud&&!(loud>1))&&(typeof OPTS==='undefined'||OPTS.some(o=>o.name===x.card)));
   if(!fx.length) return '';
-  return '<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.</p><ol class="list" id="legal-fix">'+
+  return '<p><b>'+(w==='likely over'?'To bring it down':'To get more margin')+'</b>, biggest measured effect first. Each opens the Options card with the measured figure and its source; change the build, then check again.'+(sndIsBike()?' <b>These effects were measured on cars; none was measured on a motorcycle.</b>':'')+'</p><ol class="list" id="legal-fix">'+
     fx.map(x=>'<li><b>'+esc(x.t)+'</b>: '+esc(x.eff)+'. '+(x.loud?'<button type="button" class="btn" data-qloud="'+(loud-1)+'">Set How loud to “'+esc(LOUD[loud-1])+'”</button> ':'')+(x.card==='Inline packed resonator'?'<button type="button" class="btn" data-qres="'+(QB_RES.on?'0':'1')+'">'+(QB_RES.on?'Take the resonator out of the sound':'Add a '+qResSize(qResDims())+' packed resonator to the build’s sound')+'</button> ':'')+'<button type="button" class="btn" data-optcard="'+esc(x.card)+'">Show on Options</button></li>').join('')+'</ol>'; }
 // (round nine, hand-off J) the fix list's resonator button: the Quick build flag QB_RES.on; the street result is withdrawn (qLegalKey)
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button[data-qres]'); if(!b) return; QB_RES.on=b.dataset.qres==='1'; const el=$('q-res'); if(el) el.dispatchEvent(new Event('change',{bubbles:true})); else renderActive(); });   // (round ten) through the Quick control, as How loud's button does
 // (round eight, item 2) the stock-like check's level (tools/sound/snd8/stock8.js, legalnoise_ui): the panel's caption quotes it
 const LEGAL_STOCK={la:'79.9'};
 // (sound round nine, item 7; usability audit three, change 4) one sentence on both tabs: what reads loud and what a stock-type system reads
-const legalStockTxt=()=>'The default build’s small generic chambered can (7 × 13 in, 179 × 330 mm) is what reads loud: the default V8 reads about 101 dB(A), some 13 dB above the median stock V8 car, while a stock-type dual system on the same engine (on each side two converters, a packed resonator and a 9 × 7 × 30 in, 229 × 178 × 762 mm, reverse-flow muffler) reads '+LEGAL_STOCK.la+' dB(A), within a few dB of the 81 to 94 measured on such cars (sound round eight; round eleven counts every harmonic the run resolves: 79.5 before).';   // (tools/sound/snd8/results/stock8.json, the stock-like row; legalnoise_ui re-measures it)
+/* (round twelve, usability audit four F) this build first (its reading when checked, and what kind of system it plays), then the
+   page's default V8 and a stock-type system as a comparison; until this round the caption described the default car on every car
+   (the 1967 car read 109 dB(A) under "the default V8 reads about 101") */
+function legalStockTxt(la){ let own='';
+  try{ simInpRefresh(); const A=SIM.inp?wsndAutoSys(SIM.inp):null, mw=A&&A.mufWhat?String(A.mufWhat).replace(/\.$/,''):'';
+    own=(Number.isFinite(la)?'This build reads '+la.toFixed(0)+' dB(A)':'This build is not checked yet')+(mw?' (its muffler as the sound plays it: '+mw+')':'')+'. '; }catch(e){ own=Number.isFinite(la)?'This build reads '+la.toFixed(0)+' dB(A). ':''; }
+  return own+'For comparison, on the page’s default V8 the default build’s small generic chambered can (7 × 13 in, 179 × 330 mm) is what reads loud: it reads about '+Math.round(101.5+LEGAL_GRID.car.add)+' dB(A) (101 dB(A) on the 20 mm cells and +'+LEGAL_GRID.car.add.toFixed(1)+' for the grid), some '+Math.round(101.5+LEGAL_GRID.car.add-88)+' dB above the median stock V8 car, while a stock-type dual system on the same engine (on each side two converters, a packed resonator and a 9 × 7 × 30 in, 229 × 178 × 762 mm, reverse-flow muffler) reads '+(+LEGAL_STOCK.la+LEGAL_GRID.car.add).toFixed(1)+' dB(A) ('+LEGAL_STOCK.la+' dB(A) on the 20 mm cells), inside the 81 to 94 measured on such cars.'; }   // (tools/sound/snd8/results/stock8.json, the stock-like row; legalnoise_ui re-measures it; 79.5 before round eleven counted every resolved harmonic)
 // (round nine, item 1) the type-approval stationary figure the register records for a preset (dB(A) at rpm; UN R41 test,
 // validation/absolute-levels/stationary_levels.csv, the largest variant's value): a plate figure to compare like with like
 const LEGAL_PLATE=[{re:/2021–24 Aprilia RS 660/,la:96,rpm:5250,what:'the Dutch register’s figure for the 2021–24 RS 660 (73.5 kW; 188 registrations, 92 to 97 across its variants)'},
@@ -27506,7 +27614,9 @@ const legalPlate=()=>{ const n=VEH_CUR&&VEH_CUR.name||''; return LEGAL_PLATE.fin
    stock bikes about 10 dB low on the type-approval test (the 660 twin preset: 86 dB(A) against its plate's 96, bikestd_ui), so
    a figure under the limit cannot show a pass; it reads "no pass" (Cannot show a pass) until a bike is shown inside the
    measured band on the right test. "Likely over" stands: a model that reads low and still says over is over. */
-const LEGAL_BIKE_LOW={d:9,txt:'The model reads stock motorcycles low on this test: on the 660 twin preset with its Stock quiet can it reads about 87 dB(A) on the type-approval test, the hold and the release together, against 96 on the bike’s plate, about 9 dB under (round eleven, on 5 mm cells; Moderate reads about 92), so a figure under the limit cannot show a pass. The gap is in the silencer model: its stock can is a fresh packed straight-through can (stock systems are catalysts and chambers), and a one-dimensional model of such a can takes out more than a measured one in the bands that set this reading (125 Hz to 1.6 kHz). Not flow noise made in the can or sound through its shell: at no load both are far under the reading (docs/RESEARCH_SILENCER_FLOOR_2026-11-25.md).'};
+const LEGAL_BIKE_LOW={d:8,txt:'The model reads stock motorcycles low on this test: on the 660 twin preset with its Stock quiet can it reads about 88 dB(A) on the type-approval test, the hold and the release together, with +0.6 dB for the grid, against 96 on the bike’s plate, about 8 dB under (Moderate reads about 92), so a figure under the limit cannot show a pass. The gap is in the silencer model: its stock can is a fresh packed straight-through can (stock systems are catalysts and chambers), and a one-dimensional model of such a can takes out more than a measured one in the bands that set this reading (125 Hz to 1.6 kHz). Not flow noise made in the can or sound through its shell: at no load both are far under the reading (docs/RESEARCH_SILENCER_FLOOR_2026-11-25.md).'};
+// the likely range's half-width for one run's reading: the test's own budget (LEGAL.unc) and, with it, the grid's (item 3)
+function legalUncOf(C,run){ const G=legalGridOf(C,run); return G?Math.hypot(LEGAL.unc,G.unc):LEGAL.unc; }
 function legalVerdict(L,lim,unc,bike){ const lo=L-unc, hi=L+unc; let word=hi<lim?'well under':lo>lim?'likely over':'near'; if(bike&&word==='well under') word='no pass'; return {lo,hi,word}; }
 const legalWordTxt=w=>w==='well under'?'Well under':w==='near'?'Near the limit':w==='no pass'?'Cannot show a pass':'Likely over';
 const legalWordCls=w=>w==='well under'?'st-ok':w==='near'||w==='no pass'?'st-warn':'st-bad';
@@ -27567,32 +27677,44 @@ function legalRun(){
      converged: a model limit, stated on the panel) at about six times the time. The release's rise over the hold is still
      worked out on the Sound tab's grid (it is a difference). A car keeps the Sound tab's grid. */
   const dxT=C.bike?LEGAL_BIKE_DX:null;
-  LEGAL.busy=true; LEGAL.msg={t:'Running the wave model with no load at '+rpms.map(r=>r.toLocaleString('en-US')).join(' and ')+' RPM (about '+(C.bike?(two?'2 min':'1 min')+', on 5 mm cells,':two?'1 min':'30 s')+' on a slow 2-core PC)…'}; renderActive();
+  const kind=legalKind(C), tL0=Date.now(), done=()=>{ LEGAL.ms=LEGAL.ms||{}; LEGAL.ms[kind]=Date.now()-tL0; };
+  LEGAL.busy=true; LEGAL.msg={t:'Running the wave model with no load at '+rpms.map(r=>r.toLocaleString('en-US')).join(' and ')+' RPM'+(C.bike?' on 5 mm cells, then the release':'')+': '+legalEstTxt(C)+' in all ('+legalEstHow(C,true)+')…'}; renderActive();
   wsndJob([{key:'legal',label:'Street test hold',parts}],sets=>{ WSND.ran=keep.ran; WSND.notes=keep.notes; WSND.msg=keep.msg; LEGAL.busy=false;
     const ok=(sets[0]&&sets[0].runs||[]).filter(x=>!x.err&&x.spl24), at=r=>ok.filter(x=>Math.abs(x.rpm-r)<=0.03*r)[0]||null, run=at(C.T.rpm), runTA=two?at(C.TA.rpm):null;
     LEGAL.res=run?{run,runTA,rpm:C.T.rpm,what:sets[0].what}:null; LEGAL.msg=run?null:{t:'The no-load run did not finish: '+((sets[0]&&sets[0].runs[0]&&sets[0].runs[0].err)||'no result'),bad:true};
     // (round ten, item 4b) a bike: the type-approval test as written, the hold and then the release (legalEventOf)
     const evRpm=C.bike&&C.TA?C.TA.rpm:null;
-    if(!run||!evRpm){ renderActive(); return; }
+    if(!run||!evRpm){ if(run) done(); renderActive(); return; }
     const pl=legalEventPlan(q,evRpm), nc=(()=>{ try{ const S=wsndSpec(q,parts); return S.spec.opt&&S.spec.opt.phases?S.spec.opt.phases.length:1; }catch(e){ return 1; } })(), res0=LEGAL.res;
-    LEGAL.busy=true; LEGAL.msg={t:'Now the release: the throttle let go after the hold at '+evRpm.toLocaleString('en-US')+' RPM and the fall back to idle (about 1 to 2 min more)…'}; renderActive();
+    LEGAL.busy=true; LEGAL.msg={t:'Now the release: the throttle let go after the hold at '+evRpm.toLocaleString('en-US')+' RPM and the fall back to idle ('+legalLeftTxt(C,tL0)+')…'}; renderActive();
     wsndJob([{key:'ei',label:'idle',parts,rpms:[pl.idle],load:'none',mode:'idle'},{key:'eh',label:'hold',parts,rpms:[evRpm],load:'none',mode:'idle'},{key:'ew',label:'wot',parts,rpms:pl.wot,load:'wot',mode:'wot'},
       {key:'ep',label:'part',parts,rpms:pl.wot,load:'fixed',pFix:SND_B.pMid*101325,mode:'part'},{key:'em',label:'motor',parts,rpms:pl.motor,load:'motor',mode:'motor',dead:Array.from({length:nc},(_,i)=>i)}],sets2=>{
       WSND.ran=keep.ran; WSND.notes=keep.notes; WSND.msg=keep.msg; LEGAL.busy=false; let ev=null;
       try{ ev=legalEventOf([].concat(...sets2.map(s=>s.runs||[])),evRpm); }catch(e){ ev=null; }
-      if(LEGAL.res===res0&&res0){ res0.ev=ev; res0.evRpm=evRpm; } LEGAL.msg=ev?null:{t:'The release run did not finish: the reading below is the hold only.',bad:true}; renderActive(); },{rpms:[evRpm],load:'none'}); },{rpms,load:'none',dx:dxT});
+      if(LEGAL.res===res0&&res0){ res0.ev=ev; res0.evRpm=evRpm; } if(ev) done(); LEGAL.msg=ev?null:{t:'The release run did not finish: the reading below is the hold only.',bad:true}; renderActive(); },{rpms:[evRpm],load:'none'}); },{rpms,load:'none',dx:dxT});
 }
 const LEGAL_BIKE_DX=0.005;
+/* (round twelve, usability audit four E and item 6) one stated time for the street check, the same on Quick's button, the Sound
+   tab's button, its caption and the running message: how long the same kind of check took on this computer last time
+   (LEGAL.ms), else the times measured for this round on a slow 2-core PC with the page as it is now (LEGAL_EST, seconds;
+   tools/sound/r12/results/legaltime.json: the default V8, the 660 twin on the type-approval test, the MT-07 in California
+   with both tests). Until this round Quick said about 30 s, the Sound tab 3 to 4 min and its caption about 30 s for a bike. */
+const LEGAL_EST={car:37,bike1:95,bike2:209};   // measured with the jobs on two workers: the default V8 37 s (one worker 39), the RS 660 in the EU 95 s (121), the MT-07 in California 209 s (232)
+const legalKind=C=>!C.bike?'car':C.TA&&C.T&&Math.abs(C.TA.rpm-C.T.rpm)>0.03*C.T.rpm?'bike2':'bike1';
+function legalEst(C){ const k=legalKind(C), m=LEGAL.ms&&LEGAL.ms[k]; return m>0?{t:m/1000,how:'last'}:{t:LEGAL_EST[k],how:'guess'}; }
+const legalEstTxt=C=>wsndEstTxt({t:legalEst(C).t});
+const legalEstHow=(C,short)=>legalEst(C).how==='last'?(short?'as it took last time on this computer':'The time is how long the same check took last time on this computer.'):(short?'as measured on a slow 2-core PC':'The time is as measured on a slow 2-core PC; once it has run here, it shows how long it took on this computer.');
+const legalLeftTxt=(C,t0)=>{ const left=legalEst(C).t-(Date.now()-t0)/1000; return left>20?wsndEstTxt({t:left})+' to go':'nearly done'; };
 // (round nine, item 1) a bike: which test the stock band and the plate figure belong to, and the model on that test (the
 // type-approval speed), beside the region's own reading; like is compared with like
 function legalTaHtml(C,cls){ if(!C.bike||!C.TA) return ''; const f0=x=>Math.round(x).toLocaleString('en-US'), pl=legalPlate();
   const band=cls?'stock motorcycles read a median '+cls.med+' dB(A), most '+cls.lo+' to '+cls.hi+' (the Dutch register’s recorded figures, 114 variants)':'';
   const plate=pl?'; '+pl.what+': <b>'+pl.la+' dB(A) at '+f0(pl.rpm)+' RPM</b>':'';
-  if(C.T.test==='r41'){ const r=legalRunAt(C.T.rpm,'none'), E=r?legalEvLevel(legalLevel(legalSpl(r),r.rpm,C.h),r):null, L=E?E.la:NaN;
+  if(C.T.test==='r41'){ const r=legalRunAt(C.T.rpm,'none'), E=r?legalEvLevel(legalReading(r,C,95,{ev:false}).L0,r):null, L=E?E.la:NaN;
     return '<p class="cap" id="legal-ta">This is the type-approval test (UN R41 / ISO 5130, '+f0(C.TA.rpm)+' RPM), the test the plate figure and the register’s band belong to: '+band+plate+'.'+(pl&&Number.isFinite(L)?' The model reads '+(L-pl.la>=0?'+':'')+(L-pl.la).toFixed(0)+' dB against the plate ('+legalEvTxt(E)+').':'')+'</p>'; }
   const r=LEGAL.res&&LEGAL.res.runTA&&Math.abs(LEGAL.res.runTA.rpm-C.TA.rpm)<=0.03*C.TA.rpm?LEGAL.res.runTA:null;
   let h='<div class="figs" id="legal-ta">';
-  if(r){ const L=legalEvLevel(legalLevel(legalSpl(r),r.rpm,C.h),r); h+=figT('Model on the type-approval test',L.la.toFixed(0),'dB(A)',(L.ev?'the highest over the hold and the release (hold '+L.hold.toFixed(0)+')':'no-load hold')+' at '+f0(r.rpm)+' RPM, UN R41 / ISO 5130'); }
+  if(r){ const L=legalEvLevel(legalReading(r,C,95,{ev:false}).L0,r); h+=figT('Model on the type-approval test',L.la.toFixed(0),'dB(A)',(L.ev?'the highest over the hold and the release (hold '+L.hold.toFixed(0)+')':'no-load hold')+' at '+f0(r.rpm)+' RPM, UN R41 / ISO 5130'); }
   if(cls) h+=figT('Real bikes on that test',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured at '+f0(C.TA.rpm)+' RPM-type speeds');
   if(pl) h+=figT('This bike’s plate',String(pl.la),'dB(A)','at '+f0(pl.rpm)+' RPM · register');
   h+='</div><p class="cap" id="legal-ta-cap">The stock band and the plate figure belong to the <b>type-approval test</b> (UN R41 / ISO 5130: '+esc(C.TA.rule.replace(/: the type-approval.*$/,''))+', 0.5 m (20 in) at 45°, '+legalLink('r41')+'), not to the SAE J2825 test above at '+f0(C.T.rpm)+' RPM, so they are compared with the model at '+f0(C.TA.rpm)+' RPM only'+(r?'':': that reading comes with the next check')+'. '+band+plate+'.</p>';
@@ -27612,20 +27734,20 @@ function legalHtml(){
   let run=legalRunAt(C.T.rpm,'none'), stale=false;
   if(run&&LEGAL.res&&run===LEGAL.res.run){ let key=null; try{ key=qLegalKey(C); }catch(e){} if(LEGAL.res._qk&&key&&LEGAL.res._qk!==key){ stale=true; run=null; } }
   const cls=(()=>{ try{ return QLEG_REAL[qLegalClass(C)]; }catch(e){ return null; } })();
-  if(run){ const SP=legalSpl(run), L0=legalLevel(SP,run.rpm,C.h), L=C.bike&&C.T.test==='r41'?legalEvLevel(L0,run):L0, lim=qLegalLim(C), V=legalVerdict(L.la,lim,LEGAL.unc,C.bike), L6=legalLevel(SP,run.rpm,C.h,true), taB=C.bike&&C.T.test!=='r41';
+  if(run){ const SP=legalSpl(run), lim=qLegalLim(C), G=legalReading(run,C,lim), L=G.L, V=G.V, L6=legalLevel(SP,run.rpm,C.h,true), taB=C.bike&&C.T.test!=='r41';
     const g50=legalTwoRay(50,C.h), nul=343/(2*(Math.hypot(0.5,2*Math.max(0.2,C.h))-0.5));
-    h+='<div class="figs">'+figT('Model at the test point',d1(L.la),'dB(A)',(L.ev?'the highest over the hold and the release (hold '+d1(L.hold)+')':'no-load hold')+' at '+f0(run.rpm)+' RPM; '+d1(L.lc)+' dB(C)')+figT('Likely range',d1(V.lo)+' to '+d1(V.hi),'dB(A)','± '+LEGAL.unc.toFixed(1)+' dB before calibration')+
+    h+='<div class="figs">'+figT('Model at the test point',d1(L.la),'dB(A)',(L.ev?'the highest over the hold and the release (hold '+d1(L.hold)+')':'no-load hold')+' at '+f0(run.rpm)+' RPM; '+d1(L.lc)+' dB(C)')+figT('Likely range',d1(V.lo)+' to '+d1(V.hi),'dB(A)','± '+((V.hi-V.lo)/2).toFixed(1)+' dB before calibration'+(L0g(L)?', the grid’s ± '+L0g(L).unc.toFixed(1)+' in it':''))+
       figT('Against '+lim+' dB(A)',legalWordTxt(V.word),'',C.bike?(C.T.test==='r41'?'the plate + 3 dB(A) (UN R92)':'SAE J2825 limit (NH RSA 266:59-a)'):'California VC 27151',legalWordCls(V.word))+
       (cls&&!taB?figT('Real '+(C.bike?'bikes':'cars')+' of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'+(C.bike?' on this test':'')):'')+'</div>'+legalTaHtml(C,cls)+
-      '<p class="cap" id="legal-verdict"><b>'+(legalWordTxt(V.word))+'</b> by the model: '+d1(L.la)+' dB(A), likely '+d1(V.lo)+' to '+d1(V.hi)+'. '+(C.bike?'<b>'+esc(LEGAL_BIKE_LOW.txt)+'</b> ':'<b>Read a high figure as “check it”, not as a measured result.</b> ')+'The model is not calibrated against a microphone. '+(C.bike?'':legalStockTxt())+(cls?' Real '+esc(cls.what)+' read a median of '+cls.med+' dB(A), most between '+cls.lo+' and '+cls.hi+(C.bike?' on the type-approval test (UN R41, at half the rated-power speed above 5,000 RPM)':'')+' ('+esc(QLEG_SRC)+').':'')+'</p>'+
+      '<p class="cap" id="legal-verdict"><b>'+(legalWordTxt(V.word))+'</b> by the model: '+d1(L.la)+' dB(A), likely '+d1(V.lo)+' to '+d1(V.hi)+'. '+(L0g(L)?'<span id="legal-grid">It includes '+(L0g(L).add>0?'+':'')+L0g(L).add.toFixed(1)+' dB for the grid, measured ('+esc(L0g(L).how)+'), ± '+L0g(L).unc.toFixed(1)+' dB, which the likely range carries. </span>':'')+(C.bike?'<b>'+esc(LEGAL_BIKE_LOW.txt)+'</b> ':'<b>Read a high figure as “check it”, not as a measured result.</b> ')+'The model is not calibrated against a microphone. '+(C.bike?'':legalStockTxt(L.la))+(cls?' Real '+esc(cls.what)+' read a median of '+cls.med+' dB(A), most between '+cls.lo+' and '+cls.hi+(C.bike?' on the type-approval test (UN R41, at half the rated-power speed above 5,000 RPM)':'')+' ('+esc(QLEG_SRC)+').':'')+'</p>'+
       (V.word!=='well under'?legalFixHtml(V.word):'')+
       (L.la>100?'<div class="note warn" id="legal-check">Check the model: over 100 dB(A) at 20 in (0.5 m) with no load is above every measured stationary reading the research found for a road car (a stock car 80 to 81, a loud cat-back 88 to 89 dB(A); the only higher one had an overrun “pops and bangs” map: AJJV for the UK DfT, 2023, validation/loudness/measured_levels.csv). The wave model’s level is unchecked against a calibrated microphone; one measured reading of the car settles it.</div>':'');
     // (round ten, item 4b) a bike: the type-approval test as written (the release modelled); a car: the hold, as before
-    const EV=C.bike&&C.TA?(LEGAL.res&&LEGAL.res.ev?legalEvLevel(legalLevel(legalSpl(legalRunAt(C.TA.rpm,'none')||run),C.TA.rpm,C.h),legalRunAt(C.TA.rpm,'none')||run):null):null;
+    const EV=C.bike&&C.TA?(LEGAL.res&&LEGAL.res.ev?legalEvLevel(legalReading(legalRunAt(C.TA.rpm,'none')||run,C,95,{ev:false}).L0,legalRunAt(C.TA.rpm,'none')||run):null):null;
     h+='<p class="cap" id="legal-release">'+(C.bike?'The type-approval test (UN R41 Annex 3) takes the highest A-weighted fast reading over the hold and the whole fall back to idle after the throttle is let go. '+(EV&&EV.ev?'That is modelled here with the Sound tab’s own transient (throttle, manifold, rotating inertia and the fuel-cut delay rule, a rule taken from car engine computers, not measured on a bike): '+esc(legalEvTxt(EV))+'. With the fuel cut at once instead of after the rule’s delay, the 660 twin preset’s release read +3.3 dB over its hold (round ten). Real readings: the release adds 0 to 12 dB(A) on ordinary vehicles (published tests).':'The release is modelled when the check runs (it was not run for this reading, which is the hold only).'):'This figure is the steady hold only. The test takes the highest reading over the hold and the throttle snapping shut, which on ordinary cars adds 0 to 12 dB(A) (published tests); the snap is not modelled here. For scale: stock V8s read a median 88 dB(A) on this test (most between 78 and 94).')+'</p>';
     h+='<p class="cap" id="legal-cap">How this is worked out: the wave model’s no-load hold at the test speed (the Sound tab’s free-rev run), each order’s level taken from 1 m to 0.5 m (20 in) and given the ground reflection for a tip '+clen(C.h*1000)+' up: '+(g50>=0?'+':'')+g50.toFixed(1)+' dB at 50 Hz, a cancellation near '+f0(nul)+' Hz (two-ray, hard ground, '+legalLink('iso')+'), in place of the flat +6 dB the old figure used (that reckoning gives '+d1(L6.la)+' dB(A) here). The snap-off is not simulated: on a measured car the start of the deceleration added up to 12 dB(A) ('+legalLink('ab')+'), and an overrun “pops and bangs” map adds more, so a car with one can read well above this. '+
       'The range is about ±5 to 6 dB before calibration: the test’s own errors add up to about ±4.2 dB (engine speed ±3.5, meter ±1.5, temperature up to 1.5, position ±1, background 0.5), plus the directivity at 45° (about 3) and the ground (about 2) (validation/loudness/uncertainty_budget.csv). With one measured reading of this car to set the offset, a change on the same car is good to about ±2 to 3 dB. Both tips are summed as the Sound tab’s microphone sees them; the test measures each outlet more than 12 in (0.3 m) apart on its own and keeps the higher. dB(C) is shown beside dB(A) because A-weighting takes 30 dB off at 50 Hz and hides drone ('+legalLink('scca')+').</p>'; }
-  else h+=(stale?'<div class="note" id="legal-stale"><b>Not checked for this build.</b> The last check was for an earlier version of the build, so it is not shown as a result.</div>':'')+'<div class="actions"><button type="button" class="btn" id="legal-run"'+(LEGAL.busy?' disabled':'')+'>Work out the street test level (about '+(C.bike&&C.TA?'3 to 4 min':'30 s')+')</button></div><p class="cap">'+(C.bike&&C.TA&&C.T.test!=='r41'?'This runs the wave model with no load at '+f0(C.T.rpm)+' RPM (the SAE J2825 test) and at '+f0(C.TA.rpm)+' RPM (the type-approval test, which the stock band and the plate figure belong to), about 1 min on a slow 2-core PC.':'This runs the wave model once with no load at '+f0(C.T.rpm)+' RPM (about 30 s on a slow 2-core PC). A no-load run at that speed already on the Sound tab is used as it is.')+'</p>';
+  else h+=(stale?'<div class="note" id="legal-stale"><b>Not checked for this build.</b> The last check was for an earlier version of the build, so it is not shown as a result.</div>':'')+'<div class="actions"><button type="button" class="btn" id="legal-run"'+(LEGAL.busy?' disabled':'')+'>Work out the street test level ('+legalEstTxt(C)+')</button></div><p class="cap" id="legal-est">'+(C.bike&&C.TA&&C.T.test!=='r41'?'This runs the wave model with no load at '+f0(C.T.rpm)+' RPM (the SAE J2825 test) and at '+f0(C.TA.rpm)+' RPM (the type-approval test, which the stock band and the plate figure belong to), then the release after the hold.':C.bike?'This runs the wave model with no load at '+f0(C.T.rpm)+' RPM, then the release after the hold.':'This runs the wave model once with no load at '+f0(C.T.rpm)+' RPM. A no-load run at that speed already on the Sound tab is used as it is.')+' '+legalEstHow(C)+'</p>';
   if(LEGAL.msg) h+='<div class="note'+(LEGAL.msg.bad?' bad':'')+'" id="legal-msg">'+esc(LEGAL.msg.t)+'</div>';
   // the old figure, kept and labelled: full throttle at the top speed the Sound tab ran, the old +6 dB reckoning
   const wot=[].concat(...(WSND.sets||[]).filter(s=>(s.load||'wot')==='wot').map(s=>s.runs||[])).filter(x=>!x.err&&x.spl24&&x.mode!=='motor'&&x.mode!=='part').sort((a,b)=>b.rpm-a.rpm)[0];
@@ -27638,7 +27760,7 @@ function legalHtml(){
   return sec('Street-legal loudness (stationary test)',h);
 }
 document.addEventListener('click',e=>{ if(e.target&&e.target.id==='legal-run') legalRun(); });
-window.__legal={job:(rpms,load)=>new Promise(res=>{ simInpRefresh(); if(!SIM.inp) return res({err:'no 4-Stroke inputs'}); wsndJob([{key:'t',label:'test',parts:{line:false,whole:true}}],sets=>{ const r=sets[0]&&sets[0].runs[0]; res(r?{err:r.err||null,spl:!!r.spl24,rpm:r.rpm}:{err:'no run'}); },{rpms,load}); }),LEGAL,target:legalTarget,twoRay:legalTwoRay,cWeight,level:legalLevel,verdict:legalVerdict,ctx:legalCtx,run:legalRun,html:legalHtml,spl:legalSpl,where:w=>{ if(w) EMIS_UI.where=w; return EMIS_UI.where; },lim:C=>qLegalLim(C||legalCtx()),plate:()=>legalPlate(),QB_RES,qResDims,qResSize,catByYear:()=>wsndCatByYear(),key:()=>qLegalKey(legalCtx()),fixHtml:w=>legalFixHtml(w)};
+window.__legal={reading:(r,C,lim,o)=>legalReading(r,C,lim,o),uncOf:(C,r)=>legalUncOf(C,r),job:(rpms,load)=>new Promise(res=>{ simInpRefresh(); if(!SIM.inp) return res({err:'no 4-Stroke inputs'}); wsndJob([{key:'t',label:'test',parts:{line:false,whole:true}}],sets=>{ const r=sets[0]&&sets[0].runs[0]; res(r?{err:r.err||null,spl:!!r.spl24,rpm:r.rpm}:{err:'no run'}); },{rpms,load}); }),LEGAL,target:legalTarget,twoRay:legalTwoRay,cWeight,level:legalLevel,verdict:legalVerdict,ctx:legalCtx,run:legalRun,html:legalHtml,spl:legalSpl,where:w=>{ if(w) EMIS_UI.where=w; return EMIS_UI.where; },lim:C=>qLegalLim(C||legalCtx()),plate:()=>legalPlate(),QB_RES,qResDims,qResSize,catByYear:()=>wsndCatByYear(),key:()=>qLegalKey(legalCtx()),fixHtml:w=>legalFixHtml(w)};
 function quickApply(){ const res=buildSync('force'); return res?'Filled in on '+res.done.join(', ')+res.indFrom+'.':''; }
 // for the tests only: the fields the build writes put back to what the page held before the build link (each field's
 // value when the page opened, or what the last vehicle preset wrote), so ui_ui's text comparisons with older pages compare like with like
@@ -27733,7 +27855,7 @@ function bikeCamUse(){ const B=bikeClass(); if(!B||!B.cam) return null; if((($('
   const el=$('f-evo'), evoBuild='f-evo' in BL.nb&&el&&blEq(el,blCur(el),BL.nb['f-evo']);
   return {ivo:B.cam.ivo,ivc:B.cam.ivc,evc:B.cam.evc,evo:evoBuild?B.cam.evo:null,B}; }
 function bikeHints(){ const hi=$('f-bikein-hint'), hc=$('f-bikecam-hint'); if(!hi||!hc) return;
-  const B=bikeClass(); if(!B){ hi.hidden=hc.hidden=true; return; }
+  const B=bikeClass(); if(!B){ hi.hidden=hc.hidden=true; const se0=$('f-bike-est'); if(se0) se0.hidden=true; return; }
   const both=mm=>(+(mm/MM).toFixed(1))+' in ('+Math.round(mm)+' mm)', I=B.in;
   if(I){ const own=Math.abs(val('f-intl')-I.L)>0.5;
     hi.innerHTML='<b>ESTIMATE</b> for a '+esc(I.n)+': '+both(I.L)+', range '+both(I.lo).replace(' in (',' to '+(+(I.hi/MM).toFixed(1))+' in (').replace(' mm)',' to '+I.hi+' mm)')+', valve seat to bellmouth lip (derived from this tool’s own tuning rule; no production bike’s length is published). '+(own?'The field holds your own figure, which the model uses. ':'')+'<b>Measure yours</b>: valve seat to the bellmouth lip, airbox lid off.'; }
@@ -27742,7 +27864,12 @@ function bikeHints(){ const hi=$('f-bikein-hint'), hc=$('f-bikecam-hint'); if(!h
   const U2=bikeCamUse();
   if(B.cam) hc.innerHTML=(U2?'<b>ESTIMATE</b>, while these are blank: ':'Stock cam for this class (not used: a cam field is filled in or the basis is not seat): ')+'intake opens '+B.cam.ivo+'° BTDC, closes '+B.cam.ivc+'° ABDC; exhaust opens '+B.cam.evo+'° BBDC'+(U2&&U2.evo==null?' (not used: the Exhaust opens field is your own)':'')+', closes '+B.cam.evc+'° ATDC ('+B.cam.dur+'; range '+esc(B.cam.rng)+'). Source: '+esc(B.cam.src)+' (maker, checking height not stated; read as near-zero lift). The header’s length still follows the Exhaust opens field. <b>Measure yours</b>: degree one cam at 1 mm (0.040 in) and near zero lift.';
   else hc.innerHTML='Blank, the cam is estimated from the exhaust opening (seat events 20 / 60 / 60 / 20 at the build’s 60°): '+esc(B.why||'no class figure')+'. <b>Measure yours</b>: degree one cam at 1 mm (0.040 in) and near zero lift.';
-  hc.hidden=false; }
+  hc.hidden=false;
+  // (round twelve, usability audit four K) the same in one line Simple mode shows (the hints above sit with the Expert inputs)
+  const se=$('f-bike-est'); if(se){ const parts=[]; if(I&&Math.abs(val('f-intl')-I.L)<=0.5) parts.push('the intake runner, '+both(I.L)+' (valve seat to bellmouth lip)');
+    if(B.cam&&U2) parts.push('the cam: intake opens '+B.cam.ivo+'° BTDC and closes '+B.cam.ivc+'° ABDC, exhaust closes '+B.cam.evc+'° ATDC');
+    se.hidden=!parts.length; se.innerHTML=parts.length?'<b>Estimates for a '+esc(I?I.n:'motorcycle of this class')+', not measured on this bike:</b> '+esc(parts.join('; '))+'. <b>Measure yours</b> and enter them. <button type="button" class="linkbtn" data-bikeest="1">Show these fields (Expert)</button>':''; } }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button[data-bikeest]'); if(!b) return; setMode('expert',true); renderActive(); setTimeout(()=>goField('f-intl'),80); });
 window.__r10=Object.assign(window.__r10||{},{vleakOf:d=>wsndVLeakOf(d),bikeClass:()=>bikeClass(),bikeCamUse:()=>bikeCamUse(),bikeHints:()=>bikeHints(),BIKE_IN,BIKE_CAM});   // for the tests
 function simInputs(r,p,ch){
   const bc=bikeCamUse();   // (round ten, item 3) a bike class's stock cam while the cam fields are blank
@@ -34926,11 +35053,26 @@ function refreshTabResults(){ if(cur!=='four-stroke') simInpRefresh(); if(PROD_G
 var INPUT_GEN=1, PROD_GEN={headers:0,crossover:0,intake:0};
 document.addEventListener('input',()=>{ INPUT_GEN++; },true); document.addEventListener('change',()=>{ INPUT_GEN++; },true);
 function refreshDeps(){ for(const [n,f] of [['headers',renderHeaders],['crossover',renderCross],['intake',renderIntake]]){ if(n===cur||(PROD_GEN&&PROD_GEN[n]===INPUT_GEN)) continue; try{ f(); }catch(e){} if(PROD_GEN) PROD_GEN[n]=INPUT_GEN; } }
+/* (round twelve, usability audit four L) the page's development history ("sound round nine", "since round seven") and the
+   repository's file paths (docs/…, validation/…, tools/…) are for Expert mode and Method and sources: each is wrapped in a
+   span.devref that Simple mode hides (a parenthesis left with nothing else in it goes with it); Expert shows them as before.
+   Only text is wrapped; nothing is removed from the page. */
+const DEV_RE=/(?:[;,]\s*)?(?:\bsince\s+)?\b(?:sound |usability |advice |the usability )?round (?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b(?:,? (?:item|change|part) \d+[a-z]?)?|(?:[;,]\s*)?\b(?:docs|validation|tools)\/[A-Za-z0-9_\/.\-]*[A-Za-z0-9_](?:,? (?:item |§|section )?[A-Z]?\d+(?:\.\d+)*[a-z]?)?/gi;
+function devPass(root){ if(!root) return; const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{ const t=n.nodeValue; if(!t||t.length<8||!/round|docs\/|validation\/|tools\//i.test(t)) return NodeFilter.FILTER_REJECT;
+    const pe=n.parentElement; if(!pe||pe.closest('.devref,script,style,textarea,option,[data-nodev]')) return NodeFilter.FILTER_REJECT; DEV_RE.lastIndex=0; return DEV_RE.test(t)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT; }});
+  const L=[]; while(W.nextNode()) L.push(W.currentNode);
+  L.forEach(n=>{ const t=n.nodeValue; let html='', last=0; DEV_RE.lastIndex=0; let m;
+    const parts=[]; while((m=DEV_RE.exec(t))){ parts.push([m.index,m.index+m[0].length]); }
+    // a parenthesis whose whole content is history or a path goes with it (with the space before it)
+    const wide=parts.map(([a,b])=>{ const o=t.lastIndexOf('(',a), c=t.indexOf(')',b); if(o>=0&&c>=0&&t.slice(o+1,c).replace(DEV_RE,'').replace(/[\s;,.:]/g,'')===''&&!/[()]/.test(t.slice(o+1,a))&&!/[()]/.test(t.slice(b,c))) return [o>0&&t[o-1]===' '?o-1:o,c+1]; return [a,b]; });
+    const merged=[]; wide.sort((x,y)=>x[0]-y[0]).forEach(r=>{ const z=merged[merged.length-1]; if(z&&r[0]<=z[1]) z[1]=Math.max(z[1],r[1]); else merged.push(r.slice()); });
+    const f=document.createDocumentFragment(); merged.forEach(([a,b])=>{ if(a>last) f.appendChild(document.createTextNode(t.slice(last,a))); const sp=document.createElement('span'); sp.className='devref'; sp.textContent=t.slice(a,b); f.appendChild(sp); last=b; });
+    if(last<t.length) f.appendChild(document.createTextNode(t.slice(last))); n.parentNode.replaceChild(f,n); }); }
 function renderActive(){ const pan=$(TABS[cur].panel), keep=typeof keepBefore==='function'?keepBefore(pan):null;
   syncShapes(); if(cur!=='four-stroke') simInpRefresh(); refreshDeps(); TABS[cur].render(); if(PROD_GEN&&PROD_GEN[cur]!==undefined) PROD_GEN[cur]=INPUT_GEN; if(cur==='headers') renderPieCut(); if(typeof durBadge==='function') try{ durBadge(); }catch(e){}
   // the display passes are the page's own (setHTML's kept nodes get them again each render, so their changes are not
   // someone else's)
-  shOwn(()=>{ tblPolish(pan); if(typeof uiPass2==='function') uiPass2(pan); }); shDecorated(pan);
+  shOwn(()=>{ tblPolish(pan); if(typeof uiPass2==='function') uiPass2(pan); devPass(pan); }); shDecorated(pan);
   if(typeof uiPass2==='function') keepAfter(pan,keep); window.__renderCount=(window.__renderCount||0)+1; }
 // (usability round two) what each tab is for and what to do first, one plain line
 const TAB_INTRO={quick:'Start here: pick your vehicle or describe the engine, say what you want, then read the build sheet. Every other tab starts from this build.',
@@ -35233,7 +35375,10 @@ function foldUser(x,open){ const pan=x.closest('[role=tabpanel]'); if(!pan||!x.q
 document.addEventListener('click',e=>{
   const b=e.target.closest('.sec > h3 > .fbtn'); if(b){ const x=b.parentElement.parentElement; foldUser(x,x.classList.contains('fc')); return; }
   const a=e.target.closest('.foldbar button[data-fold]'); if(a){ const pan=a.closest('[role=tabpanel]'), open=a.dataset.fold==='1';
-    if(pan) pan.querySelectorAll('.sec[data-sec]').forEach(x=>{ if(x.querySelector(':scope > h3 > .fbtn')) foldUser(x,open); }); }
+    if(pan) pan.querySelectorAll('.sec[data-sec]').forEach(x=>{ if(x.querySelector(':scope > h3 > .fbtn')) foldUser(x,open); });
+    // (round twelve, usability audit four H) the folds inside the sections too (Quick's traveller parts, the "Why" notes, the
+    // order list: details.qfold), remembered across re-renders as a tap on each would be
+    if(pan) pan.querySelectorAll('details.qfold').forEach(d=>{ d.open=open; if(d.dataset.qf) QFOLD[d.dataset.qf]=open; }); }
 });
 // anything that scrolls to a folded section, or to something in one (the jump list, the glance card's Go, a link to a
 // field), opens it first
@@ -35356,7 +35501,7 @@ function u2Pass(pan){
 document.addEventListener('click',e=>{ const b=e.target.closest('button[data-runcancel]'); if(!b) return; const k=b.dataset.runcancel; RUN_STOPPED=k; progEnd(k,'stop');
   if(k==='sim'){ SIM.run++; simStop(); SIM.status=SIM.res?'done':'idle'; SIM.msg=''; }
   else if(k==='tsim'){ TSIM.run++; if(TSIM.worker){ try{ TSIM.worker.terminate(); }catch(x){} TSIM.worker=null; } TSIM.status=TSIM.res?'done':'idle'; TSIM.msg=''; }
-  else if(k==='wsnd'){ WSND.tok=(WSND.tok||0)+1; if(WSND.worker){ try{ WSND.worker.terminate(); }catch(x){} WSND.worker=null; } WSND.busy=false;
+  else if(k==='wsnd'){ WSND.tok=(WSND.tok||0)+1; (WSND.workers||(WSND.worker?[WSND.worker]:[])).forEach(w=>{ try{ w.terminate(); }catch(x){} }); WSND.worker=null; WSND.workers=null; WSND.busy=false;
     WSND.msg={t:'Stopped before it finished; the estimate shown (if any) is the one before. Estimate the sound runs it again.'}; }
   renderActive(); });
 let U2_IDLE=0;

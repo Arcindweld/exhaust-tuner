@@ -1,0 +1,65 @@
+{
+ "page": "web/index.html",
+ "rows": [
+  {
+   "s": 38.648300000000745,
+   "said": "Work out the street test level (about 30 s)",
+   "kind": "car",
+   "hold": 101.52835044380777,
+   "evd": null,
+   "err": null,
+   "case": "car",
+   "workers": 1
+  },
+  {
+   "s": 36.55469999999926,
+   "said": "Work out the street test level (about 30 s)",
+   "kind": "car",
+   "hold": 101.52835044380777,
+   "evd": null,
+   "err": null,
+   "case": "car",
+   "workers": 2
+  },
+  {
+   "s": 120.54609999999963,
+   "said": "Work out the street test level (about 3 min)",
+   "kind": "bike1",
+   "hold": 91.50574568630203,
+   "evd": 0.029307989452902916,
+   "err": null,
+   "case": "bike1",
+   "workers": 1
+  },
+  {
+   "s": 95.04330000000074,
+   "said": "Work out the street test level (about 3 min)",
+   "kind": "bike1",
+   "hold": 91.50574568630203,
+   "evd": 0.029307989452902916,
+   "err": null,
+   "case": "bike1",
+   "workers": 2
+  },
+  {
+   "s": 231.7877000000011,
+   "said": "Work out the street test level (about 3 min)",
+   "kind": "bike2",
+   "hold": 77.91400084818719,
+   "evd": 0.049557197750786486,
+   "err": null,
+   "case": "bike2",
+   "workers": 1
+  },
+  {
+   "s": 209.13080000000073,
+   "said": "Work out the street test level (about 3 min)",
+   "kind": "bike2",
+   "hold": 77.91400084818719,
+   "evd": 0.049557197750786486,
+   "err": null,
+   "case": "bike2",
+   "workers": 2
+  }
+ ]
+}

@@ -496,7 +496,8 @@ airflow paper (allowlist); MSU thesis (access notice); riderforums Ninja 650 pag
 - Whether the R41 05 series changed the Lurban limits. Silencer volumes or volume-to-displacement ratios for
   middleweight and larger stock bikes. The split between collector box and end can.
 - Kirby 2001's hole diameter: the UTS copy read 5.3 mm, against 3.5 mm in docs/RESEARCH_MUFFLERS_2026-11-23.md §1.7 and
-  C07. Re-check against the journal before the C07 test is tightened.
+  C07. Re-check against the journal before the C07 test is tightened. [Resolved 2026-11-25, round twelve item 5: the UTS copy's
+  page 26 rendered as an image reads d = 3.5 mm (and page 27 u* = 2.56 m/s); 5.3 came from the PDF's raw text order. C07 stands.]
 
 Left for the next pass: the Honda Tech. Review 22-2 figures (the exact frequency where the coaxial gap opens); the FEDRO
 paper "Are motorcycles becoming louder?" (RDASEPL-05-06); type-approval information documents that describe the

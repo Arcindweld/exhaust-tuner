@@ -1,0 +1,4 @@
+v8: one worker 1002 s, two workers 582 s (1.72 x); 9 runs, same runs True; largest difference: half orders 0.0000 dB, A-weighted level 0.0000 dB, fine cycle 0.0000 dB
+  one: 157 s w0 speed 750 idle; 607 s w0 seq 750 ; 691 s w0 speed 1500 wot; 735 s w0 speed 2300 wot; 774 s w0 speed 2900 wot; 834 s w0 speed 1800 motor; 859 s w0 speed 2900 motor; 933 s w0 speed 1500 part; 971 s w0 speed 2300 part; 1004 s w0 speed 2900 part; 1004 s w0 done  
+  two: 68 s w1 speed 1500 wot; 102 s w1 speed 2300 wot; 130 s w1 speed 2900 wot; 156 s w0 speed 750 idle; 188 s w1 speed 1500 part; 217 s w1 speed 2300 part; 245 s w1 speed 2900 part; 245 s w1 done  ; 286 s w1 speed 1800 motor; 302 s w1 speed 2900 motor; 302 s w1 done  ; 582 s w0 seq 750 ; 582 s w0 done  
+  levels (A-weighted at the Sound tab microphone): idle 750 60.41, wot 1500 82.32, wot 2300 89.23, wot 2900 90.40, motor 1800 76.71, motor 2900 89.75, part 1500 76.31, part 2300 86.28, part 2900 89.22

@@ -34,7 +34,8 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     ok(await pg.isVisible('#q-legal-run'), 'one button runs the check');
     await pg.click('#q-legal-run');
     await pg.waitForFunction(() => !window.__legal.LEGAL.busy, null, { timeout: 400000 }); await settle(pg);
-    const r = await pg.evaluate(() => { const L = window.__legal, R = L.LEGAL.res, C = L.ctx(); const lv = L.level(L.spl(R.run), R.run.rpm, C.h); return { la: Math.round(lv.la), word: L.verdict(lv.la, 95, L.LEGAL.unc).word, v: document.getElementById('q-legal').dataset.verdict, tile: document.getElementById('q-key').innerText, hash: location.hash }; });
+    const r = await pg.evaluate(() => { const L = window.__legal, R = L.LEGAL.res, C = L.ctx(); const G = L.reading ? L.reading(R.run, C, 95) : null, lv = G ? G.L : L.level(L.spl(R.run), R.run.rpm, C.h); return { la: Math.round(lv.la), word: G ? G.V.word : L.verdict(lv.la, 95, L.LEGAL.unc).word,   // (round twelve) the panel's reading (legalReading: the grid's +3.6 dB on 20 mm cells, its wider range)
+      v: document.getElementById('q-legal').dataset.verdict, tile: document.getElementById('q-key').innerText, hash: location.hash }; });
     ok(r.v === r.word && new RegExp(r.la + ' dB\\(A\\)').test(r.tile), 'after the run Quick shows the Sound tab\'s own verdict and level (' + r.v + ', ' + r.la + ' dB(A))');
     ok(r.hash === '#quick', 'the check runs without leaving the Quick tab');
     if (r.v !== 'well under') {
