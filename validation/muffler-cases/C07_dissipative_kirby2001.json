@@ -61,7 +61,8 @@
    "in": 0.138
   },
   "porosity": 0.263,
-  "note": "an earlier summary in this repo gave 5.3 mm and u* 56.2 m/s: both were extraction errors; the paper says 3.5 mm and 2.56 m/s"
+  "note": "an earlier summary in this repo gave 5.3 mm and u* 56.2 m/s: both were extraction errors; the paper says 3.5 mm and 2.56 m/s",
+  "verified": "2026-11-25 (round twelve, item 5): the UTS copy's page 26 rendered as an image (pdftoppm, 150 dpi) reads 't = 1 mm, a hole diameter of d = 3.5 mm and an area porosity of sigma = 0.263', and page 27 'u* = 2.56 m/s'; the PDF's raw text order gives '56' for the friction velocity and moves digits, which is where 5.3 mm and 56.2 m/s came from (pdftotext -raw). Confirmed: 3.5 mm. Sensitivity (calcAbsorb, no flow): 5.3 mm holes read 0.3 to 2.1 dB more loss below 1.15 kHz (tools/sound/r11/results/absorb11.json c07h53)"
  },
  "packing": {
   "bulk_density_kg_m3": 120,
