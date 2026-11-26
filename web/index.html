@@ -9461,22 +9461,10 @@ function perfZ(k0,t,dh,sigma,fb,M){
   return cscale(cadd(Cx(0.006+7.337e-3*72.23*Math.max(0,M||0),0),cmul(CI,cscale(cadd(Cx(t,0),end),k0))),1/s);
 }
 window.__perfZ=perfZ;   // test hook
-// 4 × 4 complex matrices as 16 entries, row by row; exp(A) by scaling and squaring with a Taylor series
-const m4=(f)=>[...Array(16).keys()].map(f);
-const m4mul=(A,B)=>m4(i=>{const r=i>>2,c=i&3; let s=Cx(0,0); for(let k=0;k<4;k++) s=cadd(s,cmul(A[r*4+k],B[k*4+c])); return s;});
-const m4add=(A,B)=>m4(i=>cadd(A[i],B[i])), m4scale=(A,x)=>m4(i=>cscale(A[i],x)), M4I=m4(i=>Cx((i>>2)===(i&3)?1:0,0));
-function m4exp(A){
-  let n=0; A.forEach(z=>{n=Math.max(n,cabs(z));});
-  let s=0; while(n*4>0.25&&s<40){ n/=2; s++; }
-  const X=m4scale(A,Math.pow(2,-s)); let term=M4I, E=M4I;
-  for(let k=1;k<=14;k++){ term=m4scale(m4mul(term,X),1/k); E=m4add(E,term); }
-  for(let i=0;i<s;i++) E=m4mul(E,E);
-  return E;
-}
 // Straight-through packed muffler: a perforated core the size of the pipe inside a packed shell, closed at both ends. Plane waves in the
 // core (gas, k0) and in the annulus (fibre, km, Zm), coupled through the perforate (Sullivan and Crocker 1978, as used by Selamet and by
 // Antebas et al.): p1'' + k0²p1 − α(p1 − p2) = 0 with α = 2j·k0·Z0/(r1·Zp), and p2'' + km²p2 + β(p1 − p2) = 0 with
-// β = 2·r1·j·km·Zm/((r2² − r1²)·Zp). The state [p1, p1', p2, p2'] is carried along the can by a matrix exponential, the annulus ends are rigid
+// β = 2·r1·j·km·Zm/((r2² − r1²)·Zp). The state [p1, p1', p2, p2'] is solved along the can by its modes (ctwModes), the annulus ends are rigid
 // (p2' = 0), and the core’s four-pole gives TL between equal pipes. No mean flow; Davies notes the perforate matters little above 15% porosity
 // at M < 0.2. With no packing the annulus holds plain gas and the result is the classic concentric-tube resonator.
 // p: dpipe (core ID), dsh (shell ID), len, dh, tw (mm); rho (kg/m³); sigma (fraction); tC (°C); M (mean-flow Mach in the core, 0 = none)
@@ -9487,7 +9475,7 @@ function m4exp(A){
 const numKey=x=>JSON.stringify(x,(k,v)=>typeof v==='number'?(Number.isNaN(v)?'NaN':Object.is(v,-0)?'-0':v===Infinity?'Inf':v===-Infinity?'-Inf':v):v);
 // (2026-11-18, docs/PERF_2026-11-18.md) the Mufflers tab's packed can and its loss at each whole hertz, kept for the last
 // six cans worked out: a field edit that does not change the can (its target tone, the other parts) need not work the
-// same 4 × 4 matrix exponentials out again. The key is all calcAbsorb reads: its inputs and the exhaust gas in use
+// same 4 × 4 mode solves out again. The key is all calcAbsorb reads: its inputs and the exhaust gas in use
 // (EXH_GAS, which a fuel picked changes); the rest is constants.
 const AB_KEEP=new Map();
 function absorbKept(p){
@@ -9496,6 +9484,25 @@ function absorbKept(p){
   if(e) AB_KEEP.delete(key); else e={ab:calcAbsorb(p),tl:{}};
   AB_KEEP.set(key,e); if(AB_KEEP.size>6) AB_KEEP.delete(AB_KEEP.keys().next().value);
   return e;
+}
+// (round twelve, item 1) the coupled core-and-annulus waves of a perforated two-duct element over a length L, solved by
+// their modes (round eleven's calcAbsorb solve, taken out so the plug muffler uses it too): p'' = B p with
+// B = [[alpha - k0^2, -alpha], [-beta, beta - km^2]]; each eigenvalue mu_i of B gives a pair of waves e^(+-lambda_i x),
+// lambda_i = sqrt(mu_i) (Re >= 0), on the eigenvector v_i; the growing wave is referred to the far end, e^(lambda_i (x - L)),
+// so no exponential in a boundary system exceeds 1. Unknowns [a1, a2, b1, b2]: p(x) = sum v_i (a_i e^(lambda_i (x - L)) +
+// b_i e^(-lambda_i x)). rowAt(comp, deriv, atL): the row giving p_comp (comp 0 the core, 1 the annulus) or its x-derivative at
+// x = 0 or x = L; solve4: Gaussian elimination with partial pivoting on a 4 x 4 complex system; dot: a row times the unknowns
+function ctwModes(alpha,beta,k0,km2,L){
+  const B11=csub(alpha,Cx(k0*k0,0)), B12=cscale(alpha,-1), B21=cscale(beta,-1), B22=csub(beta,km2);
+  const hT=cscale(cadd(B11,B22),0.5), dsc=csqrt(csub(cmul(hT,hT),csub(cmul(B11,B22),cmul(B12,B21)))), mus=[cadd(hT,dsc),csub(hT,dsc)];
+  const md=mus.map(mu=>{ const la=csqrt(mu), va=[B12,csub(mu,B11)], vb=[csub(mu,B22),B21], v=cabs(va[0])+cabs(va[1])>=cabs(vb[0])+cabs(vb[1])?va:vb;
+    const E=Math.exp(-la.re*L), Ec=Cx(E*Math.cos(-la.im*L),E*Math.sin(-la.im*L)); return {la,v,E:Ec}; });
+  const rowAt=(comp,deriv,atL)=>md.map(q=>{ const w=deriv?cmul(q.v[comp],q.la):q.v[comp]; return atL?w:cmul(w,q.E); }).concat(md.map(q=>{ const w=deriv?cscale(cmul(q.v[comp],q.la),-1):q.v[comp]; return atL?cmul(w,q.E):w; }));
+  const solve4=(Mm,rhs)=>{ const a=Mm.map((r,i)=>r.concat([rhs[i]])); for(let c=0;c<4;c++){ let pv=c; for(let r=c+1;r<4;r++) if(cabs(a[r][c])>cabs(a[pv][c])) pv=r; const t=a[c]; a[c]=a[pv]; a[pv]=t;
+      for(let r=c+1;r<4;r++){ const fct=cdiv(a[r][c],a[c][c]); for(let k=c;k<5;k++) a[r][k]=csub(a[r][k],cmul(fct,a[c][k])); } }
+    const x=[0,0,0,0]; for(let r=3;r>=0;r--){ let sm=a[r][4]; for(let k=r+1;k<4;k++) sm=csub(sm,cmul(a[r][k],x[k])); x[r]=cdiv(sm,a[r][r]); } return x; };
+  const ZZ=Cx(0,0), dot=(r,x)=>r.reduce((u,w,i)=>cadd(u,cmul(w,x[i])),ZZ);
+  return {md,rowAt,solve4,dot};
 }
 function calcAbsorb(p){
   if(!fin(p.dpipe,p.dsh,p.len,p.dh,p.tw,p.rho,p.sigma,p.tC)||p.dpipe<=0||p.dsh<=p.dpipe||p.len<=0||p.dh<=0||p.tw<0||p.rho<0||p.sigma<=0||p.sigma>=1)
@@ -9514,17 +9521,9 @@ function calcAbsorb(p){
     // annulus wave strongly over the can (a long can, or an open area over about 15 %) those entries differ by many orders
     // of magnitude and the subtraction lost every digit, so the loss fell to 0 or to NaN at the higher frequencies (a
     // 659 cc bike's 7.9 L can at 25 % open: 0 dB at 1 kHz; tools/sound/r11/absorb11.js). Same equations, same ends.
-    const B11=csub(alpha,Cx(k0*k0,0)), B12=cscale(alpha,-1), B21=cscale(beta,-1), B22=csub(beta,km2);
-    const hT=cscale(cadd(B11,B22),0.5), dsc=csqrt(csub(cmul(hT,hT),csub(cmul(B11,B22),cmul(B12,B21)))), mus=[cadd(hT,dsc),csub(hT,dsc)];
-    const md=mus.map(mu=>{ const la=csqrt(mu), va=[B12,csub(mu,B11)], vb=[csub(mu,B22),B21], v=cabs(va[0])+cabs(va[1])>=cabs(vb[0])+cabs(vb[1])?va:vb;
-      const E=Math.exp(-la.re*L), Ec=Cx(E*Math.cos(-la.im*L),E*Math.sin(-la.im*L)); return {la,v,E:Ec}; });
-    // unknowns [a1, a2, b1, b2]: p(x) = sum v_i (a_i e^(lambda_i (x - L)) + b_i e^(-lambda_i x))
-    const rowAt=(comp,deriv,atL)=>md.map(q=>{ const w=deriv?cmul(q.v[comp],q.la):q.v[comp]; return atL?w:cmul(w,q.E); }).concat(md.map(q=>{ const w=deriv?cscale(cmul(q.v[comp],q.la),-1):q.v[comp]; return atL?cmul(w,q.E):w; }));
+    const W=ctwModes(alpha,beta,k0,km2,L), rowAt=W.rowAt, solve4=W.solve4, ZZ=Cx(0,0), dot=W.dot;
     const Msys=[rowAt(0,false,false),rowAt(0,true,false),rowAt(1,true,false),rowAt(1,true,true)];
-    const solve4=(Mm,rhs)=>{ const a=Mm.map((r,i)=>r.concat([rhs[i]])); for(let c=0;c<4;c++){ let pv=c; for(let r=c+1;r<4;r++) if(cabs(a[r][c])>cabs(a[pv][c])) pv=r; const t=a[c]; a[c]=a[pv]; a[pv]=t;
-        for(let r=c+1;r<4;r++){ const fct=cdiv(a[r][c],a[c][c]); for(let k=c;k<5;k++) a[r][k]=csub(a[r][k],cmul(fct,a[c][k])); } }
-      const x=[0,0,0,0]; for(let r=3;r>=0;r--){ let sm=a[r][4]; for(let k=r+1;k<4;k++) sm=csub(sm,cmul(a[r][k],x[k])); x[r]=cdiv(sm,a[r][r]); } return x; };
-    const ZZ=Cx(0,0), pLrow=rowAt(0,false,true), dpLrow=rowAt(0,true,true), dot=(r,x)=>r.reduce((u,w,i)=>cadd(u,cmul(w,x[i])),ZZ);
+    const pLrow=rowAt(0,false,true), dpLrow=rowAt(0,true,true);
     // p1'(0) = −j·k0·Z0·u1(0); p2'(0) = p2'(L) = 0 (rigid annulus ends); Z0 taken as 1 (specific impedances normalized)
     const col=(j)=>{ const x=solve4(Msys,[j===0?C1:ZZ,j===1?Cx(0,-k0):ZZ,ZZ,ZZ]);                   // basis: [p1(0), u1(0)] = [1,0] then [0,1]
       return [dot(pLrow,x),cdiv(dot(dpLrow,x),Cx(0,-k0))]; };                                       // u1(L) = p1'(L)/(−j·k0)
@@ -9560,20 +9559,20 @@ function calcPlug(p){
     const zres=M>0?0.514*(2*r1)*M/(l*p.sigma):6e-3, zp=cscale(Cx(zres,0.95*k0*(t+0.75*dh)),1/p.sigma);
     const km=cscale(fb.km,k0), kmZm=cmul(km,fb.Zm);
     const alpha=cdiv(Cx(0,2*k0/r1),zp), beta=cdiv(cscale(cmul(CI,kmZm),2*r1/(r2*r2-r1*r1)),zp), km2=cmul(km,km), Z=Cx(0,0);
-    const A=[Z,C1,Z,Z, csub(alpha,Cx(k0*k0,0)),Z,cscale(alpha,-1),Z, Z,Z,Z,C1, cscale(beta,-1),Z,csub(beta,km2),Z];
-    const F=m4exp(m4scale(A,l));
-    const jk0=Cx(0,-k0), jkm=cscale(kmZm,-1), jkm_=cmul(CI,kmZm);   // (rho c u1) = p1' / (-j k0); (rho c u2) = p2' / (-j km Zm)
-    // cross-flow expansion: in [p1, v1] at 0 (p2'(0) = 0), p2(0) = Q from p1'(l) = 0; out [p2, v2] at l
-    const cfe=(()=>{ const col=j=>{ const P=j===0?C1:Z, dP=j===1?cscale(jk0,Z1):Z;          // v1 = 1 -> p1' = -j k0 Z1
-        const Q=cscale(cdiv(cadd(cmul(F[4],P),cmul(F[5],dP)),F[6]),-1);
-        const pL=cadd(cadd(cmul(F[8],P),cmul(F[9],dP)),cmul(F[10],Q)), dpL=cadd(cadd(cmul(F[12],P),cmul(F[13],dP)),cmul(F[14],Q));
-        return [pL,cscale(cdiv(dpL,cmul(CI,kmZm)),-1/Z2)]; };                                 // v2 = p2' / (-j km Zm) / Z2
+    // (round twelve, item 1) each perforated half solved by its modes (ctwModes, as calcAbsorb since round eleven), not by
+    // the matrix exponential exp(A l) with the far end's condition solved from its entries: on long or open perforates
+    // that subtraction lost its digits as calcAbsorb's did (tools/sound/r12/plug12.js). Same equations, same ends.
+    const W=ctwModes(alpha,beta,k0,km2,l), R_=W.rowAt;
+    const jk0=Cx(0,-k0);   // (rho c u1) = p1' / (-j k0); (rho c u2) = p2' / (-j km Zm)
+    // cross-flow expansion: in [p1, v1] at 0 with p2'(0) = 0 and p1'(l) = 0 (the plug); out [p2, v2] at l
+    const cfe=(()=>{ const Ms=[R_(0,false,false),R_(0,true,false),R_(1,true,false),R_(0,true,true)], oP=R_(1,false,true), oD=R_(1,true,true);
+      const col=j=>{ const x=W.solve4(Ms,[j===0?C1:Z,j===1?cscale(jk0,Z1):Z,Z,Z]);               // v1 = 1 -> p1' = -j k0 Z1
+        return [W.dot(oP,x),cscale(cdiv(W.dot(oD,x),cmul(CI,kmZm)),-1/Z2)]; };                    // v2 = p2' / (-j km Zm) / Z2
       const a=col(0), b=col(1); return inv2([a[0],b[0],a[1],b[1]]); })();
-    // cross-flow contraction: in [p2, v2] at 0 (p1'(0) = 0), p1(0) = Q from p2'(l) = 0; out [p1, v1] at l
-    const cfc=(()=>{ const col=j=>{ const P=j===0?C1:Z, dP=j===1?cscale(cmul(CI,kmZm),-Z2):Z;   // v2 = 1 -> p2' = -j km Zm Z2
-        const Q=cscale(cdiv(cadd(cmul(F[14],P),cmul(F[15],dP)),F[12]),-1);
-        const pL=cadd(cadd(cmul(F[0],Q),cmul(F[2],P)),cmul(F[3],dP)), dpL=cadd(cadd(cmul(F[4],Q),cmul(F[6],P)),cmul(F[7],dP));
-        return [pL,cscale(cdiv(dpL,jk0),1/Z1)]; };                                          // v1 = p1' / (-j k0) / Z1
+    // cross-flow contraction: in [p2, v2] at 0 with p1'(0) = 0 and p2'(l) = 0 (the shell's end); out [p1, v1] at l
+    const cfc=(()=>{ const Ms=[R_(1,false,false),R_(1,true,false),R_(0,true,false),R_(1,true,true)], oP=R_(0,false,true), oD=R_(0,true,true);
+      const col=j=>{ const x=W.solve4(Ms,[j===0?C1:Z,j===1?cscale(cmul(CI,kmZm),-Z2):Z,Z,Z]);    // v2 = 1 -> p2' = -j km Zm Z2
+        return [W.dot(oP,x),cscale(cdiv(W.dot(oD,x),jk0),1/Z1)]; };                               // v1 = p1' / (-j k0) / Z1
       const a=col(0), b=col(1); return inv2([a[0],b[0],a[1],b[1]]); })();
     let T=cfe;
     if(gap>1e-6) T=tmMul(T,tmSeg(km,cscale(fb.Zm,Z2),gap));
@@ -17898,8 +17897,8 @@ function tgtLive(){ if(TGT._lv) return; TGT._lv=setTimeout(()=>{ TGT._lv=0; cons
 function tgtStreetJob(c,X){ let C; try{ C=legalCtx(); }catch(e){ return null; } if(!C||!C.T||!(C.T.rpm>0)) return null; c.S=c.S||tgtSpec(c,TGT.res&&TGT.res.lays);
   return {c,a:'street',ord:0,rpm:C.T.rpm,load:'none',pFix:null,dx:TGT.dx||0.02,key:JSON.stringify([c.S.spec,C.T.rpm,'none',0,TGT.dx||0.02,WAM_MIC])}; }
 function tgtStreetOf(c){ const st=c.runs&&c.runs.street; if(!st||st.err||!st.spl24) return null; let C; try{ C=legalCtx(); }catch(e){ return null; }
-  const lim=TGT.target&&TGT.target.q&&TGT.target.q.street&&TGT.target.q.street.limit||95, L=legalLevel(st.spl24,st.rpm,C.h), v=legalVerdict(L.la,lim,LEGAL.unc);
-  return {la:L.la,lc:L.lc,rpm:st.rpm,word:v.word,lo:v.lo,hi:v.hi,limit:lim,unc:LEGAL.unc}; }
+  const lim=TGT.target&&TGT.target.q&&TGT.target.q.street&&TGT.target.q.street.limit||95, G=legalReading(st,C,lim,{ev:false}), L=G.L, v=G.V;
+  return {la:L.la,lc:L.lc,rpm:st.rpm,word:v.word,lo:v.lo,hi:v.hi,limit:lim,unc:legalUncOf(C,st)}; }
 function tgtCard(c,X){ const R=c.runs||{}; if(c.prim&&!c.primLen){ try{ const qq=tgtQ(c); c.primLen=qq.segs[0].len; c.primDp=qq.segs[0].d0; }catch(e){} } c.card=tgtModelCard({idle:R.idle,cruise:R.cruise,top:R.top},X.kf,TGT.dx||0.02,X.ft); c.card.street=tgtStreetOf(c); c.score=TGT.target?tgtScore(c.card,TGT.target,TGT.w):null; c.words=c.words||tgtWords(c,TGT.res&&TGT.res.lays); }
 // re-rank everything already run against the target and priorities now: no new runs
 function tgtRank(){ const R=TGT.res; if(!R) return; const T=TGT.target; if(!T) return;
@@ -26979,7 +26978,7 @@ const qLegalEntry=()=>'<p class="cap">Noise is one part of it. Headers, converte
 function qLegalState(){ qLegalSync(); const C=legalCtx(); if(!C.T) return {C}; const key=qLegalKey(C), R=LEGAL.res;
   const mine=!!(R&&R.run&&key&&R._qk===key&&Math.abs(R.run.rpm-C.T.rpm)<=0.03*C.T.rpm);
   if(!mine) return {C,key,stale:!!(R&&R.run)};
-  const lim=qLegalLim(C), L0=legalLevel(legalSpl(R.run),R.run.rpm,C.h), L=C.bike&&C.T.test==='r41'?legalEvLevel(L0,R.run):L0; return {C,key,L,lim,V:legalVerdict(L.la,lim,LEGAL.unc,C.bike)}; }
+  const lim=qLegalLim(C), G=legalReading(R.run,C,lim); return {C,key,L:G.L,lim,V:G.V}; }
 function qLegalTile(){ const S=qLegalState(), w=S.V&&S.V.word;
   return figT('Street test',w?(legalWordTxt(w)):LEGAL.busy?'Checking…':'Not checked','',w?Math.round(S.L.la)+' dB(A) against '+S.lim+' · model estimate':'<button type="button" class="linkbtn" data-qlegalgo="1">check it below</button>',(w?legalWordCls(w):'')); }
 // (usability round three, item 5) the one-tap "How loud" step, or, when the quieter setting orders the very same muffler
@@ -27463,6 +27462,14 @@ function legalJet(run){ const J=run&&run.jet; if(!J||!J.u||!J.u.length||!(J.d>0)
   if(!(Wm>0)) return null; const st=Math.pow(2,1/24), fs=[]; for(let f=20;f<20000;f*=st) fs.push(f);
   const g=fs.map(f=>{ const x=f/f0; return x*x/(1+x*x*x)/f*f*(st-1); }), gs=g.reduce((a,v)=>a+v,0), p2=1.2*343*Wm/(4*Math.PI);
   return {fp,W:Wm,bands:fs.map((f,i)=>[f,p2*g[i]/gs])}; }
+/* (round twelve, item 2) the street reading of one no-load hold, one function for the Sound tab's panel, the Quick tab's tile and
+   the target search's own street score: every harmonic the run resolves and the tip's jet (legalSpl, legalLevel), and, on a
+   bike's type-approval test, what the panel's release run adds (legalEvLevel; o.ev false leaves it out: the target search runs
+   the hold only, and a release run belongs to the build it was run on). Until this round the search read the run's first 24
+   half orders by itself (spl24), up to about 0.5 dB under the panel on the default V8 (round eleven). Returns {L0, L, V}: the
+   hold, the reading, the verdict (legalVerdict, with legalUncOf's range). */
+function legalReading(run,C,lim,o){ const L0=legalLevel(legalSpl(run),run.rpm,C.h), L=C.bike&&C.T&&C.T.test==='r41'&&!(o&&o.ev===false)?legalEvLevel(L0,run):L0;
+  return {L0,L,V:legalVerdict(L.la,lim,legalUncOf(C,run),C.bike)}; }
 // a range and a likelihood against a limit, never pass or fail
 /* (2026-11-24, docs/SOUND_ROUND6_2026-11-24.md, the coordinator's stationary-test check) a run's half orders for the test
    microphone: 0.5 m at 45 degrees from ONE outlet (R51.03 Annex 3 measures each outlet more than 0.3 m apart on its own and
@@ -27507,6 +27514,8 @@ const legalPlate=()=>{ const n=VEH_CUR&&VEH_CUR.name||''; return LEGAL_PLATE.fin
    a figure under the limit cannot show a pass; it reads "no pass" (Cannot show a pass) until a bike is shown inside the
    measured band on the right test. "Likely over" stands: a model that reads low and still says over is over. */
 const LEGAL_BIKE_LOW={d:9,txt:'The model reads stock motorcycles low on this test: on the 660 twin preset with its Stock quiet can it reads about 87 dB(A) on the type-approval test, the hold and the release together, against 96 on the bike’s plate, about 9 dB under (round eleven, on 5 mm cells; Moderate reads about 92), so a figure under the limit cannot show a pass. The gap is in the silencer model: its stock can is a fresh packed straight-through can (stock systems are catalysts and chambers), and a one-dimensional model of such a can takes out more than a measured one in the bands that set this reading (125 Hz to 1.6 kHz). Not flow noise made in the can or sound through its shell: at no load both are far under the reading (docs/RESEARCH_SILENCER_FLOOR_2026-11-25.md).'};
+// the likely range's half-width for one run's reading: the test's own budget (LEGAL.unc)
+function legalUncOf(C,run){ return LEGAL.unc; }
 function legalVerdict(L,lim,unc,bike){ const lo=L-unc, hi=L+unc; let word=hi<lim?'well under':lo>lim?'likely over':'near'; if(bike&&word==='well under') word='no pass'; return {lo,hi,word}; }
 const legalWordTxt=w=>w==='well under'?'Well under':w==='near'?'Near the limit':w==='no pass'?'Cannot show a pass':'Likely over';
 const legalWordCls=w=>w==='well under'?'st-ok':w==='near'||w==='no pass'?'st-warn':'st-bad';
@@ -27612,7 +27621,7 @@ function legalHtml(){
   let run=legalRunAt(C.T.rpm,'none'), stale=false;
   if(run&&LEGAL.res&&run===LEGAL.res.run){ let key=null; try{ key=qLegalKey(C); }catch(e){} if(LEGAL.res._qk&&key&&LEGAL.res._qk!==key){ stale=true; run=null; } }
   const cls=(()=>{ try{ return QLEG_REAL[qLegalClass(C)]; }catch(e){ return null; } })();
-  if(run){ const SP=legalSpl(run), L0=legalLevel(SP,run.rpm,C.h), L=C.bike&&C.T.test==='r41'?legalEvLevel(L0,run):L0, lim=qLegalLim(C), V=legalVerdict(L.la,lim,LEGAL.unc,C.bike), L6=legalLevel(SP,run.rpm,C.h,true), taB=C.bike&&C.T.test!=='r41';
+  if(run){ const SP=legalSpl(run), lim=qLegalLim(C), G=legalReading(run,C,lim), L=G.L, V=G.V, L6=legalLevel(SP,run.rpm,C.h,true), taB=C.bike&&C.T.test!=='r41';
     const g50=legalTwoRay(50,C.h), nul=343/(2*(Math.hypot(0.5,2*Math.max(0.2,C.h))-0.5));
     h+='<div class="figs">'+figT('Model at the test point',d1(L.la),'dB(A)',(L.ev?'the highest over the hold and the release (hold '+d1(L.hold)+')':'no-load hold')+' at '+f0(run.rpm)+' RPM; '+d1(L.lc)+' dB(C)')+figT('Likely range',d1(V.lo)+' to '+d1(V.hi),'dB(A)','± '+LEGAL.unc.toFixed(1)+' dB before calibration')+
       figT('Against '+lim+' dB(A)',legalWordTxt(V.word),'',C.bike?(C.T.test==='r41'?'the plate + 3 dB(A) (UN R92)':'SAE J2825 limit (NH RSA 266:59-a)'):'California VC 27151',legalWordCls(V.word))+

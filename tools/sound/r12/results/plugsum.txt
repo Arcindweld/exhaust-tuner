@@ -1,0 +1,35 @@
+plug muffler, old solve against the modal solve: lowest frequency (Hz) where the old solve broke / worst difference (dB, 999 = not finite) / cases broken of cases
+perforate length each half, in: 2.4 (61 mm) | 4.0 (102 mm) | 4.8 (122 mm) | 8.0 (203 mm) | 9.0 (229 mm) | 15.0 (381 mm)
+
+bare
+5 %: ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24)
+10 %: ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24)
+15 %: ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | 212 Hz / 0.9 / 4 of 24
+20 %: ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | 126 Hz / 999 / 8 of 24
+25 %: ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | 84 Hz / 999 / 11 of 24
+30 %: ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | 63 Hz / 999 / 14 of 24
+35 %: ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | 713 Hz / 0.2 / 2 of 24 | 56 Hz / 999 / 17 of 24
+40 %: ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | 168 Hz / 1.5 / 4 of 24 | 50 Hz / 999 / 20 of 24
+
+packed 100 kg/m3
+5 %: ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | ok (0/24) | 50 Hz / 999 / 3 of 24
+10 %: ok (0/24) | ok (0/24) | ok (0/24) | 50 Hz / 1.6 / 1 of 24 | 50 Hz / 31.1 / 1 of 24 | 50 Hz / 999 / 7 of 24
+15 %: ok (0/24) | ok (0/24) | ok (0/24) | 50 Hz / 999 / 3 of 24 | 50 Hz / 999 / 3 of 24 | 50 Hz / 999 / 12 of 24
+20 %: ok (0/24) | ok (0/24) | ok (0/24) | 50 Hz / 999 / 3 of 24 | 50 Hz / 999 / 6 of 24 | 50 Hz / 999 / 17 of 24
+25 %: ok (0/24) | ok (0/24) | 50 Hz / 0.9 / 1 of 24 | 50 Hz / 999 / 7 of 24 | 50 Hz / 999 / 7 of 24 | 50 Hz / 1027.6 / 18 of 24
+30 %: ok (0/24) | ok (0/24) | 50 Hz / 25.3 / 1 of 24 | 50 Hz / 999 / 7 of 24 | 50 Hz / 999 / 10 of 24 | 50 Hz / 1178.1 / 21 of 24
+35 %: ok (0/24) | 50 Hz / 0.4 / 1 of 24 | 50 Hz / 43.0 / 1 of 24 | 50 Hz / 999 / 8 of 24 | 50 Hz / 999 / 12 of 24 | 50 Hz / 1352.0 / 22 of 24
+40 %: ok (0/24) | 50 Hz / 9.8 / 1 of 24 | 50 Hz / 59.5 / 3 of 24 | 50 Hz / 999 / 11 of 24 | 50 Hz / 999 / 14 of 24 | 50 Hz / 1493.1 / 23 of 24
+
+at the first break, what the Mufflers tab showed: a wrong finite value 162, shown at the cap 4, not finite (shown as the 40 dB cap) 11, shown as 0 dB 127 (of 304 broken cases out of 2304)
+modal solve: cases with a value not finite or negative: 0; calcAbsorb bit-identical on both pages over 768 cans: True
+finite-difference check (400 / 800 cells, Richardson) against the old and the modal solve, dB:
+  tube 2.5 in, shell 4.0 in, shell 16 in long, perforate 4.8 in each, 10 % open, packing 0, 20 C, 500 Hz: old 5.160, modal 5.1602, finite difference 5.1602 (modal - FD 0.0000)
+  tube 2.5 in, shell 4.0 in, shell 16 in long, perforate 4.8 in each, 10 % open, packing 100, 400 C, 1000 Hz: old 22.687, modal 22.6871, finite difference 22.6871 (modal - FD -0.0000)
+  tube 2.5 in, shell 6.0 in, shell 30 in long, perforate 15.0 in each, 25 % open, packing 100, 400 C, 1000 Hz: old 41.320, modal 41.1787, finite difference 41.1787 (modal - FD 0.0000)
+  tube 2.5 in, shell 6.0 in, shell 30 in long, perforate 15.0 in each, 25 % open, packing 100, 400 C, 2500 Hz: old 70.348, modal 70.3403, finite difference 70.3403 (modal - FD -0.0000)
+  tube 1.5 in, shell 3.6 in, shell 30 in long, perforate 15.0 in each, 40 % open, packing 100, 20 C, 1500 Hz: old -170.662, modal 51.9646, finite difference 51.9646 (modal - FD 0.0000)
+  tube 4.0 in, shell 6.4 in, shell 16 in long, perforate 8.0 in each, 20 % open, packing 0, 400 C, 800 Hz: old 3.354, modal 3.3541, finite difference 3.3541 (modal - FD 0.0000)
+  tube 4.0 in, shell 6.4 in, shell 30 in long, perforate 15.0 in each, 35 % open, packing 100, 20 C, 3000 Hz: old 54.719, modal 54.7198, finite difference 54.7198 (modal - FD -0.0000)
+  tube 2.5 in, shell 4.0 in, shell 8 in long, perforate 2.4 in each, 5 % open, packing 100, 20 C, 600 Hz: old 10.142, modal 10.1422, finite difference 10.1422 (modal - FD -0.0000)
+catalogue straight-through parts used for the ranges: {"nAll": 7053, "n": 314, "types": ["straight", "glasspack", "moto", "resonator"], "inD": [1, 5], "caseD": [2.5, 8], "body": [2, 29]}
