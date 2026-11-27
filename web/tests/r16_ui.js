@@ -5,6 +5,14 @@
 //   detail  5  "Hear my exhaust" has a plain Detail choice in Simple mode (Quick / Detailed / Full detail, 20 / 10 / 5 mm cells in
 //              both units, each with its time); on a faked 8-core computer the default is the finest under about 10 min and its
 //              played limit is at least 4 kHz; on 2 cores the default stays 20 mm; the played limit is said after a render
+//   valve   1  (item 1-0) the valve's flow is solved on the pipe's arriving wave: on the 1967-69 Camaro SS 350's idle (800 RPM, a held
+//              manifold of 26 kPa, 20 mm cells, every cycle the same; the valve's flow used to reverse sign every step, about 2,000
+//              times a cycle) the cycles repeat through 2 kHz (lag-1 correlation of the tip's harmonics above 0.95 at 533-1067 and
+//              1067-2267 Hz; it was 0.64 and 0.42)
+//   idle    3  (item 1-0) "Hear my exhaust" on the Camaro, 20 mm: the cycle sequence delivers its law's COV (within 1.5 points; it
+//              gave 15.5 % against 9.7 %), and the played idle's band above 300 Hz pulses with the firings at least as the
+//              solver's own settled cycle does, less 2 dB (95th over 5th percentile of the 4 ms envelope at 300-1000 and
+//              1000-2300 Hz; before: 16.1 dB played against 19.1 settled at 1000-2300 Hz)
 //   node tests/r16_ui.js index.html [part ...]   (from web/)
 const { chromium } = require('playwright');
 const path = require('path');
@@ -74,6 +82,47 @@ const want = k => !ONLY.length || ONLY.includes(k);
       }
       await ctx.close();
     }
+  }
+
+  // ---------- 1-0: the valve on the pipe's arriving wave ----------
+  if (want('valve')) {
+    const { ctx, pg } = await fresh('quick'); await camaro(pg);
+    const R = await pg.evaluate(() => { const X = window.__wsnd, WS = X.WS; X.simInpRefresh(); const q = X.simInp(), A = X.wsndAutoSys(q), parts = A.W ? { sys: A.W, whole: true } : { line: false, whole: true }, S = X.wsndSpec(q, parts).spec;
+      const eng = WS.makeEngine(S.e, S.intake, S.exhaust, S.opt), pIn = 26000, rpm = 800, NF = 2048;
+      let r = WS.runSpeed(eng, { rpm, cycles: 24, dx: 0.02, pIn }); const y = WS.runSpeed(eng, { rpm, cycles: 4, dx: 0.02, state: r.state, record: true, recordCycles: 3, pIn });
+      const ang = y.rec.angle, md = ang.map((_, i) => y.rec.outs.reduce((a, o) => a + o.mdot[i], 0)); let off = 0; const au = ang.map((a, i) => { if (i && a < ang[i - 1] - 300) off += 720; return a + off; });
+      const nc = Math.floor(au[au.length - 1] / 720), g = new Float64Array(nc * NF); { let j = 0; for (let i = 0; i < nc * NF; i++) { const a = i * 720 / NF; while (j < au.length - 2 && au[j + 1] <= a) j++; const d = au[j + 1] - au[j]; g[i] = d > 0 ? md[j] + (a - au[j]) / d * (md[j + 1] - md[j]) : md[j]; } }
+      const H = []; for (let c = 0; c < nc; c++) { const row = []; let m = 0; for (let i = 0; i < NF; i++) m += g[c * NF + i] / NF; for (let k = 80; k < 340; k++) { let re = 0, im = 0; for (let i = 0; i < NF; i++) { const v = g[c * NF + i] - m, a = 2 * Math.PI * k * i / NF; re += v * Math.cos(a); im -= v * Math.sin(a); } row.push([re, im]); } H.push(row); }
+      const corr = (lo, hi) => { let n = 0, a1 = 0, a2 = 0; for (let c = 0; c + 1 < H.length; c++) for (let k = lo; k < hi; k++) { const [a, b] = H[c][k - 80], [p, qq] = H[c + 1][k - 80], w = k * k; n += w * (a * p + b * qq); a1 += w * (a * a + b * b); a2 += w * (p * p + qq * qq); } return n / Math.sqrt(a1 * a2); };
+      return { c1: corr(80, 160), c2: corr(160, 340), cycles: nc }; });
+    ok(R.c1 > 0.95 && R.c2 > 0.95, 'valve: the Camaro\'s idle at 26 kPa repeats through 2 kHz with every cycle the same (lag-1 correlation ' + R.c1.toFixed(3) + ' at 533-1067 Hz and ' + R.c2.toFixed(3) + ' at 1067-2267 Hz, over ' + R.cycles + ' cycles; want above 0.95, it was 0.64 and 0.42)');
+    await ctx.close();
+  }
+
+  // ---------- 1-0: the played idle pulses, and the sequence gives its law's COV ----------
+  if (want('idle')) {
+    const { ctx, pg } = await fresh('quick', 2); await camaro(pg); await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
+    await pg.evaluate(() => { window.__bufs = []; const S = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function () { try { const B = this.buffer; if (B && B.duration > 2) window.__bufs.push({ sr: B.sampleRate, x: Array.from(B.getChannelData(0)) }); } catch (e) { } return S.apply(this, arguments); }; });
+    const R = await pg.evaluate(() => new Promise(res => { const X = window.__wsnd; X.WSND.hearDx = 0.02; X.simInpRefresh(); X.wsndListen();
+      const k = setInterval(() => { if (X.WSND.busy) return; clearInterval(k); setTimeout(() => {
+        const w = [].concat(...X.WSND.sets.map(s => s.runs)).find(r => r.seq), st = w && w.seq && w.seq.stats, idle = w ? w.rpm : 800;
+        const play = (ov, seq) => { window.__bufs.length = 0; const L0 = Object.assign({}, X.SND_L), q0 = X.SND_Q.on, e0 = X.ENG.on, j0 = X.WSND.play.jet, p0 = Object.assign({}, X.WSND.play);
+          Object.assign(X.SND_L, ov); X.SND_Q.on = seq; X.ENG.on = 'off'; X.WSND.play.jet = false; Object.assign(X.WSND.play, { how: 'hold', rpm: idle, seconds: 4 }); X.ENG.via = true; X.wsndPlay('playA');
+          Object.assign(X.SND_L, L0); X.SND_Q.on = q0; X.ENG.on = e0; X.WSND.play.jet = j0; Object.assign(X.WSND.play, p0); const b = window.__bufs[window.__bufs.length - 1]; return b ? b : null; };
+        setTimeout(() => { const A = play({ flow: false }, 'auto'); const B = play({ flow: false, vary: false }, 'off'); res({ cov: st ? st.cov : null, covPred: st ? st.covPred : null, A, B, idle }); }, 500); }, 3000); }, 1000); }));
+    // the envelope figures, as tools/sound/r16/env16.py (an FFT band-pass and its analytic signal)
+    const fft = (re, im, inv) => { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+      for (let len = 2; len <= n; len <<= 1) { const a = 2 * Math.PI / len * (inv ? 1 : -1), wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < len / 2; j++) { const ur = re[i + j], ui = im[i + j], vr = re[i + j + len / 2] * cr - im[i + j + len / 2] * ci, vi = re[i + j + len / 2] * ci + im[i + j + len / 2] * cr; re[i + j] = ur + vr; im[i + j] = ui + vi; re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
+      if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; } };
+    const env = (b, lo, hi) => { const sr = b.sr, x = b.x.slice(Math.round(0.3 * sr)); let n = 1; while (n < x.length) n <<= 1; const re = new Float64Array(n), im = new Float64Array(n); x.forEach((v, i) => { re[i] = v; }); fft(re, im, false);
+      for (let i = 0; i < n; i++) { const f = i * sr / n; const keep = i > 0 && i < n / 2 && f >= lo && f <= hi; const g = keep ? 2 : 0; re[i] *= g; im[i] *= g; } fft(re, im, true);
+      const e = Array.from({ length: x.length }, (_, i) => Math.hypot(re[i], im[i])), k = Math.round(0.004 * sr), m = []; let s = 0; for (let i = 0; i < e.length; i++) { s += e[i]; if (i >= k) s -= e[i - k]; if (i >= k) m.push(s / k); }
+      const v = m.slice(Math.round(0.05 * sr), m.length - Math.round(0.05 * sr)).sort((a, c) => a - c), p = q => v[Math.floor(q * (v.length - 1))]; return 20 * Math.log10(p(0.95) / p(0.05)); };
+    ok(R.cov != null && Math.abs(R.cov - R.covPred) < 0.015, 'idle: the cycle sequence delivers its law\'s COV of IMEP (' + (R.cov != null ? (100 * R.cov).toFixed(1) + ' % against ' + (100 * R.covPred).toFixed(1) + ' %' : 'no sequence') + ', within 1.5 points; it gave 15.5 against 9.7)');
+    if (R.A && R.B) for (const [lo, hi] of [[300, 1000], [1000, 2300]]) { const a = env(R.A, lo, hi), bb = env(R.B, lo, hi);
+      ok(a >= bb - 2, 'idle: the played idle pulses at ' + lo + '-' + hi + ' Hz: envelope swing ' + a.toFixed(1) + ' dB against the settled cycle\'s ' + bb.toFixed(1) + ' dB (at least that less 2 dB)'); }
+    else ok(false, 'idle: no idle played');
+    await ctx.close();
   }
 
   await b.close();

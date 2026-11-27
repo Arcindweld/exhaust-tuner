@@ -33,10 +33,17 @@ const [out, makeRe, pickRe, cls] = process.argv.slice(2); const DX = +(process.e
     if (vi > 0) info = await pg.evaluate(async ([ov, ex]) => { const X = window.__wsnd; window.__bufs.length = 0;
       if (!window.__lim0) window.__lim0 = window.sndLimit;
       window.sndLimit = ex && ex.nocross ? function (W, dx, K) { const r = window.__lim0(W, dx, K); const f = Math.min(r.grid, r.cyc); return Object.assign({}, r, { f, cross: Infinity, by: f === r.grid ? 'the solver’s grid (8 cells a wavelength)' : 'the cycle' }); } : window.__lim0;
+      if (!window.__path0) window.__path0 = window.sndPath;
+      // noground: the direct path alone (free field, 1 / (4 pi r1), no reflection; air absorption left out: under 0.1 dB at 2 m below 10 kHz)
+      window.sndPath = ex && ex.noground ? function (x, sr, d, hs, hr, on, ground) { if (!on) return window.__path0(x, sr, d, hs, hr, on, ground); const r1 = Math.hypot(d, hr - hs), y = new Float32Array(x.length), k = 1 / (4 * Math.PI * r1); for (let i = 0; i < x.length; i++) y[i] = x[i] * k; return { y, r1, r2: r1, tau: 0 }; } : window.__path0;
       (X.WSND.sets || []).forEach(s => (s.runs || []).forEach(r => { if (r.seq) r.seq._prep = null; }));
       if (!window.__L0) window.__L0 = JSON.parse(JSON.stringify(X.SND_L)); Object.keys(window.__L0).forEach(k => { X.SND_L[k] = window.__L0[k]; }); Object.assign(X.SND_L, ov);
       if (!window.__P0) window.__P0 = { seq: X.SND_Q.on, eng: X.ENG.on, jet: X.WSND.play.jet };
       X.SND_Q.on = ex && ex.seq ? ex.seq : window.__P0.seq; X.ENG.on = ex && ex.eng ? ex.eng : window.__P0.eng; X.WSND.play.jet = ex && ex.jet != null ? ex.jet : window.__P0.jet;
+      if (!window.__PL0) window.__PL0 = { how: X.WSND.play.how, rpm: X.WSND.play.rpm, seconds: X.WSND.play.seconds };
+      // hold: the idle held for ex.hold seconds (the play's own "Held at that speed" at the idle run's speed), else the page's own play
+      if (ex && ex.hold) { const idle = Math.min(...[].concat(...X.WSND.sets.map(s => s.runs.filter(r => !r.err && (r.mode || 'idle') === 'idle').map(r => r.rpm)))); Object.assign(X.WSND.play, { how: 'hold', rpm: idle, seconds: ex.hold }); }
+      else Object.assign(X.WSND.play, window.__PL0);
       X.ENG.via = true; X.wsndPlay('playA'); await new Promise(r => setTimeout(r, 3000)); return X.WSND.lastInfo || null; }, [ov, ex || {}]);
     const bufs = await pg.evaluate(() => window.__bufs.map(b => ({ sr: b.sr, dur: b.dur, n: b.ch.length })));
     if (!bufs.length) { console.log('NO AUDIO CAPTURED', lab); continue; }

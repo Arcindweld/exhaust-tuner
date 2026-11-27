@@ -3,7 +3,7 @@
 | item | state | measured | left |
 |---|---|---|---|
 | setup | done | worktree from windows-app 552de20; before-page copy kept in scratch | |
-| 1-0 idle hiss (coordinator, first) | running | stage replays on the 20 mm runs (results/stage16_20mm.json): no listening stage brings the hiss in; the plain settled cycle looped repeats (acf 1.0) but even it swings only 16.6 / 19.1 dB; seqan16: the solver's own idle with every cycle the same repeats poorly above 500 Hz (lag-1 corr 0.64 at 533-1067 Hz, 0.42 above 1 kHz): numerical/flow cause being isolated with idle16.js | find the fault, fix, before/after pair, SendMessage, r16_ui check |
+| 1-0 idle hiss (coordinator, first) | fix in page + Rust (valveFlow on the arriving wave; cycDraw spread held to its law) | valve chatter ~2,050 sign changes/cycle/valve -> 10; idle IMEP Courant 0.8 vs 0.2: 9 % -> 0.06 %; settled idle lag-1 corr >0.98 through 2 kHz; seq CoV 15.5 -> 9.9 % (law 9.7); ratings torque +0.3-0.6 %; played 20 mm idle 1-2.3 kHz swing 16.1 -> 19.9 dB | pairs (renders running), guard16 running, re-pin wave_const_ref, r16_ui valve/idle run, message coordinator |
 | 1a reference renders | 20 and 10 mm done (199 s / 849 s, 2 workers, before page) | fLim 2301 / 4171 Hz | 5 mm Camaro, twin 5/2.5 mm (after 1-0) |
 | 1b worker cap | code in page (wkCount, queue in wsndJob, guess schedule); WK_MB / WSND_DXK placeholders | renderer RSS: 320 MB idle page, 1065 MB peak on 10 mm with 2 workers | measure 20/5 mm memory, fill constants, r16_ui workers |
 | 1c scheme candidates | | | |
