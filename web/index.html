@@ -11537,7 +11537,7 @@ function runSpeed(eng,opts){
             if(f1<0){ A.mOut-=f1*dt; A.bOut-=(f1-f4)*dt; } else { A.mIn+=f1*dt; A.bIn+=(f1-f4)*dt; } }
           let mt, ht, xt;
           if(g.p<=PATM){ mt=orificeFlow(g.CdA,PATM,TATM,g.p,Ra,1.4); ht=ha; xt=1; A.air+=mt*dt; }
-          else { mt=-orificeFlow(g.CdA,g.p,g.T,PATM,g.R,1.4); ht=GI?gasH(GI,g.T,g.x):CP*g.T; xt=g.x; A.airOut-=mt*dt; }
+          else { mt=-orificeFlow(g.CdA,g.p,g.T,PATM,g.R,1.4); ht=GI?gasH(GI,g.T,g.x):CP*g.T; xt=g.x; A.airOut-=mt*dt; A.bThr=(A.bThr||0)-mt*(1-xt)*dt; }   // bThr: the burned gas the throttle passes back out (read only; round fourteen, for irregular_ui's balance)
           dm+=mt; dU+=mt*ht; dX+=mt*xt; A.pt+=g.p*dt; A.t+=dt;
           const U=(GI?g.m*gasE(GI,g.T,g.x):g.m*CV*g.T)+dt*dU, m2=Math.max(1e-9,g.m+dt*dm), xr=(g.m*g.x+dt*dX)/m2, xc=Math.min(1,Math.max(0,xr));
           if(xc!==xr) A.clip+=(xr-xc)*m2;
