@@ -73,14 +73,13 @@ const want = k => !ONLY.length || ONLY.includes(k);
       if (cores === 8) {
         ok(!!D && D.vis && D.opts.length === 3 && /Quick/.test(D.opts[0]) && /Detailed/.test(D.opts[1]) && /Full detail/.test(D.opts[2]) && D.opts.every(t => /mm \(\d\.\d in\) cells/.test(t) && /about \d+ (s|min)/.test(t)),
           'detail: Simple mode shows Detail: ' + (D ? D.opts.join(' | ') : 'none') + ' (want Quick / Detailed / Full detail, the cells in mm and inches, a time on each)');
-        // the default is the finest choice whose time on this computer is under about 10 min; this slow machine's first guess keeps
-        // 10 mm over it (the idle's cycle-by-cycle run is one run and cannot be split), so a computer five times faster (as the
-        // page learns from its last run) is stood in for: its default must then be finer than 20 mm
-        const F = await pg.evaluate(() => { const X = window.__wsnd, q = X.simInp(), est = d => X.wsndListenEst(q, d).t;
-          const rule = [0.005, 0.01].find(d => est(d) <= 600) || 0.02, now = X.wsndHearDx(q);
+        // (round seventeen, the owner's decision) the default on four or more cores is Detailed, 10 mm, however long its time guess
+        // (round sixteen's rule was the finest under about 10 min, which kept 20 mm on this machine); Full detail only when chosen,
+        // also on a computer five times faster (as the page learns from its last run)
+        const F = await pg.evaluate(() => { const X = window.__wsnd, q = X.simInp(), est = d => X.wsndListenEst(q, d).t, now = X.wsndHearDx(q), t10 = est(0.01);
           X.WSND.listenMs = 1000; X.WSND.listenGuess = 5; X.WSND.listenKey = 'another build'; X.rerender && X.rerender();
-          const fast = X.wsndHearDx(q), sel = document.getElementById('wsnd-detail'); return { rule, now, fast, sel: sel ? +sel.value : null, t10: est(0.01) }; });
-        ok(F.now === F.rule && F.fast < 0.015 && F.sel === F.fast, 'detail: on 8 cores the default is the finest choice under about 10 min (' + F.now * 1000 + ' mm on this machine\'s first guess; ' + F.fast * 1000 + ' mm on a computer five times faster, 10 mm then ' + Math.round(F.t10) + ' s), and the choice shows it');
+          const fast = X.wsndHearDx(q), sel = document.getElementById('wsnd-detail'); return { now, fast, sel: sel ? +sel.value : null, t10 }; });
+        ok(F.now === 0.01 && F.fast === 0.01 && F.sel === 0.01, 'detail: on 8 cores the default is Detailed, 10 mm (' + F.now * 1000 + ' mm with its time guess ' + Math.round(F.t10) + ' s; ' + F.fast * 1000 + ' mm on a computer five times faster), and the choice shows it');
         // the default render's played limit on 8 cores: the limit sndLimit gives a settled run of this build at the default cells
         const L = await pg.evaluate(async () => { const X = window.__wsnd, q = X.simInp(), dx = X.wsndHearDx(q);
           const A = X.wsndAutoSys(q), parts = A.W ? { sys: A.W, whole: true } : { line: false, whole: true }, S = X.wsndSpec(q, parts), WS = X.WS, eng = WS.makeEngine(S.spec.e, S.spec.intake, S.spec.exhaust, S.spec.opt);
