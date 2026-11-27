@@ -14464,6 +14464,10 @@ function wsndSpec(q,parts){
   if((SND_Q.end||'rad')==='rad') spec.opt=Object.assign({},spec.opt||{},{endRad:'unflanged',wallLoss:true,limiter:'mc'});
   // (round seven, docs/RESEARCH_CYLINDER_VARIATION_2026-11-24.md finding 1) the primaries as built: SND_Q.primDL (m per
   // cylinder, cylinder-number order) added to each cylinder's primary (its last primary piece, else its last piece)
+  // (round fourteen, item 5b) a spec whose cylinders all share exhaust.segs (one collector for every cylinder, as Quick's and
+  // the 4-Stroke tab's own layouts give) gets one primary per cylinder from those segs, so the lengths apply there too; until
+  // round fourteen they were left out unless the Headers tab's unequal-length layout made the spec
+  if(SND_Q.primDL&&SND_Q.primDL.some(v=>v!==0)&&spec.exhaust&&!spec.exhaust.per_cyl&&spec.exhaust.segs&&spec.opt&&spec.opt.phases&&spec.opt.phases.length===SND_Q.primDL.length) spec.exhaust.per_cyl=spec.opt.phases.map(()=>null);
   if(SND_Q.primDL&&SND_Q.primDL.some(v=>v!==0)){ const pc=spec.exhaust&&spec.exhaust.per_cyl;
     if(!pc) notes.push('Primary lengths as built need every cylinder in the run (the Headers tab with unequal lengths): left out.');
     else if(SND_Q.primDL.length!==pc.length) notes.push('Primary lengths as built: '+SND_Q.primDL.length+' numbers for '+pc.length+' cylinders: left out.');

@@ -1,0 +1,265 @@
+{
+ "part": "double",
+ "rows": [
+  {
+   "name": "660 twin, one cylinder",
+   "rpm": 5000,
+   "load": "wot",
+   "primaryL_m": [
+    0.4692
+   ],
+   "pitch": {
+    "base": 41.645,
+    "doubled": 41.643,
+    "firing": 41.667
+   },
+   "kW": {
+    "base": 18.83,
+    "doubled": 20.163
+   },
+   "bands": [
+    {
+     "fc": 50,
+     "base": null,
+     "doubled": null,
+     "d": null
+    },
+    {
+     "fc": 63,
+     "base": null,
+     "doubled": null,
+     "d": null
+    },
+    {
+     "fc": 79,
+     "base": 101.86,
+     "doubled": 103.8,
+     "d": 1.94
+    },
+    {
+     "fc": 100,
+     "base": null,
+     "doubled": null,
+     "d": null
+    },
+    {
+     "fc": 126,
+     "base": 105.33,
+     "doubled": 111.87,
+     "d": 6.54
+    },
+    {
+     "fc": 158,
+     "base": 109.18,
+     "doubled": 103.96,
+     "d": -5.22
+    },
+    {
+     "fc": 200,
+     "base": 117.42,
+     "doubled": 107.44,
+     "d": -9.98
+    },
+    {
+     "fc": 251,
+     "base": 92.17,
+     "doubled": 109.51,
+     "d": 17.34
+    },
+    {
+     "fc": 316,
+     "base": 111.74,
+     "doubled": 114.55,
+     "d": 2.81
+    },
+    {
+     "fc": 398,
+     "base": 115.56,
+     "doubled": 113.23,
+     "d": -2.33
+    },
+    {
+     "fc": 501,
+     "base": 112.9,
+     "doubled": 113.96,
+     "d": 1.06
+    },
+    {
+     "fc": 631,
+     "base": 111.62,
+     "doubled": 110.97,
+     "d": -0.65
+    },
+    {
+     "fc": 794,
+     "base": 106.48,
+     "doubled": 106.05,
+     "d": -0.43
+    },
+    {
+     "fc": 1000,
+     "base": 108,
+     "doubled": 98.98,
+     "d": -9.02
+    },
+    {
+     "fc": 1259,
+     "base": 105.07,
+     "doubled": 105.8,
+     "d": 0.73
+    },
+    {
+     "fc": 1585,
+     "base": 109.19,
+     "doubled": 107.86,
+     "d": -1.33
+    },
+    {
+     "fc": 1995,
+     "base": 105.72,
+     "doubled": 104.42,
+     "d": -1.3
+    },
+    {
+     "fc": 2512,
+     "base": 100.77,
+     "doubled": 100.85,
+     "d": 0.08
+    }
+   ],
+   "maxBandMove_dB": 17.34,
+   "bandsOver2dB": 7,
+   "bandsOver5dB": 5
+  },
+  {
+   "name": "default V8",
+   "rpm": 3750,
+   "load": "wot",
+   "primaryL_m": [
+    0.9693
+   ],
+   "pitch": {
+    "base": 250.01,
+    "doubled": 250.009,
+    "firing": 250
+   },
+   "kW": {
+    "base": 32.474,
+    "doubled": 33.498
+   },
+   "bands": [
+    {
+     "fc": 50,
+     "base": null,
+     "doubled": null,
+     "d": null
+    },
+    {
+     "fc": 63,
+     "base": 106.29,
+     "doubled": 95.79,
+     "d": -10.5
+    },
+    {
+     "fc": 79,
+     "base": null,
+     "doubled": null,
+     "d": null
+    },
+    {
+     "fc": 100,
+     "base": 46.06,
+     "doubled": 42.86,
+     "d": -3.2
+    },
+    {
+     "fc": 126,
+     "base": 101.06,
+     "doubled": 90.7,
+     "d": -10.36
+    },
+    {
+     "fc": 158,
+     "base": 40.7,
+     "doubled": 38.62,
+     "d": -2.08
+    },
+    {
+     "fc": 200,
+     "base": 93.04,
+     "doubled": 92.39,
+     "d": -0.65
+    },
+    {
+     "fc": 251,
+     "base": 110.32,
+     "doubled": 100.43,
+     "d": -9.89
+    },
+    {
+     "fc": 316,
+     "base": 94.76,
+     "doubled": 99.97,
+     "d": 5.21
+    },
+    {
+     "fc": 398,
+     "base": 102.42,
+     "doubled": 103.75,
+     "d": 1.33
+    },
+    {
+     "fc": 501,
+     "base": 98.26,
+     "doubled": 96.44,
+     "d": -1.82
+    },
+    {
+     "fc": 631,
+     "base": 96.05,
+     "doubled": 91.45,
+     "d": -4.6
+    },
+    {
+     "fc": 794,
+     "base": 95.46,
+     "doubled": 77.98,
+     "d": -17.48
+    },
+    {
+     "fc": 1000,
+     "base": 89.73,
+     "doubled": 74.79,
+     "d": -14.94
+    },
+    {
+     "fc": 1259,
+     "base": 82.12,
+     "doubled": 77.27,
+     "d": -4.85
+    },
+    {
+     "fc": 1585,
+     "base": 85.15,
+     "doubled": 81.13,
+     "d": -4.02
+    },
+    {
+     "fc": 1995,
+     "base": 90.2,
+     "doubled": 86.87,
+     "d": -3.33
+    },
+    {
+     "fc": 2512,
+     "base": 87.07,
+     "doubled": 80.68,
+     "d": -6.39
+    }
+   ],
+   "maxBandMove_dB": 17.48,
+   "bandsOver2dB": 13,
+   "bandsOver5dB": 7
+  }
+ ]
+}
