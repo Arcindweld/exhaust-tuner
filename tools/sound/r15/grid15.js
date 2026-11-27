@@ -1,5 +1,7 @@
 // grid15.js (round fifteen, item 1a): tools/sound/r14/grid14.js unchanged but for these two lines, the output folder (tools/sound/r15/results) and one more
-// field, `panel`: the panel's own hold split by harmonic (legalLevel's rows: o the half order, f Hz, L dB at the test point with the ground term g; aw the A-weighting), its grid limit KX, and the jet's la.
+// field, `panel`, and MDX=1: the run's own cells passed to wsndEntry as the page's wsndJob passes them (m.dx = job.dx); without it
+// (grid12.js, grid14.js and this script's first 5 mm runs, grid15_5.json) wsndEntry took the Sound tab's 20 mm, so a finer run's panel
+// hold stopped at the 20 mm cells' limit (KX in `panel`). `panel`: the panel's own hold split by harmonic (legalLevel's rows: o the half order, f Hz, L dB at the test point with the ground term g; aw the A-weighting), its grid limit KX, and the jet's la.
 // grid14.js (round fourteen, item 1): tools/sound/r12/grid12.js unchanged but for these lines and the output folder (tools/sound/r14/results).
 // PAGE: the page as it is, or a copy with patches14.js 'taylor' applied (mixpage14.js makes it); the results hold no path.
 // grid12.js (round twelve, item 3): round eleven's bikecan.js unchanged but for this header and la_raw (the panel's hold unrounded), used for the grid study (VARS with
@@ -47,7 +49,7 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
       if (V.pack === 'off' && sp.pack) sp.pack = null;
       X.SND_Q.cat = cat0; const sysWhat = sp.what || null;
       const eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt), o = X.wsndSpeedRun(WS, eng, rpm, { load: 'none', dx }, null), y = o.y, h = y.history[y.history.length - 1];
-      const m = { rpm, rec: y.rec, ve: y.ve, imep: y.imep, Vd: eng.Vd, pIn: o.pIn, mode: null }, W = X.wsndEntry(m, q, sp, 'diag');
+      const m = { rpm, rec: y.rec, ve: y.ve, imep: y.imep, Vd: eng.Vd, pIn: o.pIn, mode: null, dx: process.env.MDX ? dx : undefined }, W = X.wsndEntry(m, q, sp, 'diag');
       const LL = Lg.level(Lg.spl(W), rpm, C.h), la12 = LL.la;
       const panel = { KX: W.exitOrd && W.exitOrd[0] ? W.exitOrd[0].length : null, h: C.h, rows: LL.rows.map(r => [r.o, +r.f.toFixed(3), +r.L.toFixed(4), +r.g.toFixed(4)]), jetLa: LL.jet ? +LL.jet.la.toFixed(3) : null };
       // the full fine cycle (after the packing filter), the exitOrd law for every harmonic

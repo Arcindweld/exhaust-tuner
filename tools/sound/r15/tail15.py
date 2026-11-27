@@ -1,6 +1,7 @@
 # tail15.py (round fifteen, item 1a) - the street panel's hold split at the 20 mm grid's limit, and whether a 20 mm run's own
 # spectrum predicts what a 5 mm run adds above that limit.
-# Data: grid15.js (results/grid15_20.json, grid15_5.json): the panel's own hold by harmonic (legalLevel's rows: half order o, f Hz,
+# Data: grid15.js (results/grid15_20.json; grid15_5mdx.json, the 5 mm runs read to their own limit; grid15_5.json, the same read as
+# grids 12 and 14 read them, cut at the 20 mm limit, a fault of those scripts): the panel's own hold by harmonic (legalLevel's rows: half order o, f Hz,
 # L dB at the test point with the two-ray ground term g), no load at 3,750 RPM, five V8 systems, each on 20 and 5 mm cells.
 # Measured (5 mm): E_lo the A-weighted energy of the harmonics the 20 mm run also resolves (f <= its last harmonic), E_hi the rest
 # (to the 5 mm run's own limit, about 11 kHz); the tail's share of the reading 10 log10((E_lo + E_hi) / E_lo).
@@ -24,8 +25,9 @@ def db(E): return 10 * math.log10(E) if E > 0 else -300.0
 def key(n): return n.replace(' 20 mm', '').replace(' 5 mm', '')
 A = {key(r['name']): r for r in json.load(open(os.path.join(R, 'grid15_20.json')))}
 B = {}
-try: B = {key(r['name']): r for r in json.load(open(os.path.join(R, 'grid15_5.json')))}
+try: B = {key(r['name']): r for r in json.load(open(os.path.join(R, 'grid15_5mdx.json')))}   # the 5 mm runs with their own cells' limit (MDX=1)
 except Exception: pass
+B0 = {key(r['name']): r for r in json.load(open(os.path.join(R, 'grid15_5.json')))}   # the same runs cut at the 20 mm limit, as grid12/14 read them
 NAMES = {'V8 default': 'default V8 (chambered can)', 'V8 stock-like 227.5': 'stock-like V8 (converters, resonator, three-pass)', 'open headers': 'open headers',
          'V8 straight pipe': 'default V8, converter and no muffler', 'V8 packed straight-through': 'default V8, packed straight-through can'}
 out = []
@@ -51,6 +53,7 @@ for k, a in A.items():
         row.update({'reading5_dBA': round(db(Elo + Ehi), 2), 'lo5_dBA': round(db(Elo), 2), 'hi5_dBA': round(db(Ehi), 2), 'share5_dB': round(db(Elo + Ehi) - db(Elo), 2),
                     'lowShare_dB': round(db(Elo) - db(E20), 2), 'hi5_octaves_dBA': {'%d-%d Hz' % (round(f20 * 2 ** j), round(f20 * 2 ** (j + 1))): round(db(v), 1) for j, v in sorted(oct5.items())},
                     'err_dB': {m: round(v - db(Ehi), 2) for m, v in P.items()}})
+    if k in B0: row['reading5_cut_at_20mm_limit_dBA'] = round(db(sum(e(r[2] + aw(r[1])) for r in B0[k]['panel']['rows'])), 2)
     out.append(row)
 json.dump({'rpm': 3750, 'rows': out}, open(os.path.join(R, 'tail15.json'), 'w'), indent=1)
 for r in out:
