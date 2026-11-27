@@ -31,36 +31,37 @@ B0 = {key(r['name']): r for r in json.load(open(os.path.join(R, 'grid15_5.json')
 NAMES = {'V8 default': 'default V8 (chambered can)', 'V8 stock-like 227.5': 'stock-like V8 (converters, resonator, three-pass)', 'open headers': 'open headers',
          'V8 straight pipe': 'default V8, converter and no muffler', 'V8 packed straight-through': 'default V8, packed straight-through can'}
 out = []
+CUTS = (('the 20 mm limit', 1.0), ('half of it', 0.5), ('a quarter of it', 0.25))
 for k, a in A.items():
     rows20 = a['panel']['rows']; h = a['panel']['h']; f20 = max(r[1] for r in rows20); df = rows20[0][1]
-    # octave bands (unweighted, ground off) of the 20 mm run
-    def band(lo, hi): return sum(e(r[2] - r[3]) for r in rows20 if lo < r[1] <= hi)
-    def nh(lo, hi): return sum(1 for r in rows20 if lo < r[1] <= hi)
-    Eb1, Eb0 = band(f20 / 2, f20), band(f20 / 4, f20 / 2); s = db(Eb1) - db(Eb0)
-    per1, per0 = Eb1 / nh(f20 / 2, f20), Eb0 / nh(f20 / 4, f20 / 2); fc1, fc0 = f20 / math.sqrt(2), f20 / (2 * math.sqrt(2))
     b = B.get(k); f5 = max(r[1] for r in b['panel']['rows']) if b else 11218.75
-    fs = [f20 + df * i for i in range(1, int(round((f5 - f20) / df)) + 1)]
-    def pred(Lh): return db(sum(e(Lh(f) + tworay(f, h) + aw(f)) for f in fs))
-    P = {'S': pred(lambda f: db(per1) + (s - 3) * math.log2(f / fc1)), 'N': pred(lambda f: db(per0) - 6 * math.log2(f / fc0)), 'N2': pred(lambda f: db(per1) - 6 * math.log2(f / fc1))}
     E20 = sum(e(r[2] + aw(r[1])) for r in rows20)
-    row = {'system': NAMES.get(k, k), 'f20_Hz': round(f20), 'f5_Hz': round(f5), 'reading20_dBA': round(db(E20), 2), 'lastOctaveSlope_dB': round(s, 2),
-           'pred_hi_dBA': {m: round(v, 2) for m, v in P.items()}, 'pred_share_dB': {m: round(db(E20 + e(v)) - db(E20), 2) for m, v in P.items()}}
-    if b:
-        rows5 = b['panel']['rows']; Elo = sum(e(r[2] + aw(r[1])) for r in rows5 if r[1] <= f20 + 1e-6); Ehi = sum(e(r[2] + aw(r[1])) for r in rows5 if r[1] > f20 + 1e-6)
-        oct5 = {}
-        for r in rows5:
-            if r[1] > f20 + 1e-6: j = int(math.floor(math.log2(r[1] / f20))); oct5[j] = oct5.get(j, 0) + e(r[2] + aw(r[1]))
-        row.update({'reading5_dBA': round(db(Elo + Ehi), 2), 'lo5_dBA': round(db(Elo), 2), 'hi5_dBA': round(db(Ehi), 2), 'share5_dB': round(db(Elo + Ehi) - db(Elo), 2),
-                    'lowShare_dB': round(db(Elo) - db(E20), 2), 'hi5_octaves_dBA': {'%d-%d Hz' % (round(f20 * 2 ** j), round(f20 * 2 ** (j + 1))): round(db(v), 1) for j, v in sorted(oct5.items())},
-                    'err_dB': {m: round(v - db(Ehi), 2) for m, v in P.items()}})
+    row = {'system': NAMES.get(k, k), 'f20_Hz': round(f20), 'f5_Hz': round(f5), 'reading20_dBA': round(db(E20), 2), 'cuts': []}
     if k in B0: row['reading5_cut_at_20mm_limit_dBA'] = round(db(sum(e(r[2] + aw(r[1])) for r in B0[k]['panel']['rows'])), 2)
+    if b: row['reading5_dBA'] = round(db(sum(e(r[2] + aw(r[1])) for r in b['panel']['rows'])), 2)
+    for lab, fr in CUTS:
+        fc = f20 * fr
+        def band(lo, hi): return sum(e(r[2] - r[3]) for r in rows20 if lo < r[1] <= hi + 1e-6)
+        def nh(lo, hi): return sum(1 for r in rows20 if lo < r[1] <= hi + 1e-6)
+        Eb1, Eb0 = band(fc / 2, fc), band(fc / 4, fc / 2); s = db(Eb1) - db(Eb0)
+        per1, per0 = Eb1 / nh(fc / 2, fc), Eb0 / nh(fc / 4, fc / 2); fc1, fc0 = fc / math.sqrt(2), fc / (2 * math.sqrt(2))
+        fs = [r[1] for r in (b['panel']['rows'] if b else []) if r[1] > fc + 1e-6] or [fc + df * i for i in range(1, int(round((f5 - fc) / df)) + 1)]
+        def pred(Lh): return db(sum(e(Lh(f) + tworay(f, h) + aw(f)) for f in fs))
+        P = {'S': pred(lambda f: db(per1) + (s - 3) * math.log2(f / fc1)), 'N': pred(lambda f: db(per0) - 6 * math.log2(f / fc0)), 'N2': pred(lambda f: db(per1) - 6 * math.log2(f / fc1))}
+        Elo20 = sum(e(r[2] + aw(r[1])) for r in rows20 if r[1] <= fc + 1e-6)
+        c = {'cut': lab, 'fc_Hz': round(fc), 'octaveSlope_dB': round(s, 2), 'pred_above_dBA': {m: round(v, 2) for m, v in P.items()},
+             'pred_reading_dBA': {m: round(db(Elo20 + e(v)), 2) for m, v in P.items()}}
+        if b:
+            rows5 = b['panel']['rows']; Elo = sum(e(r[2] + aw(r[1])) for r in rows5 if r[1] <= fc + 1e-6); Ehi = sum(e(r[2] + aw(r[1])) for r in rows5 if r[1] > fc + 1e-6)
+            c.update({'lo5_dBA': round(db(Elo), 2), 'lo20_dBA': round(db(Elo20), 2), 'hi5_dBA': round(db(Ehi), 2), 'hi20_dBA': round(db(E20 - Elo20), 2) if E20 > Elo20 else None,
+                      'share_above_in_5mm_dB': round(db(Elo + Ehi) - db(Elo), 2), 'err_dB': {m: round(v - db(Ehi), 2) for m, v in P.items()}})
+        row['cuts'].append(c)
     out.append(row)
 json.dump({'rpm': 3750, 'rows': out}, open(os.path.join(R, 'tail15.json'), 'w'), indent=1)
 for r in out:
-    print(r['system'])
-    print('  20 mm reading %.2f dB(A), limit %d Hz; last resolved octave slope %+.2f dB' % (r['reading20_dBA'], r['f20_Hz'], r['lastOctaveSlope_dB']))
-    if 'reading5_dBA' in r:
-        print('  5 mm reading %.2f = below the 20 mm limit %.2f (+%.2f over the 20 mm run) + above it %.2f dB(A) (share %+.2f dB); above, by octave: %s' % (r['reading5_dBA'], r['lo5_dBA'], r['lowShare_dB'], r['hi5_dBA'], r['share5_dB'], r['hi5_octaves_dBA']))
-    print('  predicted high band S / N / N2: %s dB(A); error %s; predicted share %s' % (r['pred_hi_dBA'], r.get('err_dB'), r['pred_share_dB']))
-ok = {m: bool([r for r in out if 'err_dB' in r]) and all(abs(r['err_dB'][m]) <= 1.0 for r in out if 'err_dB' in r) for m in ('S', 'N', 'N2')}
-print('within 1 dB on every system with a 5 mm run (%d): %s' % (sum(1 for r in out if 'err_dB' in r), ok))
+    print('%s: 20 mm reading %.2f dB(A) (limit %d Hz); 5 mm %s dB(A) (read to the 20 mm limit as grids 12 and 14 did: %s)' % (r['system'], r['reading20_dBA'], r['f20_Hz'], r.get('reading5_dBA'), r.get('reading5_cut_at_20mm_limit_dBA')))
+    for c in r['cuts']:
+        print('  above %s (%d Hz): 5 mm %s dB(A) (20 mm %s); below it 5 mm %s, 20 mm %s; predicted from the 20 mm run S / N / N2 %s, error %s' % (c['cut'], c['fc_Hz'], c.get('hi5_dBA'), c.get('hi20_dBA'), c.get('lo5_dBA'), c.get('lo20_dBA'), c['pred_above_dBA'], c.get('err_dB')))
+for lab, _ in CUTS:
+    ok = {m: bool([r for r in out if 'err_dB' in r['cuts'][0]]) and all(abs(c['err_dB'][m]) <= 1.0 for r in out for c in r['cuts'] if c['cut'] == lab and 'err_dB' in c) for m in ('S', 'N', 'N2')}
+    print('above %s: within 1 dB on every system with a 5 mm run: %s' % (lab, ok))
