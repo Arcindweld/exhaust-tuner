@@ -10654,8 +10654,13 @@ function cycTh(T,xb){ return Math.min(T.amax>0?T.amax:1e9,T.a0+(T.a1-T.a0)*Math.
 function cycDraw(M,xb,u,dur0){ const r=Math.min(1,Math.max(0,xb/M.xlim)), sd=M.nov?0:M.sd0*(1+2*r*r), si=M.nov?0:M.si;
   const fT=M.th?cycTh(M.th,xb)/cycTh(M.th,M.th.xr):1, gT=M.th?M.th.kI*(cycTh(M.th,xb)-cycTh(M.th,M.th.xr)):0;
   if(M.nov) return {dur:fT,ign:gT,ce:1,p:0,c:0};
-  const dur=fT*Math.exp(sd*cycNinv(u[1])-0.5*sd*sd), ign=gT+si*cycNinv(u[0]);
-  const c=Math.min(M.cmax,M.c0*Math.exp(M.k*(xb-M.x0))), cn2=(M.sD*sd)*(M.sD*sd)+(M.sI*si)*(M.sI*si), p=Math.min(M.pmax,Math.max(0,c*c-cn2)/M.E2);
+  /* (round sixteen, item 1-0) the normal cycles' spread is held to the law's COV: near the dilution limit Brown's trebled duration
+     spread alone gave more than c(xb) through the design's own sensitivities (sD sd above c), and the weak-cycle share cannot take
+     any away, so the 1967-69 Camaro SS 350's idle delivered 15.5 % against its law's 9.7 %. Now, when sqrt(cn2) > c, the duration
+     and phasing spreads are both scaled by c / sqrt(cn2) (their ratio kept) and no weak cycles are drawn; below it nothing changes */
+  const c=Math.min(M.cmax,M.c0*Math.exp(M.k*(xb-M.x0))), cn0=Math.sqrt((M.sD*sd)*(M.sD*sd)+(M.sI*si)*(M.sI*si)), kn=cn0>c&&cn0>0?c/cn0:1, sdk=kn*sd, sik=kn*si;
+  const dur=fT*Math.exp(sdk*cycNinv(u[1])-0.5*sdk*sdk), ign=gT+sik*cycNinv(u[0]);
+  const cn2=(M.sD*sdk)*(M.sD*sdk)+(M.sI*sik)*(M.sI*sik), p=Math.min(M.pmax,Math.max(0,c*c-cn2)/M.E2);
   let ce=1; if(u[2]<p) ce=u[2]<p*M.fmis?0.05*u[3]:0.05+0.65*u[3];
   return {dur,ign,ce,p,c}; }
 /* ---------- measured valve flow (2026-11-12, part 3) ----------
