@@ -9,6 +9,8 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..', '..'), html = fs.readFileSync(path.resolve(ROOT, process.env.PAGE || path.join('web', 'index.html')), 'utf8');
 let KSRC = html.slice(html.indexOf('function wsFactory(){'), html.indexOf('\nconst WS=wsFactory();'));
 if (process.env.PATCH) for (const [a, b] of require('./patches16.js')[process.env.PATCH]) { if (KSRC.split(a).length !== 2) throw new Error('patch text not found once: ' + a.slice(0, 80)); KSRC = KSRC.replace(a, b); }
+// KREPL: [[text, replacement], ...] further one-off replacements in the kernel copy (each text once), e.g. the time step's Courant number
+for (const [x, y] of JSON.parse(process.env.KREPL || '[]')) { if (KSRC.split(x).length !== 2) throw new Error('KREPL text not found once: ' + x); KSRC = KSRC.replace(x, y); }
 const WS = new Function(KSRC + '\nreturn wsFactory();')();
 const D = JSON.parse(fs.readFileSync(process.env.SPEC, 'utf8')), s = JSON.parse(JSON.stringify(D.spec)); Object.assign(s.opt = s.opt || {}, JSON.parse(process.env.OPT || '{}'));
 Object.keys(s.opt).forEach(k => { if (s.opt[k] === null) delete s.opt[k]; });
@@ -30,5 +32,6 @@ for (const [lo, hi] of bands) { let num = 0, d1 = 0, d2 = 0, E = 0;
   for (let c = 0; c < H.length; c++) for (let k = lo; k < hi; k++) { const [a, b] = H[c][k - 1]; E += k * k * (a * a + b * b); }
   res.bands.push({ half_orders: [lo, hi], Hz: [Math.round(lo * rpm / 120), Math.round(hi * rpm / 120)], lag1_corr: +(num / Math.sqrt(d1 * d2)).toFixed(3), energy: E / H.length }); }
 const tot = res.bands.reduce((a, b) => a + b.energy, 0); res.bands.forEach(b => { b.energy_share_dB = +(10 * Math.log10(b.energy / tot)).toFixed(2); delete b.energy; });
-console.log(JSON.stringify({ opt: process.env.OPT || '', patch: res.patch, dx, secs: res.secs.toFixed(0), corr: res.bands.map(b => b.Hz.join('-') + ':' + b.lag1_corr).join('  ') }));
+res.tipNegShare = +(md.filter(v => v < 0).length / md.length).toFixed(3); res.tipMeanMdot = +(md.reduce((a, v) => a + v, 0) / md.length).toFixed(5);
+console.log(JSON.stringify({ opt: process.env.OPT || '', patch: res.patch, dx, pIn, neg: res.tipNegShare, mdot: res.tipMeanMdot, imep: res.imep.slice(-3), secs: res.secs.toFixed(0), corr: res.bands.map(b => b.Hz.join('-') + ':' + b.lag1_corr).join('  ') }));
 if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(res, null, 1));
