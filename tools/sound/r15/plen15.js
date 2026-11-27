@@ -16,7 +16,7 @@ const peak = (x, y) => { let k = 0; y.forEach((v, i) => { if (v > y[k]) k = i; }
   const b = await chromium.launch(), pg = await (await b.newContext()).newPage(); pg.on('pageerror', e => console.error('page error', e.message));
   await pg.goto('file://' + PAGE + '#quick'); await pg.waitForTimeout(1500);
   const chg = async (id, v) => { await pg.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, String(v)]); await pg.waitForTimeout(300); };
-  const grab = name => pg.evaluate(name => { window.__wsnd.simInpRefresh(); const q = window.__wsnd.simInp(), rpms = simRpms(q.tune), sp = simSpec(q);
+  const grab = name => pg.evaluate(name => { window.__wsnd.simInpRefresh(); const S = window.__sim, q = window.__wsnd.simInp(), rpms = S.simRpms(q.tune), sp = S.simSpec(q);
     return { name, spec: JSON.parse(JSON.stringify({ e: sp.e, intake: sp.intake, exhaust: sp.exhaust, opt: sp.opt })), n: sp.n, cyl: q.cyl, rpms, dx: sp.n > 1 ? 0.0125 : 0.01, plenum: sp.intake.plenum || null, runner: sp.intake.segs }; }, name);
   const cases = [];
   await chg('f-intk', 'plenum'); cases.push(await grab('default engine, its default plenum'));
