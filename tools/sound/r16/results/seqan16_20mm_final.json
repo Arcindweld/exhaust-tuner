@@ -1,0 +1,192 @@
+{
+ "rpm": 800,
+ "NF": 2048,
+ "cycles_seq": 18,
+ "cycles_plain": 11,
+ "bands_half_orders": [
+  [
+   1,
+   8
+  ],
+  [
+   8,
+   20
+  ],
+  [
+   20,
+   40
+  ],
+  [
+   40,
+   80
+  ],
+  [
+   80,
+   160
+  ],
+  [
+   160,
+   340
+  ]
+ ],
+ "seq": [
+  {
+   "half_orders": [
+    1,
+    8
+   ],
+   "Hz": [
+    7,
+    53
+   ],
+   "phase_coherence": 0.974,
+   "amp_spread": 0.179,
+   "energy_share_dB": -9.74
+  },
+  {
+   "half_orders": [
+    8,
+    20
+   ],
+   "Hz": [
+    53,
+    133
+   ],
+   "phase_coherence": 0.994,
+   "amp_spread": 0.06,
+   "energy_share_dB": -0.97
+  },
+  {
+   "half_orders": [
+    20,
+    40
+   ],
+   "Hz": [
+    133,
+    267
+   ],
+   "phase_coherence": 0.955,
+   "amp_spread": 0.219,
+   "energy_share_dB": -13.95
+  },
+  {
+   "half_orders": [
+    40,
+    80
+   ],
+   "Hz": [
+    267,
+    533
+   ],
+   "phase_coherence": 0.672,
+   "amp_spread": 0.443,
+   "energy_share_dB": -17.05
+  },
+  {
+   "half_orders": [
+    80,
+    160
+   ],
+   "Hz": [
+    533,
+    1067
+   ],
+   "phase_coherence": 0.228,
+   "amp_spread": 0.777,
+   "energy_share_dB": -19.47
+  },
+  {
+   "half_orders": [
+    160,
+    340
+   ],
+   "Hz": [
+    1067,
+    2267
+   ],
+   "phase_coherence": 0.072,
+   "amp_spread": 0.934,
+   "energy_share_dB": -16.55
+  }
+ ],
+ "plain": [
+  {
+   "half_orders": [
+    1,
+    8
+   ],
+   "Hz": [
+    7,
+    53
+   ],
+   "phase_coherence": 1.0,
+   "amp_spread": 0.004,
+   "energy_share_dB": -12.6
+  },
+  {
+   "half_orders": [
+    8,
+    20
+   ],
+   "Hz": [
+    53,
+    133
+   ],
+   "phase_coherence": 1.0,
+   "amp_spread": 0.003,
+   "energy_share_dB": -0.54
+  },
+  {
+   "half_orders": [
+    20,
+    40
+   ],
+   "Hz": [
+    133,
+    267
+   ],
+   "phase_coherence": 1.0,
+   "amp_spread": 0.007,
+   "energy_share_dB": -13.47
+  },
+  {
+   "half_orders": [
+    40,
+    80
+   ],
+   "Hz": [
+    267,
+    533
+   ],
+   "phase_coherence": 0.998,
+   "amp_spread": 0.021,
+   "energy_share_dB": -18.29
+  },
+  {
+   "half_orders": [
+    80,
+    160
+   ],
+   "Hz": [
+    533,
+    1067
+   ],
+   "phase_coherence": 0.991,
+   "amp_spread": 0.046,
+   "energy_share_dB": -27.8
+  },
+  {
+   "half_orders": [
+    160,
+    340
+   ],
+   "Hz": [
+    1067,
+    2267
+   ],
+   "phase_coherence": 0.961,
+   "amp_spread": 0.085,
+   "energy_share_dB": -31.02
+  }
+ ]
+}
