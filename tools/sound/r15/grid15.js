@@ -29,7 +29,7 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
   const chg = async (id, v) => { await pg.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, String(v)]); await pg.waitForTimeout(300); };
   if (process.env.PICK !== 'none') { await chg('v-mode', 'veh'); await chg('v-class', 'bike'); await chg('v-make', 'Aprilia');
   await chg('v-pick', await pg.evaluate(pk => [...document.getElementById('v-pick').options].find(o => new RegExp(pk).test(o.text)).value, process.env.PICK || '2021–24 Aprilia RS 660')); }
-  const VARS = JSON.parse(process.env.VARS || '[{"name":"base"}]'), out = [];
+  const VARS = JSON.parse(process.env.VARS || '[{"name":"base"}]').map(v => Object.assign(v, process.env.MDX ? { _mdx: true } : {})), out = [];
   let curLoud = null;
   for (const V of VARS) {
     const ld = V.loud || 1; if (process.env.PICK !== 'none' && ld !== curLoud) { await chg('q-loud', ld); curLoud = ld; }
@@ -49,7 +49,7 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
       if (V.pack === 'off' && sp.pack) sp.pack = null;
       X.SND_Q.cat = cat0; const sysWhat = sp.what || null;
       const eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt), o = X.wsndSpeedRun(WS, eng, rpm, { load: 'none', dx }, null), y = o.y, h = y.history[y.history.length - 1];
-      const m = { rpm, rec: y.rec, ve: y.ve, imep: y.imep, Vd: eng.Vd, pIn: o.pIn, mode: null, dx: process.env.MDX ? dx : undefined }, W = X.wsndEntry(m, q, sp, 'diag');
+      const m = { rpm, rec: y.rec, ve: y.ve, imep: y.imep, Vd: eng.Vd, pIn: o.pIn, mode: null, dx: V._mdx ? dx : undefined }, W = X.wsndEntry(m, q, sp, 'diag');
       const LL = Lg.level(Lg.spl(W), rpm, C.h), la12 = LL.la;
       const panel = { KX: W.exitOrd && W.exitOrd[0] ? W.exitOrd[0].length : null, h: C.h, rows: LL.rows.map(r => [r.o, +r.f.toFixed(3), +r.L.toFixed(4), +r.g.toFixed(4)]), jetLa: LL.jet ? +LL.jet.la.toFixed(3) : null };
       // the full fine cycle (after the packing filter), the exitOrd law for every harmonic

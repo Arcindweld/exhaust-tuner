@@ -17834,18 +17834,23 @@ function tgtRun(jobs,X,each,done,tok){
    only the first starts cold; and short runs for the screen: fewer cycles (from cold 5, from warm 3, at most two more pairs
    to converge the volumetric efficiency within 1 %, two recorded cycles in place of six), optionally on a coarser grid.
    The solver is the page's own (wsFactory) and is not changed; only how many cycles it is asked for. */
+const TGT_CONV_TOL=0.0025, TGT_CONV_PAIRS=4;
 function tgtShortRun(WS,eng,rpm,j,st){
   const pIn=j.load==='wot'?0:j.load==='none'?null:j.pFix; if(pIn==null) return wsndSpeedRun(WS,eng,rpm,j,st);
   // (a state gone non-finite is returned at once as a failed run: carried on, the solver's step can stop advancing)
   const bad=r=>!(r&&r.state&&isFinite(r.state.th)&&isFinite(r.imep)), fail=r=>({y:Object.assign({},r,{rec:null,state:null}),pIn:pIn});
   let r=WS.runSpeed(eng,{rpm:rpm,cycles:st?(j.warmC||3):(j.coldC||5),dx:j.dx,state:st,pIn:pIn}); if(bad(r)) return fail(r);
-  for(let k=0;k<(j.convC==null?2:j.convC);k++){ const h=r.history,n=h.length; if(n>=2&&Math.abs(h[n-1].ve-h[n-2].ve)<0.01*h[n-1].ve) break; r=WS.runSpeed(eng,{rpm:rpm,cycles:2,dx:j.dx,state:r.state,pIn:pIn}); if(bad(r)) return fail(r); }
+  /* (round fifteen, item 4) the settle test at 0.25 % (was 1 %) and up to four more pairs (was two): on the default V8 the
+     short run's idle read 1.41 dB over the settled run's (cruise and top 0.02 dB or less); this closes it to 0.33 dB for four more
+     cycles at the idle only (12 against 8; settled 15), where one more cycle everywhere left 1.12 dB (tools/sound/r15/tset15.js,
+     results/tset15.json). On the 660 twin nothing changes (its idle already within 0.25 %: 0.40 dB either way) */
+  for(let k=0;k<(j.convC==null?TGT_CONV_PAIRS:j.convC);k++){ const h=r.history,n=h.length; if(n>=2&&Math.abs(h[n-1].ve-h[n-2].ve)<TGT_CONV_TOL*h[n-1].ve) break; r=WS.runSpeed(eng,{rpm:rpm,cycles:2,dx:j.dx,state:r.state,pIn:pIn}); if(bad(r)) return fail(r); }
   const nr=j.recC||2; let y=WS.runSpeed(eng,{rpm:rpm,cycles:nr+1,dx:j.dx,state:r.state,record:true,recordCycles:nr,pIn:pIn});
   if(!(isFinite(y.state.th)&&y.rec&&y.rec.angle.length)) return fail(y);
   return {y:y,pIn:pIn};
 }
 function tgtWorkerSrc(){
-  return 'const WS=('+wsFactory.toString()+')();\nconst wsndSpeedRun='+wsndSpeedRun.toString()+';\nconst tgtShortRun='+tgtShortRun.toString()+';\n'+
+  return 'const WS=('+wsFactory.toString()+')();\nconst wsndSpeedRun='+wsndSpeedRun.toString()+';\nconst TGT_CONV_TOL='+TGT_CONV_TOL+', TGT_CONV_PAIRS='+TGT_CONV_PAIRS+';\nconst tgtShortRun='+tgtShortRun.toString()+';\n'+
     'var NC=0,RS0=WS.runSpeed; WS.runSpeed=function(e,o){var c=(o&&o.cycles)||0,t=Date.now(),r=RS0(e,o); NC+=c; self.postMessage({type:"tick",nc:c,rpm:(o&&o.rpm)||0,ms:Date.now()-t}); return r;};\n'+
     'self.onmessage=function(ev){var j=ev.data,s=j.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null;\n'+
     ' j.runs.forEach(function(q,i){NC=0; var t0=Date.now(),o=q.short?tgtShortRun(WS,eng,q.rpm,q,st):wsndSpeedRun(WS,eng,q.rpm,q,st),y=o.y; st=j.chain===false||!(y.state&&isFinite(y.state.th)&&y.rec&&y.rec.angle&&y.rec.angle.length)?null:y.state;\n'+
@@ -17875,7 +17880,7 @@ let TGT_WD=420000;   // ms: the watchdog (the slowest fine run seen on this mach
 // (round eleven, item 2) the solver cycles a run of each kind takes until finished runs of that kind say otherwise (MEASURED on
 // this page, tools/sound/r11/results/tgtfirst_*_after.json: a no-load idle 27 on the default V8 and 43 on the 660 twin, a run at a
 // fixed manifold pressure 15 on both, full throttle 11 on the V8 and 23 to 27 on the twin; the means), and an idle short run
-// (tgtShortRun's own count: 5 from cold, up to 4 to settle, 2 recorded; not measured here)
+// (tgtShortRun's own count: 5 from cold, up to 8 to settle (round fifteen: was 4), 2 recorded; measured round fifteen: 8 to 12 on the default V8, 8 on the 660 twin, tools/sound/r15/results/tset15.json)
 const TGT_NC={none:35,fixed:15,wot:19,short:9};
 function tgtRunG(jobs,X,each,done,tok){
   const groups=[], gk=new Map(), seen={};

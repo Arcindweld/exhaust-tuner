@@ -10,6 +10,8 @@
 //   hdruel 6 (usability audit five, finding 1) the Headers tab's "Unequal" primary lengths reach the sound on the 2004 Outback (the
 //            header from the 4-Stroke tab, one collector): cylinders 3 and 4 12 in (305 mm) longer there give the played spec those
 //            primaries, the note names them, and the preview's "Playing:" line lists each cylinder's primary in both units
+//   settle 4 the target search's short runs settle the volumetric efficiency to 0.25 % with up to four more pairs of cycles (was 1 %,
+//            two pairs): a stub solver whose VE still moves 0.5 % a pair gets the four pairs (before: none)
 //   grid  1  the street reading's grid share in its two parts (see the group's own lines)
 //   node tests/r15_ui.js index.html [part ...]   (from web/)
 const { chromium } = require('playwright');
@@ -93,6 +95,17 @@ const TWIN = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'twin_o
       await pg.evaluate(() => { location.hash = 'quick'; }); await settle(pg); await chg('q-uel', '0');
       ok(await pg.evaluate(() => window.__wsnd.SND_Q.primDL === null && document.getElementById('q-uel-wrap').hidden), 'uel: "No" takes them out of the sound and hides the lengths');
     }
+    await ctx.close();
+  }
+
+  // ---------- 4: the short runs' settle test ----------
+  if (want('settle')) {
+    const { ctx, pg } = await fresh('quick');
+    const R = await pg.evaluate(() => { const T = window.__tgt; let ve = 1, pairs = 0;
+      const WS = { runSpeed: (e, o) => { if (o.cycles === 2 && !o.record) { pairs++; ve *= 1.005; } else if (!o.record) ve = 1;
+        return { state: { th: 1 }, imep: 1e5, ve, history: [{ ve: ve / 1.005 }, { ve }], rec: o.record ? { angle: [0, 1] } : null }; } };
+      T.tgtShortRun(WS, {}, 2000, { load: 'fixed', pFix: 50000, dx: 0.02 }, null); return { pairs }; });
+    ok(R.pairs === 4, 'settle: a short run whose volumetric efficiency still moves 0.5 % a pair runs four more pairs to settle (' + R.pairs + '; before the round none: its test was 1 %)');
     await ctx.close();
   }
 
