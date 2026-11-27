@@ -7,6 +7,9 @@
 //            it read 3 to 7 % high)
 //   uel   6  "Unequal-length headers" on the Quick tab in Simple mode: on the 2004 Outback the lengths go into the sound (the
 //            Sound tab's primary lengths), both units in its hint, and the quick preview says it is in it
+//   hdruel 6 (usability audit five, finding 1) the Headers tab's "Unequal" primary lengths reach the sound on the 2004 Outback (the
+//            header from the 4-Stroke tab, one collector): cylinders 3 and 4 12 in (305 mm) longer there give the played spec those
+//            primaries, the note names them, and the preview's "Playing:" line lists each cylinder's primary in both units
 //   grid  1  the street reading's grid share in its two parts (see the group's own lines)
 //   node tests/r15_ui.js index.html [part ...]   (from web/)
 const { chromium } = require('playwright');
@@ -90,6 +93,27 @@ const TWIN = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'twin_o
       await pg.evaluate(() => { location.hash = 'quick'; }); await settle(pg); await chg('q-uel', '0');
       ok(await pg.evaluate(() => window.__wsnd.SND_Q.primDL === null && document.getElementById('q-uel-wrap').hidden), 'uel: "No" takes them out of the sound and hides the lengths');
     }
+    await ctx.close();
+  }
+
+  // ---------- 6 (audit five, finding 1): the Headers tab's unequal lengths in the sound ----------
+  if (want('hdruel')) {
+    const { ctx, pg } = await fresh('quick'); const chg = chgOf(pg);
+    await chg('v-mode', 'veh'); await chg('v-class', 'car');
+    await chg('v-make', await pg.evaluate(() => [...document.getElementById('v-make').options].map(o => o.value).find(v => /Subaru/.test(v))));
+    await chg('v-pick', await pg.evaluate(() => [...document.getElementById('v-pick').options].find(o => /Outback 2\.5i/.test(o.text)).value));
+    await pg.evaluate(() => { location.hash = 'headers'; }); await settle(pg);
+    await chg('h-lenmode', 'unequal');
+    const base = await pg.evaluate(() => { const e = document.getElementById('h-len-c3'); return e ? { v: +e.value, u: (e.parentElement.querySelector('em') || {}).textContent } : null; });
+    if (base) for (const c of [3, 4]) await pg.evaluate(([c, v]) => { const e = document.getElementById('h-len-c' + c); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [c, String(base.v + (base.u === 'in' ? 12 : 304.8))]);
+    await settle(pg); await pg.evaluate(() => { location.hash = 'quick'; }); await settle(pg);
+    const R = await pg.evaluate(() => { const X = window.__wsnd; X.simInpRefresh(); const q = X.simInp(), A = X.wsndAutoSys(q), sp = X.wsndSpec(q, { sys: A.W, whole: true }), pc = sp.spec.exhaust.per_cyl;
+      return { src: X.state().WAM_UI ? X.state().WAM_UI.src : null, dl: X.SND_Q.primDL, n: pc ? pc.length : 0, L: pc ? pc.map(g => (g || sp.spec.exhaust.segs).reduce((a, x) => a + x.L, 0)) : [], note: sp.notes.filter(t => /Primary lengths|Unequal-length headers/.test(t)).join(' ') }; });
+    ok(!!base && R.dl === null && R.n === 4 && Math.abs(R.L[2] - R.L[0] - 0.3048) < 1e-6 && Math.abs(R.L[3] - R.L[1] - 0.3048) < 1e-6 && /Headers tab/.test(R.note), 'hdruel: the Headers tab\'s unequal lengths are in the played spec, 3 and 4 12 in (305 mm) longer, and the note says where they come from (' + R.note.slice(0, 140) + '; ' + JSON.stringify([R.src, R.n, R.L.map(v => +v.toFixed(3))]) + ')');
+    const pm = await pg.evaluate(async () => { const b = [...document.querySelectorAll('button')].find(x => /Hear a quick preview/.test(x.textContent)); if (!b) return 'no button'; b.click();
+      const t0 = Date.now(); while (Date.now() - t0 < 300000) { const m = document.getElementById('wsnd-msg'), p = document.getElementById('wsnd-playing'); if (m && /Quick preview: your build/.test(m.textContent) && p) return p.textContent; await new Promise(r => setTimeout(r, 500)); } return 'timeout'; });
+    const mm = [...(pm.match(/each cylinder’s primary \(the Headers tab’s unequal lengths\): ([^;]*)/) || ['', ''])[1].matchAll(/#\d [\d.]+ in \((\d+) mm\)/g)].map(m => +m[1]);
+    ok(mm.length === 4 && Math.abs(mm[2] - mm[0] - 305) <= 1 && Math.abs(mm[3] - mm[1] - 305) <= 1, 'hdruel: the "Playing:" line lists each cylinder\'s primary in both units (' + ((pm.match(/each cylinder[^;]*/) || [pm.slice(0, 160)])[0]).slice(0, 200) + ')');
     await ctx.close();
   }
 
