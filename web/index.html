@@ -918,6 +918,10 @@ details.qfold{margin:6px 0}details.qfold>summary{cursor:pointer;color:var(--acce
           <span class="inp"><select id="q-scope"><option value="full" selected>Full system, headers back</option><option value="cat">Cat-back: from the converters back</option><option value="axle">Axle-back: mufflers and tailpipes only</option></select></span></label>
         <label class="f span2"><span class="lab">Packed resonator in the line</span>
           <span class="inp"><select id="q-res"><option value="0" selected>None</option><option value="1">One 4 × 14 in (102 × 356 mm) ahead of the muffler, each side</option></select></span></label>
+        <label class="f span2"><span class="lab">Unequal-length headers</span>
+          <span class="inp"><select id="q-uel"><option value="0" selected>No: every primary the same length</option><option value="1">Yes: some primaries are longer than others</option></select></span><span class="hint" id="q-uel-hint">With unequal primaries the pulses from the two banks reach the pipe at different times, so the notes between the firing pulses come through: the boxer rumble of a Subaru four.</span></label>
+        <label class="f span2" id="q-uel-wrap" hidden><span class="lab">Each cylinder’s primary, longer (+) or shorter (−) than the others</span>
+          <span class="inp"><input id="q-uellen" type="text" inputmode="decimal" placeholder="e.g. 0, 0, 12, 12"><em id="q-uellen-u">in</em></span><span class="hint" id="q-uellen-hint">One number per cylinder, in cylinder-number order. 0 means the same length as the others.</span></label>
         <label class="f span2 adv"><span class="lab">Pipes out the back</span>
           <span class="inp"><select id="q-pipes"><option value="auto" selected>Pick for me</option><option value="1">One</option><option value="2">Two</option></select></span></label>
       </div>
@@ -11719,7 +11723,7 @@ function sweep(eng,rpms,opts,onStep){
   });
   return res;
 }
-return {junctionV,valveOf,setJdt:v=>{ JDT=+v||0; },junctionM,junctionW,jnode,jCosT,jEnd,jAt,perfOf,perfStep,sinkOf,sinkStep,lineWithPieces,piecesOf,ENDRAD,endRadOf,radEnd,openState,LIMITERS,WL,WL_FIT,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
+return {junctionV,valveOf,setJdt:v=>{ JDT=+v||0; },junctionM,junctionW,jnode,jCosT,jEnd,jAt,perfOf,perfStep,sinkOf,sinkStep,lineWithPieces,piecesOf,ENDRAD,endRadOf,radEnd,openState,LIMITERS,WL,WL_FIT,cycTh,imOf,imFresh,orificeFlow,branchOf,branchStep,BRANCH_TW,rustSpec,jsOnly,cycDraw,cycNinv,camSeat,GAM,RG,CV,CP,PATM,TATM,setTurbine,turbineFace,TF,isenT,isenRatio,sourceOf,turbineOf,junction,junctionN,makePipe,buildLine,prim,stepPipe,openEnd,wallEnd,fedEnd,plenEnd,plenumOf,plenPortOf,PLEN_PORT,junctionNChoke,flowTab,benchCdA,hllc,HF,orifice,valveFlow,makeEngine,runSpeed,sweep,liftAt,wiebe,maxSpeed,freshState,collectorNets,
   tfmep,friction:{name:'Heywood (1988) total motored fmep of SI engines, 0.97 + 0.15 (N/1000) + 0.05 (N/1000)^2 bar, taken off the gross indicated work',basis:'gross'},
   port:{PORT_NU,portLaw,portH,muAir,kAir,PORT_IN_NU,PORT_IN_TW,portInLaw},
   gas:{RU,TREF,SPEC,AFR_ST,K_WGS,LHV_F,ETA_C,HFORM,HF_FUEL,F_GAS,LV_GAS,LV_ETH,LV_METH,AIR_M,fuelOf,heatRelease,burnedMoles,gasPoly,makeGas,at:(G,T,x)=>{ gasAt(G,T,x); return {cp:GV.cp,h:GV.h,R:GV.R,e:GV.h-GV.R*T,gamma:GV.cp/(GV.cp-GV.R)}; },
@@ -27258,6 +27262,22 @@ function bikeLoudTxt(r,p){ const L=p.cc/1000, f1=x=>x.toFixed(1), ci=x=>Math.rou
   const ld=[...new Set(r.parts.map(x=>x.q.loud).filter(Boolean))];
   return ' <span id="q-bikeloud">For “'+LOUD[p.loud]+'” the can should be '+want+' (an industry rule of thumb; the Headers tab has it with makers’ examples).'+
     (r.parts.length?' The silencers listed are all '+(ld.length===1?'rated “'+LOUD[ld[0]]+'”':'packed cans')+', so the Sound tab and the street test hear a packed can of the volume above instead (a rule-of-thumb can, not one of these): size your own can to it.':'')+'</span>'; }
+/* (round fifteen, item 6) unequal-length headers on the Quick tab: the same input as the Sound tab's "Primary lengths as built"
+   (SND_Q.primDL, metres per cylinder, cylinder-number order; wsndSpec gives a one-collector build one primary per cylinder and
+   lengthens each, round fourteen), in the page's units, both units in its hint; "No" clears it. The quick preview says when it is
+   in the sound (startHear, from wsndSpec's own note). */
+function qUelCyl(){ try{ const e=ENGLIB[$('q-eng').value]; const n=e&&e.order?e.order.length:0; return n>0?n:val('s-cyl'); }catch(e){ return 0; } }
+function qUelParse(t){ const a=String(t||'').split(/[,; ]+/).filter(x=>x!=='').map(Number); if(!a.length) return []; if(!a.every(v=>Number.isFinite(v))) return null; const m=a.map(v=>U==='imp'?v*0.0254:v/1000); return m.every(v=>Math.abs(v)<=1.016)?m:null; }
+function qUelHint(m,n){ if(m===null) return 'Type one number per cylinder, separated by commas, each within 40 in (1,016 mm).';
+  if(!m.length) return 'One number per cylinder, in cylinder-number order'+(n>0?' ('+n+' for this engine)':'')+'. 0 means the same length as the others.';
+  return m.map((v,i)=>'#'+(i+1)+' '+(v>=0?'+':'−')+(Math.abs(v)/0.0254).toFixed(2)+' in ('+(Math.round(Math.abs(v)*1000)?(v>=0?'+':'−'):'')+Math.round(Math.abs(v)*1000)+' mm)').join(', ')+'.'+(n>0&&m.length!==n?' This engine has '+n+' cylinders: give '+n+' numbers, or the sound leaves these out.':' In the sound (the quick preview, “Hear my exhaust” and the Sound tab).'); }
+function qUelSync(){ const sel=$('q-uel'), inp=$('q-uellen'), wrap=$('q-uel-wrap'); if(!sel||!inp) return;
+  const on=sel.value==='1'; if(wrap) wrap.hidden=!on; const u=$('q-uellen-u'); if(u) u.textContent=U==='imp'?'in':'mm';
+  if(on&&SND_Q.primDL&&document.activeElement!==inp){ const m=qUelParse(inp.value), same=m&&m.length===SND_Q.primDL.length&&m.every((v,i)=>Math.abs(v-SND_Q.primDL[i])<1e-6);
+    if(!same) inp.value=SND_Q.primDL.map(v=>U==='imp'?+(v/0.0254).toFixed(2):Math.round(v*1000)).join(', '); }
+  const h=$('q-uellen-hint'); if(h){ const t=qUelHint(on?qUelParse(inp.value):[],qUelCyl()); if(h.textContent!==t) h.textContent=t; } }
+document.addEventListener('input',e=>{ const t=e.target; if(!t||t.id!=='q-uellen') return; const m=qUelParse(t.value); if(m&&$('q-uel').value==='1') SND_Q.primDL=m.length&&m.some(v=>v!==0)?m:null; qUelSync(); });
+document.addEventListener('change',e=>{ const t=e.target; if(!t||t.id!=='q-uel') return; if(t.value!=='1') SND_Q.primDL=null; else { const m=qUelParse($('q-uellen').value); SND_Q.primDL=m&&m.length&&m.some(v=>v!==0)?m:null; } qUelSync(); });
 function renderQuick(){
   const p=quickParams(), r=calcQuick(p), key=$('q-key'), det=$('q-details'), svg=$('q-svg');
   // the legal check's zone follows what is built (a full system starts ahead of the converters), unless set on the Cats tab
@@ -27266,6 +27286,7 @@ function renderQuick(){
   // (round eleven, item 4) the resonator choice names the size this pipe gets
   { const o=$('q-res')&&$('q-res').options[1]; if(o){ const t='One '+qResSize(qResDims())+' ahead of the muffler, each side'+(qResDims().basis==='ref'?'':' (sized by rule for this pipe)'); if(o.textContent!==t) o.textContent=t; } }
   { const cf=$('q-cruise-from'); if(cf){ const h=cruiseFromHtml(r.err?null:r); if(cf.innerHTML!==h) cf.innerHTML=h; } }
+  qUelSync();
   if(r.err){ key.innerHTML='<div class="note bad">'+esc(r.err)+'</div>'; det.innerHTML=''; clearSvg(svg); $('q-cap').textContent=''; S.quick={}; return; }
   const h=r.header, m=r.main, f0=x=>Math.round(x).toLocaleString('en-US');
   const pipeTxt=(m.rule?(r.nPipes>1?r.nPipes+' × ':'')+m.pick+' in':cdim(m.id)+' ID');
@@ -27594,7 +27615,7 @@ function startHear(mode){
   let S0=null; try{ S0=wsndSpec(q,parts); }catch(e){}
   const xoIn=!!(S0&&S0.spec&&S0.spec.opt&&S0.spec.opt.crossover), xoWhy=xoN&&!xoIn&&S0?(S0.notes||[]).find(t=>/crossover/i.test(t)):null, lenAs=(()=>{ try{ return sndLenAssumed(null); }catch(e){ return false; } })();
   const first=(lenAs?'Pipe length not entered: this plays an example '+(val('s-len')/25.4).toFixed(0)+' in ('+Math.round(val('s-len')).toLocaleString('en-US')+' mm)'+(xoN&&!xoIn?', at which the '+xoN+' does not fit':'')+'. ':'')+(A.mufSay&&!(WSND.sysMode==='open'||!A.W)?A.mufSay+' ':'')+
-    (left.length?'Left out of this preview: '+left.join('; ')+'.':'Nothing of the exhaust is left out of this preview.')+(()=>{ const mt=wsndMegaTxt(q,WSND.sysMode==='open'||!A.W?null:A.W); return mt?' '+mt:''; })()+(xoN?(xoIn?' The '+xoN+' is in it.':' The '+xoN+' is not in it'+(xoWhy?': '+xoWhy.replace(/\.$/,''):'')+'.'):'')+((S0&&(S0.notes||[]).find(t=>/assumed factory place/.test(t)))?' '+S0.notes.find(t=>/assumed factory place/.test(t)):'')+' ';
+    (left.length?'Left out of this preview: '+left.join('; ')+'.':'Nothing of the exhaust is left out of this preview.')+(()=>{ const mt=wsndMegaTxt(q,WSND.sysMode==='open'||!A.W?null:A.W); return mt?' '+mt:''; })()+(xoN?(xoIn?' The '+xoN+' is in it.':' The '+xoN+' is not in it'+(xoWhy?': '+xoWhy.replace(/\.$/,''):'')+'.'):'')+((S0&&(S0.notes||[]).find(t=>/assumed factory place/.test(t)))?' '+S0.notes.find(t=>/assumed factory place/.test(t)):'')+(()=>{ const t=S0&&(S0.notes||[]).find(x=>/^Primary lengths as built/.test(x)); return t?(/left out/.test(t)?' Unequal-length headers: '+t.replace(/^Primary lengths as built: ?/,''):' Unequal-length headers are in it: '+t.replace(/^Primary lengths as built: ?/,'')):''; })()+' ';
   wsndJob([Object.assign({key:'full',label:'Your exhaust, quick preview',parts,notIn:A.notIn},cr?{rpms:[rp],load:'fixed',pFix:TGT_PCRUISE,mode:'part'}:{})],sets=>{ sets.forEach(s=>{ s.notIn=A.notIn; s.sys=A; s.what+='; quick preview, '+(cr?'cruise (part throttle) at ':'full throttle at ')+rp.toLocaleString('en-US')+' RPM only'; });
     WSND.sets=sets; WSND.A=0; WSND.B=null; const n=wsndSetRuns(sets); WSND.play.how='hold'; WSND.play.rpm=rp;
     WSND.msg={t:n?first+(cr?'Quick preview: your build held at the project’s cruise, '+rp.toLocaleString('en-US')+' RPM, at part throttle (manifold half an atmosphere: an assumption for a steady cruise), from one steady run of the wave model.':'Quick preview: your build held at full throttle at '+rp.toLocaleString('en-US')+' RPM (the speed the headers are tuned for, a pull), from one steady run of the wave model.')+' It leaves out idle, the rev and the fuel cut, the uneven firing a real idle has. For those, press “Hear my exhaust” (the idle part takes about '+full+').':'The simulation did not finish the preview run.',bad:!n};
@@ -35937,6 +35958,8 @@ function projApply0(d){
   if(!('q-scope' in d.vals)) d=Object.assign({},d,{vals:Object.assign({},d.vals,{'q-scope':{v:'full'}})});
   // and one saved before round ten's packed resonator control (#q-res): none
   if(!('q-res' in d.vals)) d=Object.assign({},d,{vals:Object.assign({},d.vals,{'q-res':{v:'0'}})});
+  // and one saved before round fifteen's unequal-length headers on the Quick tab (#q-uel): equal
+  if(!('q-uel' in d.vals)) d=Object.assign({},d,{vals:Object.assign({},d.vals,{'q-uel':{v:'0'},'q-uellen':{v:''}})});
   if(d.units==='imp'||d.units==='met') setUnits(d.units);
   if(d.mode==='simple'||d.mode==='expert') setMode(d.mode,false);
   const fire=(el,t)=>el.dispatchEvent(new Event(t,{bubbles:true}));
