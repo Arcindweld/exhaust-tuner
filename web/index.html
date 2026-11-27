@@ -15031,10 +15031,10 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
   /* (round seventeen, item A) the trust checks' numbers, made where the run is (worker or page), and the exhaust valves' record
      reduced to one cycle a cylinder (item B); the time-step check runs after a job's last speed (wsndConvCheck), so no played run
      starts from a state it changed */
-  if(!y.broken&&y.rec&&y.rec.valves){
+  if(!y.broken&&y.rec&&y.rec.valves&&typeof sndTrustOf==='function'&&typeof sndValveAvg==='function'&&typeof sndPortY==='function'){   // (scripts that load wsndSpeedRun alone get the record as it is)
     y.rec.trust=sndTrustOf(y.rec,null,j.dx,rpm);
     const pY=sndPortY(y.rec); y.rec.vavg=sndValveAvg(y.rec,4096); y.rec.portY=pY; delete y.rec.valves;
-    if(j.full&&y.rec.net){ try{ y.rec.lin=sndLinOf(y.rec.net,j.portY===false?null:pY); }catch(e){ y.rec.lin={err:e.message}; } } }   // (round seventeen, item C) the linear path's transfers
+    if(j.full&&y.rec.net&&typeof sndLinOf==='function'){ try{ y.rec.lin=sndLinOf(y.rec.net,j.portY===false?null:pY); }catch(e){ y.rec.lin={err:e.message}; } } }   // (round seventeen, item C) the linear path's transfers
   return {y:y,pIn:pIn};
 }
 /* (round seventeen, item A) the time step's check, after a job's last speed from where it left the engine: two cycles recorded at the
