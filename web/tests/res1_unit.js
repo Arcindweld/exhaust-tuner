@@ -67,4 +67,16 @@ ok(bun && bun.atTargets.every(a => a.tl < 1.5) && bun.pressure.extra / 6894.76 <
 ok(Math.abs(R.arcSagitta(Math.PI * 50, 100) - 50) < 1e-6 && R.arcSagitta(100, 100) === 0, 'bow of a bent tube: a half circle on a 100 mm chord stands 50 mm out');
 ok(res.designs.every(d => d.pressure && Number.isFinite(d.pressure.extra)), 'pressure loss computed for every style');
 
+// 10. the build: the loop form of candidate B, its geometry and the jig's release checks
+const B = require(path.join(__dirname, '..', '..', 'tools', 'resonator', 'build_b.js')), P = require(path.join(__dirname, '..', '..', 'tools', 'resonator', 'package.js'));
+const bt = B.tloop(2.0, 3.0, 52);
+ok(bt.depth > 12 && bt.w6[0] < 750 && bt.w6[1] > 750 && Math.abs(bt.loopL - (2 * 52 + Math.PI * 3 * 25.4 + bt.p)) < 1e-6 && Math.abs(bt.c - (2 * 3 * 25.4 + bt.p)) < 1e-6,
+  'loop form: notch ' + bt.depth.toFixed(1) + ' dB at 750 Hz (6 dB band ' + bt.w6.join('-') + ' Hz); loop and spacing follow from the bends');
+const sw = P.saddleWraps(31.75, 25.4);
+ok(Math.abs(sw.depth - (31.75 - Math.sqrt(31.75 ** 2 - 25.4 ** 2))) < 1e-9 && Math.abs(sw.branch[sw.branch.length - 1][0] - Math.PI * 50.8) < 1e-9, 'fishmouth wrap: depth ' + sw.depth.toFixed(2) + ' mm, length = the branch circumference');
+const cr = P.cradleArc(50.8, [76.2, 52], 76.2, Math.PI * 0.75, 40 / 76.2), mc = P.manifoldCheck(cr.m), sl = P.sliceWalk(cr.m, 2, 0.05, cr.pr.ztop - 0.05, 0.25);
+ok(mc.closed && mc.shells === 1 && mc.euler === 2 && sl.every((r, i) => i === 0 || r.area > 0) && Math.max(...sl.map(r => r.loops)) <= 2, 'a bend cradle is one closed shell (Euler 2) and its slices hold 1-2 loops with no empty cut');
+const sq = P.cradleStraight(63.5, [0, 0], [1, 0], 40), ac = P.sliceWalk(sq.m, 0, -19.9, 19.9, 0.25).map(r => r.area);
+ok(Math.max(...ac) - Math.min(...ac) < 1e-6, 'a straight cradle cut across its length every 0.25 mm: the same area each time (no step or groove)');
+
 console.log('failures:', fails.length); process.exit(fails.length ? 1 : 0);
