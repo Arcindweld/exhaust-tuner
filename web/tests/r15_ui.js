@@ -12,7 +12,8 @@
 //            primaries, the note names them, and the preview's "Playing:" line lists each cylinder's primary in both units
 //   settle 4 the target search's short runs settle the volumetric efficiency to 0.25 % with up to four more pairs of cycles (was 1 %,
 //            two pairs): a stub solver whose VE still moves 0.5 % a pair gets the four pairs (before: none)
-//   grid  1  the street reading's grid share in its two parts (see the group's own lines)
+//   grid  1  the street reading's grid share from all the evidence: a car's 20 mm hold +2.8 dB, reaching +0.6 (full mixing) to +4.9
+//            (none), the range asymmetric, the panel saying what each end assumes; the bike's +1.5 (-0.8 to +3.8) kept (standing)
 //   node tests/r15_ui.js index.html [part ...]   (from web/)
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
@@ -95,6 +96,21 @@ const TWIN = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'twin_o
       await pg.evaluate(() => { location.hash = 'quick'; }); await settle(pg); await chg('q-uel', '0');
       ok(await pg.evaluate(() => window.__wsnd.SND_Q.primDL === null && document.getElementById('q-uel-wrap').hidden), 'uel: "No" takes them out of the sound and hides the lengths');
     }
+    await ctx.close();
+  }
+
+  // ---------- 1: the street reading's grid share, from all the evidence ----------
+  if (want('grid')) {
+    const { ctx, pg } = await fresh('quick');
+    const R = await pg.evaluate(async () => { const Lg = window.__legal, C = Lg.ctx(), sp = Array.from({ length: 24 }, (_, i) => i === 7 ? 95 : 70);
+      const car = Lg.reading({ rpm: C.T.rpm, spl24: sp, dx: 0.02 }, C, 95), raw = Lg.level(sp, C.T.rpm, C.h).la;
+      const bike = Lg.reading({ rpm: 5250, spl24: sp, dx: 0.005 }, Object.assign({}, C, { bike: true, T: { rpm: 5250, test: 'j2825' } }), 96), braw = Lg.level(sp, 5250, C.h).la;
+      Lg.LEGAL.res = { run: { rpm: C.T.rpm, spl24: sp, dx: 0.02 }, rpm: C.T.rpm, what: 'test' }; location.hash = 'sound'; await new Promise(r => setTimeout(r, 1500));
+      const lr = [...document.querySelectorAll('#panel-sound .fig')].find(x => /Likely range/.test(x.innerText)), g = document.getElementById('legal-grid'); Lg.LEGAL.res = null;
+      return { add: car.L.la - raw, dn: car.L.la - car.V.lo, up: car.V.hi - car.L.la, badd: bike.L.la - braw, bdn: bike.L.la - bike.V.lo, bup: bike.V.hi - bike.L.la, fig: lr ? lr.innerText.replace(/\s+/g, ' ') : '', cap: g ? g.innerText : '' }; });
+    ok(Math.abs(R.add - 2.8) < 1e-9 && Math.abs(R.dn - Math.hypot(5.6, 2.2)) < 1e-9 && Math.abs(R.up - Math.hypot(5.6, 2.1)) < 1e-9, 'grid: a car’s 20 mm street hold gets +2.8 dB, the middle of the measured +0.6 to +4.9, its range reaching both ends (−' + R.dn.toFixed(2) + ' / +' + R.up.toFixed(2) + ' dB; it was +3.6 ± 5.69)');
+    ok(/fully mixed/.test(R.cap) && /not mixed at all/.test(R.cap) && /0\.6 to 4\.9 dB/.test(R.cap) && /−2\.2 \/ \+2\.1/.test(R.fig), 'grid: the panel says the low end assumes full mixing and the high end none, and the range figure carries it (' + R.cap.slice(0, 160) + ' | ' + R.fig.slice(0, 80) + ')');
+    ok(Math.abs(R.badd - 1.5) < 1e-9 && Math.abs(R.bdn - Math.hypot(5.6, 2.3)) < 1e-9 && Math.abs(R.bup - Math.hypot(5.6, 2.3)) < 1e-9, 'grid: (standing) a bike’s 5 mm hold keeps +1.5 dB, −0.8 to +3.8, which covers its mixed and unmixed cans');
     await ctx.close();
   }
 

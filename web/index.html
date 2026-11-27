@@ -27723,7 +27723,7 @@ function legalJet(run){ const J=run&&run.jet; if(!J||!J.u||!J.u.length||!(J.d>0)
    half orders by itself (spl24), up to about 0.5 dB under the panel on the default V8 (round eleven). Returns {L0, L, V}: the
    hold, the reading, the verdict (legalVerdict, with legalUncOf's range). */
 function legalReading(run,C,lim,o){ const Lr=legalLevel(legalSpl(run),run.rpm,C.h), G=legalGridOf(C,run), L0=G?Object.assign({},Lr,{la:Lr.la+G.add,lc:Lr.lc+G.add,grid:G,raw:Lr.la}):Lr, L=C.bike&&C.T&&C.T.test==='r41'&&!(o&&o.ev===false)?legalEvLevel(L0,run):L0;
-  return {L0,L,V:legalVerdict(L.la,lim,legalUncOf(C,run),C.bike)}; }
+  return {L0,L,V:legalVerdict(L.la,lim,legalRangeOf(C,run),C.bike)}; }
 /* (round twelve, item 3) the grid's share of the stationary reading, measured (tools/sound/r12/grid12.js, gridsum.py →
    results/gridsum.txt; the panel's hold level, no load, the test speed):
    - a car's hold on the Sound tab's 20 mm cells: the default V8 99.68 / 101.53 / 103.98 / 104.82 dB(A) on 40 / 20 / 10 / 5 mm
@@ -27740,8 +27740,19 @@ function legalReading(run,C,lim,o){ const Lr=legalLevel(legalSpl(run),run.rpm,C.
      item 1), and how much a can carries differs.
    A run on any other cells gets no correction and the test's own range only. */
 const L0g=L=>L&&L.grid?L.grid:null;
-const LEGAL_GRID={car:{dx:0.02,add:3.6,unc:1.0,how:'on two V8 systems their 20 mm (0.8 in) cells read 3.5 and 3.7 dB under the value finer cells settle to'},
-  bike:{dx:0.005,add:1.5,unc:2.3,how:'on the 660 twin’s three cans its 5 mm (0.2 in) cells read 0.6, 1.5 and 3.8 dB under the value finer cells settle to (Stock quiet, Race, Moderate)'}};
+/* (round fifteen, item 1) the car's share set again from every measurement of it (tools/sound/r15/tail15.py → results/tail15.txt;
+   tools/sound/r14/gridsum14.py → results/gridsum14.txt; the panel's own reading): on the default V8, the stock-like V8 and the open
+   headers, 5 mm cells read +3.4, +4.9 and +3.2 dB over the 20 mm cells with no mixing (the stock-like still rising, +2.2 a halving),
+   and +4.1, +0.6 and +2.8 with Taylor's full mixing (the lower bound: it over-mixes, round fourteen). Those include the harmonics
+   over the 20 mm cells' limit, which the 20 mm hold leaves out: +0.2, 0.0 and +1.4 dB (+0.7 on the converter-only line); no
+   extrapolation of a 20 mm run's own spectrum predicted them within 1 dB (2.5 to 17 dB off), so they stay in this share. The
+   evidence runs from +0.6 to +4.9: the share is its middle, +2.8 (was +3.6, from two unmixed extrapolations), and the range
+   reaches both ends (lo, hi: was ± 1.0, which did not cover it). (Rounds twelve to fourteen read their finer runs only to the
+   20 mm limit: the study scripts did not hand the run's cells to wsndEntry. That cut nothing below it; the page's own runs
+   always passed their cells.) The bike's +1.5 is the middle of its evidence the same way: -0.8 (Moderate, mixed) to +3.8
+   (Moderate, unmixed, extrapolated): unchanged. */
+const LEGAL_GRID={car:{dx:0.02,add:2.8,lo:0.6,hi:4.9,unc:2.2,how:'on three V8 systems finer cells read 0.6 to 4.9 dB above these 20 mm (0.8 in) cells'},
+  bike:{dx:0.005,add:1.5,lo:-0.8,hi:3.8,unc:2.3,how:'on the 660 twin’s three cans finer cells read −0.8 to 3.8 dB above these 5 mm (0.2 in) cells'}};
 function legalGridOf(C,run){ const G=C&&C.bike?LEGAL_GRID.bike:LEGAL_GRID.car, dx=run&&(run.dx||run._dx); return dx>0&&Math.abs(dx-G.dx)<1e-9?G:null; }
 // a range and a likelihood against a limit, never pass or fail
 /* (2026-11-24, docs/SOUND_ROUND6_2026-11-24.md, the coordinator's stationary-test check) a run's half orders for the test
@@ -27794,8 +27805,10 @@ const legalPlate=()=>{ const n=VEH_CUR&&VEH_CUR.name||''; return LEGAL_PLATE.fin
    measured band on the right test. "Likely over" stands: a model that reads low and still says over is over. */
 const LEGAL_BIKE_LOW={d:7,txt:'The model reads stock motorcycles low on this test: on the 660 twin preset with its Stock quiet can it reads about 89 dB(A) on the type-approval test, the hold and the release together, with +1.5 dB for the grid, against 96 on the bike’s plate, about 7 dB under (Moderate reads about 93), so a figure under the limit cannot show a pass. The gap is in the silencer model: its stock can is a fresh packed straight-through can (stock systems are catalysts and chambers), and a one-dimensional model of such a can takes out more than a measured one in the bands that set this reading (125 Hz to 1.6 kHz). Not flow noise made in the can or sound through its shell: at no load both are far under the reading (docs/RESEARCH_SILENCER_FLOOR_2026-11-25.md).'};
 // the likely range's half-width for one run's reading: the test's own budget (LEGAL.unc) and, with it, the grid's (item 3)
-function legalUncOf(C,run){ const G=legalGridOf(C,run); return G?Math.hypot(LEGAL.unc,G.unc):LEGAL.unc; }
-function legalVerdict(L,lim,unc,bike){ const lo=L-unc, hi=L+unc; let word=hi<lim?'well under':lo>lim?'likely over':'near'; if(bike&&word==='well under') word='no pass'; return {lo,hi,word}; }
+// (round fifteen, item 1) the range below and above the reading: the test's own budget with the grid's share's own reach each way
+function legalRangeOf(C,run){ const G=legalGridOf(C,run); return G?{dn:Math.hypot(LEGAL.unc,G.add-G.lo),up:Math.hypot(LEGAL.unc,G.hi-G.add)}:{dn:LEGAL.unc,up:LEGAL.unc}; }
+function legalUncOf(C,run){ const R=legalRangeOf(C,run); return Math.max(R.dn,R.up); }
+function legalVerdict(L,lim,unc,bike){ const lo=L-(unc&&unc.dn!=null?unc.dn:unc), hi=L+(unc&&unc.up!=null?unc.up:unc); let word=hi<lim?'well under':lo>lim?'likely over':'near'; if(bike&&word==='well under') word='no pass'; return {lo,hi,word}; }
 const legalWordTxt=w=>w==='well under'?'Well under':w==='near'?'Near the limit':w==='no pass'?'Cannot show a pass':'Likely over';
 const legalWordCls=w=>w==='well under'?'st-ok':w==='near'||w==='no pass'?'st-warn':'st-bad';
 function legalCtx(){
@@ -27914,10 +27927,10 @@ function legalHtml(){
   const cls=(()=>{ try{ return QLEG_REAL[qLegalClass(C)]; }catch(e){ return null; } })();
   if(run){ const SP=legalSpl(run), lim=qLegalLim(C), G=legalReading(run,C,lim), L=G.L, V=G.V, L6=legalLevel(SP,run.rpm,C.h,true), taB=C.bike&&C.T.test!=='r41';
     const g50=legalTwoRay(50,C.h), nul=343/(2*(Math.hypot(0.5,2*Math.max(0.2,C.h))-0.5));
-    h+='<div class="figs">'+figT('Model at the test point',d1(L.la),'dB(A)',(L.ev?'the highest over the hold and the release (hold '+d1(L.hold)+')':'no-load hold')+' at '+f0(run.rpm)+' RPM; '+d1(L.lc)+' dB(C)')+figT('Likely range',d1(V.lo)+' to '+d1(V.hi),'dB(A)','± '+((V.hi-V.lo)/2).toFixed(1)+' dB before calibration'+(L0g(L)?', the grid’s ± '+L0g(L).unc.toFixed(1)+' in it':''))+
+    h+='<div class="figs">'+figT('Model at the test point',d1(L.la),'dB(A)',(L.ev?'the highest over the hold and the release (hold '+d1(L.hold)+')':'no-load hold')+' at '+f0(run.rpm)+' RPM; '+d1(L.lc)+' dB(C)')+figT('Likely range',d1(V.lo)+' to '+d1(V.hi),'dB(A)',(Math.abs((L.la-V.lo)-(V.hi-L.la))<0.05?'± '+((V.hi-V.lo)/2).toFixed(1):'−'+(L.la-V.lo).toFixed(1)+' / +'+(V.hi-L.la).toFixed(1))+' dB before calibration'+(L0g(L)?', the grid’s '+(L0g(L).lo-L0g(L).add).toFixed(1).replace('-','−')+' / +'+(L0g(L).hi-L0g(L).add).toFixed(1)+' in it':''))+
       figT('Against '+lim+' dB(A)',legalWordTxt(V.word),'',C.bike?(C.T.test==='r41'?'the plate + 3 dB(A) (UN R92)':'SAE J2825 limit (NH RSA 266:59-a)'):'California VC 27151',legalWordCls(V.word))+
       (cls&&!taB?figT('Real '+(C.bike?'bikes':'cars')+' of this kind',String(cls.med),'dB(A)','median, most '+cls.lo+' to '+cls.hi+' · measured'+(C.bike?' on this test':'')):'')+'</div>'+legalTaHtml(C,cls)+
-      '<p class="cap" id="legal-verdict"><b>'+(legalWordTxt(V.word))+'</b> by the model: '+d1(L.la)+' dB(A), likely '+d1(V.lo)+' to '+d1(V.hi)+'. '+(L0g(L)?'<span id="legal-grid">It includes '+(L0g(L).add>0?'+':'')+L0g(L).add.toFixed(1)+' dB for the grid, measured ('+esc(L0g(L).how)+'), ± '+L0g(L).unc.toFixed(1)+' dB, which the likely range carries. </span>':'')+(C.bike?'<b>'+esc(LEGAL_BIKE_LOW.txt)+'</b> ':'<b>Read a high figure as “check it”, not as a measured result.</b> ')+'The model is not calibrated against a microphone. '+(C.bike?'':legalStockTxt(L.la))+(cls?' Real '+esc(cls.what)+' read a median of '+cls.med+' dB(A), most between '+cls.lo+' and '+cls.hi+(C.bike?' on the type-approval test (UN R41, at half the rated-power speed above 5,000 RPM)':'')+' ('+esc(QLEG_SRC)+').':'')+'</p>'+
+      '<p class="cap" id="legal-verdict"><b>'+(legalWordTxt(V.word))+'</b> by the model: '+d1(L.la)+' dB(A), likely '+d1(V.lo)+' to '+d1(V.hi)+'. '+(L0g(L)?'<span id="legal-grid">The model reads low on its '+(L0g(L).dx*1000)+' mm ('+(L0g(L).dx/0.0254).toFixed(1)+' in) cells: this figure has '+(L0g(L).add>0?'+':'')+L0g(L).add.toFixed(1)+' dB added back for that, the middle of what was measured ('+esc(L0g(L).how)+'). The low end assumes the hot and cold slugs of gas fully mixed along the pipe, the high end not mixed at all; the likely range carries the spread. </span>':'')+(C.bike?'<b>'+esc(LEGAL_BIKE_LOW.txt)+'</b> ':'<b>Read a high figure as “check it”, not as a measured result.</b> ')+'The model is not calibrated against a microphone. '+(C.bike?'':legalStockTxt(L.la))+(cls?' Real '+esc(cls.what)+' read a median of '+cls.med+' dB(A), most between '+cls.lo+' and '+cls.hi+(C.bike?' on the type-approval test (UN R41, at half the rated-power speed above 5,000 RPM)':'')+' ('+esc(QLEG_SRC)+').':'')+'</p>'+
       (V.word!=='well under'?legalFixHtml(V.word):'')+
       (L.la>100?'<div class="note warn" id="legal-check">Check the model: over 100 dB(A) at 20 in (0.5 m) with no load is above every measured stationary reading the research found for a road car (a stock car 80 to 81, a loud cat-back 88 to 89 dB(A); the only higher one had an overrun “pops and bangs” map: AJJV for the UK DfT, 2023, validation/loudness/measured_levels.csv). The wave model’s level is unchecked against a calibrated microphone; one measured reading of the car settles it.</div>':'');
     // (round ten, item 4b) a bike: the type-approval test as written (the release modelled); a car: the hold, as before
