@@ -35,8 +35,12 @@ function caseOf(cs) { const D = cs.D || (cs.shape === 'round' ? cs.W : Math.sqrt
    4. the outlet ("low-pressure") chamber: the rest. */
 function chambered(cs, d, o) {
   const c = caseOf(cs), L = c.L, D = c.D, Ap = X.area(d), M = o.M || 0, Mc = M * Ap / X.area(D), t = 0.00152, lip = 0.016;
-  const lA = 0.20 * L, gaps = L >= 0.300 ? [0.0397, 0.0397, 0.0318] : L >= 0.200 ? [0.0397, 0.0318] : [0.0318], arr = gaps.reduce((a, b) => a + b, 0) + (gaps.length + 1) * lip;
-  const helm = o.helm !== false, lT = helm ? 0.20 * L : 0, lC = L - lA - arr - lT; if (!(lC > 0.03)) return null;
+  // fit: the gap count by the case length, then fewer gaps, then a smaller (0.10 L) tuning chamber, then none, until the outlet
+  // chamber keeps at least 30 mm (1.2 in) (ASSUMED order of giving way)
+  const lA = 0.20 * L, all = [0.0397, 0.0397, 0.0318]; let nG = L >= 0.300 ? 3 : L >= 0.200 ? 2 : 1, fT = o.helm === false ? 0 : 0.20, gaps, arr, lC;
+  const fit = () => { gaps = all.slice(3 - nG); arr = gaps.reduce((a, b) => a + b, 0) + (gaps.length + 1) * lip; lC = L - lA - arr - fT * L; return lC >= 0.03; };
+  while (!fit()) { if (nG > 1 && nG > (L >= 0.200 ? 2 : 1)) nG--; else if (fT > 0.1) fT = 0.1; else if (fT > 0) fT = 0; else if (nG > 1) nG--; else return null; }
+  const helm = fT > 0, lT = fT * L;
   const Apass = 1.25 * Ap, els = [X.step(d, D, { M }), X.duct(lA, D, { M: Mc })], parts = [{ what: 'inlet expansion chamber', L: lA }], vh = holeV(o, d, D, Apass);
   for (let i = 0; i <= gaps.length; i++) { els.push(X.orifice(D, Apass, t, { M: Mc, lPath: lip, vh })); parts.push({ what: 'partition passage ' + (i + 1), L: lip, area: Apass });
     if (i < gaps.length) { els.push(X.duct(gaps[i], D, { M: Mc })); parts.push({ what: 'between partitions', L: gaps[i] }); } }

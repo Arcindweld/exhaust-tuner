@@ -95,5 +95,19 @@ const grid = (a, b, s) => { const o = []; for (let f = a; f <= b + 1e-9; f += s)
   const sig = So / M.area(D), dp = u => 0.5 * g.rho * u * u * (1 / (0.61 * sig) - 1) ** 2, slope = (dp(U + 1e-4) - dp(U - 1e-4)) / 2e-4 / M.area(D);
   ok(Math.abs((Z.re - Z0.re) / slope - 1) < 1e-6, '6. orifice baffle with flow: its added resistance equals d(Delta p)/dq of the steady drop (' + fmt(Z.re - Z0.re, 0) + ' Pa s/m3)'); }
 
+// 7. (item 4) the stand-ins: the turbo stand-in built from C05's case size and pipe alone reproduces C05's measured points (its
+// proportions are C05's: the template must reproduce its source case); the chambered stand-in builds for every chambered case
+// in the page's catalogue (read-only regex over web/index.html's parts list) and stays within its stated sizes
+{ const Lay = require(path.join(ROOT, 'tools', 'muffler', 'layouts.js')), g = M.gasAt(20, { c: 343.7, rho: 1.2 }), d = 0.0489, Lc = 0.102 + 0.150 + 2 * 0.0127 + 0.27432 + 2 * 0.02794;
+  const st = Lay.standIn('turbo', { shape: 'round', W: 0.1651, H: 0.1651, L: Lc }, d, { g }), meas = [[100, 12.5], [150, 18], [190, 22], [245, 33], [308, 4], [410, 14.3], [610, 1.5], [800, 18.5]];
+  const e = meas.map(([f, v]) => M.TL(st.el(f, g), g, d) - v); ok(e.every(x => Math.abs(x) <= 3.6), '7. the turbo stand-in from C05\'s case alone, 6.50 x 23.92 in (165.1 x 607.6 mm), within 3.6 dB of C05 measured to 800 Hz (errors ' + e.map(x => fmt(x)).join(', ') + ')');
+  const html = fs.readFileSync(path.join(ROOT, 'web', 'index.html'), 'utf8'), rows = [...html.matchAll(/\{brand:'([^']*)',model:'([^']*)',pn:'([^']*)',kind:'muffler',type:'chambered',inD:([\d.]+),[^}]*?shape:'(\w+)',w:([\d.]+|null),h:([\d.]+|null),body:([\d.]+|null)/g)];
+  const gH = M.gasAt(650, { exhaust: true }), IN = 0.0254, built = [], none = [];
+  rows.forEach(r => { const w = +r[6], h = +r[7], L = +r[8], din = +r[4] * IN; if (!(w > 0 && h > 0 && L > 0)) { none.push(r[3]); return; }
+    const S = Lay.standIn('chambered', { shape: r[5] === 'round' ? 'round' : 'oval', W: w * IN, H: h * IN, L: L * IN }, din, { g: gH });
+    const sum = S ? S.parts.reduce((a, p) => a + (/tuning/.test(p.what) ? 0 : p.L), 0) + (S.parts.some(p => /tuning/.test(p.what)) ? S.parts.find(p => /tuning/.test(p.what)).L : 0) : 0;
+    built.push([r[3], !!S && Math.abs(sum - L * IN) < 1e-6 && Number.isFinite(M.TL(S.el(500, gH), gH, din))]); });
+  ok(built.length >= 8 && built.every(b => b[1]), '7. the chambered stand-in builds for all ' + built.length + ' chambered catalogue cases with a full size, its parts filling the case (' + built.map(b => b[0]).join(', ') + '); ' + none.length + ' without a width (' + none.join(', ') + ') keep the empty-box path'); }
+
 console.log('   ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
 console.log(fails.length ? fails.length + ' FAILED' : 'ALL PASS' + (misses.length ? ' (' + misses.length + ' documented MISS)' : '')); process.exit(fails.length ? 1 : 0);
