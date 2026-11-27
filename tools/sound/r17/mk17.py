@@ -3,6 +3,7 @@
 # two 48 kHz biquads, 400 ms blocks with 75 % overlap, gates at -70 LUFS and 10 LU below the ungated mean; 48 kHz input only) with its
 # true peak (4x oversampled) kept under -1 dBFS (the file is turned down if it would pass). levels.txt in OUTDIR gets each file's
 # integrated loudness, true peak, RMS and the gain applied. Numbers only; the inputs are not copied anywhere else.
+# Every file gets a 5 ms raised-cosine fade in and out (an excerpt cut mid-waveform would start with a step: a tick).
 #   python3 tools/sound/r17/mk17.py OUTDIR [LUFS=-23] NAME=in.wav[:t0,t1] ...
 import sys, os, wave, numpy as np
 from scipy.signal import lfilter, resample_poly
@@ -25,10 +26,11 @@ for a in sys.argv[2:]:
     if ':' in src: src, s = src.rsplit(':', 1); seg = [float(v) for v in s.split(',')]
     sr, x = load(src)
     if seg: x = x[int(seg[0] * sr):int(seg[1] * sr)]
+    nf = int(0.005 * sr); fw = 0.5 - 0.5 * np.cos(np.pi * np.arange(nf) / nf); x = x.copy(); x[:nf] *= fw; x[-nf:] *= fw[::-1]
     if 'LUFS' in T: g = 10 ** ((float(T['LUFS']) - lufs(x, sr)) / 20)
     else: g = 10 ** ((float(T.get('PEAK', -3)) - 20 * np.log10(np.abs(x).max())) / 20)
     tp = tpeak(x * g)
     if tp > -1: g *= 10 ** ((-1 - tp) / 20)
     y = np.clip(x * g, -1, 1); w = wave.open(os.path.join(out, name + '.wav'), 'w'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((y * 32767).astype('<i2').tobytes()); w.close()
-    lines.append('%-34s %6.1f s  loudness %6.1f LUFS  true peak %5.1f dBFS  RMS %6.1f dBFS  gain %+6.1f dB' % (name + '.wav', len(y) / sr, lufs(y, sr), tpeak(y), 20 * np.log10(np.sqrt(np.mean(y * y)) + 1e-30), 20 * np.log10(g)))
+    lines.append('%-34s %6.1f s  loudness %6.1f LUFS  true peak %5.1f dBFS  RMS %6.1f dBFS  gain %+6.1f dB  (5 ms fades)' % (name + '.wav', len(y) / sr, lufs(y, sr), tpeak(y), 20 * np.log10(np.sqrt(np.mean(y * y)) + 1e-30), 20 * np.log10(g)))
 open(os.path.join(out, 'levels.txt'), 'a').write('\n'.join(lines) + '\n'); print('\n'.join(lines))

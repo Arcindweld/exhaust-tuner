@@ -1,0 +1,36 @@
+{
+ "page": "web/index.html",
+ "cores": 2,
+ "runs": [
+  {
+   "preset": "Milwaukee-Eight 107",
+   "cells_mm": 20,
+   "cylinders": 2,
+   "guess_s": 86,
+   "measured_s": 64,
+   "ratio": 0.75,
+   "how": "a first guess",
+   "msg": "Done: 9 runs (idle with no load, full throttle, the fuel cut) in 60 s. The silencer played is a packed straight-through can of the volume rule’s size for “Moder"
+  },
+  {
+   "preset": "Camaro SS 350",
+   "cells_mm": 10,
+   "cylinders": 8,
+   "guess_s": 2485,
+   "measured_s": 881,
+   "ratio": 0.35,
+   "how": "a first guess",
+   "msg": "Done: 9 runs (idle with no load, full throttle, the fuel cut) in 15 min. The muffler played is a generic chamber of the stated size, 6.00 in (152.4 mm) × 14.0 i"
+  },
+  {
+   "preset": "2021–24 Aprilia RS 660 / Tuono 660",
+   "cells_mm": 10,
+   "cylinders": 2,
+   "guess_s": 325,
+   "measured_s": 146,
+   "ratio": 0.45,
+   "how": "a first guess",
+   "msg": "Done: 9 runs (idle with no load, full throttle, the fuel cut) in 2 min. The silencer played is a packed straight-through can of the volume rule’s size for “Mode"
+  }
+ ]
+}

@@ -1,0 +1,183 @@
+{
+ "page": "web/index.html",
+ "valve": "now",
+ "rpm": 800,
+ "pIn_kPa": 28.1,
+ "imep_kPa": 67.9,
+ "evo": {
+  "ivo": 20,
+  "ivc": 60,
+  "evo": 60,
+  "evc": 20
+ },
+ "cylinders": [
+  {
+   "cyl": 0,
+   "points": [
+    {
+     "deg": 0,
+     "p_kPa": 75.4,
+     "T_K": 982,
+     "port_kPa": 101.1,
+     "ratio": 0.745,
+     "area_mm2": 0,
+     "mdot_gs": 0
+    },
+    {
+     "deg": 1,
+     "p_kPa": 74.6,
+     "T_K": 979,
+     "port_kPa": 101.2,
+     "ratio": 0.737,
+     "area_mm2": 0.12,
+     "mdot_gs": -0.01
+    },
+    {
+     "deg": 5,
+     "p_kPa": 72,
+     "T_K": 968,
+     "port_kPa": 100.9,
+     "ratio": 0.714,
+     "area_mm2": 2.52,
+     "mdot_gs": -0.31
+    },
+    {
+     "deg": 10,
+     "p_kPa": 69.5,
+     "T_K": 956,
+     "port_kPa": 99.7,
+     "ratio": 0.697,
+     "area_mm2": 10.37,
+     "mdot_gs": -1.29
+    }
+   ],
+   "mass_first20deg_mg": -7
+  },
+  {
+   "cyl": 1,
+   "points": [
+    {
+     "deg": 0,
+     "p_kPa": 75.4,
+     "T_K": 982,
+     "port_kPa": 101.1,
+     "ratio": 0.745,
+     "area_mm2": 0,
+     "mdot_gs": 0
+    },
+    {
+     "deg": 1,
+     "p_kPa": 74.6,
+     "T_K": 979,
+     "port_kPa": 101.2,
+     "ratio": 0.737,
+     "area_mm2": 0.12,
+     "mdot_gs": -0.01
+    },
+    {
+     "deg": 5,
+     "p_kPa": 72,
+     "T_K": 968,
+     "port_kPa": 100.9,
+     "ratio": 0.714,
+     "area_mm2": 2.52,
+     "mdot_gs": -0.31
+    },
+    {
+     "deg": 10,
+     "p_kPa": 69.5,
+     "T_K": 956,
+     "port_kPa": 99.7,
+     "ratio": 0.697,
+     "area_mm2": 10.37,
+     "mdot_gs": -1.29
+    }
+   ],
+   "mass_first20deg_mg": -7
+  },
+  {
+   "cyl": 2,
+   "points": [
+    {
+     "deg": 0,
+     "p_kPa": 75.4,
+     "T_K": 982,
+     "port_kPa": 101.1,
+     "ratio": 0.745,
+     "area_mm2": 0,
+     "mdot_gs": 0
+    },
+    {
+     "deg": 1,
+     "p_kPa": 74.6,
+     "T_K": 979,
+     "port_kPa": 101.2,
+     "ratio": 0.737,
+     "area_mm2": 0.12,
+     "mdot_gs": -0.01
+    },
+    {
+     "deg": 5,
+     "p_kPa": 72,
+     "T_K": 968,
+     "port_kPa": 100.9,
+     "ratio": 0.713,
+     "area_mm2": 2.52,
+     "mdot_gs": -0.31
+    },
+    {
+     "deg": 10,
+     "p_kPa": 69.5,
+     "T_K": 956,
+     "port_kPa": 99.7,
+     "ratio": 0.697,
+     "area_mm2": 10.37,
+     "mdot_gs": -1.29
+    }
+   ],
+   "mass_first20deg_mg": -7
+  },
+  {
+   "cyl": 3,
+   "points": [
+    {
+     "deg": 0,
+     "p_kPa": 75.4,
+     "T_K": 982,
+     "port_kPa": 101.1,
+     "ratio": 0.745,
+     "area_mm2": 0,
+     "mdot_gs": 0
+    },
+    {
+     "deg": 1,
+     "p_kPa": 74.6,
+     "T_K": 979,
+     "port_kPa": 101.2,
+     "ratio": 0.737,
+     "area_mm2": 0.12,
+     "mdot_gs": -0.01
+    },
+    {
+     "deg": 5,
+     "p_kPa": 72,
+     "T_K": 968,
+     "port_kPa": 100.9,
+     "ratio": 0.714,
+     "area_mm2": 2.52,
+     "mdot_gs": -0.31
+    },
+    {
+     "deg": 10,
+     "p_kPa": 69.5,
+     "T_K": 956,
+     "port_kPa": 99.7,
+     "ratio": 0.697,
+     "area_mm2": 10.37,
+     "mdot_gs": -1.29
+    }
+   ],
+   "mass_first20deg_mg": -7
+  }
+ ]
+}
