@@ -1,0 +1,245 @@
+{
+ "what": "the valve's flow at the 1967-69 Camaro SS 350's idle (800 RPM, the manifold held at 25.9 kPa; and 60 kPa), 20 mm cells (idle16.js with patches16.js vcount / vcap / vchar). chatter: sign changes a cycle a cylinder of the valve's mass flow and of p_cyl - p_port while open; corr: lag-1 correlation of the tip's harmonics by band; imep: the last three cycles, Pa",
+ "as_before_round": [
+  {
+   "chatter": {
+    "ex_flow_sign_changes": 2059.35,
+    "in_flow_sign_changes": 2178.95,
+    "ex_dp_sign_changes": 2048.2,
+    "in_dp_sign_changes": 2186.55,
+    "ex_open_steps": 3316,
+    "in_open_steps": 3319
+   },
+   "opt": "",
+   "patch": "vcount",
+   "dx": 0.02,
+   "pIn": 25938,
+   "neg": 0.327,
+   "mdot": 0.00759,
+   "imep": [
+    89564,
+    89488,
+    89719
+   ],
+   "secs": "37",
+   "corr": "53-133:0.997  133-267:0.951  267-533:0.854  533-1067:0.665  1067-2267:0.423"
+  },
+  {
+   "chatter": {
+    "ex_flow_sign_changes": 2017.15,
+    "in_flow_sign_changes": 2180.75,
+    "ex_dp_sign_changes": 1991.65,
+    "in_dp_sign_changes": 2193.3,
+    "ex_open_steps": 3712,
+    "in_open_steps": 3687
+   },
+   "opt": "",
+   "patch": "vcount",
+   "dx": 0.02,
+   "pIn": 60000,
+   "neg": 0.433,
+   "mdot": 0.01676,
+   "imep": [
+    496832,
+    497135,
+    497162
+   ],
+   "secs": "42",
+   "corr": "53-133:1  133-267:1  267-533:1  533-1067:0.999  1067-2267:0.995"
+  }
+ ],
+ "equalising_cap_tried_not_kept": [
+  {
+   "cap": 321136,
+   "chatter": {
+    "ex_flow_sign_changes": 3.04,
+    "in_flow_sign_changes": 2.03,
+    "ex_dp_sign_changes": 3.04,
+    "in_dp_sign_changes": 2.03,
+    "ex_open_steps": 3030,
+    "in_open_steps": 3030
+   },
+   "opt": "",
+   "patch": "vcount+vcap",
+   "dx": 0.02,
+   "pIn": 25938,
+   "neg": 0.312,
+   "mdot": 0.007,
+   "imep": [
+    75580,
+    75555,
+    75545
+   ],
+   "secs": "47",
+   "corr": "53-133:1  133-267:0.998  267-533:0.99  533-1067:0.967  1067-2267:0.784"
+  },
+  {
+   "cap": 289756,
+   "chatter": {
+    "ex_flow_sign_changes": 3.59,
+    "in_flow_sign_changes": 2.09,
+    "ex_dp_sign_changes": 3.59,
+    "in_dp_sign_changes": 2.09,
+    "ex_open_steps": 3564,
+    "in_open_steps": 3519
+   },
+   "opt": "",
+   "patch": "vcount+vcap",
+   "dx": 0.02,
+   "pIn": 60000,
+   "neg": 0.376,
+   "mdot": 0.01544,
+   "imep": [
+    475015,
+    475084,
+    475114
+   ],
+   "secs": "47",
+   "corr": "53-133:1  133-267:1  267-533:1  533-1067:0.999  1067-2267:0.997"
+  },
+  {
+   "cap": 843182,
+   "chatter": {
+    "ex_flow_sign_changes": 4.11,
+    "in_flow_sign_changes": 2.09,
+    "ex_dp_sign_changes": 4,
+    "in_dp_sign_changes": 2.09,
+    "ex_open_steps": 11495,
+    "in_open_steps": 11489
+   },
+   "opt": "",
+   "patch": "vcount+vcap",
+   "dx": 0.02,
+   "pIn": 25938,
+   "neg": 0.358,
+   "mdot": 0.00682,
+   "imep": [
+    79467,
+    79465,
+    79451
+   ],
+   "secs": "139",
+   "corr": "53-133:1  133-267:0.998  267-533:0.989  533-1067:0.934  1067-2267:0.713"
+  }
+ ],
+ "as_before_courant_0p2": [
+  {
+   "chatter": {
+    "ex_flow_sign_changes": 4575.4,
+    "in_flow_sign_changes": 3364.2,
+    "ex_dp_sign_changes": 3823.35,
+    "in_dp_sign_changes": 3787.3,
+    "ex_open_steps": 11584,
+    "in_open_steps": 11582
+   },
+   "opt": "",
+   "patch": "vcount",
+   "dx": 0.02,
+   "pIn": 25938,
+   "neg": 0.357,
+   "mdot": 0.00664,
+   "imep": [
+    82227,
+    82251,
+    82280
+   ],
+   "secs": "125",
+   "corr": "53-133:0.999  133-267:0.991  267-533:0.735  533-1067:0.75  1067-2267:0.418"
+  }
+ ],
+ "characteristic_valve_wired": [
+  {
+   "chatter": {
+    "ex_flow_sign_changes": 24.43,
+    "in_flow_sign_changes": 2,
+    "ex_dp_sign_changes": 14.07,
+    "in_dp_sign_changes": 8,
+    "ex_open_steps": 11190,
+    "in_open_steps": 11189
+   },
+   "opt": "",
+   "patch": "vcount+vchar",
+   "dx": 0.02,
+   "pIn": 25938,
+   "neg": 0.364,
+   "mdot": 0.0066,
+   "imep": [
+    80625,
+    80608,
+    80589
+   ],
+   "secs": "147",
+   "corr": "53-133:1  133-267:0.999  267-533:0.987  533-1067:0.949  1067-2267:0.761"
+  },
+  {
+   "chatter": {
+    "ex_flow_sign_changes": 66.79,
+    "in_flow_sign_changes": 2,
+    "ex_dp_sign_changes": 43.21,
+    "in_dp_sign_changes": 8,
+    "ex_open_steps": 3528,
+    "in_open_steps": 3464
+   },
+   "opt": "",
+   "patch": "vcount+vchar",
+   "dx": 0.02,
+   "pIn": 60000,
+   "neg": 0.409,
+   "mdot": 0.01359,
+   "imep": [
+    476178,
+    476193,
+    476191
+   ],
+   "secs": "50",
+   "corr": "53-133:1  133-267:1  267-533:0.997  533-1067:0.938  1067-2267:0.904"
+  },
+  {
+   "chatter": {
+    "ex_flow_sign_changes": 250.05,
+    "in_flow_sign_changes": 2,
+    "ex_dp_sign_changes": 65.9,
+    "in_dp_sign_changes": 8,
+    "ex_open_steps": 14106,
+    "in_open_steps": 13853
+   },
+   "opt": "",
+   "patch": "vcount+vchar",
+   "dx": 0.02,
+   "pIn": 60000,
+   "neg": 0.409,
+   "mdot": 0.01361,
+   "imep": [
+    475902,
+    475908,
+    475905
+   ],
+   "secs": "172",
+   "corr": "53-133:1  133-267:1  267-533:0.999  533-1067:0.979  1067-2267:0.991"
+  },
+  {
+   "chatter": {
+    "ex_flow_sign_changes": 9.07,
+    "in_flow_sign_changes": 2,
+    "ex_dp_sign_changes": 10.39,
+    "in_dp_sign_changes": 8,
+    "ex_open_steps": 2798,
+    "in_open_steps": 2798
+   },
+   "opt": "",
+   "patch": "vcount+vchar",
+   "dx": 0.02,
+   "pIn": 25938,
+   "neg": 0.368,
+   "mdot": 0.00649,
+   "imep": [
+    80592,
+    80595,
+    80584
+   ],
+   "secs": "108",
+   "corr": "53-133:1  133-267:1  267-533:1  533-1067:0.991  1067-2267:0.984"
+  }
+ ],
+ "chosen": "vchar (the characteristic boundary): the cap removed the chatter but its idle work still moved 5 % with the step (75.6 / 79.5 kPa) and it held the flow nearly every open step; vchar: 80.66 / 80.61 kPa at Courant 0.8 / 0.2, 476.2 / 475.9 kPa at 60 kPa"
+}

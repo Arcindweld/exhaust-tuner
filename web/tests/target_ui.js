@@ -143,7 +143,9 @@ const { settle } = require('./settle');
   const wid = await pg.evaluate(() => { const R = window.__tgt.TGT.res; const c = R.list.find(c => c.parts.xo === 'x' && c.parts.muf.k === 'none') || R.list[0]; return String(c.id); });
   await pg.click('.tgt-row[data-tgtid="' + wid + '"] button[data-tgt="why"]'); await settle(pg);
   const why = await pg.evaluate(() => (document.getElementById('tgt-why') || {}).innerText || '');
-  ok(/one part at a time/.test(why) && /X-pipe/.test(why) && /muffler/.test(why), 'Why: the design now to this one part by part, each with what it changed (“' + why.replace(/\n/g, ' ').slice(0, 200) + '…”)');
+  // (round sixteen, changed expectation) the parts named follow the design the search finds: with the valve on the pipe's arriving
+  // wave the top design no longer changes the muffler: the X-pipe's step must still be named, the muffler's only if the design changes it
+  ok(/one part at a time/.test(why) && (why.match(/(X-pipe|H-pipe|muffler|tailpipe|pipe|megaphone|collector|resonator)[^:]{0,40}:/g) || []).length >= 1 && /X-pipe/.test(why), 'Why: the design now to this one part by part, each with what it changed (“' + why.replace(/\n/g, ' ').slice(0, 200) + '…”)');
   // 7. Play and A against B make audio buffers; level-matched A and B play at one level
   const ids = await pg.evaluate(() => [...document.querySelectorAll('.tgt-row')].map(r => r.dataset.tgtid));
   await pg.click('.tgt-row[data-tgtid="' + ids[1] + '"] button[data-tgt="play"]'); await pg.waitForTimeout(300);

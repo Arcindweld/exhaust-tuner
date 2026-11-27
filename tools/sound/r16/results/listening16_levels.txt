@@ -1,0 +1,31 @@
+Round sixteen listening files (mono 16-bit 48 kHz, each matched to -20 dBFS RMS). 1967-69 Camaro SS 350, "Hear my exhaust", 6 ft behind the tips.
+
+Item 1-0, first round of diagnostics (the page before the fix): idle only
+
+idle0_A_page_now_20mm.wav                     1.8 s  RMS -20.0 dBFS  peak  -8.7 dBFS | envelope 300-1000 Hz 13.8 dB / 3.0, 1000-2300 Hz 16.1 dB / 3.8 | cycle-lag corr 300-3000 Hz -0.03 | 400-1600 Hz share  -9.8 dB
+idle0_B_settled_cycle_repeated_20mm.wav       4.2 s  RMS -20.0 dBFS  peak -10.7 dBFS | envelope 300-1000 Hz 16.6 dB / 2.6, 1000-2300 Hz 19.1 dB / 3.3 | cycle-lag corr 300-3000 Hz  1.00 | 400-1600 Hz share -18.0 dB
+idle0_C_page_now_10mm.wav                     1.8 s  RMS -20.0 dBFS  peak  -5.7 dBFS | envelope 300-1000 Hz 13.7 dB / 3.2, 1000-2300 Hz 12.6 dB / 4.1 | cycle-lag corr 300-3000 Hz -0.05 | 400-1600 Hz share  -6.6 dB
+
+Item 1-0 fix, 20 mm (0.8 in) cells: idle held 5 s (before = as played before the round; after = the valve on the pipe's wave and the sequence at its law's COV; settled = one settled cycle of the fixed model repeated), then the full Hear my exhaust
+
+idle1_20mm_1_before.wav                       4.9 s  RMS -20.0 dBFS  peak  -7.7 dBFS | envelope 300-1000 Hz 13.5 dB / 3.3, 1000-2300 Hz 15.3 dB / 4.1 | cycle-lag corr 300-3000 Hz -0.06 | 400-1600 Hz share  -9.9 dB
+idle1_20mm_2_after.wav                        4.9 s  RMS -20.0 dBFS  peak -10.9 dBFS | envelope 300-1000 Hz 13.1 dB / 3.9, 1000-2300 Hz 20.0 dB / 5.4 | cycle-lag corr 300-3000 Hz  0.06 | 400-1600 Hz share -27.2 dB
+idle1_20mm_3_after_settled_cycle.wav          4.9 s  RMS -20.0 dBFS  peak -12.5 dBFS | envelope 300-1000 Hz 11.2 dB / 2.1, 1000-2300 Hz 19.5 dB / 8.3 | cycle-lag corr 300-3000 Hz  1.00 | 400-1600 Hz share -30.4 dB
+idle1_20mm_0_before_settled_cycle.wav         4.9 s  RMS -20.0 dBFS  peak -10.6 dBFS | envelope 300-1000 Hz 16.6 dB / 2.6, 1000-2300 Hz 19.1 dB / 3.3 | cycle-lag corr 300-3000 Hz  1.00 | 400-1600 Hz share -18.0 dB
+hear1_20mm_before.wav                         4.9 s  RMS -21.0 dBFS  peak  -0.2 dBFS | envelope 300-1000 Hz 20.3 dB / 11.2, 1000-2300 Hz 21.1 dB / 6.7 | cycle-lag corr 300-3000 Hz -0.03 | 400-1600 Hz share -11.0 dB
+hear1_20mm_after.wav                          4.9 s  RMS -20.7 dBFS  peak  -0.2 dBFS | envelope 300-1000 Hz 31.4 dB / 24.2, 1000-2300 Hz 33.9 dB / 23.3 | cycle-lag corr 300-3000 Hz  0.02 | 400-1600 Hz share -13.6 dB
+
+Item 1-0 fix with the click fix, peak at -3 dBFS (no need to turn up; RMS in each line). before = the page before the round; after = the valve on the pipe's wave, the sequence at its law's COV and the 20 ms blocks overlap-added; settled = one settled cycle repeated. Idle held 5 s, then the full Hear my exhaust
+
+idle2_20mm_1_before.wav                       4.9 s  RMS -15.3 dBFS  peak  -3.0 dBFS | envelope 300-1000 Hz 13.5 dB / 3.3, 1000-2300 Hz 15.3 dB / 4.1 | cycle-lag corr 300-3000 Hz -0.06 | 400-1600 Hz share  -9.9 dB
+idle2_20mm_2_after.wav                        4.9 s  RMS -12.1 dBFS  peak  -3.0 dBFS | envelope 300-1000 Hz 13.1 dB / 3.9, 1000-2300 Hz 20.0 dB / 5.4 | cycle-lag corr 300-3000 Hz  0.06 | 400-1600 Hz share -27.2 dB
+idle2_20mm_3_after_settled.wav                4.9 s  RMS -10.5 dBFS  peak  -3.0 dBFS | envelope 300-1000 Hz 11.2 dB / 2.1, 1000-2300 Hz 19.5 dB / 8.3 | cycle-lag corr 300-3000 Hz  1.00 | 400-1600 Hz share -30.4 dB
+idle2_10mm_1_before.wav                       4.9 s  RMS -17.2 dBFS  peak  -3.0 dBFS | envelope 300-1000 Hz 13.6 dB / 3.3, 1000-2300 Hz 12.3 dB / 4.1 | cycle-lag corr 300-3000 Hz -0.03 | 400-1600 Hz share  -6.4 dB
+idle2_10mm_2_after.wav                        4.9 s  RMS -13.0 dBFS  peak  -3.0 dBFS | envelope 300-1000 Hz 12.3 dB / 3.9, 1000-2300 Hz 15.8 dB / 4.1 | cycle-lag corr 300-3000 Hz  0.07 | 400-1600 Hz share -25.7 dB
+idle2_10mm_3_after_settled.wav                4.9 s  RMS -11.3 dBFS  peak  -3.0 dBFS | envelope 300-1000 Hz 10.4 dB / 2.6, 1000-2300 Hz 18.6 dB / 7.4 | cycle-lag corr 300-3000 Hz  1.00 | 400-1600 Hz share -29.8 dB
+idle0_D_settled_cycle_repeated_10mm.wav       4.9 s  RMS -12.8 dBFS  peak  -3.0 dBFS | envelope 300-1000 Hz 12.4 dB / 2.3, 1000-2300 Hz 14.4 dB / 2.6 | cycle-lag corr 300-3000 Hz  1.00 | 400-1600 Hz share -14.9 dB
+hear2_20mm_before.wav                         4.9 s  RMS -23.9 dBFS  peak  -3.0 dBFS | envelope 300-1000 Hz 20.3 dB / 11.2, 1000-2300 Hz 21.1 dB / 6.7 | cycle-lag corr 300-3000 Hz -0.03 | 400-1600 Hz share -11.0 dB
+hear2_20mm_after.wav                          4.9 s  RMS -23.6 dBFS  peak  -3.0 dBFS | envelope 300-1000 Hz 31.3 dB / 22.9, 1000-2300 Hz 33.6 dB / 24.0 | cycle-lag corr 300-3000 Hz  0.02 | 400-1600 Hz share -13.7 dB
+hear2_10mm_before.wav                         4.9 s  RMS -26.8 dBFS  peak  -3.0 dBFS | envelope 300-1000 Hz 19.4 dB / 12.1, 1000-2300 Hz 17.1 dB / 9.1 | cycle-lag corr 300-3000 Hz -0.03 | 400-1600 Hz share  -7.7 dB
+hear2_10mm_after.wav                          4.9 s  RMS -26.2 dBFS  peak  -3.0 dBFS | envelope 300-1000 Hz 30.7 dB / 27.7, 1000-2300 Hz 30.5 dB / 46.4 | cycle-lag corr 300-3000 Hz  0.02 | 400-1600 Hz share -10.6 dB
+

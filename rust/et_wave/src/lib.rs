@@ -2219,7 +2219,10 @@ struct Cyl {
     last_tk: Option<f64>,
 }
 
-/// Flow between the cylinder and a pipe end cell; m positive from the pipe into the cylinder.
+/// Flow between the cylinder and a pipe end; m positive from the pipe into the cylinder. (Round sixteen, item 1-0, as the page's
+/// valveFlow:) the orifice between the cylinder and the pipe's end face, the face on the wave arriving from the pipe (linear acoustics
+/// along the end cell's characteristic, p_f = p + c M / A - s rho c u, M into the pipe, s +1 at a left end, -1 at a right end), the
+/// orifice's flow and the wave's made equal by Illinois false position; the same arithmetic in the same order as the page.
 fn valve_flow(k: &K, cda: f64, cy: &Cyl, p: &Pipe, i: usize) -> Flow {
     let hc = match &p.gas { Some(g) => gas_h(g, cy.t, cy.x), None => CP * cy.t };
     if !(cda > 0.0) {
@@ -2227,13 +2230,68 @@ fn valve_flow(k: &K, cda: f64, cy: &Cyl, p: &Pipe, i: usize) -> Flow {
     }
     let (r, u, pp, gm) = (p.r[i], p.u[i], p.p[i], p.g[i]);
     let t = pp / (p.rm[i] * r);
-    let t0 = t + 0.5 * u * u / p.cp[i];
-    let p0 = pp * powf(t0 / t, gm / (gm - 1.0));
-    if p0 > cy.p {
-        let h = match &p.gas { Some(g) => gas_h(g, t, p.x[i]) + 0.5 * u * u, None => CP * t0 };
-        return Flow { m: orifice(k, cda, p0, t0, cy.p, gm, p.rm[i]), h, x: p.x[i], uj: 0.0 };
+    let c = (gm * pp / r).sqrt();
+    let s = if i == 0 { 1.0 } else { -1.0 };
+    let a_f = if i == 0 { p.af[0] } else { p.af[p.n] };
+    let rp = p.rm[i];
+    let cpp = p.cp[i];
+    let e = (gm - 1.0) / gm;
+    let f_m = |pf: f64| (pf - pp + s * r * c * u) * a_f / c;
+    let f_t = |pf: f64| t * powf(pf / pp, e);
+    let orf = |pf: f64| -> f64 {
+        if cy.p >= pf {
+            return orifice(k, cda, cy.p, cy.t, pf, cy.gm, cy.rg);
+        }
+        let tf = f_t(pf);
+        let uf = f_m(pf) / (pf / (rp * tf) * a_f);
+        let t0f = tf + 0.5 * uf * uf / cpp;
+        -orifice(k, cda, pf * powf(t0f / tf, 1.0 / e), t0f, cy.p, gm, rp)
+    };
+    let res = |pf: f64| orf(pf) - f_m(pf);
+    let mut a = jmax(1.0, 0.05 * jmin(pp, cy.p));
+    let mut b = 2.0 * jmax(pp, cy.p) + r * c * u.abs();
+    let mut fa = res(a);
+    let mut fb = res(b);
+    let mut side = 0i32;
+    let mut kk = 0;
+    while kk < 12 && fb > 0.0 {
+        b *= 2.0;
+        fb = res(b);
+        kk += 1;
     }
-    Flow { m: -orifice(k, cda, cy.p, cy.t, pp, cy.gm, cy.rg), h: hc, x: cy.x, uj: jet_speed(k, cy.p, cy.t, pp, cy.gm, cy.cp) }
+    let mut pf = pp;
+    if fa > 0.0 && fb < 0.0 {
+        for _ in 0..60 {
+            pf = (a * fb - b * fa) / (fb - fa);
+            let fp = res(pf);
+            if fp.abs() < 1e-12 * (fa.abs() + fb.abs()) || (b - a).abs() < 1e-9 * pf {
+                break;
+            }
+            if fp > 0.0 {
+                a = pf;
+                fa = fp;
+                if side == 1 {
+                    fb /= 2.0;
+                }
+                side = 1;
+            } else {
+                b = pf;
+                fb = fp;
+                if side == -1 {
+                    fa /= 2.0;
+                }
+                side = -1;
+            }
+        }
+    }
+    let mm = orf(pf);
+    if mm > 0.0 {
+        return Flow { m: -mm, h: hc, x: cy.x, uj: jet_speed(k, cy.p, cy.t, pf, cy.gm, cy.cp) };
+    }
+    let tf = f_t(pf);
+    let uf = mm / (pf / (rp * tf) * a_f);
+    let h = match &p.gas { Some(g) => gas_h(g, tf, p.x[i]) + 0.5 * uf * uf, None => CP * (tf + 0.5 * uf * uf / cpp) };
+    Flow { m: -mm, h, x: p.x[i], uj: 0.0 }
 }
 
 /// The port injector (the default; not with e.fuel "air"), as the page's portFuel: f is the intake valve's flow as the pipe sees it; returns
