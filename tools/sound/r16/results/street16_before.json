@@ -1,0 +1,70 @@
+{
+ "page": "the page before the round",
+ "cases": [
+  {
+   "label": "default V8 (the page as opened)",
+   "secs": 31,
+   "figures": [
+    "95 dB(A)",
+    "105 dB(A)",
+    "105 dB(A)",
+    "105 dB(A)",
+    "101 dB(A)",
+    "83.5 dB(A)"
+   ],
+   "text": "Street-legal loudness (stationary test) The street noise test is a stationary test: parked, in neutral, no load, the engine held at one speed, then the throttle snapped shut; the highest A-weighted reading, 20 in (0.5 m) from the outlet at 45°, at the outlet’s height. California’s limit is 95 dBA for cars under 6,000 lb (2,722 kg) GVWR (California Vehicle Code 27151(b): 95 dBA, most current SAE standard (Justia, 2024 code)); the state referee tests to SAE J1492 (California BAR, Legislation/Regulations Update, 17 Jan 2019: referee exhaust-noise tests follow SAE J1492), which replaced the cancelled J1169. Test speed for this build: 3,750 RPM, 3,750 RPM: the rated-power speed 5,600 RPM is betwe"
+  },
+  {
+   "label": "1967-69 Camaro SS 350",
+   "secs": 21,
+   "figures": [
+    "95 dB(A)",
+    "113 dB(A)",
+    "113 dB(A)",
+    "105 dB(A)",
+    "101 dB(A)",
+    "83.5 dB(A)"
+   ],
+   "text": "Street-legal loudness (stationary test) The street noise test is a stationary test: parked, in neutral, no load, the engine held at one speed, then the throttle snapped shut; the highest A-weighted reading, 20 in (0.5 m) from the outlet at 45°, at the outlet’s height. California’s limit is 95 dBA for cars under 6,000 lb (2,722 kg) GVWR (California Vehicle Code 27151(b): 95 dBA, most current SAE standard (Justia, 2024 code)); the state referee tests to SAE J1492 (California BAR, Legislation/Regulations Update, 17 Jan 2019: referee exhaust-noise tests follow SAE J1492), which replaced the cancelled J1169. Test speed for this build: 3,600 RPM, 75 % of the rated-power speed 4,800 RPM (it is 5,00"
+  },
+  {
+   "label": "2021-24 Aprilia RS 660, Stock quiet",
+   "secs": 151,
+   "figures": [
+    "96 dB(A)",
+    "96 dB(A)",
+    "93 dB(A)",
+    "96 dB(A)",
+    "78 dB(A)",
+    "89 dB(A)"
+   ],
+   "text": "Street-legal loudness (stationary test) Registered in California Another US state EU or UK California: the rule for a street motorcycle is a label, not a meter reading. A motorcycle made from 1 January 2013, and an aftermarket exhaust made from that date, must carry the EPA noise label (California Vehicle Code 27202.1 (Justia, 2021), verified). California’s referee does not run a stationary test on motorcycles. The level below is scored against SAE J2825, the nearest published stationary limit (96 dB(A) for this engine), which New Hampshire writes into law (New Hampshire RSA 266:59-a (SAE J2825 motorcycle limits)): a reference, not California’s rule. Information, not legal advice. A stationa"
+  },
+  {
+   "label": "2021-24 Aprilia RS 660, Moderate",
+   "secs": 155,
+   "figures": [
+    "96 dB(A)",
+    "96 dB(A)",
+    "93 dB(A)",
+    "96 dB(A)",
+    "82 dB(A)",
+    "89 dB(A)"
+   ],
+   "text": "Street-legal loudness (stationary test) Registered in California Another US state EU or UK California: the rule for a street motorcycle is a label, not a meter reading. A motorcycle made from 1 January 2013, and an aftermarket exhaust made from that date, must carry the EPA noise label (California Vehicle Code 27202.1 (Justia, 2021), verified). California’s referee does not run a stationary test on motorcycles. The level below is scored against SAE J2825, the nearest published stationary limit (96 dB(A) for this engine), which New Hampshire writes into law (New Hampshire RSA 266:59-a (SAE J2825 motorcycle limits)): a reference, not California’s rule. Information, not legal advice. A stationa"
+  },
+  {
+   "label": "2021-24 Aprilia RS 660, Race",
+   "secs": 155,
+   "figures": [
+    "96 dB(A)",
+    "96 dB(A)",
+    "93 dB(A)",
+    "96 dB(A)",
+    "84 dB(A)",
+    "89 dB(A)"
+   ],
+   "text": "Street-legal loudness (stationary test) Registered in California Another US state EU or UK California: the rule for a street motorcycle is a label, not a meter reading. A motorcycle made from 1 January 2013, and an aftermarket exhaust made from that date, must carry the EPA noise label (California Vehicle Code 27202.1 (Justia, 2021), verified). California’s referee does not run a stationary test on motorcycles. The level below is scored against SAE J2825, the nearest published stationary limit (96 dB(A) for this engine), which New Hampshire writes into law (New Hampshire RSA 266:59-a (SAE J2825 motorcycle limits)): a reference, not California’s rule. Information, not legal advice. A stationa"
+  }
+ ]
+}
