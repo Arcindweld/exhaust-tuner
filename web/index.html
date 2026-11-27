@@ -18452,7 +18452,7 @@ function tgtShortRun(WS,eng,rpm,j,st){
   return {y:y,pIn:pIn};
 }
 function tgtWorkerSrc(){
-  return 'const WS=('+wsFactory.toString()+')();\nconst wsndSpeedRun='+wsndSpeedRun.toString()+';\nconst sndTrustOf='+sndTrustOf.toString()+';\nconst sndValveAvg='+sndValveAvg.toString()+';\nconst TGT_CONV_TOL='+TGT_CONV_TOL+', TGT_CONV_PAIRS='+TGT_CONV_PAIRS+';\nconst tgtShortRun='+tgtShortRun.toString()+';\n'+
+  return 'const WS=('+wsFactory.toString()+')();\nconst wsndSpeedRun='+wsndSpeedRun.toString()+';\nconst sndTrustOf='+sndTrustOf.toString()+';\nconst sndValveAvg='+sndValveAvg.toString()+';\nconst sndPortY='+sndPortY.toString()+';\nconst TGT_CONV_TOL='+TGT_CONV_TOL+', TGT_CONV_PAIRS='+TGT_CONV_PAIRS+';\nconst tgtShortRun='+tgtShortRun.toString()+';\n'+
     'var NC=0,RS0=WS.runSpeed; WS.runSpeed=function(e,o){var c=(o&&o.cycles)||0,t=Date.now(),r=RS0(e,o); NC+=c; self.postMessage({type:"tick",nc:c,rpm:(o&&o.rpm)||0,ms:Date.now()-t}); return r;};\n'+
     'self.onmessage=function(ev){var j=ev.data,s=j.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null;\n'+
     ' j.runs.forEach(function(q,i){NC=0; var t0=Date.now(),o=q.short?tgtShortRun(WS,eng,q.rpm,q,st):wsndSpeedRun(WS,eng,q.rpm,q,st),y=o.y; st=j.chain===false||!(y.state&&isFinite(y.state.th)&&y.rec&&y.rec.angle&&y.rec.angle.length)?null:y.state;\n'+

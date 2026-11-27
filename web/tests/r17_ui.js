@@ -30,7 +30,8 @@ const want = k => !ONLY.length || ONLY.includes(k);
     const k = setInterval(() => { if (!X.WSND.busy) { clearInterval(k); setTimeout(() => { const L = window.__bufs.sort((a, c) => c.n - a.n)[0];
       let hi = 0, all = 0; if (L) { const n = 1 << Math.floor(Math.log2(Math.min(L.n, 1 << 17))), re = new Float64Array(n), im = new Float64Array(n); for (let i = 0; i < n; i++) re[i] = L.x[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)); window.__jet.fftIP(re, im, false);
         for (let k = 1; k < n / 2; k++) { const p = re[k] * re[k] + im[k] * im[k]; all += p; if (k * L.sr / n > 6000) hi += p; } }
-      res({ hi6k: all > 0 ? 10 * Math.log10(hi / all + 1e-30) : null, omap: !!document.getElementById('wsnd-omap'), trust: (document.getElementById('wsnd-trust') || {}).innerText || '', msg: (document.getElementById('wsnd-play-msg') || {}).innerText || '', info: X.WSND.lastInfo || null, played: !!L, sr: L ? L.sr : 0, n: L ? L.n : 0 }); }, 4000); } }, 1000); }), dx || 0);
+      let seqFull = null; try { const runs = [].concat(...X.WSND.sets.map(z => z.runs)), w = runs.find(r => r.seq); if (w) { const B = w.seq; B._prep = null; const Z = X.sndSeqPrep(B, w.dx || 0.02, X.SND_L); seqFull = !!(Z.R && Z.R.full && Z.R.full.Lr); } } catch (e) { seqFull = 'error ' + e.message; }
+      res({ seqFull, hi6k: all > 0 ? 10 * Math.log10(hi / all + 1e-30) : null, omap: !!document.getElementById('wsnd-omap'), trust: (document.getElementById('wsnd-trust') || {}).innerText || '', msg: (document.getElementById('wsnd-play-msg') || {}).innerText || '', info: X.WSND.lastInfo || null, played: !!L, sr: L ? L.sr : 0, n: L ? L.n : 0 }); }, 4000); } }, 1000); }), dx || 0);
 
   // ---------- A: trust checks ----------
   if (want('trust')) {
@@ -52,6 +53,7 @@ const want = k => !ONLY.length || ONLY.includes(k);
     ok(I.valves && I.valves.W > 0, 'valves: the valve events\' noise is in it (mean in-port power ' + (I.valves ? I.valves.W : 'none') + ' W)');
     ok(H.hi6k != null && H.hi6k > -45, 'full: sound above 6 kHz is ' + (H.hi6k == null ? '?' : H.hi6k.toFixed(1)) + ' dB of the whole (want above -45)');
     ok(H.omap, 'omap: an order map is shown beside the render');
+    ok(H.seqFull === true, 'full: the idle\'s cycle-by-cycle loop carries the same linear path above the crossover as the held speeds (' + H.seqFull + ')');
     await F.ctx.close();
   }
   // ---------- A2: the time guess ----------
