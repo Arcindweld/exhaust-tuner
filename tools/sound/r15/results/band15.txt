@@ -1,0 +1,16 @@
+system | band | 20 mm dB(A) | 5 mm dB(A) | rise dB
+V8 default | 0-750 Hz | 101.00 | 102.74 | +1.74
+V8 default | 750-1500 Hz | 91.23 | 96.02 | +4.79
+V8 default | 1500-2812 Hz | 84.50 | 98.45 | +13.95
+V8 stock-like 227.5 | 0-750 Hz | 79.48 | 84.64 | +5.17
+V8 stock-like 227.5 | 750-1500 Hz | 69.59 | 70.77 | +1.18
+V8 stock-like 227.5 | 1500-3000 Hz | 50.15 | 56.02 | +5.87
+open headers | 0-750 Hz | 115.77 | 116.98 | +1.22
+open headers | 750-1500 Hz | 115.98 | 117.12 | +1.14
+open headers | 1500-2500 Hz | 110.66 | 115.15 | +4.49
+V8 straight pipe | 0-750 Hz | 104.11 | 104.86 | +0.74
+V8 straight pipe | 750-1500 Hz | 102.68 | 103.83 | +1.15
+V8 straight pipe | 1500-3531 Hz | 98.69 | 103.75 | +5.06
+V8 packed straight-through | 0-750 Hz | 98.96 | 99.15 | +0.19
+V8 packed straight-through | 750-1500 Hz | 80.01 | 83.83 | +3.82
+V8 packed straight-through | 1500-2875 Hz | 61.80 | 67.86 | +6.06
