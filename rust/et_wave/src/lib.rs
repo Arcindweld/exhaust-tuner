@@ -718,6 +718,26 @@ struct PlenSpec {
     v: f64,
     inlet: Vec<Seg>,
 }
+/// (round fifteen, item 3) the plenum ports' inner end correction: the page's plenPortOf (its comment states the law), the same
+/// arithmetic: every runner lengthened at its mouth, the inlet at its end, by PLEN_PORT x the radius; the volume as given.
+const PLEN_PORT: f64 = 0.8217;
+struct PlenPort {
+    segs: Vec<Seg>,
+    inlet: Vec<Seg>,
+    v: f64,
+}
+fn plen_port_of(q: &PlenSpec, segs: &[Seg]) -> PlenPort {
+    let s0 = segs.iter().find(|sg| sg.l > 1e-6).unwrap_or(&segs[0]);
+    let last = &q.inlet[q.inlet.len() - 1];
+    let (dr, di) = (s0.d0, last.d1);
+    let (lr, li) = (PLEN_PORT * dr / 2.0, PLEN_PORT * di / 2.0);
+    let v = q.v;
+    let mut s2 = vec![Seg { l: lr, d0: dr, d1: dr, port: false }];
+    s2.extend(segs.iter().cloned());
+    let mut i2: Vec<Seg> = q.inlet.iter().cloned().collect();
+    i2.push(Seg { l: li, d0: di, d1: di, port: false });
+    PlenPort { segs: s2, inlet: i2, v }
+}
 fn plenum_of(intake: &Value) -> Result<Option<PlenSpec>, String> {
     let q = &intake["plenum"];
     if !truthy(q) {
@@ -2708,20 +2728,23 @@ fn fresh_state(eng: &Engine, dx: f64) -> Result<State, String> {
             return Err(format!("exhaust.per_cyl must list one primary per cylinder ({}), got {}", n, per.len()));
         }
     }
+    // (round fifteen, item 3) the plenum ports' end correction (the page's plenPortOf)
+    let pp = match &eng.plenum { Some(q) => Some(plen_port_of(q, &eng.intake.segs)), None => None };
+    let in_segs: &Vec<Seg> = match &pp { Some(p) => &p.segs, None => &eng.intake.segs };
     for k in 0..n {
         let li = match eng.src {
-            Some((sp, stt)) => build_line(&mut pipes, &eng.intake.segs, &eng.intake.tw, dx, stt, 1.0, eng.gas_in, sp)?,
-            None => build_line(&mut pipes, &eng.intake.segs, &eng.intake.tw, dx, TATM, 1.0, eng.gas_in, 0.0)?,
+            Some((sp, stt)) => build_line(&mut pipes, in_segs, &eng.intake.tw, dx, stt, 1.0, eng.gas_in, sp)?,
+            None => build_line(&mut pipes, in_segs, &eng.intake.tw, dx, TATM, 1.0, eng.gas_in, 0.0)?,
         };
         if let Some(pl) = eng.port_in {
             // the head's intake port cells (the page's markPortIn): the runner's trailing port segments
             let (mut end, mut tot) = (0.0, 0.0);
-            for s in eng.intake.segs.iter() {
+            for s in in_segs.iter() {
                 if s.l > 1e-6 {
                     tot += s.l;
                 }
             }
-            for s in eng.intake.segs.iter().rev() {
+            for s in in_segs.iter().rev() {
                 if !s.port {
                     break;
                 }
@@ -2859,14 +2882,15 @@ fn fresh_state(eng: &Engine, dx: f64) -> Result<State, String> {
             let gi = eng.gas_in;
             let ra = match &gi { Some(g) => gas_r(g, 1.0), None => RG };
             let (pq, tq) = match eng.src { Some((sp, stt)) => (sp, stt), None => (PATM, TATM) };
+            let (qi, qv) = match &pp { Some(p) => (&p.inlet, p.v), None => (&q.inlet, q.v) };
             let inlet = match eng.src {
-                Some(_) => build_line(&mut pipes, &q.inlet, &eng.intake.tw, dx, tq, 1.0, gi, pq)?,
-                None => build_line(&mut pipes, &q.inlet, &eng.intake.tw, dx, TATM, 1.0, gi, 0.0)?,
+                Some(_) => build_line(&mut pipes, qi, &eng.intake.tw, dx, tq, 1.0, gi, pq)?,
+                None => build_line(&mut pipes, qi, &eng.intake.tw, dx, TATM, 1.0, gi, 0.0)?,
             };
             if inlet.is_empty() {
                 return Err("intake.plenum.inlet has no pipe".into());
             }
-            Some(Plen { v: q.v, m: pq * q.v / (ra * tq), t: tq, x: 1.0, p: pq, r: ra, inlet })
+            Some(Plen { v: qv, m: pq * qv / (ra * tq), t: tq, x: 1.0, p: pq, r: ra, inlet })
         }
         None => None,
     };
