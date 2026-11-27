@@ -718,6 +718,26 @@ struct PlenSpec {
     v: f64,
     inlet: Vec<Seg>,
 }
+/// (round fifteen, item 3) the plenum ports' inner end correction: the page's plenPortOf (its comment states the law), the same
+/// arithmetic: every runner lengthened at its mouth, the inlet at its end, by PLEN_PORT x the radius; the volume as given.
+const PLEN_PORT: f64 = 0.8217;
+struct PlenPort {
+    segs: Vec<Seg>,
+    inlet: Vec<Seg>,
+    v: f64,
+}
+fn plen_port_of(q: &PlenSpec, segs: &[Seg]) -> PlenPort {
+    let s0 = segs.iter().find(|sg| sg.l > 1e-6).unwrap_or(&segs[0]);
+    let last = &q.inlet[q.inlet.len() - 1];
+    let (dr, di) = (s0.d0, last.d1);
+    let (lr, li) = (PLEN_PORT * dr / 2.0, PLEN_PORT * di / 2.0);
+    let v = q.v;
+    let mut s2 = vec![Seg { l: lr, d0: dr, d1: dr, port: false }];
+    s2.extend(segs.iter().cloned());
+    let mut i2: Vec<Seg> = q.inlet.iter().cloned().collect();
+    i2.push(Seg { l: li, d0: di, d1: di, port: false });
+    PlenPort { segs: s2, inlet: i2, v }
+}
 fn plenum_of(intake: &Value) -> Result<Option<PlenSpec>, String> {
     let q = &intake["plenum"];
     if !truthy(q) {
@@ -1892,6 +1912,13 @@ struct End {
     ex: f64,
     ig: f64,
     rg: f64,
+    // (round fifteen, item 2) the choked node's own: the end's gamma, its face pressure, its sonic pressures in and out
+    gm: f64,
+    pf: f64,
+    pson: f64,
+    cout: f64,
+    pout: f64,
+    out: bool,
 }
 struct Junc {
     p: f64,
@@ -1987,6 +2014,12 @@ fn junction_n(jn: &mut Junc, pipes: &mut [Pipe]) {
     }
     jn.p = ps;
     g(&mut jn.ends, ps);
+    if jn.ends.iter().any(|e| e.us.abs() > e.cs) {
+        if junction_n_choke(jn, pipes, &gas) {
+            return;
+        }
+        g(&mut jn.ends, ps);
+    }
     let h0of = |e: &End| match &gas {
         Some(gs) => gas_h(gs, ps / (e.rs * e.rg), e.x) + 0.5 * e.us * e.us,
         None => e.cs * e.cs / G1 + 0.5 * e.us * e.us,
@@ -2014,6 +2047,114 @@ fn junction_n(jn: &mut Junc, pipes: &mut [Pipe]) {
         p.f3[j] = f * h0;
         p.f4[j] = f * xx;
     }
+}
+
+/// (round fifteen, item 2) the collector node chokes: the page's junctionNChoke, the same arithmetic in the same order (its
+/// comment there states the law). Returns false with no bracket, and junction_n keeps its own answer.
+fn junction_n_choke(jn: &mut Junc, pipes: &mut [Pipe], gas: &Option<Gas>) -> bool {
+    for e in jn.ends.iter_mut() {
+        let p = &pipes[e.pipe];
+        let i = if e.side > 0.0 { p.n - 1 } else { 0 };
+        let sj = e.side * e.j;
+        e.gm = p.g[i];
+        e.pson = if sj > 0.0 { e.p * powf(sj / (1.0 + e.k2) / e.c, 1.0 / e.ex) } else { 0.0 };
+        e.cout = sj / (e.k2 - 1.0);
+        e.pout = if e.cout > 0.0 { e.p * powf(e.cout / e.c, 1.0 / e.ex) } else { 0.0 };
+    }
+    fn at(e: &mut End, p: f64) -> f64 {
+        let s = p / e.p;
+        e.cs = e.c * powf(s, e.ex);
+        e.rs = e.r * powf(s, e.ig);
+        e.us = if e.side > 0.0 { e.j - e.k2 * e.cs } else { e.j + e.k2 * e.cs };
+        e.pf = p;
+        e.side * e.rs * e.us * e.a
+    }
+    let h0f = |e: &End| match gas {
+        Some(gs) => gas_h(gs, e.pf / (e.rs * e.rg), e.x) + 0.5 * e.us * e.us,
+        None => e.cs * e.cs / G1 + 0.5 * e.us * e.us,
+    };
+    // returns (the net inflow, mIn, hIn, xIn)
+    let g = |ends: &mut Vec<End>, ps: f64| -> (f64, f64, f64, f64) {
+        let (mut t, mut m_in, mut h_in, mut x_in, mut c_in) = (0.0, 0.0, 0.0, 0.0, 0.0);
+        for e in ends.iter_mut() {
+            let mut q = at(e, ps);
+            e.out = q < 0.0;
+            if e.out {
+                continue;
+            }
+            if ps < e.pson {
+                q = at(e, e.pson);
+            }
+            e.m = q;
+            t += q;
+            m_in += q;
+            h_in += q * h0f(e);
+            x_in += q * e.x;
+            c_in += q * (e.cs * e.cs + 0.5 * (e.gm - 1.0) * e.us * e.us);
+        }
+        let c02 = if m_in > 0.0 { c_in / m_in } else { 0.0 };
+        for e in ends.iter_mut() {
+            if !e.out {
+                continue;
+            }
+            let mut q = if e.cout > 0.0 { at(e, jmin(ps, e.pout)) } else { f64::NEG_INFINITY };
+            if c02 > 0.0 {
+                let gm = e.gm;
+                let c_s = (c02 * 2.0 / (gm + 1.0)).sqrt();
+                let r_s = gm * ps / c02 * powf(2.0 / (gm + 1.0), 1.0 / (gm - 1.0));
+                let m_s = r_s * c_s * e.a;
+                if -q > m_s {
+                    q = -m_s;
+                    e.cs = c_s;
+                    e.rs = r_s;
+                    e.us = -e.side * c_s;
+                    e.pf = r_s * c_s * c_s / gm;
+                }
+            }
+            if !(q > f64::NEG_INFINITY) {
+                q = at(e, ps);
+            }
+            e.m = q;
+            t += q;
+        }
+        (t, m_in, h_in, x_in)
+    };
+    let mut lo = f64::INFINITY;
+    let mut hi = f64::NEG_INFINITY;
+    for e in &jn.ends {
+        lo = jmin(lo, e.p);
+        hi = jmax(hi, e.p);
+    }
+    lo *= 0.05;
+    hi *= 5.0;
+    if !(g(&mut jn.ends, lo).0 > 0.0 && g(&mut jn.ends, hi).0 < 0.0) {
+        return false;
+    }
+    for _ in 0..100 {
+        let m = 0.5 * (lo + hi);
+        if g(&mut jn.ends, m).0 > 0.0 {
+            lo = m;
+        } else {
+            hi = m;
+        }
+    }
+    let ps = 0.5 * (lo + hi);
+    let (_, m_in, h_in, x_in) = g(&mut jn.ends, ps);
+    jn.p = ps;
+    let h_mix = if m_in > 0.0 { h_in / m_in } else { 0.0 };
+    let x_mix = if m_in > 0.0 { x_in / m_in } else { 0.0 };
+    for e in &jn.ends {
+        let h0 = if e.out { h_mix } else { h0f(e) };
+        let xx = if e.out { x_mix } else { e.x };
+        let f = e.side * e.m;
+        let p = &mut pipes[e.pipe];
+        let j = if e.side > 0.0 { p.n } else { 0 };
+        p.f1[j] = f;
+        p.f2[j] = f * e.us + e.pf * e.a;
+        p.f3[j] = f * h0;
+        p.f4[j] = f * xx;
+    }
+    true
 }
 
 /// gm, r: the source gas's gamma (frozen through the orifice) and R; with the constant gas the precomputed constants.
@@ -2587,20 +2728,23 @@ fn fresh_state(eng: &Engine, dx: f64) -> Result<State, String> {
             return Err(format!("exhaust.per_cyl must list one primary per cylinder ({}), got {}", n, per.len()));
         }
     }
+    // (round fifteen, item 3) the plenum ports' end correction (the page's plenPortOf)
+    let pp = match &eng.plenum { Some(q) => Some(plen_port_of(q, &eng.intake.segs)), None => None };
+    let in_segs: &Vec<Seg> = match &pp { Some(p) => &p.segs, None => &eng.intake.segs };
     for k in 0..n {
         let li = match eng.src {
-            Some((sp, stt)) => build_line(&mut pipes, &eng.intake.segs, &eng.intake.tw, dx, stt, 1.0, eng.gas_in, sp)?,
-            None => build_line(&mut pipes, &eng.intake.segs, &eng.intake.tw, dx, TATM, 1.0, eng.gas_in, 0.0)?,
+            Some((sp, stt)) => build_line(&mut pipes, in_segs, &eng.intake.tw, dx, stt, 1.0, eng.gas_in, sp)?,
+            None => build_line(&mut pipes, in_segs, &eng.intake.tw, dx, TATM, 1.0, eng.gas_in, 0.0)?,
         };
         if let Some(pl) = eng.port_in {
             // the head's intake port cells (the page's markPortIn): the runner's trailing port segments
             let (mut end, mut tot) = (0.0, 0.0);
-            for s in eng.intake.segs.iter() {
+            for s in in_segs.iter() {
                 if s.l > 1e-6 {
                     tot += s.l;
                 }
             }
-            for s in eng.intake.segs.iter().rev() {
+            for s in in_segs.iter().rev() {
                 if !s.port {
                     break;
                 }
@@ -2738,14 +2882,15 @@ fn fresh_state(eng: &Engine, dx: f64) -> Result<State, String> {
             let gi = eng.gas_in;
             let ra = match &gi { Some(g) => gas_r(g, 1.0), None => RG };
             let (pq, tq) = match eng.src { Some((sp, stt)) => (sp, stt), None => (PATM, TATM) };
+            let (qi, qv) = match &pp { Some(p) => (&p.inlet, p.v), None => (&q.inlet, q.v) };
             let inlet = match eng.src {
-                Some(_) => build_line(&mut pipes, &q.inlet, &eng.intake.tw, dx, tq, 1.0, gi, pq)?,
-                None => build_line(&mut pipes, &q.inlet, &eng.intake.tw, dx, TATM, 1.0, gi, 0.0)?,
+                Some(_) => build_line(&mut pipes, qi, &eng.intake.tw, dx, tq, 1.0, gi, pq)?,
+                None => build_line(&mut pipes, qi, &eng.intake.tw, dx, TATM, 1.0, gi, 0.0)?,
             };
             if inlet.is_empty() {
                 return Err("intake.plenum.inlet has no pipe".into());
             }
-            Some(Plen { v: q.v, m: pq * q.v / (ra * tq), t: tq, x: 1.0, p: pq, r: ra, inlet })
+            Some(Plen { v: qv, m: pq * qv / (ra * tq), t: tq, x: 1.0, p: pq, r: ra, inlet })
         }
         None => None,
     };

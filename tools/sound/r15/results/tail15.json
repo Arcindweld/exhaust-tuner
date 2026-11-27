@@ -1,0 +1,399 @@
+{
+ "rpm": 3750,
+ "rows": [
+  {
+   "system": "default V8 (chambered can)",
+   "f20_Hz": 2812,
+   "f5_Hz": 10938,
+   "reading20_dBA": 101.52,
+   "cuts": [
+    {
+     "cut": "the 20 mm limit",
+     "fc_Hz": 2812,
+     "octaveSlope_dB": -8.44,
+     "pred_above_dBA": {
+      "S": 77.13,
+      "N": 87.96,
+      "N2": 82.61
+     },
+     "pred_reading_dBA": {
+      "S": 101.54,
+      "N": 101.71,
+      "N2": 101.58
+     },
+     "lo5_dBA": 104.74,
+     "lo20_dBA": 101.52,
+     "hi5_dBA": 91.45,
+     "hi20_dBA": null,
+     "share_above_in_5mm_dB": 0.2,
+     "err_dB": {
+      "S": -14.32,
+      "N": -3.49,
+      "N2": -8.84
+     }
+    },
+    {
+     "cut": "half of it",
+     "fc_Hz": 1406,
+     "octaveSlope_dB": -16.22,
+     "pred_above_dBA": {
+      "S": 77.52,
+      "N": 105.27,
+      "N2": 91.85
+     },
+     "pred_reading_dBA": {
+      "S": 101.45,
+      "N": 106.78,
+      "N2": 101.89
+     },
+     "lo5_dBA": 103.57,
+     "lo20_dBA": 101.44,
+     "hi5_dBA": 99.25,
+     "hi20_dBA": 84.57,
+     "share_above_in_5mm_dB": 1.37,
+     "err_dB": {
+      "S": -21.73,
+      "N": 6.02,
+      "N2": -7.41
+     }
+    },
+    {
+     "cut": "a quarter of it",
+     "fc_Hz": 703,
+     "octaveSlope_dB": 2.14,
+     "pred_above_dBA": {
+      "S": 120.15,
+      "N": 103.22,
+      "N2": 108.73
+     },
+     "pred_reading_dBA": {
+      "S": 120.2,
+      "N": 105.2,
+      "N2": 109.38
+     },
+     "lo5_dBA": 102.27,
+     "lo20_dBA": 100.84,
+     "hi5_dBA": 101.56,
+     "hi20_dBA": 93.18,
+     "share_above_in_5mm_dB": 2.67,
+     "err_dB": {
+      "S": 18.59,
+      "N": 1.67,
+      "N2": 7.17
+     }
+    }
+   ],
+   "reading5_cut_at_20mm_limit_dBA": 104.74,
+   "reading5_dBA": 104.94
+  },
+  {
+   "system": "stock-like V8 (converters, resonator, three-pass)",
+   "f20_Hz": 3000,
+   "f5_Hz": 11219,
+   "reading20_dBA": 79.91,
+   "cuts": [
+    {
+     "cut": "the 20 mm limit",
+     "fc_Hz": 3000,
+     "octaveSlope_dB": -19.24,
+     "pred_above_dBA": {
+      "S": 33.02,
+      "N": 64.03,
+      "N2": 47.77
+     },
+     "pred_reading_dBA": {
+      "S": 79.91,
+      "N": 80.02,
+      "N2": 79.91
+     },
+     "lo5_dBA": 84.82,
+     "lo20_dBA": 79.91,
+     "hi5_dBA": 50.25,
+     "hi20_dBA": null,
+     "share_above_in_5mm_dB": 0.0,
+     "err_dB": {
+      "S": -17.23,
+      "N": 13.78,
+      "N2": -2.47
+     }
+    },
+    {
+     "cut": "half of it",
+     "fc_Hz": 1500,
+     "octaveSlope_dB": -7.5,
+     "pred_above_dBA": {
+      "S": 63.28,
+      "N": 73.18,
+      "N2": 68.67
+     },
+     "pred_reading_dBA": {
+      "S": 80.0,
+      "N": 80.74,
+      "N2": 80.22
+     },
+     "lo5_dBA": 84.82,
+     "lo20_dBA": 79.9,
+     "hi5_dBA": 57.04,
+     "hi20_dBA": 50.15,
+     "share_above_in_5mm_dB": 0.01,
+     "err_dB": {
+      "S": 6.24,
+      "N": 16.14,
+      "N2": 11.63
+     }
+    },
+    {
+     "cut": "a quarter of it",
+     "fc_Hz": 750,
+     "octaveSlope_dB": -11.19,
+     "pred_above_dBA": {
+      "S": 67.08,
+      "N": 84.62,
+      "N2": 76.42
+     },
+     "pred_reading_dBA": {
+      "S": 79.72,
+      "N": 85.78,
+      "N2": 81.22
+     },
+     "lo5_dBA": 84.64,
+     "lo20_dBA": 79.48,
+     "hi5_dBA": 70.95,
+     "hi20_dBA": 69.64,
+     "share_above_in_5mm_dB": 0.18,
+     "err_dB": {
+      "S": -3.87,
+      "N": 13.68,
+      "N2": 5.47
+     }
+    }
+   ],
+   "reading5_cut_at_20mm_limit_dBA": 84.82,
+   "reading5_dBA": 84.82
+  },
+  {
+   "system": "open headers",
+   "f20_Hz": 2500,
+   "f5_Hz": 10062,
+   "reading20_dBA": 119.49,
+   "cuts": [
+    {
+     "cut": "the 20 mm limit",
+     "fc_Hz": 2500,
+     "octaveSlope_dB": -4.7,
+     "pred_above_dBA": {
+      "S": 109.53,
+      "N": 113.14,
+      "N2": 111.42
+     },
+     "pred_reading_dBA": {
+      "S": 119.91,
+      "N": 120.4,
+      "N2": 120.12
+     },
+     "lo5_dBA": 121.28,
+     "lo20_dBA": 119.49,
+     "hi5_dBA": 117.21,
+     "hi20_dBA": null,
+     "share_above_in_5mm_dB": 1.44,
+     "err_dB": {
+      "S": -7.68,
+      "N": -4.08,
+      "N2": -5.79
+     }
+    },
+    {
+     "cut": "half of it",
+     "fc_Hz": 1250,
+     "octaveSlope_dB": -0.96,
+     "pred_above_dBA": {
+      "S": 119.76,
+      "N": 114.26,
+      "N2": 116.29
+     },
+     "pred_reading_dBA": {
+      "S": 122.31,
+      "N": 120.1,
+      "N2": 120.73
+     },
+     "lo5_dBA": 119.98,
+     "lo20_dBA": 118.79,
+     "hi5_dBA": 119.41,
+     "hi20_dBA": 111.22,
+     "share_above_in_5mm_dB": 2.73,
+     "err_dB": {
+      "S": 0.35,
+      "N": -5.15,
+      "N2": -3.11
+     }
+    },
+    {
+     "cut": "a quarter of it",
+     "fc_Hz": 625,
+     "octaveSlope_dB": -0.73,
+     "pred_above_dBA": {
+      "S": 122.22,
+      "N": 115.48,
+      "N2": 117.74
+     },
+     "pred_reading_dBA": {
+      "S": 122.81,
+      "N": 117.75,
+      "N2": 119.23
+     },
+     "lo5_dBA": 114.6,
+     "lo20_dBA": 113.85,
+     "hi5_dBA": 121.99,
+     "hi20_dBA": 118.11,
+     "share_above_in_5mm_dB": 8.12,
+     "err_dB": {
+      "S": 0.23,
+      "N": -6.51,
+      "N2": -4.25
+     }
+    }
+   ],
+   "reading5_cut_at_20mm_limit_dBA": 121.29,
+   "reading5_dBA": 122.72
+  },
+  {
+   "system": "default V8, converter and no muffler",
+   "f20_Hz": 3531,
+   "f5_Hz": 11219,
+   "reading20_dBA": 107.13,
+   "cuts": [
+    {
+     "cut": "the 20 mm limit",
+     "fc_Hz": 3531,
+     "octaveSlope_dB": -7.0,
+     "pred_above_dBA": {
+      "S": 89.34,
+      "N": 97.28,
+      "N2": 93.19
+     },
+     "pred_reading_dBA": {
+      "S": 107.21,
+      "N": 107.56,
+      "N2": 107.31
+     },
+     "lo5_dBA": 108.94,
+     "lo20_dBA": 107.13,
+     "hi5_dBA": 101.34,
+     "hi20_dBA": null,
+     "share_above_in_5mm_dB": 0.7,
+     "err_dB": {
+      "S": -12.01,
+      "N": -4.06,
+      "N2": -8.15
+     }
+    },
+    {
+     "cut": "half of it",
+     "fc_Hz": 1766,
+     "octaveSlope_dB": -3.81,
+     "pred_above_dBA": {
+      "S": 100.99,
+      "N": 102.8,
+      "N2": 101.98
+     },
+     "pred_reading_dBA": {
+      "S": 107.71,
+      "N": 108.16,
+      "N2": 107.94
+     },
+     "lo5_dBA": 107.66,
+     "lo20_dBA": 106.67,
+     "hi5_dBA": 105.28,
+     "hi20_dBA": 97.21,
+     "share_above_in_5mm_dB": 1.98,
+     "err_dB": {
+      "S": -4.29,
+      "N": -2.48,
+      "N2": -3.3
+     }
+    },
+    {
+     "cut": "a quarter of it",
+     "fc_Hz": 883,
+     "octaveSlope_dB": -5.68,
+     "pred_above_dBA": {
+      "S": 102.32,
+      "N": 108.61,
+      "N2": 105.92
+     },
+     "pred_reading_dBA": {
+      "S": 106.53,
+      "N": 110.02,
+      "N2": 108.26
+     },
+     "lo5_dBA": 105.51,
+     "lo20_dBA": 104.46,
+     "hi5_dBA": 107.52,
+     "hi20_dBA": 103.76,
+     "share_above_in_5mm_dB": 4.13,
+     "err_dB": {
+      "S": -5.21,
+      "N": 1.09,
+      "N2": -1.6
+     }
+    }
+   ],
+   "reading5_cut_at_20mm_limit_dBA": 108.92,
+   "reading5_dBA": 109.64
+  },
+  {
+   "system": "default V8, packed straight-through can",
+   "f20_Hz": 2875,
+   "f5_Hz": 11219,
+   "reading20_dBA": 99.01,
+   "cuts": [
+    {
+     "cut": "the 20 mm limit",
+     "fc_Hz": 2875,
+     "octaveSlope_dB": -17.96,
+     "pred_above_dBA": {
+      "S": 47.59,
+      "N": 75.74,
+      "N2": 60.77
+     },
+     "pred_reading_dBA": {
+      "S": 99.01,
+      "N": 99.03,
+      "N2": 99.01
+     }
+    },
+    {
+     "cut": "half of it",
+     "fc_Hz": 1438,
+     "octaveSlope_dB": -20.2,
+     "pred_above_dBA": {
+      "S": 62.58,
+      "N": 96.92,
+      "N2": 79.9
+     },
+     "pred_reading_dBA": {
+      "S": 99.01,
+      "N": 101.1,
+      "N2": 99.07
+     }
+    },
+    {
+     "cut": "a quarter of it",
+     "fc_Hz": 719,
+     "octaveSlope_dB": -3.94,
+     "pred_above_dBA": {
+      "S": 98.82,
+      "N": 101.21,
+      "N2": 100.26
+     },
+     "pred_reading_dBA": {
+      "S": 101.9,
+      "N": 103.24,
+      "N2": 102.67
+     }
+    }
+   ],
+   "reading5_cut_at_20mm_limit_dBA": 99.28
+  }
+ ]
+}

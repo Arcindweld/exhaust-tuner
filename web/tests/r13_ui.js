@@ -86,8 +86,9 @@ const want = k => !ONLY.length || ONLY.includes(k);
     const { ctx, pg } = await fresh(1280, 'quick');
     const R = await pg.evaluate(() => { const Lg = window.__legal, C = Lg.ctx(), sp = Array.from({ length: 24 }, (_, i) => i === 7 ? 95 : 70);
       const bike = Lg.reading({ rpm: 5250, spl24: sp, dx: 0.005 }, Object.assign({}, C, { bike: true, T: { rpm: 5250, test: 'j2825' } }), 96);
-      return { add: bike.L.la - Lg.level(sp, 5250, C.h).la, half: (bike.V.hi - bike.V.lo) / 2 }; });
-    ok(Math.abs(R.add - 1.5) < 1e-9 && Math.abs(R.half - Math.hypot(5.6, 2.3)) < 1e-9, 'bikegrid: a bike’s 5 mm hold gets +1.5 dB and ± ' + R.half.toFixed(2) + ' (the three cans at 1.25 mm: +0.6, +1.5, +3.8)');
+      return { add: bike.L.la - Lg.level(sp, 5250, C.h).la, dn: bike.L.la - bike.V.lo, up: bike.V.hi - bike.L.la }; });
+    // (round fifteen, item 1: changed expectation) the bike's centre kept, its range widened to its mixed and unmixed cans: +1.5 dB, -3.5 to +3.8 (was ± 2.3)
+    ok(Math.abs(R.add - 1.5) < 1e-9 && Math.abs(R.dn - Math.hypot(5.6, 5.0)) < 1e-9 && Math.abs(R.up - Math.hypot(5.6, 2.3)) < 1e-9, 'bikegrid: a bike’s 5 mm hold gets +1.5 dB and −' + R.dn.toFixed(2) + ' / +' + R.up.toFixed(2) + ' (the three cans, mixed and unmixed: -3.5 to +3.8)');
     await ctx.close();
   }
 

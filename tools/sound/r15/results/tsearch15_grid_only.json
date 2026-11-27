@@ -1,0 +1,69 @@
+{
+ "dx": 0.02,
+ "X": {
+  "cyl": 2,
+  "idle": 1400,
+  "top": 9900,
+  "rpms": null
+ },
+ "n": 8,
+ "list": [
+  {
+   "place": 1,
+   "id": 30,
+   "fam": "cur/none",
+   "score": 1.0167,
+   "failed": false
+  },
+  {
+   "place": 2,
+   "id": 31,
+   "fam": "cur/none",
+   "score": 1.0167,
+   "failed": false
+  },
+  {
+   "place": 3,
+   "id": 6,
+   "fam": "cur/none",
+   "score": 1.0637,
+   "failed": false
+  },
+  {
+   "place": 4,
+   "id": 7,
+   "fam": "cur/none",
+   "score": 1.0647,
+   "failed": false
+  },
+  {
+   "place": 5,
+   "id": 190,
+   "fam": "cur~short/none",
+   "score": 1.0674,
+   "failed": false
+  },
+  {
+   "place": 6,
+   "id": 87,
+   "fam": "cur~long/none",
+   "score": 1.1412,
+   "failed": false
+  },
+  {
+   "place": 7,
+   "id": 86,
+   "fam": "cur~long/none",
+   "score": 1.1421,
+   "failed": false
+  },
+  {
+   "place": 8,
+   "id": 4,
+   "fam": "cur/none",
+   "score": 1.1497,
+   "failed": false
+  }
+ ],
+ "secs": 536.891
+}
