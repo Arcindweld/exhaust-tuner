@@ -12,8 +12,8 @@
 //            primaries, the note names them, and the preview's "Playing:" line lists each cylinder's primary in both units
 //   settle 4 the target search's short runs settle the volumetric efficiency to 0.25 % with up to four more pairs of cycles (was 1 %,
 //            two pairs): a stub solver whose VE still moves 0.5 % a pair gets the four pairs (before: none)
-//   grid  1  the street reading's grid share from all the evidence: a car's 20 mm hold +2.5 dB, reaching +0.1 (full mixing) to +4.9
-//            (none), the panel saying what each end assumes; a bike's 5 mm hold +0.2, reaching -3.5 to +3.8 (the range asymmetric)
+//   grid  1  the street reading's grid share: the centres kept (+3.6 car, +1.5 bike), the ranges widened to the evidence, asymmetric:
+//            a car's share +0.1 (full mixing) to +4.9 (none), a bike's -3.5 to +3.8; the panel says what each end assumes
 //   node tests/r15_ui.js index.html [part ...]   (from web/)
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
@@ -108,9 +108,9 @@ const TWIN = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'twin_o
       Lg.LEGAL.res = { run: { rpm: C.T.rpm, spl24: sp, dx: 0.02 }, rpm: C.T.rpm, what: 'test' }; location.hash = 'sound'; await new Promise(r => setTimeout(r, 1500));
       const lr = [...document.querySelectorAll('#panel-sound .fig')].find(x => /Likely range/.test(x.innerText)), g = document.getElementById('legal-grid'); Lg.LEGAL.res = null;
       return { add: car.L.la - raw, dn: car.L.la - car.V.lo, up: car.V.hi - car.L.la, badd: bike.L.la - braw, bdn: bike.L.la - bike.V.lo, bup: bike.V.hi - bike.L.la, fig: lr ? lr.innerText.replace(/\s+/g, ' ') : '', cap: g ? g.innerText : '' }; });
-    ok(Math.abs(R.add - 2.5) < 1e-9 && Math.abs(R.dn - Math.hypot(5.6, 2.4)) < 1e-9 && Math.abs(R.up - Math.hypot(5.6, 2.4)) < 1e-9, 'grid: a car’s 20 mm street hold gets +2.5 dB, the middle of the measured +0.1 to +4.9, its range reaching both ends (−' + R.dn.toFixed(2) + ' / +' + R.up.toFixed(2) + ' dB; it was +3.6 ± 5.69)');
-    ok(/fully mixed/.test(R.cap) && /not mixed at all/.test(R.cap) && /0\.1 to 4\.9 dB/.test(R.cap) && /−2\.4 \/ \+2\.4/.test(R.fig), 'grid: the panel says the low end assumes full mixing and the high end none, and the range figure carries it (' + R.cap.slice(0, 160) + ' | ' + R.fig.slice(0, 80) + ')');
-    ok(Math.abs(R.badd - 0.2) < 1e-9 && Math.abs(R.bdn - Math.hypot(5.6, 3.7)) < 1e-9 && Math.abs(R.bup - Math.hypot(5.6, 3.6)) < 1e-9, 'grid: a bike’s 5 mm hold gets +0.2 dB, the middle of −3.5 (mixed) to +3.8 (unmixed), its range reaching both (it was +1.5 ± 2.3, short of the mixed Moderate can)');
+    ok(Math.abs(R.add - 3.6) < 1e-9 && Math.abs(R.dn - Math.hypot(5.6, 3.5)) < 1e-9 && Math.abs(R.up - Math.hypot(5.6, 1.3)) < 1e-9, 'grid: a car’s 20 mm street hold keeps +3.6 dB and its range reaches the measured +0.1 to +4.9 (−' + R.dn.toFixed(2) + ' / +' + R.up.toFixed(2) + ' dB; it was ± 5.69)');
+    ok(/fully mixed/.test(R.cap) && /not mixed at all/.test(R.cap) && /0\.1 to 4\.9 dB/.test(R.cap) && /−3\.5 \/ \+1\.3/.test(R.fig), 'grid: the panel says the low end assumes full mixing and the high end none, and the range figure carries it (' + R.cap.slice(0, 160) + ' | ' + R.fig.slice(0, 80) + ')');
+    ok(Math.abs(R.badd - 1.5) < 1e-9 && Math.abs(R.bdn - Math.hypot(5.6, 5.0)) < 1e-9 && Math.abs(R.bup - Math.hypot(5.6, 2.3)) < 1e-9, 'grid: a bike’s 5 mm hold keeps +1.5 dB and its range reaches −3.5 (mixed) to +3.8 (unmixed) (−' + R.bdn.toFixed(2) + ' / +' + R.bup.toFixed(2) + '; it was ± 6.05, short of the mixed Moderate can)');
     await ctx.close();
   }
 

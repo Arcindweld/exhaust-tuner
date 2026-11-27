@@ -273,11 +273,12 @@ const want = k => !ONLY.length || ONLY.includes(k);
       const lr = [...document.querySelectorAll('#panel-sound .fig')].find(x => /Likely range/.test(x.innerText)), g = document.getElementById('legal-grid');
       Lg.LEGAL.res = null;
       return { add: car.L.la - raw, half: (car.V.hi - car.V.lo) / 2, dn: car.L.la - car.V.lo, up: car.V.hi - car.L.la, bdn: bike.L.la - bike.V.lo, bup: bike.V.hi - bike.L.la, add10: car10.L.la - raw, half10: (car10.V.hi - car10.V.lo) / 2, badd: bike.L.la - Lg.level(sp, 5250, C.h).la, bhalf: (bike.V.hi - bike.V.lo) / 2, fig: lr ? lr.innerText.replace(/\s+/g, ' ') : null, cap: g ? g.innerText : null }; });
-    // (round fifteen, item 1: changed expectation) the car's share set from all the evidence: +2.5 dB, reaching +0.1 to +4.9 (was +3.6, ± 1.0); the bike's +0.2, -3.5 to +3.8 (was +1.5, ± 2.3)
-    ok(!R.none && Math.abs(R.add - 2.5) < 1e-9 && Math.abs(R.dn - Math.hypot(5.6, 2.4)) < 1e-9 && Math.abs(R.up - Math.hypot(5.6, 2.4)) < 1e-9 && Math.abs(R.add10) < 1e-9 && Math.abs(R.half10 - 5.6) < 1e-9, 'grid: a car’s 20 mm hold gets +2.5 dB for the grid and its range −' + (R.dn || 0).toFixed(2) + ' / +' + (R.up || 0).toFixed(2) + ' (5.6 with the grid’s 2.4 each way); a hold on other cells gets neither (' + JSON.stringify(R).slice(0, 160) + ')');
+    // (round fifteen, item 1: changed expectation) the centres kept (+3.6 car, +1.5 bike), the ranges widened to the evidence: a car's
+    // share +0.1 to +4.9 (3.5 below, 1.3 above; was ± 1.0), a bike's -3.5 to +3.8 (5.0 below, 2.3 above; was ± 2.3)
+    ok(!R.none && Math.abs(R.add - 3.6) < 1e-9 && Math.abs(R.dn - Math.hypot(5.6, 3.5)) < 1e-9 && Math.abs(R.up - Math.hypot(5.6, 1.3)) < 1e-9 && Math.abs(R.add10) < 1e-9 && Math.abs(R.half10 - 5.6) < 1e-9, 'grid: a car’s 20 mm hold gets +3.6 dB for the grid and its range −' + (R.dn || 0).toFixed(2) + ' / +' + (R.up || 0).toFixed(2) + ' (5.6 with the grid’s 3.5 below and 1.3 above); a hold on other cells gets neither (' + JSON.stringify(R).slice(0, 160) + ')');
     // (round thirteen, item 3f: changed expectation) the bike's share set from all three cans at 1.25 mm: +1.5 dB, ±2.3
-    ok(!R.none && Math.abs(R.badd - 0.2) < 1e-9 && Math.abs(R.bdn - Math.hypot(5.6, 3.7)) < 1e-9 && Math.abs(R.bup - Math.hypot(5.6, 3.6)) < 1e-9, 'grid: a bike’s 5 mm hold gets +0.2 dB and −' + (R.bdn || 0).toFixed(2) + ' / +' + (R.bup || 0).toFixed(2));
-    ok(R.fig && /grid’s −2\.4 \/ \+2\.4/.test(R.fig) && R.cap && /\+2\.5 dB added back/.test(R.cap), 'grid: the panel says it, and its likely range carries it (' + (R.fig || 'none') + ' | ' + (R.cap || 'none').slice(0, 120) + ')');
+    ok(!R.none && Math.abs(R.badd - 1.5) < 1e-9 && Math.abs(R.bdn - Math.hypot(5.6, 5.0)) < 1e-9 && Math.abs(R.bup - Math.hypot(5.6, 2.3)) < 1e-9, 'grid: a bike’s 5 mm hold gets +1.5 dB and −' + (R.bdn || 0).toFixed(2) + ' / +' + (R.bup || 0).toFixed(2));
+    ok(R.fig && /grid’s −3\.5 \/ \+1\.3/.test(R.fig) && R.cap && /\+3\.6 dB added back/.test(R.cap), 'grid: the panel says it, and its likely range carries it (' + (R.fig || 'none') + ' | ' + (R.cap || 'none').slice(0, 120) + ')');
     await ctx.close();
   }
 
