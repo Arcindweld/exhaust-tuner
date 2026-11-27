@@ -30,7 +30,7 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     const real = await text(pg, '#q-legal-real');
     ok(/88 dB\(A\)|88, most 78 to 94/.test(real) && /78/.test(real) && /94/.test(real) && /RDW/.test(real) && /measured/.test(real), 'what real V8 cars read (88 dB(A), 78 to 94) with its source and confidence word');
     // (sound round nine, item 7) the caption now gives both readings: the default's small can high, a stock-type system near stock cars
-    ok(/small generic chambered can \(7 × 13 in, 179 × 330 mm\) is what reads loud/.test(real) && /a fix is being worked on/i.test(real) === false && /101 dB\(A\)/.test(real) && /79\.9 dB\(A\)/.test(real) && /81 to 94/.test(real) && !/16 dB above/.test(real), 'the caption says why the default reads high and what a stock-type system reads (both readings)');
+    ok(/small generic chambered can \(7 × 13 in, 179 × 330 mm\) is what reads loud/.test(real) && /a fix is being worked on/i.test(real) === false && /101 dB\(A\)/.test(real) && /79\.9 dB\(A\)/.test(real) && /81 to 94/.test(real) && (m => !!m && +m[2] === +m[1] - 88)(real.match(/reads about (\d+) dB\(A\)[\s\S]*?some (\d+) dB above the median/)), 'the caption says why the default reads high and what a stock-type system reads (both readings) (' + real.slice(430, 600) + ')');   // (round fifteen, item 1: changed expectation) the gap over the median is now checked against the figure it quotes (the grid share's +2.5 makes it 16: "not 16" was a guard against an older figure)
     ok(await pg.isVisible('#q-legal-run'), 'one button runs the check');
     await pg.click('#q-legal-run');
     await pg.waitForFunction(() => !window.__legal.LEGAL.busy, null, { timeout: 400000 }); await settle(pg);
