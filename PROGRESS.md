@@ -10,4 +10,4 @@ from the first item not marked done.
 | 2. Model (tools/muffler/model.js) + analytic checks | done | muf1_unit.js all pass, 7 documented misses |
 | 3. Representative internals by type and case size; Camaro case TL and ring-down | done | layouts.js, system.js, camaro.js; results in docs section 3 |
 | 4. Validation against named mufflers; wiring plan | done | validate.js; docs section 4 |
-| Finish | in progress | |
+| Finish | done | muf1_unit all pass; mufval smoke all pass, unchanged |
