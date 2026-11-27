@@ -1,0 +1,289 @@
+{
+ "page": "web/index.html",
+ "portY": [
+  1.751e-7,
+  1.763e-7,
+  1.77e-7,
+  1.703e-7,
+  1.556e-7,
+  1.749e-7,
+  1.698e-7,
+  1.549e-7
+ ],
+ "src": "volume",
+ "rpm": 800,
+ "pIn": 25938,
+ "dx": 0.02,
+ "secs": 2.031,
+ "imep": 80702.03349579823,
+ "tipT": 384,
+ "gridLimit_Hz": 2409,
+ "thirds": [
+  {
+   "hz": 6,
+   "solver_dB": 1.6,
+   "linear_dB": -8.4,
+   "diff_dB": -10
+  },
+  {
+   "hz": 12,
+   "solver_dB": 57.5,
+   "linear_dB": 35.8,
+   "diff_dB": -21.7
+  },
+  {
+   "hz": 20,
+   "solver_dB": 29.3,
+   "linear_dB": 4.2,
+   "diff_dB": -25.1
+  },
+  {
+   "hz": 25,
+   "solver_dB": 73.2,
+   "linear_dB": 51.5,
+   "diff_dB": -21.7
+  },
+  {
+   "hz": 31,
+   "solver_dB": 53.3,
+   "linear_dB": 30.5,
+   "diff_dB": -22.8
+  },
+  {
+   "hz": 39,
+   "solver_dB": 74.5,
+   "linear_dB": 62.2,
+   "diff_dB": -12.3
+  },
+  {
+   "hz": 50,
+   "solver_dB": 82.8,
+   "linear_dB": 82,
+   "diff_dB": -0.8
+  },
+  {
+   "hz": 63,
+   "solver_dB": 64.9,
+   "linear_dB": 53.5,
+   "diff_dB": -11.4
+  },
+  {
+   "hz": 79,
+   "solver_dB": 67.4,
+   "linear_dB": 57.3,
+   "diff_dB": -10.1
+  },
+  {
+   "hz": 99,
+   "solver_dB": 89.7,
+   "linear_dB": 77.6,
+   "diff_dB": -12.1
+  },
+  {
+   "hz": 125,
+   "solver_dB": 67.5,
+   "linear_dB": 63.4,
+   "diff_dB": -4.1
+  },
+  {
+   "hz": 157,
+   "solver_dB": 55.6,
+   "linear_dB": 52.9,
+   "diff_dB": -2.7
+  },
+  {
+   "hz": 198,
+   "solver_dB": 61.5,
+   "linear_dB": 53.5,
+   "diff_dB": -8
+  },
+  {
+   "hz": 250,
+   "solver_dB": 68.2,
+   "linear_dB": 62.8,
+   "diff_dB": -5.4
+  },
+  {
+   "hz": 315,
+   "solver_dB": 67.4,
+   "linear_dB": 62,
+   "diff_dB": -5.4
+  },
+  {
+   "hz": 397,
+   "solver_dB": 61.6,
+   "linear_dB": 50.6,
+   "diff_dB": -11
+  },
+  {
+   "hz": 500,
+   "solver_dB": 50.7,
+   "linear_dB": 42.8,
+   "diff_dB": -7.9
+  },
+  {
+   "hz": 630,
+   "solver_dB": 53.3,
+   "linear_dB": 46.1,
+   "diff_dB": -7.1
+  },
+  {
+   "hz": 794,
+   "solver_dB": 56.2,
+   "linear_dB": 53.8,
+   "diff_dB": -2.4
+  },
+  {
+   "hz": 1000,
+   "solver_dB": 46.6,
+   "linear_dB": 42.9,
+   "diff_dB": -3.6
+  },
+  {
+   "hz": 1260,
+   "solver_dB": 45.6,
+   "linear_dB": 41.9,
+   "diff_dB": -3.7
+  },
+  {
+   "hz": 1587,
+   "solver_dB": 46.1,
+   "linear_dB": 46,
+   "diff_dB": 0
+  },
+  {
+   "hz": 2000,
+   "solver_dB": 44.2,
+   "linear_dB": 51,
+   "diff_dB": 6.8
+  },
+  {
+   "hz": 2520,
+   "solver_dB": 43.7,
+   "linear_dB": 43.6,
+   "diff_dB": -0.1
+  },
+  {
+   "hz": 3175,
+   "solver_dB": 43.9,
+   "linear_dB": 41.3,
+   "diff_dB": -2.6
+  },
+  {
+   "hz": 4000,
+   "solver_dB": 45,
+   "linear_dB": 46.1,
+   "diff_dB": 1.2
+  },
+  {
+   "hz": 5040,
+   "solver_dB": 45.6,
+   "linear_dB": 44.4,
+   "diff_dB": -1.2
+  },
+  {
+   "hz": 6350,
+   "solver_dB": 45.9,
+   "linear_dB": 50.9,
+   "diff_dB": 4.9
+  },
+  {
+   "hz": 8000,
+   "solver_dB": 46.3,
+   "linear_dB": 49.8,
+   "diff_dB": 3.5
+  },
+  {
+   "hz": 10079,
+   "solver_dB": 46.9,
+   "linear_dB": 51.9,
+   "diff_dB": 5
+  },
+  {
+   "hz": 12699,
+   "solver_dB": 41.2,
+   "linear_dB": 51.8,
+   "diff_dB": 10.6
+  }
+ ],
+ "resonances": [
+  {
+   "f": 351.6,
+   "Q": 40,
+   "T60_ms": 250,
+   "level_dB": 32.4
+  },
+  {
+   "f": 659.2,
+   "Q": 56.3,
+   "T60_ms": 188,
+   "level_dB": 28.7
+  },
+  {
+   "f": 785.2,
+   "Q": 38.3,
+   "T60_ms": 107,
+   "level_dB": 28
+  },
+  {
+   "f": 750,
+   "Q": 32,
+   "T60_ms": 94,
+   "level_dB": 27.7
+  },
+  {
+   "f": 108.4,
+   "Q": 7.4,
+   "T60_ms": 150,
+   "level_dB": 27.1
+  },
+  {
+   "f": 1350.6,
+   "Q": 30.7,
+   "T60_ms": 50,
+   "level_dB": 25.3
+  },
+  {
+   "f": 1461.9,
+   "Q": 71.3,
+   "T60_ms": 107,
+   "level_dB": 25
+  },
+  {
+   "f": 1327.1,
+   "Q": 23.8,
+   "T60_ms": 40,
+   "level_dB": 23.3
+  },
+  {
+   "f": 416,
+   "Q": 20.3,
+   "T60_ms": 107,
+   "level_dB": 21.5
+  },
+  {
+   "f": 2009.8,
+   "Q": 27.4,
+   "T60_ms": 30,
+   "level_dB": 21.4
+  },
+  {
+   "f": 2050.8,
+   "Q": 26.9,
+   "T60_ms": 29,
+   "level_dB": 21.2
+  },
+  {
+   "f": 2147.5,
+   "Q": 73.3,
+   "T60_ms": 75,
+   "level_dB": 20.9
+  }
+ ],
+ "deltaAplus_max_500_1000_2000Hz": [
+  1,
+  0.7,
+  0.5
+ ],
+ "segments": 172
+}
