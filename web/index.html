@@ -15866,7 +15866,23 @@ const sndIdleW=(pr,rpm)=>Math.max(0,Math.min(1,(1-pr)/0.8))*Math.max(0,Math.min(
 const sndCov=(pr,rpm,idle)=>{ const ul=Math.max(0,Math.min(1,(1-pr)/0.8)), us=Math.max(0,Math.min(1,(2500-rpm)/1500)), top=idle?SND_IDLE.cov:SND_COV[2]; return SND_COV[0]+(SND_COV[1]-SND_COV[0])*ul+(top-SND_COV[1])*ul*us; };
 // the sound of prepared runs R (sorted by rpm) along rpmAt(t): {x: tonal d(mdot)/dt, jet: the same units, info}.
 // o: {sr, n samples, rpmAt(t s), vary (cycle and cylinder variation on), seed, band (false: no band limit, for the A/B)}
-function sndSynth(R,o){
+/* (round sixteen, coordinator's finding on the 20 mm fix files) the synthesis takes its run mix, harmonic count, firing windows,
+   variation and jet power once per 20 ms block, and played them as a step at each block's edge: during a blip or a fuel cut,
+   where the speed and the run mix move fast, one-sample jumps of up to 0.11 of full scale every 20.000 ms (the broadband
+   vertical stripes at 3 to 8 kHz in the blip). Now the sound is made twice, on the block grid and on the grid shifted by half a
+   block, and the two are overlap-added with triangular windows of 50 % overlap (each zero at its own grid's edges, the pair
+   summing to one), so every block's settings pass into the next linearly over 20 ms instead of in a step; where nothing moves
+   the two are the same sound */
+// (round sixteen) a block's run weights read between the block centres, linearly, so the flow noise follows the blocks without a step
+function sndTrW(W,i,blk){ const c=i/blk-0.5, k0=Math.max(0,Math.floor(c)), u=Math.max(0,Math.min(1,c-k0)), a=W[k0]||W[W.length-1]||[], b=W[k0+1]||a;
+  if(u<=0||a===b) return a; const m=new Map(); a.forEach(([j,w])=>m.set(j,(m.get(j)||0)+(1-u)*w)); b.forEach(([j,w])=>m.set(j,(m.get(j)||0)+u*w)); return [...m.entries()]; }
+const sndTri=(i,blk)=>{ const f=(i%blk)/blk; return 1-Math.abs(2*f-1); };
+function sndOla(fn,R,o){ const blk=Math.max(1,Math.round(0.02*o.sr)), A=fn(R,o), B=fn(R,Object.assign({},o,{trace:null,blkOff:Math.floor(blk/2)})), n=o.n;
+  const mix=(a,b)=>{ if(!a||!b) return a; const y=new Float32Array(n); for(let i=0;i<n;i++){ const w=sndTri(i,blk); y[i]=w*a[i]+(1-w)*b[i]; } return y; };
+  return Object.assign({},A,{x:mix(A.x,B.x),jet:mix(A.jet,B.jet)}); }
+function sndSynth(R,o){ return sndOla(sndSynth1,R,o); }
+function sndSynthMix(R,o){ return sndOla(sndSynthMix1,R,o); }
+function sndSynth1(R,o){
   const sr=o.sr, n=o.n, P=SND_P, x=new Float32Array(n), env=new Float32Array(n), Wj=new Float32Array(n), N=720, rng=sndRng(o.seed||12345);
   const nev=R[0].ev.length, s=Array.from({length:nev},()=>o.vary?(o.spread!=null?o.spread:SND_SPREAD)*rng.g():0), z=Array.from({length:nev},()=>[]);
   const zAt=o.cyc3?sndCycZ(nev,rng,o):(i,k)=>{ const a=z[i]; while(a.length<=k) a.push(o.vary?rng.g():0); return a[k]; };
@@ -15874,7 +15890,8 @@ function sndSynth(R,o){
   const between=r=>{ if(R.length===1||r<=R[0].rpm) return [R[0],R[0],0]; if(r>=R[R.length-1].rpm) return [R[R.length-1],R[R.length-1],0]; let i=0; while(R[i+1].rpm<r) i++; return [R[i],R[i+1],(r-R[i].rpm)/(R[i+1].rpm-R[i].rpm)]; };
   const blk=Math.max(1,Math.round(0.02*sr)), re=new Float64Array(P), im=new Float64Array(P), dr=new Float64Array(P), di=new Float64Array(P), D=new Float64Array(P), dD=new Float64Array(P);
   let th=0, kmaxUsed=0, fLim=Infinity; const allJet=R.every(q=>q.jet);
-  for(let b0=0;b0<n;b0+=blk){ const b1=Math.min(n,b0+blk), rm=o.rpmAt((b0+b1)/2/sr), [a,b,u]=between(rm), h=rm/120;
+  const off=o.blkOff||0;
+  for(let b0=0,b1=0;b0<n;b0=b1){ b1=Math.min(n,(Math.floor((b0+off)/blk)+1)*blk-off); const rm=o.rpmAt((b0+b1)/2/sr), [a,b,u]=between(rm), h=rm/120;
     const Km=Math.min(a.K||359,b.K||359), na=a.N||720, nb=b.N||720, lim=Math.min(a.lim.f,b.lim.f), K=o.band===false?Km:Math.max(1,Math.min(Km,Math.floor(lim/h))); kmaxUsed=Math.max(kmaxUsed,K); fLim=Math.min(fLim,lim);
     re.fill(0); im.fill(0); dr.fill(0); di.fill(0);
     for(let k=1;k<=K;k++){ const ma=(Math.hypot(a.Yr[k],a.Yi[k])+1e-30)*(na===nb?1:720/na), mb=(Math.hypot(b.Yr[k],b.Yi[k])+1e-30)*(na===nb?1:720/nb), pa=Math.atan2(a.Yi[k],a.Yr[k]), pb=Math.atan2(b.Yi[k],b.Yr[k]);
@@ -16018,7 +16035,7 @@ function wsndRender1(runs,how,P){
   const E=P.eng||null, EC4=E&&P.engCyc!==false?E:null; if(EC4&&L.idle&&!load&&opt.idleW) opt.huntAt=r=>engHunt(EC4,r);
   const rpmAt=sndTrack(how==='pullpass'?'pull':how==='pass'?'hold':how,rpms,dur,opt,L.seed), fl=L.flow&&R.some(q=>q.flow);
   const n=Math.round(dur*sr), tr=fl||E?Object.assign({ph:new Float32Array(n),w:[]},E?{G:new Float32Array(n),th:new Float64Array(n)}:{}):null, S=sndSynth(R,Object.assign({sr,n,rpmAt,vary:L.vary,seed:L.seed,band:L.band,jet:P.jet,idle:L.idle,cyc3:L.cyc3,trace:tr},EC4?{eng:EC4}:{}));
-  let FL=null; if(tr&&fl){ const blk=Math.max(1,Math.round(0.02*sr)); FL=sndFlowOut(R,n,sr,tr.ph,i=>tr.w[Math.floor(i/blk)]||[],(L.seed||12345)+211); }
+  let FL=null; if(tr&&fl){ const blk=Math.max(1,Math.round(0.02*sr)); FL=sndFlowOut(R,n,sr,tr.ph,i=>sndTrW(tr.w,i,blk),(L.seed||12345)+211); }
   let LY=null; if(E){ const blk=Math.max(1,Math.round(0.02*sr)), ev0=i=>{ const w=tr.w[Math.floor(i/blk)]||[[0,1]], h=w.reduce((a,z)=>z[1]>a[1]?z:a,w[0]); return R[h[0]].ev[0]; };
     LY=engLayer(E,n,sr,rpmAt,i=>tr.ph[i],ev0,{seed:L.seed,gain:ENG_GEO(d,E.mic.ft*0.3048,E.ahead),th:EC4?tr.th:null}); }
   // (2026-11-22) uneven combustion simulated cycle by cycle: the idle hold played from the sequence run (in place of the
@@ -16207,7 +16224,7 @@ function sndBlip3(ok,R0,P,L,d,bo){
   const rpmAt=t=>{ const x=t/dtw, i=Math.min(M-2,Math.floor(x)), u=x-i; return B.base(t)*(1+wv[i]*(1-u)+wv[i+1]*u); };
   const fl=L.flow&&R0.some(q=>q.flow), tr=fl||E?Object.assign({ph:new Float32Array(n),w:[]},E?{G:new Float32Array(n),th:new Float64Array(n)}:{}):null;
   const S=sndSynthMix(R0,Object.assign({sr,n,rpmAt,vary:L.vary,seed:L.seed,band:L.band,jet:P.jet,idle:L.idle,cyc3:L.cyc3,mix:t=>sndBlipMix(ok,B,B.base(t),B.pAt(t),B.wmAt(t)),cutAt:t=>B.wmAt(t),trace:tr},EC4?{eng:EC4}:{}));
-  let FL=null; if(tr&&fl){ const blk=Math.max(1,Math.round(0.02*sr)); FL=sndFlowOut(R0,n,sr,tr.ph,i=>tr.w[Math.floor(i/blk)]||[],(L.seed||12345)+211); }
+  let FL=null; if(tr&&fl){ const blk=Math.max(1,Math.round(0.02*sr)); FL=sndFlowOut(R0,n,sr,tr.ph,i=>sndTrW(tr.w,i,blk),(L.seed||12345)+211); }
   let LY=null; if(E){ const blk=Math.max(1,Math.round(0.02*sr)), ev0=i=>{ const w=tr.w[Math.floor(i/blk)]||[[0,1]], h=w.reduce((a,z)=>z[1]>a[1]?z:a,w[0]); return R0[h[0]].ev[0]; };
     LY=engLayer(E,n,sr,rpmAt,i=>tr.ph[i],ev0,{seed:L.seed,gain:ENG_GEO(d,E.mic.ft*0.3048,E.ahead),th:EC4?tr.th:null}); }
   const out=new Float32Array(n); for(let i=0;i<n;i++) out[i]=S.x[i]+(S.jet?S.jet[i]:0)+(FL?FL.y[i]:0)+(LY?LY.y[i]:0);
@@ -16223,13 +16240,14 @@ function sndBlip3(ok,R0,P,L,d,bo){
 // sndSynth with the runs blended by weights that change with time (o.mix(t) -> [[i, w]]): magnitudes geometrically,
 // phases about the heaviest run's, the firing windows and the variation linearly; the fuel-cut weight (o.cutAt) takes the
 // combustion variation out as the motored runs come in. Used by the round-three blip only; sndSynth is unchanged.
-function sndSynthMix(R,o){
+function sndSynthMix1(R,o){
   const sr=o.sr, n=o.n, P=SND_P, x=new Float32Array(n), env=new Float32Array(n), Wj=new Float32Array(n), rng=sndRng(o.seed||12345);
   const nev=R[0].ev.length, s=Array.from({length:nev},()=>o.vary?SND_SPREAD*rng.g():0), Z=sndCycZ(nev,rng,o), EC=o.eng&&o.vary?engFirGen(o.eng,o.seed):null, DT=EC&&o.engDt?engDtGen(o.eng,o.seed):null, rk=engRank(R[0].ev), noLoad=q=>q.mode==='wot'||q.mode==='part'||q.mode==='motor'?0:1;
   const blk=Math.max(1,Math.round(0.02*sr)), re=new Float64Array(P), im=new Float64Array(P), dr=new Float64Array(P), di=new Float64Array(P), D=new Float64Array(P), dD=new Float64Array(P);
   const Wb=Array.from({length:nev},()=>new Float64Array(P)), dWb=Array.from({length:nev},()=>new Float64Array(P));
   let th=0, kmaxUsed=0, fLim=Infinity; const allJet=R.every(q=>q.jet);
-  for(let b0=0;b0<n;b0+=blk){ const b1=Math.min(n,b0+blk), tm=(b0+b1)/2/sr, rm=o.rpmAt(tm), h=rm/120, mx=o.mix(tm).filter(z=>z[1]>0), ws=mx.reduce((a,z)=>a+z[1],0)||1;
+  const off=o.blkOff||0;
+  for(let b0=0,b1=0;b0<n;b0=b1){ b1=Math.min(n,(Math.floor((b0+off)/blk)+1)*blk-off); const tm=(b0+b1)/2/sr, rm=o.rpmAt(tm), h=rm/120, mx=o.mix(tm).filter(z=>z[1]>0), ws=mx.reduce((a,z)=>a+z[1],0)||1;
     mx.forEach(z=>{ z[1]/=ws; }); const hv=mx.reduce((a,z)=>z[1]>a[1]?z:a,mx[0]), ref=R[hv[0]];
     const Km=Math.min(...mx.map(z=>R[z[0]].K||359)), lim=Math.min(...mx.map(z=>R[z[0]].lim.f)), K=o.band===false?Km:Math.max(1,Math.min(Km,Math.floor(lim/h))); kmaxUsed=Math.max(kmaxUsed,K); fLim=Math.min(fLim,lim);
     re.fill(0); im.fill(0); dr.fill(0); di.fill(0);
@@ -24129,7 +24147,7 @@ function renderCat(){
    placement check (makers' thresholds, sensor_placement.csv), the readiness note, the light-off delay estimate. */
 var EMIS_UI={zone:'after',where:'ca',year:2008,catOff:'',stock:'yes',ang:'',after:'',exit:'',bend:'no',joint:'no',ds:''};
 const EM_ZONES={after:'After the last converter or particulate filter (cat-back)',ahead:'Ahead of the last converter (headers, down-pipe, a mid-pipe holding converters)',conv:'The converters themselves (count, position or replacement)',tune:'The engine computer (a tune or a plug-in module)'};
-const EM_WHERE={ca:'California street car',fed:'Another US state',eu:'EU or UK'};
+const EM_WHERE={ca:'California street vehicle',fed:'Another US state',eu:'EU or UK'};   // (round sixteen, usability audit five, finding 2) a vehicle: bikes too
 const EM_TESTPIPE='No converter (the Cats tab is set to “None, test pipe”): this vehicle came with catalytic converters, and running a street-registered vehicle without a converter it requires is tampering under federal law; a straight pipe in place of a converter is the EPA’s own example. Only vehicles built from new purely for competition are outside federal emissions law; a street-registered car stays covered even if it is raced or shown. Information, not legal advice.';
 function catTestPipe(){ const t=$('c-type'); return !!(t&&t.value==='none'); }
 function emisCard(u){
@@ -24151,6 +24169,9 @@ function emisCard(u){
   if(w==='ca'&&emBike()){ L.ca.after=['California does not Smog Check motorcycles; the noise rules still apply.','fine for emissions','BAR Smog Check Manual Apr 2025 (motorcycles are not tested); VC 27156'];
     L.ca.ahead=['California does not Smog Check motorcycles, but the tampering law (VC 27156) still applies: a part ahead of the converter needs a CARB Executive Order (EO) number for this motorcycle.','needs an EO','VC 27156; 13 CCR 2222(e)'];
     L.ca.tune=['California does not Smog Check motorcycles, but a tune that changes the emissions calibration needs a CARB Executive Order (VC 27156).','needs an EO','VC 27156']; }
+  // (round sixteen, usability audit five, finding 2) a motorcycle in the EU or UK: a replacement silencer is approved under UN R92 (the
+  // motorcycle rule, its noise tested to UN R41), not UN R59 (cars and light vans), as the street panel already says for the same bike
+  if(w==='eu'&&emBike()) L.eu.after=['A replacement silencer for a motorcycle needs UN R92 approval (its noise tested to UN R41), e-marked for this motorcycle.','R92 approval','UN R92; UN R41'];
   const r=(L[w]||L.ca)[z]||L.ca.after;
   out.line=EM_ZONES[z]+': '+r[0]; out.word=r[1]; out.src.push(r[2]);
   if(pre76){ out.line=EM_ZONES[z]+': a 1975 or older gasoline car is exempt from the Smog Check, but tampering law (VC 27156) still applies; keep every emissions part it came with.'; out.word='no Smog Check'; out.src=['BAR Smog Check Reference Guide rev. 6.0, 1.1.5']; }
@@ -24165,7 +24186,7 @@ function emisCard(u){
     if(off>0) out.checks.push({k:'info',t:'Light-off later by about '+Math.round(off*0.09)+' s (estimate: about 2 s per inch, 0.09 s per mm, from one engine, where moving the converter from 5.9 to 35.4 in (150 to 900 mm) moved CO light-off from 44 to 109 s). A converter further back also runs cooler and can be slower to set its readiness monitor.',src:'Mahadevan and Sendilvelan 2017 (one engine; estimate)'});
   }
   // oxygen sensors
-  if(u.stock==='yes'&&!noCat) out.checks.push({k:'ok',t:'Oxygen sensors at the factory position and orientation: what CARB converter and header EOs require on a street car.',src:'EO D-193-155; EO D-167-34'});
+  if(u.stock==='yes'&&!noCat) out.checks.push({k:'ok',t:'Oxygen sensors at the factory position and orientation'+(w==='ca'?': what CARB converter and header EOs require on a street vehicle.':'.'),src:w==='ca'?'EO D-193-155; EO D-167-34':'the vehicle’s own emission label and service manual'});   // (round sixteen, finding 2) the CARB words only in California
   else {
     if(!noCat&&w==='ca'&&(z==='ahead'||z==='conv')) out.checks.push({k:'bad',t:'A street car keeps its oxygen sensors in the factory location, position and orientation; the makers’ rules below are for tuning sensors.',src:'CARB evaluation procedures (h); EO D-193-155'});
     const a=parseFloat(u.ang), af=parseFloat(u.after), ex=parseFloat(u.exit);
@@ -24178,8 +24199,8 @@ function emisCard(u){
   }
   const ds=parseFloat(u.ds);
   if(!noCat&&Number.isFinite(ds)) out.checks.push({k:ds>=381?'ok':'warn',t:'Downstream (catalyst-monitor) sensor: '+(ds/MM).toFixed(1)+' in ('+Math.round(ds)+' mm) of leak-free pipe ahead of it '+(ds>=381?'(at least 15 in, 381 mm).':'(less than 15 in, 381 mm: a leak this close is a named cause of catalyst-efficiency codes).'),src:'Vehicle Service Pros, Aug 2025 (secondary)'});
-  out.notes.push('Readiness: clearing codes or unplugging a sensor resets the monitors. A 2000 or newer California gasoline car may show only the evaporative monitor incomplete at a Smog Check; on 2010 and newer a permanent code fails until 15 warm-ups and 200 mi (322 km). Finish a drive cycle and confirm the monitors are ready before the car leaves.');
-  out.notes.push('If the factory manifold had secondary-air (AIR) or EGR ports, the header must keep them: both are on the Smog Check visual list.');
+  out.notes.push('Readiness: clearing codes or unplugging a sensor resets the monitors.'+(w==='ca'&&!emBike()?' A 2000 or newer California gasoline car may show only the evaporative monitor incomplete at a Smog Check; on 2010 and newer a permanent code fails until 15 warm-ups and 200 mi (322 km).':'')+' Finish a drive cycle and confirm the monitors are ready before the vehicle leaves.');   // (round sixteen, finding 2) the Smog Check sentence only in California, not on a bike
+  out.notes.push('If the factory manifold had secondary-air (AIR) or EGR ports, the header must keep them'+(w==='ca'&&!emBike()?': both are on the Smog Check visual list.':'.'));
   out.notes.push('Never: a straight pipe in place of a converter, spacers or simulators on the downstream sensor, or a tune that deletes monitors.');
   /* (round twelve, usability audit four A) the closing line follows the worst line above it: with the test-pipe line, or any ✗
      check, the zone's own rule ("fine for emissions" for a cat-back) is not the answer for this build, so it never reads as one */

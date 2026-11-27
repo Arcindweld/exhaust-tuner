@@ -9,10 +9,11 @@
 //              manifold of 26 kPa, 20 mm cells, every cycle the same; the valve's flow used to reverse sign every step, about 2,000
 //              times a cycle) the cycles repeat through 2 kHz (lag-1 correlation of the tip's harmonics above 0.95 at 533-1067 and
 //              1067-2267 Hz; it was 0.64 and 0.42)
-//   idle    3  (item 1-0) "Hear my exhaust" on the Camaro, 20 mm: the cycle sequence delivers its law's COV (within 1.5 points; it
+//   idle    4  (item 1-0) "Hear my exhaust" on the Camaro, 20 mm: the cycle sequence delivers its law's COV (within 1.5 points; it
 //              gave 15.5 % against 9.7 %), and the played idle's band above 300 Hz pulses with the firings at least as the
 //              solver's own settled cycle does, less 2 dB (95th over 5th percentile of the 4 ms envelope at 300-1000 and
-//              1000-2300 Hz; before: 16.1 dB played against 19.1 settled at 1000-2300 Hz)
+//              1000-2300 Hz; before: 16.1 dB played against 19.1 settled at 1000-2300 Hz); and no click anywhere in the played
+//              sound (the synthesis' 20 ms blocks no longer step)
 //   node tests/r16_ui.js index.html [part ...]   (from web/)
 const { chromium } = require('playwright');
 const path = require('path');
@@ -109,7 +110,8 @@ const want = k => !ONLY.length || ONLY.includes(k);
         const play = (ov, seq) => { window.__bufs.length = 0; const L0 = Object.assign({}, X.SND_L), q0 = X.SND_Q.on, e0 = X.ENG.on, j0 = X.WSND.play.jet, p0 = Object.assign({}, X.WSND.play);
           Object.assign(X.SND_L, ov); X.SND_Q.on = seq; X.ENG.on = 'off'; X.WSND.play.jet = false; Object.assign(X.WSND.play, { how: 'hold', rpm: idle, seconds: 4 }); X.ENG.via = true; X.wsndPlay('playA');
           Object.assign(X.SND_L, L0); X.SND_Q.on = q0; X.ENG.on = e0; X.WSND.play.jet = j0; Object.assign(X.WSND.play, p0); const b = window.__bufs[window.__bufs.length - 1]; return b ? b : null; };
-        setTimeout(() => { const A = play({ flow: false }, 'auto'); const B = play({ flow: false, vary: false }, 'off'); res({ cov: st ? st.cov : null, covPred: st ? st.covPred : null, A, B, idle }); }, 500); }, 3000); }, 1000); }));
+        const H = window.__bufs.length ? window.__bufs[window.__bufs.length - 1] : null;
+        setTimeout(() => { const A = play({ flow: false }, 'auto'); const B = play({ flow: false, vary: false }, 'off'); res({ cov: st ? st.cov : null, covPred: st ? st.covPred : null, A, B, H, idle }); }, 500); }, 3000); }, 1000); }));
     // the envelope figures, as tools/sound/r16/env16.py (an FFT band-pass and its analytic signal)
     const fft = (re, im, inv) => { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
       for (let len = 2; len <= n; len <<= 1) { const a = 2 * Math.PI / len * (inv ? 1 : -1), wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < len / 2; j++) { const ur = re[i + j], ui = im[i + j], vr = re[i + j + len / 2] * cr - im[i + j + len / 2] * ci, vi = re[i + j + len / 2] * ci + im[i + j + len / 2] * cr; re[i + j] = ur + vr; im[i + j] = ui + vi; re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
@@ -122,6 +124,14 @@ const want = k => !ONLY.length || ONLY.includes(k);
     if (R.A && R.B) for (const [lo, hi] of [[300, 1000], [1000, 2300]]) { const a = env(R.A, lo, hi), bb = env(R.B, lo, hi);
       ok(a >= bb - 2, 'idle: the played idle pulses at ' + lo + '-' + hi + ' Hz: envelope swing ' + a.toFixed(1) + ' dB against the settled cycle\'s ' + bb.toFixed(1) + ' dB (at least that less 2 dB)'); }
     else ok(false, 'idle: no idle played');
+    // (the coordinator's finding) no one-sample step anywhere in the played "Hear my exhaust" (idle, blip, fuel cut and their joins):
+    // the second difference against a 201-sample running mean of |first difference| stays under 12 wherever the step passes 0.01 of
+    // the played peak (the synthesis stepped its 20 ms blocks: up to 0.11 of full scale, 17 to 29 a render)
+    if (R.H) { const x = R.H.x; let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v)); const d1 = new Float64Array(x.length - 1); for (let i = 0; i + 1 < x.length; i++) d1[i] = (x[i + 1] - x[i]) / pk;
+      let s = 0, n = 0, worst = 0, at = 0; const m = new Float64Array(d1.length); for (let i = 0; i < d1.length; i++) { s += Math.abs(d1[i]); if (i >= 201) s -= Math.abs(d1[i - 201]); m[Math.max(0, i - 100)] = s / Math.min(i + 1, 201); }
+      for (let i = 1; i < d1.length; i++) { const sc = Math.abs(d1[i] - d1[i - 1]) / Math.max(m[i], 1e-9); if (Math.abs(d1[i]) > 0.01 && sc > 12) { n++; if (sc > worst) { worst = sc; at = i; } } }
+      ok(n === 0, 'idle: no click in the played Hear my exhaust (' + n + ' one-sample steps over 12 times the local step' + (n ? ', the worst at ' + (at / R.H.sr).toFixed(3) + ' s' : '') + ')'); }
+    else ok(false, 'idle: the played Hear my exhaust was not captured');
     await ctx.close();
   }
 
