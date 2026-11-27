@@ -8,5 +8,5 @@ Scratch: session scratchpad ux7/ (lib.js, a1.js .. scripts, *.txt outputs, *.png
 - [x] A part 2 (a2.txt): Hear my exhaust 318 s vs "about 10 min"; in-run "22 min left" early
 - [x] B (b1,b2), C (c1-c3), E (e1) done; D (d1) first run no designs in 300 s, long run going (d1_long.txt)
 - [x] r1 (expand all, copy, history), h1 (bike 4-Stroke, budget), g1 (contrast, keys)
-- [ ] hand checks, accessibility
-- [ ] write document, final commit
+- [x] hand checks, accessibility
+- [x] document written (docs/USABILITY_AUDIT_5_2026-11-26.md); final commit
