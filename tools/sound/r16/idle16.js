@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..', '..'), html = fs.readFileSync(path.resolve(ROOT, process.env.PAGE || path.join('web', 'index.html')), 'utf8');
 let KSRC = html.slice(html.indexOf('function wsFactory(){'), html.indexOf('\nconst WS=wsFactory();'));
-if (process.env.PATCH) for (const [a, b] of require('./patches16.js')[process.env.PATCH]) { if (KSRC.split(a).length !== 2) throw new Error('patch text not found once: ' + a.slice(0, 80)); KSRC = KSRC.replace(a, b); }
+if (process.env.PATCH) for (const nm of process.env.PATCH.split('+')) for (const [a, b] of (nm.startsWith('r14:') ? require('../r14/patches14.js')[nm.slice(4)] : require('./patches16.js')[nm])) { if (KSRC.split(a).length !== 2) throw new Error('patch text not found once: ' + a.slice(0, 80)); KSRC = KSRC.replace(a, b); }
 // KREPL: [[text, replacement], ...] further one-off replacements in the kernel copy (each text once), e.g. the time step's Courant number
 for (const [x, y] of JSON.parse(process.env.KREPL || '[]')) { if (KSRC.split(x).length !== 2) throw new Error('KREPL text not found once: ' + x); KSRC = KSRC.replace(x, y); }
 const WS = new Function(KSRC + '\nreturn wsFactory();')();
@@ -17,6 +17,8 @@ Object.keys(s.opt).forEach(k => { if (s.opt[k] === null) delete s.opt[k]; });
 const dx = +(process.env.DX || 0.02), rpm = +(process.env.RPM || D.plan.idle), pIn = +(process.env.PIN || 25938), WARM = +(process.env.WARM || 10), REC = +(process.env.REC || 12), NF = 2048;
 const t0 = Date.now(), eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt);
 let r = WS.runSpeed(eng, { rpm, cycles: WARM, dx, pIn });
+if (process.env.VCAP) globalThis.__VCAP = { k: +process.env.VCAP || 1 };
+if (process.env.VC) globalThis.__VC = { c: [], rec: process.env.VCREC ? { t: [], e: [], i: [] } : null };
 const y = WS.runSpeed(eng, { rpm, cycles: REC + 1, dx, state: r.state, record: true, recordCycles: REC, pIn });
 const ang = y.rec.angle, md = ang.map((_, i) => y.rec.outs.reduce((a, o) => a + o.mdot[i], 0)); let off = 0; const au = ang.map((a, i) => { if (i && a < ang[i - 1] - 300) off += 720; return a + off; });
 const nc = Math.floor(au[au.length - 1] / 720), g = [], j0 = [0];
@@ -32,6 +34,7 @@ for (const [lo, hi] of bands) { let num = 0, d1 = 0, d2 = 0, E = 0;
   for (let c = 0; c < H.length; c++) for (let k = lo; k < hi; k++) { const [a, b] = H[c][k - 1]; E += k * k * (a * a + b * b); }
   res.bands.push({ half_orders: [lo, hi], Hz: [Math.round(lo * rpm / 120), Math.round(hi * rpm / 120)], lag1_corr: +(num / Math.sqrt(d1 * d2)).toFixed(3), energy: E / H.length }); }
 const tot = res.bands.reduce((a, b) => a + b.energy, 0); res.bands.forEach(b => { b.energy_share_dB = +(10 * Math.log10(b.energy / tot)).toFixed(2); delete b.energy; });
+if (globalThis.__VC) { const C = globalThis.__VC.c, nc1 = REC + 1; res.chatter = { per_cycle_per_cylinder: { ex_flow_sign_changes: +(C.reduce((a, s) => a + s.e, 0) / C.length / nc1).toFixed(2), in_flow_sign_changes: +(C.reduce((a, s) => a + s.i, 0) / C.length / nc1).toFixed(2), ex_dp_sign_changes: +(C.reduce((a, s) => a + s.de, 0) / C.length / nc1).toFixed(2), in_dp_sign_changes: +(C.reduce((a, s) => a + s.di, 0) / C.length / nc1).toFixed(2), ex_open_steps: Math.round(C.reduce((a, s) => a + s.ne, 0) / C.length / nc1), in_open_steps: Math.round(C.reduce((a, s) => a + s.ni, 0) / C.length / nc1) } }; if (globalThis.__VC.rec) res.vrec = globalThis.__VC.rec; if (globalThis.__VCAP) res.capSteps = globalThis.__VCAP.n || 0; if (globalThis.__SMOOTH) res.smoothCalls = globalThis.__SMOOTH.n || 0; }
 res.tipNegShare = +(md.filter(v => v < 0).length / md.length).toFixed(3); res.tipMeanMdot = +(md.reduce((a, v) => a + v, 0) / md.length).toFixed(5);
-console.log(JSON.stringify({ opt: process.env.OPT || '', patch: res.patch, dx, pIn, neg: res.tipNegShare, mdot: res.tipMeanMdot, imep: res.imep.slice(-3), secs: res.secs.toFixed(0), corr: res.bands.map(b => b.Hz.join('-') + ':' + b.lag1_corr).join('  ') }));
+console.log(JSON.stringify({ cap: res.capSteps, chatter: res.chatter ? res.chatter.per_cycle_per_cylinder : null, opt: process.env.OPT || '', patch: res.patch, dx, pIn, neg: res.tipNegShare, mdot: res.tipMeanMdot, imep: res.imep.slice(-3), secs: res.secs.toFixed(0), corr: res.bands.map(b => b.Hz.join('-') + ':' + b.lag1_corr).join('  ') }));
 if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(res, null, 1));
