@@ -1,0 +1,122 @@
+{
+ "part": "boxer",
+ "rows": [
+  {
+   "key": "equal",
+   "rpm": 2500,
+   "load": "none",
+   "primaries_m": [
+    1.003
+   ],
+   "firing_dB": 98.37,
+   "order0_5": -55.82,
+   "order1": -33.22,
+   "order1_5": -57.97,
+   "pitchHz": 83.334,
+   "fireHz": 83.333,
+   "kW": 1.303
+  },
+  {
+   "key": "uel",
+   "rpm": 2500,
+   "load": "none",
+   "primaries_m": [
+    1.003,
+    1.308,
+    1.003,
+    1.308
+   ],
+   "firing_dB": 97.12,
+   "order0_5": -65.52,
+   "order1": -12.54,
+   "order1_5": -72.35,
+   "pitchHz": 83.33,
+   "fireHz": 83.333,
+   "kW": 1.267
+  },
+  {
+   "key": "uel2",
+   "rpm": 2500,
+   "load": "none",
+   "primaries_m": [
+    1.003,
+    1.003,
+    1.308,
+    1.308
+   ],
+   "firing_dB": 98.53,
+   "order0_5": -30.58,
+   "order1": -23.04,
+   "order1_5": -20.3,
+   "pitchHz": 83.317,
+   "fireHz": 83.333,
+   "kW": 1.27
+  },
+  {
+   "key": "equal",
+   "rpm": 3500,
+   "load": "none",
+   "primaries_m": [
+    1.003
+   ],
+   "firing_dB": 104.5,
+   "order0_5": -58.86,
+   "order1": -61.56,
+   "order1_5": -50.86,
+   "pitchHz": 116.587,
+   "fireHz": 116.667,
+   "kW": 2.095
+  },
+  {
+   "key": "uel",
+   "rpm": 3500,
+   "load": "none",
+   "primaries_m": [
+    1.003,
+    1.308,
+    1.003,
+    1.308
+   ],
+   "firing_dB": 101.82,
+   "order0_5": -63.54,
+   "order1": -16.84,
+   "order1_5": -58.83,
+   "pitchHz": 116.638,
+   "fireHz": 116.667,
+   "kW": 2.188
+  },
+  {
+   "key": "uel2",
+   "rpm": 3500,
+   "load": "none",
+   "primaries_m": [
+    1.003,
+    1.003,
+    1.308,
+    1.308
+   ],
+   "firing_dB": 101.03,
+   "order0_5": -24.74,
+   "order1": -26.35,
+   "order1_5": -8.3,
+   "pitchHz": 116.679,
+   "fireHz": 116.667,
+   "kW": 2.14
+  }
+ ],
+ "measuredWindows": {
+  "order0_5": [
+   -45,
+   -36
+  ],
+  "order1": [
+   -35,
+   -24
+  ],
+  "order1_5": [
+   -24,
+   -11
+  ],
+  "source": "the target search boxer_rumble_uel (the owner's 2004 Outback recording, no load 1,900-3,550 RPM)"
+ }
+}

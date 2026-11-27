@@ -1,0 +1,186 @@
+{
+ "engine": {
+  "bore_mm": 103.1,
+  "stroke_mm": 85.9,
+  "cr": 11,
+  "Vd_L": 0.7169
+ },
+ "rows": [
+  {
+   "gas": "const",
+   "how": "kernel",
+   "stepsEachStroke": 180,
+   "dtheta_deg": 1,
+   "energyErrPerCycle_ofU": -0.005914,
+   "energyErr_ofCompressionWork": -0.004522,
+   "netWork_J": 1.35,
+   "compressionWork_J": 298.561,
+   "endT_K": 328.0485
+  },
+  {
+   "gas": "const",
+   "how": "trapezoid",
+   "stepsEachStroke": 180,
+   "dtheta_deg": 1,
+   "energyErrPerCycle_ofU": -5.851e-15,
+   "energyErr_ofCompressionWork": -4.45e-15,
+   "netWork_J": -3.983e-13,
+   "compressionWork_J": 300.204,
+   "endT_K": 330
+  },
+  {
+   "gas": "const",
+   "how": "kernel",
+   "stepsEachStroke": 720,
+   "dtheta_deg": 0.25,
+   "energyErrPerCycle_ofU": -0.001482,
+   "energyErr_ofCompressionWork": -0.001129,
+   "netWork_J": 0.3383,
+   "compressionWork_J": 299.756,
+   "endT_K": 329.5111
+  },
+  {
+   "gas": "const",
+   "how": "trapezoid",
+   "stepsEachStroke": 720,
+   "dtheta_deg": 0.25,
+   "energyErrPerCycle_ofU": -1.618e-15,
+   "energyErr_ofCompressionWork": -1.231e-15,
+   "netWork_J": -3.795e-13,
+   "compressionWork_J": 300.152,
+   "endT_K": 330
+  },
+  {
+   "gas": "const",
+   "how": "kernel",
+   "stepsEachStroke": 1800,
+   "dtheta_deg": 0.1,
+   "energyErrPerCycle_ofU": -0.0005929,
+   "energyErr_ofCompressionWork": -0.0004512,
+   "netWork_J": 0.1354,
+   "compressionWork_J": 299.992,
+   "endT_K": 329.8043
+  },
+  {
+   "gas": "const",
+   "how": "trapezoid",
+   "stepsEachStroke": 1800,
+   "dtheta_deg": 0.1,
+   "energyErrPerCycle_ofU": -3.934e-14,
+   "energyErr_ofCompressionWork": -2.992e-14,
+   "netWork_J": 8.461e-12,
+   "compressionWork_J": 300.149,
+   "endT_K": 330
+  },
+  {
+   "gas": "const",
+   "how": "kernel",
+   "stepsEachStroke": 3600,
+   "dtheta_deg": 0.05,
+   "energyErrPerCycle_ofU": -0.0002965,
+   "energyErr_ofCompressionWork": -0.0002256,
+   "netWork_J": 0.0677,
+   "compressionWork_J": 300.07,
+   "endT_K": 329.9022
+  },
+  {
+   "gas": "const",
+   "how": "trapezoid",
+   "stepsEachStroke": 3600,
+   "dtheta_deg": 0.05,
+   "energyErrPerCycle_ofU": 4.394e-14,
+   "energyErr_ofCompressionWork": 3.343e-14,
+   "netWork_J": -1.112e-11,
+   "compressionWork_J": 300.149,
+   "endT_K": 330
+  },
+  {
+   "gas": "engine",
+   "how": "kernel",
+   "stepsEachStroke": 180,
+   "dtheta_deg": 1,
+   "energyErrPerCycle_ofU": 0.02414,
+   "energyErr_ofCompressionWork": -0.004184,
+   "netWork_J": 1.214,
+   "compressionWork_J": 290.129,
+   "endT_K": 328.2506
+  },
+  {
+   "gas": "engine",
+   "how": "trapezoid",
+   "stepsEachStroke": 180,
+   "dtheta_deg": 1,
+   "energyErrPerCycle_ofU": 2.063e-14,
+   "energyErr_ofCompressionWork": -3.559e-15,
+   "netWork_J": -2.592e-13,
+   "compressionWork_J": 291.509,
+   "endT_K": 330
+  },
+  {
+   "gas": "engine",
+   "how": "kernel",
+   "stepsEachStroke": 720,
+   "dtheta_deg": 0.25,
+   "energyErrPerCycle_ofU": 0.006045,
+   "energyErr_ofCompressionWork": -0.001044,
+   "netWork_J": 0.3039,
+   "compressionWork_J": 291.132,
+   "endT_K": 329.5622
+  },
+  {
+   "gas": "engine",
+   "how": "trapezoid",
+   "stepsEachStroke": 720,
+   "dtheta_deg": 0.25,
+   "energyErrPerCycle_ofU": 6.783e-15,
+   "energyErr_ofCompressionWork": -1.17e-15,
+   "netWork_J": -2.033e-14,
+   "compressionWork_J": 291.463,
+   "endT_K": 330
+  },
+  {
+   "gas": "engine",
+   "how": "kernel",
+   "stepsEachStroke": 1800,
+   "dtheta_deg": 0.1,
+   "energyErrPerCycle_ofU": 0.002419,
+   "energyErr_ofCompressionWork": -0.0004175,
+   "netWork_J": 0.1216,
+   "compressionWork_J": 291.329,
+   "endT_K": 329.8248
+  },
+  {
+   "gas": "engine",
+   "how": "trapezoid",
+   "stepsEachStroke": 1800,
+   "dtheta_deg": 0.1,
+   "energyErrPerCycle_ofU": 1.723e-13,
+   "energyErr_ofCompressionWork": -2.972e-14,
+   "netWork_J": 8.606e-12,
+   "compressionWork_J": 291.461,
+   "endT_K": 330
+  },
+  {
+   "gas": "engine",
+   "how": "kernel",
+   "stepsEachStroke": 3600,
+   "dtheta_deg": 0.05,
+   "energyErrPerCycle_ofU": 0.00121,
+   "energyErr_ofCompressionWork": -0.0002087,
+   "netWork_J": 0.06081,
+   "compressionWork_J": 291.395,
+   "endT_K": 329.9124
+  },
+  {
+   "gas": "engine",
+   "how": "trapezoid",
+   "stepsEachStroke": 3600,
+   "dtheta_deg": 0.05,
+   "energyErrPerCycle_ofU": -1.943e-13,
+   "energyErr_ofCompressionWork": 3.352e-14,
+   "netWork_J": -1.055e-11,
+   "compressionWork_J": 291.46,
+   "endT_K": 330
+  }
+ ]
+}

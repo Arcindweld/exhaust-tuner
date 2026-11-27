@@ -56,7 +56,7 @@ const { settle } = require('./settle');
   await pg.waitForFunction(() => { const p = document.querySelector('.prog[data-prog="tgt"]'); return p && /[1-9]\d* %/.test(p.innerText); }, null, { timeout: 300000 });
   const bar = await pg.evaluate(() => document.querySelector('.prog[data-prog="tgt"]').innerText.replace(/\n/g, ' '));
   ok(/Sound target search/.test(bar) && /\d+ %/.test(bar), 'the progress bar names the search and how far it has got: “' + bar + '”');
-  await pg.waitForFunction(() => { const R = window.__tgt.TGT.res; return R && R.short && R.short.length >= 1 && window.__tgt.TGT.busy; }, null, { timeout: 300000 }); await pg.waitForTimeout(700);
+  await pg.waitForFunction(() => { const R = window.__tgt.TGT.res; return R && R.short && R.short.some(c => c.sscore && c.sscore.total != null) && window.__tgt.TGT.busy; }, null, { timeout: 300000 }); await pg.waitForTimeout(700);   // (2026-11-26) the list shows designs that finished every scored speed (since round twelve), so wait for one of those, not for the first design started
   const live = await pg.evaluate(() => ({ li: document.querySelectorAll('#tgt-live li').length, t: (document.getElementById('tgt-live') || {}).innerText || '', busy: window.__tgt.TGT.busy }));
   ok(live.busy && live.li >= 1 && /Best so far on the short runs/.test(live.t) && /re-ranks as runs finish/.test(live.t), 'while it runs, the best so far is shown and re-ranks as runs finish (' + live.li + ' listed)');
   await pg.click('button[data-tgt="cancel"]'); await settle(pg);

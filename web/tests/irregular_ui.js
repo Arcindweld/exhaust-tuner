@@ -27,20 +27,28 @@ const wsndSpeedRun = new Function('return ' + grab(html, 'wsndSpeedRun'))(), wsn
 const SND_SEQ = new Function(html.slice(html.indexOf('const SND_SEQ='), html.indexOf('\n', html.indexOf('const SND_SEQ='))) + '\nreturn SND_SEQ;')();
 const { spec: rsSpec } = require(path.join(__dirname, '..', '..', 'tools', 'sound', 'rs660_stock.js'));
 const mean = a => a.reduce((p, q) => p + q, 0) / a.length;
-let baseHtml = null, base6 = null; try { baseHtml = cp.execSync('git show ' + BASE + ':web/index.html', { cwd: path.join(__dirname, '..'), maxBuffer: 1 << 28 }).toString(); base6 = cp.execSync('git show ' + BASE6 + ':web/index.html', { cwd: path.join(__dirname, '..'), maxBuffer: 1 << 28 }).toString(); } catch (e) { }
+// (round fourteen, item 4a) the piston's work changed in every cylinder step (the mean of the step's start and end pressures,
+// the exact volume change), so a base commit's page is compared with that change applied to its text, nothing else: the
+// checks below still hold the rest of the solver and the idle hold to the base commit's last bit
+const r14work = h => { const v0 = '        const V=eng.vol(tk), dV=eng.dvol(tk)*rad(dth);\n', v1 = '        const V=eng.vol(tk), V1=eng.vol(tk+dth), dV=V1-V;\n';
+  const re = /        const U=\(G\?cy\.m\*gasE\(G,cy\.T,cy\.x\):cy\.m\*CV\*cy\.T\)-cy\.p\*dV\+mI\*vInC\[k\]\.h\+mE\*vEx\[k\]\.h\+cy\.burnQ\*dxb-qw;\n(        const mf=[^\n]*\n)        if\(G\)\{[^\n]*\n        else \{[^\n]*\n        cy\.work\+=cy\.p\*dV; if\(tk>=540\|\|tk<180\) cy\.workG\+=cy\.p\*dV;/;
+  if (h.split(v0).length !== 2 || !re.test(h)) throw new Error('round fourteen: the base page\'s cylinder step not found');
+  return h.replace(v0, v1).replace(re, (m, mf) => '        const Ub=(G?cy.m*gasE(G,cy.T,cy.x):cy.m*CV*cy.T)+mI*vInC[k].h+mE*vEx[k].h+cy.burnQ*dxb-qw;\n' + mf +
+    '        const m1=Math.max(1e-7,cy.m+mI+mE), x1=Math.min(1,Math.max(0,mf/m1)), R1=G?gasR(G,x1):RG;\n        let T1=cy.T, pm=cy.p;\n        for(let it=0;it<3;it++){ const Ui=Ub-pm*dV; T1=Math.max(200,G?gasT(G,Ui/m1,x1,T1,false):Ui/(m1*CV)); pm=0.5*(cy.p+m1*R1*T1/V1); }\n        const U=Ub-pm*dV;\n        cy.m=m1; cy.x=x1; cy.T=Math.max(200,G?gasT(G,U/m1,x1,T1,false):U/(m1*CV));\n        cy.work+=pm*dV; if(tk>=540||tk<180) cy.workG+=pm*dV;'); };
+let baseHtml = null, base6 = null; try { baseHtml = r14work(cp.execSync('git show ' + BASE + ':web/index.html', { cwd: path.join(__dirname, '..'), maxBuffer: 1 << 28 }).toString()); base6 = r14work(cp.execSync('git show ' + BASE6 + ':web/index.html', { cwd: path.join(__dirname, '..'), maxBuffer: 1 << 28 }).toString()); } catch (e) { console.log('base pages: ' + e.message); }
 (async () => {
   // ---- 1. no e.cyc: the base commit's solver to the last bit
   if (baseHtml) { const W0 = new Function(cut(baseHtml) + '\nreturn wsFactory();')(), s = rsSpec(false);
     const run = X => { const e = X.makeEngine(JSON.parse(JSON.stringify(s.e)), s.intake, s.exhaust, s.opt); let r = X.runSpeed(e, { rpm: 1442, cycles: 2, dx: 0.03, pIn: 30000 }); r = X.runSpeed(e, { rpm: 1442, cycles: 1, dx: 0.03, state: r.state, record: true, pIn: 30000 }); return JSON.stringify({ h: r.history, r: Object.assign({}, r.rec, { steep: undefined, mouths: undefined, mouthP: undefined }) }); };   // (2026-11-23) rec.steep: the rasp indicator's read-only record, not in the base commit; (2026-11-24) rec.mouths / mouthP: the intake source's, likewise
     const sd = Object.assign({}, s, { e: Object.assign({}, s.e, { dead: [1] }) }), runD = X => { const e = X.makeEngine(JSON.parse(JSON.stringify(sd.e)), sd.intake, sd.exhaust, sd.opt); return JSON.stringify(X.runSpeed(e, { rpm: 1442, cycles: 2, dx: 0.03, pIn: 30000, record: true }).history); };
-    ok(run(W) === run(W0) && runD(W) === runD(W0), 'without e.cyc the solver is the base commit\'s (' + BASE + ') to the last bit: the RS 660 estimate\'s history and tip recording, and with a cylinder not firing (e.dead)');
+    ok(run(W) === run(W0) && runD(W) === runD(W0), 'without e.cyc the solver is the base commit\'s (' + BASE + ', with round fourteen\'s piston work applied to it) to the last bit: the RS 660 estimate\'s history and tip recording, and with a cylinder not firing (e.dead)');
   } else ok(false, 'the base commit ' + BASE + ' could be read with git');
   let thr = null; try { W.rustSpec({ e: { cyc: [{ ce: [1] }] } }); } catch (e) { thr = e.jsOnly; }
   ok(thr === true && W.jsOnly({ e: { cyc: [] } }).indexOf('e.cyc') >= 0, 'rustSpec refuses e.cyc (JavaScript only, as e.dead): every WebAssembly caller runs the JavaScript instead');
 
   // ---- 2. mass and energy over a perturbed sequence (the hooked solver of wavegas_ui.js section 6)
-  { const anchor = 'const U=(G?cy.m*gasE(G,cy.T,cy.x):cy.m*CV*cy.T)-cy.p*dV+';
-    const hooked = cut(html).replace(anchor, 'cy._pdV=cy.p*dV; cy._qw=qw; cy._Q=cy.burnQ*dxb;\n        ' + anchor).replace('      st.th+=dth;\n', '      if(opts.hook) opts.hook({st,all,dt,dth,cyls,ins,outs,chambers});\n      st.th+=dth;\n');
+  { const anchor = '        const U=Ub-pm*dV;\n';   // (round fourteen) the work is the mean pressure's, pm dV
+    const hooked = cut(html).replace(anchor, anchor + '        cy._pdV=pm*dV; cy._qw=qw; cy._Q=cy.burnQ*dxb;\n').replace('      st.th+=dth;\n', '      if(opts.hook) opts.hook({st,all,dt,dth,cyls,ins,outs,chambers});\n      st.th+=dth;\n');
     const WH = new Function(hooked + '\nreturn wsFactory();')(), GS = WH.gas;
     const ENG = { bore: 0.0866, stroke: 0.0863, rod: 0.145, cr: 10, cd: 0.7, nIn: 2, dIn: 0.033, liftIn: 0.0089, nEx: 2, dEx: 0.0275, liftEx: 0.0081, cam: { ivo: 20, ivc: 60, evo: 60, evc: 20 }, burn: { start: 20, dur: 50 }, afr: 14.6, eta: 0.9, fuel: 'air' };   // the fuel's heat without its vapour's mass, as wavegas_ui.js section 6 books it
     const eng = WH.makeEngine(ENG, { segs: [{ L: 0.3, d0: 0.0368, d1: 0.0368 }], Tw: 320 }, { segs: [{ L: 0.4, d0: 0.0445, d1: 0.0445 }, { L: 0.2, d0: 0.09, d1: 0.09 }, { L: 0.2, d0: 0.0445, d1: 0.0445 }], Tw: 700 }, { phases: [0] });
@@ -103,10 +111,10 @@ let baseHtml = null, base6 = null; try { baseHtml = cp.execSync('git show ' + BA
       const burned = s => { let b = 0, m = 0; for (const L of s.ins) for (const P of L) for (let i = 0; i < P.n; i++) { b += (P.q1[i] - P.q4[i]) * P.dx; m += P.q1[i] * P.dx; } if (s.im) s.im.g.forEach(g => { b += g.m * (1 - g.x); m += g.m; }); return { b, m }; };
       const r = WH.runSpeed(e, { rpm: 1442, cycles: 3, dx: 0.03, state: st, pIn: o9.pIn, hook: c => { const now = burned(c.st); if (b0 === null) { b0 = now; c.st.im && (c.st.im.a0 = JSON.parse(JSON.stringify(c.st.im.g.map(g => g.acc)))); return; }
         for (const L of c.ins) { const P = L[L.length - 1], j = P.n, M = L[0]; B.valve += (P.f1[j] - P.f4[j]) * c.dt; B.valveM += P.f1[j] * c.dt; if (!c.st.im && M.f1[0] < 0) { B.mouthOut -= M.f1[0] * c.dt; B.mouthBurnedOut -= (M.f1[0] - M.f4[0]) * c.dt; } } last = now; } });
-      const g = r.state.im ? r.state.im.g : null, d = g ? g.map((v, i) => { const a = r.state.im.a0[i]; return { air: v.acc.air - a.air, airOut: v.acc.airOut - a.airOut, bOut: v.acc.bOut - a.bOut, bIn: v.acc.bIn - a.bIn }; }) : null;
+      const g = r.state.im ? r.state.im.g : null, d = g ? g.map((v, i) => { const a = r.state.im.a0[i]; return { air: v.acc.air - a.air, airOut: v.acc.airOut - a.airOut, bOut: v.acc.bOut - a.bOut, bIn: v.acc.bIn - a.bIn, bThr: (v.acc.bThr || 0) - (a.bThr || 0) }; }) : null;
       return { B, dB: last.b - b0.b, dM: last.m - b0.m, d, h: r.history }; };
     const P9 = run9(true), F9 = run9(false), sumd = k => P9.d.reduce((a, v) => a + v[k], 0);
-    const resB = (P9.dB + P9.B.valve) / Math.max(1e-12, sumd('bOut')), resM = (P9.dM - (sumd('air') - sumd('airOut') - P9.B.valveM)) / sumd('air');
+    const resB = (P9.dB + P9.B.valve + sumd('bThr')) / Math.max(1e-12, sumd('bOut')), resM = (P9.dM - (sumd('air') - sumd('airOut') - P9.B.valveM)) / sumd('air');
     ok(Math.abs(resB) < 1e-6 && Math.abs(resM) < 1e-6, 'the idle manifold (a shared plenum, the RS 660 estimate with 35 degrees more overlap at each end, 3 cycles): the intake\'s burned gas (runners and plenum) changes by what the valves pass, residual ' + resB.toExponential(2) + ' of the burned gas pushed into the plenum; its mass by the throttle\'s air less what the valves take, residual ' + resM.toExponential(2));
     ok(sumd('bOut') > 1e-6 && Math.abs(sumd('bIn') - sumd('bOut')) < 0.35 * sumd('bOut') && sumd('airOut') < 1e-3 * sumd('air') && F9.B.mouthBurnedOut > 0, 'burned gas pushed out of the runners into the plenum (' + (1e6 * sumd('bOut') / 3).toFixed(1) + ' mg a cycle) is breathed again (' + (1e6 * sumd('bIn') / 3).toFixed(1) + ' mg a cycle back into the runners, ' + (1e6 * sumd('airOut') / 3).toFixed(2) + ' mg out through the throttle); with the fixed-pressure manifold the same run loses ' + (1e6 * F9.B.mouthBurnedOut / 3).toFixed(1) + ' mg a cycle at the mouths'); }
 
@@ -144,7 +152,7 @@ let baseHtml = null, base6 = null; try { baseHtml = cp.execSync('git show ' + BA
   const A0 = await play(pg, false, 'auto'), Aoff = await play(pg, true, 'off'), Aon = await play(pg, true, 'auto');
   const maxd = (a, c) => { let m = 0; for (let i = 0; i < Math.max(a.length, c.length); i++) m = Math.max(m, Math.abs((a[i] || 0) - (c[i] || 0))); return m; };
   if (base6) { const f = path.join(os.tmpdir(), 'irregular_base_index.html'); fs.writeFileSync(f, base6); const pb = await open(f); await pb.evaluate(sp => { window.__t6s = sp; }, s); const Ab = await play(pb, false, 'auto'); await pb.close(); fs.unlinkSync(f);
-    ok(Ab.x.length === A0.x.length && maxd(Ab.x, A0.x) === 0 && maxd(Ab.x, Aoff.x) === 0, 'switch off (and no sequence): the idle hold is the base commit\'s (' + BASE6 + ') sample for sample (' + A0.x.length + ' samples, largest difference ' + maxd(Ab.x, Aoff.x) + ')'); }
+    ok(Ab.x.length === A0.x.length && maxd(Ab.x, A0.x) === 0 && maxd(Ab.x, Aoff.x) === 0, 'switch off (and no sequence): the idle hold is the base commit\'s (' + BASE6 + ', with round fourteen\'s piston work) sample for sample (' + A0.x.length + ' samples, largest difference ' + maxd(Ab.x, Aoff.x) + ')'); }
   ok(Aon.seq && Aon.seq.cycles === 6 && maxd(Aon.x, A0.x) > 0, 'switch on: the idle is played from the sequence run (' + (Aon.seq ? Aon.seq.loop + ' cycles looped, ' + Aon.seq.fLim + ' Hz limit' : 'none') + ')');
   // 7. the controls and the project key
   await pg.evaluate(() => { location.hash = 'sound'; }); await pg.waitForTimeout(700);

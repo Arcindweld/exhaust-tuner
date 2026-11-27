@@ -1,0 +1,186 @@
+{
+ "spec": "the 660 twin, open 2-into-1 (round eleven)",
+ "dx": 0.01,
+ "rows": [
+  {
+   "rpm": 8500,
+   "finite": false,
+   "imep_bar": [],
+   "spread10_pct": null,
+   "alternation": null,
+   "countersWarmup": {
+    "pred": 70590,
+    "pfloor": 0,
+    "rfloor": 18,
+    "jfall": 0,
+    "nBisect": 62004,
+    "nSuper": 62894
+   },
+   "countersLastCycles": {
+    "pred": 0,
+    "pfloor": 0,
+    "rfloor": 0,
+    "jfall": 0,
+    "nBisect": 0,
+    "nSuper": 0
+   },
+   "s": 5.493
+  },
+  {
+   "rpm": 9000,
+   "finite": true,
+   "imep_bar": [
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659,
+    15.659
+   ],
+   "spread10_pct": 0,
+   "alternation": {
+    "even": 15.659,
+    "odd": 15.659,
+    "spreadWithinEven_pct": 0,
+    "spreadWithinOdd_pct": 0
+   },
+   "countersWarmup": {
+    "pred": 7633,
+    "pfloor": 0,
+    "rfloor": 9,
+    "jfall": 0,
+    "nBisect": 125,
+    "nSuper": 2145
+   },
+   "countersLastCycles": {
+    "pred": 7633,
+    "pfloor": 0,
+    "rfloor": 9,
+    "jfall": 0,
+    "nBisect": 125,
+    "nSuper": 255
+   },
+   "s": 3.467
+  },
+  {
+   "rpm": 9250,
+   "finite": false,
+   "imep_bar": [],
+   "spread10_pct": null,
+   "alternation": null,
+   "countersWarmup": {
+    "pred": 59822,
+    "pfloor": 0,
+    "rfloor": 16,
+    "jfall": 0,
+    "nBisect": 43750,
+    "nSuper": 44090
+   },
+   "countersLastCycles": {
+    "pred": 0,
+    "pfloor": 0,
+    "rfloor": 0,
+    "jfall": 0,
+    "nBisect": 0,
+    "nSuper": 0
+   },
+   "s": 3.34
+  },
+  {
+   "rpm": 9500,
+   "finite": true,
+   "imep_bar": [
+    15.071,
+    15.069,
+    15.072,
+    15.071,
+    15.07,
+    15.071,
+    15.072,
+    15.07,
+    15.072,
+    15.07,
+    15.073,
+    15.071,
+    15.071,
+    15.068,
+    15.072,
+    15.072,
+    15.069,
+    15.072,
+    15.069,
+    15.072,
+    15.072,
+    15.07,
+    15.071,
+    15.07,
+    15.073,
+    15.07,
+    15.071,
+    15.07,
+    15.073,
+    15.07,
+    15.071,
+    15.073,
+    15.069,
+    15.072,
+    15.071,
+    15.071
+   ],
+   "spread10_pct": 0.02,
+   "alternation": {
+    "even": 15.071,
+    "odd": 15.071,
+    "spreadWithinEven_pct": 0.023,
+    "spreadWithinOdd_pct": 0.016
+   },
+   "countersWarmup": {
+    "pred": 0,
+    "pfloor": 0,
+    "rfloor": 0,
+    "jfall": 0,
+    "nBisect": 0,
+    "nSuper": 10
+   },
+   "countersLastCycles": {
+    "pred": 0,
+    "pfloor": 0,
+    "rfloor": 0,
+    "jfall": 0,
+    "nBisect": 0,
+    "nSuper": 0
+   },
+   "s": 5.372
+  }
+ ]
+}

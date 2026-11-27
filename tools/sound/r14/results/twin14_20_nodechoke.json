@@ -1,0 +1,222 @@
+{
+ "spec": "the 660 twin, open 2-into-1 (round eleven)",
+ "dx": 0.02,
+ "rows": [
+  {
+   "rpm": 8500,
+   "finite": true,
+   "imep_bar": [
+    16.191,
+    13.765,
+    15.744,
+    16.314,
+    14.223,
+    16.069,
+    16.45,
+    15.282,
+    16.34,
+    16.23,
+    13.8,
+    15.773,
+    16.323,
+    14.376,
+    16.15,
+    16.513,
+    15.621,
+    16.308,
+    16.017,
+    14.062,
+    15.999,
+    16.379,
+    15.035,
+    16.362
+   ],
+   "spread10_pct": 15.47,
+   "alternation": {
+    "even": 15.764,
+    "odd": 15.925,
+    "spreadWithinEven_pct": 7.039,
+    "spreadWithinOdd_pct": 15.466
+   },
+   "countersWarmup": {
+    "pred": 0,
+    "pfloor": 0,
+    "rfloor": 0,
+    "jfall": 0,
+    "nBisect": 0,
+    "nSuper": 1882
+   },
+   "countersLastCycles": {
+    "pred": 0,
+    "pfloor": 0,
+    "rfloor": 0,
+    "jfall": 0,
+    "nBisect": 0,
+    "nSuper": 2741
+   },
+   "s": 3.435
+  },
+  {
+   "rpm": 9000,
+   "finite": true,
+   "imep_bar": [
+    15.414,
+    12.89,
+    14.426,
+    15.161,
+    15.54,
+    14.324,
+    15.348,
+    15.412,
+    12.9,
+    14.436,
+    15.149,
+    15.541,
+    14.414,
+    15.396,
+    15.418,
+    12.881,
+    14.421,
+    15.178,
+    15.54,
+    14.192,
+    15.274,
+    15.406,
+    12.952,
+    14.479
+   ],
+   "spread10_pct": 18.25,
+   "alternation": {
+    "even": 14.721,
+    "odd": 14.427,
+    "spreadWithinEven_pct": 17.759,
+    "spreadWithinOdd_pct": 17.327
+   },
+   "countersWarmup": {
+    "pred": 0,
+    "pfloor": 0,
+    "rfloor": 0,
+    "jfall": 0,
+    "nBisect": 0,
+    "nSuper": 1079
+   },
+   "countersLastCycles": {
+    "pred": 0,
+    "pfloor": 0,
+    "rfloor": 0,
+    "jfall": 0,
+    "nBisect": 0,
+    "nSuper": 2921
+   },
+   "s": 2.111
+  },
+  {
+   "rpm": 9250,
+   "finite": true,
+   "imep_bar": [
+    15.27,
+    12.616,
+    13.947,
+    14.521,
+    15.231,
+    14.939,
+    15.271,
+    12.555,
+    13.913,
+    14.583,
+    15.247,
+    14.661,
+    15.259,
+    14.474,
+    15.21,
+    15.01,
+    15.275,
+    14.967,
+    15.279,
+    12.593,
+    13.933,
+    14.541,
+    15.238,
+    14.87
+   ],
+   "spread10_pct": 18.28,
+   "alternation": {
+    "even": 14.987,
+    "odd": 14.396,
+    "spreadWithinEven_pct": 9.16,
+    "spreadWithinOdd_pct": 16.453
+   },
+   "countersWarmup": {
+    "pred": 0,
+    "pfloor": 0,
+    "rfloor": 0,
+    "jfall": 0,
+    "nBisect": 0,
+    "nSuper": 2052
+   },
+   "countersLastCycles": {
+    "pred": 0,
+    "pfloor": 0,
+    "rfloor": 0,
+    "jfall": 0,
+    "nBisect": 0,
+    "nSuper": 2099
+   },
+   "s": 2.589
+  },
+  {
+   "rpm": 9500,
+   "finite": true,
+   "imep_bar": [
+    14.969,
+    14.969,
+    14.969,
+    14.969,
+    14.969,
+    14.969,
+    14.969,
+    14.969,
+    14.969,
+    14.969,
+    14.969,
+    14.97,
+    14.97,
+    14.97,
+    14.97,
+    14.97,
+    14.97,
+    14.97,
+    14.97,
+    14.97,
+    14.97,
+    14.97,
+    14.97,
+    14.97
+   ],
+   "spread10_pct": 0,
+   "alternation": {
+    "even": 14.97,
+    "odd": 14.97,
+    "spreadWithinEven_pct": 0.002,
+    "spreadWithinOdd_pct": 0.002
+   },
+   "countersWarmup": {
+    "pred": 0,
+    "pfloor": 0,
+    "rfloor": 0,
+    "jfall": 0,
+    "nBisect": 0,
+    "nSuper": 14
+   },
+   "countersLastCycles": {
+    "pred": 0,
+    "pfloor": 0,
+    "rfloor": 0,
+    "jfall": 0,
+    "nBisect": 0,
+    "nSuper": 0
+   },
+   "s": 2.038
+  }
+ ]
+}

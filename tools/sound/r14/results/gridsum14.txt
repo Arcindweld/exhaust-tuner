@@ -1,0 +1,30 @@
+V8 default
+  no mixing      la_raw  40 mm 99.68 / 20 mm 101.53 / 10 mm 103.98 / 5 mm 104.82 | steps +1.85, +2.46, +0.83 | extrapolated 105.24 (order 1.56), +3.71 over the 20 mm reading
+  no mixing      la_12   40 mm 100.40 / 20 mm 101.60 / 10 mm 103.60 / 5 mm 104.00 | steps +1.20, +2.00, +0.40 | extrapolated 104.10 (order 2.32), +2.50 over the 20 mm reading
+  Taylor mixing  la_raw  40 mm 99.45 / 20 mm 101.06 / 10 mm 103.54 / 5 mm 105.00 | steps +1.61, +2.48, +1.46 | extrapolated 107.09 (order 0.77), +6.03 over the 20 mm reading
+  Taylor mixing  la_12   40 mm 100.10 / 20 mm 101.70 / 10 mm 102.70 / 5 mm 102.70 | steps +1.60, +1.00, +0.00 | no extrapolation (the steps do not shrink)
+V8 stock-like, 227.5 mm (8.96 in) shell
+  no mixing      la_raw  40 mm 77.18 / 20 mm 79.91 / 10 mm 82.65 / 5 mm 84.82 | steps +2.72, +2.74, +2.17 | extrapolated 93.13 (order 0.34), +13.22 over the 20 mm reading
+  no mixing      la_12   40 mm 76.30 / 20 mm 79.90 / 10 mm 83.40 / 5 mm 86.10 | steps +3.60, +3.50, +2.70 | extrapolated 95.21 (order 0.37), +15.31 over the 20 mm reading
+  Taylor mixing  la_raw  40 mm 77.16 / 20 mm 79.37 / 10 mm 80.32 / 5 mm 79.98 | steps +2.21, +0.95, -0.34 | no extrapolation (the steps do not shrink)
+  Taylor mixing  la_12   40 mm 76.00 / 20 mm 78.60 / 10 mm 80.10 / 5 mm 80.30 | steps +2.60, +1.50, +0.20 | extrapolated 80.33 (order 2.91), +1.73 over the 20 mm reading
+V8 open headers
+  no mixing      la_raw  40 mm 115.78 / 20 mm 119.49 / 10 mm 120.46 / 5 mm 121.29 | steps +3.72, +0.96, +0.83 | no extrapolation (the steps do not shrink)
+  no mixing      la_12   40 mm 113.50 / 20 mm 115.80 / 10 mm 116.30 / 5 mm 117.00 | steps +2.30, +0.50, +0.70 | no extrapolation (the steps do not shrink)
+  Taylor mixing  la_raw  40 mm 114.68 / 20 mm 118.33 / 10 mm 119.31 / 5 mm 119.70 | steps +3.65, +0.98, +0.39 | extrapolated 119.95 (order 1.34), +1.62 over the 20 mm reading
+  Taylor mixing  la_12   40 mm 112.40 / 20 mm 114.20 / 10 mm 113.80 / 5 mm 113.60 | steps +1.80, -0.40, -0.20 | extrapolated 113.40 (order 1.00), -0.80 over the 20 mm reading
+660 twin, Stock quiet
+  no mixing      la_raw  10 mm 86.60 / 5 mm 86.86 / 2.5 mm 87.16 | steps +0.26, +0.30 | no extrapolation (the steps do not shrink)
+  no mixing      la_12   10 mm 86.60 / 5 mm 86.80 / 2.5 mm 87.10 | steps +0.20, +0.30 | no extrapolation (the steps do not shrink)
+  Taylor mixing  la_raw  10 mm 85.78 / 5 mm 85.89 / 2.5 mm 86.90 | steps +0.11, +1.02 | no extrapolation (the steps do not shrink)
+  Taylor mixing  la_12   10 mm 85.80 / 5 mm 85.90 / 2.5 mm 86.90 | steps +0.10, +1.00 | no extrapolation (the steps do not shrink)
+660 twin, Moderate
+  no mixing      la_raw  10 mm 90.61 / 5 mm 91.50 / 2.5 mm 92.39 | steps +0.89, +0.89 | no extrapolation (the steps do not shrink)
+  no mixing      la_12   10 mm 90.60 / 5 mm 91.50 / 2.5 mm 92.40 | steps +0.90, +0.90 | no extrapolation (the steps do not shrink)
+  Taylor mixing  la_raw  10 mm 88.35 / 5 mm 88.78 / 2.5 mm 88.02 | steps +0.43, -0.77 | no extrapolation (the steps do not shrink)
+  Taylor mixing  la_12   10 mm 88.30 / 5 mm 88.80 / 2.5 mm 88.00 | steps +0.50, -0.80 | no extrapolation (the steps do not shrink)
+660 twin, Race
+  no mixing      la_raw  10 mm 97.73 / 5 mm 98.38 / 2.5 mm 99.05 | steps +0.65, +0.67 | no extrapolation (the steps do not shrink)
+  no mixing      la_12   10 mm 97.60 / 5 mm 98.20 / 2.5 mm 98.70 | steps +0.60, +0.50 | no extrapolation (the steps do not shrink)
+  Taylor mixing  la_raw  10 mm 95.67 / 5 mm 96.13 / 2.5 mm 96.50 | steps +0.46, +0.37 | no extrapolation (the steps do not shrink)
+  Taylor mixing  la_12   10 mm 95.60 / 5 mm 96.00 / 2.5 mm 95.80 | steps +0.40, -0.20 | no extrapolation (the steps do not shrink)
