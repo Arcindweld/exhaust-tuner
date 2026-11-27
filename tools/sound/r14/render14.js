@@ -7,12 +7,14 @@
 // is rendered by its own page (before / after), nothing else changed.
 //   piston: the default V8 as the page opens: the piston's work as the start pressure times dvol dtheta (before) against the
 //           mean of the step's start and end pressures times the exact volume change (after, item 4a); 2,500 / 4,000 / 5,500 RPM
+//   vtwin:  the same change on the 45-degree V-twin preset (2017+ Milwaukee-Eight 107, the guard's largest played move);
+//           1,900 / 3,000 / 4,500 RPM
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const { wav16raw } = require('../render_page.js');
 const ROOT = path.resolve(__dirname, '..', '..', '..'), out = process.argv[2], want = (process.argv[3] || 'piston').split(','), BEFORE = path.resolve(process.env.BEFORE || '');
 fs.mkdirSync(out, { recursive: true });
 const LV = path.join(out, 'levels.txt');
-{ const HEAD = '# written by tools/sound/r14/render14.js with each WAV, from the samples written\n# file\tgain_dB\trms_dBFS\tpeak_dBFS\tmodel_dB_re_20uPa_at_listener\tnote\n', PFX = { piston: 'v8_piston_work_' };
+{ const HEAD = '# written by tools/sound/r14/render14.js with each WAV, from the samples written\n# file\tgain_dB\trms_dBFS\tpeak_dBFS\tmodel_dB_re_20uPa_at_listener\tnote\n', PFX = { piston: 'v8_piston_work_', vtwin: 'vtwin_piston_work_' };
   // the lines of the cases rendered now are replaced; the other cases' lines are kept
   const keep = fs.existsSync(LV) ? fs.readFileSync(LV, 'utf8').split('\n').filter(l => l && !l.startsWith('#') && !want.some(k => l.startsWith(PFX[k]))) : [];
   fs.writeFileSync(LV, HEAD + keep.map(l => l + '\n').join('')); }
@@ -37,4 +39,10 @@ function writePair(name, sides, notes) { let pk = 0; for (const k in sides) for 
   if (want.includes('piston')) { const s = {};
     for (const [k, f] of [['before', BEFORE], ['after', null]]) { const p = await page(f); const w = await runsOf(p, { rpms: [2500, 4000, 5500] }); console.log(k, w.what); s[k] = await play(p); await p.close(); }
     writePair('v8_piston_work', s, { before: 'before: the default V8; the piston work as p_start x dvol dtheta', after: 'after: the same; the work as the mean of the start and end pressures x the exact volume change (round fourteen, item 4a)' }); }
+  if (want.includes('vtwin')) { const s = {};
+    for (const [k, f] of [['before', BEFORE], ['after', null]]) { const p = await page(f); await chg(p, 'v-mode', 'veh'); await chg(p, 'v-class', 'bike');
+      const mk = await p.evaluate(() => [...document.getElementById('v-make').options].map(o => o.value).find(v => /Harley/.test(v))); await chg(p, 'v-make', mk);
+      await chg(p, 'v-pick', 'Milwaukee-Eight 107'); await p.waitForTimeout(1200);
+      const w = await runsOf(p, { rpms: [1900, 3000, 4500] }); console.log(k, w.what); s[k] = await play(p); await p.close(); }
+    writePair('vtwin_piston_work', s, { before: 'before: the 45-degree V-twin preset; the piston work as p_start x dvol dtheta', after: 'after: the same; the work as the mean of the start and end pressures x the exact volume change (round fourteen, item 4a)' }); }
   await b.close(); })();
