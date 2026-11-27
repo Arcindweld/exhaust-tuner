@@ -9,11 +9,17 @@
 //              manifold of 26 kPa, 20 mm cells, every cycle the same; the valve's flow used to reverse sign every step, about 2,000
 //              times a cycle) the cycles repeat through 2 kHz (lag-1 correlation of the tip's harmonics above 0.95 at 533-1067 and
 //              1067-2267 Hz; it was 0.64 and 0.42)
-//   idle    4  (item 1-0) "Hear my exhaust" on the Camaro, 20 mm: the cycle sequence delivers its law's COV (within 1.5 points; it
+//   idle    5  (item 1-0) "Hear my exhaust" on the Camaro, 20 mm: the cycle sequence delivers its law's COV (within 1.5 points; it
 //              gave 15.5 % against 9.7 %), and the played idle's band above 300 Hz pulses with the firings at least as the
 //              solver's own settled cycle does, less 2 dB (95th over 5th percentile of the 4 ms envelope at 300-1000 and
 //              1000-2300 Hz; before: 16.1 dB played against 19.1 settled at 1000-2300 Hz); and no click anywhere in the played
-//              sound (the synthesis' 20 ms blocks no longer step)
+//              sound (the synthesis' 20 ms blocks no longer step); and the playback high-pass at 20 Hz (below 10 Hz at least 20 dB
+//              down against the same play unfiltered, 40 Hz within 1 dB, the level figure unchanged)
+//   close   3  (item 2a) two close listening positions on the Sound tab: 1 m (3.3 ft) from the tip on its axis, and 1 m at 30 degrees
+//              off it toward the intake; the microphone at the tip's height, the intake's mouth at its own distance from the car's
+//              geometry (the Camaro: 4.6 m and 4.5 m), both units in the caption
+//   legal   2  (usability audit five, finding 2) a motorcycle in the EU or UK: the replacement silencer is UN R92's (not R59, the car
+//              rule), and no California Smog Check or CARB lines under it
 //   node tests/r16_ui.js index.html [part ...]   (from web/)
 const { chromium } = require('playwright');
 const path = require('path');
@@ -67,17 +73,24 @@ const want = k => !ONLY.length || ONLY.includes(k);
       if (cores === 8) {
         ok(!!D && D.vis && D.opts.length === 3 && /Quick/.test(D.opts[0]) && /Detailed/.test(D.opts[1]) && /Full detail/.test(D.opts[2]) && D.opts.every(t => /mm \(\d\.\d in\) cells/.test(t) && /about \d+ (s|min)/.test(t)),
           'detail: Simple mode shows Detail: ' + (D ? D.opts.join(' | ') : 'none') + ' (want Quick / Detailed / Full detail, the cells in mm and inches, a time on each)');
-        ok(!!D && D.val < 0.015, 'detail: on 8 cores the default is a finer choice than 20 mm (' + (D ? D.val * 1000 + ' mm' : 'none') + ')');
+        // the default is the finest choice whose time on this computer is under about 10 min; this slow machine's first guess keeps
+        // 10 mm over it (the idle's cycle-by-cycle run is one run and cannot be split), so a computer five times faster (as the
+        // page learns from its last run) is stood in for: its default must then be finer than 20 mm
+        const F = await pg.evaluate(() => { const X = window.__wsnd, q = X.simInp(), est = d => X.wsndListenEst(q, d).t;
+          const rule = [0.005, 0.01].find(d => est(d) <= 600) || 0.02, now = X.wsndHearDx(q);
+          X.WSND.listenMs = 1000; X.WSND.listenGuess = 5; X.WSND.listenKey = 'another build'; X.rerender && X.rerender();
+          const fast = X.wsndHearDx(q), sel = document.getElementById('wsnd-detail'); return { rule, now, fast, sel: sel ? +sel.value : null, t10: est(0.01) }; });
+        ok(F.now === F.rule && F.fast < 0.015 && F.sel === F.fast, 'detail: on 8 cores the default is the finest choice under about 10 min (' + F.now * 1000 + ' mm on this machine\'s first guess; ' + F.fast * 1000 + ' mm on a computer five times faster, 10 mm then ' + Math.round(F.t10) + ' s), and the choice shows it');
         // the default render's played limit on 8 cores: the limit sndLimit gives a settled run of this build at the default cells
-        const L = await pg.evaluate(async () => { const X = window.__wsnd, q = X.simInp(), dx = +document.getElementById('wsnd-detail').value;
+        const L = await pg.evaluate(async () => { const X = window.__wsnd, q = X.simInp(), dx = X.wsndHearDx(q);
           const A = X.wsndAutoSys(q), parts = A.W ? { sys: A.W, whole: true } : { line: false, whole: true }, S = X.wsndSpec(q, parts), WS = X.WS, eng = WS.makeEngine(S.spec.e, S.spec.intake, S.spec.exhaust, S.spec.opt);
           const o = X.wsndSpeedRun(WS, eng, 2300, { dx, load: 'wot' }, null), m = { rpm: 2300, ve: o.y.ve, imep: o.y.imep, Vd: eng.Vd, rec: o.y.rec, pIn: o.pIn, mode: 'wot', dx };
-          const W = window.wsndEntry ? window.wsndEntry(m, q, S, 'test') : null; if (!W) return { none: true }; const lim = X.sndLimit(W, dx); return { f: lim.f, by: lim.by, dx }; });
+          const W = X.wsndEntry ? X.wsndEntry(m, q, S, 'test') : null; if (!W) return { none: true }; const lim = X.sndLimit(W, dx); return { f: lim.f, by: lim.by, dx }; });
         ok(!L.none && L.f >= 4000, 'detail: on 8 cores the default render carries sound to ' + (L.none ? '?' : Math.round(L.f) + ' Hz (' + L.by + ', ' + L.dx * 1000 + ' mm)') + ', at least 4 kHz');
       } else {
         ok(!!D && D.val === 0.02, 'detail: on 2 cores the default stays Quick, 20 mm (' + (D ? D.val * 1000 + ' mm' : 'no choice') + ')');
         // after a render the played limit is said plainly: a stand-in info as the page keeps it after playing
-        const T = await pg.evaluate(async () => { const X = window.__wsnd; X.WSND.lastInfo = { fLim: 2301, by: 'the solver’s grid (8 cells a wavelength)' }; window.renderActive && window.renderActive();
+        const T = await pg.evaluate(async () => { const X = window.__wsnd; X.WSND.lastInfo = { fLim: 2301, by: 'the solver’s grid (8 cells a wavelength)' }; X.rerender && X.rerender();
           await new Promise(r => setTimeout(r, 300)); const e = document.getElementById('wsnd-limit'); return e ? e.textContent : ''; });
         ok(/This render carries sound up to about 2\.3 kHz; a real exhaust up close has more above that\./.test(T), 'detail: after a render the played limit is said: "' + T.slice(0, 160) + '"');
       }
@@ -111,7 +124,7 @@ const want = k => !ONLY.length || ONLY.includes(k);
           Object.assign(X.SND_L, ov); X.SND_Q.on = seq; X.ENG.on = 'off'; X.WSND.play.jet = false; Object.assign(X.WSND.play, { how: 'hold', rpm: idle, seconds: 4 }); X.ENG.via = true; X.wsndPlay('playA');
           Object.assign(X.SND_L, L0); X.SND_Q.on = q0; X.ENG.on = e0; X.WSND.play.jet = j0; Object.assign(X.WSND.play, p0); const b = window.__bufs[window.__bufs.length - 1]; return b ? b : null; };
         const H = window.__bufs.length ? window.__bufs[window.__bufs.length - 1] : null;
-        setTimeout(() => { const A = play({ flow: false }, 'auto'); const B = play({ flow: false, vary: false }, 'off'); res({ cov: st ? st.cov : null, covPred: st ? st.covPred : null, A, B, H, idle }); }, 500); }, 3000); }, 1000); }));
+        setTimeout(() => { const L0 = X.wsndLA(w, 25); const A = play({ flow: false }, 'auto'); const B = play({ flow: false, vary: false }, 'off'); const fc0 = X.SND_HPF.fc; X.SND_HPF.fc = 0.01; const U = play({ flow: false }, 'auto'); X.SND_HPF.fc = fc0; res({ cov: st ? st.cov : null, covPred: st ? st.covPred : null, A, B, H, U, idle, L0, L1: X.wsndLA(w, 25) }); }, 500); }, 3000); }, 1000); }));
     // the envelope figures, as tools/sound/r16/env16.py (an FFT band-pass and its analytic signal)
     const fft = (re, im, inv) => { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
       for (let len = 2; len <= n; len <<= 1) { const a = 2 * Math.PI / len * (inv ? 1 : -1), wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < len / 2; j++) { const ur = re[i + j], ui = im[i + j], vr = re[i + j + len / 2] * cr - im[i + j + len / 2] * ci, vi = re[i + j + len / 2] * ci + im[i + j + len / 2] * cr; re[i + j] = ur + vr; im[i + j] = ui + vi; re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
@@ -124,6 +137,12 @@ const want = k => !ONLY.length || ONLY.includes(k);
     if (R.A && R.B) for (const [lo, hi] of [[300, 1000], [1000, 2300]]) { const a = env(R.A, lo, hi), bb = env(R.B, lo, hi);
       ok(a >= bb - 2, 'idle: the played idle pulses at ' + lo + '-' + hi + ' Hz: envelope swing ' + a.toFixed(1) + ' dB against the settled cycle\'s ' + bb.toFixed(1) + ' dB (at least that less 2 dB)'); }
     else ok(false, 'idle: no idle played');
+    // (the owner's choice) the playback high-pass: below 10 Hz at least 20 dB down against the same play unfiltered, 38-42 Hz within
+    // 1 dB, and the level figure the same
+    if (R.A && R.U) { const band = (bf, lo, hi) => { const x = bf.x, sr = bf.sr; let n = 1; while (n < x.length) n <<= 1; const re = new Float64Array(n), im = new Float64Array(n); x.forEach((v, i) => { re[i] = v * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (x.length - 1))); }); fft(re, im, false); let e = 0; for (let i = 1; i < n / 2; i++) { const f = i * sr / n; if (f >= lo && f < hi) e += re[i] * re[i] + im[i] * im[i]; } return 10 * Math.log10(e + 1e-300); };
+      const d10 = band(R.U, 0.5, 10) - band(R.A, 0.5, 10), d40 = band(R.U, 38, 42) - band(R.A, 38, 42);
+      ok(d10 >= 20 && Math.abs(d40) <= 1 && Math.abs(R.L0 - R.L1) < 1e-9, 'idle: playback high-pass: below 10 Hz ' + d10.toFixed(1) + ' dB down (at least 20), 38-42 Hz ' + d40.toFixed(2) + ' dB (within 1), the level figure ' + R.L0.toFixed(2) + ' -> ' + R.L1.toFixed(2) + ' dB(A)'); }
+    else ok(false, 'idle: no unfiltered play to compare');
     // (the coordinator's finding) no one-sample step anywhere in the played "Hear my exhaust" (idle, blip, fuel cut and their joins):
     // the second difference against a 201-sample running mean of |first difference| stays under 12 wherever the step passes 0.01 of
     // the played peak (the synthesis stepped its 20 ms blocks: up to 0.11 of full scale, 17 to 29 a render)
@@ -132,6 +151,36 @@ const want = k => !ONLY.length || ONLY.includes(k);
       for (let i = 1; i < d1.length; i++) { const sc = Math.abs(d1[i] - d1[i - 1]) / Math.max(m[i], 1e-9); if (Math.abs(d1[i]) > 0.01 && sc > 12) { n++; if (sc > worst) { worst = sc; at = i; } } }
       ok(n === 0, 'idle: no click in the played Hear my exhaust (' + n + ' one-sample steps over 12 times the local step' + (n ? ', the worst at ' + (at / R.H.sr).toFixed(3) + ' s' : '') + ')'); }
     else ok(false, 'idle: the played Hear my exhaust was not captured');
+    await ctx.close();
+  }
+
+  // ---------- 2a: close listening positions ----------
+  if (want('close')) {
+    const { ctx, pg } = await fresh('quick'); await camaro(pg);
+    // the listening settings show once something has been played: the quick preview first
+    await pg.evaluate(async () => { const X = window.__wsnd, bt = document.querySelector('button[data-start="hear"]'); if (bt) bt.click(); await new Promise(r => setTimeout(r, 1500)); for (let i = 0; i < 300 && X.WSND.busy; i++) await new Promise(r => setTimeout(r, 1000)); }); await settle(pg);
+    const R = await pg.evaluate(async () => { const X = window.__wsnd, sel = document.getElementById('wsnd-path'), opts = sel ? [...sel.options].map(o => o.value + '=' + o.textContent) : [];
+      const out = { opts };
+      for (const pos of ['tip1m', 'tip30']) { const el = document.getElementById('wsnd-path'); el.value = pos; el.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 600));
+        const G = X.sndInGeo(X.WSND.play, X.SND_L), cap = (document.getElementById('wsnd-stages') || {}).textContent || '';
+        out[pos] = { ft: X.sndListenFt(X.WSND.play, X.SND_L), d: G ? G.d : null, cap: cap.slice(cap.indexOf('listening-path') - 5, cap.indexOf('listening-path') + 260) }; }
+      return out; });
+    ok(R.opts.some(t => /^tip1m=Close: 1 m \(3\.3 ft\) from the tip, on its axis/.test(t)) && R.opts.some(t => /^tip30=Close: 1 m \(3\.3 ft\) from the tip, 30° off its axis toward the intake/.test(t)), 'close: the two close positions are offered (' + R.opts.filter(t => /^tip/.test(t)).join(' | ') + ')');
+    ok(Math.abs(R.tip1m.ft - 3.28) < 0.01 && Math.abs(R.tip1m.d - 4.6) < 0.05 && Math.abs(R.tip30.d - Math.hypot(0.866 + 3.6, 0.5)) < 0.05, 'close: 1 m (' + R.tip1m.ft + ' ft) from the tip; the intake mouth ' + (R.tip1m.d || 0).toFixed(2) + ' m on the axis and ' + (R.tip30.d || 0).toFixed(2) + ' m at 30 degrees (want 4.6 and 4.49)');
+    ok(/1 m \(3\.3 ft\) from the tip/.test(R.tip30.cap) && /30° off its axis toward the intake/.test(R.tip30.cap) && /m, [\d.]+ ft, away/.test(R.tip30.cap) && /tip’s height/.test(R.tip30.cap), 'close: the caption says where, in both units: "' + R.tip30.cap.replace(/\s+/g, ' ').slice(0, 220) + '"');
+    await ctx.close();
+  }
+
+  // ---------- audit five, finding 2: a motorcycle's legal check in the EU ----------
+  if (want('legal')) {
+    const { ctx, pg } = await fresh('quick'); const chg = chgOf(pg);
+    await chg('v-mode', 'veh'); await chg('v-class', 'bike'); await chg('v-make', 'Yamaha'); await chg('v-pick', 'MT-07');
+    const R = await pg.evaluate(() => { const A = window.__adv, u = Object.assign({}, A.EMIS_UI, { where: 'eu', zone: 'after', stock: 'yes' }), c = A.emisCard(u);
+      const all = [c.line].concat(c.checks.map(x => x.t), c.notes).join(' '); return { line: c.line, all, ca: Object.assign({}, A.EMIS_UI).where }; });
+    ok(/UN R92/.test(R.line) && !/R59/.test(R.all), 'legal: a motorcycle in the EU or UK names UN R92 for a replacement silencer: "' + R.line.slice(0, 160) + '"');
+    const W = await pg.evaluate(() => { const A = window.__adv, c = A.emisCard(Object.assign({}, A.EMIS_UI, { where: 'eu', zone: 'after', stock: 'yes' })), t = [c.line].concat(c.checks.map(x => x.t), c.notes).join(' ');
+      return { smog: /Smog Check|CARB|California/.test(t), opt: (() => { const o = [...document.querySelectorAll('select.emx[data-k="where"] option')].map(o => o.textContent); return o.length ? o : null; })() }; });
+    ok(!W.smog, 'legal: no Smog Check, CARB or California line under the EU answer' + (W.smog ? ' (one is there)' : ''));
     await ctx.close();
   }
 
