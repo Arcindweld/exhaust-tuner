@@ -1,0 +1,64 @@
+{
+ "closedOpen": [
+  {
+   "n": 1,
+   "f": 82.45,
+   "f_analytic": 82.42,
+   "df_pct": 0.036,
+   "endCorr_a": 0.6128,
+   "Q": 72,
+   "Q_analytic": 70.8,
+   "dQ_pct": 1.7
+  },
+  {
+   "n": 2,
+   "f": 248,
+   "f_analytic": 247.98,
+   "df_pct": 0.007,
+   "endCorr_a": 0.6113,
+   "Q": 109.3,
+   "Q_analytic": 107.4,
+   "dQ_pct": 1.7
+  },
+  {
+   "n": 3,
+   "f": 413.7,
+   "f_analytic": 413.7,
+   "df_pct": -0.001,
+   "endCorr_a": 0.6082,
+   "Q": 119.9,
+   "Q_analytic": 118,
+   "dQ_pct": 1.6
+  },
+  {
+   "n": 4,
+   "f": 579.55,
+   "f_analytic": 579.52,
+   "df_pct": 0.005,
+   "endCorr_a": 0.6037,
+   "Q": 120.2,
+   "Q_analytic": 118.4,
+   "dQ_pct": 1.5
+  }
+ ],
+ "chainVsOne_relErr": 1.1596361423641131e-15,
+ "nodeStubVsOne_relErr": 0.00010431876115850772,
+ "flowM01": [
+  {
+   "n": 1,
+   "f": 81.6,
+   "noFlow": 82.45,
+   "ratio": 0.9897,
+   "want_1_minus_M2": 0.99,
+   "Q": 7
+  },
+  {
+   "n": 2,
+   "f": 245.5,
+   "noFlow": 248,
+   "ratio": 0.9899,
+   "want_1_minus_M2": 0.99,
+   "Q": 19.1
+  }
+ ]
+}

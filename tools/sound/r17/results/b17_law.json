@@ -1,0 +1,332 @@
+{
+ "source": "Quaranta and Smith (ISVR Consulting), Valve noise at high pressure ratios, Table 1",
+ "law": "sndVJet: Lighthill K 6e-5, Hoch density exponent, fully expanded jet",
+ "rows": [
+  {
+   "valve": "1",
+   "D_mm": 12.5,
+   "PR": 1.39,
+   "Mj": 0.7,
+   "mdot": 0.037,
+   "Lw_measured": 111.9,
+   "Lw_law": 103.1,
+   "diff_dB": -8.8
+  },
+  {
+   "valve": "1",
+   "D_mm": 12.5,
+   "PR": 1.79,
+   "Mj": 0.95,
+   "mdot": 0.05,
+   "Lw_measured": 115.8,
+   "Lw_law": 112.6,
+   "diff_dB": -3.2
+  },
+  {
+   "valve": "1",
+   "D_mm": 12.5,
+   "PR": 2.45,
+   "Mj": 1.21,
+   "mdot": 0.069,
+   "Lw_measured": 122,
+   "Lw_law": 120.2,
+   "diff_dB": -1.8
+  },
+  {
+   "valve": "1",
+   "D_mm": 12.5,
+   "PR": 4.97,
+   "Mj": 1.7,
+   "mdot": 0.14,
+   "Lw_measured": 111.4,
+   "Lw_law": 131.6,
+   "diff_dB": 20.2
+  },
+  {
+   "valve": "1",
+   "D_mm": 12.5,
+   "PR": 8.74,
+   "Mj": 2.07,
+   "mdot": 0.246,
+   "Lw_measured": 128.3,
+   "Lw_law": 138.2,
+   "diff_dB": 9.9
+  },
+  {
+   "valve": "1",
+   "D_mm": 12.5,
+   "PR": 11.47,
+   "Mj": 2.24,
+   "mdot": 0.325,
+   "Lw_measured": 134,
+   "Lw_law": 141,
+   "diff_dB": 7
+  },
+  {
+   "valve": "2",
+   "D_mm": 13.5,
+   "PR": 1.53,
+   "Mj": 0.8,
+   "mdot": 0.05,
+   "Lw_measured": 103.8,
+   "Lw_law": 108,
+   "diff_dB": 4.2
+  },
+  {
+   "valve": "2",
+   "D_mm": 13.5,
+   "PR": 1.85,
+   "Mj": 0.98,
+   "mdot": 0.061,
+   "Lw_measured": 110.3,
+   "Lw_law": 114.2,
+   "diff_dB": 3.9
+  },
+  {
+   "valve": "2",
+   "D_mm": 13.5,
+   "PR": 2.26,
+   "Mj": 1.15,
+   "mdot": 0.075,
+   "Lw_measured": 115.9,
+   "Lw_law": 119.2,
+   "diff_dB": 3.3
+  },
+  {
+   "valve": "2",
+   "D_mm": 13.5,
+   "PR": 5.97,
+   "Mj": 1.82,
+   "mdot": 0.197,
+   "Lw_measured": 134,
+   "Lw_law": 134.6,
+   "diff_dB": 0.6
+  },
+  {
+   "valve": "2",
+   "D_mm": 13.5,
+   "PR": 11.03,
+   "Mj": 2.22,
+   "mdot": 0.364,
+   "Lw_measured": 137.3,
+   "Lw_law": 141.3,
+   "diff_dB": 4
+  },
+  {
+   "valve": "3",
+   "D_mm": 26.6,
+   "PR": 1.61,
+   "Mj": 0.85,
+   "mdot": 0.207,
+   "Lw_measured": 121.1,
+   "Lw_law": 115.9,
+   "diff_dB": -5.2
+  },
+  {
+   "valve": "3",
+   "D_mm": 26.6,
+   "PR": 2.09,
+   "Mj": 1.08,
+   "mdot": 0.269,
+   "Lw_measured": 126.4,
+   "Lw_law": 123.3,
+   "diff_dB": -3.1
+  },
+  {
+   "valve": "3",
+   "D_mm": 26.6,
+   "PR": 3.96,
+   "Mj": 1.55,
+   "mdot": 0.508,
+   "Lw_measured": 137.6,
+   "Lw_law": 135,
+   "diff_dB": -2.6
+  },
+  {
+   "valve": "3",
+   "D_mm": 26.6,
+   "PR": 5.31,
+   "Mj": 1.75,
+   "mdot": 0.681,
+   "Lw_measured": 142,
+   "Lw_law": 139,
+   "diff_dB": -3
+  },
+  {
+   "valve": "3",
+   "D_mm": 26.6,
+   "PR": 11.07,
+   "Mj": 2.22,
+   "mdot": 1.42,
+   "Lw_measured": 147,
+   "Lw_law": 147.2,
+   "diff_dB": 0.2
+  },
+  {
+   "valve": "3a",
+   "D_mm": 26.6,
+   "PR": 1.42,
+   "Mj": 0.73,
+   "mdot": 0.173,
+   "Lw_measured": 108.3,
+   "Lw_law": 110.7,
+   "diff_dB": 2.4
+  },
+  {
+   "valve": "3a",
+   "D_mm": 26.6,
+   "PR": 1.96,
+   "Mj": 1.03,
+   "mdot": 0.251,
+   "Lw_measured": 119,
+   "Lw_law": 121.7,
+   "diff_dB": 2.7
+  },
+  {
+   "valve": "3a",
+   "D_mm": 26.6,
+   "PR": 4.39,
+   "Mj": 1.62,
+   "mdot": 0.564,
+   "Lw_measured": 141,
+   "Lw_law": 136.5,
+   "diff_dB": -4.5
+  },
+  {
+   "valve": "3a",
+   "D_mm": 26.6,
+   "PR": 5.65,
+   "Mj": 1.79,
+   "mdot": 0.725,
+   "Lw_measured": 141.4,
+   "Lw_law": 139.8,
+   "diff_dB": -1.6
+  },
+  {
+   "valve": "3a",
+   "D_mm": 26.6,
+   "PR": 10.38,
+   "Mj": 2.18,
+   "mdot": 1.332,
+   "Lw_measured": 144.9,
+   "Lw_law": 146.6,
+   "diff_dB": 1.7
+  },
+  {
+   "valve": "5",
+   "D_mm": 48.7,
+   "PR": 1.58,
+   "Mj": 0.84,
+   "mdot": 0.679,
+   "Lw_measured": 127.5,
+   "Lw_law": 120.4,
+   "diff_dB": -7.1
+  },
+  {
+   "valve": "5",
+   "D_mm": 48.7,
+   "PR": 2.25,
+   "Mj": 1.14,
+   "mdot": 0.971,
+   "Lw_measured": 134.5,
+   "Lw_law": 130.2,
+   "diff_dB": -4.3
+  },
+  {
+   "valve": "5",
+   "D_mm": 48.7,
+   "PR": 3.81,
+   "Mj": 1.53,
+   "mdot": 1.647,
+   "Lw_measured": 143.6,
+   "Lw_law": 139.7,
+   "diff_dB": -3.9
+  },
+  {
+   "valve": "5",
+   "D_mm": 48.7,
+   "PR": 5.99,
+   "Mj": 1.83,
+   "mdot": 2.583,
+   "Lw_measured": 149.9,
+   "Lw_law": 145.8,
+   "diff_dB": -4.1
+  },
+  {
+   "valve": "5",
+   "D_mm": 48.7,
+   "PR": 8.04,
+   "Mj": 2.02,
+   "mdot": 3.47,
+   "Lw_measured": 151.7,
+   "Lw_law": 149.1,
+   "diff_dB": -2.6
+  },
+  {
+   "valve": "6",
+   "D_mm": 54,
+   "PR": 1.52,
+   "Mj": 0.8,
+   "mdot": 0.792,
+   "Lw_measured": 127.1,
+   "Lw_law": 119.8,
+   "diff_dB": -7.3
+  },
+  {
+   "valve": "6",
+   "D_mm": 54,
+   "PR": 2.14,
+   "Mj": 1.1,
+   "mdot": 1.135,
+   "Lw_measured": 134.4,
+   "Lw_law": 130,
+   "diff_dB": -4.4
+  },
+  {
+   "valve": "6",
+   "D_mm": 54,
+   "PR": 3.72,
+   "Mj": 1.51,
+   "mdot": 1.978,
+   "Lw_measured": 144.6,
+   "Lw_law": 140.2,
+   "diff_dB": -4.4
+  },
+  {
+   "valve": "6",
+   "D_mm": 54,
+   "PR": 4.3,
+   "Mj": 1.61,
+   "mdot": 2.284,
+   "Lw_measured": 146,
+   "Lw_law": 142.3,
+   "diff_dB": -3.7
+  },
+  {
+   "valve": "6",
+   "D_mm": 54,
+   "PR": 5.37,
+   "Mj": 1.76,
+   "mdot": 2.851,
+   "Lw_measured": 150.1,
+   "Lw_law": 145.3,
+   "diff_dB": -4.8
+  },
+  {
+   "valve": "6",
+   "D_mm": 54,
+   "PR": 6.68,
+   "Mj": 1.9,
+   "mdot": 3.546,
+   "Lw_measured": 151.6,
+   "Lw_law": 148,
+   "diff_dB": -3.6
+  }
+ ],
+ "mean_dB": -0.7,
+ "sd_dB": 5.7,
+ "min_dB": -8.8,
+ "max_dB": 20.2,
+ "choked_mean_dB": -0.1,
+ "subsonic_mean_dB": -2.6
+}

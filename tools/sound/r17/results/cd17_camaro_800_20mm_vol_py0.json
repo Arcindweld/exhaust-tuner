@@ -1,0 +1,280 @@
+{
+ "page": "web/index.html",
+ "portY": null,
+ "src": "volume",
+ "rpm": 800,
+ "pIn": 25938,
+ "dx": 0.02,
+ "secs": 1.815,
+ "imep": 80702.03349579823,
+ "tipT": 384,
+ "gridLimit_Hz": 2409,
+ "thirds": [
+  {
+   "hz": 6,
+   "solver_dB": 1.6,
+   "linear_dB": -8.6,
+   "diff_dB": -10.2
+  },
+  {
+   "hz": 12,
+   "solver_dB": 57.5,
+   "linear_dB": 35.7,
+   "diff_dB": -21.8
+  },
+  {
+   "hz": 20,
+   "solver_dB": 29.3,
+   "linear_dB": 0.9,
+   "diff_dB": -28.4
+  },
+  {
+   "hz": 25,
+   "solver_dB": 73.2,
+   "linear_dB": 51.8,
+   "diff_dB": -21.4
+  },
+  {
+   "hz": 31,
+   "solver_dB": 53.3,
+   "linear_dB": 31.3,
+   "diff_dB": -22
+  },
+  {
+   "hz": 39,
+   "solver_dB": 74.5,
+   "linear_dB": 64,
+   "diff_dB": -10.6
+  },
+  {
+   "hz": 50,
+   "solver_dB": 82.8,
+   "linear_dB": 82.1,
+   "diff_dB": -0.7
+  },
+  {
+   "hz": 63,
+   "solver_dB": 64.9,
+   "linear_dB": 54.2,
+   "diff_dB": -10.7
+  },
+  {
+   "hz": 79,
+   "solver_dB": 67.4,
+   "linear_dB": 57.8,
+   "diff_dB": -9.6
+  },
+  {
+   "hz": 99,
+   "solver_dB": 89.7,
+   "linear_dB": 84,
+   "diff_dB": -5.6
+  },
+  {
+   "hz": 125,
+   "solver_dB": 67.5,
+   "linear_dB": 64,
+   "diff_dB": -3.5
+  },
+  {
+   "hz": 157,
+   "solver_dB": 55.6,
+   "linear_dB": 53.1,
+   "diff_dB": -2.4
+  },
+  {
+   "hz": 198,
+   "solver_dB": 61.5,
+   "linear_dB": 53.6,
+   "diff_dB": -7.9
+  },
+  {
+   "hz": 250,
+   "solver_dB": 68.2,
+   "linear_dB": 66.1,
+   "diff_dB": -2
+  },
+  {
+   "hz": 315,
+   "solver_dB": 67.4,
+   "linear_dB": 62.3,
+   "diff_dB": -5.1
+  },
+  {
+   "hz": 397,
+   "solver_dB": 61.6,
+   "linear_dB": 51.6,
+   "diff_dB": -10
+  },
+  {
+   "hz": 500,
+   "solver_dB": 50.7,
+   "linear_dB": 43.6,
+   "diff_dB": -7
+  },
+  {
+   "hz": 630,
+   "solver_dB": 53.3,
+   "linear_dB": 47.1,
+   "diff_dB": -6.2
+  },
+  {
+   "hz": 794,
+   "solver_dB": 56.2,
+   "linear_dB": 57.9,
+   "diff_dB": 1.7
+  },
+  {
+   "hz": 1000,
+   "solver_dB": 46.6,
+   "linear_dB": 45,
+   "diff_dB": -1.5
+  },
+  {
+   "hz": 1260,
+   "solver_dB": 45.6,
+   "linear_dB": 43.8,
+   "diff_dB": -1.8
+  },
+  {
+   "hz": 1587,
+   "solver_dB": 46.1,
+   "linear_dB": 48.5,
+   "diff_dB": 2.5
+  },
+  {
+   "hz": 2000,
+   "solver_dB": 44.2,
+   "linear_dB": 52.4,
+   "diff_dB": 8.2
+  },
+  {
+   "hz": 2520,
+   "solver_dB": 43.7,
+   "linear_dB": 45.2,
+   "diff_dB": 1.5
+  },
+  {
+   "hz": 3175,
+   "solver_dB": 43.9,
+   "linear_dB": 43.1,
+   "diff_dB": -0.8
+  },
+  {
+   "hz": 4000,
+   "solver_dB": 45,
+   "linear_dB": 47.9,
+   "diff_dB": 2.9
+  },
+  {
+   "hz": 5040,
+   "solver_dB": 45.6,
+   "linear_dB": 45.8,
+   "diff_dB": 0.2
+  },
+  {
+   "hz": 6350,
+   "solver_dB": 45.9,
+   "linear_dB": 52.1,
+   "diff_dB": 6.2
+  },
+  {
+   "hz": 8000,
+   "solver_dB": 46.3,
+   "linear_dB": 51,
+   "diff_dB": 4.7
+  },
+  {
+   "hz": 10079,
+   "solver_dB": 46.9,
+   "linear_dB": 53.1,
+   "diff_dB": 6.2
+  },
+  {
+   "hz": 12699,
+   "solver_dB": 41.2,
+   "linear_dB": 52.9,
+   "diff_dB": 11.7
+  }
+ ],
+ "resonances": [
+  {
+   "f": 108.4,
+   "Q": 18.5,
+   "T60_ms": 375,
+   "level_dB": 36.8
+  },
+  {
+   "f": 351.6,
+   "Q": 40,
+   "T60_ms": 250,
+   "level_dB": 33.3
+  },
+  {
+   "f": 750,
+   "Q": 64,
+   "T60_ms": 188,
+   "level_dB": 33
+  },
+  {
+   "f": 788.1,
+   "Q": 67.3,
+   "T60_ms": 188,
+   "level_dB": 32.4
+  },
+  {
+   "f": 659.2,
+   "Q": 56.3,
+   "T60_ms": 188,
+   "level_dB": 29.5
+  },
+  {
+   "f": 416,
+   "Q": 35.5,
+   "T60_ms": 188,
+   "level_dB": 28.9
+  },
+  {
+   "f": 257.8,
+   "Q": 29.3,
+   "T60_ms": 250,
+   "level_dB": 28.8
+  },
+  {
+   "f": 1321.3,
+   "Q": 28.2,
+   "T60_ms": 47,
+   "level_dB": 27.5
+  },
+  {
+   "f": 1350.6,
+   "Q": 27.1,
+   "T60_ms": 44,
+   "level_dB": 26.5
+  },
+  {
+   "f": 1461.9,
+   "Q": 99.8,
+   "T60_ms": 150,
+   "level_dB": 26.5
+  },
+  {
+   "f": 568.4,
+   "Q": 48.5,
+   "T60_ms": 188,
+   "level_dB": 25
+  },
+  {
+   "f": 1693.4,
+   "Q": 72.3,
+   "T60_ms": 94,
+   "level_dB": 24.9
+  }
+ ],
+ "deltaAplus_max_500_1000_2000Hz": [
+  1,
+  0.7,
+  0.5
+ ],
+ "segments": 172
+}
