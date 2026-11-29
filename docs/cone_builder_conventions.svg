@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <title>Cone Builder part conventions: cut angles, rotation, seam</title>
+  <rect x="0" y="0" width="900" height="430" fill="#ffffff"/>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#222"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2B5A80"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#A8690B"/></marker>
+  </defs>
+  <text x="20" y="28" font-size="15" font-weight="bold">Side view of one part (its tilt plane)</text>
+  <!-- the part: d1 at the start, d2 at the end, both cuts leaning toward +X (up) -->
+  <path d="M123 159 L426 132 L475 312 L97 281 Z" fill="#F1E2C4" stroke="#935A06" stroke-width="2"/>
+  <line x1="40" y1="220" x2="540" y2="220" stroke="#222" stroke-dasharray="8 5"/>
+  <text x="508" y="240">Z (axis)</text>
+  <circle cx="110" cy="220" r="4" fill="#222"/><circle cx="450" cy="220" r="4" fill="#222"/>
+  <text x="50" y="246">start face centre</text><text x="410" y="246">end face centre</text>
+  <!-- +X -->
+  <line x1="110" y1="220" x2="110" y2="70" stroke="#A8690B" stroke-width="2" marker-end="url(#ao)"/>
+  <text x="118" y="66" fill="#A8690B">+X: the side both cuts lean toward (the inside, short side of a bend)</text>
+  <!-- start face line and normal -->
+  <line x1="136" y1="98" x2="84" y2="342" stroke="#2B5A80" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="110" y1="220" x2="196" y2="238" stroke="#2B5A80" stroke-width="2" marker-end="url(#ab)"/>
+  <text x="150" y="268" fill="#2B5A80">start face normal n</text>
+  <path d="M170 220 A60 60 0 0 1 168 232" fill="none" stroke="#2B5A80"/>
+  <text x="176" y="214" fill="#2B5A80">a1</text>
+  <text x="20" y="372" fill="#2B5A80">start plane: Z = X tan(a1)</text>
+  <!-- end face line and normal -->
+  <line x1="418" y1="100" x2="482" y2="340" stroke="#2B5A80" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="450" y1="220" x2="535" y2="197" stroke="#2B5A80" stroke-width="2" marker-end="url(#ab)"/>
+  <text x="500" y="186" fill="#2B5A80">end face normal</text>
+  <path d="M510 220 A60 60 0 0 0 508 205" fill="none" stroke="#2B5A80"/>
+  <text x="514" y="214" fill="#2B5A80">a2</text>
+  <text x="360" y="372" fill="#2B5A80">end plane: Z = len - X tan(a2)</text>
+  <!-- d1, d2, len -->
+  <line x1="78" y1="160" x2="78" y2="280" stroke="#222" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="58" y="215">d1</text>
+  <line x1="548" y1="130" x2="548" y2="310" stroke="#222" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="554" y="300">d2</text>
+  <line x1="110" y1="395" x2="450" y2="395" stroke="#222" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <line x1="110" y1="225" x2="110" y2="402" stroke="#888" stroke-dasharray="2 3"/><line x1="450" y1="225" x2="450" y2="402" stroke="#888" stroke-dasharray="2 3"/>
+  <text x="200" y="415">len: along the axis, face centre to face centre</text>
+  <text x="20" y="48" fill="#555">d1, d2 square to the axis at the face centres; the next part starts on this part's end face.</text>
+  <!-- end view -->
+  <text x="600" y="28" font-size="15" font-weight="bold">Looking along the flow</text>
+  <circle cx="740" cy="220" r="95" fill="#F1E2C4" stroke="#935A06" stroke-width="2"/>
+  <circle cx="740" cy="220" r="4" fill="#222"/>
+  <line x1="740" y1="220" x2="740" y2="98" stroke="#222" stroke-width="1.5" marker-end="url(#ar)"/><text x="746" y="94">u (from the joint before)</text>
+  <line x1="740" y1="220" x2="862" y2="220" stroke="#222" stroke-width="1.5" marker-end="url(#ar)"/><text x="836" y="240">v = n x u</text>
+  <line x1="740" y1="220" x2="801" y2="114" stroke="#A8690B" stroke-width="2.5" marker-end="url(#ao)"/><text x="806" y="112" fill="#A8690B">t = +X</text>
+  <path d="M740 160 A60 60 0 0 1 770 168" fill="none" stroke="#A8690B" stroke-width="1.5" marker-end="url(#ao)"/>
+  <text x="752" y="150" fill="#A8690B">rotation</text>
+  <circle cx="757" cy="314" r="6" fill="#A3241C"/>
+  <path d="M770 199 A30 30 0 1 1 742 250" fill="none" stroke="#A3241C" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="652" y="342" fill="#A3241C">seam: its angle is measured from +X</text>
+  <text x="600" y="372" fill="#555">Rotation and seam angles turn clockwise as seen</text>
+  <text x="600" y="390" fill="#555">looking along the flow (right-hand rule about it).</text>
+  <text x="600" y="408" fill="#555">The joint face normal n points into the page.</text>
+</svg>

@@ -246,5 +246,11 @@ function chamber() {
   ok(V.dist(V.add(f.start.n, d.start.n), [0, 0, 0]) < 1e-12 && V.dist(f.start.o, V.add(d.start.o, V.scale(f.start.n, 10))) < 1e-9, 'start: flip reverses the flow, move goes along the normal');
 }
 
+// the parts with frames for the CAD add-in: the joints chain up and the cut planes hold the face centres
+{
+  const d = chamber(), j = C.fusionJson(d);
+  ok(j.format === 'cone-builder-parts' && j.parts.length === 12 && j.parts.every((q, i) => i === 0 || V.dist(q.start.o, j.parts[i - 1].end.o) < 1e-5), 'add-in JSON: 12 parts, each starting where the last ended');
+  ok(j.parts.every(q => Math.abs(V.dot(V.sub(q.end.o, q.axis.o), q.axis.z) - q.len) < 1e-4 && Math.abs(V.angle(q.axis.z, q.start.n) * C.R2D - Math.abs(q.a1)) < 1e-3), 'add-in JSON: axis length and the start cut angle agree with each part');
+}
 console.log((fail ? 'FAILED ' : 'ALL PASSED ') + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

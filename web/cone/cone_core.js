@@ -659,6 +659,23 @@
       refModels: [], ownBends: [], images: [], settings: {} }, o || {});
   }
 
+  /* the parts with their frames, for a CAD program (the Fusion add-in) to build each part as a solid: every vector in mm
+     in the design's axes. A cone: the surface r(z) = r1 + (r2 - r1) z / len about axis.z from axis.o, cut by the planes
+     through start.o (normal start.n) and end.o (normal end.n); axis.x is the side the cuts lean toward, the seam is
+     seamDeg from it about axis.z. A bend: the arc of radius clr from start.o, starting along start.n and turning toward
+     axis.x (the bend's plane), angle deg. Radii outside, inside and on the neutral line. */
+  function coneFusionJson(design) {
+    const pl = conePlace(design), r6 = v => v.map(x => +x.toFixed(6));
+    return { format: 'cone-builder-parts', version: 1, units: 'mm', name: design.name, sizes: design.sizes, sheet: design.t,
+      parts: pl.map((f, i) => {
+        const p = f.part, Ro = coneRadii(p, design, 'outside'), Ri = coneRadii(p, design, 'inside'), Rn = coneRadii(p, design, 'neutral');
+        return { i: i + 1, kind: p.kind, tube: !!p.tube, d1: p.d1, d2: p.d2, len: p.len, a1: p.a1, a2: p.a2, rot: p.rot, seamDeg: p.seam,
+          od: p.od, wall: p.wall, clr: p.clr, angle: p.angle, libId: p.libId,
+          radii: { outside: [Ro.r1, Ro.r2], inside: [Ri.r1, Ri.r2], neutral: [Rn.r1, Rn.r2] },
+          start: { o: r6(f.o), n: r6(f.start.n) }, axis: { o: r6(f.o), z: r6(f.z), x: r6(f.ex), y: r6(f.ey) }, end: { o: r6(f.e), n: r6(f.end.n) } };
+      }) };
+  }
+
   /* comparisons used by the tests: two designs' parts the same within tol */
   function coneSameParts(a, b, tol) {
     tol = tol == null ? 1e-9 : tol;
@@ -683,6 +700,6 @@
       lock: coneOpLock, reset: coneOpReset, mirror: coneOpMirror, add: coneOpAdd, remove: coneOpRemove, toBend: coneOpToBend, toCone: coneOpToCone,
       useBend: coneOpUseBend, alignSeams: coneOpAlignSeams, free: coneOpFree },
     aimPart: coneAimPart, fixTwist: coneFixTwist, bendModified: coneBendModified, seamPoint: coneSeamPoint, seamMismatch: coneSeamMismatch,
-    info: coneInfo, editor: coneEditor, circle3: coneCircle3, startFrom: coneStartFrom, sameParts: coneSameParts
+    info: coneInfo, editor: coneEditor, circle3: coneCircle3, startFrom: coneStartFrom, sameParts: coneSameParts, fusionJson: coneFusionJson
   };
 }));

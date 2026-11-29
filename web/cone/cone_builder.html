@@ -642,9 +642,9 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     return h;
   }
   function cbuFlatSvg(pat, code) {
-    const I = pat.info, pad = Math.max(I.width, I.height) * 0.08 + 10, W = I.width + 2 * pad, H = I.height + 2 * pad;
+    const I = pat.info, pad = Math.max(I.width, I.height) * 0.08 + 10, fs = (Math.max(I.width, I.height) + 2 * pad) / 45;
+    const W = I.width + 2 * pad + fs * 11, H = I.height + 2 * pad;
     const sx = x => (x + pad).toFixed(2), sy = y => (I.height - y + pad).toFixed(2);
-    const fs = Math.max(W, H) / 45;
     let s = '<svg xmlns="http' + '://www.w3.org/2000/svg" viewBox="0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1) + '" width="100%" style="max-height:60vh" role="img" aria-label="flat pattern of part ' + esc(code) + '">';
     s += '<path d="M' + pat.outline.map(q => sx(q[0]) + ' ' + sy(q[1])).join(' L') + ' Z" fill="color-mix(in srgb, var(--accent) 12%, transparent)" stroke="var(--bad)" stroke-width="' + (fs / 8).toFixed(2) + '"/>';
     pat.marks.forEach(m => { s += '<path d="M' + m.pts.map(q => sx(q[0]) + ' ' + sy(q[1])).join(' L') + '" stroke="var(--ok)" stroke-width="' + (fs / 8).toFixed(2) + '" fill="none"/>'; });
