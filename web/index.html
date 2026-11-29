@@ -15554,7 +15554,7 @@ function sndPackAt(pk,o){ if(!pk||!pk.r3||!o||!o.T||!o.T.length) return pk;
   return Object.assign({},pk,{tC:+(T-273.15).toFixed(1),M:+M.toFixed(4),Rk:+((pk.fib>0?pk.fib:1)*Math.pow(T/293.15,0.6)).toFixed(4)}); }
 function wsndEntry(m,q,sp,label){
   if(m&&m.broken) throw new Error('the wave model broke down at '+Math.round(m.rpm).toLocaleString('en-US')+' RPM on this system (its state stopped being finite even from a cold start), so this speed has no result');   // (round twelve, item 4)
-  const A=wsndAvg(m.rec,SND_NF), pk=sndPackAt(sp.pack,A.outs[0]), O=A.outs.map(o=>o.src?Object.assign({},o,{mdot:o.src}):o), outs=pk?O.map(o=>wsndPackFilter(o,pk,m.rpm)):O;   // (2026-11-23) o.src: the volume source (sndSrcOf)
+  const A=wsndAvg(m.rec,SND_NF), pk=sndPackAt(sp.pack,A.outs[0]), O=A.outs.map(o=>o.src?Object.assign({},o,{mdot:o.src,mdot0:o.mdot}):o), outs=pk?O.map(o=>wsndPackFilter(o,pk,m.rpm)):O;   // (2026-11-23) o.src: the volume source (sndSrcOf)
   const M=WAM_MIC, [r1,r2]=wamMicR(M);
   const more=outs.slice(1).map(o=>({mdot:o.mdot,g:r1/r2,dDeg:wamMicDelay(M)/343*6*m.rpm}));
   let cycF=null; if(A.fine){ const NF=SND_NF, fo=pk?A.fine.map(y=>sndPackN(y,pk,m.rpm)):A.fine; cycF=Float64Array.from(fo[0]);
@@ -15646,7 +15646,7 @@ function sndInComp(){ const k=SND_IN.comp||'auto'; if(k==='on') return true; if(
 function sndIntakeOf(m,w){
   const MI=m.rec&&m.rec.mouths&&m.rec.mouths.length?m.rec.mouths:null; if(!MI) return null;
   const A=wsndAvg({angle:m.rec.angle,outs:MI},SND_NF); if(!A.n) return null;
-  const O=A.outs.map(o=>o.src?Object.assign({},o,{mdot:o.src}):o), N=720;
+  const O=A.outs.map(o=>o.src?Object.assign({},o,{mdot:o.src,mdot0:o.mdot}):o), N=720;
   let mIn=0; O.forEach(o=>{ for(let i=0;i<N;i++) mIn-=o.mdot[i]/N; });
   const th=sndInThrottle(w,mIn), fH=sndInBoxF(), comp=sndInComp(), gC=comp?Math.pow(10,-15/20):1;
   const H=f=>{ const t=th.f(f), g=sndInBoxG(f,fH)*gC; return [t[0]*g,t[1]*g]; };
@@ -30668,7 +30668,7 @@ function wamInsOrders(ins,maxM,more,rpm){
   // the tip's gas speed and temperature over the same cycle, and its diameter from the flow (mdot = rho u A), for the jet noise
   let jet=null;
   if(ins.u&&ins.T&&ins.rho){ const cu=rs(cyc[cyc.length-1],ins.u), cT=rs(cyc[cyc.length-1],ins.T); let sm=0,sru=0; const [s0,e]=cyc[cyc.length-1];
-    for(let i=s0;i<e;i++){ sm+=y[i]; sru+=ins.rho[i]*ins.u[i]; }
+    for(let i=s0;i<e;i++){ sm+=ins.mdot0?ins.mdot0[i]:y[i]; sru+=ins.rho[i]*ins.u[i]; }   // (round eighteen) mdot0: the tip's mass flow where the played source is its volume flow (the diameter from mdot = rho u A)
     const A=sru>0?sm/sru:NaN; if(A>0) jet={u:Array.from(cu),T:Array.from(cT),d:Math.sqrt(4*A/Math.PI)}; }
   // absolute level of each order: the open end as a monopole, p = (1 / 4 pi r) d(mdot)/dt (wam_sound.py), so a harmonic of
   // mdot with amplitude (2/N)|Y| at omega = pi m rpm / 60 gives p_hat = rpm x m|Y| / (120 N) Pa at 1 m, free field
