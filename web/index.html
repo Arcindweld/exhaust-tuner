@@ -10915,7 +10915,7 @@ function perfOf(c,coreLine,dx,T0,G){
       for(let i=Math.max(0,Math.floor((a0-s0)/P.dx));i<P.n;i++){ const c0=s0+i*P.dx, c1=c0+P.dx; if(c0>=a1) break; const ov=Math.min(a1,c1)-Math.max(a0,c0);
         if(ov>1e-12) pairs.push({P,i,j,Ah:c.por*Math.PI*dO*ov,U:0}); } } }
   return {Pa,pairs,leq:c.leq>0?+c.leq:tw+0.75*(c.dh>0?+c.dh:0.003),Rlin:c.Rlin>=0?+c.Rlin:0.006,Cd:c.Cd>0?+c.Cd:0.61,graz:c.graz>=0?+c.graz:0.53,
-    Rf:c.Rf>0?+c.Rf:0,impl:c.impl===true||c.impl===false?c.impl:'auto',Aan,acc:{m:0,e:0}};
+    Rf:c.Rf>0?+c.Rf:0,impl:c.impl===true||c.impl===false?c.impl:'auto',Aan,acc:{m:0,e:0},c0:{x:+c.x,L:+c.L,D,d,dO,tw,dh:c.dh,por:+c.por,plain0:pl0,plain1:pl1,share:c.share!=null?c.share:null}};   // c0: the record's geometry, read only (the linear path, round eighteen)
 }
 /* (2026-11-24, round seven) a catalyst substrate's channels as a laminar momentum sink on a line's cells: c {x, L (m on the
    line), w (channel width, m), k (the channel's f Re / 2 on the width, default 28.454: a square channel's laminar loss, the
@@ -11755,7 +11755,16 @@ function netOf(st,netP,acc,outs,prims,TB){
   if(st.coll) ends(st.jn); (st.xj||[]).forEach(ends); (st.nets||[]).forEach(n=>(n.juncs||[]).forEach(ends));
   const pipes=netP.map((P,j)=>{ const S=acc[j], t=S.t||1, D=Array.from(P.D), dx=P.dx;
     return {n:P.n,dx,D,T:Array.from(S.T,v=>v/t),u:Array.from(S.u,v=>v/t),r:Array.from(S.r,v=>v/t)}; });
-  return {pipes,chain,nodes,ports:prims.map(ch=>at(ch[0])),tails:outs.map(at),walls:(st.walls||[]).map(w=>({p:at(w.P),side:w.side})).filter(w=>w.p>=0),
+  /* (round eighteen, item A; read only) what the linear path now carries besides plain pipes: the side branches (a lumped neck and
+     volume on a cell: brs), the converters' channel loss on their cells (sks), each perforated core with its own annulus (pfs: the
+     core's cells, the annulus pipe, the record's geometry; a shared annulus, a three-pass's, is flagged) and the valve joints (vjs: a
+     butterfly or a partition passage at the joint in front of a pipe) */
+  const brs=(st.chambers||[]).map(ch=>{ const P=ch.P||(prims[ch.cyl]&&prims[ch.cyl][ch.pipe]); return {p:P?at(P):-1,cell:ch.cell,V:ch.V,CdA:ch.CdA,Le:ch.Le,Rp:ch.Rp||0,T:ch.T,Tw:ch.Tw}; });
+  const sks=(st.sinks||[]).map(sk=>({cells:sk.cells.map(q=>[at(q.P),q.i]),k:sk.k,w:sk.w}));
+  const pfs=(st.perfs||[]).map(pf=>{ const c=pf.c0||{}, cells=new Map(); pf.pairs.forEach(q=>{ const p=at(q.P); if(!cells.has(p)) cells.set(p,[q.i,q.i]); const r=cells.get(p); r[0]=Math.min(r[0],q.i); r[1]=Math.max(r[1],q.i); });
+    return {Pa:at(pf.Pa),core:[...cells].map(([p,r])=>({p,i0:r[0],i1:r[1]})),x:+c.x,L:+c.L,D:+c.D,d:+c.d,dO:c.dO>0?+c.dO:+c.d+2*(c.tw>0?+c.tw:0.001),tw:c.tw>0?+c.tw:0.001,dh:c.dh>0?+c.dh:0.003,por:+c.por,plain0:c.plain0>0?+c.plain0:0,plain1:c.plain1>0?+c.plain1:0,Rf:pf.Rf,shared:c.share!=null}; });
+  const vjs=[]; netP.forEach((P,j)=>{ if(P.valve) vjs.push({p:j,K:P.valve.K,closed:!!P.valve.closed,leak:P.valve.leak||0,leff:P.valve.leff||0}); });
+  return {pipes,chain,nodes,ports:prims.map(ch=>at(ch[0])),tails:outs.map(at),walls:(st.walls||[]).map(w=>({p:at(w.P),side:w.side})).filter(w=>w.p>=0),brs,sks,pfs,vjs,
     other:{chambers:(st.chambers||[]).length,perfs:(st.perfs||[]).length,sinks:(st.sinks||[]).length,turbine:TB?1:0}};
 }
 /* Sweep a list of speeds, warm-starting each from the last. onStep(i, result) is called after each. */
@@ -15034,7 +15043,7 @@ function wsndSpeedRun(WS,eng,rpm,j,st){
   if(!y.broken&&y.rec&&y.rec.valves&&typeof sndTrustOf==='function'&&typeof sndValveAvg==='function'&&typeof sndPortY==='function'){   // (scripts that load wsndSpeedRun alone get the record as it is)
     y.rec.trust=sndTrustOf(y.rec,null,j.dx,rpm);
     const pY=sndPortY(y.rec); y.rec.vavg=sndValveAvg(y.rec,4096); y.rec.portY=pY; delete y.rec.valves;
-    if(j.full&&y.rec.net&&typeof sndLinOf==='function'){ try{ y.rec.lin=sndLinOf(y.rec.net,j.portY===false?null:pY); }catch(e){ y.rec.lin={err:e.message}; } } }   // (round seventeen, item C) the linear path's transfers
+    if(j.full&&y.rec.net&&typeof sndLinOf==='function'){ try{ y.rec.lin=sndLinOf(y.rec.net,j.portY===false?null:pY,{pack:j.pack||null}); }catch(e){ y.rec.lin={err:e.message}; } } }   // (round seventeen, item C) the linear path's transfers
   return {y:y,pIn:pIn};
 }
 /* (round seventeen, item A) the time step's check, after a job's last speed from where it left the engine: two cycles recorded at the
@@ -15364,9 +15373,9 @@ function wsndWorkerSrc(){
   return 'const WS=('+wsFactory.toString()+')();\n'+
     'const wsndSpeedRun='+wsndSpeedRun.toString()+';\n'+
     'const sndTrustOf='+sndTrustOf.toString()+';\nconst sndValveAvg='+sndValveAvg.toString()+';\nconst wsndConvCheck='+wsndConvCheck.toString()+';\nconst sndPortY='+sndPortY.toString()+';\n'+
-    'const SND_NET='+JSON.stringify(SND_NET)+';\nconst sndMuT='+sndMuT.toString()+';\nconst sndCmul='+sndCmul.toString()+';\n'+[sndNetPrep,sndSegT,sndPipeT,sndEndR,sndNetSolve,sndLinOf].map(f=>f.toString()).join('\n')+'\n'+
+    'const SND_NET='+JSON.stringify(SND_NET)+';\nconst sndMuT='+sndMuT.toString()+';\nconst sndCmul='+sndCmul.toString()+';\n'+[sndNetPrep,sndSegT,sndPipeT,sndItemT,sndSinkT,sndShuntT,sndBoxT,sndEndR,sndNetSolve,sndLinOf].map(f=>f.toString()).join('\n')+'\n'+'const MUF1=('+muf1Factory.toString()+')();\nconst PACK_A1='+PACK_A1+', PACK_A2='+PACK_A2+';\n'+
     'const SND_SEQ='+JSON.stringify(SND_SEQ)+';\nconst wsndSeqRun='+wsndSeqRun.toString()+';\n'+
-    'self.onmessage=function(ev){var j=ev.data,ref=j.pRef0||null; j.variants.forEach(function(v,vi){var s=v.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null,jj=Object.assign({},j,{load:v.load||j.load,pFix:v.pFix||j.pFix});\n'+
+    'self.onmessage=function(ev){var j=ev.data,ref=j.pRef0||null; j.variants.forEach(function(v,vi){var s=v.spec,eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt),st=null,jj=Object.assign({},j,{load:v.load||j.load,pFix:v.pFix||j.pFix,pack:v.pack||null});\n'+
     ' var last=null; (v.rpms||j.rpms).forEach(function(rpm,i){jj.pRef=ref; var o=wsndSpeedRun(WS,eng,rpm,jj,st),y=o.y; st=y.state; last={rpm:rpm,pIn:o.pIn,ok:!y.broken}; if(jj.load==="none"&&!ref) ref={rpm:rpm,p:o.pIn};\n'+
     '  self.postMessage({type:"speed",v:vi,i:i,rpm:rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:v.mode||null,broken:!!y.broken});\n'+
     '  if(v.seq&&rpm===v.seq.rpm&&Math.max(0,Math.min(1,(1-o.pIn/101325)/0.8))*Math.max(0,Math.min(1,(2500-rpm)/1500))>=0.5){ var Q=wsndSeqRun(WS,eng,{state:y.state,pIn:o.pIn,ve:y.ve,resid:y.resid,rpm:rpm,n:v.seq.n,seed:v.seq.seed,dx:jj.dx,J:v.seq.J,M:SND_SEQ,idle:v.seq.idle||null},function(m){ m.v=vi; self.postMessage(m); }); self.postMessage({type:"seq",v:vi,rpm:rpm,seq:Q}); }});\n'+
@@ -15620,7 +15629,7 @@ function wsndJob(variants,done,o){ o=o||{};
     sets.forEach((st,k)=>{ const Q=seqGot[k]||(Ss[k].seq&&Ss[k].seq.cached)||null; if(!Q) return; const w=st.runs.find(x=>!x.err&&x.rpm===Q.rpm0); if(!w) return;
       try{ w.seq=Ss[k].seq.cached&&!seqGot[k]?Ss[k].seq.cachedBuilt:sndSeqBuild(Q,q,Ss[k],w); if(seqGot[k]&&Ss[k].seq.key) sndSeqKeep(Ss[k].seq.key,Q,w.seq); }catch(e){ w.seqErr=e.message; } });
     WSND.ran=ran; done(sets); };
-  const job={variants:Ss.map(S=>({spec:S.spec,rpms:S.rpms||null,load:S.load||null,mode:S.mode||null,pFix:S.pFix||null,seq:S.seq&&!S.seq.cached?{rpm:S.seq.rpm,n:S.seq.n,seed:S.seq.seed,J:S.seq.J,idle:S.seq.idle||null}:null})),rpms,dx:o.dx>0?o.dx:(WSND.dx||0.02),load:(o.load||WSND.load)==='none'?'none':'wot',pFix:o.pFix||null,trust:true,full:SND_L.full!==false,portY:SND_NET.portY!==false};   // SND_NET.portY false: every port a closed end in the linear path (for comparisons)   // (round eleven) o.dx: a job's own cells (the bike stationary hold)
+  const job={variants:Ss.map(S=>({spec:S.spec,pack:S.pack&&S.pack.rho>0?{rho:S.pack.rho,fib:S.pack.fib,dsh:S.pack.dsh,len:S.pack.len}:null,rpms:S.rpms||null,load:S.load||null,mode:S.mode||null,pFix:S.pFix||null,seq:S.seq&&!S.seq.cached?{rpm:S.seq.rpm,n:S.seq.n,seed:S.seq.seed,J:S.seq.J,idle:S.seq.idle||null}:null})),rpms,dx:o.dx>0?o.dx:(WSND.dx||0.02),load:(o.load||WSND.load)==='none'?'none':'wot',pFix:o.pFix||null,trust:true,full:SND_L.full!==false,portY:SND_NET.portY!==false};   // SND_NET.portY false: every port a closed end in the linear path (for comparisons)   // (round eleven) o.dx: a job's own cells (the bike stationary hold)
   say('Simulating '+total+' run'+(total>1?'s':'')+(job.load==='none'?' with no load (a free-rev hold)':' at full throttle')+(Ss.length>1?' ('+(Ss.every(S=>!S.rpms&&!(seqN[Ss.indexOf(S)]>0))?Ss.length+' designs × '+rpms.length+' speed'+(rpms.length===1?'':'s'):Ss.length+' parts of the play: '+Ss.map((S,k)=>(S.rpms||rpms).length+(seqN[k]>0?' + '+seqN[k]+' cycle-by-cycle':'')).join(', '))+')':'')+'…');   // (round eight) the counts as they are run
   const prog=d=>{ if(tok!==WSND.tok) return;
     if(d.type==='seqprog'||d.type==='seq'){ if(d.type==='seq'){ seqGot[d.v]=d.seq; if(d.seq&&d.seq.p0>0) SND_Q.lastP0=d.seq.p0; } else { const add=Math.max(0,Math.min(seqN[d.v],d.c+1)-seqAt[d.v]); seqAt[d.v]+=add; n+=add; }
@@ -15677,7 +15686,7 @@ function wsndJob(variants,done,o){ o=o||{};
   // no background worker allowed: the same on the page, one run at a time
   let vi=0, i=0, eng=null, st=null, ref=null;
   const step=()=>{ if(tok!==WSND.tok) return; if(vi>=Ss.length){ finish(); return; } if(!eng){ const s=Ss[vi].spec; eng=WS.makeEngine(s.e,s.intake,s.exhaust,s.opt); st=null; }
-    const V=job.variants[vi], rr=V.rpms||rpms, jj=Object.assign({},job,{load:V.load||job.load,pFix:V.pFix||job.pFix,pRef:ref}), rpm=rr[i], o=wsndSpeedRun(WS,eng,rpm,jj,st), y=o.y; st=y.state; if(jj.load==='none'&&!ref) ref={rpm,p:o.pIn};
+    const V=job.variants[vi], rr=V.rpms||rpms, jj=Object.assign({},job,{load:V.load||job.load,pFix:V.pFix||job.pFix,pRef:ref,pack:V.pack||null}), rpm=rr[i], o=wsndSpeedRun(WS,eng,rpm,jj,st), y=o.y; st=y.state; if(jj.load==='none'&&!ref) ref={rpm,p:o.pIn};
     prog({v:vi,i,rpm,ve:y.ve,imep:y.imep,Vd:eng.Vd,rec:y.rec,pIn:o.pIn,mode:V.mode||null,broken:!!y.broken});
     if(V.seq&&rpm===V.seq.rpm&&sndIdleW(o.pIn/101325,rpm)>=0.5){ const Q=wsndSeqRun(WS,eng,{state:y.state,pIn:o.pIn,ve:y.ve,resid:y.resid,rpm,n:V.seq.n,seed:V.seq.seed,dx:jj.dx,J:V.seq.J,M:SND_SEQ,idle:V.seq.idle||null},m=>{ m.v=vi; m.type='seqprog'; prog(m); }); prog({type:'seq',v:vi,seq:Q}); }
     if(i+1>=rr.length&&job.trust&&!y.broken){ const C=wsndConvCheck(WS,eng,st,rpm,o.pIn,jj.dx); if(C) WSND.convs.push(C); }
@@ -16569,6 +16578,419 @@ function sndVJet(s,rho0,c0,dv,nv){
 // the in-pipe power spectral density (W/Hz) of that jet at f: the jet's shape (its third-octave level x^2 / (1 + x^3), x = f / f0,
 // f0 = fp / 2^(1/3), as jetNoise) normalised to W, times (f_c / f)^2 below the port's cross mode f_c
 function sndVPsd(J,f,fc){ if(!J||!(f>0)) return 0; const f0=J.fp/Math.cbrt(2), x=f/f0; return J.W*x*x/((1+x*x*x)*f*1.2092)*(f<fc?(fc/f)*(fc/f):1); }
+/* (round eighteen, item A) the muffler round's plane-wave transfer-matrix model (tools/muffler/model.js, docs/MUFFLER_1_2026-11-27.md
+   section 2), carried here as it is (web/tests/r18_ui.js checks this copy against the file), its helpers private to MUF1 */
+function muf1Factory(){
+  /* tools/muffler/model.js (muffler round one, item 2; docs/MUFFLER_1_2026-11-27.md section 2)
+
+     Plane-wave transfer-matrix model of a muffler's inside, with mean flow, for standing in for a chambered / baffled /
+     perforated / packed muffler whose inside is not published. Node, no dependencies, so the page can take it later.
+
+     Conventions (all SI):
+     - time factor exp(+j w t); a wave travelling downstream goes as exp(-j k x).
+     - the 2 x 2 chain uses acoustic pressure p and volume velocity q = S u; an element's matrix T maps the downstream state
+       to the upstream one: [p; q]_in = T [p; q]_out (Munjal, Acoustics of Ducts and Mufflers, 1987, ch. 2).
+     - inside a coupled perforated section the state of each duct is [p, w] with w = rho0 c u (pressure units), so the
+       matrices stay well scaled.
+     - gas: { c, rho, mu, gamma, Pr } (gasAt below); M the mean-flow Mach number in the element (positive downstream).
+
+     What is in it (each with its source beside the code): uniform duct with convected waves and wall loss; area step with
+     a flow loss coefficient; side branches (closed tube, Helmholtz); extended inlet / outlet pockets; orifice baffle
+     (quasi-steady orifice with flow and level, inertance with Ingard's end correction); angled or louvred partitions as the
+     nearest plane-wave equivalent (an orifice of the passage area over the passage length); flow-reversal chamber; perforated
+     sections of N tubes in one cavity (Sullivan-Crocker coupling with mean flow), with or without packing (Delany-Bazley, or
+     the roving fit the page uses), solved by their modes with every exponential referred so it is at most 1 (the page's
+     round-eleven fix, generalised); the three-pass network of Selamet, Easwaran and Falkowski (1999). */
+
+  // ---------- complex numbers ----------
+  const cx = (re, im = 0) => ({ re, im });
+  const add = (a, b) => cx(a.re + b.re, a.im + b.im), sub = (a, b) => cx(a.re - b.re, a.im - b.im);
+  const mul = (a, b) => cx(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
+  const div = (a, b) => { const d = b.re * b.re + b.im * b.im; return cx((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); };
+  const sc = (a, s) => cx(a.re * s, a.im * s), neg = a => cx(-a.re, -a.im), conj = a => cx(a.re, -a.im);
+  const abs = a => Math.hypot(a.re, a.im);
+  const cexp = a => { const e = Math.exp(a.re); return cx(e * Math.cos(a.im), e * Math.sin(a.im)); };
+  const csqrt = a => { const r = abs(a); if (r === 0) return cx(0, 0); const s = Math.sqrt((r + Math.abs(a.re)) / 2); return a.re >= 0 ? cx(s, a.im / (2 * s)) : cx(Math.abs(a.im) / (2 * s), a.im >= 0 ? s : -s); };
+  const ctan = a => { const e = cexp(cx(-2 * a.im, 2 * a.re)); return div(sub(e, cx(1)), mul(cx(0, 1), add(e, cx(1)))); };   // tan z = (e^{2iz} - 1) / (i (e^{2iz} + 1))
+  const J = cx(0, 1), ONE = cx(1), ZERO = cx(0);
+
+  // ---------- 2 x 2 chain ----------
+  const m2 = (a, b, c, d) => [a, b, c, d];
+  const m2mul = (A, B) => [add(mul(A[0], B[0]), mul(A[1], B[2])), add(mul(A[0], B[1]), mul(A[1], B[3])), add(mul(A[2], B[0]), mul(A[3], B[2])), add(mul(A[2], B[1]), mul(A[3], B[3]))];
+  const m2inv = A => { const d = sub(mul(A[0], A[3]), mul(A[1], A[2])); return [div(A[3], d), div(neg(A[1]), d), div(neg(A[2]), d), div(A[0], d)]; };
+  const I2 = () => [ONE, ZERO, ZERO, ONE];
+  const area = d => Math.PI / 4 * d * d;
+
+  /* gas properties. Air: gamma 1.4, R 287, Sutherland viscosity (mu = 1.458e-6 T^1.5 / (T + 110.4)), Pr 0.71. Exhaust (opt
+     exhaust: true): gamma 1.35 and R 287 (ASSUMED: lean-to-stoichiometric burned gas is 1.33-1.36 between 400 and 900 C;
+     the page's own gas tables are not copied here), same viscosity law. c given overrides (the case papers state c). */
+  function gasAt(tC, o = {}) {
+    const T = tC + 273.15, g = o.gamma || (o.exhaust ? 1.35 : 1.4), R = 287, P = o.p || 101325;
+    const c = o.c || Math.sqrt(g * R * T), rho = o.rho || P / (R * T), mu = 1.458e-6 * Math.pow(T, 1.5) / (T + 110.4);
+    return { tC, T, gamma: g, c, rho, mu, nu: mu / rho, Pr: 0.71 };
+  }
+
+  /* wall loss of a duct: Kirchhoff's visco-thermal attenuation for a wide tube, alpha = (1 / (a c)) sqrt(w nu / 2)
+     (1 + (gamma - 1) / sqrt(Pr)) nepers per metre (Kinsler et al., Fundamentals of Acoustics, 4th ed., 9.8; Munjal 1987,
+     eq. 1.86 form). Smooth cold walls; a hot rough exhaust pipe loses somewhat more (not modelled). */
+  const wallAlpha = (f, d, g) => (2 / (d * g.c)) * Math.sqrt(Math.PI * f * g.nu) * (1 + (g.gamma - 1) / Math.sqrt(g.Pr));
+
+  /* uniform duct, length L, bore d, mean-flow Mach M: waves exp(-j k x / (1 + M)) down and exp(+j k x / (1 - M)) up, both
+     with the wall attenuation; the matrix from the two waves (reduces to Munjal's convective matrix, eq. 2.40, with loss 0) */
+  function duct(L, d, o = {}) {
+    const M = o.M || 0, loss = o.loss !== false;
+    return (f, g) => {
+      const k = 2 * Math.PI * f / g.c, a = loss ? wallAlpha(f, d, g) : 0, Z = g.rho * g.c / area(d);
+      const ia = cexp(cx(a * L, k * L / (1 + M))), ib = cexp(cx(-a * L, -k * L / (1 - M)));   // 1/a, 1/b of the two waves over L
+      const s = sc(add(ia, ib), 0.5), dd = sc(sub(ia, ib), 0.5);
+      return m2(s, sc(dd, Z), sc(dd, 1 / Z), s);
+    };
+  }
+  /* area step from bore d1 to d2 with mean flow: volume velocity continuous, a pressure loss K (1/2) rho U1^2 linearised,
+     d(dp) = K rho U1 u1' = K M1 (rho c / S1) q (the quasi-steady loss: Munjal 1987 sec. 3.2 / 8.4; Borda-Carnot
+     K = (1 - S1/S2)^2 for a sudden expansion, about 0.5 (1 - S2/S1) for a sudden contraction). Optional end correction
+     (o.ec: true): the higher-mode inertance of a step, a mass rho l / S_small with l = 0.425 d (1 - 1.25 d / D) per
+     Ingard's form (Selamet et al. 1999, eq. 40); the case papers' 1-D theory leaves it out, so it is off by default. */
+  function step(d1, d2, o = {}) {
+    const S1 = area(d1), S2 = area(d2), Sn = Math.min(S1, S2), Mn = o.M || 0;   // o.M: the Mach number in the narrow pipe
+    const K = o.K != null ? o.K : (S2 > S1 ? (1 - S1 / S2) ** 2 : 0.5 * (1 - S2 / S1));   // both on the narrow pipe's speed
+    return (f, g) => {
+      let z = cx(K * Math.abs(Mn) * g.rho * g.c / Sn, 0);
+      if (o.ec) { const ds = Math.min(d1, d2), D = Math.max(d1, d2), l = 0.425 * ds * (1 - 1.25 * ds / D); z = add(z, cx(0, 2 * Math.PI * f * g.rho * l / area(ds))); }
+      return m2(ONE, z, ZERO, ONE);
+    };
+  }
+  const shunt = Yf => (f, g) => m2(ONE, ZERO, Yf(f, g), ONE);          // a side branch of admittance Y at a node: q drops by Y p
+  const series = Zf => (f, g) => m2(ONE, Zf(f, g), ZERO, ONE);
+  // a closed tube (quarter-wave branch, an extended-tube pocket, a reversal chamber) of area S and length l seen from its open
+  // end: Y = j (S / rho c) tan(k l) (Munjal 1987, 3.7; the page's calcChamber pockets). Wall loss on the tube optional.
+  const closedTubeY = (S, l, o = {}) => (f, g) => { const k = 2 * Math.PI * f / g.c, a = o.dw ? wallAlpha(f, o.dw, g) : 0; return mul(sc(J, S / (g.rho * g.c)), ctan(cx(k * l, -a * l))); };
+  // Helmholtz resonator: cavity V, neck d x l (+ 0.85 a per flanged side twice: Ingard), lumped; R adds a neck resistance (Pa s/m3)
+  const helmholtzY = (V, dn, ln, o = {}) => (f, g) => { const w = 2 * Math.PI * f, Sn = area(dn), le = ln + 2 * 0.425 * dn * (o.ecK != null ? o.ecK : 1);
+    const Z = add(cx(o.R || 0, w * g.rho * le / Sn), cx(0, -g.rho * g.c * g.c / (w * V))); return div(ONE, Z); };
+
+  /* orifice baffle: a plate of thickness t across a chamber of bore D with one opening of area So (or several of total area
+     So; o.n holes). Series impedance on q:
+     - inertance rho l_e / So, l_e = t + 2 x 0.425 dh (1 - 1.25 xi), xi = sqrt(So / S): Ingard's end correction per side
+       (as Selamet et al. 1999 eq. 40 and Dickey et al. 1998 eq. 13 use for a tube mouth), dh the equivalent hole diameter.
+     - linear resistance 0.006 rho c per hole velocity (Sullivan and Crocker, the still-air value the case papers use).
+     - mean flow: the quasi-steady orifice loss Delta p = (1/2) rho U^2 (1/(Cc sig) - 1)^2 on the chamber speed U, sig = So/S
+       (Borda-Carnot after the vena contracta; Cc 0.61 for a sharp-edged hole, Idelchik's thin plate as the page uses),
+       linearised: d(Delta p) = rho U (1/(Cc sig) - 1)^2 du (the quasi-steady acoustic response of an orifice in flow:
+       Durrieu, Hofmans, Ajello, Boot, Auregan, Hirschberg, JASA 110(4), 2001).
+     - high level, no flow: the fundamental of rho v|v| / (2 Cc^2) on the hole velocity amplitude vh is (4 / 3 pi) rho vh / Cc^2
+       (derived, the same law docs/RESEARCH_MUFFLERS_2026-11-23.md pass 3 P3-1 gives; Cummings measured 1.6 mm holes at
+       120-150 dB to this law). o.vh: the hole velocity amplitude (m/s), 0 = small signal.
+     o.lPath: an angled or louvred partition run as its passage: the passage area So over the passage length lPath (the
+     nearest plane-wave equivalent: one inertance and one loss; the turning is in the loss coefficient o.K if given). */
+  function orifice(D, So, t, o = {}) {
+    const S = area(D), sig = Math.min(0.999, So / S), n = o.n || 1, dh = Math.sqrt(4 * So / (Math.PI * n)), xi = Math.min(0.8, Math.sqrt(sig / n));
+    const le = (o.lPath != null ? o.lPath : t) + 2 * 0.425 * dh * Math.max(0.2, 1 - 1.25 * xi), Cc = o.Cc || 0.61;
+    const K = o.K != null ? o.K : (1 / (Cc * sig) - 1) ** 2;
+    return (f, g) => { const w = 2 * Math.PI * f, U = Math.abs(o.M || 0) * g.c;   // o.M: the Mach number in the chamber (bore D)
+      let R = 0.006 * g.rho * g.c / So;                                                             // linear, per volume velocity
+      R += g.rho * U * K / S;                                                                        // mean flow, on the chamber's q
+      if (o.vh) R += (4 / (3 * Math.PI)) * g.rho * o.vh / (Cc * Cc) / So;                            // level, on the hole's q
+      return m2(ONE, cx(R, w * g.rho * le / So), ZERO, ONE); };
+  }
+
+  /* ---------- packing (equivalent fluid) ----------
+     fibre(f, g, sigma, model): normalized characteristic impedance Zm = Z / (rho0 c0) and wavenumber km = k / k0 of a fibre
+     bed of flow resistivity sigma (Pa s / m2), in X = rho0 f / sigma:
+     - 'db' Delany and Bazley (1970) as restated by Komatsu (2008) and Kirby (2014), with the wavenumber coefficient 0.0978
+       (docs/RESEARCH_MUFFLERS_2026-11-23.md pass 2 M1): Zm = 1 + 0.0571 X^-0.754 - j 0.087 X^-0.732,
+       km = 1 + 0.0978 X^-0.700 - j 0.189 X^-0.595. Fitted for 0.01 < X < 1.
+     - 'roving' the texturized-roving fit the page uses (Selamet et al. 2003, eqs. 22-23, as folded into X by the page's
+       fibreProps): Zm = 1 + 0.09534 X^-0.754 - j 0.08504 X^-0.732, km = 1 + 0.16 X^-0.577 - j 0.18897 X^-0.595.
+     Allard-Champoux (1992) was the other model the brief named: its constants were not found in any opened source (three
+     research passes), so it is not offered. xRange says where X is. */
+  function fibre(f, g, sigma, model = 'db') {
+    const X = g.rho * f / sigma;
+    const P = model === 'roving' ? [0.09534, 0.754, 0.08504, 0.732, 0.16, 0.577, 0.18897, 0.595] : [0.0571, 0.754, 0.087, 0.732, 0.0978, 0.700, 0.189, 0.595];
+    return { X, Zm: cx(1 + P[0] * Math.pow(X, -P[1]), -P[2] * Math.pow(X, -P[3])), km: cx(1 + P[4] * Math.pow(X, -P[5]), -P[6] * Math.pow(X, -P[7])), xRange: X < 0.01 ? 'below' : X > 1 ? 'above' : 'in' };
+  }
+  /* flow resistivity (Pa s / m2) of a fill at bulk density rho (kg/m3) and gas temperature tC: measured fits at 20 C
+     (Williams, Kirby, Malecki and Hill, Applied Acoustics 77, 2014: glass 0.616 rho^1.946, basalt 1.939 rho^1.850; the
+     page's roving fit 1.316 rho^1.782), or a measured value (o.sigma0, e.g. Kirby 2001's E-glass 30,716 at 120 kg/m3);
+     hot: sigma0 (T / 293 K)^0.6 (Williams et al. 2014: the 0.6 law collapsed rock, basalt and E-glass to 500 C). */
+  function resistivity(material, rho, tC = 20, o = {}) {
+    const s0 = o.sigma0 != null ? o.sigma0 : material === 'basalt' ? 1.939 * Math.pow(rho, 1.850) : material === 'glass' ? 0.616 * Math.pow(rho, 1.946) : 1.316 * Math.pow(rho, 1.782);
+    return s0 * Math.pow((tC + 273.15) / 293.15, 0.6);
+  }
+
+  /* perforate impedance, normalized by rho0 c0 of the gas, referred to the wall's area (zeta / sigma form):
+     - form 'sc' (default without packing): Sullivan and Crocker, [0.006 + j k (t + 0.75 dh)] / sigma (Selamet et al. 1999,
+       eq. 68; Dickey et al. 1998), plus Rao and Munjal's grazing-flow resistance 7.337e-3 x 72.23 M (the flow part of their
+       7.337e-3 (1 + 72.23 M); Munjal 1987 eq. 3.155; stated range M 0.05-0.2, sigma 3-10 %), as the page's perfZ does.
+     - with packing behind (fb from fibre()): the page's perfZ form, end correction 0.425 dh (1 + Zm km) F(sigma), F the mean
+       of Ingard's and Fok's interaction functions (Antebas et al. eqs. 32-34 as in the page), same resistances.
+     o.R0 overrides the 0.006 (e.g. Lee, Selamet and Huff 2006's fibre-backed 0.023-0.093). */
+  function perfZ(k, t, dh, sigma, o = {}) {
+    const s = sigma, Rm = (o.R0 != null ? o.R0 : 0.006) + 7.337e-3 * 72.23 * Math.abs(o.M || 0);
+    if (o.fb) { const F = ((1 - 0.7 * Math.sqrt(s)) + (1 - 1.41 * Math.sqrt(s) + 0.34 * Math.pow(s, 1.5) + 0.07 * Math.pow(s, 2.5))) / 2;
+      const end = sc(add(ONE, mul(o.fb.Zm, o.fb.km)), 0.425 * dh * F); return sc(add(cx(Rm, 0), mul(J, sc(add(cx(t, 0), end), k))), 1 / s); }
+    return sc(cx(Rm, k * (t + (o.ec != null ? o.ec : 0.75) * dh)), 1 / s);
+  }
+
+  // ---------- small dense complex linear algebra ----------
+  function solve(Ain, bin) {   // Gaussian elimination with partial pivoting; A n x n (array of rows), b n (or n x m columns as rows of arrays)
+    const n = Ain.length, A = Ain.map(r => r.slice()), multi = Array.isArray(bin[0]), B = multi ? bin.map(r => r.slice()) : bin.map(v => [v]), m = B[0].length;
+    for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (abs(A[r][c]) > abs(A[p][c])) p = r;
+      [A[c], A[p]] = [A[p], A[c]]; [B[c], B[p]] = [B[p], B[c]]; const piv = A[c][c]; if (abs(piv) === 0) throw new Error('singular');
+      for (let r = c + 1; r < n; r++) { const fct = div(A[r][c], piv); if (fct.re === 0 && fct.im === 0) continue; for (let k = c; k < n; k++) A[r][k] = sub(A[r][k], mul(fct, A[c][k])); for (let k = 0; k < m; k++) B[r][k] = sub(B[r][k], mul(fct, B[c][k])); } }
+    const X = Array.from({ length: n }, () => new Array(m).fill(ZERO));
+    for (let r = n - 1; r >= 0; r--) for (let k = 0; k < m; k++) { let s = B[r][k]; for (let q = r + 1; q < n; q++) s = sub(s, mul(A[r][q], X[q][k])); X[r][k] = div(s, A[r][r]); }
+    return multi ? X : X.map(r => r[0]);
+  }
+  /* eigenvalues of a small complex matrix: Householder reduction to Hessenberg form, then the shifted QR iteration with
+     Wilkinson shifts and deflation (Golub and Van Loan, Matrix Computations, 7.4-7.5); eigenvectors by inverse iteration. */
+  function eig(A0) {
+    const n = A0.length, H = A0.map(r => r.slice());
+    for (let k = 0; k < n - 2; k++) {   // Householder to Hessenberg
+      let al = 0; for (let i = k + 1; i < n; i++) al += abs(H[i][k]) ** 2; al = Math.sqrt(al); if (al === 0) continue;
+      const x0 = H[k + 1][k], ph = abs(x0) > 0 ? sc(x0, 1 / abs(x0)) : ONE, v = []; for (let i = 0; i < n; i++) v.push(ZERO);
+      v[k + 1] = add(x0, sc(ph, al)); for (let i = k + 2; i < n; i++) v[i] = H[i][k];
+      let vn = 0; for (let i = k + 1; i < n; i++) vn += abs(v[i]) ** 2; if (vn === 0) continue;
+      for (let j = 0; j < n; j++) { let s = ZERO; for (let i = k + 1; i < n; i++) s = add(s, mul(conj(v[i]), H[i][j])); s = sc(s, 2 / vn); for (let i = k + 1; i < n; i++) H[i][j] = sub(H[i][j], mul(v[i], s)); }
+      for (let i = 0; i < n; i++) { let s = ZERO; for (let j = k + 1; j < n; j++) s = add(s, mul(H[i][j], v[j])); s = sc(s, 2 / vn); for (let j = k + 1; j < n; j++) H[i][j] = sub(H[i][j], mul(s, conj(v[j]))); }
+    }
+    const lam = []; let hi = n - 1, it = 0;
+    while (hi >= 0) {
+      if (hi === 0) { lam.push(H[0][0]); hi--; continue; }
+      let l = hi; while (l > 0 && abs(H[l][l - 1]) > 1e-14 * (abs(H[l][l]) + abs(H[l - 1][l - 1]))) l--;
+      if (l === hi) { lam.push(H[hi][hi]); hi--; it = 0; continue; }
+      if (++it > 400) throw new Error('eig: no convergence');
+      // Wilkinson shift from the trailing 2 x 2
+      const a = H[hi - 1][hi - 1], b = H[hi - 1][hi], c = H[hi][hi - 1], d = H[hi][hi], tr = add(a, d), det = sub(mul(a, d), mul(b, c));
+      const disc = csqrt(sub(mul(tr, tr), sc(det, 4))), e1 = sc(add(tr, disc), 0.5), e2 = sc(sub(tr, disc), 0.5);
+      let mu = abs(sub(e1, d)) < abs(sub(e2, d)) ? e1 : e2; if (it % 11 === 10) mu = add(mu, sc(H[hi][hi - 1], 0.75));   // exceptional shift
+      for (let i = l; i <= hi; i++) H[i][i] = sub(H[i][i], mu);
+      const G = [];
+      for (let i = l; i < hi; i++) {   // Givens QR on the active block
+        const x = H[i][i], y = H[i + 1][i], r = Math.hypot(abs(x), abs(y)); if (r === 0) { G.push([ONE, ZERO]); continue; }
+        const cg = sc(x, 1 / r), sg = sc(y, 1 / r); G.push([cg, sg]);
+        for (let j = i; j < n; j++) { const u = H[i][j], w = H[i + 1][j]; H[i][j] = add(mul(conj(cg), u), mul(conj(sg), w)); H[i + 1][j] = sub(mul(cg, w), mul(sg, u)); }
+      }
+      for (let i = l; i < hi; i++) { const [cg, sg] = G[i - l];
+        for (let j = 0; j <= Math.min(i + 2, hi); j++) { const u = H[j][i], w = H[j][i + 1]; H[j][i] = add(mul(u, cg), mul(w, sg)); H[j][i + 1] = sub(mul(w, conj(cg)), mul(u, conj(sg))); } }
+      for (let i = l; i <= hi; i++) H[i][i] = add(H[i][i], mu);
+    }
+    // eigenvectors: inverse iteration with a shift just off each eigenvalue. Equal tubes (a three-pass at rest) give repeated
+    // eigenvalues: within such a cluster each new vector is kept orthogonal to the ones already found (Gram-Schmidt inside the
+    // eigenspace), so the modal matrix keeps full rank
+    const nrm = Math.max(...A0.map(r => r.reduce((s, v) => s + abs(v), 0))), vecs = [];
+    const dot = (a, b) => a.reduce((s, v, i) => add(s, mul(conj(a[i]), b[i])), ZERO);
+    lam.forEach((L, idx) => {
+      const sh = add(L, cx(nrm * 1e-10, nrm * 1e-10)), Ash = A0.map((r, i) => r.map((v, j) => i === j ? sub(v, sh) : v));
+      const clus = vecs.filter((_, q) => abs(sub(lam[q], L)) <= 1e-7 * (nrm + abs(L)));
+      let x = A0.map((_, i) => cx(Math.cos(1.7 * i + 0.9 * idx + 0.3), Math.sin(2.3 * i + 1.1 * idx)));
+      for (let s = 0; s < 4; s++) { x = solve(Ash, x); clus.forEach(u => { const pr = dot(u, x); x = x.map((v, i) => sub(v, mul(pr, u[i]))); });
+        const m = Math.sqrt(x.reduce((q, v) => q + abs(v) ** 2, 0)); x = x.map(v => sc(v, 1 / m)); }
+      vecs.push(x); });
+    return { lam, vecs };
+  }
+
+  /* ---------- coupled perforated section: N tubes in one cavity ----------
+     spec: { tubes: [{ d, dO, sigma, dh, t, M, R0 }], Sc (cavity open area), L (perforated length), pack: null | { sigma, model } }
+     Equations per unit length (Sullivan and Crocker 1978; with mean flow in each tube as Selamet et al. 1999 eqs. 14-23,
+     the axial momentum of the radial jets neglected; time exp(+j w t)), state per duct [p, w], w = rho0 c u:
+       tube j:  j k w + M w' + p' = 0;  j k p + M p' + w' + (4 dO / d^2) g_j = 0,   g_j = (p_j - p_c) / zeta_j
+       cavity:  p' = -j k (Zm km) w;     w' = -j k (km / Zm) p + sum_j (pi dO_j / Sc) g_j      (Zm = km = 1 with no packing)
+     zeta_j from perfZ (with the packing's fb when packed). Returns the 2(N+1) x 2(N+1) system matrix at f. */
+  function sectionA(spec, f, g) {
+    const N = spec.tubes.length, n = 2 * (N + 1), k = 2 * Math.PI * f / g.c, A = Array.from({ length: n }, () => new Array(n).fill(ZERO));
+    const fb = spec.pack ? fibre(f, g, spec.pack.sigma, spec.pack.model) : null, Zk = fb ? mul(fb.Zm, fb.km) : ONE, kZ = fb ? div(fb.km, fb.Zm) : ONE, ic = 2 * N;
+    spec.tubes.forEach((tb, j) => {
+      const M = tb.M || 0, D = 1 - M * M, zeta = perfZ(k, tb.t, tb.dh, tb.sigma, { M, fb, R0: tb.R0, ec: tb.ec }), y = div(ONE, zeta), aT = 4 * tb.dO / (tb.d * tb.d), aC = Math.PI * tb.dO / spec.Sc;
+      const ip = 2 * j, iw = 2 * j + 1;
+      // w' = (-j k p + j k M w - aT g) / D ; p' = -j k w - M w'
+      const wq = []; for (let q = 0; q < n; q++) wq.push(ZERO);
+      wq[ip] = add(wq[ip], cx(0, -k / D)); wq[iw] = add(wq[iw], cx(0, k * M / D)); wq[ip] = sub(wq[ip], sc(y, aT / D)); wq[ic] = add(wq[ic], sc(y, aT / D));
+      for (let q = 0; q < n; q++) { A[iw][q] = wq[q]; A[ip][q] = sc(wq[q], -M); } A[ip][iw] = add(A[ip][iw], cx(0, -k));
+      // cavity gains aC g_j
+      A[ic + 1][ip] = add(A[ic + 1][ip], sc(y, aC)); A[ic + 1][ic] = sub(A[ic + 1][ic], sc(y, aC));
+    });
+    A[ic][ic + 1] = add(A[ic][ic + 1], sc(mul(J, Zk), -k)); A[ic + 1][ic] = add(A[ic + 1][ic], sc(mul(J, kZ), -k));
+    return { A, fb };
+  }
+  // modes of a section: z(x) = sum_i c_i v_i exp(lam_i (x - x_ref,i)), x_ref = L for growing modes (Re lam > 0), 0 otherwise,
+  // so E0 = exp(-lam L) or 1 and EL = 1 or exp(lam L): every exponential is at most 1 (the page's ctwModes rule, for any N)
+  function sectionModes(spec, f, g) {
+    const { A, fb } = sectionA(spec, f, g), { lam, vecs } = eig(A), L = spec.L;
+    const md = lam.map((l, i) => { const grow = l.re > 0; return { lam: l, v: vecs[i], E0: grow ? cexp(sc(l, -L)) : ONE, EL: grow ? ONE : cexp(sc(l, L)) }; });
+    return { md, fb, A };
+  }
+  // a plain (unperforated) stretch of a multi-duct section: each duct on its own, the cavity with its packing. Returns the
+  // n x n matrix P with z(x0) = P z(x0 + l) (block diagonal, analytic), in [p, w] per duct
+  function plainP(spec, l, f, g) {
+    const N = spec.tubes.length, n = 2 * (N + 1), k = 2 * Math.PI * f / g.c, P = Array.from({ length: n }, () => new Array(n).fill(ZERO));
+    const blk = (i, kd1, kd2, Zr) => {   // waves exp(-j kd1 x) down, exp(+j kd2 x) up; Zr = p / w of the down wave
+      const ia = cexp(mul(J, sc(kd1, l))), ib = cexp(neg(mul(J, sc(kd2, l)))), s = sc(add(ia, ib), 0.5), d = sc(sub(ia, ib), 0.5);
+      P[i][i] = s; P[i][i + 1] = mul(d, Zr); P[i + 1][i] = div(d, Zr); P[i + 1][i + 1] = s; };
+    spec.tubes.forEach((tb, j) => { const M = tb.M || 0; blk(2 * j, cx(k / (1 + M)), cx(k / (1 - M)), ONE); });
+    const fb = spec.pack ? fibre(f, g, spec.pack.sigma, spec.pack.model) : null, km = fb ? sc(fb.km, k) : cx(k), Zr = fb ? fb.Zm : ONE;
+    blk(2 * N, km, km, Zr);
+    return P;
+  }
+  const matMul = (A, B) => A.map(r => B[0].map((_, j) => r.reduce((s, v, q) => add(s, mul(v, B[q][j])), ZERO)));
+  const rowMul = (r, P) => P[0].map((_, j) => r.reduce((s, v, q) => add(s, mul(v, P[q][j])), ZERO));
+  function matInv(P) { const n = P.length, I = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? ONE : ZERO)); return solve(P, I); }
+
+  /* a perforated section inside a shell, as one 2 x 2 element of the chain (concentric resonator, packed straight-through,
+     or a plug muffler's halves are built from this). c: { d core ID, dO core OD (porosity basis), D shell ID, L perforated
+     length, l0 / l1 unperforated core at each end inside the shell (the annulus continues there as a closed duct),
+     sigma, dh, t, M, pack: { sigma, model } | null, R0, ec }. The annulus ends are rigid (w_c = 0). TL-ready: returns T
+     in [p, q] of the core. */
+  function perforated(c) {
+    return (f, g) => {
+      const spec = { tubes: [{ d: c.d, dO: c.dO || c.d, sigma: c.sigma, dh: c.dh, t: c.t, M: c.M || 0, R0: c.R0, ec: c.ec }], Sc: area(c.D) - area(c.dO || c.d), L: c.L, pack: c.pack || null };
+      const { md } = sectionModes(spec, f, g);
+      const P0 = c.l0 > 0 ? plainP(spec, c.l0, f, g) : null, P1i = c.l1 > 0 ? matInv(plainP(spec, c.l1, f, g)) : null;
+      // rows on the outer faces: core p(0), core w(0), cavity w(0) = 0, cavity w(L) = 0; unknowns c_i
+      const at0 = r => { const rr = P0 ? rowMul(r, P0) : r; return md.map(q => mul(rr.reduce((s, v, i) => add(s, mul(v, q.v[i])), ZERO), q.E0)); };
+      const atL = r => { const rr = P1i ? rowMul(r, P1i) : r; return md.map(q => mul(rr.reduce((s, v, i) => add(s, mul(v, q.v[i])), ZERO), q.EL)); };
+      const e = i => [0, 1, 2, 3].map(j => j === i ? ONE : ZERO);
+      const Msys = [at0(e(0)), at0(e(1)), at0(e(3)), atL(e(3))], out = [atL(e(0)), atL(e(1))];
+      const X = solve(Msys, [[ONE, ZERO], [ZERO, ONE], [ZERO, ZERO], [ZERO, ZERO]]);   // columns: [p,w](0) = [1,0], [0,1]
+      const F = [0, 1].map(col => out.map(r => r.reduce((s, v, i) => add(s, mul(v, X[i][col])), ZERO)));   // F[col] = [pL, wL]
+      // forward map [p0; w0] -> [pL; wL] is [[F0p, F1p], [F0w, F1w]]; T = inverse; then to q = S w / (rho c)
+      const Fw = m2(F[0][0], F[1][0], F[0][1], F[1][1]), T = m2inv(Fw), Zc = g.rho * g.c / area(c.d);
+      return m2(T[0], sc(T[1], Zc), sc(T[2], 1 / Zc), T[3]);
+    };
+  }
+
+  /* packed straight-through with a locally reacting liner: each element of the core's wall sees only the fibre layer behind
+     it, radial waves in a cylindrical layer of equivalent fluid (km, Zm) between the perforate (r1) and the rigid shell (r2),
+     no axial wave in the packing. The layer's impedance at r1 comes from p'' + p'/r + (k km)^2 p = 0 integrated from the shell
+     (p = 1, p' = 0) inward (fourth-order Runge-Kutta, 200 steps): Z = -j w rho_e p / p' at r1, rho_e = rho0 Zm km. The core is
+     then one duct with the wall admittance: Gamma^2 = k^2 - j k (4 dO / d^2) / (zeta_perf + Z / rho0 c), characteristic
+     p / w = k / Gamma (from the tube equations of sectionA with p_c = 0; no mean flow in the core waves, the perforate's
+     grazing-flow resistance kept). The "point-reacting" approximation Kirby (JSV 243, 2001) set against the bulk-reacting
+     (two-duct) model; it suits a thick, resistive fill where the axial wave in the fibre dies out. c: as perforated(), pack
+     required. */
+  function layerZ(f, g, r1, r2, pk) {
+    const fb = fibre(f, g, pk.sigma, pk.model), k = 2 * Math.PI * f / g.c, kap = sc(fb.km, k), k2 = mul(kap, kap), N = 200, h = (r1 - r2) / N;
+    let p = ONE, q = ZERO, r = r2;   // q = dp/dr
+    const F = (r, p, q) => [q, sub(neg(sc(q, 1 / r)), mul(k2, p))];
+    for (let i = 0; i < N; i++) { const a = F(r, p, q), b = F(r + h / 2, add(p, sc(a[0], h / 2)), add(q, sc(a[1], h / 2))), c2 = F(r + h / 2, add(p, sc(b[0], h / 2)), add(q, sc(b[1], h / 2))), d = F(r + h, add(p, sc(c2[0], h)), add(q, sc(c2[1], h)));
+      p = add(p, sc(add(add(a[0], sc(b[0], 2)), add(sc(c2[0], 2), d[0])), h / 6)); q = add(q, sc(add(add(a[1], sc(b[1], 2)), add(sc(c2[1], 2), d[1])), h / 6)); r += h; }
+    const wre = mul(cx(0, -2 * Math.PI * f * g.rho), mul(fb.Zm, fb.km));   // -j w rho_e
+    return { Z: div(mul(wre, p), q), fb };   // outward wall impedance at r1 (Pa s / m), radial velocity outward
+  }
+  function packedLocal(c) {
+    return (f, g) => {
+      const k = 2 * Math.PI * f / g.c, { Z, fb } = layerZ(f, g, (c.dO || c.d) / 2, c.D / 2, c.pack), zp = perfZ(k, c.t, c.dh, c.sigma, { M: c.M || 0, fb, R0: c.R0 });
+      const zt = add(zp, sc(Z, 1 / (g.rho * g.c))), G2 = sub(cx(k * k), mul(cx(0, k * 4 * (c.dO || c.d) / (c.d * c.d)), div(ONE, zt))), G = csqrt(G2);
+      const Gm = G.im > 0 ? neg(G) : G;   // the decaying root (Im < 0 for exp(-j Gamma x))
+      const Zw = div(cx(k), Gm), Zc = g.rho * g.c / area(c.d), L = c.L + (c.l0 || 0) + (c.l1 || 0);
+      const cs = sc(add(cexp(mul(J, sc(Gm, L))), cexp(neg(mul(J, sc(Gm, L))))), 0.5), sn = sc(sub(cexp(mul(J, sc(Gm, L))), cexp(neg(mul(J, sc(Gm, L))))), 0.5);   // cos, j sin
+      return m2(cs, sc(mul(sn, Zw), Zc), sc(div(sn, Zw), 1 / Zc), cs);
+    };
+  }
+
+  /* the packed layer's own plane-wave limit (derived this round, docs/MUFFLER_1_2026-11-27.md 2.4): the lowest f at which the
+     fibre layer between core and shell is a quarter-wavelength thick, h = c / (4 f Re(km)), h = (D - dO) / 2. Above it the
+     pressure is no longer uniform across the layer and neither the bulk-reacting two-duct model nor the locally reacting one
+     holds (C07 flattens above about 1.15 kHz and turns down above 1.5 kHz, C08's 100 kg/m3 cans peak near 1.45 kHz and its 200 kg/m3
+     can near 950 Hz; the rule gives 1.24, 1.13 and 0.82 kHz: 15-25 % below the measured turn-downs, on the safe side). */
+  function packedLimit(g, c) {
+    const h = (c.D - (c.dO || c.d)) / 2; let f = g.c / (4 * h);
+    for (let i = 0; i < 30; i++) { const fb = fibre(f, g, c.pack.sigma, c.pack.model); f = g.c / (4 * h * fb.km.re); }
+    return f;
+  }
+
+  /* the three-pass muffler (Selamet, Easwaran and Falkowski, JASA 105(3), 1999, the network of section III; also Dickey et al.
+     1998 / 2000): inlet tube T1, pass tube T2 (flow reversed), outlet tube T3 through one shared centre cavity between two
+     baffles, perforated over L with unperforated lengths l0 / l1 at each end inside the cavity; left end chamber (length lE,
+     T2 and T3 open into it, T1 passes through), right end chamber (rE, T1 and T2 open, T3 passes through). Tube mouths are
+     lengthened through the baffle tb plus Ingard's 0.425 d (1 - 1.25 d / Deff), Deff = sqrt(D^2 - dO^2) (Selamet eq. 40).
+     End chambers: closed ducts of the shell area less one tube, Y = j (A / rho c) tan(k l) (Selamet eq. 37). c: { d, dO, D,
+     L, l0, l1, tb, lE, rE, sigma, dh, t, M (in each tube, T2 reversed), pack } */
+  function threePass(c) {
+    return (f, g) => {
+      const tube = s => ({ d: c.d, dO: c.dO, sigma: c.sigma, dh: c.dh, t: c.t, M: s * (c.M || 0), R0: c.R0, ec: c.ec });
+      const spec = { tubes: [tube(1), tube(-1), tube(1)], Sc: area(c.D) - 3 * area(c.dO), L: c.L, pack: c.pack || null };
+      const { md } = sectionModes(spec, f, g), n = 8, k = 2 * Math.PI * f / g.c;
+      const P0 = c.l0 > 0 ? plainP(spec, c.l0, f, g) : null, P1i = c.l1 > 0 ? matInv(plainP(spec, c.l1, f, g)) : null;
+      const coef = (r, end) => { const rr = end ? (P1i ? rowMul(r, P1i) : r) : (P0 ? rowMul(r, P0) : r); return md.map(q => mul(rr.reduce((s, v, i) => add(s, mul(v, q.v[i])), ZERO), end ? q.EL : q.E0)); };
+      const e = i => Array.from({ length: n }, (_, j) => j === i ? ONE : ZERO), comb = (a, b, sa = ONE, sb = ONE) => a.map((v, i) => add(mul(sa, v), mul(sb, b[i])));
+      const Deff = Math.sqrt(c.D * c.D - c.dO * c.dO), lm = c.tb + 0.425 * c.d * (1 - 1.25 * c.d / Deff);
+      // a tube's mouth state from its cavity-face state through the plain length lm: T(lm) in [p, w] (lossless, the tube's M)
+      const mouth = (M, toward) => { const T = duct(lm, c.d, { M, loss: false })(f, g), Zc = g.rho * g.c / area(c.d); const Tw = m2(T[0], sc(T[1], 1 / Zc * 1), sc(T[2], Zc), T[3]);
+        return toward === 'up' ? Tw : m2inv(Tw); };   // up: state further upstream (x < 0) = Tw x face state; down: x > L, = Tw^-1 x face state
+      // rows giving a tube's mouth p and w (pressure units) in terms of its face state components ip, iw
+      const mrow = (j, Tm) => { const ip = 2 * j, iw = ip + 1; return [comb(e(ip), e(iw), Tm[0], Tm[1]), comb(e(ip), e(iw), Tm[2], Tm[3])]; };
+      const Ach = area(c.D) - area(c.dO), Ytl = l => mul(J, ctan(cx(k * l, 0)));   // Y (rho c / A) normalised: w_into_chamber = j tan(k l) p (pressure units, chamber area)
+      const Sr = area(c.d) / Ach;   // a tube's w over the chamber's: volume flow S_t w_t / (rho c) into A_ch -> chamber w = S_t / A_ch w_t
+      // left chamber: T2 mouth (T2 flows -x: its x = 0 face, mouth upstream at x < 0 in the cavity frame) and T3 mouth (x = 0 face)
+      const [p2L, w2L] = mrow(1, mouth(-(c.M || 0), 'up')), [p3L, w3L] = mrow(2, mouth(c.M || 0, 'up'));
+      const [p1R, w1R] = mrow(0, mouth(c.M || 0, 'down')), [p2R, w2R] = mrow(1, mouth(-(c.M || 0), 'down'));
+      const rows = [], rhs = [];
+      // cavity walls
+      rows.push(coef(e(7), false)); rhs.push([ZERO, ZERO]); rows.push(coef(e(7), true)); rhs.push([ZERO, ZERO]);
+      // left chamber: p2 = p3; flow into the chamber = -(S w2 + S w3) / A (x < 0 side) = Y p
+      rows.push(comb(coef(p2L, false), coef(p3L, false), ONE, cx(-1))); rhs.push([ZERO, ZERO]);
+      rows.push(comb(comb(coef(w2L, false), coef(w3L, false), cx(-Sr), cx(-Sr)), coef(p2L, false), ONE, neg(Ytl(c.lE)))); rhs.push([ZERO, ZERO]);
+      // right chamber: p1 = p2; flow in = (S w1 + S w2) / A = Y p
+      rows.push(comb(coef(p1R, true), coef(p2R, true), ONE, cx(-1))); rhs.push([ZERO, ZERO]);
+      rows.push(comb(comb(coef(w1R, true), coef(w2R, true), cx(Sr), cx(Sr)), coef(p1R, true), ONE, neg(Ytl(c.rE)))); rhs.push([ZERO, ZERO]);
+      // inlet: T1 face state at x = 0 = given basis (the plain run through the left chamber is chained outside)
+      rows.push(coef(e(0), false)); rhs.push([ONE, ZERO]); rows.push(coef(e(1), false)); rhs.push([ZERO, ONE]);
+      const X = solve(rows, rhs);
+      const F = [0, 1].map(col => [coef(e(4), true), coef(e(5), true)].map(r => r.reduce((s, v, i) => add(s, mul(v, X[i][col])), ZERO)));
+      const Fw = m2(F[0][0], F[1][0], F[0][1], F[1][1]), T = m2inv(Fw), Zc = g.rho * g.c / area(c.d);
+      let Tq = m2(T[0], sc(T[1], Zc), sc(T[2], 1 / Zc), T[3]);
+      // T1's plain run through the left chamber and baffle, T3's through the right (lossless, convected)
+      Tq = m2mul(m2mul(duct(c.lE + c.tb, c.d, { M: c.M || 0, loss: false })(f, g), Tq), duct(c.rE + c.tb, c.d, { M: c.M || 0, loss: false })(f, g));
+      return Tq;
+    };
+  }
+
+  // ---------- chain, TL, limits ----------
+  const chain = els => (f, g) => els.reduce((T, e) => m2mul(T, e(f, g)), I2());
+  /* transmission loss between an inlet pipe d1 and an outlet pipe d2 with an anechoic end: the incident wave over the
+     transmitted (Munjal 1987 eq. 2.65 with the mean-flow factors; equal pipes and Mach: 20 log10 |(T11 + T12/Z + Z T21 + T22) / 2|) */
+  function TL(T, g, d1, d2 = d1) {
+    const Z1 = g.rho * g.c / area(d1), Z2 = g.rho * g.c / area(d2);
+    const r = add(add(T[0], sc(T[1], 1 / Z2)), add(sc(T[2], Z1), sc(T[3], Z1 / Z2)));
+    return 20 * Math.log10(abs(r) / 2) + 10 * Math.log10(Z2 / Z1);   // (Z2 / Z1 term: unequal pipes; 0 for equal)
+  }
+  /* first cross mode of a case (the plane-wave limit). Round: 1.8412 c / (pi D), the first diametral mode, excited by any
+     off-centre pipe; with both pipes on the axis only axisymmetric modes are driven and the first is the radial one,
+     3.8317 c / (pi D) (Selamet and Radavich 1997 state 2,737 Hz for their 153.18 mm chamber at 343.7 m/s: 3.8317 c / pi D).
+     Flat oval or rectangle of width W: about c / (2 W) (the rectangle's first mode across the width; for a circle the same
+     rule is 15 % below the exact value, on the safe side). Above it the 1-D result is flagged, not corrected: no published
+     correction for a general case was found (Selamet and Radavich measured the TL rising above the 1-D domes there). */
+  const crossMode = (g, cs) => cs.shape === 'round' ? (cs.axisym ? 3.8317 : 1.8412) * g.c / (Math.PI * cs.D) : g.c / (2 * cs.W);
+
+  /* a chamber of bore D and length L between pipes of bore d, with the inlet tube run la into it and the outlet tube run lb
+     back from the far end (0 = flush): the pockets between each tube and the shell are closed tubes of the annulus area seen at
+     the tube's mouth, each lengthened by 0.6 a of the tube (Selamet and Ji 1999's end correction, the page's pocketStub), the
+     open middle a duct of the chamber's bore (Munjal 1987, 2.13-2.14 and 3.7). Mean flow: the steps' losses, M in the pipe. */
+  function chamber(d, D, L, o = {}) {
+    const la = o.la || 0, lb = o.lb || 0, Mp = o.M || 0, Mc = Mp * area(d) / area(D), San = area(D) - area(d), els = [];
+    els.push(step(d, D, { M: Mp, K: la > 0 ? 1 : undefined }));
+    if (la > 0) els.push(shunt(closedTubeY(San, la + 0.3 * d)));
+    els.push(duct(L - la - lb, D, { M: Mc, loss: o.loss }));
+    if (lb > 0) els.push(shunt(closedTubeY(San, lb + 0.3 * d)));
+    els.push(step(D, d, { M: Mp }));
+    return chain(els);
+  }
+  /* flow-reversal chamber: the pipe enters one end wall and the gas turns round and leaves by a second pipe through the same
+     wall (or the tubes end at a baffle with the end chamber beyond): at low frequency a node with the chamber as a closed tube
+     of its area less the tubes passing through, seen from the mouths (Munjal 1987, 3.7; Selamet et al. 1999 eq. 37; the
+     page's reverse-flow can). Mean flow: one dynamic head in and half out (Munjal 1987, Table 3.1, as the page's mufElems),
+     on the pipe speed. Above the first cross mode a 90-degree offset outlet acts as a side branch (Selamet and Ji 1998,
+     analytic and BEM only): not modelled. */
+  function reversal(D, L, d, o = {}) {
+    const A = area(D) - (o.nPass || 0) * area(o.dPass || d), Mp = o.M || 0;
+    return chain([step(d, d, { M: Mp, K: 1.5 }), shunt(closedTubeY(A, L + (o.ec || 0)))]);
+  }
+  return { cx, add, sub, mul, div, sc, abs, cexp, csqrt, ctan, J, ONE, ZERO, m2, m2mul, m2inv, I2, area, gasAt, wallAlpha,
+  duct, step, shunt, series, closedTubeY, helmholtzY, orifice, fibre, resistivity, perfZ, solve, eig, sectionA, sectionModes, plainP,
+  perforated, packedLocal, layerZ, packedLimit, threePass, chain, TL, crossMode, chamber, reversal };
+}
+const MUF1=muf1Factory();
 /* ===== (round seventeen, item C) the full-band linear path: the exhaust as a network of plane-wave pipes =====
    What leaves each exhaust valve is carried to the tail ends by linear acoustics on the solver's own geometry and mean gas state
    (netOf: every exhaust pipe's cells with the mean T, u and rho over the recorded cycles; the chains and nodes that join them).
@@ -16591,24 +17013,45 @@ function sndVPsd(J,f,fc){ if(!J||!(f>0)) return 0; const f0=J.fp/Math.cbrt(2), x
    and the idle path is understood */
 const SND_NET={idleFull:false,seg:0.10,Pr:0.71,gam:1.35,R:287,end:[0.167,1.393,0.457],N:16384,sr:48000,xo:0.5,fTop:12700};   // end: Silva et al.'s unflanged n1, d1, d2 (the kernel's ENDRAD); N, sr: the transfer's grid (2.9 Hz, 0.34 s); xo: the crossover at half the solver's limit; fTop: the highest frequency carried (the path fades out over the third-octave below it)
 const sndMuT=T=>1.458e-6*Math.pow(T,1.5)/(T+110.4);
-// the network made ready: segments a pipe {L, A, a, rho, c, M}, every end's equation kind
-function sndNetPrep(net){
+/* the network made ready: each pipe a list of items, a segment {L, A, a, rho, c, M, nu, T} (with eps, a converter's channel loss per
+   unit density, s^-1), a side branch {shunt} or a perforated core in its own shell {box}; every end's equation kind.
+   (round eighteen, item A) o.pack {rho (kg/m3), fib (the fibre's factor), dsh, len (mm)}: the packing of the core of that shell, so
+   the path carries the packed can's loss itself (the solver's own sound gets it after the run, wsndPackFilter) */
+function sndNetPrep(net,o){
   if(!net||!net.pipes||!net.pipes.length) return null;
-  const G=SND_NET, pipes=net.pipes.map(P=>{ const segs=[]; let i=0;
-    while(i<P.n){ let j=i+1; while(j<P.n&&Math.abs(P.D[j]/P.D[i]-1)<0.005&&(j-i+1)*P.dx<=G.seg+1e-9) j++;
-      let T=0, u=0, r=0; for(let k=i;k<j;k++){ T+=P.T[k]; u+=P.u[k]; r+=P.r[k]; } const m=j-i; T/=m; u/=m; r/=m;
-      const D=P.D.slice(i,j).reduce((a,b)=>a+b,0)/m, c=Math.sqrt(G.gam*G.R*Math.max(200,T));
-      segs.push({L:m*P.dx,A:Math.PI/4*D*D,a:D/2,rho:r,c,M:Math.max(-0.9,Math.min(0.9,u/c)),nu:sndMuT(T)/Math.max(1e-3,r)}); i=j; }
+  const G=SND_NET, brAt=new Map(), skAt=new Map(), boxAt=new Map(), other={unknown:0,shared:0,offline:0};
+  (net.brs||[]).forEach(b=>{ if(!(b.p>=0)){ other.offline++; return; } const k=b.p+':'+b.cell; if(!brAt.has(k)) brAt.set(k,[]); brAt.get(k).push(b); });
+  (net.sks||[]).forEach(s=>s.cells.forEach(([p,i])=>{ if(p>=0) skAt.set(p+':'+i,s); }));
+  let packed=0;
+  (net.pfs||[]).forEach(f=>{ if(f.shared||f.core.length!==1||!(f.core[0].p>=0)){ other.shared++; return; }
+    const c=f.core[0], P=net.pipes[c.p], n0=Math.round(f.plain0/P.dx), n1=Math.round(f.plain1/P.dx), i0=Math.max(0,c.i0-n0), i1=Math.min(P.n-1,c.i1+n1);
+    const pk=o&&o.pack&&o.pack.rho>0&&Math.abs(o.pack.dsh/1000-f.D)<0.002&&Math.abs(o.pack.len/1000-f.L)<0.01?o.pack:null; if(pk) packed++;
+    boxAt.set(c.p+':'+i0,{f,i1,pk}); });
+  const pipes=net.pipes.map((P,pi)=>{ const segs=[];
+    const st=(i0,i1,L)=>{ let T=0, u=0, r=0, D=0; for(let k=i0;k<i1;k++){ T+=P.T[k]; u+=P.u[k]; r+=P.r[k]; D+=P.D[k]; } const m=i1-i0; T/=m; u/=m; r/=m; D/=m;
+      const c=Math.sqrt(G.gam*G.R*Math.max(200,T)), sk=skAt.get(pi+':'+i0), g={L,A:Math.PI/4*D*D,a:D/2,rho:r,c,T,M:Math.max(-0.9,Math.min(0.9,u/c)),nu:sndMuT(T)/Math.max(1e-3,r)};
+      if(sk) g.eps=sk.k*sndMuT(Math.max(250,T))/(sk.w*sk.w)/Math.max(1e-3,r);   // the solver's sinkStep: dp/dx = -k mu u / w^2
+      return g; };
+    let i=0;
+    while(i<P.n){ const bx=boxAt.get(pi+':'+i);
+      if(bx){ const g=st(i,bx.i1+1,(bx.i1+1-i)*P.dx); g.box=bx.f; g.pk=bx.pk; segs.push(g); i=bx.i1+1; continue; }
+      const B=brAt.get(pi+':'+i);
+      if(B){ const g=st(i,i+1,P.dx/2); segs.push(g); B.forEach(b=>segs.push({shunt:b,p:g.rho*G.R*g.T})); segs.push(st(i,i+1,P.dx/2)); i++; continue; }
+      let j=i+1; const s0=skAt.get(pi+':'+i);
+      while(j<P.n&&Math.abs(P.D[j]/P.D[i]-1)<0.005&&skAt.get(pi+':'+j)===s0&&!brAt.has(pi+':'+j)&&!boxAt.has(pi+':'+j)&&(j-i+1)*P.dx<=G.seg+1e-9) j++;
+      segs.push(st(i,j,(j-i)*P.dx)); i=j; }
     return segs; });
   // every end: [pipe, side] -> how it is held
-  const role=new Map(), key=(p,s)=>p*2+(s>0?1:0), other={unknown:0};
+  const role=new Map(), key=(p,s)=>p*2+(s>0?1:0);
   net.chain.forEach(([a,b])=>{ if(a>=0&&b>=0){ role.set(key(a,1),{k:'chain'}); role.set(key(b,-1),{k:'chain'}); } });
   net.nodes.forEach((E,ni)=>E.forEach(e=>{ if(e.p>=0) role.set(key(e.p,e.side),{k:'node',n:ni}); }));
   net.ports.forEach((p,k)=>{ if(p>=0) role.set(key(p,-1),{k:'port',c:k}); });
   net.tails.forEach((p,t)=>{ if(p>=0) role.set(key(p,1),{k:'tail',t}); });
   (net.walls||[]).forEach(w=>role.set(key(w.p,w.side),{k:'wall'}));
   for(let p=0;p<pipes.length;p++) for(const s of [-1,1]) if(!role.has(key(p,s))){ role.set(key(p,s),{k:'wall'}); other.unknown++; }
-  return {net,pipes,role,key,nPorts:net.ports.length,nTails:net.tails.length,other:Object.assign({},net.other||{},other)};
+  // (round eighteen) a valve joint (a butterfly, a partition's passage) in front of a pipe: a series impedance on the chain's flux
+  const vj=new Map(); (net.vjs||[]).forEach(v=>{ if(v.p>=0) vj.set(v.p,v); });
+  return {net,pipes,role,key,vj,packed,nPorts:net.ports.length,nTails:net.tails.length,other:Object.assign({},net.other||{},other)};
 }
 // one segment's transfer (p, m') at its left end -> at its right end, at angular frequency w: [a, b, c, d] as {re, im} pairs
 function sndSegT(g,w){
@@ -16624,10 +17067,48 @@ function sndSegT(g,w){
 }
 const sndCmul=(ar,ai,br,bi)=>[ar*br-ai*bi,ar*bi+ai*br];
 function sndPipeT(segs,w){ let T=[1,0,0,0,0,0,1,0];
-  for(const g of segs){ const S=sndSegT(g,w), m=(i,j)=>[S[(i*2+j)*2],S[(i*2+j)*2+1]], t=(i,j)=>[T[(i*2+j)*2],T[(i*2+j)*2+1]], N=new Array(8);
+  for(const g of segs){ const S=sndItemT(g,w), m=(i,j)=>[S[(i*2+j)*2],S[(i*2+j)*2+1]], t=(i,j)=>[T[(i*2+j)*2],T[(i*2+j)*2+1]], N=new Array(8);
     for(let i=0;i<2;i++) for(let j=0;j<2;j++){ const a=sndCmul(...m(i,0),...t(0,j)), b=sndCmul(...m(i,1),...t(1,j)); N[(i*2+j)*2]=a[0]+b[0]; N[(i*2+j)*2+1]=a[1]+b[1]; }
     T=N; }
   return T; }
+/* (round eighteen, item A) one item's transfer (p, m') left -> right at w: a plain segment (sndSegT), a converter's segment, a side
+   branch, a perforated core in its shell */
+function sndItemT(g,w){ if(g.shunt) return sndShuntT(g,w); if(g.box) return sndBoxT(g,w); if(g.eps>0) return sndSinkT(g,w); return sndSegT(g,w); }
+/* a segment with the converter's channel loss, the solver's own (sinkStep: rho Du/Dt + dp/dx = -R' u, R' = k mu / w^2 = rho eps), with
+   its mean flow U: the two waves exp(-i k x) from (U^2 - c^2) k^2 + (i eps U - 2 w U) k + (w^2 - i eps w) = 0 (linearised Euler with the
+   sink and an isentropic gas), each with m' / p = A (W / (k c^2) + M / c), W = w - U k; the plain segment's Kirchhoff loss is not added
+   (the channel loss is the larger by far) */
+function sndSinkT(g,w){ const c=g.c, U=g.M*c, e=g.eps, A2=U*U-c*c, Br=-2*w*U, Bi=e*U, Cr=w*w, Ci=-e*w;
+  // k = (-B +- sqrt(B^2 - 4 A C)) / (2 A)
+  const dr=Br*Br-Bi*Bi-4*A2*Cr, di=2*Br*Bi-4*A2*Ci, rr=Math.hypot(dr,di), sr=Math.sqrt((rr+dr)/2), si=(di>=0?1:-1)*Math.sqrt(Math.max(0,(rr-dr)/2));
+  const ks=[[(-Br+sr)/(2*A2),(-Bi+si)/(2*A2)],[(-Br-sr)/(2*A2),(-Bi-si)/(2*A2)]];
+  const md=ks.map(([kr,ki])=>{ const Wr=w-U*kr, Wi=-U*ki, q=kr*kr+ki*ki, yr=g.A*((Wr*kr+Wi*ki)/(q*c*c)+g.M/c), yi=g.A*((Wi*kr-Wr*ki)/(q*c*c));
+    const ex=Math.exp(ki*g.L), er=ex*Math.cos(-kr*g.L), ei=ex*Math.sin(-kr*g.L); return {yr,yi,er,ei}; });
+  // left (p0, m0) = a1 (1, y1) + a2 (1, y2); right = a1 e1 (1, y1) + a2 e2 (1, y2)
+  const [m1,m2]=md, Dr=m2.yr-m1.yr, Di=m2.yi-m1.yi, Dq=Dr*Dr+Di*Di, inv=(xr,xi)=>[(xr*Dr+xi*Di)/Dq,(xi*Dr-xr*Di)/Dq];
+  const col=(p0,m0)=>{ const a1=inv(p0*m2.yr-m0,p0*m2.yi), a2=inv(m0-p0*m1.yr,-p0*m1.yi);   // a1 = (p0 y2 - m0) / (y2 - y1), a2 = (m0 - p0 y1) / (y2 - y1)
+    const b1=sndCmul(a1[0],a1[1],m1.er,m1.ei), b2=sndCmul(a2[0],a2[1],m2.er,m2.ei), c1=sndCmul(b1[0],b1[1],m1.yr,m1.yi), c2=sndCmul(b2[0],b2[1],m2.yr,m2.yi);
+    return [b1[0]+b2[0],b1[1]+b2[1],c1[0]+c2[0],c1[1]+c2[1]]; };
+  const c1=col(1,0), c2=col(0,1); return [c1[0],c1[1],c2[0],c2[1],c1[2],c1[3],c2[2],c2[3]]; }
+/* a side branch on a cell (the solver's branchOf / branchStep, linearised): its neck a slug of the gas over Le on CdA with the
+   packing's Rp, its volume V at the branch's own temperature: p - p_V = (Rp + i w rho Le / CdA) Q, p_V = rho c^2 Q / (i w V); the mass
+   flux into it rho Q leaves the line (m' drops by Y p). The neck's jet loss rho Q |Q| / (2 cc^2 CdA^2) has no small-signal part about
+   no mean flow and is left out */
+function sndShuntT(g,w){ const b=g.shunt, Tb=b.T>200?b.T:b.Tw>200?b.Tw:600, rho=g.p/(SND_NET.R*Tb), c2=SND_NET.gam*SND_NET.R*Tb;
+  const Zr=b.Rp>0?b.Rp:0, Zi=w*rho*b.Le/b.CdA-rho*c2/(w*b.V), q=Zr*Zr+Zi*Zi, Yr=rho*Zr/q, Yi=-rho*Zi/q;
+  return [1,0,0,0,-Yr,-Yi,1,0]; }
+/* a perforated core in its own shell, with or without the packing: the muffler round's transfer matrix (MUF1.perforated: Sullivan
+   and Crocker's coupled core and annulus with the core's mean flow, the annulus closed at both ends, its packing the page's roving fit
+   hot by the 0.6 law times the fibre's factor) at the segment's mean gas, over the cells it replaces; the plain core at each end as
+   the record has it. MUF1's T maps [p; q] downstream to upstream; here (p, m') left to right, m' = rho q + M A p / c */
+function sndBoxT(g,w){ const f=g.box, tC=g.T-273.15, M=g.M, pk=g.pk, Lp=Math.max(0.01,g.L-f.plain0-f.plain1);
+  const gs={tC,T:g.T,gamma:SND_NET.gam,c:g.c,rho:g.rho,mu:sndMuT(g.T),nu:sndMuT(g.T)/g.rho,Pr:SND_NET.Pr};
+  if(!g._mt) g._mt=MUF1.perforated({d:f.d,dO:f.dO,D:f.D,L:Lp,l0:f.plain0,l1:f.plain1,sigma:f.por,dh:f.dh,t:f.tw,M,
+    pack:pk?{sigma:PACK_A1*Math.pow(pk.rho,PACK_A2)*(pk.fib>0?pk.fib:1)*Math.pow(g.T/293.15,0.6),model:'roving'}:null});
+  const T=MUF1.m2inv(g._mt(w/(2*Math.PI),gs)), k=M*g.A/g.c, r=g.rho;   // in -> out on [p; q]
+  // S = C T C^-1, C = [[1, 0], [k, r]], C^-1 = [[1, 0], [-k / r, 1 / r]]
+  const t11=T[0], t12=T[1], t21=T[2], t22=T[3], a11=MUF1.sub(t11,MUF1.sc(t12,k/r)), a12=MUF1.sc(t12,1/r), a21=MUF1.sub(MUF1.add(MUF1.sc(t11,k),MUF1.sc(t21,r)),MUF1.sc(MUF1.add(MUF1.sc(t12,k),MUF1.sc(t22,r)),k/r)), a22=MUF1.sc(MUF1.add(MUF1.sc(t12,k),MUF1.sc(t22,r)),1/r);
+  return [a11.re,a11.im,a12.re,a12.im,a21.re,a21.im,a22.re,a22.im]; }
 // the unflanged end's reflection R(ka) (Silva et al.; ENDRAD), time factor exp(+i w t)
 function sndEndR(ka){ const [n1,d1,d2]=SND_NET.end, sr=0, si=ka, nr=1+n1*sr, ni=n1*si, dr=1+d1*sr+d2*(sr*sr-si*si), di=d1*si+d2*2*sr*si, q=dr*dr+di*di;
   return [-(nr*dr+ni*di)/q,-(ni*dr-nr*di)/q]; }
@@ -16639,7 +17120,11 @@ function sndNetSolve(NP,w){
   let row=0; const done=new Set();
   // the coefficient row of (p or m') at end (pipe, side): left: unit; right: the pipe's transfer row
   const add=(r,p,side,which,cr,ci)=>{ if(side<0){ const j=2*p+which; Ar[r*n+j]+=cr; Ai[r*n+j]+=ci; } else { const T=Ts[p]; for(let k=0;k<2;k++){ const tr=T[(which*2+k)*2], ti=T[(which*2+k)*2+1]; Ar[r*n+2*p+k]+=cr*tr-ci*ti; Ai[r*n+2*p+k]+=cr*ti+ci*tr; } } };
-  NP.net.chain.forEach(([a,b])=>{ if(a<0||b<0) return; add(row,a,1,0,1,0); add(row,b,-1,0,-1,0); row++; add(row,a,1,1,1,0); add(row,b,-1,1,-1,0); row++; });
+  // (round eighteen) a valve joint in front of pipe b: p_a - p_b = Z m'_b, Z = K |u| / A (the junction's loss K rho u |u| / 2 linearised)
+  // plus, shut, the leak's slug i w leff / (leak A) (junctionV)
+  NP.net.chain.forEach(([a,b])=>{ if(a<0||b<0) return; add(row,a,1,0,1,0); add(row,b,-1,0,-1,0);
+    const V=NP.vj&&NP.vj.get(b); if(V){ const g=NP.pipes[b].find(q=>q.A>0), Zr=V.K*Math.abs(g.M*g.c)/g.A, Zi=V.closed&&V.leak>0?w*V.leff/(V.leak*g.A):0; add(row,b,-1,1,-Zr,-Zi); }
+    row++; add(row,a,1,1,1,0); add(row,b,-1,1,-1,0); row++; });
   NP.net.nodes.forEach(E=>{ const ee=E.filter(e=>e.p>=0); for(let i=1;i<ee.length;i++){ add(row,ee[0].p,ee[0].side,0,1,0); add(row,ee[i].p,ee[i].side,0,-1,0); row++; }
     ee.forEach(e=>add(row,e.p,e.side,1,e.side>0?1:-1,0)); row++; });
   for(let p=0;p<np;p++) for(const s of [-1,1]){ const R=NP.role.get(NP.key(p,s)); if(R.k==='chain'||R.k==='node') continue;
@@ -16673,17 +17158,18 @@ function sndNetTF(NP,fs,mix){
 /* (round seventeen, item C) made in the worker after a run (wsndSpeedRun, j.full): each exhaust port's transfer to each tail end on
    the FFT grid of SND_NET.N points at SND_NET.sr (k sr / N, k = 0 .. N/2): {sr, N, nP, nT, re, im} with re[p][t] Float32Arrays;
    {err} when the system has parts the linear path does not model */
-function sndLinOf(net,portY){
-  const NP=sndNetPrep(net); if(!NP) return {err:'no network'}; if(portY) NP.portY=portY;
-  // a perforated core, a packing's sink, a side chamber or a turbine are not in the path: such a system gets no full band. Carrying a
-  // packed can's core as a plain pipe was tried and put the path 30 to 48 dB over the solver at the crossover (the Milwaukee-Eight
-  // preset's can: the packing and its filter are in the solver's sound, not in the path); a packed can is round eighteen's muffler work
-  const o=NP.other; if(o.perfs||o.chambers||o.sinks||o.turbine) return {err:'parts the linear path does not model ('+['perfs','chambers','sinks','turbine'].filter(k=>o[k]).join(', ')+')'};
+function sndLinOf(net,portY,lo){
+  const NP=sndNetPrep(net,lo); if(!NP) return {err:'no network'}; if(portY) NP.portY=portY;
+  /* (round eighteen, item A) the side branches, the converters' channel loss, the valve joints and a perforated core in its own shell
+     (packed or not) are now carried (sndItemT); a shared annulus (the three-pass), a core over several pipes, a branch off the record
+     and a turbine are not: such a system still gets no full band. (Round seventeen refused every perforate, branch and converter; a
+     packed can's core as a plain pipe had put the path 30 to 48 dB over the solver at the crossover) */
+  const o=NP.other; if(o.shared||o.offline||o.turbine) return {err:'parts the linear path does not model ('+[['shared','a three-pass or shared shell'],['offline','a side branch off the record'],['turbine','a turbine']].filter(k=>o[k[0]]).map(k=>k[1]).join(', ')+')'};
   const sr=SND_NET.sr, N=SND_NET.N, nk=N/2+1, nP=NP.nPorts, nT=NP.nTails;
   const re=Array.from({length:nP},()=>Array.from({length:nT},()=>new Float32Array(nk))), im=Array.from({length:nP},()=>Array.from({length:nT},()=>new Float32Array(nk)));
   for(let k=1;k<nk;k++){ const S=sndNetSolve(NP,2*Math.PI*k*sr/N); for(let p=0;p<nP;p++) for(let t=0;t<nT;t++){ re[p][t][k]=S[p][t][0]; im[p][t][k]=S[p][t][1]; } }
   const port=net.ports.map(p=>{ const g=NP.pipes[p][0]; return {rho:g.rho,c:g.c,D:2*g.a,A:g.A}; });
-  return {sr,N,nP,nT,re,im,port,unknown:o.unknown,portY:portY||null};
+  return {sr,N,nP,nT,re,im,port,unknown:o.unknown,portY:portY||null,packed:NP.packed,carried:{branches:(net.brs||[]).length,converters:(net.sks||[]).length,perforates:(net.pfs||[]).length,valves:(net.vjs||[]).length}};
 }
 /* (page) a run's linear path made ready for its play: each port's transfer to what is heard (the exits as wsndEntry joins them),
    interpolated at any frequency, and the impulse response of d/dt of it (the tip's d(mdot)/dt per unit flux in at the port) */
@@ -16716,7 +17202,7 @@ function sndVSrc(v,rhoP){ return v.m.map((m,i)=>{ if(!(m>0)||!(rhoP>0)) return m
    the ports; joined to the solver's own harmonics by a crossover whose two weights sum to one at every harmonic (a raised cosine in
    log frequency over one octave centred on SND_NET.xo times the solver's limit: below it the solver, above it the linear path) */
 function sndLinHarm(W,Yr,Yi,K,lim){
-  const TF=sndLinTF(W), V=W.vavg; if(!TF||!V||!V.v||!V.v.length||V.NF!==2*(K+1)||W.packAt) return null;   // a packed can's packing filter is in the solver's sound, not in the path
+  const TF=sndLinTF(W), V=W.vavg; if(!TF||!V||!V.v||!V.v.length||V.NF!==2*(K+1)||(W.packAt&&!(W.lin&&W.lin.packed))) return null;   // a packed can: the path carries its packing (round eighteen, lin.packed) or the can gets none
   const NF=V.NF, f1=W.rpm/120, fx=SND_NET.xo*lim.f, lo=fx/Math.SQRT2, hi=fx*Math.SQRT2, Kt=Math.min(K,Math.floor(SND_NET.fTop/f1));
   const Q=V.v.map((v,p)=>{ const re=Float64Array.from(SND_NET.src==='mass'?v.m:sndVSrc(v,TF.port[p]?TF.port[p].rho:0)),   // SND_NET.src 'mass': the valve's mass flow as recorded (for comparisons)
     im=new Float64Array(NF); fftIP(re,im,false); return {re,im}; });
