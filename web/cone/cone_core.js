@@ -229,7 +229,7 @@
 
   /* ---------------- definition groups ---------------- */
   function coneMakeGroup(o) {
-    return Object.assign({ id: 0, name: 'Section', d1: 50, d2: 50, len: 100, shape: 'straight', split: 'number', n: 1, target: 50, linked: true, port: false }, o || {});
+    return Object.assign({ id: 0, name: 'Section', d1: 50, d2: 50, len: 100, shape: 'straight', split: 'number', n: 1, target: 50, linked: true }, o || {});
   }
   /* included angle of a group's straight cone (degrees) */
   function coneGroupSlope(g) { return g.len > 0 ? 2 * Math.atan(Math.abs(g.d2 - g.d1) / 2 / g.len) * R2D : 0; }
