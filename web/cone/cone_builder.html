@@ -159,6 +159,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
 <script src="cone_scan.js"></script>
 <script src="cone_path.js"></script>
 <script src="cone_bends.js"></script>
+<script src="cone_save.js"></script>
 <script src="bends_data.js"></script>
 <script>
 /* Cone Builder page: everything on screen and the files it saves. The geometry, patterns and files come from the
@@ -173,7 +174,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     ['export', 'Export'], ['doc', 'Production document'], ['refs', 'Scans and collision'], ['paths', 'Paths and pipes'], ['bends', 'Bend library'], ['settings', 'Settings']];
   const DEFAULT_SET = { units: 'mm', theme: 'auto', codeTpl: '{code}-{nn}_{index}', fileTpl: '{code}-{nn}_{index}', prefix: '', postfix: '', thickLimit: 2, n: 720, maxSeg: 0,
     allowLen: 0, allowCirc: 0, side: 'outside', marks: true, textMode: 'strokes', textH: 6, textOffset: 0, cutColor: 1, markColor: 3, paper: 'A4', overlap: 15, black: false, pdfInfo: true,
-    zipMany: true, mouseRotate: 0, mousePan: 2 };
+    zipMany: true, openAfter: false, mouseRotate: 0, mousePan: 2 };
   const S = { project: null, editors: [], sel: [], anchor: null, tab: 'view3d', set: Object.assign({}, DEFAULT_SET), flatPart: 0, side: { plane: 'side', grid: 50, nums: true, hydro: false, textH: 8, scale: 1, cmp: true },
     chart: { def: true, parts: true, spline: true, cmp: true }, calc: { ed: 190, tC: 500, frac: 2 / 3, rear: -1, form: 'jennings', port: 0, portD: 0 }, doc: { pics: false, paper: 'A4' },
     tpl: 'single', tplP: {}, view: null };
@@ -228,13 +229,14 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
   }
   function cbuStore() { try { localStorage.setItem(LS_PROJ, JSON.stringify(S.project)); } catch (e) { void e; } }
   function cbuStoreSet() { try { localStorage.setItem(LS_SET, JSON.stringify(S.set)); } catch (e) { void e; } }
+  /* every export goes through ConeSave (cone_save.js): the host's save when the page has one (window.cbHostCall, the
+     main page's saveCall, set in the tab merge), else a download. window.cbHostSave, the round-one hook, still wins. */
   function cbuSave(name, data, type) {
-    const blob = new Blob([data], { type: type || 'application/octet-stream' });
     if (typeof window.cbHostSave === 'function') { window.cbHostSave(name, data, type); return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-    window.__cbLastSave = { name, size: blob.size, type };
-    cbuSay('Saved ' + name + '.');
+    const size = typeof data === 'string' ? data.length : data.byteLength;
+    window.__cbLastSave = { name, size, type };
+    ConeSave.save(name, data, { type: type || 'application/octet-stream', call: typeof window.cbHostCall === 'function' ? window.cbHostCall : null, openFolder: !!S.set.openAfter, title: 'Save ' + name })
+      .then(r => { window.__cbLastSave = Object.assign({ name, size, type }, r); cbuSay(r.how === 'download' ? 'Saved ' + name + '.' : r.msg, !r.ok && r.msg !== 'Not saved.'); });
   }
   function cbuSaveMany(files, zipName) {
     if (!files.length) { cbuSay('Nothing to save: no cone parts in the selection.', true); return; }
@@ -879,7 +881,8 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     h += '<div class="cb-row">' + cbuSelField('Code drawn as', 'set.textMode', s.textMode, [['strokes', 'single-stroke lines (engrave, mark)'], ['text', 'text entities']]) + cbuLenField('Code height', 'set.textH', s.textH) + cbuLenField('Code moved along the part', 'set.textOffset', s.textOffset) +
       cbuSelField('Cut colour', 'set.cutColor', s.cutColor, aci) + cbuSelField('Marking colour', 'set.markColor', s.markColor, aci) + '</div>';
     h += '<div class="cb-row">' + cbuSelField('PDF paper', 'set.paper', s.paper, Object.keys(X.PAPER).map(k => [k, k + ' (' + X.PAPER[k][0] + ' × ' + X.PAPER[k][1] + ' mm, ' + (X.PAPER[k][0] / 25.4).toFixed(1) + ' × ' + (X.PAPER[k][1] / 25.4).toFixed(1) + ' in)'])) +
-      cbuLenField('Page overlap', 'set.overlap', s.overlap) + cbuChk('Black lines', 'set.black', s.black) + cbuChk('Info line on pages', 'set.pdfInfo', s.pdfInfo) + cbuChk('Several files in one .zip', 'set.zipMany', s.zipMany) + '</div>';
+      cbuLenField('Page overlap', 'set.overlap', s.overlap) + cbuChk('Black lines', 'set.black', s.black) + cbuChk('Info line on pages', 'set.pdfInfo', s.pdfInfo) + cbuChk('Several files in one .zip', 'set.zipMany', s.zipMany) +
+      cbuChk('Open the folder after saving (in the program or Fusion)', 'set.openAfter', s.openAfter) + '</div>';
     h += '<p class="cb-small">Allowances, the face up, points round and the longest line piece are set on the Flat pattern tab. Units in the files: ' + (U() === 'in' ? 'inches' : 'millimetres') + ' (the Units choice at the top). PDF pages print at actual size; each carries a ' + (U() === 'in' ? '4 in' : '100 mm') + ' square to check.</p>';
     const w = FL.warnings(d, { thickLimit: s.thickLimit });
     w.forEach(x => { h += '<div class="cb-note">' + esc(x.t) + '</div>'; });

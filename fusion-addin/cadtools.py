@@ -3834,8 +3834,44 @@ def _note(kind):
     return act
 
 
+# Export folders the page asked to remember (saveText / saveBase64 with "remember": a key such as "cone-builder"):
+# the folder last saved into under each key, kept in hostrun's settings.json beside the add-in, so the next save
+# dialog for that key opens there. "open_folder": true shows the folder after saving.
+def _export_folder(key):
+    if not key:
+        return None
+    f = (HR._settings().get('export_folders') or {}).get(str(key))
+    return f if f and os.path.isdir(f) else None
+
+
+def _save_dialog_start(dlg, data):
+    """Open the save dialog in the remembered folder (a Fusion without initialDirectory: as before)."""
+    f = _export_folder(data.get('remember'))
+    if f:
+        try:
+            dlg.initialDirectory = f
+        except Exception:
+            pass
+    return f
+
+
+def _after_save(data, path, res):
+    """Remember the folder under the page's key, and show it when asked. Adds 'folder' (and 'opened') to res."""
+    folder = os.path.dirname(os.path.abspath(path))
+    res['folder'] = folder
+    key = data.get('remember')
+    if key:
+        st = HR._settings()
+        st.setdefault('export_folders', {})[str(key)] = folder
+        HR._save_settings(st)
+    if data.get('open_folder'):
+        opened = HR.open_folder({'path': folder})
+        res['opened'] = bool(opened.get('ok'))
+    return res
+
+
 def act_save_text(data):
-    """Save text the page made (an Engine Simulator engine file) where the user picks."""
+    """Save text the page made (an Engine Simulator engine file, a Cone Builder DXF) where the user picks."""
     text, name = data.get('text'), str(data.get('filename') or 'engine.mr')
     if not isinstance(text, str) or not text:
         return {'ok': False, 'msg': 'Nothing to save.'}
@@ -3847,16 +3883,18 @@ def act_save_text(data):
     label = 'Engine Simulator script' if ext == '.mr' else 'File'
     dlg.filter = '%s (*%s);;All files (*.*)' % (label, ext)
     dlg.initialFilename = name
+    _save_dialog_start(dlg, data)
     if dlg.showSave() != adsk.core.DialogResults.DialogOK:
         return {'ok': False, 'msg': 'Not saved.'}
     path = dlg.filename
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
-    return {'ok': True, 'msg': 'Saved ' + path, 'path': path}
+    return _after_save(data, path, {'ok': True, 'msg': 'Saved ' + path, 'path': path})
 
 
 def act_save_base64(data):
-    """Save one binary file the page made (a WAV of the estimated sound), sent as base64, where the user picks."""
+    """Save one binary file the page made (a WAV of the estimated sound; a Cone Builder PDF, .xlsx, .zip or PNG), sent
+    as base64, where the user picks."""
     import base64
     name = os.path.basename(str(data.get('filename') or 'file.bin'))
     try:
@@ -3871,11 +3909,12 @@ def act_save_base64(data):
     ext = os.path.splitext(name)[1].lower() or '.bin'
     dlg.filter = '%s (*%s);;All files (*.*)' % ('Sound' if ext == '.wav' else 'File', ext)
     dlg.initialFilename = name
+    _save_dialog_start(dlg, data)
     if dlg.showSave() != adsk.core.DialogResults.DialogOK:
         return {'ok': False, 'msg': 'Not saved.'}
     with open(dlg.filename, 'wb') as f:
         f.write(raw)
-    return {'ok': True, 'msg': 'Saved ' + dlg.filename, 'path': dlg.filename}
+    return _after_save(data, dlg.filename, {'ok': True, 'msg': 'Saved ' + dlg.filename, 'path': dlg.filename})
 
 
 def act_save_files(data):
