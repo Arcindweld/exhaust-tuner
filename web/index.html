@@ -15172,7 +15172,7 @@ function sndValveAvg(rec,NF){
      runs used 1 % and 30; the V8's pulse moves 1-2 % from cycle to cycle by itself, so 1 % never stopped it early).
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
-const SND_SEQ={settle:60,tdC:2,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},burnRef:1500,sparkLoop:true,ignMax:7,pmS:50}};
+const SND_SEQ={settle:60,tdC:2,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,NFv:1024,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},burnRef:1500,sparkLoop:true,ignMax:7,pmS:50}};
 const SND_Q={chamStd:'standin',m3:'perf',vgap:null,vac:null,altM:0,sync:0,throb:{on:'off',g:1.8,d:1},xlen:0.12,xmodel:'mom',xang:20,primDL:null,perf:'line',cat:'auto',valve:'none',vth:25,stub:true,on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
 // one sequence run (also in the sound's worker): from the converged idle state o.state (at o.pIn and o.rpm, its VE o.ve and
 // burned-gas share o.resid), o.n cycles (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the
@@ -15286,6 +15286,11 @@ function wsndSeqRun(WS,eng0,o,post){
     if(!(isFinite(y.state.th)&&y.rec&&y.rec.angle.length)){ if(post) post({type:'seqprog',c:ncyc+1,n:ncyc}); break; }
     st=y.state; const R=y.rec; if(!raw.outs) raw.outs=R.outs.map(()=>({mdot:[],u:[],T:[],rho:[]}));
     for(let i=0;i<R.angle.length;i++){ raw.g.push(th0+R.angle[i]); raw.t.push(tT+R.time[i]); R.outs.forEach((q,j)=>{ const O=raw.outs[j]; O.mdot.push(q.mdot[i]); O.u.push(q.u[i]); O.T.push(q.T[i]); O.rho.push(q.rho[i]); }); }
+    // (round eighteen, item A) each exhaust valve's flow every step and the density its gas takes at the port's pressure (isentropic
+    // from the cylinder, the cylinder gas's gamma and R: sndVSrc's), for the loop's band above the crossover cycle by cycle
+    if(R.valves){ if(!raw.v) raw.v=R.valves.map(()=>({m:[],r:[],p:[],T:[],g:[],R:[],pp:[],A:[]}));   // p ... A: the valve's state for its flow noise (sndVJet)
+      R.valves.forEach((V,k)=>{ const O=raw.v[k]; for(let i=0;i<R.angle.length;i++){ const m=V.m[i], g=V.g[i]>1?V.g[i]:1.35, Rg=V.R[i]>0?V.R[i]:287, pr=V.p[i]>0&&V.pp[i]>0?Math.min(1,V.pp[i]/V.p[i]):1, Ti=V.T[i]*Math.pow(pr,(g-1)/g);
+        O.m.push(m); O.r.push(m>0&&Ti>0?V.pp[i]/(Rg*Ti):0); O.p.push(V.p[i]); O.T.push(V.T[i]); O.g.push(V.g[i]); O.R.push(V.R[i]); O.pp.push(V.pp[i]); O.A.push(V.A[i]); } }); }
     tT+=R.time.length?R.time[R.time.length-1]+(R.time.length>1?R.time[1]-R.time[0]:0):120/r;
     const h=y.history[0], pc=h.perCyl||[], Mi=imNow(st), d=dAcc(Mi.acc,a0);
     pc.forEach((z,kk)=>{ if(z.seq) cyl.push({k:kk,i:z.seq.i,imep:z.imep,pEvo:z.pEvo,tEvo:z.tEvo,mEvo:z.mEvo,ovp:z.overlapPort,xb:z.seq.xb,p:z.seq.p,cov:z.seq.cov,ce:z.seq.ce,q:z.seq.q,dur:z.seq.dur,ign:z.seq.ign,m:z.seq.m,xEx:z.xEx}); });
@@ -15318,6 +15323,9 @@ function sndSeqBuild(Q,q,S,w){
   const sl=A=>Array.prototype.slice.call(A,a0,a1), fake={angle:sl(gA).map(g=>(g-G0)%720),time:sl(raw.t),outs:raw.outs.map(o=>({mdot:sl(o.mdot),u:sl(o.u),T:sl(o.T),rho:sl(o.rho)}))};
   const vd1=(w.vd||5e-3)/(S.nIn||1), E=wsndEntry({rec:fake,rpm:w.rpm,ve:w.ve,imep:Q.sens.imep0,Vd:vd1,pIn:Q.p0,mode:w.mode||null},q,S,S.label);
   if(w.lin){ E.lin=w.lin; E.vavg=w.vavg; E.net=w.net; E.sp=w.sp; }   // (round seventeen) the idle run's valves and linear path, for the loop's band above the crossover
+  // (round eighteen, item A) the loop's own valves, every simulated cycle (built below, after the loop's grid): the sound source sndVSrc
+  // makes (the volume at the port's pressure times the port's mean density; SND_NET.src 'mass': the mass flow as recorded)
+  const vSrc=w.lin&&!w.lin.err&&raw.v&&w.lin.port&&raw.v.length===w.lin.port.length?raw.v.map((v,k)=>{ const rp=w.lin.port[k].rho; return v.m.map((m,i)=>SND_NET.src==='mass'||!(m>0)||!(v.r[i]>0)||!(rp>0)?m:m*rp/v.r[i]); }):null;
   const Av=wsndAvg(fake,0), pk=sndPackAt(S.pack,Av.outs[0]);
   // the exits joined at the listener (as wsndEntry: the second exit's distance and delay)
   const Mc=WAM_MIC, [r1,r2]=wamMicR(Mc), outs=raw.outs.map(o=>grid(sndSrcOf(o),NF)), y=Float64Array.from(outs[0]);   // (round seven) the listener's own paths, as wsndEntry
@@ -15328,7 +15336,8 @@ function sndSeqBuild(Q,q,S,w){
   // the loop: cycles L .. nT-1, the last L of them faded into cycles 0 .. L-1
   const loop=(A,np)=>{ const o=new Float32Array(n*np); for(let j=0;j<n;j++) for(let i=0;i<np;i++){ const src=(j+L)*np+i; let v=A[src]; if(j>=n-L){ const wt=((j-(n-L))*np+i)/(L*np); v=(1-wt)*v+wt*A[(j+L-n)*np+i]; } o[j*np+i]=v; } return o; };
   const rpm=Float64Array.from({length:n},(_,j)=>{ let v=rpmC[j+L]; if(j>=n-L){ const wt=(j-(n-L)+0.5)/L; v=(1-wt)*v+wt*rpmC[j+L-n]; } return v; });
-  return {n,NF,xf:L,y:loop(y,NF),U:loop(U,360),T:loop(T,360),rpm,E,pk,stats:sndSeqStats(Q,w),ms:Q.ms,seed:Q.seed,cycles:Q.n,dx:w.dx||null};   // (round sixteen) dx: the run's cells, for its band limit
+  return {n,NF,xf:L,y:loop(y,NF),U:loop(U,360),T:loop(T,360),rpm,E,pk,stats:sndSeqStats(Q,w),ms:Q.ms,seed:Q.seed,cycles:Q.n,dx:w.dx||null,v:vSrc?vSrc.map(s=>Float32Array.from(loop(grid(s,NF),NF))):null,
+    vv:vSrc&&raw.v[0].p?raw.v.map(v=>{ const o={}; ['m','p','T','g','R','pp','A'].forEach(f=>{ o[f]=Float32Array.from(loop(grid(v[f],SND_SEQ.NFv),SND_SEQ.NFv)); }); return o; }):null};   // v (round eighteen): each valve's source on the loop; vv: each valve's state on the loop (SND_SEQ.NFv points a cycle), for its flow noise   // (round sixteen) dx: the run's cells, for its band limit
 }
 // the run's own statistics for the caption and the tests (the cross-fade's cycles left out)
 function sndSeqStats(Q,w){ const c=Q.cyl.filter(z=>z.i>=Q.xf); if(!c.length) return null; const mean=a=>a.reduce((p,q)=>p+q,0)/a.length, sd=a=>{ const m=mean(a); return Math.sqrt(mean(a.map(x=>(x-m)*(x-m)))); };
@@ -15349,11 +15358,22 @@ function sndSeqPrep(B,dx,L){ if(B._prep) return B._prep;
   const ab=B.pk?calcAbsorb(B.pk):null, ab0=B.pk?calcAbsorb(Object.assign({},B.pk,{rho:0})):null, pkOk=ab&&ab0&&!ab.err&&!ab0.err;
   // (round seventeen, item C) above the crossover the loop's band is the linear path's, from the idle's own settled valves (the same
   // every cycle: the cycle-to-cycle variation is the solver's, below the crossover; the valves' noise is fresh at every event)
-  if(R.full&&R.full.Lr){ const F=R.full, sc=Mt/F.NF;
-    for(let k=1;k<Mt/2;k++){ const f=k*h; if(f<=F.lo) continue; const w=f>=F.hi?1:0.5-0.5*Math.cos(Math.PI*Math.log(f/F.lo)/Math.log(F.hi/F.lo)), hh=k/n;
-      let ar=(1-w)*re[k], ai=(1-w)*im[k]; if(Number.isInteger(hh)&&hh<F.Lr.length){ ar+=w*sc*F.Lr[hh]; ai+=w*sc*F.Li[hh]; } re[k]=ar; im[k]=ai; re[Mt-k]=ar; im[Mt-k]=-ai; } }
+  /* (round eighteen, item A) ... and now from the loop's own valves, every simulated cycle (B.v: each valve's source on the loop's grid),
+     through the idle run's transfers: the band above the crossover then varies from cycle to cycle and firing to firing as the
+     loop's valves do (a firing's blowdown with it), on every spectral line of the loop, not the settled cycle's harmonics only. A
+     packed can's loss: the path carries it (lin.packed), so only the solver's share takes the packing's filter here */
+  const pkG=k=>pkOk?Math.pow(10,-sndPackDb(ab,ab0,k*h)/20):1, done=new Uint8Array(Mt);
+  if(R.full&&R.full.Lr){ const F=R.full, sc=Mt/F.NF, TF=B.v&&B.v.length?sndLinTF(B.E):null, lp=TF&&TF.T.length===B.v.length?B.v.map(v=>{ const Nv=v.length, a=new Float64Array(Mt), b=new Float64Array(Mt); let m0=0; for(let i=0;i<Nv;i++) m0+=v[i]/Nv;
+      for(let i=0;i<Mt;i++){ const x=i*Nv/Mt, q=Math.floor(x), u=x-q; a[i]=v[q]*(1-u)+v[(q+1)%Nv]*u-m0; } fftIP(a,b,false); return {a,b}; }):null;
+    const gL=B.E.lin&&B.E.lin.packed?0:1;   // 0: the path holds the packing itself
+    for(let k=1;k<Mt/2;k++){ const f=k*h; if(f<=F.lo) continue; const w=f>=F.hi?1:0.5-0.5*Math.cos(Math.PI*Math.log(f/F.lo)/Math.log(F.hi/F.lo)), hh=k/n, gS=pkG(k), gP=gL?gS:1;
+      let ar=(1-w)*re[k]*gS, ai=(1-w)*im[k]*gS;
+      if(lp){ const tp=sndNetTop(f); let a=0, b=0; for(let p=0;p<lp.length;p++){ const [tr,ti]=TF.at(p,f); a+=tr*lp[p].a[k]-ti*lp[p].b[k]; b+=tr*lp[p].b[k]+ti*lp[p].a[k]; } ar+=w*gP*tp*a; ai+=w*gP*tp*b; }
+      else if(Number.isInteger(hh)&&hh<F.Lr.length){ ar+=w*gP*sc*F.Lr[hh]; ai+=w*gP*sc*F.Li[hh]; }
+      re[k]=ar; im[k]=ai; re[Mt-k]=ar; im[Mt-k]=-ai; done[k]=1; }
+    R.full.loopV=!!lp; }
   const dr=new Float64Array(Mt), di=new Float64Array(Mt); re[0]=0; im[0]=0;
-  for(let k=1;k<Mt/2;k++){ const keep=k<=K, g=keep?(pkOk?Math.pow(10,-sndPackDb(ab,ab0,k*h)/20):1):0;
+  for(let k=1;k<Mt/2;k++){ const keep=k<=K, g=keep?(done[k]?1:pkG(k)):0;
     re[k]*=g; im[k]*=g; re[Mt-k]*=g; im[Mt-k]*=g; const w=2*Math.PI*k;
     dr[k]=-w*im[k]; di[k]=w*re[k]; dr[Mt-k]=w*im[Mt-k]; di[Mt-k]=-w*re[Mt-k]; }
   re[Mt/2]=0; im[Mt/2]=0; fftIP(re,im,true); fftIP(dr,di,true);
@@ -15363,7 +15383,7 @@ function sndSeqPrep(B,dx,L){ if(B._prep) return B._prep;
 }
 // n samples of the loop at its own simulated speed from cycle th0: the tip's d(mdot)/dt, its jet noise, the cycle phase
 // (global frame) and the cycle count for the flow noise and the engine layer
-function sndSeqSynth(B,n,sr,o){ o=o||{}; const Z=sndSeqPrep(B,o.dx||B.dx||WSND.dx,o.L), nc=B.n, Mt=Z.Mt, dD=Z.dD, x=new Float32Array(n), ph=new Float32Array(n), th=new Float64Array(n), rp=new Float32Array(n), env=Z.env?new Float32Array(n):null;
+function sndSeqSynth(B,n,sr,o){ o=o||{}; const Z=sndSeqPrep(B,o.dx||B.dx||WSND.dx,o.L), nc=B.n, Mt=Z.Mt, dD=Z.dD, x=new Float32Array(n), ph=new Float32Array(n), th=new Float64Array(n), rp=new Float32Array(n), lp=new Float32Array(n), env=Z.env?new Float32Array(n):null;
   let t=o.th0||0;
   /* (round seven, docs/RESEARCH_TRANSIENT_SOUNDS_2026-11-23.md rank 4) the simulated cycles were played as one loop of
      B.n cycles (20: 3 s at 800 RPM), a period listeners pick out (Warren et al. 2001: repeated noise is heard up to 10 s
@@ -15380,11 +15400,11 @@ function sndSeqSynth(B,n,sr,o){ o=o||{}; const Z=sndSeqPrep(B,o.dx||B.dx||WSND.d
   for(let i=0;i<n;i++){ const k=segOf(t), q=segs[k], pos=(((q.s+t-q.L0)%nc)+nc)%nc; let [r,y,ev]=at(pos);
     if(k>0&&t-q.L0<XF){ const qo=segs[k-1], po=(((qo.s+t-qo.L0)%nc)+nc)%nc, [r2,y2,e2]=at(po), w=(t-q.L0)/XF; r=r2+(r-r2)*w; y=y2+(y-y2)*w; ev=e2+(ev-e2)*w; }
     const hz=r/120; x[i]=hz/nc*y; if(env) env[i]=ev;
-    ph[i]=pos-Math.floor(pos); th[i]=t; rp[i]=r; t+=hz/sr; }
+    ph[i]=pos-Math.floor(pos); th[i]=t; rp[i]=r; lp[i]=pos; t+=hz/sr; }
   let jet=null, fp=null; if(env&&o.jet!==false){ fp=JET_ST*Z.U8/Z.d; const nz=jetNoise(n,sr,fp,(o.seed||12345)+101); let e2=0; for(let i=0;i<n;i++) e2+=env[i]*env[i]; const ek=1/Math.sqrt(e2/n||1);
     jet=new Float32Array(n); for(let i=0;i<n;i++) jet[i]=nz[i]*env[i]*ek*Math.sqrt(4*Math.PI*1.2*343*Z.wm); }
   let FL=null; if(o.L&&o.L.flow&&Z.R.flow) FL=sndFlowOut([Z.R],n,sr,ph,()=>[[0,1]],(o.seed||12345)+211);
-  return {x,jet,FL,ph,th,rpm:rp,end:t,info:{fLim:Math.round(Z.fLim),kmax:Z.K,fp}};
+  return {x,jet,FL,ph,th,rpm:rp,lp,end:t,info:{fLim:Math.round(Z.fLim),kmax:Z.K,fp}};   // lp (round eighteen): where in the loop (cycles) each sample is
 }
 // does a play use the sequence: the switch, the play's own flag (Hear my exhaust: P.seq), and a run that has one
 function sndSeqInfo(B,q,segs){ const s=B.stats||{}; return {cycles:B.cycles,loop:B.n,seed:B.seed,segs,fLim:q.info.fLim,kmax:q.info.kmax,xb:s.xb,cov:s.cov,covPred:s.covPred,weak:s.weak,partial:s.partial,misfire:s.misfire,lag1:s.lag1,lag2:s.lag2,rpmSd:s.rpmSd,ms:B.ms}; }
@@ -16223,7 +16243,7 @@ function wsndRender1(runs,how,P){
     else if((how==='show'||how==='rev')&&QW===ok[0]){ const m=Math.round(2.45*sr); QS=sndSeqSynth(QW.seq,m,sr,{L,seed:L.seed,jet:P.jet}); qSeg=[0,2.45]; } }
   if(LY) for(let i=0;i<n;i++) S.x[i]+=LY.y[i];
   // (round seventeen, item B) the valve events' flow noise, through the linear path (the idle loop's own phase where it plays)
-  const VN=sndValveRender(R,n,sr,tr,QS&&qSeg?[{a:Math.round(qSeg[0]*sr),ph:QS.ph}]:[],L.seed);
+  const VN=sndValveRender(R,n,sr,tr,QS&&qSeg?[{a:Math.round(qSeg[0]*sr),ph:QS.ph,lp:QS.lp,vv:QW.seq.vv||null}]:[],L.seed);   // (round eighteen) vv: the loop's own valves
   const trk=Array.from({length:Math.floor(dur/0.01)},(_,k)=>QS&&qSeg&&k*0.01<qSeg[1]&&k*0.01>=qSeg[0]?QS.rpm[Math.min(QS.rpm.length-1,Math.round((k*0.01-qSeg[0])*sr))]:rpmAt(k*0.01));   // (item G) the speed every 10 ms
   if(VN&&(how==='pass'||how==='pullpass')) for(let i=0;i<n;i++) S.x[i]+=VN.y[i];
   let x;
@@ -17047,7 +17067,7 @@ const MUF1=muf1Factory();
    model alone: at idle the path read 4-10 dB low against the 5 mm solver (unexplained) and it lowered the idle's firing-to-firing swing at
    1-2.3 kHz (r16_ui). The holds, revs, blips and fuel cuts keep it. Round eighteen switches it back on once the muffler's losses are in
    and the idle path is understood */
-const SND_NET={idleFull:false,seg:0.10,Pr:0.71,gam:1.35,R:287,end:[0.167,1.393,0.457],N:16384,sr:48000,xo:0.5,fTop:12700};   // end: Silva et al.'s unflanged n1, d1, d2 (the kernel's ENDRAD); N, sr: the transfer's grid (2.9 Hz, 0.34 s); xo: the crossover at half the solver's limit; fTop: the highest frequency carried (the path fades out over the third-octave below it)
+const SND_NET={idleFull:true,seg:0.10,Pr:0.71,gam:1.35,R:287,end:[0.167,1.393,0.457],N:16384,sr:48000,xo:0.5,fTop:12700};   // end: Silva et al.'s unflanged n1, d1, d2 (the kernel's ENDRAD); N, sr: the transfer's grid (2.9 Hz, 0.34 s); xo: the crossover at half the solver's limit; fTop: the highest frequency carried (the path fades out over the third-octave below it)
 const sndMuT=T=>1.458e-6*Math.pow(T,1.5)/(T+110.4);
 /* the network made ready: each pipe a list of items, a segment {L, A, a, rho, c, M, nu, T} (with eps, a converter's channel loss per
    unit density, s^-1), a side branch {shunt} or a perforated core in its own shell {box}; every end's equation kind.
@@ -17256,7 +17276,7 @@ function sndLinHarm(W,Yr,Yi,K,lim){
    event is its own), then through that port's linear path (sndLinIR) for each run, weighted as the tonal part weights the runs.
    R: prepared runs (R[i].vn from sndPrep), n samples at sr, ph(i) the cycle phase, wt(i) the runs' weights [[run, w], ...] */
 const SND_VN={N:128,seed:401};
-function sndValveOut(R,n,sr,ph,wt,seed){
+function sndValveOut(R,n,sr,ph,wt,seed,vat){
   const act=R.map((q,i)=>q.vn?i:-1).filter(i=>i>=0); if(!act.length) return null;
   const N=SND_VN.N, H=N/2, nb=N/2, nP=R[act[0]].vn.V.v.length, rng=sndRng((seed||12345)+SND_VN.seed);
   const win=Float64Array.from({length:N},(_,i)=>Math.sin(Math.PI*(i+0.5)/N));
@@ -17265,7 +17285,7 @@ function sndValveOut(R,n,sr,ph,wt,seed){
   for(let f0=-H;f0<n;f0+=H){ const ic=Math.min(n-1,Math.max(0,f0+H)), mx=wt(ic).filter(([r,w])=>w>0&&R[r]&&R[r].vn), wtot=mx.reduce((a,z)=>a+z[1],0); if(!(wtot>0)) continue;
     mx.forEach(([r,w])=>{ wsum.set(r,Math.max(wsum.get(r)||0,w)); });
     for(let p=0;p<nP;p++){ S.fill(0);
-      for(const [r,w] of mx){ const vn=R[r].vn, V=vn.V.v[p], port=vn.port[p]; if(!V||!port) continue; const st=sndVState(V,ph(ic)*vn.V.NF), J=sndVJet(st,port.rho,port.c,vn.dv,vn.nv); if(!J) continue;
+      for(const [r,w] of mx){ const vn=R[r].vn, V=vn.V.v[p], port=vn.port[p]; if(!V||!port) continue; const st=vat&&vat(ic,p)||sndVState(V,ph(ic)*vn.V.NF), J=sndVJet(st,port.rho,port.c,vn.dv,vn.nv); if(!J) continue;
         Wsum+=J.W*w/wtot; for(let b=1;b<=nb;b++) S[b]+=w/wtot*sndVPsd(J,b*sr/N,port.fc)*port.rho*port.A/port.c; }   // the flux's psd: W rho A / c (a plane wave down the port)
       nW++; let any=false; for(let b=1;b<=nb;b++) if(S[b]>0){ any=true; break; } if(!any) continue;
       for(let i=0;i<N;i++){ re[i]=rng.g(); im[i]=0; } fftIP(re,im,false);
@@ -17288,7 +17308,10 @@ function sndFullInfo(R){ const F=R.filter(q=>q&&q.full).map(q=>q.full); if(!F.le
 function sndValveRender(R,n,sr,tr,segs,seed){ if(!tr||!R.some(q=>q&&q.vn)||SND_L.valves===false) return null;   // SND_L.valves false: the valves' noise left out (for comparisons)
   const blk=Math.max(1,Math.round(0.02*sr));
   const ph=i=>{ for(const g of segs||[]) if(i>=g.a&&i<g.a+g.ph.length) return g.ph[i-g.a]; return tr.ph[i]; };
-  return sndValveOut(R,n,sr,ph,i=>sndTrW(tr.w,i,blk),seed); }
+  // (round eighteen, item A) where the idle loop plays and carries its own valves (vv), each valve's state is the loop's at that moment
+  // (every simulated cycle, its blowdown with it), not the idle run's averaged cycle
+  const vat=(i,p)=>{ for(const g of segs||[]) if(g.vv&&g.lp&&i>=g.a&&i<g.a+g.lp.length&&g.vv[p]) return sndVState(g.vv[p],g.lp[i-g.a]*SND_SEQ.NFv); return null; };
+  return sndValveOut(R,n,sr,ph,i=>sndTrW(tr.w,i,blk),seed,vat); }
 /* ===== (round seventeen, item G) the order map of a render: the level of each engine order against RPM =====
    Computed order tracking: the sound is read at a fixed number of points a crankshaft turn (SND_OM.ppr) along the render's own speed
    track (its RPM every 10 ms, the cycle's angle integrated from it), then in windows of SND_OM.turns turns (Hann, half overlapping)
