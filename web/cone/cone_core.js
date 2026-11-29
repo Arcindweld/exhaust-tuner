@@ -483,6 +483,26 @@
     });
     return d;
   }
+  /* change the selection apart from the rest: apply the step, then aim the part after the selection from its new start
+     at the point where it ended before, its end face as near the old one as one tilt plane allows, and turn the part
+     after that to keep its lean. The rest of the chain stays where it was (exactly when the old end face can be kept;
+     design.lastMove says how far the old end moved otherwise). */
+  function coneOpFree(d0, sel, key, step) {
+    const s = coneNeedRun(d0, sel, 1);
+    const pl0 = conePlace(d0);
+    const d = coneOpNudge(d0, s, key, step);
+    const j = s[s.length - 1] + 1;
+    d.lastMove = 0;
+    if (!d.parts[j] || d.parts[j].kind === 'bend' || d.parts[j].locked) return d;
+    const old = pl0[j], pl = conePlace(d);
+    const np = coneAimPart(pl[j].start, old.e, old.end.n, d.parts[j]);
+    np.linked = false;
+    d.parts[j] = np;
+    d.lastMove = coneFixTwist(d, j, old.end);
+    const plN = conePlace(d), last = plN.length - 1;
+    if (last > j) d.lastMove = Math.max(d.lastMove, cvDist(plN[last].e, pl0[last].e));
+    return d;
+  }
   function coneOpLock(d0, sel, on) { const d = coneClone(d0); coneNeedRun(d, sel, 1).forEach(i => { d.parts[i].locked = on == null ? !d.parts[i].locked : !!on; }); return d; }
   function coneOpReset(d0, sel) {
     const d = coneClone(d0); const s = coneNeedRun(d, sel, 1); coneNoLocked(d, s);
@@ -661,7 +681,7 @@
     pchip: conePchip, profile: coneProfile, splitCount: coneSplitCount, generate: coneGenerate,
     ops: { split: coneOpSplit, combine: coneOpCombine, equalize: coneOpEqualize, linearize: coneOpLinearize, set: coneOpSet, nudge: coneOpNudge,
       lock: coneOpLock, reset: coneOpReset, mirror: coneOpMirror, add: coneOpAdd, remove: coneOpRemove, toBend: coneOpToBend, toCone: coneOpToCone,
-      useBend: coneOpUseBend, alignSeams: coneOpAlignSeams },
+      useBend: coneOpUseBend, alignSeams: coneOpAlignSeams, free: coneOpFree },
     aimPart: coneAimPart, fixTwist: coneFixTwist, bendModified: coneBendModified, seamPoint: coneSeamPoint, seamMismatch: coneSeamMismatch,
     info: coneInfo, editor: coneEditor, circle3: coneCircle3, startFrom: coneStartFrom, sameParts: coneSameParts
   };

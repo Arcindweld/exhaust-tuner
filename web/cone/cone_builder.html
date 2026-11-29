@@ -96,7 +96,7 @@ td.cb-pick:hover{color:var(--accent)}
 .cb-3d canvas{display:block;width:100%;height:100%}
 .cb-3d .cb-lbl{position:absolute;font-size:11px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--panel) 75%,transparent);padding:0 3px;border-radius:3px;pointer-events:none;transform:translate(-50%,-50%)}
 .cb-3d .cb-hud{position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--muted);pointer-events:none;max-width:calc(100% - 16px)}
-.cb-3d .cb-scale{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--muted);pointer-events:none;text-align:right}
+.cb-3d .cb-scale{position:absolute;right:10px;top:8px;font-size:11px;color:var(--muted);pointer-events:none;text-align:right}
 .cb-3d .cb-scale i{display:block;height:6px;border:1px solid var(--muted);border-top:0;margin-top:2px}
 .cb-small{font-size:var(--fs-xs);color:var(--muted)}
 details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
@@ -155,6 +155,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
 <script src="cone_export.js"></script>
 <script src="cone_doc.js"></script>
 <script src="cone_calc.js"></script>
+<script src="cone_view3d.js"></script>
 <script>
 /* Cone Builder page: everything on screen and the files it saves. The geometry, patterns and files come from the
    modules loaded above; this script only reads inputs and draws. */

@@ -156,6 +156,13 @@ function chamber() {
   ok(C.seamMismatch(d).length > 0, 'seams: the test design has seams that do not meet');
   const al = C.ops.alignSeams(d);
   ok(C.seamMismatch(al, 0.01).length === 0, 'seams: after lining up every joint meets within 0.01 deg');
+  // free change: the part after the selection takes up the change, the rest stays put
+  const fr = C.ops.free(d, [2], 'len', 15);
+  const plF = C.place(fr);
+  ok(Math.abs(fr.parts[2].len - d.parts[2].len - 15) < 1e-9 && V.dist(plF[3].e, pl0[3].e) < 1e-9 && V.dist(plF[11].e, end0) < 1e-6, 'free: part 3 made 15 mm longer, part 4 shortens to meet the same joint, the rest unmoved');
+  const st0 = C.clone(d); st0.parts.forEach(q => { q.rot = 0; });
+  const e0 = C.place(st0)[11].e, fa = C.ops.free(st0, [4], 'ang', 3), plA = C.place(fa);
+  ok(V.dist(plA[11].e, e0) < 1e-6 && fa.lastMove < 1e-6, 'free: a kink changed 3 deg in a flat chain, the next part re-aimed, the end unmoved');
   // info
   const inf = C.info(d, [7]);
   ok(inf.count === 1 && Math.abs(inf.length - 120) < 1e-9 && Math.abs(inf.dmax - 110) < 1e-9, 'info: count, length, diameters of the selection');
