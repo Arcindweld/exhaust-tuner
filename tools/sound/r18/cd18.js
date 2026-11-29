@@ -42,7 +42,7 @@ const NP = F.sndNetPrep(rec.net, LO), mag = []; for (let k = 1; k * df <= 4000; 
 const res = []; for (let i = 1; i + 1 < mag.length; i++) if (mag[i][0] > 100 && mag[i][1] > mag[i - 1][1] && mag[i][1] >= mag[i + 1][1]) { const h = mag[i][1] / Math.SQRT2; let lo = i, hi = i; while (lo > 0 && mag[lo][1] > h) lo--; while (hi < mag.length - 1 && mag[hi][1] > h) hi++; const Qv = mag[i][0] / (mag[hi][0] - mag[lo][0]); if (Qv > 3) res.push({ f: +mag[i][0].toFixed(1), Q: +Qv.toFixed(1), T60_ms: +(2200 * Qv / mag[i][0]).toFixed(0), level_dB: +(20 * Math.log10(mag[i][1])).toFixed(1) }); }
 res.sort((a, b) => b.level_dB - a.level_dB);
 const dplus = NP.pipes.map((segs, pi) => segs.map(g => { const U = Math.abs(g.M) * g.c, Re = U * 2 * g.a / g.nu, cf = Re > 3000 ? 0.0791 * Math.pow(Re, -0.25) : 16 / Math.max(1, Re), ut = U * Math.sqrt(cf / 2);
-  return [500, 1000, 2000].map(f => +(Math.sqrt(2 * g.nu / (2 * Math.PI * f)) * ut / g.nu).toFixed(1)); })).flat();
+  if (!(g.A > 0) || g.box) return [0, 0, 0]; return [500, 1000, 2000].map(f => +(Math.sqrt(2 * g.nu / (2 * Math.PI * f)) * ut / g.nu).toFixed(1)); })).flat();
 const dmax = [0, 1, 2].map(k => Math.max(...dplus.map(d => d[k])));
 const out = { page: 'web/index.html', packed: L.packed, carried: L.carried, portY: PY ? PY.map(v => +v.toExponential(3)) : null, src: TIPM ? 'volume at the valves, mass at the tip' : VOL ? 'volume' : 'mass', rpm, pIn, dx, secs: (Date.now() - t0) / 1000, imep: y.imep, tipT: +T.toFixed(0), gridLimit_Hz: Math.round(fg), thirds: tab, resonances: res.slice(0, 12), deltaAplus_max_500_1000_2000Hz: dmax, segments: dplus.length };
 fs.writeFileSync(process.env.OUT, JSON.stringify(out, null, 1));

@@ -5,8 +5,8 @@ before A, because a kernel fault there would move every number item A measures; 
 
 | item | state | measured | left |
 |---|---|---|---|
-| B0 cylinder at EVO (round six 1.26 bar / 1,682 K against round seventeen 0.72-0.75 bar / 1,000-1,060 K) | started | - | trace, bisect |
-| A muffler stand-ins played; full band through mufflers and converters; idle full band | not started | | |
+| B0 cylinder at EVO | DONE (fix in page) | the two rounds measured different runs (idle engine vs averaged no-load run, which always opened below the port); real regression in the idle engine bisected to 006ac35 (burn growth with speed vs 4,000 RPM applied to the idle law): 106.7 -> 115.6 kPa, 1,577 -> 1,661 K, manifold 27.3 -> 28.0 kPa (results/evo18_bisect.json) | levels old -> new in write-up |
+| A muffler stand-ins played; full band through mufflers and converters; idle full band | in progress | MUF1 in page; network carries branches, converters, valve joints, a perforated core with packing (net18_unit all pass); chambered stand-in in the solver (partitions as valve joints, short chambers nMin 2: Camaro 2,300 run 24.7 -> 30.3 s); cd18 Camaro/M8/Civic | 5 mm check of the stand-in (running), idle path from the idle engine's valves, idleFull, measurements, listening |
 | B friction law against published | not started | | |
 | C volume flow ready | not started | | |
 | D render a drive | not started | | |
