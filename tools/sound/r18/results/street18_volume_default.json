@@ -1,0 +1,51 @@
+{
+ "page": "web/index.html",
+ "src": "volume",
+ "note": "the run was stopped by the machine's time limit during its last case (RS 660, Race); the four finished cases as printed (the panel's headline figures). Race with volume: street18_volume_fixed.json (the RS 660's cans are not chambered, so the chambered stand-in choice does not enter)",
+ "cases": [
+  {
+   "label": "default V8 (the page as opened)",
+   "figures": [
+    "95 dB(A)",
+    "106 dB(A)",
+    "106 dB(A)",
+    "105 dB(A)",
+    "101 dB(A)",
+    "83.5 dB(A)"
+   ]
+  },
+  {
+   "label": "1967-69 Camaro SS 350",
+   "figures": [
+    "95 dB(A)",
+    "116 dB(A)",
+    "116 dB(A)",
+    "105 dB(A)",
+    "101 dB(A)",
+    "83.5 dB(A)"
+   ]
+  },
+  {
+   "label": "2021-24 Aprilia RS 660, Stock quiet",
+   "figures": [
+    "96 dB(A)",
+    "96 dB(A)",
+    "93 dB(A)",
+    "96 dB(A)",
+    "77 dB(A)",
+    "89 dB(A)"
+   ]
+  },
+  {
+   "label": "2021-24 Aprilia RS 660, Moderate",
+   "figures": [
+    "96 dB(A)",
+    "96 dB(A)",
+    "93 dB(A)",
+    "96 dB(A)",
+    "80 dB(A)",
+    "89 dB(A)"
+   ]
+  }
+ ]
+}
