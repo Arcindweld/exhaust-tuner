@@ -1,0 +1,20 @@
+{
+ "what": "3-12 kHz band level of the Camaro Hear my exhaust at 1 m, 20 mm, on the page's own scale (dB), mass source, volume source before and after the tip-diameter fix",
+ "files": {
+  "C_camaro_mass": {
+   "idle": -128.1,
+   "throttle_open_2.0_2.2s": -75.1,
+   "fuel_cut_2.7_3.0s": -99.2
+  },
+  "C_camaro_volume": {
+   "idle": -108.9,
+   "throttle_open_2.0_2.2s": -56.8,
+   "fuel_cut_2.7_3.0s": -80.8
+  },
+  "C_camaro_volume_fixed": {
+   "idle": -129.0,
+   "throttle_open_2.0_2.2s": -75.4,
+   "fuel_cut_2.7_3.0s": -99.2
+  }
+ }
+}

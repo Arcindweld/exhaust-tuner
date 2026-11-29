@@ -8,5 +8,10 @@
   "count": 0,
   "largest_step": 0,
   "clicks": []
+ },
+ "volume_fixed": {
+  "count": 0,
+  "largest_step": 0,
+  "clicks": []
  }
 }
