@@ -32,12 +32,15 @@ const ok = (c, m) => { if (c) pass++; else fail++; console.log((c ? 'PASS ' : 'F
   await p.click('[data-v3="top"]'); await p.waitForTimeout(150);
   const sp = q => p.evaluate(q => { const v = window.ConeBuilderPage.state.view, r = v.canvas.getBoundingClientRect(), s = v.project(q); return { x: r.left + s.x, y: r.top + s.y }; }, q);
   await p.click('button[data-act="refMeasure"]');
+  // (round two) the tab strip now wraps onto two lines, so the view sits lower: bring it whole into the window first
+  await p.evaluate(() => window.ConeBuilderPage.state.view.canvas.scrollIntoView({ block: 'center' })); await p.waitForTimeout(100);
   for (const q of [[750, 0, 155], [850, 0, 155]]) { const s = await sp(q); await p.mouse.click(s.x, s.y); await p.waitForTimeout(150); }
   const mm = await p.evaluate(() => window.__cbMeasure);
   const msg = await p.evaluate(() => document.getElementById('cb-refres').textContent);
   ok(mm && Math.abs(mm.dx - 100) < 3 && Math.abs(mm.dy) < 3 && Math.abs(mm.dz) < 1e-6 && /in\)/.test(msg), 'two clicks on the top face measure ' + (mm ? mm.d.toFixed(2) : '?') + ' mm, all in X, shown in both units');
   await p.fill('input[data-len="refs.dim"]', '300'); await p.press('input[data-len="refs.dim"]', 'Enter'); await p.waitForTimeout(100);
   await p.click('button[data-act="refScale"]');
+  await p.evaluate(() => window.ConeBuilderPage.state.view.canvas.scrollIntoView({ block: 'center' })); await p.waitForTimeout(100);
   for (const q of [[750, 0, 155], [850, 0, 155]]) { const s = await sp(q); await p.mouse.click(s.x, s.y); await p.waitForTimeout(150); }
   const sc = await p.evaluate(() => window.ConeBuilderPage.state.project.refModels[0].tf.scale);
   ok(Math.abs(sc - 300 / mm.d) < 0.05, 'scale to a dimension: the scan scaled by ' + sc.toFixed(4) + ' so the two points are 300 mm apart');

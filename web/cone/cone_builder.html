@@ -63,18 +63,30 @@ textarea{width:100%;min-height:90px;font-family:var(--f-mono);font-size:var(--fs
 .cb-f input,.cb-f select{color:var(--ink)}
 .cb-alt{font-size:11px;color:var(--faint);white-space:nowrap}
 .cb-tw{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised)}
+/* (round two) a table wider than its frame (phone width) shows a soft edge where it goes on, so the cut at the frame
+   reads as "scroll for more"; the covers move with the content and hide the edge at either end */
+.cb-tw{background:linear-gradient(to right,var(--raised) 40%,transparent) left center/28px 100% no-repeat local,linear-gradient(to left,var(--raised) 40%,transparent) right center/28px 100% no-repeat local,
+  linear-gradient(to right,color-mix(in srgb,var(--ink) 16%,transparent),transparent) left center/12px 100% no-repeat scroll,linear-gradient(to left,color-mix(in srgb,var(--ink) 16%,transparent),transparent) right center/12px 100% no-repeat scroll,var(--raised)}
 table{border-collapse:collapse;width:100%;font-size:var(--fs-sm)}
 th,td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
 th{position:sticky;top:0;background:var(--inset);font-weight:600;font-size:var(--fs-xs)}
 td input[type=number]{width:6.4em;min-height:26px;padding:1px 4px}
 td select{min-height:26px;padding:1px 4px}
 tr.cb-selr td{background:var(--accent-soft)}
+.cb-gtable td{padding:3px 4px}
+.cb-gtable td input[type=number]{width:6.6em}
+.cb-gtable tr.cb-gmain td:not(.cb-pick){border-bottom:0;padding-bottom:0}
+.cb-gtable td.cb-pick{vertical-align:middle}
+.cb-gsplit{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:var(--fs-xs);color:var(--muted);white-space:normal}
+.cb-gsplit label{display:inline-flex;align-items:center;gap:4px}
+.cb-gsplit input[type=number]{width:5em}
+.cb-gn{color:var(--faint)}
 td.cb-pick{cursor:pointer;font-weight:600;user-select:none}
 td.cb-pick:hover{color:var(--accent)}
 .cb-tag{display:inline-block;padding:0 5px;border-radius:4px;font-size:11px;background:var(--inset);color:var(--muted)}
 .cb-tag.cb-lock{background:var(--warn-bg);color:var(--warn)}
 .cb-tag.cb-mod{background:var(--bad-bg);color:var(--bad)}
-.cb-tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:-2px 0 10px;scrollbar-width:thin}
+.cb-tabs{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--line);margin:-2px 0 10px}
 .cb-tab{border:0;background:none;padding:7px 10px;border-bottom:2px solid transparent;cursor:pointer;color:var(--muted);white-space:nowrap}
 .cb-tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
 .cb-view{width:100%;background:var(--well);border:1px solid var(--line);border-radius:var(--r-sm);display:block;overflow:auto;max-height:70vh}
@@ -264,19 +276,21 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
   function cbuRenderGroups() {
     const d = cbuD();
     const gs = d.groups;
-    let h = '<div class="cb-tw"><table><thead><tr><th>#</th><th>Section</th><th>Ø 1</th><th>Ø 2</th><th>Length</th><th>Shape</th><th>Slope</th><th>Split by</th><th>Parts / target</th><th>Parts</th></tr></thead><tbody>';
+    /* (round two) each section on two lines, the split settings under its sizes, so the table fits its panel at desktop
+       width with nothing cut at its edge (the Slope column's note was) */
+    let h = '<div class="cb-tw"><table class="cb-gtable"><thead><tr><th>#</th><th>Section</th><th>Ø 1</th><th>Ø 2</th><th>Length</th><th>Slope</th></tr></thead><tbody>';
     gs.forEach((g, i) => {
       const n = d.parts.filter(p => p.group === g.id).length;
-      h += '<tr' + (S.gsel === i ? ' class="cb-selr"' : '') + '><td class="cb-pick" data-gpick="' + i + '">' + (i + 1) + '</td>' +
-        '<td><input type="text" list="cb-gnames" data-g="' + i + '" data-gk="name" value="' + esc(g.name) + '" size="11"></td>' +
+      const selr = S.gsel === i ? ' cb-selr' : '';
+      h += '<tr class="cb-gmain' + selr + '"><td class="cb-pick" data-gpick="' + i + '" rowspan="2">' + (i + 1) + '</td>' +
+        '<td><input type="text" list="cb-gnames" data-g="' + i + '" data-gk="name" value="' + esc(g.name) + '" size="14"></td>' +
         ['d1', 'd2', 'len'].map(k => '<td><input type="number" step="any" data-g="' + i + '" data-gk="' + k + '" value="' + cbuIn(g[k]) + '"><div class="cb-alt">' + cbuAlt(g[k]) + '</div></td>').join('') +
-        '<td><select data-g="' + i + '" data-gk="shape"><option value="straight"' + (g.shape === 'straight' ? ' selected' : '') + '>straight</option><option value="spline"' + (g.shape === 'spline' ? ' selected' : '') + '>spline</option></select></td>' +
-        '<td><input type="number" step="any" data-g="' + i + '" data-gk="slope" value="' + (+C.groupSlope(g).toFixed(3)) + '" title="Included angle of the section\'s cone; a new angle changes the length"><div class="cb-alt">° included</div></td>' +
-        '<td><select data-g="' + i + '" data-gk="split"><option value="number"' + (g.split === 'number' ? ' selected' : '') + '>number</option><option value="length"' + (g.split === 'length' ? ' selected' : '') + '>length</option></select></td>' +
-        '<td>' + (g.split === 'number' ? '<input type="number" step="1" min="1" data-g="' + i + '" data-gk="n" value="' + g.n + '">' : '<input type="number" step="any" data-g="' + i + '" data-gk="target" value="' + cbuIn(g.target) + '"><div class="cb-alt">' + cbuAlt(g.target) + '</div>') + '</td>' +
-        '<td>' + n + '</td></tr>';
+        '<td><input type="number" step="any" data-g="' + i + '" data-gk="slope" value="' + (+C.groupSlope(g).toFixed(3)) + '" title="Included angle of the section\'s cone; a new angle changes the length"><div class="cb-alt">° included</div></td></tr>' +
+        '<tr class="cb-gsub' + selr + '"><td colspan="5"><div class="cb-gsplit"><label>Shape <select data-g="' + i + '" data-gk="shape"><option value="straight"' + (g.shape === 'straight' ? ' selected' : '') + '>straight</option><option value="spline"' + (g.shape === 'spline' ? ' selected' : '') + '>spline</option></select></label><label>Split by <select data-g="' + i + '" data-gk="split"><option value="number"' + (g.split === 'number' ? ' selected' : '') + '>number</option><option value="length"' + (g.split === 'length' ? ' selected' : '') + '>length</option></select></label>' +
+        (g.split === 'number' ? '<label>into <input type="number" step="1" min="1" data-g="' + i + '" data-gk="n" value="' + g.n + '"></label>' : '<label>of about <input type="number" step="any" data-g="' + i + '" data-gk="target" value="' + cbuIn(g.target) + '"> <span class="cb-alt">' + cbuAlt(g.target) + '</span></label>') +
+        '<span class="cb-gn">' + n + ' part' + (n === 1 ? '' : 's') + ' now</span></div></td></tr>';
     });
-    if (!gs.length) h += '<tr><td colspan="10">No sections yet: add one, or pick a template.</td></tr>';
+    if (!gs.length) h += '<tr><td colspan="6">No sections yet: add one, or pick a template.</td></tr>';
     h += '</tbody></table></div><datalist id="cb-gnames"><option value="Exhaust port"><option value="Header"><option value="Diffuser"><option value="Belly"><option value="Baffle cone"><option value="Stinger"><option value="Collector"><option value="Megaphone"></datalist>';
     h += '<div class="cb-row"><button class="cb-btn" data-gop="addAbove" type="button">Add above</button><button class="cb-btn" data-gop="addBelow" type="button">Add below</button>' +
       '<button class="cb-btn" data-gop="del" type="button">Delete section</button><button class="cb-btn" data-gop="splitG" type="button">Split section</button><button class="cb-btn" data-gop="joinG" type="button">Join with next</button>' +
