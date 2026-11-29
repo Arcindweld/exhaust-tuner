@@ -44,7 +44,7 @@ const ROOT = path.resolve(__dirname, '..', '..'), R19 = path.join(ROOT, 'tools',
       // one pipe of two lossless, flowless segments (0.7 m and 0.9 m, 60 mm, 600 K gas), closed at the port (portY 0: a shut valve),
       // the tail radiating with sndEndR; a unit pressure jump between them. By hand: the closed part p = 2P cos kx, m' = -2iyP sin kx;
       // after the jump a + b = p1 + 1, y (a - b) = m1, b e^{ikL2} = R a e^{-ikL2}; the tail's m' = y (a e^{-ikL2} - b e^{ikL2})
-      const R = await pg.evaluate(() => { const X = window.__wsnd; if (!X.sndNetSolve) return null;
+      const R = await pg.evaluate(() => { const X = window.__wsnd; if (!X.sndNetSolve || !X.sndEndR) return null;
         const T = 600, c = Math.sqrt(1.35 * 287 * T), rho = 101325 / (287 * T), D = 0.06, A = Math.PI / 4 * D * D;
         const sg = L => ({ L, A, a: D / 2, rho, c, T, M: 0, nu: 1e-30, uf: 0 });
         const NP = { net: { chain: [], nodes: [], tails: [0], ports: [0] }, pipes: [[sg(0.7), sg(0.9)]], role: new Map([[0, { k: 'port', c: 0 }], [1, { k: 'tail', t: 0 }]]), key: (p, s) => p * 2 + (s > 0 ? 1 : 0), vj: new Map(), nPorts: 1, nTails: 1, portY: [0] };
