@@ -45,6 +45,10 @@ const want = k => !ONLY.length || ONLY.includes(k);
     ok(G && !G.ok && /valve/i.test(G.why) && /Play anyway/.test(G.html), 'trust: a run whose exhaust valve reverses 2,050 times a cycle fails with a plain reason (' + (G && G.why) + ') and a Play anyway button');
     await ctx.close();
     const F = await fresh('quick'); await camaro(F.pg); await F.pg.evaluate(() => { location.hash = 'sound'; }); await settle(F.pg);
+    // (round eighteen, changed expectation) these checks keep the system they were written for, round seventeen's muffler (the empty
+    // case): the chambered stand-in's partitions block the path above about 2 kHz (its sound above 6 kHz -50 dB of the whole); r18_ui
+    // checks the stand-in's render
+    await F.pg.evaluate(() => { if (window.__wsnd.SND_Q) window.__wsnd.SND_Q.chamStd = 'baffle'; });
     const H = await hear(F.pg, 0.02);
     ok(/Checks before playing/.test(H.trust) && /✓ Valves steady/.test(H.trust) && /✓ Time step/.test(H.trust) && /✓ Clicks: none/.test(H.trust) && /✓ Mass balance/.test(H.trust), 'trust: "Hear my exhaust" on the Camaro shows the four checks passed: ' + H.trust.replace(/\s+/g, ' ').slice(0, 400));
     ok(H.played && H.n > H.sr, 'trust: and it played (' + (H.n / (H.sr || 1)).toFixed(1) + ' s)');

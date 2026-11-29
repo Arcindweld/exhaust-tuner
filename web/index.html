@@ -11732,7 +11732,7 @@ function runSpeed(eng,opts){
          R.mdot.push(-P.f1[0]); R.u.push(-P.u[0]); R.T.push(P.p[0]/(P.Rm[0]*P.r[0])); R.rho.push(P.r[0]); });
         exP.forEach((P,j)=>{ const S=rec.steep[j], p0=P.p[0], d=(p0-rec._p0[j])/dt; if(S.t>0&&d>S.dpdt) S.dpdt=d; S.p+=p0*dt; S.c+=Math.sqrt(P.g[0]*p0/P.r[0])*dt; S.t+=dt; rec._p0[j]=p0; });
         cyls.forEach((cy,k)=>{ const V=rec.valves[k]; V.m.push(-vEx[k].m); V.p.push(cy.p); V.T.push(cy.T); V.g.push(cy.g); V.R.push(cy.R); V.pp.push(prims[k][0].p[0]); V.A.push(eng.CdAex(cy.th)); });
-        netP.forEach((P,j)=>{ const S=rec._acc[j]; for(let i=0;i<P.n;i++){ S.T[i]+=P.p[i]/(P.Rm[i]*P.r[i])*dt; S.u[i]+=P.u[i]*dt; S.r[i]+=P.r[i]*dt; S.uu[i]+=P.u[i]*P.u[i]*dt; } S.t+=dt; }); { let ms=0; for(const P of netP) for(let i=0;i<P.n;i++) ms+=P.q1[i]*P.dx; rec.mS.push(ms); } }   // (the cells' p is the step's start: stepPipe's prim)   // the open end's face flux (kg/s, out positive), as its boundary set it this step
+        netP.forEach((P,j)=>{ const S=rec._acc[j]; for(let i=0;i<P.n;i++){ S.T[i]+=P.p[i]/(P.Rm[i]*P.r[i])*dt; S.u[i]+=P.u[i]*dt; S.r[i]+=P.r[i]*dt; S.uu[i]+=P.u[i]*P.u[i]*dt; } S.t+=dt; }); { let ms=0; for(const P of netP) for(let i=0;i<P.n;i++) ms+=P.q1[i]*P.dx; for(const ch of chambers) ms+=ch.m+(ch.pm||0)+(ch.cm||0); rec.mS.push(ms); rec.mSb=true; } }   // (the cells' p is the step's start: stepPipe's prim)   // the open end's face flux (kg/s, out positive), as its boundary set it this step
       st.th+=dth;
     }
     // average the cylinders' last finished cycles
@@ -15137,7 +15137,7 @@ function sndTrustOf(rec,rec2,dx,rpm){
   // the exhaust's gas over the recorded steps 1 .. n-2: what the valves passed in, less what left the tails, less what the pipes
   // gained (rec.mS: their gas after each step); the solver conserves mass to rounding, so this is a check on the run and the record
   let mv=0, mt=0; for(let i=1;i+1<n;i++){ const dt=rec.time[i+1]-rec.time[i]; rec.valves.forEach(V=>{ mv+=V.m[i]*dt; }); rec.outs.forEach(o=>{ mt+=o.mdot[i]*dt; }); }
-  const dS=rec.mS&&rec.mS.length===n?rec.mS[n-2]-rec.mS[0]:null, other=rec.net&&rec.net.other?rec.net.other.perfs+rec.net.other.chambers+rec.net.other.sinks+rec.net.other.turbine:0;
+  const dS=rec.mS&&rec.mS.length===n?rec.mS[n-2]-rec.mS[0]:null, other=rec.net&&rec.net.other?rec.net.other.perfs+(rec.mSb?0:rec.net.other.chambers+rec.net.other.sinks)+rec.net.other.turbine:0;   // (round eighteen) the side branches' gas (can and neck) is in rec.mS; a converter's sink moves no gas
   const Tt=rec.outs[0].T.reduce((p,q)=>p+q,0)/n, c=Math.sqrt(1.35*287*Math.max(250,Tt)), fg=c/(8*(dx||0.02)), f1=rpm/120;
   const oct=R=>{ const A=R.angle, m=A.length, NN=2048, y=new Float64Array(NN), s=[0]; for(let i=1;i<m;i++) if(A[i]<A[i-1]-180) s.push(i); s.push(m);
     let nk=0; for(let q=0;q+1<s.length;q++){ const i0=s[q], i1=s[q+1]; if(i1-i0<36||A[i1-1]-A[i0]<600) continue; nk++; let j=i0;

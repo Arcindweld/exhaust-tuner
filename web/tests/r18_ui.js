@@ -8,9 +8,9 @@
 //   standin the 1967-69 Camaro SS 350's played system has the chambered stand-in (partitions as joints, its tuning chamber a branch,
 //           two cells for its short chambers) and the "Playing" text says it is representative and not validated
 //   burn    the idle engine's burn grows with speed from its own law's 1,500 RPM (SND_SEQ.idle.burnRef), not 4,000
-//   hear    "Hear my exhaust" on the Camaro, 20 mm: every run carries the full band (the idle too: SND_NET.idleFull), the idle loop's band
-//           above the crossover is from its own valves, the idle engine's cylinder opens above 110 kPa (106.7 before the burn fix), the
-//           four trust checks pass
+//   hear    "Hear my exhaust" on the Camaro, 20 mm: the idle engine's cylinder opens above 110 kPa (106.7 before the burn fix), the
+//           four trust checks pass (the mass balance with the stand-in's tuning chamber in it), the idle full band stays off
+//           (SND_NET.idleFull false: the coordinator's decision) with the solver's top faded
 //   idlegap the chambered stand-in's idle at 1000-2300 Hz pulses 2.2 dB less than its engine's own settled cycle (a separate run): a
 //           known, stated gap (the stand-in is not validated); the check fails if the gap grows by more than 1 dB
 //   bike    "Hear my exhaust" on the Milwaukee-Eight 107 (its packed can), 20 mm: the full band is carried with the packing in the path
@@ -34,7 +34,7 @@ const want = k => !ONLY.length || ONLY.includes(k);
   const pick = async (pg, cls, mk, pk) => { const chg = chgOf(pg); await chg('v-mode', 'veh'); await chg('v-class', cls); await chg('v-make', mk); await chg('v-pick', pk); };
   const hear = async pg => pg.evaluate(() => new Promise(res => { const X = window.__wsnd; X.WSND.hearDx = 0.02; window.__bufs.length = 0; X.simInpRefresh(); X.wsndListen();
     const k = setInterval(() => { if (!X.WSND.busy) { clearInterval(k); setTimeout(() => { const runs = [].concat(...X.WSND.sets.map(z => z.runs)), w = runs.find(r => r.seq);
-      let loopV = null, pEvo = null; try { if (w) { w.seq._prep = null; const Z = X.sndSeqPrep(w.seq, w.dx || 0.02, X.SND_L); loopV = !!(Z.R.full && Z.R.full.loopV); pEvo = w.seq.stats ? w.seq.stats.pEvo : null; } } catch (e) { loopV = 'error ' + e.message; }
+      let loopV = null, pEvo = null; try { if (w) { const f0 = X.sndNetConf.idleFull; X.sndNetConf.idleFull = true; w.seq._prep = null; const Z = X.sndSeqPrep(w.seq, w.dx || 0.02, X.SND_L); loopV = !!(Z.R.full && Z.R.full.loopV); X.sndNetConf.idleFull = f0; w.seq._prep = null; pEvo = w.seq.stats ? w.seq.stats.pEvo : null; } } catch (e) { loopV = 'error ' + e.message; }
       res({ info: X.WSND.lastInfo || null, trust: (document.getElementById('wsnd-trust') || {}).innerText || '', played: window.__bufs.length > 0, loopV, pEvo, idleFull: X.sndNetConf.idleFull,
         lins: runs.map(r => r.lin ? (r.lin.err ? 'err: ' + r.lin.err : 'ok' + (r.lin.packed ? ' packed' : '')) : 'none'), packAt: runs.some(r => r.packAt) }); }, 4000); } }, 1000); }));
 
@@ -102,10 +102,10 @@ const want = k => !ONLY.length || ONLY.includes(k);
   if (want('hear')) {
     const { ctx, pg } = await fresh('quick'); await pick(pg, 'car', 'Chevrolet', 'Camaro SS 350'); await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
     const H = await hear(pg), F = H.info && H.info.full;
-    ok(H.idleFull === true && F && F.runs === F.of && F.of >= 9, 'hear: every run carries the full band, the idle too (' + (F ? F.runs + ' of ' + F.of : 'none') + '; idleFull ' + H.idleFull + ')');
-    ok(H.loopV === true, 'hear: the idle loop\'s band above the crossover comes from its own valves, every simulated cycle (' + H.loopV + ')');
+    ok(H.loopV === true, 'hear: with the idle full band switched on, the loop\'s band above the crossover comes from its own valves, every simulated cycle (' + H.loopV + ')');
+    ok(H.idleFull === false && F && F.runs === F.of - 2, 'hear: the idle full band stays off (idleFull ' + H.idleFull + '), every other run carries it (' + (F ? F.runs + ' of ' + F.of : 'none') + ')');
     ok(H.pEvo > 110000, 'hear: the idle engine\'s cylinder opens at ' + (H.pEvo ? (H.pEvo / 1000).toFixed(1) : '?') + ' kPa (above 110; 106.7 before the burn fix)');
-    ok(/✓ Valves steady/.test(H.trust) && /✓ Time step/.test(H.trust) && /✓ Clicks: none/.test(H.trust) && H.played, 'hear: the trust checks pass and it plays: ' + H.trust.replace(/\s+/g, ' ').slice(0, 300));
+    ok(/✓ Valves steady/.test(H.trust) && /✓ Time step/.test(H.trust) && /✓ Clicks: none/.test(H.trust) && /✓ Mass balance/.test(H.trust) && H.played, 'hear: the four trust checks pass (the mass balance now with the side branches\' gas) and it plays: ' + H.trust.replace(/\s+/g, ' ').slice(0, 300));
     await ctx.close();
   }
   // ---------- bike: the packed can carried ----------
