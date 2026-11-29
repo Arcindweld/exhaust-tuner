@@ -156,6 +156,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
 <script src="cone_doc.js"></script>
 <script src="cone_calc.js"></script>
 <script src="cone_view3d.js"></script>
+<script src="cone_scan.js"></script>
 <script>
 /* Cone Builder page: everything on screen and the files it saves. The geometry, patterns and files come from the
    modules loaded above; this script only reads inputs and draws. */
@@ -384,10 +385,11 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     const line = '<p class="cb-what">' + esc(TAB_LINE[S.tab] || '') + '</p>';
     const f = { flat: cbuFlatTab, side: cbuSideTab, chart: cbuChartTab, calc: cbuCalcTab, tpl: cbuTplTab, export: cbuExportTab, doc: cbuDocTab, settings: cbuSettingsTab,
       view3d: cbuView3dTab, refs: cbuRefsTab, paths: cbuPathsTab, bends: cbuBendsTab }[S.tab];
-    if (S.tab === 'view3d' && S.view && body.querySelector('#cb-3dhost')) { cbuView3dUpdate(); return; }
-    if (S.view && S.tab !== 'view3d') { S.view.destroy(); S.view = null; }
+    const has3d = S.tab === 'view3d' || S.tab === 'refs';
+    if (has3d && S.view && S.viewTab === S.tab && body.querySelector('#cb-3dhost')) { if (S.tab === 'refs') cbuRefsCtl(); cbuView3dUpdate(); return; }
+    if (S.view) { S.view.destroy(); S.view = null; }
     body.innerHTML = line + (f ? f() : '');
-    if (S.tab === 'view3d') cbuView3dMount();
+    if (has3d) { S.viewTab = S.tab; cbuView3dMount(); if (S.tab === 'refs') { cbuRefsCtl(); cbuRefsHooks(); } }
   }
 
   /* ---------------- 3D view tab (cone_view3d.js) ---------------- */
@@ -404,10 +406,127 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
       exec: (name, fn) => cbuDo(name, fn, true), say: cbuSay, fmt: cbuL, bar: () => $('cb-3dbar'), refreshAll: cbuRender,
       undo: () => { if (cbuEd().undo()) { cbuSync(); cbuStore(); cbuRender(); } }, redo: () => { if (cbuEd().redo()) { cbuSync(); cbuStore(); cbuRender(); } },
       addImage: (im) => { S.project.images.push(im); cbuStore(); cbuSay('Picture kept with the project (' + S.project.images.length + ').'); },
-      save: cbuSave
+      save: cbuSave, extras: cbuRefExtras, collision: () => (REF.collide && REF.result ? REF.result.states : null)
     };
   }
-  function cbuRefsTab() { return window.ConeScanUI ? window.ConeScanUI.html(cbuViewApi()) : '<div class="cb-note">The scan tools are not loaded on this page.</div>'; }
+  /* ---------------- scans and collision (cone_scan.js) ---------------- */
+  const REF = { cache: new WeakMap(), active: null, tool: null, pts: [], collide: false, clearance: 5, result: null, step: 5, rotStep: 5, mode: null, dim: 100, msg: '' };
+  function cbuRefData(m) {
+    const key = JSON.stringify(m.tf) + '|' + m.stl.length;
+    let c = REF.cache.get(m);
+    if (c && c.key === key) return c;
+    const tris = c ? c.tris : window.ConeScan.modelTris(m);
+    const world = window.ConeScan.world(tris, m.tf);
+    c = { key, tris, world, grid: null, draw: window.ConeScan.drawable(world), lite: tris.length / 9 > 150000 ? window.ConeScan.drawable(window.ConeScan.simplify(world, 60000)) : null };
+    REF.cache.set(m, c);
+    return c;
+  }
+  function cbuRefExtras() {
+    if (!window.ConeScan) return [];
+    return (S.project.refModels || []).map((m, i) => { if (!m.visible) return null; const c = cbuRefData(m); return Object.assign({}, c.draw, { color: i === REF.active ? [0.85, 0.62, 0.3] : m.color, alpha: m.alpha, ref: i, lite: c.lite }); }).filter(Boolean);
+  }
+  function cbuRefCollide() {
+    if (!REF.collide || !window.ConeScan) { REF.result = null; return; }
+    const ms = (S.project.refModels || []).map(m => { if (!m.visible) return null; const c = cbuRefData(m); if (!c.grid) c.grid = window.ConeScan.grid(c.world); return { name: m.name, world: c.world, grid: c.grid }; }).filter(Boolean);
+    const cmp = S.project.compare != null && S.project.compare !== S.project.current && S.project.designs[S.project.compare] ? [{ design: S.project.designs[S.project.compare] }] : [];
+    REF.result = window.ConeScan.collide(cbuD(), ms, cmp, { clearance: REF.clearance });
+  }
+  function cbuRefsTab() {
+    if (!window.ConeScan) return '<div class="cb-note">The scan tools are not loaded on this page.</div>';
+    return '<div id="cb-refs-ctl"></div><div class="cb-row" id="cb-3dbar"></div><div class="cb-3d" id="cb-3dhost"></div>';
+  }
+  function cbuRefsCtl() {
+    const el = $('cb-refs-ctl'); if (!el) return;
+    const ms = S.project.refModels || [];
+    let h = '<div class="cb-row"><label class="cb-btn" style="display:inline-flex;align-items:center">Load STL scans<input type="file" id="cb-stl" accept=".stl,model/stl" multiple hidden></label>' +
+      cbuChk('Check collision', 'refs.collide', REF.collide) + cbuLenField('Clearance', 'refs.clearance', REF.clearance) + '</div>';
+    if (REF.collide && REF.result) {
+      const r = REF.result, top = r.pairs.slice().sort((a, b) => a.d - b.d).slice(0, 4).map(q => 'part ' + (q.part + 1) + ' with ' + q.with + ' (' + cbuL(q.d, 1) + ')').join('; ');
+      h += '<div class="cb-note' + (r.touching ? ' cb-badn' : r.near ? '' : ' cb-good') + '" id="cb-coll">Touching: ' + r.touching + ' · closer than ' + cbuL(r.clearance, 1) + ': ' + r.near + (top ? '. ' + esc(top) : '. Nothing touches or comes closer.') + '</div>';
+    }
+    h += '<div class="cb-tw"><table><thead><tr><th>Active</th><th>Model</th><th>Triangles</th><th>Shown</th><th>Opacity</th><th>Move X</th><th>Move Y</th><th>Move Z</th><th>Turn X</th><th>Turn Y</th><th>Turn Z</th><th>Scale</th><th></th></tr></thead><tbody>';
+    ms.forEach((m, i) => {
+      const tf = m.tf;
+      h += '<tr' + (i === REF.active ? ' class="cb-selr"' : '') + '><td><input type="radio" name="cb-refact" data-refact="' + i + '"' + (i === REF.active ? ' checked' : '') + ' aria-label="active model"></td>' +
+        '<td><input type="text" data-ref="' + i + '" data-rk="name" value="' + esc(m.name) + '" size="10"></td><td>' + m.count.toLocaleString('en-US') + '</td>' +
+        '<td><input type="checkbox" data-ref="' + i + '" data-rk="visible"' + (m.visible ? ' checked' : '') + '></td>' +
+        '<td><select data-ref="' + i + '" data-rk="alpha">' + [1, 0.75, 0.5, 0.25].map(a => '<option value="' + a + '"' + (Math.abs(m.alpha - a) < 1e-9 ? ' selected' : '') + '>' + a * 100 + ' %</option>').join('') + '</select></td>' +
+        [0, 1, 2].map(k => '<td><input type="number" step="any" data-ref="' + i + '" data-rk="p' + k + '" value="' + cbuIn(tf.pos[k]) + '"><div class="cb-alt">' + cbuAlt(tf.pos[k]) + '</div></td>').join('') +
+        [0, 1, 2].map(k => '<td><input type="number" step="any" data-ref="' + i + '" data-rk="r' + k + '" value="' + (+tf.rot[k].toFixed(3)) + '"><div class="cb-alt">°</div></td>').join('') +
+        '<td><input type="number" step="any" data-ref="' + i + '" data-rk="scale" value="' + (+tf.scale.toFixed(6)) + '"></td><td><button class="cb-btn" type="button" data-refdel="' + i + '">Remove</button></td></tr>';
+    });
+    if (!ms.length) h += '<tr><td colspan="13">No scans yet. Load STL files (binary or ASCII) of the car, the engine or the frame.</td></tr>';
+    h += '</tbody></table></div>';
+    h += '<div class="cb-row"><button class="cb-btn" type="button" data-act="refMeasure"' + (REF.tool === 'measure' ? ' style="border-color:var(--accent)"' : '') + '>Measure: click two points</button>' +
+      '<button class="cb-btn" type="button" data-act="refScale"' + (REF.tool === 'scale' ? ' style="border-color:var(--accent)"' : '') + '>Scale to a dimension: click two points</button>' + cbuLenField('Dimension wanted', 'refs.dim', REF.dim) +
+      cbuLenField('Move step', 'refs.step', REF.step) + cbuNumField('Turn step', 'refs.rotStep', REF.rotStep, '°') + '</div>';
+    h += '<div class="cb-info" id="cb-refres">' + esc(REF.msg) + '</div>';
+    h += '<p class="cb-small">Click a model in the view (or its Active button) to make it the one that moves. In the view: arrow keys move it in X and Y, Page Up and Page Down in Z, [ and ] turn it about Z; or press H (across), V (up) or T (turn) and turn the wheel; Shift gives fine steps. Big scans are drawn lighter while the view moves.</p>';
+    el.innerHTML = h;
+  }
+  function cbuRefChanged(rebuildOnly) {
+    cbuStore(); cbuRefCollide(); if (!rebuildOnly) cbuRefsCtl(); if (S.view) S.view.update();
+  }
+  function cbuRefMove(dv, drot, dscale) {
+    const m = (S.project.refModels || [])[REF.active]; if (!m) return false;
+    if (dv) m.tf.pos = C.vec.add(m.tf.pos, dv);
+    if (drot) m.tf.rot = m.tf.rot.map((a, k) => a + drot[k]);
+    if (dscale) m.tf.scale *= dscale;
+    cbuRefChanged(); return true;
+  }
+  function cbuRefsHooks() {
+    if (!S.view) return;
+    const st = S.view.state;
+    st.extClick = (hit) => {
+      if (REF.tool) {
+        if (!hit || !hit.point) { cbuSay('Click on a surface: that spot has nothing under it.', true); return true; }
+        REF.pts.push(hit.point); if (REF.pts.length === 1 && hit.kind === 'extra') REF.toolModel = hit.ref;
+        st.marks = REF.pts.slice();
+        if (REF.pts.length === 2) {
+          const [a, b] = REF.pts, mm = window.ConeScan.measure(a, b);
+          if (REF.tool === 'measure') REF.msg = 'Distance ' + cbuL(mm.d) + ': X ' + cbuL(mm.dx) + ', Y ' + cbuL(mm.dy) + ', Z ' + cbuL(mm.dz) + '.';
+          else {
+            const mi = REF.toolModel != null ? REF.toolModel : REF.active, m = (S.project.refModels || [])[mi];
+            if (!m) REF.msg = 'Click the first point on a scan, so it is the one scaled.';
+            else { try { m.tf = window.ConeScan.scaleTo(m.tf, a, b, REF.dim); REF.msg = m.name + ' scaled: the two points were ' + cbuL(mm.d) + ' apart, now ' + cbuL(REF.dim) + ' (scale ' + m.tf.scale.toFixed(5) + ').'; } catch (e) { REF.msg = e.message; } }
+          }
+          window.__cbMeasure = mm;
+          REF.tool = null; REF.pts = []; REF.toolModel = null; st.marks = [];
+          cbuRefChanged();
+        } else cbuRefsCtl();
+        return true;
+      }
+      if (hit && hit.kind === 'extra') { REF.active = hit.ref; cbuRefsCtl(); S.view.update(); return true; }
+      return false;
+    };
+    st.extKey = (k, e) => {
+      if (k === 'escape') { REF.mode = null; REF.tool = null; REF.pts = []; st.marks = []; cbuRefsCtl(); return false; }
+      if (REF.active == null || !(S.project.refModels || [])[REF.active]) return false;
+      const f = e.shiftKey ? 0.2 : 1, sp = REF.step * f, rs = REF.rotStep * f;
+      const mv = { arrowright: [sp, 0, 0], arrowleft: [-sp, 0, 0], arrowup: [0, sp, 0], arrowdown: [0, -sp, 0], pageup: [0, 0, sp], pagedown: [0, 0, -sp] }[k];
+      if (mv) return cbuRefMove(mv);
+      if (k === '[' || k === ']') return cbuRefMove(null, [0, 0, k === ']' ? rs : -rs]);
+      if (k === 'h' || k === 'v' || k === 't') { REF.mode = k; cbuSay(k === 'h' ? 'Wheel: move the scan across (X).' : k === 'v' ? 'Wheel: move the scan up and down (Z).' : 'Wheel: turn the scan about Z.'); return true; }
+      return false;
+    };
+    st.extWheel = (dir, fine) => {
+      if (!REF.mode || REF.active == null) return false;
+      const sp = REF.step * fine * dir, rs = REF.rotStep * fine * dir;
+      if (REF.mode === 'h') return cbuRefMove([sp, 0, 0]);
+      if (REF.mode === 'v') return cbuRefMove([0, 0, sp]);
+      return cbuRefMove(null, [0, 0, rs]);
+    };
+  }
+  function cbuRefLoad(files) {
+    const list = Array.from(files || []);
+    Promise.all(list.map(f => f.arrayBuffer().then(ab => ({ f, ab })))).then(rs => {
+      rs.forEach(({ f, ab }) => {
+        try { const m = window.ConeScan.makeModel(f.name.replace(/\.stl$/i, ''), new Uint8Array(ab)); (S.project.refModels = S.project.refModels || []).push(m); REF.active = S.project.refModels.length - 1; cbuSay('Loaded ' + f.name + ': ' + m.count.toLocaleString('en-US') + ' triangles.'); }
+        catch (e) { cbuSay(f.name + ': ' + e.message, true); }
+      });
+      cbuRefChanged(); if (S.view) S.view.fit();
+    });
+  }
   function cbuPathsTab() { return window.ConePathUI ? window.ConePathUI.html(cbuPageApi()) : '<div class="cb-note">The path tools are not loaded on this page.</div>'; }
   function cbuBendsTab() { return window.ConeBendUI ? window.ConeBendUI.html(cbuPageApi()) : '<div class="cb-note">The bend library is not loaded on this page.</div>'; }
   function cbuPageApi() {
@@ -733,13 +852,14 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
 
   /* ---------------- drawing everything ---------------- */
   function cbuTheme() { const t = S.set.theme; if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t); $('cb-theme').value = t; $('cb-units').value = S.set.units; }
-  function cbuRender() { cbuTheme(); cbuRenderProj(); cbuRenderGroups(); cbuRenderParts(); cbuRenderTabs(); cbuRenderTab(); }
+  function cbuRender() { cbuTheme(); if (REF.collide) cbuRefCollide(); cbuRenderProj(); cbuRenderGroups(); cbuRenderParts(); cbuRenderTabs(); cbuRenderTab(); }
 
   /* ---------------- events ---------------- */
   function cbuSetPath(path, v) {
     const [a, b] = path.split('.');
     if (a === 'set') { S.set[b] = v; cbuStoreSet(); return 'set'; }
     if (a === 'side' || a === 'chart' || a === 'calc' || a === 'doc') { S[a][b] = v; return a; }
+    if (a === 'refs') { REF[b] = v; if (b === 'collide' || b === 'clearance') cbuRefCollide(); return a; }
     if (a === 'tplP') { (S.tplP[S.tpl] = S.tplP[S.tpl] || {})[b] = v; return a; }
     if (a === 'd') { cbuDo('Design setting', d => { d[b] = v; return d; }, true); return 'd'; }
     if (a === 'flatPart') { S.flatPart = +v; return a; }
@@ -779,6 +899,16 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     if (t.id === 'cb-units') { S.set.units = t.value; cbuStoreSet(); cbuRender(); return; }
     if (t.id === 'cb-theme') { S.set.theme = t.value; cbuStoreSet(); cbuRender(); return; }
     if (t.id === 'cb-file' && t.files[0]) { const f = t.files[0]; f.text().then(txt => { try { const p = JSON.parse(txt); if (p.format !== 'cone-builder-project') throw new Error('This is not a Cone Builder project file.'); cbuSetProject(p); cbuStore(); cbuRender(); cbuSay('Opened ' + f.name + '.'); } catch (er) { cbuSay(er.message, true); } }); t.value = ''; return; }
+    if (t.dataset.ref != null && t.dataset.rk) {
+      const m = S.project.refModels[+t.dataset.ref], k = t.dataset.rk;
+      if (k === 'name') m.name = t.value; else if (k === 'visible') m.visible = t.checked; else if (k === 'alpha') m.alpha = +t.value;
+      else if (k === 'scale') { const v = parseFloat(t.value); if (v > 0) m.tf.scale = v; }
+      else if (k[0] === 'p') { const v = cbuOut(t.value); if (Number.isFinite(v)) m.tf.pos[+k[1]] = v; }
+      else if (k[0] === 'r') { const v = parseFloat(t.value); if (Number.isFinite(v)) m.tf.rot[+k[1]] = v; }
+      cbuRefChanged(); return;
+    }
+    if (t.dataset.refact != null) { REF.active = +t.dataset.refact; cbuRefsCtl(); if (S.view) S.view.update(); return; }
+    if (t.id === 'cb-stl' && t.files.length) { cbuRefLoad(t.files); t.value = ''; return; }
     if (t.id === 'cb-foreign' && t.files[0]) { const f = t.files[0]; f.text().then(txt => { try { K.importForeign(txt, f.name); } catch (er) { cbuSay(er.message, true); } }); t.value = ''; }
   });
   document.addEventListener('click', e => {
@@ -793,6 +923,8 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     if (act === 'tplApply') cbuTplApply();
     else if (act === 'docPdf') cbuDocFile('pdf'); else if (act === 'docXlsx') cbuDocFile('xlsx'); else if (act === 'docCsv') cbuDocFile('csv');
     else if (act === 'sideDxf') cbuSideFiles('dxf'); else if (act === 'sideSvg') cbuSideFiles('svg'); else if (act === 'sidePng') cbuSideFiles('png');
+    else if (act === 'refMeasure' || act === 'refScale') { REF.tool = act === 'refMeasure' ? 'measure' : 'scale'; REF.pts = []; REF.msg = 'Click the first point in the view.'; cbuRefsCtl(); }
+    else if (b.dataset.refdel != null) { S.project.refModels.splice(+b.dataset.refdel, 1); REF.active = null; cbuRefChanged(); }
     else if (act === 'clearPics') { S.project.images = []; cbuStore(); cbuRenderTab(); }
     else if (act === 'setReset') { S.set = Object.assign({}, DEFAULT_SET); cbuStoreSet(); cbuRender(); }
     else if (b.id === 'cb-undo') { const n = cbuEd().undo(); if (n) { cbuSync(); cbuStore(); cbuRender(); cbuSay('Undone: ' + n + '.'); } }
@@ -818,7 +950,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     cbuSetProject(p);
     cbuRenderOps(); cbuRender();
   }
-  window.ConeBuilderPage = { state: S, render: cbuRender, design: () => cbuD(), doOp: cbuOp, pick: cbuPick, setProject: (p) => { cbuSetProject(p); cbuRender(); }, api: cbuPageApi, sideSvg: cbuSideSvg, chartSvg: cbuChartSvg };
+  window.ConeBuilderPage = { refs: REF, state: S, render: cbuRender, design: () => cbuD(), doOp: cbuOp, pick: cbuPick, setProject: (p) => { cbuSetProject(p); cbuRender(); }, api: cbuPageApi, sideSvg: cbuSideSvg, chartSvg: cbuChartSvg };
   cbuStart();
 }());
 </script>

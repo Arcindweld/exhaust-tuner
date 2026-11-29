@@ -163,7 +163,8 @@
         const cd = pr.designs[cmpI];
         st.cmp = C.place(cd).map(f => { const m = cvwPartMesh(f, cd, 24); return Object.assign(m, { vb: mkBuf(m.pos), nb: mkBuf(m.nrm), ib: mkBuf(m.idx, gl.ELEMENT_ARRAY_BUFFER) }); });
       }
-      st.extras = (api.extras ? api.extras() : []).map((x, k) => Object.assign({}, x, { k, vb: mkBuf(x.pos), nb: mkBuf(x.nrm), ib: mkBuf(x.idx, gl.ELEMENT_ARRAY_BUFFER) }));
+      st.extras = (api.extras ? api.extras() : []).map((x, k) => Object.assign({}, x, { k, vb: mkBuf(x.pos), nb: mkBuf(x.nrm), ib: mkBuf(x.idx, gl.ELEMENT_ARRAY_BUFFER),
+        lite: x.lite ? Object.assign({}, x.lite, { vb: mkBuf(x.lite.pos), nb: mkBuf(x.lite.nrm), ib: mkBuf(x.lite.idx, gl.ELEMENT_ARRAY_BUFFER) }) : null }));
       if (!st.fitted) { cvwFit(); st.fitted = true; }
     }
     function cvwBounds() {
@@ -234,6 +235,9 @@
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       gl.viewport(0, 0, w, h);
       const K = cvwColours(), cam = cvwCamera(), d = api.design(), sel = new Set(api.sel()), coll = api.collision ? api.collision() : null;
+      /* big scans are drawn from their lighter copy while the view is being moved, in full when it rests */
+      const moving = !!(st.drag && st.drag.moved) || (Date.now() - (st.wheelAt || 0) < 250);
+      if (moving && st.extras.some(x => x.lite)) { clearTimeout(st.restT); st.restT = setTimeout(cvwDirty, 300); }
       gl.clearColor(K.bg[0], K.bg[1], K.bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
       const gr = cvwGridLines(cam);
@@ -242,17 +246,18 @@
       const colOf = m => { const p = m.f.part; if (coll && coll[m.i] === 'touch') return K.bad; if (coll && coll[m.i] === 'near') return K.warn; if (sel.has(m.i)) return K.sel; if (p.kind === 'bend') return K.muted; return st.groupCols && p.group != null ? K.pal[gidx(p.group) % K.pal.length] : K.acc; };
       const opaque = st.opacity >= 1;
       if (!opaque) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); }
-      st.extras.forEach(x => { if (x.alpha < 1) return; cvwDrawMesh(x, cam, x.color, 1); });
+      st.extras.forEach(x => { if (x.alpha < 1) return; cvwDrawMesh(moving && x.lite ? x.lite : x, cam, x.color, 1); });
       if (st.wire) st.meshes.forEach(m => { gl.useProgram(PF.p); gl.uniformMatrix4fv(PF.uM, false, cam.vp); const c = colOf(m); gl.uniform4f(PF.uC, c[0], c[1], c[2], 1); gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.enableVertexAttribArray(PF.aP); gl.vertexAttribPointer(PF.aP, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.eb); gl.drawElements(gl.LINES, m.edges.length, gl.UNSIGNED_INT, 0); });
       else st.meshes.forEach(m => cvwDrawMesh(m, cam, colOf(m), st.opacity));
       if (!opaque) { gl.depthMask(true); }
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       if (st.cmp) st.cmp.forEach(m => cvwDrawMesh(m, cam, K.cmp, 0.35));
-      st.extras.forEach(x => { if (x.alpha < 1) cvwDrawMesh(x, cam, x.color, x.alpha); });
+      st.extras.forEach(x => { if (x.alpha < 1) cvwDrawMesh(moving && x.lite ? x.lite : x, cam, x.color, x.alpha); });
       gl.depthMask(true); gl.disable(gl.BLEND);
       if (st.centre && st.centreBuf) { gl.disable(gl.DEPTH_TEST); cvwDrawLines(st.centreBuf.b, st.centreBuf.n, cam, K.ink); gl.enable(gl.DEPTH_TEST); }
-      if (st.pick3 && st.pick3.length) {
-        const arr = new Float32Array([].concat(...st.pick3.map(p => [p[0] - 5, p[1], p[2], p[0] + 5, p[1], p[2], p[0], p[1] - 5, p[2], p[0], p[1] + 5, p[2], p[0], p[1], p[2] - 5, p[0], p[1], p[2] + 5])));
+      const marks = (st.pick3 || []).concat(st.marks || []);
+      if (marks.length) {
+        const arr = new Float32Array([].concat(...marks.map(p => [p[0] - 5, p[1], p[2], p[0] + 5, p[1], p[2], p[0], p[1] - 5, p[2], p[0], p[1] + 5, p[2], p[0], p[1], p[2] - 5, p[0], p[1], p[2] + 5])));
         const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); gl.disable(gl.DEPTH_TEST); cvwDrawLines(b, arr.length / 3, cam, K.bad); gl.enable(gl.DEPTH_TEST); gl.deleteBuffer(b);
       }
       /* numbers and the scale cvwBar over the canvas */
@@ -300,7 +305,7 @@
 
     /* ---------- the mouse, the wheel and the keys ---------- */
     function cvwBtnRole(b, ev) { const s = api.set(); if (ev.shiftKey && b === 0) return 'pan'; if (b === +s.mouseRotate) return 'rotate'; if (b === +s.mousePan) return 'pan'; return b === 1 ? 'pan' : null; }
-    function cvwOnDown(e) { cv.focus(); st.drag = { x: e.clientX, y: e.clientY, b: e.button, role: cvwBtnRole(e.button, e), moved: false, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey }; cv.setPointerCapture(e.pointerId); }
+    function cvwOnDown(e) { cv.focus({ preventScroll: true }); st.drag = { x: e.clientX, y: e.clientY, b: e.button, role: cvwBtnRole(e.button, e), moved: false, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey }; cv.setPointerCapture(e.pointerId); }
     function cvwOnMove(e) {
       const g = st.drag; if (!g) return;
       const dx = e.clientX - g.x, dy = e.clientY - g.y;
@@ -313,6 +318,7 @@
     }
     function cvwOnUp(e) {
       const g = st.drag; st.drag = null;
+      if (g && g.moved) cvwDirty();
       if (!g || g.moved) return;
       const rect = cv.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
       const hit = cvwPickAt(x, y);
@@ -343,7 +349,7 @@
         api.exec('Change ' + m[0], d => st.free ? C.ops.free(d, s, key, step) : C.ops.nudge(d, s, key, step));
         return;
       }
-      st.dist *= Math.pow(1.12, -dir * fine); cvwDirty();
+      st.dist *= Math.pow(1.12, -dir * fine); st.wheelAt = Date.now(); cvwDirty();
     }
     function cvwOnKey(e) {
       if (e.target !== cv) return;
