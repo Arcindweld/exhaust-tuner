@@ -1,0 +1,268 @@
+{
+ "what": "the page's FMEP against the Patton-Nitschke-Heywood components (no-load manifold 27 % of the atmosphere at every speed shown: the no-load runs' order)",
+ "pageLaw": "0.5 + 0.012 RPM/60 bar",
+ "rows": [
+  {
+   "engine": "1967-69 Camaro SS 350 (V8, OHV)",
+   "at": [
+    {
+     "rpm": 800,
+     "page_kPa": 66,
+     "pnh_kPa": 38.5,
+     "parts": {
+      "crank": 1.9,
+      "recip": 22.2,
+      "rods": 0.4,
+      "valve": 3.7,
+      "aux": 10.3,
+      "total": 38.5
+     },
+     "diff_kPa": 27.5
+    },
+    {
+     "rpm": 2000,
+     "page_kPa": 90,
+     "pnh_kPa": 53.9,
+     "parts": {
+      "crank": 4.1,
+      "recip": 29.6,
+      "rods": 1.1,
+      "valve": 3.1,
+      "aux": 16,
+      "total": 53.9
+     },
+     "diff_kPa": 36.1
+    },
+    {
+     "rpm": 4000,
+     "page_kPa": 130,
+     "pnh_kPa": 83.9,
+     "parts": {
+      "crank": 9.8,
+      "recip": 44.5,
+      "rods": 2.2,
+      "valve": 3.1,
+      "aux": 24.2,
+      "total": 83.9
+     },
+     "diff_kPa": 46.1
+    }
+   ],
+   "idleManifold_kPa": {
+    "now": 27.26,
+    "r18": 28.02
+   }
+  },
+  {
+   "engine": "Milwaukee-Eight 107 (45-degree twin, OHV)",
+   "at": [
+    {
+     "rpm": 850,
+     "page_kPa": 67,
+     "pnh_kPa": 62.4,
+     "parts": {
+      "crank": 4.7,
+      "recip": 23.4,
+      "rods": 0.4,
+      "valve": 23.4,
+      "aux": 10.5,
+      "total": 62.4
+     },
+     "diff_kPa": 4.6
+    },
+    {
+     "rpm": 2000,
+     "page_kPa": 90,
+     "pnh_kPa": 76.5,
+     "parts": {
+      "crank": 7.6,
+      "recip": 33.3,
+      "rods": 0.9,
+      "valve": 18.8,
+      "aux": 16,
+      "total": 76.5
+     },
+     "diff_kPa": 13.5
+    },
+    {
+     "rpm": 4000,
+     "page_kPa": 130,
+     "pnh_kPa": 112.3,
+     "parts": {
+      "crank": 15.9,
+      "recip": 53,
+      "rods": 1.7,
+      "valve": 17.5,
+      "aux": 24.2,
+      "total": 112.3
+     },
+     "diff_kPa": 17.7
+    }
+   ],
+   "idleManifold_kPa": null
+  },
+  {
+   "engine": "1999-2000 Civic Si base of the 4A-GE build (four, DOHC)",
+   "at": [
+    {
+     "rpm": 800,
+     "page_kPa": 66,
+     "pnh_kPa": 46.3,
+     "parts": {
+      "crank": 4.3,
+      "recip": 25.8,
+      "rods": 0.3,
+      "valve": 5.6,
+      "aux": 10.3,
+      "total": 46.3
+     },
+     "diff_kPa": 19.7
+    },
+    {
+     "rpm": 2000,
+     "page_kPa": 90,
+     "pnh_kPa": 62.8,
+     "parts": {
+      "crank": 7.2,
+      "recip": 33.6,
+      "rods": 0.8,
+      "valve": 5.2,
+      "aux": 16,
+      "total": 62.8
+     },
+     "diff_kPa": 27.2
+    },
+    {
+     "rpm": 4000,
+     "page_kPa": 130,
+     "pnh_kPa": 96.9,
+     "parts": {
+      "crank": 14.8,
+      "recip": 50.1,
+      "rods": 1.6,
+      "valve": 6.1,
+      "aux": 24.2,
+      "total": 96.9
+     },
+     "diff_kPa": 33.1
+    }
+   ],
+   "idleManifold_kPa": null
+  },
+  {
+   "engine": "2004 Outback 2.5i (flat four, SOHC)",
+   "at": [
+    {
+     "rpm": 735,
+     "page_kPa": 64.7,
+     "pnh_kPa": 40.6,
+     "parts": {
+      "crank": 4.1,
+      "recip": 20.8,
+      "rods": 0.4,
+      "valve": 5.3,
+      "aux": 10,
+      "total": 40.6
+     },
+     "diff_kPa": 24.1
+    },
+    {
+     "rpm": 2000,
+     "page_kPa": 90,
+     "pnh_kPa": 58.1,
+     "parts": {
+      "crank": 8.6,
+      "recip": 27.7,
+      "rods": 1.2,
+      "valve": 4.6,
+      "aux": 16,
+      "total": 58.1
+     },
+     "diff_kPa": 31.9
+    },
+    {
+     "rpm": 4000,
+     "page_kPa": 130,
+     "pnh_kPa": 93.1,
+     "parts": {
+      "crank": 20,
+      "recip": 41.4,
+      "rods": 2.4,
+      "valve": 5,
+      "aux": 24.2,
+      "total": 93.1
+     },
+     "diff_kPa": 36.9
+    }
+   ],
+   "idleManifold_kPa": null
+  },
+  {
+   "engine": "2021-24 RS 660 (parallel twin, DOHC)",
+   "at": [
+    {
+     "rpm": 1442,
+     "page_kPa": 78.8,
+     "pnh_kPa": 66.8,
+     "parts": {
+      "crank": 10.9,
+      "recip": 30.6,
+      "rods": 0.7,
+      "valve": 11.1,
+      "aux": 13.4,
+      "total": 66.8
+     },
+     "diff_kPa": 12
+    },
+    {
+     "rpm": 2000,
+     "page_kPa": 90,
+     "pnh_kPa": 74.5,
+     "parts": {
+      "crank": 12.9,
+      "recip": 33.7,
+      "rods": 1,
+      "valve": 10.9,
+      "aux": 16,
+      "total": 74.5
+     },
+     "diff_kPa": 15.5
+    },
+    {
+     "rpm": 4000,
+     "page_kPa": 130,
+     "pnh_kPa": 107.2,
+     "parts": {
+      "crank": 22.6,
+      "recip": 46.5,
+      "rods": 1.9,
+      "valve": 11.9,
+      "aux": 24.2,
+      "total": 107.2
+     },
+     "diff_kPa": 22.8
+    }
+   ],
+   "idleManifold_kPa": null
+  }
+ ],
+ "publishedIdle": [
+  {
+   "src": "cars on a vacuum gauge, warm idle (workshop practice)",
+   "inHg": "18-22",
+   "kPa_abs": "27-40"
+  },
+  {
+   "src": "GM V8 scan data, warm idle (typical)",
+   "kPa_abs": "29-48"
+  },
+  {
+   "src": "Harley-Davidson 2004 Touring EFI service manual, hot idle 990 RPM",
+   "kPa_abs": "35-45"
+  },
+  {
+   "src": "small fours (Suzuki service data)",
+   "kPa_abs": "28-48"
+  }
+ ]
+}

@@ -125,11 +125,22 @@ const want = k => !ONLY.length || ONLY.includes(k);
           Object.assign(X.SND_L, L0); X.SND_Q.on = q0; X.ENG.on = e0; X.WSND.play.jet = j0; Object.assign(X.WSND.play, p0); const b = window.__bufs[window.__bufs.length - 1]; return b ? b : null; };
         const H = window.__bufs.length ? window.__bufs[window.__bufs.length - 1] : null;
         setTimeout(() => { const L0 = X.wsndLA(w, 25); const A = play({ flow: false }, 'auto'); const B0 = play({ flow: false, vary: false }, 'off');
-          // (round eighteen, changed expectation) the reference is the idle's own engine's mean cycle (the sequence's mean cycle, w.seq.E),
-          // held with no variation: the no-load run (B0, kept for the message) has run the power engine's mixture and burn since the
-          // idle engine came in (round six), so it is not the cycle the loop varies; the 2 dB limit is unchanged
-          const set = X.WSND.sets.find(z => z.runs.includes(w)), ix = set ? set.runs.indexOf(w) : -1; let B = B0;
-          if (ix >= 0 && w.seq && w.seq.E) { const keepW = set.runs[ix]; set.runs[ix] = Object.assign({}, w, w.seq.E, { seq: null, rpm: w.rpm, dx: w.dx, name: w.name }); B = play({ flow: false, vary: false }, 'off'); set.runs[ix] = keepW; } const fc0 = X.SND_HPF.fc; X.SND_HPF.fc = 0.01; const U = play({ flow: false }, 'auto'); X.SND_HPF.fc = fc0; res({ cov: st ? st.cov : null, covPred: st ? st.covPred : null, A, B, B0, H, U, idle, L0, L1: X.wsndLA(w, 25) }); }, 500); }, 3000); }, 1000); }));
+          // (round eighteen, changed expectation) the reference is a separate solver run of the idle's own engine (wsndSeqRun's idle
+          // engine settled, then 6 recorded cycles with every cycle the same: no variation, not from this render's sequence), held with
+          // no variation: the no-load averaged run (B0, kept for the message) runs the power engine's mixture and burn (wsndSpeedRun),
+          // not the engine the loop varies; the 2 dB limit is unchanged
+          let B = B0, refErr = null;
+          try { const q = X.simInp(), Au = X.wsndAutoSys(q), S = X.wsndSpec(q, Au.W ? { sys: Au.W, whole: true, auto: true } : { line: false, whole: true, auto: true }), s = S.spec, dx = 0.02;
+            const WS = X.WS, eng0 = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt), o = X.wsndSpeedRun(WS, eng0, idle, { dx, load: 'none' }, null), SND_SEQ = X.SND_SEQ;
+            const Q = X.wsndSeqRun(WS, eng0, { state: o.y.state, pIn: o.pIn, ve: o.y.ve, resid: o.y.resid, rpm: idle, n: 0, seed: 777, dx, J: 0.255 / 2.5e-3 * eng0.Vd, M: Object.assign({}, SND_SEQ, { xf: 0 }), idle: { man: 'auto' }, keep: true });
+            const eng = Q.eng, U = Array.from({ length: 12 }, () => [0.5, 0.5, 1, 0.5]); eng.e.cyc = eng.phases.map(() => ({ u: U })); eng.e.cycM = { nov: true, th: Q.idle.th, xlim: SND_SEQ.xlim };
+            const z = WS.runSpeed(eng, { rpm: idle, cycles: 7, dx, state: Q.state, record: true, recordCycles: 6, pIn: o.pIn, imK: Q.ctl.K, cycAt: 0 }); delete eng.e.cyc; delete eng.e.cycM;
+            const E = X.wsndEntry({ rec: z.rec, rpm: idle, ve: z.ve, imep: z.imep, Vd: eng.Vd, pIn: Q.p0, mode: null }, q, S, 'idle engine');
+            if (X.sndLinOf && X.sndValveAvg && X.sndPortY && z.rec.net && z.rec.valves) { E.vavg = X.sndValveAvg(z.rec, 4096); E.lin = X.sndLinOf(z.rec.net, X.sndPortY(z.rec), { pack: S.pack && S.pack.rho > 0 ? S.pack : null }); E.net = z.rec.net; }
+            const set = X.WSND.sets.find(zz => zz.runs.includes(w)), ix = set.runs.indexOf(w), keepW = set.runs[ix]; set.runs[ix] = Object.assign({}, w, E, { seq: null, rpm: w.rpm, dx: w.dx, name: w.name, mode: null }); B = play({ flow: false, vary: false }, 'off'); set.runs[ix] = keepW;
+          } catch (e) { refErr = e.message; B = null; }
+          window.__refErr = refErr;
+          const fc0 = X.SND_HPF.fc; X.SND_HPF.fc = 0.01; const U = play({ flow: false }, 'auto'); X.SND_HPF.fc = fc0; res({ refErr: window.__refErr, cov: st ? st.cov : null, covPred: st ? st.covPred : null, A, B, B0, H, U, idle, L0, L1: X.wsndLA(w, 25) }); }, 500); }, 3000); }, 1000); }));
     // the envelope figures, as tools/sound/r16/env16.py (an FFT band-pass and its analytic signal)
     const fft = (re, im, inv) => { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
       for (let len = 2; len <= n; len <<= 1) { const a = 2 * Math.PI / len * (inv ? 1 : -1), wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < len / 2; j++) { const ur = re[i + j], ui = im[i + j], vr = re[i + j + len / 2] * cr - im[i + j + len / 2] * ci, vi = re[i + j + len / 2] * ci + im[i + j + len / 2] * cr; re[i + j] = ur + vr; im[i + j] = ui + vi; re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
@@ -139,8 +150,9 @@ const want = k => !ONLY.length || ONLY.includes(k);
       const e = Array.from({ length: x.length }, (_, i) => Math.hypot(re[i], im[i])), k = Math.round(0.004 * sr), m = []; let s = 0; for (let i = 0; i < e.length; i++) { s += e[i]; if (i >= k) s -= e[i - k]; if (i >= k) m.push(s / k); }
       const v = m.slice(Math.round(0.05 * sr), m.length - Math.round(0.05 * sr)).sort((a, c) => a - c), p = q => v[Math.floor(q * (v.length - 1))]; return 20 * Math.log10(p(0.95) / p(0.05)); };
     ok(R.cov != null && Math.abs(R.cov - R.covPred) < 0.015, 'idle: the cycle sequence delivers its law\'s COV of IMEP (' + (R.cov != null ? (100 * R.cov).toFixed(1) + ' % against ' + (100 * R.covPred).toFixed(1) + ' %' : 'no sequence') + ', within 1.5 points; it gave 15.5 against 9.7)');
+    ok(R.B, 'idle: the idle engine\'s separate settled run was made and played' + (R.refErr ? ' (' + R.refErr + ')' : ''));
     if (R.A && R.B) for (const [lo, hi] of [[300, 1000], [1000, 2300]]) { const a = env(R.A, lo, hi), bb = env(R.B, lo, hi), b0 = R.B0 ? env(R.B0, lo, hi) : NaN;
-      ok(a >= bb - 2, 'idle: the played idle pulses at ' + lo + '-' + hi + ' Hz: envelope swing ' + a.toFixed(1) + ' dB against the idle engine\'s settled mean cycle\'s ' + bb.toFixed(1) + ' dB (at least that less 2 dB; the no-load run\'s cycle ' + b0.toFixed(1) + ')'); }
+      ok(a >= bb - 2, 'idle: the played idle pulses at ' + lo + '-' + hi + ' Hz: envelope swing ' + a.toFixed(1) + ' dB against the idle engine\'s own settled cycle (a separate run) ' + bb.toFixed(1) + ' dB (at least that less 2 dB; the no-load run\'s cycle, the reference before round eighteen: ' + b0.toFixed(1) + ' dB, ' + (a >= b0 - 2 ? 'passing' : 'failing') + ')'); }
     else ok(false, 'idle: no idle played');
     // (the owner's choice) the playback high-pass: below 10 Hz at least 20 dB down against the same play unfiltered, 38-42 Hz within
     // 1 dB, and the level figure the same
