@@ -1,0 +1,174 @@
+diff -ruN a/rust/et_app/src/main.rs b/rust/et_app/src/main.rs
+--- a/rust/et_app/src/main.rs	2026-11-29 06:02:48.565288056 -0800
++++ b/rust/et_app/src/main.rs	2026-11-29 06:03:19.257199961 -0800
+@@ -53,7 +53,7 @@
+         Theme(bool),
+         DevTools,
+         PickFolder(String, mpsc::Sender<Option<PathBuf>>),
+-        PickSave(String, String, mpsc::Sender<Option<PathBuf>>),
++        PickSave(String, String, Option<PathBuf>, mpsc::Sender<Option<PathBuf>>),
+         Quit,
+         Exit,
+     }
+@@ -118,7 +118,12 @@
+         }
+         fn pick_save_file(&self, title: &str, suggested: &str) -> Option<PathBuf> {
+             let (tx, rx) = mpsc::channel();
+-            self.send(Ev::PickSave(title.to_string(), suggested.to_string(), tx));
++            self.send(Ev::PickSave(title.to_string(), suggested.to_string(), None, tx));
++            rx.recv().ok().flatten()
++        }
++        fn pick_save_file_in(&self, title: &str, suggested: &str, dir: Option<&Path>) -> Option<PathBuf> {
++            let (tx, rx) = mpsc::channel();
++            self.send(Ev::PickSave(title.to_string(), suggested.to_string(), dir.map(|d| d.to_path_buf()), tx));
+             rx.recv().ok().flatten()
+         }
+         fn open_folder(&self, path: &Path) {
+@@ -357,8 +362,11 @@
+                 Event::UserEvent(Ev::PickFolder(title, tx)) => {
+                     let _ = tx.send(rfd::FileDialog::new().set_title(&title).set_parent(&window).pick_folder());
+                 }
+-                Event::UserEvent(Ev::PickSave(title, name, tx)) => {
++                Event::UserEvent(Ev::PickSave(title, name, dir, tx)) => {
+                     let mut d = rfd::FileDialog::new().set_title(&title).set_parent(&window).set_file_name(&name);
++                    if let Some(dir) = dir {
++                        d = d.set_directory(dir);
++                    }
+                     if let Some(ext) = Path::new(&name).extension().and_then(|e| e.to_str()) {
+                         d = d.add_filter(format!("{} file", ext.to_uppercase()), &[ext]);
+                     }
+diff -ruN a/rust/et_host/src/dispatcher.rs b/rust/et_host/src/dispatcher.rs
+--- a/rust/et_host/src/dispatcher.rs	2026-11-29 06:02:48.551088067 -0800
++++ b/rust/et_host/src/dispatcher.rs	2026-11-29 06:03:19.256877798 -0800
+@@ -21,6 +21,11 @@
+     fn pick_folder(&self, title: &str) -> Option<PathBuf>;
+     /// Asks where to save one file; None when the user cancels.
+     fn pick_save_file(&self, title: &str, suggested: &str) -> Option<PathBuf>;
++    /// The same, the dialog opening in dir when there is one (the folder the page last saved into under its key).
++    fn pick_save_file_in(&self, title: &str, suggested: &str, dir: Option<&Path>) -> Option<PathBuf> {
++        let _ = dir;
++        self.pick_save_file(title, suggested)
++    }
+     fn open_folder(&self, path: &Path);
+     /// The page's colour theme, so the window frame can match it.
+     fn set_theme(&self, _dark: bool) {}
+@@ -85,6 +90,41 @@
+         self.chosen.lock().unwrap().insert(full_path(folder).to_string_lossy().to_lowercase());
+     }
+ 
++    /// The export folders the page asked to remember (saveText / saveBase64 with "remember": a key such as
++    /// "cone-builder"), in exports.json under the data folder: the folder last saved into under each key.
++    fn export_folder(&self, key: Option<&str>) -> Option<PathBuf> {
++        let key = key?;
++        let txt = std::fs::read_to_string(self.paths.data_root.join("exports.json")).ok()?;
++        let v: Value = serde_json::from_str(&txt).ok()?;
++        let f = PathBuf::from(v.get(key)?.as_str()?);
++        if f.is_dir() { Some(f) } else { None }
++    }
++
++    /// After a save: remember the folder under the page's key, show it when asked ("open_folder"). Returns the
++    /// fields added to the answer.
++    fn after_save(&self, data: &Value, path: &Path) -> HResult<Vec<(&'static str, Value)>> {
++        let Some(dir) = full_path(path).parent().map(|d| d.to_path_buf()) else {
++            return Ok(vec![]);
++        };
++        self.remember(&dir);
++        if let Some(key) = get_str(data, "remember")?.filter(|k| !k.is_empty()) {
++            let file = self.paths.data_root.join("exports.json");
++            let mut v: Value = std::fs::read_to_string(&file).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_else(|| Value::Object(Default::default()));
++            if !v.is_object() {
++                v = Value::Object(Default::default());
++            }
++            v[key.as_str()] = s(&dir);
++            std::fs::create_dir_all(&self.paths.data_root)?;
++            std::fs::write(&file, serde_json::to_string_pretty(&v).unwrap_or_default())?;
++        }
++        let mut out = vec![("folder", s(&dir))];
++        if get_bool(data, "open_folder")?.unwrap_or(false) {
++            self.ui.open_folder(&dir);
++            out.push(("opened", true.into()));
++        }
++        Ok(out)
++    }
++
+     pub fn dispatch(&self, action: &str, data: &Value, ev: Events, cancel: &Cancel) -> HResult<Value> {
+         let p = &self.paths;
+         match action {
+@@ -149,14 +189,17 @@
+                     return Ok(obj([("ok", false.into()), ("msg", "Nothing to save.".into())]));
+                 };
+                 let title = get_str(data, "title")?.unwrap_or_else(|| "Save".into());
+-                let Some(path) = self.ui.pick_save_file(&title, &name) else {
++                let start = self.export_folder(get_str(data, "remember")?.as_deref());
++                let Some(path) = self.ui.pick_save_file_in(&title, &name, start.as_deref()) else {
+                     return Ok(obj([("ok", false.into()), ("msg", "Not saved.".into())]));
+                 };
+                 std::fs::write(&path, text.as_bytes())?;
+-                if let Some(dir) = full_path(&path).parent() {
+-                    self.remember(dir);
++                let extra = self.after_save(data, &path)?;
++                let mut r = obj([("ok", true.into()), ("path", s(&path)), ("msg", format!("Saved {}.", path.display()).into())]);
++                for (k, v) in extra {
++                    r[k] = v;
+                 }
+-                Ok(obj([("ok", true.into()), ("path", s(&path)), ("msg", format!("Saved {}.", path.display()).into())]))
++                Ok(r)
+             }
+ 
+             "saveBase64" => {
+@@ -167,14 +210,17 @@
+                     _ => return Ok(obj([("ok", false.into()), ("msg", "Nothing to save.".into())])),
+                 };
+                 let title = get_str(data, "title")?.unwrap_or_else(|| "Save".into());
+-                let Some(path) = self.ui.pick_save_file(&title, &name) else {
++                let start = self.export_folder(get_str(data, "remember")?.as_deref());
++                let Some(path) = self.ui.pick_save_file_in(&title, &name, start.as_deref()) else {
+                     return Ok(obj([("ok", false.into()), ("msg", "Not saved.".into())]));
+                 };
+                 std::fs::write(&path, &raw)?;
+-                if let Some(dir) = full_path(&path).parent() {
+-                    self.remember(dir);
++                let extra = self.after_save(data, &path)?;
++                let mut r = obj([("ok", true.into()), ("path", s(&path)), ("msg", format!("Saved {}.", path.display()).into())]);
++                for (k, v) in extra {
++                    r[k] = v;
+                 }
+-                Ok(obj([("ok", true.into()), ("path", s(&path)), ("msg", format!("Saved {}.", path.display()).into())]))
++                Ok(r)
+             }
+ 
+             "openFolder" => {
+diff -ruN a/rust/et_host/tests/core.rs b/rust/et_host/tests/core.rs
+--- a/rust/et_host/tests/core.rs	2026-11-29 06:02:48.573258619 -0800
++++ b/rust/et_host/tests/core.rs	2026-11-29 06:03:19.257319934 -0800
+@@ -392,3 +392,30 @@
+     let m = b["msg"].as_str().unwrap();
+     assert!(m.starts_with("intake_cfd.py could not write the case: DESIGN ERROR: mesh level"), "{}", m);
+ }
++
++#[test]
++fn save_base64_remembers_the_export_folder_and_opens_it_when_asked() {
++    use base64::Engine as _;
++    let t = temp();
++    let paths = AppPaths::new(Some(t.to_str().unwrap()), Some(t.join("data").to_str().unwrap()), Some(t.join("fusion").to_str().unwrap()));
++    let ui = Arc::new(FakeUi::default());
++    let d = dispatcher(paths, Arc::clone(&ui));
++    let c = Cancel::new();
++    let out = t.join("exports");
++    std::fs::create_dir_all(&out).unwrap();
++    *ui.folder.lock().unwrap() = Some(out.clone());
++    let bytes: Vec<u8> = (0..70000u32).map(|i| (i * 131 % 251) as u8).collect();
++    let b64 = base64::engine::general_purpose::STANDARD.encode(&bytes);
++    let r = d.dispatch("saveBase64", &json!({"filename": "Design 1.pdf", "b64": b64, "remember": "cone-builder", "open_folder": true}), &none, &c).unwrap();
++    assert_eq!(r["ok"], true);
++    assert_eq!(std::fs::read(out.join("Design 1.pdf")).unwrap(), bytes);
++    assert_eq!(r["folder"], out.to_string_lossy().as_ref());
++    assert_eq!(ui.opened.lock().unwrap().as_deref(), Some(out.as_path()));
++    let kept: Value = serde_json::from_str(&std::fs::read_to_string(t.join("data").join("exports.json")).unwrap()).unwrap();
++    assert_eq!(kept["cone-builder"], out.to_string_lossy().as_ref());
++    // without the keys: nothing opened, nothing more remembered
++    *ui.opened.lock().unwrap() = None;
++    let r = d.dispatch("saveText", &json!({"filename": "p.dxf", "text": "0\nEOF\n"}), &none, &c).unwrap();
++    assert_eq!(r["ok"], true);
++    assert!(ui.opened.lock().unwrap().is_none());
++}

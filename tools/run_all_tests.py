@@ -172,7 +172,7 @@ class T:
 OTHER = (('cfd/*_vs_py.py', 'root'), ('cfd/*_vs_py.js', 'root'), ('cfd/test_*.py', 'root'), ('cfd/test_*.js', 'root'),
          ('cfd/tests/test_*.py', 'root'), ('cfd/tests/test_*.js', 'root'), ('openwam/test_*.js', 'dir'),
          ('sound/test_*.py', 'dir'), ('layouts/*/test_*.py', 'dir'), ('layouts/*/fake/test_*.py', 'dir'),
-         ('tools/test_*.py', 'root'))
+         ('tools/test_*.py', 'root'), ('tools/cone/test_*.py', 'root'))
 # files the patterns find that are not run, each with the reason (shown by --list and in every results table, so an
 # exclusion is never silent); remove the line once the reason is gone
 EXCLUDED = {

@@ -146,6 +146,22 @@ TWO COMMANDS, both in the Solid tab > Create panel
    The native dialog from version 2: 4-stroke header + megaphone, 2-stroke chamber,
    header layout and crossover, with values saved as user parameters.
 
+BUILD CONE CHAIN (a third button in Solid > Create; the panel action buildCones does the same)
+Builds a design from the Cone Builder (web/cone) in Fusion: export its parts file (ConeCore.fusionJson, format
+cone-builder-parts, .json), press Build cone chain and pick the file. conechain.py plans every part as a solid of its
+wall, in a new component named "Cone chain <design>", one body per part named by its part code (CB7-04 and so on):
+  - a cone or tube: an exact cone (or cylinder) between the outside radii, minus the same between the inside radii,
+    both run on past the ends, then cut by the two face planes (in the part's own axes the start face is
+    Z = X tan(angle 1), the end face Z = length - X tan(angle 2)). Fusion's exact cones, never a loft, so it is round;
+  - a mandrel bend: the tube swept along its centreline arc (Pipe, outside diameter and wall; over 180 degrees the arc
+    is drawn as two).
+The file's own face frames are checked against the plan first: a part more than 0.01 mm (0.0004 in) or 0.01 degree
+off is refused, naming it. An Assembly design is refused; anything built before a refusal is taken out again. No
+sheet-metal bodies: Fusion's sheet-metal tools make bends from flat faces, not rolled cones cut at an angle, so the
+flat patterns come from the Cone Builder (exact). Tests: tools/cone/test_conechain.py (the construction against the
+Cone Builder's JS core on three designs, to 0.001 mm; the add-in's glue against a stand-in for Fusion's API),
+tests/fusion_live_conechain.py (inside Fusion: not run yet).
+
 SPLIT A TUBE FOR PRINTING (Split the selected tube for printing, on the Intake, Headers, Muffler, Parts and Boom tabs)
 For a printed pipe longer than the printer: click the tube's outside face (Ctrl+click its centreline sketch curves too
 if it was not made with Pipe). printsplit.py plans the cuts: only in straights, the whole joint clear of bends and of
@@ -352,6 +368,13 @@ WHAT IS SOLID AND WHAT IS A RULE OF THUMB
   the two end lines and press Auto-route on the Intake tab.
 
 CHANGE LOG (newest first)
+
+Unreleased (Cone Builder round two, 2026-11-29)
+  * Build cone chain (button and panel action buildCones, conechain.py): a Cone Builder design built as solids, one
+    body per part named by its part code. Checked against the Cone Builder's JS core and a stand-in for Fusion's API;
+    tests/fusion_live_conechain.py is the live check, not run yet.
+  * saveBase64 takes "remember" (a key: the folder last saved into under that key is where the save dialog opens next
+    time, kept in exports.json beside the add-in's settings) and "open_folder" (show the folder after saving).
 
 4.27.0 (November 24, 2026) - round three: what the first live run taught
   Checked against stand-ins for Fusion's API that now behave the way live Fusion was measured to behave

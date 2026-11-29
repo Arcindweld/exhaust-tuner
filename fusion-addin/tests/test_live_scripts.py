@@ -80,7 +80,7 @@ class Des(object):
 
 
 ALL = sorted(os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(HERE, 'fusion_live_*.py')))
-ok(len(ALL) == 12, 'twelve live scripts: %s' % ALL)
+ok(len(ALL) == 13, 'thirteen live scripts: %s' % ALL)
 MODS = {}
 for name in ALL:
     path = os.path.join(HERE, name + '.py')

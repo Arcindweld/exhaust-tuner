@@ -279,6 +279,178 @@
   }
 
   /* a model kept with the project: its triangles as base64 of a binary STL */
+  /* ---------------- reverse engineering: round sections along a picked centreline ---------------- */
+  /* the centreline as stations: points (mm) to arc-length positions, and a point and tangent at any position. The
+     tangent is the chord over a window of +-h (default a twentieth of the length, at least 1 mm), so a line of a few
+     clicked points still gives a smooth slicing direction. */
+  function csPolyAt(pts, h) {
+    const s = [0];
+    for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + V.dist(pts[i], pts[i - 1]));
+    const L = s[s.length - 1];
+    const at = x => {
+      const q = Math.max(0, Math.min(L, x));
+      let i = 1; while (i < s.length - 1 && s[i] < q) i++;
+      const f = s[i] > s[i - 1] ? (q - s[i - 1]) / (s[i] - s[i - 1]) : 0;
+      return V.lerp(pts[i - 1], pts[i], f);
+    };
+    const hh = h > 0 ? h : Math.max(1, L / 20);
+    return { L, at, tan: x => V.norm(V.sub(at(x + hh), at(x - hh))) };
+  }
+  /* the crossings of a mesh with the plane through P with normal n, as 2D segments in the plane's axes (e1, e2, origin
+     P) with the mesh edge each end came from, only from triangles within maxR of P. */
+  function csSection(tris, P, n, maxR) {
+    const e1 = V.perp(n), e2 = V.cross(n, e1), segs = [], r2 = maxR * maxR * 1.0001;
+    const key = (a, b) => { const ka = a.join(','), kb = b.join(','); return ka < kb ? ka + '|' + kb : kb + '|' + ka; };
+    for (let i = 0; i < tris.length; i += 9) {
+      const v = [[tris[i], tris[i + 1], tris[i + 2]], [tris[i + 3], tris[i + 4], tris[i + 5]], [tris[i + 6], tris[i + 7], tris[i + 8]]];
+      const h = v.map(p => (p[0] - P[0]) * n[0] + (p[1] - P[1]) * n[1] + (p[2] - P[2]) * n[2]);
+      if ((h[0] > 0 && h[1] > 0 && h[2] > 0) || (h[0] <= 0 && h[1] <= 0 && h[2] <= 0)) continue;
+      const pts = [];
+      for (let k = 0; k < 3; k++) {
+        const a = k, b = (k + 1) % 3;
+        if ((h[a] > 0) === (h[b] > 0)) continue;
+        const f = h[a] / (h[a] - h[b]), q = V.lerp(v[a], v[b], f), d = V.sub(q, P);
+        pts.push({ x: V.dot(d, e1), y: V.dot(d, e2), k: key(v[a], v[b]), r2: V.dot(d, d) });
+      }
+      if (pts.length === 2 && (pts[0].r2 <= r2 || pts[1].r2 <= r2)) segs.push(pts);
+    }
+    return { segs, e1, e2 };
+  }
+  /* the segments joined end to end (by the mesh edge they cross) into loops; open chains are kept as chains */
+  function csLoops(segs) {
+    const by = new Map();
+    segs.forEach((s, i) => s.forEach((p, j) => { const l = by.get(p.k) || []; l.push([i, j]); by.set(p.k, l); }));
+    const used = new Uint8Array(segs.length), out = [];
+    for (let i0 = 0; i0 < segs.length; i0++) {
+      if (used[i0]) continue;
+      used[i0] = 1;
+      const chain = [segs[i0][0], segs[i0][1]];
+      let closed = false;
+      for (const dir of [1, 0]) {
+        let end = dir ? chain[chain.length - 1] : chain[0];
+        for (;;) {
+          const nx = (by.get(end.k) || []).find(([i]) => !used[i]);
+          if (!nx) { if (dir && end.k === chain[0].k && chain.length > 3) closed = true; break; }
+          used[nx[0]] = 1;
+          const other = segs[nx[0]][1 - nx[1]];
+          if (dir) chain.push(other); else chain.unshift(other);
+          end = other;
+        }
+        if (closed) break;
+      }
+      out.push({ pts: chain, closed });
+    }
+    return out;
+  }
+  /* least-squares circle through weighted points: the algebraic fit (Kasa) to start, then Gauss-Newton on the true
+     radial distances. Returns {cx, cy, r, rms, dev (largest radial deviation), oor (largest less smallest radius)} */
+  function csFitCircle(P, W) {
+    let sw = 0, sx = 0, sy = 0;
+    P.forEach((p, i) => { sw += W[i]; sx += W[i] * p[0]; sy += W[i] * p[1]; });
+    const mx = sx / sw, my = sy / sw;
+    let suu = 0, svv = 0, suv = 0, suuu = 0, svvv = 0, suvv = 0, svuu = 0;
+    P.forEach((p, i) => {
+      const u = p[0] - mx, v = p[1] - my, w = W[i];
+      suu += w * u * u; svv += w * v * v; suv += w * u * v; suuu += w * u * u * u; svvv += w * v * v * v; suvv += w * u * v * v; svuu += w * v * u * u;
+    });
+    const det = suu * svv - suv * suv;
+    if (!(Math.abs(det) > 1e-18)) return null;
+    const bu = (suuu + suvv) / 2, bv = (svvv + svuu) / 2;
+    let cx = (bu * svv - bv * suv) / det, cy = (bv * suu - bu * suv) / det;
+    let r = Math.sqrt(cx * cx + cy * cy + (suu + svv) / sw);
+    cx += mx; cy += my;
+    for (let it = 0; it < 30; it++) {
+      let A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], g = [0, 0, 0];
+      P.forEach((p, i) => {
+        const dx = p[0] - cx, dy = p[1] - cy, d = Math.hypot(dx, dy) || 1e-12, res = d - r, w = W[i];
+        const J = [-dx / d, -dy / d, -1];
+        for (let a = 0; a < 3; a++) { g[a] += w * J[a] * res; for (let b = 0; b < 3; b++) A[a][b] += w * J[a] * J[b]; }
+      });
+      const dlt = csSolve3(A, g.map(x => -x));
+      if (!dlt) break;
+      cx += dlt[0]; cy += dlt[1]; r += dlt[2];
+      if (Math.abs(dlt[0]) + Math.abs(dlt[1]) + Math.abs(dlt[2]) < 1e-10) break;
+    }
+    let s2 = 0, dev = 0, rmin = Infinity, rmax = -Infinity;
+    P.forEach((p, i) => { const d = Math.hypot(p[0] - cx, p[1] - cy); s2 += W[i] * (d - r) * (d - r); dev = Math.max(dev, Math.abs(d - r)); rmin = Math.min(rmin, d); rmax = Math.max(rmax, d); });
+    return { cx, cy, r, rms: Math.sqrt(s2 / sw), dev, oor: rmax - rmin };
+  }
+  function csSolve3(A, b) {
+    const M = A.map((row, i) => row.concat([b[i]]));
+    for (let c = 0; c < 3; c++) {
+      let p = c; for (let r = c + 1; r < 3; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      if (Math.abs(M[p][c]) < 1e-18) return null;
+      const t = M[c]; M[c] = M[p]; M[p] = t;
+      for (let r = 0; r < 3; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k < 4; k++) M[r][k] -= f * M[c][k]; }
+    }
+    return [M[0][3] / M[0][0], M[1][3] / M[1][1], M[2][3] / M[2][2]];
+  }
+  /* is the plane's origin inside a closed 2D loop (crossing number) */
+  function csEncloses(pts) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const a = pts[i], b = pts[j];
+      if ((a.y > 0) !== (b.y > 0) && 0 < (b.x - a.x) * (0 - a.y) / (b.y - a.y) + a.x) inside = !inside;
+    }
+    return inside;
+  }
+  /* one section at position x along the centreline: the loop round the centreline (the largest one that encloses it,
+     the outside of the scan; a scan with holes there leaves open chains, whose points within maxR are used instead)
+     fitted with a circle, each segment's middle weighted by its length */
+  function csFitSection(tris, poly, x, opt) {
+    const P = poly.at(x), n = poly.tan(x);
+    const sec = csSection(tris, P, n, opt.maxR);
+    const loops = csLoops(sec.segs);
+    const enc = loops.filter(l => l.closed && csEncloses(l.pts));
+    const area = l => { let a = 0; for (let i = 0, j = l.pts.length - 1; i < l.pts.length; j = i++) a += l.pts[j].x * l.pts[i].y - l.pts[i].x * l.pts[j].y; return Math.abs(a / 2); };
+    let use, how;
+    if (enc.length) { use = [enc.reduce((a, b) => area(b) > area(a) ? b : a)]; how = 'closed'; }
+    else { use = loops.filter(l => l.pts.some(p => p.r2 <= opt.maxR * opt.maxR)); how = 'open'; }
+    const Pts = [], W = [];
+    use.forEach(l => { for (let i = 1; i < l.pts.length; i++) { const a = l.pts[i - 1], b = l.pts[i], w = Math.hypot(b.x - a.x, b.y - a.y); if (w > 0) { Pts.push([(a.x + b.x) / 2, (a.y + b.y) / 2]); W.push(w); } } });
+    const out = { x, at: P, n, how, points: Pts.length, inner: enc.length > 1 };
+    if (Pts.length < 8) return Object.assign(out, { ok: false, why: 'no section here (fewer than 8 crossings within ' + csMmIn(opt.maxR) + ' of the line)' });
+    const fit = csFitCircle(Pts, W);
+    if (!fit) return Object.assign(out, { ok: false, why: 'the points do not fit a circle' });
+    let span = 0;
+    if (how === 'open') { const angs = Pts.map(p => Math.atan2(p[1] - fit.cy, p[0] - fit.cx)).sort((a, b) => a - b); let gap = 2 * Math.PI - (angs[angs.length - 1] - angs[0]); for (let i = 1; i < angs.length; i++) gap = Math.max(gap, angs[i] - angs[i - 1]); span = 360 - gap * 180 / Math.PI; }
+    else span = 360;
+    const tol = Math.max(opt.rmsAbs, opt.rmsRel * fit.r);
+    const c3 = V.add(P, V.add(V.scale(sec.e1, fit.cx), V.scale(sec.e2, fit.cy)));
+    Object.assign(out, { d: 2 * fit.r, rms: fit.rms, dev: fit.dev, oor: fit.oor, centre: c3, off: Math.hypot(fit.cx, fit.cy), span, tol });
+    if (fit.rms > tol) return Object.assign(out, { ok: false, why: 'not round: the circle fit is off by ' + csMmIn(fit.rms) + ' RMS (allowed ' + csMmIn(tol) + '), ' + csMmIn(fit.oor) + ' largest less smallest radius' });
+    if (span < opt.minSpan) return Object.assign(out, { ok: false, why: 'too little of the circle in the scan here (' + span.toFixed(0) + ' deg of ' + opt.minSpan + ')' });
+    return Object.assign(out, { ok: true });
+  }
+  function csMmIn(mm) { return mm.toFixed(3) + ' mm (' + (mm / 25.4).toFixed(4) + ' in)'; }
+  /* the stations: a section every opt.step mm along the picked centreline (points in mm, the scan in world mm), each
+     fitted with a circle; a section that is not round (RMS over max(rmsAbs, rmsRel x radius)) or not found is refused
+     and said why. opt.refine (default 1) slices again square to a line through the fitted centres (a roughly picked
+     line gives tilted slices, which cut a round tube as an oval). Returns {stations: [{x, d, rms, ...}], refused, rows:
+     [[position, diameter]] of the round ones (mm), text (for the Rebuild from measurements template), length} */
+  function csStations(tris, pts, opt0) {
+    const opt = Object.assign({ step: 10, maxR: 100, rmsAbs: 0.25, rmsRel: 0.01, minSpan: 270, refine: 1, ends: 0.5, tanWindow: 0 }, opt0 || {});
+    if (!pts || pts.length < 2) throw new Error('Pick at least two points along the pipe for its centreline.');
+    let line = pts.map(p => p.slice());
+    let st = [];
+    for (let pass = 0; pass <= opt.refine; pass++) {
+      const poly = csPolyAt(line, opt.tanWindow);
+      if (!(poly.L > 0)) throw new Error('The picked points are all in one place.');
+      const n = Math.max(1, Math.round((poly.L - 2 * opt.ends) / opt.step));
+      st = [];
+      for (let i = 0; i <= n; i++) st.push(csFitSection(tris, poly, opt.ends + (poly.L - 2 * opt.ends) * i / n, opt));
+      const good = st.filter(s => s.centre && s.rms <= 3 * s.tol);
+      if (pass < opt.refine && good.length >= 2) {
+        const a = V.sub(good[0].centre, V.scale(good[0].n, good[0].x)), b = V.add(good[good.length - 1].centre, V.scale(good[good.length - 1].n, poly.L - good[good.length - 1].x));
+        line = [a].concat(good.map(s => s.centre), [b]);
+      } else break;
+    }
+    const kept = st.filter(s => s.ok);
+    const rows = kept.map(s => [s.x - (kept.length ? kept[0].x : 0), s.d]);
+    return { stations: st, refused: st.filter(s => !s.ok), rows, length: rows.length ? rows[rows.length - 1][0] : 0,
+      text: rows.map(r => r[0].toFixed(2) + '\t' + r[1].toFixed(3)).join('\n') };
+  }
+
   function csB64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return typeof btoa === 'function' ? btoa(s) : Buffer.from(s, 'latin1').toString('base64'); }
   function csUnB64(b64) { const s = typeof atob === 'function' ? atob(b64) : Buffer.from(b64, 'base64').toString('latin1'); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
   function csMakeModel(name, stl) {
@@ -290,5 +462,6 @@
   return { readStl: csReadStl, writeStlBinary: csWriteStlBinary, writeStlAscii: csWriteStlAscii, boxMesh: csBoxMesh, tubeMesh: csTubeMesh,
     matrix: csMatrix, apply: csApply, world: csWorld, bounds: csBounds, measure: csMeasure, scaleTo: csScaleTo, drawable: csDrawable, simplify: csSimplify,
     grid: csGrid, closestTri: csClosestTri, nearest: csNearest, partSamples: csPartSamples, partDist: csPartDist, collide: csCollide,
-    b64: csB64, unB64: csUnB64, makeModel: csMakeModel, modelTris: csModelTris };
+    b64: csB64, unB64: csUnB64, makeModel: csMakeModel, modelTris: csModelTris,
+    polyAt: csPolyAt, section: csSection, loops: csLoops, fitCircle: csFitCircle, fitSection: csFitSection, stations: csStations };
 }));

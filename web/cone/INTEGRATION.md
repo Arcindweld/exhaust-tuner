@@ -20,6 +20,8 @@ Load in this order (each is a plain script; in Node each also works with `requir
 | `cone_scan.js` | `ConeScan` | STL scans, measuring, collision |
 | `cone_path.js` | `ConePath` | paths: save, read, align, lay on |
 | `cone_bends.js` | `ConeBends` | bend library filters, own bends |
+| `cone_save.js` | `ConeSave` | (round two) every export's save: the host's save with a remembered folder, else a download |
+| `cone_sound.js` | `ConeSound` | (round two) a design as the solver's `[name, length, d0, d1]` rows and as Sound tab sections |
 | `bends_data.js` | `CONE_BENDS` | the bend list (the same as `bends.json`), made by `tools/cone/extract_bends.js` |
 
 The page's own script (inline in `cone_builder.html`) defines one global, `ConeBuilderPage`. Every function in these
@@ -53,17 +55,64 @@ page script); `node web/tests/cone_names.js` checks that none is declared twice 
 - Units: the main page's `U` is `'imp'` or `'met'` and `setUnits(u)` changes it. In the tab, set
   `ConeBuilderPage.state.set.units = U === 'imp' ? 'in' : 'mm'` before each render (in `renderCone`) and drop the tab's
   own units select. Every number on the tab is shown in both units either way.
-- Saving files: the page saves through `window.cbHostSave(name, data, type)` when it is defined, else it downloads.
-  Define it in the merge as: text (a string: DXF, SVG, CSV, JSON) goes to `saveTextFile(name, data, type, say)`; bytes
-  (a `Uint8Array`: PDF, .xlsx, .zip, PNG) need a binary save in the desktop host and the add-in. The add-in's file call
-  today takes text (`saveText` through `saveCall`); it needs a `saveBytes` action taking base64, or the tab downloads
-  bytes in the browser view and says that PDFs and spreadsheets save only there. The export folder and "open the folder
-  after export" belong to that host call (the browser chooses its own download folder).
+- Saving files (round two): every export goes through `ConeSave.save(name, data, opt)` (`cone_save.js`): text (DXF,
+  SVG, CSV, JSON) to the host's `saveText`, bytes (PDF, .xlsx, .zip, PNG as a `Uint8Array`) to its `saveBase64`, both
+  with `remember: 'cone-builder'` (the save dialog opens in the folder the tab last saved into) and `open_folder` (the
+  Export tab's "Open the folder after saving"). In the merge define, before the tab's script runs:
+
+  ```js
+  window.cbHostCall = (FUSION || HOST) ? saveCall : null;
+  ```
+
+  and the tab does the rest (with no host, or in a browser, it downloads; `window.cbHostSave`, the round-one hook, is
+  no longer needed: leave it undefined). In the artifact viewer, pass the viewer's downloads object too: set
+  `window.cbHostDl = await ES_DLP` and the tab hands it on as `opt.dl` (not wired in the standalone page, which has no
+  viewer). Hosts: the Fusion add-in (`act_save_text`, `act_save_base64`) takes `remember` and `open_folder` from this
+  round; the desktop program's Rust host (`rust/et_host/src/dispatcher.rs`) saves bytes already (`saveBase64`) but the
+  two keys are not in it yet (its build needs crates this round's machine could not download; the change is written
+  out in docs/CONE_BUILDER_2_2026-11-29.md); until then it saves where the user picks and ignores the keys.
 - The two-stroke maths: `ConeCalc.jennings` and `ConeCalc.blair` are the page's `calcTwo` and `calcTwoBlair` written
   again (checked equal by `web/tests/cone_calc.js`). In the merged page the Templates tab can add "From the 2-Stroke
   tab": when `FX.two` is set, its `segs` are `[name, length, d0, d1]` rows (port face to stinger tip, the header from the
   flange) and become definition groups one for one (`ConeCore.makeGroup({name, len, d1: d0, d2: d1})`), with
   `sizes: 'inside'` and `t: FX.two.wall_mm`.
+- Playing a design on the Sound tab (round two, `cone_sound.js`). `ConeSound.segments(design, {byGroup: true})` gives
+  `{title, segs, kinks, length, wall_mm, notes}`: `segs` are `[name, length along the centreline, d0, d1]` in mm,
+  inside diameters, the shape of `FX.two.segs` (bends as their arc, kinks listed in `kinks` and worded in `notes`, since
+  the one-dimensional model runs straight through them). `ConeSound.fx(design)` is `{title, segs, wall_mm}`, the
+  `FX.two` object itself. The Sound tab's sections are straight pipes of one size, two to ten of them;
+  `ConeSound.soundRows(segs, {max: 10})` makes `{rows: [{L_mm, d_mm, from, name}], notes}` (each cone as the pipe of
+  its length and volume, neighbours closest in size joined until ten are left). The exact call for a "Play on the
+  Sound tab" button in the merged tab:
+
+  ```js
+  function coneToSound() {
+    const d = ConeBuilderPage.state.project.designs[ConeBuilderPage.state.project.current];
+    const h = ConeSound.segments(d, { byGroup: true }), r = ConeSound.soundRows(h.segs, { max: 10 });
+    $('s-lay').value = 'secs';
+    $('s-nsec').value = String(r.rows.length);
+    r.rows.forEach((q, k) => {
+      const i = k + 1;
+      $('s-p' + i).value = 'main'; $('s-k' + i).value = 'pipe'; $('s-sh' + i).value = 'round';
+      setBase('s-L' + i, q.L_mm); setBase('s-W' + i, q.d_mm);
+    });
+    syncSecRows();
+    FX.two = ConeSound.fx(d);
+    location.hash = 'sound';
+    return h.notes.concat(r.notes);
+  }
+  ```
+
+  (`setBase` and `syncSecRows` are the main page's, and the page's `hashchange` handler runs `showTab`; show the returned
+  notes under the button.)
+- Rebuilding from a scan (round two, `cone_scan.js`): `ConeScan.stations(tris, points, opt)` slices a loaded scan
+  (`ConeScan.world(ConeScan.modelTris(model), model.tf)`, in mm) square to a picked centreline (two or more points:
+  clicked on the scan, or a loaded path's points), fits a circle to each slice and refuses slices that are not round
+  (`opt`: `step` 10 mm, `maxR` 100 mm search radius round the line, `rmsAbs` 0.25 mm and `rmsRel` 1 % of the radius,
+  `minSpan` 270 deg of the circle, `refine` 1 pass that slices again square to a line through the fitted centres). Its
+  `text` is the paste text of the Rebuild from measurements template: `ConeCalc.template('reverse', {text})`. The page
+  has no button for it yet: in the merge, the Scans tab gets "Rebuild from this scan" (pick points as for measuring,
+  then show `stations` as a table with each refusal's reason, and "Use" to make the design).
 - The bend list: `bends_data.js` is made from `PARTS`, `BEND_STOCK_DATA` and `BEND_AVAIL` by
   `node tools/cone/extract_bends.js`. In the merged page the tab can build the same list at load from those arrays (the
   script's mapping is short) instead of loading `bends_data.js`; until then run the script whenever the Parts data
@@ -80,8 +129,12 @@ limit: the page then still works and the project file (Save) holds them.
 
 ## The Fusion add-in
 
-The add-in builds expansion chambers and routes tubes through scans; to build a Cone Builder design it needs the parts
-with their frames. `ConeCore.fusionJson(design)` gives that now:
+Round two: the add-in builds it. Its "Build cone chain" button (Solid > Create) reads a parts file, and the panel
+action `buildCones` takes the same JSON: in the merged tab, a "Build in Fusion" button beside the exports when `FUSION`
+is true calls `fusionCall('buildCones', ConeCore.fusionJson(d, {codes: d.parts.map((p, i) => ConeExport.codeFor(
+S.set.codeTpl, d, i, p))}))` and shows the answer's `msg` (one body per part, named by these codes). The tab's export
+of the parts file for the button is the same JSON saved as `<design>.cbparts.json`. The format (round two adds `code`
+per part and `u` on each joint):
 
 ```json
 { "format": "cone-builder-parts", "version": 1, "units": "mm", "name": "...", "sizes": "inside", "sheet": 1.0,

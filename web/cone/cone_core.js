@@ -664,15 +664,17 @@
      through start.o (normal start.n) and end.o (normal end.n); axis.x is the side the cuts lean toward, the seam is
      seamDeg from it about axis.z. A bend: the arc of radius clr from start.o, starting along start.n and turning toward
      axis.x (the bend's plane), angle deg. Radii outside, inside and on the neutral line. */
-  function coneFusionJson(design) {
-    const pl = conePlace(design), r6 = v => v.map(x => +x.toFixed(6));
+  /* opt.codes: one part code per part (the page's ConeExport.codeFor), which the add-in names each body by. Each joint
+     carries its frame's u as well (round two): for a bend, end.u is the arc's end normal toward its centre. */
+  function coneFusionJson(design, opt) {
+    const pl = conePlace(design), r6 = v => v.map(x => +x.toFixed(6)), codes = (opt && opt.codes) || [];
     return { format: 'cone-builder-parts', version: 1, units: 'mm', name: design.name, sizes: design.sizes, sheet: design.t,
       parts: pl.map((f, i) => {
         const p = f.part, Ro = coneRadii(p, design, 'outside'), Ri = coneRadii(p, design, 'inside'), Rn = coneRadii(p, design, 'neutral');
-        return { i: i + 1, kind: p.kind, tube: !!p.tube, d1: p.d1, d2: p.d2, len: p.len, a1: p.a1, a2: p.a2, rot: p.rot, seamDeg: p.seam,
+        return { i: i + 1, code: codes[i] != null ? String(codes[i]) : String(i + 1).padStart(2, '0'), kind: p.kind, tube: !!p.tube, d1: p.d1, d2: p.d2, len: p.len, a1: p.a1, a2: p.a2, rot: p.rot, seamDeg: p.seam,
           od: p.od, wall: p.wall, clr: p.clr, angle: p.angle, libId: p.libId,
           radii: { outside: [Ro.r1, Ro.r2], inside: [Ri.r1, Ri.r2], neutral: [Rn.r1, Rn.r2] },
-          start: { o: r6(f.o), n: r6(f.start.n) }, axis: { o: r6(f.o), z: r6(f.z), x: r6(f.ex), y: r6(f.ey) }, end: { o: r6(f.e), n: r6(f.end.n) } };
+          start: { o: r6(f.o), n: r6(f.start.n), u: r6(f.start.u) }, axis: { o: r6(f.o), z: r6(f.z), x: r6(f.ex), y: r6(f.ey) }, end: { o: r6(f.e), n: r6(f.end.n), u: r6(f.end.u) } };
       }) };
   }
 
