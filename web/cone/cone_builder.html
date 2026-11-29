@@ -158,6 +158,8 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
 <script src="cone_view3d.js"></script>
 <script src="cone_scan.js"></script>
 <script src="cone_path.js"></script>
+<script src="cone_bends.js"></script>
+<script src="bends_data.js"></script>
 <script>
 /* Cone Builder page: everything on screen and the files it saves. The geometry, patterns and files come from the
    modules loaded above; this script only reads inputs and draws. */
@@ -567,7 +569,42 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     const ok = cbuDo(lay ? 'Lay on a path' : 'Align to a path', d => { const r = window.ConePath.align(d, src.pts, { from: lay ? S.sel[0] : 0 }); rep = r; return r.design; }, true);
     if (ok && rep) { PTH.msg = window.ConePath.report(rep, src.name, v => cbuL(v, 2)); window.__cbPathReport = rep; cbuRenderTab(); cbuSay(PTH.msg); }
   }
-  function cbuBendsTab() { return window.ConeBendUI ? window.ConeBendUI.html(cbuPageApi()) : '<div class="cb-note">The bend library is not loaded on this page.</div>'; }
+  /* ---------------- bend library (cone_bends.js, bends_data.js) ---------------- */
+  const BND = { near: true, angle: '', mat: '', text: '', own: { name: '', od: 50.8, wall: 1.65, clr: 76.2, angle: 90, matClass: 'stainless' } };
+  function cbuPartOd(d, p) { return !p ? 0 : p.kind === 'bend' ? p.od : (d.sizes === 'outside' ? p.d1 : p.d1 + 2 * d.t); }
+  function cbuBendsTab() {
+    if (!window.ConeBends || !window.CONE_BENDS) return '<div class="cb-note">The bend library is not loaded on this page.</div>';
+    const lib = window.CONE_BENDS.bends, d = cbuD(), i = S.sel[0], part = d.parts[i], od = cbuPartOd(d, part), own = S.project.ownBends || [];
+    let h = part ? '<p class="cb-small">Picked part ' + (i + 1) + ' (' + (part.kind === 'bend' ? 'a bend' : 'a ' + (part.tube ? 'tube' : 'cone')) + '), outside Ø ' + cbuL(od) + '.' + (BND.near ? ' Showing bends from ' + cbuL(od * 0.9) + ' to ' + cbuL(od * 1.1) + '.' : '') + ' Use puts the bend in its place.</p>' : '<p class="cb-small">Pick a part in the table to use a bend for it; meanwhile every size is listed.</p>';
+    if (part && C.bendModified(part)) h += '<div class="cb-note">This bend is cut to ' + part.angle.toFixed(1) + '°, not the library\'s ' + part.libAngle + '°. <button class="cb-btn" type="button" data-act="bendLibAngle">Back to ' + part.libAngle + '°</button></div>';
+    h += '<div class="cb-row">' + cbuChk('Within 10 % of the part', 'bnd.near', BND.near) + cbuSelField('Angle', 'bnd.angle', BND.angle, [['', 'any']].concat(window.ConeBends.angles(lib.concat(own)).map(a => [a, a + '°']))) +
+      cbuSelField('Material', 'bnd.mat', BND.mat, [['', 'any']].concat(window.ConeBends.MATS.map(m => [m, m]))) +
+      '<label class="cb-f"><span>Search: maker, part number, size</span><input type="text" data-btext="1" value="' + esc(BND.text) + '" size="16"></label><button class="cb-btn" type="button" data-act="bendClear">Clear the filters</button></div>';
+    const rows = window.ConeBends.filter(lib, { od: BND.near ? od : 0, angle: BND.angle === '' ? null : BND.angle, mat: BND.mat, text: BND.text, own });
+    h += '<p class="cb-small" id="cb-bendcount">' + rows.length + ' of ' + (lib.length + own.length) + ' bends' + (own.length ? ' (' + own.length + ' own)' : '') + (rows.length > 150 ? ', the first 150 shown' : '') + '. Rows without a part number are sizes the named suppliers sell. ' + esc(window.CONE_BENDS.note.split('. ').slice(-1)[0]) + '</p>';
+    h += '<div class="cb-tw" style="max-height:48vh"><table><thead><tr><th>Supplier</th><th>Part number</th><th>OD</th><th>Wall</th><th>CLR</th><th>Angle</th><th>Material</th><th>Legs</th><th></th></tr></thead><tbody>';
+    rows.slice(0, 150).forEach(b => {
+      h += '<tr><td>' + esc(b.own ? 'own' : b.brand) + '</td><td>' + esc(b.pn || '-') + '</td><td>' + cbuL(b.od_mm) + '</td><td>' + (b.wall_mm != null ? cbuL(b.wall_mm, 2) : '-') + '</td><td>' + cbuL(b.clr_mm) + ' <span class="cb-alt">' + (b.clr_mm / b.od_mm).toFixed(2) + 'D</span></td><td>' + b.angle + '°</td><td>' + esc(b.material || b.matClass) + '</td><td>' +
+        (b.legs_in ? b.legs_in.map(x => x == null ? '?' : cbuL(x * 25.4, 0)).join(' / ') : '-') + '</td><td><button class="cb-btn" type="button" data-usebend="' + esc(b.id) + '"' + (part ? '' : ' disabled') + '>Use</button></td></tr>';
+    });
+    if (!rows.length) h += '<tr><td colspan="9">No bend matches. Switch off the 10 % filter or another filter, or add your own below.</td></tr>';
+    h += '</tbody></table></div>';
+    const o = BND.own;
+    h += '<h3 style="font-size:14px;margin:14px 0 4px">Your own bends</h3><p class="cb-small">Sizes you can buy or bend yourself; kept with the project.</p><div class="cb-row">' +
+      '<label class="cb-f"><span>Name</span><input type="text" data-owntext="1" value="' + esc(o.name) + '" size="12"></label>' + cbuLenField('Outside Ø', 'bnd.own.od', o.od) + cbuLenField('Wall', 'bnd.own.wall', o.wall) + cbuLenField('Centreline radius', 'bnd.own.clr', o.clr) +
+      cbuNumField('Angle', 'bnd.own.angle', o.angle, '°') + cbuSelField('Material', 'bnd.own.matClass', o.matClass, window.ConeBends.MATS.map(m => [m, m])) + '<button class="cb-btn" type="button" data-act="ownAdd">Add</button></div>';
+    if (own.length) h += '<div class="cb-row">' + own.map((b, k) => '<span class="cb-tag">' + esc(b.pn) + ': ' + esc(cbuL(b.od_mm)) + ', ' + b.angle + '° on ' + esc(cbuL(b.clr_mm)) + ' <button class="cb-btn" type="button" data-owndel="' + k + '" style="min-height:22px;padding:0 6px">Remove</button></span>').join(' ') + '</div>';
+    return h;
+  }
+  function cbuUseBend(id) {
+    const lib = window.CONE_BENDS.bends.concat(S.project.ownBends || []), b = lib.find(x => x.id === id), i = S.sel[0];
+    if (!b) return; if (i == null) { cbuSay('Pick a part first.', true); return; }
+    const before = C.place(cbuD());
+    if (cbuDo('Use bend ' + (b.pn || b.brand), d => C.ops.useBend(d, i, window.ConeBends.lib(b)), true)) {
+      const after = C.place(cbuD()), L = after.length - 1, mv = before.length === after.length && L >= 0 ? C.vec.dist(before[L].e, after[L].e) : 0;
+      cbuSay('Part ' + (i + 1) + ' is now ' + (b.own ? 'your bend ' : (b.brand + ' ')) + (b.pn || '') + ' (' + b.angle + '° on ' + cbuL(b.clr_mm) + ')' + (b.wall_mm == null ? '; the wall is not listed, so the sheet thickness is used' : '') + (mv > 0.01 ? '. The end of the pipe moved ' + cbuL(mv) + '.' : '.'));
+    }
+  }
   function cbuPageApi() {
     return Object.assign(cbuViewApi(), {
       setProject: (p) => { cbuSetProject(p); cbuStore(); cbuRender(); },
@@ -899,6 +936,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     if (a === 'set') { S.set[b] = v; cbuStoreSet(); return 'set'; }
     if (a === 'side' || a === 'chart' || a === 'calc' || a === 'doc') { S[a][b] = v; return a; }
     if (a === 'pth') { PTH[b] = v; return a; }
+    if (a === 'bnd') { const c = path.split('.')[2]; if (b === 'own') BND.own[c] = v; else BND[b] = v; return a; }
     if (a === 'refs') { REF[b] = v; if (b === 'collide' || b === 'clearance') cbuRefCollide(); return a; }
     if (a === 'tplP') { (S.tplP[S.tpl] = S.tplP[S.tpl] || {})[b] = v; return a; }
     if (a === 'd') { cbuDo('Design setting', d => { d[b] = v; return d; }, true); return 'd'; }
@@ -951,6 +989,8 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     if (t.dataset.doff != null) { const i = +t.dataset.doff, v = cbuOut(t.value); if (!Number.isFinite(v)) return; if (i === S.project.current) cbuDo('Pipe offset', d => { d.offset = (d.offset || [0, 0, 0]).slice(); d.offset[+t.dataset.k] = v; return d; }, true); else { const d = S.project.designs[i]; d.offset = (d.offset || [0, 0, 0]).slice(); d.offset[+t.dataset.k] = v; S.editors[i].replace(d); cbuStore(); cbuRender(); } return; }
     if (t.dataset.dcmp != null) { S.project.compare = +t.dataset.dcmp; cbuStore(); cbuRender(); return; }
     if (t.id === 'cb-pathfile' && t.files[0]) { const f = t.files[0]; f.text().then(txt => { try { PTH.loaded = window.ConePath.read(txt); PTH.src = 'loaded'; PTH.msg = ''; cbuRender(); } catch (er) { cbuSay(er.message, true); } }); t.value = ''; return; }
+    if (t.dataset.btext) { BND.text = t.value; cbuRenderTab(); return; }
+    if (t.dataset.owntext) { BND.own.name = t.value; return; }
     if (t.id === 'cb-stl' && t.files.length) { cbuRefLoad(t.files); t.value = ''; return; }
     if (t.id === 'cb-foreign' && t.files[0]) { const f = t.files[0]; f.text().then(txt => { try { K.importForeign(txt, f.name); } catch (er) { cbuSay(er.message, true); } }); t.value = ''; }
   });
@@ -975,6 +1015,11 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     else if (act === 'pathSave') { const pth = window.ConePath.path(cbuD()); cbuSave(X.fileName(null, cbuD(), null, 'cbpath.json'), JSON.stringify(pth, null, 1), 'application/json'); }
     else if (act === 'pathAlign') cbuPathRun(false);
     else if (act === 'pathLay') cbuPathRun(true);
+    else if (b.dataset.usebend) cbuUseBend(b.dataset.usebend);
+    else if (act === 'bendClear') { BND.near = false; BND.angle = ''; BND.mat = ''; BND.text = ''; cbuRenderTab(); }
+    else if (act === 'ownAdd') { try { const o = BND.own, own = S.project.ownBends = S.project.ownBends || []; own.push(window.ConeBends.own({ name: o.name || 'Own bend ' + (own.length + 1), od_mm: o.od, wall_mm: o.wall, clr_mm: o.clr, angle: o.angle, matClass: o.matClass, material: o.matClass }, own.reduce((m, x) => Math.max(m, +String(x.id).slice(3) || 0), 0) + 1)); cbuStore(); cbuRenderTab(); cbuSay('Own bend added.'); } catch (er) { cbuSay(er.message, true); } }
+    else if (b.dataset.owndel != null) { S.project.ownBends.splice(+b.dataset.owndel, 1); cbuStore(); cbuRenderTab(); }
+    else if (act === 'bendLibAngle') { const i = S.sel[0]; cbuDo('Back to the library angle', d => C.ops.set(d, [i], 'angle', d.parts[i].libAngle), true); }
     else if (act === 'clearPics') { S.project.images = []; cbuStore(); cbuRenderTab(); }
     else if (act === 'setReset') { S.set = Object.assign({}, DEFAULT_SET); cbuStoreSet(); cbuRender(); }
     else if (b.id === 'cb-undo') { const n = cbuEd().undo(); if (n) { cbuSync(); cbuStore(); cbuRender(); cbuSay('Undone: ' + n + '.'); } }
@@ -1000,7 +1045,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     cbuSetProject(p);
     cbuRenderOps(); cbuRender();
   }
-  window.ConeBuilderPage = { paths: PTH, refs: REF, state: S, render: cbuRender, design: () => cbuD(), doOp: cbuOp, pick: cbuPick, setProject: (p) => { cbuSetProject(p); cbuRender(); }, api: cbuPageApi, sideSvg: cbuSideSvg, chartSvg: cbuChartSvg };
+  window.ConeBuilderPage = { bends: BND, paths: PTH, refs: REF, state: S, render: cbuRender, design: () => cbuD(), doOp: cbuOp, pick: cbuPick, setProject: (p) => { cbuSetProject(p); cbuRender(); }, api: cbuPageApi, sideSvg: cbuSideSvg, chartSvg: cbuChartSvg };
   cbuStart();
 }());
 </script>
