@@ -15054,7 +15054,7 @@ function wsndRpms(q){ const t=WSND.rpms&&WSND.rpms.trim(); return t?[...new Set(
    the cylinders' fuel shares a seeded normal offset of SND_SEQ.fuelSd (2.5 %, Teodosio et al., Appl. Sci. 11 (2021) 6035: a port-injected
    twin's cylinders up to about 5 % apart in lambda; o.spread false: none). Returns each simulated cycle's harmonics of the tail ends'
    summed flow as ratios to their mean over the cycles (K harmonics), for the synthesis to play cycle by cycle; the delivered COV */
-const SND_D={on:true,n:12,seed:4242,cal:0.1,spread:true};
+const SND_D={on:false,n:12,seed:4242,cal:0.1,spread:true};
 function wsndLoadSeq(WS,eng,st,rpm,pIn,dx,o){
   const t0=Date.now(), e=eng.e, N=eng.phases.length, Q=o.M, n=o.n, NF=1024, K=Math.max(1,Math.min(359,o.K||359));
   let s=(o.seed>>>0)%2147483647||12345; const ur=()=>{ s=(s*16807)%2147483647; return s/2147483647; }, gn=()=>Math.sqrt(-2*Math.log(ur()))*Math.cos(2*Math.PI*ur());

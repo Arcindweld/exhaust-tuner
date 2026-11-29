@@ -1,0 +1,139 @@
+{
+ "pre": null,
+ "page": "index.html",
+ "preset": "Camaro SS 350",
+ "dx": 0.02,
+ "pos": "tip1m",
+ "runSecs": 964.782,
+ "runs": [
+  {
+   "rpm": 800,
+   "mode": "idle",
+   "dvar": null,
+   "seqCov": 0.088
+  },
+  {
+   "rpm": 1300,
+   "mode": "wot",
+   "dvar": {
+    "nC": 12,
+    "cov": 0.0197,
+    "covLaw": 0.0091,
+    "sd": 0.2063,
+    "ms": 150199
+   },
+   "seqCov": null
+  },
+  {
+   "rpm": 1900,
+   "mode": "wot",
+   "dvar": {
+    "nC": 12,
+    "cov": 0.0275,
+    "covLaw": 0.0092,
+    "sd": 0.2777,
+    "ms": 97295
+   },
+   "seqCov": null
+  },
+  {
+   "rpm": 2300,
+   "mode": "wot",
+   "dvar": {
+    "nC": 12,
+    "cov": 0.0183,
+    "covLaw": 0.0086,
+    "sd": 0.1227,
+    "ms": 94774
+   },
+   "seqCov": null
+  },
+  {
+   "rpm": 1600,
+   "mode": "motor",
+   "dvar": null,
+   "seqCov": null
+  },
+  {
+   "rpm": 2300,
+   "mode": "motor",
+   "dvar": null,
+   "seqCov": null
+  },
+  {
+   "rpm": 1300,
+   "mode": "part",
+   "dvar": {
+    "nC": 12,
+    "cov": 0.0305,
+    "covLaw": 0.0167,
+    "sd": 0.2558,
+    "ms": 57075
+   },
+   "seqCov": null
+  },
+  {
+   "rpm": 1900,
+   "mode": "part",
+   "dvar": {
+    "nC": 12,
+    "cov": 0.0802,
+    "covLaw": 0.0154,
+    "sd": 0.5,
+    "ms": 45819
+   },
+   "seqCov": null
+  },
+  {
+   "rpm": 2300,
+   "mode": "part",
+   "dvar": {
+    "nC": 12,
+    "cov": 0.0192,
+    "covLaw": 0.0109,
+    "sd": 0.1677,
+    "ms": 41364
+   },
+   "seqCov": null
+  }
+ ],
+ "plays": [
+  {
+   "name": "ref",
+   "L": null,
+   "N": null,
+   "Q": null,
+   "valves": {
+    "W": 0.2814
+   },
+   "flow": {
+    "W": 0.00002452,
+    "T": 858
+   },
+   "full": {
+    "runs": 7,
+    "of": 9
+   }
+  },
+  {
+   "name": "novary",
+   "L": {
+    "vary": false
+   },
+   "N": null,
+   "Q": null,
+   "valves": {
+    "W": 0.2813
+   },
+   "flow": {
+    "W": 0.00002452,
+    "T": 858
+   },
+   "full": {
+    "runs": 7,
+    "of": 9
+   }
+  }
+ ],
+ "gain_dB": 13.21
+}
