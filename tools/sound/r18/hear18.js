@@ -18,13 +18,13 @@ const [out, makeRe, pickRe, cls] = process.argv.slice(2);
   const R = await pg.evaluate(([dx, set, nset]) => new Promise(res => { const X = window.__wsnd; if (dx) X.WSND.hearDx = dx; if (set) Object.assign(X.SND_L, set); if (nset) Object.assign(X.sndNetConf, nset); X.simInpRefresh(); X.wsndListen();
     const k = setInterval(() => { if (!X.WSND.busy) { clearInterval(k); setTimeout(() => res({ msg: (X.WSND.msg || {}).t || '', playing: (document.getElementById('wsnd-playing') || {}).innerText || '', info: X.WSND.lastInfo || null, trust: (document.getElementById('wsnd-trust') || {}).innerText || '' }), 4000); } }, 1000); }), [+(process.env.DX || 0), process.env.SET ? JSON.parse(process.env.SET) : null, process.env.NETSET ? JSON.parse(process.env.NETSET) : null]);
   const bufs = await pg.evaluate(() => window.__bufs.map(b => ({ sr: b.sr, dur: b.dur, n: b.ch.length })));
-  console.log(JSON.stringify({ secs: (Date.now() - t0) / 1000, msg: R.msg, playing: R.playing, info: R.info, bufs }, null, 1));
+  console.log(JSON.stringify({ secs: (Date.now() - t0) / 1000, msg: R.msg, trust: R.trust, playing: R.playing, info: R.info, bufs }, null, 1));
   if (!bufs.length) { console.log('NO AUDIO CAPTURED'); await b.close(); process.exit(2); }
   const i = bufs.map((b, i) => [b.dur, i]).sort((a, c) => c[0] - a[0])[0][1];
   const B = await pg.evaluate(i => window.__bufs[i], i); const n = B.ch[0].length, nc = B.ch.length; let pk = 0; for (const c of B.ch) for (const v of c) pk = Math.max(pk, Math.abs(v));
   const g = pk > 0 ? 0.89 / pk : 1, buf = Buffer.alloc(44 + 2 * n * nc);
   buf.write('RIFF', 0); buf.writeUInt32LE(36 + 2 * n * nc, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(nc, 22); buf.writeUInt32LE(B.sr, 24); buf.writeUInt32LE(B.sr * 2 * nc, 28); buf.writeUInt16LE(2 * nc, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(2 * n * nc, 40);
   for (let k = 0; k < n; k++) for (let c = 0; c < nc; c++) buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, B.ch[c][k] * g)) * 32767), 44 + 2 * (k * nc + c));
-  fs.writeFileSync(out, buf); fs.writeFileSync(out.replace(/\.wav$/, '.txt'), JSON.stringify({ gain_dB: 20 * Math.log10(g), sr: B.sr, channels: nc, seconds: n / B.sr, msg: R.msg, playing: R.playing, info: R.info, quick }, null, 1));
+  fs.writeFileSync(out, buf); fs.writeFileSync(out.replace(/\.wav$/, '.txt'), JSON.stringify({ gain_dB: 20 * Math.log10(g), sr: B.sr, channels: nc, seconds: n / B.sr, msg: R.msg, trust: R.trust, playing: R.playing, info: R.info, quick }, null, 1));
   console.log('wrote', path.basename(out), (n / B.sr).toFixed(1) + ' s', nc + ' ch', 'gain ' + (20 * Math.log10(g)).toFixed(1) + ' dB');
   await b.close(); })();
