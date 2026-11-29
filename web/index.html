@@ -15127,7 +15127,7 @@ function sndValveAvg(rec,NF){
      runs used 1 % and 30; the V8's pulse moves 1-2 % from cycle to cycle by itself, so 1 % never stopped it early).
    - where it runs: the no-load idle run only (closed throttle and low speed: sndIdleW >= 0.5), where the cycle-to-cycle
      variation is heard; every other run keeps the measured-statistics scaling. */
-const SND_SEQ={settle:60,tdC:2,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},sparkLoop:true,ignMax:7,pmS:50}};
+const SND_SEQ={settle:60,tdC:2,settleTol:0.02,settleT:3,jumps:2,trim:0.1,trimMax:0.08,sd0:0.07,siK:0.07*0.276,xlim:0.27,c0:0.015,x0:0.08,k:Math.log(0.10/0.015)/(0.27-0.08),cmax:0.30,fmis:0.10,pmax:0.5,fuelSd:0.025,wc:4.5,pm:50,xf:2,NF:2048,idle:{man:'auto',Vk:1.0,Vitb:5e-5,stoich:true,burn:true,spark:13,kI:0.4435,k1090:0.496,th:{a0:22,a1:40,x0:0.08,x1:0.27,amax:45},burnRef:1500,sparkLoop:true,ignMax:7,pmS:50}};
 const SND_Q={m3:'perf',vgap:null,vac:null,altM:0,sync:0,throb:{on:'off',g:1.8,d:1},xlen:0.12,xmodel:'mom',xang:20,primDL:null,perf:'line',cat:'auto',valve:'none',vth:25,stub:true,on:'auto',n:20,seed:777,man:'auto',end:'rad',cache:new Map(),last:null};   // end (2026-11-23): 'rad' the radiating open ends (opt.endRad, radEnd), 'ideal' the pressure-release ends of before
 // one sequence run (also in the sound's worker): from the converged idle state o.state (at o.pIn and o.rpm, its VE o.ve and
 // burned-gas share o.resid), o.n cycles (plus SND_SEQ.xf for the loop's cross-fade); post(msg) after each cycle. Returns the
@@ -15150,7 +15150,11 @@ function wsndSeqRun(WS,eng0,o,post){
   const e=Object.assign({},eng0.e); delete e.cyc; delete e.cycM;
   const F=WS.gas.fuelOf(e.blend,e.evap), afrSt=F&&F.afrSt>0?F.afrSt:WS.gas.AFR_ST; if(ID.stoich&&eng0.gas) e.afr=afrSt;
   const xr=Math.min(0.6,Math.max(0.02,o.resid>0?o.resid:0.15)), TH=ID.burn?Object.assign({},ID.th,{xr,kI:ID.kI}):null;
-  if(TH){ const th=WS.cycTh(TH,xr); e.burn=Object.assign({},e.burn,{start:ID.spark-ID.kI*th,dur:th/ID.k1090}); }
+  /* (round eighteen, item B) the burn's growth with speed (e.burnN, round seven) is referred to the speed the idle burn law was
+     measured at (ID.burnRef: Brown 2009, Fig. 47, 1,000-2,000 RPM, its middle), not to the 4,000 RPM where the power burn's
+     e.burn.dur holds: the law's angles are crank degrees at that idle, so scaling them by (rpm / 4,000)^0.2 shortened the idle's
+     burn by a quarter (0.72 at 800 RPM) and opened the exhaust on a cooler, lower cylinder (tools/sound/r18/evo18.js) */
+  if(TH){ const th=WS.cycTh(TH,xr); e.burn=Object.assign({},e.burn,{start:ID.spark-ID.kI*th,dur:th/ID.k1090}); if(e.burnN>0&&ID.burnRef>0) e.burnRef=ID.burnRef; }
   const man=ID.man==='auto'||!ID.man?(N<=2?'itb':'plenum'):ID.man, G0=eng0.gasIn||eng0.gas, Ra=G0?WS.gas.at(G0,WS.TATM,1).R||287:WS.RG;
   const rhoRef=WS.PATM/((eng0.gas?eng0.gas.Rair:WS.RG)*WS.TATM), ve0=o.ve>0?o.ve:0.15, mAir0=ve0*rhoRef*Vd*N*o.rpm/120, A0=mAir0/WS.orificeFlow(1,PA,WS.TATM,o.pIn,287.05,1.4);
   const ip=eng0.intake&&eng0.intake.plenum, Vpl=ip&&ip.V_m3>0?+ip.V_m3:ID.Vk*Vd*N, all=eng0.phases.map((_,k)=>k);

@@ -1,0 +1,25 @@
+{
+ "page": "web/index.html (round 18)",
+ "rpm": 800,
+ "a": {
+  "pIn_kPa": 24.53,
+  "imep_kPa": 67.45,
+  "pEvo_kPa": 73.6,
+  "resid": 0.283,
+  "ve": 0.1204,
+  "tEx_K": 950
+ },
+ "b": {
+  "pMan_kPa": 28.02,
+  "burn": {
+   "start": -5.265213942517118,
+   "dur": 83.0327578577532
+  },
+  "settled": 30,
+  "imep_kPa": 65.78,
+  "pEvo_kPa": 115.6,
+  "tEvo_K": 1661,
+  "xb": 0.251,
+  "ivcT_K": 488
+ }
+}
