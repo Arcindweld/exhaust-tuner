@@ -3,7 +3,7 @@
 //            both units, where, how built), the order list, the traveller's joints, the back-pressure budget, Quick's note,
 //            saved with a project, shown when printing
 //   muf    2  the preview's first line says which muffler is played: the ordered part's case with the assumed layout for
-//            its type, or (round eighteen) the representative chambered layout in the stated case, not the part ordered
+//            its type, or a generic chamber of the stated size, not the part ordered
 //   bike   3  a motorcycle's intake length and cam default per class, shown as an ESTIMATE with range, source and
 //            "measure yours"; a typed value wins; car presets keep their inputs
 //   r41    4  the bike stationary panel reads the test as written (hold, then the closed-throttle fall to idle, the
@@ -88,13 +88,11 @@ const want = k => !ONLY.length || ONLY.includes(k);
     await pg.evaluate(async () => { const el = document.getElementById('q-loud'); el.value = '3'; el.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 500)); });
     await pick(pg, '', 'Camaro SS 350');
     const dc = await say();
-    // (round eighteen, changed expectation) a chambered part with no published case plays the representative chambered layout in the
-    // Mufflers tab's case (the chambered stand-in), not an empty chamber: the line says so, that it is not validated, and the part it is not
-    ok(dc && /^The muffler played is a representative chambered layout in the stated 6\.00 in \(152\.4 mm\) × 14\.0 in \(356 mm\) case/.test(dc.say) && /not that of the Flowmaster 50 Series Delta Flow/.test(dc.say) && /not validated/.test(dc.say) && /width is not in the catalogue/.test(dc.say), 'muf: a part with no published case: "a representative chambered layout in the stated case … not that of the part ordered" (' + (dc && dc.say || '').slice(0, 200) + ')');
+    ok(dc && /^The muffler played is a generic chamber of the stated size, 6\.00 in \(152\.4 mm\) × 14\.0 in \(356 mm\)/.test(dc.say) && /not the Flowmaster 50 Series Delta Flow/.test(dc.say) && /case size is not published/.test(dc.say), 'muf: a part with no published case: "a generic chamber of the stated size … not the part ordered" (' + (dc && dc.say || '').slice(0, 200) + ')');
     // the preview's message says it in its first line (one wave run)
     const pm = await pg.evaluate(async () => { const b = [...document.querySelectorAll('button')].find(x => /Hear a quick preview/.test(x.textContent)); if (!b) return { none: true }; b.click();
       const t0 = Date.now(); while (Date.now() - t0 < 240000) { const m = document.getElementById('wsnd-msg'); if (m && /Quick preview: your build/.test(m.textContent)) return { t: m.textContent }; await new Promise(r => setTimeout(r, 500)); } return { t: (document.getElementById('wsnd-msg') || {}).textContent || 'timeout' }; });
-    ok(pm.t && /^(Pipe length not entered: [^.]*?\(\d[\d,]* mm\)[^.]*\. )?The muffler played is a representative chambered layout in the stated/.test(pm.t), 'muf: the preview’s first line names the representative chambered layout (round eighteen) (' + (pm.t || '').slice(0, 220) + ')');
+    ok(pm.t && /^(Pipe length not entered: [^.]*?\(\d[\d,]* mm\)[^.]*\. )?The muffler played is a generic chamber of the stated size/.test(pm.t), 'muf: the preview’s first line names the generic chamber (' + (pm.t || '').slice(0, 220) + ')');
     await ctx.close();
   }
 

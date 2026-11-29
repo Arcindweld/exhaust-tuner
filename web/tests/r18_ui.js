@@ -5,7 +5,7 @@
 //           (no loss: the convected duct; no flow: the lossy line), a side branch (MUF1's Helmholtz admittance times the density), a
 //           perforated core in its shell (MUF1.perforated, bare and packed, with flow), and sndLinOf on a network with a branch, a
 //           converter, a valve joint and a perforated core gives a transfer (round seventeen refused all four)
-//   standin the 1967-69 Camaro SS 350's played system has the chambered stand-in (partitions as joints, its tuning chamber a branch,
+//   standin (the stand-in opted in: SND_Q.chamStd 'standin', the Sound tab's choice) the 1967-69 Camaro SS 350's played system has the chambered stand-in (partitions as joints, its tuning chamber a branch,
 //           two cells for its short chambers) and the "Playing" text says it is representative and not validated
 //   burn    the idle engine's burn grows with speed from its own law's 1,500 RPM (SND_SEQ.idle.burnRef), not 4,000
 //   hear    "Hear my exhaust" on the Camaro, 20 mm: the idle engine's cylinder opens above 110 kPa (106.7 before the burn fix), the
@@ -13,6 +13,8 @@
 //           (SND_NET.idleFull false: the coordinator's decision) with the solver's top faded
 //   idlegap the chambered stand-in's idle at 1000-2300 Hz pulses 2.2 dB less than its engine's own settled cycle (a separate run): a
 //           known, stated gap (the stand-in is not validated); the check fails if the gap grows by more than 1 dB
+//   ls3     ls3sig_ui with the stand-in opted in: its LS3 long tubes + X half orders, -13 dB against the measured -15 to -40, recorded as a
+//           known disagreement (fails if it grows by more than 1 dB): why the stand-in is opt-in
 //   bike    "Hear my exhaust" on the Milwaukee-Eight 107 (its packed can), 20 mm: the full band is carried with the packing in the path
 //   node tests/r18_ui.js index.html [part ...]   (from web/)
 const { chromium } = require('playwright');
@@ -86,7 +88,7 @@ const want = k => !ONLY.length || ONLY.includes(k);
 
   // ---------- standin: the Camaro's played system ----------
   if (want('standin') || want('burn')) {
-    const { ctx, pg } = await fresh('quick'); await pick(pg, 'car', 'Chevrolet', 'Camaro SS 350'); await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
+    const { ctx, pg } = await fresh('quick'); await pg.evaluate(() => { window.__wsnd.SND_Q.chamStd = 'standin'; }); await pick(pg, 'car', 'Chevrolet', 'Camaro SS 350'); await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
     const R = await pg.evaluate(() => { const X = window.__wsnd; X.simInpRefresh(); const q = X.simInp(), A = X.wsndAutoSys(q), S = X.wsndSpec(q, A.W ? { sys: A.W, whole: true, auto: true } : { line: false, whole: true, auto: true }), o = S.spec.opt;
       const cols = (o.collectors || []).concat(o.collector ? [o.collector] : []), segs = [].concat(...cols.map(c => c.segs || [])), brs = [].concat(...cols.map(c => c.branches || []));
       return { say: A.mufSay || '', parts: segs.filter(g => g.valve && g.valve.closed && g.nMin === 2).length, tune: brs.filter(b => b.what === 'tuning chamber').length, burnRef: X.SND_SEQ && X.SND_SEQ.idle ? X.SND_SEQ.idle.burnRef : null }; });
@@ -100,7 +102,7 @@ const want = k => !ONLY.length || ONLY.includes(k);
 
   // ---------- hear: the Camaro, every run with its full band ----------
   if (want('hear')) {
-    const { ctx, pg } = await fresh('quick'); await pick(pg, 'car', 'Chevrolet', 'Camaro SS 350'); await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
+    const { ctx, pg } = await fresh('quick'); await pg.evaluate(() => { window.__wsnd.SND_Q.chamStd = 'standin'; }); await pick(pg, 'car', 'Chevrolet', 'Camaro SS 350'); await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
     const H = await hear(pg), F = H.info && H.info.full;
     ok(H.loopV === true, 'hear: with the idle full band switched on, the loop\'s band above the crossover comes from its own valves, every simulated cycle (' + H.loopV + ')');
     ok(H.idleFull === false && F && F.runs === F.of - 2, 'hear: the idle full band stays off (idleFull ' + H.idleFull + '), every other run carries it (' + (F ? F.runs + ' of ' + F.of : 'none') + ')');
@@ -115,9 +117,15 @@ const want = k => !ONLY.length || ONLY.includes(k);
     ok(H.packAt && H.lins.every(s => /^ok packed/.test(s)) && F && F.runs === F.of, 'bike: the Milwaukee-Eight 107\'s packed can is carried by the full band with its packing in every run (' + H.lins.join(', ') + '; ' + (F ? F.runs + ' of ' + F.of : 'no full band') + ')');
     await ctx.close();
   }
+  // ---------- ls3: the stand-in against the measured LS3 signature (a known disagreement) ----------
+  if (want('ls3')) {
+    const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'ls3sig_ui.js'), path.basename(PAGE)], { cwd: path.dirname(PAGE), env: Object.assign({}, process.env, { CHAMSTD: 'standin' }), encoding: 'utf8', timeout: 1800000 });
+    const line = (r.stdout || '').split('\n').find(l => /5600 rpm, long tubes \+ X at full throttle: half orders/.test(l)) || '', m = line.match(/half orders (-?\d+(\.\d+)?) dB under/), v = m ? +m[1] : NaN;
+    ok(v <= -13 + 1, 'ls3: with the chambered stand-in (opt-in; NOT validated) the LS3 on long tubes + X at 5,600 RPM has its half orders ' + v + ' dB under the loudest order against the measured -15 to -40: a known disagreement of 2 dB, the evidence the stand-in is opt-in; fails if it grows by more than 1 dB (' + line.slice(0, 120) + ')');
+  }
   // ---------- idlegap: the stand-in's idle swing against its own engine's settled cycle (r16_ui's measure) ----------
   if (want('idlegap')) {
-    const { ctx, pg } = await fresh('quick'); await pick(pg, 'car', 'Chevrolet', 'Camaro SS 350');
+    const { ctx, pg } = await fresh('quick'); await pg.evaluate(() => { window.__wsnd.SND_Q.chamStd = 'standin'; }); await pick(pg, 'car', 'Chevrolet', 'Camaro SS 350');
     // (round eighteen) this check keeps the system it was written for, round seventeen's muffler (the empty case): the chambered
     // stand-in's own figure is r18_ui's `idlegap`
     await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);

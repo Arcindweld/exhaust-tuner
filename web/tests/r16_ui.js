@@ -11,7 +11,7 @@
 //              1067-2267 Hz; it was 0.64 and 0.42)
 //   idle    5  (item 1-0) "Hear my exhaust" on the Camaro, 20 mm: the cycle sequence delivers its law's COV (within 1.5 points; it
 //              gave 15.5 % against 9.7 %), and the played idle's band above 300 Hz pulses with the firings at least as the
-//              solver's own settled cycle does, less 2 dB (round eighteen: the idle engine's own mean cycle, not the no-load run's
+//              solver's own settled cycle does, less 2 dB (round eighteen: a separate settled run of the idle's own engine, not the no-load run's
 //              power-engine cycle; docs/ROUND18) (95th over 5th percentile of the 4 ms envelope at 300-1000 and
 //              1000-2300 Hz; before: 16.1 dB played against 19.1 settled at 1000-2300 Hz); and no click anywhere in the played
 //              sound (the synthesis' 20 ms blocks no longer step); and the playback high-pass at 20 Hz (below 10 Hz at least 20 dB
@@ -115,10 +115,7 @@ const want = k => !ONLY.length || ONLY.includes(k);
 
   // ---------- 1-0: the played idle pulses, and the sequence gives its law's COV ----------
   if (want('idle')) {
-    const { ctx, pg } = await fresh('quick', 2); await camaro(pg);
-    // (round eighteen) this check keeps the system it was written for, round seventeen's muffler (the empty case): the chambered
-    // stand-in's own figure is r18_ui's `idlegap`
-    await pg.evaluate(() => { if (window.__wsnd.SND_Q) window.__wsnd.SND_Q.chamStd = 'baffle'; }); await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
+    const { ctx, pg } = await fresh('quick', 2); await camaro(pg); await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
     await pg.evaluate(() => { window.__bufs = []; const S = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function () { try { const B = this.buffer; if (B && B.duration > 2) window.__bufs.push({ sr: B.sampleRate, x: Array.from(B.getChannelData(0)) }); } catch (e) { } return S.apply(this, arguments); }; });
     const R = await pg.evaluate(() => new Promise(res => { const X = window.__wsnd; X.WSND.hearDx = 0.02; X.simInpRefresh(); X.wsndListen();
       const k = setInterval(() => { if (X.WSND.busy) return; clearInterval(k); setTimeout(() => {
