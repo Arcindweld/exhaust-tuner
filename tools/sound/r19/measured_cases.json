@@ -1,0 +1,102 @@
+{
+ "about": "Round nineteen, item A: open MEASURED spectra of exhaust tailpipe / orifice noise (and in-pipe pressure) that show the broadband floor between the engine orders. Levels read from the published figures by eye on 300 dpi renders: 'read from figure, about +/-2 dB' unless a wider range is given. dB re 20 uPa. 'floor' = the level between the order lines (the lower envelope of the trace in the band, its typical value and range); 'orders' = the order lines' peaks. Nothing here is fitted to; the reference renders are not used.",
+ "how_to_read": "Narrowband levels are per analysis bin. Where the paper does not state the bin, the assumed bin is given and the floor-to-order difference carries that uncertainty: a broadband floor per bin moves by 10 lg(bin ratio) while a tone does not.",
+ "cases": [
+  {
+   "id": "selamet2004_v6",
+   "citation": "A. Selamet, V. Kothamasu, Y. Jones, T. C. Lim, Journal of Sound and Vibration 275 (2004) 151-175, 'Effect of unequal Y-pipes on sound propagation in the exhaust system of V-engines', Figs. 20 and 21 (section 6, 'Effect of flow noise'), Fig. 22 and Table 1 (the system), section 2 (the set-up). Open copy: The Ohio State University, mae.osu.edu (J60.pdf).",
+   "authors_as_printed": "A. Selamet, V. Kothamasu, Y. Jones, T. C. Lim",
+   "engine": "GM Vortec 4300 V6, bore 101.60 mm (4.000 in), stroke 88.39 mm (3.480 in), compression ratio 9.2, even firing (1-6-5-4-3-2), on an engine dynamometer with the full vehicle exhaust",
+   "system": "Two log manifolds of 38 mm (1.50 in) pipe (sections a-j: 20.32, 7.62, 10.16, 17.78, 5.08 cm on the left bank; 33.02, 7.62, 10.16, 10.16, 5.08 cm on the right), one catalytic converter per bank (29.21 cm long, size not given), a Y-pipe (left 93.98 cm x 5.96 cm after the converter, right 32.39 cm x 5.96 cm; 21.25 in unequal), 10.16 + 120.6 cm x 6.1 cm to the muffler (63.5 cm long, inside not given), tailpipe 167.6 cm x 6.6 cm (66.0 x 2.60 in) through the test-cell wall to the outside. Baseline (unequal) system used here; the equalized one reads the same in the floor (the paper: 'practically the same for both exhaust configurations').",
+   "microphone": "B&K binaural head (right ear used), 0.5 m (19.7 in) from the tailpipe outlet at 45 degrees; 48 kHz; outside the test cell",
+   "analysis": "spectrogram block 16,384 samples, 50 % overlap (section 5.1): bin 2.93 Hz. Figs. 20-21 are 'the averaged response'; their bin is not stated: ASSUMED 2.93 Hz (the paper's block), Hann window ASSUMED (noise bandwidth 4.4 Hz). If the figures used a coarser block the floor per bin is that much higher relative to the orders.",
+   "caveats": [
+    "binaural head: the ear's own gain at 2-5 kHz (the canal resonance) is in the trace unless equalized (not stated); the 2-5 kHz humps at 1,500 RPM are nearly the same at full and part load (peaks at about 2.6, 3.3, 3.7, 4.4 kHz), consistent with a fixed filter on the broadband sound: 2-5 kHz readings carry up to about +10 dB of head gain (ASSUMED bound)",
+    "the paper attributes the broadband to 'the fluid flow through internal exhaust elements and tailpipe exit' and calls for further work; it does not separate sources",
+    "part load = 35 % throttle opening; manifold pressure not given"
+   ],
+   "conditions": [
+    {"rpm": 1500, "load": "full throttle (WOT)", "fig": "20(a)", "orders_max_dB": 99, "orders_max_Hz": "about 100", "bands": {
+      "0.5-1 kHz": {"floor": 58, "range": [52, 60], "orders_up_to": 70},
+      "1-2 kHz": {"floor": 56, "range": [48, 62], "orders_up_to": null},
+      "2-4 kHz": {"floor": 62, "range": [50, 70]},
+      "4-8 kHz": {"floor": 45, "range": [30, 72]}},
+     "floor_2_4k_minus_loudest_order_dB": -37, "note": "orders visible to about 1 kHz"},
+    {"rpm": 3000, "load": "full throttle (WOT)", "fig": "20(c)", "orders_max_dB": 103, "orders_max_Hz": "about 50-150", "bands": {
+      "0.5-1 kHz": {"floor": 72, "range": [66, 75], "orders_up_to": 81},
+      "1-2 kHz": {"floor": 66, "range": [63, 70], "orders_up_to": 85, "orders_note": "lines to 1.3 kHz only"},
+      "2-4 kHz": {"floor": 69, "range": [63, 73]},
+      "4-8 kHz": {"floor": 55, "range": [43, 68]}},
+     "floor_2_4k_minus_loudest_order_dB": -34, "note": "no order line above 1.3 kHz; 'the broadband nature ... observed most clearly above 3000 rpm at WOT'"},
+    {"rpm": 4500, "load": "full throttle (WOT)", "fig": "20(e)", "orders_max_dB": 107, "orders_max_Hz": "about 225 (the firing order)", "bands": {
+      "0.5-1 kHz": {"floor": 84, "range": [82, 86], "orders_up_to": 93},
+      "1-2 kHz": {"floor": 77, "range": [76, 81], "orders_up_to": 91, "orders_note": "lines at 1.1-1.3 kHz only"},
+      "2-4 kHz": {"floor": 76.5, "range": [75, 78]},
+      "4-8 kHz": {"floor": 66, "range": [55, 75]}},
+     "floor_2_4k_minus_loudest_order_dB": -30.5, "note": "smooth floor 1.5-4.5 kHz, about 76-77 dB per bin; 6 kHz 66, 7 kHz 62, 8 kHz 55; the paper: background 'from 65 to 75 dB between 3000 and 4500 rpm at WOT'"},
+    {"rpm": 1500, "load": "part load (35 % throttle)", "fig": "21(a)", "orders_max_dB": 95, "bands": {
+      "0.5-1 kHz": {"floor": 55, "range": [47, 60], "orders_up_to": 68},
+      "1-2 kHz": {"floor": 55, "range": [44, 60]},
+      "2-4 kHz": {"floor": 60, "range": [50, 67]},
+      "4-8 kHz": {"floor": 45, "range": [30, 69]}},
+     "floor_2_4k_minus_loudest_order_dB": -35},
+    {"rpm": 3000, "load": "part load (35 % throttle)", "fig": "21(c)", "orders_max_dB": 101, "bands": {
+      "0.5-1 kHz": {"floor": 55, "range": [49, 60], "orders_up_to": 79},
+      "1-2 kHz": {"floor": 54, "range": [49, 59], "orders_up_to": 71},
+      "2-4 kHz": {"floor": 58, "range": [48, 65]},
+      "4-8 kHz": {"floor": 45, "range": [30, 64]}},
+     "floor_2_4k_minus_loudest_order_dB": -43},
+    {"rpm": 4500, "load": "part load (35 % throttle)", "fig": "21(e)", "orders_max_dB": 97, "bands": {
+      "0.5-1 kHz": {"floor": 53, "range": [47, 58], "orders_up_to": 70},
+      "1-2 kHz": {"floor": 52, "range": [45, 60], "orders_up_to": 70},
+      "2-4 kHz": {"floor": 52, "range": [43, 60]},
+      "4-8 kHz": {"floor": 40, "range": [30, 56]}},
+     "floor_2_4k_minus_loudest_order_dB": -45, "note": "the paper: at part load 'background levels generally stay either the same or even decrease slightly' with speed"}
+   ],
+   "reproducible_in_page": "yes: the bore and stroke are the 350's (the Camaro preset's) on six cylinders; the pipes are given; converters' size and the muffler's inside are not (ASSUMED in the build)"
+  },
+  {
+   "id": "hetherington1999_v10",
+   "citation": "P. Hetherington, W. Hill, F. Pan, B. Sinder, E. Bradamante, G. Cerrato-Jay, 'Simulating odd fire V-10 exhaust noise for sound quality evaluation', SAE 1999-01-1652 (open copy: Bruel & Kjaer bn1828). Text p. 6 and Fig. 7.",
+   "engine": "1998 Dodge Viper 8.0 l V10, single-pin crank, odd firing (90-54 degree intervals)",
+   "system": "production dual system into a rear muffler (Fig. 1); dimensions not published",
+   "microphone": "chassis dyno: one microphone 0.63 m out, 0.15 m up from the dual tailpipes' central axis; track: binaural head 1 m out, 1.6 m up",
+   "load": "chassis dyno: slow part-throttle run-up; track: idle, fixed speeds, neutral run-up, drive-aways slow to WOT",
+   "measured_statement": "'At low to medium engine speeds, the engine orders are dominant (up to 20-30 dB above everything else), at medium to high speeds, the background noise (due to flow noise) dominates.' Fig. 7 (dyno, part throttle, 700-3,000 RPM): overall 110-116 dB; order 2.5 93-111 dB; order 10 60-75 dB and order 15 52-83 dB, jagged (read from figure, about +/-2 dB).",
+   "floor_minus_orders_dB": "-20 to -30 (low-medium speed, stated); about 0 or positive (medium-high speed, stated, no number)",
+   "reproducible_in_page": "no: system dimensions not published"
+  },
+  {
+   "id": "vanderwalt2002_honda15",
+   "citation": "D. C. van der Walt, 'Rapid acoustic assessment of exhaust systems during engine acceleration', PhD thesis, ISVR, University of Southampton, 2002 (eprints.soton.ac.uk/465030). Sections 1.2, 3.2.1-3.2.2 (Figs. 1.1, 3.2-3.4), 5.2-5.5 (Figs. 5.7-5.13), Tables 5.1-5.2. Read as text only: the repository refuses automated download, so no figure could be read.",
+   "engine": "Honda 1.5 l four-stroke four-cylinder (Ballade), chassis dynamometer, third gear, semi-anechoic room",
+   "system": "chapter 5: a packed perforated silencer at the front 'to reduce flow noise', an oval expansion chamber 146 x 96 mm, about 395 mm long, 40 mm pipe, tailpipe 1,415 mm (966 mm in Appendix 5.1)",
+   "microphone": "chapter 5: 200 mm from the outlet's centre, perpendicular; chapter 6: 0.5 m at 45 degrees; in-pipe: flush transducers",
+   "load": "full throttle run-up 1,500-5,400 RPM at 30 RPM/s; half throttle too",
+   "flow": "full throttle 5,357 RPM: 0.072 kg/s; chamber inlet 141 m/s (M 0.247, 599 C); outlet 123 m/s (about 490 C) (Tables 5.1-5.2)",
+   "measured_statement": "orifice noise: 'the higher orders are masked by the broad-band noise' (only the first two or three orders usually considered, 3.2.1); in-pipe: broadband 'extends over the complete frequency span', 'an increase in levels at frequencies above 400 Hz', 'increase at higher engine speeds, due to higher flow velocities' (3.2.2); the tailpipe order map's background reaches the 8E order (Fig. 5.9, 120-160 dB contour); SNR of the in-pipe orders reduced in mean flow by 'the flow-induced broad-band background noise' (4.5.2).",
+   "floor_minus_orders_dB": "not readable (figures not obtained)",
+   "reproducible_in_page": "partly (chapter 5 system); no level to compare against"
+  },
+  {
+   "id": "jones1978_ts125",
+   "citation": "A. D. Jones, 'Noise characteristics and exhaust process gas dynamics of a small 2-stroke engine', PhD thesis, University of Adelaide, 1978 (thesis.library.adelaide.edu.au 2440/20904), Fig. 3 and its text; A. D. Jones and G. L. Brown, 'Determination of two-stroke engine exhaust noise by the method of characteristics', NASA TM 84061 (1981; ntrs 19820005954), Figs. 8 and 14.",
+   "engine": "Suzuki TS 125, 123 cc single-cylinder two-stroke, 4,000 RPM, 'high load' (dyno)",
+   "system": "0.4 m straight pipe (Fig. 8); tuned expansion chamber (Fig. 14)",
+   "microphone": "5 m from the outlet, outdoors (ground reflection near 1 kHz noted)",
+   "measured_statement": "thesis: the 10 Hz narrowband spectrum of the 0.4 m pipe 'contains only harmonic peaks up to the 88th harmonic at 6 kHz'; 'clearly, the flow noise is not significant' (read as text; the figure could not be downloaded: the host's tunnel failed). NASA TM: third octaves measured against the method of characteristics' harmonics only (no broadband source in the calculation): measured within about 0-10 dB below the harmonics' calculation at 0.4-3.15 kHz, never above it by more than about 3 dB (read from figure, about +/-2 dB); 80 and 100 Hz bands (no harmonic of 66.7 Hz inside) measured 75 and 68 dB against 83-90 dB in the neighbouring harmonic bands (Fig. 8), 65 and 64.5 against 71-76 (Fig. 14).",
+   "floor_minus_orders_dB": "at most -7 to -15 at 80-100 Hz (third-octave upper bound); no floor visible to 6 kHz in 10 Hz bins (stated)",
+   "reproducible_in_page": "no: the page models four-strokes only",
+   "use": "a NEGATIVE case: any source added must stay below the harmonics of a small two-stroke on a short straight pipe at 4,000 RPM (exit speeds of the order of 100 m/s, peak radiated pulse 12 Pa at 5 m)"
+  },
+  {
+   "id": "davies_holland2004_chamber",
+   "citation": "P. O. A. L. Davies and K. R. Holland, 'Flow noise generation in expansion chambers', Proc. Institute of Acoustics 26(2), 2004 (ioa.org.uk), with data of P. O. A. L. Davies, J. Sound Vib. 77 (1981) (its ref. 13). Read as text only.",
+   "measured_statement": "flow-excited simple expansion chamber (D/d = 3): overall sound power proportional to M^4.3 to M^5.3 (mean just under 5) for M < 0.4, a complex function of the flow path length x/d; with the external excitation off the total and coherent in-duct power spectra differ by 10-15 dB except at the chamber's and tailpipe's resonances; strongly excited systems about 25 dB higher with total and coherent spectra nearly identical; flow-generated noise 'increasingly the major contributor ... at the higher engine speeds, to exhaust orifice emission spectra above 200 Hz'.",
+   "floor_minus_orders_dB": "not given as a level against orders",
+   "reproducible_in_page": "no level to compare"
+  }
+ ],
+ "not_found": "No open measured tailpipe spectrum at idle with the floor readable was found (round eighteen found none either). The only light-load data are Selamet's 35 % throttle (Fig. 21). A single-cylinder 690 cc engine's muffler test (Appl. Sci. 15 (2025) 1078, Fig. 5: 1 m, 45 degrees, 1,500 / 3,000 / 5,000 r/min) shows a broadband-dominated spectrum above 0.5 kHz at 3,000 and 5,000 r/min, but its load, analysis bin and the muffler tested are not stated and its 1,500 r/min trace (peak 58 dB at 1 m) is implausibly quiet for an engine's exhaust at 1 m: not used.",
+ "reader": "read by eye from 300 dpi renders of the publishers' figures (scratch only; no figure is in the repository)"
+}
