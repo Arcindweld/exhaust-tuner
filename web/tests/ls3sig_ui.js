@@ -22,6 +22,7 @@ const lead = r => { const L = k => r.spl24[2 * k - 1], s = [0.5, 1, 1.5, 2, 2.5,
   const errs = []; pg.on('pageerror', e => errs.push(e.message)); const fails = [];
   const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
   const chg = async (id, v) => { await pg.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, String(v)]); await pg.waitForTimeout(250); };
+  // (round eighteen) CHAMSTD=standin: the chambered mufflers as the representative stand-in (opt-in on the page; r18_ui runs it so)
   const go = async h => { await pg.evaluate(h => { location.hash = h; }, h); await pg.waitForTimeout(400); };
   const vehicle = async re => { await go('quick'); await chg('v-mode', 'veh'); await chg('v-class', 'car'); await chg('v-make', 'Chevrolet');
     const v = await pg.evaluate(r => { const o = [...document.getElementById('v-pick').options].find(o => new RegExp(r).test(o.text)); return o ? o.value : null; }, re);
@@ -31,6 +32,7 @@ const lead = r => { const L = k => r.spl24[2 * k - 1], s = [0.5, 1, 1.5, 2, 2.5,
   const run = (vars, rpms) => pg.evaluate(([vars, rpms]) => new Promise(res => { const X = window.__wsnd; X.WSND.sets = [];
     X.wsndJob(vars.map(v => ({ key: v.key, label: v.key, parts: { sys: v.W, whole: true }, mode: 'wot' })), sets => res(sets.map(s => ({ key: s.key, what: s.what, runs: s.runs.map(r => ({ rpm: r.rpm, err: r.err || null, exits: r.exits, spl24: r.spl24 })) }))), { rpms, load: 'wot' }); }), [vars, rpms]);
   await pg.goto('file://' + process.cwd() + '/' + page + '#quick'); await pg.waitForTimeout(1200);
+  if (process.env.CHAMSTD) await pg.evaluate(v => { window.__wsnd.SND_Q.chamStd = v; }, process.env.CHAMSTD);
   await pg.click('#u-met'); await pg.waitForTimeout(200);
   const RPM = [3000, 5600];
   const line = o => Object.assign({ on: true, muf: 0, mufKind: 'volume', tail: 0, fix: 'none', x: 0, qL: 0, qd: 0, hV: 0, hL: 0, hd: 0, par: 'none', px: 0, xo: 'none' }, o);

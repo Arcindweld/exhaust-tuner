@@ -1,0 +1,135 @@
+{
+ "page": "web/index.html",
+ "rows": [
+  {
+   "check": "converter segment, no loss, M 0, 200 Hz, against the convected duct",
+   "relErr": 3.58e-16,
+   "pass": true
+  },
+  {
+   "check": "converter segment, no loss, M 0, 1000 Hz, against the convected duct",
+   "relErr": 0,
+   "pass": true
+  },
+  {
+   "check": "converter segment, no loss, M 0, 5000 Hz, against the convected duct",
+   "relErr": 1.41e-14,
+   "pass": true
+  },
+  {
+   "check": "converter segment, no loss, M 0.05, 200 Hz, against the convected duct",
+   "relErr": 1.28e-14,
+   "pass": true
+  },
+  {
+   "check": "converter segment, no loss, M 0.05, 1000 Hz, against the convected duct",
+   "relErr": 7.64e-14,
+   "pass": true
+  },
+  {
+   "check": "converter segment, no loss, M 0.05, 5000 Hz, against the convected duct",
+   "relErr": 8.85e-15,
+   "pass": true
+  },
+  {
+   "check": "converter segment, no loss, M 0.15, 200 Hz, against the convected duct",
+   "relErr": 3.97e-14,
+   "pass": true
+  },
+  {
+   "check": "converter segment, no loss, M 0.15, 1000 Hz, against the convected duct",
+   "relErr": 8.28e-14,
+   "pass": true
+  },
+  {
+   "check": "converter segment, no loss, M 0.15, 5000 Hz, against the convected duct",
+   "relErr": 2.13e-14,
+   "pass": true
+  },
+  {
+   "check": "converter segment, no flow, eps 50 1/s, 100 Hz, against the lossy line",
+   "relErr": 1.06e-15,
+   "pass": true
+  },
+  {
+   "check": "converter segment, no flow, eps 50 1/s, 1000 Hz, against the lossy line",
+   "relErr": 2.88e-13,
+   "pass": true
+  },
+  {
+   "check": "converter segment, no flow, eps 500 1/s, 100 Hz, against the lossy line",
+   "relErr": 5.75e-16,
+   "pass": true
+  },
+  {
+   "check": "converter segment, no flow, eps 500 1/s, 1000 Hz, against the lossy line",
+   "relErr": 2.56e-14,
+   "pass": true
+  },
+  {
+   "check": "converter segment, no flow, eps 5000 1/s, 100 Hz, against the lossy line",
+   "relErr": 5.19e-16,
+   "pass": true
+  },
+  {
+   "check": "converter segment, no flow, eps 5000 1/s, 1000 Hz, against the lossy line",
+   "relErr": 2.84e-16,
+   "pass": true
+  },
+  {
+   "check": "side branch at 80 Hz against MUF1.helmholtzY x rho",
+   "relErr": 0,
+   "pass": true
+  },
+  {
+   "check": "side branch at 205 Hz against MUF1.helmholtzY x rho",
+   "relErr": 0,
+   "pass": true
+  },
+  {
+   "check": "side branch at 600 Hz against MUF1.helmholtzY x rho",
+   "relErr": 1.17e-16,
+   "pass": true
+  },
+  {
+   "check": "perforated box, M 0, bare, 300 Hz, against MUF1.perforated",
+   "relErr": 1.42e-15,
+   "pass": true
+  },
+  {
+   "check": "perforated box, M 0, bare, 1500 Hz, against MUF1.perforated",
+   "relErr": 2.86e-14,
+   "pass": true
+  },
+  {
+   "check": "perforated box, M 0, packed 100 kg/m3, 300 Hz, against MUF1.perforated",
+   "relErr": 1.72e-15,
+   "pass": true
+  },
+  {
+   "check": "perforated box, M 0, packed 100 kg/m3, 1500 Hz, against MUF1.perforated",
+   "relErr": 2.6e-10,
+   "pass": true
+  },
+  {
+   "check": "perforated box, M 0.08, bare, 300 Hz, against MUF1.perforated",
+   "relErr": 1.27e-15,
+   "pass": true
+  },
+  {
+   "check": "perforated box, M 0.08, bare, 1500 Hz, against MUF1.perforated",
+   "relErr": 2.75e-14,
+   "pass": true
+  },
+  {
+   "check": "perforated box, M 0.08, packed 100 kg/m3, 300 Hz, against MUF1.perforated",
+   "relErr": 1.73e-15,
+   "pass": true
+  },
+  {
+   "check": "perforated box, M 0.08, packed 100 kg/m3, 1500 Hz, against MUF1.perforated",
+   "relErr": 2.57e-11,
+   "pass": true
+  }
+ ]
+}

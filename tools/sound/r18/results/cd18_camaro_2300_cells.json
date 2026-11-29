@@ -1,0 +1,4 @@
+{"what":"the Camaro at 2,300 RPM full throttle, 20 mm cells, the chambered stand-in's short chambers on 6 cells (makePipe's rule, before nMin) against 2 (nMin 2): solver IMEP, run time and the linear path minus the solver by third octave (tools/sound/r18/cd18.js, SRC=vol; the 6-cell line is that run's printed output)",
+"six_cells":{"secs":87.9,"imep_Pa":1318747,"thirds_linear_minus_solver_dB":{"125":-7.8,"157":-7.2,"198":-18.1,"250":-11.3,"315":9.6,"397":-3.6,"500":-0.3,"630":6,"794":-4.4,"1000":3.7,"1260":0.2,"1587":-0.8,"2000":-4.9,"2520":-22.1,"3175":-38.5}},
+"two_cells":{"secs":30.3,"imep_Pa":1318492,"thirds_linear_minus_solver_dB":{"125":-7.3,"157":-7,"198":-18,"250":-10.4,"315":9.6,"397":-3.1,"500":0.1,"630":6.4,"794":-3.8,"1000":4.6,"1260":2.3,"1587":1.7,"2000":-1.3,"2520":-19,"3175":-39.1}},
+"empty_case_before":{"secs":24.7,"imep_Pa":1327601}}

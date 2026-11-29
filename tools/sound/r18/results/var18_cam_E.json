@@ -1,0 +1,107 @@
+{
+ "page": "index.html",
+ "preset": "Camaro SS 350",
+ "dx": 0.02,
+ "pos": "tip1m",
+ "runSecs": 328.878,
+ "plays": [
+  {
+   "name": "ref",
+   "L": null,
+   "N": null,
+   "Q": null,
+   "valves": {
+    "W": 0.2814
+   },
+   "flow": {
+    "W": 0.00002452,
+    "T": 858
+   },
+   "full": {
+    "runs": 7,
+    "of": 9
+   }
+  },
+  {
+   "name": "novalves",
+   "L": {
+    "valves": false
+   },
+   "N": null,
+   "Q": null,
+   "valves": null,
+   "flow": {
+    "W": 0.00002452,
+    "T": 858
+   },
+   "full": {
+    "runs": 7,
+    "of": 9
+   }
+  },
+  {
+   "name": "noflow",
+   "L": {
+    "flow": false
+   },
+   "N": null,
+   "Q": null,
+   "valves": null,
+   "flow": null,
+   "full": {
+    "runs": 7,
+    "of": 9
+   }
+  },
+  {
+   "name": "nojet",
+   "L": null,
+   "N": null,
+   "Q": null,
+   "valves": null,
+   "flow": {
+    "W": 0.00002452,
+    "T": 858
+   },
+   "full": {
+    "runs": 7,
+    "of": 9
+   }
+  },
+  {
+   "name": "novary",
+   "L": {
+    "vary": false
+   },
+   "N": null,
+   "Q": null,
+   "valves": null,
+   "flow": {
+    "W": 0.00002452,
+    "T": 858
+   },
+   "full": {
+    "runs": 7,
+    "of": 9
+   }
+  },
+  {
+   "name": "idlefulloff",
+   "L": null,
+   "N": {
+    "idleFull": false
+   },
+   "Q": null,
+   "valves": null,
+   "flow": {
+    "W": 0.00002452,
+    "T": 858
+   },
+   "full": {
+    "runs": 7,
+    "of": 9
+   }
+  }
+ ],
+ "gain_dB": 16.1
+}
