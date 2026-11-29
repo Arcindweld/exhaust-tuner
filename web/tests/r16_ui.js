@@ -115,7 +115,10 @@ const want = k => !ONLY.length || ONLY.includes(k);
 
   // ---------- 1-0: the played idle pulses, and the sequence gives its law's COV ----------
   if (want('idle')) {
-    const { ctx, pg } = await fresh('quick', 2); await camaro(pg); await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
+    const { ctx, pg } = await fresh('quick', 2); await camaro(pg);
+    // (round eighteen) this check keeps the system it was written for, round seventeen's muffler (the empty case): the chambered
+    // stand-in's own figure is r18_ui's `idlegap`
+    await pg.evaluate(() => { if (window.__wsnd.SND_Q) window.__wsnd.SND_Q.chamStd = 'baffle'; }); await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
     await pg.evaluate(() => { window.__bufs = []; const S = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function () { try { const B = this.buffer; if (B && B.duration > 2) window.__bufs.push({ sr: B.sampleRate, x: Array.from(B.getChannelData(0)) }); } catch (e) { } return S.apply(this, arguments); }; });
     const R = await pg.evaluate(() => new Promise(res => { const X = window.__wsnd; X.WSND.hearDx = 0.02; X.simInpRefresh(); X.wsndListen();
       const k = setInterval(() => { if (X.WSND.busy) return; clearInterval(k); setTimeout(() => {

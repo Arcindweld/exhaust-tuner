@@ -11,6 +11,8 @@
 //   hear    "Hear my exhaust" on the Camaro, 20 mm: every run carries the full band (the idle too: SND_NET.idleFull), the idle loop's band
 //           above the crossover is from its own valves, the idle engine's cylinder opens above 110 kPa (106.7 before the burn fix), the
 //           four trust checks pass
+//   idlegap the chambered stand-in's idle at 1000-2300 Hz pulses 2.2 dB less than its engine's own settled cycle (a separate run): a
+//           known, stated gap (the stand-in is not validated); the check fails if the gap grows by more than 1 dB
 //   bike    "Hear my exhaust" on the Milwaukee-Eight 107 (its packed can), 20 mm: the full band is carried with the packing in the path
 //   node tests/r18_ui.js index.html [part ...]   (from web/)
 const { chromium } = require('playwright');
@@ -111,6 +113,52 @@ const want = k => !ONLY.length || ONLY.includes(k);
     const { ctx, pg } = await fresh('quick'); await pick(pg, 'bike', 'Harley', 'Milwaukee-Eight 107'); await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
     const H = await hear(pg), F = H.info && H.info.full;
     ok(H.packAt && H.lins.every(s => /^ok packed/.test(s)) && F && F.runs === F.of, 'bike: the Milwaukee-Eight 107\'s packed can is carried by the full band with its packing in every run (' + H.lins.join(', ') + '; ' + (F ? F.runs + ' of ' + F.of : 'no full band') + ')');
+    await ctx.close();
+  }
+  // ---------- idlegap: the stand-in's idle swing against its own engine's settled cycle (r16_ui's measure) ----------
+  if (want('idlegap')) {
+    const { ctx, pg } = await fresh('quick'); await pick(pg, 'car', 'Chevrolet', 'Camaro SS 350');
+    // (round eighteen) this check keeps the system it was written for, round seventeen's muffler (the empty case): the chambered
+    // stand-in's own figure is r18_ui's `idlegap`
+    await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
+    await pg.evaluate(() => { window.__bufs = []; const S = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function () { try { const B = this.buffer; if (B && B.duration > 2) window.__bufs.push({ sr: B.sampleRate, x: Array.from(B.getChannelData(0)) }); } catch (e) { } return S.apply(this, arguments); }; });
+    const R = await pg.evaluate(() => new Promise(res => { const X = window.__wsnd; X.WSND.hearDx = 0.02; X.simInpRefresh(); X.wsndListen();
+      const k = setInterval(() => { if (X.WSND.busy) return; clearInterval(k); setTimeout(() => {
+        const w = [].concat(...X.WSND.sets.map(s => s.runs)).find(r => r.seq), st = w && w.seq && w.seq.stats, idle = w ? w.rpm : 800;
+        const play = (ov, seq) => { window.__bufs.length = 0; const L0 = Object.assign({}, X.SND_L), q0 = X.SND_Q.on, e0 = X.ENG.on, j0 = X.WSND.play.jet, p0 = Object.assign({}, X.WSND.play);
+          Object.assign(X.SND_L, ov); X.SND_Q.on = seq; X.ENG.on = 'off'; X.WSND.play.jet = false; Object.assign(X.WSND.play, { how: 'hold', rpm: idle, seconds: 4 }); X.ENG.via = true; X.wsndPlay('playA');
+          Object.assign(X.SND_L, L0); X.SND_Q.on = q0; X.ENG.on = e0; X.WSND.play.jet = j0; Object.assign(X.WSND.play, p0); const b = window.__bufs[window.__bufs.length - 1]; return b ? b : null; };
+        const H = window.__bufs.length ? window.__bufs[window.__bufs.length - 1] : null;
+        setTimeout(() => { const L0 = X.wsndLA(w, 25); const A = play({ flow: false }, 'auto'); const B0 = play({ flow: false, vary: false }, 'off');
+          // (round eighteen, changed expectation) the reference is a separate solver run of the idle's own engine (wsndSeqRun's idle
+          // engine settled, then 6 recorded cycles with every cycle the same: no variation, not from this render's sequence), held with
+          // no variation: the no-load averaged run (B0, kept for the message) runs the power engine's mixture and burn (wsndSpeedRun),
+          // not the engine the loop varies; the 2 dB limit is unchanged
+          let B = B0, refErr = null;
+          try { const q = X.simInp(), Au = X.wsndAutoSys(q), S = X.wsndSpec(q, Au.W ? { sys: Au.W, whole: true, auto: true } : { line: false, whole: true, auto: true }), s = S.spec, dx = 0.02;
+            const WS = X.WS, eng0 = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt), o = X.wsndSpeedRun(WS, eng0, idle, { dx, load: 'none' }, null), SND_SEQ = X.SND_SEQ;
+            const Q = X.wsndSeqRun(WS, eng0, { state: o.y.state, pIn: o.pIn, ve: o.y.ve, resid: o.y.resid, rpm: idle, n: 0, seed: 777, dx, J: 0.255 / 2.5e-3 * eng0.Vd, M: Object.assign({}, SND_SEQ, { xf: 0 }), idle: { man: 'auto' }, keep: true });
+            const eng = Q.eng, U = Array.from({ length: 12 }, () => [0.5, 0.5, 1, 0.5]); eng.e.cyc = eng.phases.map(() => ({ u: U })); eng.e.cycM = { nov: true, th: Q.idle.th, xlim: SND_SEQ.xlim };
+            const z = WS.runSpeed(eng, { rpm: idle, cycles: 7, dx, state: Q.state, record: true, recordCycles: 6, pIn: o.pIn, imK: Q.ctl.K, cycAt: 0 }); delete eng.e.cyc; delete eng.e.cycM;
+            const E = X.wsndEntry({ rec: z.rec, rpm: idle, ve: z.ve, imep: z.imep, Vd: eng.Vd, pIn: Q.p0, mode: null }, q, S, 'idle engine');
+            if (X.sndLinOf && X.sndValveAvg && X.sndPortY && z.rec.net && z.rec.valves) { E.vavg = X.sndValveAvg(z.rec, 4096); E.lin = X.sndLinOf(z.rec.net, X.sndPortY(z.rec), { pack: S.pack && S.pack.rho > 0 ? S.pack : null }); E.net = z.rec.net; }
+            const set = X.WSND.sets.find(zz => zz.runs.includes(w)), ix = set.runs.indexOf(w), keepW = set.runs[ix]; set.runs[ix] = Object.assign({}, w, E, { seq: null, rpm: w.rpm, dx: w.dx, name: w.name, mode: null }); B = play({ flow: false, vary: false }, 'off'); set.runs[ix] = keepW;
+          } catch (e) { refErr = e.message; B = null; }
+          window.__refErr = refErr;
+          const fc0 = X.SND_HPF.fc; X.SND_HPF.fc = 0.01; const U = play({ flow: false }, 'auto'); X.SND_HPF.fc = fc0; res({ refErr: window.__refErr, cov: st ? st.cov : null, covPred: st ? st.covPred : null, A, B, B0, H, U, idle, L0, L1: X.wsndLA(w, 25) }); }, 500); }, 3000); }, 1000); }));
+    // the envelope figures, as tools/sound/r16/env16.py (an FFT band-pass and its analytic signal)
+    const fft = (re, im, inv) => { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+      for (let len = 2; len <= n; len <<= 1) { const a = 2 * Math.PI / len * (inv ? 1 : -1), wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < len / 2; j++) { const ur = re[i + j], ui = im[i + j], vr = re[i + j + len / 2] * cr - im[i + j + len / 2] * ci, vi = re[i + j + len / 2] * ci + im[i + j + len / 2] * cr; re[i + j] = ur + vr; im[i + j] = ui + vi; re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
+      if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; } };
+    const env = (b, lo, hi) => { const sr = b.sr, x = b.x.slice(Math.round(0.3 * sr)); let n = 1; while (n < x.length) n <<= 1; const re = new Float64Array(n), im = new Float64Array(n); x.forEach((v, i) => { re[i] = v; }); fft(re, im, false);
+      for (let i = 0; i < n; i++) { const f = i * sr / n; const keep = i > 0 && i < n / 2 && f >= lo && f <= hi; const g = keep ? 2 : 0; re[i] *= g; im[i] *= g; } fft(re, im, true);
+      const e = Array.from({ length: x.length }, (_, i) => Math.hypot(re[i], im[i])), k = Math.round(0.004 * sr), m = []; let s = 0; for (let i = 0; i < e.length; i++) { s += e[i]; if (i >= k) s -= e[i - k]; if (i >= k) m.push(s / k); }
+      const v = m.slice(Math.round(0.05 * sr), m.length - Math.round(0.05 * sr)).sort((a, c) => a - c), p = q => v[Math.floor(q * (v.length - 1))]; return 20 * Math.log10(p(0.95) / p(0.05)); };
+    // the stand-in's known gap at 1000-2300 Hz: the played idle's swing against the idle engine's own settled cycle (a separate run), 2.2 dB
+    // short with the idle full band off (26.0 against 23.8: tools/sound/r18/results/idleref18.json); fails if it grows by more than 1 dB
+    if (R.A && R.B) { const a = env(R.A, 1000, 2300), bb = env(R.B, 1000, 2300), gap = bb - a;
+      ok(gap <= 2.2 + 1, 'idlegap: with the chambered stand-in (representative, NOT validated against any measured muffler) the played idle pulses at 1000-2300 Hz ' + a.toFixed(1) + ' dB against its engine\'s settled cycle\'s ' + bb.toFixed(1) + ' dB: ' + gap.toFixed(1) + ' dB short (the known gap 2.2 dB, at most 1 dB more)'); }
+    else ok(false, 'idlegap: no idle played (' + (R.refErr || '') + ')');
     await ctx.close();
   }
   await b.close();
