@@ -1,0 +1,88 @@
+{
+ "pre": {
+  "SEQ": {
+   "fuelSd": 0
+  }
+ },
+ "page": "index.html",
+ "preset": "Camaro SS 350",
+ "dx": 0.02,
+ "pos": "tip1m",
+ "runSecs": 609.985,
+ "runs": [
+  {
+   "rpm": 800,
+   "mode": "idle",
+   "dvar": null,
+   "seqCov": 0.0903
+  },
+  {
+   "rpm": 1300,
+   "mode": "wot",
+   "dvar": null,
+   "seqCov": null
+  },
+  {
+   "rpm": 1900,
+   "mode": "wot",
+   "dvar": null,
+   "seqCov": null
+  },
+  {
+   "rpm": 2300,
+   "mode": "wot",
+   "dvar": null,
+   "seqCov": null
+  },
+  {
+   "rpm": 1600,
+   "mode": "motor",
+   "dvar": null,
+   "seqCov": null
+  },
+  {
+   "rpm": 2300,
+   "mode": "motor",
+   "dvar": null,
+   "seqCov": null
+  },
+  {
+   "rpm": 1300,
+   "mode": "part",
+   "dvar": null,
+   "seqCov": null
+  },
+  {
+   "rpm": 1900,
+   "mode": "part",
+   "dvar": null,
+   "seqCov": null
+  },
+  {
+   "rpm": 2300,
+   "mode": "part",
+   "dvar": null,
+   "seqCov": null
+  }
+ ],
+ "plays": [
+  {
+   "name": "ref",
+   "L": null,
+   "N": null,
+   "Q": null,
+   "valves": {
+    "W": 0.2814
+   },
+   "flow": {
+    "W": 0.00002452,
+    "T": 858
+   },
+   "full": {
+    "runs": 7,
+    "of": 9
+   }
+  }
+ ],
+ "gain_dB": 16.1
+}

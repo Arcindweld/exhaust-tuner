@@ -1,0 +1,256 @@
+{
+ "page": "web/index.html",
+ "packed": 0,
+ "carried": {
+  "branches": 0,
+  "converters": 1,
+  "perforates": 0,
+  "valves": 0
+ },
+ "portY": [
+  1.13e-7,
+  1.129e-7,
+  1.129e-7,
+  1.131e-7
+ ],
+ "src": "volume",
+ "rpm": 3000,
+ "pIn": 0,
+ "dx": 0.02,
+ "secs": 9.677,
+ "imep": 1281729.421273526,
+ "tipT": 940,
+ "gridLimit_Hz": 3772,
+ "thirds": [
+  {
+   "hz": 25,
+   "solver_dB": 15.7,
+   "linear_dB": 7,
+   "diff_dB": -8.7
+  },
+  {
+   "hz": 50,
+   "solver_dB": 13.9,
+   "linear_dB": 8.4,
+   "diff_dB": -5.5
+  },
+  {
+   "hz": 79,
+   "solver_dB": 15.9,
+   "linear_dB": 13.9,
+   "diff_dB": -2
+  },
+  {
+   "hz": 99,
+   "solver_dB": 94.5,
+   "linear_dB": 95.7,
+   "diff_dB": 1.2
+  },
+  {
+   "hz": 125,
+   "solver_dB": 30.8,
+   "linear_dB": 25,
+   "diff_dB": -5.9
+  },
+  {
+   "hz": 157,
+   "solver_dB": 31,
+   "linear_dB": 19.5,
+   "diff_dB": -11.4
+  },
+  {
+   "hz": 198,
+   "solver_dB": 76.7,
+   "linear_dB": 82,
+   "diff_dB": 5.3
+  },
+  {
+   "hz": 250,
+   "solver_dB": 30.6,
+   "linear_dB": 21.7,
+   "diff_dB": -8.8
+  },
+  {
+   "hz": 315,
+   "solver_dB": 69.8,
+   "linear_dB": 71.2,
+   "diff_dB": 1.4
+  },
+  {
+   "hz": 397,
+   "solver_dB": 74.4,
+   "linear_dB": 66.4,
+   "diff_dB": -8
+  },
+  {
+   "hz": 500,
+   "solver_dB": 61.9,
+   "linear_dB": 67.3,
+   "diff_dB": 5.4
+  },
+  {
+   "hz": 630,
+   "solver_dB": 66.1,
+   "linear_dB": 68.6,
+   "diff_dB": 2.5
+  },
+  {
+   "hz": 794,
+   "solver_dB": 67.8,
+   "linear_dB": 81,
+   "diff_dB": 13.2
+  },
+  {
+   "hz": 1000,
+   "solver_dB": 78.4,
+   "linear_dB": 65.6,
+   "diff_dB": -12.7
+  },
+  {
+   "hz": 1260,
+   "solver_dB": 64.5,
+   "linear_dB": 69.9,
+   "diff_dB": 5.4
+  },
+  {
+   "hz": 1587,
+   "solver_dB": 57.2,
+   "linear_dB": 53.3,
+   "diff_dB": -3.9
+  },
+  {
+   "hz": 2000,
+   "solver_dB": 56.4,
+   "linear_dB": 69,
+   "diff_dB": 12.5
+  },
+  {
+   "hz": 2520,
+   "solver_dB": 50.7,
+   "linear_dB": 62.4,
+   "diff_dB": 11.8
+  },
+  {
+   "hz": 3175,
+   "solver_dB": 44.7,
+   "linear_dB": 52.6,
+   "diff_dB": 7.8
+  },
+  {
+   "hz": 4000,
+   "solver_dB": 45.9,
+   "linear_dB": 55.5,
+   "diff_dB": 9.6
+  },
+  {
+   "hz": 5040,
+   "solver_dB": 46.5,
+   "linear_dB": 52.3,
+   "diff_dB": 5.8
+  },
+  {
+   "hz": 6350,
+   "solver_dB": 47.1,
+   "linear_dB": 49,
+   "diff_dB": 2
+  },
+  {
+   "hz": 8000,
+   "solver_dB": 47.6,
+   "linear_dB": 45,
+   "diff_dB": -2.6
+  },
+  {
+   "hz": 10079,
+   "solver_dB": 48.4,
+   "linear_dB": 41.7,
+   "diff_dB": -6.7
+  },
+  {
+   "hz": 12699,
+   "solver_dB": 43,
+   "linear_dB": 32.8,
+   "diff_dB": -10.2
+  }
+ ],
+ "resonances": [
+  {
+   "f": 436.5,
+   "Q": 29.8,
+   "T60_ms": 150,
+   "level_dB": 21.5
+  },
+  {
+   "f": 931.6,
+   "Q": 26.5,
+   "T60_ms": 63,
+   "level_dB": 21.5
+  },
+  {
+   "f": 799.8,
+   "Q": 68.3,
+   "T60_ms": 188,
+   "level_dB": 19.3
+  },
+  {
+   "f": 1813.5,
+   "Q": 61.9,
+   "T60_ms": 75,
+   "level_dB": 17.4
+  },
+  {
+   "f": 120.1,
+   "Q": 4.1,
+   "T60_ms": 75,
+   "level_dB": 15.5
+  },
+  {
+   "f": 2686.5,
+   "Q": 48.3,
+   "T60_ms": 40,
+   "level_dB": 13.1
+  },
+  {
+   "f": 3553.7,
+   "Q": 63.8,
+   "T60_ms": 40,
+   "level_dB": 12.7
+  },
+  {
+   "f": 1708,
+   "Q": 23.3,
+   "T60_ms": 30,
+   "level_dB": 12.5
+  },
+  {
+   "f": 1318.4,
+   "Q": 50,
+   "T60_ms": 83,
+   "level_dB": 10.8
+  },
+  {
+   "f": 257.8,
+   "Q": 12.6,
+   "T60_ms": 107,
+   "level_dB": 10
+  },
+  {
+   "f": 1245.1,
+   "Q": 32.7,
+   "T60_ms": 58,
+   "level_dB": 9.9
+  },
+  {
+   "f": 2581.1,
+   "Q": 55.1,
+   "T60_ms": 47,
+   "level_dB": 7.7
+  }
+ ],
+ "deltaAplus_max_500_1000_2000Hz": [
+  7.4,
+  5.2,
+  3.7
+ ],
+ "segments": 69
+}

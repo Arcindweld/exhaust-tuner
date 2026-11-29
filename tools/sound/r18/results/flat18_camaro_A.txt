@@ -1,0 +1,4 @@
+camaro_1m_20mm_before.wav    100-500 flat 0.018 pk/val 25 dB | 500-1500 flat 0.193 pk/val 22 dB | 1500-3000 flat 0.031 pk/val 50 dB | 3000-6000 flat 0.499 pk/val 13 dB
+camaro_1m_20mm_A.wav         100-500 flat 0.022 pk/val 24 dB | 500-1500 flat 0.075 pk/val 26 dB | 1500-3000 flat 0.005 pk/val 39 dB | 3000-6000 flat 0.549 pk/val 11 dB
+camaro_1m_20mm_before.wav    100-500 flat 0.217 pk/val 20 dB | 500-1500 flat 0.120 pk/val 25 dB | 1500-3000 flat 0.158 pk/val 30 dB | 3000-6000 flat 0.329 pk/val 17 dB
+camaro_1m_20mm_A.wav         100-500 flat 0.223 pk/val 21 dB | 500-1500 flat 0.081 pk/val 27 dB | 1500-3000 flat 0.235 pk/val 21 dB | 3000-6000 flat 0.247 pk/val 20 dB

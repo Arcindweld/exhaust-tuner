@@ -1,0 +1,11 @@
+{"what":"the cylinder at exhaust opening on the 1967-69 Camaro SS 350's played system at 800 RPM (tools/sound/r18/evo18.js, the same spec on every page copy): a = the no-load averaged run (wsndSpeedRun, the power engine's mixture and burn), b = the idle's own engine settled (wsndSeqRun), as round six measured it","spec":"the Camaro's played system as tools/sound/r16/spec16.js writes it from the page before this round","runs":[
+{"page":"8ad8212 (merge of round six's idle physics)","a":{"pIn_kPa":22.08,"imep_kPa":65.22,"pEvo_kPa":77.5},"b":{"pMan_kPa":27.54,"pEvo_kPa":124.6,"tEvo_K":1702,"xb":0.234,"burn_dur_deg":75.75}},
+{"page":"96bdeb5","a":{"pIn_kPa":23.09,"pEvo_kPa":79.6},"b":{"pMan_kPa":27.6,"pEvo_kPa":124.9,"tEvo_K":1701}},
+{"page":"a8cb511","a":{"pIn_kPa":23.09,"pEvo_kPa":79.6},"b":{"pMan_kPa":27.6,"pEvo_kPa":124.9,"tEvo_K":1701}},
+{"page":"ca93331","a":{"pIn_kPa":23.09,"pEvo_kPa":79.6},"b":{"pMan_kPa":27.6,"pEvo_kPa":124.9,"tEvo_K":1701}},
+{"page":"25eb181 (inside the round-seven merge, the parent of 006ac35)","a":{"pIn_kPa":23.09,"pEvo_kPa":79.6},"b":{"pMan_kPa":27.6,"pEvo_kPa":124.9,"tEvo_K":1701,"xb":0.234}},
+{"page":"006ac35 (round seven: seat-area caps and the burn's growth with speed in both solvers)","a":{"pIn_kPa":23.65,"imep_kPa":67.53,"pEvo_kPa":74.7},"b":{"pMan_kPa":25.91,"pEvo_kPa":107.7,"tEvo_K":1560,"xb":0.262,"burn_dur_deg":79.43}},
+{"page":"3c72e29 (merge of round seven)","a":{"pIn_kPa":23.65,"pEvo_kPa":74.7},"b":{"pMan_kPa":25.91,"pEvo_kPa":107.7,"tEvo_K":1560}},
+{"page":"9ef9a9c","a":{"pIn_kPa":23.65,"pEvo_kPa":74.7},"b":{"pMan_kPa":25.91,"pEvo_kPa":107.7,"tEvo_K":1560}},
+{"page":"28a2291 (the page before round eighteen)","a":{"pIn_kPa":24.53,"imep_kPa":67.45,"pEvo_kPa":73.6,"resid":0.283,"tEx_K":950},"b":{"pMan_kPa":27.26,"pEvo_kPa":106.7,"tEvo_K":1577,"xb":0.266,"burn_dur_deg":83.03,"ivcT_K":487}},
+{"page":"web/index.html (round eighteen: the idle burn's speed growth referred to its law's 1,500 RPM)","a":{"pIn_kPa":24.53,"imep_kPa":67.45,"pEvo_kPa":73.6},"b":{"pMan_kPa":28.02,"pEvo_kPa":115.6,"tEvo_K":1661,"xb":0.251,"imep_kPa":65.78}}]}
