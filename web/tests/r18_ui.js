@@ -114,7 +114,7 @@ const want = k => !ONLY.length || ONLY.includes(k);
   if (want('bike')) {
     const { ctx, pg } = await fresh('quick'); await pick(pg, 'bike', 'Harley', 'Milwaukee-Eight 107'); await pg.evaluate(() => { location.hash = 'sound'; }); await settle(pg);
     const H = await hear(pg), F = H.info && H.info.full;
-    ok(H.packAt && H.lins.every(s => /^ok packed/.test(s)) && F && F.runs === F.of, 'bike: the Milwaukee-Eight 107\'s packed can is carried by the full band with its packing in every run (' + H.lins.join(', ') + '; ' + (F ? F.runs + ' of ' + F.of : 'no full band') + ')');
+    ok(H.packAt && H.lins.every(s => /^ok packed/.test(s)) && F && F.runs === F.of - 2, 'bike: the Milwaukee-Eight 107\'s packed can is carried by the linear path with its packing in every run, and the full band plays it in every run but the two idle ones (the idle full band off) (' + H.lins.join(', ') + '; ' + (F ? F.runs + ' of ' + F.of : 'no full band') + ')');
     await ctx.close();
   }
   // ---------- ls3: the stand-in against the measured LS3 signature (a known disagreement) ----------
@@ -135,8 +135,8 @@ const want = k => !ONLY.length || ONLY.includes(k);
         const w = [].concat(...X.WSND.sets.map(s => s.runs)).find(r => r.seq), st = w && w.seq && w.seq.stats, idle = w ? w.rpm : 800;
         const play = (ov, seq) => { window.__bufs.length = 0; const L0 = Object.assign({}, X.SND_L), q0 = X.SND_Q.on, e0 = X.ENG.on, j0 = X.WSND.play.jet, p0 = Object.assign({}, X.WSND.play);
           Object.assign(X.SND_L, ov); X.SND_Q.on = seq; X.ENG.on = 'off'; X.WSND.play.jet = false; Object.assign(X.WSND.play, { how: 'hold', rpm: idle, seconds: 4 }); X.ENG.via = true; X.wsndPlay('playA');
-          Object.assign(X.SND_L, L0); X.SND_Q.on = q0; X.ENG.on = e0; X.WSND.play.jet = j0; Object.assign(X.WSND.play, p0); const b = window.__bufs[window.__bufs.length - 1]; return b ? b : null; };
-        const H = window.__bufs.length ? window.__bufs[window.__bufs.length - 1] : null;
+          Object.assign(X.SND_L, L0); X.SND_Q.on = q0; X.ENG.on = e0; X.WSND.play.jet = j0; Object.assign(X.WSND.play, p0); const bx = window.__bufs.filter(z => z.x), b = bx[bx.length - 1]; return b ? b : null; };
+        const Hx = window.__bufs.filter(z => z.x), H = Hx.length ? Hx[Hx.length - 1] : null;
         setTimeout(() => { const L0 = X.wsndLA(w, 25); const A = play({ flow: false }, 'auto'); const B0 = play({ flow: false, vary: false }, 'off');
           // (round eighteen, changed expectation) the reference is a separate solver run of the idle's own engine (wsndSeqRun's idle
           // engine settled, then 6 recorded cycles with every cycle the same: no variation, not from this render's sequence), held with
