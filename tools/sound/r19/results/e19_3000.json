@@ -1,0 +1,235 @@
+{
+ "case": "selamet2004_v6",
+ "condition": {
+  "rpm": 3000,
+  "load": "full throttle (WOT)",
+  "fig": "20(c)",
+  "orders_max_dB": 103,
+  "orders_max_Hz": "about 50-150",
+  "bands": {
+   "0.5-1 kHz": {
+    "floor": 72,
+    "range": [
+     66,
+     75
+    ],
+    "orders_up_to": 81
+   },
+   "1-2 kHz": {
+    "floor": 66,
+    "range": [
+     63,
+     70
+    ],
+    "orders_up_to": 85,
+    "orders_note": "lines to 1.3 kHz only"
+   },
+   "2-4 kHz": {
+    "floor": 69,
+    "range": [
+     63,
+     73
+    ]
+   },
+   "4-8 kHz": {
+    "floor": 55,
+    "range": [
+     43,
+     68
+    ]
+   }
+  },
+  "floor_2_4k_minus_loudest_order_dB": -34,
+  "note": "no order line above 1.3 kHz; 'the broadband nature ... observed most clearly above 3000 rpm at WOT'"
+ },
+ "rpm": 3000,
+ "dx": 0.02,
+ "secs": 42.695,
+ "imep_kPa": 1312.2,
+ "tip": {
+  "D": 0.066,
+  "U8": 105.3
+ },
+ "nmf": {
+  "path": "network",
+  "sites": [
+   {
+    "a": [
+     7,
+     14
+    ],
+    "b": [
+     7,
+     18
+    ],
+    "Ds_mm": 57,
+    "Dl_mm": 105,
+    "U": 70.3,
+    "expansion": true
+   },
+   {
+    "a": [
+     7,
+     27
+    ],
+    "b": [
+     7,
+     30
+    ],
+    "Ds_mm": 59.6,
+    "Dl_mm": 103.3,
+    "U": 66.5,
+    "expansion": false
+   },
+   {
+    "a": [
+     12,
+     18
+    ],
+    "b": [
+     12,
+     22
+    ],
+    "Ds_mm": 57,
+    "Dl_mm": 105,
+    "U": 66.8,
+    "expansion": true
+   },
+   {
+    "a": [
+     12,
+     30
+    ],
+    "b": [
+     12,
+     34
+    ],
+    "Ds_mm": 59.6,
+    "Dl_mm": 105,
+    "U": 68.4,
+    "expansion": false
+   },
+   {
+    "a": [
+     6,
+     5
+    ],
+    "b": [
+     7,
+     0
+    ],
+    "Ds_mm": 38,
+    "Dl_mm": 57,
+    "U": 179.1,
+    "expansion": true
+   },
+   {
+    "a": [
+     8,
+     64
+    ],
+    "b": [
+     9,
+     0
+    ],
+    "Ds_mm": 61,
+    "Dl_mm": 166,
+    "U": 123.6,
+    "expansion": true
+   },
+   {
+    "a": [
+     9,
+     31
+    ],
+    "b": [
+     10,
+     0
+    ],
+    "Ds_mm": 66,
+    "Dl_mm": 166,
+    "U": 105.5,
+    "expansion": false
+   },
+   {
+    "a": [
+     11,
+     5
+    ],
+    "b": [
+     12,
+     0
+    ],
+    "Ds_mm": 38,
+    "Dl_mm": 57,
+    "U": 176.3,
+    "expansion": true
+   }
+  ],
+  "skipped": []
+ },
+ "floor": {
+  "0.5-1 kHz": {
+   "measured": 72,
+   "nm": 60.6,
+   "jet": 62.3,
+   "after_nm_plus_jet": 64.5,
+   "before_plane_plus_jet": 62.3,
+   "after_minus_measured": -7.5,
+   "before_minus_measured": -9.7
+  },
+  "1-2 kHz": {
+   "measured": 66,
+   "nm": 63.3,
+   "jet": 56.5,
+   "after_nm_plus_jet": 64.1,
+   "before_plane_plus_jet": 56.7,
+   "after_minus_measured": -1.9,
+   "before_minus_measured": -9.3
+  },
+  "2-4 kHz": {
+   "measured": 69,
+   "nm": 59.9,
+   "jet": 50.5,
+   "after_nm_plus_jet": 60.4,
+   "before_plane_plus_jet": 50.9,
+   "after_minus_measured": -8.6,
+   "before_minus_measured": -18.1
+  },
+  "4-8 kHz": {
+   "measured": 55,
+   "nm": 57.3,
+   "jet": 44.5,
+   "after_nm_plus_jet": 57.6,
+   "before_plane_plus_jet": 45.5,
+   "after_minus_measured": 2.6,
+   "before_minus_measured": -9.5
+  }
+ },
+ "orders": {
+  "loudest": {
+   "measured": 103,
+   "model": 95.7,
+   "at_Hz": 475
+  },
+  "0.5-1 kHz": {
+   "measured_lines_up_to": 81,
+   "model_max": 91.5,
+   "model_minus_measured": 10.5
+  },
+  "1-2 kHz": {
+   "measured_lines_up_to": 85,
+   "model_max": 80.2,
+   "model_minus_measured": -4.8
+  },
+  "2-4 kHz": {
+   "measured_lines_up_to": null,
+   "model_max": null
+  },
+  "4-8 kHz": {
+   "measured_lines_up_to": null,
+   "model_max": null
+  }
+ },
+ "solver_limit_Hz": 3686
+}

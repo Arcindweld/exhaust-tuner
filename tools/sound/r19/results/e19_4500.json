@@ -1,0 +1,235 @@
+{
+ "case": "selamet2004_v6",
+ "condition": {
+  "rpm": 4500,
+  "load": "full throttle (WOT)",
+  "fig": "20(e)",
+  "orders_max_dB": 107,
+  "orders_max_Hz": "about 225 (the firing order)",
+  "bands": {
+   "0.5-1 kHz": {
+    "floor": 84,
+    "range": [
+     82,
+     86
+    ],
+    "orders_up_to": 93
+   },
+   "1-2 kHz": {
+    "floor": 77,
+    "range": [
+     76,
+     81
+    ],
+    "orders_up_to": 91,
+    "orders_note": "lines at 1.1-1.3 kHz only"
+   },
+   "2-4 kHz": {
+    "floor": 76.5,
+    "range": [
+     75,
+     78
+    ]
+   },
+   "4-8 kHz": {
+    "floor": 66,
+    "range": [
+     55,
+     75
+    ]
+   }
+  },
+  "floor_2_4k_minus_loudest_order_dB": -30.5,
+  "note": "smooth floor 1.5-4.5 kHz, about 76-77 dB per bin; 6 kHz 66, 7 kHz 62, 8 kHz 55; the paper: background 'from 65 to 75 dB between 3000 and 4500 rpm at WOT'"
+ },
+ "rpm": 4500,
+ "dx": 0.02,
+ "secs": 32.827,
+ "imep_kPa": 1368.7,
+ "tip": {
+  "D": 0.066,
+  "U8": 179.3
+ },
+ "nmf": {
+  "path": "network",
+  "sites": [
+   {
+    "a": [
+     7,
+     14
+    ],
+    "b": [
+     7,
+     18
+    ],
+    "Ds_mm": 57,
+    "Dl_mm": 105,
+    "U": 116.8,
+    "expansion": true
+   },
+   {
+    "a": [
+     7,
+     27
+    ],
+    "b": [
+     7,
+     30
+    ],
+    "Ds_mm": 59.6,
+    "Dl_mm": 103.3,
+    "U": 106.7,
+    "expansion": false
+   },
+   {
+    "a": [
+     12,
+     18
+    ],
+    "b": [
+     12,
+     22
+    ],
+    "Ds_mm": 57,
+    "Dl_mm": 105,
+    "U": 111.8,
+    "expansion": true
+   },
+   {
+    "a": [
+     12,
+     30
+    ],
+    "b": [
+     12,
+     34
+    ],
+    "Ds_mm": 59.6,
+    "Dl_mm": 105,
+    "U": 110.4,
+    "expansion": false
+   },
+   {
+    "a": [
+     6,
+     5
+    ],
+    "b": [
+     7,
+     0
+    ],
+    "Ds_mm": 38,
+    "Dl_mm": 57,
+    "U": 266.4,
+    "expansion": true
+   },
+   {
+    "a": [
+     8,
+     64
+    ],
+    "b": [
+     9,
+     0
+    ],
+    "Ds_mm": 61,
+    "Dl_mm": 166,
+    "U": 207.8,
+    "expansion": true
+   },
+   {
+    "a": [
+     9,
+     31
+    ],
+    "b": [
+     10,
+     0
+    ],
+    "Ds_mm": 66,
+    "Dl_mm": 166,
+    "U": 181.9,
+    "expansion": false
+   },
+   {
+    "a": [
+     11,
+     5
+    ],
+    "b": [
+     12,
+     0
+    ],
+    "Ds_mm": 38,
+    "Dl_mm": 57,
+    "U": 276.7,
+    "expansion": true
+   }
+  ],
+  "skipped": []
+ },
+ "floor": {
+  "0.5-1 kHz": {
+   "measured": 84,
+   "nm": 71.4,
+   "jet": 80.3,
+   "after_nm_plus_jet": 80.9,
+   "before_plane_plus_jet": 80.3,
+   "after_minus_measured": -3.1,
+   "before_minus_measured": -3.7
+  },
+  "1-2 kHz": {
+   "measured": 77,
+   "nm": 74,
+   "jet": 75.3,
+   "after_nm_plus_jet": 77.7,
+   "before_plane_plus_jet": 75.4,
+   "after_minus_measured": 0.7,
+   "before_minus_measured": -1.6
+  },
+  "2-4 kHz": {
+   "measured": 76.5,
+   "nm": 71.9,
+   "jet": 69.5,
+   "after_nm_plus_jet": 73.9,
+   "before_plane_plus_jet": 69.6,
+   "after_minus_measured": -2.6,
+   "before_minus_measured": -6.9
+  },
+  "4-8 kHz": {
+   "measured": 66,
+   "nm": 71.8,
+   "jet": 63.5,
+   "after_nm_plus_jet": 72.4,
+   "before_plane_plus_jet": 63.8,
+   "after_minus_measured": 6.4,
+   "before_minus_measured": -2.2
+  }
+ },
+ "orders": {
+  "loudest": {
+   "measured": 107,
+   "model": 108.4,
+   "at_Hz": 450
+  },
+  "0.5-1 kHz": {
+   "measured_lines_up_to": 93,
+   "model_max": 103.5,
+   "model_minus_measured": 10.5
+  },
+  "1-2 kHz": {
+   "measured_lines_up_to": 91,
+   "model_max": 100.3,
+   "model_minus_measured": 9.3
+  },
+  "2-4 kHz": {
+   "measured_lines_up_to": null,
+   "model_max": null
+  },
+  "4-8 kHz": {
+   "measured_lines_up_to": null,
+   "model_max": null
+  }
+ },
+ "solver_limit_Hz": 3779
+}
