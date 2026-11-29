@@ -15373,7 +15373,10 @@ function sndSeqPrep(B,dx,L){ if(B._prep) return B._prep;
       re[k]=ar; im[k]=ai; re[Mt-k]=ar; im[Mt-k]=-ai; done[k]=1; }
     R.full.loopV=!!lp; }
   const dr=new Float64Array(Mt), di=new Float64Array(Mt); re[0]=0; im[0]=0;
-  for(let k=1;k<Mt/2;k++){ const keep=k<=K, g=keep?(done[k]?1:pkG(k)):0;
+  // (round eighteen, the owner's item E) with no full band the loop's top is faded over the third-octave below the solver's limit (a
+  // raised cosine, as the full band's own top, sndNetTop) instead of cut at it: a brick wall is not what air does
+  const fT=R.full?null:R.lim.f, fB=fT?fT/Math.pow(2,1/3):0, topW=f=>!fT||f<=fB?1:f>=fT?0:0.5+0.5*Math.cos(Math.PI*Math.log(f/fB)/Math.log(fT/fB));
+  for(let k=1;k<Mt/2;k++){ const keep=k<=K, g=keep?(done[k]?1:pkG(k))*topW(k*h):0;
     re[k]*=g; im[k]*=g; re[Mt-k]*=g; im[Mt-k]*=g; const w=2*Math.PI*k;
     dr[k]=-w*im[k]; di[k]=w*re[k]; dr[Mt-k]=w*im[Mt-k]; di[Mt-k]=-w*re[Mt-k]; }
   re[Mt/2]=0; im[Mt/2]=0; fftIP(re,im,true); fftIP(dr,di,true);
@@ -16051,8 +16054,12 @@ function sndPrep(W,dx,po){
     jet={W:wm,env:Float32Array.from({length:P},(_,k)=>{ const x=k*N/P, j=Math.floor(x), u=x-j; return Math.sqrt(((wj[j]*(1-u)+wj[(j+1)%N]*u))/(wm||1e-30)); }),U:Math.pow(J.u.reduce((a,U)=>a+Math.pow(Math.abs(U),8),0)/N,1/8),d:J.d}; }
   // (round seventeen, items B and C) po.full: above the solver's limit the linear path's harmonics, and the valves' noise made ready
   let lim=sndLimit(W,dx,K), full=null, vn=null;
-  if(po&&po.full&&fine&&W.lin&&!W.lin.err&&W.vavg&&!W.isIntake&&(SND_NET.idleFull||!(sndIdleW(W.pMap>0?Math.min(1,W.pMap/101325):1,W.rpm)>=0.5))){ full=sndLinHarm(W,Yr,Yi,K,lim);
-    if(full) lim=Object.assign({},lim,{f:full.fTop,by:'the linear path (plane waves through the pipes, above '+Math.round(full.fx)+' Hz)',solver:lim.f});
+  // (round eighteen, the owner's item E) the valves' noise is made ready at the no-load idle too, whatever SND_NET.idleFull says of the
+  // harmonic band: where the idle loop plays it carries the loop's own valves (sndValveRender), each firing's blowdown with it
+  const pathOk=po&&po.full&&fine&&W.lin&&!W.lin.err&&W.vavg&&!W.isIntake;
+  if(pathOk&&(SND_NET.idleFull||!(sndIdleW(W.pMap>0?Math.min(1,W.pMap/101325):1,W.rpm)>=0.5))){ full=sndLinHarm(W,Yr,Yi,K,lim);
+    if(full) lim=Object.assign({},lim,{f:full.fTop,by:'the linear path (plane waves through the pipes, above '+Math.round(full.fx)+' Hz)',solver:lim.f}); }
+  if(pathOk){
     const TF=sndLinTF(W); if(TF&&TF.sr===48000) vn={V:W.vavg,TF,port:TF.port.map(q=>({rho:q.rho,c:q.c,A:q.A,fc:1.841*q.c/(Math.PI*q.D)})),dv:W.sp&&W.sp.dEx>0?W.sp.dEx:0.03,nv:W.sp&&W.sp.nEx>0?W.sp.nEx:1,ir:TF.port.map((_,p)=>sndLinIR(TF,p))}; }
   return {rpm:W.rpm,Yr,Yi,N:NN,K,ev,Wt,dWt,jet,lim,full,vn,pr:W.pMap>0?Math.min(1,W.pMap/101325):1,shell:shell&&shell.info,mode:W.mode||null,flow:po&&po.flow?sndFlowPrep(W):null};
 }
@@ -16090,7 +16097,7 @@ function sndSynth1(R,o){
     const Km=Math.min(a.K||359,b.K||359), na=a.N||720, nb=b.N||720, lim=Math.min(a.lim.f,b.lim.f), K=o.band===false?Km:Math.max(1,Math.min(Km,Math.floor(lim/h))); kmaxUsed=Math.max(kmaxUsed,K); fLim=Math.min(fLim,lim);
     re.fill(0); im.fill(0); dr.fill(0); di.fill(0);
     for(let k=1;k<=K;k++){ const ma=(Math.hypot(a.Yr[k],a.Yi[k])+1e-30)*(na===nb?1:720/na), mb=(Math.hypot(b.Yr[k],b.Yi[k])+1e-30)*(na===nb?1:720/nb), pa=Math.atan2(a.Yi[k],a.Yr[k]), pb=Math.atan2(b.Yi[k],b.Yr[k]);
-      let dp=pb-pa; dp=((dp+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; const mg=Math.exp(Math.log(ma)+u*(Math.log(mb)-Math.log(ma)))*2/(na===nb?na:N), p=pa+u*dp;
+      let dp=pb-pa; dp=((dp+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; const mg=Math.exp(Math.log(ma)+u*(Math.log(mb)-Math.log(ma)))*2/(na===nb?na:N)*(o.band===false||(a.full&&b.full)?1:sndTopFade(k*h,lim)), p=pa+u*dp;   // (round eighteen) the solver's top faded, not cut
       re[k]=mg*Math.cos(p)*0.5*P; im[k]=mg*Math.sin(p)*0.5*P; dr[k]=-2*Math.PI*k*im[k]; di[k]=2*Math.PI*k*re[k]; }
     // real part of the inverse transform with the positive half only, times two: the band-limited cycle and its slope (per cycle)
     fftIP(re,im,true); fftIP(dr,di,true); for(let i=0;i<P;i++){ D[i]=2*re[i]; dD[i]=2*dr[i]; }
@@ -16480,7 +16487,7 @@ function sndSynthMix1(R,o){
     re.fill(0); im.fill(0); dr.fill(0); di.fill(0);
     for(let k=1;k<=K;k++){ let lm=0, dp=0; const pr0=Math.atan2(ref.Yi[k],ref.Yr[k]);
       mx.forEach(([i,w])=>{ const q=R[i], nn=q.N||720; lm+=w*Math.log((Math.hypot(q.Yr[k],q.Yi[k])+1e-30)*2/nn); let d=Math.atan2(q.Yi[k],q.Yr[k])-pr0; d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; dp+=w*d; });
-      const mg=Math.exp(lm), p=pr0+dp; re[k]=mg*Math.cos(p)*0.5*P; im[k]=mg*Math.sin(p)*0.5*P; dr[k]=-2*Math.PI*k*im[k]; di[k]=2*Math.PI*k*re[k]; }
+      const mg=Math.exp(lm)*(o.band===false||mx.every(z=>R[z[0]].full)?1:sndTopFade(k*h,lim)), p=pr0+dp; re[k]=mg*Math.cos(p)*0.5*P; im[k]=mg*Math.sin(p)*0.5*P; dr[k]=-2*Math.PI*k*im[k]; di[k]=2*Math.PI*k*re[k]; }
     fftIP(re,im,true); fftIP(dr,di,true); for(let i=0;i<P;i++){ D[i]=2*re[i]; dD[i]=2*dr[i]; }
     for(let e=0;e<nev;e++){ Wb[e].fill(0); dWb[e].fill(0); mx.forEach(([i,w])=>{ const A=R[i].Wt[e], dA=R[i].dWt[e]; for(let k=0;k<P;k++){ Wb[e][k]+=w*A[k]; dWb[e][k]+=w*dA[k]; } }); }
     const wcut=o.cutAt?Math.max(0,Math.min(1,o.cutAt(tm))):0, pr=mx.reduce((a,[i,w])=>a+w*R[i].pr,0);
@@ -17249,6 +17256,9 @@ function sndLinIR(TF,p){ const N=TF.N, re=new Float64Array(N), im=new Float64Arr
    plane wave is not the only way sound travels and the path is outside its validity; it is carried to 12.7 kHz (the brief's 10 kHz or
    more, for steep pulse fronts) and no further: without the fade the valves' noise, whose jet spectrum rises to its peak at tens of kHz,
    put more sound at 12.8-24 kHz than at 6.4-12.8 kHz on a blip (the coordinator's measurement of the first pair) */
+// (round eighteen, the owner's item E) a run's own top where no full band carries it on: faded over the third-octave below its limit f0 (a
+// raised cosine) instead of cut at it
+const sndTopFade=(f,f0)=>{ const b=f0/Math.pow(2,1/3); return f<=b?1:f>=f0?0:0.5+0.5*Math.cos(Math.PI*Math.log(f/b)/Math.log(f0/b)); };
 const sndNetTop=f=>{ const t=SND_NET.fTop, b=t/Math.pow(2,1/3); return f<=b?1:f>=t?0:0.5+0.5*Math.cos(Math.PI*Math.log(f/b)/Math.log(t/b)); };
 // (item C) a valve's sound source on its cycle: out-flow as the volume at the port's pressure times the port's mean density rho_p
 function sndVSrc(v,rhoP){ return v.m.map((m,i)=>{ if(!(m>0)||!(rhoP>0)) return m; const g=v.g[i]>1?v.g[i]:1.35, R=v.R[i]>0?v.R[i]:287, pr=v.p[i]>0&&v.pp[i]>0?Math.min(1,v.pp[i]/v.p[i]):1, Ti=v.T[i]*Math.pow(pr,(g-1)/g), rin=v.pp[i]/(R*Ti); return rin>0?m*rhoP/rin:m; }); }
