@@ -35,6 +35,8 @@
   "cone_flat": 1.2,
   "cone_names": 0.2,
   "cone_page": 12.0,
+  "cone_path": 0.4,
+  "cone_paths_ui": 8.0,
   "cone_refs_ui": 8.0,
   "cone_scan": 2.2,
   "cone_view3d": 10.0,

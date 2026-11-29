@@ -254,6 +254,11 @@
       if (st.cmp) st.cmp.forEach(m => cvwDrawMesh(m, cam, K.cmp, 0.35));
       st.extras.forEach(x => { if (x.alpha < 1) cvwDrawMesh(moving && x.lite ? x.lite : x, cam, x.color, x.alpha); });
       gl.depthMask(true); gl.disable(gl.BLEND);
+      (api.paths ? api.paths() : []).forEach(pth => {
+        if (!pth || pth.length < 2) return;
+        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([].concat(...pth)), gl.STATIC_DRAW);
+        gl.disable(gl.DEPTH_TEST); cvwDrawLines(b, pth.length, cam, K.bad, gl.LINE_STRIP); gl.enable(gl.DEPTH_TEST); gl.deleteBuffer(b);
+      });
       if (st.centre && st.centreBuf) { gl.disable(gl.DEPTH_TEST); cvwDrawLines(st.centreBuf.b, st.centreBuf.n, cam, K.ink); gl.enable(gl.DEPTH_TEST); }
       const marks = (st.pick3 || []).concat(st.marks || []);
       if (marks.length) {

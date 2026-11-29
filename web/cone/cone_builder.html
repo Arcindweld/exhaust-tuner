@@ -157,6 +157,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
 <script src="cone_calc.js"></script>
 <script src="cone_view3d.js"></script>
 <script src="cone_scan.js"></script>
+<script src="cone_path.js"></script>
 <script>
 /* Cone Builder page: everything on screen and the files it saves. The geometry, patterns and files come from the
    modules loaded above; this script only reads inputs and draws. */
@@ -406,7 +407,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
       exec: (name, fn) => cbuDo(name, fn, true), say: cbuSay, fmt: cbuL, bar: () => $('cb-3dbar'), refreshAll: cbuRender,
       undo: () => { if (cbuEd().undo()) { cbuSync(); cbuStore(); cbuRender(); } }, redo: () => { if (cbuEd().redo()) { cbuSync(); cbuStore(); cbuRender(); } },
       addImage: (im) => { S.project.images.push(im); cbuStore(); cbuSay('Picture kept with the project (' + S.project.images.length + ').'); },
-      save: cbuSave, extras: cbuRefExtras, collision: () => (REF.collide && REF.result ? REF.result.states : null)
+      save: cbuSave, extras: cbuRefExtras, paths: () => (PTH.loaded ? [PTH.loaded.points] : []), collision: () => (REF.collide && REF.result ? REF.result.states : null)
     };
   }
   /* ---------------- scans and collision (cone_scan.js) ---------------- */
@@ -527,7 +528,45 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
       cbuRefChanged(); if (S.view) S.view.fit();
     });
   }
-  function cbuPathsTab() { return window.ConePathUI ? window.ConePathUI.html(cbuPageApi()) : '<div class="cb-note">The path tools are not loaded on this page.</div>'; }
+  /* ---------------- paths and several pipes (cone_path.js) ---------------- */
+  const PTH = { loaded: null, msg: '', src: 'loaded' };
+  function cbuPathsTab() {
+    if (!window.ConePath) return '<div class="cb-note">The path tools are not loaded on this page.</div>';
+    const pr = S.project, cur = pr.current;
+    let h = '<h3 style="font-size:14px;margin:4px 0">Pipes in this project</h3><p class="cb-small">One design per pipe (for example one per cylinder), each with its own offset from the project origin. Work on one at a time; another can be shown beside it for comparison (dashed blue in the side view, the chart and the 3D view).</p>';
+    h += '<div class="cb-tw"><table><thead><tr><th>#</th><th>Pipe</th><th>Parts</th><th>Centreline length</th><th>Offset X</th><th>Offset Y</th><th>Offset Z</th><th>Working on</th><th>Compare</th><th></th></tr></thead><tbody>';
+    pr.designs.forEach((d, i) => {
+      const L = d.parts.reduce((a, q) => a + C.centreLen(q), 0), off = d.offset || [0, 0, 0];
+      h += '<tr' + (i === cur ? ' class="cb-selr"' : '') + '><td>' + (i + 1) + '</td><td>' + esc(d.name) + '</td><td>' + d.parts.length + '</td><td>' + cbuL(L) + '</td>' +
+        [0, 1, 2].map(k => '<td><input type="number" step="any" data-doff="' + i + '" data-k="' + k + '" value="' + cbuIn(off[k]) + '"><div class="cb-alt">' + cbuAlt(off[k]) + '</div></td>').join('') +
+        '<td>' + (i === cur ? 'this one' : '<button class="cb-btn" type="button" data-dswitch="' + i + '">Work on it</button>') + '</td>' +
+        '<td><input type="radio" name="cb-cmp" data-dcmp="' + i + '"' + (pr.compare === i ? ' checked' : '') + (i === cur ? ' disabled' : '') + ' aria-label="compare with this pipe"></td>' +
+        '<td><button class="cb-btn" type="button" data-ddel="' + i + '"' + (pr.designs.length < 2 ? ' disabled' : '') + '>Remove</button></td></tr>';
+    });
+    h += '</tbody></table></div><div class="cb-row"><button class="cb-btn" type="button" data-act="pipeCopy">Copy this pipe</button><button class="cb-btn" type="button" data-act="pipeNew">New empty pipe</button><button class="cb-btn" type="button" data-act="pipeNoCmp">No comparison</button></div>';
+    h += '<h3 style="font-size:14px;margin:14px 0 4px">Paths</h3><p class="cb-small">A path is the centreline as 3D points. Cones laid on a path keep their lengths; each ends on the line and its angles and rotation are worked out again (Undo brings the old ones back). A chain longer than the path carries on straight.</p>';
+    h += '<div class="cb-row"><button class="cb-btn" type="button" data-act="pathSave">Save this pipe\'s path</button><label class="cb-btn" style="display:inline-flex;align-items:center">Load a path file<input type="file" id="cb-pathfile" accept=".json,application/json" hidden></label>' +
+      (PTH.loaded ? '<span class="cb-small">Loaded: ' + esc(PTH.loaded.name) + ', ' + PTH.loaded.points.length + ' points, ' + cbuL(window.ConePath.cum(PTH.loaded.points).pop()) + ' long (drawn red in the 3D view).</span>' : '') + '</div>';
+    const srcs = (PTH.loaded ? [['loaded', 'the loaded path']] : []).concat(pr.designs.map((d, i) => i === cur ? null : ['d' + i, 'the path of ' + d.name]).filter(Boolean));
+    if (srcs.length) {
+      if (!srcs.some(x => x[0] === PTH.src)) PTH.src = srcs[0][0];
+      h += '<div class="cb-row">' + cbuSelField('Path to use', 'pth.src', PTH.src, srcs) + '<button class="cb-btn" type="button" data-act="pathAlign">Align all cones to it</button><button class="cb-btn" type="button" data-act="pathLay">Lay from the picked cone on</button></div>';
+    } else h += '<p class="cb-small">Load a path, or add a second pipe, to lay cones along it.</p>';
+    if (PTH.msg) h += '<div class="cb-note cb-good" id="cb-pathmsg">' + esc(PTH.msg) + '</div>';
+    return h;
+  }
+  function cbuPathPts() {
+    if (PTH.src === 'loaded') return PTH.loaded ? { pts: PTH.loaded.points, name: '' } : null;
+    const i = +String(PTH.src).slice(1), d = S.project.designs[i];
+    return d ? { pts: window.ConePath.path(d).points, name: d.name } : null;
+  }
+  function cbuPathRun(lay) {
+    const src = cbuPathPts(); if (!src) { cbuSay('Load a path first.', true); return; }
+    if (lay && !S.sel.length) { cbuSay('Pick the cone to start from: click its number in the parts table.', true); return; }
+    let rep = null;
+    const ok = cbuDo(lay ? 'Lay on a path' : 'Align to a path', d => { const r = window.ConePath.align(d, src.pts, { from: lay ? S.sel[0] : 0 }); rep = r; return r.design; }, true);
+    if (ok && rep) { PTH.msg = window.ConePath.report(rep, src.name, v => cbuL(v, 2)); window.__cbPathReport = rep; cbuRenderTab(); cbuSay(PTH.msg); }
+  }
   function cbuBendsTab() { return window.ConeBendUI ? window.ConeBendUI.html(cbuPageApi()) : '<div class="cb-note">The bend library is not loaded on this page.</div>'; }
   function cbuPageApi() {
     return Object.assign(cbuViewApi(), {
@@ -859,6 +898,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     const [a, b] = path.split('.');
     if (a === 'set') { S.set[b] = v; cbuStoreSet(); return 'set'; }
     if (a === 'side' || a === 'chart' || a === 'calc' || a === 'doc') { S[a][b] = v; return a; }
+    if (a === 'pth') { PTH[b] = v; return a; }
     if (a === 'refs') { REF[b] = v; if (b === 'collide' || b === 'clearance') cbuRefCollide(); return a; }
     if (a === 'tplP') { (S.tplP[S.tpl] = S.tplP[S.tpl] || {})[b] = v; return a; }
     if (a === 'd') { cbuDo('Design setting', d => { d[b] = v; return d; }, true); return 'd'; }
@@ -908,6 +948,9 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
       cbuRefChanged(); return;
     }
     if (t.dataset.refact != null) { REF.active = +t.dataset.refact; cbuRefsCtl(); if (S.view) S.view.update(); return; }
+    if (t.dataset.doff != null) { const i = +t.dataset.doff, v = cbuOut(t.value); if (!Number.isFinite(v)) return; if (i === S.project.current) cbuDo('Pipe offset', d => { d.offset = (d.offset || [0, 0, 0]).slice(); d.offset[+t.dataset.k] = v; return d; }, true); else { const d = S.project.designs[i]; d.offset = (d.offset || [0, 0, 0]).slice(); d.offset[+t.dataset.k] = v; S.editors[i].replace(d); cbuStore(); cbuRender(); } return; }
+    if (t.dataset.dcmp != null) { S.project.compare = +t.dataset.dcmp; cbuStore(); cbuRender(); return; }
+    if (t.id === 'cb-pathfile' && t.files[0]) { const f = t.files[0]; f.text().then(txt => { try { PTH.loaded = window.ConePath.read(txt); PTH.src = 'loaded'; PTH.msg = ''; cbuRender(); } catch (er) { cbuSay(er.message, true); } }); t.value = ''; return; }
     if (t.id === 'cb-stl' && t.files.length) { cbuRefLoad(t.files); t.value = ''; return; }
     if (t.id === 'cb-foreign' && t.files[0]) { const f = t.files[0]; f.text().then(txt => { try { K.importForeign(txt, f.name); } catch (er) { cbuSay(er.message, true); } }); t.value = ''; }
   });
@@ -925,6 +968,13 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     else if (act === 'sideDxf') cbuSideFiles('dxf'); else if (act === 'sideSvg') cbuSideFiles('svg'); else if (act === 'sidePng') cbuSideFiles('png');
     else if (act === 'refMeasure' || act === 'refScale') { REF.tool = act === 'refMeasure' ? 'measure' : 'scale'; REF.pts = []; REF.msg = 'Click the first point in the view.'; cbuRefsCtl(); }
     else if (b.dataset.refdel != null) { S.project.refModels.splice(+b.dataset.refdel, 1); REF.active = null; cbuRefChanged(); }
+    else if (b.dataset.dswitch != null) cbuPageApi().switchTo(+b.dataset.dswitch);
+    else if (b.dataset.ddel != null) { try { cbuPageApi().removeDesign(+b.dataset.ddel); } catch (er) { cbuSay(er.message, true); } }
+    else if (act === 'pipeCopy' || act === 'pipeNew') { cbuSync(); const src = cbuD(), nd = act === 'pipeCopy' ? C.clone(src) : C.newDesign(); nd.name = (act === 'pipeCopy' ? src.name + ' copy' : 'Pipe ' + (S.project.designs.length + 1)); if (act === 'pipeCopy') nd.offset = C.vec.add(src.offset || [0, 0, 0], [0, 100, 0]); cbuPageApi().addDesign(nd); cbuSay('Added ' + nd.name + '. Work on it with its button.'); }
+    else if (act === 'pipeNoCmp') { S.project.compare = null; cbuStore(); cbuRender(); }
+    else if (act === 'pathSave') { const pth = window.ConePath.path(cbuD()); cbuSave(X.fileName(null, cbuD(), null, 'cbpath.json'), JSON.stringify(pth, null, 1), 'application/json'); }
+    else if (act === 'pathAlign') cbuPathRun(false);
+    else if (act === 'pathLay') cbuPathRun(true);
     else if (act === 'clearPics') { S.project.images = []; cbuStore(); cbuRenderTab(); }
     else if (act === 'setReset') { S.set = Object.assign({}, DEFAULT_SET); cbuStoreSet(); cbuRender(); }
     else if (b.id === 'cb-undo') { const n = cbuEd().undo(); if (n) { cbuSync(); cbuStore(); cbuRender(); cbuSay('Undone: ' + n + '.'); } }
@@ -950,7 +1000,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
     cbuSetProject(p);
     cbuRenderOps(); cbuRender();
   }
-  window.ConeBuilderPage = { refs: REF, state: S, render: cbuRender, design: () => cbuD(), doOp: cbuOp, pick: cbuPick, setProject: (p) => { cbuSetProject(p); cbuRender(); }, api: cbuPageApi, sideSvg: cbuSideSvg, chartSvg: cbuChartSvg };
+  window.ConeBuilderPage = { paths: PTH, refs: REF, state: S, render: cbuRender, design: () => cbuD(), doOp: cbuOp, pick: cbuPick, setProject: (p) => { cbuSetProject(p); cbuRender(); }, api: cbuPageApi, sideSvg: cbuSideSvg, chartSvg: cbuChartSvg };
   cbuStart();
 }());
 </script>
