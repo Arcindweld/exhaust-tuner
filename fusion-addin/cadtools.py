@@ -57,6 +57,7 @@ try:
     from . import releasecheck as REL
     from . import persist as PST
     from . import bendfiles as BF
+    from . import conechain as CCH
 except ImportError:          # loaded as a top-level module (the add-in's folder is on sys.path)
     import router as RT
     import templates as TPL
@@ -74,6 +75,7 @@ except ImportError:          # loaded as a top-level module (the add-in's folder
     import releasecheck as REL
     import persist as PST
     import bendfiles as BF
+    import conechain as CCH
 
 PALETTE_ID = 'exhaustTunerPalette'
 PANEL_CMD_ID = 'exhaustTunerPanelCmd'
@@ -1574,7 +1576,7 @@ ASSEMBLY_WORDS = ('This design is an Assembly design. Fusion does not let anythi
 
 # the panel actions that build into the design (refused up front in an Assembly design)
 BUILD_ACTIONS = ('pipe', 'build', 'centerlines', 'boom', 'route', 'chargeRouteBuild', 'jig', 'hang', 'mountBuild',
-                 'helmholtz', 'chamber', 'revchamber', 'printSplit')
+                 'helmholtz', 'chamber', 'revchamber', 'printSplit', 'buildCones')
 
 
 def assembly_refusal(action):
@@ -6130,9 +6132,133 @@ def act_cfd_tube(data):
                                              'probes': probes[0], 'read_s': round(time.time() - t_read, 2)}}
 
 
+# --------------------------------------------------------------------------
+# Cone Builder designs (conechain.py): the panel action buildCones and the "Build cone chain" command
+# --------------------------------------------------------------------------
+
+def _cone_arc_path(comp, arcs, name, radius):
+    """A bend's centreline: one sketch arc through each (start, middle, end) triple (cm), end to end, each checked to
+    have the bend's radius; then the Path through them."""
+    sk = comp.sketches.add(comp.xYConstructionPlane)
+    sk.name = name
+    S = lambda p: sk.modelToSketchSpace(_P3(p))
+    prev, first = None, None
+    for a, m, b in arcs:
+        arc = sk.sketchCurves.sketchArcs.addByThreePoints(prev if prev is not None else S(a), S(m), S(b))
+        if arc is None:
+            raise RuntimeError('arc')
+        if abs(arc.worldGeometry.radius - radius) > 1e-3:
+            raise RuntimeError('arc radius')
+        ends = [arc.startSketchPoint, arc.endSketchPoint]
+        prev = min(ends, key=lambda sp: _norm(_sub(_t(sp.worldGeometry), b)))
+        first = first or arc
+    return adsk.fusion.Path.create(_ctx(comp, first), adsk.fusion.ChainedCurveOptions.connectedChainedCurves)
+
+
+def _cone_name_body(feat, name):
+    try:
+        feat.bodies.item(0).name = name
+    except Exception:
+        pass
+
+
+def _cone_api():
+    import types
+    return types.SimpleNamespace(
+        tbm=adsk.fusion.TemporaryBRepManager.get(), P3=_P3, V3=_V3, OBB=adsk.core.OrientedBoundingBox3D.create,
+        DIFF=adsk.fusion.BooleanTypes.DifferenceBooleanType, add_bodies=_add_bodies, arc_path=_cone_arc_path,
+        pipe=_pipe, name_bodies=_cone_name_body)
+
+
+def act_build_cones(data):
+    """A Cone Builder design (its parts file: ConeCore.fusionJson, sent as the data itself, as {'json': text} or as
+    {'design': {...}}) built as solids of the given wall, one body per part named by its part code, in a new component
+    (conechain.py has the construction). Anything built before a refusal is taken out again."""
+    doc = data
+    if isinstance(data, dict) and data.get('format') != CCH.FORMAT:
+        doc = data.get('json') or data.get('design') or data
+    pl = CCH.plan(doc)
+    comp = _new_component('Cone chain ' + pl['name'])
+    try:
+        made = CCH.build(comp, pl, _cone_api())
+    except Exception as ex:
+        _drop_component(comp)
+        if isinstance(ex, (ValueError, RuntimeError)) and str(ex) and not str(ex) in ('arc', 'arc radius'):
+            raise ValueError(str(ex))
+        raise
+    return {'ok': True, 'msg': CCH.summary(pl), 'bodies': [m[0] for m in made],
+            'faces': [{'code': p['code'], 'start': p['faces']['start'], 'end': p['faces']['end']} for p in pl['parts']]}
+
+
+CONE_CMD_ID = 'exhaustTunerConeChainCmd'
+CONE_CMD_NAME = 'Build cone chain'
+CONE_CMD_TIP = 'Build a Cone Builder design from its parts file (.json): one solid per part, named by its part code'
+
+
+class _ConeExecute(adsk.core.CommandEventHandler):
+    """The command's execute: pick the parts file, build it through the panel action (the same checks: an Assembly
+    design is refused, a half-built design is removed), and say what was built."""
+    def notify(self, args):
+        try:
+            dlg = _ui.createFileDialog()
+            dlg.isMultiSelectEnabled = False
+            dlg.title = 'Open a Cone Builder parts file'
+            dlg.filter = 'Cone Builder parts (*.json);;All files (*.*)'
+            if dlg.showOpen() != adsk.core.DialogResults.DialogOK:
+                return
+            with open(dlg.filename, encoding='utf-8') as fh:
+                text = fh.read()
+            res = dispatch('buildCones', json.dumps({'json': text}))
+            _ui.messageBox(str(res.get('msg') or ('Built.' if res.get('ok') else 'Not built.')), CONE_CMD_NAME)
+        except Exception:
+            _ui.messageBox('Build cone chain failed:\n%s' % traceback.format_exc(), CONE_CMD_NAME)
+
+
+class _ConeCreated(adsk.core.CommandCreatedEventHandler):
+    def notify(self, args):
+        try:
+            h = _ConeExecute()
+            args.command.execute.add(h)
+            _handlers.append(h)
+        except Exception:
+            _ui.messageBox('Could not start Build cone chain:\n%s' % traceback.format_exc())
+
+
+def _make_cone_command(ui, panel_id, handlers):
+    """The "Build cone chain" button beside the panel's own (Solid > Create). A failure here leaves the rest of the
+    add-in running."""
+    try:
+        old = ui.commandDefinitions.itemById(CONE_CMD_ID)
+        if old:
+            old.deleteMe()
+        cd = ui.commandDefinitions.addButtonDefinition(CONE_CMD_ID, CONE_CMD_NAME, CONE_CMD_TIP, '')
+        h = _ConeCreated()
+        cd.commandCreated.add(h)
+        handlers.append(h)
+        panel = ui.allToolbarPanels.itemById(panel_id)
+        if panel and not panel.controls.itemById(CONE_CMD_ID):
+            panel.controls.addCommand(cd)
+        return cd
+    except Exception:
+        return None
+
+
+def _drop_cone_command(ui, panel_id):
+    try:
+        panel = ui.allToolbarPanels.itemById(panel_id)
+        ctrl = panel.controls.itemById(CONE_CMD_ID) if panel else None
+        if ctrl:
+            ctrl.deleteMe()
+        cd = ui.commandDefinitions.itemById(CONE_CMD_ID)
+        if cd:
+            cd.deleteMe()
+    except Exception:
+        pass
+
+
 ACTIONS = {'measure': act_measure, 'setKeepouts': act_set_keepouts, 'clearance': act_clearance,
            'pipe': act_pipe, 'build': act_build, 'centerlines': act_centerlines, 'boom': act_boom,
-           'route': act_route, 'chargeRoute': act_charge_route, 'chargeRouteBuild': act_charge_build, 'setHotKeepouts': act_set_hot, 'jig': act_jig, 'hang': act_hang, 'hangPick': act_hang_pick, 'mountPlace': act_mount_place, 'mountPick': act_mount_pick, 'mountBuild': act_mount_build, 'helmholtz': act_helmholtz, 'chamber': act_chamber, 'revchamber': act_revchamber, 'saveText': act_save_text, 'saveBase64': act_save_base64, 'saveFiles': act_save_files, 'exportCfdStl': act_export_cfd_stl, 'printSplit': act_print_split, 'exportPrint': act_export_print, 'savedState': act_saved_state, 'cfdTube': act_cfd_tube,
+           'route': act_route, 'chargeRoute': act_charge_route, 'chargeRouteBuild': act_charge_build, 'setHotKeepouts': act_set_hot, 'jig': act_jig, 'hang': act_hang, 'hangPick': act_hang_pick, 'mountPlace': act_mount_place, 'mountPick': act_mount_pick, 'mountBuild': act_mount_build, 'helmholtz': act_helmholtz, 'chamber': act_chamber, 'revchamber': act_revchamber, 'saveText': act_save_text, 'saveBase64': act_save_base64, 'saveFiles': act_save_files, 'buildCones': act_build_cones, 'exportCfdStl': act_export_cfd_stl, 'printSplit': act_print_split, 'exportPrint': act_export_print, 'savedState': act_saved_state, 'cfdTube': act_cfd_tube,
            'pageReady': _note('pageReady'), 'probeResult': _note('probeResult'),
            # the page's solver runs on this PC (hostrun.py): OpenWAM without leaving Fusion
            'hostInfo': HR.host_info, 'hostCall': HR.host_call, 'hostChunk': HR.host_chunk, 'hostCancel': HR.host_cancel,
@@ -6708,6 +6834,7 @@ def start(app, ui, handlers, panel_id, build_pipe, build_centerlines):
     panel = ui.allToolbarPanels.itemById(panel_id)
     if panel and not panel.controls.itemById(PANEL_CMD_ID):
         panel.controls.addCommand(cmd_def)
+    _make_cone_command(ui, panel_id, handlers)
 
 
 STOP_LOG = []           # what the last stop() did, in order (the tests read it)
@@ -6770,6 +6897,7 @@ def stop(ui, panel_id):
             pal.deleteMe()
     except Exception:
         pass
+    _drop_cone_command(ui, panel_id)
     panel = ui.allToolbarPanels.itemById(panel_id)
     ctrl = panel.controls.itemById(PANEL_CMD_ID) if panel else None
     if ctrl:
