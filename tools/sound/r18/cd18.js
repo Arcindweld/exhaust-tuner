@@ -28,7 +28,7 @@ else { const eng = WS.makeEngine(s.e, s.intake, s.exhaust, s.opt); let r = WS.ru
   for (let k = 0; k < 6; k++) { const h = r.history, n = h.length; if (n >= 2 && Math.abs(h[n - 1].ve - h[n - 2].ve) < 0.003 * h[n - 1].ve) break; r = WS.runSpeed(eng, { rpm, cycles: 2, dx, state: r.state, pIn }); }
   const z = WS.runSpeed(eng, { rpm, cycles: 5, dx, state: r.state, record: true, recordCycles: 4, pIn }); y = { imep: z.imep, rec: { angle: z.rec.angle, time: z.rec.time, outs: z.rec.outs, valves: z.rec.valves, net: z.rec.net } };
   if (process.env.CACHE) fs.writeFileSync(process.env.CACHE, JSON.stringify(y)); }
-const rec = y.rec, NF = 4096, f1 = rpm / 120; if (process.env.NOVJ === '1') rec.net.vjs = [];   // NOVJ=1: the valve joints left out of the path (a diagnosis)
+const rec = y.rec, NF = 4096, f1 = rpm / 120; if (process.env.NOVJ === '1') rec.net.vjs = []; if (process.env.NOLVL === '1') F.SND_NET.lvl = false;   // NOLVL=1: the joints' level loss left out   // NOVJ=1: the valve joints left out of the path (a diagnosis)
 // the tail ends' summed mass flow and each valve's, on NF points a cycle, averaged over the recorded cycles
 const V = F.sndValveAvg(rec, NF), tip = F.sndValveAvg({ angle: rec.angle, valves: [{ m: rec.outs[0].mdot.map((v, i) => rec.outs.reduce((a, o) => a + o.mdot[i], 0)), p: rec.angle.map(() => 0), T: rec.angle.map(() => 0), g: rec.angle.map(() => 0), R: rec.angle.map(() => 0), pp: rec.angle.map(() => 0), A: rec.angle.map(() => 0) }] }, NF).v[0].m;
 const fft = a => { const re = Float64Array.from(a), im = new Float64Array(a.length); F.fftIP(re, im, false); return { re, im }; };
