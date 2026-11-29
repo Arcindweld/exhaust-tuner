@@ -17074,7 +17074,7 @@ const MUF1=muf1Factory();
    model alone: at idle the path read 4-10 dB low against the 5 mm solver (unexplained) and it lowered the idle's firing-to-firing swing at
    1-2.3 kHz (r16_ui). The holds, revs, blips and fuel cuts keep it. Round eighteen switches it back on once the muffler's losses are in
    and the idle path is understood */
-const SND_NET={idleFull:true,seg:0.10,Pr:0.71,gam:1.35,R:287,end:[0.167,1.393,0.457],N:16384,sr:48000,xo:0.5,fTop:12700};   // end: Silva et al.'s unflanged n1, d1, d2 (the kernel's ENDRAD); N, sr: the transfer's grid (2.9 Hz, 0.34 s); xo: the crossover at half the solver's limit; fTop: the highest frequency carried (the path fades out over the third-octave below it)
+const SND_NET={idleFull:false,seg:0.10,Pr:0.71,gam:1.35,R:287,end:[0.167,1.393,0.457],N:16384,sr:48000,xo:0.5,fTop:12700};   // end: Silva et al.'s unflanged n1, d1, d2 (the kernel's ENDRAD); N, sr: the transfer's grid (2.9 Hz, 0.34 s); xo: the crossover at half the solver's limit; fTop: the highest frequency carried (the path fades out over the third-octave below it)
 const sndMuT=T=>1.458e-6*Math.pow(T,1.5)/(T+110.4);
 /* the network made ready: each pipe a list of items, a segment {L, A, a, rho, c, M, nu, T} (with eps, a converter's channel loss per
    unit density, s^-1), a side branch {shunt} or a perforated core in its own shell {box}; every end's equation kind.
