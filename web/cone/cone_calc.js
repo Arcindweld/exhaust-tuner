@@ -170,6 +170,22 @@
     throw new Error('The file ' + (name ? '"' + name + '" ' : '') + 'is in a format this module cannot read yet. Send a sample file so a reader can be written for it.');
   }
 
+  /* (round three) a chamber as the 2-Stroke tab hands it on (its FX.two: {title, segs: [[name, length, d0, d1]] in mm,
+     inside diameters, port face to stinger tip with the header from the flange; wall_mm}) as a design: one definition
+     section per row in the same order, sizes inside, the sheet the wall; cones split into three parts, straight
+     sections left whole. opt.calc: the Calculation tab's inputs (port timing, gas temperature, rule). ConeSound.fx of the
+     result gives the same rows back (web/tests/cone_tab_ui.js checks it). */
+  function ccFromSegs(fx, opt) {
+    opt = opt || {};
+    if (!fx || !Array.isArray(fx.segs) || !fx.segs.length) throw new Error('There is no chamber to open: fill in the 2-Stroke tab first.');
+    const segs = fx.segs.map(s => ({ name: String(s[0]), len: +s[1], d0: +s[2], d1: +s[3] }));
+    if (segs.some(s => !ccFin(s.len, s.d0, s.d1) || s.len < 0 || !(s.d0 > 0) || !(s.d1 > 0))) throw new Error('The chamber has a section without a length or a diameter.');
+    const d = ccGroupsDesign(fx.title || 'Expansion chamber', segs.map(s => Object.assign(s, { split: 'number', n: Math.abs(s.d0 - s.d1) < 1e-9 ? 1 : 3 })),
+      { sizes: 'inside', t: fx.wall_mm > 0 ? +fx.wall_mm : 1.0 });
+    if (opt.calc) d.calc = Object.assign({}, opt.calc);
+    return d;
+  }
+
   return { sos: ccSos, coneLen: ccConeLen, tunedLen: ccTunedLen, tunedRpm: ccTunedRpm, jennings: ccJennings, blair: ccBlair, BLAIR: CC_BLAIR, BLAIR_LP: CC_BLAIR_LP,
-    resonance: ccResonance, TEMPLATES: CC_TEMPLATES, template: ccTemplate, parseStations: ccParseStations, importForeign: ccImportForeign };
+    resonance: ccResonance, TEMPLATES: CC_TEMPLATES, template: ccTemplate, parseStations: ccParseStations, importForeign: ccImportForeign, fromSegs: ccFromSegs };
 }));

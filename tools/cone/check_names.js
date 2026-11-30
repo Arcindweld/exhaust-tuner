@@ -1,9 +1,13 @@
-// Checks the Cone Builder files for the later merge into web/index.html:
+// Checks the Cone Builder files for the merge into web/index.html:
 //  1. no function name in web/cone/*.js is declared twice across those files;
-//  2. no function name or global in web/cone/*.js is also declared in web/index.html;
-//  3. no code follows a // comment on the same line (comments sit on their own lines), outside strings and regexes.
-// Usable as a module (check(root) returns {dups, clashes, trailing, names}) or run: node tools/cone/check_names.js
+//  2. no function name or global in web/cone/*.js is also declared in web/index.html (round three: the page less the
+//     blocks tools/cone/inline.js wrote from these files, which hold the same names);
+//  3. no code follows a // comment on the same line (comments sit on their own lines), outside strings and regexes;
+//  4. (round three) no function declared at the start of a line (a script's own top level, or the main script's closed
+//     function) is declared there twice in web/index.html, the Cone Builder's blocks included.
+// Usable as a module (check(root) returns {dups, clashes, trailing, names, topDups}) or run: node tools/cone/check_names.js
 const fs = require('fs'), path = require('path');
+const { strip } = require('./inline.js');
 
 function declaredNames(src) {
   const out = new Set();
@@ -42,7 +46,7 @@ function trailingCode(src, file) {
 function check(root) {
   const coneDir = path.join(root, 'web', 'cone');
   const files = fs.readdirSync(coneDir).filter(f => /\.js$/.test(f)).sort();
-  const page = fs.readFileSync(path.join(root, 'web', 'index.html'), 'utf8');
+  const full = fs.readFileSync(path.join(root, 'web', 'index.html'), 'utf8'), page = strip(full);
   const pageNames = declaredNames(page);
   const seen = new Map(), dups = [], clashes = [], trailing = [], names = [];
   for (const f of files) {
@@ -68,14 +72,22 @@ function check(root) {
     }
     trailing.push(...trailingCode(src, 'web/cone/cone_builder.html'));
   }
-  return { files, dups, clashes, trailing, names };
+  return { files, dups, clashes, trailing, names, topDups: topDups(full) };
 }
-module.exports = { check, declaredNames, functionNames, trailingCode };
+/* names declared as a function at the very start of a line more than once in the page (each with its line numbers) */
+function topDups(html) {
+  const seen = new Map(), re = /(^|\n)(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)\s*\(/g;
+  let m;
+  while ((m = re.exec(html))) { const ln = html.slice(0, m.index + m[1].length).split('\n').length; (seen.get(m[2]) || seen.set(m[2], []).get(m[2])).push(ln); }
+  return [...seen].filter(([, v]) => v.length > 1).map(([k, v]) => k + ' (lines ' + v.join(', ') + ')');
+}
+module.exports = { check, declaredNames, functionNames, trailingCode, topDups };
 if (require.main === module) {
   const r = check(path.join(__dirname, '..', '..'));
   console.log(r.files.length + ' files, ' + r.names.length + ' function names');
   r.dups.forEach(x => console.log('DUPLICATE ' + x));
   r.clashes.forEach(x => console.log('CLASH ' + x));
   r.trailing.forEach(x => console.log('TRAILING ' + x));
-  process.exit(r.dups.length || r.clashes.length || r.trailing.length ? 1 : 0);
+  r.topDups.forEach(x => console.log('TOP-LEVEL TWICE in web/index.html: ' + x));
+  process.exit(r.dups.length || r.clashes.length || r.trailing.length || r.topDups.length ? 1 : 0);
 }

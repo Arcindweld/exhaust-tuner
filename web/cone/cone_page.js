@@ -21,8 +21,9 @@
      dl()        a viewer's downloads capability, or null
      hear(d)     play a design on the host's sound model; returns {notes} (the "Hear this design" button)
      fusion(j)   send the parts JSON to the Fusion add-in; returns a Promise of {ok, msg}; null: save the file instead
+     hasFusion() whether fusion() can be used now (default: whenever it is given)
      fromTwo()   the host's two-stroke chamber as a design, or null (the Templates tab's "From the 2-Stroke tab") */
-  const H = { mount: null, root: null, standalone: true, units: null, setUnits: null, active: () => true, call: null, dl: null, hear: null, fusion: null, fromTwo: null, started: false };
+  const H = { mount: null, root: null, standalone: true, units: null, setUnits: null, active: () => true, call: null, dl: null, hear: null, fusion: null, hasFusion: null, fromTwo: null, started: false };
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const LS_PROJ = 'coneBuilder.project', LS_SET = 'coneBuilder.settings';
   const TABS = [['view3d', '3D view'], ['flat', 'Flat pattern'], ['side', 'Side view'], ['chart', 'Chart'], ['calc', 'Calculation'], ['tpl', 'Templates'],
@@ -475,6 +476,8 @@
     if (el) el.innerHTML = '<div class="cb-note cb-good">Sent to the Sound tab: ' + esc(cbuD().name) + ', ' + cbuL(window.ConeSound.segments(cbuD()).length) + ' along the centreline. Press Hear my exhaust there.</div>' + notes.map(n => '<div class="cb-note">' + esc(n) + '</div>').join('');
   }
   /* the Fusion add-in: the parts file to its buildCones action, or, with no add-in, the file saved with how to load it */
+  /* the add-in is there (in the tab: the page runs in Fusion's panel; the bridge can come after the page has loaded) */
+  function cbuFxOn() { return typeof H.fusion === 'function' && (typeof H.hasFusion !== 'function' || !!H.hasFusion()); }
   function cbuFusionJson() {
     const d = cbuD();
     return C.fusionJson(d, { codes: d.parts.map((p, i) => X.codeFor(S.set.codeTpl, d, i, p)) });
@@ -484,7 +487,7 @@
     if (!d.parts.length) { say('No parts to build yet: make them from the definition, or pick a template.', true); return Promise.resolve(null); }
     const json = cbuFusionJson();
     window.__cbFusionJson = json;
-    if (typeof H.fusion === 'function') {
+    if (cbuFxOn()) {
       if (el) el.innerHTML = '<div class="cb-note">Building ' + d.parts.length + ' parts in Fusion, one body each, in a new component…</div>';
       return Promise.resolve(H.fusion(json)).then(r => { say((r && r.msg) || (r && r.ok ? 'Built in Fusion.' : 'Fusion did not answer.'), !(r && r.ok)); return r; }, e => { say(String(e && e.message || e), true); return null; });
     }
@@ -882,9 +885,9 @@
     w.forEach(x => { h += '<div class="cb-note">' + esc(x.t) + '</div>'; });
     h += '<div class="cb-row">' + ['dxf', 'svg', 'pdf'].map(f => '<button class="cb-btn" type="button" data-exp="' + f + '" data-per="part">' + f.toUpperCase() + ', a file per part</button><button class="cb-btn" type="button" data-exp="' + f + '" data-per="all">' + f.toUpperCase() + ', all on one sheet</button>').join('') + '</div>';
     h += '<p class="cb-small">With parts picked in the table only those are written; otherwise every cone and tube. Bends are bought and have no pattern.</p>';
-    h += '<h3 class="cb-h3">Build it in Fusion</h3><p class="cb-small">' + (typeof H.fusion === 'function' ? 'Sends every part to the Exhaust Tuner add-in, which builds each as a solid of its wall, one body per part named by its code, in a new component (a Hybrid or Part design).' :
+    h += '<h3 class="cb-h3">Build it in Fusion</h3><p class="cb-small">' + (cbuFxOn() ? 'Sends every part to the Exhaust Tuner add-in, which builds each as a solid of its wall, one body per part named by its code, in a new component (a Hybrid or Part design).' :
       'Not connected to Fusion here: the button saves the parts file (.cbparts.json), which the add-in\'s Build cone chain button (Solid > Create) reads.') + '</p>' +
-      '<div class="cb-row"><button class="cb-btn' + (typeof H.fusion === 'function' ? ' cb-pri' : '') + '" type="button" data-act="fusion" id="cb-fusion">' + (typeof H.fusion === 'function' ? 'Build in Fusion' : 'Build in Fusion: save the parts file') + '</button></div><div class="cb-send" id="cb-fx-msg" aria-live="polite"></div>';
+      '<div class="cb-row"><button class="cb-btn' + (cbuFxOn() ? ' cb-pri' : '') + '" type="button" data-act="fusion" id="cb-fusion">' + (cbuFxOn() ? 'Build in Fusion' : 'Build in Fusion: save the parts file') + '</button></div><div class="cb-send" id="cb-fx-msg" aria-live="polite"></div>';
     return h;
   }
   function cbuExport(fmt, per) {
@@ -1070,12 +1073,12 @@
         '<label class="cb-f"><span>Theme</span><select id="cb-theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label>' : '') +
       '</header>' +
       (H.hear ? '<div class="cb-send" id="cb-hear-msg" aria-live="polite"></div>' : '') +
-      '<div class="cb-main"><section class="cb-col">' +
+      '<div class="cb-cq"><div class="cb-main"><section class="cb-col">' +
       '<div class="cb-panel" id="cb-proj"><h2>Design</h2><p class="cb-what">The name and code that go on every part, and how sizes are read: inside or outside of the sheet, its thickness.</p><div id="cb-proj-body"></div></div>' +
       '<div class="cb-panel" id="cb-groups"><h2>Definition</h2><p class="cb-what">Describe the pipe as a few sections; each is split into cone parts. Change a section, then press Make parts.</p><div id="cb-groups-body"></div></div>' +
       '<div class="cb-panel" id="cb-parts"><h2>Parts</h2><p class="cb-what">Every cone, tube and bend in order from the start. Click a number to pick it (Ctrl or Shift for more), then use a button.</p>' +
       '<div class="cb-row" id="cb-ops"></div><div class="cb-tw"><table id="cb-ptable"></table></div><div class="cb-info" id="cb-info"></div></div>' +
-      '</section><section class="cb-col"><div class="cb-panel"><div class="cb-tabs" role="tablist" id="cb-tabs" aria-label="Cone Builder views"></div><div id="cb-tabbody"></div></div></section></div>' +
+      '</section><section class="cb-col"><div class="cb-panel"><div class="cb-tabs" role="tablist" id="cb-tabs" aria-label="Cone Builder views"></div><div id="cb-tabbody"></div></div></section></div></div>' +
       '<div class="cb-status" aria-live="polite"><div id="cb-status" hidden></div></div>';
   }
 
