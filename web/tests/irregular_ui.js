@@ -165,8 +165,11 @@ let baseHtml = null, base6 = null; try { baseHtml = r16valve(r14work(cp.execSync
       const m = { rec: o.y.rec, rpm: 1442, pIn: o.pIn, imep: o.y.imep, Vd: e.Vd, ve: o.y.ve, mode: 'idle' }, S = { nIn: 2, whole: true, pack: null, spec: { opt: { phases: [0, 270] } } };
       window.__t6 = { w: X.wsndEntry(m, { cyl: 2 }, S, 'RS 660'), e, o, S }; }
     const T = window.__t6; if (withSeq && !T.w.seq && X.wsndSeqRun) { const Q = X.wsndSeqRun(X.WS, T.e, { state: T.o.y.state, pIn: T.o.pIn, ve: T.o.y.ve, resid: T.o.y.resid, rpm: 1442, n: 6, seed: 777, dx: 0.03, J: 0.067, M: X.SND_SEQ }, null); T.w.seq = X.sndSeqBuild(Q, { cyl: 2 }, T.S, T.w); }
+    // (round nineteen) the flow noise played with the openings' law the base commit has ('plane'): the in-pipe law (the new default) is
+    // this round's change, not this check's subject; restored after
+    const fl0 = X.SND_L.flowLaw; X.SND_L.flowLaw = 'plane';
     if (X.SND_Q) X.SND_Q.on = on; const P = Object.assign({}, X.WSND.play, { rpm: 1442, seconds: 2, listen: Object.assign({}, X.SND_L), eng: null, seq: true });
-    const R = X.wsndRender([T.w], 'hold', P); if (X.SND_Q) X.SND_Q.on = 'auto'; return { x: Array.from(R.x), seq: R.info.seq || null }; }, [withSeq, on]);
+    const R = X.wsndRender([T.w], 'hold', P); if (X.SND_Q) X.SND_Q.on = 'auto'; X.SND_L.flowLaw = fl0; return { x: Array.from(R.x), seq: R.info.seq || null }; }, [withSeq, on]);
   await pg.evaluate(sp => { window.__t6s = sp; }, s);
   const A0 = await play(pg, false, 'auto'), Aoff = await play(pg, true, 'off'), Aon = await play(pg, true, 'auto');
   const maxd = (a, c) => { let m = 0; for (let i = 0; i < Math.max(a.length, c.length); i++) m = Math.max(m, Math.abs((a[i] || 0) - (c[i] || 0))); return m; };
