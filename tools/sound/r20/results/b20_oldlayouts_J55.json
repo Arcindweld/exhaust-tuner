@@ -1,0 +1,66 @@
+{
+ "case": "dualchamber_J55",
+ "what": "band energy TL (dB): model / measured",
+ "rows": [
+  {
+   "layout": "round two generic two chambers",
+   "bands": [
+    {
+     "fc": 125,
+     "model": 7.3,
+     "measured": 4.9
+    },
+    {
+     "fc": 250,
+     "model": 4.3,
+     "measured": 6.3
+    },
+    {
+     "fc": 500,
+     "model": 16.9,
+     "measured": 33.7
+    },
+    {
+     "fc": 1000,
+     "model": 8.7,
+     "measured": 52
+    },
+    {
+     "fc": 2000,
+     "model": 9,
+     "measured": 23
+    }
+   ]
+  },
+  {
+   "layout": "one empty case",
+   "bands": [
+    {
+     "fc": 125,
+     "model": 9.3,
+     "measured": 4.9
+    },
+    {
+     "fc": 250,
+     "model": 13.2,
+     "measured": 6.3
+    },
+    {
+     "fc": 500,
+     "model": 4.9,
+     "measured": 33.7
+    },
+    {
+     "fc": 1000,
+     "model": 7,
+     "measured": 52
+    },
+    {
+     "fc": 2000,
+     "model": 7.9,
+     "measured": 23
+    }
+   ]
+  }
+ ]
+}
