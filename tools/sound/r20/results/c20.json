@@ -1,0 +1,309 @@
+{
+ "page": "web/index.html",
+ "inMeasuredCase": {
+  "geometry_mm": [
+   [
+    59,
+    49.3
+   ],
+   [
+    56,
+    152.9
+   ],
+   [
+    86.3,
+    49.3
+   ],
+   [
+    56,
+    152.9
+   ],
+   [
+    25,
+    49.3
+   ]
+  ],
+  "pockets": [
+   "inlet pocket",
+   "joining tube’s pocket, first chamber",
+   "joining tube’s pocket, second chamber",
+   "outlet pocket"
+  ],
+  "maxPageMinusItemB_dB": 0.26,
+  "rows": [
+   {
+    "f": 30,
+    "meas": 3,
+    "page": 2.22,
+    "itemB": 2.21
+   },
+   {
+    "f": 60,
+    "meas": 6,
+    "page": 5.19,
+    "itemB": 5.18
+   },
+   {
+    "f": 100,
+    "meas": 6,
+    "page": 7.29,
+    "itemB": 7.28
+   },
+   {
+    "f": 150,
+    "meas": 4,
+    "page": 6.54,
+    "itemB": 6.53
+   },
+   {
+    "f": 190,
+    "meas": 0.5,
+    "page": 1.78,
+    "itemB": 1.77
+   },
+   {
+    "f": 250,
+    "meas": 14,
+    "page": 10.56,
+    "itemB": 10.56
+   },
+   {
+    "f": 300,
+    "meas": 22,
+    "page": 18.79,
+    "itemB": 18.78
+   },
+   {
+    "f": 350,
+    "meas": 26,
+    "page": 24.19,
+    "itemB": 24.18
+   },
+   {
+    "f": 400,
+    "meas": 29,
+    "page": 28.21,
+    "itemB": 28.2
+   },
+   {
+    "f": 500,
+    "meas": 35,
+    "page": 33.96,
+    "itemB": 33.95
+   },
+   {
+    "f": 600,
+    "meas": 40.5,
+    "page": 37.74,
+    "itemB": 37.73
+   },
+   {
+    "f": 700,
+    "meas": 44,
+    "page": 40,
+    "itemB": 39.99
+   },
+   {
+    "f": 800,
+    "meas": 46,
+    "page": 40.64,
+    "itemB": 40.63
+   },
+   {
+    "f": 900,
+    "meas": 51,
+    "page": 38.52,
+    "itemB": 38.51
+   },
+   {
+    "f": 1000,
+    "meas": 53,
+    "page": 25.43,
+    "itemB": 25.42
+   },
+   {
+    "f": 1100,
+    "meas": 58,
+    "page": 53.28,
+    "itemB": 53.4
+   },
+   {
+    "f": 1200,
+    "meas": 59,
+    "page": 78.34,
+    "itemB": 78.08
+   },
+   {
+    "f": 1300,
+    "meas": 57,
+    "page": 63.56,
+    "itemB": 63.47
+   },
+   {
+    "f": 1400,
+    "meas": 61,
+    "page": 58.66,
+    "itemB": 58.59
+   },
+   {
+    "f": 1500,
+    "meas": 68,
+    "page": 55.05,
+    "itemB": 54.98
+   },
+   {
+    "f": 1550,
+    "meas": 79,
+    "page": 53.19,
+    "itemB": 53.13
+   },
+   {
+    "f": 1600,
+    "meas": 75,
+    "page": 51.15,
+    "itemB": 51.09
+   },
+   {
+    "f": 1700,
+    "meas": 60,
+    "page": 45.84,
+    "itemB": 45.78
+   },
+   {
+    "f": 1800,
+    "meas": 59,
+    "page": 36.29,
+    "itemB": 36.2
+   },
+   {
+    "f": 1900,
+    "meas": 53,
+    "page": 25.59,
+    "itemB": 25.67
+   },
+   {
+    "f": 2000,
+    "meas": 50,
+    "page": 29.87,
+    "itemB": 29.89
+   },
+   {
+    "f": 2100,
+    "meas": 43,
+    "page": 48.56,
+    "itemB": 48.63
+   },
+   {
+    "f": 2200,
+    "meas": 38,
+    "page": 66.73,
+    "itemB": 66.52
+   },
+   {
+    "f": 2300,
+    "meas": 30,
+    "page": 58.39,
+    "itemB": 58.3
+   },
+   {
+    "f": 2400,
+    "meas": 12,
+    "page": 55.61,
+    "itemB": 55.55
+   },
+   {
+    "f": 2500,
+    "meas": 38,
+    "page": 53.31,
+    "itemB": 53.25
+   },
+   {
+    "f": 2575,
+    "meas": 63,
+    "page": 51.35,
+    "itemB": 51.3
+   },
+   {
+    "f": 2650,
+    "meas": 42,
+    "page": 48.97,
+    "itemB": 48.91
+   },
+   {
+    "f": 2700,
+    "meas": 34,
+    "page": 47.02,
+    "itemB": 46.97
+   }
+  ]
+ },
+ "presets": [
+  {
+   "what": "1967-69 Camaro SS 350 preset: Flowmaster 50 Series 942450, width unpublished, so the Mufflers tab's 6.00 x 14.0 in (152.4 x 356 mm) case, 2.12 in (53.85 mm) pipe",
+   "old": "one empty case",
+   "oldTL": [
+    6,
+    10.2,
+    10.8,
+    5.2,
+    5.7
+   ],
+   "newTL": [
+    5.6,
+    3.7,
+    13.9,
+    33.6,
+    19.2
+   ],
+   "newWhat": "74.4 x 53.9 | 70.7 x 152.4 | 108.2 x 53.9 | 70.7 x 152.4 | 31.5 x 53.9",
+   "crossMode_Hz": 2300
+  },
+  {
+   "what": "the page's default V8: Flowmaster 40 Series 42543, 9.75 x 4 x 13 in (248 x 102 x 330 mm) oval, 2.5 in (63.5 mm) pipe",
+   "old": "two chambers joined by a hole the pipe's size (round two)",
+   "oldTL": [
+    4.3,
+    6.9,
+    4.1,
+    21.1,
+    7.5
+   ],
+   "newTL": [
+    5.5,
+    4,
+    10.9,
+    33.9,
+    21.3
+   ],
+   "newWhat": "69.1 x 63.5 | 65.6 x 179.0 | 100.6 x 63.5 | 65.6 x 179.0 | 29.3 x 63.5",
+   "crossMode_Hz": 1958
+  },
+  {
+   "what": "GM 4.3 V6 measured case's muffler shell, 166 x 635 mm (6.54 x 25.0 in), 61 mm (2.40 in) pipe (for item D)",
+   "old": "one empty case",
+   "oldTL": [
+    9,
+    10.9,
+    4.8,
+    6.1,
+    5.9
+   ],
+   "newTL": [
+    4.9,
+    6.3,
+    30.5,
+    19.2,
+    16.4
+   ],
+   "newWhat": "133.2 x 61.0 | 126.6 x 166.0 | 192.0 x 61.0 | 126.6 x 166.0 | 56.5 x 61.0",
+   "crossMode_Hz": 2111
+  }
+ ],
+ "bands": [
+  125,
+  250,
+  500,
+  1000,
+  2000
+ ]
+}
