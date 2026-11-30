@@ -43,7 +43,7 @@
  },
  "rpm": 1500,
  "dx": 0.02,
- "secs": 63.908,
+ "secs": 53.057,
  "imep_kPa": 1178.5,
  "tip": {
   "D": 0.066,
@@ -91,7 +91,7 @@
     ],
     "Ds_mm": 57,
     "Dl_mm": 105,
-    "U": 33.8,
+    "U": 33.9,
     "expansion": true
    },
    {
@@ -119,7 +119,7 @@
     ],
     "Ds_mm": 38,
     "Dl_mm": 57,
-    "U": 84.1,
+    "U": 84.2,
     "expansion": true
    },
    {
@@ -161,7 +161,7 @@
     ],
     "Ds_mm": 38,
     "Dl_mm": 57,
-    "U": 84,
+    "U": 84.1,
     "expansion": true
    }
   ],
@@ -188,7 +188,7 @@
   },
   "2-4 kHz": {
    "measured": 62,
-   "nm": 43.6,
+   "nm": 43.5,
    "jet": 22.2,
    "after_nm_plus_jet": 43.6,
    "before_plane_plus_jet": 24.9,
@@ -197,11 +197,11 @@
   },
   "4-8 kHz": {
    "measured": 45,
-   "nm": 40.4,
+   "nm": 40.3,
    "jet": 16.2,
-   "after_nm_plus_jet": 40.4,
+   "after_nm_plus_jet": 40.3,
    "before_plane_plus_jet": 21,
-   "after_minus_measured": -4.6,
+   "after_minus_measured": -4.7,
    "before_minus_measured": -24
   }
  },

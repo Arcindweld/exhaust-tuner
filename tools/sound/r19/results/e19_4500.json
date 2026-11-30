@@ -44,7 +44,7 @@
  },
  "rpm": 4500,
  "dx": 0.02,
- "secs": 32.827,
+ "secs": 25.744,
  "imep_kPa": 1368.7,
  "tip": {
   "D": 0.066,
@@ -162,7 +162,7 @@
     ],
     "Ds_mm": 38,
     "Dl_mm": 57,
-    "U": 276.7,
+    "U": 276.8,
     "expansion": true
    }
   ],
@@ -198,11 +198,11 @@
   },
   "4-8 kHz": {
    "measured": 66,
-   "nm": 71.8,
+   "nm": 71.7,
    "jet": 63.5,
-   "after_nm_plus_jet": 72.4,
+   "after_nm_plus_jet": 72.3,
    "before_plane_plus_jet": 63.8,
-   "after_minus_measured": 6.4,
+   "after_minus_measured": 6.3,
    "before_minus_measured": -2.2
   }
  },
