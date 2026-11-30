@@ -1,0 +1,104 @@
+/* Cone Builder: the page's own rules, shared by the standalone page (web/cone/cone_builder.html links this file) and the
+   Cone Builder tab of web/index.html (tools/cone/inline.js copies this file into the page as one style block). Every
+   rule sits under .cb-root (the standalone page's body, the tab's panel), so nothing here reaches the rest of the main
+   page. The colours are the main page's tokens (--bg, --panel, --ink, --accent ...: the standalone page defines the same
+   names); the two the main page does not have are defined here for both themes. */
+:root{--cmp:#3F5DC8;--sel:#C47A30}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--cmp:#6384EE;--sel:#F4C266}}
+:root[data-theme="dark"]{--cmp:#6384EE;--sel:#F4C266}
+.cb-root *{box-sizing:border-box}
+.cb-root [hidden]{display:none!important}
+.cb-root button,.cb-root input,.cb-root select,.cb-root textarea{font:inherit;color:inherit}
+.cb-root .cb-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.cb-root .cb-bar h1{font-size:17px;margin:0 8px 0 0;font-weight:650;letter-spacing:.2px}
+.cb-root .cb-bar .cb-sp{flex:1 1 auto}
+.cb-root .cb-btn{min-height:var(--hit);padding:4px 10px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--raised);cursor:pointer;white-space:nowrap}
+.cb-root .cb-btn:hover{border-color:var(--accent)}
+.cb-root .cb-btn:disabled{opacity:.45;cursor:default}
+.cb-root .cb-btn.cb-pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.cb-root .cb-btn:focus-visible,.cb-root input:focus-visible,.cb-root select:focus-visible,.cb-root textarea:focus-visible,.cb-root .cb-tab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.cb-root input,.cb-root select,.cb-root textarea{background:var(--field);border:1px solid var(--line-2);border-radius:var(--r-sm);padding:3px 6px;min-height:30px;max-width:100%}
+.cb-root input[type=number]{width:7.2em}
+.cb-root input[type=checkbox]{min-height:auto}
+.cb-root textarea{width:100%;min-height:90px;font-family:var(--f-mono);font-size:var(--fs-sm)}
+.cb-root .cb-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;padding:12px 16px 40px}
+@media (max-width:1100px){.cb-root .cb-main{grid-template-columns:minmax(0,1fr)}}
+.cb-root .cb-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cb-root .cb-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;min-width:0}
+.cb-root .cb-panel h2{font-size:15px;margin:0 0 2px;font-weight:650}
+.cb-root .cb-what{margin:0 0 8px;color:var(--muted);font-size:var(--fs-sm)}
+.cb-root .cb-row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:6px 0}
+.cb-root .cb-f{display:inline-flex;flex-direction:column;gap:1px;font-size:var(--fs-sm);color:var(--muted)}
+.cb-root .cb-f>span:first-child{font-size:var(--fs-xs)}
+.cb-root .cb-f input,.cb-root .cb-f select{color:var(--ink)}
+.cb-root .cb-alt{font-size:11px;color:var(--faint);white-space:nowrap}
+.cb-root .cb-tw{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised)}
+/* (round two) a table wider than its frame (phone width) shows a soft edge where it goes on, so the cut at the frame
+   reads as "scroll for more"; the covers move with the content and hide the edge at either end */
+.cb-root .cb-tw{background:linear-gradient(to right,var(--raised) 40%,transparent) left center/28px 100% no-repeat local,linear-gradient(to left,var(--raised) 40%,transparent) right center/28px 100% no-repeat local,
+  linear-gradient(to right,color-mix(in srgb,var(--ink) 16%,transparent),transparent) left center/12px 100% no-repeat scroll,linear-gradient(to left,color-mix(in srgb,var(--ink) 16%,transparent),transparent) right center/12px 100% no-repeat scroll,var(--raised)}
+.cb-root table{border-collapse:collapse;width:100%;font-size:var(--fs-sm)}
+.cb-root th,.cb-root td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+.cb-root th{position:sticky;top:0;background:var(--inset);font-weight:600;font-size:var(--fs-xs)}
+.cb-root td input[type=number]{width:6.4em;min-height:26px;padding:1px 4px}
+.cb-root td select{min-height:26px;padding:1px 4px}
+.cb-root tr.cb-selr td{background:var(--accent-soft)}
+.cb-root .cb-gtable td{padding:3px 4px}
+.cb-root .cb-gtable td input[type=number]{width:6.6em}
+.cb-root .cb-gtable tr.cb-gmain td:not(.cb-pick){border-bottom:0;padding-bottom:0}
+.cb-root .cb-gtable td.cb-pick{vertical-align:middle}
+.cb-root .cb-gsplit{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:var(--fs-xs);color:var(--muted);white-space:normal}
+.cb-root .cb-gsplit label{display:inline-flex;align-items:center;gap:4px}
+.cb-root .cb-gsplit input[type=number]{width:5em}
+.cb-root .cb-gn{color:var(--faint)}
+.cb-root td.cb-pick{cursor:pointer;font-weight:600;user-select:none}
+.cb-root td.cb-pick:hover{color:var(--accent)}
+.cb-root .cb-tag{display:inline-block;padding:0 5px;border-radius:4px;font-size:11px;background:var(--inset);color:var(--muted)}
+.cb-root .cb-tag.cb-lock{background:var(--warn-bg);color:var(--warn)}
+.cb-root .cb-tag.cb-mod{background:var(--bad-bg);color:var(--bad)}
+.cb-root .cb-tabs{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--line);margin:-2px 0 10px}
+.cb-root .cb-tab{border:0;background:none;padding:7px 10px;border-bottom:2px solid transparent;cursor:pointer;color:var(--muted);white-space:nowrap}
+.cb-root .cb-tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.cb-root .cb-view{width:100%;background:var(--well);border:1px solid var(--line);border-radius:var(--r-sm);display:block;overflow:auto;max-height:70vh}
+.cb-root .cb-view svg{display:block}
+.cb-root .cb-status{position:fixed;left:16px;right:16px;bottom:8px;z-index:30;pointer-events:none;display:flex;justify-content:center}
+.cb-root .cb-status>div{pointer-events:auto;max-width:900px;padding:6px 12px;border-radius:var(--r-sm);background:var(--raised);border:1px solid var(--line-2);box-shadow:0 2px 10px rgba(0,0,0,.15);font-size:var(--fs-sm)}
+.cb-root .cb-status>div.cb-bad{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.cb-root .cb-note{padding:6px 10px;border-radius:var(--r-sm);background:var(--warn-bg);color:var(--warn);font-size:var(--fs-sm);margin:6px 0}
+.cb-root .cb-note.cb-good{background:var(--ok-bg);color:var(--ok)}
+.cb-root .cb-note.cb-badn{background:var(--bad-bg);color:var(--bad)}
+.cb-root .cb-info{font-size:var(--fs-sm);color:var(--muted);margin-top:6px}
+.cb-root .cb-figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 12px;margin:8px 0}
+.cb-root .cb-fig{background:var(--raised);border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 8px}
+.cb-root .cb-fig b{display:block;font-size:15px}
+.cb-root .cb-fig span{font-size:var(--fs-xs);color:var(--muted)}
+.cb-root .cb-doc h3{font-size:14px;margin:12px 0 2px}
+.cb-root .cb-cap{font-size:var(--fs-xs);color:var(--muted);margin:0 0 6px}
+.cb-root .cb-3d{position:relative;width:100%;height:min(62vh,560px);min-height:300px;background:var(--well);border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;touch-action:none}
+.cb-root .cb-3d canvas{display:block;width:100%;height:100%}
+.cb-root .cb-3d .cb-lbl{position:absolute;font-size:11px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--panel) 75%,transparent);padding:0 3px;border-radius:3px;pointer-events:none;transform:translate(-50%,-50%)}
+.cb-root .cb-3d .cb-hud{position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--muted);pointer-events:none;max-width:calc(100% - 16px)}
+.cb-root .cb-3d .cb-scale{position:absolute;right:10px;top:8px;font-size:11px;color:var(--muted);pointer-events:none;text-align:right}
+.cb-root .cb-3d .cb-scale i{display:block;height:6px;border:1px solid var(--muted);border-top:0;margin-top:2px}
+.cb-root .cb-small{font-size:var(--fs-xs);color:var(--muted)}
+.cb-root details>summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
+.cb-root .cb-send{display:flex;flex-direction:column;gap:2px;max-width:100%}
+.cb-root .cb-send .cb-note{margin:2px 0}
+.cb-root .cb-h3{font-size:14px;margin:14px 0 4px}
+@media (max-width:520px){
+  .cb-root .cb-bar{padding:6px 16px;position:static}
+  .cb-root .cb-bar h1{width:100%}
+  .cb-root .cb-main{padding:10px 16px 60px}
+  .cb-root input[type=number]{width:6.2em}
+}
+/* the tab in web/index.html: the page's own bars stay on top, so the tab's bar is not sticky there, and the panel's
+   padding comes from the page; below 600 px the tab's own controls keep the page's 40 px touch size */
+.cb-root.cb-intab{display:block}
+.cb-root.cb-intab .cb-bar{position:static;border:1px solid var(--line);border-radius:var(--r-md);margin:0 0 4px}
+.cb-root.cb-intab .cb-main{padding:8px 0 48px}
+@media (max-width:1240px){.cb-root.cb-intab .cb-main{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){
+  .cb-root.cb-intab .cb-bar{padding:6px 10px}
+  .cb-root.cb-intab .cb-btn,.cb-root.cb-intab .cb-tab,.cb-root.cb-intab input:not([type=checkbox]):not([type=radio]),.cb-root.cb-intab select{min-height:40px}
+  .cb-root.cb-intab td input[type=number],.cb-root.cb-intab td select{min-height:40px}
+}
