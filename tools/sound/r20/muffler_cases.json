@@ -1,0 +1,1162 @@
+{
+ "about": "Round twenty, item A: open MEASURED transmission loss (TL) of production and production-style mufflers with their internal geometry, for validating the page's muffler elements (item B). dB; TL as each paper defines it (incident over transmitted power, anechoic end). Points read from the papers' figures by eye; tolerances per point. No copyrighted figure or text is reproduced: numbers only, each with its citation.",
+ "found_not_used": [
+  "A. Selamet, Z. L. Ji, J. Acoust. Soc. Am. 104(5) 1998 (flow-reversing chambers; J30): analytic and BEM only",
+  "F. D. Denia et al., J. Sound Vib. 302 (2007) (J71) and Noise Control Eng. J. 2011 (J83, reversing chambers with packing), J. Acoust. Soc. Am. 2008 (J77, multi-chamber hybrid): not read this round (time); candidates for a later one",
+  "no measured TL of any chambered / deflector (Flowmaster-type) muffler, of a named catalogue muffler, or of a production three-pass with mean flow was found (searches this round and MUFFLER_1)"
+ ],
+ "cases": [
+  {
+   "id": "threepass_C05",
+   "layout": "three-pass reversing-flow (turbo / OEM-style), perforated tubes, no packing",
+   "production": "a laboratory copy of a production three-pass muffler (the paper: built after a production muffler)",
+   "citation": "A. Selamet, V. Easwaran, A. G. Falkowski, \"Three-pass mufflers with uniform perforations\", J. Acoust. Soc. Am. 105(3), 1548-1562 (1999); text p. 1555, eq. 68, Fig. 5 (baffle), Fig. 6. Authors' copy: https://mae.osu.edu/sites/default/files/2021-12/J32.pdf",
+   "geometry": {
+    "shell_d": {
+     "mm": 165.1,
+     "in": 6.5
+    },
+    "tube_id_each": {
+     "mm": 48.9,
+     "in": 1.925
+    },
+    "tube_wall": {
+     "mm": 0.8,
+     "in": 0.031
+    },
+    "perforated_length": {
+     "mm": 274.32,
+     "in": 10.8
+    },
+    "tube_extension_each_end_of_perforate": {
+     "mm": 27.94,
+     "in": 1.1
+    },
+    "end_cavity_lengths": [
+     {
+      "mm": 150,
+      "in": 5.906
+     },
+     {
+      "mm": 102,
+      "in": 4.016
+     }
+    ],
+    "baffle_thickness": {
+     "mm": 12.7,
+     "in": 0.5
+    },
+    "porosity": 0.045,
+    "holes_per_tube": 448,
+    "hole_d": {
+     "mm": 2.34,
+     "in": 0.092
+    },
+    "materials": "acrylic shell, brass tubes, aluminium baffles"
+   },
+   "flow": {
+    "M": 0,
+    "measured_with_flow": false
+   },
+   "temperature": "room air, c 343.7 m/s (stated)",
+   "points": [
+    {
+     "f_Hz": 100,
+     "value_dB": 12.5,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 150,
+     "value_dB": 18,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 190,
+     "value_dB": 22,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 245,
+     "value_dB": 33,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 308,
+     "value_dB": 4,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 410,
+     "value_dB": 14.3,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 610,
+     "value_dB": 1.5,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 800,
+     "value_dB": 18.5,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 975,
+     "value_dB": 25,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 1075,
+     "value_dB": 4,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    }
+   ],
+   "limit_Hz": 900,
+   "limit_basis": "the paper: theory good to about 900 Hz (first diametral cut-on about 1,220 Hz)",
+   "from": "validation/muffler-cases/C05_three_pass_selamet1999.json"
+  },
+  {
+   "id": "threepass_C06",
+   "layout": "three-pass reversing-flow with short end chambers",
+   "production": "a laboratory three-pass of production proportions (tubes and casing of the C05 family)",
+   "citation": "N. S. Dickey, A. Selamet, J. M. Novak, \"Multi-pass perforated tube silencers: a computational approach\", J. Sound Vib. 211(3), 435-448 (1998); Fig. 3, text p. 443-445, Figs. 8-10. Authors' copy: https://mae.osu.edu/sites/default/files/2021-12/J24.pdf",
+   "geometry": {
+    "tube_od": {
+     "mm": 50.8,
+     "in": 2
+    },
+    "tube_wall": {
+     "mm": 0.8,
+     "in": 0.031
+    },
+    "casing_id": {
+     "mm": 165.1,
+     "in": 6.5
+    },
+    "central_cavity_length": {
+     "mm": 255,
+     "in": 10.039
+    },
+    "baffle_thickness": {
+     "mm": 12.7,
+     "in": 0.5
+    },
+    "end_volumes_cm3": [
+     831,
+     892
+    ],
+    "end_volumes_in3": [
+     50.7,
+     54.4
+    ],
+    "end_chamber_lengths_derived": [
+     {
+      "mm": 38.8,
+      "in": 1.528
+     },
+     {
+      "mm": 41.7,
+      "in": 1.642
+     }
+    ],
+    "end_length_basis": "derived: volume / casing area, tubes ignored (with two tubes subtracted 47.9 and 51.4 mm); the paper gives volumes only",
+    "porosity": 0.048,
+    "holes_per_tube": 400,
+    "hole_d": {
+     "mm": 2.49,
+     "in": 0.098
+    },
+    "two_pass_variant": "pass tube removed, its baffle holes sealed, inlet and exit tube ends sealed: inlet and exit communicate through the central cavity only (m 11.27, length 255 mm)"
+   },
+   "flow": {
+    "M": 0,
+    "measured_with_flow": false
+   },
+   "temperature": "room air, c 344 m/s (stated)",
+   "points": [
+    {
+     "f_Hz": 100,
+     "value_dB": 10,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 200,
+     "value_dB": 17,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 300,
+     "value_dB": 18,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 375,
+     "value_dB": 8,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 458,
+     "value_dB": 47,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 535,
+     "value_dB": 6,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 630,
+     "value_dB": 13,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 820,
+     "value_dB": 2,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 1000,
+     "value_dB": 16,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 1025,
+     "value_dB": 22.5,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    }
+   ],
+   "limit_Hz": 1000,
+   "limit_basis": "the paper: good agreement to about 1,000 Hz",
+   "from": "validation/muffler-cases/C06_three_pass_and_two_pass_dickey1998.json"
+  },
+  {
+   "id": "packed_C07_kirby",
+   "layout": "perforated straight-through with packing (glasspack / packed can)",
+   "production": "a laboratory silencer of production form (perforated airway, glass fibre)",
+   "citation": "R. Kirby, \"Simplified techniques for predicting the transmission loss of a circular dissipative silencer\", J. Sound Vib. 243(3), 403-426 (2001); Tables 1-2, eqs. 45-50, Figs. 3-6. Authors' copy: https://opus.lib.uts.edu.au/bitstream/10453/114525/1/JSV%20243%202001.pdf",
+   "geometry": {
+    "airway_d": {
+     "mm": 74,
+     "in": 2.913
+    },
+    "shell_d": {
+     "mm": 152.4,
+     "in": 6
+    },
+    "length": {
+     "mm": 315,
+     "in": 12.402
+    },
+    "perforate": {
+     "wall": {
+      "mm": 1,
+      "in": 0.039
+     },
+     "hole_d": {
+      "mm": 3.5,
+      "in": 0.138
+     },
+     "porosity": 0.263,
+     "note": "an earlier summary in this repo gave 5.3 mm and u* 56.2 m/s: both were extraction errors; the paper says 3.5 mm and 2.56 m/s",
+     "verified": "2026-11-25 (round twelve, item 5): the UTS copy's page 26 rendered as an image (pdftoppm, 150 dpi) reads 't = 1 mm, a hole diameter of d = 3.5 mm and an area porosity of sigma = 0.263', and page 27 'u* = 2.56 m/s'; the PDF's raw text order gives '56' for the friction velocity and moves digits, which is where 5.3 mm and 56.2 m/s came from (pdftotext -raw). Confirmed: 3.5 mm. Sensitivity (calcAbsorb, no flow): 5.3 mm holes read 0.3 to 2.1 dB more loss below 1.15 kHz (tools/sound/r11/results/absorb11.json c07h53)"
+    },
+    "packing": {
+     "bulk_density_kg_m3": 120,
+     "flow_resistivity_Pa_s_m2": {
+      "E_glass": 30716,
+      "A_glass": 5976
+     },
+     "material_porosity": 0.952,
+     "fit": "Kirby's 8-coefficient Delany-Bazley-type fit, Table 2"
+    }
+   },
+   "flow": {
+    "M": [
+     0,
+     0.15
+    ],
+    "measured_with_flow": true
+   },
+   "temperature": "room air (stated)",
+   "points": [
+    {
+     "f_Hz": 250,
+     "value_dB": 6,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+    },
+    {
+     "f_Hz": 500,
+     "value_dB": 16,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+    },
+    {
+     "f_Hz": 750,
+     "value_dB": 25,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+    },
+    {
+     "f_Hz": 1000,
+     "value_dB": 31,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+    },
+    {
+     "f_Hz": 1150,
+     "value_dB": 37,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+    },
+    {
+     "f_Hz": 1500,
+     "value_dB": 37,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+    },
+    {
+     "f_Hz": 2000,
+     "value_dB": 32,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB"
+    }
+   ],
+   "points_M015": [
+    {
+     "f_Hz": 250,
+     "value_dB": 5,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB (flow noise ripple)"
+    },
+    {
+     "f_Hz": 500,
+     "value_dB": 13,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB (flow noise ripple)"
+    },
+    {
+     "f_Hz": 750,
+     "value_dB": 19,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB (flow noise ripple)"
+    },
+    {
+     "f_Hz": 1000,
+     "value_dB": 23,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB (flow noise ripple)"
+    },
+    {
+     "f_Hz": 1250,
+     "value_dB": 27,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB (flow noise ripple)"
+    },
+    {
+     "f_Hz": 1500,
+     "value_dB": 26,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB (flow noise ripple)"
+    }
+   ],
+   "limit_Hz": 1500,
+   "limit_basis": "the author: reliable 150-1,500 Hz",
+   "from": "validation/muffler-cases/C07_dissipative_kirby2001.json"
+  },
+  {
+   "id": "packed_C08_lee",
+   "layout": "perforated straight-through with 100 kg/m3 texturized glass roving",
+   "production": "a laboratory packed silencer; the roving is a production packing (Owens Corning)",
+   "citation": "I. Lee, A. Selamet, \"Impact of perforation impedance on the transmission loss of reactive and dissipative silencers\", J. Acoust. Soc. Am. 120(6), 3706-3713 (2006); Sec. IV A, Figs. 2-3. Authors' copy: https://mae.osu.edu/sites/default/files/2021-12/J69.pdf",
+   "geometry": {
+    "shell_d": {
+     "mm": 164.4,
+     "in": 6.472
+    },
+    "length": {
+     "mm": 257.2,
+     "in": 10.126
+    },
+    "core_id": {
+     "mm": 49,
+     "in": 1.929
+    },
+    "core_wall": {
+     "mm": 0.9,
+     "in": 0.035
+    },
+    "porosity": 0.257,
+    "hole_d": {
+     "mm": 2.49,
+     "in": 0.098
+    },
+    "packing": {
+     "material": "texturized E-glass roving (Owens Corning), 24 um mean filament",
+     "densities_kg_m3": [
+      100,
+      200
+     ],
+     "flow_resistivity_Pa_s_m2": [
+      4896,
+      17378
+     ]
+    }
+   },
+   "flow": {
+    "M": 0,
+    "measured_with_flow": false
+   },
+   "temperature": "room air",
+   "points": [
+    {
+     "f_Hz": 500,
+     "value_dB": 20,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 1000,
+     "value_dB": 27,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 1900,
+     "value_dB": 40,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 2500,
+     "value_dB": 32,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 3000,
+     "value_dB": 27,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    }
+   ],
+   "points_84": [
+    {
+     "f_Hz": 500,
+     "value_dB": 22,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 1000,
+     "value_dB": 30,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 1450,
+     "value_dB": 37.5,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 2000,
+     "value_dB": 27,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 2500,
+     "value_dB": 21,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 3000,
+     "value_dB": 18,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    }
+   ],
+   "limit_Hz": 1131,
+   "limit_basis": "the packed layer a quarter wave thick (MUFFLER_1 2.1, derived)",
+   "from": "validation/muffler-cases/C08_perforated_reactive_vs_dissipative_lee_selamet2006.json"
+  },
+  {
+   "id": "dualchamber_J55",
+   "layout": "two chambers joined by a tube through a centre baffle, inlet, outlet and the tube extended into the chambers (a chambered / partitioned muffler)",
+   "production": "a laboratory muffler of production form; the paper compares its flow loss with a production V8 muffler and a prototype three-pass (its Fig. 10)",
+   "citation": "A. Selamet, F. D. Denia, A. J. Besa, \"Acoustic behavior of circular dual-chamber mufflers\", J. Sound Vib. 265 (2003) 967-985; geometry Fig. 1 and p. 978 text; measured TL Fig. 9 (circles, two-microphone method). Authors' copy: https://mae.osu.edu/sites/default/files/2021-12/J55.pdf",
+   "geometry": {
+    "pipes_and_tube_d": {
+     "mm": 49.28,
+     "in": 1.94
+    },
+    "chamber_d": {
+     "mm": 152.9,
+     "in": 6.02
+    },
+    "total_length": {
+     "mm": 282.3,
+     "in": 11.114
+    },
+    "baffle_thickness": {
+     "mm": 2.29,
+     "in": 0.09
+    },
+    "inlet_extension_lB": {
+     "mm": 59,
+     "in": 2.323
+    },
+    "tube_into_chamber_1_lD": {
+     "mm": 25,
+     "in": 0.984
+    },
+    "tube_into_chamber_2_lF": {
+     "mm": 59,
+     "in": 2.323
+    },
+    "outlet_extension_lH": {
+     "mm": 25,
+     "in": 0.984
+    },
+    "chamber_lengths": "centred baffle (the paper: \"a centered dual-chamber muffler\"): each chamber (0.2823 - 0.002286) / 2 = 0.140 m (5.51 in), so lC = lG = 0.056 m (2.21 in) (derived)",
+    "note": "labels of the paper's Fig. 1: inlet A extends lB into chamber 1; the tube E passes the baffle, extending lD into chamber 1 and lF into chamber 2; the outlet I extends lH into chamber 2"
+   },
+   "flow": {
+    "M": 0,
+    "measured_with_flow": false
+   },
+   "temperature": "room air (not stated; c 343 m/s ASSUMED)",
+   "points": [
+    {
+     "f_Hz": 30,
+     "value_dB": 3,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 60,
+     "value_dB": 6,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 100,
+     "value_dB": 6,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 150,
+     "value_dB": 4,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 190,
+     "value_dB": 0.5,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 250,
+     "value_dB": 14,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 300,
+     "value_dB": 22,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 350,
+     "value_dB": 26,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 400,
+     "value_dB": 29,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 500,
+     "value_dB": 35,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 600,
+     "value_dB": 40.5,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 700,
+     "value_dB": 44,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 800,
+     "value_dB": 46,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 900,
+     "value_dB": 51,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 1000,
+     "value_dB": 53,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 1100,
+     "value_dB": 58,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 1200,
+     "value_dB": 59,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 1300,
+     "value_dB": 57,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 1400,
+     "value_dB": 61,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 1500,
+     "value_dB": 68,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 1550,
+     "value_dB": 79,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 1600,
+     "value_dB": 75,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 1700,
+     "value_dB": 60,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 1800,
+     "value_dB": 59,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 1900,
+     "value_dB": 53,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 2000,
+     "value_dB": 50,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 2100,
+     "value_dB": 43,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 2200,
+     "value_dB": 38,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 2300,
+     "value_dB": 30,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 2400,
+     "value_dB": 12,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 2500,
+     "value_dB": 38,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 2575,
+     "value_dB": 63,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 2650,
+     "value_dB": 42,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 2700,
+     "value_dB": 34,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 2800,
+     "value_dB": 18,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 2870,
+     "value_dB": 1.6,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    },
+    {
+     "f_Hz": 2950,
+     "value_dB": 7,
+     "tag": "read from figure, about +-1-2 dB (+-3-4 dB on sharp peaks and troughs) and +-15 Hz"
+    }
+   ],
+   "limit_Hz": 2736,
+   "limit_basis": "the chamber's first radial mode 3.8317 c / (pi D) (concentric, axisymmetric)",
+   "read": "this round, Fig. 9 at 200 dpi: x 0-3,000 Hz over 878 px, y 0-120 dB over 450 px"
+  },
+  {
+   "id": "doubletuned_C02",
+   "layout": "expansion chamber with extended inlet (l/2) and outlet (l/4) tubes: quarter-wave pockets in a production layout",
+   "production": "laboratory; extended tubes are how production mufflers tune their pockets",
+   "citation": "A. Selamet, Z. L. Ji, \"Acoustic attenuation performance of circular expansion chambers with extended inlet/outlet\", J. Sound Vib. 223(2), 197-212 (1999); Figs. 2-7 (concentric), 8-9 (offset); text p. 206. Authors' copy: https://mae.osu.edu/sites/default/files/2021-12/J33.pdf",
+   "geometry": {
+    "chamber_d": {
+     "mm": 153.2,
+     "in": 6.031
+    },
+    "pipe_d": {
+     "mm": 48.6,
+     "in": 1.913
+    },
+    "length": {
+     "mm": 282.3,
+     "in": 11.114
+    },
+    "inlet_ext": {
+     "mm": 131,
+     "in": 5.157
+    },
+    "outlet_ext": {
+     "mm": 61,
+     "in": 2.402
+    }
+   },
+   "flow": {
+    "M": 0,
+    "measured_with_flow": false
+   },
+   "temperature": "room air, c 346.1 m/s (stated)",
+   "points": [
+    {
+     "f_Hz": 100,
+     "value_dB": 10,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+    },
+    {
+     "f_Hz": 250,
+     "value_dB": 16,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+    },
+    {
+     "f_Hz": 500,
+     "value_dB": 20,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+    },
+    {
+     "f_Hz": 600,
+     "value_dB": 28,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+    },
+    {
+     "f_Hz": 1000,
+     "value_dB": 25,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+    },
+    {
+     "f_Hz": 1200,
+     "value_dB": 37,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+    },
+    {
+     "f_Hz": 1500,
+     "value_dB": 25,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+    },
+    {
+     "f_Hz": 1800,
+     "value_dB": 29,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+    },
+    {
+     "f_Hz": 2000,
+     "value_dB": 20,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+    },
+    {
+     "f_Hz": 2450,
+     "value_dB": 1,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+    },
+    {
+     "f_Hz": 2700,
+     "value_dB": 9,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+    },
+    {
+     "f_Hz": 3050,
+     "value_dB": 18,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-3 dB near sharp peaks"
+    }
+   ],
+   "limit_Hz": 2700,
+   "limit_basis": "the chamber's first radial mode (concentric)",
+   "from": "validation/muffler-cases/C02_extended_inlet_outlet_chamber.json"
+  },
+  {
+   "id": "helmholtz_C03",
+   "layout": "concentric Helmholtz resonator on the pipe (a production tuning chamber)",
+   "production": "laboratory",
+   "citation": "A. Selamet, P. M. Radavich, N. S. Dickey, J. M. Novak, \"Circular concentric Helmholtz resonators\", J. Acoust. Soc. Am. 101(1), 41-51 (1997); Fig. 1, Table I, Figs. 11-14. Authors' copy: https://mae.osu.edu/sites/default/files/2021-12/J18.pdf",
+   "geometry": {
+    "main_pipe_d": {
+     "mm": 48.59,
+     "in": 1.913
+    },
+    "neck_d": {
+     "mm": 40.44,
+     "in": 1.592
+    },
+    "neck_length": {
+     "mm": 85,
+     "in": 3.346
+    },
+    "volume_cm3": 4500,
+    "cavity": {
+     "cavity_length": {
+      "mm": 244.2,
+      "in": 9.614
+     },
+     "cavity_d": {
+      "mm": 153.19,
+      "in": 6.031
+     },
+     "l_over_d": 1.59,
+     "measured_fr_Hz": 90,
+     "fr_tag": "read from Fig. 11, +-2 Hz"
+    }
+   },
+   "flow": {
+    "M": 0,
+    "measured_with_flow": false
+   },
+   "temperature": "room air",
+   "points": [
+    {
+     "f_Hz": 60,
+     "value_dB": 9,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB, peak +-4 dB"
+    },
+    {
+     "f_Hz": 70,
+     "value_dB": 12,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB, peak +-4 dB"
+    },
+    {
+     "f_Hz": 80,
+     "value_dB": 18,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB, peak +-4 dB"
+    },
+    {
+     "f_Hz": 89,
+     "value_dB": 38,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB, peak +-4 dB"
+    },
+    {
+     "f_Hz": 100,
+     "value_dB": 20,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB, peak +-4 dB"
+    },
+    {
+     "f_Hz": 110,
+     "value_dB": 16,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB, peak +-4 dB"
+    },
+    {
+     "f_Hz": 120,
+     "value_dB": 13,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated; +-2 dB, peak +-4 dB"
+    }
+   ],
+   "limit_Hz": 1000,
+   "limit_basis": "lumped resonator: the points span 60-120 Hz",
+   "from": "validation/muffler-cases/C03_concentric_helmholtz_side_branch.json"
+  },
+  {
+   "id": "resonator_C04",
+   "layout": "concentric perforated-tube resonator (the perforate law check)",
+   "production": "laboratory (Sullivan and Crocker geometry)",
+   "citation": "N. S. Dickey, A. Selamet, J. M. Novak, \"Multi-pass perforated tube silencers: a computational approach\", J. Sound Vib. 211(3), 435-448 (1998); Table 2; Figs. 6-7 (geometry after Sullivan and Crocker 1978). Authors' copy: https://mae.osu.edu/sites/default/files/2021-12/J24.pdf",
+   "geometry": {
+    "perforated_length": {
+     "mm": 257.2,
+     "in": 10.126
+    },
+    "pipe_d": {
+     "mm": 50.8,
+     "in": 2
+    },
+    "shell_d": {
+     "mm": 101.5,
+     "in": 3.996
+    },
+    "wall": {
+     "mm": 0.79,
+     "in": 0.031
+    },
+    "porosity": 0.02,
+    "hole_d": {
+     "mm": 2.49,
+     "in": 0.098
+    }
+   },
+   "flow": {
+    "M": 0,
+    "measured_with_flow": false
+   },
+   "temperature": "room air",
+   "points": [
+    {
+     "f_Hz": 350,
+     "value_dB": 8,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 690,
+     "value_dB": 0.5,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 1100,
+     "value_dB": 11,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 1440,
+     "value_dB": 14.5,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 1700,
+     "value_dB": 3.5,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 2020,
+     "value_dB": 25,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 2400,
+     "value_dB": 3,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    },
+    {
+     "f_Hz": 2720,
+     "value_dB": 23.5,
+     "tag": "read from figure, +-1.5 dB and +-15 Hz unless stated"
+    }
+   ],
+   "limit_Hz": 3000,
+   "limit_basis": "about 3 kHz (the shell's radial mode)",
+   "from": "validation/muffler-cases/C04_concentric_tube_resonator_long_and_short.json"
+  },
+  {
+   "id": "production_skoda_J67",
+   "layout": "a PRODUCTION two-silencer system (a 1.2 l three-cylinder car): an upstream silencer 430 x 108 mm (16.9 x 4.25 in) with a perforated inlet tube, a perforated baffle and a packed perforated section; a downstream silencer 467 x 178 mm (18.4 x 7.0 in) with perforated tubes, baffles and a reversing path (the paper's Fig. 1 schematic); a connecting tube about 1 m (39 in)",
+   "production": "production hardware, measured in an impedance tube",
+   "citation": "I. J. Lee, A. Selamet, N. T. Huff, M. Hrdlicka, \"Design of a hybrid exhaust silencing system for a production engine\", SAE 2005-01-2349 (2005); Fig. 1 (schematic, outer sizes only), Fig. 5 (dashed: production system, experiment). Authors' copy: https://mae.osu.edu/sites/default/files/2021-12/J67.pdf",
+   "geometry": {
+    "upstream_silencer": {
+     "length": {
+      "mm": 430,
+      "in": 16.929
+     },
+     "diameter": {
+      "mm": 108,
+      "in": 4.252
+     }
+    },
+    "downstream_silencer": {
+     "length": {
+      "mm": 467,
+      "in": 18.386
+     },
+     "diameter": {
+      "mm": 178,
+      "in": 7.008
+     }
+    },
+    "connecting_tube_length": {
+     "mm": 1000,
+     "in": 39.37
+    },
+    "inside": "NOT PUBLISHED beyond the schematic (tube sizes, perforation and packing not given): cannot be modelled; used as a reference for how much a production system takes out, not for validation"
+   },
+   "flow": {
+    "M": 0,
+    "measured_with_flow": false
+   },
+   "temperature": "room temperature (stated)",
+   "points": [
+    {
+     "f_Hz": 100,
+     "value_dB": 38,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 150,
+     "value_dB": 37,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 200,
+     "value_dB": 29,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 250,
+     "value_dB": 36,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 300,
+     "value_dB": 25,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 400,
+     "value_dB": 45,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 500,
+     "value_dB": 60,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 600,
+     "value_dB": 52,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 700,
+     "value_dB": 40,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 800,
+     "value_dB": 60,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 900,
+     "value_dB": 58,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 1000,
+     "value_dB": 85,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 1100,
+     "value_dB": 60,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 1200,
+     "value_dB": 75,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 1300,
+     "value_dB": 70,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 1400,
+     "value_dB": 68,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 1500,
+     "value_dB": 77,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 1600,
+     "value_dB": 55,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 1700,
+     "value_dB": 62,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 1800,
+     "value_dB": 45,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 1900,
+     "value_dB": 63,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 1950,
+     "value_dB": 79,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 2000,
+     "value_dB": 70,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 2100,
+     "value_dB": 60,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 2200,
+     "value_dB": 55,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 2300,
+     "value_dB": 50,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 2400,
+     "value_dB": 47,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 2500,
+     "value_dB": 58,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 2600,
+     "value_dB": 45,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 2700,
+     "value_dB": 40,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 2800,
+     "value_dB": 47,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 2900,
+     "value_dB": 45,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    },
+    {
+     "f_Hz": 3000,
+     "value_dB": 68,
+     "tag": "read from figure, about +-3-5 dB (a dense dashed curve)"
+    }
+   ],
+   "limit_Hz": null,
+   "read": "this round, Fig. 5 at 220 dpi: x 0-3,200 Hz, y 0-160 dB"
+  }
+ ]
+}
