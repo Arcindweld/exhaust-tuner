@@ -417,8 +417,14 @@
     else span = 360;
     const tol = Math.max(opt.rmsAbs, opt.rmsRel * fit.r);
     const c3 = V.add(P, V.add(V.scale(sec.e1, fit.cx), V.scale(sec.e2, fit.cy)));
-    Object.assign(out, { d: 2 * fit.r, rms: fit.rms, dev: fit.dev, oor: fit.oor, centre: c3, off: Math.hypot(fit.cx, fit.cy), span, tol });
-    if (fit.rms > tol) return Object.assign(out, { ok: false, why: 'not round: the circle fit is off by ' + csMmIn(fit.rms) + ' RMS (allowed ' + csMmIn(tol) + '), ' + csMmIn(fit.oor) + ' largest less smallest radius' });
+    /* (round three) roundness is judged on the crossing points themselves too, not only on the segment middles the circle
+       is fitted to: on a coarse mesh the middles alone can lie on a circle when the section is not one (a square box
+       made of twelve triangles has its eight middles on a circle; its corners are 7 mm outside it) */
+    let se = 0, ne = 0, rlo = Infinity, rhi = 0;
+    use.forEach(l => l.pts.forEach(q => { const rr = Math.hypot(q.x - fit.cx, q.y - fit.cy); se += (rr - fit.r) * (rr - fit.r); ne++; rlo = Math.min(rlo, rr); rhi = Math.max(rhi, rr); }));
+    const rms = Math.max(fit.rms, ne ? Math.sqrt(se / ne) : 0), oor = Math.max(fit.oor, ne ? rhi - rlo : 0);
+    Object.assign(out, { d: 2 * fit.r, rms, rmsMid: fit.rms, dev: fit.dev, oor, centre: c3, off: Math.hypot(fit.cx, fit.cy), span, tol });
+    if (rms > tol) return Object.assign(out, { ok: false, why: 'not round: the circle fit is off by ' + csMmIn(rms) + ' RMS (allowed ' + csMmIn(tol) + '), ' + csMmIn(oor) + ' largest less smallest radius' });
     if (span < opt.minSpan) return Object.assign(out, { ok: false, why: 'too little of the circle in the scan here (' + span.toFixed(0) + ' deg of ' + opt.minSpan + ')' });
     return Object.assign(out, { ok: true });
   }

@@ -306,7 +306,7 @@
   }
   function cbuRefsTab() {
     if (!window.ConeScan) return '<div class="cb-note">The scan tools are not loaded on this page.</div>';
-    return '<div id="cb-refs-ctl"></div><div class="cb-row" id="cb-3dbar"></div><div class="cb-3d" id="cb-3dhost"></div>';
+    return '<div id="cb-refs-ctl"></div><div class="cb-row" id="cb-3dbar"></div><div class="cb-3d" id="cb-3dhost"></div><div id="cb-rb-ctl"></div>';
   }
   function cbuRefsCtl() {
     const el = $('cb-refs-ctl'); if (!el) return;
@@ -334,9 +334,9 @@
       '<button class="cb-btn" type="button" data-act="refScale"' + (REF.tool === 'scale' ? ' style="border-color:var(--accent)"' : '') + '>Scale to a dimension: click two points</button>' + cbuLenField('Dimension wanted', 'refs.dim', REF.dim) +
       cbuLenField('Move step', 'refs.step', REF.step) + cbuNumField('Turn step', 'refs.rotStep', REF.rotStep, '°') + '</div>';
     h += '<div class="cb-info" id="cb-refres">' + esc(REF.msg) + '</div>';
-    h += cbuRebuildCtl(ms);
     h += '<p class="cb-small">Click a model in the view (or its Active button) to make it the one that moves. In the view: arrow keys move it in X and Y, Page Up and Page Down in Z, [ and ] turn it about Z; or press H (across), V (up) or T (turn) and turn the wheel; Shift gives fine steps. Big scans are drawn lighter while the view moves.</p>';
     el.innerHTML = h;
+    const rb = $('cb-rb-ctl'); if (rb) rb.innerHTML = cbuRebuildCtl(ms);
   }
   function cbuRefChanged(rebuildOnly) {
     cbuStore(); cbuRefCollide(); if (!rebuildOnly) cbuRefsCtl(); if (S.view) S.view.update();
@@ -445,8 +445,10 @@
       cbuSay('Design made from ' + r.rows.length + ' stations of ' + (r.model || 'the scan') + ' (' + cbuL(r.length) + '). Undo brings the last design back.');
     } catch (e) { cbuSay(e.message, true); }
   }
+  /* a fit's RMS: small, so more places than a length (0.010 mm (0.0004 in)) */
+  function cbuRms(mm) { const a = mm.toFixed(3) + ' mm', b = (mm / 25.4).toFixed(4) + ' in'; return U() === 'in' ? b + ' (' + a + ')' : a + ' (' + b + ')'; }
   function cbuRebuildCtl(ms) {
-    let h = '<h3 class="cb-h3">Rebuild from this scan</h3><p class="cb-small">Slices the scan square to a line along the pipe, every step, and fits a circle to each slice. Round slices are kept as stations (distance along the line, diameter) for the Rebuild from measurements template; the others are refused and say why. Click points along the pipe in the view, from one end to the other, or use a loaded path as the line.</p>';
+    let h = '<h3 class="cb-h3">Rebuild from this scan</h3><p class="cb-small">Slices the scan square to a line along the pipe, every step, and fits a circle to each slice. Round slices are kept as stations (distance along the line, diameter) for the Rebuild from measurements template; the others are refused and say why. Press Pick points, then click along the pipe in the view above, from one end to the other (on its surface is fine: a second pass slices square to the fitted centres); or use a loaded path as the line.</p>';
     h += '<div class="cb-row"><button class="cb-btn" type="button" data-act="rbPick"' + (REF.tool === 'rebuild' ? ' style="border-color:var(--accent)"' : '') + (ms.length ? '' : ' disabled') + '>Pick points along the pipe</button>' +
       '<button class="cb-btn" type="button" data-act="rbFit"' + (RB.pts.length >= 2 && ms.length ? '' : ' disabled') + '>Fit the sections</button>' +
       (PTH.loaded ? '<button class="cb-btn" type="button" data-act="rbPath"' + (ms.length ? '' : ' disabled') + '>Use the loaded path as the line</button>' : '') +
@@ -459,7 +461,7 @@
         (r.rows.length >= 2 ? ' <button class="cb-btn" type="button" data-act="rbUse">Use: make the design from ' + r.rows.length + ' stations</button>' : '') + '</div>';
       h += '<div class="cb-tw" style="max-height:40vh"><table id="cb-rbtable"><thead><tr><th>#</th><th>Along the line</th><th>Ø</th><th>RMS of the fit</th><th>Circle seen</th><th>Result</th></tr></thead><tbody>';
       r.stations.forEach((s, i) => {
-        h += '<tr' + (s.ok ? '' : ' class="cb-refused"') + '><td>' + (i + 1) + '</td><td>' + cbuL(s.x) + '</td><td>' + (s.d ? cbuL(s.d, 2) : '-') + '</td><td>' + (s.rms != null ? cbuL(s.rms, 3) : '-') + '</td><td>' + (s.span != null ? s.span.toFixed(0) + '°' : '-') + '</td><td style="white-space:normal;min-width:16em">' + (s.ok ? 'kept' : 'refused: ' + esc(s.why)) + '</td></tr>';
+        h += '<tr' + (s.ok ? '' : ' class="cb-refused"') + '><td>' + (i + 1) + '</td><td>' + cbuL(s.x) + '</td><td>' + (s.d ? cbuL(s.d, 2) : '-') + '</td><td>' + (s.rms != null ? cbuRms(s.rms) : '-') + '</td><td>' + (s.span != null ? s.span.toFixed(0) + '°' : '-') + '</td><td style="white-space:normal;min-width:16em">' + (s.ok ? 'kept' : 'refused: ' + esc(s.why)) + '</td></tr>';
       });
       h += '</tbody></table></div>';
     }
