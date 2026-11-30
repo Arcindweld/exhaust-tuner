@@ -28,7 +28,7 @@ const { settle } = require('./settle');
   // H: solver choices Expert-only, hearing units folded
   const H = await pg.evaluate(() => { const lab = t => [...document.querySelectorAll('#panel-sound label')].find(l => l.textContent.indexOf(t) === 0 || (l.querySelector('.lab') && l.querySelector('.lab').textContent.indexOf(t) === 0));
     const adv = t => { const l = lab(t); return l ? l.classList.contains('adv') : null; };
-    return { perf: adv('Perforated cores'), xm: adv('How an X or H joins'), fl: adv('Muffler-opening flow-noise law'), r7: /\((before )?round seven\)/.test(document.getElementById('panel-sound').innerText) }; });
+    return { perf: adv('Perforated cores'), xm: adv('How an X or H joins'), fl: adv('Flow noise inside the pipes'), r7: /\((before )?round seven\)/.test(document.getElementById('panel-sound').innerText) }; });
   ok(H.perf === true && H.xm === true && H.fl === true, 'H: the solver choices (perforated cores, X model, flow-noise law) are Expert-only (' + JSON.stringify(H) + ')');
   ok(!H.r7, 'H: no “(round seven)” or “(before round seven)” in the Sound tab’s text');
   const hear = await pg.evaluate(() => { const T = window.__tgt; if (!T.tgtHearHtml) return ''; const c = { card: { la: { idle: 80, cruise: 85, top: 95 }, anchors: { idle: { m: { LN: 80, N: 16, S: 1.2, F: 0.3 } }, cruise: { m: { LN: 85, N: 22, S: 1.3 } }, top: { m: { LN: 95, N: 45, S: 1.5, aud: 3 } } } } }; return T.tgtHearHtml(c, { idle: 800, cruise: 2500, top: 5500 }); });

@@ -1,0 +1,618 @@
+{
+ "case": "camaro_context: the 1967-69 Camaro SS 350 preset as round eighteen played it (its solver spec, empty case), one bank's tail; 800 RPM at a 28 kPa manifold (round eighteen's idle) or 2300 RPM full throttle; no measurement to compare",
+ "dump": {
+  "rpm": 800,
+  "pIn": 28000,
+  "dx": 0.02,
+  "imep": 101143.81912614095,
+  "ve": 0.14509846714273417,
+  "nstep": 15335,
+  "ncell": 580
+ },
+ "mic": "0.5 m, spherical spreading, no directivity",
+ "bin_Hz_enbw": 4.39453125,
+ "laws": {
+  "B1a_nelson_morfey_area_changes": {
+   "each": [
+    {
+     "where": "pipe 8 cells 0-4",
+     "D_small_mm": 63.2,
+     "D_large_mm": 68.9,
+     "Uc_mean": 9.9,
+     "Uc_p95": 21.8,
+     "dp_rms_kPa": 0.0,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": -1.9,
+      "1-2 kHz": -5.1,
+      "2-4 kHz": -8.4,
+      "4-8 kHz": -10.3
+     },
+     "source_region_m": 0.121,
+     "at_mic_path_anechoic": {
+      "0.5-1 kHz": -13.7,
+      "1-2 kHz": -14.2,
+      "2-4 kHz": -15.6,
+      "4-8 kHz": -17.6
+     },
+     "at_mic_path_rigid": {
+      "0.5-1 kHz": 4.5,
+      "1-2 kHz": -3.9,
+      "2-4 kHz": -7.5,
+      "4-8 kHz": -5.7
+     }
+    },
+    {
+     "where": "pipe 8 cells 9-18",
+     "D_small_mm": 62.2,
+     "D_large_mm": 86.6,
+     "Uc_mean": 10.2,
+     "Uc_p95": 22.4,
+     "dp_rms_kPa": 0.01,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 10.5,
+      "1-2 kHz": 6.6,
+      "2-4 kHz": -1.1,
+      "4-8 kHz": -9.7
+     },
+     "source_region_m": 0.02,
+     "at_mic_path_anechoic": {
+      "0.5-1 kHz": -1.3,
+      "1-2 kHz": -2.6,
+      "2-4 kHz": -8.0,
+      "4-8 kHz": -17.1
+     },
+     "at_mic_path_rigid": {
+      "0.5-1 kHz": 8.6,
+      "1-2 kHz": 6.7,
+      "2-4 kHz": -4.0,
+      "4-8 kHz": -4.7
+     }
+    },
+    {
+     "where": "pipe 9 cells 0-1",
+     "D_small_mm": 54.8,
+     "D_large_mm": 59.8,
+     "Uc_mean": 12.7,
+     "Uc_p95": 28.1,
+     "dp_rms_kPa": 0.01,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 1.5,
+      "1-2 kHz": -1.7,
+      "2-4 kHz": -4.9,
+      "4-8 kHz": -6.9
+     },
+     "source_region_m": 0.113,
+     "at_mic_path_anechoic": {
+      "0.5-1 kHz": -9.3,
+      "1-2 kHz": -10.9,
+      "2-4 kHz": -11.9,
+      "4-8 kHz": -13.6
+     },
+     "at_mic_path_rigid": {
+      "0.5-1 kHz": 6.4,
+      "1-2 kHz": -0.8,
+      "2-4 kHz": -3.8,
+      "4-8 kHz": -2.5
+     }
+    },
+    {
+     "where": "pipe 12 cells 0-4",
+     "D_small_mm": 63.2,
+     "D_large_mm": 68.9,
+     "Uc_mean": 9.9,
+     "Uc_p95": 21.7,
+     "dp_rms_kPa": 0.0,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": -1.9,
+      "1-2 kHz": -5.1,
+      "2-4 kHz": -8.4,
+      "4-8 kHz": -10.4
+     },
+     "source_region_m": 0.121,
+     "upstream_of_the_line": true
+    },
+    {
+     "where": "pipe 12 cells 9-18",
+     "D_small_mm": 62.2,
+     "D_large_mm": 86.6,
+     "Uc_mean": 10.2,
+     "Uc_p95": 22.3,
+     "dp_rms_kPa": 0.01,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 10.5,
+      "1-2 kHz": 6.6,
+      "2-4 kHz": -1.1,
+      "4-8 kHz": -9.7
+     },
+     "source_region_m": 0.02,
+     "upstream_of_the_line": true
+    },
+    {
+     "where": "pipe 13 cells 0-1",
+     "D_small_mm": 54.8,
+     "D_large_mm": 59.8,
+     "Uc_mean": 12.7,
+     "Uc_p95": 28.2,
+     "dp_rms_kPa": 0.01,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 1.5,
+      "1-2 kHz": -1.7,
+      "2-4 kHz": -4.9,
+      "4-8 kHz": -6.9
+     },
+     "source_region_m": 0.113,
+     "upstream_of_the_line": true
+    },
+    {
+     "where": "link 8->9",
+     "D_small_mm": 59.8,
+     "D_large_mm": 86.6,
+     "Uc_mean": 11.5,
+     "Uc_p95": 25.4,
+     "dp_rms_kPa": 0.02,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 13.8,
+      "1-2 kHz": 10.1,
+      "2-4 kHz": 2.6,
+      "4-8 kHz": -5.9
+     },
+     "source_region_m": 0.113,
+     "at_mic_path_anechoic": {
+      "0.5-1 kHz": 3.4,
+      "1-2 kHz": 1.1,
+      "2-4 kHz": -3.9,
+      "4-8 kHz": -12.9
+     },
+     "at_mic_path_rigid": {
+      "0.5-1 kHz": 18.2,
+      "1-2 kHz": 10.3,
+      "2-4 kHz": 2.1,
+      "4-8 kHz": -1.3
+     }
+    },
+    {
+     "where": "link 9->10",
+     "D_small_mm": 53.9,
+     "D_large_mm": 152.4,
+     "Uc_mean": 13.5,
+     "Uc_p95": 29.9,
+     "dp_rms_kPa": 0.07,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 28.7,
+      "1-2 kHz": 19.3,
+      "2-4 kHz": 10.1,
+      "4-8 kHz": 2.7
+     },
+     "source_region_m": 0.336,
+     "at_mic_path_anechoic": {
+      "0.5-1 kHz": 24.4,
+      "1-2 kHz": 16.1,
+      "2-4 kHz": 8.6,
+      "4-8 kHz": 1.0
+     },
+     "at_mic_path_rigid": {
+      "0.5-1 kHz": 34.6,
+      "1-2 kHz": 21.6,
+      "2-4 kHz": 13.3,
+      "4-8 kHz": 5.7
+     }
+    },
+    {
+     "where": "link 10->11",
+     "D_small_mm": 53.9,
+     "D_large_mm": 152.4,
+     "Uc_mean": 14.1,
+     "Uc_p95": 30.9,
+     "dp_rms_kPa": 0.06,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 27.4,
+      "1-2 kHz": 17.4,
+      "2-4 kHz": 8.8,
+      "4-8 kHz": 0.9
+     },
+     "source_region_m": 0.099,
+     "at_mic_path_anechoic": {
+      "0.5-1 kHz": 24.2,
+      "1-2 kHz": 21.5,
+      "2-4 kHz": 10.2,
+      "4-8 kHz": 3.4
+     },
+     "at_mic_path_rigid": {
+      "0.5-1 kHz": 30.3,
+      "1-2 kHz": 22.9,
+      "2-4 kHz": 11.3,
+      "4-8 kHz": 4.4
+     }
+    },
+    {
+     "where": "link 12->13",
+     "D_small_mm": 59.8,
+     "D_large_mm": 86.6,
+     "Uc_mean": 11.5,
+     "Uc_p95": 25.5,
+     "dp_rms_kPa": 0.02,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 13.8,
+      "1-2 kHz": 10.0,
+      "2-4 kHz": 2.6,
+      "4-8 kHz": -5.9
+     },
+     "source_region_m": 0.113,
+     "upstream_of_the_line": true
+    },
+    {
+     "where": "link 13->14",
+     "D_small_mm": 53.9,
+     "D_large_mm": 152.4,
+     "Uc_mean": 13.5,
+     "Uc_p95": 29.9,
+     "dp_rms_kPa": 0.07,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 28.7,
+      "1-2 kHz": 19.3,
+      "2-4 kHz": 10.1,
+      "4-8 kHz": 2.7
+     },
+     "source_region_m": 0.336,
+     "upstream_of_the_line": true
+    },
+    {
+     "where": "link 14->15",
+     "D_small_mm": 53.9,
+     "D_large_mm": 152.4,
+     "Uc_mean": 14.1,
+     "Uc_p95": 31.1,
+     "dp_rms_kPa": 0.06,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 27.3,
+      "1-2 kHz": 17.4,
+      "2-4 kHz": 8.8,
+      "4-8 kHz": 0.9
+     },
+     "source_region_m": 0.099,
+     "upstream_of_the_line": true
+    }
+   ],
+   "sum_at_mic_no_loss": {
+    "0.5-1 kHz": 34.2,
+    "1-2 kHz": 24.9,
+    "2-4 kHz": 16.2,
+    "4-8 kHz": 8.7
+   },
+   "sum_line_path_anechoic": {
+    "0.5-1 kHz": 27.3,
+    "1-2 kHz": 22.6,
+    "2-4 kHz": 12.6,
+    "4-8 kHz": 5.6
+   },
+   "sum_line_path_rigid": {
+    "0.5-1 kHz": 36.1,
+    "1-2 kHz": 25.5,
+    "2-4 kHz": 15.8,
+    "4-8 kHz": 9.2
+   },
+   "note": "no_loss: every step's downstream in-duct power all radiated (an upper bound); path_*: only the steps on the tail's line (after the last junction), carried by plane waves to the open end and radiated, the line upstream of its first pipe anechoic or rigid"
+  },
+  "B0_page_laws_same_openings": [
+   {
+    "where": "pipe 8 cells 0-4",
+    "SRL_at_mic_no_path": {
+     "0.5-1 kHz": 4.6,
+     "1-2 kHz": 1.4,
+     "2-4 kHz": -1.9,
+     "4-8 kHz": -7.2
+    },
+    "Gordon_W": 1.4946606426722682e-13,
+    "Gordon_at_mic_if_all_in_band": {
+     "0.5-1 kHz": -33.6,
+     "1-2 kHz": -36.7,
+     "2-4 kHz": -39.7,
+     "4-8 kHz": -42.7
+    }
+   },
+   {
+    "where": "pipe 8 cells 9-18",
+    "SRL_at_mic_no_path": {
+     "0.5-1 kHz": 7.4,
+     "1-2 kHz": 4.2,
+     "2-4 kHz": 0.7,
+     "4-8 kHz": -6.4
+    },
+    "Gordon_W": 2.4853933283300914e-10,
+    "Gordon_at_mic_if_all_in_band": {
+     "0.5-1 kHz": -1.4,
+     "1-2 kHz": -4.4,
+     "2-4 kHz": -7.5,
+     "4-8 kHz": -10.5
+    }
+   },
+   {
+    "where": "pipe 9 cells 0-1",
+    "SRL_at_mic_no_path": {
+     "0.5-1 kHz": 10.2,
+     "1-2 kHz": 7.0,
+     "2-4 kHz": 3.8,
+     "4-8 kHz": -0.8
+    },
+    "Gordon_W": 5.785220212962207e-13,
+    "Gordon_at_mic_if_all_in_band": {
+     "0.5-1 kHz": -27.8,
+     "1-2 kHz": -30.8,
+     "2-4 kHz": -33.8,
+     "4-8 kHz": -36.8
+    }
+   },
+   {
+    "where": "link 8->9",
+    "SRL_at_mic_no_path": {
+     "0.5-1 kHz": 10.7,
+     "1-2 kHz": 7.5,
+     "2-4 kHz": 4.0,
+     "4-8 kHz": -3.0
+    },
+    "Gordon_W": 8.471385952275405e-10,
+    "Gordon_at_mic_if_all_in_band": {
+     "0.5-1 kHz": 3.9,
+     "1-2 kHz": 0.9,
+     "2-4 kHz": -2.1,
+     "4-8 kHz": -5.1
+    }
+   },
+   {
+    "where": "link 9->10",
+    "SRL_at_mic_no_path": {
+     "0.5-1 kHz": 19.7,
+     "1-2 kHz": 16.5,
+     "2-4 kHz": 10.5,
+     "4-8 kHz": 5.1
+    },
+    "Gordon_W": 1.5191344472513645e-07,
+    "Gordon_at_mic_if_all_in_band": {
+     "0.5-1 kHz": 26.4,
+     "1-2 kHz": 23.4,
+     "2-4 kHz": 20.4,
+     "4-8 kHz": 17.4
+    }
+   },
+   {
+    "where": "link 10->11",
+    "SRL_at_mic_no_path": {
+     "0.5-1 kHz": 20.2,
+     "1-2 kHz": 16.7,
+     "2-4 kHz": 10.2,
+     "4-8 kHz": 5.9
+    },
+    "Gordon_W": 1.8292844564684315e-07,
+    "Gordon_at_mic_if_all_in_band": {
+     "0.5-1 kHz": 27.2,
+     "1-2 kHz": 24.2,
+     "2-4 kHz": 21.2,
+     "4-8 kHz": 18.2
+    }
+   }
+  ],
+  "B1b_junctions_takeoff": {
+   "each": [
+    {
+     "branch_pipe": 0,
+     "into_pipe": 8,
+     "U_mean": 9.9,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 40.4,
+      "1-2 kHz": 32.0,
+      "2-4 kHz": 23.5,
+      "4-8 kHz": 15.7
+     },
+     "at_mic_path_anechoic": {
+      "0.5-1 kHz": 27.7,
+      "1-2 kHz": 22.3,
+      "2-4 kHz": 16.6,
+      "4-8 kHz": 8.3
+     },
+     "at_mic_path_rigid": {
+      "0.5-1 kHz": 42.2,
+      "1-2 kHz": 33.1,
+      "2-4 kHz": 23.4,
+      "4-8 kHz": 20.3
+     }
+    },
+    {
+     "branch_pipe": 2,
+     "into_pipe": 8,
+     "U_mean": 9.3,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 39.2,
+      "1-2 kHz": 30.8,
+      "2-4 kHz": 22.3,
+      "4-8 kHz": 14.4
+     },
+     "at_mic_path_anechoic": {
+      "0.5-1 kHz": 26.4,
+      "1-2 kHz": 21.1,
+      "2-4 kHz": 15.3,
+      "4-8 kHz": 7.0
+     },
+     "at_mic_path_rigid": {
+      "0.5-1 kHz": 41.0,
+      "1-2 kHz": 31.8,
+      "2-4 kHz": 22.1,
+      "4-8 kHz": 19.0
+     }
+    },
+    {
+     "branch_pipe": 4,
+     "into_pipe": 8,
+     "U_mean": 10.5,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 42.3,
+      "1-2 kHz": 33.8,
+      "2-4 kHz": 25.5,
+      "4-8 kHz": 17.7
+     },
+     "at_mic_path_anechoic": {
+      "0.5-1 kHz": 29.6,
+      "1-2 kHz": 24.1,
+      "2-4 kHz": 18.5,
+      "4-8 kHz": 10.3
+     },
+     "at_mic_path_rigid": {
+      "0.5-1 kHz": 44.1,
+      "1-2 kHz": 34.9,
+      "2-4 kHz": 25.4,
+      "4-8 kHz": 22.2
+     }
+    },
+    {
+     "branch_pipe": 6,
+     "into_pipe": 8,
+     "U_mean": 9.9,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 36.9,
+      "1-2 kHz": 28.6,
+      "2-4 kHz": 19.8,
+      "4-8 kHz": 11.9
+     },
+     "at_mic_path_anechoic": {
+      "0.5-1 kHz": 24.2,
+      "1-2 kHz": 18.9,
+      "2-4 kHz": 12.8,
+      "4-8 kHz": 4.5
+     },
+     "at_mic_path_rigid": {
+      "0.5-1 kHz": 38.7,
+      "1-2 kHz": 29.6,
+      "2-4 kHz": 19.7,
+      "4-8 kHz": 16.5
+     }
+    },
+    {
+     "branch_pipe": 7,
+     "into_pipe": 12,
+     "U_mean": 10.6,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 42.4,
+      "1-2 kHz": 33.9,
+      "2-4 kHz": 25.6,
+      "4-8 kHz": 17.8
+     }
+    },
+    {
+     "branch_pipe": 3,
+     "into_pipe": 12,
+     "U_mean": 9.8,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 36.8,
+      "1-2 kHz": 28.6,
+      "2-4 kHz": 19.8,
+      "4-8 kHz": 11.9
+     }
+    },
+    {
+     "branch_pipe": 5,
+     "into_pipe": 12,
+     "U_mean": 9.9,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 40.4,
+      "1-2 kHz": 32.0,
+      "2-4 kHz": 23.5,
+      "4-8 kHz": 15.6
+     }
+    },
+    {
+     "branch_pipe": 1,
+     "into_pipe": 12,
+     "U_mean": 9.3,
+     "at_mic_no_loss": {
+      "0.5-1 kHz": 39.2,
+      "1-2 kHz": 30.8,
+      "2-4 kHz": 22.3,
+      "4-8 kHz": 14.4
+     }
+    }
+   ],
+   "sum_at_mic_no_loss": {
+    "0.5-1 kHz": 49.2,
+    "1-2 kHz": 40.7,
+    "2-4 kHz": 32.3,
+    "4-8 kHz": 24.4
+   },
+   "Y_on_line_path_anechoic": {
+    "0.5-1 kHz": 33.4,
+    "1-2 kHz": 28.0,
+    "2-4 kHz": 22.3,
+    "4-8 kHz": 14.0
+   },
+   "Y_on_line_path_rigid": {
+    "0.5-1 kHz": 48.0,
+    "1-2 kHz": 38.8,
+    "2-4 kHz": 29.1,
+    "4-8 kHz": 26.0
+   },
+   "note": "ASSUMED loss 1.0 x the branch dynamic head and the 90-degree takeoff curve with the branch bore as its size; no_loss: every merge, all radiated (upper bound); path: the Y only, down the line"
+  },
+  "B1c_straight_pipes": {
+   "W_total": 1.0101502939715981e-06,
+   "at_mic_if_all_in_each_band": {
+    "0.5-1 kHz": 34.7,
+    "1-2 kHz": 31.6,
+    "2-4 kHz": 28.6,
+    "4-8 kHz": 25.6
+   }
+  },
+  "B2_tailpipe_jet": {
+   "W_mean": 1.3777333953604679e-08,
+   "W_at_mean_U": 9.274564682181394e-11,
+   "at_mic": {
+    "0.5-1 kHz": 6.0,
+    "1-2 kHz": 0.0,
+    "2-4 kHz": -6.0,
+    "4-8 kHz": -12.0
+   },
+   "at_mic_plus_7dB_excitation_bound": {
+    "0.5-1 kHz": 13.0,
+    "1-2 kHz": 7.0,
+    "2-4 kHz": 1.0,
+    "4-8 kHz": -5.0
+   },
+   "peak_Hz_at_mean_U": 54
+  },
+  "B4_lip_trailing_edge": {
+   "at_mic_Dh1": {
+    "0.5-1 kHz": 27.0,
+    "1-2 kHz": 22.5,
+    "2-4 kHz": 14.6,
+    "4-8 kHz": 6.2
+   },
+   "delta_star_mm": 3.37
+  }
+ },
+ "tip": {
+  "U_mean": 3.5,
+  "U_p95": 32.1,
+  "U_p5": -27.4,
+  "T_mean": 402,
+  "D": 0.05385
+ },
+ "orders_volume": {
+  "loudest_dB": 93.8,
+  "at_Hz": 33.3,
+  "in_bands_max": {
+   "0.5-1 kHz": 55.1,
+   "1-2 kHz": 47.7,
+   "2-4 kHz": null,
+   "4-8 kHz": null
+  },
+  "solver_limit_Hz": 2420
+ },
+ "orders_mass": {
+  "loudest_dB": 93.0,
+  "at_Hz": 33.3,
+  "in_bands_max": {
+   "0.5-1 kHz": 53.4,
+   "1-2 kHz": 44.4,
+   "2-4 kHz": null,
+   "4-8 kHz": null
+  },
+  "solver_limit_Hz": 2420
+ }
+}
