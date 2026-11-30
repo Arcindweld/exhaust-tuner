@@ -10889,9 +10889,10 @@ function jnode(J,dt){ return J.kind==='mom'?junctionM(J):J.kind==='win'?junction
    Munjal, the Mufflers tab's perfZ), Rf (the packing's flow resistivity, Pa s / m2; 0 none), phi (the packing's
    porosity, default 0.95), plain0 / plain1 (m of unperforated core at each end inside the shell), Tw}. One hole velocity U per annulus cell (U > 0 core to annulus) with
    rho leq dU/dt = (p_core - p_ann) - rho (Rlin c + graz |u_core|) U - rho U |U| / (2 Cd^2), the losses and the two cells'
-   own pressure response to the moved gas (dp = rho c^2 dV / V in each) taken implicitly where the hole's own oscillation
-   would be under-resolved (omega_h dt > 0.5, the brief's rule), so any hole and any cell size is stable; explicit below it
-   (measured on C04 at 10 mm: the implicit form there puts 1-3 dB on the curve). The mass moved carries the donor cell's total
+   own pressure response to the moved gas (dp = rho c^2 dV / V in each) taken implicitly with a weight that
+   rises smoothly from 0 where the hole's oscillation is resolved to 1 where it is not (round twenty: one scheme at every step,
+   stable for any hole and any cell size; before it, explicit below omega_h dt 0.5 and backward Euler above, a switch that sat at
+   the 20 mm run's own step: perfStep). The mass moved carries the donor cell's total
    enthalpy and fresh share (upwinded); the donor loses its own axial momentum with it, the receiver gains none (a radial
    jet): mass and energy conserved to rounding. The packing, when given, is a Darcy momentum sink R u in the annulus
    (implicit), its open share phi left at 1 in the cell's storage (phi 0.95 changes the stiffness 5 %: an assumption). */
@@ -10915,7 +10916,7 @@ function perfOf(c,coreLine,dx,T0,G){
       for(let i=Math.max(0,Math.floor((a0-s0)/P.dx));i<P.n;i++){ const c0=s0+i*P.dx, c1=c0+P.dx; if(c0>=a1) break; const ov=Math.min(a1,c1)-Math.max(a0,c0);
         if(ov>1e-12) pairs.push({P,i,j,Ah:c.por*Math.PI*dO*ov,U:0}); } } }
   return {Pa,pairs,leq:c.leq>0?+c.leq:tw+0.75*(c.dh>0?+c.dh:0.003),Rlin:c.Rlin>=0?+c.Rlin:0.006,Cd:c.Cd>0?+c.Cd:0.61,graz:c.graz>=0?+c.graz:0.53,
-    Rf:c.Rf>0?+c.Rf:0,impl:c.impl===true||c.impl===false?c.impl:'auto',Aan,acc:{m:0,e:0},c0:{x:+c.x,L:+c.L,D,d,dO,tw,dh:c.dh,por:+c.por,plain0:pl0,plain1:pl1,share:c.share!=null?c.share:null}};   // c0: the record's geometry, read only (the linear path, round eighteen)
+    Rf:c.Rf>0?+c.Rf:0,impl:c.impl===true||c.impl===false||c.impl==='auto'||c.impl==='trap'?c.impl:'theta',Aan,acc:{m:0,e:0},c0:{x:+c.x,L:+c.L,D,d,dO,tw,dh:c.dh,por:+c.por,plain0:pl0,plain1:pl1,share:c.share!=null?c.share:null}};   // c0: the record's geometry, read only (the linear path, round eighteen)
 }
 /* (2026-11-24, round seven) a catalyst substrate's channels as a laminar momentum sink on a line's cells: c {x, L (m on the
    line), w (channel width, m), k (the channel's f Re / 2 on the width, default 28.454: a square channel's laminar loss, the
@@ -10933,13 +10934,20 @@ function perfStep(pf,dt){
   const Pa=pf.Pa, L=pf.leq, cd2=2*pf.Cd*pf.Cd;
   for(const q of pf.pairs){ const P=q.P, i=q.i, j=q.j;
     const pc=P.p[i], pa=Pa.p[j], up=q.U>=0, rho=up?P.r[i]:Pa.r[j], gm=up?P.g[i]:Pa.g[j], c2=gm*(up?pc:pa)/rho;
-    // the hole's own oscillation between the two cells, (omega_h dt)^2 = K dt / (rho leq): explicit while omega_h dt <= 0.5
-    // (the brief's accuracy rule; the explicit form is the more accurate one there), the cells' pressure response implicit
-    // above it (a 25 % punched core at 20 mm cells) so it stays stable; pf.impl true / false forces either
-    const Vc=P.A[i]*P.dx, Va=Pa.A[j]*Pa.dx, K0=rho*c2*q.Ah*dt*(1/Vc+1/Va), K=pf.impl===true||(pf.impl!==false&&K0*dt/(rho*L)>0.25)?K0:0;
-    const R=rho*(pf.Rlin*Math.sqrt(c2)+pf.graz*Math.abs(P.u[i]));
-    q.U=(q.U+dt*(pc-pa)/(rho*L))/(1+dt*(R+rho*Math.abs(q.U)/cd2+K)/(rho*L));
-    const dm=rho*q.U*q.Ah*dt;
+    // the hole's own oscillation between the two cells, a = (omega_h dt)^2 = K0 dt / (rho leq). (round twenty, item E) ONE scheme at
+    // every step (pf.impl 'theta', the default): the cells' pressure response to the gas the hole moves taken implicitly with the
+    // weight theta = a / (a + 0.25), explicitly with 1 - theta. theta goes smoothly from 0 where the hole's oscillation is resolved
+    // (explicit: the accurate form there, round seven on C04) to 1 where it is not (backward Euler: stable for any hole and cell),
+    // a continuous function of the step, so a run and its half-step check run the same scheme. 0.25 is round seven's own accuracy
+    // limit, omega_h dt = 0.5. Before this round the weight jumped from 0 to 1 at that point, which sat at the 20 mm run's own step
+    // (round nineteen, item H). pf.impl 'auto' (that switch), 'trap' (the trapezoidal rule), true / false (backward Euler /
+    // explicit at every step) are kept for comparisons only (tools/sound/r20/e20.js)
+    const Vc=P.A[i]*P.dx, Va=Pa.A[j]*Pa.dx, K0=rho*c2*q.Ah*dt*(1/Vc+1/Va), a=K0*dt/(rho*L), R=rho*(pf.Rlin*Math.sqrt(c2)+pf.graz*Math.abs(P.u[i]));
+    let Um;
+    if(pf.impl==='trap'){ const a4=a/4, U0=q.U; q.U=(U0*(1-a4)+dt*(pc-pa)/(rho*L))/(1+dt*(R+rho*Math.abs(U0)/cd2)/(rho*L)+a4); Um=0.5*(U0+q.U); }
+    else { const K=pf.impl==='theta'?K0*a/(a+0.25):pf.impl===true||(pf.impl==='auto'&&a>0.25)?K0:0;
+      q.U=(q.U+dt*(pc-pa)/(rho*L))/(1+dt*(R+rho*Math.abs(q.U)/cd2+K)/(rho*L)); Um=q.U; }
+    const dm=rho*Um*q.Ah*dt;
     if(dm>=0){ const h0=(P.q3[i]/P.A[i]+pc)/P.r[i], xf=P.x[i];
       P.q1[i]-=dm/P.dx; P.q3[i]-=dm*h0/P.dx; P.q4[i]-=dm*xf/P.dx; P.q2[i]-=dm*P.u[i]/P.dx;
       Pa.q1[j]+=dm/Pa.dx; Pa.q3[j]+=dm*h0/Pa.dx; Pa.q4[j]+=dm*xf/Pa.dx; pf.acc.e+=dm*h0; }

@@ -1,0 +1,88 @@
+{
+ "dx": 0.04,
+ "case": "C07 airway bare (stiff core)",
+ "target": "MUF1.perforated of the same can",
+ "omega_h_dt": 2.328,
+ "rows": [
+  {
+   "scheme": "theta",
+   "impl": "theta",
+   "secs": 1.43,
+   "worst_vs_tmm": {
+    "f": 2700,
+    "dB": -37.01
+   },
+   "worst_below_1400": {
+    "f": 900,
+    "dB": -35.34
+   },
+   "rms_vs_tmm": 22.75,
+   "finite": true,
+   "at_measured": []
+  },
+  {
+   "scheme": "trap",
+   "impl": "trap",
+   "secs": 0.854,
+   "worst_vs_tmm": {
+    "f": 0,
+    "dB": 0
+   },
+   "worst_below_1400": {
+    "f": 0,
+    "dB": 0
+   },
+   "rms_vs_tmm": null,
+   "finite": false,
+   "at_measured": []
+  },
+  {
+   "scheme": "auto",
+   "impl": "auto",
+   "secs": 0.932,
+   "worst_vs_tmm": {
+    "f": 2680,
+    "dB": -47.41
+   },
+   "worst_below_1400": {
+    "f": 920,
+    "dB": -34.58
+   },
+   "rms_vs_tmm": 28.52,
+   "finite": true,
+   "at_measured": []
+  },
+  {
+   "scheme": "impl",
+   "impl": true,
+   "secs": 1.199,
+   "worst_vs_tmm": {
+    "f": 2720,
+    "dB": -32.29
+   },
+   "worst_below_1400": {
+    "f": 900,
+    "dB": -28.45
+   },
+   "rms_vs_tmm": 19.31,
+   "finite": true,
+   "at_measured": []
+  },
+  {
+   "scheme": "expl",
+   "impl": false,
+   "secs": 0.953,
+   "worst_vs_tmm": {
+    "f": 0,
+    "dB": 0
+   },
+   "worst_below_1400": {
+    "f": 0,
+    "dB": 0
+   },
+   "rms_vs_tmm": null,
+   "finite": false,
+   "at_measured": []
+  }
+ ]
+}
