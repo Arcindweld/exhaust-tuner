@@ -28,11 +28,14 @@ jobs:
           python-version: '3.13'
       - name: Listen (pulse sound) physics
         run: node sound/test_pulse_sound.js
-      - name: Listen module in the page matches sound/pulse_sound.js
+      - name: Supercharger and fuel-system physics
         run: |
-          cp web/index.html /tmp/page.html
-          python3 web/patches/listen_patch.py
-          git diff --exit-code web/index.html || (echo "web/index.html is out of date: run python3 web/patches/listen_patch.py" && exit 1)
+          node induction/test_blower.js
+          node induction/test_fuel.js
+      - name: The modules inlined in the page match their source files
+        run: |
+          for p in listen blower fuel; do python3 web/patches/${p}_patch.py; done
+          git diff --exit-code web/index.html || (echo "web/index.html is out of date: run the scripts in web/patches" && exit 1)
       - name: OpenWAM writers agree (Python and JavaScript)
         working-directory: openwam
         run: node test_py_js.js

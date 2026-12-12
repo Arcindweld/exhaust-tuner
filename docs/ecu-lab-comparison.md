@@ -13,10 +13,10 @@ every part changes airflow, pressure, temperature or fuel, and power falls out o
 | 2 | Brake torque: component rubbing friction (Sandoval & Heywood) and pumping | `src/sim/friction.js` | **Added** to the 4-Stroke wave simulation (brake column). Our simulated work already includes pumping. |
 | 3 | Mean piston speed check on the bottom end | `src/sim/bottomEnd.js` | **Added** under the wave simulation. |
 | 4 | Gate every change on the physics tests in CI | `.github/workflows/ci.yml` | **Added** (`.github/workflows/ci.yml`). |
-| 5 | Closed-cycle combustion: Wiebe burn on a crank-angle grid, two-zone gas, knock as an autoignition integral with RON/MON (Kalghatgi octane index), MBT, peak cylinder pressure, EGT | `src/sim/cycle.js`, `knock.js`, `thermo.js` | Not yet. Ours has a fixed burn and a fixed 0.72 efficiency in the wave model and Vizard's 1983 boost-vs-octane chart. |
-| 6 | Fuels: gasoline grades, E85 and blends (stoichiometry, LHV, density, charge cooling), injector duty cycle, BSFC | `src/sim/constants.js`, `ecu/fuelBlend.js`, `point.js` | Not yet. |
-| 7 | Superchargers as machines: Roots and twin-screw (volume per turn, leakage), centrifugal (tip speed), drive power charged to the crank, pulley choice | `src/sim/blower.js`, `blowerPreview.js` | Not yet. We compute whine frequencies only. |
-| 8 | Turbo spool: turbine as a nozzle (back pressure by housing size, so A/R is a real trade), blowdown pulse energy at the turbine, parametric compressor maps with surge and choke | `src/sim/turbo.js`, `compressorMap.js` | Not yet. We have one digitised map (TO4B V-1) and the charge-pipe and intercooler sums. |
+| 5 | Closed-cycle combustion: Wiebe burn on a crank-angle grid, two-zone gas, knock as an autoignition integral with RON/MON (Kalghatgi octane index), MBT, peak cylinder pressure, EGT | `src/sim/cycle.js`, `knock.js`, `thermo.js` | Not yet (next). Ours has a fixed burn and a fixed 0.72 efficiency in the wave model and Vizard's 1983 boost-vs-octane chart. |
+| 6 | Fuels: gasoline grades, E85 and blends (stoichiometry, LHV, density, charge cooling), injector duty cycle, BSFC | `src/sim/hardware.js`, `ecu/fuelBlend.js`, `point.js` | **Added** to the Intake tab: fuel flow, injector size at a duty cycle and rail pressure, pump flow, on 91/93/100/E85 or a flex blend (`induction/fuel.js`). BSFC and charge cooling not yet. |
+| 7 | Superchargers as machines: Roots and twin-screw (volume per turn, leakage), centrifugal (tip speed), drive power charged to the crank, pulley choice | `src/sim/blower.js`, `blowerPreview.js` | **Added** to the Intake tab: boost, charge temperature, airflow, drive power and whine across the range for the Eaton M90, TVS R1900, Whipple 2.9 L, ProCharger P-1SC-1 or your own Roots/screw figures, on a pulley ratio or the ratio solved for the boost target (`induction/blower.js`). |
+| 8 | Turbo spool: turbine as a nozzle (back pressure by housing size, so A/R is a real trade), blowdown pulse energy at the turbine, parametric compressor maps with surge and choke | `src/sim/turbo.js`, `compressorMap.js` | Not ported: ECU Lab's turbos are generic small/medium/large with one fitted back-pressure constant, not real parts. A real turbo match (Precision 5862, A/R) needs the makers' compressor and turbine map data instead. |
 | 9 | One-click desktop installer (Electron + NSIS, Windows/macOS/Linux) built by GitHub Actions on a tag | `electron/`, `electron-builder.yml`, `.github/workflows/desktop.yml` | Not yet. Our plan is C#/.NET + WebView2 (docs/STATUS.md); theirs is a working template for the same job. |
 | 10 | Validation tables: each preset engine against its factory rating (±5% power), physics invariants on random operating points, an accuracy page kept honest by a test | `tests/presets.test.js`, `physics-invariants.test.js`, `docs/accuracy.md` | Partly: we validate CFD against Blair & Cahoon and OpenWAM against GM's LS3 figures; no preset sweep yet. |
 
@@ -51,6 +51,10 @@ two-strokes and rotaries, the Fusion add-in that routes tubes through a scan, an
 - **Source from a fuel-air cycle**, since the Sound tab has no cycle model: pressure at exhaust opening 4.5–5.5 bar at
   wide-open throttle on 10:1 (inside the 3.5–6 × manifold pressure ECU Lab quotes), about 0.3 bar motored on a closed
   throttle.
+
+Second pass (same day): the valves and the pipes now run coupled in time, so each cylinder empties into the pressure its
+pipe holds at that instant (waves from neighbours' blowdowns and from mufflers included); headers with a primary per cylinder
+and 4-2-1 pairs; renders in a Web Worker with a progress bar. Against the Outback recordings: validation/listen/README.md.
 
 Open items: the absolute level reads high (use it to compare designs); overrun is only about 3–4 dB under wide-open at
 the same speed, where real engines usually show more; check the order spectrum against the Outback and RS 660

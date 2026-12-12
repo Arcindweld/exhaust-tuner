@@ -19,14 +19,16 @@ stated estimate, and limits are written down plainly next to the result they aff
 | `enginesim/` | Exporter for Engine Simulator files (the Arcindweld fork with the 1-D exhaust lives in its own repository, `Arcindweld/engine-sim`). |
 | `validation/` | Measured vehicles: 2004 Subaru Outback 2.5i and 2026 Aprilia RS 660 (recordings, order spectra, model comparisons, research). |
 | `layouts/` | Worked systems, e.g. the LS3 180-degree headers-back layout used to build the template. |
+| `induction/` | Superchargers as machines (`blower.js`) and the fuel system for an airflow (`fuel.js`), inlined into the Intake tab; tests `test_blower.js`, `test_fuel.js`. |
 | `docs/` | Project status and open items (`STATUS.md`); what ECU Lab has that this project did not, and what was ported (`ecu-lab-comparison.md`). |
-| `web/patches/` | The scripts that apply page changes (`listen_patch.py` inlines `sound/pulse_sound.js`; `brake_patch.py` adds brake torque and piston speed to the wave simulation). |
+| `web/patches/` | The scripts that apply page changes (`listen_patch.py`, `blower_patch.py` and `fuel_patch.py` inline `sound/pulse_sound.js`, `induction/blower.js` and `induction/fuel.js`; `brake_patch.py` adds brake torque and piston speed to the wave simulation). |
 
 ## Running the checks
 
 ```
-# Listen physics (Node 18+)
+# Listen, supercharger and fuel physics (Node 18+)
 node sound/test_pulse_sound.js
+node induction/test_blower.js && node induction/test_fuel.js
 
 # page tests (Node 18+ and Playwright: npm i playwright && npx playwright install chromium)
 web/tests/run_all_tests.sh
@@ -53,7 +55,7 @@ OpenWAM (CMT-Motores Térmicos, Universitat Politècnica de València) and OpenF
 They are run as separate programs; their source is at https://github.com/CMT-UPV/OpenWAM and
 https://develop.openfoam.com/Development/openfoam. Engine Simulator is MIT-licensed (Ange Yaghi).
 
-The Listen sound model (`sound/pulse_sound.js`) and the friction and piston-speed checks on the wave simulation are ported
+The Listen sound model (`sound/pulse_sound.js`), the supercharger model and fuel figures (`induction/`), and the friction and piston-speed checks on the wave simulation are ported
 and adapted from ECU Lab, https://github.com/DNiev/ecu-lab, MIT licence:
 
 > Copyright (c) CaribouTuning and Turtle.GTI. Permission is hereby granted, free of charge, to any person obtaining a copy

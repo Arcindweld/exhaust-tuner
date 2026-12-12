@@ -953,9 +953,50 @@ ul.list li+li,ol.list li+li{margin-top:6px}
           <span class="inp"><input id="i-boost" type="number" step="any" inputmode="decimal" data-kind="press" data-base="55.158"><em data-u="press">psi</em></span></label>
         <label class="f adv" id="i-eff-wrap"><span class="lab">Compressor efficiency</span>
           <span class="inp"><input id="i-eff" type="number" step="1" inputmode="decimal" data-kind="num" data-dp="0" data-base="70"><em>%</em></span></label>
+<!--@BLOWER_UI_BEGIN@-->
+        <div class="grid2" id="i-sc-wrap" style="grid-column:1/-1" hidden>
+          <label class="f span2"><span class="lab">Supercharger, for boost across the range</span>
+            <span class="inp"><select id="i-sc-model"></select></span></label>
+          <label class="f"><span class="lab">Pulley ratio, crank ÷ blower, blank to match the Boost above</span>
+            <span class="inp"><input id="i-sc-ratio" type="number" step="0.01" inputmode="decimal" data-kind="num" data-dp="2" data-base=""></span></label>
+          <div class="grid2" id="i-sc-custom" style="grid-column:1/-1" hidden>
+            <label class="f"><span class="lab">Displacement per rotor turn</span>
+              <span class="inp"><input id="i-sc-disp" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="2" data-base="2.3"><em>L</em></span></label>
+            <label class="f"><span class="lab">Rated rotor speed</span>
+              <span class="inp"><input id="i-sc-max" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base="16000"><em>rpm</em></span></label>
+            <label class="f"><span class="lab">Peak adiabatic efficiency, from the maker</span>
+              <span class="inp"><input id="i-sc-eta" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base="70"><em>%</em></span></label>
+            <label class="f"><span class="lab">Pressure ratio it is best at</span>
+              <span class="inp"><input id="i-sc-prb" type="number" step="0.05" inputmode="decimal" data-kind="num" data-dp="2" data-base="1.5"></span></label>
+            <label class="f"><span class="lab">Lobes passing the outlet per turn (whine)</span>
+              <span class="inp"><input id="i-sc-lobes" type="number" step="1" inputmode="numeric" data-kind="num" data-dp="0" data-base="4"></span></label>
+          </div>
+        </div>
+        <!--@BLOWER_UI_END@-->
         <label class="f adv"><span class="lab">Horsepower, blank to skip</span>
           <span class="inp"><input id="i-hp" type="number" step="any" inputmode="decimal" data-kind="num" data-dp="0" data-base=""><em>hp</em></span></label>
       </div>
+<!--@FUEL_UI_BEGIN@-->
+      <div class="grp">Fuel system</div>
+      <div class="grid2">
+        <label class="f span2"><span class="lab">Fuel</span>
+          <span class="inp"><select id="i-fu-fuel"><option value="g91">91 AKI pump gasoline</option><option value="g93" selected>93 AKI pump gasoline</option><option value="r100">100 AKI unleaded race fuel</option><option value="e85">E85</option><option value="flex">Flex blend, ethanol share below</option></select></span></label>
+        <label class="f" id="i-fu-eth-wrap" hidden><span class="lab">Ethanol, by volume</span>
+          <span class="inp"><input id="i-fu-eth" type="number" step="1" inputmode="numeric" data-kind="num" data-dp="0" data-base="30"><em>%</em></span></label>
+        <label class="f"><span class="lab">Lambda at full power, blank for typical</span>
+          <span class="inp"><input id="i-fu-lam" type="number" step="0.01" inputmode="decimal" data-kind="num" data-dp="2" data-base=""></span></label>
+        <label class="f"><span class="lab">Injectors, blank for one per cylinder</span>
+          <span class="inp"><input id="i-fu-n" type="number" step="1" inputmode="numeric" data-kind="num" data-dp="0" data-base=""></span></label>
+        <label class="f adv"><span class="lab">Highest duty cycle</span>
+          <span class="inp"><input id="i-fu-duty" type="number" step="1" inputmode="numeric" data-kind="num" data-dp="0" data-base="80"><em>%</em></span></label>
+        <label class="f adv"><span class="lab">Fuel pressure (base, across the injector)</span>
+          <span class="inp"><input id="i-fu-rail" type="number" step="any" inputmode="decimal" data-kind="press" data-base="300"><em data-u="press">psi</em></span></label>
+        <label class="f adv"><span class="lab">Pressure the injector is rated at</span>
+          <span class="inp"><input id="i-fu-rated" type="number" step="any" inputmode="decimal" data-kind="press" data-base="300"><em data-u="press">psi</em></span></label>
+        <label class="f adv"><span class="lab">Regulator</span>
+          <span class="inp"><select id="i-fu-ref"><option value="1" selected>Boost-referenced (1:1)</option><option value="0">Fixed (returnless, not referenced)</option></select></span></label>
+      </div>
+      <!--@FUEL_UI_END@-->
       <div class="grp">Intake</div>
       <div class="grid2">
         <label class="f span2"><span class="lab">Type</span>
@@ -12964,7 +13005,7 @@ function calcCharge(q){
   const densGain=(q.t2+273.15)/(t3+273.15);
   return {A,vStd,dHi,dLo,t3,hot,cold,dpB,dp,V,extra,fill,densGain,rMin:1.5*q.d};
 }
-function fiSection(ind,p,r){ return fiSection0(ind,p,r)+b5BoostSections(ind,p,r); }
+let fiSection=function(ind,p,r){ return fiSection0(ind,p,r)+b5BoostSections(ind,p,r); };
 function fiSection0(ind,p,r){
   const eff=p.eff>0&&p.eff<=1?p.eff:0.7, t2=compOut(p.tin,r.pr,eff), t2a=compOut(p.tamb,r.pr,eff), dT=t2-t2a;
   const tempD=x=>U==='imp'?Math.round(x*1.8)+' °F':Math.round(x)+' °C';
@@ -14139,6 +14180,239 @@ TABS.sound.render=()=>{ renderSound(); listenSync(); };
 window.ETListen={LISTEN,listenSpec};    // for the page tests
 
 /*@PULSE_SOUND_END@*/
+/*@BLOWER_BEGIN@*/
+/* Superchargers as machines: what a given blower on a given pulley makes on this engine across the rev range, what it
+ * heats the charge to, and what it costs the crank.
+ *
+ * Ported from ECU Lab (https://github.com/DNiev/ecu-lab, src/sim/blower.js, compressorMap.js and the BLOWER_OPTS catalogue in
+ * hardware.js), MIT licence, Copyright (c) CaribouTuning and Turtle.GTI. There the engine's appetite comes from its VE table;
+ * here from the Intake tab's volumetric efficiency, displacement, inlet and outside air and intercooler.
+ *
+ *   POSITIVE DISPLACEMENT (Roots, twin-screw): a fixed volume per rotor turn, less what leaks back through the clearances,
+ *     m = ρ_inlet · D_rev · N_rotor · η_vol,   η_vol = 1 − leak · √(PR − 1) / (N / N_max)
+ *     and the boost settles where the engine swallows exactly that. Adiabatic efficiency is best near the blower's design
+ *     pressure ratio and 70% of rated speed; above the design ratio it follows isochoric compression down.
+ *   CENTRIFUGAL: the impeller's tip speed sets the pressure, PR = (1 + η σ U² / (c_p T_in))^(γ/(γ−1)), U = π D N, read on a
+ *     parametric map (an efficiency island with a surge line and a choke flow).
+ *   DRIVE POWER: W = ṁ c_p T_in (PR^0.286 − 1) / η + bearing and gear drag, through the belt (95%) or gearbox (92%).
+ *
+ * Every empirical number is in SC_K or the catalogue, with ECU Lab's notes on where it came from.
+ */
+function BlowerFactory(){
+'use strict';
+const R=287.05, CP=1005, GX=0.286, P_ATM=101.325, PSI=6.894757;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const SC_K={
+  BEST_SPEED_FRAC:0.7,     // positive-displacement efficiency is best at 70% of rated speed (ECU Lab, against the makers' figures)
+  EFF_PR_FALLOFF:0.9,      // and falls quadratically below the design pressure ratio
+  EFF_SPEED_FALLOFF:0.6,   // and either side of the best speed
+  EFF_FLOOR:0.3,
+  MIN_VOL_EFF:0.3,         // volumetric efficiency never below this however slowly a rotor is pushed
+  WORK_FACTOR:0.88,        // centrifugal slip × power input factor, 0.85–0.9 for backswept impellers
+  BELT_EFF:0.95, GEAR_EFF:0.92,
+  MAP_EFF_FALLOFF:0.28, MAP_PR_WEIGHT:1.9, MAP_EFF_FLOOR:0.30, SURGE_EFF_PENALTY:0.55, CHOKE_EFF_PENALTY:0.70, SURGE_MIN_PR:1.15,
+  MAX_PSI:40
+};
+// The makers' figures (ECU Lab's notes): Eaton M90, 90 in³ (1.47 L) per turn, 14,000 rpm, Roots (no internal compression, 50–55%).
+// Eaton TVS R1900, 1.9 L per turn, 18,000 rpm, to PR ~1.8, up to 75% (Eaton). Whipple W175AX 2.9 L, 18,000 rpm, 78% adiabatic and
+// 99% volumetric, built-in ratio 1.36 (Whipple). ProCharger P-1SC-1, 4.10:1 step-up, 65,000 rpm impeller, 32 psi and 1,200 cfm
+// (ProCharger); its peak efficiency is not published, 76% is inside the 60–80% quoted for centrifugals, and the tip diameter is
+// fitted so 65,000 rpm at that efficiency makes about 30 psi. leak and drag are ECU Lab's fits. whine: lobes or blades passing
+// the outlet per turn.
+const SC_CAT={
+  m90:{label:'Eaton M90 (Roots, 1.47 L)',type:'roots',dispL:1.47,maxRpm:14000,etaPeak:0.55,prBest:1.4,leak:0.08,dragWAtMax:1200,defaultRatio:1.7,whine:3},
+  tvs1900:{label:'Eaton TVS R1900 (Roots, 1.9 L)',type:'roots',dispL:1.9,maxRpm:18000,etaPeak:0.75,prBest:1.6,leak:0.05,dragWAtMax:1500,defaultRatio:1.45,whine:4},
+  whipple29:{label:'Whipple 2.9 L (twin-screw)',type:'twinscrew',dispL:2.9,maxRpm:18000,etaPeak:0.78,prBest:1.45,leak:0.03,dragWAtMax:1800,defaultRatio:1.1,whine:4},
+  p1sc1:{label:'ProCharger P-1SC-1 (centrifugal)',type:'centrifugal',stepUp:4.10,maxRpm:65000,tipDiaM:0.121,dragWAtMax:1500,defaultRatio:1.4,whine:12,
+    etaMax:0.76,pkFlowKgS:0.45,pkPr:2.2,surgeSlope:0.17,chokeFlowKgS:0.67}
+};
+function compressorMap(c,flow,prIn){
+  const pr=Math.max(1,prIn), surgeFlow=c.surgeSlope*(pr-1), surge=pr>SC_K.SURGE_MIN_PR&&flow<surgeFlow, choke=flow>c.chokeFlowKgS;
+  const dF=flow/c.pkFlowKgS-1, dP=pr/c.pkPr-1;
+  let eff=c.etaMax*(1-SC_K.MAP_EFF_FALLOFF*(dF*dF+SC_K.MAP_PR_WEIGHT*dP*dP));
+  if(surge) eff*=SC_K.SURGE_EFF_PENALTY; if(choke) eff*=SC_K.CHOKE_EFF_PENALTY;
+  return {eff:clamp(eff,SC_K.MAP_EFF_FLOOR,c.etaMax),surge,choke,margin:clamp(Math.min(flow-surgeFlow,c.chokeFlowKgS-flow)/Math.max(1e-6,c.chokeFlowKgS-surgeFlow),0,1)};
+}
+const isochoric=pr=>pr>1?(Math.pow(pr,GX)-1)/(GX*(pr-1)):1;
+function pdEfficiency(b,pr,speedFrac){
+  const d=(pr-b.prBest)/b.prBest, f=pr<=b.prBest?1-SC_K.EFF_PR_FALLOFF*d*d:isochoric(pr)/isochoric(b.prBest), dN=speedFrac-SC_K.BEST_SPEED_FRAC;
+  return clamp(b.etaPeak*f*(1-SC_K.EFF_SPEED_FALLOFF*dN*dN),SC_K.EFF_FLOOR,b.etaPeak);
+}
+function pdFlow(b,rotorRpm,pr,rhoIn){
+  const sf=Math.max(0.05,rotorRpm/b.maxRpm), ve=clamp(1-b.leak*Math.sqrt(Math.max(0,pr-1))/sf,SC_K.MIN_VOL_EFF,1);
+  return rhoIn*b.dispL/1000*rotorRpm/60*ve;
+}
+function centriPr(b,impRpm,eta,tInK){ const U=Math.PI*b.tipDiaM*impRpm/60; return Math.pow(1+eta*SC_K.WORK_FACTOR*U*U/(CP*tInK),1/GX); }
+// the charge after the blower and the intercooler, K
+function chargeK(tInK,tAmbK,pr,eta,ice){ const t2=tInK*(1+(Math.pow(pr,GX)-1)/Math.max(0.05,eta)); return {t2,t3:t2-clamp(ice,0,1)*(t2-tAmbK)}; }
+
+// q: {blower (catalogue entry), ratio (crank ÷ blower pulley), rpm, ccTotal (cm³), ve (0–1, at manifold conditions), tInC, tAmbC,
+//     ice (intercooler effectiveness 0–1), icDpKpa (pressure lost across the core), baroKpa}
+function point(q){
+  const b=q.blower, baro=q.baroKpa||P_ATM, tIn=(q.tInC==null?25:q.tInC)+273.15, tAmb=(q.tAmbC==null?25:q.tAmbC)+273.15;
+  const rotor=q.rpm*q.ratio*(b.stepUp||1), speedFrac=rotor/b.maxRpm, rhoIn=baro*1000/(R*tIn);
+  // what the engine swallows at a manifold pressure, given how hot the blower made the charge
+  const engine=(mapKpa,eta,prOut)=>{ const t=chargeK(tIn,tAmb,prOut,eta,q.ice||0).t3; return q.ve*mapKpa*1000/(R*t)*q.ccTotal*1e-6*q.rpm/120; };
+  const dp=q.icDpKpa||0;   // the blower makes the core's loss on top of the manifold's boost
+  let s;
+  if(b.type==='centrifugal'){
+    const at=psi=>{ const map=baro+psi*PSI, prOut=(map+dp)/baro;
+      let m=compressorMap(b,0,prOut), flow=engine(map,m.eff,prOut); m=compressorMap(b,flow,prOut); flow=engine(map,m.eff,prOut);
+      let made=centriPr(b,rotor,m.eff,tIn); if(flow>b.chokeFlowKgS) made=1+(made-1)*Math.pow(b.chokeFlowKgS/flow,2);
+      return {made:Math.max(0,(made*baro-baro-dp)/PSI),prOut,eta:m.eff,flow,map:m}; };
+    let lo=0, hi=SC_K.MAX_PSI; if(at(0).made<=0){ s=at(0); s.psi=0; }
+    else { for(let i=0;i<40;i++){ const mid=(lo+hi)/2; if(at(mid).made>=mid) lo=mid; else hi=mid; } s=at(lo); s.psi=lo; }
+  } else {
+    const at=psi=>{ const map=baro+psi*PSI, prOut=(map+dp)/baro, eta=pdEfficiency(b,prOut,speedFrac), del=pdFlow(b,rotor,prOut,rhoIn), took=engine(map,eta,prOut);
+      return {gap:del-took,prOut,eta,flow:del}; };
+    if(at(0).gap>0){ let lo=0, hi=SC_K.MAX_PSI; for(let i=0;i<40;i++){ const mid=(lo+hi)/2; if(at(mid).gap>0) lo=mid; else hi=mid; } s=at(lo); s.psi=lo; }
+    else { s=at(0); s.psi=0; s.flow=engine(baro,s.eta,1); }   // too small or too slow: the bypass is held open and the engine breathes round it
+  }
+  const pr=s.prOut, t=chargeK(tIn,tAmb,pr,s.eta,q.ice||0);
+  const comp=s.flow*CP*tIn*(Math.pow(Math.max(1,pr),GX)-1)/Math.max(0.05,s.eta), drag=b.dragWAtMax*speedFrac*speedFrac;
+  const driveW=(comp+drag)/(b.type==='centrifugal'?SC_K.GEAR_EFF:SC_K.BELT_EFF);
+  return {rpm:q.rpm,rotorRpm:rotor,overspeed:rotor>b.maxRpm,boostPsi:s.psi,boostKpa:s.psi*PSI,pr,eta:s.eta,flowKgS:s.flow,t2C:t.t2-273.15,t3C:t.t3-273.15,
+    driveW,surge:!!(s.map&&s.map.surge),choke:!!(s.map&&s.map.choke),margin:s.map?s.map.margin:null,whineHz:rotor/60*(b.whine||0)};
+}
+function curve(q,rpms){ return rpms.map(r=>point(Object.assign({},q,{rpm:r}))); }
+// the pulley ratio (crank ÷ blower) that makes a boost at an engine speed
+function ratioFor(q,rpm,psi){
+  let lo=0.3, hi=6;
+  if(point(Object.assign({},q,{rpm,ratio:hi})).boostPsi<psi) return null;
+  for(let i=0;i<40;i++){ const mid=(lo+hi)/2; if(point(Object.assign({},q,{rpm,ratio:mid})).boostPsi<psi) lo=mid; else hi=mid; }
+  return (lo+hi)/2;
+}
+return {SC_K,SC_CAT,compressorMap,pdEfficiency,pdFlow,centriPr,point,curve,ratioFor};
+}
+
+
+
+/* ===== Intake tab: superchargers across the range (induction/blower.js, after ECU Lab) ===== */
+const BLW=BlowerFactory();
+function scBlower(ind){
+  const k=$('i-sc-model').value;
+  if(k==='custom'){ const t=ind==='centri'?null:'twinscrew';
+    if(!t) return null;
+    return {label:'Your blower',type:t,dispL:val('i-sc-disp'),maxRpm:val('i-sc-max'),etaPeak:(val('i-sc-eta')||70)/100,prBest:val('i-sc-prb')||1.5,
+      leak:0.05,dragWAtMax:1500,whine:Math.round(val('i-sc-lobes'))||4}; }
+  return BLW.SC_CAT[k]||null;
+}
+function scSync(ind){
+  const wrap=$('i-sc-wrap'); if(!wrap) return;
+  const on=ind==='pd'||ind==='centri'; wrap.hidden=!on; if(!on) return;
+  const sel=$('i-sc-model'), want=ind==='centri'?['centrifugal']:['roots','twinscrew'], cur=sel.value;
+  const opts=Object.entries(BLW.SC_CAT).filter(([,b])=>want.indexOf(b.type)>=0).map(([k,b])=>[k,b.label]).concat(ind==='pd'?[['custom','Another Roots or screw blower (your figures)']]:[]);
+  const html=opts.map(([k,l])=>'<option value="'+k+'">'+esc(l)+'</option>').join('');
+  if(sel.dataset.ind!==ind){ sel.innerHTML=html; sel.dataset.ind=ind; if(opts.some(o=>o[0]===cur)) sel.value=cur; }
+  $('i-sc-custom').hidden=sel.value!=='custom';
+}
+function scSection(ind,p,r){
+  if(!(ind==='pd'||ind==='centri')) return '';
+  const b=scBlower(ind); if(!b) return '';
+  if(b.type!=='centrifugal'&&!(b.dispL>0&&b.maxRpm>0)) return sec('Supercharger across the range','<div class="note warn">Fill in the blower’s displacement per turn and rated speed.</div>');
+  const cc=val('i-disp'), ve=(val('i-ve')||85)/100, idle=val('i-idle'), red=val('i-red'), peak=val('i-rpm'), boost=val('i-boost');
+  if(!(cc>0&&red>0&&peak>0)) return '';
+  const base={blower:b,ccTotal:cc,ve,tInC:val('i-tin'),tAmbC:val('i-tamb'),ice:Math.max(0,Math.min(1,(val('i-ice')||0)/100)),icDpKpa:val('i-icdp')||0};
+  let ratio=val('i-sc-ratio'), solved=false;
+  if(!(ratio>0)){ ratio=boost>0?BLW.ratioFor(base,peak,boost/6.894757):b.defaultRatio; solved=boost>0;
+    if(!(ratio>0)) return sec('Supercharger across the range','<div class="note warn">'+esc(b.label)+' cannot make '+(boost/6.894757).toFixed(1)+' psi on this engine at '+Math.round(peak).toLocaleString('en-US')+' rpm on any pulley up to 6:1. Choose a bigger blower or a lower boost.</div>'); }
+  const lo=Math.max(1000,idle||800), n=8, rpms=[...Array(n)].map((_,i)=>Math.round((lo+(red-lo)*i/(n-1))/50)*50);
+  const q=Object.assign({},base,{ratio}), rows=BLW.curve(q,rpms), imp=U==='imp';
+  const pB=x=>imp?x.toFixed(1)+' psi':(x*6.894757).toFixed(0)+' kPa', tC=x=>imp?Math.round(x*1.8+32)+' °F':Math.round(x)+' °C';
+  const pw=w=>imp?(w/745.7).toFixed(0)+' hp':(w/1000).toFixed(0)+' kW', fl=k=>imp?(k*132.277).toFixed(0)+' lb/min':(k*1000).toFixed(0)+' g/s';
+  const over=rows.filter(x=>x.overspeed), surge=rows.filter(x=>x.surge), choke=rows.filter(x=>x.choke);
+  let h='<p class="cap">'+esc(b.label)+(solved?' on a '+ratio.toFixed(2)+':1 pulley ratio, solved so it makes the Boost above at '+Math.round(peak).toLocaleString('en-US')+' rpm':' on a '+ratio.toFixed(2)+':1 pulley ratio')+
+    ', on this engine at '+Math.round(ve*100)+'% volumetric efficiency'+(base.ice>0?', with the intercooler above':'')+'. '+
+    (b.type==='centrifugal'?'A centrifugal’s boost comes from its impeller tip speed, so it climbs with the square of engine speed.':'A Roots or screw blower pumps a fixed volume per turn, so the boost settles where the engine swallows it and is there from low down.')+'</p>';
+  h+='<div class="tblwrap"><table><thead><tr><th>RPM</th><th>Blower rpm</th><th>Boost</th><th>Efficiency</th><th>Out of the blower</th><th>Into the engine</th><th>Air</th><th>Power to drive it</th><th>Whine</th></tr></thead><tbody>'+
+    rows.map(x=>'<tr'+(x.overspeed?' class="st-warn"':'')+'><td>'+x.rpm.toLocaleString('en-US')+'</td><td>'+Math.round(x.rotorRpm).toLocaleString('en-US')+(x.overspeed?' (over)':'')+'</td><td>'+pB(x.boostPsi)+
+      '</td><td>'+Math.round(x.eta*100)+'%'+(x.surge?' surge':x.choke?' choke':'')+'</td><td>'+tC(x.t2C)+'</td><td>'+tC(x.t3C)+'</td><td>'+fl(x.flowKgS)+'</td><td>'+pw(x.driveW)+'</td><td>'+Math.round(x.whineHz)+' Hz</td></tr>').join('')+
+    '</tbody></table></div>';
+  if(over.length) h+='<div class="note bad">Past its rated '+b.maxRpm.toLocaleString('en-US')+' rpm from '+over[0].rpm.toLocaleString('en-US')+' engine rpm. A ratio of '+(b.maxRpm/(red*(b.stepUp||1))).toFixed(2)+':1 or less keeps it inside to '+Math.round(red).toLocaleString('en-US')+'.</div>';
+  if(surge.length) h+='<div class="note warn">In surge at '+surge.map(x=>x.rpm.toLocaleString('en-US')).join(', ')+' rpm: the engine draws less than the impeller needs at that pressure ratio.</div>';
+  if(choke.length) h+='<div class="note warn">Past choke at '+choke.map(x=>x.rpm.toLocaleString('en-US')).join(', ')+' rpm: the inducer cannot pass more, and boost falls away.</div>';
+  h+='<p class="cap">How: '+(b.type==='centrifugal'?'pressure ratio from tip speed, (1 + η σ U² ÷ c_p T)^(γ ÷ (γ − 1)), read on a parametric map with a surge line and choke flow':'delivery = inlet density × litres per turn × rotor speed × (1 − leakage × √(PR − 1) ÷ speed fraction), boost where that meets the engine’s appetite')+
+    '; drive power = air × c_p × inlet temperature × (PR^0.286 − 1) ÷ efficiency, plus bearing and gear drag, through the '+(b.type==='centrifugal'?'gearbox (92%)':'belt (95%)')+
+    '. The Boost above is at the manifold; the blower makes the intercooler core’s loss on top. Volumetric efficiency is taken as the one figure above at every speed. Makers’ figures and the model from ECU Lab (MIT), github.com/DNiev/ecu-lab; its leakage, drag and efficiency-shape numbers are fitted, not measured. Check against the kit maker’s boost chart for your pulley before you buy one.</p>';
+  return sec('Supercharger across the range',h);
+}
+{ const f0=fiSection; fiSection=function(ind,p,r){ return f0(ind,p,r)+scSection(ind,p,r); }; }
+{ const r0=TABS.intake.render; TABS.intake.render=()=>{ scSync($('i-ind').value); r0(); }; }
+$('i-sc-model').addEventListener('change',()=>{ $('i-sc-custom').hidden=$('i-sc-model').value!=='custom'; });
+
+/*@BLOWER_END@*/
+/*@FUEL_BEGIN@*/
+/* Fuel for an airflow: how much fuel the engine's air needs on each fuel, the injectors that carry it at a duty cycle, and
+ * the pump that feeds them.
+ *
+ * Fuel figures from ECU Lab (https://github.com/DNiev/ecu-lab, src/sim/hardware.js OCTANE_OPTS and src/sim/ecu/fuelBlend.js),
+ * MIT licence, Copyright (c) CaribouTuning and Turtle.GTI: US pump 91 and 93 AKI (RON 96 / MON 86 and 98 / 88), 100 AKI unleaded
+ * race fuel, and E85 at the EN 15293 minimums (RON 104 / MON 88), each with its stoichiometric air-fuel ratio, liquid density and
+ * lower heating value. A flex blend mixes the stoichiometric ratio and heating value by mass and the density by volume, with
+ * ethanol taken as 9.0:1, 0.789 kg/L and 26.9 MJ/kg (fitted there so 85% lands on the E85 entry).
+ *
+ *   fuel mass flow   = air mass flow ÷ (λ × stoichiometric ratio)
+ *   injector flow    = fuel volume flow ÷ injectors ÷ duty, rated at the test pressure: flow ∝ √(pressure across the injector)
+ *   pump flow        = fuel volume flow × margin, at rail pressure plus boost when the regulator is boost-referenced
+ */
+function FuelFactory(){
+'use strict';
+const FUELS={
+  g91:{label:'91 AKI pump gasoline',aki:91,ron:96,mon:86,stoich:14.7,density:0.745,lhv:44.0e6},
+  g93:{label:'93 AKI pump gasoline',aki:93,ron:98,mon:88,stoich:14.7,density:0.745,lhv:44.0e6},
+  r100:{label:'100 AKI unleaded race fuel',aki:100,ron:104,mon:96,stoich:14.6,density:0.750,lhv:43.5e6},
+  e85:{label:'E85',aki:96,ron:104,mon:88,stoich:9.8,density:0.782,lhv:29.2e6}
+};
+const ETHANOL={stoich:9.0,density:0.789,lhv:26.9e6};
+function blend(ePct,gas){
+  gas=gas||FUELS.g93; const v=Math.min(1,Math.max(0,ePct/100)), e=v*ETHANOL.density, m=e/Math.max(1e-9,e+(1-v)*gas.density);
+  return {label:'E'+Math.round(v*100)+' (flex blend with '+gas.label+')',stoich:m*ETHANOL.stoich+(1-m)*gas.stoich,density:v*ETHANOL.density+(1-v)*gas.density,lhv:m*ETHANOL.lhv+(1-m)*gas.lhv,ethanolPct:v*100};
+}
+// q: {airKgS (whole engine), fuel, lambda, injectors, duty (0–1), ratedKpa (the flow rating's test pressure), railKpa (base pressure across
+//     the injector), boostKpa (gauge, at the manifold), boostRef (regulator tracks boost 1:1), pumpMargin (e.g. 1.2)}
+function size(q){
+  const f=q.fuel, fuelKgS=q.airKgS/(q.lambda*f.stoich), lph=fuelKgS/f.density*3600;        // litres per hour, whole engine
+  const dP=q.boostRef?q.railKpa:q.railKpa-Math.max(0,q.boostKpa||0);                        // pressure across the injector at full boost
+  const scale=Math.sqrt(Math.max(1e-6,dP)/q.ratedKpa);                                        // an injector rated at ratedKpa flows × scale here
+  const ccMinEach=lph*1000/60/q.injectors/q.duty, ratedCcMin=ccMinEach/scale;
+  const pumpKpa=q.railKpa+(q.boostRef?Math.max(0,q.boostKpa||0):0);
+  return {fuelKgS,lph,gph:lph/3.78541,ccMinEach,ratedCcMin,ratedLbHr:ratedCcMin*f.density*60/453.592,dP,scale,pumpLph:lph*(q.pumpMargin||1),pumpKpa,
+    energyW:fuelKgS*f.lhv};
+}
+return {FUELS,ETHANOL,blend,size};
+}
+
+
+
+/* ===== Intake tab: fuel system (induction/fuel.js) ===== */
+const FUEL=FuelFactory();
+function fuSection(ind,p,r){
+  const sel=$('i-fu-fuel').value; $('i-fu-eth-wrap').hidden=sel!=='flex';
+  const cc=val('i-disp'), ve=(val('i-ve')||85)/100, rpm=val('i-rpm'); if(!(cc>0&&rpm>0)) return '';
+  const boosted=ind!=='na', boost=boosted?Math.max(0,val('i-boost')||0):0, pr=(101.325+boost)/101.325;
+  const tin=val('i-tin'), tamb=val('i-tamb'), eff=boosted?((val('i-eff')||70)/100):1, ice=boosted?Math.max(0,Math.min(1,(val('i-ice')||0)/100)):0;
+  const t2=boosted?compOut(tin,pr,eff):tin, t3=t2-ice*(t2-tamb);
+  // the engine's air at peak power: VE × charge density × displacement × rpm/120 (with a blower, the blower's own solve)
+  let air=ve*(101.325+boost)*1000/(287.05*(t3+273.15))*cc*1e-6*rpm/120, how='volumetric efficiency × charge density × displacement × rpm ÷ 120';
+  if((ind==='pd'||ind==='centri')&&typeof scBlower==='function'){ try{ const b=scBlower(ind); const rr=val('i-sc-ratio'); if(b&&rr>0){ const pt=BLW.point({blower:b,ratio:rr,rpm,ccTotal:cc,ve,tInC:tin,tAmbC:tamb,ice,icDpKpa:val('i-icdp')||0}); air=pt.flowKgS; how='the supercharger’s delivery at this pulley'; } }catch(e){} }
+  const fuels=sel==='flex'?[FUEL.blend(val('i-fu-eth')||0),FUEL.FUELS.g93,FUEL.FUELS.e85]:[FUEL.FUELS[sel]].concat(Object.keys(FUEL.FUELS).filter(k=>k!==sel).map(k=>FUEL.FUELS[k]));
+  const lam=val('i-fu-lam')>0?val('i-fu-lam'):(boosted?0.80:0.87);
+  const ncyl=(engineFrom('i').order||[]).length||8, n=Math.round(val('i-fu-n'))>0?Math.round(val('i-fu-n')):ncyl;
+  const q={airKgS:air,lambda:lam,injectors:n,duty:Math.max(0.3,Math.min(1,(val('i-fu-duty')||80)/100)),ratedKpa:val('i-fu-rated')||300,railKpa:val('i-fu-rail')||300,boostKpa:boost,boostRef:$('i-fu-ref').value==='1',pumpMargin:1.2};
+  const imp=U==='imp', rows=fuels.map(f=>({f,s:FUEL.size(Object.assign({},q,{fuel:f}))}));
+  const flo=x=>imp?x.toFixed(1)+' gal/h':x.toFixed(0)+' L/h';
+  let h='<p class="cap">Air at peak power, '+Math.round(rpm).toLocaleString('en-US')+' rpm: '+(imp?(air*132.277).toFixed(1)+' lb/min':(air*1000).toFixed(0)+' g/s')+' ('+how+'), at lambda '+lam.toFixed(2)+(val('i-fu-lam')>0?'':' (typical full-power mixture: 0.84 to 0.90 naturally aspirated, 0.76 to 0.87 boosted, Heywood and common practice)')+
+    ', '+n+' injectors at '+Math.round(q.duty*100)+'% duty. At about 10 to 11 crank hp per lb/min of air (Garrett) that air is good for roughly '+Math.round(air*132.277*10)+' to '+Math.round(air*132.277*11)+' hp.</p>';
+  h+='<div class="tblwrap"><table><thead><tr><th>Fuel</th><th>Fuel flow</th><th>Each injector, here</th><th>Rated size to buy</th><th>Pump, with 20% margin</th></tr></thead><tbody>'+
+    rows.map((x,i)=>'<tr'+(i===0?' class="cur"':'')+'><td>'+esc(x.f.label)+'</td><td>'+flo(imp?x.s.gph:x.s.lph)+'</td><td>'+x.s.ccMinEach.toFixed(0)+' cc/min</td><td>'+x.s.ratedCcMin.toFixed(0)+' cc/min ('+x.s.ratedLbHr.toFixed(0)+' lb/h)</td><td>'+flo(imp?x.s.pumpLph/3.78541:x.s.pumpLph)+' at '+(imp?(x.s.pumpKpa/6.894757).toFixed(0)+' psi':x.s.pumpKpa.toFixed(0)+' kPa')+'</td></tr>').join('')+'</tbody></table></div>';
+  const r0=rows[0].s;
+  if(!q.boostRef&&boost>0) h+='<div class="note warn">With a fixed regulator the pressure across the injector falls from '+(imp?(q.railKpa/6.894757).toFixed(0)+' to '+(r0.dP/6.894757).toFixed(0)+' psi':q.railKpa.toFixed(0)+' to '+r0.dP.toFixed(0)+' kPa')+' at full boost, so each injector flows '+Math.round(r0.scale*100)+'% of its rating.</div>';
+  h+='<p class="cap">Fuel mass = air ÷ (lambda × stoichiometric ratio); injector flow scales with the square root of the pressure across it; lb/h converted at this fuel’s density. E85 needs about 1.5 times the fuel mass and 1.43 times the volume of gasoline for the same air and lambda, and carries about two-thirds of the energy per kilogram, so it makes similar power from the same air. Fuel figures (stoichiometric ratio, density, heating value, RON/MON) from ECU Lab (MIT), github.com/DNiev/ecu-lab. The highest duty cycle a port injector should see is a tuning rule (80 to 85%), not a physical limit.</p>';
+  return sec('Fuel system for this airflow',h);
+}
+{ const r0=TABS.intake.render; TABS.intake.render=()=>{ r0(); try{ const ind=$('i-ind').value, det=$('i-details'); if(det){ let box=document.getElementById('i-fuel-sec'); if(!box){ box=document.createElement('div'); box.id='i-fuel-sec'; } det.appendChild(box); box.innerHTML=fuSection(ind); } }catch(e){} }; }
+
+/*@FUEL_END@*/
 showTab();
 })();
 </script>
