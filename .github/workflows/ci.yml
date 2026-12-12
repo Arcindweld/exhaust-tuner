@@ -28,13 +28,14 @@ jobs:
           python-version: '3.13'
       - name: Listen (pulse sound) physics
         run: node sound/test_pulse_sound.js
-      - name: Supercharger and fuel-system physics
+      - name: Supercharger, fuel-system and closed-cycle (knock) physics
         run: |
           node induction/test_blower.js
           node induction/test_fuel.js
+          node induction/test_cycle.js
       - name: The modules inlined in the page match their source files
         run: |
-          for p in listen blower fuel; do python3 web/patches/${p}_patch.py; done
+          for p in listen blower fuel cycle; do python3 web/patches/${p}_patch.py; done
           git diff --exit-code web/index.html || (echo "web/index.html is out of date: run the scripts in web/patches" && exit 1)
       - name: OpenWAM writers agree (Python and JavaScript)
         working-directory: openwam

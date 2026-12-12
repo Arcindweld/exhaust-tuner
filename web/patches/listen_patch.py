@@ -88,6 +88,7 @@ function listenSpec(){
       load:$('s-ln-load').selectedOptions[0].textContent,which:sp.which,secs:(header?(header.stages.length?'paired primaries, then ':'a primary each, then '):'')+(p.secs?allSecs(p.secs).length+' sections'+(p.secs.split?', two tips':''):'one size'),
       space:$('s-ln-space').selectedOptions[0].textContent}};
 }
+function listenEvo(q){ if(!q||q.err) return q; try{ if(typeof window.ETListenEvo==='function'){ const e=window.ETListenEvo(q); if(e) q.evoOverride=e; } }catch(err){} return q; }
 const listenKey=q=>q&&!q.err?JSON.stringify(Object.assign({},q,{tone:q.tone?1:0,label:0})):'';
 function listenSync(){
   const ind=$('s-ind').value, boosted=ind!=='na', e=engineFrom('s');
@@ -121,7 +122,7 @@ function listenWav(k){
 }
 function listenShow(){
   const out=$('s-ln-out'); if(!out) return;
-  const q=listenSpec(), key=listenKey(q);
+  const q=listenEvo(listenSpec()), key=listenKey(q);
   let h='';
   if(q.err) h+='<div class="note warn">'+esc(q.err)+'</div>';
   if(LISTEN.busy) h+='<div class="note">Rendering: every valve and every pipe section, step by step, then the room. <progress id="s-ln-bar" max="1" value="'+(LISTEN.prog||0)+'" style="width:100%"></progress></div>';
@@ -131,17 +132,17 @@ function listenShow(){
     h+='<div class="note'+(k===0?' ok':'')+'" style="margin-top:8px"><b>'+(k===0?'Latest render':'Previous render')+'</b> · '+esc(run.q.label.plan)+', '+esc(run.q.label.load.toLowerCase())+
       ', '+esc(run.q.label.which)+', pipe in '+esc(run.q.label.secs)+', '+esc(run.q.label.space.toLowerCase())+'<br>'+
       'Model level at the microphone: '+r.leq.toFixed(1)+' dB Leq, '+r.lpk.toFixed(1)+' dB peak'+(d!=null?' ('+(d>=0?'+':'')+d.toFixed(1)+' dB against the latest)':'')+
-      '. Cylinder at exhaust opening: '+(r.evo.pevo/100).toFixed(2)+' bar, '+Math.round(r.cylK-273.15)+' °C.'+
+      '. Cylinder at exhaust opening: '+(r.evo.pevo/100).toFixed(2)+' bar, '+Math.round(r.cylK-273.15)+' °C'+(r.evo.fromCycle?' (closed cycle on 93'+(run.q.evoOverride&&run.q.evoOverride.knockLimited?', spark held back at the knock limit':' at best-torque spark')+')':'')+'.'+
       (k===0&&run.key!==key&&!q.err?' <span class="warn">Inputs changed since this render.</span>':'')+
       '<div class="actions" style="margin-top:6px"><button type="button" class="btn" data-ln-play="'+k+'">Play</button><button type="button" class="btn" data-ln-wav="'+k+'">Download WAV</button></div></div>';
   });
   if(LISTEN.runs.length) h+='<p class="cap">Both renders play at the same gain, so a louder design sounds louder. Full scale in the WAV is '+(1/LISTEN.gain).toFixed(0)+' Pa. '+
     '<button type="button" class="btn" id="s-ln-reset" style="padding:2px 8px">Reset the playback level</button></p>';
-  h+='<details style="margin-top:8px"><summary>How the sound is made, and its limits</summary><p class="cap">Every cylinder is computed as it empties: the cylinder pressure at valve opening from a fuel-air cycle on the displacement, compression and throttle above, then the valve lifting along its cam flank, choked and then subsonic flow, and the piston’s push. The valves and the pipes run together, step by step: each valve flows into its own pipe at the pressure that pipe holds at that instant, the waves coming back from collectors, mufflers and the tip included, so one cylinder’s pulse and a header’s scavenging change how the next one empties (that is where a Subaru’s unequal-length burble comes from). The pipe on this tab is a plane-wave waveguide: every section has its length, area and gas temperature, every area step reflects by its impedance step, junctions and splits scatter by admittance, pulses steepen down the primaries, each tip reflects the lows and radiates the rest, and the walls, a packed body, a converter and the mean flow take energy out. The firing angles are this engine’s. Checks (sound/test_pulse_sound.js): pipe modes within 1% of this tab’s; a simple expansion chamber’s transmission loss within 0.4 dB of the textbook formula; unequal-length 4-2-1 primaries carry half orders that equal ones do not. Against the owner’s Outback recordings the order spectrum misses by 6.5 to 12 dB RMS at five speeds, on estimated stock manifold lengths (validation/listen; OpenWAM on the same geometry: 10 to 13 dB). Method after ECU Lab (MIT), github.com/DNiev/ecu-lab.</p><ul class="cap">'+PSND.LIMITS.map(x=>'<li>'+esc(x)+'</li>').join('')+'<li>The model level is for comparing designs with each other, not a calibrated sound level: on the checks so far it reads high.</li></ul></details>';
+  h+='<details style="margin-top:8px"><summary>How the sound is made, and its limits</summary><p class="cap">Every cylinder is computed as it empties: the cylinder pressure at valve opening from a closed-cycle model on the displacement, compression and throttle above (93 octane, best-torque spark or the knock limit; Intake tab, Knock and spark), a plain fuel-air cycle on a closed throttle, then the valve lifting along its cam flank, choked and then subsonic flow, and the piston’s push. The valves and the pipes run together, step by step: each valve flows into its own pipe at the pressure that pipe holds at that instant, the waves coming back from collectors, mufflers and the tip included, so one cylinder’s pulse and a header’s scavenging change how the next one empties (that is where a Subaru’s unequal-length burble comes from). The pipe on this tab is a plane-wave waveguide: every section has its length, area and gas temperature, every area step reflects by its impedance step, junctions and splits scatter by admittance, pulses steepen down the primaries, each tip reflects the lows and radiates the rest, and the walls, a packed body, a converter and the mean flow take energy out. The firing angles are this engine’s. Checks (sound/test_pulse_sound.js): pipe modes within 1% of this tab’s; a simple expansion chamber’s transmission loss within 0.4 dB of the textbook formula; unequal-length 4-2-1 primaries carry half orders that equal ones do not. Against the owner’s Outback recordings the order spectrum misses by 6.5 to 12 dB RMS at five speeds, on estimated stock manifold lengths (validation/listen; OpenWAM on the same geometry: 10 to 13 dB). Method after ECU Lab (MIT), github.com/DNiev/ecu-lab.</p><ul class="cap">'+PSND.LIMITS.map(x=>'<li>'+esc(x)+'</li>').join('')+'<li>The model level is for comparing designs with each other, not a calibrated sound level: on the checks so far it reads high.</li></ul></details>';
   out.innerHTML=h;
 }
 function listenGo(){
-  const q=listenSpec(); if(q.err){ listenShow(); return; }
+  const q=listenEvo(listenSpec()); if(q.err){ listenShow(); return; }
   if(LISTEN.busy) return;
   LISTEN.busy=true; LISTEN.prog=0; listenStop(); listenShow();
   const id=++LISTEN.seq;

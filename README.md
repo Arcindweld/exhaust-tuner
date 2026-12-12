@@ -19,16 +19,16 @@ stated estimate, and limits are written down plainly next to the result they aff
 | `enginesim/` | Exporter for Engine Simulator files (the Arcindweld fork with the 1-D exhaust lives in its own repository, `Arcindweld/engine-sim`). |
 | `validation/` | Measured vehicles: 2004 Subaru Outback 2.5i and 2026 Aprilia RS 660 (recordings, order spectra, model comparisons, research). |
 | `layouts/` | Worked systems, e.g. the LS3 180-degree headers-back layout used to build the template. |
-| `induction/` | Superchargers as machines (`blower.js`) and the fuel system for an airflow (`fuel.js`), inlined into the Intake tab; tests `test_blower.js`, `test_fuel.js`. |
+| `induction/` | Superchargers as machines (`blower.js`), the fuel system for an airflow (`fuel.js`) and the closed cycle for knock limit, best spark, peak pressure and EGT (`cycle.js`), inlined into the Intake tab; tests `test_blower.js`, `test_fuel.js`, `test_cycle.js`. |
 | `docs/` | Project status and open items (`STATUS.md`); what ECU Lab has that this project did not, and what was ported (`ecu-lab-comparison.md`). |
-| `web/patches/` | The scripts that apply page changes (`listen_patch.py`, `blower_patch.py` and `fuel_patch.py` inline `sound/pulse_sound.js`, `induction/blower.js` and `induction/fuel.js`; `brake_patch.py` adds brake torque and piston speed to the wave simulation). |
+| `web/patches/` | The scripts that apply page changes (`listen_patch.py`, `blower_patch.py`, `fuel_patch.py` and `cycle_patch.py` inline `sound/pulse_sound.js` and the `induction/` modules; `brake_patch.py` adds brake torque and piston speed to the wave simulation). |
 
 ## Running the checks
 
 ```
 # Listen, supercharger and fuel physics (Node 18+)
 node sound/test_pulse_sound.js
-node induction/test_blower.js && node induction/test_fuel.js
+node induction/test_blower.js && node induction/test_fuel.js && node induction/test_cycle.js
 
 # page tests (Node 18+ and Playwright: npm i playwright && npx playwright install chromium)
 web/tests/run_all_tests.sh

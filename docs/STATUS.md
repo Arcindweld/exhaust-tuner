@@ -47,8 +47,9 @@ private GitHub repo from the owner (only Arcindweld/engine-sim is in scope now).
 - ECU Lab (github.com/DNiev/ecu-lab, MIT) compared 2026-12-11: docs/ecu-lab-comparison.md. Ported: Sound tab Listen
   (sound/pulse_sound.js, waveguide on the tab's own sections; tests sound/test_pulse_sound.js + web/tests/listen_ui.js),
   brake torque (Sandoval-Heywood friction) and mean piston speed on the 4-Stroke wave simulation, CI workflow.
-  Still to port: closed-cycle knock/octane/MBT, fuels and injectors, supercharger machines, turbo spool and maps,
-  Electron/NSIS installer template, preset-vs-rating validation.
+  Then (2026-12-11/12, branch ecu-lab-port): Listen coupled valve+pipe solver with headers, Outback check (validation/listen),
+  Intake tab superchargers (induction/blower.js), fuel system (fuel.js), knock and spark from the closed cycle (cycle.js).
+  Still to port: Electron/NSIS installer template, preset-vs-rating validation. Turbo spool needs real compressor/turbine maps.
 
 ## Open items (in order)
 1. Live-test 'bundle180' in Fusion after the add-in restarts (markers from ls3_180_build.py). Then 'per-bank 4-1' and 'Tri-Y'.

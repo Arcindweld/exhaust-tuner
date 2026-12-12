@@ -361,6 +361,8 @@ function render(q){
   const L=loads[q.load]||loads.wot;
   const mapKpa=q.mapKpa>0?q.mapKpa:L.map+(q.load==='wot'?Math.max(0,q.boostKpa||0):0);   // a measured or calibrated manifold pressure wins
   const st=evoState({vd,cr,evo:q.evo,mapKpa,fuel:L.fuel,lambda:q.lambda>0?q.lambda:L.lambda});
+  // a closed-cycle model (induction/cycle.js) can supply the cylinder at exhaust opening instead of the fuel-air estimate
+  if(L.fuel&&q.evoOverride&&q.evoOverride.kPa>0&&q.evoOverride.K>0){ st.pevo=q.evoOverride.kPa; st.T=q.evoOverride.K; st.fromCycle=true; }
   const cylK=Math.max(300,st.T);
   const sys=q.sys, H=sys.header&&sys.header.prim&&sys.header.prim.length===nc?sys.header:null;
   // the pipe each cylinder blows into first, and the one after it (where the pulse keeps steepening)

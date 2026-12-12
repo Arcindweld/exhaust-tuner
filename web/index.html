@@ -997,6 +997,14 @@ ul.list li+li,ol.list li+li{margin-top:6px}
           <span class="inp"><select id="i-fu-ref"><option value="1" selected>Boost-referenced (1:1)</option><option value="0">Fixed (returnless, not referenced)</option></select></span></label>
       </div>
       <!--@FUEL_UI_END@-->
+<!--@CYCLE_UI_BEGIN@-->
+      <div class="grid2">
+        <label class="f adv"><span class="lab">Injection</span>
+          <span class="inp"><select id="i-fu-inj"><option value="port" selected>Port</option><option value="direct">Direct</option></select></span></label>
+        <label class="f adv"><span class="lab">Knock margin kept below the limit</span>
+          <span class="inp"><input id="i-kn-margin" type="number" step="0.5" inputmode="decimal" data-kind="num" data-dp="1" data-base="2"><em>°</em></span></label>
+      </div>
+      <!--@CYCLE_UI_END@-->
       <div class="grp">Intake</div>
       <div class="grid2">
         <label class="f span2"><span class="lab">Type</span>
@@ -13895,6 +13903,8 @@ function render(q){
   const L=loads[q.load]||loads.wot;
   const mapKpa=q.mapKpa>0?q.mapKpa:L.map+(q.load==='wot'?Math.max(0,q.boostKpa||0):0);   // a measured or calibrated manifold pressure wins
   const st=evoState({vd,cr,evo:q.evo,mapKpa,fuel:L.fuel,lambda:q.lambda>0?q.lambda:L.lambda});
+  // a closed-cycle model (induction/cycle.js) can supply the cylinder at exhaust opening instead of the fuel-air estimate
+  if(L.fuel&&q.evoOverride&&q.evoOverride.kPa>0&&q.evoOverride.K>0){ st.pevo=q.evoOverride.kPa; st.T=q.evoOverride.K; st.fromCycle=true; }
   const cylK=Math.max(300,st.T);
   const sys=q.sys, H=sys.header&&sys.header.prim&&sys.header.prim.length===nc?sys.header:null;
   // the pipe each cylinder blows into first, and the one after it (where the pulse keeps steepening)
@@ -14087,6 +14097,7 @@ function listenSpec(){
       load:$('s-ln-load').selectedOptions[0].textContent,which:sp.which,secs:(header?(header.stages.length?'paired primaries, then ':'a primary each, then '):'')+(p.secs?allSecs(p.secs).length+' sections'+(p.secs.split?', two tips':''):'one size'),
       space:$('s-ln-space').selectedOptions[0].textContent}};
 }
+function listenEvo(q){ if(!q||q.err) return q; try{ if(typeof window.ETListenEvo==='function'){ const e=window.ETListenEvo(q); if(e) q.evoOverride=e; } }catch(err){} return q; }
 const listenKey=q=>q&&!q.err?JSON.stringify(Object.assign({},q,{tone:q.tone?1:0,label:0})):'';
 function listenSync(){
   const ind=$('s-ind').value, boosted=ind!=='na', e=engineFrom('s');
@@ -14120,7 +14131,7 @@ function listenWav(k){
 }
 function listenShow(){
   const out=$('s-ln-out'); if(!out) return;
-  const q=listenSpec(), key=listenKey(q);
+  const q=listenEvo(listenSpec()), key=listenKey(q);
   let h='';
   if(q.err) h+='<div class="note warn">'+esc(q.err)+'</div>';
   if(LISTEN.busy) h+='<div class="note">Rendering: every valve and every pipe section, step by step, then the room. <progress id="s-ln-bar" max="1" value="'+(LISTEN.prog||0)+'" style="width:100%"></progress></div>';
@@ -14130,17 +14141,17 @@ function listenShow(){
     h+='<div class="note'+(k===0?' ok':'')+'" style="margin-top:8px"><b>'+(k===0?'Latest render':'Previous render')+'</b> · '+esc(run.q.label.plan)+', '+esc(run.q.label.load.toLowerCase())+
       ', '+esc(run.q.label.which)+', pipe in '+esc(run.q.label.secs)+', '+esc(run.q.label.space.toLowerCase())+'<br>'+
       'Model level at the microphone: '+r.leq.toFixed(1)+' dB Leq, '+r.lpk.toFixed(1)+' dB peak'+(d!=null?' ('+(d>=0?'+':'')+d.toFixed(1)+' dB against the latest)':'')+
-      '. Cylinder at exhaust opening: '+(r.evo.pevo/100).toFixed(2)+' bar, '+Math.round(r.cylK-273.15)+' °C.'+
+      '. Cylinder at exhaust opening: '+(r.evo.pevo/100).toFixed(2)+' bar, '+Math.round(r.cylK-273.15)+' °C'+(r.evo.fromCycle?' (closed cycle on 93'+(run.q.evoOverride&&run.q.evoOverride.knockLimited?', spark held back at the knock limit':' at best-torque spark')+')':'')+'.'+
       (k===0&&run.key!==key&&!q.err?' <span class="warn">Inputs changed since this render.</span>':'')+
       '<div class="actions" style="margin-top:6px"><button type="button" class="btn" data-ln-play="'+k+'">Play</button><button type="button" class="btn" data-ln-wav="'+k+'">Download WAV</button></div></div>';
   });
   if(LISTEN.runs.length) h+='<p class="cap">Both renders play at the same gain, so a louder design sounds louder. Full scale in the WAV is '+(1/LISTEN.gain).toFixed(0)+' Pa. '+
     '<button type="button" class="btn" id="s-ln-reset" style="padding:2px 8px">Reset the playback level</button></p>';
-  h+='<details style="margin-top:8px"><summary>How the sound is made, and its limits</summary><p class="cap">Every cylinder is computed as it empties: the cylinder pressure at valve opening from a fuel-air cycle on the displacement, compression and throttle above, then the valve lifting along its cam flank, choked and then subsonic flow, and the piston’s push. The valves and the pipes run together, step by step: each valve flows into its own pipe at the pressure that pipe holds at that instant, the waves coming back from collectors, mufflers and the tip included, so one cylinder’s pulse and a header’s scavenging change how the next one empties (that is where a Subaru’s unequal-length burble comes from). The pipe on this tab is a plane-wave waveguide: every section has its length, area and gas temperature, every area step reflects by its impedance step, junctions and splits scatter by admittance, pulses steepen down the primaries, each tip reflects the lows and radiates the rest, and the walls, a packed body, a converter and the mean flow take energy out. The firing angles are this engine’s. Checks (sound/test_pulse_sound.js): pipe modes within 1% of this tab’s; a simple expansion chamber’s transmission loss within 0.4 dB of the textbook formula; unequal-length 4-2-1 primaries carry half orders that equal ones do not. Against the owner’s Outback recordings the order spectrum misses by 6.5 to 12 dB RMS at five speeds, on estimated stock manifold lengths (validation/listen; OpenWAM on the same geometry: 10 to 13 dB). Method after ECU Lab (MIT), github.com/DNiev/ecu-lab.</p><ul class="cap">'+PSND.LIMITS.map(x=>'<li>'+esc(x)+'</li>').join('')+'<li>The model level is for comparing designs with each other, not a calibrated sound level: on the checks so far it reads high.</li></ul></details>';
+  h+='<details style="margin-top:8px"><summary>How the sound is made, and its limits</summary><p class="cap">Every cylinder is computed as it empties: the cylinder pressure at valve opening from a closed-cycle model on the displacement, compression and throttle above (93 octane, best-torque spark or the knock limit; Intake tab, Knock and spark), a plain fuel-air cycle on a closed throttle, then the valve lifting along its cam flank, choked and then subsonic flow, and the piston’s push. The valves and the pipes run together, step by step: each valve flows into its own pipe at the pressure that pipe holds at that instant, the waves coming back from collectors, mufflers and the tip included, so one cylinder’s pulse and a header’s scavenging change how the next one empties (that is where a Subaru’s unequal-length burble comes from). The pipe on this tab is a plane-wave waveguide: every section has its length, area and gas temperature, every area step reflects by its impedance step, junctions and splits scatter by admittance, pulses steepen down the primaries, each tip reflects the lows and radiates the rest, and the walls, a packed body, a converter and the mean flow take energy out. The firing angles are this engine’s. Checks (sound/test_pulse_sound.js): pipe modes within 1% of this tab’s; a simple expansion chamber’s transmission loss within 0.4 dB of the textbook formula; unequal-length 4-2-1 primaries carry half orders that equal ones do not. Against the owner’s Outback recordings the order spectrum misses by 6.5 to 12 dB RMS at five speeds, on estimated stock manifold lengths (validation/listen; OpenWAM on the same geometry: 10 to 13 dB). Method after ECU Lab (MIT), github.com/DNiev/ecu-lab.</p><ul class="cap">'+PSND.LIMITS.map(x=>'<li>'+esc(x)+'</li>').join('')+'<li>The model level is for comparing designs with each other, not a calibrated sound level: on the checks so far it reads high.</li></ul></details>';
   out.innerHTML=h;
 }
 function listenGo(){
-  const q=listenSpec(); if(q.err){ listenShow(); return; }
+  const q=listenEvo(listenSpec()); if(q.err){ listenShow(); return; }
   if(LISTEN.busy) return;
   LISTEN.busy=true; LISTEN.prog=0; listenStop(); listenShow();
   const id=++LISTEN.seq;
@@ -14366,7 +14377,9 @@ const FUELS={
 const ETHANOL={stoich:9.0,density:0.789,lhv:26.9e6};
 function blend(ePct,gas){
   gas=gas||FUELS.g93; const v=Math.min(1,Math.max(0,ePct/100)), e=v*ETHANOL.density, m=e/Math.max(1e-9,e+(1-v)*gas.density);
-  return {label:'E'+Math.round(v*100)+' (flex blend with '+gas.label+')',stoich:m*ETHANOL.stoich+(1-m)*gas.stoich,density:v*ETHANOL.density+(1-v)*gas.density,lhv:m*ETHANOL.lhv+(1-m)*gas.lhv,ethanolPct:v*100};
+  // octane does not blend linearly: ethanol's first few percent buy most of it, concave to the E85 entry at 85% (ECU Lab)
+  const x=Math.min(1,v/0.85), oc=(g,e)=>v<=0.85?g+(e-g)*(1-(1-x)*(1-x)):e, E85=FUELS.e85;
+  return {label:'E'+Math.round(v*100)+' (flex blend with '+gas.label+')',ron:oc(gas.ron,E85.ron),mon:oc(gas.mon,E85.mon),stoich:m*ETHANOL.stoich+(1-m)*gas.stoich,density:v*ETHANOL.density+(1-v)*gas.density,lhv:m*ETHANOL.lhv+(1-m)*gas.lhv,ethanolPct:v*100};
 }
 // q: {airKgS (whole engine), fuel, lambda, injectors, duty (0–1), ratedKpa (the flow rating's test pressure), railKpa (base pressure across
 //     the injector), boostKpa (gauge, at the manifold), boostRef (regulator tracks boost 1:1), pumpMargin (e.g. 1.2)}
@@ -14413,6 +14426,172 @@ function fuSection(ind,p,r){
 { const r0=TABS.intake.render; TABS.intake.render=()=>{ r0(); try{ const ind=$('i-ind').value, det=$('i-details'); if(det){ let box=document.getElementById('i-fuel-sec'); if(!box){ box=document.createElement('div'); box.id='i-fuel-sec'; } det.appendChild(box); box.innerHTML=fuSection(ind); } }catch(e){} }; }
 
 /*@FUEL_END@*/
+/*@CYCLE_BEGIN@*/
+/* The closed cycle on a crank-angle grid: knock limit, best-torque spark, peak cylinder pressure and exhaust temperature
+ * from one integrated pressure trace.
+ *
+ * Ported from ECU Lab (https://github.com/DNiev/ecu-lab, src/sim/cycle.js, thermo.js and coefficients.js), MIT licence,
+ * Copyright (c) CaribouTuning and Turtle.GTI. Two zones sharing one pressure: Wiebe heat release after a flame-development delay,
+ * slider-crank volume, Woschni wall heat transfer, crevices and blowby, the unburned zone compressed isentropically less its wall
+ * loss, the burned zone from an open-system enthalpy balance. Knock is the Livengood-Wu integral of the Douaud-Eyzat ignition
+ * delay over the end gas, read at Kalghatgi's octane index OI = RON − K (RON − MON) for this engine's own pressure and temperature
+ * history. Best-torque spark (MBT) puts 50% burned 8.5° after TDC.
+ *
+ * Left out here, against ECU Lab: dissociation in the burned gas, nitrous, the fuel's dew point and the rich-flame chemistry
+ * (a rich mixture is charged the heat its air can burn, which reads rich exhaust a little hot). Every number is ECU Lab's, in CK.
+ */
+function CycleFactory(){
+'use strict';
+const R=287.05, ATM=101325;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const CK={
+  STEP_DEG:2, WIEBE_A:5, WIEBE_M:2, FLAME_DEV_DEG:8,
+  BURN_BASE_DEG:42, BURN_FASTEST_LAMBDA:0.9, BURN_LEAN:4.2, BURN_RICH:1.4, BURN_RESIDUAL:3.8, BURN_RPM_REF:4000, BURN_PER_RPM:0.00004,
+  GAMMA_U:1.35, GAMMA_B:1.235, WOSCHNI_C1:2.28, WOSCHNI_C2:3.24e-3, WOSCHNI_K:3.26, WALL_K:450, CREVICE_FRAC:0.022, BLOWBY_PER_BAR_S:0.00025,
+  CP_B_RISE:0.30, CP_B_REF_K:1800, BURNED_MAX_K:2900,
+  ENDGAS_BURN_LIMIT:0.95, ENDGAS_FLAME_COUPLING:0.035,
+  // Douaud & Eyzat ignition delay, tau = 1.3 × 17.68 (ON/100)^3.402 (p/atm)^-1.7 exp(3800/T) ms
+  TAU_SCALE:1.3, DE_A:17.68, DE_B:3.402, DE_N:1.7, DE_E:3800,
+  // Kalghatgi's K: where the end gas sits between the RON test (325 K intake) and the MON test (422 K), by its temperature at 15 bar
+  K_REF_PA:15e5, RON_INTAKE_K:325.15, MON_INTAKE_K:422.15, K_MIN:-1.5, K_MAX:1,
+  SEARCH_MIN:-10, SEARCH_MAX:45, SEARCH_TOL:0.25, HUMP_PROBE:5, UNBOUNDED:90,
+  MFB50_ATDC:8.5, MBT_MIN:10, MBT_MAX:50, COMPLETENESS:0.97,
+  PORT_NTU:1.0, PORT_FLOW_REF:4.0, PORT_FLOW_EXP:0.2,
+  RESIDUAL_BASE:0.04, RESIDUAL_CR_REF:10.5, RESIDUAL_PER_OVERLAP:0.004, RESIDUAL_LOAD_EXP:1.15, RESIDUAL_MAX:0.35, RESIDUAL_K:1050,
+  EVAP_PORT:0.1, EVAP_DIRECT:0.8, LATENT_GAS:350000, LATENT_ETH:760000, CHARGE_CP:1005
+};
+function cylVol(th,vc,vs,rod){ const t=th*Math.PI/180, s=Math.sin(t); return vc+vs/2*(rod+1-Math.cos(t)-Math.sqrt(Math.max(0,rod*rod-s*s))); }
+function burnDeg(rpm,lambda,residual){
+  const off=lambda-CK.BURN_FASTEST_LAMBDA, pen=off>0?CK.BURN_LEAN:CK.BURN_RICH;
+  return CK.BURN_BASE_DEG*(1+off*off*pen)*(1+residual*CK.BURN_RESIDUAL)*clamp(1+(rpm-CK.BURN_RPM_REF)*CK.BURN_PER_RPM,0.7,1.6);
+}
+function mbtFromBurn(bd,fd){ const half=Math.pow(Math.log(2)/CK.WIEBE_A,1/(CK.WIEBE_M+1)); return clamp((fd==null?CK.FLAME_DEV_DEG:fd)+half*bd-CK.MFB50_ATDC,CK.MBT_MIN,CK.MBT_MAX); }
+function octaneK(tK,pPa){ const e=(CK.GAMMA_U-1)/CK.GAMMA_U, t15=(t,p)=>t*Math.pow(CK.K_REF_PA/Math.max(1,p),e);
+  const ron=t15(CK.RON_INTAKE_K,ATM), mon=t15(CK.MON_INTAKE_K,ATM); return clamp((t15(tK,pPa)-ron)/(mon-ron),CK.K_MIN,CK.K_MAX); }
+function octaneIndex(fuel,tK,pPa){ return fuel.ron-octaneK(tK,pPa)*(fuel.ron-fuel.mon); }
+
+// one closed cycle, IVC to EVO (crank degrees after TDC firing; IVC = −180 + ivcAbdc)
+function runCycle(c){
+  const step=CK.STEP_DEG, th0=-180+c.ivcAbdc, burnStart=-c.sparkBtdc+CK.FLAME_DEV_DEG, burnEnd=burnStart+c.burnDeg, evo=c.evoAtdc;
+  const boreA=Math.PI/4*c.boreM*c.boreM, up=2*c.strokeM*c.rpm/60, vIvc=cylVol(th0,c.vc,c.vs,c.rod), msPerDeg=1000/(6*Math.max(c.rpm,1));
+  const tauFuel=CK.TAU_SCALE*CK.DE_A*Math.pow(c.octane/100,CK.DE_B);
+  const cvU=R/(CK.GAMMA_U-1), cpU=cvU+R, cpB=R/(CK.GAMMA_B-1)+R, qPerKg=c.massKg>0?c.heatJ/c.massKg:0, crev=c.vc*CK.CREVICE_FRAC;
+  let p=c.pIvc, v=vIvc, work=0, pk=p, pkDeg=th0, pkEnd=c.tIvc, pkBurned=c.tIvc, knock=0, mfb50=burnStart+c.burnDeg/2, prevB=0, crossed=false;
+  let tU=c.tIvc, tB=c.tIvc, blowby=0, endCool=0;
+  const xb=th=>th<=burnStart?0:th>=burnEnd?1:1-Math.exp(-CK.WIEBE_A*Math.pow((th-burnStart)/c.burnDeg,CK.WIEBE_M+1));
+  for(let th=th0;th<evo;th+=step){
+    const thN=th+step, vN=cylVol(thN,c.vc,c.vs,c.rod), b=xb(thN), dQ=(b-prevB)*c.heatJ, g=CK.GAMMA_U+(CK.GAMMA_B-CK.GAMMA_U)*b;
+    const mass=c.massKg*(1-blowby), tGas=p*v/(mass*R), area=2*boreA+Math.PI*c.boreM*c.strokeM*Math.max(0,(v-c.vc)/c.vs);
+    const pMot=c.pIvc*Math.pow(vIvc/v,CK.GAMMA_U);
+    const w=CK.WOSCHNI_C1*up+(b>0?CK.WOSCHNI_C2*(c.vs*c.tIvc/(c.pIvc*vIvc))*Math.max(0,p-pMot):0);
+    const h=CK.WOSCHNI_K*Math.pow(c.boreM,-0.2)*Math.pow(p/1000,0.8)*Math.pow(tGas,-0.55)*Math.pow(Math.max(w,0.1),0.8);
+    const dt=step/(6*Math.max(c.rpm,1)), dQw=h*area*(tGas-CK.WALL_K)*dt, wv=Math.max(v-crev,c.vc*0.1);
+    const pN=Math.max(1,p+(g-1)/wv*(dQ-dQw)-g*p*(vN-v)/wv);
+    work+=(p+pN)/2*(vN-v);
+    blowby+=CK.BLOWBY_PER_BAR_S*(pN/1e5)*dt;
+    tU=c.tIvc*Math.pow(pN/c.pIvc,(CK.GAMMA_U-1)/CK.GAMMA_U)-endCool;
+    endCool+=h*area*Math.max(0,tU-CK.WALL_K)*dt/Math.max(1e-9,mass*cvU);
+    tU=Math.max(CK.WALL_K,tU);
+    if(b>0){ const dB=b-prevB; if(prevB<=0) tB=tU;
+      const flowWork=b*R*tB/Math.max(p,1)*(pN-p), hIn=dB*(cpU*tU-cpB*tB), rel=dB*qPerKg, qW=h*area*b*Math.max(0,tB-CK.WALL_K)*dt/Math.max(1e-9,mass);
+      const cpHot=cpB*(1+CK.CP_B_RISE*Math.max(0,tB-CK.CP_B_REF_K)/1000);
+      tB=clamp(tB+(flowWork+hIn+rel-qW)/(b*cpHot),tU,CK.BURNED_MAX_K); if(tB>pkBurned) pkBurned=tB; }
+    const share=b<CK.ENDGAS_BURN_LIMIT?1:prevB<CK.ENDGAS_BURN_LIMIT?(CK.ENDGAS_BURN_LIMIT-prevB)/Math.max(1e-9,b-prevB):0;
+    if(share>0){ const tE=tU+(tB-tU)*b*CK.ENDGAS_FLAME_COUPLING; if(tE>pkEnd) pkEnd=tE;
+      const tau=tauFuel*Math.pow(pN/ATM,-CK.DE_N)*Math.exp(CK.DE_E/tE); knock+=share*step*msPerDeg/tau; }
+    if(pN>pk){ pk=pN; pkDeg=thN; } if(!crossed&&b>=0.5){ mfb50=thN; crossed=true; }
+    p=pN; v=vN; prevB=b;
+  }
+  // exhaust: the blowdown share leaves expanded to the manifold, the rest is pushed out against the port walls (ECU Lab)
+  const ratio=Math.min(1,c.empPa/Math.max(p,1)), tBlow=tB*Math.pow(Math.max(0.05,ratio),(CK.GAMMA_B-1)/CK.GAMMA_B);
+  const fBlow=1-Math.pow(Math.max(0.05,ratio),1/CK.GAMMA_B), ntu=CK.PORT_NTU*Math.pow(CK.PORT_FLOW_REF/Math.max(1e-9,c.massKg*c.rpm),CK.PORT_FLOW_EXP);
+  const tDisp=CK.WALL_K+(tBlow-CK.WALL_K)*Math.exp(-ntu);
+  return {imepGrossPa:work/c.vs,evoPa:p,evoK:tB,peakPa:pk,peakDeg:pkDeg,peakEndGasK:pkEnd,peakBurnedK:pkBurned,exhaustK:Math.max(CK.WALL_K,fBlow*tBlow+(1-fBlow)*tDisp),knock,mfb50,blowby};
+}
+function knockLimit(c){
+  const at=s=>runCycle(Object.assign({},c,{sparkBtdc:s})).knock-1;
+  let b=CK.SEARCH_MAX, fb=at(b);
+  if(fb<0){ let prev=fb, found=false;
+    for(let s=CK.SEARCH_MAX-CK.HUMP_PROBE;s>CK.SEARCH_MIN;s-=CK.HUMP_PROBE){ const f=at(s); if(f>=0){ b=s; fb=f; found=true; break; } if(f<=prev) break; prev=f; }
+    if(!found) return CK.UNBOUNDED; }
+  let a=CK.SEARCH_MIN, fa=at(a); if(fa>=0) return a;
+  let side=0;
+  for(let i=0;i<60&&b-a>CK.SEARCH_TOL;i++){ let x=b-fb*(b-a)/(fb-fa); if(!(x>a+CK.SEARCH_TOL/2&&x<b-CK.SEARCH_TOL/2)) x=(a+b)/2;
+    const fx=at(x); if(fx>=0){ b=x; fb=fx; if(side===-1) fa/=2; side=-1; } else { a=x; fa=fx; if(side===1) fb/=2; side=1; } }
+  return a;
+}
+// an operating point from the things a builder knows.
+// q: {ccTotal, cyl, boreMm, strokeMm (blank: estimated from the displacement as the page does), cr, rodRatio (default 3.4), rpm,
+//     mapKpa, empKpa (default mapKpa for NA, or given), intakeC (charge temperature at the valve), ve (0–1), lambda, fuel {ron,mon,stoich,lhv,
+//     latentHeat?}, ivcAbdc (default 45), evoAtdc (default 130), overlapDeg, direct (bool), marginDeg (knock margin kept, default 2)}
+function analyse(q){
+  const vs=q.ccTotal*1e-6/q.cyl;
+  let B=q.boreMm>0?q.boreMm/1000:null, S=q.strokeMm>0?q.strokeMm/1000:null;
+  if(B&&!S) S=vs/(Math.PI*B*B/4); else if(S&&!B) B=Math.sqrt(vs/S*4/Math.PI); else if(!B&&!S){ S=Math.cbrt(vs*4/(Math.PI*1.44)); B=1.2*S; }
+  const cr=Math.max(4,q.cr), vc=vs/(cr-1), rod=q.rodRatio||3.4, ivc=q.ivcAbdc==null?45:q.ivcAbdc, evo=q.evoAtdc==null?130:q.evoAtdc;
+  const map=q.mapKpa, emp=q.empKpa>0?q.empKpa:map*1.0, lam=q.lambda>0?q.lambda:0.88, fuel=q.fuel;
+  // residual from the pressure ratio across the cylinder, overlap and clearance (ECU Lab thermo.js)
+  const resid=clamp(CK.RESIDUAL_BASE*Math.pow(Math.max(0.05,Math.max(101.325,emp)/Math.max(1,map)),CK.RESIDUAL_LOAD_EXP)*(1+(q.overlapDeg||0)*CK.RESIDUAL_PER_OVERLAP)*(CK.RESIDUAL_CR_REF-1)/Math.max(1.5,cr-1),0,CK.RESIDUAL_MAX);
+  const tIn=(q.intakeC==null?40:q.intakeC)+273.15, airKg=(q.ve>0?q.ve:0.9)*vs*map*1000/(R*tIn), fuelKg=airKg/(lam*fuel.stoich);
+  // fuel evaporating cools the charge: a tenth of it in the cylinder with port injection, most of it with direct (ECU Lab)
+  const latent=fuel.latentHeat||(fuel.stoich<12?CK.LATENT_ETH:CK.LATENT_GAS), evapK=fuelKg*latent*(q.direct?CK.EVAP_DIRECT:CK.EVAP_PORT)/(airKg*CK.CHARGE_CP);
+  const cooled=tIn-evapK, vIvc=cylVol(-180+ivc,vc,vs,rod), pIvc=airKg*R*cooled/vIvc, tIvc=cooled*(1-resid)+CK.RESIDUAL_K*resid;
+  const mass=(airKg+fuelKg)/Math.max(0.05,1-resid), heatJ=Math.min(fuelKg,airKg/fuel.stoich)*fuel.lhv*CK.COMPLETENESS;
+  const ON=octaneIndex(fuel,tIvc,pIvc), bd=burnDeg(q.rpm,lam,resid);
+  const c={rpm:q.rpm,pIvc,tIvc,heatJ,vc,vs,rod,ivcAbdc:ivc,evoAtdc:evo,burnDeg:bd,octane:ON,boreM:B,strokeM:S,massKg:mass,empPa:emp*1000};
+  const mbt=mbtFromBurn(bd), kls=knockLimit(c), margin=q.marginDeg==null?2:q.marginDeg;
+  const spark=Math.min(mbt,kls-margin), run=runCycle(Object.assign({},c,{sparkBtdc:spark})), best=runCycle(Object.assign({},c,{sparkBtdc:mbt}));
+  return {mbt,kls,spark,knockLimited:kls-margin<mbt,retard:Math.max(0,mbt-(kls-margin)),octaneIndex:ON,K:octaneK(tIvc,pIvc),residual:resid,burnDeg:bd,
+    peakBar:run.peakPa/1e5,peakDeg:run.peakDeg,evoKpa:run.evoPa/1000,evoK:run.evoK,egtC:run.exhaustK-273.15,imepBar:run.imepGrossPa/1e5,
+    imepLossPct:100*(1-run.imepGrossPa/best.imepGrossPa),pIvcKpa:pIvc/1000,tIvcC:tIvc-273.15,boreMm:B*1000,strokeMm:S*1000};
+}
+return {CK,cylVol,burnDeg,mbtFromBurn,octaneK,octaneIndex,runCycle,knockLimit,analyse};
+}
+
+
+
+/* ===== knock and spark from the closed cycle (induction/cycle.js, after ECU Lab) ===== */
+const CYC=CycleFactory();
+// intake closing at 0.050 in lift, from the advertised duration less 40°, on a 110° centreline: IVC ABDC = duration ÷ 2 − 90
+const ivcFromDur=d=>Number.isFinite(d)&&d>150?Math.max(20,d/2-90):45;
+function knSection(ind){
+  const cc=val('i-disp'), cr=val('i-cr'), red=val('i-red'), peak=val('i-rpm'), idle=val('i-idle');
+  if(!(cc>0&&cr>1&&red>0&&peak>0)) return '';
+  const sel=$('i-fu-fuel').value, fuel=sel==='flex'?FUEL.blend(val('i-fu-eth')||0):FUEL.FUELS[sel];
+  const ncyl=(engineFrom('i').order||[]).length||8, boosted=ind!=='na', ve=(val('i-ve')||85)/100, tin=val('i-tin'), tamb=val('i-tamb');
+  const eff=(val('i-eff')||70)/100, ice=Math.max(0,Math.min(1,(val('i-ice')||0)/100)), lam=val('i-fu-lam')>0?val('i-fu-lam'):(boosted?0.80:0.87), margin=Number.isFinite(val('i-kn-margin'))?val('i-kn-margin'):2;
+  const lo=Math.max(1500,idle||800), rpms=[...new Set([lo,Math.round((lo+peak)/2/250)*250,Math.round(peak*0.75/250)*250,peak,red].map(Math.round))].sort((a,b)=>a-b);
+  const sc=(ind==='pd'||ind==='centri')&&typeof scBlower==='function'?scBlower(ind):null, ratio=val('i-sc-ratio');
+  const rows=rpms.map(rpm=>{
+    let boost=boosted?Math.max(0,val('i-boost')||0):0, t3=tin;
+    if(sc){ const r0=ratio>0?ratio:(boost>0?BLW.ratioFor({blower:sc,ccTotal:cc,ve,tInC:tin,tAmbC:tamb,ice,icDpKpa:val('i-icdp')||0},peak,boost/6.894757):sc.defaultRatio);
+      const pt=r0>0?BLW.point({blower:sc,ratio:r0,rpm,ccTotal:cc,ve,tInC:tin,tAmbC:tamb,ice,icDpKpa:val('i-icdp')||0}):null; if(pt){ boost=pt.boostKpa; t3=pt.t3C; } }
+    else if(boosted){ const t2=compOut(tin,(101.325+boost)/101.325,eff); t3=t2-ice*(t2-tamb); }
+    const map=101.325+boost, emp=ind==='turbo'?101.325+1.2*boost:101.325;
+    const a=CYC.analyse({ccTotal:cc,cyl:ncyl,cr,rpm,mapKpa:map,empKpa:emp,intakeC:t3,ve,lambda:lam,fuel,ivcAbdc:ivcFromDur(val('i-dur')),direct:$('i-fu-inj').value==='direct',marginDeg:margin});
+    return Object.assign(a,{rpm,boost,t3});
+  });
+  const imp=U==='imp', pB=x=>imp?(x/6.894757).toFixed(1)+' psi':x.toFixed(0)+' kPa', tC=x=>imp?Math.round(x*1.8+32)+' °F':Math.round(x)+' °C';
+  const lim=rows.filter(x=>x.knockLimited);
+  let h='<p class="cap">On '+esc(fuel.label)+' (octane index '+rows[0].octaneIndex.toFixed(1)+' in this engine at '+rows[0].rpm.toLocaleString('en-US')+' rpm: RON '+fuel.ron+', MON '+fuel.mon+', K '+rows[0].K.toFixed(2)+'), '+cr.toFixed(1)+':1, wide open, lambda '+lam.toFixed(2)+', '+margin+'° kept below the knock limit.</p>';
+  h+='<div class="tblwrap"><table><thead><tr><th>RPM</th>'+(boosted?'<th>Boost</th>':'')+'<th>Charge in</th><th>Best-torque spark</th><th>Knock limit</th><th>Spark</th><th>Work lost</th><th>Peak pressure</th><th>Exhaust</th></tr></thead><tbody>'+
+    rows.map(x=>'<tr'+(x.knockLimited?' class="st-warn"':'')+'><td>'+x.rpm.toLocaleString('en-US')+'</td>'+(boosted?'<td>'+pB(x.boost)+'</td>':'')+'<td>'+tC(x.t3)+'</td><td>'+x.mbt.toFixed(1)+'°</td><td>'+(x.kls>=89?'none':x.kls.toFixed(1)+'°')+
+      '</td><td>'+x.spark.toFixed(1)+'°'+(x.knockLimited?' (−'+x.retard.toFixed(1)+')':'')+'</td><td>'+(x.imepLossPct>0.05?x.imepLossPct.toFixed(1)+'%':'0')+'</td><td>'+x.peakBar.toFixed(0)+' bar</td><td>'+tC(x.egtC)+'</td></tr>').join('')+'</tbody></table></div>';
+  h+=lim.length?'<div class="note warn">Knock-limited at '+lim.map(x=>x.rpm.toLocaleString('en-US')).join(', ')+' rpm: spark has to come back from best torque, which costs the work shown. More octane, a cooler charge, less compression or less boost move the limit out.</div>':'<div class="note ok">Best-torque spark is inside the knock limit at every speed shown.</div>';
+  h+='<p class="cap">From one integrated pressure trace per point, intake close to exhaust open: Wiebe burn, two zones, Woschni wall heat, the Livengood-Wu knock integral on the Douaud-Eyzat ignition delay at Kalghatgi’s octane index for this engine’s charge; best torque puts 50% burned 8.5° after TDC. Intake closing from the cam duration above ('+ivcFromDur(val('i-dur')).toFixed(0)+'° after BDC'+(Number.isFinite(val('i-dur'))?'':', assumed')+')'+(ind==='turbo'?'; exhaust manifold pressure taken as 1.2 × boost':'')+'. Ported from ECU Lab (MIT), github.com/DNiev/ecu-lab, without its dissociation and rich-flame chemistry; on a GM LS1 at peak power it gives 26° spark, 61 bar and 775 °C against ECU Lab’s 29°, 59 bar and 757 °C. ECU Lab notes its knock model runs a few degrees pessimistic under boost below 2,000 rpm. A guide to where the limit is, not a spark table to run.</p>';
+  return sec('Knock and spark on this fuel',h);
+}
+{ const r0=TABS.intake.render; TABS.intake.render=()=>{ r0(); try{ const det=$('i-details'); if(det){ let box=document.getElementById('i-knock-sec'); if(!box){ box=document.createElement('div'); box.id='i-knock-sec'; } det.appendChild(box); box.innerHTML=knSection($('i-ind').value); } }catch(e){ console.error(e); } }; }
+// Listen: the cylinder at exhaust opening from the same cycle, on 93, at best spark or the knock limit
+window.ETListenEvo=q=>{
+  if(q.load==='overrun') return null;
+  const map={idle:35,part:60,wot:101.325+(q.boostKpa||0)}[q.load]||101.325, rpm=q.plan.mode==='hold'?q.plan.rpm:(q.plan.from+q.plan.to)/2;
+  const a=CYC.analyse({ccTotal:q.ccTotal,cyl:q.cylTotal,boreMm:q.bore||0,cr:q.cr,rpm,mapKpa:map,empKpa:101.325,intakeC:35,ve:0.9,lambda:q.load==='wot'?(q.boostKpa>0?0.8:0.87):1,
+    fuel:FUEL.FUELS.g93,evoAtdc:180-q.evo});
+  return {kPa:a.evoKpa,K:a.evoK,spark:a.spark,knockLimited:a.knockLimited};
+};
+
+/*@CYCLE_END@*/
 showTab();
 })();
 </script>
