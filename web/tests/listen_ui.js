@@ -45,6 +45,23 @@ const { chromium } = require('playwright');
   const path = await dl.path(); const size = require('fs').statSync(path).size;
   out.push('wav ' + dl.suggestedFilename() + ' ' + size + ' bytes');
   if (size !== 44 + 6 * 44100 * 4) fail('wav size');
+  // a Subaru flat-4 with unequal primaries in pairs (4-2-1)
+  await pg.selectOption('#s-eng', 'f4');
+  await pg.selectOption('#s-ln-hdr', 'pairs');
+  await pg.fill('#s-ln-pl', '17, 23.6'); await pg.dispatchEvent('#s-ln-pl', 'input');
+  const bad = await pg.evaluate(() => ETListen.listenSpec().err || '');
+  if (!/one for each of the 4 cylinders/.test(bad)) fail('wrong primary count not caught: ' + bad);
+  await pg.fill('#s-ln-pl', '17, 23.6, 17, 23.6'); await pg.dispatchEvent('#s-ln-pl', 'input');
+  await pg.fill('#s-ln-sl', '13.8, 25.6'); await pg.dispatchEvent('#s-ln-sl', 'input');
+  const spec = await pg.evaluate(() => { const q = ETListen.listenSpec(); return q.err || JSON.stringify({ n: q.sys.header.prim.length, g: q.sys.header.stages[0].groups, a: q.angles }); });
+  out.push('flat-4 header: ' + spec);
+  if (!/"n":4/.test(spec) || !/\[\[0,2\],\[1,3\]\]/.test(spec)) fail('header spec');
+  await pg.selectOption('#s-ln-plan', 'idle');
+  await pg.click('#s-ln-go');
+  await pg.waitForFunction(() => !ETListen.LISTEN.busy && ETListen.LISTEN.runs[0].q.sys.header, null, { timeout: 60000 });
+  const hr = await pg.evaluate(() => { const r = ETListen.LISTEN.runs[0].res; return { leq: r.leq, ok: r.left.every(Number.isFinite), ev: r.events }; });
+  out.push('flat-4 UEL idle: ' + JSON.stringify(hr));
+  if (!hr.ok || !(hr.ev > 10)) fail('header render');
   // play does not throw (headless has an audio context with no device; errors are reported in the panel)
   await pg.click('#s-ln-out button[data-ln-play="1"]'); await pg.waitForTimeout(300); await pg.click('#s-ln-stop');
   // rotary is refused plainly

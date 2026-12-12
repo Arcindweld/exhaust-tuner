@@ -24,3 +24,5 @@ dist/
 web/*.png
 web/es_page_gen/
 web/tests/*.png
+# Listen validation renders (regenerate with validation/listen/outback_listen.js)
+validation/listen/out/

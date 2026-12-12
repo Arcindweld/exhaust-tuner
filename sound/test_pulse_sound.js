@@ -79,6 +79,17 @@ const run = o => PS.render(Object.assign({}, base, o));
   const half = r => bandDb(r.left, 0.45 * f1, 0.55 * f1) - bandDb(r.left, 1.9 * f1, 2.1 * f1);
   ok(half(xp) > half(fp) + 10, 'cross-plane bank half-order vs 2nd order ' + half(xp).toFixed(1) + ' dB; flat-plane ' + half(fp).toFixed(1) + ' dB');
 }
+// 6b. a flat-4 firing every 180°: equal-length primaries carry little half-order sound, unequal-length ones (Subaru 4-2-1) a lot,
+//     at no load (2000 rpm, 23 kPa manifold) where the valves feel the waves coming back up the primaries
+{
+  const rpm = 2000, f1 = rpm / 60, pipe = [{ L: 0.5, A: A(0.0508), c: sos(450), kind: 'pipe' }, { L: 2.5, A: A(0.0508), c: sos(350), kind: 'pipe' }];
+  const hdr = (Ls, Ss) => ({ prim: Ls.map(L => ({ L, A: A(0.038), c: sos(550), kind: 'pipe' })), stages: [{ groups: [[0, 2], [1, 3]], secs: Ss.map(L => [{ L, A: A(0.045), c: sos(500) }]) }] });
+  const q = h => run({ plan: { mode: 'hold', rpm }, seconds: 3, angles: [0, 360, 180, 540], cylTotal: 4, ccTotal: 2457, bore: 99.5, cr: 10, evo: 48, evc: 12,
+    load: 'idle', mapKpa: 23, sys: { trunk: pipe, header: h }, seed: 3 });
+  const half = r => Math.max(...[2.5, 3.5].map(o => bandDb(r.left, (o - 0.06) * f1, (o + 0.06) * f1))) - bandDb(r.left, 1.94 * f1, 2.06 * f1);
+  const el = q(hdr([0.5, 0.5, 0.5, 0.5], [0.45, 0.45])), uel = q(hdr([0.43, 0.6, 0.43, 0.6], [0.29, 0.59]));
+  ok(half(uel) > half(el) + 8, 'flat-4 at no load: unequal-length 4-2-1 strongest of orders 2.5/3.5 ' + half(uel).toFixed(1) + ' dB re order 2; equal-length ' + half(el).toFixed(1) + ' dB');
+}
 // 7. dual tips come out in stereo; renders repeat with the same seed; a sweep retunes its response
 {
   const split = { a: [{ L: 1.2, A: A(0.0635), c: sos(450), kind: 'pipe' }], b: [{ L: 1.4, A: A(0.0635), c: sos(450), kind: 'pipe' }] };

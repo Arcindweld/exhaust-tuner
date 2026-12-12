@@ -75,7 +75,7 @@ const K={
 const LIMITS=[
   'Absolute level is an estimate: the source strength rests on a fuel-air cycle with a fixed 70% of the fuel heat left in the gas, and the radiation on a monopole over hard ground.',
   'Plane waves only, as the page’s pipe-mode calculation: a muffler body is a plain expansion chamber of the area entered (no baffles, perforates or Helmholtz necks inside it), a packed body adds a lowpass, a cat adds a fixed loss. Above the first cross mode of a wide box (about 1.84 c ÷ π D) the real box behaves differently.',
-  'All cylinders feeding the pipe enter it at the start of the first section, through one primary. Separate primaries, collectors and unequal-length runners are not modelled here (the Headers tab and OpenWAM do that).',
+  'Without a header entered, all cylinders feeding the pipe enter it at the start of the first section. With one, each cylinder has its own primary (equal or unequal), optionally paired into secondaries (4-2-1, tri-Y), meeting in a plain junction: merge-collector geometry (cone angles, spikes) is not resolved.',
   'Shell (breakout) noise, jet and flow hiss, induction noise and mechanical noise are not included, except an optional turbo or supercharger tone.',
   'The space is generic: ground only, or a synthetic reverberant tail for an open lot or a shop, not a measured room.'
 ];
@@ -169,87 +169,137 @@ function steepen(flow,runs,c,gm,rho,sr){
   return out;
 }
 
-// ---------- the pipe system's impulse response (waveguide) ----------
-// sys: {trunk:[{L m,A m²,c m/s,kind}], split:{a:[...],b:[...]}|null, turbo:bool, mdot kg/s mean, pAbsKpa}
-// Returns {tips:[Float32Array,...]} : radiated d(ṁ)/dt at each tip, per unit (kg/s over one sample) of flow entering, at rate sr.
-// In pressure waves: entering flow ṁ gives p = c ṁ / A; a tip radiates ṁ = A (p⁺ − p⁻)/c; junctions scatter by admittance A c (∝ A/ρc).
-function impulseResponse(sys,sr){
-  const os=K.OVERSAMPLE, fs=sr*os;
-  const mkList=(list,share)=>list.map(s=>({L:s.L,A:s.A,c:s.c,kind:s.kind||'pipe',share,tip:false}));
-  let trunk=mkList(sys.trunk,1);
-  if(sys.turbo&&trunk.length) trunk=[{L:K.TURBINE_L,A:trunk[0].A,c:trunk[0].c,kind:'turbine',share:1}].concat(trunk);
-  const branches=sys.split?[mkList(sys.split.a,0.5),mkList(sys.split.b,0.5)]:null;
-  // open-end correction on each terminal section
-  const term=branches?branches.map(b=>b[b.length-1]):[trunk[trunk.length-1]];
-  term.forEach(t=>{ t.L=t.L+K.END_CORR*Math.sqrt(t.A/Math.PI); t.tip=true; });
-  const pAbs=(sys.pAbsKpa||P_ATM)*1000, md=Math.max(0,sys.mdot||0);
-  const pipes=trunk.concat(branches?branches[0].concat(branches[1]):[]).filter(s=>s.kind==='pipe');
-  const pipeMach=pipes.length?Math.max(...pipes.map(s=>md*s.share/(pAbs/(R*tempOfC(s.c))*s.A*s.c))):0;
-  const mk=s=>{
-    const T=tempOfC(s.c), rho=pAbs/(R*T), mach=md*s.share/(rho*s.A*s.c), D=Math.sqrt(4*s.A/Math.PI);
-    let keep=Math.pow(1-K.WALL_LOSS_PER_M,s.L)*Math.exp(-K.FLOW_FRICTION*mach*s.L/D);
-    let extraHz=Infinity;
+// ---------- the pipe system's impulse responses (waveguide on a network of tubes) ----------
+// sys: {trunk:[{L m, A m², c m/s, kind}], split:{a:[...],b:[...]}|null, turbo:bool, mdot kg/s mean through the system,
+//       header:{prim:[{L,A,c}] one per injection (cylinder), stages:[{groups:[[i,j],...], secs:[[{L,A,c},...] per group]}]}|null}
+// Every tube is a pair of delay lines between two nodes. Nodes: a valve end (reflects, and is where flow enters), a junction of any
+// number of tubes (pressure scattering by admittance A·c, which is A/ρc at one pressure), or an open tip (lows reflected inverted, the
+// rest radiated as ṁ = A (p⁺ − p⁻)/c). Entering flow ṁ makes p = c ṁ / A in its tube. One response per valve end: the path from each
+// cylinder to the tip is its own when the primaries differ.
+function buildNet(sys){
+  const tubes=[], nodes=[], valves=[];
+  const node=(type,extra)=>{ nodes.push(Object.assign({type,ends:[]},extra||{})); return nodes.length-1; };
+  const tube=(s,a,b,share)=>{ tubes.push({s:Object.assign({kind:'pipe'},s),a,b,share}); const t=tubes.length-1; nodes[a].ends.push([t,'a']); nodes[b].ends.push([t,'b']); return t; };
+  const chain=(list,from,share)=>{ let at=from; list.forEach(s=>{ const nx=node('junction'); tube(s,at,nx,share); at=nx; }); return at; };
+  const nInj=sys.header?sys.header.prim.length:1;
+  let start;
+  if(sys.header){
+    const H=sys.header, nc=H.prim.length, fin=node('junction');
+    const ends=H.prim.map((s,k)=>{ const v=node('valve',{inj:k}); valves.push(v); const e=node('junction'); tube(s,v,e,1/nc); return e; });
+    if(H.stages&&H.stages.length){
+      // one stage of grouping (4-2-1, tri-Y): each group's primaries meet, run down that group's own secondary, then all meet
+      const st=H.stages[0];
+      st.groups.forEach((g,gi)=>{ const m=node('junction'); g.forEach(k=>{ mergeInto(ends[k],m); }); const e=chain(st.secs[gi]||[],m,g.length/nc); mergeInto(e,fin); });
+      H.prim.forEach((_,k)=>{ if(!st.groups.some(g=>g.indexOf(k)>=0)) mergeInto(ends[k],fin); });
+    } else ends.forEach(e=>mergeInto(e,fin));
+    start=fin;
+  } else { start=node('valve',{inj:0}); valves.push(start); }
+  function mergeInto(a,b){ if(a===b) return; nodes[a].ends.forEach(([t,w])=>{ tubes[t][w]=b; nodes[b].ends.push([t,w]); }); nodes[a].ends=[]; nodes[a].dead=true; }
+  if(sys.turbo) start=chain([{L:K.TURBINE_L,A:sys.trunk[0].A,c:sys.trunk[0].c,kind:'turbine'}],start,1);
+  let end=chain(sys.trunk,start,1);
+  const tipsAt=[];
+  if(sys.split){ const ea=chain(sys.split.a,end,0.5), eb=chain(sys.split.b,end,0.5); tipsAt.push(ea,eb); } else tipsAt.push(end);
+  tipsAt.forEach(n=>{ nodes[n].type='open'; });
+  return {tubes,nodes:nodes.map((n,i)=>Object.assign(n,{i})).filter(n=>!n.dead),valves,tips:tipsAt,nInj};
+}
+// The network as a time-stepped machine, at OVERSAMPLE × the audio rate. Each tube carries a forward and a backward travelling
+// pressure wave in circular buffers; a write lands at a (possibly fractional) delay ahead, so a tube can carry a wave whose crest
+// travels faster than its base (steepening). Loss per pass: a one-pole lowpass and a keep factor, both retuned by the mean flow.
+function makeNet(sys,sr,o){
+  o=o||{};
+  const os=K.OVERSAMPLE, fs=sr*os, net=buildNet(sys);
+  const pAbs=(sys.pAbsKpa||P_ATM)*1000;
+  net.tips.forEach(n=>{ const t=net.tubes[net.nodes.find(x=>x.i===n).ends[0][0]]; t.s=Object.assign({},t.s,{L:t.s.L+K.END_CORR*Math.sqrt(t.s.A/Math.PI)}); t.tip=true; });
+  const T=net.tubes.map(t=>({s:t.s,share:t.share,tip:!!t.tip,Y:t.s.A*t.s.c,D:Math.sqrt(4*t.s.A/Math.PI),rho:pAbs/(R*tempOfC(t.s.c)),
+    lpR:0,lpL:0,aR:0,aL:0,lastF:-1e9,lastB:-1e9,steep:false}));
+  const lossOf=(q,md,pipeMach)=>{
+    const s=q.s, mach=md*q.share/(q.rho*s.A*s.c);
+    let keep=Math.pow(1-K.WALL_LOSS_PER_M,s.L)*Math.exp(-K.FLOW_FRICTION*mach*s.L/q.D), extraHz=Infinity;
     if(s.kind==='cat'){ keep*=K.CAT_KEEP; extraHz=K.CAT_HZ_M/Math.max(0.05,s.L); }
     else if(s.kind==='pack') extraHz=K.PACK_HZ;
     else if(s.kind==='turbine'){ keep*=K.TURBINE_KEEP; extraHz=K.TURBINE_HZ; }
-    // a muffler's packing and a converter's channels see the flow grazing them at the pipe's own speed
     const graze=Number.isFinite(extraHz)?Math.max(mach,pipeMach):mach;
     const corner=Math.min(K.WALL_LOSS_HZ_M/Math.max(0.05,s.L),extraHz)/(1+K.FLOW_CORNER*graze);
-    const pole=Math.exp(-2*Math.PI*Math.min(corner,fs*0.45)/fs);
-    // each pass's lowpass delays the wave by p/(1−p) samples at low frequency; take it off the travel time so the
-    // section still rings at its own length (the page's pipe modes are the check), and at a tip, half the open end's own lag
-    let lag=pole/(1-pole);
-    if(s.tip){ const rr=Math.sqrt(s.A/Math.PI), op=Math.exp(-2*Math.PI*Math.min(fs*0.45,0.6*s.c/(2*Math.PI*rr))/fs); lag+=op/(1-op)/2; }
-    const delay=Math.max(1,Math.round(s.L/s.c*fs-lag));
-    return {s,delay,keep,pole,Y:s.A*s.c,
-      R:new Float64Array(delay),Lb:new Float64Array(delay),lpR:0,lpL:0,aR:0,aL:0,mach};
+    return {keep,pole:Math.exp(-2*Math.PI*Math.min(corner,fs*0.45)/fs),mach};
   };
-  const T=trunk.map(mk), B=branches?branches.map(b=>b.map(mk)):null;
-  const all=T.concat(B?B[0].concat(B[1]):[]);
-  const tips=B?[B[0][B[0].length-1],B[1][B[1].length-1]]:[T[T.length-1]];
-  tips.forEach(t=>{ const r=Math.sqrt(t.s.A/Math.PI), fc=0.6*t.s.c/(2*Math.PI*r);   // ka = 1 changeover as a one-pole corner (ECU Lab)
-    t.openPole=Math.exp(-2*Math.PI*Math.min(fs*0.45,fc)/fs); t.openLp=0; t.lastM=0; });
-  const rEnd=sys.turbo?K.TURBINE_END_REFLECTION:K.VALVE_END_REFLECTION;
-  const nMax=Math.round(K.IR_MAX_S*fs), outs=tips.map(()=>new Float64Array(nMax));
-  const inj=T[0].s.c/T[0].s.A;                       // pressure per unit mass flow entering
-  const chains=[T].concat(B||[]);
-  let step=0, peak=0, len=nMax; const floor=Math.pow(10,K.IR_FLOOR_DB/20);
-  for(let t=0;t<nMax;t++){
-    if(t>0&&(t&511)===0&&peak>0){
-      let left=0; for(const q of all){ left=Math.max(left,Math.abs(q.lpR),Math.abs(q.lpL)); for(let j=0;j<q.delay;j++) left=Math.max(left,Math.abs(q.R[j]),Math.abs(q.Lb[j])); }
-      let mx=0; tips.forEach(tp=>{ mx=Math.max(mx,tp.s.A/tp.s.c); });
-      if(4*left*mx*fs<peak*floor){ len=t; break; }   // a radiated sample is a flow difference × fs, each flow at most 2 × left × A/c
+  const setFlow=md=>{ md=Math.max(0,md||0);
+    const pm=Math.max(0,...T.filter(q=>q.s.kind==='pipe'&&q.share>=0.999).map(q=>md*q.share/(q.rho*q.s.A*q.s.c)));
+    T.forEach(q=>{ const l=lossOf(q,md,pm); q.keep=l.keep; q.pole=l.pole; q.mach=l.mach; }); };
+  setFlow(sys.mdot);
+  // delays: the travel time less each pass's filter lag (p/(1−p) samples), and at a tip half the open end's lag, so every section
+  // still rings at its own length (checked against the page's pipe modes)
+  T.forEach(q=>{ let lag=q.pole/(1-q.pole);
+    if(q.tip){ const rr=Math.sqrt(q.s.A/Math.PI), op=Math.exp(-2*Math.PI*Math.min(fs*0.45,0.6*q.s.c/(2*Math.PI*rr))/fs); lag+=op/(1-op)/2; }
+    q.delay=Math.max(1,Math.round(q.s.L/q.s.c*fs-lag)); q.N=Math.ceil(q.delay*1.6)+4; q.R=new Float64Array(q.N); q.Lb=new Float64Array(q.N); });
+  const nodes=net.nodes.map(n=>({type:n.type,inj:n.inj,ends:n.ends.map(([t,w])=>({t:T[t],w})),openLp:0,lastM:0,openPole:0}));
+  nodes.forEach(n=>{ n.sY=n.ends.reduce((a,e)=>a+e.t.Y,0);
+    if(n.type==='open'){ const tb=n.ends[0].t, rr=Math.sqrt(tb.s.A/Math.PI); n.openPole=Math.exp(-2*Math.PI*Math.min(fs*0.45,0.6*tb.s.c/(2*Math.PI*rr))/fs); } });
+  const valves=nodes.filter(n=>n.type==='valve'), tips=nodes.filter(n=>n.type==='open');
+  // the tube a valve blows into steepens what it carries (when asked)
+  if(o.steepen) valves.forEach(v=>{ v.ends[0].t.steep=true; });
+  let step=0;
+  // write v into a tube leaving end w ('a' = forward), d samples ahead; a steepening tube moves a crest ahead by its own speed
+  const write=(q,w,v,d)=>{
+    if(w==='a'){
+      if(q.steep&&v!==0){ const u=v/(q.rho*q.s.c), beta=(1.25+1)/2, c=q.s.c;
+        const dd=q.s.L*fs*(1/Math.max(c*0.2,c+beta*u)), t=Math.max(step+Math.min(q.N-2,Math.max(1,dd-(q.s.L/c*fs-q.delay))),q.lastF+K.SHOCK_MIN_STEP);
+        q.lastF=t; const i0=Math.floor(t), f=t-i0; q.R[i0%q.N]+=v*(1-f); q.R[(i0+1)%q.N]+=v*f; }
+      else q.R[(step+d)%q.N]+=v;
+    } else q.Lb[(step+d)%q.N]+=v;
+  };
+  // one step: arrivals, then every node; valve(n, pIn) returns the wave the valve end sends back into its tube
+  const outs=tips.map(()=>0);
+  function advance(valve){
+    for(const q of T){ const j=step%q.N, r=q.R[j], l=q.Lb[j]; q.R[j]=0; q.Lb[j]=0;
+      q.lpR=r+q.pole*(q.lpR-r); q.lpL=l+q.pole*(q.lpL-l); q.aR=q.lpR*q.keep; q.aL=q.lpL*q.keep; }
+    // a tube's delay counts from the write: arrivals at step+delay were written at step
+    for(const n of nodes){
+      const e0=n.ends[0];
+      if(n.type==='valve'){ const q=e0.t, pin=e0.w==='a'?q.aL:q.aR; write(q,e0.w==='a'?'a':'b',valve(n,pin),q.delay); }
+      else if(n.type==='open'){ const q=e0.t, inc=e0.w==='b'?q.aR:q.aL;
+        n.openLp=inc+n.openPole*(n.openLp-inc);
+        write(q,e0.w==='b'?'b':'a',-n.openLp,q.delay);
+        const mTip=q.s.A/q.s.c*(inc+n.openLp); outs[tips.indexOf(n)]=(mTip-n.lastM)*fs; n.lastM=mTip; }
+      else { let sum=0; for(const e of n.ends) sum+=e.t.Y*(e.w==='b'?e.t.aR:e.t.aL);
+        const pJ=2*sum/n.sY;
+        for(const e of n.ends){ const q=e.t; if(e.w==='b') write(q,'b',pJ-q.aR,q.delay); else write(q,'a',pJ-q.aL,q.delay); } }
     }
-    for(const q of all){ const j=step%q.delay;
-      q.lpR=q.R[j]+q.pole*(q.lpR-q.R[j]); q.lpL=q.Lb[j]+q.pole*(q.lpL-q.Lb[j]);
-      q.aR=q.lpR*q.keep; q.aL=q.lpL*q.keep; }
-    // valve (or turbine) end
-    T[0].R[step%T[0].delay]=(t===0?inj*os:0)+rEnd*T[0].aL;   // × os: one audio-rate sample of flow is os waveguide samples
-    // two-way junctions along each chain
-    for(const ch of chains) for(let i=0;i<ch.length-1;i++){
-      const a=ch[i], b=ch[i+1], pJ=2*(a.Y*a.aR+b.Y*b.aL)/(a.Y+b.Y);
-      b.R[step%b.delay]=pJ-b.aL; a.Lb[step%a.delay]=pJ-a.aR;
-    }
-    if(B){ const tr=T[T.length-1], a=B[0][0], b=B[1][0], sY=tr.Y+a.Y+b.Y;
-      const pJ=2*(tr.Y*tr.aR+a.Y*a.aL+b.Y*b.aL)/sY;
-      tr.Lb[step%tr.delay]=pJ-tr.aR; a.R[step%a.delay]=pJ-a.aL; b.R[step%b.delay]=pJ-b.aL; }
-    tips.forEach((tp,k)=>{ const inc=tp.aR; tp.openLp=inc+tp.openPole*(tp.openLp-inc);
-      tp.Lb[step%tp.delay]=-tp.openLp;
-      const mTip=tp.s.A/tp.s.c*(inc+tp.openLp);
-      const d=(mTip-tp.lastM)*fs; tp.lastM=mTip; outs[k][t]=d; peak=Math.max(peak,Math.abs(d)); });
     step++;
+    return outs;
   }
-  // back to the audio rate: windowed-sinc lowpass at 0.45 sr, then keep every os-th sample (sum, since the impulse was spread over os samples)
+  return {fs,os,T,nodes,valves,tips,advance,setFlow,nInj:net.nInj,energy:()=>{ let e=0; for(const q of T){ e=Math.max(e,Math.abs(q.lpR),Math.abs(q.lpL)); for(let j=0;j<q.N;j++) e=Math.max(e,Math.abs(q.R[j]),Math.abs(q.Lb[j])); } return e; }};
+}
+// impulse responses: flow entering at each valve end in turn, the valve end reflecting by VALVE_END_REFLECTION
+function impulseResponses(sys,sr){
+  const per=[]; let mach=null, nInj=1;
+  for(let inj=0;;inj++){
+    const N=makeNet(sys,sr), fs=N.fs, os=N.os; nInj=N.nInj; if(inj>=nInj) break; mach=N.T.map(q=>q.mach);
+    const rEnd=(sys.turbo&&!sys.header)?K.TURBINE_END_REFLECTION:K.VALVE_END_REFLECTION;
+    const nMax=Math.round(K.IR_MAX_S*fs), floor=Math.pow(10,K.IR_FLOOR_DB/20), outs=N.tips.map(()=>new Float64Array(nMax));
+    let mx=0; N.tips.forEach(n=>{ mx=Math.max(mx,n.ends[0].t.s.A/n.ends[0].t.s.c); });
+    let peak=0, len=nMax;
+    for(let t=0;t<nMax;t++){
+      if(t>0&&(t&511)===0&&peak>0&&4*N.energy()*mx*fs<peak*floor){ len=t; break; }
+      const o=N.advance((n,pin)=>(t===0&&n.inj===inj?n.ends[0].t.s.c/n.ends[0].t.s.A*os:0)+rEnd*pin);   // × os: one audio sample of flow is os waveguide samples
+      o.forEach((d,k)=>{ outs[k][t]=d; if(Math.abs(d)>peak) peak=Math.abs(d); });
+    }
+    per.push({tips:decimate(outs,len,os),len:Math.ceil(len/os)});
+  }
+  return {per,mach,nInj};
+}
+// back to the audio rate: windowed-sinc lowpass at 0.45 × the audio rate, then every os-th sample
+function decimate(outs,len,os){
   const taps=16*os+1, h=new Float64Array(taps), fcN=0.45/os; let hs=0;
   for(let i=0;i<taps;i++){ const x=i-(taps-1)/2, w=0.42-0.5*Math.cos(2*Math.PI*i/(taps-1))+0.08*Math.cos(4*Math.PI*i/(taps-1));
     h[i]=(x===0?2*fcN:Math.sin(2*Math.PI*fcN*x)/(Math.PI*x))*w; hs+=h[i]; }
   for(let i=0;i<taps;i++) h[i]/=hs;
   const nOut=Math.max(2,Math.ceil(len/os)), half=(taps-1)/2;
-  const res=outs.map(o=>{ const r=new Float32Array(nOut);
+  return outs.map(o=>{ const r=new Float32Array(nOut);
     for(let j=0;j<nOut;j++){ const c=j*os; let a=0; for(let i=0;i<taps;i++){ const k=c+i-half; if(k>=0&&k<len) a+=h[i]*o[k]; } r[j]=a; }
     return r; });
-  return {tips:res,mach:T.map(q=>q.mach),len:nOut};
 }
+// one response (the first valve end's), as before
+function impulseResponse(sys,sr){ const r=impulseResponses(sys,sr); return {tips:r.per[0].tips,mach:r.mach,len:r.per[0].len}; }
 
 // ---------- FFT convolution (radix-2, in place) ----------
 function fft(re,im,inv){
@@ -300,7 +350,7 @@ function spaceIR(kind,sr,seed){
 // q: {sr, seconds, cycle (720 or 360), angles:[firing angles of the cylinders on this pipe], cylTotal, ccTotal (cm³), bore mm|null,
 //     cr, evo (° BBDC), evc (° ATDC, 4-stroke), twoStroke, overlap (°), plan:{mode:'hold',rpm}|{mode:'sweep',from,to},
 //     load:'idle'|'part'|'wot'|'overrun', boostKpa (gauge, 0 NA), lambda, sys:{trunk,split,turbo}, micM, space, seed,
-//     tone:{hz:(rpm)=>Hz, level Pa}|null }
+//     tone:{hz:(rpm)=>Hz | k,cap, level Pa | relDb}|null, header (see impulseResponses), mapKpa (overrides the load's), progress(fraction) }
 function render(q){
   const sr=q.sr||44100, n=Math.round((q.seconds||4)*sr);
   const nc=q.angles.length, cyc=q.cycle||720, vd=q.ccTotal*1e-6/q.cylTotal;
@@ -309,12 +359,19 @@ function render(q){
   const openDeg=180-q.evo, closeDeg=q.twoStroke?180+q.evo:360+(Number.isFinite(q.evc)?q.evc:10);
   const loads={idle:{map:35,fuel:true,lambda:1.0,th:0},part:{map:60,fuel:true,lambda:1.0,th:0.5},wot:{map:P_ATM,fuel:true,lambda:0.88,th:1},overrun:{map:25,fuel:false,lambda:1,th:0}};
   const L=loads[q.load]||loads.wot;
-  const mapKpa=L.map+(q.load==='wot'?Math.max(0,q.boostKpa||0):0);
+  const mapKpa=q.mapKpa>0?q.mapKpa:L.map+(q.load==='wot'?Math.max(0,q.boostKpa||0):0);   // a measured or calibrated manifold pressure wins
   const st=evoState({vd,cr,evo:q.evo,mapKpa,fuel:L.fuel,lambda:q.lambda>0?q.lambda:L.lambda});
   const cylK=Math.max(300,st.T);
-  const sys=q.sys, first=sys.trunk[0], second=sys.trunk[1]||(sys.split?sys.split.a[0]:null);
+  const sys=q.sys, H=sys.header&&sys.header.prim&&sys.header.prim.length===nc?sys.header:null;
+  // the pipe each cylinder blows into first, and the one after it (where the pulse keeps steepening)
+  const after=sys.trunk[0]||(sys.split?sys.split.a[0]:null);
+  const stageSec=k=>{ const st=H&&H.stages&&H.stages[0]; if(!st) return null; const gi=st.groups.findIndex(g=>g.indexOf(k)>=0); return gi>=0&&st.secs[gi]&&st.secs[gi][0]||null; };
+  const firstOf=k=>H?H.prim[k]:sys.trunk[0], secondOf=k=>H?(stageSec(k)||after):(sys.trunk[1]||(sys.split?sys.split.a[0]:null));
+  const first=firstOf(0);
   const portK=Math.max(400,tempOfC(first.c));
-  const geo={vd,vc,rod:K.ROD,valveArea:K.VALVE_AREA_FRAC*Math.PI/4*B*B,gamma:L.fuel?K.GAMMA_B:K.GAMMA_U,openDeg,closeDeg,portK,Zport:first.c/first.A};
+  const geoOf=k=>({vd,vc,rod:K.ROD,valveArea:K.VALVE_AREA_FRAC*Math.PI/4*B*B,gamma:L.fuel?K.GAMMA_B:K.GAMMA_U,openDeg,closeDeg,
+    portK:Math.max(400,tempOfC(firstOf(k).c)),Zport:firstOf(k).c/firstOf(k).A});
+  const geo=geoOf(0);
   const rpmAt=t=>q.plan.mode==='sweep'?q.plan.from+(q.plan.to-q.plan.from)*t/(q.seconds||4):q.plan.rpm;
   // mean mass flow through the pipe and the drive it represents, at an engine speed
   const cyclesPerS=r=>r/60/(cyc/360);
@@ -322,53 +379,83 @@ function render(q){
   const driveAt=r=>clamp(mdotAt(r)*1005*Math.max(0,portK-300)/K.DRIVE_REF_W,0,1);
   const backAt=r=>P_ATM+K.PORT_BACK_KPA+K.PORT_BACK_PER_DRIVE_KPA*driveAt(r);
   const rhoPort=r=>backAt(r)*1000/(R*portK);
-  const runs=[[first.L,first.A]].concat(second?[[second.L,second.A]]:[]);
+  const runsOf=k=>{ const f=firstOf(k), s2=secondOf(k); return [[f.L,f.A]].concat(s2?[[s2.L,s2.A]]:[]); };
+  const geos=q.angles.map((_,k)=>geoOf(k)), runsK=q.angles.map((_,k)=>runsOf(k));
   // cycle-to-cycle variation
   const load01=L.th, lopeAt=r=>{ const ov=q.overlap||0, sev=ov>K.LOPE_OVERLAP_MIN_DEG?Math.min(K.LOPE_MAX,ov*K.LOPE_PER_OVERLAP_DEG):0;
     return sev*clamp(1-(Math.max(0,r)-K.LOPE_IDLE_RPM)/K.LOPE_FADE_RPM,0.12,1); };
   const r=rng(q.seed||12345), spread=q.angles.map(()=>1+K.CYLINDER_SPREAD*gauss(r));
   const prev=q.angles.map(()=>0);
-  // source: lay every event into the flow signal
-  const src=new Float64Array(n+Math.round(0.2*sr));
-  // turbulence noise, band-limited
-  const turb=new Float64Array(src.length); { let lp=0; const pole=Math.exp(-2*Math.PI*K.TURB_HZ/sr); let rms=0;
-    for(let i=0;i<turb.length;i++){ const w=r()*2-1; lp=w+pole*(lp-w); turb[i]=lp; rms+=lp*lp; } rms=Math.sqrt(rms/turb.length)||1; for(let i=0;i<turb.length;i++) turb[i]/=rms; }
-  let theta=0, events=0;            // crank angle, degrees, from the first cycle's 0
-  const evAngles=q.angles.map(a=>((a+openDeg)%cyc+cyc)%cyc);   // where each cylinder's exhaust valve opens in the cycle
-  let nextCycle=0;
-  for(let i=0;i<n;i++){
-    const rpm=rpmAt(i/sr), dth=6*rpm/sr;
-    // which events open during this sample
+  // The valves and the pipes run together, step by step: each cylinder's valve flows into its own pipe end at the port pressure that
+  // pipe holds right then (the mean back pressure plus every wave arriving back from collectors, mufflers and the tip), so a pulse
+  // returning from a neighbour's blowdown, or a header's scavenging rarefaction, changes how the next cylinder empties. That
+  // interaction is what a 4-2-1 Subaru manifold's burble is made of; a source computed on its own and convolved with the pipes
+  // cannot have it.
+  const net=makeNet({trunk:sys.trunk,split:sys.split,turbo:sys.turbo,header:H,mdot:mdotAt(rpmAt(0)),pAbsKpa:P_ATM},sr,{steepen:true});
+  const fs=net.fs, os=net.os, nfs=n*os+Math.round(0.05*fs);
+  const tipsN=net.tips.length, ysF=[]; for(let k=0;k<tipsN;k++) ysF.push(new Float64Array(nfs));
+  const gm=geo.gamma, crit=Math.pow(2/(gm+1),gm/(gm-1)), choked=Math.sqrt(gm)*Math.pow(2/(gm+1),(gm+1)/(2*(gm-1)));
+  const fc=2*gm/(gm-1), invG=1/gm;
+  const through=x=>x<=crit?choked:Math.sqrt(Math.max(0,fc*(Math.pow(x,2*invG)-Math.pow(x,(gm+1)*invG))));
+  const span=closeDeg-openDeg;
+  const cyl=q.angles.map((_,k)=>({open:false,into:0,m:0,T:0,V:0,area:0,p1:0,T1:0,vN:0}));
+  // which cylinders each valve end serves: its own with a header, all of them through one end without
+  const served=net.valves.map(v=>H?[v.inj]:q.angles.map((_,k)=>k));
+  const rClosed=H?1:(sys.turbo?K.TURBINE_END_REFLECTION:K.VALVE_END_REFLECTION);   // a shut valve is a wall; one shared end stands for the rest
+  const zOf=net.valves.map(v=>v.ends[0].t.s.c/v.ends[0].t.s.A);
+  const tbOf=net.valves.map(v=>Math.max(300,tempOfC(v.ends[0].t.s.c)));
+  const lpOut=net.valves.map(()=>0), srcPole=Math.exp(-2*Math.PI*K.SOURCE_HZ/fs);
+  let theta=0, events=0, nextCycle=0, pb=backAt(rpmAt(0))*1000, blockN=Math.round(0.05*fs), mdots=[];
+  const evAngles=q.angles.map(a=>((a+openDeg)%cyc+cyc)%cyc);
+  const orf=(c,pd,tb)=>pd<=c.p1?c.area*c.p1*through(pd/c.p1)/Math.sqrt(R*c.T1):-c.area*pd*through(c.p1/pd)/Math.sqrt(R*tb);
+  let vi=0;
+  const valveFn=(node,pin)=>{
+    const idx=net.valves.indexOf(node), list=served[idx], Z=zOf[idx], tb=tbOf[idx];
+    let open=null; for(const k of list) if(cyl[k].open){ (open=open||[]).push(k); }
+    if(!open){ lpOut[idx]=srcPole*lpOut[idx]; return rClosed*pin+lpOut[idx]; }
+    // the port pressure the flow itself makes: p_port = p_back + (1 + r) p_in + Z ṁ, solved with the orifices
+    const base=pb+(1+rClosed)*pin;
+    const tot=md=>{ let s=0; for(const k of open) s+=orf(cyl[k],base+Z*md,tb); return s; };
+    const m0=tot(0); let md=m0;
+    if(m0!==0){ let lo=Math.min(0,m0), hi=Math.max(0,m0); for(let it=0;it<16;it++){ const mid=(lo+hi)/2; if(mid-tot(mid)>0) hi=mid; else lo=mid; } md=(lo+hi)/2; }
+    const pport=base+Z*md, dt=1/fs;
+    let total=0;
+    for(const k of open){ const c=cyl[k]; let mk=orf(c,pport,tb);
+      if(mk>=0){ mk=Math.min(mk,Math.max(0,c.m-c.m*Math.pow(Math.min(1,pport/c.p1),invG))/dt); const m2=c.m-mk*dt; c.T=c.T1*Math.pow(m2/c.m,gm-1); c.m=m2; }
+      else { mk=Math.max(mk,-Math.max(0,pport-c.p1)*c.vN/(gm*R*tb)/dt); const dm=-mk*dt, m2=c.m+dm; c.T=(c.m*c.T1+gm*dm*tb)/m2; c.m=m2; }
+      c.V=c.vN; total+=mk; }
+    // the flow enters the pipe band-limited (the gas in the port cannot change its flow faster than about 5 kHz)
+    lpOut[idx]=Z*total+srcPole*(lpOut[idx]-Z*total);
+    return rClosed*pin+lpOut[idx];
+  };
+  for(let i=0;i<nfs;i++){
+    const tS=i/fs, rpm=rpmAt(Math.min(tS,(q.seconds||4))), dth=6*rpm/fs;
+    if(i%blockN===0){ const md=mdotAt(rpm); net.setFlow(md); pb=backAt(rpm)*1000; mdots.push(md); }
+    // valves opening this step
     for(let k=0;k<nc;k++){
       const a=evAngles[k]+nextCycle*cyc;
-      if(a>=theta&&a<theta+dth){
+      if(a>=theta&&a<theta+dth&&tS<(q.seconds||4)){
         const cov=K.COV_FLOOR+K.COV_LIGHT_LOAD*(1-load01)+lopeAt(rpm);
         const z=K.COV_PERSISTENCE*prev[k]+Math.sqrt(1-K.COV_PERSISTENCE**2)*gauss(r); prev[k]=z;
-        const scale=Math.max(0.2,(1+cov*z)*spread[k]);
-        const evo=L.fuel?st.pevo*scale:st.pevo;
-        const ev=exhaustEvent(geo,evo,cylK,rpm,sr,backAt(rpm));
-        const fl=steepen(lowpass2(ev.flow,K.SOURCE_HZ,sr),runs,first.c,geo.gamma,rhoPort(rpm),sr);
-        const frac=(a-theta)/dth;
-        for(let j=0;j<fl.length;j++){ const idx=i+j; if(idx>=src.length) break;
-          let v=fl[j]; if(K.TURBULENCE>0&&j<ev.jet.length&&ev.jet[j]>0) v*=1+K.TURBULENCE*turb[idx];
-          src[idx]+=v*(1-frac); if(idx+1<src.length) src[idx+1]+=v*frac; }
-        events++;
+        const evo=L.fuel?st.pevo*Math.max(0.2,(1+cov*z)*spread[k]):st.pevo;
+        const c=cyl[k]; c.open=true; c.into=(theta+dth-a); c.V=cylVol(openDeg+c.into,vc,vd,K.ROD); c.T=cylK; c.m=evo*1000*c.V/(R*c.T); events++;
       }
     }
+    // the piston moves and each valve lifts along its cam flank
+    for(let k=0;k<nc;k++){ const c=cyl[k]; if(!c.open) continue;
+      if(c.into>=span){ c.open=false; continue; }
+      const ramp=clamp(Math.min(c.into,span-c.into)/K.CAM_RAMP_DEG,0,1), lift=ramp>=1?1:Math.pow((1-Math.cos(Math.PI*ramp))/2,K.CAM_SHAPE);
+      c.area=geo.valveArea*K.VALVE_CD*lift;
+      c.vN=cylVol(openDeg+c.into+dth,vc,vd,K.ROD); c.T1=c.T*Math.pow(c.V/c.vN,gm-1); c.p1=c.m*R*c.T1/c.vN;
+      c.into+=dth; }
+    if(q.progress&&i%Math.round(0.25*fs)===0) q.progress(i/nfs);
+    const o=net.advance(valveFn);
+    for(let k=0;k<tipsN;k++) ysF[k][i]=o[k];
     theta+=dth;
     while(theta>=(nextCycle+1)*cyc) nextCycle++;
   }
-  // the pipes: one response per block of steady mean flow (the response retunes as the flow changes)
-  const blocks=[]; const BL=Math.round((q.plan.mode==='sweep'?0.1:q.seconds||4)*sr);
-  for(let s=0;s<n;s+=BL){ const rpm=rpmAt((s+BL/2)/sr); blocks.push({s,e:Math.min(n,s+BL),mdot:mdotAt(rpm)}); }
-  const cache=new Map(); let tipsN=sys.split?2:1;
-  const ys=[]; for(let k=0;k<tipsN;k++) ys.push(new Float64Array(src.length));
-  blocks.forEach((b,bi)=>{
-    const md=b.mdot, key=Math.round(md/0.005);
-    let ir=cache.get(key); if(!ir){ ir=impulseResponse({trunk:sys.trunk,split:sys.split,turbo:sys.turbo,mdot:key*0.005,pAbsKpa:P_ATM},sr); cache.set(key,ir); }
-    const e=bi===blocks.length-1?src.length:b.e;
-    ir.tips.forEach((h,k)=>convAdd(src,b.s,e,h,ys[k]));
-  });
+  const ys=decimate(ysF,nfs,os);
+  const blocks=mdots.map(md=>({mdot:md})), cache={size:mdots.length};
   // radiate: a monopole over hard ground. The hot gas leaving the tip displaces outside air by its volume, Q = ṁ / ρ_tip, so
   // p = G ρ₀ / (4π r) · dQ/dt = G (T_tip / T₀) / (4π r) · dṁ/dt at the same pressure (the response already holds dṁ/dt)
   const tipC=(sys.split?sys.split.a[sys.split.a.length-1]:sys.trunk[sys.trunk.length-1]).c;
@@ -378,7 +465,9 @@ function render(q){
   else { const sep=0.6; for(let i=0;i<n;i++){ left[i]=g*(ys[0][i]+sep*ys[1][i]); right[i]=g*(ys[1][i]+sep*ys[0][i]); } }
   // turbo or blower tone (optional; its level is not computed: either given in Pa, or relDb under the exhaust note's peak)
   if(q.tone&&!(q.tone.level>0)&&Number.isFinite(q.tone.relDb)){ let e=0; for(let i=0;i<n;i++) e+=left[i]*left[i]; q.tone.level=Math.sqrt(2*e/n)*Math.pow(10,q.tone.relDb/20); }
-  if(q.tone&&q.tone.level>0){ let ph=0; for(let i=0;i<n;i++){ const f=q.tone.hz(rpmAt(i/sr)); ph+=2*Math.PI*f/sr; const v=q.tone.level*Math.sin(ph); left[i]+=v; right[i]+=v; } }
+  // the tone's frequency: a function of engine speed, or {k Hz per rpm, cap Hz} (a turbo's shaft speed tops out at full boost)
+  const toneHz=q.tone?(typeof q.tone.hz==='function'?q.tone.hz:(r=>Math.min(q.tone.k*r,q.tone.cap>0?q.tone.cap:Infinity))):null;
+  if(q.tone&&q.tone.level>0){ let ph=0; for(let i=0;i<n;i++){ const f=toneHz(rpmAt(i/sr)); ph+=2*Math.PI*f/sr; const v=q.tone.level*Math.sin(ph); left[i]+=v; right[i]+=v; } }
   // the space
   const sp=spaceIR(q.space,sr,q.seed);
   if(sp){ left=convolve(left,sp).slice(0,n); right=convolve(right,sp).slice(0,n); }
@@ -401,6 +490,6 @@ function wav(res,fsPa){
   return {buf,clip};
 }
 
-return {K,LIMITS,SPACES,evoState,exhaustEvent,steepen,impulseResponse,render,wav,fft,convolve,cylVol};
+return {K,LIMITS,SPACES,evoState,exhaustEvent,steepen,impulseResponse,impulseResponses,render,wav,fft,convolve,cylVol};
 }
 if(typeof module!=='undefined'&&module.exports) module.exports=PulseSoundFactory;

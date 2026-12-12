@@ -24,6 +24,10 @@ mod = open(MOD, encoding='utf-8').read().replace('</', '<\\/')
 mod = mod.replace("if(typeof module!=='undefined'&&module.exports) module.exports=PulseSoundFactory;", '')
 B, E = '/*@PULSE_SOUND_BEGIN@*/', '/*@PULSE_SOUND_END@*/'
 first = B not in s
+HB, HE = '<!--@LISTEN_UI_BEGIN@-->', '<!--@LISTEN_UI_END@-->'
+if not first and HB not in s:      # pages patched before the markers existed
+    a = s.index('      <div class="grp">Listen</div>'); b = s.index('      <div class="grp">Pipe and shell vibration</div>')
+    s = s[:a] + HB + HE + '\n' + s[b:]
 
 UI_JS = r'''
 /* ===== Sound tab: Listen (sound/pulse_sound.js, after ECU Lab) ===== */
@@ -43,6 +47,27 @@ function listenSpec(){
     if(!trunk.length||(split&&(!split.a.length||!split.b.length))) return {err:'Every part of the pipe needs at least one section with a length.'}; }
   else { if(!(p.dpipe>0)) return {err:'Fill in the tube size under Pipe and shell vibration: the one-size pipe takes its size from there.'};
     trunk=[{L:p.len/1000,A:Math.PI/4*(p.dpipe/1000)**2,c:sos(p.egt),kind:'pipe'}]; }
+  // the cylinders on this pipe in cylinder-number order, each with its own firing angle
+  const ea=engAngles(e), cyls=p.pp.cyls.slice().sort((a,b)=>a-b), angles=cyls.map(c=>ea.ang[c]);
+  let header=null;
+  const hm=$('s-ln-hdr').value;
+  if(hm!=='none'){
+    const unit=U==='imp'?MM:1, nums=id=>parseNums($(id).value).map(x=>x*unit);
+    const pd=val('s-ln-pd'); if(!(pd>0)) return {err:'Fill in the primary inside diameter.'};
+    let pl=nums('s-ln-pl'); if(pl.length===1) pl=cyls.map(()=>pl[0]);
+    if(pl.length!==cyls.length||pl.some(x=>!(x>0))) return {err:'Give one primary length for all, or one for each of the '+cyls.length+' cylinders on this pipe ('+cyls.join(', ')+'), in that order.'};
+    const cP=sos(Number.isFinite(val('s-egt'))?val('s-egt'):500);
+    header={prim:pl.map(L=>({L:L/1000,A:Math.PI/4*(pd/1000)**2,c:cP,kind:'pipe'})),stages:[]};
+    if(hm==='pairs'){
+      const groups=$('s-ln-pairs').value.split(';').map(g=>parseList(g)).filter(g=>g.length);
+      const flat=groups.flat();
+      if(!groups.length||flat.some(c=>cyls.indexOf(c)<0)||new Set(flat).size!==flat.length) return {err:'List the pairs by cylinder number, each cylinder once, from the cylinders on this pipe ('+cyls.join(', ')+'): for example 1,3; 2,4.'};
+      const sd=val('s-ln-sd'); if(!(sd>0)) return {err:'Fill in the secondary inside diameter.'};
+      let sl=nums('s-ln-sl'); if(sl.length===1) sl=groups.map(()=>sl[0]);
+      if(sl.length!==groups.length||sl.some(x=>!(x>0))) return {err:'Give one secondary length for all, or one for each of the '+groups.length+' groups, in the order listed.'};
+      header.stages=[{groups:groups.map(g=>g.map(c=>cyls.indexOf(c))),secs:sl.map(L=>[{L:L/1000,A:Math.PI/4*(sd/1000)**2,c:cP*0.98,kind:'pipe'}])}];
+    }
+  }
   const rpm={idle:p.idle,cruise:p.cruise,red:p.red,rpm:val('s-ln-rpm')};
   const pl=plan==='sweep'?{mode:'sweep',from:p.idle,to:p.red}:{mode:'hold',rpm:rpm[plan]};
   if(pl.mode==='hold'&&!(pl.rpm>0)) return {err:'Fill in the engine speed to play.'};
@@ -51,16 +76,16 @@ function listenSpec(){
   // full-boost figure at redline, an estimate); its level is not computed, and is set 15 dB under the exhaust note
   let tone=null;
   if(boosted&&$('s-ln-tone').value==='on'){
-    const hz=ind==='roots'?(r=>r*val('s-rratio')*2*Math.round(val('s-lobes'))/60):ind==='screw'?(r=>r*val('s-sratio')*Math.round(val('s-mlobes'))/60):
-      ind==='centri'?(r=>r*val('s-belt')*val('s-step')*Math.round(val('s-blades'))/60):(r=>val('s-nt')*Math.min(1,r/p.red)/60);
-    if(Number.isFinite(hz(p.red))&&hz(p.red)>0) tone={hz,relDb:-15};
+    const k=ind==='roots'?val('s-rratio')*2*Math.round(val('s-lobes'))/60:ind==='screw'?val('s-sratio')*Math.round(val('s-mlobes'))/60:
+      ind==='centri'?val('s-belt')*val('s-step')*Math.round(val('s-blades'))/60:val('s-nt')/p.red/60;
+    if(Number.isFinite(k)&&k>0) tone={k,cap:ind.startsWith('turbo')?val('s-nt')/60:0,relDb:-15};
   }
-  return {sr:44100,seconds:Math.min(20,Math.max(1,val('s-ln-secs')||6)),cycle:p.pp.cycle,angles:p.pp.angles.slice(),cylTotal:e.order.length,
+  return {sr:44100,seconds:Math.min(20,Math.max(1,val('s-ln-secs')||6)),cycle:p.pp.cycle,angles,cylTotal:e.order.length,
     ccTotal:val('s-ln-cc'),bore:val('s-ln-bore')>0?val('s-ln-bore'):null,cr:val('s-ln-cr'),evo:val('s-ln-evo'),evc:val('s-ln-evc'),twoStroke:e.cyc==='2',
     overlap:val('s-ln-ovl')||0,plan:pl,load:$('s-ln-load').value,boostKpa:boosted?Math.max(0,val('s-ln-boost')||0):0,
-    sys:{trunk,split,turbo:sp.turbo},micM:Math.max(0.1,(val('s-ln-mic')||914.4)/1000),space:$('s-ln-space').value,seed:7,tone,
+    sys:{trunk,split,turbo:sp.turbo,header},micM:Math.max(0.1,(val('s-ln-mic')||914.4)/1000),space:$('s-ln-space').value,seed:7,tone,
     label:{plan:$('s-ln-plan').selectedOptions[0].textContent+(pl.mode==='hold'?' ('+Math.round(pl.rpm)+' rpm)':' ('+Math.round(pl.from)+' to '+Math.round(pl.to)+' rpm)'),
-      load:$('s-ln-load').selectedOptions[0].textContent,which:sp.which,secs:p.secs?allSecs(p.secs).length+' sections'+(p.secs.split?', two tips':''):'one size',
+      load:$('s-ln-load').selectedOptions[0].textContent,which:sp.which,secs:(header?(header.stages.length?'paired primaries, then ':'a primary each, then '):'')+(p.secs?allSecs(p.secs).length+' sections'+(p.secs.split?', two tips':''):'one size'),
       space:$('s-ln-space').selectedOptions[0].textContent}};
 }
 const listenKey=q=>q&&!q.err?JSON.stringify(Object.assign({},q,{tone:q.tone?1:0,label:0})):'';
@@ -69,6 +94,10 @@ function listenSync(){
   $('s-ln-rpm-wrap').hidden=$('s-ln-plan').value!=='rpm';
   $('s-ln-boost-wrap').hidden=!boosted; $('s-ln-tone-wrap').hidden=!boosted;
   $('s-ln-evc-wrap').hidden=e.cyc==='2';
+  const hm=$('s-ln-hdr').value, imp=U==='imp';
+  $('s-ln-hdr-wrap').hidden=hm==='none'; $('s-ln-pairs-wrap').hidden=hm!=='pairs';
+  $('s-ln-pl-lab').textContent='Primary lengths, port to collector, '+(imp?'in':'mm')+', in cylinder-number order (one value for all)';
+  $('s-ln-sl-lab').textContent='Secondary lengths, '+(imp?'in':'mm')+', one per pair (one value for all)';
   listenShow();
 }
 function listenStop(){ try{ if(LISTEN.node) LISTEN.node.stop(); }catch(err){} LISTEN.node=null; document.querySelectorAll('#s-ln-out button[data-ln-play]').forEach(b=>b.textContent='Play'); }
@@ -95,7 +124,7 @@ function listenShow(){
   const q=listenSpec(), key=listenKey(q);
   let h='';
   if(q.err) h+='<div class="note warn">'+esc(q.err)+'</div>';
-  if(LISTEN.busy) h+='<div class="note">Rendering… the pipes, every exhaust event and the room are being computed.</div>';
+  if(LISTEN.busy) h+='<div class="note">Rendering: every valve and every pipe section, step by step, then the room. <progress id="s-ln-bar" max="1" value="'+(LISTEN.prog||0)+'" style="width:100%"></progress></div>';
   const ref=LISTEN.runs[0];
   LISTEN.runs.forEach((run,k)=>{
     const r=run.res, d=ref&&k>0?r.leq-ref.res.leq:null;
@@ -108,24 +137,38 @@ function listenShow(){
   });
   if(LISTEN.runs.length) h+='<p class="cap">Both renders play at the same gain, so a louder design sounds louder. Full scale in the WAV is '+(1/LISTEN.gain).toFixed(0)+' Pa. '+
     '<button type="button" class="btn" id="s-ln-reset" style="padding:2px 8px">Reset the playback level</button></p>';
-  h+='<details style="margin-top:8px"><summary>How the sound is made, and its limits</summary><p class="cap">Each cylinder’s exhaust event is computed: the cylinder pressure at valve opening from a fuel-air cycle on the displacement, compression and throttle above; blowdown through the valve, choked then subsonic, into the first pipe’s impedance; then the piston’s push. Every pulse steepens on its way down the first two sections. It is then played through the impulse response of the pipe on this tab: a plane-wave waveguide in which every section has its length, area and gas temperature, every area step reflects by its impedance step, a split is a three-way junction, each tip reflects the lows and radiates the rest, the walls, a packed body and a converter take energy out, and the mean flow damps it all. The firing angles are this engine’s, so the rhythm comes from the firing order. Checked against the page’s pipe modes (within 1%) and against the textbook expansion-chamber transmission loss (within 0.4 dB): sound/test_pulse_sound.js. Method after ECU Lab (MIT), github.com/DNiev/ecu-lab.</p><ul class="cap">'+PSND.LIMITS.map(x=>'<li>'+esc(x)+'</li>').join('')+'<li>The model level is for comparing designs with each other, not a calibrated sound level: on the checks so far it reads high.</li></ul></details>';
+  h+='<details style="margin-top:8px"><summary>How the sound is made, and its limits</summary><p class="cap">Every cylinder is computed as it empties: the cylinder pressure at valve opening from a fuel-air cycle on the displacement, compression and throttle above, then the valve lifting along its cam flank, choked and then subsonic flow, and the piston’s push. The valves and the pipes run together, step by step: each valve flows into its own pipe at the pressure that pipe holds at that instant, the waves coming back from collectors, mufflers and the tip included, so one cylinder’s pulse and a header’s scavenging change how the next one empties (that is where a Subaru’s unequal-length burble comes from). The pipe on this tab is a plane-wave waveguide: every section has its length, area and gas temperature, every area step reflects by its impedance step, junctions and splits scatter by admittance, pulses steepen down the primaries, each tip reflects the lows and radiates the rest, and the walls, a packed body, a converter and the mean flow take energy out. The firing angles are this engine’s. Checks (sound/test_pulse_sound.js): pipe modes within 1% of this tab’s; a simple expansion chamber’s transmission loss within 0.4 dB of the textbook formula; unequal-length 4-2-1 primaries carry half orders that equal ones do not. Against the owner’s Outback recordings the order spectrum misses by 6.5 to 12 dB RMS at five speeds, on estimated stock manifold lengths (validation/listen; OpenWAM on the same geometry: 10 to 13 dB). Method after ECU Lab (MIT), github.com/DNiev/ecu-lab.</p><ul class="cap">'+PSND.LIMITS.map(x=>'<li>'+esc(x)+'</li>').join('')+'<li>The model level is for comparing designs with each other, not a calibrated sound level: on the checks so far it reads high.</li></ul></details>';
   out.innerHTML=h;
 }
 function listenGo(){
   const q=listenSpec(); if(q.err){ listenShow(); return; }
   if(LISTEN.busy) return;
-  LISTEN.busy=true; listenStop(); listenShow();
+  LISTEN.busy=true; LISTEN.prog=0; listenStop(); listenShow();
   const id=++LISTEN.seq;
-  setTimeout(()=>{
-    let res;
-    try{ res=PSND.render(q); }catch(err){ LISTEN.busy=false; $('s-ln-msg').innerHTML='<div class="note bad">The render failed: '+esc(err.message)+'</div>'; listenShow(); return; }
+  const fail=msg=>{ LISTEN.busy=false; $('s-ln-msg').innerHTML='<div class="note bad">The render failed: '+esc(msg)+'</div>'; listenShow(); };
+  const done=res=>{
     if(id!==LISTEN.seq) return;
     LISTEN.busy=false;
     if(!LISTEN.gain) LISTEN.gain=0.89/Math.max(1e-6,res.peak);     // the first render sets the level: its peak at -1 dBFS
     LISTEN.runs.unshift({q,res,key:listenKey(q),n:Date.now()%100000}); LISTEN.runs=LISTEN.runs.slice(0,2);
     $('s-ln-msg').innerHTML=res.peak*LISTEN.gain>1?'<div class="note warn">This render is '+(20*Math.log10(res.peak*LISTEN.gain)).toFixed(1)+' dB over the playback level set by the first one, so its loudest peaks are clipped. Reset the playback level to hear it clean.</div>':'';
     listenShow(); listenPlay(0);
-  },30);
+  };
+  // in a worker, so the page stays live and shows progress; on the page itself where workers are not available
+  let w=null;
+  try{ if(!LISTEN.wurl) LISTEN.wurl=URL.createObjectURL(new Blob(['const PS=('+PulseSoundFactory.toString()+')();\n'+
+      'self.onmessage=function(ev){ try{ var q=ev.data; q.progress=function(f){ self.postMessage({type:"progress",f:f}); };'+
+      ' var r=PS.render(q); delete r.evo.vevo; self.postMessage({type:"done",res:r},[r.left.buffer,r.right.buffer]); }catch(e){ self.postMessage({type:"error",msg:String(e&&e.message||e)}); } };'],{type:'text/javascript'}));
+    w=new Worker(LISTEN.wurl); }catch(err){ w=null; }
+  if(w){
+    LISTEN.worker=w; LISTEN.prog=0;
+    w.onmessage=ev=>{ const d=ev.data;
+      if(d.type==='progress'){ LISTEN.prog=d.f; const b=document.getElementById('s-ln-bar'); if(b) b.value=d.f; return; }
+      w.terminate(); if(LISTEN.worker===w) LISTEN.worker=null;
+      if(d.type==='done') done(d.res); else fail(d.msg); };
+    w.onerror=e=>{ w.terminate(); fail(e.message||'worker error'); };
+    w.postMessage(q);
+  } else setTimeout(()=>{ let res; try{ res=PSND.render(q); }catch(err){ fail(err.message); return; } done(res); },30);
 }
 $('s-ln-go').addEventListener('click',listenGo);
 $('s-ln-stop').addEventListener('click',listenStop);
@@ -163,6 +206,23 @@ UI_HTML = '''      <div class="grp">Listen</div>
           <span class="inp"><input id="s-ln-boost" type="number" step="any" inputmode="decimal" data-kind="press" data-base="55.158"><em data-u="press">psi</em></span></label>
         <label class="f" id="s-ln-tone-wrap" hidden><span class="lab">Turbo or blower tone</span>
           <span class="inp"><select id="s-ln-tone"><option value="off" selected>Off</option><option value="on">On (level estimated)</option></select></span></label>
+        <label class="f span2"><span class="lab">Header (what each cylinder blows into first)</span>
+          <span class="inp"><select id="s-ln-hdr"><option value="none" selected>None: every cylinder into section 1</option><option value="prim">A primary per cylinder, into one collector</option><option value="pairs">Primaries in pairs, then secondaries (4-2-1, tri-Y)</option></select></span></label>
+        <div class="grid2" id="s-ln-hdr-wrap" style="grid-column:1/-1" hidden>
+          <label class="f"><span class="lab">Primary inside diameter</span>
+            <span class="inp"><input id="s-ln-pd" type="number" step="any" inputmode="decimal" data-kind="len" data-base="38"><em data-u="len">in</em></span></label>
+          <label class="f span2"><span class="lab" id="s-ln-pl-lab">Primary lengths, port to collector, in cylinder-number order (one value for all)</span>
+            <span class="inp"><input id="s-ln-pl" type="text" inputmode="decimal" placeholder="17, 23.6, 17, 23.6" autocomplete="off"></span></label>
+          <div class="grid2" id="s-ln-pairs-wrap" style="grid-column:1/-1" hidden>
+            <label class="f span2"><span class="lab">Pairs, by cylinder number</span>
+              <span class="inp"><input id="s-ln-pairs" type="text" placeholder="1,3; 2,4" value="1,3; 2,4" autocomplete="off"></span></label>
+            <label class="f"><span class="lab">Secondary inside diameter</span>
+              <span class="inp"><input id="s-ln-sd" type="number" step="any" inputmode="decimal" data-kind="len" data-base="45"><em data-u="len">in</em></span></label>
+            <label class="f span2"><span class="lab" id="s-ln-sl-lab">Secondary lengths, one per pair</span>
+              <span class="inp"><input id="s-ln-sl" type="text" inputmode="decimal" placeholder="13.8, 25.6" autocomplete="off"></span></label>
+          </div>
+          <span class="hint" style="grid-column:1/-1">Section 1 then starts where everything has met. The primaries run at the gas temperature at the start of the pipe.</span>
+        </div>
         <label class="f"><span class="lab">Microphone from the tip, on the ground</span>
           <span class="inp"><input id="s-ln-mic" type="number" step="any" inputmode="decimal" data-kind="len" data-base="914.4"><em data-u="len">in</em></span></label>
         <label class="f"><span class="lab">Room (reverb)</span>
@@ -181,11 +241,13 @@ if first:
         r'<option value="box"\1>Chamber body: muffler or resonator, no packing</option><option value="pack">Packed muffler body (glass pack, straight-through)</option><option value="cat">Catalytic converter body</option>', s)
     if nk != 10: sys.exit('expected 10 section type selects, found %d' % nk)
     rep("if(sc.kind==='box') mk('rect'", "if(sc.kind&&sc.kind!=='pipe') mk('rect'")
-    rep('      <div class="grp">Pipe and shell vibration</div>', UI_HTML + '      <div class="grp">Pipe and shell vibration</div>')
+    rep('      <div class="grp">Pipe and shell vibration</div>', HB + HE + '\n      <div class="grp">Pipe and shell vibration</div>')
     # module and UI inside the main script's closure, just before it shows the first tab
     tail = '\nshowTab();\n})();'
     k = s.rindex(tail)
     s = s[:k] + '\n' + B + E + s[k:]
+i, j = s.index(HB), s.index(HE) + len(HE)
+s = s[:i] + HB + '\n' + UI_HTML + HE + s[j:]
 i, j = s.index(B), s.index(E) + len(E)
 s = s[:i] + B + '\n' + mod + '\n' + UI_JS + '\n' + E + s[j:]
 open(PAGE, 'w', encoding='utf-8').write(s)
