@@ -44,6 +44,12 @@ private GitHub repo from the owner (only Arcindweld/engine-sim is in scope now).
   Recording SP/rs660_rec/idle_to_5500.wav (gain locked 0 dB) (+ rpm_track.py with NCYL=2, recording_orders.json): idle ~1440 rpm, hold 5460 rpm
   24.2-26.4 s; half-order series dominant (1.5, 1, 2.5). Idle before the rev 10 dB louder than after (AGC or fan?) - asked.
 
+- ECU Lab (github.com/DNiev/ecu-lab, MIT) compared 2026-12-11: docs/ecu-lab-comparison.md. Ported: Sound tab Listen
+  (sound/pulse_sound.js, waveguide on the tab's own sections; tests sound/test_pulse_sound.js + web/tests/listen_ui.js),
+  brake torque (Sandoval-Heywood friction) and mean piston speed on the 4-Stroke wave simulation, CI workflow.
+  Still to port: closed-cycle knock/octane/MBT, fuels and injectors, supercharger machines, turbo spool and maps,
+  Electron/NSIS installer template, preset-vs-rating validation.
+
 ## Open items (in order)
 1. Live-test 'bundle180' in Fusion after the add-in restarts (markers from ls3_180_build.py). Then 'per-bank 4-1' and 'Tri-Y'.
 2. Outback04 DONE (SP/wamtest/outback04: outback04.py calib|run|sound, results.json). Writers v4 (tail chains, plenum

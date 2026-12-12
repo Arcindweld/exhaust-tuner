@@ -1,0 +1,66 @@
+name: CI
+
+# Runs every check that needs no Fusion, OpenWAM or OpenFOAM install, on every push and pull request.
+# The pattern (gate every change on the physics tests) is ECU Lab's (github.com/DNiev/ecu-lab, .github/workflows/ci.yml).
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  physics:
+    name: Physics and writers (Node + Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Listen (pulse sound) physics
+        run: node sound/test_pulse_sound.js
+      - name: Listen module in the page matches sound/pulse_sound.js
+        run: |
+          cp web/index.html /tmp/page.html
+          python3 web/patches/listen_patch.py
+          git diff --exit-code web/index.html || (echo "web/index.html is out of date: run python3 web/patches/listen_patch.py" && exit 1)
+      - name: OpenWAM writers agree (Python and JavaScript)
+        working-directory: openwam
+        run: node test_py_js.js
+      - name: Header router
+        working-directory: fusion-addin/tests
+        run: |
+          python3 test_header.py
+          python3 test_header_uel.py
+          python3 test_router.py
+      - name: LS3 180-degree template
+        working-directory: layouts/ls3-180
+        run: python3 test_template.py
+
+  page:
+    name: Page tests (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install Playwright and Chromium
+        working-directory: web
+        run: |
+          npm init -y > /dev/null
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run every page test
+        working-directory: web
+        run: bash tests/run_all_tests.sh
