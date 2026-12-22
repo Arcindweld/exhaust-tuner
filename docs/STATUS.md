@@ -2364,3 +2364,12 @@ Three failed; each is now reproduced by the fake-API tests in the container and 
 - New test web/tests/presetdata_ui.js.
 - Full suite (web, parity, -j 2, --skip-slow) on the final code: 146 tests, 139 passed, 0 failed, 7 skipped and 7
   partial skips. motor_ui.js and ui_ui.js adjusted for the new note text (no numeric pin moved).
+
+## Merge and Builder tab, 2026-12-21
+- `ecu-lab-port` (branched from October's main) merged with `windows-app`. Kept from both; the wave simulation's brake torque
+  stays Heywood's total friction, with ECU Lab's component friction and piston speed beside it as a cross-check.
+- Builder tab (`web/builder/`): one start, splits, eleven part types, compressible flow from each tip back. Prompted by a
+  look at what Exhaust Studio's public pages offer; our own code and formulas throughout.
+- Open: not checked against a gauge on a car; no two-into-one merge; no published loss found for lined flex or packed
+  mufflers (counted as tube, reads low); one maker's bench figure stands for every chambered muffler; the start's flow is
+  typed or taken from the Cats tab; the scan is not saved with the project; no hand-over to Fusion yet.

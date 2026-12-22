@@ -1,0 +1,176 @@
+/* System Builder: the Builder tab. Runs inside the page's own script (U, MM, L, cdim, clen, esc, figT, sec, showInput,
+   readInput, setBase, val, engineFlow, catTabParams, PROJ_UI come from it). Every name starts with xb. State: XB.sys
+   (SysCore's system; saved with a project through PROJ_UI.xb), the rest is the session's. */
+const xbC=window.SysCore;
+const XB={sys:xbC.newSystem(),kept:null};
+const XBS={sel:null,act:{par:null,k:0},undo:[],redo:[],view:null,lay:null,res:null,scan:null,grid:null,clr:null,pick:false,formKey:'',by:'speed',timer:0,scanMsg:'',scanRaw:null,scanPos:{x:0,y:0,z:0,turn:0,up:'z'}};
+const xbPsi=pa=>U==='imp'?(pa/6894.757).toFixed(2):(pa/1000).toFixed(2), xbPsiU=()=>U==='imp'?'psi':'kPa', xbPsiA=pa=>U==='imp'?(pa/1000).toFixed(2)+' kPa':(pa/6894.757).toFixed(2)+' psi';
+const xbP=pa=>xbPsi(pa)+' '+xbPsiU()+' ('+xbPsiA(pa)+')';
+const xbV=v=>U==='imp'?(v*3.28084).toFixed(0)+' ft/s ('+v.toFixed(0)+' m/s)':v.toFixed(0)+' m/s ('+(v*3.28084).toFixed(0)+' ft/s)';
+const xbThin=mm=>U==='imp'?(mm/MM).toFixed(3)+' in ('+mm.toFixed(2)+' mm)':mm.toFixed(2)+' mm ('+(mm/MM).toFixed(3)+' in)';   // a wall: three places
+// cooling, kept as degrees C per metre, typed in the units chosen
+const xbCool=()=>U==='imp'?1.8*0.3048:1, xbShow=el=>{ if(el.dataset.f==='cool'&&el.dataset.g==='f') el.value=String(+(el._b*xbCool()).toFixed(1)); else showInput(el); }, xbRead=el=>{ readInput(el); if(el.dataset.f==='cool'&&el.dataset.g==='f') el._b/=xbCool(); };
+const XB_FAST=0.35;   // Mach: over this the page's other tabs already warn that simple loss sums start to read low (0.3 on the Cats tab); a flag, not a limit
+/* ----- words for a part ----- */
+const XB_MUF={pack:'Straight-through, packed',chamber:'Chambered',rated:'By the maker’s flow rating'};
+function xbName(p){ const n=xbC.TYPES[p.type].name; return p.type==='muffler'?(p.kind==='pack'?'Straight-through muffler':p.kind==='chamber'?'Chambered muffler':'Muffler, rated flow'):n; }
+function xbSay(q){ const p=q.p, od=cdim(q.od);
+  if(p.type==='straight'||p.type==='flex'||p.type==='tip') return od+' × '+clen(p.L)+' long';
+  if(p.type==='bend'||p.type==='turndown') return od+', '+(+p.ang.toFixed(1))+'°, '+cdim(p.clr)+' centerline radius';
+  if(p.type==='pie') return od+', '+(+p.ang.toFixed(1))+'°, '+(xbC.pieWelds(p.ang,p.per90)+1)+' pieces, '+cdim(p.clr)+' centerline radius';
+  if(p.type==='vband') return od; if(p.type==='reducer') return od+' to '+cdim(p.od2)+', '+clen(p.L)+' long';
+  if(p.type==='cat') return cdim(p.D)+' × '+clen(p.L)+' brick, '+Math.round(p.cpsi)+' cells per square inch';
+  if(p.type==='muffler') return cdim(p.D)+' × '+clen(p.L)+' body, '+od+' in and out'; if(p.type==='split') return od+' to two '+cdim(p.od2)+', '+(+p.ang.toFixed(1))+'° each side'; return od; }
+/* ----- changing the system: every change goes through here, so undo has it ----- */
+function xbDo(fn,key){ const was=JSON.stringify(XB.sys); if(fn()===false) return false; if(!(key&&key===XBS.lastKey)) XBS.undo.push(was); XBS.lastKey=key||null; if(XBS.undo.length>100) XBS.undo.shift(); XBS.redo=[]; if(typeof INPUT_GEN==='number') INPUT_GEN++; xbRefresh(); return true; }
+function xbStep(from,to){ if(!from.length) return; to.push(JSON.stringify(XB.sys)); XB.sys=JSON.parse(from.pop()); XBS.lastKey=null; XBS.formKey=''; xbRefresh(); }
+function xbEnds(){ return XBS.lay?XBS.lay.open.filter(o=>!o.done):[]; }
+function xbAdd(type){
+  if(!xbEnds().length) return;
+  const e=xbEnds().find(o=>o.par===XBS.act.par&&o.k===XBS.act.k)||xbEnds()[0], p=xbC.makePart(type,null,e.od);
+  // a new bend starts out turning a useful way: down off a level or rising pipe, level again off one that points down
+  if('roll' in p&&type!=='split'){ const r=xbC.clockToward(e.F,e.F.t[2]>-0.5?[0,0,-1]:[1,0,0]); if(r!==null) p.roll=Math.round(r*10)/10;
+    if(e.F.t[2]<-0.5) p.ang=Math.round(Math.acos(Math.max(-1,Math.min(1,e.F.t[0])))*1800/Math.PI)/10; }   // off a drop: by the whole angle, so it runs level
+  if(type==='split'){ const r=xbC.clockToward(e.F,[0,1,0]); if(r!==null) p.roll=Math.round(r*10)/10; }
+  xbDo(()=>xbC.attach(XB.sys,{par:e.par,k:e.k},p)); XBS.sel=p.id; XBS.act={par:p.id,k:0}; XBS.formKey=''; xbRefresh();
+}
+/* ----- a finished example, so the tab never opens on an empty floor ----- */
+function xbExample(){ const s=xbC.newSystem(); Object.assign(s.start,{x:0,y:250,z:650}); let par=null,k=0,od=s.start.od; const a=(t,o)=>{ const p=xbC.makePart(t,o,od); xbC.attach(s,{par,k},p); par=p.id; k=0; if(p.od2) od=p.od2; return p; };
+  a('vband'); a('pie',{ang:90,clr:114.3,per90:5,roll:180}); a('straight',{L:152.4}); a('bend',{ang:90,clr:114.3,roll:0}); a('flex'); a('cat'); a('straight',{L:914.4}); a('muffler',{L:457.2}); a('straight',{L:914.4}); a('bend',{ang:30,clr:114.3,roll:0}); a('bend',{ang:30,clr:114.3,roll:180}); return s; }
+/* ----- fields ----- */
+function xbField(group,key,label,kind,v,min,max,cls){ const u=kind==='len'||kind==='long'?'<em>'+(U==='imp'?'in':'mm')+'</em>':kind==='deg'?'<em>°</em>':kind==='temp'?'<em>'+(U==='imp'?'°F':'°C')+'</em>':'';
+  const dk=kind==='long'?'len':kind==='deg'?'num':kind;
+  return '<label class="f'+(cls?' '+cls:'')+'"><span class="lab">'+label+'</span><span class="inp"><input class="xbin" id="xb-'+group+'-'+key+'" type="number" step="any" inputmode="decimal" data-g="'+group+'" data-k="'+group+'.'+key+'" data-f="'+key+'" data-kind="'+dk+'" data-dp="'+(kind==='deg'?1:3)+'" data-v="'+v+'"'+(min!=null?' data-min="'+min+'" data-max="'+max+'"':'')+'>'+u+'</span>'+(dk==='len'?'<span class="hint xbalt"></span>':'')+'</label>'; }
+const xbAlt=el=>{ const h=el.closest('.f').querySelector('.xbalt'); if(h) h.textContent=Number.isFinite(el._b)?(U==='imp'?el._b.toFixed(1)+' mm':(el._b/MM).toFixed(3)+' in'):''; };
+const XB_DIRS=[['Up',[0,0,1]],['Down',[0,0,-1]],['Left',[0,-1,0]],['Right',[0,1,0]],['Rear',[1,0,0]],['Front',[-1,0,0]]];
+function xbForms(){
+  const s=XB.sys, q=XBS.sel&&XBS.lay.parts.find(x=>x.p.id===XBS.sel), key=JSON.stringify([U,XBS.sel,q&&q.p.type,q&&q.p.kind,s.start.kind,s.flow.by,s.target.on,!!XBS.scan,XBS.undo.length&&!XBS.lastKey?XBS.undo.length:0,XBS.redo.length]);
+  if(key===XBS.formKey) return; XBS.formKey=key;
+  let h='';
+  if(q){ const p=q.p;
+    h+='<div class="grp">Picked part: '+esc(xbName(p))+'</div><div class="grid2">'+xbC.TYPES[p.type].f.filter(f=>f[2]!=='pick'&&!((f[0]==='cfm'||f[0]==='inh')&&p.kind!=='rated')).map(f=>xbField('p',f[0],f[1],f[2],p[f[0]],f[4],f[5])).join('')+
+      (p.type==='muffler'?'<label class="f span2"><span class="lab">Inside</span><span class="inp"><select id="xb-kind">'+Object.keys(XB_MUF).map(k=>'<option value="'+k+'"'+(p.kind===k?' selected':'')+'>'+XB_MUF[k]+'</option>').join('')+'</select></span></label>':'')+'</div>'+
+      ('roll' in p?'<p class="lab u-mt12" id="xb-dirlab">'+(p.type==='split'?'First side goes toward':'Turn it toward')+'</p><div class="xbdirs" role="group" aria-labelledby="xb-dirlab">'+XB_DIRS.map((d,i)=>'<button type="button" class="btn" data-xbdir="'+i+'"'+(xbC.clockToward(q.F,d[1])===null?' disabled':'')+'>'+d[0]+'</button>').join('')+'</div>':'')+
+      '<div class="actions u-mt12">'+(p.type==='split'?'<button type="button" class="btn" data-xb="mirror"'+(p.kids[0]?'':' disabled')+'>Copy side A to side B, mirrored</button>':'')+'<button type="button" class="btn" data-xb="before">Add a straight before it</button><button type="button" class="btn" data-xb="remove">Remove this part</button></div>';
+  } else h+='<p class="cap u-m0">Click a part in the view or a row in the losses table to change its sizes.</p>';
+  $('xb-part').innerHTML=h;
+  $('xb-start').innerHTML='<div class="grp u-mt0">Where it starts</div><div class="grid2"><label class="f span2"><span class="lab">It bolts to</span><span class="inp"><select id="xb-skind"><option value="turbo">The turbo’s outlet</option><option value="collector">A header collector</option><option value="pipe">An existing pipe</option></select></span></label>'+
+    xbField('s','od','Tube outside diameter','len',s.start.od,20,250)+xbField('s','wall','Tube wall','len',s.start.wall,0.5,6)+'</div>'+
+    '<p class="lab u-mt12">Measured with a tape and a plumb bob</p><div class="grid2">'+xbField('s','x','Back from your mark','len',s.start.x,-6000,6000)+xbField('s','y','Right of the car’s center, minus for left','len',s.start.y,-1500,1500)+xbField('s','z','Up from the floor','len',s.start.z,-500,3000)+'<span></span>'+
+    xbField('s','yaw','Points right of straight back','deg',s.start.yaw,-180,180)+xbField('s','pitch','Points up, minus for down','deg',s.start.pitch,-90,90)+'</div>'+
+    '<label class="xbck u-mt12"><input type="checkbox" id="xb-ton"'+(s.target.on?' checked':'')+'> I know where the tip should end</label>'+(s.target.on?'<div class="grid2 u-mt12">'+xbField('t','x','Back from your mark','len',s.target.x,-8000,8000)+xbField('t','y','Right of center, minus for left','len',s.target.y,-1500,1500)+xbField('t','z','Up from the floor','len',s.target.z,-500,3000)+'</div>':'');
+  $('xb-skind').value=s.start.kind;
+  $('xb-flow').innerHTML='<div class="grp">The gas going through it</div><div class="grid2"><label class="f span2"><span class="lab">Work it out from</span><span class="inp"><select id="xb-by"><option value="hp">Engine power</option><option value="flow">Exhaust flow I know</option></select></span></label>'+
+    (s.flow.by==='hp'?xbField('f','hp','Power through this pipe, hp','num',s.flow.hp,1,5000)+xbField('f','bsfc','Fuel used, lb per hp per hour','num',s.flow.bsfc,0.3,1.2)+xbField('f','afr','Air to fuel, by weight','num',s.flow.afr,5,20):xbField('f','lbmin','Exhaust flow, lb per minute','num',s.flow.lbmin,0.2,600))+
+    xbField('f','T','Gas temperature at the start','temp',s.flow.T,0,1100)+xbField('f','cool','Cooling along the pipe, '+(U==='imp'?'°F per foot':'°C per meter'),'num',s.flow.cool,0,300)+'</div><p class="hint u-mt12">'+(s.flow.by==='hp'?'With true duals, enter half the engine’s power. ':'')+'Fuel use 0.55 and 11.8 to 1 are usual full-throttle figures for a turbo gasoline engine; use about 0.50 and 12.8 without a turbo. The temperature and the cooling are estimates until you measure them.</p><div class="actions u-mt12"><button type="button" class="btn" data-xb="fromcat">Use the Cats tab’s engine</button></div>';
+  $('xb-by').value=s.flow.by;
+  $('xb-scan').innerHTML='<div class="grp">Your scan, behind it</div><div class="actions u-m0"><label class="btn">'+(XBS.scan?'Load another STL':'Load an STL scan')+'<input type="file" id="xb-file" accept=".stl" class="vh"></label>'+(XBS.scan?'<button type="button" class="btn" data-xb="pick" aria-pressed="false">Pick the start on it</button><button type="button" class="btn" data-xb="noscan">Take it away</button>':'')+'</div><p class="hint u-mt12" id="xb-scanmsg"></p>'+
+    (XBS.scan?'<div class="grid2 u-mt12">'+xbField('c','x','Move back','len',XBS.scanPos.x)+xbField('c','y','Move right','len',XBS.scanPos.y)+xbField('c','z','Move up','len',XBS.scanPos.z)+xbField('c','turn','Turn, seen from above','deg',XBS.scanPos.turn)+'<label class="f span2"><span class="lab">Up in the file is</span><span class="inp"><select id="xb-up"><option value="z">Z</option><option value="y">Y</option></select></span></label></div>':'');
+  if(XBS.scan) $('xb-up').value=XBS.scanPos.up;
+  document.querySelectorAll('#panel-builder .xbin').forEach(el=>{ el._b=parseFloat(el.dataset.v); xbShow(el); xbAlt(el); });
+  $('xb-undo').disabled=!XBS.undo.length; $('xb-redo').disabled=!XBS.redo.length;
+}
+const xbObj=g=>g==='s'?XB.sys.start:g==='t'?XB.sys.target:g==='f'?XB.sys.flow:g==='c'?XBS.scanPos:(xbC.find(XB.sys,XBS.sel)||{}).p;
+document.addEventListener('input',e=>{ const el=e.target.closest&&e.target.closest('#panel-builder input.xbin'); if(!el) return; xbRead(el); xbAlt(el); const o=xbObj(el.dataset.g), b=el._b; if(!o||!Number.isFinite(b)) return;
+  if(el.dataset.g==='c'){ o[el.dataset.f]=b; xbScanPlace(); xbRefresh(); return; } xbDo(()=>{ if(o[el.dataset.f]===b) return false; o[el.dataset.f]=b; },XBS.sel+el.dataset.k); });
+document.addEventListener('change',e=>{ const t=e.target; if(!t.closest||!t.closest('#panel-builder')) return;
+  if(t.id==='xb-skind') xbDo(()=>{ XB.sys.start.kind=t.value; }); else if(t.id==='xb-by') xbDo(()=>{ XB.sys.flow.by=t.value; if(t.value==='flow') XB.sys.flow.lbmin=+(xbC.massFlow(Object.assign({},XB.sys.flow,{by:'hp'}))*60/0.45359237).toFixed(2); });
+  else if(t.id==='xb-ton') xbDo(()=>{ XB.sys.target.on=t.checked; }); else if(t.id==='xb-kind') xbDo(()=>{ xbC.find(XB.sys,XBS.sel).p.kind=t.value; });
+  else if(t.id==='xb-color'){ XBS.by=t.value; xbDraw(); } else if(t.id==='xb-up'){ XBS.scanPos.up=t.value; xbScanPlace(); xbRefresh(); } else if(t.id==='xb-file'&&t.files[0]) xbScanLoad(t.files[0]); });
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#panel-builder [data-xb],#panel-builder [data-xbadd],#panel-builder [data-xbdir],#panel-builder [data-xbsel],#panel-builder [data-xblook]'); if(!b) return; const d=b.dataset;
+  if(d.xbadd) return xbAdd(d.xbadd); if(d.xblook) return XBS.view&&(d.xblook==='fit'?XBS.view.fit():XBS.view.look(d.xblook));
+  if(d.xbsel){ XBS.sel=d.xbsel; return xbRefresh(); }
+  if(d.xbdir){ const q=XBS.lay.parts.find(x=>x.p.id===XBS.sel), r=xbC.clockToward(q.F,XB_DIRS[+d.xbdir][1]); if(r!==null){ xbDo(()=>{ q.p.roll=Math.round(r*100)/100; }); } return; }
+  const a=d.xb;
+  if(a==='undo') xbStep(XBS.undo,XBS.redo); else if(a==='redo') xbStep(XBS.redo,XBS.undo);
+  else if(a==='remove'){ const f=xbC.find(XB.sys,XBS.sel); xbDo(()=>xbC.remove(XB.sys,XBS.sel)); XBS.sel=f&&f.par?f.par.id:null; XBS.act={par:XBS.sel,k:f?f.k:0}; xbRefresh(); }
+  else if(a==='before'){ const f=xbC.find(XB.sys,XBS.sel), q=XBS.lay.parts.find(x=>x.p.id===XBS.sel), p=xbC.makePart('straight',{L:152.4},q.od); xbDo(()=>f&&xbC.insertBefore(XB.sys,XBS.sel,p)); XBS.sel=p.id; xbRefresh(); }
+  else if(a==='mirror') xbDo(()=>xbC.mirrorSide(XB.sys,XBS.sel));
+  else if(a==='clear') { xbDo(()=>{ XB.sys.root=null; }); XBS.sel=null; XBS.act={par:null,k:0}; xbRefresh(); }
+  else if(a==='example'){ xbDo(()=>{ XB.sys=xbExample(); }); XBS.sel=null; xbRefresh(); if(XBS.view) XBS.view.fit(); }
+  else if(a==='keep'){ XB.kept={sys:JSON.parse(JSON.stringify(XB.sys)),push:XBS.res.p0,v:xbTop().v}; xbRefresh(); } else if(a==='unkeep'){ XB.kept=null; xbRefresh(); }
+  else if(a==='swap'){ const k=XB.kept, now={sys:JSON.parse(JSON.stringify(XB.sys)),push:XBS.res&&!XBS.res.err?XBS.res.p0:k.push,v:XBS.res&&!XBS.res.err?xbTop().v:k.v}; xbDo(()=>{ XB.sys=JSON.parse(JSON.stringify(k.sys)); }); XB.kept=now; XBS.sel=null; xbRefresh(); }
+  else if(a==='fromcat'){ const p=catTabParams(); if(!p||!(p.disp>0&&p.rpm>0&&p.ve>0&&p.afr>0)){ $('xb-msg').innerHTML='<div class="note warn">The Cats tab has no complete engine yet. Fill it in there first.</div>'; return; }
+    const f=engineFlow({disp:p.disp,rpm:p.rpm,ve:p.ve,boost:p.boost,afr:p.afr,tgas:p.tgas,cyc:p.cyc}); xbDo(()=>{ XB.sys.flow.by='flow'; XB.sys.flow.lbmin=+(f.mEx*60/0.45359237).toFixed(2); XB.sys.flow.T=p.tgas; }); XBS.formKey=''; xbRefresh(); }
+  else if(a==='pick'){ XBS.pick=!XBS.pick; b.setAttribute('aria-pressed',XBS.pick); b.textContent=XBS.pick?'Click the scan now':'Pick the start on it'; xbDraw(); }
+  else if(a==='noscan'){ XBS.scan=XBS.scanRaw=XBS.grid=null; XBS.clr=null; XBS.pick=false; xbRefresh(); }
+  else if(a==='sound') xbToSound(); else if(a==='copy') xbCopy(b); });
+document.addEventListener('keydown',e=>{ if(cur!=='builder'||e.target.closest('input,select,textarea,dialog')) return; const z=(e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase();
+  if(z==='z'){ e.preventDefault(); if(e.shiftKey) xbStep(XBS.redo,XBS.undo); else xbStep(XBS.undo,XBS.redo); } else if(z==='y'){ e.preventDefault(); xbStep(XBS.redo,XBS.undo); }
+  else if((e.key==='Delete'||e.key==='Backspace')&&XBS.sel&&e.target.closest('#xb-view')){ e.preventDefault(); const b=document.querySelector('#panel-builder [data-xb="remove"]'); if(b) b.click(); } });
+/* ----- the scan ----- */
+async function xbScanLoad(f){ const say=t=>{ XBS.scanMsg=t; const m=$('xb-scanmsg'); if(m) m.textContent=t; };
+  if(f.size>400e6) return say('That file is over 400 MB. Reduce the mesh first.'); say('Reading '+f.name+'…');
+  try{ XBS.scanRaw=xbC.readStl(await f.arrayBuffer()); const n=XBS.scanRaw.length/9; XBS.scanPos={x:0,y:0,z:0,turn:0,up:'z'}; XBS.scanMsg=f.name+', '+n.toLocaleString('en-US')+' triangles, read as millimeters. It is not saved with the project.'+(n>800000?' A mesh this big will be slow; about 300,000 is plenty here.':''); xbScanPlace(); XBS.formKey=''; xbRefresh(); }
+  catch(err){ say(err.message||'The file could not be read.'); } }
+function xbScanPlace(){ const r=XBS.scanRaw; if(!r) return; const p=XBS.scanPos, c=Math.cos(p.turn*Math.PI/180), s=Math.sin(p.turn*Math.PI/180), o=new Float32Array(r.length), y=p.up==='y';
+  for(let i=0;i<r.length;i+=3){ const a=r[i], b=y?-r[i+2]:r[i+1], z=y?r[i+1]:r[i+2]; o[i]=a*c-b*s+p.x; o[i+1]=a*s+b*c+p.y; o[i+2]=z+p.z; } XBS.scan=o; XBS.grid=null; }
+const XB_NEAR=25.4;
+function xbClear(){ clearTimeout(XBS.timer); if(!XBS.scan){ XBS.clr=null; return; } XBS.timer=setTimeout(()=>{ if(!XBS.scan||cur!=='builder') return; if(!XBS.grid) XBS.grid=xbC.scanGrid(XBS.scan,40); XBS.clr=xbC.clearance(XBS.lay,XBS.grid,XB_NEAR,12,60); xbDetails(); xbDraw(); },220); }
+/* ----- drawing ----- */
+const XB_RAMP={light:['#A9C8EE','#12407F'],dark:['#2A5C9E','#CFE3FB']};
+function xbMix(t){ const dk=getComputedStyle(document.documentElement).colorScheme.includes('dark'), [a,b]=XB_RAMP[dk?'dark':'light'].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)); return a.map((x,i)=>x+(b[i]-x)*Math.min(1,Math.max(0,t))); }
+function xbRange(){ const r=XBS.res; if(!r||r.err) return null; const v=Object.values(r.rows).map(x=>x.v); return v.length?[Math.min(...v),Math.max(...v)]:null; }
+function xbDraw(){ if(!XBS.view||!XBS.lay) return; const R=xbRange(), rows=XBS.res&&XBS.res.rows, clr=XBS.clr, s=XB.sys;
+  const n=XBS.lay.parts.length, changed=n!==XBS.drawnN; XBS.drawnN=n;
+  XBS.view.draw({changed,layout:XBS.lay,sel:XBS.sel,active:XBS.act,inch:U==='imp',scan:XBS.scan,pickScan:XBS.pick,start:[s.start.x,s.start.y,s.start.z],target:s.target.on?[s.target.x,s.target.y,s.target.z]:null,
+    color:id=>clr&&clr[id]<=0?[0.80,0.20,0.16]:clr&&clr[id]<XB_NEAR/2?[0.93,0.66,0.13]:R&&rows[id]?xbMix(R[1]-R[0]<1?0.5:(rows[id].v-R[0])/(R[1]-R[0])):[0.6,0.64,0.68]});
+  const g=$('xb-legend'); g.innerHTML=(R?'<span>Gas speed</span><span>'+xbV(R[0])+'</span><i class="xbramp" style="background:linear-gradient(90deg,'+[0,1].map(t=>'rgb('+xbMix(t).map(x=>Math.round(x*255)).join()+')').join()+')"></i><span>'+xbV(R[1])+'</span>':'')+(clr?'<span><i class="xbsw" style="background:#CC3329"></i>touches the scan</span><span><i class="xbsw" style="background:#EDA821"></i>within '+cdim(XB_NEAR/2)+'</span>':'')+'<span>Floor grid: '+(U==='imp'?'6 in (152 mm)':'200 mm (7.9 in)')+'</span>'; }
+/* ----- results ----- */
+function xbTop(){ let t={v:0,M:0,id:null}; Object.keys(XBS.res.rows).forEach(id=>{ const r=XBS.res.rows[id]; if(r.v>t.v) t={v:r.v,M:r.M,id}; }); return t; }
+function xbSides(q){ return q.path.map(x=>'AB'[x[1]]).join(''); }
+function xbKey(){ const r=XBS.res, L=XBS.lay, s=XB.sys, k=XB.kept; let h='';
+  if(!s.root) h='<div class="note">Press + in the view, then pick a part. Each part snaps onto the open end you chose.</div>';
+  else if(r.err) h='<div class="note bad">'+esc(r.err)+'</div>';
+  else { const t=xbTop(), long=Math.max(...L.open.map(o=>o.dist)), dl=k?r.p0-k.push:0;
+    h='<div class="figs">'+figT('Back pressure at the '+(s.start.kind==='turbo'?'turbo':'start'),xbPsi(r.back),xbPsiU(),xbPsiA(r.back))+figT('Fastest gas',U==='imp'?(t.v*3.28084).toFixed(0):t.v.toFixed(0),U==='imp'?'ft/s':'m/s',(U==='imp'?t.v.toFixed(0)+' m/s':(t.v*3.28084).toFixed(0)+' ft/s')+', Mach '+t.M.toFixed(2))+
+      (()=>{ const a=L_(long,'l'); return figT('Start to tip',a.n,a.u,a.a); })()+(L.low?(()=>{ const a=L_(L.low.z,'d'); return figT('Lowest point off the floor',a.n,a.u,a.a,L.low.z<0?'st-bad':''); })():'')+'</div>';
+    if(k) h+='<div class="note'+(dl<-1?' ok':'')+'" id="xb-cmp">'+(Math.abs(dl)<1?'<b>The same push</b> as the kept one.':'The engine has to push <b>'+xbP(Math.abs(dl))+(dl<0?' less':' more')+'</b> than with the kept one.')+' This counts the gas’s speed too, so it holds between different tube sizes, where a gauge alone can mislead.</div>';
+    if(L.low&&L.low.z<0) h+='<div class="note bad">The pipe goes below the floor. Check the start height and which way the bends turn.</div>';
+    if(t.M>XB_FAST){ const q=L.parts.find(x=>x.p.id===t.id); h+='<div class="note warn">The gas reaches Mach '+t.M.toFixed(2)+' in the '+esc(xbName(q.p).toLowerCase())+'. That is fast for an exhaust: a bigger tube there gives the most back.</div>'; } }
+  $('xb-key').innerHTML=h; }
+const L_=(mm,k)=>L(mm,k);   // xbKey and xbDetails hold the layout as L
+function xbTargetText(){ const t=XB.sys.target; if(!t.on||!XBS.lay.open.length) return ''; const P=[t.x,t.y,t.z]; let b=null; XBS.lay.open.forEach(o=>{ const d=xbC.V.sub(P,o.F.o), l=xbC.V.len(d); if(!b||l<b.l) b={d,l}; });
+  if(b.l<1) return '<div class="note ok">The tip ends on your mark.</div>'; const w=[['farther back','farther forward'],['to the right','to the left'],['higher','lower']], bits=b.d.map((x,i)=>Math.abs(x)<0.5?'':cdim(Math.abs(x))+' '+w[i][x>0?0:1]).filter(Boolean); return '<div class="note"><b>To reach your mark</b> the nearest end has to go '+bits.join(', ')+'.</div>'; }
+function xbOrderRows(){ const O=xbC.order(XB.sys,XBS.lay), R=[];
+  O.tube.forEach(t=>R.push(['Straight tube, '+cdim(t.od)+' outside, '+xbThin(XB.sys.start.wall)+' wall',(t.mm/304.8).toFixed(1)+' ft ('+(t.mm/1000).toFixed(2)+' m)']));
+  O.buy.forEach(b=>R.push([b.type==='bend'?'Mandrel bend, '+cdim(b.od)+', '+(+b.ang.toFixed(1))+'°, '+cdim(b.clr)+' radius':b.type==='split'?'Y split, '+cdim(b.od)+' to two '+cdim(b.od2):b.type==='cat'?'Converter, '+cdim(b.D)+' × '+clen(b.L)+' brick, '+Math.round(b.cpsi)+' cells per square inch, '+cdim(b.od)+' ends':b.type==='muffler'?'Muffler, '+cdim(b.D)+' × '+clen(b.L)+' body, '+cdim(b.od)+' ends':b.type==='reducer'?'Reducer, '+cdim(b.od)+' to '+cdim(b.od2)+', '+clen(b.L)+' long':b.type==='flex'?'Flex, '+cdim(b.od)+' × '+clen(b.L)+' long':'V-band set, '+cdim(b.od),String(b.n)])); return {R,O}; }
+function xbDetails(){ const r=XBS.res, L=XBS.lay, s=XB.sys; let h=xbTargetText(); XBS.text='';
+  if(s.root&&!r.err){ const many=L.parts.some(q=>q.path.length), big=Math.max(...L.parts.map(q=>r.rows[q.p.id].dp0)), clr=XBS.clr;
+    h+=sec('Where the pressure goes','<div class="tblwrap"><table id="xb-loss"><thead><tr><th>Part</th><th>Costs</th><th>Share</th><th>Gas speed</th>'+(clr?'<th>To the scan</th>':'')+'</tr></thead><tbody>'+L.parts.map((q,i)=>{ const x=r.rows[q.p.id], sd=xbSides(q); return '<tr class="'+(q.p.id===XBS.sel?'cur':'')+'"><td><button type="button" class="xbrow" data-xbsel="'+q.p.id+'">'+(i+1)+'. '+esc(xbName(q.p))+(many&&sd?', side '+sd:'')+'</button><small class="u2">'+xbSay(q)+'</small></td><td>'+xbPsi(x.dp0)+' '+xbPsiU()+' <small class="u2">('+xbPsiA(x.dp0)+')</small></td><td><i class="xbbar" style="width:'+(big>0?Math.max(2,x.dp0/big*64):0).toFixed(0)+'px"></i></td><td>'+unit2(xbV(x.v))+'</td>'+(clr?'<td>'+(clr[q.p.id]<=0?'<b>touches</b>':clr[q.p.id]===Infinity?'over '+cdim(XB_NEAR):cdim(clr[q.p.id]))+'</td>':'')+'</tr>'; }).join('')+'</tbody></table></div>'+
+      '<div class="tblwrap u-mt12"><table id="xb-tips"><thead><tr><th>Path</th><th>Parts cost</th><th>Speed change</th><th>Gauge at the start</th><th>Gas leaving the tip</th></tr></thead><tbody>'+r.paths.map((p,i)=>'<tr><td>'+(r.paths.length>1?'Start to tip '+(i+1):'Start to tip')+'<small class="u2">'+clen(p.dist)+(p.tip&&r.paths.length>1?', '+(p.tip.md/r.md*100).toFixed(0)+'% of the gas':'')+'</small></td><td>'+xbP(p.lost)+'</td><td>'+(p.exitHead-r.startHead>=0?'+':'−')+xbP(Math.abs(p.exitHead-r.startHead))+'</td><td><b>'+xbP(r.back)+'</b></td><td>'+(p.tip?xbV(p.tip.v):'')+'</td></tr>').join('')+'</tbody></table></div>'+
+      '<p class="cap">What a part costs is pressure the gas never gets back. The speed change is the gas leaving the tip faster or slower than it left the '+(s.start.kind==='turbo'?'turbo':'start')+'; adding the two gives what a gauge at the start reads. Exhaust flow '+(r.md*60/0.45359237).toFixed(1)+' lb/min ('+(r.md*1000).toFixed(0)+' g/s).</p>'+Object.values(r.rows).filter(x=>x.note).map(x=>'<div class="note warn">'+esc(x.note)+'</div>').join('')+
+      '<div class="actions u-mt12">'+(XB.kept?'<button type="button" class="btn" data-xb="swap">Swap with the kept one</button><button type="button" class="btn" data-xb="unkeep">Forget the kept one</button>':'<button type="button" class="btn" data-xb="keep">Keep this one to compare</button>')+'<button type="button" class="btn" data-xb="sound">Hear it on the Sound tab</button></div><p class="hint" id="xb-smsg" role="status"></p>'); }
+  if(s.root){ const {R,O}=xbOrderRows(); XBS.text=R.map(x=>x.join(': ')).join('\n').replace(/<[^>]*>/g,'');
+    h+=O.warn.map(w=>'<div class="note bad">'+esc(w.t)+'</div>').join('')+sec('What to buy and cut','<div class="tblwrap"><table id="xb-order"><thead><tr><th>Item</th><th>How much</th></tr></thead><tbody>'+R.map(x=>'<tr><td>'+unit2(x[0])+'</td><td>'+unit2(x[1])+'</td></tr>').join('')+'</tbody></table></div><p class="cap">Tube is the exact length used plus '+cdim(1.5875)+' for every saw cut; add your own spare. Pie-cut pieces are in the tube length; their templates are on the <button type="button" class="linkish" data-goto="headers">Headers tab</button>.</p><div class="actions u-mt12"><button type="button" class="btn" data-xb="copy">Copy this list</button></div><textarea id="xb-copybox" class="u-mt12" aria-label="The list to copy" hidden></textarea>'); }
+  h+='<details class="method u-mt12" id="xb-method"><summary>How it is worked out, and its limits</summary><p class="cap">Steady flow at full power, worked back from each tip with the gas’s density and speed changing along the way (one-dimensional compressible flow, hot-gas properties at the temperature there). Tube friction: Haaland, drawn tube. Bends: Crane TP-410 with Idelchik’s angle factor; pie cuts add 0.385 ÷ welds (Hooper 1981; Locklin 1950); two bends closer than 8 diameters share their losses (Idelchik 6-16). Cones and the Y split: Idelchik as tabulated by ASHRAE; the Y’s figure is for a smooth split in square duct, the nearest one published. Converter: laminar flow in square cells (Shah and London). Turned-down tip: ASHRAE 2-10.</p>'+
+    '<p class="cap"><b>Reads low:</b> a straight-through muffler counts as plain tube, and lined flex as smooth tube, because makers do not publish their losses. <b>Estimates:</b> a chambered muffler uses one maker’s bench figure (Flowmaster 42541) at every size; type your maker’s flow rating instead when you have it. A V-band counts as a '+cdim(1)+' step.</p><p class="cap"><b>Not here:</b> pulses, scavenging and sound (4-Stroke and Sound tabs), two pipes joining into one, and heat growth. It has not been checked against a gauge on a car yet.</p></details>';
+  $('xb-details').innerHTML=h; }
+function xbCopy(b){ const box=$('xb-copybox'), old=b.textContent, done=()=>setTimeout(()=>{ b.textContent=old; },1800); (navigator.clipboard?navigator.clipboard.writeText(XBS.text):Promise.reject()).then(()=>{ b.textContent='Copied'; box.hidden=true; done(); },()=>{ box.hidden=false; box.value=XBS.text; box.focus(); box.select(); b.textContent='Select and copy'; done(); }); }
+/* ----- to the Sound tab: the parts as its sections (same bore joined; at most ten; one split) ----- */
+function xbSections(){ const L=XBS.lay, rows=[], w=2*XB.sys.start.wall; if(L.parts.filter(q=>q.p.type==='split').length>1) return {err:'The Sound tab takes one split at most.'};
+  const put=(part,kind,len,d)=>{ const a=rows[rows.length-1]; if(!(len>0)) return; if(a&&a.part===part&&a.kind===kind&&kind==='pipe'&&Math.abs(a.d-d)<0.5) a.L+=len; else rows.push({part,kind,L:len,d}); };
+  L.parts.forEach(q=>{ const p=q.p, part=q.path.length?'ab'[q.path[0][1]]:'main', d=q.od-w, d2=q.od2-w;
+    if(p.type==='reducer'){ put(part,'pipe',q.L/2,d); put(part,'pipe',q.L/2,d2); } else if(p.type==='cat'){ put(part,'pipe',p.cone,(d+p.D)/2); put(part,'cat',p.L,p.D); put(part,'pipe',p.cone,(d+p.D)/2); }
+    else if(p.type==='muffler') put(part,p.kind==='pack'?'pack':'box',p.L,p.D); else put(part,'pipe',q.L,d); });
+  const split=L.parts.some(q=>q.p.type==='split'); if(split&&!(rows.some(r=>r.part==='a')&&rows.some(r=>r.part==='b'))) return {err:'Put at least one part on each side of the split first.'};
+  while(rows.length>10){ let bi=-1,bd=Infinity; for(let i=1;i<rows.length;i++){ const a=rows[i-1], b=rows[i]; if(a.part===b.part&&a.kind==='pipe'&&b.kind==='pipe'){ const x=Math.abs(a.d-b.d); if(x<bd){ bd=x; bi=i; } } } if(bi<0) return {err:'The Sound tab takes ten sections; this system needs '+rows.length+'.'}; const a=rows[bi-1], b=rows[bi], n=a.L+b.L; a.d=Math.sqrt((a.L*a.d*a.d+b.L*b.d*b.d)/n); a.L=n; rows.splice(bi,1); }
+  if(rows.length<2){ const a=rows[0]; if(!a) return {err:'Add a part first.'}; a.L/=2; rows.push(Object.assign({},a)); }
+  return {rows}; }
+function xbToSound(){ const r=xbSections(); if(r.err){ $('xb-smsg').textContent=r.err; return; } const sel=(id,v)=>{ const el=$(id); el.value=v; el.dispatchEvent(new Event('change',{bubbles:true})); };
+  sel('s-lay','secs'); sel('s-nsec',String(r.rows.length)); r.rows.forEach((x,i)=>{ const n=i+1; sel('s-p'+n,x.part); sel('s-k'+n,x.kind); sel('s-sh'+n,'round'); setBase('s-L'+n,x.L); setBase('s-W'+n,x.d); $('s-T'+n)._b=NaN; $('s-T'+n).value=''; });
+  setBase('s-egt',XB.sys.flow.T); if(typeof INPUT_GEN==='number') INPUT_GEN++; location.hash='sound'; }
+/* ----- refresh ----- */
+function xbRefresh(){ XBS.lay=xbC.layout(XB.sys); XBS.res=xbC.solve(XB.sys,XBS.lay); if(XBS.sel&&!xbC.find(XB.sys,XBS.sel)) XBS.sel=null;
+  const E=xbEnds(); if(!E.some(o=>o.par===XBS.act.par&&o.k===XBS.act.k)) XBS.act=E.length?{par:E[E.length-1].par,k:E[E.length-1].k}:{par:null,k:0};
+  if(cur!=='builder') return; XBS.clr=XBS.scan?XBS.clr:null; $('xb-msg').innerHTML=''; xbKey(); xbForms(); xbDetails(); xbDraw(); xbClear(); document.querySelectorAll('#xb-pal [data-xbadd]').forEach(b=>{ b.disabled=!E.length; });
+  $('xb-palmsg').textContent=E.length?(E.length>1?'Adding at the marked +':'Adding at the open end'):'Every end has its tip. Remove a tip to go on.'; const m=$('xb-scanmsg'); if(m) m.textContent=XBS.scanMsg||'An STL in millimeters. Parts that touch it turn red.'; }
+function renderBuilder(){ if(!XBS.view){ XBS.view=window.SysView.mount($('xb-view'),{onPick:(id,pt)=>{ if(XBS.pick&&pt){ XBS.pick=false; xbDo(()=>{ ['x','y','z'].forEach((k,i)=>{ XB.sys.start[k]=Math.round(pt[i]*10)/10; }); }); XBS.formKey=''; } else XBS.sel=id; xbRefresh(); },
+    onEnd:o=>{ XBS.act={par:o.par,k:o.k}; xbRefresh(); const b=document.querySelector('#xb-pal [data-xbadd]'); if(b) b.focus({preventScroll:true}); },endLabel:o=>'Add a part at the open end '+clen(o.dist)+' along'}); }
+  xbRefresh(); }
+XB.sys=xbExample();
+PROJ_UI.xb=[XB,[]];
+window.ETBuilder={XB,XBS,xbAdd,xbSections,xbRefresh,brick:(Q,g)=>{ const d=catDp(Q,g); return d.dpFric+d.dpFace; },gas:t=>({rho:rhoGas(t),mu:visc(t),g:exhGamma(t+273.15)}),snap:n=>projSnapshot(n),apply:d=>projApply(d)};
+// the drawing's colors come from the theme: drawn again when it changes
+new MutationObserver(()=>{ if(cur==='builder') xbDraw(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia){ const m=matchMedia('(prefers-color-scheme: dark)'); if(m.addEventListener) m.addEventListener('change',()=>{ if(cur==='builder') xbDraw(); }); }

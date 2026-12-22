@@ -32,6 +32,7 @@ stated estimate, and limits are written down plainly next to the result they aff
 | `cad/` | Rough parametric models of bought parts for laying out around (Holley 105 mm throttle body; K&N round tapered filter). |
 | `induction/` | Superchargers as machines (`blower.js`), the fuel system for an airflow (`fuel.js`) and the closed cycle for knock limit, best spark, peak pressure and EGT (`cycle.js`), inlined into the Intake tab; tests `test_blower.js`, `test_fuel.js`, `test_cycle.js`. |
 | `docs/` | Project status and open items (`STATUS.md`); what ECU Lab has that this project did not, and what was ported (`ecu-lab-comparison.md`). |
+| `web/builder/` | The Builder tab: the exhaust built in 3D from parts that snap end to end, with back pressure and gas speed along every path, a parts and cut list, clearance to a scan, and a hand-over to the Sound tab (`sys_core.js` geometry and flow, `sys_view3d.js` the view, `sys_page.js` the tab; inlined by `web/patches/builder_patch.py`). Tests: `web/tests/sys_core.js`, `web/tests/builder_ui.js`. |
 | `web/patches/` | The scripts that apply page changes (`listen_patch.py`, `blower_patch.py`, `fuel_patch.py` and `cycle_patch.py` inline `sound/pulse_sound.js` and the `induction/` modules; the wave simulation’s brake torque is Heywood’s total friction, with ECU Lab’s component friction model and piston-speed check beside it). |
 
 ## Running the tests

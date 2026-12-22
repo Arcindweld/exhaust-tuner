@@ -1,0 +1,324 @@
+/* System Builder core: an exhaust as a tree of parts snapped end to end, placed in the car's axes, with the pressure and
+   gas speed worked out along every path. No DOM: runs in Node (web/tests/sys_core.js) and inlined in the page.
+
+   Axes, mm: x toward the REAR of the car, y toward the car's RIGHT, z UP; the origin is the datum the start was measured
+   from (x from a point of the builder's choosing, y from the car's centreline, z from the floor).
+   A frame at an open end: o (point), t (unit, the way the gas goes), u (unit, square to t: the reference for the clock).
+   Clock: 0 = toward u, turning clockwise looking along the flow. A bend carries its frame round with it, so the
+   reference does not jump from part to part.
+
+   Flow. Steady, adiabatic, one-dimensional gas at the total temperature given along the pipe. From each tip (static =
+   outside air) back to the start in total pressure: friction as Fanno flow, dp0 = f dx/D * g p0 M^2/2; every fitting as
+   K x the velocity head g p M^2/2 at its own section. At a split the two sides share the flow so that both need the same
+   total pressure at the split. No pulsation, no wave tuning, no sound: those are the 4-Stroke and Sound tabs. */
+(function (root) {
+  'use strict';
+  const D2R = Math.PI / 180, PATM = 101325;
+  const V = {
+    add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+    mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    len: a => Math.hypot(a[0], a[1], a[2]), unit: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+  };
+  const rot = (v, k, a) => { const c = Math.cos(a), s = Math.sin(a); return V.add(V.add(V.mul(v, c), V.mul(V.cross(k, v), s)), V.mul(k, V.dot(k, v) * (1 - c))); };
+
+  /* ---------------- the gas ---------------- */
+  // burned gasoline at stoichiometric: the page's EXH_GAS (sys_ui.js checks these against it)
+  const GAS = { R: 286.62915254454356,
+    lo: [3.2782383704072537, 0.001978895289954189, -0.000003039508263455012, 3.77331664833722e-9, -1.5877046313893994e-12],
+    hi: [3.0609272432935444, 0.0019528578768820961, -7.332465555505076e-7, 1.3185877215900395e-10, -9.15887474191185e-15] };
+  const gammaOf = T => { const a = T <= 1000 ? GAS.lo : GAS.hi, c = a[0] + T * (a[1] + T * (a[2] + T * (a[3] + T * a[4]))); return c / (c - 1); };
+  const visc = T => 1.716e-5 * Math.pow(T / 273.15, 1.5) * (273.15 + 110.4) / (T + 110.4);          // Sutherland, air
+  const haaland = (Re, D, ks) => Re < 2300 ? 64 / Math.max(Re, 1) : 1 / Math.pow(-1.8 * Math.log10(Math.pow(ks / D / 3.7, 1.11) + 6.9 / Re), 2);
+  const DRAWN = 1.5e-6;                                      // m, drawn tube (Crane TP-410 A-23)
+  const area = d => Math.PI * d * d / 4;
+  // mass flow per area at Mach M over p0 sqrt(g / R T0)
+  const massFn = (M, g) => M * Math.pow(1 + (g - 1) / 2 * M * M, -(g + 1) / (2 * (g - 1)));
+  /* the state at a section from the total pressure there: null when the pipe cannot pass the flow (choked) */
+  function stateP0(md, d, T0, p0) {
+    const g = gammaOf(T0), q = md / area(d) / (p0 * Math.sqrt(g / (GAS.R * T0))); if (!(q < massFn(1, g))) return null;
+    let a = 0, b = 1, m = Math.min(0.99, q);               // Newton, kept inside the bracket
+    for (let i = 0; i < 40; i++) { const k = 1 + (g - 1) / 2 * m * m, y = massFn(m, g) - q; if (y < 0) a = m; else b = m;
+      let n = m - y / ((y + q) * (1 - m * m) / (m * k)); if (!(n > a && n < b)) n = (a + b) / 2; if (Math.abs(n - m) < 1e-13) { m = n; break; } m = n; }
+    return stateM(m, g, T0, p0);
+  }
+  function stateM(M, g, T0, p0) { const k = 1 + (g - 1) / 2 * M * M, T = T0 / k, p = p0 / Math.pow(k, g / (g - 1)); return { M, g, T0, T, p, p0, v: M * Math.sqrt(g * GAS.R * T), H: g * p * M * M / 2, rho: p / (GAS.R * T) }; }
+  // the state at an open end: static pressure = outside
+  function stateP(md, d, T0, p) {
+    const g = gammaOf(T0), G = md / area(d) / (p * Math.sqrt(g / (GAS.R * T0)));       // M sqrt(1 + (g-1)/2 M^2) = G
+    const h = (g - 1) / 2, M2 = (Math.sqrt(1 + 4 * h * G * G) - 1) / (2 * h), M = Math.sqrt(M2); if (!(M < 1)) return null;
+    return stateM(M, g, T0, p * Math.pow(1 + h * M2, g / (g - 1)));
+  }
+
+  /* ---------------- loss coefficients, each with its source ---------------- */
+  // Crane TP-410 90 deg bend, multiples of f against R/D, with Idelchik's angle factor: the page's bendK
+  const CRANE = [[1, 20], [1.5, 14], [2, 12], [3, 12], [4, 14], [6, 17], [8, 24], [10, 30]];
+  const lerpT = (T, x) => { if (x <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (x <= T[i][0]) return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * (x - T[i - 1][0]) / (T[i][0] - T[i - 1][0]); return T[T.length - 1][1]; };
+  function bendK(deg, rd, f) {
+    let m = lerpT(CRANE, rd); if (rd < 1) m *= Math.pow(1 / rd, 2);
+    const s70 = 0.9 * Math.sin(70 * D2R), s100 = 0.7 + 0.35 * 100 / 90, a = Math.max(0, deg);
+    return m * f * (a <= 70 ? 0.9 * Math.sin(a * D2R) : a >= 100 ? 0.7 + 0.35 * a / 90 : a <= 90 ? s70 + (1 - s70) * (a - 70) / 20 : 1 + (s100 - 1) * (a - 90) / 10);
+  }
+  const PIE_C = 0.385;                                      // middle of 0.25 to 0.52 (Hooper 1981; Locklin 1950 via ASHRAE 3-2)
+  const pieWelds = (deg, per90) => Math.max(1, Math.round((per90 - 1) * deg / 90));
+  // Idelchik 6-16 via ASHRAE 3-13: two bends g diameters apart, as a multiple of one bend
+  const PAIR = [[0, 1.70], [1, 1.67], [2, 1.40], [4, 1.38], [8, 1.55]];
+  // conical expansion (Idelchik via ASHRAE), on the small section's head, by included angle; area ratio small/large 0.5 and 0.25
+  const EXP50 = [[0, 0], [10, 0.11], [15, 0.13], [20, 0.19], [30, 0.32], [45, 0.33], [60, 0.33], [90, 0.32], [180, 0.30]];
+  const EXP25 = [[0, 0], [10, 0.16], [15, 0.22], [20, 0.30], [30, 0.46], [45, 0.61], [60, 0.68], [90, 0.64], [180, 0.62]];
+  // conical contraction (Idelchik via ASHRAE 4-1), published on the large head; area ratio large/small 2 and 4, put on the small head
+  const CON2 = [[0, 0], [10, 0.2], [30, 0.2], [45, 0.22], [60, 0.24], [90, 0.48], [180, 1.0]], CON4 = [[0, 0], [10, 0.8], [15, 0.64], [30, 0.64], [45, 0.88], [60, 1.1], [90, 2.7], [180, 6.6]];
+  // a cone's K on the SMALL section's head. d1 -> d2, length L
+  function coneK(d1, d2, L) {
+    if (Math.abs(d1 - d2) < 1e-6) return 0;
+    const s = Math.min(d1, d2), l = Math.max(d1, d2), n = (s / l) ** 2, th = L > 0 ? 2 * Math.atan((l - s) / 2 / L) / D2R : 180;
+    if (d2 > d1) { const a = lerpT(EXP50, th), b = lerpT(EXP25, th); return n >= 0.5 ? a * (1 - n) / 0.5 : n >= 0.25 ? b + (a - b) * (n - 0.25) / 0.25 : b * (1 - n) / 0.75; }
+    const a = lerpT(CON2, th) / 4, b = lerpT(CON4, th) / 16, r = 1 / n; return r <= 2 ? a * (r - 1) : r <= 4 ? a + (b - a) * (r - 2) / 2 : b;
+  }
+  // converter brick: Shah and London's developing laminar flow in square cells, and the face's step in and out (the page's catDp)
+  function brickDp(Q, rho, mu, g) {
+    const pitch = 0.0254 / Math.sqrt(g.cpsi), w = pitch - g.mil * 2.54e-5, ofa = (w / pitch) ** 2, v = Q / (area(g.D) * ofa), Re = rho * v * w / mu, x = g.L / (w * Re);
+    const s = 3.44 / Math.sqrt(x), fRe = s + (14.227 + 1.43 / (4 * x) - s) / (1 + 0.00029 / (x * x)), q = rho * v * v / 2;
+    return { dp: (4 * (fRe / Re) * (g.L / w) + 0.5 * (1 - ofa) + (1 - ofa) ** 2) * q, Re, v };
+  }
+  // a maker's flow rating -> K on the inlet head, less one head for the jet leaving the bench (junction of element_flow.csv rows 1 and 2)
+  const ratedK = (cfm, inH2O, d) => Math.max(0, inH2O * 249.089 / (0.5 * 1.204 * (cfm * 0.000471947 / area(d)) ** 2) - 1);
+  const WYE = r => r <= 0.5 ? 0.30 : r >= 1 ? 0.25 : 0.30 - 0.05 * (r - 0.5) / 0.5;      // dividing symmetrical wye, common head, by branch/common area
+  const TURNDOWN = 0.45;                                    // over a straight exit: ASHRAE fitting 2-10 against 2-1
+  const VBAND_K = 0.01;                                     // a 1 mm step at the joint, derived (validation/gaspath/bend_loss.csv)
+
+  /* ---------------- parts ---------------- */
+  // fields: [key, label, kind ('len' mm small, 'long' mm, 'deg', 'num'), default, min, max]
+  const TYPES = {
+    straight: { name: 'Straight tube', f: [['L', 'Length', 'long', 304.8, 5, 6000]] },
+    bend: { name: 'Mandrel bend', f: [['ang', 'Angle', 'deg', 45, 1, 180], ['clr', 'Centerline radius', 'len', 114.3, 15, 1500], ['roll', 'Clock', 'deg', 0, -360, 360]] },
+    pie: { name: 'Pie-cut bend', f: [['ang', 'Angle', 'deg', 90, 5, 180], ['clr', 'Centerline radius', 'len', 114.3, 15, 1500], ['per90', 'Pieces per 90°', 'num', 5, 2, 20], ['roll', 'Clock', 'deg', 0, -360, 360]] },
+    flex: { name: 'Flex pipe, lined', f: [['L', 'Length', 'len', 152.4, 30, 1000]] },
+    vband: { name: 'V-band joint', f: [['L', 'Length over both flanges', 'len', 25.4, 5, 100]] },
+    reducer: { name: 'Reducer or expander', f: [['od2', 'Outlet outside diameter', 'len', 88.9, 20, 250], ['L', 'Length', 'len', 101.6, 5, 1000]] },
+    cat: { name: 'Converter', f: [['D', 'Brick diameter', 'len', 101.6, 40, 300], ['L', 'Brick length', 'len', 101.6, 20, 400], ['cone', 'Cone length, each end', 'len', 50.8, 0, 300], ['cpsi', 'Cells per square inch', 'num', 200, 50, 1200], ['mil', 'Cell wall, thousandths', 'num', 2, 0.5, 12]] },
+    muffler: { name: 'Muffler or resonator', f: [['L', 'Body length', 'long', 355.6, 50, 1500], ['D', 'Body diameter', 'len', 152.4, 40, 500], ['kind', 'Inside', 'pick', 'pack', ['pack', 'chamber', 'rated']], ['cfm', 'Maker’s flow, cfm', 'num', 500, 20, 5000], ['inh', 'at inches of water', 'num', 28, 1, 60]] },
+    split: { name: 'Y split', f: [['od2', 'Each outlet, outside diameter', 'len', 63.5, 20, 200], ['ang', 'Angle of each side', 'deg', 20, 5, 60], ['L', 'Length', 'len', 152.4, 40, 600], ['roll', 'Clock', 'deg', 90, -360, 360]] },
+    tip: { name: 'Tip, straight', f: [['L', 'Length', 'len', 152.4, 20, 1000]], end: true },
+    turndown: { name: 'Tip, turned down', f: [['ang', 'Angle', 'deg', 60, 10, 90], ['clr', 'Centerline radius', 'len', 114.3, 15, 500]], end: true }
+  };
+  let seq = 0;
+  const uid = () => 'p' + (++seq).toString(36) + Math.random().toString(36).slice(2, 9);
+  function makePart(type, over, od) {
+    const T = TYPES[type]; if (!T) throw new Error('no such part: ' + type);
+    const p = { id: uid(), type, kids: type === 'split' ? [null, null] : T.end ? [] : [null] };
+    T.f.forEach(f => { p[f[0]] = f[3]; });
+    if (od > 0) { if (T.f.some(f => f[0] === 'clr')) p.clr = 1.5 * od; if (type === 'reducer') p.od2 = od + 12.7; if (type === 'split') p.od2 = Math.max(25.4, od - 12.7); if (type === 'cat') p.D = Math.max(101.6, od + 25.4); if (type === 'muffler') p.D = Math.max(127, 2 * od); }
+    return Object.assign(p, over || {});
+  }
+  const newSystem = () => ({ v: 1, start: { kind: 'turbo', od: 76.2, wall: 1.651, x: 0, y: 0, z: 600, yaw: 0, pitch: 0 },
+    flow: { by: 'hp', hp: 400, bsfc: 0.55, afr: 11.8, lbmin: 40, T: 800, cool: 40 }, target: { on: false, x: 3500, y: 500, z: 300 }, root: null });
+
+  /* edit: every function changes the system given */
+  function walk(sys, fn) { (function go(p, par, k) { if (!p) return; fn(p, par, k); p.kids.forEach((c, i) => go(c, p, i)); })(sys.root, null, 0); }
+  function find(sys, id) { let r = null; walk(sys, (p, par, k) => { if (p.id === id) r = { p, par, k }; }); return r; }
+  // snap a part on an open end ({par: id or null, k})
+  function attach(sys, at, part) { if (!at.par) { if (sys.root) return false; sys.root = part; return true; } const f = find(sys, at.par); if (!f || !(at.k < f.p.kids.length) || f.p.kids[at.k]) return false; f.p.kids[at.k] = part; return true; }
+  // put a part in front of an existing one (it takes the old one's place; the old one follows on its first outlet)
+  function insertBefore(sys, id, part) { const f = find(sys, id); if (!f || !part.kids.length) return false; part.kids[0] = f.p; if (f.par) f.par.kids[f.k] = part; else sys.root = part; return true; }
+  // take a part out: what follows closes up on its place; a split keeps its first side
+  function remove(sys, id) { const f = find(sys, id); if (!f) return false; const next = f.p.kids.find(Boolean) || null; if (f.par) f.par.kids[f.k] = next; else sys.root = next; return true; }
+  function clone(p) { if (!p) return null; const c = Object.assign({}, p, { id: uid() }); c.kids = p.kids.map(clone); return c; }
+  // side B as the mirror of side A about the split's own plane: the same parts, every clock mirrored
+  function mirrorSide(sys, id) {
+    const f = find(sys, id); if (!f || f.p.type !== 'split' || !f.p.kids[0]) return false;
+    const c = clone(f.p.kids[0]), roll = f.p.roll;
+    (function go(p) { if (!p) return; if ('roll' in p) p.roll = wrap(2 * roll + 180 - p.roll); p.kids.forEach(go); })(c);
+    f.p.kids[1] = c; return true;
+  }
+  const wrap = a => { a = ((a + 180) % 360 + 360) % 360 - 180; return Math.abs(a) < 1e-9 ? 0 : a; };
+
+  /* ---------------- geometry ---------------- */
+  function startFrame(s) {
+    const cy = Math.cos(s.yaw * D2R), sy = Math.sin(s.yaw * D2R), cp = Math.cos(s.pitch * D2R), sp = Math.sin(s.pitch * D2R);
+    return { o: [s.x, s.y, s.z], t: [cp * cy, cp * sy, sp], u: [-sp * cy, -sp * sy, cp] };
+  }
+  const clockDir = (F, roll) => V.add(V.mul(F.u, Math.cos(roll * D2R)), V.mul(V.cross(F.t, F.u), Math.sin(roll * D2R)));
+  // the clock that turns an end toward a direction in the car's axes; null when the pipe already points along it
+  function clockToward(F, dir) { const d = V.sub(dir, V.mul(F.t, V.dot(dir, F.t))); if (V.len(d) < 0.02) return null; return wrap(Math.atan2(V.dot(d, V.cross(F.t, F.u)), V.dot(d, F.u)) / D2R); }
+  function sweep(F, ang, clr, roll, n, mitre) {        // the frames round a bend; mitre: straight pieces between weld planes
+    const d = clockDir(F, roll), ax = V.cross(F.t, d), c = V.add(F.o, V.mul(d, clr)), R = [];
+    const at = th => ({ o: V.add(c, rot(V.mul(d, -clr), ax, th)), t: rot(F.t, ax, th), u: rot(F.u, ax, th) }), A = ang * D2R;
+    if (!mitre) { for (let i = 0; i <= n; i++) R.push(Object.assign(at(A * i / n), { d: rot(d, ax, A * i / n), k: 1 })); return { rings: R, end: at(A) }; }
+    const w = mitre, a = A / (2 * w); R.push(Object.assign(at(0), { d, k: 1 }));
+    for (let i = 0; i < w; i++) { const th = (2 * i + 1) * a, e = at(th), dd = rot(d, ax, th); R.push({ o: V.add(c, V.mul(V.sub(e.o, c), 1 / Math.cos(a))), t: e.t, u: e.u, d: dd, k: 1 / Math.cos(a), weld: true }); }
+    R.push(Object.assign(at(A), { d: rot(d, ax, A), k: 1 })); return { rings: R, end: at(A) };
+  }
+  const slide = (F, L) => ({ o: V.add(F.o, V.mul(F.t, L)), t: F.t, u: F.u });
+  /* lay out the system: {parts: [{p, od, wall, od2, F (in), ends, tubes: [{rings: [{o, t, u, d, k, r}]}], line (centreline points), L}], open: [{par, k, F, od}], tips} */
+  function layout(sys) {
+    const parts = [], open = [], w = sys.start.wall;
+    const ringS = (F, r) => ({ o: F.o, t: F.t, u: F.u, d: F.u, k: 1, r });
+    (function go(p, F, od, par, k, dist, path) {
+      if (!p) { open.push({ par: par ? par.id : null, k, F, od, dist, path }); return; }
+      const r = od / 2, q = { p, od, od2: od, wall: w, F, dist, path, tubes: [], ends: [], L: 0 };
+      if (p.type === 'bend' || p.type === 'pie' || p.type === 'turndown') {
+        let roll = p.roll; if (p.type === 'turndown') { roll = clockToward(F, [0, 0, -1]); if (roll === null) roll = 0; }
+        const s = sweep(F, p.ang, p.clr, roll, Math.max(4, Math.ceil(p.ang / 6)), p.type === 'pie' ? pieWelds(p.ang, p.per90) : 0);
+        q.roll = roll; q.tubes.push(s.rings.map(e => Object.assign(e, { r }))); q.ends = [s.end]; q.L = p.ang * D2R * p.clr;
+      } else if (p.type === 'split') {
+        const r2 = p.od2 / 2, Ln = p.L * 0.25, A = p.ang * D2R, Rb = (p.L - Ln) / A, S = slide(F, Ln);
+        q.tubes.push([ringS(F, r), ringS(S, r)]);
+        [1, -1].forEach(sg => { const s = sweep(S, p.ang, Rb, p.roll + (sg > 0 ? 0 : 180), 6, 0), n = s.rings.length - 1; q.tubes.push(s.rings.map((e, i) => Object.assign(e, { r: r2 + (r - r2) * Math.max(0, 1 - 2.5 * i / n) }))); q.ends.push(s.end); });
+        q.od2 = p.od2; q.L = p.L;
+      } else {
+        const L = p.L + (p.type === 'cat' ? 2 * p.cone : 0), e = slide(F, L); q.L = L; q.od2 = p.type === 'reducer' ? p.od2 : od;
+        if (p.type === 'reducer') q.tubes.push([ringS(F, r), ringS(e, p.od2 / 2)]);
+        else if (p.type === 'cat') q.tubes.push([ringS(F, r), ringS(slide(F, p.cone), p.D / 2), ringS(slide(F, p.cone + p.L), p.D / 2), ringS(e, r)]);
+        else if (p.type === 'muffler') { const c = Math.min(12, p.L * 0.08), a = p.D / 2; q.tubes.push([ringS(F, r), ringS(F, a - c), ringS(slide(F, c), a), ringS(slide(F, L - c), a), ringS(e, a - c), ringS(e, r)]); }
+        else if (p.type === 'vband') q.tubes.push([ringS(F, r), ringS(F, r + 9), ringS(slide(F, L * 0.35), r + 12), ringS(slide(F, L * 0.65), r + 12), ringS(e, r + 9), ringS(e, r)]);
+        else if (p.type === 'flex') { const m = Math.max(4, Math.round(L / 9)), R = [ringS(F, r)]; for (let i = 0; i <= m; i++) R.push(ringS(slide(F, 6 + (L - 12) * i / m), r + (i % 2 ? 6 : 3))); R.push(ringS(e, r)); q.tubes.push(R); }
+        else q.tubes.push([ringS(F, r), ringS(e, r)]);
+        if (!TYPES[p.type].end) q.ends = [e]; q.end = e;
+      }
+      if (p.type === 'turndown') { q.end = q.ends[0]; q.ends = []; }
+      parts.push(q);
+      p.kids.forEach((c, i) => go(c, q.ends[i], q.od2, p, i, dist + q.L, path.concat(p.type === 'split' ? [[p.id, i]] : [])));
+      if (TYPES[p.type].end) open.push({ par: p.id, k: -1, F: q.end, od: q.od2, dist: dist + q.L, path, done: true });
+    })(sys.root, startFrame(sys.start), sys.start.od, null, 0, 0, []);
+    // the low point, each ring's lowest edge: r x the horizontal share of the ring's plane
+    let low = null; parts.forEach(q => q.tubes.forEach(T => T.forEach(e => { const z = e.o[2] - e.r * Math.sqrt(Math.max(0, 1 - e.t[2] ** 2)); if (!low || z < low.z) low = { z, id: q.p.id }; })));
+    return { parts, open, low, tips: open };
+  }
+
+  /* ---------------- flow ---------------- */
+  function massFlow(fl) {        // kg/s of exhaust; air x fuel from the power (hp x lb/hp h x (1 + A/F)), or typed
+    if (fl.by === 'flow') return fl.lbmin * 0.45359237 / 60;
+    return fl.hp * fl.bsfc * (1 + fl.afr) * 0.45359237 / 3600;
+  }
+  /* the flow elements of one part, inlet to outlet, bores in metres */
+  function elements(q) {
+    const p = q.p, d = (q.od - 2 * q.wall) / 1000, m = x => x / 1000, pipe = L => ({ e: 'pipe', d, L: m(L) });
+    if (p.type === 'straight' || p.type === 'tip') return [pipe(p.L)];
+    if (p.type === 'flex') return [pipe(p.L)];
+    if (p.type === 'vband') return [pipe(p.L), { e: 'K', d, K: () => VBAND_K }];
+    if (p.type === 'bend') return [{ e: 'K', d, K: f => bendK(p.ang, m(p.clr) / d, f) * (q.pair || 1) }];
+    if (p.type === 'pie') return [{ e: 'K', d, K: f => (bendK(p.ang, m(p.clr) / d, f) + PIE_C / pieWelds(p.ang, p.per90)) * (q.pair || 1) }];
+    if (p.type === 'turndown') return [{ e: 'K', d, K: () => TURNDOWN }];
+    if (p.type === 'reducer') { const d2 = (p.od2 - 2 * q.wall) / 1000; return [{ e: 'cone', d, d2, K: coneK(d, d2, m(p.L)) }]; }
+    if (p.type === 'cat') { const D = m(p.D), c = m(p.cone); return [{ e: 'cone', d, d2: D, K: coneK(d, D, c) }, { e: 'brick', d: D, g: { D, L: m(p.L), cpsi: p.cpsi, mil: p.mil } }, { e: 'cone', d: D, d2: d, K: coneK(D, d, c) }]; }
+    if (p.type === 'muffler') return p.kind === 'pack' ? [pipe(p.L)] : [{ e: 'K', d, K: () => p.kind === 'rated' ? ratedK(p.cfm, p.inh, d) : 1.2 }];
+    return [];
+  }
+  /* solve: {md, start: state, p0, back (Pa, static above outside at the start), rows: {id: {dp0, v, M, T, md, p, note}}, tips: [{par, k, md, v, M}]} or {err} */
+  function solve(sys, L) {
+    L = L || layout(sys); const md = massFlow(sys.flow), fl = sys.flow, bad = { choked: true };
+    if (!(md > 0) || !(fl.T > -50) || !(fl.cool >= 0)) return { err: 'Fill in the power or the exhaust flow, and the gas temperature.' };
+    const byId = {}; L.parts.forEach(q => { byId[q.p.id] = q; q.pair = 1; });
+    for (const q of L.parts) if (!(q.od - 2 * q.wall > 5) || !(q.od2 - 2 * q.wall > 5)) return { err: 'A tube’s wall is thicker than the tube allows. Check the diameters.', id: q.p.id };
+    // bends closer than 8 diameters share their losses, pair by pair down each run (Idelchik 6-16)
+    (function run(p, last, gap) { if (!p) return; const q = byId[p.id], D = q.od - 2 * q.wall;
+      if (p.type === 'bend' || p.type === 'pie') { if (last && gap / D < 8) { const k = lerpT(PAIR, gap / D) / 2; last.pair = k; q.pair = k; last = null; } else last = q; gap = 0; }
+      else if (p.type === 'straight' || p.type === 'flex' || p.type === 'vband') gap += p.L; else last = null;
+      p.kids.forEach(c => run(c, p.type === 'split' ? null : last, gap)); })(sys.root, null, 0);
+    const T0 = dist => Math.max(320, fl.T + 273.15 - fl.cool * dist / 1000);
+    const exit = (d, T, m) => { const s = stateP(m, d, T, PATM); if (!s) throw bad; return s; };
+    // K x the head at the section of bore d, on the upstream side of the loss: p0 up from p0 down
+    const upK = (m, d, T, p0, K) => { let a = p0; for (let i = 0; i < 40; i++) { const s = stateP0(m, d, T, a); if (!s) throw bad; const b = p0 + K(s) * s.H; if (Math.abs(b - a) < 1e-4) return b; a = b; } return a; };
+    const fOf = (m, d, T) => haaland(4 * m / (Math.PI * d * visc(T)), d, DRAWN);
+    // the subtree from p's inlet: total pressure needed there for m; rec: where to write the rows
+    function need(p, od, dist, m, rec) {
+      if (!p) { const d = (od - 2 * sys.start.wall) / 1000, s = exit(d, T0(dist), m); if (rec) rec.tip = s; return s.p0; }
+      const q = byId[p.id]; let p0;
+      if (p.type === 'split') {
+        // share the flow so that both sides need the same total pressure here (a choked side counts as needing any amount)
+        const side = (k, x) => { try { return need(p.kids[k], p.od2, dist + p.L, m * x, null); } catch (e) { if (e !== bad) throw e; return 1e9; } }, g = x => side(0, x) - side(1, 1 - x);
+        let a = 0.02, b = 0.98, ga = g(a), gb = g(b), x = 0.5, last = 0;
+        if (ga > 0) x = a; else if (gb < 0) x = b; else for (let i = 0; i < 60; i++) {      // false position with halving (Illinois); bisection past a choked end
+          x = Math.abs(ga) > 1e8 || Math.abs(gb) > 1e8 ? (a + b) / 2 : (a * gb - b * ga) / (gb - ga); const y = g(x); if (Math.abs(y) < 0.05 || b - a < 1e-9) break;
+          if (y > 0) { b = x; gb = y; if (last === 1) ga /= 2; last = 1; } else { a = x; ga = y; if (last === -1) gb /= 2; last = -1; } }
+        const kids = [m * x, m * (1 - x)];
+        const d2 = (p.od2 - 2 * q.wall) / 1000, d = (q.od - 2 * q.wall) / 1000, recs = kids.map(() => rec ? { rows: rec.rows, tips: rec.tips } : null);
+        const pa = need(p.kids[0], p.od2, dist + p.L, kids[0], recs[0]), pb = need(p.kids[1], p.od2, dist + p.L, kids[1], recs[1]);
+        if (rec) recs.forEach((c, i) => { if (c.tip) rec.tips.push(Object.assign({ par: p.id, k: i, md: kids[i] }, c.tip)); });
+        const down = Math.max(pa, pb), T = T0(dist); p0 = upK(m, d, T, down, () => WYE((d2 / d) ** 2));
+        if (rec) { const s = stateP0(m, d, T, p0), s2 = kids.map(k => stateP0(k, d2, T, down)); rec.rows[p.id] = { dp0: p0 - down, in: s, v: Math.max(s.v, s2[0].v, s2[1].v), M: Math.max(s.M, s2[0].M, s2[1].M), md: m, share: x, shares: kids }; }
+        return p0;
+      }
+      const sub = rec ? { rows: rec.rows, tips: rec.tips } : null; const end = TYPES[p.type].end;
+      p0 = need(end ? null : p.kids[0], q.od2, dist + q.L, m, sub);
+      if (sub && sub.tip) rec.tips.push(Object.assign({ par: p.id, k: end ? -1 : 0, md: m }, sub.tip));
+      const out = p0, T = T0(dist + q.L / 2); let vmax = 0, Mmax = 0, note = '';
+      const seen = s => { if (!s) throw bad; if (s.v > vmax) vmax = s.v; if (s.M > Mmax) Mmax = s.M; };
+      elements(q).reverse().forEach(e => {
+        if (e.e === 'pipe') { const f = fOf(m, e.d, T), n = Math.min(60, Math.max(4, Math.ceil(e.L / e.d))), h = e.L / n / e.d, g = a => { const s = stateP0(m, e.d, T, a); seen(s); return f * h * s.g * a * s.M * s.M / 2; };
+          for (let i = 0; i < n; i++) p0 += g(p0 + g(p0) / 2); }
+        else if (e.e === 'K') { const f = fOf(m, e.d, T); p0 = upK(m, e.d, T, p0, () => e.K(f)); seen(stateP0(m, e.d, T, p0)); }
+        else if (e.e === 'cone') { const s = Math.min(e.d, e.d2); p0 = upK(m, s, T, p0, () => e.K); seen(stateP0(m, s, T, p0)); }
+        else { const s = stateP0(m, e.d, T, p0); if (!s) throw bad; const b = brickDp(m / s.rho, s.rho, visc(T), e.g); p0 += b.dp; if (b.Re > 2000) note = 'The cells reach Reynolds ' + Math.round(b.Re) + ', near the end of the laminar range this formula holds in: the real loss is higher.'; if (b.v > vmax) vmax = b.v; }
+      });
+      if (rec) rec.rows[p.id] = { dp0: p0 - out, in: stateP0(m, (q.od - 2 * q.wall) / 1000, T, p0), v: vmax, M: Mmax, md: m, note };
+      return p0;
+    }
+    try {
+      const rec = { rows: {}, tips: [] }, p0 = need(sys.root, sys.start.od, 0, md, rec); if (rec.tip) rec.tips.push(Object.assign({ par: null, k: 0, md }, rec.tip));
+      const s = stateP0(md, (sys.start.od - 2 * sys.start.wall) / 1000, T0(0), p0); if (!s) throw bad;
+      // per tip: the parts on the way, what they lose, and the speed change that makes up the rest of the gauge reading
+      const paths = L.open.map(o => { const ids = []; let c = o.par; if (o.k === -1) { ids.push(c); } else if (c) ids.push(c); for (let f = c && find(sys, c); f && f.par; f = find(sys, f.par.id)) ids.push(f.par.id); ids.reverse();
+        const tip = rec.tips.find(t => t.par === o.par && t.k === o.k), lost = ids.reduce((a, i) => a + rec.rows[i].dp0, 0); return { par: o.par, k: o.k, ids, dist: o.dist, lost, exitHead: tip ? tip.p0 - PATM : NaN, tip }; });
+      return { md, start: s, p0, back: s.p - PATM, rows: rec.rows, tips: rec.tips, paths, startHead: p0 - s.p };
+    } catch (e) { if (e !== bad) throw e; return { err: 'This much gas cannot get through: it would reach the speed of sound in the pipe. Go up in size, or check the flow.', choked: true }; }
+  }
+
+  /* ---------------- what to buy and cut ---------------- */
+  // one pie-cut bend from straight tube, square-cut ends: pieces, cut angle, stick length (the page's pie-cut sum), mm
+  function pieStock(p, od, kerf) { const w = pieWelds(p.ang, p.per90), a = p.ang * D2R / (2 * w), T = Math.tan(a); return { welds: w, full: w - 1, half: 2, cut: a / D2R, inside: 2 * (p.clr - od / 2) * T, centre: 2 * p.clr * T, outside: 2 * (p.clr + od / 2) * T, stock: 2 * w * p.clr * T + w * kerf / Math.cos(a) }; }
+  function order(sys, L, kerf) {
+    L = L || layout(sys); kerf = kerf === undefined ? 1.5875 : kerf; const tube = {}, buy = {}, warn = [];
+    const addTube = (od, mm, cuts) => { const k = od.toFixed(3); tube[k] = tube[k] || { od, mm: 0, cuts: 0 }; tube[k].mm += mm + kerf * cuts; tube[k].cuts += cuts; }, add = (key, o) => { buy[key] = buy[key] || Object.assign({ n: 0 }, o); buy[key].n++; };
+    L.parts.forEach(q => { const p = q.p, od = q.od;
+      if (p.type === 'straight' || p.type === 'tip') addTube(od, p.L, 1);
+      else if (p.type === 'pie') { const s = pieStock(p, od, 0); addTube(od, s.stock, 0); tube[od.toFixed(3)].mm += pieStock(p, od, kerf).stock - s.stock; tube[od.toFixed(3)].cuts += s.welds; if (s.inside <= 0) warn.push({ id: p.id, t: 'The pie cuts close up on the inside: the radius is no bigger than half the tube.' }); }
+      else if (p.type === 'bend' || p.type === 'turndown') { add('b' + od + '|' + p.ang + '|' + p.clr, { type: 'bend', od, ang: p.ang, clr: p.clr }); if (p.clr <= od / 2) warn.push({ id: p.id, t: 'The bend’s radius is no bigger than half the tube: no such bend can be made.' }); }
+      else if (p.type === 'split') add('s' + od + '|' + p.od2 + '|' + p.ang, { type: 'split', od, od2: p.od2, ang: p.ang });
+      else add(p.type + [od, p.L, p.D, p.od2, p.cpsi, p.kind].join('|'), { type: p.type, od, od2: p.od2, L: p.L, D: p.D, cpsi: p.cpsi, kind: p.kind });
+    });
+    let joints = 0; L.parts.forEach(q => { const p = q.p; if (p.type === 'pie') joints += pieWelds(p.ang, p.per90); joints += 1; });
+    return { tube: Object.values(tube).sort((a, b) => b.od - a.od), buy: Object.values(buy), joints, warn };
+  }
+
+  /* ---------------- a scan behind it: STL in, distance out ---------------- */
+  function readStl(buf) {          // ArrayBuffer -> Float32Array of triangle corners, in the file's units (mm)
+    const dv = new DataView(buf), n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0;
+    if (n > 0 && 84 + 50 * n === buf.byteLength) { const o = new Float32Array(n * 9); for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) o[i * 9 + k] = dv.getFloat32(84 + 50 * i + 12 + 4 * k, true); return o; }
+    const s = new TextDecoder().decode(buf), re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g, a = []; let m; while ((m = re.exec(s))) a.push(+m[1], +m[2], +m[3]);
+    if (!a.length || a.length % 9 || !a.every(Number.isFinite)) throw new Error('This is not an STL mesh.'); return new Float32Array(a);
+  }
+  function closest(p, a, b, c) {   // nearest point of a triangle (Ericson, Real-Time Collision Detection 5.1.5)
+    const ab = V.sub(b, a), ac = V.sub(c, a), ap = V.sub(p, a), d1 = V.dot(ab, ap), d2 = V.dot(ac, ap); if (d1 <= 0 && d2 <= 0) return a;
+    const bp = V.sub(p, b), d3 = V.dot(ab, bp), d4 = V.dot(ac, bp); if (d3 >= 0 && d4 <= d3) return b;
+    const vc = d1 * d4 - d3 * d2; if (vc <= 0 && d1 >= 0 && d3 <= 0) return V.add(a, V.mul(ab, d1 / (d1 - d3)));
+    const cp = V.sub(p, c), d5 = V.dot(ab, cp), d6 = V.dot(ac, cp); if (d6 >= 0 && d5 <= d6) return c;
+    const vb = d5 * d2 - d1 * d6; if (vb <= 0 && d2 >= 0 && d6 <= 0) return V.add(a, V.mul(ac, d2 / (d2 - d6)));
+    const va = d3 * d6 - d5 * d4; if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) return V.add(b, V.mul(V.sub(c, b), (d4 - d3) / (d4 - d3 + d5 - d6)));
+    const k = 1 / (va + vb + vc); return V.add(a, V.add(V.mul(ab, vb * k), V.mul(ac, vc * k)));
+  }
+  function scanGrid(tris, cell) {
+    const g = new Map(), c = cell || 40, key = (i, j, k) => i + ',' + j + ',' + k, n = tris.length / 9;
+    for (let i = 0; i < n; i++) { const lo = [0, 1, 2].map(k => Math.floor(Math.min(tris[i * 9 + k], tris[i * 9 + 3 + k], tris[i * 9 + 6 + k]) / c)), hi = [0, 1, 2].map(k => Math.floor(Math.max(tris[i * 9 + k], tris[i * 9 + 3 + k], tris[i * 9 + 6 + k]) / c));
+      for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const q = key(x, y, z); let L = g.get(q); if (!L) g.set(q, L = []); L.push(i); } }
+    return { g, c, tris, key };
+  }
+  function scanDist(G, p, max) {
+    const c = G.c, lo = p.map(v => Math.floor((v - max) / c)), hi = p.map(v => Math.floor((v + max) / c)); let best = max, seen = new Set();
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const L = G.g.get(G.key(x, y, z)); if (!L) continue;
+      for (const i of L) { if (seen.has(i)) continue; seen.add(i); const t = G.tris, a = i * 9, q = closest(p, [t[a], t[a + 1], t[a + 2]], [t[a + 3], t[a + 4], t[a + 5]], [t[a + 6], t[a + 7], t[a + 8]]), d = V.len(V.sub(p, q)); if (d < best) best = d; } }
+    return best < max ? best : Infinity;
+  }
+  /* clearance of each part to the scan: the centreline's distance less the radius there, sampled every `step` mm; only down
+     to `near` mm (further reads as clear). Within `skip` mm of the start is left out: the flange it bolts to touches. */
+  function clearance(L, G, near, step, skip) {
+    const out = {}; near = near || 50; step = step || 12; const s0 = L.parts[0] && L.parts[0].F.o;
+    L.parts.forEach(q => { let m = Infinity; q.tubes.forEach(T => { for (let i = 1; i < T.length; i++) { const a = T[i - 1], b = T[i], n = Math.max(1, Math.ceil(V.len(V.sub(b.o, a.o)) / step)); for (let k = i === 1 ? 0 : 1; k <= n; k++) { const x = k / n, o = V.add(a.o, V.mul(V.sub(b.o, a.o), x)), r = a.r + (b.r - a.r) * x; if (V.len(V.sub(o, s0)) < (skip === undefined ? 40 : skip)) continue; const d = scanDist(G, o, r + near) - r; if (d < m) m = d; } } }); out[q.p.id] = m; });
+    return out;
+  }
+
+  const api = { V, TYPES, GAS, PATM, gammaOf, visc, haaland, stateP0, stateP, bendK, coneK, brickDp, ratedK, pieWelds, WYE, newSystem, makePart, attach, insertBefore, remove, mirrorSide, find, walk, clone, wrap,
+    startFrame, clockDir, clockToward, layout, massFlow, elements, solve, order, pieStock, readStl, scanGrid, scanDist, clearance };
+  root.SysCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
