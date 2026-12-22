@@ -54,10 +54,10 @@ function scBlower(ind){
 function scSync(ind){
   const wrap=$('i-sc-wrap'); if(!wrap) return;
   const on=ind==='pd'||ind==='centri'; wrap.hidden=!on; if(!on) return;
-  const sel=$('i-sc-model'), want=ind==='centri'?['centrifugal']:['roots','twinscrew'], cur=sel.value;
-  const opts=Object.entries(BLW.SC_CAT).filter(([,b])=>want.indexOf(b.type)>=0).map(([k,b])=>[k,b.label]).concat(ind==='pd'?[['custom','Another Roots or screw blower (your figures)']]:[]);
-  const html=opts.map(([k,l])=>'<option value="'+k+'">'+esc(l)+'</option>').join('');
-  if(sel.dataset.ind!==ind){ sel.innerHTML=html; sel.dataset.ind=ind; if(opts.some(o=>o[0]===cur)) sel.value=cur; }
+  // every blower stays in the list (a saved project's choice can always be set again); the ones that are not this kind are switched off
+  const sel=$('i-sc-model'), fits=o=>(o.dataset.t==='centrifugal')===(ind==='centri');
+  for(const o of sel.options) o.disabled=o.hidden=!fits(o);
+  if(!sel.selectedOptions[0]||!fits(sel.selectedOptions[0])){ const o=[...sel.options].find(fits); if(o) sel.value=o.value; }
   $('i-sc-custom').hidden=sel.value!=='custom';
 }
 function scSection(ind,p,r){
@@ -93,6 +93,7 @@ function scSection(ind,p,r){
 }
 { const f0=fiSection; fiSection=function(ind,p,r){ return f0(ind,p,r)+scSection(ind,p,r); }; }
 { const r0=TABS.intake.render; TABS.intake.render=()=>{ scSync($('i-ind').value); r0(); }; }
+$('i-sc-model').innerHTML=Object.entries(BLW.SC_CAT).map(([k,b])=>'<option value="'+k+'" data-t="'+b.type+'">'+esc(b.label)+'</option>').join('')+'<option value="custom" data-t="custom">Another Roots or screw blower (your figures)</option>';
 $('i-sc-model').addEventListener('change',()=>{ $('i-sc-custom').hidden=$('i-sc-model').value!=='custom'; });
 '''
 
