@@ -28,6 +28,7 @@ const ivcFromDur=d=>Number.isFinite(d)&&d>150?Math.max(20,d/2-90):45;
 function knSection(ind){
   const cc=val('i-disp'), cr=val('i-cr'), red=val('i-red'), peak=val('i-rpm'), idle=val('i-idle');
   if(!(cc>0&&cr>1&&red>0&&peak>0)) return '';
+  if(![val('i-tin'),val('i-tamb')].every(Number.isFinite)) return sec('Knock and spark on this fuel','<div class="note">Fill in the intake air and outside air temperatures above to work out the knock limit.</div>');
   const sel=$('i-fu-fuel').value, fuel=sel==='flex'?FUEL.blend(val('i-fu-eth')||0):FUEL.FUELS[sel];
   const ncyl=(engineFrom('i').order||[]).length||8, boosted=ind!=='na', ve=(val('i-ve')||85)/100, tin=val('i-tin'), tamb=val('i-tamb');
   const eff=(val('i-eff')||70)/100, ice=Math.max(0,Math.min(1,(val('i-ice')||0)/100)), lam=val('i-fu-lam')>0?val('i-fu-lam'):(boosted?0.80:0.87), margin=Number.isFinite(val('i-kn-margin'))?val('i-kn-margin'):2;
@@ -52,7 +53,7 @@ function knSection(ind){
   h+='<p class="cap">From one integrated pressure trace per point, intake close to exhaust open: Wiebe burn, two zones, Woschni wall heat, the Livengood-Wu knock integral on the Douaud-Eyzat ignition delay at Kalghatgi’s octane index for this engine’s charge; best torque puts 50% burned 8.5° after TDC. Intake closing from the cam duration above ('+ivcFromDur(val('i-dur')).toFixed(0)+'° after BDC'+(Number.isFinite(val('i-dur'))?'':', assumed')+')'+(ind==='turbo'?'; exhaust manifold pressure taken as 1.2 × boost':'')+'. Ported from ECU Lab (MIT), github.com/DNiev/ecu-lab, without its dissociation and rich-flame chemistry; on a GM LS1 at peak power it gives 26° spark, 61 bar and 775 °C against ECU Lab’s 29°, 59 bar and 757 °C. ECU Lab notes its knock model runs a few degrees pessimistic under boost below 2,000 rpm. A guide to where the limit is, not a spark table to run.</p>';
   return sec('Knock and spark on this fuel',h);
 }
-{ const r0=TABS.intake.render; TABS.intake.render=()=>{ r0(); try{ const det=$('i-details'); if(det){ let box=document.getElementById('i-knock-sec'); if(!box){ box=document.createElement('div'); box.id='i-knock-sec'; } det.appendChild(box); box.innerHTML=knSection($('i-ind').value); } }catch(e){ console.error(e); } }; }
+INTAKE_TAIL.push(ind=>knSection(ind));
 // Listen: the cylinder at exhaust opening from the same cycle, on 93, at best spark or the knock limit
 window.ETListenEvo=q=>{
   if(q.load==='overrun') return null;

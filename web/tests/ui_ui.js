@@ -11,7 +11,7 @@
 //   - at 400 px every visible control is at least 40 px tall (a box, or the label round a check box); links inside a
 //     run of text are left out (WCAG 2.5.8's inline exception)
 //   - the tabs by keyboard: arrow keys move between them, Enter opens one; the "All" list on the narrow strip opens,
-//     lists all 13 and opens one; Escape closes it
+//     lists all 14 and opens one; Escape closes it
 //   - no console errors
 //   - field edits: the median synchronous time of a field edit (input event to layout) on the busiest tabs against the
 //     page before the UI pass (git show 5000fb8:web/index.html), and against the page before pass two (6f0c694), both
@@ -491,7 +491,7 @@ async function passThree(b, ok, list, errs) {
         await pg.click('#tabsall'); await pg.waitForTimeout(100);
         const p = await pg.evaluate(() => ({ open: !document.getElementById('tabpop').hidden, n: document.querySelectorAll('#tabpop button[data-gotab]').length, cur: (document.querySelector('#tabpop [aria-current]') || {}).dataset, focus: document.activeElement.dataset.gotab,
           inView: (() => { const r = document.getElementById('tabpop').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })() }));
-        ok(p.open && p.n === 13 && p.cur && p.cur.gotab === 'two-stroke' && p.focus === 'two-stroke' && p.inView, width + ': the All list opens with all 13, the current one marked and focused, inside the page (' + JSON.stringify(p) + ')');
+        ok(p.open && p.n === 14 && p.cur && p.cur.gotab === 'two-stroke' && p.focus === 'two-stroke' && p.inView, width + ': the All list opens with all 14, the current one marked and focused, inside the page (' + JSON.stringify(p) + ')');
         await pg.keyboard.press('Escape'); const closed = await pg.evaluate(() => document.getElementById('tabpop').hidden && document.activeElement.id === 'tabsall');
         ok(closed, width + ': Escape closes the All list and returns to its button');
         await pg.click('#tabsall'); await pg.click('#tabpop button[data-gotab="hangers"]'); await settle(pg);

@@ -66,6 +66,7 @@ function scSection(ind,p,r){
   if(b.type!=='centrifugal'&&!(b.dispL>0&&b.maxRpm>0)) return sec('Supercharger across the range','<div class="note warn">Fill in the blower’s displacement per turn and rated speed.</div>');
   const cc=val('i-disp'), ve=(val('i-ve')||85)/100, idle=val('i-idle'), red=val('i-red'), peak=val('i-rpm'), boost=val('i-boost');
   if(!(cc>0&&red>0&&peak>0)) return '';
+  if(![val('i-tin'),val('i-tamb')].every(Number.isFinite)) return sec('Supercharger across the range','<div class="note">Fill in the intake air and outside air temperatures above to run the supercharger across the range.</div>');
   const base={blower:b,ccTotal:cc,ve,tInC:val('i-tin'),tAmbC:val('i-tamb'),ice:Math.max(0,Math.min(1,(val('i-ice')||0)/100)),icDpKpa:val('i-icdp')||0};
   let ratio=val('i-sc-ratio'), solved=false;
   if(!(ratio>0)){ ratio=boost>0?BLW.ratioFor(base,peak,boost/6.894757):b.defaultRatio; solved=boost>0;

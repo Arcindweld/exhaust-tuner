@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await pg.goto('file://' + process.cwd() + '/' + (process.argv[2] || 'index.html') + '#intake');
   await pg.click('#m-expert');
   const setv = (id, v) => pg.evaluate(([id, v]) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [id, v]);
-  const kn = () => pg.evaluate(() => { const x = document.getElementById('i-knock-sec'); return x ? x.innerText : ''; });
+  const kn = () => pg.evaluate(() => { const x = document.querySelector('#i-details .sec[data-sec="knock-and-spark-on-this-fuel"]'); return x ? x.innerText : ''; });
   let t = await kn(); out.push('NA 93: ' + (t.match(/On [^\n]*/) || ['none'])[0].slice(0, 160));
   if (!/Best-torque spark/i.test(t) || !/bar/.test(t)) fail('knock section missing');
   const rowsOf = t => (t.match(/\n[0-9],[0-9]{3}\t[^\n]*/g) || []).length;

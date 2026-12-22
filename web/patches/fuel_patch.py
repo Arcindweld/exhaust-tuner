@@ -40,6 +40,7 @@ function fuSection(ind,p,r){
   const sel=$('i-fu-fuel').value; $('i-fu-eth-wrap').hidden=sel!=='flex';
   const cc=val('i-disp'), ve=(val('i-ve')||85)/100, rpm=val('i-rpm'); if(!(cc>0&&rpm>0)) return '';
   const boosted=ind!=='na', boost=boosted?Math.max(0,val('i-boost')||0):0, pr=(101.325+boost)/101.325;
+  if(![val('i-tin'),val('i-tamb')].every(Number.isFinite)) return sec('Fuel system for this airflow','<div class="note">Fill in the intake air and outside air temperatures above to size the fuel system.</div>');
   const tin=val('i-tin'), tamb=val('i-tamb'), eff=boosted?((val('i-eff')||70)/100):1, ice=boosted?Math.max(0,Math.min(1,(val('i-ice')||0)/100)):0;
   const t2=boosted?compOut(tin,pr,eff):tin, t3=t2-ice*(t2-tamb);
   // the engine's air at peak power: VE × charge density × displacement × rpm/120 (with a blower, the blower's own solve)
@@ -60,7 +61,7 @@ function fuSection(ind,p,r){
   h+='<p class="cap">Fuel mass = air ÷ (lambda × stoichiometric ratio); injector flow scales with the square root of the pressure across it; lb/h converted at this fuel’s density. E85 needs about 1.5 times the fuel mass and 1.43 times the volume of gasoline for the same air and lambda, and carries about two-thirds of the energy per kilogram, so it makes similar power from the same air. Fuel figures (stoichiometric ratio, density, heating value, RON/MON) from ECU Lab (MIT), github.com/DNiev/ecu-lab. The highest duty cycle a port injector should see is a tuning rule (80 to 85%), not a physical limit.</p>';
   return sec('Fuel system for this airflow',h);
 }
-{ const r0=TABS.intake.render; TABS.intake.render=()=>{ r0(); try{ const ind=$('i-ind').value, det=$('i-details'); if(det){ let box=document.getElementById('i-fuel-sec'); if(!box){ box=document.createElement('div'); box.id='i-fuel-sec'; } det.appendChild(box); box.innerHTML=fuSection(ind); } }catch(e){} }; }
+INTAKE_TAIL.push(ind=>fuSection(ind));
 '''
 
 def rep(old, new):

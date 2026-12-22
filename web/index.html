@@ -751,7 +751,7 @@ details.qfold{margin:6px 0}details.qfold>summary{cursor:pointer;color:var(--acce
 .xbpals,.xbdirs{display:flex;flex-wrap:wrap;gap:7px}.xbpals .btn,.xbdirs .btn{padding:7px 12px}
 .xbdirs{margin-top:8px}.xbck{display:flex;gap:9px;align-items:center;font-size:13.5px}.xbck input{width:18px;height:18px;accent-color:var(--accent)}
 .xbrow{display:block;text-align:left;border:0;background:none;padding:2px 0;color:var(--ink);cursor:pointer;font-weight:500;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
-.xbrow+.u2,#xb-tips .u2{display:block}
+.xbrow+.u2,#xb-tips .xbsub{display:block}
 .xbbar{display:block;height:8px;border-radius:4px;background:var(--accent)}
 #panel-builder .linkish{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
 #xb-copybox{width:100%;min-height:120px;background:var(--field);border:1px solid var(--line-2);border-radius:9px;padding:10px}
@@ -36527,6 +36527,7 @@ function whyIntake(){
     '<dt>Inlet end</dt><dd>Air cannot turn a sharp corner, so a plain tube end squeezes the flow into a narrower jet that then has to spread out again. A radius or bellmouth lets it enter the full area.</dd>'+
     '<dt>Air temperature</dt><dd>Power follows the mass of air in the cylinder, and colder air is denser. Absolute temperature is what counts, which is why 10 °F is only about 2% of the air’s absolute temperature and costs about 1% of power after the dyno correction.</dd></dl>');
 }
+var INTAKE_TAIL=[];   // sections other modules add at the end of the Intake tab's details: (ind, p, r) => html
 function renderIntake(){
   const type=$('i-type').value, itb=type==='itb', box=type==='box', filt=$('i-filt').value, ind=$('i-ind').value;
   $('i-boost-wrap').hidden=$('i-eff-wrap').hidden=ind==='na'; $('i-cp-wrap').hidden=!(ind==='turbo'||ind==='centri'); ['i-wg-wrap','i-mani-wrap','i-wgcl-wrap','i-mf-wrap','i-dp-wrap'].forEach(id=>{ const w=$(id); if(w) w.hidden=ind!=='turbo'; });
@@ -36726,6 +36727,7 @@ function renderIntake(){
     '<li>Keep the mass airflow sensor in the straight, smooth run its maker specifies; changing the tube diameter at the sensor changes its calibration.</li>'+
     '<li>Use mandrel bends and as few as you can, and a radiused inlet. A rough, kinked tube costs more than the filter.</li></ul>');
   // the step-by-step checklist goes first; it reads what the boosted sections above have just worked out
+  h+=INTAKE_TAIL.map(f=>{ try{ return f(ind,p,r); }catch(e){ return ''; } }).join('');   // the fuel system, knock and spark: drawn with the rest, so an edit redraws only what changed
   setHTML(det,(ind==='turbo'||ind==='centri'?tgChecklist(ind,p):'')+h);
   if(ind==='turbo'||ind==='centri') key.insertAdjacentHTML('afterbegin',tgGlance(ind,p));
   advMark();
@@ -37162,8 +37164,8 @@ function keepAfter(pan,k){
 // so nothing below moves when they arrive. The size is the one the results took the last time on a window this wide
 // (measured when the page is idle after a render that shows them; a read, never a render), else a typical size.
 // (usability round 1) sim: +140 px, the 4-Stroke tab's default now being the Quick build's V8 (its results run taller than
-// the tab's old example's)
-const RESV_DEF={sim:[1460,1590,1780],tsim:[1500,1700,2100],wsnd:[620,700,900]}, RESV_H={};
+// the tab's old example's); +208 px, 2026-12-21: the second friction model and the piston speed under the table
+const RESV_DEF={sim:[1668,1798,2110],tsim:[1500,1700,2100],wsnd:[620,700,900]}, RESV_H={};
 const resvB=()=>innerWidth>=900?0:innerWidth>=700?1:2;
 function resvHtml(k,inner){ const h=RESV_H[k+resvB()]||RESV_DEF[k][resvB()];
   return '<div class="resv" data-resv="'+k+'" style="--resv-h:'+Math.round(h)+'px">'+(inner||'<p class="cap runstat" style="font-weight:600">Working it out: the results will show here.</p>')+'<div class="resv-sk" aria-hidden="true"></div></div>'; }
@@ -38048,7 +38050,7 @@ function xbOrderRows(){ const O=xbC.order(XB.sys,XBS.lay), R=[];
 function xbDetails(){ const r=XBS.res, L=XBS.lay, s=XB.sys; let h=xbTargetText(); XBS.text='';
   if(s.root&&!r.err){ const many=L.parts.some(q=>q.path.length), big=Math.max(...L.parts.map(q=>r.rows[q.p.id].dp0)), clr=XBS.clr;
     h+=sec('Where the pressure goes','<div class="tblwrap"><table id="xb-loss"><thead><tr><th>Part</th><th>Costs</th><th>Share</th><th>Gas speed</th>'+(clr?'<th>To the scan</th>':'')+'</tr></thead><tbody>'+L.parts.map((q,i)=>{ const x=r.rows[q.p.id], sd=xbSides(q); return '<tr class="'+(q.p.id===XBS.sel?'cur':'')+'"><td><button type="button" class="xbrow" data-xbsel="'+q.p.id+'">'+(i+1)+'. '+esc(xbName(q.p))+(many&&sd?', side '+sd:'')+'</button><small class="u2">'+xbSay(q)+'</small></td><td>'+xbPsi(x.dp0)+' '+xbPsiU()+' <small class="u2">('+xbPsiA(x.dp0)+')</small></td><td><i class="xbbar" style="width:'+(big>0?Math.max(2,x.dp0/big*64):0).toFixed(0)+'px"></i></td><td>'+unit2(xbV(x.v))+'</td>'+(clr?'<td>'+(clr[q.p.id]<=0?'<b>touches</b>':clr[q.p.id]===Infinity?'over '+cdim(XB_NEAR):cdim(clr[q.p.id]))+'</td>':'')+'</tr>'; }).join('')+'</tbody></table></div>'+
-      '<div class="tblwrap u-mt12"><table id="xb-tips"><thead><tr><th>Path</th><th>Parts cost</th><th>Speed change</th><th>Gauge at the start</th><th>Gas leaving the tip</th></tr></thead><tbody>'+r.paths.map((p,i)=>'<tr><td>'+(r.paths.length>1?'Start to tip '+(i+1):'Start to tip')+'<small class="u2">'+clen(p.dist)+(p.tip&&r.paths.length>1?', '+(p.tip.md/r.md*100).toFixed(0)+'% of the gas':'')+'</small></td><td>'+xbP(p.lost)+'</td><td>'+(p.exitHead-r.startHead>=0?'+':'−')+xbP(Math.abs(p.exitHead-r.startHead))+'</td><td><b>'+xbP(r.back)+'</b></td><td>'+(p.tip?xbV(p.tip.v):'')+'</td></tr>').join('')+'</tbody></table></div>'+
+      '<div class="tblwrap u-mt12"><table id="xb-tips"><thead><tr><th>Path</th><th>Parts cost</th><th>Speed change</th><th>Gauge at the start</th><th>Gas leaving the tip</th></tr></thead><tbody>'+r.paths.map((p,i)=>'<tr><td>'+(r.paths.length>1?'Start to tip '+(i+1):'Start to tip')+'<small class="u2 xbsub">'+clen(p.dist)+(p.tip&&r.paths.length>1?', '+(p.tip.md/r.md*100).toFixed(0)+'% of the gas':'')+'</small></td><td>'+unit2(xbP(p.lost))+'</td><td>'+unit2((p.exitHead-r.startHead>=0?'+':'−')+xbP(Math.abs(p.exitHead-r.startHead)))+'</td><td><b>'+unit2(xbP(r.back))+'</b></td><td>'+(p.tip?unit2(xbV(p.tip.v)):'')+'</td></tr>').join('')+'</tbody></table></div>'+
       '<p class="cap">What a part costs is pressure the gas never gets back. The speed change is the gas leaving the tip faster or slower than it left the '+(s.start.kind==='turbo'?'turbo':'start')+'; adding the two gives what a gauge at the start reads. Exhaust flow '+(r.md*60/0.45359237).toFixed(1)+' lb/min ('+(r.md*1000).toFixed(0)+' g/s).</p>'+Object.values(r.rows).filter(x=>x.note).map(x=>'<div class="note warn">'+esc(x.note)+'</div>').join('')+
       '<div class="actions u-mt12">'+(XB.kept?'<button type="button" class="btn" data-xb="swap">Swap with the kept one</button><button type="button" class="btn" data-xb="unkeep">Forget the kept one</button>':'<button type="button" class="btn" data-xb="keep">Keep this one to compare</button>')+'<button type="button" class="btn" data-xb="sound">Hear it on the Sound tab</button></div><p class="hint" id="xb-smsg" role="status"></p>'); }
   if(s.root){ const {R,O}=xbOrderRows(); XBS.text=R.map(x=>x.join(': ')).join('\n').replace(/<[^>]*>/g,'');
@@ -38956,7 +38958,7 @@ function listenShow(){
   });
   if(LISTEN.runs.length) h+='<p class="cap">Both renders play at the same gain, so a louder design sounds louder. Full scale in the WAV is '+(1/LISTEN.gain).toFixed(0)+' Pa. '+
     '<button type="button" class="btn" id="s-ln-reset" style="padding:2px 8px">Reset the playback level</button></p>';
-  h+='<details style="margin-top:8px"><summary>How the sound is made, and its limits</summary><p class="cap">Every cylinder is computed as it empties: the cylinder pressure at valve opening from a closed-cycle model on the displacement, compression and throttle above (93 octane, best-torque spark or the knock limit; Intake tab, Knock and spark), a plain fuel-air cycle on a closed throttle, then the valve lifting along its cam flank, choked and then subsonic flow, and the piston’s push. The valves and the pipes run together, step by step: each valve flows into its own pipe at the pressure that pipe holds at that instant, the waves coming back from collectors, mufflers and the tip included, so one cylinder’s pulse and a header’s scavenging change how the next one empties (that is where a Subaru’s unequal-length burble comes from). The pipe on this tab is a plane-wave waveguide: every section has its length, area and gas temperature, every area step reflects by its impedance step, junctions and splits scatter by admittance, pulses steepen down the primaries, each tip reflects the lows and radiates the rest, and the walls, a packed body, a converter and the mean flow take energy out. The firing angles are this engine’s. Checks (sound/test_pulse_sound.js): pipe modes within 1% of this tab’s; a simple expansion chamber’s transmission loss within 0.4 dB of the textbook formula; unequal-length 4-2-1 primaries carry half orders that equal ones do not. Against the owner’s Outback recordings the order spectrum misses by 6.5 to 12 dB RMS at five speeds, on estimated stock manifold lengths (validation/listen; OpenWAM on the same geometry: 10 to 13 dB). Method after ECU Lab (MIT), github.com/DNiev/ecu-lab.</p><ul class="cap">'+PSND.LIMITS.map(x=>'<li>'+esc(x)+'</li>').join('')+'<li>The model level is for comparing designs with each other, not a calibrated sound level: on the checks so far it reads high.</li></ul></details>';
+  h+='<details style="margin-top:8px"><summary>How the sound is made, and its limits</summary><p class="cap">Every cylinder is computed as it empties: the cylinder pressure at valve opening from a closed-cycle model on the displacement, compression and throttle above (93 octane, best-torque spark or the knock limit; Intake tab, Knock and spark), a plain fuel-air cycle on a closed throttle, then the valve lifting along its cam flank, choked and then subsonic flow, and the piston’s push. The valves and the pipes run together, step by step: each valve flows into its own pipe at the pressure that pipe holds at that instant, the waves coming back from collectors, mufflers and the tip included, so one cylinder’s pulse and a header’s scavenging change how the next one empties (that is where a Subaru’s unequal-length burble comes from). The pipe on this tab is a plane-wave waveguide: every section has its length, area and gas temperature, every area step reflects by its impedance step, junctions and splits scatter by admittance, pulses steepen down the primaries, each tip reflects the lows and radiates the rest, and the walls, a packed body, a converter and the mean flow take energy out. The firing angles are this engine’s. Checks (sound/test_pulse_sound.js): pipe modes within 1% of this tab’s; a simple expansion chamber’s transmission loss within 0.4 dB of the textbook formula; unequal-length 4-2-1 primaries carry half orders that equal ones do not. Against the owner’s Outback recordings the order spectrum misses by 6.5 to 12 dB RMS at five speeds, on estimated stock manifold lengths (OpenWAM on the same geometry: 10 to 13 dB). Method after ECU Lab (MIT), github.com/DNiev/ecu-lab.</p><ul class="cap">'+PSND.LIMITS.map(x=>'<li>'+esc(x)+'</li>').join('')+'<li>The model level is for comparing designs with each other, not a calibrated sound level: on the checks so far it reads high.</li></ul></details>';
   out.innerHTML=h;
 }
 function listenGo(){
@@ -39132,6 +39134,7 @@ function scSection(ind,p,r){
   if(b.type!=='centrifugal'&&!(b.dispL>0&&b.maxRpm>0)) return sec('Supercharger across the range','<div class="note warn">Fill in the blower’s displacement per turn and rated speed.</div>');
   const cc=val('i-disp'), ve=(val('i-ve')||85)/100, idle=val('i-idle'), red=val('i-red'), peak=val('i-rpm'), boost=val('i-boost');
   if(!(cc>0&&red>0&&peak>0)) return '';
+  if(![val('i-tin'),val('i-tamb')].every(Number.isFinite)) return sec('Supercharger across the range','<div class="note">Fill in the intake air and outside air temperatures above to run the supercharger across the range.</div>');
   const base={blower:b,ccTotal:cc,ve,tInC:val('i-tin'),tAmbC:val('i-tamb'),ice:Math.max(0,Math.min(1,(val('i-ice')||0)/100)),icDpKpa:val('i-icdp')||0};
   let ratio=val('i-sc-ratio'), solved=false;
   if(!(ratio>0)){ ratio=boost>0?BLW.ratioFor(base,peak,boost/6.894757):b.defaultRatio; solved=boost>0;
@@ -39212,6 +39215,7 @@ function fuSection(ind,p,r){
   const sel=$('i-fu-fuel').value; $('i-fu-eth-wrap').hidden=sel!=='flex';
   const cc=val('i-disp'), ve=(val('i-ve')||85)/100, rpm=val('i-rpm'); if(!(cc>0&&rpm>0)) return '';
   const boosted=ind!=='na', boost=boosted?Math.max(0,val('i-boost')||0):0, pr=(101.325+boost)/101.325;
+  if(![val('i-tin'),val('i-tamb')].every(Number.isFinite)) return sec('Fuel system for this airflow','<div class="note">Fill in the intake air and outside air temperatures above to size the fuel system.</div>');
   const tin=val('i-tin'), tamb=val('i-tamb'), eff=boosted?((val('i-eff')||70)/100):1, ice=boosted?Math.max(0,Math.min(1,(val('i-ice')||0)/100)):0;
   const t2=boosted?compOut(tin,pr,eff):tin, t3=t2-ice*(t2-tamb);
   // the engine's air at peak power: VE × charge density × displacement × rpm/120 (with a blower, the blower's own solve)
@@ -39232,7 +39236,7 @@ function fuSection(ind,p,r){
   h+='<p class="cap">Fuel mass = air ÷ (lambda × stoichiometric ratio); injector flow scales with the square root of the pressure across it; lb/h converted at this fuel’s density. E85 needs about 1.5 times the fuel mass and 1.43 times the volume of gasoline for the same air and lambda, and carries about two-thirds of the energy per kilogram, so it makes similar power from the same air. Fuel figures (stoichiometric ratio, density, heating value, RON/MON) from ECU Lab (MIT), github.com/DNiev/ecu-lab. The highest duty cycle a port injector should see is a tuning rule (80 to 85%), not a physical limit.</p>';
   return sec('Fuel system for this airflow',h);
 }
-{ const r0=TABS.intake.render; TABS.intake.render=()=>{ r0(); try{ const ind=$('i-ind').value, det=$('i-details'); if(det){ let box=document.getElementById('i-fuel-sec'); if(!box){ box=document.createElement('div'); box.id='i-fuel-sec'; } det.appendChild(box); box.innerHTML=fuSection(ind); } }catch(e){} }; }
+INTAKE_TAIL.push(ind=>fuSection(ind));
 
 /*@FUEL_END@*/
 /*@CYCLE_BEGIN@*/
@@ -39366,6 +39370,7 @@ const ivcFromDur=d=>Number.isFinite(d)&&d>150?Math.max(20,d/2-90):45;
 function knSection(ind){
   const cc=val('i-disp'), cr=val('i-cr'), red=val('i-red'), peak=val('i-rpm'), idle=val('i-idle');
   if(!(cc>0&&cr>1&&red>0&&peak>0)) return '';
+  if(![val('i-tin'),val('i-tamb')].every(Number.isFinite)) return sec('Knock and spark on this fuel','<div class="note">Fill in the intake air and outside air temperatures above to work out the knock limit.</div>');
   const sel=$('i-fu-fuel').value, fuel=sel==='flex'?FUEL.blend(val('i-fu-eth')||0):FUEL.FUELS[sel];
   const ncyl=(engineFrom('i').order||[]).length||8, boosted=ind!=='na', ve=(val('i-ve')||85)/100, tin=val('i-tin'), tamb=val('i-tamb');
   const eff=(val('i-eff')||70)/100, ice=Math.max(0,Math.min(1,(val('i-ice')||0)/100)), lam=val('i-fu-lam')>0?val('i-fu-lam'):(boosted?0.80:0.87), margin=Number.isFinite(val('i-kn-margin'))?val('i-kn-margin'):2;
@@ -39390,7 +39395,7 @@ function knSection(ind){
   h+='<p class="cap">From one integrated pressure trace per point, intake close to exhaust open: Wiebe burn, two zones, Woschni wall heat, the Livengood-Wu knock integral on the Douaud-Eyzat ignition delay at Kalghatgi’s octane index for this engine’s charge; best torque puts 50% burned 8.5° after TDC. Intake closing from the cam duration above ('+ivcFromDur(val('i-dur')).toFixed(0)+'° after BDC'+(Number.isFinite(val('i-dur'))?'':', assumed')+')'+(ind==='turbo'?'; exhaust manifold pressure taken as 1.2 × boost':'')+'. Ported from ECU Lab (MIT), github.com/DNiev/ecu-lab, without its dissociation and rich-flame chemistry; on a GM LS1 at peak power it gives 26° spark, 61 bar and 775 °C against ECU Lab’s 29°, 59 bar and 757 °C. ECU Lab notes its knock model runs a few degrees pessimistic under boost below 2,000 rpm. A guide to where the limit is, not a spark table to run.</p>';
   return sec('Knock and spark on this fuel',h);
 }
-{ const r0=TABS.intake.render; TABS.intake.render=()=>{ r0(); try{ const det=$('i-details'); if(det){ let box=document.getElementById('i-knock-sec'); if(!box){ box=document.createElement('div'); box.id='i-knock-sec'; } det.appendChild(box); box.innerHTML=knSection($('i-ind').value); } }catch(e){ console.error(e); } }; }
+INTAKE_TAIL.push(ind=>knSection(ind));
 // Listen: the cylinder at exhaust opening from the same cycle, on 93, at best spark or the knock limit
 window.ETListenEvo=q=>{
   if(q.load==='overrun') return null;
