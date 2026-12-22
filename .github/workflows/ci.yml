@@ -1,0 +1,52 @@
+name: CI
+
+# The quick physics checks and the inlined-module check; tests.yml runs the whole suite, page tests included.
+# The pattern (gate every change on the physics tests) is ECU Lab's (github.com/DNiev/ecu-lab, .github/workflows/ci.yml).
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  physics:
+    name: Physics and writers (Node + Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Listen (pulse sound) physics
+        run: node sound/test_pulse_sound.js
+      - name: Supercharger, fuel-system and closed-cycle (knock) physics
+        run: |
+          node induction/test_blower.js
+          node induction/test_fuel.js
+          node induction/test_cycle.js
+      - name: The modules inlined in the page match their source files
+        run: |
+          for p in listen blower fuel cycle; do python3 web/patches/${p}_patch.py; done
+          git diff --exit-code web/index.html || (echo "web/index.html is out of date: run the scripts in web/patches" && exit 1)
+      - name: OpenWAM writers agree (Python and JavaScript)
+        working-directory: openwam
+        run: node test_py_js.js
+      - name: Header router
+        working-directory: fusion-addin/tests
+        run: |
+          python3 test_header.py
+          python3 test_header_uel.py
+          python3 test_router.py
+      - name: LS3 180-degree template
+        working-directory: layouts/ls3-180
+        run: python3 test_template.py
+

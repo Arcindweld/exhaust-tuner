@@ -22,7 +22,7 @@ stated estimate, and limits are written down plainly next to the result they aff
 | `rust/et_app/` | The Windows program's window (`ExhaustTuner.exe`): the page in WebView2 (wry and tao), served from the program's folder at `https://app.exhaust-tuner/`, with folder and save dialogs (rfd). |
 | `openwam/` | Writes OpenWAM 2.2 cases from the page's design (`make_wam.py` and its byte-identical JavaScript port `wam_export.js`; two-strokes `make_wam2t.py` and `wam2t_export.js`), reads the results back. Besides the engine and headers: mufflers as volumes with several exits, J-pipe and Helmholtz side branches, parallel paths between two junctions (tube bundles, augers), merge losses from the CFD, measured valve lift profiles, and for two-strokes a reed with a lift stop. `node test_py_js.js` and `node test_py_js_2t.js` check the writers agree. `patches/` holds the one change made to OpenWAM before it is built (the reed lift stop); every other input runs as on a stock OpenWAM 2.2. |
 | `cfd/` | OpenFOAM v2412 case generator for intake tracts and exhaust parts (`intake_cfd.py`, JavaScript port `intake_cfd.js`), validation against Blair & Cahoon and handbook loss coefficients (`validation/`, `NOTES.md`). |
-| `sound/` | Sound from simulation and from recordings: `wam_sound.py` (tailpipe monopole from OpenWAM outflow), `rpm_track.py` and `order_spectrum.py` (engine speed and order spectrum of a recording), `order_compare.py` (model vs recording). |
+| `sound/` | Sound from simulation and from recordings: `pulse_sound.js` (the Sound tab's Listen: each exhaust event played through the designed pipe, in the browser; tests `test_pulse_sound.js`), `wam_sound.py` (tailpipe monopole from OpenWAM outflow), `rpm_track.py` and `order_spectrum.py` (engine speed and order spectrum of a recording), `order_compare.py` (model vs recording). |
 | `enginesim/` | Exporter for Engine Simulator files (the Arcindweld fork with the 1-D exhaust lives in its own repository, `Arcindweld/engine-sim`). |
 | `validation/` | Measured vehicles: 2004 Subaru Outback 2.5i and 2026 Aprilia RS 660 (recordings, order spectra, model comparisons, research). |
 | `layouts/` | Worked systems, e.g. the LS3 180-degree headers-back layout used to build the template. |
@@ -30,7 +30,9 @@ stated estimate, and limits are written down plainly next to the result they aff
 | `installer/` | Inno Setup script for the per-user installer. |
 | `tools/openfoam/` | Builds OpenFOAM v2412 for Windows from ESI's source release (MinGW-w64 cross build, one small patch) and checks it against the Linux results before it can ship. |
 | `cad/` | Rough parametric models of bought parts for laying out around (Holley 105 mm throttle body; K&N round tapered filter). |
-| `docs/` | Project status and open items (`STATUS.md`). |
+| `induction/` | Superchargers as machines (`blower.js`), the fuel system for an airflow (`fuel.js`) and the closed cycle for knock limit, best spark, peak pressure and EGT (`cycle.js`), inlined into the Intake tab; tests `test_blower.js`, `test_fuel.js`, `test_cycle.js`. |
+| `docs/` | Project status and open items (`STATUS.md`); what ECU Lab has that this project did not, and what was ported (`ecu-lab-comparison.md`). |
+| `web/patches/` | The scripts that apply page changes (`listen_patch.py`, `blower_patch.py`, `fuel_patch.py` and `cycle_patch.py` inline `sound/pulse_sound.js` and the `induction/` modules; the wave simulation’s brake torque is Heywood’s total friction, with ECU Lab’s component friction model and piston-speed check beside it). |
 
 ## Running the tests
 
@@ -72,6 +74,10 @@ when nothing failed and every skip was expected.
 The pieces one at a time:
 
 ```
+# Listen, supercharger and fuel physics (Node 18+)
+node sound/test_pulse_sound.js
+node induction/test_blower.js && node induction/test_fuel.js && node induction/test_cycle.js
+
 # page tests (Node 18+ and Playwright: npm i playwright && npx playwright install chromium); the runner's web suite
 web/tests/run_all_tests.sh
 
@@ -144,6 +150,8 @@ to the page, and sent only with requests to api.github.com, not with the redirec
 Code: `rust/et_host/src/updater.rs`; tests: `rust/et_host/tests/updater.rs`, `web/tests/update_ui.js`, and the installer step in
 `windows.yml` that updates the installed program the same way and checks that it opens again.
 
+`.github/workflows/ci.yml` runs the Listen, supercharger, fuel and knock checks, and that the modules inlined in the page match their files.
+
 ## Third-party software
 
 OpenWAM (CMT-Motores Térmicos, Universitat Politècnica de València) and OpenFOAM (ESI-OpenCFD) are GPL-3.0 programs.
@@ -151,3 +159,13 @@ They are run as separate programs; their source is at https://github.com/CMT-UPV
 https://develop.openfoam.com/Development/openfoam (the Windows build's patch and scripts are in `tools/openfoam/` and
 ship next to it). Engine Simulator is MIT-licensed (Ange Yaghi).
 `licenses/NOTICE.txt` is what the installer shows.
+
+The Listen sound model (`sound/pulse_sound.js`), the supercharger model and fuel figures (`induction/`), and the friction and piston-speed checks on the wave simulation are ported
+and adapted from ECU Lab, https://github.com/DNiev/ecu-lab, MIT licence:
+
+> Copyright (c) CaribouTuning and Turtle.GTI. Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal in the Software without restriction,
+> including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+> of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+> Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
