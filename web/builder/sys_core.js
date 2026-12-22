@@ -103,7 +103,7 @@
     turndown: { name: 'Tip, turned down', f: [['ang', 'Angle', 'deg', 60, 10, 90], ['clr', 'Centerline radius', 'len', 114.3, 15, 500]], end: true }
   };
   let seq = 0;
-  const uid = () => 'p' + (++seq).toString(36) + Math.random().toString(36).slice(2, 9);
+  const uid = () => 'p' + (++seq);                         // counted, never random: layout() moves the count past every id it meets, so a loaded system's are not reused
   function makePart(type, over, od) {
     const T = TYPES[type]; if (!T) throw new Error('no such part: ' + type);
     const p = { id: uid(), type, kids: type === 'split' ? [null, null] : T.end ? [] : [null] };
@@ -154,6 +154,7 @@
   function layout(sys) {
     const parts = [], open = [], w = sys.start.wall;
     const ringS = (F, r) => ({ o: F.o, t: F.t, u: F.u, d: F.u, k: 1, r });
+    walk(sys, p => { const n = +String(p.id).slice(1); if (n > seq) seq = n; });
     (function go(p, F, od, par, k, dist, path) {
       if (!p) { open.push({ par: par ? par.id : null, k, F, od, dist, path }); return; }
       const r = od / 2, q = { p, od, od2: od, wall: w, F, dist, path, tubes: [], ends: [], L: 0 };

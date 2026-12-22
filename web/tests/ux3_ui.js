@@ -171,7 +171,7 @@ const FILE = path.resolve(process.argv[2] || 'index.html'), ONLY = process.argv[
     const pg = await open('quick', 400);
     await pick(pg, 'Camaro SS 350');
     const order = await pg.$$eval('.tabs [role=tab]', ts => ts.map(t => t.dataset.tab));
-    ok(order.join(',') === 'quick,options,headers,crossover,cats,mufflers,sound,parts,hangers,four-stroke,two-stroke,intake,boom-tubes', 'the strip follows a job (' + order.join(', ') + ')');
+    ok(order.join(',') === 'quick,options,builder,headers,crossover,cats,mufflers,sound,parts,hangers,four-stroke,two-stroke,intake,boom-tubes', 'the strip follows a job (' + order.join(', ') + ')');
     ok(await pg.isVisible('#start-opt'), 'Options is reachable from Start here');
     for (const t of ['headers', 'sound', 'parts', 'cats', 'boom-tubes']) {
       await pg.evaluate(t => { location.hash = t; }, t); await settle(pg);
