@@ -101,7 +101,7 @@
     cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.004)); ask(); }, { passive: false });
     cv.addEventListener('keydown', e => { const k = e.key, m = { ArrowLeft: () => turn(-20, 0), ArrowRight: () => turn(20, 0), ArrowUp: () => turn(0, -20), ArrowDown: () => turn(0, 20), '+': () => zoom(0.85), '=': () => zoom(0.85), '-': () => zoom(1.18) }[k]; if (m) { m(); e.preventDefault(); ask(); } });
     const ro = root.ResizeObserver ? new ResizeObserver(ask) : null; if (ro) ro.observe(cv);
-    return { draw, fit, look, repaint: ask, cam, destroy() { dead = true; if (ro) ro.disconnect(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); host.innerHTML = ''; } };
+    return { draw, fit, look, snap() { if (raf) cancelAnimationFrame(raf); paint(); return cv.toDataURL('image/png'); }, repaint: ask, cam, destroy() { dead = true; if (ro) ro.disconnect(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); host.innerHTML = ''; } };
   }
   root.SysView = { mount, partMesh };
 })(typeof window !== 'undefined' ? window : globalThis);

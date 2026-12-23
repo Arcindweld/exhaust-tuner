@@ -2373,6 +2373,9 @@ Three failed; each is now reproduced by the fake-API tests in the container and 
 - Two into one, 2026-12-22: a Y merge brings a second start; side B is the mirror of side A's own parts, then a run of two bends
   fitted to reach the merge and made again after every change (`routeTo`, `fit`, `addMerge`). Loss: Idelchik 7-30 by its angle,
   equal flow. The same routing takes the open end to a measured mark. The Y split's legs are straight now (they overlapped).
-- Open: not checked against a gauge on a car; one merge at most, both sides one size; not handed to the Sound tab; no published loss found for lined flex or packed
+- Open: not checked against a gauge on a car; one merge at most, both sides one size; converters and mufflers ahead of a merge are plain pipe in Listen; no published loss found for lined flex or packed
   mufflers (counted as tube, reads low); one maker's bench figure stands for every chambered muffler; the start's flow is
   typed or taken from the Cats tab; the scan is not saved with the project; no hand-over to Fusion yet.
+- 2026-12-22, second round: a merged system goes to Listen as two banks with their own secondaries (V and flat engines); bends listed as
+  45/90/180 stock with the angles to cut, packed with a saw cut between; a pie cut opens on the Headers tab's true-scale templates;
+  the customer's file (one HTML page: 3D view, parts, note, approve and ask by email; no pressures or flow in it).

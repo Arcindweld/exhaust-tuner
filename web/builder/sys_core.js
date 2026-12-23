@@ -333,6 +333,16 @@
   /* ---------------- what to buy and cut ---------------- */
   // one pie-cut bend from straight tube, square-cut ends: pieces, cut angle, stick length (the page's pie-cut sum), mm
   function pieStock(p, od, kerf) { const w = pieWelds(p.ang, p.per90), a = p.ang * D2R / (2 * w), T = Math.tan(a); return { welds: w, full: w - 1, half: 2, cut: a / D2R, inside: 2 * (p.clr - od / 2) * T, centre: 2 * p.clr * T, outside: 2 * (p.clr + od / 2) * T, stock: 2 * w * p.clr * T + w * kerf / Math.cos(a) }; }
+  /* the bends to buy, as stock mandrel bends (45, 90, 180 deg): pieces of one tube and radius are packed into 90s (180s for
+     anything over 90), biggest first, a saw cut between pieces and off the end; then each takes the smallest stock that holds it */
+  const STOCK = [45, 90, 180];
+  function bendStock(list, kerf) {
+    const by = {}, out = []; list.forEach(b => { const k = b.od.toFixed(2) + '|' + b.clr.toFixed(2); (by[k] = by[k] || { od: b.od, clr: b.clr, a: [] }).a.push(b.ang); });
+    Object.values(by).forEach(g => { const kd = kerf / g.clr / D2R, bins = [], used = c => c.reduce((x, y) => x + y, 0) + kd * (c.length - 1), full = (c, s) => { const u = used(c); return u <= s + 1e-9 && (Math.abs(u - s) < 0.05 || u + kd <= s + 1e-9 || c.length === 1); };
+      g.a.sort((x, y) => y - x).forEach(a => { const cap = a > 90 ? 180 : 90, b = bins.find(x => full(x.c.concat(a), x.cap)); if (b) b.c.push(a); else bins.push({ cap, c: [a] }); });
+      bins.forEach(b => { const st = STOCK.find(x => full(b.c, x)) || 180, cut = b.c.map(x => +x.toFixed(1)).join(', '), e = out.find(o => o.od === g.od && o.clr === g.clr && o.stock === st && o.cut === cut); if (e) e.n++; else out.push({ od: g.od, clr: g.clr, stock: st, cut, whole: b.c.length === 1 && Math.abs(b.c[0] - st) < 0.05, n: 1 }); }); });
+    return out.sort((a, b) => b.od - a.od || b.stock - a.stock);
+  }
   function order(sys, L, kerf) {
     L = L || layout(sys); kerf = kerf === undefined ? 1.5875 : kerf; const tube = {}, buy = {}, warn = [];
     const addTube = (od, mm, cuts) => { const k = od.toFixed(3); tube[k] = tube[k] || { od, mm: 0, cuts: 0 }; tube[k].mm += mm + kerf * cuts; tube[k].cuts += cuts; }, add = (key, o) => { buy[key] = buy[key] || Object.assign({ n: 0 }, o); buy[key].n++; };
@@ -346,7 +356,7 @@
     });
     L.parts.forEach(q => { const p = q.p; if ((p.type === 'split' || p.type === 'merge') && wye(p).leg * Math.tan(p.ang * D2R) < (p.type === 'split' ? p.od2 : q.od) / 2) warn.push({ id: p.id, t: 'The two legs of the Y still overlap at their ends. Make it longer or open the angle.' }); });
     let joints = 0; L.parts.forEach(q => { const p = q.p; if (p.type === 'pie') joints += pieWelds(p.ang, p.per90); joints += 1; });
-    return { tube: Object.values(tube).sort((a, b) => b.od - a.od), buy: Object.values(buy), joints, warn };
+    return { tube: Object.values(tube).sort((a, b) => b.od - a.od), buy: Object.values(buy), joints, warn, stock: bendStock(L.parts.filter(q => q.p.type === 'bend' || q.p.type === 'turndown').map(q => ({ od: q.od, clr: q.p.clr, ang: q.p.ang })), kerf) };
   }
 
   /* ---------------- a scan behind it: STL in, distance out ---------------- */
@@ -386,6 +396,6 @@
   }
 
   const api = { V, TYPES, GAS, PATM, gammaOf, visc, haaland, stateP0, stateP, bendK, coneK, brickDp, ratedK, pieWelds, WYE, mergeK, routeTo, fit, addMerge, insertAfterB, newSystem, makePart, attach, insertBefore, remove, mirrorSide, find, walk, clone, wrap,
-    startFrame, clockDir, clockToward, layout, massFlow, elements, solve, order, pieStock, readStl, scanGrid, scanDist, clearance };
+    startFrame, clockDir, clockToward, layout, massFlow, elements, solve, order, bendStock, pieStock, readStl, scanGrid, scanDist, clearance };
   root.SysCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
