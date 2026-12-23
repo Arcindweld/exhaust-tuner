@@ -42,6 +42,7 @@ const K={
   VALVE_CD:0.72,                  // valve discharge coefficient
   CAM_RAMP_DEG:62,                // crank degrees to full lift (and the same closing)
   CAM_SHAPE:0.7,                  // flank curvature (below 1: off the seat quickly)
+  P_FLOOR:5000,                   // Pa absolute: the waves add linearly here, so a strong rarefaction could otherwise go below vacuum
   PORT_BACK_KPA:4,                // mean port pressure above the barometer at light drive
   PORT_BACK_PER_DRIVE_KPA:30,     // and how much it rises when the system is driven hard
   DRIVE_REF_W:260000,             // exhaust enthalpy flux that reads as fully driven (a 3.5 L at its power peak)
@@ -64,8 +65,10 @@ COV_FLOOR:0.02, COV_LIGHT_LOAD:0.10,  // CoV of the pressure at valve opening. T
   VALVE_END_REFLECTION:0.6,       // how much of a returning wave the valve end sends back
   TURBINE_END_REFLECTION:0.3,     // the turbine outlet face, when the pipe starts at a turbine (estimate: a rotor passes most of it)
   CAT_KEEP:0.80, CAT_HZ_M:1400,   // a converter: 10–15 dB insertion loss across the mid band
-  PACK_HZ:300,                    // a packed (absorptive) muffler body. ECU Lab's straight-through muffler is 380 Hz; 1,330 (that × 3.5, its whole
-                                  // cat-back) left 500–1,000 Hz 11–15 dB above the Outback recording at 2,955–3,550 rpm. 250–380 all come closer.
+  PACK_HZ:200,                    // a packed (absorptive) muffler body, one pass: about 9 dB at 250 Hz, 14 at 500, 20 at 1,000, typical of a 13 in can.
+  PACK_AREA:2,                    // and its perforated core guides the wave: the body reflects like this many times the pipe's area, not like an
+                                  // empty box of the whole case. As an empty box with a 1,330 Hz corner the tailpipe behind it rang at
+                                  // 400–500 Hz at every speed, 9–21 dB over the Outback recording (docs/SOUND_ROUGHNESS_2026-12-23.md).
   TURBINE_KEEP:0.42, TURBINE_HZ:2333, TURBINE_L:0.15,  // a turbine ahead of the pipe: what survives one pass and its corner (700 Hz·m over 0.3 m)
   FLOW_FRICTION:0.03, FLOW_CORNER:2.5, FLOW_MACH_STEP:0.02, // mean flow damps every section
   IR_MAX_S:0.45, IR_FLOOR_DB:-70,
@@ -76,7 +79,7 @@ COV_FLOOR:0.02, COV_LIGHT_LOAD:0.10,  // CoV of the pressure at valve opening. T
   // repeat from cycle to cycle follows this model's own tip gas speed to the power 1.5 (sound pressure) at 735 to 3,550 rpm, no load
   // (docs/SOUND_ROUGHNESS_2026-12-23.md). Under load it is carried on by the same law and has not been checked against a recording.
   ROUGH:0.032, ROUGH_EXP:1.5,       // Pa at 1 m from a 1 m² opening at 1 m/s; exponent of the gas speed
-  ROUGH_LO:500, ROUGH_HI:12000, ROUGH_TILT_DB:-1.3,   // band, Hz, and slope per octave (the recording's 1 to 8 kHz octaves)
+  ROUGH_LO:500, ROUGH_HI:8500, ROUGH_TILT_DB:-1.3,   // band, Hz, and slope per octave (the recording's 1 to 8 kHz octaves)
   ROUGH_DECAY:2,                  // the eddies outlive the pulse that made them: decay time = this × pipe diameter / gas speed
   // --- radiation and the space ---
   GROUND:2,
@@ -191,7 +194,9 @@ function buildNet(sys){
   const tubes=[], nodes=[], valves=[];
   const node=(type,extra)=>{ nodes.push(Object.assign({type,ends:[]},extra||{})); return nodes.length-1; };
   const tube=(s,a,b,share)=>{ tubes.push({s:Object.assign({kind:'pipe'},s),a,b,share}); const t=tubes.length-1; nodes[a].ends.push([t,'a']); nodes[b].ends.push([t,'b']); return t; };
-  const chain=(list,from,share)=>{ let at=from; list.forEach(s=>{ const nx=node('junction'); tube(s,at,nx,share); at=nx; }); return at; };
+  const core=(s,i,list)=>{ if(s.kind!=='pack') return s; const n=[list[i-1],list[i+1]].filter(x=>x&&x.kind!=='pack').map(x=>x.A);
+    return n.length?Object.assign({},s,{A:Math.min(s.A,K.PACK_AREA*Math.max(...n))}):s; };
+  const chain=(list,from,share)=>{ let at=from; list.map(core).forEach(s=>{ const nx=node('junction'); tube(s,at,nx,share); at=nx; }); return at; };
   const nInj=sys.header?sys.header.prim.length:1;
   let start;
   if(sys.header){
@@ -222,7 +227,7 @@ function makeNet(sys,sr,o){
   const pAbs=(sys.pAbsKpa||P_ATM)*1000;
   net.tips.forEach(n=>{ const t=net.tubes[net.nodes.find(x=>x.i===n).ends[0][0]]; t.s=Object.assign({},t.s,{L:t.s.L+K.END_CORR*Math.sqrt(t.s.A/Math.PI)}); t.tip=true; });
   const T=net.tubes.map(t=>({s:t.s,share:t.share,tip:!!t.tip,Y:t.s.A*t.s.c,D:Math.sqrt(4*t.s.A/Math.PI),rho:pAbs/(R*tempOfC(t.s.c)),
-    lpR:0,lpL:0,aR:0,aL:0,lastF:-1e9,lastB:-1e9,steep:false}));
+    lpR:0,lpL:0,aR:0,aL:0,lastF:-1e9,lastV:0,lastB:-1e9,steep:false}));
   const lossOf=(q,md,pipeMach)=>{
     const s=q.s, mach=md*q.share/(q.rho*s.A*s.c);
     let keep=Math.pow(1-K.WALL_LOSS_PER_M,s.L)*Math.exp(-K.FLOW_FRICTION*mach*s.L/q.D), extraHz=Infinity;
@@ -252,9 +257,12 @@ function makeNet(sys,sr,o){
   // write v into a tube leaving end w ('a' = forward), d samples ahead; a steepening tube moves a crest ahead by its own speed
   const write=(q,w,v,d)=>{
     if(w==='a'){
-      if(q.steep&&v!==0){ const u=v/(q.rho*q.s.c), beta=(1.25+1)/2, c=q.s.c;
+      if(q.steep){ const u=v/(q.rho*q.s.c), beta=(1.25+1)/2, c=q.s.c;
         const dd=q.s.L*fs*(1/Math.max(c*0.2,c+beta*u)), t=Math.max(step+Math.min(q.N-2,Math.max(1,dd-(q.s.L/c*fs-q.delay))),q.lastF+K.SHOCK_MIN_STEP);
-        q.lastF=t; const i0=Math.floor(t), f=t-i0; q.R[i0%q.N]+=v*(1-f); q.R[(i0+1)%q.N]+=v*f; }
+        // the wave is reshaped, not re-added: every slot between the last arrival and this one takes the value between the two, so a
+        // front that bunches up keeps its height and a stretched tail has no holes in it
+        const t0=Math.max(q.lastF,step), v0=q.lastV; for(let k=Math.floor(t0)+1;k<=t;k++) q.R[k%q.N]=v0+(v-v0)*clamp((k-t0)/Math.max(1e-9,t-t0),0,1);
+        q.lastF=t; q.lastV=v; }
       else q.R[(step+d)%q.N]+=v;
     } else q.Lb[(step+d)%q.N]+=v;
   };
@@ -448,22 +456,24 @@ function render(q){
   let theta=0, events=0, nextCycle=0, pb=backAt(rpmAt(0))*1000, blockN=Math.round(0.05*fs), mdots=[];
   const evAngles=q.angles.map(a=>((a+openDeg)%cyc+cyc)%cyc);
   const orf=(c,pd,tb)=>pd<=c.p1?c.area*c.p1*through(pd/c.p1)/Math.sqrt(R*c.T1):-c.area*pd*through(c.p1/pd)/Math.sqrt(R*tb);
-  let vi=0;
+  // what drives the pipe is the volume the gas takes up in it, not its mass: gas hotter than the pipe's swells the wave (a wide-open
+  // blowdown), cold air pumped through on a fuel cut shrinks it. Gas drawn back is the pipe's own.
+  const swell=(c,pd,tb)=>pd<=c.p1?c.T1/tb:1;
   const valveFn=(node,pin)=>{
     const idx=net.valves.indexOf(node), list=served[idx], Z=zOf[idx], tb=tbOf[idx];
     let open=null; for(const k of list) if(cyl[k].open){ (open=open||[]).push(k); }
     if(!open){ lpOut[idx]=srcPole*lpOut[idx]; return rClosed*pin+lpOut[idx]; }
     // the port pressure the flow itself makes: p_port = p_back + (1 + r) p_in + Z ṁ, solved with the orifices
     const base=pb+(1+rClosed)*pin;
-    const tot=md=>{ let s=0; for(const k of open) s+=orf(cyl[k],base+Z*md,tb); return s; };
+    const tot=md=>{ let s=0; const pd=Math.max(K.P_FLOOR,base+Z*md); for(const k of open) s+=orf(cyl[k],pd,tb)*swell(cyl[k],pd,tb); return s; };
     const m0=tot(0); let md=m0;
     if(m0!==0){ let lo=Math.min(0,m0), hi=Math.max(0,m0); for(let it=0;it<16;it++){ const mid=(lo+hi)/2; if(mid-tot(mid)>0) hi=mid; else lo=mid; } md=(lo+hi)/2; }
-    const pport=base+Z*md, dt=1/fs;
+    const pport=Math.max(K.P_FLOOR,base+Z*md), dt=1/fs;
     let total=0;
-    for(const k of open){ const c=cyl[k]; let mk=orf(c,pport,tb);
+    for(const k of open){ const c=cyl[k], sw=swell(c,pport,tb); let mk=orf(c,pport,tb);
       if(mk>=0){ mk=Math.min(mk,Math.max(0,c.m-c.m*Math.pow(Math.min(1,pport/c.p1),invG))/dt); const m2=c.m-mk*dt; c.T=c.T1*Math.pow(m2/c.m,gm-1); c.m=m2; }
       else { mk=Math.max(mk,-Math.max(0,pport-c.p1)*c.vN/(gm*R*tb)/dt); const dm=-mk*dt, m2=c.m+dm; c.T=(c.m*c.T1+gm*dm*tb)/m2; c.m=m2; }
-      c.V=c.vN; total+=mk; }
+      c.V=c.vN; total+=mk*sw; }
     // the flow enters the pipe band-limited (the gas in the port cannot change its flow faster than about 5 kHz)
     lpOut[idx]=Z*total+srcPole*(lpOut[idx]-Z*total);
     return rClosed*pin+lpOut[idx];

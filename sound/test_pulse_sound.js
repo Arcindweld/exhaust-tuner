@@ -129,5 +129,16 @@ const run = o => PS.render(Object.assign({}, base, o));
   const d = [3, 4, 5, 6, 7, 8].map(seed => q(1980, 24.1, { seed, seconds: 20, rough: false, sr: 11025 }).driftPct), dm = d.reduce((a, b) => a + b) / d.length;
   ok(dm > 0.6 && dm < 1.4, 'a held speed drifts ' + dm.toFixed(2) + ' % (recording 1.1-1.4)');
 }
+// 10. a strong rarefaction never drives the port below vacuum: that made the flow NaN and the pipe silent for the rest of the render
+{
+  const prim = [800, 820, 810, 790].map(L => ({ L: L / 1000, A: A(0.0445), c: sos(500), kind: 'pipe' }));
+  const tr = [{ L: 0.15, A: A(0.076), c: sos(440), kind: 'pipe' }, { L: 1.5, A: A(0.0635), c: sos(350), kind: 'pipe' }, { L: 0.48, A: 7.4 * A(0.0635), c: sos(300), kind: 'pack' }, { L: 1.3, A: A(0.0635), c: sos(240), kind: 'pipe' }];
+  for (const load of ['overrun', 'part', 'wot']) for (const rpm of [3000, 4500, 5800]) {
+    const r = PS.render({ sr, seconds: 1.5, cycle: 720, angles: [0, 270, 450, 540], cylTotal: 8, ccTotal: 5733, bore: 101.6, cr: 9.5, evo: 52, evc: 20, overlap: 12, plan: { mode: 'hold', rpm }, load, sys: { trunk: tr, split: null, turbo: false, header: { prim, stages: [] } }, micM: 1, space: 'off', seed: 7, rough: false });
+    const rms = (a, b) => { let t = 0; for (let i = a * sr | 0; i < (b * sr | 0); i++) t += r.left[i] ** 2; return Math.sqrt(t / ((b - a) * sr)); };
+    const drop = 20 * Math.log10(rms(1, 1.4) / rms(0.1, 0.4));
+    ok(r.left.every(Number.isFinite) && drop > -12, 'V8 bank, ' + load + ' at ' + rpm + ' rpm still sounds after a second: ' + drop.toFixed(1) + ' dB');
+  }
+}
 console.log(fails ? 'FAILS: ' + fails : 'all passed');
 process.exit(fails ? 1 : 0);

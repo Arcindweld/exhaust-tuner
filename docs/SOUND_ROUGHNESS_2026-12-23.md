@@ -38,9 +38,31 @@ sqrt(tip area) x speed^1.5 / distance, one constant for all speeds, dying away o
 | 2,955 | -34.2 / -36.0 | -36.9 / -37.4 | -37.9 / -38.7 |
 | 3,550 | -33.5 / -31.8 | -34.8 / -33.2 | -36.8 / -34.6 |
 
+## Second pass, after the owner listened ("significantly better but still needs some work")
+
+Every fault below was found by comparing third-octaves with the recording or by a failing test; numbers are Listen on the Outback.
+
+5. **The pipe was driven by the gas's mass, not its volume.** Gas leaving the cylinder hotter than the pipe's takes up more room, so a
+   wide-open blowdown came out too quiet and the cold air of a fuel cut too loud. The flow into the pipe is now scaled by T_cylinder / T_pipe
+   on the way out. With no constant changed, the 2-8 kHz part went to -32.0 / -32.0 / -31.7 dB of the whole at 735 / 1,980 / 3,550 rpm
+   (recording -32.2 / -32.1 / -30.0).
+6. **Steepening pulses were re-added, not reshaped.** Samples that bunched up in one slot were summed (up to five times too tall) and
+   stretched parts left holes: false harshness, about 30 dB at 2-8 kHz on a V8 fuel cut at 4,500 rpm. Now interpolated.
+7. **The port could go below vacuum**: NaN, then silence for the rest of the render (V8 bank from about 4,500 rpm, wide open and fuel cut).
+   Floored at 5 kPa; test 10.
+8. **The packed body rang the tailpipe** at 400-500 Hz at every speed (9-21 dB over). It is now a perforated core (reflects like twice the
+   pipe's area) with a 200 Hz corner. 100 Hz fitted the no-load recording better but choked a V8 by 20 dB at full throttle: not used.
+9. The roughness tops out at 8.5 kHz instead of 12 (about 10 dB over at 12.5 kHz).
+
+Tried and dropped: letting part of each pulse's edge straight through the packed body. It did not make the top end repeat as the recording's does.
+
+Off the throttle at about 2,925 rpm the car is 1.5 dB louder at 40-250 Hz than held there; Listen is 6.6 dB louder (10.7 before 5).
+
 ## Not settled
 
-- 250-500 Hz is still 7-11 dB high at 2,585-3,550 rpm. The car's pipe lengths and muffler inside are placeholders.
+- **The fuel cut is still about 5 dB too loud** (above).
+
+- 400-500 Hz is still 4-16 dB high from 1,980 rpm up (it was 9-21). The car's pipe lengths and muffler inside are placeholders.
 - Part of the recorded roughness is engine and surroundings, not exhaust; one microphone cannot separate them.
 - **Under load nothing has been checked**: the law is carried on. A full-throttle recording of any car whose exhaust is measured would do it.
 - The RS 660's roughness hardly pulses (2 dB) and hardly rises with speed: mostly the engine. Its recording was not used for the fit.
