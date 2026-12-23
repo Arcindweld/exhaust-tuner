@@ -1,0 +1,47 @@
+# Why the sound was not there: the roughness (2026-12-23)
+
+Question from the owner: why does ours still not sound like a car when other simulators do? Measured on the owner's recordings
+(`validation/outback-2004`, fixed gain) against Listen (`sound/pulse_sound.js`), same script on both.
+
+## What was missing
+
+Each cell: correlation of a cycle with the next (1 = a copy) / level against the whole, dB.
+
+| | 60-250 | 250-500 | 500-1k | 1-2k | 2-4k | 4-8k Hz |
+|---|---|---|---|---|---|---|
+| real, idle 730 | 0.92/-0.7 | 0.32/-23.7 | 0.21/-26.5 | 0.11/-29.4 | 0.07/-30.1 | 0.04/-32.0 |
+| ours before, 735 | 0.87/-3.7 | 0.57/-24.6 | 0.63/-30.5 | 0.50/-42.5 | 0.49/-55.5 | 0.22/-77.9 |
+
+1. **No roughness.** Above 1 kHz a real idle is almost all non-repeating sound, 13-46 dB louder than ours. It is not only background: it
+   pulses with the firings (1-2 kHz: 3 dB over the cycle at idle, 9 dB at 3,550 rpm; steady noise reads about 1), while ours swung
+   25-39 dB, i.e. silent between pulses. AngeTheGreat's engine-sim (MIT) multiplies its exhaust flow by noise and plays it through a
+   recorded impulse response; ECU Lab adds 15 % turbulence. Ours had that switched off, and rounds 17-19 looked for it in published jet
+   laws, whose steep speed dependence leaves nothing at idle.
+2. **Too much cycle variation above idle.** 17 % at any light load; the car repeats 0.93-1.00 (60-500 Hz) from 1,980 rpm up.
+3. **The packed muffler absorbed too little** below its 1,330 Hz corner: 500-1,000 Hz 11-15 dB high at 2,955-3,550 rpm.
+4. **A held speed was perfectly constant**; the car drifts 1.1-1.4 %.
+
+## The law
+
+The non-repeating part at the five no-load speeds (735, 1,978, 2,585, 2,955, 3,550 rpm; 1-8 kHz mean) rises 0 / 8.7 / 7.9 / 7.9 / 10.6 dB.
+The model's own tip gas speed (RMS, mean flow included) to the power 1.5 gives 0 / 8.1 / 8.4 / 9.1 / 9.4 dB. So: pressure = `ROUGH` x
+sqrt(tip area) x speed^1.5 / distance, one constant for all speeds, dying away over 2 pipe diameters of travel (`ROUGH_DECAY`), tilt
+-1.3 dB an octave (`ROUGH_TILT_DB`). It is a fit to one car, not a published law.
+
+## After (non-repeating part, dB of the whole; real / ours, ROUGH 0.027; shipped 0.032, 1.5 dB higher)
+
+| rpm | 1-2k | 2-4k | 4-8k |
+|---|---|---|---|
+| 735 | -31.5 / -35.7 | -34.3 / -36.9 | -36.5 / -38.3 |
+| 1,980 | -35.6 / -36.9 | -37.4 / -38.1 | -37.8 / -39.4 |
+| 2,585 | -34.0 / -37.0 | -36.2 / -38.5 | -37.7 / -39.7 |
+| 2,955 | -34.2 / -36.0 | -36.9 / -37.4 | -37.9 / -38.7 |
+| 3,550 | -33.5 / -31.8 | -34.8 / -33.2 | -36.8 / -34.6 |
+
+## Not settled
+
+- 250-500 Hz is still 7-11 dB high at 2,585-3,550 rpm. The car's pipe lengths and muffler inside are placeholders.
+- Part of the recorded roughness is engine and surroundings, not exhaust; one microphone cannot separate them.
+- **Under load nothing has been checked**: the law is carried on. A full-throttle recording of any car whose exhaust is measured would do it.
+- The RS 660's roughness hardly pulses (2 dB) and hardly rises with speed: mostly the engine. Its recording was not used for the fit.
+- "Hear the model" (the wave solver's playback) does not have this law yet.

@@ -109,5 +109,25 @@ const run = o => PS.render(Object.assign({}, base, o));
   ok(String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3)) === 'RIFF' && dv.getUint32(24, true) === sr && w.buf.byteLength === 44 + dry.left.length * 4,
     'WAV: RIFF header, 44.1 kHz, 16-bit stereo');
 }
+// 9. what a real exhaust has and a clean simulation lacks, held to the owner's 2004 Outback recording (docs/SOUND_ROUGHNESS_2026-12-23.md):
+//    the rough 2-8 kHz part sits 34-38 dB under the whole at every no-load speed, it pulses with the firings without going silent between
+//    them, a cycle repeats closely at 2,000 rpm but not at idle, and a held speed drifts about 1 %
+{
+  const pow = (x, lo, hi) => { const N = 1 << 17, re = new Float64Array(N), im = new Float64Array(N); for (let i = 0; i < N; i++) re[i] = x[i + 8000] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+    PS.fft(re, im, false); let s = 0; for (let k = Math.ceil(lo * N / sr); k < hi * N / sr; k++) s += re[k] * re[k] + im[k] * im[k]; return s; };
+  const p4 = [430, 600, 430, 600].map(L => ({ L: L / 1000, A: A(0.038), c: sos(500), kind: 'pipe' }));
+  const tr = [{ L: 0.5, A: A(0.0508), c: sos(420), kind: 'pipe' }, { L: 0.1, A: 2.4 * A(0.0508), c: sos(400), kind: 'cat' }, { L: 2.7, A: A(0.0483), c: sos(300), kind: 'pipe' }, { L: 0.33, A: 0.0219, c: sos(210), kind: 'pack' }, { L: 0.5, A: A(0.0603), c: sos(190), kind: 'pipe' }];
+  const q = (rpm, map, o) => PS.render(Object.assign({ sr, seconds: 4, cycle: 720, angles: [0, 360, 180, 540], cylTotal: 4, ccTotal: 2457, bore: 99.5, cr: 10, evo: 48, evc: 12, overlap: 0,
+    plan: { mode: 'hold', rpm }, load: 'idle', mapKpa: map, sys: { trunk: tr, split: null, turbo: false, header: { prim: p4, stages: [] } }, micM: 1, space: 'off', seed: 3 }, o || {}));
+  const share = r => 10 * Math.log10(pow(r.left, 2000, 8000) / pow(r.left, 40, 16000));
+  const idle = q(735, 21.5), hold = q(1980, 24.1), top = q(3550, 27.3), clean = q(735, 21.5, { rough: false });
+  for (const [n, r, want] of [['735', idle, -32.2], ['1,980', hold, -32.1], ['3,550', top, -30.0]]) ok(Math.abs(share(r) - want) < 4, 'at ' + n + ' rpm the 2-8 kHz part is ' + share(r).toFixed(1) + ' dB of the whole (recording ' + want + ')');
+  ok(share(clean) < share(idle) - 15, 'without the flow roughness it is ' + share(clean).toFixed(1) + ' dB: that was the missing part');
+  const v = { L: 1, A: A(0.05), c: sos(300), kind: 'pipe' }, mk = u => { const m = new Float32Array(sr * 2); m.fill(u * 0.6 * v.A); return PS.roughness(m, { s: v, rho: 0.6, D: 0.05 }, sr * 2, sr, 5); };
+  const rms = x => Math.sqrt(x.reduce((t, y) => t + y * y, 0) / x.length), ex = Math.log2(rms(mk(40)) / rms(mk(20)));
+  ok(Math.abs(ex - PS.K.ROUGH_EXP) < 0.02, 'twice the gas speed: the roughness rises by a power of ' + ex.toFixed(2));
+  const d = [3, 4, 5, 6, 7, 8].map(seed => q(1980, 24.1, { seed, seconds: 20, rough: false, sr: 11025 }).driftPct), dm = d.reduce((a, b) => a + b) / d.length;
+  ok(dm > 0.6 && dm < 1.4, 'a held speed drifts ' + dm.toFixed(2) + ' % (recording 1.1-1.4)');
+}
 console.log(fails ? 'FAILS: ' + fails : 'all passed');
 process.exit(fails ? 1 : 0);

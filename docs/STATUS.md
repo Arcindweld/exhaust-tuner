@@ -2379,3 +2379,7 @@ Three failed; each is now reproduced by the fake-API tests in the container and 
 - 2026-12-22, second round: a merged system goes to Listen as two banks with their own secondaries (V and flat engines); bends listed as
   45/90/180 stock with the angles to cut, packed with a saw cut between; a pie cut opens on the Headers tab's true-scale templates;
   the customer's file (one HTML page: 3D view, parts, note, approve and ask by email; no pressures or flow in it).
+
+## Sound: the roughness (2026-12-23)
+
+Listen now has flow roughness fitted to the Outback recording, idle-only cycle variation, a 300 Hz packed body and a drifting held speed: docs/SOUND_ROUGHNESS_2026-12-23.md. Open: the same law in "Hear the model"; a full-throttle recording to check it under load; 250-500 Hz still high.

@@ -46,7 +46,10 @@ const K={
   PORT_BACK_PER_DRIVE_KPA:30,     // and how much it rises when the system is driven hard
   DRIVE_REF_W:260000,             // exhaust enthalpy flux that reads as fully driven (a 3.5 L at its power peak)
   // --- cycle-to-cycle variation (ECU Lab) ---
-  COV_FLOOR:0.05, COV_LIGHT_LOAD:0.125,  // CoV of the pressure at valve opening: 1–2% CoV IMEP at WOT, 4–8% at idle, × 2–3 late in the stroke
+COV_FLOOR:0.02, COV_LIGHT_LOAD:0.10,  // CoV of the pressure at valve opening. The light-load part belongs to idle: the Outback recording
+                                  // repeats 0.95 from cycle to cycle at 735 rpm (60–250 Hz) but 1.00 at 1,980 and above, so it fades between:
+  COV_IDLE_RPM:1000, COV_FADE_RPM:1000,
+  WANDER:0.010, WANDER_S:1.7,     // a held engine speed drifts: 1.1–1.4 % measured on the Outback, falling to 1/e in 1.7 s
   COV_PERSISTENCE:0.55,           // lag-one autocorrelation of IMEP in dilute spark ignition, 0.3–0.6
   CYLINDER_SPREAD:0.035,          // fixed cylinder-to-cylinder spread in charge
   LOPE_OVERLAP_MIN_DEG:1.5, LOPE_PER_OVERLAP_DEG:0.013, LOPE_MAX:0.6, LOPE_IDLE_RPM:800, LOPE_FADE_RPM:2000,
@@ -61,12 +64,20 @@ const K={
   VALVE_END_REFLECTION:0.6,       // how much of a returning wave the valve end sends back
   TURBINE_END_REFLECTION:0.3,     // the turbine outlet face, when the pipe starts at a turbine (estimate: a rotor passes most of it)
   CAT_KEEP:0.80, CAT_HZ_M:1400,   // a converter: 10–15 dB insertion loss across the mid band
-  PACK_HZ:1330,                   // a packed (absorptive) muffler body: ECU Lab's straight-through corner, 380 Hz × 3.5
+  PACK_HZ:300,                    // a packed (absorptive) muffler body. ECU Lab's straight-through muffler is 380 Hz; 1,330 (that × 3.5, its whole
+                                  // cat-back) left 500–1,000 Hz 11–15 dB above the Outback recording at 2,955–3,550 rpm. 250–380 all come closer.
   TURBINE_KEEP:0.42, TURBINE_HZ:2333, TURBINE_L:0.15,  // a turbine ahead of the pipe: what survives one pass and its corner (700 Hz·m over 0.3 m)
   FLOW_FRICTION:0.03, FLOW_CORNER:2.5, FLOW_MACH_STEP:0.02, // mean flow damps every section
   IR_MAX_S:0.45, IR_FLOOR_DB:-70,
   OVERSAMPLE:4,                   // the waveguide runs at 4× the audio rate: 3.4 mm length resolution at 44.1 kHz and 600 m/s
   SHOCK_MIN_STEP:0.2,             // the steepest a steepened front may get, in samples
+  // --- flow roughness: the broadband part of a real exhaust, carried by the gas leaving the tip ---
+  // Fitted to a real car, not taken from a jet-noise law: on the fixed-gain 2004 Outback recording the part of the sound that does NOT
+  // repeat from cycle to cycle follows this model's own tip gas speed to the power 1.5 (sound pressure) at 735 to 3,550 rpm, no load
+  // (docs/SOUND_ROUGHNESS_2026-12-23.md). Under load it is carried on by the same law and has not been checked against a recording.
+  ROUGH:0.032, ROUGH_EXP:1.5,       // Pa at 1 m from a 1 m² opening at 1 m/s; exponent of the gas speed
+  ROUGH_LO:500, ROUGH_HI:12000, ROUGH_TILT_DB:-1.3,   // band, Hz, and slope per octave (the recording's 1 to 8 kHz octaves)
+  ROUGH_DECAY:2,                  // the eddies outlive the pulse that made them: decay time = this × pipe diameter / gas speed
   // --- radiation and the space ---
   GROUND:2,
   T_AMB:293.15,                   // K, outside air                       // pressure doubling on a hard ground plane (microphone on the ground)
@@ -76,7 +87,7 @@ const LIMITS=[
   'Absolute level is an estimate: the source strength rests on a fuel-air cycle with a fixed 70% of the fuel heat left in the gas, and the radiation on a monopole over hard ground.',
   'Plane waves only, as the page’s pipe-mode calculation: a muffler body is a plain expansion chamber of the area entered (no baffles, perforates or Helmholtz necks inside it), a packed body adds a lowpass, a cat adds a fixed loss. Above the first cross mode of a wide box (about 1.84 c ÷ π D) the real box behaves differently.',
   'Without a header entered, all cylinders feeding the pipe enter it at the start of the first section. With one, each cylinder has its own primary (equal or unequal), optionally paired into secondaries (4-2-1, tri-Y), meeting in a plain junction: merge-collector geometry (cone angles, spikes) is not resolved.',
-  'Shell (breakout) noise, jet and flow hiss, induction noise and mechanical noise are not included, except an optional turbo or supercharger tone.',
+  'The rough, breathy part follows the gas speed at the tip by a law fitted to one real car (a 2004 Outback, no load, 735 to 3,550 rpm); under load it is carried on unchecked. Shell (breakout) noise, induction noise and mechanical noise are not included, except an optional turbo or supercharger tone.',
   'The space is generic: ground only, or a synthetic reverberant tail for an open lot or a shop, not a measured room.'
 ];
 
@@ -259,7 +270,7 @@ function makeNet(sys,sr,o){
       else if(n.type==='open'){ const q=e0.t, inc=e0.w==='b'?q.aR:q.aL;
         n.openLp=inc+n.openPole*(n.openLp-inc);
         write(q,e0.w==='b'?'b':'a',-n.openLp,q.delay);
-        const mTip=q.s.A/q.s.c*(inc+n.openLp); outs[tips.indexOf(n)]=(mTip-n.lastM)*fs; n.lastM=mTip; }
+        const mTip=q.s.A/q.s.c*(inc+n.openLp); outs[tips.indexOf(n)]=(mTip-n.lastM)*fs; n.lastM=mTip; if(o.tipFlow) o.tipFlow[tips.indexOf(n)]=mTip; }
       else { let sum=0; for(const e of n.ends) sum+=e.t.Y*(e.w==='b'?e.t.aR:e.t.aL);
         const pJ=2*sum/n.sY;
         for(const e of n.ends){ const q=e.t; if(e.w==='b') write(q,'b',pJ-q.aR,q.delay); else write(q,'a',pJ-q.aL,q.delay); } }
@@ -351,6 +362,27 @@ function spaceIR(kind,sr,seed){
 //     cr, evo (° BBDC), evc (° ATDC, 4-stroke), twoStroke, overlap (°), plan:{mode:'hold',rpm}|{mode:'sweep',from,to},
 //     load:'idle'|'part'|'wot'|'overrun', boostKpa (gauge, 0 NA), lambda, sys:{trunk,split,turbo}, micM, space, seed,
 //     tone:{hz:(rpm)=>Hz | k,cap, level Pa | relDb}|null, header (see impulseResponses), mapKpa (overrides the load's), progress(fraction) }
+// ---------- flow roughness at a tip: noise whose strength follows the gas speed there, pulse by pulse ----------
+// The noise is white, band-limited and tilted; its strength at each instant is ROUGH · √A · u^ROUGH_EXP, with the eddies of each pulse
+// dying away over ROUGH_DECAY diameters of travel rather than at once.
+const roughFilt=(()=>{ const m={}; return sr=>{ if(m[sr]) return m[sr];
+  const N=1024, re=new Float64Array(N), im=new Float64Array(N), hi=Math.min(K.ROUGH_HI,0.45*sr); let e=0;
+  for(let i=0;i<=N/2;i++){ const f=i*sr/N, oc=Math.log2(Math.max(f,1)/1000);
+    const a=f<=0?0:Math.pow(10,(K.ROUGH_TILT_DB-3.0103)*oc/20)/Math.sqrt((1+Math.pow(K.ROUGH_LO/f,6))*(1+Math.pow(f/hi,6)));
+    re[i]=a; if(i>0&&i<N/2) re[N-i]=a; }
+  fft(re,im,true); const h=new Float64Array(513);
+  for(let i=0;i<513;i++){ const k=i-256; h[i]=re[(k+N)%N]*(0.5+0.5*Math.cos(Math.PI*k/257)); e+=h[i]*h[i]; }
+  for(let i=0;i<513;i++) h[i]/=Math.sqrt(e);
+  return m[sr]=h; }; })();
+function roughness(m,tube,n,sr,seed){
+  const A=tube.s.A, r=rng(seed), w=new Float64Array(n+256), amp=new Float64Array(n), g=K.ROUGH*Math.sqrt(A);
+  let s2=0; for(let i=0;i<n;i++){ const u=m[i]/(tube.rho*A); s2+=u*u; } const uRms=Math.sqrt(s2/Math.max(1,n));
+  const tau=K.ROUGH_DECAY*tube.D/Math.max(1,uRms), p=tau>0?Math.exp(-1/(tau*sr)):0; let e=0;
+  for(let i=0;i<n;i++){ const u=Math.abs(m[i]/(tube.rho*A)), v=Math.pow(u,2*K.ROUGH_EXP); e=v+p*(e-v); amp[i]=g*Math.sqrt(e); }
+  for(let i=0;i<w.length;i++) w[i]=gauss(r);
+  const v=convolve(w,roughFilt(sr)); for(let i=0;i<n;i++) amp[i]*=v[i+256];
+  return amp;
+}
 function render(q){
   const sr=q.sr||44100, n=Math.round((q.seconds||4)*sr);
   const nc=q.angles.length, cyc=q.cycle||720, vd=q.ccTotal*1e-6/q.cylTotal;
@@ -374,7 +406,12 @@ function render(q){
   const geoOf=k=>({vd,vc,rod:K.ROD,valveArea:K.VALVE_AREA_FRAC*Math.PI/4*B*B,gamma:L.fuel?K.GAMMA_B:K.GAMMA_U,openDeg,closeDeg,
     portK:Math.max(400,tempOfC(firstOf(k).c)),Zport:firstOf(k).c/firstOf(k).A});
   const geo=geoOf(0);
-  const rpmAt=t=>q.plan.mode==='sweep'?q.plan.from+(q.plan.to-q.plan.from)*t/(q.seconds||4):q.plan.rpm;
+  const rpmPlan=t=>q.plan.mode==='sweep'?q.plan.from+(q.plan.to-q.plan.from)*t/(q.seconds||4):q.plan.rpm;
+  // the slow drift of a real held speed (seeded, 100 points a second); a sweep is driven, so it has none
+  const drift=[]; if(q.plan.mode!=='sweep'&&K.WANDER>0&&q.wander!==false){ const w=rng((q.seed||12345)^0x5bd1), a=Math.exp(-0.01/(K.WANDER_S/2)); let u=0, v=0, e=0;
+    for(let i=0,N=Math.ceil((q.seconds||4)*100)+202;i<N+2000;i++){ u=a*u+gauss(w); v=a*v+(1-a)*u; if(i>=2000) drift.push(v); }
+    const sd=Math.sqrt((1/(1-a*a))*(1+a*a)/((1+a)*(1+a))); for(let i=0;i<drift.length;i++) drift[i]*=K.WANDER/sd; }
+  const rpmAt=t=>{ if(!drift.length) return rpmPlan(t); const x=t*100, i=Math.min(drift.length-2,Math.floor(x)); return rpmPlan(t)*(1+clamp(drift[i]+(drift[i+1]-drift[i])*(x-i),-0.03,0.03)); };
   // mean mass flow through the pipe and the drive it represents, at an engine speed
   const cyclesPerS=r=>r/60/(cyc/360);
   const mdotAt=r=>st.m*nc*cyclesPerS(r);
@@ -393,7 +430,8 @@ function render(q){
   // returning from a neighbour's blowdown, or a header's scavenging rarefaction, changes how the next cylinder empties. That
   // interaction is what a 4-2-1 Subaru manifold's burble is made of; a source computed on its own and convolved with the pipes
   // cannot have it.
-  const net=makeNet({trunk:sys.trunk,split:sys.split,turbo:sys.turbo,header:H,mdot:mdotAt(rpmAt(0)),pAbsKpa:P_ATM},sr,{steepen:true});
+  const tipFlow=[], flowT=[];                                      // kg/s leaving each tip, kept at the audio rate for the flow roughness
+  const net=makeNet({trunk:sys.trunk,split:sys.split,turbo:sys.turbo,header:H,mdot:mdotAt(rpmAt(0)),pAbsKpa:P_ATM},sr,{steepen:true,tipFlow});
   const fs=net.fs, os=net.os, nfs=n*os+Math.round(0.05*fs);
   const tipsN=net.tips.length, ysF=[]; for(let k=0;k<tipsN;k++) ysF.push(new Float64Array(nfs));
   const gm=geo.gamma, crit=Math.pow(2/(gm+1),gm/(gm-1)), choked=Math.sqrt(gm)*Math.pow(2/(gm+1),(gm+1)/(2*(gm-1)));
@@ -437,7 +475,7 @@ function render(q){
     for(let k=0;k<nc;k++){
       const a=evAngles[k]+nextCycle*cyc;
       if(a>=theta&&a<theta+dth&&tS<(q.seconds||4)){
-        const cov=K.COV_FLOOR+K.COV_LIGHT_LOAD*(1-load01)+lopeAt(rpm);
+        const cov=K.COV_FLOOR+K.COV_LIGHT_LOAD*(1-load01)*clamp(1-(rpm-K.COV_IDLE_RPM)/K.COV_FADE_RPM,0,1)+lopeAt(rpm);
         const z=K.COV_PERSISTENCE*prev[k]+Math.sqrt(1-K.COV_PERSISTENCE**2)*gauss(r); prev[k]=z;
         const evo=L.fuel?st.pevo*Math.max(0.2,(1+cov*z)*spread[k]):st.pevo;
         const c=cyl[k]; c.open=true; c.into=(theta+dth-a); c.V=cylVol(openDeg+c.into,vc,vd,K.ROD); c.T=cylK; c.m=evo*1000*c.V/(R*c.T); events++;
@@ -453,6 +491,7 @@ function render(q){
     if(q.progress&&i%Math.round(0.25*fs)===0) q.progress(i/nfs);
     const o=net.advance(valveFn);
     for(let k=0;k<tipsN;k++) ysF[k][i]=o[k];
+    if(K.ROUGH>0&&i%os===0) for(let k=0;k<tipsN;k++) (flowT[k]=flowT[k]||new Float32Array(Math.ceil(nfs/os)))[i/os]=tipFlow[k];
     theta+=dth;
     while(theta>=(nextCycle+1)*cyc) nextCycle++;
   }
@@ -465,6 +504,9 @@ function render(q){
   let left=new Float64Array(n), right=new Float64Array(n);
   if(tipsN===1){ for(let i=0;i<n;i++){ left[i]=right[i]=g*ys[0][i]; } }
   else { const sep=0.6; for(let i=0;i<n;i++){ left[i]=g*(ys[0][i]+sep*ys[1][i]); right[i]=g*(ys[1][i]+sep*ys[0][i]); } }
+  if(K.ROUGH>0&&q.rough!==false){ const mic=Math.max(0.1,q.micM||1), sep=0.6;
+    for(let k=0;k<tipsN;k++){ const v=roughness(flowT[k],net.tips[k].ends[0].t,n,sr,(q.seed||12345)+101*(k+1));
+      for(let i=0;i<n;i++){ const x=v[i]/mic; if(tipsN===1){ left[i]+=x; right[i]+=x; } else { left[i]+=k===0?x:sep*x; right[i]+=k===0?sep*x:x; } } } }
   // turbo or blower tone (optional; its level is not computed: either given in Pa, or relDb under the exhaust note's peak)
   if(q.tone&&!(q.tone.level>0)&&Number.isFinite(q.tone.relDb)){ let e=0; for(let i=0;i<n;i++) e+=left[i]*left[i]; q.tone.level=Math.sqrt(2*e/n)*Math.pow(10,q.tone.relDb/20); }
   // the tone's frequency: a function of engine speed, or {k Hz per rpm, cap Hz} (a turbo's shaft speed tops out at full boost)
@@ -478,7 +520,8 @@ function render(q){
   const rms=Math.sqrt(sum/n);
   return {sr,left:Float32Array.from(left),right:Float32Array.from(right),stereo:tipsN===2,events,
     leq:20*Math.log10(Math.max(1e-9,rms)/20e-6),lpk:20*Math.log10(Math.max(1e-9,pk)/20e-6),rms,peak:pk,
-    evo:st,cylK,portK,mdot:blocks.map(b=>b.mdot),irCount:cache.size};
+    evo:st,cylK,portK,mdot:blocks.map(b=>b.mdot),irCount:cache.size,
+    driftPct:drift.length?100*Math.sqrt(drift.reduce((t,x)=>t+x*x,0)/drift.length-(drift.reduce((t,x)=>t+x,0)/drift.length)**2):0};
 }
 
 // ---------- a 16-bit PCM WAV, scaled so full scale is fsPa pascals ----------
@@ -492,6 +535,6 @@ function wav(res,fsPa){
   return {buf,clip};
 }
 
-return {K,LIMITS,SPACES,evoState,exhaustEvent,steepen,impulseResponse,impulseResponses,render,wav,fft,convolve,cylVol};
+return {roughness,K,LIMITS,SPACES,evoState,exhaustEvent,steepen,impulseResponse,impulseResponses,render,wav,fft,convolve,cylVol};
 }
 if(typeof module!=='undefined'&&module.exports) module.exports=PulseSoundFactory;
