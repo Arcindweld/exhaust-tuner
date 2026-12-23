@@ -69,6 +69,13 @@ const { chromium } = require('playwright');
   const hr = await pg.evaluate(() => { const r = ETListen.LISTEN.runs[0].res; return { leq: r.leq, ok: r.left.every(Number.isFinite), ev: r.events }; });
   out.push('flat-4 UEL idle: ' + JSON.stringify(hr));
   if (!hr.ok || !(hr.ev > 10)) fail('header render');
+  // "Hear the model" plays the same flow roughness as Listen: the same level against the tone for the same gas speed at the tip
+  const rg = await pg.evaluate(() => { const X = window.__wsnd, K = ETListen.PSND.K, d = 0.05, A = Math.PI / 4 * d * d, T = 500, W = u => ({ rpm: 2000, jet: { u: Array(720).fill(u), T: Array(720).fill(T), d } });
+    const q = X.sndRough(W(20)), dm = Math.sqrt(4 * Math.PI * 1.2 * 343 * q.W), pa = dm * K.GROUND * (T / K.T_AMB) / (4 * Math.PI), sum = X.sndFlowSum(null, q);
+    let t = 0; sum.psd.forEach((v, i) => { t += v * sum.fs[i] * Math.log(2) / 6; });
+    return { pa, want: K.ROUGH * Math.sqrt(A) * Math.pow(20, K.ROUGH_EXP), up: X.sndRough(W(40)).W / q.W, spec: t / q.W, mouth: X.sndRough(Object.assign(W(20), { isIntake: true })) }; });
+  out.push('roughness in Hear the model: ' + rg.pa.toExponential(3) + ' Pa at 1 m, Listen ' + rg.want.toExponential(3));
+  if (!(Math.abs(rg.pa / rg.want - 1) < 0.01 && Math.abs(rg.up - 8) < 0.05 && Math.abs(rg.spec - 1) < 0.05 && rg.mouth === null)) fail('the roughness law differs between the two players: ' + JSON.stringify(rg));
   // play does not throw (headless has an audio context with no device; errors are reported in the panel)
   await pg.click('#s-ln-out button[data-ln-play="1"]'); await pg.waitForTimeout(300); await pg.click('#s-ln-stop');
   // rotary is refused plainly

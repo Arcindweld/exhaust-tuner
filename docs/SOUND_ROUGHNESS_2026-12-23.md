@@ -79,4 +79,7 @@ again, about 13 kPa either way in the port; left as computed.
 - Part of the recorded roughness is engine and surroundings, not exhaust; one microphone cannot separate them.
 - **Under load nothing has been checked**: the law is carried on. A full-throttle recording of any car whose exhaust is measured would do it.
 - The RS 660's roughness hardly pulses (2 dB) and hardly rises with speed: mostly the engine. Its recording was not used for the fit.
-- "Hear the model" (the wave solver's playback) does not have this law yet.
+- **"Hear the model"** has the roughness now (`sndRough`, Listen's constants; off where a recording's own noise plays), but its tones need
+  work first. On the Outback's spec, with the muffler as an empty can (no packing), it is 7-23 dB over the recording at 500 Hz-2 kHz on
+  the holds, and its tip flow swings by +/-0.13 kg/s at 1,980 rpm around a mean of 0.0055. At idle (735 rpm) 2-4 kHz went from -60.8 to
+  -38.4 dB of the whole and 4-8 kHz from -87.2 to -40.1 (recording -34.0, -36.3).

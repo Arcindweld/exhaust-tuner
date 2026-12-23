@@ -183,7 +183,7 @@ $('s-ln-out').addEventListener('click',ev=>{
   if(ev.target.id==='s-ln-reset'){ const r=LISTEN.runs[0]; if(r) LISTEN.gain=0.89/Math.max(1e-6,r.res.peak); $('s-ln-msg').innerHTML=''; listenShow(); }
 });
 TABS.sound.render=()=>{ renderSound(); listenSync(); };
-window.ETListen={LISTEN,listenSpec};    // for the page tests
+window.ETListen={LISTEN,listenSpec,PSND};    // for the page tests
 '''
 
 UI_HTML = '''      <div class="grp">Listen</div>
