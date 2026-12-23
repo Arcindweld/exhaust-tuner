@@ -2370,6 +2370,9 @@ Three failed; each is now reproduced by the fake-API tests in the container and 
   stays Heywood's total friction, with ECU Lab's component friction and piston speed beside it as a cross-check.
 - Builder tab (`web/builder/`): one start, splits, eleven part types, compressible flow from each tip back. Prompted by a
   look at what Exhaust Studio's public pages offer; our own code and formulas throughout.
-- Open: not checked against a gauge on a car; no two-into-one merge; no published loss found for lined flex or packed
+- Two into one, 2026-12-22: a Y merge brings a second start; side B is the mirror of side A's own parts, then a run of two bends
+  fitted to reach the merge and made again after every change (`routeTo`, `fit`, `addMerge`). Loss: Idelchik 7-30 by its angle,
+  equal flow. The same routing takes the open end to a measured mark. The Y split's legs are straight now (they overlapped).
+- Open: not checked against a gauge on a car; one merge at most, both sides one size; not handed to the Sound tab; no published loss found for lined flex or packed
   mufflers (counted as tube, reads low); one maker's bench figure stands for every chambered muffler; the start's flow is
   typed or taken from the Cats tab; the scan is not saved with the project; no hand-over to Fusion yet.
