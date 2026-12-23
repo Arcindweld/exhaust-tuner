@@ -60,8 +60,8 @@ COV_FLOOR:0.02, COV_LIGHT_LOAD:0.10,  // CoV of the pressure at valve opening. T
   TURB_HZ:2000,                   // the turbulence is band-limited to what a pipe carries
   SOURCE_HZ:5000,                 // and the flow itself to 5 kHz (ECU Lab, after engine-sim): the gas in the port cannot change its flow faster
   // --- the pipes (ECU Lab values, per pass) ---
-  WALL_LOSS_PER_M:0.040,          // wave amplitude lost per metre of steel pipe
-  WALL_LOSS_HZ_M:4000,            // boundary-layer lowpass corner, Hz × metres travelled
+  // wall loss is worked out from each pipe's own bore and gas (Kirchhoff, in lossOf); ECU Lab's 4,000 Hz·m corner took about 8 dB more
+  // off 4 kHz over 2.5 m than a steel pipe does
   VALVE_END_REFLECTION:0.6,       // how much of a returning wave the valve end sends back
   TURBINE_END_REFLECTION:0.3,     // the turbine outlet face, when the pipe starts at a turbine (estimate: a rotor passes most of it)
   CAT_KEEP:0.80, CAT_HZ_M:1400,   // a converter: 10–15 dB insertion loss across the mid band
@@ -78,7 +78,7 @@ COV_FLOOR:0.02, COV_LIGHT_LOAD:0.10,  // CoV of the pressure at valve opening. T
   // Fitted to a real car, not taken from a jet-noise law: on the fixed-gain 2004 Outback recording the part of the sound that does NOT
   // repeat from cycle to cycle follows this model's own tip gas speed to the power 1.5 (sound pressure) at 735 to 3,550 rpm, no load
   // (docs/SOUND_ROUGHNESS_2026-12-23.md). Under load it is carried on by the same law and has not been checked against a recording.
-  ROUGH:0.032, ROUGH_EXP:1.5,       // Pa at 1 m from a 1 m² opening at 1 m/s; exponent of the gas speed
+  ROUGH:0.030, ROUGH_EXP:1.5,       // Pa at 1 m from a 1 m² opening at 1 m/s; exponent of the gas speed
   ROUGH_LO:500, ROUGH_HI:8500, ROUGH_TILT_DB:-1.3,   // band, Hz, and slope per octave (the recording's 1 to 8 kHz octaves)
   ROUGH_DECAY:2,                  // the eddies outlive the pulse that made them: decay time = this × pipe diameter / gas speed
   // --- radiation and the space ---
@@ -230,12 +230,16 @@ function makeNet(sys,sr,o){
     lpR:0,lpL:0,aR:0,aL:0,lastF:-1e9,lastV:0,lastB:-1e9,steep:false}));
   const lossOf=(q,md,pipeMach)=>{
     const s=q.s, mach=md*q.share/(q.rho*s.A*s.c);
-    let keep=Math.pow(1-K.WALL_LOSS_PER_M,s.L)*Math.exp(-K.FLOW_FRICTION*mach*s.L/q.D), extraHz=Infinity;
+    // viscous and thermal wall loss of a plane wave (Kirchhoff): exp(−α L), α = √(π f ν) / (c a) · (1 + (γ−1)/√Pr), which grows as √f.
+    // Carried as a flat part (its value at 100 Hz) and a one-pole whose loss is right at 3 kHz.
+    const tk=tempOfC(s.c), nu=1.458e-6*Math.pow(tk,1.5)/(tk+110.4)/q.rho, al=f=>Math.sqrt(Math.PI*f*nu)/(s.c*q.D/2)*(1+0.33/Math.sqrt(0.7));
+    const wall=3000/Math.sqrt(Math.max(1e-6,Math.exp(2*(al(3000)-al(100))*s.L)-1));
+    let keep=Math.exp(-al(100)*s.L)*Math.exp(-K.FLOW_FRICTION*mach*s.L/q.D), extraHz=Infinity;
     if(s.kind==='cat'){ keep*=K.CAT_KEEP; extraHz=K.CAT_HZ_M/Math.max(0.05,s.L); }
     else if(s.kind==='pack') extraHz=K.PACK_HZ;
     else if(s.kind==='turbine'){ keep*=K.TURBINE_KEEP; extraHz=K.TURBINE_HZ; }
     const graze=Number.isFinite(extraHz)?Math.max(mach,pipeMach):mach;
-    const corner=Math.min(K.WALL_LOSS_HZ_M/Math.max(0.05,s.L),extraHz)/(1+K.FLOW_CORNER*graze);
+    const corner=Math.min(wall,extraHz)/(1+K.FLOW_CORNER*graze);
     return {keep,pole:Math.exp(-2*Math.PI*Math.min(corner,fs*0.45)/fs),mach};
   };
   const setFlow=md=>{ md=Math.max(0,md||0);
@@ -251,8 +255,8 @@ function makeNet(sys,sr,o){
   nodes.forEach(n=>{ n.sY=n.ends.reduce((a,e)=>a+e.t.Y,0);
     if(n.type==='open'){ const tb=n.ends[0].t, rr=Math.sqrt(tb.s.A/Math.PI); n.openPole=Math.exp(-2*Math.PI*Math.min(fs*0.45,0.6*tb.s.c/(2*Math.PI*rr))/fs); } });
   const valves=nodes.filter(n=>n.type==='valve'), tips=nodes.filter(n=>n.type==='open');
-  // the tube a valve blows into steepens what it carries (when asked)
-  if(o.steepen) valves.forEach(v=>{ v.ends[0].t.steep=true; });
+  // every pipe steepens the wave going out through it, not only the one the valve blows into (when asked)
+  if(o.steepen) T.forEach(q=>{ if(q.s.kind==='pipe') q.steep=true; });
   let step=0;
   // write v into a tube leaving end w ('a' = forward), d samples ahead; a steepening tube moves a crest ahead by its own speed
   const write=(q,w,v,d)=>{
@@ -391,7 +395,7 @@ function roughness(m,tube,n,sr,seed){
   const v=convolve(w,roughFilt(sr)); for(let i=0;i<n;i++) amp[i]*=v[i+256];
   return amp;
 }
-function render(q){
+function renderPipe(q){
   const sr=q.sr||44100, n=Math.round((q.seconds||4)*sr);
   const nc=q.angles.length, cyc=q.cycle||720, vd=q.ccTotal*1e-6/q.cylTotal;
   let B=q.bore>0?q.bore/1000:null; if(!B){ const S=Math.cbrt(vd*4/(Math.PI*1.44)); B=1.2*S; }
@@ -416,7 +420,7 @@ function render(q){
   const geo=geoOf(0);
   const rpmPlan=t=>q.plan.mode==='sweep'?q.plan.from+(q.plan.to-q.plan.from)*t/(q.seconds||4):q.plan.rpm;
   // the slow drift of a real held speed (seeded, 100 points a second); a sweep is driven, so it has none
-  const drift=[]; if(q.plan.mode!=='sweep'&&K.WANDER>0&&q.wander!==false){ const w=rng((q.seed||12345)^0x5bd1), a=Math.exp(-0.01/(K.WANDER_S/2)); let u=0, v=0, e=0;
+  const drift=[]; if(q.plan.mode!=='sweep'&&K.WANDER>0&&q.wander!==false){ const w=rng((q.driftSeed||q.seed||12345)^0x5bd1), a=Math.exp(-0.01/(K.WANDER_S/2)); let u=0, v=0, e=0;
     for(let i=0,N=Math.ceil((q.seconds||4)*100)+202;i<N+2000;i++){ u=a*u+gauss(w); v=a*v+(1-a)*u; if(i>=2000) drift.push(v); }
     const sd=Math.sqrt((1/(1-a*a))*(1+a*a)/((1+a)*(1+a))); for(let i=0;i<drift.length;i++) drift[i]*=K.WANDER/sd; }
   const rpmAt=t=>{ if(!drift.length) return rpmPlan(t); const x=t*100, i=Math.min(drift.length-2,Math.floor(x)); return rpmPlan(t)*(1+clamp(drift[i]+(drift[i+1]-drift[i])*(x-i),-0.03,0.03)); };
@@ -532,6 +536,22 @@ function render(q){
     leq:20*Math.log10(Math.max(1e-9,rms)/20e-6),lpk:20*Math.log10(Math.max(1e-9,pk)/20e-6),rms,peak:pk,
     evo:st,cylK,portK,mdot:blocks.map(b=>b.mdot),irCount:cache.size,
     driftPct:drift.length?100*Math.sqrt(drift.reduce((t,x)=>t+x*x,0)/drift.length-(drift.reduce((t,x)=>t+x,0)/drift.length)**2):0};
+}
+
+// ---------- the whole engine: this pipe and, with separate pipes per bank, the other one ----------
+// q.other: {angles:[the other pipe's firing angles]}. It is taken as this pipe's mirror image (same lengths, sizes and muffler), turns
+// with the same crank (same speed, same drift) and has its own cycle-to-cycle variation. Its tip is heard at 0.6 on the far side.
+function render(q){
+  if(!(q.other&&q.other.angles&&q.other.angles.length)) return renderPipe(q);
+  const seed=q.seed||12345, pg=q.progress;
+  const a=renderPipe(Object.assign({},q,{other:null,driftSeed:seed,progress:pg?x=>pg(x/2):null}));
+  const same=q.sys.header&&q.other.angles.length!==q.angles.length;
+  const b=renderPipe(Object.assign({},q,{other:null,angles:q.other.angles,seed:seed+977,driftSeed:seed,tone:null,sys:same?Object.assign({},q.sys,{header:null}):q.sys,progress:pg?x=>pg(0.5+x/2):null}));
+  const n=a.left.length, sep=0.6; let sum=0, pk=0;
+  for(let i=0;i<n;i++){ const x=a.left[i], y=a.right[i]; const l=x+sep*b.left[i], r=sep*y+b.right[i]; a.left[i]=l; a.right[i]=r;
+    const v=(l+r)/2; sum+=v*v; pk=Math.max(pk,Math.abs(l),Math.abs(r)); }
+  const rms=Math.sqrt(sum/n);
+  return Object.assign(a,{stereo:true,events:a.events+b.events,rms,peak:pk,leq:20*Math.log10(Math.max(1e-9,rms)/20e-6),lpk:20*Math.log10(Math.max(1e-9,pk)/20e-6)});
 }
 
 // ---------- a 16-bit PCM WAV, scaled so full scale is fsPa pascals ----------

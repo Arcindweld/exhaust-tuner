@@ -140,5 +140,15 @@ const run = o => PS.render(Object.assign({}, base, o));
     ok(r.left.every(Number.isFinite) && drop > -12, 'V8 bank, ' + load + ' at ' + rpm + ' rpm still sounds after a second: ' + drop.toFixed(1) + ' dB');
   }
 }
+// 11. a cross-plane V8 on true duals: both pipes together fire evenly every 90° (order 4 leads), one bank alone lopes (orders 0.5-3.5)
+{
+  const tr = [{ L: 1.8, A: A(0.0635), c: sos(500), kind: 'pipe' }, { L: 1.3, A: A(0.0635), c: sos(350), kind: 'pipe' }];
+  const q = o => PS.render(Object.assign({ sr, seconds: 2, cycle: 720, angles: [0, 270, 450, 540], cylTotal: 8, ccTotal: 5733, bore: 101.6, cr: 9.5, evo: 52, evc: 20, overlap: 0, plan: { mode: 'hold', rpm: 3000 }, load: 'wot', sys: { trunk: tr, split: null, turbo: false, header: null }, micM: 1, space: 'off', seed: 7, rough: false }, o));
+  const one = q({}), two = q({ other: { angles: [90, 180, 360, 630] } });
+  const f1 = 50, m = r => { const x = new Float64Array(r.left.length); for (let i = 0; i < x.length; i++) x[i] = r.left[i] + r.right[i]; return x; };
+  const od = (r, o) => bandDb(m(r), (o - 0.1) * f1, (o + 0.1) * f1), low = r => Math.max(...[1.5, 2.5, 3.5].map(o => od(r, o))) - od(r, 4);
+  ok(two.stereo && Math.abs(two.events - 2 * one.events) <= 2, 'both banks play: ' + two.events + ' firings against ' + one.events);
+  ok(low(two) < low(one) - 6, 'the half orders fall against order 4 when both banks are heard: ' + low(two).toFixed(1) + ' against ' + low(one).toFixed(1) + ' dB');
+}
 console.log(fails ? 'FAILS: ' + fails : 'all passed');
 process.exit(fails ? 1 : 0);

@@ -18,6 +18,11 @@ const { chromium } = require('playwright');
   let s = await state();
   out.push('sweep: ' + JSON.stringify(s.runs[0]));
   if (!(s.runs[0].ok && s.runs[0].n === 6 * 44100 && s.runs[0].ev > 50)) fail('sweep render');
+  // the default car is a V8 on true duals: both pipes play, and one can be heard alone
+  if (!(s.runs[0].stereo && s.runs[0].ev > 1200)) fail('true duals: the other bank is not heard');
+  const both = await pg.evaluate(() => { const w = document.getElementById('s-ln-both-wrap'), e = document.getElementById('s-ln-both'), on = ETListen.listenSpec().other; e.value = 'off'; const off = ETListen.listenSpec().other; e.value = 'on'; return { shown: !w.hidden, on: on && on.angles.length, off: off && 1 }; });
+  out.push('both pipes: ' + JSON.stringify(both));
+  if (!(both.shown && both.on === 4 && !both.off)) fail('the both-pipes choice');
   if (!/Latest render/.test(s.msg) || !/dB Leq/.test(s.msg)) fail('render summary not shown');
   // sections with a packed muffler, held at cruise
   await pg.selectOption('#s-lay', 'secs');
@@ -48,6 +53,7 @@ const { chromium } = require('playwright');
   // a Subaru flat-4 with unequal primaries in pairs (4-2-1)
   await pg.selectOption('#s-eng', 'f4');
   await pg.selectOption('#s-feed', 'all');   // the Quick build sets true duals (one bank per pipe); this car's four cylinders share one
+  if (await pg.evaluate(() => ETListen.listenSpec().other || !document.getElementById('s-ln-both-wrap').hidden)) fail('one pipe for all cylinders still offers a second');
   await pg.selectOption('#s-ln-hdr', 'pairs');
   await pg.fill('#s-ln-pl', '17, 23.6'); await pg.dispatchEvent('#s-ln-pl', 'input');
   const bad = await pg.evaluate(() => ETListen.listenSpec().err || '');

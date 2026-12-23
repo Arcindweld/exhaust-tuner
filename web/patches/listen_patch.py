@@ -80,10 +80,13 @@ function listenSpec(){
       ind==='centri'?val('s-belt')*val('s-step')*Math.round(val('s-blades'))/60:val('s-nt')/p.red/60;
     if(Number.isFinite(k)&&k>0) tone={k,cap:ind.startsWith('turbo')?val('s-nt')/60:0,relDb:-15};
   }
+  // separate pipes per bank: the rest of the engine leaves by a second pipe, heard too unless switched off
+  const rest=e.order.slice().sort((a,b)=>a-b).filter(c=>cyls.indexOf(c)<0);
+  const other=rest.length&&rest.length===cyls.length&&$('s-ln-both').value==='on'?{angles:rest.map(c=>ea.ang[c])}:null;
   return {sr:44100,seconds:Math.min(20,Math.max(1,val('s-ln-secs')||6)),cycle:p.pp.cycle,angles,cylTotal:e.order.length,
     ccTotal:val('s-ln-cc'),bore:val('s-ln-bore')>0?val('s-ln-bore'):null,cr:val('s-ln-cr'),evo:val('s-ln-evo'),evc:val('s-ln-evc'),twoStroke:e.cyc==='2',
     overlap:val('s-ln-ovl')||0,plan:pl,load:$('s-ln-load').value,boostKpa:boosted?Math.max(0,val('s-ln-boost')||0):0,
-    sys:{trunk,split,turbo:sp.turbo,header},micM:Math.max(0.1,(val('s-ln-mic')||914.4)/1000),space:$('s-ln-space').value,seed:7,tone,
+    sys:{trunk,split,turbo:sp.turbo,header},micM:Math.max(0.1,(val('s-ln-mic')||914.4)/1000),space:$('s-ln-space').value,seed:7,tone,other,
     label:{plan:$('s-ln-plan').selectedOptions[0].textContent+(pl.mode==='hold'?' ('+Math.round(pl.rpm)+' rpm)':' ('+Math.round(pl.from)+' to '+Math.round(pl.to)+' rpm)'),
       load:$('s-ln-load').selectedOptions[0].textContent,which:sp.which,secs:(header?(header.stages.length?'paired primaries, then ':'a primary each, then '):'')+(p.secs?allSecs(p.secs).length+' sections'+(p.secs.split?', two tips':''):'one size'),
       space:$('s-ln-space').selectedOptions[0].textContent}};
@@ -93,6 +96,7 @@ const listenKey=q=>q&&!q.err?JSON.stringify(Object.assign({},q,{tone:q.tone?1:0,
 function listenSync(){
   const ind=$('s-ind').value, boosted=ind!=='na', e=engineFrom('s');
   $('s-ln-rpm-wrap').hidden=$('s-ln-plan').value!=='rpm';
+  { let half=false; try{ const sp=soundParams(); half=!sp.err&&sp.p.pp.cyls&&sp.p.pp.cyls.length*2===e.order.length; }catch(err){} $('s-ln-both-wrap').hidden=!half; }
   $('s-ln-boost-wrap').hidden=!boosted; $('s-ln-tone-wrap').hidden=!boosted;
   $('s-ln-evc-wrap').hidden=e.cyc==='2';
   const hm=$('s-ln-hdr').value, imp=U==='imp';
@@ -228,6 +232,8 @@ UI_HTML = '''      <div class="grp">Listen</div>
           <span class="inp"><input id="s-ln-mic" type="number" step="any" inputmode="decimal" data-kind="len" data-base="914.4"><em data-u="len">in</em></span></label>
         <label class="f"><span class="lab">Room (reverb)</span>
           <span class="inp"><select id="s-ln-space"><option value="lot" selected>Open lot, a wall nearby</option><option value="shop">Shop or garage</option><option value="off">Off, ground only</option></select></span></label>
+        <label class="f" id="s-ln-both-wrap"><span class="lab">The other cylinders’ pipe</span>
+          <span class="inp"><select id="s-ln-both"><option value="on" selected>Play both pipes (its mirror image)</option><option value="off">This pipe only</option></select></span></label>
         <label class="f adv"><span class="lab">Length</span>
           <span class="inp"><input id="s-ln-secs" type="number" step="1" inputmode="numeric" data-kind="num" data-dp="0" data-base="6"><em>s</em></span></label>
         <div class="actions" style="grid-column:1/-1;margin-top:0"><button type="button" class="btn" id="s-ln-go">Render and play</button><button type="button" class="btn" id="s-ln-stop">Stop</button></div>

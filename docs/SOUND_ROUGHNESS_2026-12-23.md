@@ -58,6 +58,19 @@ Tried and dropped: letting part of each pulse's edge straight through the packed
 
 Off the throttle at about 2,925 rpm the car is 1.5 dB louder at 40-250 Hz than held there; Listen is 6.6 dB louder (10.7 before 5).
 
+## Third pass
+
+10. **Half the engine was missing.** Listen played only the pipe entered. With a pipe per bank (the page's default car, a V8 on true duals)
+    that is one lopey bank of four. The other bank now plays as this pipe's mirror image, in stereo (`q.other`, "The other cylinders'
+    pipe"). Half orders against order 4, 5.7 L cross-plane V8 at 3,000 rpm: +2 dB with one bank, -29 dB with both.
+11. **Wall loss is Kirchhoff's**, from each pipe's bore and gas, not ECU Lab's fixed corner: 1.6 dB at 4 kHz over 2.5 m instead of 9.5.
+12. **Every pipe steepens the outgoing wave**, not only the first: 250-500 Hz came down to -22.2 / -26.5 / -20.6 / -22.5 / -20.1 dB of the
+    whole at the five speeds (recording -23.2 / -23.8 / -23.6 / -23.0 / -22.0), and a V8 at 4,500 rpm gained 4-8 dB from 500 Hz to 8 kHz.
+
+The recording's top end repeats from cycle to cycle at the holds (0.4-0.6 above 1 kHz); ours does not (0.05-0.13), and neither 11 nor 12
+changed that. Injectors and valvetrain may be the cause; not shown. The fuel cut's level is the cylinder drawing gas back and pushing it out
+again, about 13 kPa either way in the port; left as computed.
+
 ## Not settled
 
 - **The fuel cut is still about 5 dB too loud** (above).
