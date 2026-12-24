@@ -245,15 +245,19 @@ class _Part(object):
         ft.name = name
         return ft
 
-    def port(self, name, pt, half=False):
-        """a joint origin at pt in the frame pt comes with: the component's own for its origin, the sketch's for a sketch point.
-        half: turned half round. No line or axis is ever given to set its directions: once a component has been moved Fusion takes
-        such a line from either end, and the next part sits half a turn out (tried live, with lines and with the origin axes)"""
+    def port(self, name, pt, x=None):
+        """a joint origin at pt in the frame pt comes with: the component's own for its origin, the sketch's for a sketch point,
+        turned half round if its x lies against the direction x. No line or axis is ever given to set its directions: once a
+        component has been moved Fusion takes such a line from either end, and the next part sits half a turn out (tried live, with
+        lines and with the origin axes)"""
         jo = self.comp.jointOrigins
-        inp = jo.createInput(self.b.f.JointGeometry.createByPoint(pt))
-        if half:
-            inp.angle = self.b.val('180 deg')
-        j = jo.add(inp)
+        j = jo.add(jo.createInput(self.b.f.JointGeometry.createByPoint(pt)))
+        if x is not None:
+            c = j.secondaryAxisVector.dotProduct(x)
+            if abs(abs(c) - 1) > 1e-6:
+                raise RuntimeError('%s: the joint origin at the %s is not square to the bend (%.6f).' % (self.name, name.lower(), c))
+            if c < 0:
+                j.angle.expression = '180 deg'
         j.name = name
         j.isLightBulbOn = False
         return j.createForAssemblyContext(self.occ)
@@ -274,11 +278,9 @@ class _Part(object):
         pl.name = '%s %s face' % (self.name, name.lower())
         pl.isLightBulbOn = False
         end = ln.endSketchPoint
-        sk = self.sketch(pl.name, pl)
-        x = sk.xDirection.dotProduct(self.b.c.Vector3D.create(math.cos(deg * R), 0, -math.sin(deg * R)))
-        if abs(abs(x) - 1) > 1e-6:
-            raise RuntimeError('%s: the sketch across the %s is not square to the bend (%.6f).' % (self.name, name.lower(), x))
-        return {'jo': self.port(name, self.bring(end), half=x < 0), 'pt': end.createForAssemblyContext(self.occ), 'deg': deg}
+        self.sketch(pl.name, pl)
+        x = self.b.c.Vector3D.create(math.cos(deg * R), 0, -math.sin(deg * R))
+        return {'jo': self.port(name, self.bring(end), x), 'pt': end.createForAssemblyContext(self.occ), 'deg': deg}
 
 
 class _Build(object):
