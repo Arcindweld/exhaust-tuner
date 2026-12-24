@@ -331,11 +331,11 @@ class _Build(object):
                 raise RuntimeError('This design already has a parameter called %s: build in a new design.' % name)
             ups.add(name, self.val(e), u, what)
 
-    def join(self, one, to, expr, name):
+    def join(self, one, to, expr, name, flip=False):
         js = self.root.joints
         inp = js.createInput(one, to)
         inp.setAsRigidJointMotion()
-        inp.isFlipped = False
+        inp.isFlipped = flip
         inp.angle = self.val(expr or '0 deg')
         j = js.add(inp)
         j.name = name
@@ -392,20 +392,20 @@ class _Build(object):
         y, q = s['yaw'] * R, s['pitch'] * R
         # the heading: a component with z up and x the way the pipe heads
         head = _Part(self, label + ' heading')
-        self.trial(head, self.join(head.inlet(), jo, None, label + ' heading'), pre + '_Yaw', lambda e: ([0, 0, 1], [math.cos(y + e), math.sin(y + e), 0]))
+        self.trial(head, head.inlet(), jo, label + ' heading', pre + '_Yaw', lambda e: ([0, 0, 1], [math.cos(y + e), math.sin(y + e), 0]))
         # the pitch: a component with z along the pipe and y to its upper side, the clock's zero
         pipe = _Part(self, label + ' pitch')
         way = lambda e: [math.cos(q + e) * math.cos(y), math.cos(q + e) * math.sin(y), math.sin(q + e)]
         up = lambda e: [-math.sin(q + e) * math.cos(y), -math.sin(q + e) * math.sin(y), math.cos(q + e)]
-        self.trial(pipe, self.join(pipe.side('Swing', pipe.comp.yZConstructionPlane), head.side('Swing', head.comp.xZConstructionPlane), None, label + ' pitch'), pre + '_Pitch',
+        self.trial(pipe, pipe.side('Swing', pipe.comp.yZConstructionPlane), head.side('Swing', head.comp.xZConstructionPlane), label + ' pitch', pre + '_Pitch',
                    lambda e: (way(e), _cross(up(e), way(e))))
         return {'jo': pipe.port('Pipe', pipe.comp.originConstructionPoint), 'clock_e': None, 'd': up(0.0)}
 
-    def trial(self, part, j, nm, want):
-        """set the joint's angle to a quarter turn or none plus or minus the parameter nm, and its flip, whichever puts the part where
+    def trial(self, part, one, to, name, nm, want):
+        """a joint of one onto to, its angle a quarter turn or none plus or minus the parameter nm, and its flip, whichever puts the part where
         want(extra angle) says. Tried with 10 degrees more than nm, since at 0 plus and minus look alike"""
         for flip in (False, True):
-            j.isFlipped = flip
+            j = self.join(one, to, None, name, flip)
             for base in (0, 90, -90, 180):
                 for sign in '+-':
                     e = '%d deg %s %%s' % (base, sign) if base else ('%s' if sign == '+' else '-%s')
@@ -414,7 +414,8 @@ class _Build(object):
                         j.angle.expression = e % nm
                         if max(self.off(part, *want(0.0))) < 2e-5:
                             return
-        raise RuntimeError('%s: the joint does not turn as it should.' % j.name)
+            j.deleteMe()
+        raise RuntimeError('%s: the joint does not turn as it should.' % name)
 
     # -------- parts
     def add_body(self, body, name):
