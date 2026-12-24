@@ -125,6 +125,8 @@ class _Part(object):
     def __init__(self, b, name):
         self.b, self.name = b, name
         self.occ = b.root.occurrences.addNewComponent(b.c.Matrix3D.create())
+        # Fusion pins the first component of a design to where it was made, joint or not
+        self.occ.isGroundToParent = False
         self.comp = self.occ.component
         self.comp.name = name
 
@@ -288,37 +290,20 @@ class _Build(object):
             ups.add(name, self.val(e), u, what)
 
     def mate(self, part, to, expr, t, d, name):
-        """the part's inlet onto the joint origin `to`, turned by expr (None: not turned). t, d: where the page has the part's own
-        z and x (d None: not checked). The joint is checked against them, turned the other way if it has to be"""
+        """the part's inlet onto the joint origin `to`, turned about the pipe by expr (None: not turned). t, d: where the page has
+        the part's own z and x (d None: anywhere), which is checked"""
         js = self.root.joints
         inp = js.createInput(part.inlet(), to)
         inp.setAsRigidJointMotion()
         inp.isFlipped = False
-        inp.angle = self.val('(%s) + 10 deg' % expr if expr else '0 deg')
+        inp.angle = self.val(expr or '0 deg')
         j = js.add(inp)
         j.name = name
         j.isLightBulbOn = False
-
-        def ax():
-            m = part.occ.transform2.getAsCoordinateSystem()
-            return m[1], m[3]
-        tw = self.V(t)
-        if ax()[1].dotProduct(tw) < 0:
-            j.isFlipped = True
-        if d is not None and expr:
-            dw, b = self.V(d), tw.crossProduct(self.V(d))
-            want = self.c.Vector3D.create(*[dw.asArray()[i] * math.cos(10 * R) + b.asArray()[i] * math.sin(10 * R) for i in range(3)])
-            if ax()[0].dotProduct(want) < 1 - 1e-8:
-                j.angle.expression = '-((%s) + 10 deg)' % expr
-                if ax()[0].dotProduct(want) < 1 - 1e-8:
-                    raise RuntimeError('%s: the joint does not turn as it should (%.6f).' % (name, ax()[0].dotProduct(want)))
-                j.angle.expression = '-(%s)' % expr
-            else:
-                j.angle.expression = expr
-            if ax()[0].dotProduct(dw) < 1 - 1e-8:
-                raise RuntimeError(name + ': the joint is not where it should be.')
-        if ax()[1].dotProduct(tw) < 1 - 1e-8:
-            raise RuntimeError(name + ': the joint does not point where it should.')
+        _o, x, _y, z = part.occ.transform2.getAsCoordinateSystem()
+        off = max(z.angleTo(self.V(t)), x.angleTo(self.V(d)) if d is not None else 0.0)
+        if off > 2e-5:
+            raise RuntimeError('%s: the joint is not where it should be (%.4f degrees off).' % (name, off / R))
         return j
 
     # -------- the start: a point set by three offset planes, and a small component that holds the heading and the pitch
@@ -390,7 +375,7 @@ class _Build(object):
     def bend(self, p, st, part):
         n, name, rad, A, od = p['n'], part.name, p['clr'], p['ang'] * R, p['od']
         sk = part.sketch(name + ' path')
-        gc, sd = sk.geometricConstraints, sk.sketchDimensions
+        gc = sk.geometricConstraints
         on = lambda th, k=1.0: (k * rad * math.sin(th), rad - k * rad * math.cos(th))
         r0 = part.line(sk.originPoint, (0, rad))
         part.straight(r0)
