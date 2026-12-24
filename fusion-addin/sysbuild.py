@@ -265,7 +265,7 @@ class _Part(object):
         cl = self.line(ln.endSketchPoint, (z - 15 * math.sin(a), x + 15 * math.cos(a)))
         self.square(cl, ln)
         self.dim(cl, '15 mm', z - 8 * math.sin(a), x + 8 * math.cos(a))
-        return {'jo': self.port(name, ln.endSketchPoint, ln, cl), 'pt': ln.endSketchPoint.createForAssemblyContext(self.occ), 'occ': self.occ}
+        return {'jo': self.port(name, ln.endSketchPoint, ln, cl), 'pt': ln.endSketchPoint.createForAssemblyContext(self.occ), 'occ': self.occ, 'deg': deg}
 
 
 class _Build(object):
@@ -303,7 +303,7 @@ class _Build(object):
 
     def mate(self, part, to, expr, t, d, name):
         """the part's inlet onto the joint origin `to`, turned about the pipe by expr (None: not turned). t, d: where the page has
-        the part's own z and x (d None: anywhere), which is checked"""
+        the part's own z and x, which is checked"""
         js = self.root.joints
         inp = js.createInput(part.inlet(), to)
         inp.setAsRigidJointMotion()
@@ -313,9 +313,9 @@ class _Build(object):
         j.name = name
         j.isLightBulbOn = False
         _o, x, _y, z = part.occ.transform2.getAsCoordinateSystem()
-        off = max(z.angleTo(self.V(t)), x.angleTo(self.V(d)) if d is not None else 0.0)
+        off = max(z.angleTo(self.V(t)), x.angleTo(self.V(d)))
         if off > 2e-5:
-            raise RuntimeError('%s: the joint is not where it should be (%.4f degrees off).' % (name, off / R))
+            raise RuntimeError('%s: the joint is not where it should be (direction %.4f, clock %.4f degrees off).' % (name, z.angleTo(self.V(t)) / R, x.angleTo(self.V(d)) / R))
         return j
 
     # -------- the start: a point set by three offset planes, and a small component that holds the heading and the pitch
@@ -364,7 +364,7 @@ class _Build(object):
         part.dim(cl, '15 mm', 8 * math.cos(q), -8 * math.sin(q) - 4)
         out = part.port('Pipe', part.sk.originPoint, ln, cl)
         self.mate(part, jo, pre + '_Yaw', [0, 0, 1], [math.cos(y), math.sin(y), 0], label + ' heading')
-        return {'jo': out, 'clock_e': None}
+        return {'jo': out, 'clock_e': None, 'd': [-math.sin(q) * math.cos(y), -math.sin(q) * math.sin(y), math.cos(q)]}
 
     # -------- parts
     def add_body(self, body, name):
@@ -511,7 +511,7 @@ class _Build(object):
             log(name)
             part = _Part(self, name)
             outs, od_e = (self.bend if t in ('bend', 'pie', 'turndown') else self.wye if t in ('split', 'merge') else self.turned)(p, st, part)
-            F, clock, expr, d = p['F'], st['clock_e'], None, None
+            F, clock, expr, d = p['F'], st['clock_e'], None, st['d']
             if 'roll' in p:
                 a, b = p['roll'] * R, _cross(F['t'], F['u'])
                 d = [F['u'][i] * math.cos(a) + b[i] * math.sin(a) for i in range(3)]
@@ -519,7 +519,8 @@ class _Build(object):
                 clock = p['n'] + '_Clock'
             self.mate(part, st['jo'], expr, F['t'], d, name)
             for k, o in enumerate(outs):
-                states[(p['n'], k)] = {'jo': o['jo'], 'clock_e': clock, 'od_e': od_e}
+                q = o['deg'] * R          # the way it bends, carried round to this end
+                states[(p['n'], k)] = {'jo': o['jo'], 'clock_e': clock, 'od_e': od_e, 'd': [d[i] * math.cos(q) - F['t'][i] * math.sin(q) for i in range(3)]}
                 self.ends.append((p, k, o))
             spans.append((i0, tl.markerPosition, name))
         # groups last, from the end: making one renumbers what follows it
