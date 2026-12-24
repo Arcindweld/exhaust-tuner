@@ -245,24 +245,27 @@ class _Part(object):
         ft.name = name
         return ft
 
-    def port(self, name, pt, zline, xline):
-        """a joint origin: at pt, z along zline (the way the gas goes), x along xline"""
+    def port(self, name, pt, zline=None, xline=None, deg=0):
+        """a joint origin: at pt, z along zline (the way the gas goes), x along xline, turned deg about z"""
         jo = self.comp.jointOrigins
         inp = jo.createInput(self.b.f.JointGeometry.createByPoint(pt))
-        inp.zAxisEntity, inp.xAxisEntity = zline, xline
+        if zline:
+            inp.zAxisEntity, inp.xAxisEntity = zline, xline
+        if deg:
+            inp.angle = self.b.val('%g deg' % deg)
         j = jo.add(inp)
         j.name = name
         j.isLightBulbOn = False
         return j.createForAssemblyContext(self.occ)
 
-    def inlet(self, xline=None):
-        """x is the component's own Y, square to the plane a part bends in: the same at both ends however far it bends. (A line drawn
-        in the sketch for it was tried: Fusion now and then took it from its far end, and the next part sat half a turn out)"""
-        c = self.comp
-        return self.port('Inlet', c.originConstructionPoint, c.zConstructionAxis, xline or c.yConstructionAxis)
+    def inlet(self, deg):
+        """at the component's own origin, on its own axes as they are, turned a quarter to the outlets' x. (Given the Y axis as a
+        reference here, Fusion takes it backwards)"""
+        return self.port('Inlet', self.comp.originConstructionPoint, deg=deg)
 
     def outlet(self, name, ln, deg):
-        """the joint origin at the end of the centerline ln, turned deg from the inlet's direction"""
+        """the joint origin at the end of the centerline ln, turned deg from the inlet's direction. Its x is the component's own Y,
+        square to the plane a part bends in: the same however far it bends"""
         return {'jo': self.port(name, ln.endSketchPoint, ln, self.comp.yConstructionAxis), 'pt': ln.endSketchPoint.createForAssemblyContext(self.occ), 'occ': self.occ, 'deg': deg}
 
 
@@ -299,11 +302,11 @@ class _Build(object):
                 raise RuntimeError('This design already has a parameter called %s: build in a new design.' % name)
             ups.add(name, self.val(e), u, what)
 
-    def mate(self, part, to, expr, t, d, name, xline=None):
+    def mate(self, part, to, expr, t, d, name, deg=90):
         """the part's inlet onto the joint origin `to`, turned about the pipe by expr (None: not turned). t, d: where the page has
         the part's own z and x, which is checked"""
         js = self.root.joints
-        inp = js.createInput(part.inlet(xline), to)
+        inp = js.createInput(part.inlet(deg), to)
         inp.setAsRigidJointMotion()
         inp.isFlipped = False
         inp.angle = self.val(expr or '0 deg')
@@ -360,7 +363,7 @@ class _Build(object):
         part.angle(up, ln, '90 deg - %s_Pitch' % pre, 12 + 12 * math.sin(q), 12 * math.cos(q))
         part.dim(ln, '50 mm', 25 * math.sin(q) - 5, 25 * math.cos(q))
         out = part.port('Pipe', part.sk.originPoint, ln, part.comp.yConstructionAxis)
-        self.mate(part, jo, pre + '_Yaw', [0, 0, 1], [math.cos(y), math.sin(y), 0], label + ' heading', part.comp.xConstructionAxis)
+        self.mate(part, jo, pre + '_Yaw', [0, 0, 1], [math.cos(y), math.sin(y), 0], label + ' heading', 0)
         return {'jo': out, 'clock_e': None, 'd': [-math.sin(q) * math.cos(y), -math.sin(q) * math.sin(y), math.cos(q)]}
 
     # -------- parts
