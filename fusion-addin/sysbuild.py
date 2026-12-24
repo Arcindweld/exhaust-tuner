@@ -407,9 +407,9 @@ class _Build(object):
             L, e = stations[-1]
             ax = part.axis(L, e)
             part.outline(ax, L, (0, 0), (1, 0), stations, pts)
+            self.add_body(part.revolve(ax, nm).bodies.item(0), nm)
             if i == 0:
                 outs = [part.outlet('Outlet', ax, 0)]
-            self.add_body(part.revolve(ax, nm).bodies.item(0), nm)
         return outs, p['n'] + '_OutletOD' if p['type'] == 'reducer' else st['od_e']
 
     def bend(self, p, st, part):
@@ -437,7 +437,6 @@ class _Build(object):
         lead = part.line((e[0] - od * math.cos(A), e[1] - od * math.sin(A)), s1)
         part.square(lead, r1)
         part.dim(lead, st['od_e'], e[0] - od / 2 * math.cos(A) + 6 * math.sin(A), e[1] - od / 2 * math.sin(A) - 6 * math.cos(A))
-        outs = [part.outlet('Outlet', lead, p['ang'])]
         if p['type'] == 'pie':
             # straight pieces that touch the arc, a half piece at each end: each corner on a ray from the center, at equal angles
             w, arc.isConstruction = p['welds'], True
@@ -463,7 +462,7 @@ class _Build(object):
         ft = sw.add(sw.createInput(prof, path, self.f.FeatureOperations.NewBodyFeatureOperation))
         ft.name = name
         self.add_body(ft.bodies.item(0), name)
-        return outs, st['od_e']
+        return [part.outlet('Outlet', lead, p['ang'])], st['od_e']
 
     def wye(self, p, st, part):
         """a split or a merge: the common pipe with a ball at the meeting point, two legs that end inside the ball, bored through"""
