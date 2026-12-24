@@ -1,0 +1,19 @@
+// The Builder designs the Fusion hand-over is tested with (system_*.json), from the page's own core. "node make_system_fixtures.js"
+// writes them; "... --check" says whether the ones here still match what the page sends.
+const C=require('../../web/builder/sys_core.js'),fs=require('fs'),path=require('path'),check=process.argv.includes('--check');let bad=0;
+const put=(n,d)=>{const f=path.join(__dirname,'fixtures','system_'+n+'.json'),t=JSON.stringify(d);if(!check)return fs.writeFileSync(f,t);const ok=fs.existsSync(f)&&fs.readFileSync(f,'utf8')===t;if(!ok)bad++;console.log((ok?'PASS ':'FAIL ')+n+' is what the page sends');};
+
+const sys=C.newSystem();Object.assign(sys.start,{x:120,y:-250,z:480,yaw:7,pitch:-12});let at={par:null,k:0};const add=(t,o)=>{const L=C.layout(sys),e=L.open.find(z=>!z.done&&z.par===at.par&&z.k===at.k);const p=C.makePart(t,o,e.od);if(!C.attach(sys,at,p))throw t;at={par:p.id,k:0};return p};
+add('straight',{L:250});add('bend',{ang:45,roll:30});add('straight',{L:180});add('vband');add('flex');add('cat',{D:127,L:100,cone:60});add('bend',{ang:60,roll:-50});add('pie',{ang:90,roll:100,per90:5});add('reducer',{od2:88.9,L:90});add('muffler',{L:350,D:160,kind:'pack'});const s=add('split',{ang:22,roll:40});
+at={par:s.id,k:0};add('bend',{ang:30,roll:10});add('muffler',{L:300,D:130,kind:'chamber'});add('tip');at={par:s.id,k:1};add('straight',{L:200});add('turndown',{ang:60});
+put('all_parts',C.fusionDoc(sys));const j=JSON.parse(JSON.stringify(sys));
+// changed sizes, for the live change test: the layout says where the ends must go
+const set={};C.walk(j,p=>{if(p.type==='straight'&&p.L===250)p.L=310;if(p.type==='bend'&&p.ang===45){p.ang=52;p.roll=75}if(p.type==='pie')p.ang=84;if(p.type==='split'){p.ang=27;p.roll=65}if(p.type==='reducer')p.od2=95});j.start.od=70;j.start.yaw=0;j.start.y=0;put('all_parts_changed',C.fusionDoc(j));
+const m=C.newSystem();Object.assign(m.start,{x:0,y:-300,z:500,od:63.5});at={par:null,k:0};const add2=(t,o)=>{const L=C.layout(m),e=L.open.find(z=>!z.done&&!z.bank&&z.par===at.par&&z.k===at.k);const p=C.makePart(t,o,e.od);C.attach(m,at,p);at={par:p.id,k:0};return p};add2('bend',{ang:40,roll:180});add2('straight',{L:300});const g=C.addMerge(m,at);if(!g)throw 'merge';at={par:g.id,k:0};add2('straight',{L:400});add2('tip');C.fit(m);
+put('merge',C.fusionDoc(m,{units:'mm'}));
+const h=JSON.parse(JSON.stringify(sys));const big={};let k=0;C.walk(h,p=>{if(typeof p.roll==='number'&&p.type!=='turndown')p.roll+=[170,-130,95,-160,120][k++%5];if(p.ang&&p.type!=='pie'&&p.type!=='split')p.ang=Math.min(120,p.ang*1.6)});Object.assign(h.start,{yaw:-120,pitch:35,x:-300,z:0});
+put('all_parts_swung',C.fusionDoc(h));
+const m2=JSON.parse(JSON.stringify(m));C.walk(m2,p=>{if(p.type==='straight')p.L*=1.3;if(p.type==='merge'){p.od2=(p.od2||76.2)+6;p.L+=30}});C.fit(m2);put('merge_changed',C.fusionDoc(m2,{units:'mm'}));
+
+const far=JSON.parse(JSON.stringify(sys));let n9=0;C.walk(far,p=>{if(p.type==='bend')p.ang=[165,8,150][n9++%3];if(p.type==='turndown')p.ang=12;if(p.type==='pie')p.ang=178});put('all_parts_far',C.fusionDoc(far));
+process.exit(bad?1:0);

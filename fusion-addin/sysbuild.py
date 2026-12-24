@@ -601,6 +601,19 @@ class _Build(object):
                 'ok': not loose and not bad and not err and worst < TOL_MM}
 
 
+def summary(rep):
+    """what the report says, in a sentence or two"""
+    s = '%d parts built in a new design, each its own component on joints, from %d named parameters (Modify, Change Parameters).' % (rep['parts'], rep['parameters'])
+    if rep['ok']:
+        s += ' Every sketch is fully constrained and every end is within %.3f mm of the Builder.' % max(0.001, rep['worst_end_mm'])
+    for k, w in (('not_fully_constrained', 'Not fully constrained: '), ('not_solid', 'Not solid: '), ('timeline_errors', 'Fusion reports: ')):
+        if rep[k]:
+            s += ' ' + w + ', '.join(rep[k][:4]) + '.'
+    if rep['worst_end_mm'] >= TOL_MM:
+        s += ' One end is %.2f mm from where the Builder has it: check it before you use the model.' % rep['worst_end_mm']
+    return ' '.join([s + ' Save it when you are happy with it.'] + rep['notes'])
+
+
 def run(design, doc, log=lambda s: None):
     """Build doc in design (a parametric design). Returns the report; raises with a plain message when it cannot."""
     msg = check(doc)

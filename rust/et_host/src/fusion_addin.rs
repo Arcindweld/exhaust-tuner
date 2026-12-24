@@ -9,7 +9,7 @@ use std::path::Path;
 /// in fusion-addin/ (not tests/) is one: cadtools imports them unguarded, so a missing one stops the add-in loading. The
 /// test `files_list_matches_the_addin_folder` fails when a .py is added to the folder and not here (workshop round
 /// 2026-11-24: chargeroute, mounts, turbomani, jobs, releasecheck, persist and bendfiles were missing).
-pub const FILES: &[&str] = &["ExhaustTuner.py", "ExhaustTuner.manifest", "README.txt", "bendfiles.py", "cadtools.py", "chargeroute.py", "conechain.py", "foamrun.py", "hangers.py", "hostrun.py", "jig.py", "jobs.py", "merge.py", "mounts.py", "native.py", "persist.py", "printsplit.py", "releasecheck.py", "roundcheck.py", "router.py", "templates.py", "tubecfd.py", "turbomani.py"];
+pub const FILES: &[&str] = &["ExhaustTuner.py", "ExhaustTuner.manifest", "README.txt", "bendfiles.py", "cadtools.py", "chargeroute.py", "conechain.py", "sysbuild.py", "foamrun.py", "hangers.py", "hostrun.py", "jig.py", "jobs.py", "merge.py", "mounts.py", "native.py", "persist.py", "printsplit.py", "releasecheck.py", "roundcheck.py", "router.py", "templates.py", "tubecfd.py", "turbomani.py"];
 
 /// The Rust core the router loads when it is there (native.py falls back to Python without it). Copied when the
 /// bundle has it; a copy left in the add-in folder by an older install is removed when the bundle does not, so a
