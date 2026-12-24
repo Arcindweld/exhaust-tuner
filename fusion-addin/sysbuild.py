@@ -274,7 +274,7 @@ class _Build(object):
         import adsk.fusion
         self.c, self.f, self.design, self.root, self.doc = adsk.core, adsk.fusion, design, root, doc
         self.inch = doc.get('units') != 'mm'
-        self.sketches, self.bodies, self.notes, self.ends, self.turned_ports = [], [], [], [], 0
+        self.sketches, self.bodies, self.notes, self.ends, self.recomputed = [], [], [], [], 0
         up = adsk.core.Application.get().preferences.generalPreferences.defaultModelingOrientation
         self.zup = up == adsk.core.DefaultModelingOrientations.ZUpModelingOrientation
 
@@ -317,10 +317,11 @@ class _Build(object):
         def off():
             _o, x, _y, z = part.occ.transform2.getAsCoordinateSystem()
             return z.angleTo(tw), x.angleTo(dw)
-        if off()[0] < 2e-5 and off()[1] > math.pi - 2e-5:
-            # Fusion now and then takes a joint origin's x line from its far end, and does not say so: half a turn puts it right
-            (to.nativeObject or to).angle.expression = '180 deg'
-            self.turned_ports += 1
+        if max(off()) > 2e-5:
+            # Fusion can take a new joint origin's x line from its far end, half a turn out, until the next recompute. Turning the
+            # joint would be wrong from then on
+            self.design.computeAll()
+            self.recomputed += 1
         if max(off()) > 2e-5:
             raise RuntimeError('%s: the joint is not where it should be (direction %.4f, clock %.4f degrees off).' % (name, off()[0] / R, off()[1] / R))
         return j
@@ -537,6 +538,7 @@ class _Build(object):
                     tl.timelineGroups.add(a, b - 1).name = name
                 except Exception as ex:
                     self.notes.append('The timeline of %s is not grouped (%s).' % (name, ex))
+        self.design.computeAll()              # judged as it will be after the first change, not as first drawn
         return self.report()
 
     def off_by(self, p, k, o):
@@ -553,7 +555,7 @@ class _Build(object):
             if not it.isGroup and it.healthState != self.f.FeatureHealthStates.HealthyFeatureHealthState:
                 err.append('%s: %s' % (it.name, it.errorOrWarningMessage[:120]))
         return {'parts': len(self.doc['parts']), 'bodies': len(self.bodies), 'sketches': len(self.sketches), 'not_fully_constrained': loose, 'not_solid': bad,
-                'worst_end_mm': round(worst, 5), 'timeline_errors': err, 'parameters': len(params(self.doc)), 'half_turns': self.turned_ports, 'notes': self.notes,
+                'worst_end_mm': round(worst, 5), 'timeline_errors': err, 'parameters': len(params(self.doc)), 'recomputed': self.recomputed, 'notes': self.notes,
                 'ok': not loose and not bad and not err and worst < TOL_MM}
 
 
