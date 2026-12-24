@@ -245,28 +245,40 @@ class _Part(object):
         ft.name = name
         return ft
 
-    def port(self, name, pt, zline=None, xline=None, deg=0):
-        """a joint origin: at pt, z along zline (the way the gas goes), x along xline, turned deg about z"""
+    def port(self, name, pt, half=False):
+        """a joint origin at pt in the frame pt comes with: the component's own for its origin, the sketch's for a sketch point.
+        half: turned half round. No line or axis is ever given to set its directions: once a component has been moved Fusion takes
+        such a line from either end, and the next part sits half a turn out (tried live, with lines and with the origin axes)"""
         jo = self.comp.jointOrigins
         inp = jo.createInput(self.b.f.JointGeometry.createByPoint(pt))
-        if zline:
-            inp.zAxisEntity, inp.xAxisEntity = zline, xline
-        if deg:
-            inp.angle = self.b.val('%g deg' % deg)
+        if half:
+            inp.angle = self.b.val('180 deg')
         j = jo.add(inp)
         j.name = name
         j.isLightBulbOn = False
         return j.createForAssemblyContext(self.occ)
 
-    def inlet(self, deg):
-        """at the component's own origin, on its own axes as they are, turned a quarter to the outlets' x. (Given the Y axis as a
-        reference here, Fusion takes it backwards)"""
-        return self.port('Inlet', self.comp.originConstructionPoint, deg=deg)
+    def inlet(self):
+        return self.port('Inlet', self.comp.originConstructionPoint)
+
+    def side(self, name):
+        """at the component's origin, z square to its XZ plane"""
+        return self.port(name, self.sketch(self.name + ' ' + name).originPoint)
 
     def outlet(self, name, ln, deg):
-        """the joint origin at the end of the centerline ln, turned deg from the inlet's direction. Its x is the component's own Y,
-        square to the plane a part bends in: the same however far it bends"""
-        return {'jo': self.port(name, ln.endSketchPoint, ln, self.comp.yConstructionAxis), 'pt': ln.endSketchPoint.createForAssemblyContext(self.occ), 'occ': self.occ, 'deg': deg}
+        """the end of the centerline ln, turned deg from the inlet's direction: a joint origin on a sketch across the pipe there"""
+        planes = self.comp.constructionPlanes
+        inp = planes.createInput()
+        inp.setByDistanceOnPath(ln, self.b.val('1'))
+        pl = planes.add(inp)
+        pl.name = '%s %s face' % (self.name, name.lower())
+        pl.isLightBulbOn = False
+        end = ln.endSketchPoint
+        sk = self.sketch(pl.name, pl)
+        x = sk.xDirection.dotProduct(self.b.c.Vector3D.create(math.cos(deg * R), 0, -math.sin(deg * R)))
+        if abs(abs(x) - 1) > 1e-6:
+            raise RuntimeError('%s: the sketch across the %s is not square to the bend (%.6f).' % (self.name, name.lower(), x))
+        return {'jo': self.port(name, self.bring(end), half=x < 0), 'pt': end.createForAssemblyContext(self.occ), 'deg': deg}
 
 
 class _Build(object):
@@ -302,25 +314,29 @@ class _Build(object):
                 raise RuntimeError('This design already has a parameter called %s: build in a new design.' % name)
             ups.add(name, self.val(e), u, what)
 
-    def mate(self, part, to, expr, t, d, name, deg=-90):
-        """the part's inlet onto the joint origin `to`, turned about the pipe by expr (None: not turned). t, d: where the page has
-        the part's own z and x, which is checked"""
+    def join(self, one, to, expr, name, flip=False):
         js = self.root.joints
-        inp = js.createInput(part.inlet(deg), to)
+        inp = js.createInput(one, to)
         inp.setAsRigidJointMotion()
-        inp.isFlipped = False
+        inp.isFlipped = flip
         inp.angle = self.val(expr or '0 deg')
         j = js.add(inp)
         j.name = name
         j.isLightBulbOn = False
-        tw, dw = self.V(t), self.V(d)
-
-        def off():
-            _o, x, _y, z = part.occ.transform2.getAsCoordinateSystem()
-            return z.angleTo(tw), x.angleTo(dw)
-        if max(off()) > 2e-5:
-            raise RuntimeError('%s: the joint is not where it should be (direction %.4f, clock %.4f degrees off).' % (name, off()[0] / R, off()[1] / R))
         return j
+
+    def off(self, part, t, d):
+        """how far (radians) the part's own z and x are from t and d, in the car's axes"""
+        _o, x, _y, z = part.occ.transform2.getAsCoordinateSystem()
+        return z.angleTo(self.V(t)), x.angleTo(self.V(d))
+
+    def mate(self, part, to, expr, t, d, name):
+        """the part's inlet onto the joint origin `to`, turned about the pipe by expr (None: not turned), checked against where the
+        page has the part's own z (t) and x (d)"""
+        self.join(part.inlet(), to, expr, name)
+        a, c = self.off(part, t, d)
+        if max(a, c) > 2e-5:
+            raise RuntimeError('%s: the joint is not where it should be (direction %.4f, clock %.4f degrees off).' % (name, a / R, c / R))
 
     # -------- the start: a point set by three offset planes, and a small component that holds the heading and the pitch
     def _offset(self, base, nm, k, s, label):
@@ -350,21 +366,33 @@ class _Build(object):
         pt.name = label + ' point'
         pt.isLightBulbOn = False
         ji = c.jointOrigins.createInput(self.f.JointGeometry.createByPoint(pt))
-        ji.zAxisEntity, ji.xAxisEntity = (c.zConstructionAxis if self.zup else c.yConstructionAxis), c.xConstructionAxis
         jo = c.jointOrigins.add(ji)
         jo.name = label
         jo.isLightBulbOn = False
-        # the component: z up, x the way the pipe heads; its pitch is an angle from the upright, 90 degrees when level
-        part = _Part(self, label)
-        part.sketch(label + ' direction')
         y, q = s['yaw'] * R, s['pitch'] * R
-        up = part.axis(50, '50 mm')
-        ln = part.line(part.sk.originPoint, (50 * math.sin(q), 50 * math.cos(q)))
-        part.angle(up, ln, '90 deg - %s_Pitch' % pre, 12 + 12 * math.sin(q), 12 * math.cos(q))
-        part.dim(ln, '50 mm', 25 * math.sin(q) - 5, 25 * math.cos(q))
-        out = part.port('Pipe', part.sk.originPoint, ln, part.comp.yConstructionAxis)
-        self.mate(part, jo, pre + '_Yaw', [0, 0, 1], [math.cos(y), math.sin(y), 0], label + ' heading', 0)
-        return {'jo': out, 'clock_e': None, 'd': [-math.sin(q) * math.cos(y), -math.sin(q) * math.sin(y), math.cos(q)]}
+        # the heading: a component with z up and x the way the pipe heads
+        head = _Part(self, label + ' heading')
+        P_ = pre + '_Yaw'
+        self.trial(head, self.join(head.inlet() if self.zup else head.side('Upright'), jo, '0 deg', label + ' heading'), P_,
+                   lambda e: ([0, 0, 1], [math.cos(y + e), math.sin(y + e), 0]))
+        # the pitch: a component with z along the pipe and x to its upper side, the clock's zero
+        pipe = _Part(self, label + ' pitch')
+        at = lambda e: ([math.cos(q + e) * math.cos(y), math.cos(q + e) * math.sin(y), math.sin(q + e)], [-math.sin(q + e) * math.cos(y), -math.sin(q + e) * math.sin(y), math.cos(q + e)])
+        self.trial(pipe, self.join(pipe.side('Swing'), head.side('Swing'), '0 deg', label + ' pitch', flip=True), pre + '_Pitch', at)
+        return {'jo': pipe.port('Pipe', pipe.comp.originConstructionPoint), 'clock_e': None, 'd': at(0.0)[1]}
+
+    def trial(self, part, j, nm, want):
+        """set the joint's angle to a quarter turn or none plus or minus the parameter nm, whichever puts the part where want(extra
+        angle) says. Tried with 10 degrees more than nm, since at 0 plus and minus look alike"""
+        for base in (0, 90, -90, 180):
+            for sign in '+-':
+                e = '%d deg %s %%s' % (base, sign) if base else ('%s' if sign == '+' else '-%s')
+                j.angle.expression = e % ('(%s + 10 deg)' % nm)
+                if max(self.off(part, *want(10 * R))) < 2e-5:
+                    j.angle.expression = e % nm
+                    if max(self.off(part, *want(0.0))) < 2e-5:
+                        return
+        raise RuntimeError('%s: the joint does not turn as it should.' % j.name)
 
     # -------- parts
     def add_body(self, body, name):
