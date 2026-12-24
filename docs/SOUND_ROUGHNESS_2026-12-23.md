@@ -83,9 +83,14 @@ again, about 13 kPa either way in the port; left as computed.
 15. **Test run** (`plan.mode 'drive'`, `drivePlan`): idle, two blips, a pull in gear, a lift, idle. The throttle moves the cylinder
     pressure firing by firing. Its rates (5 s pull, revving at 2.6 x redline a second) are typical, not a car's.
 16. **Listen is the Sound tab's main player**, on top, and plays the built exhaust: `listenBuild` turns the detailed model's own spec into
-    this player's pipes (per-cylinder primaries, cones in steps, chambers, packed cans, Y-merges). Not carried: crossovers, side
+    this player's pipes (per-cylinder primaries, cones in steps, chambers, packed cans, Y-merges). Not carried: side
     branches, more than two collectors, expansion chambers; it says so on the card. The two banks render in two workers.
     The gas temperature along the built pipe falls 90 C a metre (assumed).
+
+17. **X- and H-pipes** (`sys.xo`): both banks in one network, joined by the H's cross tube, or for an X by a shared opening of the pipe's
+    bore 1.5 bores long. That length is assumed: a single ideal junction cancelled the banks' uneven orders by 28-31 dB against order 4 at
+    one tip, more than a real X, which passes part of the gas straight on. As modelled, 2,000 / 3,000 / 4,500 rpm: duals -5 / +3 / -9 dB,
+    a 10 in H -11 / -8 / -13, an X -18 / -15 / -27.
 
 ## Not settled
 

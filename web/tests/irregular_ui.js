@@ -168,7 +168,7 @@ let baseHtml = null, base6 = null; try { baseHtml = r16valve(r14work(cp.execSync
     // (round nineteen) the flow noise played with the openings' law the base commit has ('plane'): the in-pipe law (the new default) is
     // this round's change, not this check's subject; restored after
     const fl0 = X.SND_L.flowLaw; X.SND_L.flowLaw = 'plane';
-    if (X.SND_Q) X.SND_Q.on = on; const P = Object.assign({}, X.WSND.play, { rpm: 1442, seconds: 2, listen: Object.assign({}, X.SND_L), eng: null, seq: true });
+    if (X.SND_Q) X.SND_Q.on = on; const P = Object.assign({}, X.WSND.play, { rpm: 1442, seconds: 2, listen: Object.assign({}, X.SND_L, { rough: false }), eng: null, seq: true });
     const R = X.wsndRender([T.w], 'hold', P); if (X.SND_Q) X.SND_Q.on = 'auto'; X.SND_L.flowLaw = fl0; return { x: Array.from(R.x), seq: R.info.seq || null }; }, [withSeq, on]);
   await pg.evaluate(sp => { window.__t6s = sp; }, s);
   const A0 = await play(pg, false, 'auto'), Aoff = await play(pg, true, 'off'), Aon = await play(pg, true, 'auto');

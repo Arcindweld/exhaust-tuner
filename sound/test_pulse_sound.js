@@ -164,5 +164,20 @@ const run = o => PS.render(Object.assign({}, base, o));
   ok(pull > idle + 8 && pull < idle + 28 && cut < pull - 1, 'idle ' + idle.toFixed(0) + ', pull ' + pull.toFixed(0) + ', lifted ' + cut.toFixed(0) + ' dB');
   ok(r.lpk - pull < 24, 'no pulse stands more than 24 dB over the pull: ' + (r.lpk - pull).toFixed(1) + ' dB (39 without the losses at the changes of bore)');
 }
+// 13. the two banks of a cross-plane V8 joined by an X or an H: all eight cylinders in one system, and in one ear the uneven orders of a
+//     single bank fall as the joint shares every pulse between both tips; the X shares more than the H
+{
+  const P = L => ({ L, A: A(0.0411), c: sos(500), kind: 'pipe' }), T = (L, t, d) => ({ L, A: A(d || 0.0602), c: sos(t), kind: 'pipe' });
+  const ang = [0, 270, 450, 540, 90, 180, 360, 630], pre = [T(0.6, 420)], post = [T(1.4, 300)];
+  const base = { sr, seconds: 1.6, cycle: 720, cylTotal: 8, ccTotal: 5733, bore: 101.6, cr: 9.5, evo: 52, evc: 20, overlap: 0, plan: { mode: 'hold', rpm: 3000 }, load: 'wot', micM: 1, space: 'off', seed: 7, rough: false, wander: false };
+  const run = type => PS.render(Object.assign({}, base, type ? { angles: ang, sys: { trunk: pre.concat(post), split: null, turbo: false, header: { prim: ang.map(() => P(0.9)), stages: [] }, xo: { type, tube: T(0.25, 380, 0.05), groups: [[0, 1, 2, 3], [4, 5, 6, 7]], pre: [pre, pre], post: [post, post] } } }
+    : { angles: ang.slice(0, 4), sys: { trunk: pre.concat(post), split: null, turbo: false, header: { prim: [1, 2, 3, 4].map(() => P(0.9)), stages: [] } } }));
+  // what leaves one tip: the left channel less the far tip's share (left = a + 0.6 b, right = 0.6 a + b)
+  const near = r => { const x = new Float64Array(r.left.length); for (let i = 0; i < x.length; i++) x[i] = (r.left[i] - 0.6 * r.right[i]) / 0.64; return x; };
+  const un = r => { const x = r.stereo ? near(r) : r.left, od = o => bandDb(x, (o - 0.1) * 50, (o + 0.1) * 50); return Math.max(...[1.5, 2.5, 3.5].map(od)) - od(4); };
+  const d = run(null), h = run('h'), x = run('x');
+  ok(x.stereo && h.stereo && Math.abs(x.events - 2 * d.events) <= 3 && [x, h].every(r => r.left.every(Number.isFinite)), 'X and H run all eight cylinders: ' + x.events + ' firings, one bank ' + d.events);
+  ok(un(x) < un(h) - 1 && un(h) < un(d) - 1, 'uneven orders against order 4 at one tip: duals ' + un(d).toFixed(1) + ', H ' + un(h).toFixed(1) + ', X ' + un(x).toFixed(1) + ' dB');
+}
 console.log(fails ? 'FAILS: ' + fails : 'all passed');
 process.exit(fails ? 1 : 0);

@@ -200,6 +200,14 @@ function buildNet(sys){
     return n.length?Object.assign({},s,{A:Math.min(s.A,K.PACK_AREA*Math.max(...n))}):s; };
   const chain=(list,from,share)=>{ let at=from; list.map(core).forEach(s=>{ const nx=node('junction'); tube(s,at,nx,share); at=nx; }); return at; };
   const nInj=sys.header?sys.header.prim.length:1;
+  // two banks joined by a crossover: each bank's primaries and line run to the joint, then each side has its own way out.
+  // An X is one junction of the four pipes; an H two, with its own cross tube between them
+  if(sys.xo&&sys.header){ const X=sys.xo, nc=nInj, ends=[0,1].map(b=>{ const fin=node('junction');
+      X.groups[b].forEach(k=>{ const v=node('valve',{inj:k}); valves.push(v); const e=node('junction'); tube(sys.header.prim[k],v,e,1/nc); mergeInto(e,fin); }); return chain(X.pre[b],fin,X.groups[b].length/nc); });
+    if(X.type==='x'){ mergeInto(ends[1],ends[0]); ends[1]=ends[0]; } else tube(X.tube,ends[0],ends[1],0);
+    const at=[0,1].map(b=>chain(X.post[b],ends[b],0.5)); at.forEach(n=>{ nodes[n].type='open'; });
+    valves.sort((a,b)=>nodes[a].inj-nodes[b].inj);
+    return {tubes,nodes:nodes.map((n,i)=>Object.assign(n,{i})).filter(n=>!n.dead),valves,tips:at,nInj}; }
   let start;
   if(sys.header){
     const H=sys.header, nc=H.prim.length, fin=node('junction');
@@ -245,7 +253,7 @@ function makeNet(sys,sr,o){
     return {keep,pole:Math.exp(-2*Math.PI*Math.min(corner,fs*0.45)/fs),mach};
   };
   const setFlow=md=>{ md=Math.max(0,md||0);
-    const pm=Math.max(0,...T.filter(q=>q.s.kind==='pipe'&&q.share>=0.999).map(q=>md*q.share/(q.rho*q.s.A*q.s.c)));
+    const pm=Math.max(0,...T.filter(q=>q.s.kind==='pipe'&&q.share>=(sys.xo?0.499:0.999)).map(q=>md*q.share/(q.rho*q.s.A*q.s.c)));
     T.forEach(q=>{ const l=lossOf(q,md,pm); q.keep=l.keep; q.pole=l.pole; q.mach=l.mach; }); };
   setFlow(sys.mdot);
   // delays: the travel time less each pass's filter lag (p/(1−p) samples), and at a tip half the open end's lag, so every section
@@ -465,7 +473,7 @@ function renderPipe(q){
   // interaction is what a 4-2-1 Subaru manifold's burble is made of; a source computed on its own and convolved with the pipes
   // cannot have it.
   const tipFlow=[], flowT=[];                                      // kg/s leaving each tip, kept at the audio rate for the flow roughness
-  const net=makeNet({trunk:sys.trunk,split:sys.split,turbo:sys.turbo,header:H,mdot:mdotAt(rpmAt(0)),pAbsKpa:P_ATM},sr,{steepen:true,tipFlow});
+  const net=makeNet({trunk:sys.trunk,split:sys.split,turbo:sys.turbo,header:H,xo:H&&sys.xo||null,mdot:mdotAt(rpmAt(0)),pAbsKpa:P_ATM},sr,{steepen:true,tipFlow});
   const fs=net.fs, os=net.os, nfs=n*os+Math.round(0.05*fs);
   const tipsN=net.tips.length, ysF=[]; for(let k=0;k<tipsN;k++) ysF.push(new Float64Array(nfs));
   const gm=geo.gamma, crit=Math.pow(2/(gm+1),gm/(gm-1)), choked=Math.sqrt(gm)*Math.pow(2/(gm+1),(gm+1)/(2*(gm-1)));

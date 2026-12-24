@@ -24,6 +24,15 @@ const { chromium } = require('playwright');
   let s = await state();
   out.push('test run: ' + JSON.stringify(s.runs[0]));
   if (!(s.runs[0].ok && s.runs[0].stereo && s.runs[0].n > 12 * 44100)) fail('test run render');
+  // a build with an X-pipe runs all eight cylinders in one system, its packed mufflers in place; one with a single pipe merges the banks
+  const quick = async (id, v) => { await pg.evaluate(([id, v]) => { location.hash = '#quick'; const e = document.getElementById(id); e.value = v; ['input', 'change'].forEach(n => e.dispatchEvent(new Event(n, { bubbles: true }))); }, [id, v]); await pg.waitForTimeout(300);
+    await pg.evaluate(() => { location.hash = '#sound'; }); await pg.waitForTimeout(600);
+    return pg.evaluate(() => { const q = ETListen.listenSpec(), x = q.sys.xo; return { now: document.getElementById('s-ln-now').textContent, n: q.angles.length, other: !!q.other, x: x && x.isX, packs: (x ? x.post[0].concat(x.post[1]) : q.sys.trunk).filter(t => t.kind === 'pack').length, groups: (x ? x.groups : (q.sys.header.stages[0] || {}).groups || []).map(g => g.length) }; }); };
+  await quick('q-tone', 'high'); const xb = await quick('q-loud', '4'); out.push('X build: ' + JSON.stringify(xb));
+  if (!(xb.x === true && xb.n === 8 && !xb.other && xb.packs === 2 && /X-pipe/.test(xb.now) && !/Not in it/.test(xb.now))) fail('the X-pipe build does not reach the player');
+  const yb = await quick('q-pipes', '1'); out.push('one-pipe build: ' + JSON.stringify(yb));
+  if (!(yb.n === 8 && yb.groups.join() === '4,4' && yb.packs === 1 && !/Not in it/.test(yb.now))) fail('the one-pipe build does not reach the player');
+  await quick('q-pipes', 'auto'); await quick('q-loud', '3'); await quick('q-tone', 'deep');
   // the pipe typed on the tab, one size, swept
   await pg.selectOption('#s-ln-src', 'pipe'); await pg.selectOption('#s-ln-plan', 'sweep');
   await pg.click('#s-ln-go');

@@ -48,26 +48,32 @@ function listenBuild(){
         if(last&&last.kind===kind&&Math.abs(last.A/Ar-1)<0.02) last.L+=L; else out.push({L,A:Ar,c:sos(tC(x+L/2)),kind}); x+=L; } });
     return out.filter(z=>z.L>=0.004); };
   // a packed can is drawn in that spec as its bare core with side volumes: here it is a packed body of its own case
-  const packed=segs=>{ if(W.mufKind!=='packed'||!W.mufDims) return segs; const Lm=W.mufDims.L/1000; let hit=false;
+  let placed=false; const packed=segs=>{ if(W.mufKind!=='packed'||!W.mufDims) return segs; const Lm=W.mufDims.L/1000; let hit=false;
     const r=segs.map((g,i)=>{ if(!hit&&!g.primary&&g.primary!==false&&Math.abs(g.L-Lm)<2e-3&&Math.abs(g.d1-g.d0)<1e-6){ hit=true; return Object.assign({},g,{kind:'pack',A:area(W.mufDims.D/1000)}); } return g; });
-    if(!hit) notes.push('the packed muffler could not be placed'); return r; };
+    if(hit) placed=true; return r; };
   const C=o.collectors||[Object.assign({cyls:o.phases.map((_,i)=>i)},o.collector)];
   const prim=k=>{ const sg=(s.exhaust.per_cyl&&s.exhaust.per_cyl[k])||s.exhaust.segs, L=sg.reduce((a,g)=>a+g.L,0), V=sg.reduce((a,g)=>a+g.L*area((g.d0+g.d1)/2),0); return {L,A:V/L,c:sos(hot),kind:'pipe'}; };
   const sum=l=>l.reduce((a,g)=>a+g.L,0);
-  let cyls, trunk, stages=[], other=null;
+  let cyls, trunk, stages=[], other=null, xo=null;
   if(o.merge&&C.length===2){ cyls=C[0].cyls.concat(C[1].cyls); const legs=C.map((c,i)=>{ const cut=sndCutSegs(c.segs,o.merge.pos[i]); return pipes(packed(cut?cut[0]:c.segs),0.5); });
     stages=[{groups:C.map(c=>c.cyls.map(k=>cyls.indexOf(k))),secs:legs}]; trunk=pipes(packed(o.merge.segs),0.5+o.merge.pos[0]); }
+  else if(o.crossover&&C.length===2){ const X=o.crossover, cut=C.map((c,i)=>sndCutSegs(c.segs,X.pos[i])); if(!cut[0]||!cut[1]) return {none:'the crossover could not be placed on the line'};
+    cyls=C[0].cyls.concat(C[1].cyls); const n0=C[0].cyls.length, pre=C.map((c,i)=>pipes(packed(cut[i][0]),0.5)), post=C.map((c,i)=>pipes(packed(cut[i][1]),0.5+X.pos[i]));
+    // an X is the two pipes opening into each other: a shared opening of the pipe's own bore, 1.5 bores long (assumed). One ideal
+    // junction would cancel the banks' uneven orders almost wholly, while a real X passes part of the gas straight on
+    const dx=pre[0][pre[0].length-1].A, isX=X.type!=='h';
+    xo={type:'h',isX,tube:{L:isX?1.5*Math.sqrt(4*dx/Math.PI):Math.max(0.03,X.tube.L),A:isX?dx:area(X.tube.d),c:sos(tC(0.5+X.pos[0])),kind:'pipe'},groups:[cyls.map((_,i)=>i).slice(0,n0),cyls.map((_,i)=>i).slice(n0)],pre,post}; trunk=pre[0].concat(post[0]); }
   else if(C.length<=2){ cyls=C[0].cyls.slice(); trunk=pipes(packed(C[0].segs),0.5); if(C[1]) other=C[1].cyls.slice(); }
   else return {none:'more than two collectors'};
   if(!trunk.length||cyls.length<1) return {none:'no pipe after the header'};
-  if(o.crossover) notes.push('the '+(o.crossover.type==='h'?'H':'X')+'-pipe (the two pipes play separately)');
   if((C[0].branches||[]).length||(o.merge&&(o.merge.branches||[]).length)) notes.push('side branches and the pockets inside the muffler');
   if(!(o.collectors)&&q.cyl>o.phases.length) notes.push('the other '+(q.cyl-o.phases.length)+' cylinders');
+  if(W.mufKind==='packed'&&W.mufDims&&!placed) notes.push('the packed muffler');
   const cam=s.e.cam||{};
   return {q,A,cyls,angles:cyls.map(k=>o.phases[k]),other:other&&other.length===cyls.length?{angles:other.map(k=>o.phases[k])}:null,
-    sys:{trunk,split:null,turbo:false,header:{prim:cyls.map(prim),stages}},notes,
+    sys:{trunk,split:null,turbo:false,header:{prim:cyls.map(prim),stages},xo},notes,
     cc:q.cc,cyl:q.cyl,cr:s.e.cr,bore:s.e.bore*1000,evo:cam.evo>0?cam.evo:60,evc:Number.isFinite(cam.evc)?cam.evc:10,
-    what:(A.from?A.from.replace(/^the /,'')+': ':'')+(A.mufWhat||'no muffler')};
+    what:(A.from?A.from.replace(/^the /,'')+': ':'')+(A.mufWhat||'no muffler')+(xo?', '+(xo.isX?'X':'H')+'-pipe':'')};
 }
 function listenSpec(){
   const sp=soundParams(); if(sp.err) return {err:sp.err};
@@ -127,7 +133,7 @@ function listenSpec(){
     overlap:val('s-ln-ovl')||0,plan:pl,load,boostKpa:boosted?Math.max(0,val('s-ln-boost')||0):0,
     sys:B?Object.assign({},B.sys,{turbo:sp.turbo}):{trunk,split,turbo:sp.turbo,header},micM:Math.max(0.1,(val('s-ln-mic')||914.4)/1000),space:$('s-ln-space').value,seed:7,tone,other:B?(both?B.other:null):other,
     label:{plan:$('s-ln-plan').selectedOptions[0].textContent+(pl.mode==='drive'?' ('+Math.round(pl.idle)+' to '+Math.round(pl.red)+' rpm)':pl.mode==='hold'?' ('+Math.round(pl.rpm)+' rpm)':' ('+Math.round(pl.from)+' to '+Math.round(pl.to)+' rpm)'),
-      load:plan==='drive'?'throttle by hand':load==='idle'?'closed, idling':$('s-ln-load').selectedOptions[0].textContent,which:B?(B.other&&both?'both banks':B.angles.length+' cylinders'):sp.which,build:B?B.what:'',left:B?B.notes:[],why,halfB:!!(B&&B.other),secs:B?'the build':(header?(header.stages.length?'paired primaries, then ':'a primary each, then '):'')+(p.secs?allSecs(p.secs).length+' sections'+(p.secs.split?', two tips':''):'one size'),
+      load:plan==='drive'?'throttle by hand':load==='idle'?'closed, idling':$('s-ln-load').selectedOptions[0].textContent,which:B?(B.sys.xo||B.other&&both?'both banks':B.angles.length+' cylinders'):sp.which,build:B?B.what:'',left:B?B.notes:[],why,halfB:!!(B&&B.other),secs:B?'the build':(header?(header.stages.length?'paired primaries, then ':'a primary each, then '):'')+(p.secs?allSecs(p.secs).length+' sections'+(p.secs.split?', two tips':''):'one size'),
       space:$('s-ln-space').selectedOptions[0].textContent}};
 }
 function listenEvo(q){ if(!q||q.err) return q; try{ if(typeof window.ETListenEvo==='function'){ const e=window.ETListenEvo(q); if(e) q.evoOverride=e; } }catch(err){} return q; }
