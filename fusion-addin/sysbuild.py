@@ -118,7 +118,7 @@ class _Build(object):
         import adsk.fusion
         self.c, self.f, self.design, self.comp, self.doc = adsk.core, adsk.fusion, design, comp, doc
         self.inch = doc.get('units') != 'mm'
-        self.sketches, self.bodies, self.notes, self.ends, self.drift = [], [], [], [], []
+        self.sketches, self.bodies, self.notes, self.ends, self.drift, self.perps = [], [], [], [], [], 0
         up = adsk.core.Application.get().preferences.generalPreferences.defaultModelingOrientation
         z = comp.zConstructionAxis.geometry.direction                 # always the model's own Z
         self.zup = abs(z.z) > 0.5 and up == adsk.core.DefaultModelingOrientations.ZUpModelingOrientation
@@ -298,7 +298,13 @@ class _Build(object):
         """b at 90 degrees from a, as an angle dimension and not a perpendicular constraint. When something upstream changes, the
         sketch is solved from where things were, and "parallel" or "perpendicular" is content with the line turned end for end:
         a short part then points back up the pipe. An angle keeps its sense (tried live, fusion_live_sysbuild.py)"""
-        self.angle(sk, a, b, near, '90 deg')
+        try:
+            self.angle(sk, a, b, near, '90 deg')
+        except RuntimeError:
+            # some lines Fusion will only take as perpendicular ("over constrained" as an angle, with nothing on them): fine from a
+            # line that has its own direction already
+            sk.geometricConstraints.addPerpendicular(a, b)
+            self.perps += 1
 
     def angle(self, sk, a, b, near, expr):
         sk.sketchDimensions.addAngularDimension(a, b, near).parameter.expression = expr
@@ -667,7 +673,7 @@ class _Build(object):
             if it.healthState != self.f.FeatureHealthStates.HealthyFeatureHealthState and not it.isGroup:
                 err.append(it.name)
         return {'parts': len(self.doc['parts']), 'bodies': len(self.bodies), 'sketches': len(self.sketches), 'not_fully_constrained': loose, 'not_solid': bad,
-                'worst_end_mm': round(worst, 5), 'timeline_errors': err, 'parameters': len(params(self.doc)), 'notes': self.notes,
+                'worst_end_mm': round(worst, 5), 'timeline_errors': err, 'parameters': len(params(self.doc)), 'perpendiculars': self.perps, 'notes': self.notes,
                 'ok': not loose and not bad and not err and worst < TOL_MM}
 
 
