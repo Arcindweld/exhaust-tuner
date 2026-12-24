@@ -246,7 +246,7 @@ class _Part(object):
         return ft
 
     def port(self, name, pt, zline, xline):
-        """a joint origin: at pt, z along zline (the way the gas goes), x along xline (the clock)"""
+        """a joint origin: at pt, z along zline (the way the gas goes), x along xline"""
         jo = self.comp.jointOrigins
         inp = jo.createInput(self.b.f.JointGeometry.createByPoint(pt))
         inp.zAxisEntity, inp.xAxisEntity = zline, xline
@@ -255,17 +255,15 @@ class _Part(object):
         j.isLightBulbOn = False
         return j.createForAssemblyContext(self.occ)
 
-    def inlet(self):
+    def inlet(self, xline=None):
+        """x is the component's own Y, square to the plane a part bends in: the same at both ends however far it bends. (A line drawn
+        in the sketch for it was tried: Fusion now and then took it from its far end, and the next part sat half a turn out)"""
         c = self.comp
-        return self.port('Inlet', c.originConstructionPoint, c.zConstructionAxis, c.xConstructionAxis)
+        return self.port('Inlet', c.originConstructionPoint, c.zConstructionAxis, xline or c.yConstructionAxis)
 
-    def outlet(self, name, ln, z, x, deg):
-        """the joint origin at the end of the centerline ln, which comes out at (z, x), turned deg from the inlet's direction"""
-        a = deg * R
-        cl = self.line(ln.endSketchPoint, (z - 15 * math.sin(a), x + 15 * math.cos(a)))
-        self.square(cl, ln)
-        self.dim(cl, '15 mm', z - 8 * math.sin(a), x + 8 * math.cos(a))
-        return {'jo': self.port(name, ln.endSketchPoint, ln, cl), 'pt': ln.endSketchPoint.createForAssemblyContext(self.occ), 'occ': self.occ, 'deg': deg}
+    def outlet(self, name, ln, deg):
+        """the joint origin at the end of the centerline ln, turned deg from the inlet's direction"""
+        return {'jo': self.port(name, ln.endSketchPoint, ln, self.comp.yConstructionAxis), 'pt': ln.endSketchPoint.createForAssemblyContext(self.occ), 'occ': self.occ, 'deg': deg}
 
 
 class _Build(object):
@@ -274,7 +272,7 @@ class _Build(object):
         import adsk.fusion
         self.c, self.f, self.design, self.root, self.doc = adsk.core, adsk.fusion, design, root, doc
         self.inch = doc.get('units') != 'mm'
-        self.sketches, self.bodies, self.notes, self.ends, self.recomputed = [], [], [], [], 0
+        self.sketches, self.bodies, self.notes, self.ends = [], [], [], []
         up = adsk.core.Application.get().preferences.generalPreferences.defaultModelingOrientation
         self.zup = up == adsk.core.DefaultModelingOrientations.ZUpModelingOrientation
 
@@ -301,11 +299,11 @@ class _Build(object):
                 raise RuntimeError('This design already has a parameter called %s: build in a new design.' % name)
             ups.add(name, self.val(e), u, what)
 
-    def mate(self, part, to, expr, t, d, name):
+    def mate(self, part, to, expr, t, d, name, xline=None):
         """the part's inlet onto the joint origin `to`, turned about the pipe by expr (None: not turned). t, d: where the page has
         the part's own z and x, which is checked"""
         js = self.root.joints
-        inp = js.createInput(part.inlet(), to)
+        inp = js.createInput(part.inlet(xline), to)
         inp.setAsRigidJointMotion()
         inp.isFlipped = False
         inp.angle = self.val(expr or '0 deg')
@@ -317,11 +315,6 @@ class _Build(object):
         def off():
             _o, x, _y, z = part.occ.transform2.getAsCoordinateSystem()
             return z.angleTo(tw), x.angleTo(dw)
-        if max(off()) > 2e-5:
-            # Fusion can take a new joint origin's x line from its far end, half a turn out, until the next recompute. Turning the
-            # joint would be wrong from then on
-            self.design.computeAll()
-            self.recomputed += 1
         if max(off()) > 2e-5:
             raise RuntimeError('%s: the joint is not where it should be (direction %.4f, clock %.4f degrees off).' % (name, off()[0] / R, off()[1] / R))
         return j
@@ -366,12 +359,8 @@ class _Build(object):
         ln = part.line(part.sk.originPoint, (50 * math.sin(q), 50 * math.cos(q)))
         part.angle(up, ln, '90 deg - %s_Pitch' % pre, 12 + 12 * math.sin(q), 12 * math.cos(q))
         part.dim(ln, '50 mm', 25 * math.sin(q) - 5, 25 * math.cos(q))
-        # the clock's zero: square to the pipe, on the upper side
-        cl = part.line(part.sk.originPoint, (15 * math.cos(q), -15 * math.sin(q)))
-        part.square(cl, ln)
-        part.dim(cl, '15 mm', 8 * math.cos(q), -8 * math.sin(q) - 4)
-        out = part.port('Pipe', part.sk.originPoint, ln, cl)
-        self.mate(part, jo, pre + '_Yaw', [0, 0, 1], [math.cos(y), math.sin(y), 0], label + ' heading')
+        out = part.port('Pipe', part.sk.originPoint, ln, part.comp.yConstructionAxis)
+        self.mate(part, jo, pre + '_Yaw', [0, 0, 1], [math.cos(y), math.sin(y), 0], label + ' heading', part.comp.xConstructionAxis)
         return {'jo': out, 'clock_e': None, 'd': [-math.sin(q) * math.cos(y), -math.sin(q) * math.sin(y), math.cos(q)]}
 
     # -------- parts
@@ -388,7 +377,7 @@ class _Build(object):
             ax = part.axis(L, e)
             part.outline(ax, L, (0, 0), (1, 0), stations, pts)
             if i == 0:
-                outs = [part.outlet('Outlet', ax, L, 0, 0)]
+                outs = [part.outlet('Outlet', ax, 0)]
             self.add_body(part.revolve(ax, nm).bodies.item(0), nm)
         return outs, p['n'] + '_OutletOD' if p['type'] == 'reducer' else st['od_e']
 
@@ -417,7 +406,7 @@ class _Build(object):
         lead = part.line((e[0] - od * math.cos(A), e[1] - od * math.sin(A)), s1)
         part.square(lead, r1)
         part.dim(lead, st['od_e'], e[0] - od / 2 * math.cos(A) + 6 * math.sin(A), e[1] - od / 2 * math.sin(A) - 6 * math.cos(A))
-        outs = [part.outlet('Outlet', lead, e[0], e[1], p['ang'])]
+        outs = [part.outlet('Outlet', lead, p['ang'])]
         if p['type'] == 'pie':
             # straight pieces that touch the arc, a half piece at each end: each corner on a ray from the center, at equal angles
             w, arc.isConstruction = p['welds'], True
@@ -467,7 +456,7 @@ class _Build(object):
             part.angle(back, other, An, *far(math.pi - 1.5 * a, leg * 0.4))
             part.dim(out, Es, *far(-a, stub / 2))
             part.dim(other, El, *far(math.pi - 2 * a, leg / 2))
-            outs = [part.outlet('Outlet', out, *(far(-a, stub) + (-p['ang'],)))]
+            outs = [part.outlet('Outlet', out, -p['ang'])]
             arms = [('outlet', out, stub, -a, False), ('side A', c0, leg, math.pi, True), ('side B', other, leg, math.pi - 2 * a, True)]
         else:
             com = part.line(c0.endSketchPoint, (hub + leg * 0.5, 0))
@@ -477,7 +466,7 @@ class _Build(object):
             for ln, k in zip(legs, (1, -1)):
                 part.angle(com, ln, An, *far(k * a / 2, leg * 0.45))
                 part.dim(ln, El, *far(k * a, leg / 2))
-            outs = [part.outlet('Outlet ' + q, ln, *(far(k * a, leg) + (k * p['ang'],))) for q, ln, k in zip('AB', legs, (1, -1))]
+            outs = [part.outlet('Outlet ' + q, ln, k * p['ang']) for q, ln, k in zip('AB', legs, (1, -1))]
             arms = [('inlet', c0, stub, math.pi, False), ('side A', legs[0], leg, a, True), ('side B', legs[1], leg, -a, True)]
         body, com_r, com_e = None, r2 if mg else r, R2 if mg else Ro
         # outside, then bore. Each arm is drawn from its open end in to the meeting point. The common pipe ends there in a half ball;
@@ -555,7 +544,7 @@ class _Build(object):
             if not it.isGroup and it.healthState != self.f.FeatureHealthStates.HealthyFeatureHealthState:
                 err.append('%s: %s' % (it.name, it.errorOrWarningMessage[:120]))
         return {'parts': len(self.doc['parts']), 'bodies': len(self.bodies), 'sketches': len(self.sketches), 'not_fully_constrained': loose, 'not_solid': bad,
-                'worst_end_mm': round(worst, 5), 'timeline_errors': err, 'parameters': len(params(self.doc)), 'recomputed': self.recomputed, 'notes': self.notes,
+                'worst_end_mm': round(worst, 5), 'timeline_errors': err, 'parameters': len(params(self.doc)), 'notes': self.notes,
                 'ok': not loose and not bad and not err and worst < TOL_MM}
 
 
