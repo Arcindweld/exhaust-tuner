@@ -265,7 +265,7 @@ class _Part(object):
         cl = self.line(ln.endSketchPoint, (z - 15 * math.sin(a), x + 15 * math.cos(a)))
         self.square(cl, ln)
         self.dim(cl, '15 mm', z - 8 * math.sin(a), x + 8 * math.cos(a))
-        return {'jo': self.port(name, ln.endSketchPoint, ln, cl), 'pt': ln.endSketchPoint.createForAssemblyContext(self.occ), 'occ': self.occ, 'deg': deg, 'cl': cl.createForAssemblyContext(self.occ)}
+        return {'jo': self.port(name, ln.endSketchPoint, ln, cl), 'pt': ln.endSketchPoint.createForAssemblyContext(self.occ), 'occ': self.occ, 'deg': deg}
 
 
 class _Build(object):
@@ -274,7 +274,7 @@ class _Build(object):
         import adsk.fusion
         self.c, self.f, self.design, self.root, self.doc = adsk.core, adsk.fusion, design, root, doc
         self.inch = doc.get('units') != 'mm'
-        self.sketches, self.bodies, self.notes, self.ends = [], [], [], []
+        self.sketches, self.bodies, self.notes, self.ends, self.turned_ports = [], [], [], [], 0
         up = adsk.core.Application.get().preferences.generalPreferences.defaultModelingOrientation
         self.zup = up == adsk.core.DefaultModelingOrientations.ZUpModelingOrientation
 
@@ -312,18 +312,17 @@ class _Build(object):
         j = js.add(inp)
         j.name = name
         j.isLightBulbOn = False
-        _o, x, _y, z = part.occ.transform2.getAsCoordinateSystem()
-        off = max(z.angleTo(self.V(t)), x.angleTo(self.V(d)))
-        if off > 2e-5:
-            v = lambda q: '(%.3f %.3f %.3f)' % q.asArray()
-            tx = lambda: part.occ.transform2.getAsCoordinateSystem()[1]
-            g = self.last['cl'].worldGeometry
-            cv = g.startPoint.vectorTo(g.endPoint)
-            print(name, 'want', v(self.V(d)), 'is', v(x), 'clock line before', v(cv), 'its sketch', v(self.last['cl'].geometry.startPoint.vectorTo(self.last['cl'].geometry.endPoint)))
-            for e in ('0 deg', '-60 deg', '-59 deg', '-61 deg', '60 deg', '300 deg', '30 deg', '-30 deg', '-90 deg', '-120 deg'):
-                j.angle.expression = e
-                print('   ', e, v(tx()))
-            raise RuntimeError('%s: the joint is not where it should be (direction %.4f, clock %.4f degrees off).' % (name, z.angleTo(self.V(t)) / R, x.angleTo(self.V(d)) / R))
+        tw, dw = self.V(t), self.V(d)
+
+        def off():
+            _o, x, _y, z = part.occ.transform2.getAsCoordinateSystem()
+            return z.angleTo(tw), x.angleTo(dw)
+        if off()[0] < 2e-5 and off()[1] > math.pi - 2e-5:
+            # Fusion now and then takes a joint origin's x line from its far end, and does not say so: half a turn puts it right
+            (to.nativeObject or to).angle.expression = '180 deg'
+            self.turned_ports += 1
+        if max(off()) > 2e-5:
+            raise RuntimeError('%s: the joint is not where it should be (direction %.4f, clock %.4f degrees off).' % (name, off()[0] / R, off()[1] / R))
         return j
 
     # -------- the start: a point set by three offset planes, and a small component that holds the heading and the pitch
@@ -525,11 +524,10 @@ class _Build(object):
                 d = [F['u'][i] * math.cos(a) + b[i] * math.sin(a) for i in range(3)]
                 expr = '%s_Clock - %s' % (p['n'], clock) if clock else p['n'] + '_Clock'
                 clock = p['n'] + '_Clock'
-            self.last = st.get('out')
             self.mate(part, st['jo'], expr, F['t'], d, name)
             for k, o in enumerate(outs):
                 q = o['deg'] * R          # the way it bends, carried round to this end
-                states[(p['n'], k)] = {'out': o, 'jo': o['jo'], 'clock_e': clock, 'od_e': od_e, 'd': [d[i] * math.cos(q) - F['t'][i] * math.sin(q) for i in range(3)]}
+                states[(p['n'], k)] = {'jo': o['jo'], 'clock_e': clock, 'od_e': od_e, 'd': [d[i] * math.cos(q) - F['t'][i] * math.sin(q) for i in range(3)]}
                 self.ends.append((p, k, o))
             spans.append((i0, tl.markerPosition, name))
         # groups last, from the end: making one renumbers what follows it
@@ -555,7 +553,7 @@ class _Build(object):
             if not it.isGroup and it.healthState != self.f.FeatureHealthStates.HealthyFeatureHealthState:
                 err.append('%s: %s' % (it.name, it.errorOrWarningMessage[:120]))
         return {'parts': len(self.doc['parts']), 'bodies': len(self.bodies), 'sketches': len(self.sketches), 'not_fully_constrained': loose, 'not_solid': bad,
-                'worst_end_mm': round(worst, 5), 'timeline_errors': err, 'parameters': len(params(self.doc)), 'notes': self.notes,
+                'worst_end_mm': round(worst, 5), 'timeline_errors': err, 'parameters': len(params(self.doc)), 'half_turns': self.turned_ports, 'notes': self.notes,
                 'ok': not loose and not bad and not err and worst < TOL_MM}
 
 
