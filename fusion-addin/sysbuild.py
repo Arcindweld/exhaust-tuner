@@ -302,7 +302,7 @@ class _Build(object):
                 raise RuntimeError('This design already has a parameter called %s: build in a new design.' % name)
             ups.add(name, self.val(e), u, what)
 
-    def mate(self, part, to, expr, t, d, name, deg=90):
+    def mate(self, part, to, expr, t, d, name, deg=-90):
         """the part's inlet onto the joint origin `to`, turned about the pipe by expr (None: not turned). t, d: where the page has
         the part's own z and x, which is checked"""
         js = self.root.joints
