@@ -157,7 +157,7 @@ class _Part(object):
 
     def dim(self, ln, expr, z, x):
         try:
-            d = self.sk.sketchDimensions.addDistanceDimension(ln.startSketchPoint, ln.endSketchPoint, self.b.f.DimensionOrientations.AlignedDimensionOrientation, self.at(z, y))
+            d = self.sk.sketchDimensions.addDistanceDimension(ln.startSketchPoint, ln.endSketchPoint, self.b.f.DimensionOrientations.AlignedDimensionOrientation, self.at(z, x))
         except RuntimeError:
             gc, L = self.sk.geometricConstraints, self.sk.sketchCurves.sketchLines
             raise RuntimeError('%s: %s at (%.1f, %.1f) was not taken. %s; %s' % (self.sk.name, expr, z, x, [gc.item(i).objectType.split('::')[-1] for i in range(gc.count)], [
@@ -165,7 +165,7 @@ class _Part(object):
         d.parameter.expression = expr
 
     def angle(self, a, b, expr, z, x):
-        self.sk.sketchDimensions.addAngularDimension(a, b, self.at(z, y)).parameter.expression = expr
+        self.sk.sketchDimensions.addAngularDimension(a, b, self.at(z, x)).parameter.expression = expr
 
     def square(self, a, b):
         self.sk.geometricConstraints.addPerpendicular(a, b)
