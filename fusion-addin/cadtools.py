@@ -58,6 +58,7 @@ try:
     from . import persist as PST
     from . import bendfiles as BF
     from . import conechain as CCH
+    from . import sysbuild as SYB
 except ImportError:          # loaded as a top-level module (the add-in's folder is on sys.path)
     import router as RT
     import templates as TPL
@@ -76,6 +77,7 @@ except ImportError:          # loaded as a top-level module (the add-in's folder
     import persist as PST
     import bendfiles as BF
     import conechain as CCH
+    import sysbuild as SYB
 
 PALETTE_ID = 'exhaustTunerPalette'
 PANEL_CMD_ID = 'exhaustTunerPanelCmd'
@@ -6229,6 +6231,41 @@ def act_build_cones(data):
             'faces': [{'code': p['code'], 'start': p['faces']['start'], 'end': p['faces']['end']} for p in pl['parts']]}
 
 
+def act_build_system(data):
+    """The Builder tab's exhaust (SysCore.fusionDoc, sent as {'doc': {...}}, as {'json': text} or as itself) as a parametric
+    assembly in a new design of its own (sysbuild.py): its parameters have fixed names (Pipe_OD, P03_Length), and nothing the
+    user has open is touched. A build that fails is closed again, unsaved."""
+    busy = busy_answer('buildSystem')          # not in BUILD_ACTIONS: an Assembly design that happens to be open does not matter here
+    if busy:
+        return busy
+    doc = data
+    if isinstance(data, dict) and data.get('format') != SYB.FORMAT:
+        doc = data.get('doc') or data.get('json') or data
+    if isinstance(doc, str):
+        try:
+            doc = json.loads(doc)
+        except ValueError:
+            raise ValueError('That file is not a Builder design.')
+    msg = SYB.check(doc if isinstance(doc, dict) else {})
+    if msg:
+        raise ValueError(msg)
+    fdoc = _app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
+    try:
+        design = adsk.fusion.Design.cast(_app.activeProduct)
+        design.designType = adsk.fusion.DesignTypes.ParametricDesignType
+        rep = SYB.run(design, doc)
+    except Exception as ex:
+        fdoc.close(False)
+        if isinstance(ex, RuntimeError) and str(ex):
+            raise ValueError('Not built: %s' % ex)
+        raise
+    try:
+        _app.activeViewport.fit()
+    except Exception:
+        pass
+    return dict(rep, msg=SYB.summary(rep))
+
+
 CONE_CMD_ID = 'exhaustTunerConeChainCmd'
 CONE_CMD_NAME = 'Build cone chain'
 CONE_CMD_TIP = 'Build a Cone Builder design from its parts file (.json): one solid per part, named by its part code'
@@ -6295,9 +6332,74 @@ def _drop_cone_command(ui, panel_id):
         pass
 
 
+SYS_CMD_ID = 'exhaustTunerSystemCmd'
+SYS_CMD_NAME = 'Build exhaust system'
+SYS_CMD_TIP = 'Build an exhaust from the Builder tab (its file for Fusion, .json) as a parametric assembly in a new design'
+
+
+class _SysExecute(adsk.core.CommandEventHandler):
+    """The command's execute: pick the file the Builder tab saved, build it through the panel action, and say what was built."""
+    def notify(self, args):
+        try:
+            dlg = _ui.createFileDialog()
+            dlg.isMultiSelectEnabled = False
+            dlg.title = 'Open a Builder design saved for Fusion'
+            dlg.filter = 'Builder design (*.json);;All files (*.*)'
+            if dlg.showOpen() != adsk.core.DialogResults.DialogOK:
+                return
+            with open(dlg.filename, encoding='utf-8') as fh:
+                text = fh.read()
+            res = dispatch('buildSystem', json.dumps({'json': text}))
+            _ui.messageBox(str(res.get('msg') or ('Built.' if res.get('ok') else 'Not built.')), SYS_CMD_NAME)
+        except Exception:
+            _ui.messageBox('Build exhaust system failed:\n%s' % traceback.format_exc(), SYS_CMD_NAME)
+
+
+class _SysCreated(adsk.core.CommandCreatedEventHandler):
+    def notify(self, args):
+        try:
+            h = _SysExecute()
+            args.command.execute.add(h)
+            _handlers.append(h)
+        except Exception:
+            _ui.messageBox('Could not start Build exhaust system:\n%s' % traceback.format_exc())
+
+
+def _make_sys_command(ui, panel_id, handlers):
+    """The "Build exhaust system" button beside the panel's own (Solid > Create). A failure here leaves the rest of the
+    add-in running."""
+    try:
+        old = ui.commandDefinitions.itemById(SYS_CMD_ID)
+        if old:
+            old.deleteMe()
+        cd = ui.commandDefinitions.addButtonDefinition(SYS_CMD_ID, SYS_CMD_NAME, SYS_CMD_TIP, '')
+        h = _SysCreated()
+        cd.commandCreated.add(h)
+        handlers.append(h)
+        panel = ui.allToolbarPanels.itemById(panel_id)
+        if panel and not panel.controls.itemById(SYS_CMD_ID):
+            panel.controls.addCommand(cd)
+        return cd
+    except Exception:
+        return None
+
+
+def _drop_sys_command(ui, panel_id):
+    try:
+        panel = ui.allToolbarPanels.itemById(panel_id)
+        ctrl = panel.controls.itemById(SYS_CMD_ID) if panel else None
+        if ctrl:
+            ctrl.deleteMe()
+        cd = ui.commandDefinitions.itemById(SYS_CMD_ID)
+        if cd:
+            cd.deleteMe()
+    except Exception:
+        pass
+
+
 ACTIONS = {'measure': act_measure, 'setKeepouts': act_set_keepouts, 'clearance': act_clearance,
            'pipe': act_pipe, 'build': act_build, 'centerlines': act_centerlines, 'boom': act_boom,
-           'route': act_route, 'chargeRoute': act_charge_route, 'chargeRouteBuild': act_charge_build, 'setHotKeepouts': act_set_hot, 'jig': act_jig, 'hang': act_hang, 'hangPick': act_hang_pick, 'mountPlace': act_mount_place, 'mountPick': act_mount_pick, 'mountBuild': act_mount_build, 'helmholtz': act_helmholtz, 'chamber': act_chamber, 'revchamber': act_revchamber, 'saveText': act_save_text, 'saveBase64': act_save_base64, 'saveFiles': act_save_files, 'buildCones': act_build_cones, 'exportCfdStl': act_export_cfd_stl, 'printSplit': act_print_split, 'exportPrint': act_export_print, 'savedState': act_saved_state, 'cfdTube': act_cfd_tube,
+           'route': act_route, 'chargeRoute': act_charge_route, 'chargeRouteBuild': act_charge_build, 'setHotKeepouts': act_set_hot, 'jig': act_jig, 'hang': act_hang, 'hangPick': act_hang_pick, 'mountPlace': act_mount_place, 'mountPick': act_mount_pick, 'mountBuild': act_mount_build, 'helmholtz': act_helmholtz, 'chamber': act_chamber, 'revchamber': act_revchamber, 'saveText': act_save_text, 'saveBase64': act_save_base64, 'saveFiles': act_save_files, 'buildCones': act_build_cones, 'buildSystem': act_build_system, 'exportCfdStl': act_export_cfd_stl, 'printSplit': act_print_split, 'exportPrint': act_export_print, 'savedState': act_saved_state, 'cfdTube': act_cfd_tube,
            'pageReady': _note('pageReady'), 'probeResult': _note('probeResult'),
            # the page's solver runs on this PC (hostrun.py): OpenWAM without leaving Fusion
            'hostInfo': HR.host_info, 'hostCall': HR.host_call, 'hostChunk': HR.host_chunk, 'hostCancel': HR.host_cancel,
@@ -6874,6 +6976,7 @@ def start(app, ui, handlers, panel_id, build_pipe, build_centerlines):
     if panel and not panel.controls.itemById(PANEL_CMD_ID):
         panel.controls.addCommand(cmd_def)
     _make_cone_command(ui, panel_id, handlers)
+    _make_sys_command(ui, panel_id, handlers)
 
 
 STOP_LOG = []           # what the last stop() did, in order (the tests read it)
@@ -6937,6 +7040,7 @@ def stop(ui, panel_id):
     except Exception:
         pass
     _drop_cone_command(ui, panel_id)
+    _drop_sys_command(ui, panel_id)
     panel = ui.allToolbarPanels.itemById(panel_id)
     ctrl = panel.controls.itemById(PANEL_CMD_ID) if panel else None
     if ctrl:

@@ -162,6 +162,22 @@ flat patterns come from the Cone Builder (exact). Tests: tools/cone/test_conecha
 Cone Builder's JS core on three designs, to 0.001 mm; the add-in's glue against a stand-in for Fusion's API),
 tests/fusion_live_conechain.py (inside Fusion: not run yet).
 
+BUILD EXHAUST SYSTEM (a fourth button in Solid > Create; the panel action buildSystem does the same)
+Builds an exhaust from the Builder tab as a parametric assembly (sysbuild.py), always in a new design: in the panel press
+Build it in Fusion on the Builder tab; from the Windows program or a browser press Save it for Fusion there, then this
+button, and pick the file.
+  - every size is a user parameter (Modify > Change Parameters): Pipe_OD, Pipe_Wall, Start_X/Y/Z/Yaw/Pitch, then one set
+    a part, P03_Length, P04_Angle, P04_CLR, P04_Clock and so on, in inches or mm as the page shows
+  - each part is its own component, drawn on its own origin planes with fully constrained sketches (Revolve; Sweep for
+    bends), and a rigid joint puts its inlet on the outlet before it, turned by its clock. Change a parameter and
+    everything after it follows
+  - when it is built it is checked: sketches fully constrained, bodies solid, every end where the Builder has it
+Kept simple on purpose: a pie-cut bend is one mitred tube, with as many cuts as the Builder had (their number is not a
+parameter); a muffler is its can and, for a straight-through one, its core tube, without baffles or packing; the legs of a
+Y are 0.5 mm (0.02 in) under the ball where they meet. The second side of a merge is placed where the Builder fitted it: it
+is not tied to the first side, so after a change ahead of the merge fit it again in the Builder.
+Tests: tests/test_sysbuild.py (the plan), tests/fusion_live_sysbuild.py and fusion_live_start.py (inside Fusion: run, passing).
+
 SPLIT A TUBE FOR PRINTING (Split the selected tube for printing, on the Intake, Headers, Muffler, Parts and Boom tabs)
 For a printed pipe longer than the printer: click the tube's outside face (Ctrl+click its centreline sketch curves too
 if it was not made with Pipe). printsplit.py plans the cuts: only in straights, the whole joint clear of bends and of

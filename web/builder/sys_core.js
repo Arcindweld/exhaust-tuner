@@ -360,6 +360,27 @@
   }
 
   /* ---------------- a scan behind it: STL in, distance out ---------------- */
+/* the system for Fusion (fusion-addin/sysbuild.py): every part in build order with its sizes, what it sits on, the expression
+     of the tube size it starts with, and where its ends come out; mm, degrees, the car's axes */
+  function fusionDoc(sys, o) {
+    const L = layout(sys), num = {}, ode = {}, r = v => Math.round(v * 1e6) / 1e6, f3 = a => a.map(r), fr = F => ({ o: f3(F.o), t: f3(F.t), u: f3(F.u) });
+    L.parts.forEach((q, i) => { num[q.p.id] = 'P' + String(i + 1).padStart(2, '0'); });
+    const side = {}; walk(sys, (p, par, k, rk) => { side[p.id] = { par, k, rk }; });
+    const parts = L.parts.map(q => {
+      const p = q.p, n = num[p.id], at = side[p.id], out = { n, type: p.type, name: TYPES[p.type].name.replace(/, .*/, ''), on: at.par ? num[at.par.id] : at.rk === 'root2' ? 'two' : 'start', k: at.par ? at.k : 0, od: r(q.od), F: fr(q.F), ends: q.ends.concat(q.end && !q.ends.length ? [q.end] : []).map(fr) };
+      TYPES[p.type].f.forEach(f => { out[f[0]] = typeof p[f[0]] === 'number' ? r(p[f[0]]) : p[f[0]]; });
+      if (p.type === 'turndown') out.roll = r(q.roll); if (p.type === 'pie') out.welds = pieWelds(p.ang, p.per90);
+      ode[p.id] = at.par ? (/^(reducer|merge)$/.test(at.par.type) ? num[at.par.id] + '_OutletOD' : at.par.type === 'split' ? num[at.par.id] + '_LegOD' : ode[at.par.id]) : 'Pipe_OD';
+      if (p.type === 'split' || p.type === 'merge') { const W = wye(p), F = q.F, mg = p.type === 'merge', S = slide(F, mg ? W.leg : W.stub), ax = V.cross(F.t, clockDir(F, p.roll)), a = p.ang * D2R, neg = v => V.mul(v, -1);
+        const arm = (t, l) => ({ o: f3(S.o), t: f3(t), L: r(l) });
+        if (mg) { const O = turn(S, ax, -a); out.axis = f3(O.t); out.arms = [arm(neg(F.t), W.leg), arm(neg(turn(S, ax, -2 * a).t), W.leg), arm(O.t, W.stub)]; }
+        else { out.axis = f3(F.t); out.arms = [arm(neg(F.t), W.stub), arm(turn(S, ax, a).t, W.leg), arm(turn(S, ax, -a).t, W.leg)]; } }
+      return out; });
+    const s = sys.start, st = x => ({ x: r(x.x), y: r(x.y), z: r(x.z), yaw: r(x.yaw), pitch: r(x.pitch) });
+    const m = L.merge && sys.two.on && L.parts.find(q => q.p.id === L.merge.id);
+    return { format: 'system-builder', version: 1, units: o && o.units === 'mm' ? 'mm' : 'in', title: o && o.title || 'Exhaust system', start: Object.assign(st(s), { od: r(s.od), wall: r(s.wall) }),
+      two: m && sys.root2 ? Object.assign(st(sys.two), { od_e: ode[m.p.id] }) : null, parts };
+  }
   function readStl(buf) {          // ArrayBuffer -> Float32Array of triangle corners, in the file's units (mm)
     const dv = new DataView(buf), n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0;
     if (n > 0 && 84 + 50 * n === buf.byteLength) { const o = new Float32Array(n * 9); for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) o[i * 9 + k] = dv.getFloat32(84 + 50 * i + 12 + 4 * k, true); return o; }
@@ -395,7 +416,7 @@
     return out;
   }
 
-  const api = { V, TYPES, GAS, PATM, gammaOf, visc, haaland, stateP0, stateP, bendK, coneK, brickDp, ratedK, pieWelds, WYE, mergeK, routeTo, fit, addMerge, insertAfterB, newSystem, makePart, attach, insertBefore, remove, mirrorSide, find, walk, clone, wrap,
+  const api = { fusionDoc, V, TYPES, GAS, PATM, gammaOf, visc, haaland, stateP0, stateP, bendK, coneK, brickDp, ratedK, pieWelds, WYE, mergeK, routeTo, fit, addMerge, insertAfterB, newSystem, makePart, attach, insertBefore, remove, mirrorSide, find, walk, clone, wrap,
     startFrame, clockDir, clockToward, layout, massFlow, elements, solve, order, bendStock, pieStock, readStl, scanGrid, scanDist, clearance };
   root.SysCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -37887,6 +37887,27 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
   }
 
   /* ---------------- a scan behind it: STL in, distance out ---------------- */
+/* the system for Fusion (fusion-addin/sysbuild.py): every part in build order with its sizes, what it sits on, the expression
+     of the tube size it starts with, and where its ends come out; mm, degrees, the car's axes */
+  function fusionDoc(sys, o) {
+    const L = layout(sys), num = {}, ode = {}, r = v => Math.round(v * 1e6) / 1e6, f3 = a => a.map(r), fr = F => ({ o: f3(F.o), t: f3(F.t), u: f3(F.u) });
+    L.parts.forEach((q, i) => { num[q.p.id] = 'P' + String(i + 1).padStart(2, '0'); });
+    const side = {}; walk(sys, (p, par, k, rk) => { side[p.id] = { par, k, rk }; });
+    const parts = L.parts.map(q => {
+      const p = q.p, n = num[p.id], at = side[p.id], out = { n, type: p.type, name: TYPES[p.type].name.replace(/, .*/, ''), on: at.par ? num[at.par.id] : at.rk === 'root2' ? 'two' : 'start', k: at.par ? at.k : 0, od: r(q.od), F: fr(q.F), ends: q.ends.concat(q.end && !q.ends.length ? [q.end] : []).map(fr) };
+      TYPES[p.type].f.forEach(f => { out[f[0]] = typeof p[f[0]] === 'number' ? r(p[f[0]]) : p[f[0]]; });
+      if (p.type === 'turndown') out.roll = r(q.roll); if (p.type === 'pie') out.welds = pieWelds(p.ang, p.per90);
+      ode[p.id] = at.par ? (/^(reducer|merge)$/.test(at.par.type) ? num[at.par.id] + '_OutletOD' : at.par.type === 'split' ? num[at.par.id] + '_LegOD' : ode[at.par.id]) : 'Pipe_OD';
+      if (p.type === 'split' || p.type === 'merge') { const W = wye(p), F = q.F, mg = p.type === 'merge', S = slide(F, mg ? W.leg : W.stub), ax = V.cross(F.t, clockDir(F, p.roll)), a = p.ang * D2R, neg = v => V.mul(v, -1);
+        const arm = (t, l) => ({ o: f3(S.o), t: f3(t), L: r(l) });
+        if (mg) { const O = turn(S, ax, -a); out.axis = f3(O.t); out.arms = [arm(neg(F.t), W.leg), arm(neg(turn(S, ax, -2 * a).t), W.leg), arm(O.t, W.stub)]; }
+        else { out.axis = f3(F.t); out.arms = [arm(neg(F.t), W.stub), arm(turn(S, ax, a).t, W.leg), arm(turn(S, ax, -a).t, W.leg)]; } }
+      return out; });
+    const s = sys.start, st = x => ({ x: r(x.x), y: r(x.y), z: r(x.z), yaw: r(x.yaw), pitch: r(x.pitch) });
+    const m = L.merge && sys.two.on && L.parts.find(q => q.p.id === L.merge.id);
+    return { format: 'system-builder', version: 1, units: o && o.units === 'mm' ? 'mm' : 'in', title: o && o.title || 'Exhaust system', start: Object.assign(st(s), { od: r(s.od), wall: r(s.wall) }),
+      two: m && sys.root2 ? Object.assign(st(sys.two), { od_e: ode[m.p.id] }) : null, parts };
+  }
   function readStl(buf) {          // ArrayBuffer -> Float32Array of triangle corners, in the file's units (mm)
     const dv = new DataView(buf), n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0;
     if (n > 0 && 84 + 50 * n === buf.byteLength) { const o = new Float32Array(n * 9); for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) o[i * 9 + k] = dv.getFloat32(84 + 50 * i + 12 + 4 * k, true); return o; }
@@ -37922,7 +37943,7 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
     return out;
   }
 
-  const api = { V, TYPES, GAS, PATM, gammaOf, visc, haaland, stateP0, stateP, bendK, coneK, brickDp, ratedK, pieWelds, WYE, mergeK, routeTo, fit, addMerge, insertAfterB, newSystem, makePart, attach, insertBefore, remove, mirrorSide, find, walk, clone, wrap,
+  const api = { fusionDoc, V, TYPES, GAS, PATM, gammaOf, visc, haaland, stateP0, stateP, bendK, coneK, brickDp, ratedK, pieWelds, WYE, mergeK, routeTo, fit, addMerge, insertAfterB, newSystem, makePart, attach, insertBefore, remove, mirrorSide, find, walk, clone, wrap,
     startFrame, clockDir, clockToward, layout, massFlow, elements, solve, order, bendStock, pieStock, readStl, scanGrid, scanDist, clearance };
   root.SysCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -38111,7 +38132,7 @@ function xbForms(){
   $('xb-by').value=s.flow.by;
   $('xb-scan').innerHTML='<div class="grp">Your scan, behind it</div><label class="f"><span class="lab">'+(XBS.scan?'Load another STL':'Load an STL scan')+'</span><span class="inp"><input type="file" id="xb-file" accept=".stl"></span></label><div class="actions u-mt12">'+(XBS.scan?'<button type="button" class="btn" data-xb="pick" aria-pressed="false">Pick the start on it</button><button type="button" class="btn" data-xb="noscan">Take it away</button>':'')+'</div><p class="hint u-mt12" id="xb-scanmsg"></p>'+
     (XBS.scan?'<div class="grid2 u-mt12">'+xbField('c','x','Move back','len',XBS.scanPos.x)+xbField('c','y','Move right','len',XBS.scanPos.y)+xbField('c','z','Move up','len',XBS.scanPos.z)+xbField('c','turn','Turn, seen from above','deg',XBS.scanPos.turn)+'<label class="f span2"><span class="lab">Up in the file is</span><span class="inp"><select id="xb-up"><option value="z">Z</option><option value="y">Y</option></select></span></label></div>':'');
-  $('xb-card').innerHTML='<div class="grp">For your customer</div><div class="grid2">'+[['job','Job or car'],['who','Customer'],['shop','Your shop'],['mail','Your email, for their answer']].map(f=>'<label class="f"><span class="lab">'+f[1]+'</span><span class="inp"><input class="xbtxt" id="xb-card-'+f[0]+'" data-f="'+f[0]+'" type="'+(f[0]==='mail'?'email':'text')+'" autocomplete="off" maxlength="120"></span></label>').join('')+'<label class="f span2"><span class="lab">A note to them</span><textarea class="xbtxt" id="xb-card-note" data-f="note" rows="3" maxlength="2000"></textarea></label></div><div class="actions u-mt12"><button type="button" class="btn" data-xb="card">Save the customer’s file</button></div><p class="hint u-mt12" id="xb-cardmsg" role="status">One file they open in a browser: the exhaust in 3D, the parts and their sizes, your note, and buttons to approve it or ask. No pressures, no costs.</p>';
+  $('xb-card').innerHTML='<div class="grp">Fusion model</div><div class="actions u-m0"><button type="button" class="btn" data-xb="fusion">'+(FUSION?'Build it in Fusion':'Save it for Fusion')+'</button></div><p class="hint u-mt12" id="xb-fmsg" role="status">Each part its own component on joints, every size a named parameter, in a new design. Change one and everything after it follows.'+(FUSION?'':' Needs the Exhaust Tuner add-in of this version or later in Fusion.')+'</p><div class="grp">For your customer</div><div class="grid2">'+[['job','Job or car'],['who','Customer'],['shop','Your shop'],['mail','Your email, for their answer']].map(f=>'<label class="f"><span class="lab">'+f[1]+'</span><span class="inp"><input class="xbtxt" id="xb-card-'+f[0]+'" data-f="'+f[0]+'" type="'+(f[0]==='mail'?'email':'text')+'" autocomplete="off" maxlength="120"></span></label>').join('')+'<label class="f span2"><span class="lab">A note to them</span><textarea class="xbtxt" id="xb-card-note" data-f="note" rows="3" maxlength="2000"></textarea></label></div><div class="actions u-mt12"><button type="button" class="btn" data-xb="card">Save the customer’s file</button></div><p class="hint u-mt12" id="xb-cardmsg" role="status">One file they open in a browser: the exhaust in 3D, the parts and their sizes, your note, and buttons to approve it or ask. No pressures, no costs.</p>';
   if(XBS.scan) $('xb-up').value=XBS.scanPos.up;
   document.querySelectorAll('#panel-builder .xbin').forEach(el=>{ el._b=parseFloat(el.dataset.v); xbShow(el); xbAlt(el); });
   document.querySelectorAll('#xb-card .xbtxt').forEach(el=>{ el.value=(XB.card||{})[el.dataset.f]||''; });
@@ -38135,7 +38156,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
   else if(a==='before'){ const f=xbC.find(XB.sys,XBS.sel), q=XBS.lay.parts.find(x=>x.p.id===XBS.sel), p=xbC.makePart('straight',{L:152.4},q.od); xbDo(()=>f&&xbC.insertBefore(XB.sys,XBS.sel,p)); XBS.sel=p.id; xbRefresh(); }
   else if(a==='pietpl'){ const q=XBS.lay.parts.find(x=>x.p.id===XBS.sel), p=q.p; setBase('pc-od',q.od); setBase('pc-wall',q.wall); setBase('pc-clr',p.clr); setBase('pc-ang',p.ang); $('pc-ends').value='square'; setBase('pc-n',xbC.pieWelds(p.ang,p.per90)+1); setBase('pc-seg',NaN); $('pc-seg').value='';
     if(typeof INPUT_GEN==='number') INPUT_GEN++; $('pc-ends').dispatchEvent(new Event('change',{bubbles:true})); location.hash='headers'; setTimeout(()=>$('pc-form').scrollIntoView({block:'start'}),350); }
-  else if(a==='card') xbCard();
+  else if(a==='card') xbCard(); else if(a==='fusion') xbToFusion();
   else if(a==='route'){ const e=xbEnds().find(o=>o.par===XBS.act.par&&o.k===XBS.act.k), t=XB.sys.target, g={r:[1,0,0],l:[0,-1,0],s:[0,1,0],d:[0,0,-1]}[XBS.tdir||'r'], R=e&&xbC.routeTo(e.F,{o:[t.x,t.y,t.z],t:g},e.od);
     if(!R||!R.parts.length){ $('xb-rmsg').textContent=e?'Two bends of 1.5 times the tube cannot get from the open end to the mark pointing that way. Move the mark farther off, or turn the pipe toward it first.':'There is no open end. Take the tip off first.'; return; }
     xbDo(()=>{ let at={par:e.par,k:e.k}; R.parts.forEach(p=>{ xbC.attach(XB.sys,at,p); at={par:p.id,k:0}; }); }); XBS.act={par:R.parts[R.parts.length-1].id,k:0}; XBS.sel=null; XBS.formKey=''; xbRefresh(); }
@@ -38217,6 +38238,10 @@ function xbSections(){ const L=XBS.lay, rows=[], w=2*XB.sys.start.wall; if(L.mer
   if(rows.length<2){ const a=rows[0]; if(!a) return {err:'Add a part first.'}; a.L/=2; rows.push(Object.assign({},a)); }
   if(L.merge) return {rows,banks:{L:[dm,L.endB.dist],d:L.merge.od-w,lost:L.parts.filter(q=>(q.bank||q.dist<dm)&&(q.p.type==='cat'||q.p.type==='muffler')).length}};
   return {rows}; }
+function xbToFusion(){ const say=(t,bad)=>{ const m=$('xb-fmsg'); if(!m) return; m.textContent=t; m.classList.toggle('st-bad',!!bad); }; if(!XB.sys.root) return say('Build something first.',true);
+  const doc=xbC.fusionDoc(XB.sys,{units:U==='imp'?'in':'mm',title:(XB.card.job||'').trim()||'Exhaust system'});
+  if(FUSION){ say('Building '+doc.parts.length+' parts in a new design. Fusion does not answer while it draws: allow about 5 seconds a part.'); return fxJob('buildSystem',{doc}).then(r=>say(r&&r.msg||'No reply from Fusion.',!(r&&r.ok))); }
+  return saveTextFile('exhaust-for-fusion.json',JSON.stringify(doc),'application/json',(t,bad)=>say(/^(Saved|Downloaded)/.test(t)?t+' In Fusion press Solid, Create, Build exhaust system and pick it.':t,bad)); }
 function xbToSound(){ const r=xbSections(); if(r.err){ $('xb-smsg').textContent=r.err; return; } const sel=(id,v)=>{ const el=$(id); el.value=v; el.dispatchEvent(new Event('change',{bubbles:true})); };
   if(r.banks){ const was=$('s-feed').value, cyl=f=>{ sel('s-feed',f); const q=soundParams(); return q.err?[]:q.p.pp.cyls.slice().sort((a,b)=>a-b); }, A=cyl('a'), B=cyl('b');
     if(!A.length||!B.length||A.some(c=>B.includes(c))){ sel('s-feed',was); $('xb-smsg').textContent='The Sound tab’s engine has one bank, so two pipes that join cannot be heard with it. Pick a V or flat engine there first.'; return; }

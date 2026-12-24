@@ -1,5 +1,13 @@
 # Exhaust Tuner project — status (keep current; read after any context reset)
 
+## Builder to Fusion (2026-12-24)
+The Builder tab hands its exhaust to Fusion as a parametric assembly: `SysCore.fusionDoc` -> `fusion-addin/sysbuild.py`, through the
+panel (action `buildSystem`) or the "Build exhaust system" button with the saved file. Run live in Fusion: every part type and a merge,
+then parameters changed (clocks swung up to 170 degrees, bends 45 -> 165 and back), every end within 0.001 mm of the page.
+Learned there, so nobody repeats it: parts drawn in place on planes through the one before turn end for end after a change; joint origins
+given a line or axis take it from either end; a joint origin on a sketch takes its x from the component's X, so parts bend about X.
+Not done: the two sides of a merge are not tied to each other; pie-cut count is fixed when built; more than one merge.
+
 Standing rules: accurate, science-based, sourced; everything must actually compute (no decorative output);
 do not drop features across sessions; parametric + manufacturable models; flag complex geometry / metal printing.
 Target architecture (asked 2026-10-30): ONE standalone Windows app (C#/.NET + WebView2 hosting the calculator page) that bundles
