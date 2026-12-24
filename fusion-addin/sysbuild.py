@@ -193,6 +193,10 @@ class _Part(object):
                 gc.addCoincident(corners[n - 1], ax)
             else:
                 lines.addByTwoPoints(corners[i], corners[(i + 1) % n])
+        # Fusion ties a tangent of its own where the arc leaves the tube: one constraint too many beside the dimensions
+        for t_ in [gc.item(i) for i in range(gc.count)]:
+            if t_.objectType.endswith('TangentConstraint'):
+                t_.deleteMe()
         for k, (s, e) in enumerate(stations):
             here = [i for i, q in enumerate(pts) if q[0] == k and not (cap and i == n - 1)]
             if not here:
