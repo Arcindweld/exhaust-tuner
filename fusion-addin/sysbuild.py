@@ -151,7 +151,12 @@ class _Part(object):
         return ln
 
     def dim(self, ln, expr, z, x):
-        d = self.sk.sketchDimensions.addDistanceDimension(ln.startSketchPoint, ln.endSketchPoint, self.b.f.DimensionOrientations.AlignedDimensionOrientation, self.at(z, x))
+        try:
+            d = self.sk.sketchDimensions.addDistanceDimension(ln.startSketchPoint, ln.endSketchPoint, self.b.f.DimensionOrientations.AlignedDimensionOrientation, self.at(z, x))
+        except RuntimeError:
+            gc, L = self.sk.geometricConstraints, self.sk.sketchCurves.sketchLines
+            raise RuntimeError('%s: %s at (%.1f, %.1f) was not taken. %s; %s' % (self.sk.name, expr, z, x, [gc.item(i).objectType.split('::')[-1] for i in range(gc.count)], [
+                (round(l.startSketchPoint.geometry.x, 2), round(l.startSketchPoint.geometry.y, 2), round(l.endSketchPoint.geometry.x, 2), round(l.endSketchPoint.geometry.y, 2), l.isConstruction, l.isFullyConstrained) for l in [L.item(i) for i in range(L.count)]]))
         d.parameter.expression = expr
 
     def angle(self, a, b, expr, z, x):
