@@ -310,7 +310,9 @@ class _Build(object):
         u = u or self.side({'plane': sk.referencePlane}, t)
         w = lambda x, y: self.at(sk, [o[i] + t[i] * x + u[i] * y for i in range(3)])
         h = lines.addByTwoPoints(pt, w(0, 10))
-        ln = lines.addByTwoPoints(pt, w(L, 0))
+        # drawn a little off line, then brought true by its angle: drawn dead in line with ref, Fusion ties the two by itself and
+        # the angle is one constraint too many
+        ln = lines.addByTwoPoints(pt, w(L, L * 0.05))
         h.isConstruction = ln.isConstruction = True
         self.square(sk, ref, h, w(-4, 4))
         self.dim(sk, h.startSketchPoint, h.endSketchPoint, '10 mm', w(-2, 5))
