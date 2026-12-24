@@ -18,7 +18,7 @@ def run(_context: str):
     b.build(lambda s: None)
     s, ups = dict(d['start']), des.userParameters
     bad = 0
-    for k, v in (('y', 0), ('y', 90), ('yaw', 0), ('yaw', -20), ('pitch', 0), ('pitch', 15), ('x', 0), ('x', -40), ('z', 0), ('z', 300), ('yaw', 100), ('yaw', 180), ('pitch', -60)):
+    for k, v in (('y', 0), ('y', 90), ('yaw', 0), ('yaw', -20), ('pitch', 0), ('pitch', 15), ('x', 0), ('x', -40), ('z', 0), ('z', 300), ('yaw', 100), ('yaw', 180), ('pitch', -60), ('yaw', -90), ('pitch', 80), ('yaw', 5), ('pitch', -12)):
         s[k] = v
         nm = 'Start_' + (k.upper() if len(k) == 1 else k.capitalize())
         ups.itemByName(nm).expression = '%g %s' % (v, 'deg' if k in ('yaw', 'pitch') else 'mm')
@@ -30,6 +30,7 @@ def run(_context: str):
         r = b.off_by(q, 0, st)
         ok = r[2] < 0.02 and r[3] < 1e-5 and all(x.isFullyConstrained for x in b.sketches)
         bad += not ok
-        print(nm, v, 'ok' if ok else 'WRONG', r[2:])
+        n = st['plane'].geometry
+        print(nm, v, 'ok' if ok else 'WRONG', r[2:], [x.name for x in b.sketches if not x.isFullyConstrained], [round(q, 3) for q in (n.normal.x, n.normal.y, n.uDirection.x, n.uDirection.y, n.uDirection.z)])
     print('wrong:', bad)
     doc.close(False)
