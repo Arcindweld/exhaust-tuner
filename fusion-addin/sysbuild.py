@@ -159,10 +159,17 @@ class _Build(object):
         """holds(extra degrees): the direction the plane must hold when its angle is extra more than expr"""
         pl = self._turn(axis, base, '(%s) + 10 deg' % expr, 0, None, name)
         d = holds(10.0)
-        if abs(pl.geometry.normal.dotProduct(d)) > 1e-5:
+        off = [pl.geometry.normal.dotProduct(d)]
+        if abs(off[0]) > 1e-5:
             pl.definition.angle.expression = '-((%s) + 10 deg)' % expr
-            if abs(pl.geometry.normal.dotProduct(d)) > 1e-5:
-                raise RuntimeError(name + ': the plane does not turn about the pipe as it should.')
+            off.append(pl.geometry.normal.dotProduct(d))
+            if abs(off[1]) > 1e-5:
+                ax = axis.worldGeometry if hasattr(axis, 'worldGeometry') else axis.geometry
+                v = ax.startPoint.vectorTo(ax.endPoint) if hasattr(ax, 'startPoint') else ax.direction
+                v.normalize()
+                bn = base.geometry.normal
+                raise RuntimeError('%s: the plane does not turn about the pipe as it should (off by sin %.6f and %.6f; axis out of its base plane %.6f; axis to wanted direction %.6f; angle %.4f, %s, base normal to wanted %.6f).' % (
+                    name, off[0], off[1], v.dotProduct(bn), v.dotProduct(d), pl.definition.angle.value * 180 / math.pi, pl.definition.angle.expression, bn.dotProduct(d)))
             pl.definition.angle.expression = '-(%s)' % expr
         else:
             pl.definition.angle.expression = expr
