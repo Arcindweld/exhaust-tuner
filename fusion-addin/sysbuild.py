@@ -304,16 +304,17 @@ class _Build(object):
             up = [i for i in here if pts[i][1] > 0]
             if not up:
                 continue
-            top = max(up, key=lambda i: pts[i][1])
-            rung = lines.addByTwoPoints(q, corners[top])
-            rung.isConstruction = True
-            gc.addPerpendicular(rung, axis)
+            done = {}
             for i in up:
-                if i != top:
-                    if abs(pts[i][1] - pts[top][1]) < 1e-9:
-                        gc.addCoincident(corners[i], corners[top])
-                        continue
-                    gc.addCoincident(corners[i], rung)
+                same = done.get(round(pts[i][1], 9))
+                if same is not None:
+                    gc.addCoincident(corners[i], corners[same])
+                    continue
+                done[round(pts[i][1], 9)] = i
+                # its own line square to the axis: point-on-line constraints here can fail to solve
+                rung = lines.addByTwoPoints(q, corners[i])
+                rung.isConstruction = True
+                gc.addPerpendicular(rung, axis)
                 d = sd.addOffsetDimension(axis, corners[i], self.at(sk, w(x + 5, pts[i][1] / 2.0)))
                 d.parameter.expression = pts[i][2]
 
