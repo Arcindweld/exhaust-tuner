@@ -91,8 +91,30 @@ def run(_context: str):
     ups.itemByName(nm + '_OD').expression = '63.5 mm'
     ups.itemByName(nm + '_Leg').expression = '60 mm'
     judge(r, root, ln[0], 'the U after its size and legs change')
-    # 4. the sketch moved: a corner dragged
+    # 4. the sketch changed: a dimensioned path, its lengths and a fillet changed the way a user does; then an end dragged
+    sk4 = root.sketches.add(root.xYConstructionPlane)
+    sk4.name = 'Dimensioned'
+    L4, D4, A4 = sk4.sketchCurves.sketchLines, sk4.sketchDimensions, adsk.fusion.DimensionOrientations.AlignedDimensionOrientation
+    a = L4.addByTwoPoints(P(0, -60, 0), P(50, -60, 0))
+    b = L4.addByTwoPoints(a.endSketchPoint, P(50, -110, 0))
+    c = L4.addByTwoPoints(b.endSketchPoint, P(100, -110, 0))
+    for l in (a, c):
+        sk4.geometricConstraints.addHorizontal(l)
+    sk4.geometricConstraints.addVertical(b)
+    for m, n in ((a, b), (b, c)):
+        f = sk4.sketchCurves.sketchArcs.addFillet(m, m.endSketchPoint.geometry, n, n.startSketchPoint.geometry, 11.43)
+    dims = [D4.addDistanceDimension(l.startSketchPoint, l.endSketchPoint, A4, P(0, 0, 0)) for l in (a, b, c)]
+    r4 = go(b)
+    judge(r4, root, b, 'a dimensioned path')
+    for d, v in zip(dims, ('600 mm', '330 mm', '410 mm')):
+        d.parameter.expression = v
+    judge(r4, root, b, 'its three straights changed by their dimensions')
+    before = [tl.item(i).errorOrWarningMessage for i in range(tl.count) if not tl.item(i).isGroup and tl.item(i).name == 'Out of plane']
     l2[-1].endSketchPoint.move(adsk.core.Vector3D.create(12, 0, 0))
+    des.computeAll()
+    e = l2[-1].geometry
+    print('dragged: sketch before', before, 'after', [tl.item(i).errorOrWarningMessage[:200] for i in range(tl.count) if not tl.item(i).isGroup and tl.item(i).name == 'Out of plane'],
+          'line', [round(v, 3) for v in e.startPoint.asArray() + e.endPoint.asArray()], 'arcs', [round(sk2.sketchCurves.sketchArcs.item(i).radius, 3) for i in range(sk2.sketchCurves.sketchArcs.count)])
     judge(r2, root, l2[2], 'the other after its last line is pulled 120 mm')
     # 5. inside a component that has been moved and turned
     m = adsk.core.Matrix3D.create()
