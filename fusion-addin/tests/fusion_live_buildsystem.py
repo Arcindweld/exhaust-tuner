@@ -1,5 +1,5 @@
 """Live check of the add-in's own action, buildSystem (what the Builder tab and the "Build exhaust system" button call), in
-Fusion: the folder et_sysbuild/addin holds this version's add-in files. A bad file is refused and leaves nothing open; a good
+Fusion: the folder et_sysbuild/et_live holds this version's add-in files. A bad file is refused and leaves nothing open; a good
 one is built in a new design, which is left open (unsaved) with a picture of it beside this script."""
 import json, os, sys, importlib
 import adsk.core, adsk.fusion
@@ -8,10 +8,11 @@ HERE = os.path.join(os.environ.get('TEMP', '/tmp'), 'et_sysbuild')
 
 def run(_context: str):
     app = adsk.core.Application.get()
-    sys.path.insert(0, os.path.join(HERE, 'addin'))
-    for m in [k for k in sys.modules if k in ('sysbuild', 'cadtools')]:
+    # as a package of its own name: the installed add-in may be running, with modules called cadtools and sysbuild
+    sys.path.insert(0, HERE)
+    for m in [k for k in sys.modules if k.startswith('et_live')]:
         del sys.modules[m]
-    ct = importlib.import_module('cadtools')
+    ct = importlib.import_module('et_live.cadtools')
     print('from', ct.__file__)
     ct._app, ct._ui = app, app.userInterface
     n0 = app.documents.count
