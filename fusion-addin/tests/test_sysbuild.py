@@ -1,6 +1,6 @@
 """The Builder to Fusion hand-over without Fusion: sysbuild.py's parameters, sections and checks, and that a chain of rigid
 joints turned by the clocks, worked out here from the parameters alone, puts every end where the page has it. The model
-itself is tested inside Fusion (fusion_live_sysbuild.py, fusion_live_start.py).   python3 fusion-addin/tests/test_sysbuild.py"""
+itself is tested inside Fusion (bridge_live_sysbuild.py, bridge_live_start.py).   python3 fusion-addin/tests/test_sysbuild.py"""
 import copy, json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))

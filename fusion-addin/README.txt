@@ -176,7 +176,7 @@ Kept simple on purpose: a pie-cut bend is one mitred tube, with as many cuts as 
 parameter); a muffler is its can and, for a straight-through one, its core tube, without baffles or packing; the legs of a
 Y are 0.5 mm (0.02 in) under the ball where they meet. The second side of a merge is placed where the Builder fitted it: it
 is not tied to the first side, so after a change ahead of the merge fit it again in the Builder.
-Tests: tests/test_sysbuild.py (the plan), tests/fusion_live_sysbuild.py and fusion_live_start.py (inside Fusion: run, passing).
+Tests: tests/test_sysbuild.py (the plan), tests/bridge_live_sysbuild.py and bridge_live_start.py (inside Fusion: run, passing).
 
 SPLIT A TUBE FOR PRINTING (Split the selected tube for printing, on the Intake, Headers, Muffler, Parts and Boom tabs)
 For a printed pipe longer than the printer: click the tube's outside face (Ctrl+click its centreline sketch curves too

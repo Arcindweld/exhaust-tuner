@@ -59,6 +59,7 @@ try:
     from . import bendfiles as BF
     from . import conechain as CCH
     from . import sysbuild as SYB
+    from . import mandreltube as MDT
 except ImportError:          # loaded as a top-level module (the add-in's folder is on sys.path)
     import router as RT
     import templates as TPL
@@ -78,6 +79,7 @@ except ImportError:          # loaded as a top-level module (the add-in's folder
     import bendfiles as BF
     import conechain as CCH
     import sysbuild as SYB
+    import mandreltube as MDT
 
 PALETTE_ID = 'exhaustTunerPalette'
 PANEL_CMD_ID = 'exhaustTunerPanelCmd'
@@ -1578,7 +1580,7 @@ ASSEMBLY_WORDS = ('This design is an Assembly design. Fusion does not let anythi
 
 # the panel actions that build into the design (refused up front in an Assembly design)
 BUILD_ACTIONS = ('pipe', 'build', 'centerlines', 'boom', 'route', 'chargeRouteBuild', 'jig', 'hang', 'mountBuild',
-                 'helmholtz', 'chamber', 'revchamber', 'printSplit', 'buildCones')
+                 'helmholtz', 'chamber', 'revchamber', 'printSplit', 'buildCones', 'mandrelTube')
 
 
 def assembly_refusal(action):
@@ -6266,6 +6268,174 @@ def act_build_system(data):
     return dict(rep, msg=SYB.summary(rep))
 
 
+# --------------------------------------------------------------------------
+# Mandrel tube (mandreltube.py): a sketched path as the bends and straights it is welded from
+# --------------------------------------------------------------------------
+
+def _mandrel_api():
+    import types
+
+    def path_of(comp, ents):
+        col = adsk.core.ObjectCollection.create()
+        for e in ents:
+            col.add(e if e.assemblyContext else _ctx(comp, e))
+        if col.count == 1:
+            return adsk.fusion.Path.create(col.item(0), adsk.fusion.ChainedCurveOptions.noChainedCurves)
+        return comp.features.createPath(col, False)
+
+    def pipe(comp, path, pod, pw, od):
+        pipes = comp.features.pipeFeatures
+
+        def make(size):
+            inp = pipes.createInput(path, adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+            _creation_occurrence(inp, comp)
+            inp.sectionSize = adsk.core.ValueInput.createByString(size)
+            inp.sectionThickness = adsk.core.ValueInput.createByString(pw)
+            return pipes.add(inp)
+        feat = make(pod)
+        rmax, _rmin = _max_min_radius(feat.bodies)
+        if rmax is not None and abs(rmax - od) < 0.01:
+            feat.deleteMe()                 # the size was read as a radius
+            feat = make('(%s) / 2' % pod)
+        return feat
+    return types.SimpleNamespace(path=path_of, pipe=pipe, frame=_comp_frame, xp=_xp, xd=_xd, seg=lambda pe: _curve_seg(_path_curve(pe)))
+
+
+def act_mandrel_tube(data):
+    """Each path in the selection (one curve of it is enough) as mandrel bends with their legs and cut straights. data: od_mm,
+    wall_mm, leg_mm (straight on each end of a bend), least_mm (shortest straight worth cutting), name. What a failed path had
+    already built is taken out again."""
+    ents = [e for e in _selected(_sel_picks()) if _kind(e) in ('sketch', 'BRepEdge')]
+    od, wall, leg, least = (float(data.get(k, v)) / 10.0 for k, v in (('od_mm', 0), ('wall_mm', 0), ('leg_mm', 101.6), ('least_mm', 25.4)))
+    if od <= 0 or wall <= 0 or wall >= od / 2:
+        raise ValueError('Check the tube size: the wall has to be less than half the outside diameter.')
+    if leg <= 0 or least <= 0:
+        raise ValueError('The leg and the shortest straight have to be more than zero.')
+    if not ents:
+        raise ValueError('Select one line or arc of the path. The rest of it is found by itself.')
+    design = _design()
+    if design.designType != adsk.fusion.DesignTypes.ParametricDesignType:
+        raise ValueError('This design does not keep its history. Turn on Capture Design History (right-click the design name), then try again.')
+    todo, seen = [], set()
+    for e in ents:
+        if _world_geometry(e).curveType == adsk.core.Curve3DTypes.Circle3DCurveType:
+            continue
+        path = _path_for(e)
+        segs = _path_segs(path)
+        key = path_signature(segs)
+        if key not in seen:
+            seen.add(key)
+            todo.append((e, path, segs, MDT.plan(segs, od, leg, least)))        # every path is checked before anything is built
+    if not todo:
+        raise ValueError('Select an open path of lines and arcs, not a full circle.')
+    inch = 'in' in design.unitsManager.defaultLengthUnits or 'ft' in design.unitsManager.defaultLengthUnits
+    ups, tl, out = design.userParameters, design.timeline, []
+    for e, path, segs, pl in todo:
+        want = _pname(str(data.get('name') or 'Tube'))
+        n = 1
+        while any(ups.itemByName('%s%d_%s' % (want, n, k)) for k in ('OD', 'Wall', 'Leg')):
+            n += 1
+        base, start, pars = '%s%d' % (want, n), tl.markerPosition, []
+        try:
+            for k, v, what in (('OD', od, 'Tube outside diameter'), ('Wall', wall, 'Tube wall'), ('Leg', leg, 'Straight on each end of a mandrel bend')):
+                pars.append(ups.add('%s_%s' % (base, k), adsk.core.ValueInput.createByString('%.6f in' % (v / 2.54) if inch else '%.5f mm' % (v * 10)),
+                                    'in' if inch else 'mm', '%s: %s' % (what, MDT.both(v))))
+            comp = _component_of(e)
+            bodies = MDT.build(_mandrel_api(), comp, path, segs, pl, base, od, wall, leg)
+            rows, _note = bend_schedule(segs)
+            turns = [r['R'] for r in rows if r['A'] is not None]
+            pcs = MDT.pieces(pl, turns if len(turns) == len(pl['bends']) else None)
+            bad = MDT.check(bodies, pcs, od, wall)
+            if bad:
+                raise ValueError('The tube did not come out right: %s. It was taken out again.' % bad)
+            if tl.markerPosition - start > 1:
+                try:
+                    tl.timelineGroups.add(start, tl.markerPosition - 1).name = base
+                except Exception:
+                    pass
+        except Exception:
+            for i in range(tl.count - 1, start - 1, -1):
+                try:
+                    it = tl.item(i)
+                    (it.deleteMe(True) if it.isGroup else it.entity.deleteMe())
+                except Exception:
+                    pass
+            for p in pars:
+                try:
+                    p.deleteMe()
+                except Exception:
+                    pass
+            raise
+        out.append({'name': base, 'pieces': pcs, 'bodies': [b.name for b in bodies], 'warn': pl['warn'], 'text': MDT.cut_list(base, pcs, od, wall),
+                    'csv': MDT.cut_list(base, pcs, od, wall, csv=True)})
+    msg = ' '.join('%s: %d bend%s and %d straight%s, each its own body.' % (
+        t['name'], sum(q['kind'] == 'Bend' for q in t['pieces']), '' if sum(q['kind'] == 'Bend' for q in t['pieces']) == 1 else 's',
+        sum(q['kind'] == 'Straight' for q in t['pieces']), '' if sum(q['kind'] == 'Straight' for q in t['pieces']) == 1 else 's') for t in out)
+    for t in out:
+        if t['warn']:
+            msg += ' ' + ' '.join(t['warn'])
+    return {'ok': True, 'msg': msg, 'tubes': out}
+
+
+MANDREL_CMD_ID = 'exhaustTunerMandrelCmd'
+MANDREL_CMD_NAME = 'Build mandrel tube'
+MANDREL_CMD_TIP = 'Build a sketched path of lines and fillets as separate mandrel bends and straights, with a cut list'
+_MANDREL_LAST = {'od': 7.62, 'wall': 0.1651, 'leg': 10.16, 'least': 2.54}       # cm; what was typed last, while Fusion runs
+
+
+class _MandrelExecute(adsk.core.CommandEventHandler):
+    def notify(self, args):
+        try:
+            ins = args.command.commandInputs
+            sel = ins.itemById('mdPath')
+            picks = [(sel.selection(i).entity, None) for i in range(sel.selectionCount)]
+            for k in _MANDREL_LAST:
+                _MANDREL_LAST[k] = ins.itemById('md_' + k).value
+            was, _SEL[0] = _SEL[0], picks
+            try:
+                res = _dispatch('mandrelTube', json.dumps(dict({k + '_mm': v * 10.0 for k, v in _MANDREL_LAST.items()}, name=ins.itemById('mdName').value)))
+            finally:
+                _SEL[0] = was
+            if not res.get('ok'):
+                args.executeFailed = True
+                args.executeFailedMessage = str(res.get('msg') or 'Not built.')
+                return
+            text = res['msg'] + '\n\n' + '\n\n'.join(t['text'] for t in res['tubes'])
+            if _ui.messageBox(text[:3500] + '\n\nSave this cut list for a spreadsheet?', MANDREL_CMD_NAME,
+                              adsk.core.MessageBoxButtonTypes.YesNoButtonType) != adsk.core.DialogResults.DialogYes:
+                return
+            dlg = _ui.createFileDialog()
+            dlg.title, dlg.filter, dlg.initialFilename = 'Save the cut list', 'Spreadsheet rows (*.csv)', res['tubes'][0]['name'] + ' cut list.csv'
+            if dlg.showSave() == adsk.core.DialogResults.DialogOK:
+                with open(dlg.filename, 'w', encoding='utf-8', newline='') as fh:
+                    fh.write('\n'.join(t['csv'] for t in res['tubes']))
+        except Exception:
+            args.executeFailed = True
+            args.executeFailedMessage = 'Build mandrel tube failed: %s' % traceback.format_exc()
+
+
+class _MandrelCreated(adsk.core.CommandCreatedEventHandler):
+    def notify(self, args):
+        try:
+            ins = args.command.commandInputs
+            sel = ins.addSelectionInput('mdPath', 'Path', 'One line or arc of each path; the rest of it is found by itself')
+            sel.addSelectionFilter('SketchCurves')
+            sel.addSelectionFilter('Edges')
+            sel.setSelectionLimits(1, 0)
+            u = _design().unitsManager.defaultLengthUnits
+            for k, lab, tip in (('od', 'Outside diameter', ''), ('wall', 'Wall', ''),
+                                ('leg', 'Leg on each bend', 'The straight on each end of the bends you buy. Two bends closer than two legs are welded half way between.'),
+                                ('least', 'Shortest straight', 'A straight shorter than this is not worth cutting: the legs are trimmed to leave this much.')):
+                q = ins.addValueInput('md_' + k, lab, u, adsk.core.ValueInput.createByReal(_MANDREL_LAST[k]))
+                q.tooltip = tip or lab
+            ins.addStringValueInput('mdName', 'Name', 'Tube')
+            h = _MandrelExecute()
+            args.command.execute.add(h)
+            _handlers.append(h)
+        except Exception:
+            _ui.messageBox('Could not start Build mandrel tube:\n%s' % traceback.format_exc())
+
+
 CONE_CMD_ID = 'exhaustTunerConeChainCmd'
 CONE_CMD_NAME = 'Build cone chain'
 CONE_CMD_TIP = 'Build a Cone Builder design from its parts file (.json): one solid per part, named by its part code'
@@ -6326,6 +6496,38 @@ def _drop_cone_command(ui, panel_id):
         if ctrl:
             ctrl.deleteMe()
         cd = ui.commandDefinitions.itemById(CONE_CMD_ID)
+        if cd:
+            cd.deleteMe()
+    except Exception:
+        pass
+
+
+def _make_mandrel_command(ui, panel_id, handlers):
+    """The "Build mandrel tube" button beside the panel's own (Solid > Create). A failure here leaves the rest of the
+    add-in running."""
+    try:
+        old = ui.commandDefinitions.itemById(MANDREL_CMD_ID)
+        if old:
+            old.deleteMe()
+        cd = ui.commandDefinitions.addButtonDefinition(MANDREL_CMD_ID, MANDREL_CMD_NAME, MANDREL_CMD_TIP, '')
+        h = _MandrelCreated()
+        cd.commandCreated.add(h)
+        handlers.append(h)
+        panel = ui.allToolbarPanels.itemById(panel_id)
+        if panel and not panel.controls.itemById(MANDREL_CMD_ID):
+            panel.controls.addCommand(cd)
+        return cd
+    except Exception:
+        return None
+
+
+def _drop_mandrel_command(ui, panel_id):
+    try:
+        panel = ui.allToolbarPanels.itemById(panel_id)
+        ctrl = panel.controls.itemById(MANDREL_CMD_ID) if panel else None
+        if ctrl:
+            ctrl.deleteMe()
+        cd = ui.commandDefinitions.itemById(MANDREL_CMD_ID)
         if cd:
             cd.deleteMe()
     except Exception:
@@ -6399,7 +6601,7 @@ def _drop_sys_command(ui, panel_id):
 
 ACTIONS = {'measure': act_measure, 'setKeepouts': act_set_keepouts, 'clearance': act_clearance,
            'pipe': act_pipe, 'build': act_build, 'centerlines': act_centerlines, 'boom': act_boom,
-           'route': act_route, 'chargeRoute': act_charge_route, 'chargeRouteBuild': act_charge_build, 'setHotKeepouts': act_set_hot, 'jig': act_jig, 'hang': act_hang, 'hangPick': act_hang_pick, 'mountPlace': act_mount_place, 'mountPick': act_mount_pick, 'mountBuild': act_mount_build, 'helmholtz': act_helmholtz, 'chamber': act_chamber, 'revchamber': act_revchamber, 'saveText': act_save_text, 'saveBase64': act_save_base64, 'saveFiles': act_save_files, 'buildCones': act_build_cones, 'buildSystem': act_build_system, 'exportCfdStl': act_export_cfd_stl, 'printSplit': act_print_split, 'exportPrint': act_export_print, 'savedState': act_saved_state, 'cfdTube': act_cfd_tube,
+           'route': act_route, 'chargeRoute': act_charge_route, 'chargeRouteBuild': act_charge_build, 'setHotKeepouts': act_set_hot, 'jig': act_jig, 'hang': act_hang, 'hangPick': act_hang_pick, 'mountPlace': act_mount_place, 'mountPick': act_mount_pick, 'mountBuild': act_mount_build, 'helmholtz': act_helmholtz, 'chamber': act_chamber, 'revchamber': act_revchamber, 'saveText': act_save_text, 'saveBase64': act_save_base64, 'saveFiles': act_save_files, 'buildCones': act_build_cones, 'buildSystem': act_build_system, 'mandrelTube': act_mandrel_tube, 'exportCfdStl': act_export_cfd_stl, 'printSplit': act_print_split, 'exportPrint': act_export_print, 'savedState': act_saved_state, 'cfdTube': act_cfd_tube,
            'pageReady': _note('pageReady'), 'probeResult': _note('probeResult'),
            # the page's solver runs on this PC (hostrun.py): OpenWAM without leaving Fusion
            'hostInfo': HR.host_info, 'hostCall': HR.host_call, 'hostChunk': HR.host_chunk, 'hostCancel': HR.host_cancel,
@@ -6977,6 +7179,7 @@ def start(app, ui, handlers, panel_id, build_pipe, build_centerlines):
         panel.controls.addCommand(cmd_def)
     _make_cone_command(ui, panel_id, handlers)
     _make_sys_command(ui, panel_id, handlers)
+    _make_mandrel_command(ui, panel_id, handlers)
 
 
 STOP_LOG = []           # what the last stop() did, in order (the tests read it)
@@ -7041,6 +7244,7 @@ def stop(ui, panel_id):
         pass
     _drop_cone_command(ui, panel_id)
     _drop_sys_command(ui, panel_id)
+    _drop_mandrel_command(ui, panel_id)
     panel = ui.allToolbarPanels.itemById(panel_id)
     ctrl = panel.controls.itemById(PANEL_CMD_ID) if panel else None
     if ctrl:
