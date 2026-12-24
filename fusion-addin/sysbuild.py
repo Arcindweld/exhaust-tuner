@@ -389,23 +389,24 @@ class _Build(object):
         if s0.geometry.distanceTo(p0) > s1.geometry.distanceTo(p0):
             s0, s1 = s1, s0
         gc.addCoincident(s0, pt)
-        gc.addTangent(arc, ref)
         sd.addRadialDimension(arc, self.at(sk, on(A / 2, 1.15))).parameter.expression = n + '_CLR'
         e = p['ends'][0]
         lead = sk.sketchCurves.sketchLines.addByTwoPoints(s1, self.at(sk, [e['o'][i] + e['t'][i] * p['od'] for i in range(3)]))
         lead.isConstruction = True
-        gc.addTangent(lead, arc)
         self.dim(sk, lead.startSketchPoint, lead.endSketchPoint, st['od_e'], self.at(sk, [e['o'][i] + e['t'][i] * p['od'] / 2 + d[i] * 5 for i in range(3)]))
         ln = sk.sketchCurves.sketchLines
         r0, r1 = ln.addByTwoPoints(arc.centerSketchPoint, s0), ln.addByTwoPoints(arc.centerSketchPoint, s1)
         r0.isConstruction = r1.isConstruction = True
+        # square to the radius, not "tangent": Fusion holds a tangent only to about 0.01 degrees, which adds up down a pipe
+        gc.addPerpendicular(r0, ref)
+        gc.addPerpendicular(lead, r1)
         if p['ang'] < 179.5:
             sd.addAngularDimension(r0, r1, self.at(sk, on(A / 2, 0.4))).parameter.expression = n + '_Angle'
         else:
             gc.addCollinear(r0, r1)
             self.notes.append(name + ': a 180 degree bend is held straight across by a constraint, so its angle parameter does not drive it.')
         if p['type'] == 'pie':
-            path = self._mitred(p, sk, arc, s0, s1, on, A)
+            path = self._mitred(p, sk, arc, r0, s0, s1, on, A)
         else:
             path = self.comp.features.createPath(arc, False)
         # the tube's ring at the inlet, square to the path
@@ -435,21 +436,23 @@ class _Build(object):
         self.add_body(ft.bodies.item(0), name)
         return [dict(st, plane=pl, axis=lead, pt=s1, clock=p['roll'], clock_e=n + '_Clock')]
 
-    def _mitred(self, p, sk, arc, s0, s1, on, A):
-        """a pie-cut bend's path: straight pieces that touch the arc, a half piece at each end"""
+    def _mitred(self, p, sk, arc, r0, s0, s1, on, A):
+        """a pie-cut bend's path: straight pieces that touch the arc, a half piece at each end. Each corner is on a ray from
+        the bend's center, at an equal step of angle"""
         w, n = p['welds'], p['n']
-        a, gc, lines = A / (2 * w), sk.geometricConstraints, sk.sketchCurves.sketchLines
+        a, sd, lines = A / (2 * w), sk.sketchDimensions, sk.sketchCurves.sketchLines
         arc.isConstruction = True
-        half = '%s_CLR * tan(%s_Angle / %d)' % (n, n, 2 * w)
-        prev, segs = s0, []
+        step, prev, ray, segs = '%s_Angle / %d' % (n, 2 * w), s0, r0, []
         for i in range(w):
-            q = self.at(sk, on((2 * i + 1) * a, 1 / math.cos(a)))
+            th = (2 * i + 1) * a
+            q = self.at(sk, on(th, 1 / math.cos(a)))
             sg = lines.addByTwoPoints(prev, q)
-            gc.addTangent(sg, arc)
-            m = self.at(sk, on(2 * i * a + (a / 2 if i == 0 else 0), 1.25))
-            self.dim(sk, sg.startSketchPoint, sg.endSketchPoint, half if i == 0 else '2 * ' + half, m)
+            nx = lines.addByTwoPoints(arc.centerSketchPoint, sg.endSketchPoint)
+            nx.isConstruction = True
+            sd.addAngularDimension(ray, nx, self.at(sk, on(th - (a / 2 if i == 0 else a), 0.55 + 0.05 * (i % 3)))).parameter.expression = step if i == 0 else '2 * ' + step
+            self.dim(sk, nx.startSketchPoint, nx.endSketchPoint, '%s_CLR / cos(%s)' % (n, step), self.at(sk, on(th, 0.75)))
             segs.append(sg)
-            prev = sg.endSketchPoint
+            prev, ray = sg.endSketchPoint, nx
         segs.append(lines.addByTwoPoints(prev, s1))
         col = self.c.ObjectCollection.create()
         for sg in segs:
