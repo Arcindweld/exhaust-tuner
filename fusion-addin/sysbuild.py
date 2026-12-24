@@ -253,6 +253,21 @@ class _Part(object):
         j = jo.add(inp)
         j.name = name
         j.isLightBulbOn = False
+
+        def way(e):
+            if hasattr(e, 'startSketchPoint'):
+                g = e.worldGeometry
+                v = g.startPoint.vectorTo(g.endPoint)
+                v.normalize()
+                return v
+            return e.geometry.direction
+        z, x = j.primaryAxisVector.dotProduct(way(zline)), j.secondaryAxisVector.dotProduct(way(xline))
+        self.b.ports.append((self.name, name, round(z, 4), round(x, 4)))
+        if z < 0:
+            j.isFlipped = True
+            x = j.secondaryAxisVector.dotProduct(way(xline))
+        if x < 0:
+            j.angle.expression = '180 deg'
         return j.createForAssemblyContext(self.occ)
 
     def inlet(self):
@@ -274,7 +289,7 @@ class _Build(object):
         import adsk.fusion
         self.c, self.f, self.design, self.root, self.doc = adsk.core, adsk.fusion, design, root, doc
         self.inch = doc.get('units') != 'mm'
-        self.sketches, self.bodies, self.notes, self.ends = [], [], [], []
+        self.sketches, self.bodies, self.notes, self.ends, self.ports = [], [], [], [], []
         up = adsk.core.Application.get().preferences.generalPreferences.defaultModelingOrientation
         self.zup = up == adsk.core.DefaultModelingOrientations.ZUpModelingOrientation
 
@@ -315,9 +330,6 @@ class _Build(object):
         _o, x, _y, z = part.occ.transform2.getAsCoordinateSystem()
         off = max(z.angleTo(self.V(t)), x.angleTo(self.V(d)))
         if off > 2e-5:
-            v = lambda q: '(%.3f %.3f %.3f)' % q.asArray()
-            say = lambda g: 'z %s x %s' % (v(g.primaryAxisVector), v(g.secondaryAxisVector))
-            print(name, 'inlet', say(j.geometryOrOriginOne), 'outlet before', say(j.geometryOrOriginTwo), 'angle', j.angle.expression, j.angle.value / R, 'is x', v(x), 'z', v(z), 'want x', v(self.V(d)), 'z', v(self.V(t)), 'flipped', j.isFlipped)
             raise RuntimeError('%s: the joint is not where it should be (direction %.4f, clock %.4f degrees off).' % (name, z.angleTo(self.V(t)) / R, x.angleTo(self.V(d)) / R))
         return j
 
