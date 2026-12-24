@@ -190,14 +190,27 @@ class _Build(object):
         pl.isLightBulbOn = False
         return pl
 
-    def _axis2(self, a, b, name):
-        axes = self.comp.constructionAxes
-        inp = axes.createInput()
-        inp.setByTwoPlanes(a, b)
-        ax = axes.add(inp)
-        ax.name = name
-        ax.isLightBulbOn = False
-        return ax
+    def _ray(self, plane, pt, at_mm, d, square_to, name):
+        """a sketched axis on plane from the point pt (at at_mm) in the direction d: a line square to the line square_to, or
+        up the sketch. Not a construction axis through two planes: Fusion turns those round the first time it recomputes, and
+        every plane set at an angle about them goes to the wrong side"""
+        sk = self.comp.sketches.add(plane)
+        sk.name = name
+        self.sketches.append(sk)
+        q = [e for e in self._project(sk, pt) if e.objectType.endswith('SketchPoint')][0]
+        ln = sk.sketchCurves.sketchLines.addByTwoPoints(q, self.at(sk, [at_mm[i] + d[i] * 50.0 for i in range(3)]))
+        ln.isConstruction = True
+        gc = sk.geometricConstraints
+        if square_to is None:
+            a, b = ln.startSketchPoint.geometry, ln.endSketchPoint.geometry
+            (gc.addVertical if abs(a.x - b.x) < abs(a.y - b.y) else gc.addHorizontal)(ln)
+        else:
+            ref = [e for e in self._project(sk, square_to) if e.objectType.endswith('SketchLine')][0]
+            ref.isConstruction = True
+            gc.addPerpendicular(ln, ref)
+        self.dim(sk, ln.startSketchPoint, ln.endSketchPoint, '50 mm', self.at(sk, [at_mm[i] + d[i] * 25.0 for i in range(3)]))
+        sk.isVisible = False
+        return ln
 
     def start(self, s, pre, label):
         c = self.comp
@@ -221,20 +234,20 @@ class _Build(object):
         yaw, pit = s['yaw'], s['pitch']
         head = lambda d: self.V([math.cos((yaw + d) * R), math.sin((yaw + d) * R), 0])
         cross = lambda d: self.V([-math.sin((yaw + d) * R), math.cos((yaw + d) * R), 0])
-        vert = self._axis2(px, py, label + ' upright')
-        along = self._angle(vert, py, pre + '_Yaw', head, label + ' lengthwise')
-        square = self._angle(vert, px, pre + '_Yaw', cross, label + ' crosswise')
-        level = self._axis2(square, pz, label + ' cross axis')
-        # turned by the pitch about the cross axis: holds the pipe's own direction
-        tilt = self._angle(level, pz, pre + '_Pitch', lambda d: self.V([math.cos((pit + d) * R) * math.cos(yaw * R), math.cos((pit + d) * R) * math.sin(yaw * R), math.sin((pit + d) * R)]), label + ' pipe plane')
-        axis = self._axis2(tilt, along, label + ' pipe axis')
-        pts = c.constructionPoints
-        inp = pts.createInput()
+        at = [s['x'], s['y'], s['z']]
+        inp = c.constructionPoints.createInput()
         inp.setByThreePlanes(px, py, pz)
-        pt = pts.add(inp)
+        pt = c.constructionPoints.add(inp)
         pt.name = label + ' point'
         pt.isLightBulbOn = False
-        self.start_planes = {'px': px, 'py': py, 'pz': pz, 'along': along, 'square': square, 'tilt': tilt, 'vert': vert, 'level': level, 'axis': axis}
+        Y, Q = yaw * R, pit * R
+        vert = self._ray(px, pt, at, [0, 0, 1], None, label + ' upright')
+        along = self._angle(vert, py, pre + '_Yaw', head, label + ' lengthwise')
+        square = self._angle(vert, px, pre + '_Yaw', cross, label + ' crosswise')
+        level = self._ray(square, pt, at, [-math.sin(Y), math.cos(Y), 0], vert, label + ' cross axis')
+        # turned by the pitch about the cross axis: holds the pipe's own direction
+        tilt = self._angle(level, pz, pre + '_Pitch', lambda d: self.V([math.cos((pit + d) * R) * math.cos(Y), math.cos((pit + d) * R) * math.sin(Y), math.sin((pit + d) * R)]), label + ' pipe plane')
+        axis = self._ray(tilt, pt, at, [math.cos(Q) * math.cos(Y), math.cos(Q) * math.sin(Y), math.sin(Q)], level, label + ' pipe axis')
         return {'plane': along, 'axis': axis, 'pt': pt, 'clock': 0.0, 'clock_e': None}
 
     # -------- sketches
