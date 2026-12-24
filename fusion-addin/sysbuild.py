@@ -252,8 +252,10 @@ class _Build(object):
         up = [0, 0, 1]
         vert = self._ray(px, pt, at, up, c.zConstructionAxis if self.zup else c.yConstructionAxis, up, None, label + ' upright')
         along = self._angle(vert, py, pre + '_Yaw', head, label + ' lengthwise')
-        # the pipe's own direction, in the lengthwise plane: its pitch is an angle from the upright, 90 degrees when level
-        axis = self._ray(along, pt, at, [math.cos(Q) * math.cos(Y), math.cos(Q) * math.sin(Y), math.sin(Q)], vert, up, '90 deg - %s_Pitch' % pre, label + ' pipe axis')
+        # the pipe's own line, in the lengthwise plane: its pitch is an angle from the upright, 90 degrees when level. It is
+        # drawn back from the start, as every centerline handed on lies behind the end it leads to: Fusion takes a line drawn
+        # over another as tied to it already
+        axis = self._ray(along, pt, at, [-math.cos(Q) * math.cos(Y), -math.cos(Q) * math.sin(Y), -math.sin(Q)], vert, up, '90 deg + %s_Pitch' % pre, label + ' pipe axis')
         return {'plane': along, 'axis': axis, 'pt': pt, 'clock': 0.0, 'clock_e': None}
 
     # -------- sketches
@@ -270,12 +272,13 @@ class _Build(object):
         """another sketch's line, as a line between its two projected ends: (line, (start, end)). Not the projected line itself:
         when a change turns a sketch's plane by more than 90 degrees, Fusion turns the sketch's own frame half round and a projected
         line comes back with its ends swapped, so whatever is drawn from it points backwards. Points stay themselves"""
-        pts = []
-        for e in (line.startSketchPoint, line.endSketchPoint):
-            pts.append([x for x in self._project(sk, e) if x.objectType.endswith('SketchPoint')][0])
+        pts = self.bring_ends(sk, line)
         ln = sk.sketchCurves.sketchLines.addByTwoPoints(pts[0], pts[1])
         ln.isConstruction = True
         return ln, pts
+
+    def bring_ends(self, sk, line):
+        return [[x for x in self._project(sk, e) if x.objectType.endswith('SketchPoint')][0] for e in (line.startSketchPoint, line.endSketchPoint)]
 
     def _project(self, sk, ent):
         r = sk.project(ent)
@@ -445,9 +448,9 @@ class _Build(object):
         gc.addCoincident(s0, pt)
         sd.addRadialDimension(arc, self.at(sk, on(A / 2, 1.15))).parameter.expression = n + '_CLR'
         e = p['ends'][0]
-        lead = sk.sketchCurves.sketchLines.addByTwoPoints(s1, self.at(sk, [e['o'][i] + e['t'][i] * p['od'] for i in range(3)]))
+        lead = sk.sketchCurves.sketchLines.addByTwoPoints(s1, self.at(sk, [e['o'][i] - e['t'][i] * p['od'] for i in range(3)]))
         lead.isConstruction = True
-        self.dim(sk, lead.startSketchPoint, lead.endSketchPoint, st['od_e'], self.at(sk, [e['o'][i] + e['t'][i] * p['od'] / 2 + d[i] * 5 for i in range(3)]))
+        self.dim(sk, lead.startSketchPoint, lead.endSketchPoint, st['od_e'], self.at(sk, [e['o'][i] - e['t'][i] * p['od'] / 2 - d[i] * 5 for i in range(3)]))
         ln = sk.sketchCurves.sketchLines
         r0, r1 = ln.addByTwoPoints(arc.centerSketchPoint, s0), ln.addByTwoPoints(arc.centerSketchPoint, s1)
         r0.isConstruction = r1.isConstruction = True
@@ -455,7 +458,7 @@ class _Build(object):
         mid = lambda a, b, k: [(a[i] + b[i]) * k for i in range(3)]
         self.square(sk, ref, r0, self.at(sk, [F['o'][i] + mid(d, [-v for v in t], 8.0)[i] for i in range(3)]))
         in1 = [(C[i] - e['o'][i]) / R for i in range(3)]
-        self.square(sk, r1, lead, self.at(sk, [e['o'][i] + mid(in1, e['t'], 8.0)[i] for i in range(3)]))
+        self.square(sk, r1, lead, self.at(sk, [e['o'][i] + mid(in1, [-v for v in e['t']], 8.0)[i] for i in range(3)]))
         if p['ang'] < 179.5:
             sd.addAngularDimension(r0, r1, self.at(sk, on(A / 2, 0.4))).parameter.expression = n + '_Angle'
         else:
@@ -574,8 +577,8 @@ class _Build(object):
                 s2 = self.comp.sketches.add(pl)
                 s2.name = tag
                 self.sketches.append(s2)
-                ref2, ends = self.bring(s2, cl[i])
-                o = max(ends, key=lambda e: e.worldGeometry.distanceTo(self.P(hub)))
+                ends = self.bring_ends(s2, cl[i])
+                h, o = sorted(ends, key=lambda e: e.worldGeometry.distanceTo(self.P(hub)))
                 far_o = [hub[k] + q['t'][k] * q['L'] for k in range(3)]
                 inw = [-v for v in q['t']]
                 u = self.side({'plane': pl}, inw)
@@ -587,8 +590,12 @@ class _Build(object):
                 else:
                     rr, Re = (r2, R2) if mg else (r, Ro)
                     st_, pts = [(0.0, '0 mm'), (stub, Es)], [(0, 0, None), (0, rr - dr, Re + de), (1, rr - dr, Re + de), (1, 0, None)]
-                ax, foot = self.line_on(s2, ref2, o, far_o, inw, st_[-1][0], st_[-1][1], u)
-                self.outline(s2, ax, foot, o, far_o, inw, u, st_, pts, end=ax.endSketchPoint, cap=0.0 if islegs else (r2 if mg else r) - dr)
+                w = lambda x, y: self.at(s2, [far_o[k] + inw[k] * x + u[k] * y for k in range(3)])
+                ax, foot = s2.sketchCurves.sketchLines.addByTwoPoints(o, h), s2.sketchCurves.sketchLines.addByTwoPoints(o, w(0, 10))
+                ax.isConstruction = foot.isConstruction = True
+                self.square(s2, ax, foot, w(4, 4))
+                self.dim(s2, foot.startSketchPoint, foot.endSketchPoint, '10 mm', w(-2, 5))
+                self.outline(s2, ax, foot, o, far_o, inw, u, st_, pts, end=h, cap=0.0 if islegs else (r2 if mg else r) - dr)
                 ft = self.revolve(s2, ax, tag, op if op else (None if body is None else Fo.JoinFeatureOperation), body)
                 if body is None:
                     body = ft.bodies.item(0)
