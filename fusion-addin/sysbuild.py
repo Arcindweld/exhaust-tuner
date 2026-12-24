@@ -227,7 +227,10 @@ class _Part(object):
                     rung = lines.addByTwoPoints(q, corners[i])
                     rung.isConstruction = True
                     gc.addPerpendicular(rung, ax)
-                    self.dim(rung, pts[i][2], *w(s + 5, r / 2.0))
+                    if cap and k == last:
+                        sd.addRadialDimension(arc, self.at(*w(s + r, r))).parameter.expression = pts[i][2]
+                    else:
+                        self.dim(rung, pts[i][2], *w(s + 5, r / 2.0))
 
     def revolve(self, ax, name, op=None, body=None):
         sk = self.sk
