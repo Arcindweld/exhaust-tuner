@@ -2383,3 +2383,5 @@ Three failed; each is now reproduced by the fake-API tests in the container and 
 ## Sound: the roughness (2026-12-23)
 
 Listen now has flow roughness fitted to the Outback recording, idle-only cycle variation, a 300 Hz packed body and a drifting held speed: docs/SOUND_ROUGHNESS_2026-12-23.md. Open: the same law in "Hear the model"; a full-throttle recording to check it under load; 250-500 Hz still high.
+
+The Sound tab's main player is now Listen, on top, playing the built exhaust through a test run (items 13-16 of docs/SOUND_ROUGHNESS_2026-12-23.md). "Hear the model" stays below as the detailed model. `r17_ui` needs up to 25 minutes on a busy runner (5 alone here).

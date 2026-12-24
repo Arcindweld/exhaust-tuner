@@ -150,5 +150,19 @@ const run = o => PS.render(Object.assign({}, base, o));
   ok(two.stereo && Math.abs(two.events - 2 * one.events) <= 2, 'both banks play: ' + two.events + ' firings against ' + one.events);
   ok(low(two) < low(one) - 6, 'the half orders fall against order 4 when both banks are heard: ' + low(two).toFixed(1) + ' against ' + low(one).toFixed(1) + ' dB');
 }
+// 12. a test run: the speed follows the throttle, the pull is the loudest part, a lift never cracks, and a chambered system stays sane
+{
+  const pl = PS.drivePlan(750, 6000), top = Math.max(...pl.rpm);
+  ok(pl.seconds > 12 && pl.seconds < 22 && top > 5800 && Math.abs(pl.rpm[pl.rpm.length - 1] - 750) < 40, 'test run: ' + pl.seconds.toFixed(1) + ' s, up to ' + top.toFixed(0) + ' rpm and back to idle');
+  const p = [0.97, 0.97, 0.97, 0.97].map(L => ({ L, A: A(0.0411), c: sos(500), kind: 'pipe' }));
+  const tr = [{ L: 0.12, A: A(0.078), c: sos(290), kind: 'pipe' }, { L: 0.33, A: A(0.088), c: sos(270), kind: 'pipe' }, { L: 0.17, A: A(0.0602), c: sos(248), kind: 'pipe' }, { L: 0.141, A: A(0.179), c: sos(236), kind: 'box' }, { L: 0.049, A: A(0.0602), c: sos(228), kind: 'pipe' }, { L: 0.141, A: A(0.179), c: sos(219), kind: 'box' }, { L: 0.67, A: A(0.0602), c: sos(183), kind: 'pipe' }];
+  const r = PS.render({ sr, seconds: 4, cycle: 720, angles: [0, 270, 450, 540], cylTotal: 8, ccTotal: 5735, bore: 103, cr: 11, evo: 60, evc: 20, overlap: 0, plan: { mode: 'drive', idle: 750, red: 6000 }, load: 'wot', sys: { trunk: tr, split: null, turbo: false, header: { prim: p, stages: [] } }, micM: 1, space: 'off', seed: 7 });
+  const lev = (a, b) => { let t = 0, n = 0; for (let i = a * sr | 0; i < (b * sr | 0); i++, n++) t += r.left[i] ** 2; return 20 * Math.log10(Math.sqrt(t / n) / 2e-5); };
+  const at = f => pl.rpm.findIndex((n, i) => f(n, i, pl.th[i])) * pl.dt, i0 = at((n, i, th) => i > 600 && th > 0.9), lift = at((n, i, th) => i * pl.dt > i0 + 2 && th < -0.9);
+  const idle = lev(0.5, 2), pull = lev(i0 + 1, lift - 0.3), cut = lev(lift + 1.2, lift + 2.2);
+  ok(Math.abs(r.left.length / sr - pl.seconds) < 0.1 && r.left.every(Number.isFinite), 'the run is as long as its plan');
+  ok(pull > idle + 8 && pull < idle + 28 && cut < pull - 1, 'idle ' + idle.toFixed(0) + ', pull ' + pull.toFixed(0) + ', lifted ' + cut.toFixed(0) + ' dB');
+  ok(r.lpk - pull < 24, 'no pulse stands more than 24 dB over the pull: ' + (r.lpk - pull).toFixed(1) + ' dB (39 without the losses at the changes of bore)');
+}
 console.log(fails ? 'FAILS: ' + fails : 'all passed');
 process.exit(fails ? 1 : 0);

@@ -190,7 +190,7 @@ function xbToSound(){ const r=xbSections(); if(r.err){ $('xb-smsg').textContent=
     XBS.heard='Both banks are set: each bank’s pipe is a secondary under Listen, and the sections hold what follows the merge, so play it with Listen; the charts above it see only the joined pipe.'+(r.banks.lost?' Converters and mufflers ahead of the merge are heard as plain pipe.':'')+(none?' The primaries had no length, so 16 in (406 mm) stands in; put yours in.':''); }
   else if($('s-ln-hdr').value==='pairs'&&XBS.heard){ sel('s-ln-hdr','none'); }
   if(!r.banks) XBS.heard='';
-  sel('s-lay','secs'); sel('s-nsec',String(r.rows.length)); r.rows.forEach((x,i)=>{ const n=i+1; sel('s-p'+n,x.part); sel('s-k'+n,x.kind); sel('s-sh'+n,'round'); setBase('s-L'+n,x.L); setBase('s-W'+n,x.d); $('s-T'+n)._b=NaN; $('s-T'+n).value=''; });
+  sel('s-ln-src','pipe'); sel('s-lay','secs'); sel('s-nsec',String(r.rows.length)); r.rows.forEach((x,i)=>{ const n=i+1; sel('s-p'+n,x.part); sel('s-k'+n,x.kind); sel('s-sh'+n,'round'); setBase('s-L'+n,x.L); setBase('s-W'+n,x.d); $('s-T'+n)._b=NaN; $('s-T'+n).value=''; });
   setBase('s-egt',XB.sys.flow.T); if(typeof INPUT_GEN==='number') INPUT_GEN++; location.hash='sound';
   setTimeout(()=>{ let n=$('xb-heard'); if(!n){ n=document.createElement('div'); n.id='xb-heard'; n.className='xb-heard'; n.setAttribute('role','status'); $('s-ln-hdr').closest('.grid2').before(n); } n.hidden=!XBS.heard; n.textContent=XBS.heard||''; if(XBS.heard) n.scrollIntoView({block:'center'}); },350); }
 /* ----- the customer's file: one HTML page with the same geometry and view inside it, nothing loaded from anywhere ----- */

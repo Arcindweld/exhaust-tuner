@@ -70,6 +70,8 @@ COV_FLOOR:0.02, COV_LIGHT_LOAD:0.10,  // CoV of the pressure at valve opening. T
                                   // empty box of the whole case. As an empty box with a 1,330 Hz corner the tailpipe behind it rang at
                                   // 400–500 Hz at every speed, 9–21 dB over the Outback recording (docs/SOUND_ROUGHNESS_2026-12-23.md).
   TURBINE_KEEP:0.42, TURBINE_HZ:2333, TURBINE_L:0.15,  // a turbine ahead of the pipe: what survives one pass and its corner (700 Hz·m over 0.3 m)
+  END_FLOW_LOSS:1,                // the open end's flow loss (1: the quasi-steady value; 0: none, the end rings freely)
+  STEP_FLOW_LOSS:1,               // the same at every change of bore and merge (1: Borda-Carnot; 0: none)
   FLOW_FRICTION:0.03, FLOW_CORNER:2.5, FLOW_MACH_STEP:0.02, // mean flow damps every section
   IR_MAX_S:0.45, IR_FLOOR_DB:-70,
   OVERSAMPLE:4,                   // the waveguide runs at 4× the audio rate: 3.4 mm length resolution at 44.1 kHz and 600 m/s
@@ -251,8 +253,9 @@ function makeNet(sys,sr,o){
   T.forEach(q=>{ let lag=q.pole/(1-q.pole);
     if(q.tip){ const rr=Math.sqrt(q.s.A/Math.PI), op=Math.exp(-2*Math.PI*Math.min(fs*0.45,0.6*q.s.c/(2*Math.PI*rr))/fs); lag+=op/(1-op)/2; }
     q.delay=Math.max(1,Math.round(q.s.L/q.s.c*fs-lag)); q.N=Math.ceil(q.delay*1.6)+4; q.R=new Float64Array(q.N); q.Lb=new Float64Array(q.N); });
-  const nodes=net.nodes.map(n=>({type:n.type,inj:n.inj,ends:n.ends.map(([t,w])=>({t:T[t],w})),openLp:0,lastM:0,openPole:0}));
-  nodes.forEach(n=>{ n.sY=n.ends.reduce((a,e)=>a+e.t.Y,0);
+  const nodes=net.nodes.map(n=>({type:n.type,inj:n.inj,ends:n.ends.map(([t,w])=>({t:T[t],w,m:0,r:0,sg:1,Z:T[t].rho*T[t].s.c/T[t].s.A})),openLp:0,lastM:0,openPole:0}));
+  nodes.forEach(n=>{ const sA=n.ends.reduce((a,e)=>a+e.t.s.A,0); if(n.ends.length>1) n.ends.forEach(e=>{ e.sg=e.t.s.A/Math.max(1e-9,sA-e.t.s.A); });
+    n.sY=n.ends.reduce((a,e)=>a+e.t.Y,0);
     if(n.type==='open'){ const tb=n.ends[0].t, rr=Math.sqrt(tb.s.A/Math.PI); n.openPole=Math.exp(-2*Math.PI*Math.min(fs*0.45,0.6*tb.s.c/(2*Math.PI*rr))/fs); } });
   const valves=nodes.filter(n=>n.type==='valve'), tips=nodes.filter(n=>n.type==='open');
   // every pipe steepens the wave going out through it, not only the one the valve blows into (when asked)
@@ -281,11 +284,20 @@ function makeNet(sys,sr,o){
       if(n.type==='valve'){ const q=e0.t, pin=e0.w==='a'?q.aL:q.aR; write(q,e0.w==='a'?'a':'b',valve(n,pin),q.delay); }
       else if(n.type==='open'){ const q=e0.t, inc=e0.w==='b'?q.aR:q.aL;
         n.openLp=inc+n.openPole*(n.openLp-inc);
-        write(q,e0.w==='b'?'b':'a',-n.openLp,q.delay);
-        const mTip=q.s.A/q.s.c*(inc+n.openLp); outs[tips.indexOf(n)]=(mTip-n.lastM)*fs; n.lastM=mTip; if(o.tipFlow) o.tipFlow[tips.indexOf(n)]=mTip; }
-      else { let sum=0; for(const e of n.ends) sum+=e.t.Y*(e.w==='b'?e.t.aR:e.t.aL);
-        const pJ=2*sum/n.sY;
-        for(const e of n.ends){ const q=e.t; if(e.w==='b') write(q,'b',pJ-q.aR,q.delay); else write(q,'a',pJ-q.aL,q.delay); } }
+        // gas moving through the end takes energy from the wave: going out it leaves as a jet that is not recovered, coming in it
+        // separates round the rim. Quasi-steady, the reflection falls to (1 − M)/(1 + M) of itself, M the gas speed at that instant
+        const mE=Math.min(0.9,K.END_FLOW_LOSS*Math.abs(n.lastM)/(q.rho*q.s.A*q.s.c)), ref=n.openLp*(1-mE)/(1+mE);
+        write(q,e0.w==='b'?'b':'a',-ref,q.delay);
+        const mTip=q.s.A/q.s.c*(inc+ref); outs[tips.indexOf(n)]=(mTip-n.lastM)*fs; n.lastM=mTip; if(o.tipFlow) o.tipFlow[tips.indexOf(n)]=mTip; }
+      else {
+        // a change of bore: gas jetting from a pipe into more room loses (1 − σ)² of its ½ρu² (Borda-Carnot), gas drawn from more room
+        // into a pipe about half of (1 − σ); σ the area ratio, u the speed in the pipe at that instant. Each such end carries that as a
+        // resistance in series with its own impedance, so the junction can only take energy out
+        let num=0, den=0; for(const e of n.ends){ const q=e.t, a=e.w==='b'?q.aR:q.aL;
+          e.r=e.sg<0.9?K.STEP_FLOW_LOSS*(e.m>0?(1-e.sg)*(1-e.sg):0.5*(1-e.sg))*q.rho*Math.abs(e.m)/(2*q.s.A*q.s.A):0;   // e.m: m³/s into the junction
+          const g=1/(e.Z+e.r); num+=2*a*g; den+=g; }
+        const pJ=num/den;
+        for(const e of n.ends){ const q=e.t, a=e.w==='b'?q.aR:q.aL; e.m=(2*a-pJ)/(e.Z+e.r); write(q,e.w==='b'?'b':'a',a-e.m*e.Z,q.delay); } }
     }
     step++;
     return outs;
@@ -401,13 +413,23 @@ function renderPipe(q){
   let B=q.bore>0?q.bore/1000:null; if(!B){ const S=Math.cbrt(vd*4/(Math.PI*1.44)); B=1.2*S; }
   const cr=Math.max(1.5,q.cr), vc=vd/(cr-1);
   const openDeg=180-q.evo, closeDeg=q.twoStroke?180+q.evo:360+(Number.isFinite(q.evc)?q.evc:10);
-  const loads={idle:{map:35,fuel:true,lambda:1.0,th:0},part:{map:60,fuel:true,lambda:1.0,th:0.5},wot:{map:P_ATM,fuel:true,lambda:0.88,th:1},overrun:{map:25,fuel:false,lambda:1,th:0}};
+  const loads={idle:{map:35,fuel:true,lambda:1.0,th:0},part:{map:60,fuel:true,lambda:1.0,th:0.5},wot:{map:P_ATM,fuel:true,lambda:0.88,th:1},overrun:{map:65,fuel:false,lambda:1,th:0}};
+  // 65 kPa on the fuel cut is fitted, not a manifold reading (closed throttles read 25 to 35): the 2004 Outback coming off the gas at
+  // 2,925 rpm is 1.5 dB over its own no-load hold at 40-250 Hz, and 25 kPa here gave 7; bleed air and the ECU's fuel tail-off are not modelled
   const L=loads[q.load]||loads.wot;
   const mapKpa=q.mapKpa>0?q.mapKpa:L.map+(q.load==='wot'?Math.max(0,q.boostKpa||0):0);   // a measured or calibrated manifold pressure wins
   const st=evoState({vd,cr,evo:q.evo,mapKpa,fuel:L.fuel,lambda:q.lambda>0?q.lambda:L.lambda});
   // a closed-cycle model (induction/cycle.js) can supply the cylinder at exhaust opening instead of the fuel-air estimate
   if(L.fuel&&q.evoOverride&&q.evoOverride.kPa>0&&q.evoOverride.K>0){ st.pevo=q.evoOverride.kPa; st.T=q.evoOverride.K; st.fromCycle=true; }
   const cylK=Math.max(300,st.T);
+  // a test run (plan.mode 'drive'): the throttle moves, so the cylinder at valve opening is worked out for the throttle of the moment:
+  // th 0 the closed throttle, 1 wide open (the load's own manifold pressure, boost and closed-cycle figures), below 0 the fuel cut
+  const DR=q.plan.mode==='drive'?q.plan:null, stAt=DR?(()=>{ const memo={}, top=evoState({vd,cr,evo:q.evo,mapKpa:loads.wot.map+Math.max(0,q.boostKpa||0),fuel:true,lambda:loads.wot.lambda});
+    const ov=q.evoOverride&&q.evoOverride.kPa>0&&q.evoOverride.K>0?{p:q.evoOverride.kPa/top.pevo,T:q.evoOverride.K/top.T}:null;
+    return th=>{ const k=Math.round(clamp(th,-1,1)*50); if(memo[k]) return memo[k]; const x=k/50, fuel=x>-0.5, u=Math.max(0,x);
+      const s=evoState({vd,cr,evo:q.evo,mapKpa:fuel?loads.idle.map+(loads.wot.map+Math.max(0,q.boostKpa||0)-loads.idle.map)*u:loads.overrun.map,fuel,lambda:loads.idle.lambda+(loads.wot.lambda-loads.idle.lambda)*u});
+      if(fuel&&ov){ s.pevo*=1+(ov.p-1)*u; s.T*=1+(ov.T-1)*u; } return memo[k]=s; }; })():null;
+  const thAt=t=>{ if(!DR) return L.th; const x=t/DR.dt, i=Math.max(0,Math.min(DR.th.length-2,Math.floor(x))); return DR.th[i]+(DR.th[i+1]-DR.th[i])*clamp(x-i,0,1); };
   const sys=q.sys, H=sys.header&&sys.header.prim&&sys.header.prim.length===nc?sys.header:null;
   // the pipe each cylinder blows into first, and the one after it (where the pulse keeps steepening)
   const after=sys.trunk[0]||(sys.split?sys.split.a[0]:null);
@@ -418,17 +440,17 @@ function renderPipe(q){
   const geoOf=k=>({vd,vc,rod:K.ROD,valveArea:K.VALVE_AREA_FRAC*Math.PI/4*B*B,gamma:L.fuel?K.GAMMA_B:K.GAMMA_U,openDeg,closeDeg,
     portK:Math.max(400,tempOfC(firstOf(k).c)),Zport:firstOf(k).c/firstOf(k).A});
   const geo=geoOf(0);
-  const rpmPlan=t=>q.plan.mode==='sweep'?q.plan.from+(q.plan.to-q.plan.from)*t/(q.seconds||4):q.plan.rpm;
+  const rpmPlan=t=>DR?(()=>{ const x=t/DR.dt, i=Math.max(0,Math.min(DR.rpm.length-2,Math.floor(x))); return DR.rpm[i]+(DR.rpm[i+1]-DR.rpm[i])*clamp(x-i,0,1); })():q.plan.mode==='sweep'?q.plan.from+(q.plan.to-q.plan.from)*t/(q.seconds||4):q.plan.rpm;
   // the slow drift of a real held speed (seeded, 100 points a second); a sweep is driven, so it has none
   const drift=[]; if(q.plan.mode!=='sweep'&&K.WANDER>0&&q.wander!==false){ const w=rng((q.driftSeed||q.seed||12345)^0x5bd1), a=Math.exp(-0.01/(K.WANDER_S/2)); let u=0, v=0, e=0;
     for(let i=0,N=Math.ceil((q.seconds||4)*100)+202;i<N+2000;i++){ u=a*u+gauss(w); v=a*v+(1-a)*u; if(i>=2000) drift.push(v); }
     const sd=Math.sqrt((1/(1-a*a))*(1+a*a)/((1+a)*(1+a))); for(let i=0;i<drift.length;i++) drift[i]*=K.WANDER/sd; }
-  const rpmAt=t=>{ if(!drift.length) return rpmPlan(t); const x=t*100, i=Math.min(drift.length-2,Math.floor(x)); return rpmPlan(t)*(1+clamp(drift[i]+(drift[i+1]-drift[i])*(x-i),-0.03,0.03)); };
+  const rpmAt=t=>{ if(!drift.length) return rpmPlan(t); const x=t*100, i=Math.min(drift.length-2,Math.floor(x)); const r0=rpmPlan(t); return r0*(1+(DR?clamp(1-(r0-1000)/1000,0,1):1)*clamp(drift[i]+(drift[i+1]-drift[i])*(x-i),-0.03,0.03)); };
   // mean mass flow through the pipe and the drive it represents, at an engine speed
   const cyclesPerS=r=>r/60/(cyc/360);
-  const mdotAt=r=>st.m*nc*cyclesPerS(r);
-  const driveAt=r=>clamp(mdotAt(r)*1005*Math.max(0,portK-300)/K.DRIVE_REF_W,0,1);
-  const backAt=r=>P_ATM+K.PORT_BACK_KPA+K.PORT_BACK_PER_DRIVE_KPA*driveAt(r);
+  const mdotAt=(r,t)=>(DR?stAt(thAt(t||0)):st).m*nc*cyclesPerS(r);
+  const driveAt=(r,t)=>clamp(mdotAt(r,t)*1005*Math.max(0,portK-300)/K.DRIVE_REF_W,0,1);
+  const backAt=(r,t)=>P_ATM+K.PORT_BACK_KPA+K.PORT_BACK_PER_DRIVE_KPA*driveAt(r,t);
   const rhoPort=r=>backAt(r)*1000/(R*portK);
   const runsOf=k=>{ const f=firstOf(k), s2=secondOf(k); return [[f.L,f.A]].concat(s2?[[s2.L,s2.A]]:[]); };
   const geos=q.angles.map((_,k)=>geoOf(k)), runsK=q.angles.map((_,k)=>runsOf(k));
@@ -484,15 +506,16 @@ function renderPipe(q){
   };
   for(let i=0;i<nfs;i++){
     const tS=i/fs, rpm=rpmAt(Math.min(tS,(q.seconds||4))), dth=6*rpm/fs;
-    if(i%blockN===0){ const md=mdotAt(rpm); net.setFlow(md); pb=backAt(rpm)*1000; mdots.push(md); }
+    if(i%blockN===0){ const md=mdotAt(rpm,tS); net.setFlow(md); pb=backAt(rpm,tS)*1000; mdots.push(md); }
     // valves opening this step
     for(let k=0;k<nc;k++){
       const a=evAngles[k]+nextCycle*cyc;
       if(a>=theta&&a<theta+dth&&tS<(q.seconds||4)){
-        const cov=K.COV_FLOOR+K.COV_LIGHT_LOAD*(1-load01)*clamp(1-(rpm-K.COV_IDLE_RPM)/K.COV_FADE_RPM,0,1)+lopeAt(rpm);
+        const th=thAt(tS), sk=DR?stAt(th):st, fired=DR?th>-0.5:L.fuel, load1=DR?Math.max(0,th):load01;
+        const cov=K.COV_FLOOR+K.COV_LIGHT_LOAD*(1-load1)*clamp(1-(rpm-K.COV_IDLE_RPM)/K.COV_FADE_RPM,0,1)+lopeAt(rpm);
         const z=K.COV_PERSISTENCE*prev[k]+Math.sqrt(1-K.COV_PERSISTENCE**2)*gauss(r); prev[k]=z;
-        const evo=L.fuel?st.pevo*Math.max(0.2,(1+cov*z)*spread[k]):st.pevo;
-        const c=cyl[k]; c.open=true; c.into=(theta+dth-a); c.V=cylVol(openDeg+c.into,vc,vd,K.ROD); c.T=cylK; c.m=evo*1000*c.V/(R*c.T); events++;
+        const evo=fired?sk.pevo*Math.max(0.2,(1+cov*z)*spread[k]):sk.pevo;
+        const c=cyl[k]; c.open=true; c.into=(theta+dth-a); c.V=cylVol(openDeg+c.into,vc,vd,K.ROD); c.T=DR?Math.max(300,sk.T):cylK; c.m=evo*1000*c.V/(R*c.T); events++;
       }
     }
     // the piston moves and each valve lifts along its cam flank
@@ -538,21 +561,44 @@ function renderPipe(q){
     driftPct:drift.length?100*Math.sqrt(drift.reduce((t,x)=>t+x*x,0)/drift.length-(drift.reduce((t,x)=>t+x,0)/drift.length)**2):0};
 }
 
+// ---------- a test run: idle, two blips in neutral, a full pull in gear, lift off, back to idle ----------
+// The engine speed is worked out from the throttle: in neutral it gains UP rpm/s wide open and falls on friction and pumping; in gear the
+// pull covers the range in PULL_S and the car holds the engine up on the lift. Times and rates are typical, not a particular car's.
+function drivePlan(idle,red){
+  idle=Math.max(300,idle||800); red=Math.max(idle*2,red||6000);
+  const dt=0.01, UP=2.6*red, PULL_S=5, r0=Math.max(1.8*idle,0.27*red), rpm=[], th=[]; let n=idle, a=0, t=0, gear=false;
+  const step=want=>{ a+=(want-a)*(1-Math.exp(-dt/0.045)); const u=Math.max(0,a);
+    if(gear) n+=dt*(want>0?u*(red-r0)/PULL_S*(0.82+0.36*Math.sin(Math.PI*Math.min(1,n/red))):-(0.12*red+0.26*n)*(1-u));
+    else n+=dt*(u*UP-(1-u)*(n>idle?0.10*red+1.5*(n-idle):2*(n-idle)));
+    n=clamp(n,0.93*idle,red); rpm.push(n); th.push(want===0&&n>1.6*idle?Math.min(a,0):a); t+=dt; };
+  const run=(sec,want)=>{ for(let e=t+sec;t<e;) step(want); }, till=(ok,want,max)=>{ for(let e=t+max;t<e&&!ok();) step(want); };
+  run(2.6,0); till(()=>n>=0.46*red,1,1); till(()=>n<1.5*idle,-1,3); run(0.5,0); till(()=>n>=0.60*red,1,1); till(()=>n<1.5*idle,-1,3); run(0.7,0);
+  // away in gear: the clutch brings the engine to the start of the pull
+  till(()=>n>=r0,0.35,1.5); gear=true; till(()=>n>=0.985*red,1,9); till(()=>n<=0.30*red,-1,6); gear=false; till(()=>n<1.4*idle,-1,3); run(2.2,0);
+  return {mode:'drive',dt,rpm,th,seconds:rpm.length*dt,from:idle,to:red};
+}
+
 // ---------- the whole engine: this pipe and, with separate pipes per bank, the other one ----------
 // q.other: {angles:[the other pipe's firing angles]}. It is taken as this pipe's mirror image (same lengths, sizes and muffler), turns
 // with the same crank (same speed, same drift) and has its own cycle-to-cycle variation. Its tip is heard at 0.6 on the far side.
-function render(q){
-  if(!(q.other&&q.other.angles&&q.other.angles.length)) return renderPipe(q);
-  const seed=q.seed||12345, pg=q.progress;
-  const a=renderPipe(Object.assign({},q,{other:null,driftSeed:seed,progress:pg?x=>pg(x/2):null}));
-  const same=q.sys.header&&q.other.angles.length!==q.angles.length;
-  const b=renderPipe(Object.assign({},q,{other:null,angles:q.other.angles,seed:seed+977,driftSeed:seed,tone:null,sys:same?Object.assign({},q.sys,{header:null}):q.sys,progress:pg?x=>pg(0.5+x/2):null}));
+// The two pipes can be rendered apart (pipesOf gives each one's own request) and put together after (mixPipes).
+function pipesOf(q){
+  if(q.plan&&q.plan.mode==='drive'&&!q.plan.rpm){ const plan=drivePlan(q.plan.idle,q.plan.red); q=Object.assign({},q,{plan,seconds:plan.seconds}); }
+  if(!(q.other&&q.other.angles&&q.other.angles.length)) return [Object.assign({},q,{other:null})];
+  const seed=q.seed||12345, same=q.sys.header&&q.other.angles.length!==q.angles.length;
+  return [Object.assign({},q,{other:null,driftSeed:seed}),
+    Object.assign({},q,{other:null,angles:q.other.angles,seed:seed+977,driftSeed:seed,tone:null,sys:same?Object.assign({},q.sys,{header:null}):q.sys})];
+}
+function mixPipes(rs){
+  const a=rs[0], b=rs[1]; if(!b) return a;
   const n=a.left.length, sep=0.6; let sum=0, pk=0;
   for(let i=0;i<n;i++){ const x=a.left[i], y=a.right[i]; const l=x+sep*b.left[i], r=sep*y+b.right[i]; a.left[i]=l; a.right[i]=r;
     const v=(l+r)/2; sum+=v*v; pk=Math.max(pk,Math.abs(l),Math.abs(r)); }
   const rms=Math.sqrt(sum/n);
   return Object.assign(a,{stereo:true,events:a.events+b.events,rms,peak:pk,leq:20*Math.log10(Math.max(1e-9,rms)/20e-6),lpk:20*Math.log10(Math.max(1e-9,pk)/20e-6)});
 }
+function render(q){ const pg=q.progress, ps=pipesOf(q);
+  return mixPipes(ps.map((x,i)=>renderPipe(Object.assign(x,{progress:pg?f=>pg((i+f)/ps.length):null})))); }
 
 // ---------- a 16-bit PCM WAV, scaled so full scale is fsPa pascals ----------
 function wav(res,fsPa){
@@ -565,6 +611,6 @@ function wav(res,fsPa){
   return {buf,clip};
 }
 
-return {roughness,K,LIMITS,SPACES,evoState,exhaustEvent,steepen,impulseResponse,impulseResponses,render,wav,fft,convolve,cylVol};
+return {pipesOf,mixPipes,renderPipe,drivePlan,roughness,K,LIMITS,SPACES,evoState,exhaustEvent,steepen,impulseResponse,impulseResponses,render,wav,fft,convolve,cylVol};
 }
 if(typeof module!=='undefined'&&module.exports) module.exports=PulseSoundFactory;

@@ -13,9 +13,22 @@ const { chromium } = require('playwright');
   // the default engine and one-size pipe
   const state = async () => pg.evaluate(() => ({ runs: ETListen.LISTEN.runs.map(r => ({ leq: r.res.leq, n: r.res.left.length, ev: r.res.events, stereo: r.res.stereo, ok: r.res.left.every(Number.isFinite) })),
     busy: ETListen.LISTEN.busy, msg: document.getElementById('s-ln-out').innerText }));
+  // the main player: on top of the tab, set to the built exhaust and a test run
+  const top = await pg.evaluate(() => { const q = ETListen.listenSpec(), b = ETListen.listenBuild(), y = e => e.getBoundingClientRect().top; return { err: q.err, none: b.none, plan: q.plan.mode, src: document.getElementById('s-ln-src').value, now: document.getElementById('s-ln-now').textContent,
+    first: y(document.getElementById('s-ln-go')) < y(document.getElementById('sound-key')), prim: q.sys.header && q.sys.header.prim.map(p => +p.L.toFixed(3)), box: q.sys.trunk.filter(t => t.kind === 'box').length, len: q.sys.trunk.reduce((a, t) => a + t.L, 0), cc: q.ccTotal, other: q.other && q.other.angles }; });
+  out.push('main player: ' + JSON.stringify(top));
+  if (top.err || top.none || top.plan !== 'drive' || top.src !== 'build' || !top.first || !/muffler/.test(top.now)) fail('the main player is not the build on a test run');
+  if (!(top.prim && top.prim.length === 4 && top.box === 2 && top.len > 1 && top.other && top.other.length === 4)) fail('the build does not reach the player');
   await pg.click('#s-ln-go');
-  await pg.waitForFunction(() => !ETListen.LISTEN.busy && ETListen.LISTEN.runs.length === 1, null, { timeout: 60000 });
+  await pg.waitForFunction(() => !ETListen.LISTEN.busy && ETListen.LISTEN.runs.length === 1, null, { timeout: 200000 });
   let s = await state();
+  out.push('test run: ' + JSON.stringify(s.runs[0]));
+  if (!(s.runs[0].ok && s.runs[0].stereo && s.runs[0].n > 12 * 44100)) fail('test run render');
+  // the pipe typed on the tab, one size, swept
+  await pg.selectOption('#s-ln-src', 'pipe'); await pg.selectOption('#s-ln-plan', 'sweep');
+  await pg.click('#s-ln-go');
+  await pg.waitForFunction(() => !ETListen.LISTEN.busy && ETListen.LISTEN.runs[0].q.plan.mode === 'sweep', null, { timeout: 60000 });
+  s = await state();
   out.push('sweep: ' + JSON.stringify(s.runs[0]));
   if (!(s.runs[0].ok && s.runs[0].n === 6 * 44100 && s.runs[0].ev > 50)) fail('sweep render');
   // the default car is a V8 on true duals: both pipes play, and one can be heard alone

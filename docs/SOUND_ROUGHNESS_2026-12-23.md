@@ -71,11 +71,27 @@ The recording's top end repeats from cycle to cycle at the holds (0.4-0.6 above 
 changed that. Injectors and valvetrain may be the cause; not shown. The fuel cut's level is the cylinder drawing gas back and pushing it out
 again, about 13 kPa either way in the port; left as computed.
 
+## Fourth pass: the main player, a test run, and flow losses
+
+13. **The open end and every change of bore now take energy from the wave.** The pipes were damped only by the mean flow, which almost
+    vanishes on a lift, so a V8 rang at 5,600 rpm 11 dB louder on the fuel cut than wide open. The end's reflection falls to
+    (1 - M)/(1 + M) with the gas speed of the instant; a change of bore or a merge loses Borda-Carnot's (1 - sigma)^2 of the jet's dynamic
+    pressure, about half of (1 - sigma) going into the smaller pipe (`END_FLOW_LOSS`, `STEP_FLOW_LOSS`, both 1: the textbook values).
+    The default build's peak fell from 158 to 141 dB at 3 ft. On the Outback, 250-500 Hz is now -24.4 / -21.7 / -23.5 / -21.7 dB of the
+    whole at the four holds (recording -23.8 / -23.6 / -23.0 / -22.0) and every band from 500 Hz to 8 kHz is within 3.5 dB (the worst, 1-2 kHz at 3,550 rpm).
+14. **Fuel cut**: 65 kPa in the cylinder instead of 25, fitted to the Outback coming off the gas. A fit, not a manifold reading.
+15. **Test run** (`plan.mode 'drive'`, `drivePlan`): idle, two blips, a pull in gear, a lift, idle. The throttle moves the cylinder
+    pressure firing by firing. Its rates (5 s pull, revving at 2.6 x redline a second) are typical, not a car's.
+16. **Listen is the Sound tab's main player**, on top, and plays the built exhaust: `listenBuild` turns the detailed model's own spec into
+    this player's pipes (per-cylinder primaries, cones in steps, chambers, packed cans, Y-merges). Not carried: crossovers, side
+    branches, more than two collectors, expansion chambers; it says so on the card. The two banks render in two workers.
+    The gas temperature along the built pipe falls 90 C a metre (assumed).
+
 ## Not settled
 
-- **The fuel cut is still about 5 dB too loud** (above).
+- The fuel cut is matched at one speed of one car (item 14).
 
-- 400-500 Hz is still 4-16 dB high from 1,980 rpm up (it was 9-21). The car's pipe lengths and muffler inside are placeholders.
+- 400 Hz is still 5-14 dB high in single third-octaves on the holds (13).
 - Part of the recorded roughness is engine and surroundings, not exhaust; one microphone cannot separate them.
 - **Under load nothing has been checked**: the law is carried on. A full-throttle recording of any car whose exhaust is measured would do it.
 - The RS 660's roughness hardly pulses (2 dB) and hardly rises with speed: mostly the engine. Its recording was not used for the fit.
