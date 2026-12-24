@@ -201,9 +201,13 @@ class _Build(object):
         sk = self.comp.sketches.add(plane)
         sk.name = name
         self.sketches.append(sk)
-        q = [e for e in self._project(sk, pt) if e.objectType.endswith('SketchPoint')][0]
-        rl = [e for e in self._project(sk, ref) if e.objectType.endswith('SketchLine')][0]
-        rl.isConstruction = True
+        if expr is None:
+            # the model's own upright, on a plane that never turns
+            q = [e for e in self._project(sk, pt) if e.objectType.endswith('SketchPoint')][0]
+            rl = [e for e in self._project(sk, ref) if e.objectType.endswith('SketchLine')][0]
+            rl.isConstruction = True
+        else:
+            rl, (q, _far) = self.bring(sk, ref)
         w = lambda *v: self.at(sk, [at_mm[i] + sum(x[i] * k for x, k in v) for i in range(3)])
         if expr is None:
             n = plane.geometry.normal
@@ -257,27 +261,21 @@ class _Build(object):
         """a sketch on plane with the previous centreline and its end brought in: (sketch, axis line, end point)"""
         sk = self.comp.sketches.add(plane)
         sk.name = name
-        line = pt = None
-        for e in self._project(sk, st['axis']):
-            if e.objectType.endswith('SketchLine'):
-                line = e
-        for e in self._project(sk, st['pt']):
-            if e.objectType.endswith('SketchPoint'):
-                pt = e
-        if line is None or pt is None:
-            raise RuntimeError(name + ': the previous centerline could not be brought into the sketch.')
-        line.isConstruction = True
         self.sketches.append(sk)
-        return sk, line, pt
+        line, pts = self.bring(sk, st['axis'])
+        want = st['pt'].geometry if st['pt'].objectType.endswith('ConstructionPoint') else st['pt'].worldGeometry
+        return sk, line, min(pts, key=lambda q: q.worldGeometry.distanceTo(want))
 
-    def square(self, sk, a, b, near):
-        """b at 90 degrees from a, as an angle dimension and not a perpendicular constraint. When something upstream changes, the
-        sketch is solved from where things were, and "parallel" or "perpendicular" is content with the line turned end for end:
-        a short part then points back up the pipe. An angle keeps its sense (tried live, fusion_live_sysbuild.py)"""
-        self.angle(sk, a, b, near, '90 deg')
-
-    def angle(self, sk, a, b, near, expr):
-        sk.sketchDimensions.addAngularDimension(a, b, near).parameter.expression = expr
+    def bring(self, sk, line):
+        """another sketch's line, as a line between its two projected ends: (line, (start, end)). Not the projected line itself:
+        when a change turns a sketch's plane by more than 90 degrees, Fusion turns the sketch's own frame half round and a projected
+        line comes back with its ends swapped, so whatever is drawn from it points backwards. Points stay themselves"""
+        pts = []
+        for e in (line.startSketchPoint, line.endSketchPoint):
+            pts.append([x for x in self._project(sk, e) if x.objectType.endswith('SketchPoint')][0])
+        ln = sk.sketchCurves.sketchLines.addByTwoPoints(pts[0], pts[1])
+        ln.isConstruction = True
+        return ln, pts
 
     def _project(self, sk, ent):
         r = sk.project(ent)
@@ -292,6 +290,15 @@ class _Build(object):
         d = sk.sketchDimensions.addDistanceDimension(a, b, self.f.DimensionOrientations.AlignedDimensionOrientation, near)
         d.parameter.expression = expr
         return d
+
+    def square(self, sk, a, b, near):
+        """b at 90 degrees from a, as an angle dimension and not a perpendicular constraint. When something upstream changes, the
+        sketch is solved from where things were, and "parallel" or "perpendicular" is content with the line turned end for end:
+        a short part then points back up the pipe. An angle keeps its sense (tried live, fusion_live_sysbuild.py)"""
+        self.angle(sk, a, b, near, '90 deg')
+
+    def angle(self, sk, a, b, near, expr):
+        sk.sketchDimensions.addAngularDimension(a, b, near).parameter.expression = expr
 
     def line_on(self, sk, ref, pt, o, t, L, expr, u=None):
         """the part's own centreline: from the previous end (o, in mm), on along it (t), dimensioned. Two right angles from the
@@ -556,34 +563,32 @@ class _Build(object):
         self.dim(sk, cl[2].startSketchPoint, cl[2].endSketchPoint, Es if mg else El, far(arms[2], 0.5))
         sk.isVisible = False
         self.wye_lines = cl
-        body = None
-        # outside, then bore. Each arm is drawn from its open end in to the meeting point and ends there in a half ball the
-        # size of the common pipe, so the three overlap instead of only touching edge to edge
+        body, common = None, 2 if mg else 0
+        # outside, then bore. The common pipe comes first and ends in a half ball about the meeting point; each leg is drawn from
+        # its open end in to that point, half a millimetre under the ball's size there, so it ends inside the ball. At the same
+        # size the edges and faces only touch, and Fusion cannot join (or, for some sizes, bore) what only touches
         for op, dr, de in ((None, 0.0, ''), (Fo.CutFeatureOperation, wall, ' - Pipe_Wall')):
-            for i, q in enumerate(arms):
+            for i in [common] + legs:
+                q = arms[i]
                 tag = '%s %s %s' % (name, ('side A', 'side B', 'outlet')[i] if mg else ('inlet', 'side A', 'side B')[i], 'bore' if op else 'outside')
                 s2 = self.comp.sketches.add(pl)
                 s2.name = tag
                 self.sketches.append(s2)
-                # its own centerline from the arm's open end in to the meeting point, tied and sized like every other part's
-                ref2 = [e for e in self._project(s2, cl[i]) if e.objectType.endswith('SketchLine')][0]
-                ref2.isConstruction = True
-                ends = (cl[i].startSketchPoint, cl[i].endSketchPoint)
-                outer = max(ends, key=lambda e: e.worldGeometry.distanceTo(self.P(hub)))
-                o = [e for e in self._project(s2, outer) if e.objectType.endswith('SketchPoint')][0]
+                ref2, ends = self.bring(s2, cl[i])
+                o = max(ends, key=lambda e: e.worldGeometry.distanceTo(self.P(hub)))
                 far_o = [hub[k] + q['t'][k] * q['L'] for k in range(3)]
                 inw = [-v for v in q['t']]
                 u = self.side({'plane': pl}, inw)
                 islegs = i in legs
                 if islegs and mg:
-                    st_, pts = [(0.0, '0 mm'), (leg * 0.65, El + ' * 0.65'), (leg, El)], [(0, 0, None), (0, r - dr, Ro + de), (1, r - dr, Ro + de), (2, r2 - dr, R2 + de), (2, 0, None)]
+                    st_, pts = [(0.0, '0 mm'), (leg * 0.65, El + ' * 0.65'), (leg, El)], [(0, 0, None), (0, r - dr, Ro + de), (1, r - dr, Ro + de), (2, r2 - 0.5 - dr, R2 + ' - 0.5 mm' + de), (2, 0, None)]
                 elif islegs:
-                    st_, pts = [(0.0, '0 mm'), (leg * 0.65, El + ' * 0.65'), (leg, El)], [(0, 0, None), (0, r2 - dr, R2 + de), (1, r2 - dr, R2 + de), (2, r - dr, Ro + de), (2, 0, None)]
+                    st_, pts = [(0.0, '0 mm'), (leg * 0.65, El + ' * 0.65'), (leg, El)], [(0, 0, None), (0, r2 - dr, R2 + de), (1, r2 - dr, R2 + de), (2, r - 0.5 - dr, Ro + ' - 0.5 mm' + de), (2, 0, None)]
                 else:
                     rr, Re = (r2, R2) if mg else (r, Ro)
                     st_, pts = [(0.0, '0 mm'), (stub, Es)], [(0, 0, None), (0, rr - dr, Re + de), (1, rr - dr, Re + de), (1, 0, None)]
                 ax, foot = self.line_on(s2, ref2, o, far_o, inw, st_[-1][0], st_[-1][1], u)
-                self.outline(s2, ax, foot, o, far_o, inw, u, st_, pts, end=ax.endSketchPoint, cap=(r2 if mg else r) - dr)
+                self.outline(s2, ax, foot, o, far_o, inw, u, st_, pts, end=ax.endSketchPoint, cap=0.0 if islegs else (r2 if mg else r) - dr)
                 ft = self.revolve(s2, ax, tag, op if op else (None if body is None else Fo.JoinFeatureOperation), body)
                 if body is None:
                     body = ft.bodies.item(0)
