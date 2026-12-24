@@ -51,6 +51,7 @@ jobs:
           python3 test_router.py
           python3 test_install_list.py
           python3 test_sysbuild.py
+          python3 test_mandreltube.py
           node make_system_fixtures.js --check
       - name: LS3 180-degree template
         working-directory: layouts/ls3-180

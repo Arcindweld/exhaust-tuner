@@ -176,7 +176,20 @@ Kept simple on purpose: a pie-cut bend is one mitred tube, with as many cuts as 
 parameter); a muffler is its can and, for a straight-through one, its core tube, without baffles or packing; the legs of a
 Y are 0.5 mm (0.02 in) under the ball where they meet. The second side of a merge is placed where the Builder fitted it: it
 is not tied to the first side, so after a change ahead of the merge fit it again in the Builder.
-Tests: tests/test_sysbuild.py (the plan), tests/fusion_live_sysbuild.py and fusion_live_start.py (inside Fusion: run, passing).
+Tests: tests/test_sysbuild.py (the plan), tests/bridge_live_sysbuild.py and bridge_live_start.py (inside Fusion: run, passing).
+
+BUILD MANDREL TUBE (a fifth button in Solid > Create)
+Draw the path as a sketch (2D or 3D) of straight lines with a fillet at every corner, the fillet radius being the
+centerline radius of your bends. Press the button, pick one line of it, and give the tube, the leg (the straight on each
+end of the bends you buy) and the shortest straight worth cutting. Each bend comes out as one body with its two legs, and
+each straight between them as another, named and numbered in the order they are welded, with a cut list in inches and mm
+(angle, radius, legs, the turn from one bend to the next, the bend to cut it from) that can be saved for a spreadsheet.
+  - more straight than two legs between bends: a cut piece in the middle; less: one weld, half way
+  - everything follows the sketch and the parameters Tube1_OD, Tube1_Wall and Tube1_Leg. Which straights are separate
+    pieces is decided when it is built: after a big change of length build it again
+  - refused, with the reason: a spline, a corner without a fillet, a radius inside the tube
+  - said: bends with little or no straight between them, a radius tighter than the tube is wide, mixed radii
+Tests: tests/test_mandreltube.py (the plan), tests/bridge_live_mandreltube.py (inside Fusion: run, passing).
 
 SPLIT A TUBE FOR PRINTING (Split the selected tube for printing, on the Intake, Headers, Muffler, Parts and Boom tabs)
 For a printed pipe longer than the printer: click the tube's outside face (Ctrl+click its centreline sketch curves too
