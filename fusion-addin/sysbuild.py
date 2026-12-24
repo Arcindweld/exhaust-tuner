@@ -107,6 +107,10 @@ def check(doc):
     return None
 
 
+def _cross(a, b):
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
 # ------------------------------------------------------------------ Fusion
 class _Build(object):
     def __init__(self, design, comp, doc):
@@ -190,29 +194,26 @@ class _Build(object):
         pl.isLightBulbOn = False
         return pl
 
-    def _ray(self, plane, pt, at_mm, d, off, name):
-        """a sketched axis on plane from the point pt (at at_mm) in the direction d: up the sketch, or
-        at an angle from another line, off = (line, expression). Not a construction axis through two planes: Fusion turns those round the first time it recomputes, and
-        every plane set at an angle about them goes to the wrong side"""
+    def _ray(self, plane, pt, at_mm, d, ref, rd, expr, name):
+        """a sketched axis on plane from the point pt (at at_mm) in the direction d. expr None: along ref, else that angle from
+        it; rd is ref's own direction. Not a construction axis through two planes: Fusion turns those round the first time it
+        recomputes, and every plane set at an angle about them goes to the wrong side"""
         sk = self.comp.sketches.add(plane)
         sk.name = name
         self.sketches.append(sk)
-        if off is not None:
-            self._hold(sk, off[0])
         q = [e for e in self._project(sk, pt) if e.objectType.endswith('SketchPoint')][0]
-        ln = sk.sketchCurves.sketchLines.addByTwoPoints(q, self.at(sk, [at_mm[i] + d[i] * 50.0 for i in range(3)]))
-        ln.isConstruction = True
-        gc = sk.geometricConstraints
-        if off is None:
-            a, b = ln.startSketchPoint.geometry, ln.endSketchPoint.geometry
-            (gc.addVertical if abs(a.x - b.x) < abs(a.y - b.y) else gc.addHorizontal)(ln)
+        rl = [e for e in self._project(sk, ref) if e.objectType.endswith('SketchLine')][0]
+        rl.isConstruction = True
+        w = lambda *v: self.at(sk, [at_mm[i] + sum(x[i] * k for x, k in v) for i in range(3)])
+        if expr is None:
+            n = plane.geometry.normal
+            n = [n.x, n.y, n.z] if self.zup else [n.x, -n.z, n.y]
+            ln = self.line_on(sk, rl, q, at_mm, d, 50.0, '50 mm', u=_cross(n, d))[0]
         else:
-            other, expr = off
-            ref = [e for e in self._project(sk, other) if e.objectType.endswith('SketchLine')][0]
-            ref.isConstruction = True
-            m = [at_mm[i] + (d[i] + (0, 0, 1)[i]) * 12.0 for i in range(3)]
-            sk.sketchDimensions.addAngularDimension(ref, ln, self.at(sk, m)).parameter.expression = expr
-        self.dim(sk, ln.startSketchPoint, ln.endSketchPoint, '50 mm', self.at(sk, [at_mm[i] + d[i] * 25.0 for i in range(3)]))
+            ln = sk.sketchCurves.sketchLines.addByTwoPoints(q, w((d, 50.0)))
+            ln.isConstruction = True
+            self.angle(sk, rl, ln, w((d, 12.0), (rd, 12.0)), expr)
+            self.dim(sk, ln.startSketchPoint, ln.endSketchPoint, '50 mm', w((d, 25.0)))
         sk.isVisible = False
         return ln
 
@@ -244,10 +245,11 @@ class _Build(object):
         pt.name = label + ' point'
         pt.isLightBulbOn = False
         Y, Q = yaw * R, pit * R
-        vert = self._ray(px, pt, at, [0, 0, 1], None, label + ' upright')
+        up = [0, 0, 1]
+        vert = self._ray(px, pt, at, up, c.zConstructionAxis if self.zup else c.yConstructionAxis, up, None, label + ' upright')
         along = self._angle(vert, py, pre + '_Yaw', head, label + ' lengthwise')
         # the pipe's own direction, in the lengthwise plane: its pitch is an angle from the upright, 90 degrees when level
-        axis = self._ray(along, pt, at, [math.cos(Q) * math.cos(Y), math.cos(Q) * math.sin(Y), math.sin(Q)], (vert, '90 deg - %s_Pitch' % pre), label + ' pipe axis')
+        axis = self._ray(along, pt, at, [math.cos(Q) * math.cos(Y), math.cos(Q) * math.sin(Y), math.sin(Q)], vert, up, '90 deg - %s_Pitch' % pre, label + ' pipe axis')
         return {'plane': along, 'axis': axis, 'pt': pt, 'clock': 0.0, 'clock_e': None}
 
     # -------- sketches
@@ -255,7 +257,6 @@ class _Build(object):
         """a sketch on plane with the previous centreline and its end brought in: (sketch, axis line, end point)"""
         sk = self.comp.sketches.add(plane)
         sk.name = name
-        self._hold(sk, st['axis'])
         line = pt = None
         for e in self._project(sk, st['axis']):
             if e.objectType.endswith('SketchLine'):
@@ -269,13 +270,14 @@ class _Build(object):
         self.sketches.append(sk)
         return sk, line, pt
 
-    def _hold(self, sk, line):
-        """the sketch's X runs along line. Left alone, Fusion picks it afresh from the model's axes, and a turn of more than 90
-        degrees puts what is drawn on the other side"""
-        try:
-            sk.referenceLine = line
-        except Exception as ex:
-            self.notes.append('%s: X direction not tied to the pipe (%s).' % (sk.name, ex))
+    def square(self, sk, a, b, near):
+        """b at 90 degrees from a, as an angle dimension and not a perpendicular constraint. When something upstream changes, the
+        sketch is solved from where things were, and "parallel" or "perpendicular" is content with the line turned end for end:
+        a short part then points back up the pipe. An angle keeps its sense (tried live, fusion_live_sysbuild.py)"""
+        self.angle(sk, a, b, near, '90 deg')
+
+    def angle(self, sk, a, b, near, expr):
+        sk.sketchDimensions.addAngularDimension(a, b, near).parameter.expression = expr
 
     def _project(self, sk, ent):
         r = sk.project(ent)
@@ -291,20 +293,26 @@ class _Build(object):
         d.parameter.expression = expr
         return d
 
-    def line_on(self, sk, ref, pt, o, t, L, expr):
-        """the part's own centreline: from the previous end, along it, dimensioned"""
-        e = [o[i] + t[i] * L for i in range(3)]
-        ln = sk.sketchCurves.sketchLines.addByTwoPoints(pt, self.at(sk, e))
-        ln.isConstruction = True
-        sk.geometricConstraints.addParallel(ln, ref)   # they share a point: collinear would say that twice
-        if expr:
-            self.dim(sk, ln.startSketchPoint, ln.endSketchPoint, expr, self.at(sk, [o[i] + t[i] * L / 2 for i in range(3)]))
-        return ln
+    def line_on(self, sk, ref, pt, o, t, L, expr, u=None):
+        """the part's own centreline: from the previous end (o, in mm), on along it (t), dimensioned. Two right angles from the
+        previous one, by way of a short square line. Returns (line, that square line)"""
+        lines = sk.sketchCurves.sketchLines
+        u = u or self.side({'plane': sk.referencePlane}, t)
+        w = lambda x, y: self.at(sk, [o[i] + t[i] * x + u[i] * y for i in range(3)])
+        h = lines.addByTwoPoints(pt, w(0, 10))
+        ln = lines.addByTwoPoints(pt, w(L, 0))
+        h.isConstruction = ln.isConstruction = True
+        self.square(sk, ref, h, w(-4, 4))
+        self.dim(sk, h.startSketchPoint, h.endSketchPoint, '10 mm', w(-2, 5))
+        self.square(sk, h, ln, w(4, 4))
+        self.dim(sk, ln.startSketchPoint, ln.endSketchPoint, expr, w(L / 2, 0))
+        return ln, h
 
-    def outline(self, sk, axis, pt, o, t, u, stations, pts, end=None, cap=0.0):
-        """a closed outline in stations along the axis and radii from it, every corner placed by dimensions. cap: the last
+    def outline(self, sk, axis, foot, pt, o, t, u, stations, pts, end=None, cap=0.0):
+        """a closed outline in stations along the axis and radii from it, every corner placed by dimensions. foot: the
+        square line at the start (line_on). cap: the last
         corner is on the axis that far past the last station, and a quarter circle about the station's own point runs to it"""
-        gc, sd, lines = sk.geometricConstraints, sk.sketchDimensions, sk.sketchCurves.sketchLines
+        gc, lines, tip = sk.geometricConstraints, sk.sketchCurves.sketchLines, None
         w = lambda x, r: [o[i] + t[i] * x + u[i] * r for i in range(3)]
         last = max(i for i, _s in enumerate(stations))
         n = len(pts)
@@ -314,7 +322,8 @@ class _Build(object):
                 a45, xl = cap * math.sqrt(0.5), stations[last][0]
                 arc = sk.sketchCurves.sketchArcs.addByThreePoints(corners[i], self.at(sk, w(xl + a45, a45)), corners[n - 1])
                 gc.addCoincident(arc.centerSketchPoint, end)
-                gc.addCoincident(corners[n - 1], axis)
+                tip = lines.addByTwoPoints(end, corners[n - 1])
+                tip.isConstruction = True
                 continue
             lines.addByTwoPoints(corners[i], corners[(i + 1) % n])
         for k, (x, e) in enumerate(stations):
@@ -326,8 +335,10 @@ class _Build(object):
             elif k == last and end is not None:
                 q = end
             else:
-                q = sk.sketchPoints.add(self.at(sk, w(x, 0)))
-                gc.addCoincident(q, axis)
+                run = lines.addByTwoPoints(pt, self.at(sk, w(x, 0)))
+                run.isConstruction = True
+                self.square(sk, foot, run, self.at(sk, w(4 + 3 * k, 4 + 3 * k)))
+                q = run.endSketchPoint
                 self.dim(sk, pt, q, e, self.at(sk, w(x / 2.0, -4.0 * k)))
             on = [i for i in here if pts[i][1] <= 0]
             for i in on:
@@ -344,12 +355,14 @@ class _Build(object):
                     gc.addCoincident(corners[i], corners[same])
                     continue
                 done[round(pts[i][1], 9)] = i
-                # its own line square to the axis: point-on-line constraints here can fail to solve
+                # its own line square to the axis: a point-on-line constraint here can fail to solve, or land on the other side
                 rung = lines.addByTwoPoints(q, corners[i])
                 rung.isConstruction = True
-                gc.addPerpendicular(rung, axis)
-                d = sd.addOffsetDimension(axis, corners[i], self.at(sk, w(x + 5, pts[i][1] / 2.0)))
-                d.parameter.expression = pts[i][2]
+                back = -1 if k else 1
+                self.square(sk, axis, rung, self.at(sk, w(x + back * (3 + len(done)), 3 + len(done))))
+                self.dim(sk, q, corners[i], pts[i][2], self.at(sk, w(x + 5, pts[i][1] / 2.0)))
+                if cap and k == last:
+                    self.square(sk, rung, tip, self.at(sk, w(x + 5, 5)))
 
     def revolve(self, sk, axis, name, op=None, body=None):
         if sk.profiles.count != 1:
@@ -380,8 +393,8 @@ class _Build(object):
             nm = name + (' ' + what if what else '')
             sk, ref, pt = self.sketch(st['plane'], nm, st)
             L, e = stations[-1]
-            ln = self.line_on(sk, ref, pt, o, t, L, e)
-            self.outline(sk, ln, pt, o, t, u, stations, pts, end=ln.endSketchPoint)
+            ln, foot = self.line_on(sk, ref, pt, o, t, L, e, u)
+            self.outline(sk, ln, foot, pt, o, t, u, stations, pts, end=ln.endSketchPoint)
             ft = self.revolve(sk, ln, nm)
             self.add_body(ft.bodies.item(0), nm)
             if i == 0:
@@ -432,8 +445,10 @@ class _Build(object):
         r0, r1 = ln.addByTwoPoints(arc.centerSketchPoint, s0), ln.addByTwoPoints(arc.centerSketchPoint, s1)
         r0.isConstruction = r1.isConstruction = True
         # square to the radius, not "tangent": Fusion holds a tangent only to about 0.01 degrees, which adds up down a pipe
-        gc.addPerpendicular(r0, ref)
-        gc.addPerpendicular(lead, r1)
+        mid = lambda a, b, k: [(a[i] + b[i]) * k for i in range(3)]
+        self.square(sk, ref, r0, self.at(sk, [F['o'][i] + mid(d, [-v for v in t], 8.0)[i] for i in range(3)]))
+        in1 = [(C[i] - e['o'][i]) / R for i in range(3)]
+        self.square(sk, r1, lead, self.at(sk, [e['o'][i] + mid(in1, e['t'], 8.0)[i] for i in range(3)]))
         if p['ang'] < 179.5:
             sd.addAngularDimension(r0, r1, self.at(sk, on(A / 2, 0.4))).parameter.expression = n + '_Angle'
         else:
@@ -505,8 +520,8 @@ class _Build(object):
         hub = arms[0]['o']
         # the skeleton: the three centrelines
         sk, ref, pt = self.sketch(pl, name + ' centerlines', st)
-        gc, sd, lines = sk.geometricConstraints, sk.sketchDimensions, sk.sketchCurves.sketchLines
-        c0 = self.line_on(sk, ref, pt, F['o'], F['t'], arms[0]['L'], El if mg else Es)
+        lines = sk.sketchCurves.sketchLines
+        c0 = self.line_on(sk, ref, pt, F['o'], F['t'], arms[0]['L'], El if mg else Es)[0]
         far = lambda q, k=1.0: self.at(sk, [q['o'][i] + q['t'][i] * q['L'] * k for i in range(3)])
         cl = [c0]
         for q in arms[1:]:
@@ -515,25 +530,28 @@ class _Build(object):
             cl.append(ln)
         for ln in cl:
             ln.isConstruction = True
-        # through the meeting point: the common pipe's own line, from which both sides turn by the angle
-        com = lines.addByTwoPoints(c0.endSketchPoint, self.at(sk, [hub[i] + p['axis'][i] * p['od'] * 1.5 for i in range(3)]))
-        com.isConstruction = True
+        # at the meeting point: the common pipe's line, from which both sides turn by the angle, and a line square to it
+        ax, neg = p['axis'], [-v for v in p['axis']]
+        u = self.side({'plane': pl}, ax)
         mid = lambda x, y, k: self.at(sk, [hub[i] + (x[i] + y[i]) * k for i in range(3)])
-        neg = [-v for v in p['axis']]
+        ray = lambda v, k: lines.addByTwoPoints(c0.endSketchPoint, self.at(sk, [hub[i] + v[i] * k for i in range(3)]))
+        com, foot = ray(neg if mg else ax, p['od'] * 1.5), ray(u, 10.0)
+        com.isConstruction = foot.isConstruction = True
+        self.dim(sk, com.startSketchPoint, com.endSketchPoint, st['od_e'] + ' * 1.5', self.at(sk, [hub[i] + (neg if mg else ax)[i] * p['od'] for i in range(3)]))
+        self.dim(sk, foot.startSketchPoint, foot.endSketchPoint, '10 mm', mid(u, u, 3.0))
         if mg:
-            # legs come from behind: arms 0 and 1 are the sides, 2 the outlet, along the common line
-            gc.addParallel(cl[2], com)
-            back = lines.addByTwoPoints(c0.endSketchPoint, self.at(sk, [hub[i] + neg[i] * p['od'] * 1.5 for i in range(3)]))
-            back.isConstruction = True
-            gc.addParallel(back, com)
-            self.dim(sk, back.startSketchPoint, back.endSketchPoint, st['od_e'] + ' * 1.5', mid(neg, neg, p['od'] * .4))
-            legs, L_e, base, bt = [0, 1], El, back, neg
+            # legs come from behind: arms 0 and 1 are the sides, 2 the outlet, straight on from between them
+            legs = [0, 1]
+            self.angle(sk, com, cl[0], mid(neg, arms[0]['t'], p['od'] * 0.6), n + '_SideAngle')
+            self.angle(sk, com, cl[1], mid(neg, arms[1]['t'], p['od'] * 0.6), n + '_SideAngle')
+            self.square(sk, com, foot, mid(neg, u, 4.0))
+            self.square(sk, foot, cl[2], mid(u, ax, 4.0))
         else:
-            gc.addParallel(com, ref)
-            legs, L_e, base, bt = [1, 2], El, com, p['axis']
-        self.dim(sk, com.startSketchPoint, com.endSketchPoint, st['od_e'] + ' * 1.5', mid(p['axis'], p['axis'], p['od'] * .5))
-        for i in legs:
-            sd.addAngularDimension(base, cl[i], mid(bt, arms[i]['t'], p['od'] * 0.6)).parameter.expression = n + '_SideAngle'
+            legs = [1, 2]
+            self.square(sk, c0, foot, mid(neg, u, 4.0))
+            self.square(sk, foot, com, mid(u, ax, 4.0))
+            for i in legs:
+                self.angle(sk, com, cl[i], mid(ax, arms[i]['t'], p['od'] * 0.6), n + '_SideAngle')
         self.dim(sk, cl[1].startSketchPoint, cl[1].endSketchPoint, El, far(arms[1], 0.5))
         self.dim(sk, cl[2].startSketchPoint, cl[2].endSketchPoint, Es if mg else El, far(arms[2], 0.5))
         sk.isVisible = False
@@ -547,7 +565,6 @@ class _Build(object):
                 s2 = self.comp.sketches.add(pl)
                 s2.name = tag
                 self.sketches.append(s2)
-                self._hold(s2, cl[i])
                 # its own centerline from the arm's open end in to the meeting point, tied and sized like every other part's
                 ref2 = [e for e in self._project(s2, cl[i]) if e.objectType.endswith('SketchLine')][0]
                 ref2.isConstruction = True
@@ -565,8 +582,8 @@ class _Build(object):
                 else:
                     rr, Re = (r2, R2) if mg else (r, Ro)
                     st_, pts = [(0.0, '0 mm'), (stub, Es)], [(0, 0, None), (0, rr - dr, Re + de), (1, rr - dr, Re + de), (1, 0, None)]
-                ax = self.line_on(s2, ref2, o, far_o, inw, st_[-1][0], st_[-1][1])
-                self.outline(s2, ax, o, far_o, inw, u, st_, pts, end=ax.endSketchPoint, cap=(r2 if mg else r) - dr)
+                ax, foot = self.line_on(s2, ref2, o, far_o, inw, st_[-1][0], st_[-1][1], u)
+                self.outline(s2, ax, foot, o, far_o, inw, u, st_, pts, end=ax.endSketchPoint, cap=(r2 if mg else r) - dr)
                 ft = self.revolve(s2, ax, tag, op if op else (None if body is None else Fo.JoinFeatureOperation), body)
                 if body is None:
                     body = ft.bodies.item(0)
