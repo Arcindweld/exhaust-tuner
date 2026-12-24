@@ -34,8 +34,8 @@ def one(app, sb, name, changed=None):
             if abs(old[nm] - v) > 1e-6:
                 ups.itemByName(nm).expression = ('%.6f deg' if kind == 'deg' else '%.6f mm') % v
                 n += 1
-                print(nm, old[nm], '->', v, 'loose:', [q.name for q in b.sketches if not q.isFullyConstrained])
         b.doc = e
+        print('notes', b.notes[:3], len(b.notes))
         b.ends = [(q, k, s) for (q0, k, s), q in ((x, next(p for p in e['parts'] if p['n'] == x[0]['n'])) for x in b.ends)]
         print('drift', [b.off_by(*q) for q in b.ends])
         print('changed', n, 'parameters:', json.dumps(b.report()))

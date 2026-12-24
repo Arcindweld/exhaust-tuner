@@ -197,6 +197,8 @@ class _Build(object):
         sk = self.comp.sketches.add(plane)
         sk.name = name
         self.sketches.append(sk)
+        if off is not None:
+            self._hold(sk, off[0])
         q = [e for e in self._project(sk, pt) if e.objectType.endswith('SketchPoint')][0]
         ln = sk.sketchCurves.sketchLines.addByTwoPoints(q, self.at(sk, [at_mm[i] + d[i] * 50.0 for i in range(3)]))
         ln.isConstruction = True
@@ -253,6 +255,7 @@ class _Build(object):
         """a sketch on plane with the previous centreline and its end brought in: (sketch, axis line, end point)"""
         sk = self.comp.sketches.add(plane)
         sk.name = name
+        self._hold(sk, st['axis'])
         line = pt = None
         for e in self._project(sk, st['axis']):
             if e.objectType.endswith('SketchLine'):
@@ -265,6 +268,14 @@ class _Build(object):
         line.isConstruction = True
         self.sketches.append(sk)
         return sk, line, pt
+
+    def _hold(self, sk, line):
+        """the sketch's X runs along line. Left alone, Fusion picks it afresh from the model's axes, and a turn of more than 90
+        degrees puts what is drawn on the other side"""
+        try:
+            sk.referenceLine = line
+        except Exception as ex:
+            self.notes.append('%s: X direction not tied to the pipe (%s).' % (sk.name, ex))
 
     def _project(self, sk, ent):
         r = sk.project(ent)
@@ -536,6 +547,7 @@ class _Build(object):
                 s2 = self.comp.sketches.add(pl)
                 s2.name = tag
                 self.sketches.append(s2)
+                self._hold(s2, cl[i])
                 # its own centerline from the arm's open end in to the meeting point, tied and sized like every other part's
                 ref2 = [e for e in self._project(s2, cl[i]) if e.objectType.endswith('SketchLine')][0]
                 ref2.isConstruction = True
