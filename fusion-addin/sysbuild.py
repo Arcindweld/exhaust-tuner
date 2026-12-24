@@ -285,19 +285,27 @@ class _Build(object):
         e = [o[i] + t[i] * L for i in range(3)]
         ln = sk.sketchCurves.sketchLines.addByTwoPoints(pt, self.at(sk, e))
         ln.isConstruction = True
-        sk.geometricConstraints.addCollinear(ln, ref)
+        sk.geometricConstraints.addParallel(ln, ref)   # they share a point: collinear would say that twice
         if expr:
             self.dim(sk, ln.startSketchPoint, ln.endSketchPoint, expr, self.at(sk, [o[i] + t[i] * L / 2 for i in range(3)]))
         return ln
 
-    def outline(self, sk, axis, pt, o, t, u, stations, pts, end=None):
-        """a closed outline in stations along the axis and radii from it, every corner placed by dimensions"""
+    def outline(self, sk, axis, pt, o, t, u, stations, pts, end=None, cap=0.0):
+        """a closed outline in stations along the axis and radii from it, every corner placed by dimensions. cap: the last
+        corner is on the axis that far past the last station, and a quarter circle about the station's own point runs to it"""
         gc, sd, lines = sk.geometricConstraints, sk.sketchDimensions, sk.sketchCurves.sketchLines
         w = lambda x, r: [o[i] + t[i] * x + u[i] * r for i in range(3)]
         last = max(i for i, _s in enumerate(stations))
-        corners = [sk.sketchPoints.add(self.at(sk, w(stations[k][0], r))) for k, r, _e in pts]
-        for i in range(len(corners)):
-            lines.addByTwoPoints(corners[i], corners[(i + 1) % len(corners)])
+        n = len(pts)
+        corners = [sk.sketchPoints.add(self.at(sk, w(stations[k][0] + (cap if cap and i == n - 1 else 0), r))) for i, (k, r, _e) in enumerate(pts)]
+        for i in range(n):
+            if cap and i == n - 2:
+                a45, xl = cap * math.sqrt(0.5), stations[last][0]
+                arc = sk.sketchCurves.sketchArcs.addByThreePoints(corners[i], self.at(sk, w(xl + a45, a45)), corners[n - 1])
+                gc.addCoincident(arc.centerSketchPoint, end)
+                gc.addCoincident(corners[n - 1], axis)
+                continue
+            lines.addByTwoPoints(corners[i], corners[(i + 1) % n])
         for k, (x, e) in enumerate(stations):
             here = [i for i, q in enumerate(pts) if q[0] == k]
             if not here:
@@ -312,6 +320,8 @@ class _Build(object):
                 self.dim(sk, pt, q, e, self.at(sk, w(x / 2.0, -4.0 * k)))
             on = [i for i in here if pts[i][1] <= 0]
             for i in on:
+                if cap and i == n - 1:
+                    continue
                 gc.addCoincident(corners[i], q)
             up = [i for i in here if pts[i][1] > 0]
             if not up:
@@ -501,14 +511,14 @@ class _Build(object):
         neg = [-v for v in p['axis']]
         if mg:
             # legs come from behind: arms 0 and 1 are the sides, 2 the outlet, along the common line
-            gc.addCollinear(cl[2], com)
+            gc.addParallel(cl[2], com)
             back = lines.addByTwoPoints(c0.endSketchPoint, self.at(sk, [hub[i] + neg[i] * p['od'] * 1.5 for i in range(3)]))
             back.isConstruction = True
-            gc.addCollinear(back, com)
+            gc.addParallel(back, com)
             self.dim(sk, back.startSketchPoint, back.endSketchPoint, st['od_e'] + ' * 1.5', mid(neg, neg, p['od'] * .4))
             legs, L_e, base, bt = [0, 1], El, back, neg
         else:
-            gc.addCollinear(com, ref)
+            gc.addParallel(com, ref)
             legs, L_e, base, bt = [1, 2], El, com, p['axis']
         self.dim(sk, com.startSketchPoint, com.endSketchPoint, st['od_e'] + ' * 1.5', mid(p['axis'], p['axis'], p['od'] * .5))
         for i in legs:
@@ -518,7 +528,8 @@ class _Build(object):
         sk.isVisible = False
         self.wye_lines = cl
         body = None
-        # outside, then bore. Each arm is drawn from its open end in to the meeting point; the first carries the ball there
+        # outside, then bore. Each arm is drawn from its open end in to the meeting point and ends there in a half ball the
+        # size of the common pipe, so the three overlap instead of only touching edge to edge
         for op, dr, de in ((None, 0.0, ''), (Fo.CutFeatureOperation, wall, ' - Pipe_Wall')):
             for i, q in enumerate(arms):
                 tag = '%s %s %s' % (name, ('side A', 'side B', 'outlet')[i] if mg else ('inlet', 'side A', 'side B')[i], 'bore' if op else 'outside')
@@ -543,28 +554,10 @@ class _Build(object):
                     rr, Re = (r2, R2) if mg else (r, Ro)
                     st_, pts = [(0.0, '0 mm'), (stub, Es)], [(0, 0, None), (0, rr - dr, Re + de), (1, rr - dr, Re + de), (1, 0, None)]
                 ax = self.line_on(s2, ref2, o, far_o, inw, st_[-1][0], st_[-1][1])
-                self.outline(s2, ax, o, far_o, inw, u, st_, pts, end=ax.endSketchPoint)
+                self.outline(s2, ax, o, far_o, inw, u, st_, pts, end=ax.endSketchPoint, cap=(r2 if mg else r) - dr)
                 ft = self.revolve(s2, ax, tag, op if op else (None if body is None else Fo.JoinFeatureOperation), body)
                 if body is None:
                     body = ft.bodies.item(0)
-            # the ball at the meeting point, the size of the common pipe
-            rr, Re = (r2, R2) if mg else (r, Ro)
-            s3 = self.comp.sketches.add(pl)
-            s3.name = '%s joint %s' % (name, 'bore' if op else 'outside')
-            self.sketches.append(s3)
-            ax = [e for e in self._project(s3, cl[2 if mg else 0]) if e.objectType.endswith('SketchLine')][0]
-            ax.isConstruction = True
-            H = self.at(s3, hub)
-            h = ax.startSketchPoint if ax.startSketchPoint.geometry.distanceTo(H) < 1e-4 else ax.endSketchPoint
-            a0 = p['axis']
-            u = self.side({'plane': pl}, a0)
-            wpt = lambda x, y: self.at(s3, [hub[k] + a0[k] * x + u[k] * y for k in range(3)])
-            half = s3.sketchCurves.sketchArcs.addByThreePoints(wpt(-(rr - dr), 0), wpt(0, rr - dr), wpt(rr - dr, 0))
-            dia = s3.sketchCurves.sketchLines.addByTwoPoints(half.startSketchPoint, half.endSketchPoint)
-            s3.geometricConstraints.addCoincident(half.centerSketchPoint, h)
-            s3.geometricConstraints.addCollinear(dia, ax)
-            s3.sketchDimensions.addRadialDimension(half, wpt(0, (rr - dr) * 1.3)).parameter.expression = Re + de
-            self.revolve(s3, dia, s3.name, op if op else Fo.JoinFeatureOperation, body)
         self.add_body(body, name)
         base_st = dict(st, plane=pl, clock=p['roll'], clock_e=n + '_Clock')
         od_e = n + ('_OutletOD' if mg else '_LegOD')
