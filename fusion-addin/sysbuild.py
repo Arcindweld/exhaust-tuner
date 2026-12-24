@@ -234,6 +234,7 @@ class _Build(object):
         pt = pts.add(inp)
         pt.name = label + ' point'
         pt.isLightBulbOn = False
+        self.start_planes = {'px': px, 'py': py, 'pz': pz, 'along': along, 'square': square, 'tilt': tilt, 'vert': vert, 'level': level, 'axis': axis}
         return {'plane': along, 'axis': axis, 'pt': pt, 'clock': 0.0, 'clock_e': None}
 
     # -------- sketches
@@ -513,10 +514,12 @@ class _Build(object):
                 s2 = self.comp.sketches.add(pl)
                 s2.name = tag
                 self.sketches.append(s2)
-                ax = [e for e in self._project(s2, cl[i]) if e.objectType.endswith('SketchLine')][0]
-                ax.isConstruction = True
-                H = self.at(s2, hub)
-                h, o = (ax.startSketchPoint, ax.endSketchPoint) if ax.startSketchPoint.geometry.distanceTo(H) < ax.endSketchPoint.geometry.distanceTo(H) else (ax.endSketchPoint, ax.startSketchPoint)
+                # its own centerline from the arm's open end in to the meeting point, tied and sized like every other part's
+                ref2 = [e for e in self._project(s2, cl[i]) if e.objectType.endswith('SketchLine')][0]
+                ref2.isConstruction = True
+                ends = (cl[i].startSketchPoint, cl[i].endSketchPoint)
+                outer = max(ends, key=lambda e: e.worldGeometry.distanceTo(self.P(hub)))
+                o = [e for e in self._project(s2, outer) if e.objectType.endswith('SketchPoint')][0]
                 far_o = [hub[k] + q['t'][k] * q['L'] for k in range(3)]
                 inw = [-v for v in q['t']]
                 u = self.side({'plane': pl}, inw)
@@ -528,7 +531,8 @@ class _Build(object):
                 else:
                     rr, Re = (r2, R2) if mg else (r, Ro)
                     st_, pts = [(0.0, '0 mm'), (stub, Es)], [(0, 0, None), (0, rr - dr, Re + de), (1, rr - dr, Re + de), (1, 0, None)]
-                self.outline(s2, ax, o, far_o, inw, u, st_, pts, end=h)
+                ax = self.line_on(s2, ref2, o, far_o, inw, st_[-1][0], st_[-1][1])
+                self.outline(s2, ax, o, far_o, inw, u, st_, pts, end=ax.endSketchPoint)
                 ft = self.revolve(s2, ax, tag, op if op else (None if body is None else Fo.JoinFeatureOperation), body)
                 if body is None:
                     body = ft.bodies.item(0)
