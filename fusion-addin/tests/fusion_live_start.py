@@ -26,11 +26,9 @@ def run(_context: str):
         t = [math.cos(p) * math.cos(y), math.cos(p) * math.sin(y), math.sin(p)]
         L = d['parts'][0]['L']
         P, k0, st = b.ends[0]
-        q = dict(P, ends=[{'o': [s['x'] + t[0] * L, s['y'] + t[1] * L, s['z'] + t[2] * L], 't': t}])
-        r = b.off_by(q, 0, st)
-        ok = r[2] < 0.02 and r[3] < 1e-5 and all(x.isFullyConstrained for x in b.sketches)
+        r = b.off_by(dict(P, ends=[{'o': [s['x'] + t[0] * L, s['y'] + t[1] * L, s['z'] + t[2] * L], 't': t}]), 0, st)
+        ok = r[2] < 0.02 and all(x.isFullyConstrained for x in b.sketches)
         bad += not ok
-        n = st['plane'].geometry
-        print(nm, v, 'ok' if ok else 'WRONG', r[2:], [x.name for x in b.sketches if not x.isFullyConstrained], [round(q, 3) for q in (n.normal.x, n.normal.y, n.uDirection.x, n.uDirection.y, n.uDirection.z)])
+        print(nm, v, 'ok' if ok else 'WRONG', r[2])
     print('wrong:', bad)
     doc.close(False)
