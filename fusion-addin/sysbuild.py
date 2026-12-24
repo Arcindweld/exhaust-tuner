@@ -114,7 +114,7 @@ class _Build(object):
         import adsk.fusion
         self.c, self.f, self.design, self.comp, self.doc = adsk.core, adsk.fusion, design, comp, doc
         self.inch = doc.get('units') != 'mm'
-        self.sketches, self.bodies, self.notes, self.ends = [], [], [], []
+        self.sketches, self.bodies, self.notes, self.ends, self.drift = [], [], [], [], []
         up = adsk.core.Application.get().preferences.generalPreferences.defaultModelingOrientation
         z = comp.zConstructionAxis.geometry.direction                 # always the model's own Z
         self.zup = abs(z.z) > 0.5 and up == adsk.core.DefaultModelingOrientations.ZUpModelingOrientation
@@ -578,6 +578,7 @@ class _Build(object):
             for k, s in enumerate(out):
                 states[(p['n'], k)] = s
                 self.ends.append((p, k, s))
+                self.drift.append(self.off_by(p, k, s))
             spans.append((i0, tl.markerPosition, '%s %s' % (p['n'], p['name'])))
         for a, b, name in reversed(spans):
             if b - a > 1:
@@ -586,6 +587,15 @@ class _Build(object):
                 except Exception as ex:
                     self.notes.append('The timeline of %s is not grouped (%s).' % (name, ex))
         return self.report()
+
+    def off_by(self, p, k, s):
+        """(part, end, mm off, direction off in rad, plane off in rad) against the page"""
+        e, g = p['ends'][k], s['axis'].worldGeometry
+        t = self.V(e['t'])
+        v = g.startPoint.vectorTo(g.endPoint)
+        v.normalize()
+        n = s['plane'].geometry.normal
+        return (p['n'], k, round(s['pt'].worldGeometry.distanceTo(self.P(e['o'])) * 10, 7), round(v.crossProduct(t).length, 9), round(n.dotProduct(t), 9))
 
     def report(self):
         """what was checked: sketches fully constrained, bodies solid, ends where the page puts them, nothing in error"""

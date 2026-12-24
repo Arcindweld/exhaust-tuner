@@ -23,7 +23,9 @@ def one(app, sb, name, changed=None):
         rep = b.build(lambda s: step.__setitem__(0, s))
     except Exception:
         print(name, 'STOPPED at', step[0], traceback.format_exc()[-1500:])
+        print('drift', b.drift)
         return doc
+    print('drift', b.drift)
     print(name, round(time.time() - t0, 1), 's', json.dumps(rep))
     if changed:
         e, ups, n = load(changed), des.userParameters, 0
