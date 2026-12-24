@@ -48,7 +48,7 @@ def run(_context: str):
     sys.path.insert(0, HERE)
     import sysbuild
     sb = importlib.reload(sysbuild)
-    jobs = [('system_all_parts.json', ('system_all_parts_changed.json', 'system_all_parts_swung.json', 'system_all_parts.json')), ('system_merge.json', ('system_merge_changed.json',))]
+    jobs = [('system_all_parts.json', ('system_all_parts_changed.json', 'system_all_parts_swung.json', 'system_all_parts.json', 'system_all_parts_far.json', 'system_all_parts.json')), ('system_merge.json', ('system_merge_changed.json',))]
     for a, c in jobs:
         if WHICH in ('all', a):
             doc = one(app, sb, a, c)

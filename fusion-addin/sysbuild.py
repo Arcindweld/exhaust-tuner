@@ -269,18 +269,36 @@ class _Part(object):
         """at the component's origin, z square to its XZ plane"""
         return self.port(name, self.sketch(self.name + ' ' + name).originPoint)
 
-    def outlet(self, name, ln, deg):
-        """the end of the centerline ln, turned deg from the inlet's direction: a joint origin on a sketch across the pipe there"""
-        planes = self.comp.constructionPlanes
-        inp = planes.createInput()
-        inp.setByDistanceOnPath(ln, self.b.val('1'))
-        pl = planes.add(inp)
-        pl.name = '%s %s face' % (self.name, name.lower())
-        pl.isLightBulbOn = False
-        end = ln.endSketchPoint
-        self.sketch(pl.name, pl)
-        x = self.b.c.Vector3D.create(math.cos(deg * R), 0, -math.sin(deg * R))
-        return {'jo': self.port(name, self.bring(end), x), 'pt': end.createForAssemblyContext(self.occ), 'deg': deg}
+    def outlet(self, name, ln, deg=0, turn=None, out=None, dist=0.0):
+        """the end of the centerline ln, turned deg from the inlet's direction: a joint origin on a sketch across the pipe there.
+        turn, out, dist: for an end that turns, the expressions for that angle and for how far out its face is along its own direction
+        (dist, mm). Its plane is set at the angle about the component's Y, so its sketch turns with it. (A plane set square to the
+        line itself has its directions picked afresh by Fusion, other way round once a bend goes past 90 degrees)"""
+        planes, V3 = self.comp.constructionPlanes, self.b.c.Vector3D.create
+        d, end = V3(math.sin(deg * R), 0, math.cos(deg * R)), ln.endSketchPoint
+        label = '%s %s face' % (self.name, name.lower())
+
+        def plane(how, lab):
+            inp = planes.createInput()
+            how(inp)
+            pl = planes.add(inp)
+            pl.name, pl.isLightBulbOn = lab, False
+            return pl
+        if turn is None:
+            pl = plane(lambda q: q.setByDistanceOnPath(ln, self.b.val('1')), label)
+        else:
+            sq = plane(lambda q: q.setByAngle(self.comp.yConstructionAxis, self.b.val(turn), self.comp.xYConstructionPlane), label + ' direction')
+            if sq.geometry.normal.dotProduct(d) < 1 - 1e-8:
+                sq.definition.angle.expression = '-(%s)' % turn
+            if sq.geometry.normal.dotProduct(d) < 1 - 1e-8:
+                raise RuntimeError(label + ': the plane does not turn as it should.')
+            pl = plane(lambda q: q.setByOffset(sq, self.b.val(out)), label)
+            g = pl.geometry.origin
+            if abs((g.x * d.x + g.z * d.z) * 10 - dist) > 1e-4:
+                raise RuntimeError(label + ': the plane is not at the end of the pipe.')
+        self.sketch(label, pl)
+        jo = self.port(name, self.bring(end), V3(math.cos(deg * R), 0, -math.sin(deg * R)))
+        return {'jo': jo, 'pt': end.createForAssemblyContext(self.occ), 'deg': deg}
 
 
 class _Build(object):
@@ -411,7 +429,7 @@ class _Build(object):
             part.outline(ax, L, (0, 0), (1, 0), stations, pts)
             self.add_body(part.revolve(ax, nm).bodies.item(0), nm)
             if i == 0:
-                outs = [part.outlet('Outlet', ax, 0)]
+                outs = [part.outlet('Outlet', ax)]
         return outs, p['n'] + '_OutletOD' if p['type'] == 'reducer' else st['od_e']
 
     def bend(self, p, st, part):
@@ -464,7 +482,7 @@ class _Build(object):
         ft = sw.add(sw.createInput(prof, path, self.f.FeatureOperations.NewBodyFeatureOperation))
         ft.name = name
         self.add_body(ft.bodies.item(0), name)
-        return [part.outlet('Outlet', lead, p['ang'])], st['od_e']
+        return [part.outlet('Outlet', lead, p['ang'], n + '_Angle', '%s_CLR * sin(%s_Angle)' % (n, n), rad * math.sin(A))], st['od_e']
 
     def wye(self, p, st, part):
         """a split or a merge: the common pipe with a ball at the meeting point, two legs that end inside the ball, bored through"""
@@ -488,7 +506,7 @@ class _Build(object):
             part.angle(back, other, An, *far(math.pi - 1.5 * a, leg * 0.4))
             part.dim(out, Es, *far(-a, stub / 2))
             part.dim(other, El, *far(math.pi - 2 * a, leg / 2))
-            outs = [part.outlet('Outlet', out, -p['ang'])]
+            outs = [part.outlet('Outlet', out, -p['ang'], '-' + An, '%s * cos(%s) + %s' % (El, An, Es), leg * math.cos(a) + stub)]
             arms = [('outlet', out, stub, -a, False), ('side A', c0, leg, math.pi, True), ('side B', other, leg, math.pi - 2 * a, True)]
         else:
             com = part.line(c0.endSketchPoint, (hub + leg * 0.5, 0))
@@ -498,7 +516,7 @@ class _Build(object):
             for ln, k in zip(legs, (1, -1)):
                 part.angle(com, ln, An, *far(k * a / 2, leg * 0.45))
                 part.dim(ln, El, *far(k * a, leg / 2))
-            outs = [part.outlet('Outlet ' + q, ln, k * p['ang']) for q, ln, k in zip('AB', legs, (1, -1))]
+            outs = [part.outlet('Outlet ' + q, ln, k * p['ang'], An if k > 0 else '-' + An, '%s * cos(%s) + %s' % (Es, An, El), stub * math.cos(a) + leg) for q, ln, k in zip('AB', legs, (1, -1))]
             arms = [('inlet', c0, stub, math.pi, False), ('side A', legs[0], leg, a, True), ('side B', legs[1], leg, -a, True)]
         body, com_r, com_e = None, r2 if mg else r, R2 if mg else Ro
         # outside, then bore. Each arm is drawn from its open end in to the meeting point. The common pipe ends there in a half ball;
