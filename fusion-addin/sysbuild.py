@@ -120,8 +120,13 @@ R = math.pi / 180.0
 
 
 class _Part(object):
-    """one component: its own sketches, in its own two directions. z: along the pipe from the inlet; x: the way it bends (its
-    clock). Everything is drawn on the component's XZ plane, in mm, before the part is moved into place"""
+    """one component, with its own directions. Z: along the pipe from the inlet. Y: the way it bends (its clock). X: square to both,
+    and so the same at every end however far the pipe bends. It is drawn on the component's YZ plane, in mm, before it is moved into
+    place: points are (z, y).
+
+    Why X matters: a joint origin on a sketch takes its own x from the component's X, laid onto the sketch. For ends that turn about
+    X that is X itself at any angle. Bends drawn in the XZ plane had their joint origins turn half round as they passed 90 degrees;
+    joint origins given a line or an axis to follow took it from either end once the component had moved. Both measured live"""
     def __init__(self, b, name):
         self.b, self.name = b, name
         self.occ = b.root.occurrences.addNewComponent(b.c.Matrix3D.create())
@@ -131,7 +136,7 @@ class _Part(object):
         self.comp.name = name
 
     def sketch(self, name, plane=None):
-        sk = self.comp.sketches.add(plane or self.comp.xZConstructionPlane)
+        sk = self.comp.sketches.add(plane or self.comp.yZConstructionPlane)
         sk.name = name
         sk.isVisible = False
         self.b.sketches.append(sk)
@@ -139,12 +144,12 @@ class _Part(object):
         return sk
 
     def at(self, z, x):
-        q = self.sk.modelToSketchSpace(self.b.c.Point3D.create(x / 10.0, 0, z / 10.0))
+        q = self.sk.modelToSketchSpace(self.b.c.Point3D.create(0, x / 10.0, z / 10.0))
         q.z = 0
         return q
 
     def line(self, a, b, solid=False):
-        """a and b: sketch points, or (z, x)"""
+        """a and b: sketch points, or (z, y)"""
         q = [self.at(*e) if isinstance(e, tuple) else e for e in (a, b)]
         ln = self.sk.sketchCurves.sketchLines.addByTwoPoints(q[0], q[1])
         ln.isConstruction = not solid
@@ -152,7 +157,7 @@ class _Part(object):
 
     def dim(self, ln, expr, z, x):
         try:
-            d = self.sk.sketchDimensions.addDistanceDimension(ln.startSketchPoint, ln.endSketchPoint, self.b.f.DimensionOrientations.AlignedDimensionOrientation, self.at(z, x))
+            d = self.sk.sketchDimensions.addDistanceDimension(ln.startSketchPoint, ln.endSketchPoint, self.b.f.DimensionOrientations.AlignedDimensionOrientation, self.at(z, y))
         except RuntimeError:
             gc, L = self.sk.geometricConstraints, self.sk.sketchCurves.sketchLines
             raise RuntimeError('%s: %s at (%.1f, %.1f) was not taken. %s; %s' % (self.sk.name, expr, z, x, [gc.item(i).objectType.split('::')[-1] for i in range(gc.count)], [
@@ -160,7 +165,7 @@ class _Part(object):
         d.parameter.expression = expr
 
     def angle(self, a, b, expr, z, x):
-        self.sk.sketchDimensions.addAngularDimension(a, b, self.at(z, x)).parameter.expression = expr
+        self.sk.sketchDimensions.addAngularDimension(a, b, self.at(z, y)).parameter.expression = expr
 
     def square(self, a, b):
         self.sk.geometricConstraints.addPerpendicular(a, b)
@@ -184,7 +189,7 @@ class _Part(object):
 
     def outline(self, ax, L, o, t, stations, pts, cap=0.0):
         """a closed outline in stations along the axis line ax and radii from it, every corner placed by dimensions. o, t: where ax
-        starts and its direction, (z, x). cap: the last corner is on the axis that far past the last station, and a quarter circle
+        starts and its direction, (z, y). cap: the last corner is on the axis that far past the last station, and a quarter circle
         about the axis' end runs to it"""
         gc, sd, lines = self.sk.geometricConstraints, self.sk.sketchDimensions, self.sk.sketchCurves.sketchLines
         w = lambda s, r: (o[0] + t[0] * s - t[1] * r, o[1] + t[1] * s + t[0] * r)
@@ -246,36 +251,28 @@ class _Part(object):
         return ft
 
     def port(self, name, pt, x=None):
-        """a joint origin at pt in the frame pt comes with: the component's own for its origin, the sketch's for a sketch point,
-        turned half round if its x lies against the direction x. No line or axis is ever given to set its directions: once a
-        component has been moved Fusion takes such a line from either end, and the next part sits half a turn out (tried live, with
-        lines and with the origin axes)"""
+        """a joint origin at pt in the frame pt comes with. x: what its x has to be"""
         jo = self.comp.jointOrigins
         j = jo.add(jo.createInput(self.b.f.JointGeometry.createByPoint(pt)))
-        if x is not None:
-            c = j.secondaryAxisVector.dotProduct(x)
-            if abs(abs(c) - 1) > 1e-6:
-                raise RuntimeError('%s: the joint origin at the %s is not square to the bend (%.6f).' % (self.name, name.lower(), c))
-            if c < 0:
-                j.angle.expression = '180 deg'
         j.name = name
         j.isLightBulbOn = False
+        if x is not None and j.secondaryAxisVector.dotProduct(x) < 1 - 1e-8:
+            raise RuntimeError('%s: the joint origin at the %s is not square to the bend.' % (self.name, name.lower()))
         return j.createForAssemblyContext(self.occ)
 
     def inlet(self):
         return self.port('Inlet', self.comp.originConstructionPoint)
 
-    def side(self, name):
-        """at the component's origin, z square to its XZ plane"""
-        return self.port(name, self.sketch(self.name + ' ' + name).originPoint)
+    def side(self, name, plane):
+        """at the component's origin, z square to the plane"""
+        return self.port(name, self.sketch(self.name + ' ' + name, plane).originPoint)
 
     def outlet(self, name, ln, deg=0, turn=None, out=None, dist=0.0):
         """the end of the centerline ln, turned deg from the inlet's direction: a joint origin on a sketch across the pipe there.
         turn, out, dist: for an end that turns, the expressions for that angle and for how far out its face is along its own direction
-        (dist, mm). Its plane is set at the angle about the component's Y, so its sketch turns with it. (A plane set square to the
-        line itself has its directions picked afresh by Fusion, other way round once a bend goes past 90 degrees)"""
+        (dist, mm)"""
         planes, V3 = self.comp.constructionPlanes, self.b.c.Vector3D.create
-        d, end = V3(math.sin(deg * R), 0, math.cos(deg * R)), ln.endSketchPoint
+        d, end = V3(0, math.sin(deg * R), math.cos(deg * R)), ln.endSketchPoint
         label = '%s %s face' % (self.name, name.lower())
 
         def plane(how, lab):
@@ -287,17 +284,17 @@ class _Part(object):
         if turn is None:
             pl = plane(lambda q: q.setByDistanceOnPath(ln, self.b.val('1')), label)
         else:
-            sq = plane(lambda q: q.setByAngle(self.comp.yConstructionAxis, self.b.val(turn), self.comp.xYConstructionPlane), label + ' direction')
+            sq = plane(lambda q: q.setByAngle(self.comp.xConstructionAxis, self.b.val(turn), self.comp.xYConstructionPlane), label + ' direction')
             if sq.geometry.normal.dotProduct(d) < 1 - 1e-8:
                 sq.definition.angle.expression = '-(%s)' % turn
             if sq.geometry.normal.dotProduct(d) < 1 - 1e-8:
                 raise RuntimeError(label + ': the plane does not turn as it should.')
             pl = plane(lambda q: q.setByOffset(sq, self.b.val(out)), label)
             g = pl.geometry.origin
-            if abs((g.x * d.x + g.z * d.z) * 10 - dist) > 1e-4:
+            if abs((g.y * d.y + g.z * d.z) * 10 - dist) > 1e-4:
                 raise RuntimeError(label + ': the plane is not at the end of the pipe.')
         self.sketch(label, pl)
-        jo = self.port(name, self.bring(end), V3(math.cos(deg * R), 0, -math.sin(deg * R)))
+        jo = self.port(name, self.bring(end), V3(1, 0, 0))
         return {'jo': jo, 'pt': end.createForAssemblyContext(self.occ), 'deg': deg}
 
 
@@ -334,27 +331,27 @@ class _Build(object):
                 raise RuntimeError('This design already has a parameter called %s: build in a new design.' % name)
             ups.add(name, self.val(e), u, what)
 
-    def join(self, one, to, expr, name, flip=False):
+    def join(self, one, to, expr, name):
         js = self.root.joints
         inp = js.createInput(one, to)
         inp.setAsRigidJointMotion()
-        inp.isFlipped = flip
+        inp.isFlipped = False
         inp.angle = self.val(expr or '0 deg')
         j = js.add(inp)
         j.name = name
         j.isLightBulbOn = False
         return j
 
-    def off(self, part, t, d):
-        """how far (radians) the part's own z and x are from t and d, in the car's axes"""
-        _o, x, _y, z = part.occ.transform2.getAsCoordinateSystem()
-        return z.angleTo(self.V(t)), x.angleTo(self.V(d))
+    def off(self, part, z, x):
+        """how far (radians) the part's own z and x are from these, in the car's axes"""
+        _o, a, _b, c = part.occ.transform2.getAsCoordinateSystem()
+        return c.angleTo(self.V(z)), a.angleTo(self.V(x))
 
     def mate(self, part, to, expr, t, d, name):
         """the part's inlet onto the joint origin `to`, turned about the pipe by expr (None: not turned), checked against where the
-        page has the part's own z (t) and x (d)"""
+        page has the pipe's direction (t) and the way it bends (d)"""
         self.join(part.inlet(), to, expr, name)
-        a, c = self.off(part, t, d)
+        a, c = self.off(part, t, _cross(d, t))
         if max(a, c) > 2e-5:
             raise RuntimeError('%s: the joint is not where it should be (direction %.4f, clock %.4f degrees off).' % (name, a / R, c / R))
 
@@ -385,33 +382,38 @@ class _Build(object):
         pt = c.constructionPoints.add(inp)
         pt.name = label + ' point'
         pt.isLightBulbOn = False
-        ji = c.jointOrigins.createInput(self.f.JointGeometry.createByPoint(pt))
-        jo = c.jointOrigins.add(ji)
+        fl = c.sketches.add(pl[2])
+        fl.name = label + ' floor point'
+        fl.isVisible = False
+        self.sketches.append(fl)
+        jo = c.jointOrigins.add(c.jointOrigins.createInput(self.f.JointGeometry.createByPoint(fl.project(pt).item(0))))
         jo.name = label
         jo.isLightBulbOn = False
         y, q = s['yaw'] * R, s['pitch'] * R
         # the heading: a component with z up and x the way the pipe heads
         head = _Part(self, label + ' heading')
-        P_ = pre + '_Yaw'
-        self.trial(head, self.join(head.inlet() if self.zup else head.side('Upright'), jo, '0 deg', label + ' heading'), P_,
-                   lambda e: ([0, 0, 1], [math.cos(y + e), math.sin(y + e), 0]))
-        # the pitch: a component with z along the pipe and x to its upper side, the clock's zero
+        self.trial(head, self.join(head.inlet(), jo, None, label + ' heading'), pre + '_Yaw', lambda e: ([0, 0, 1], [math.cos(y + e), math.sin(y + e), 0]))
+        # the pitch: a component with z along the pipe and y to its upper side, the clock's zero
         pipe = _Part(self, label + ' pitch')
-        at = lambda e: ([math.cos(q + e) * math.cos(y), math.cos(q + e) * math.sin(y), math.sin(q + e)], [-math.sin(q + e) * math.cos(y), -math.sin(q + e) * math.sin(y), math.cos(q + e)])
-        self.trial(pipe, self.join(pipe.side('Swing'), head.side('Swing'), '0 deg', label + ' pitch', flip=True), pre + '_Pitch', at)
-        return {'jo': pipe.port('Pipe', pipe.comp.originConstructionPoint), 'clock_e': None, 'd': at(0.0)[1]}
+        way = lambda e: [math.cos(q + e) * math.cos(y), math.cos(q + e) * math.sin(y), math.sin(q + e)]
+        up = lambda e: [-math.sin(q + e) * math.cos(y), -math.sin(q + e) * math.sin(y), math.cos(q + e)]
+        self.trial(pipe, self.join(pipe.side('Swing', pipe.comp.yZConstructionPlane), head.side('Swing', head.comp.xZConstructionPlane), None, label + ' pitch'), pre + '_Pitch',
+                   lambda e: (way(e), _cross(up(e), way(e))))
+        return {'jo': pipe.port('Pipe', pipe.comp.originConstructionPoint), 'clock_e': None, 'd': up(0.0)}
 
     def trial(self, part, j, nm, want):
-        """set the joint's angle to a quarter turn or none plus or minus the parameter nm, whichever puts the part where want(extra
-        angle) says. Tried with 10 degrees more than nm, since at 0 plus and minus look alike"""
-        for base in (0, 90, -90, 180):
-            for sign in '+-':
-                e = '%d deg %s %%s' % (base, sign) if base else ('%s' if sign == '+' else '-%s')
-                j.angle.expression = e % ('(%s + 10 deg)' % nm)
-                if max(self.off(part, *want(10 * R))) < 2e-5:
-                    j.angle.expression = e % nm
-                    if max(self.off(part, *want(0.0))) < 2e-5:
-                        return
+        """set the joint's angle to a quarter turn or none plus or minus the parameter nm, and its flip, whichever puts the part where
+        want(extra angle) says. Tried with 10 degrees more than nm, since at 0 plus and minus look alike"""
+        for flip in (False, True):
+            j.isFlipped = flip
+            for base in (0, 90, -90, 180):
+                for sign in '+-':
+                    e = '%d deg %s %%s' % (base, sign) if base else ('%s' if sign == '+' else '-%s')
+                    j.angle.expression = e % ('(%s + 10 deg)' % nm)
+                    if max(self.off(part, *want(10 * R))) < 2e-5:
+                        j.angle.expression = e % nm
+                        if max(self.off(part, *want(0.0))) < 2e-5:
+                            return
         raise RuntimeError('%s: the joint does not turn as it should.' % j.name)
 
     # -------- parts
