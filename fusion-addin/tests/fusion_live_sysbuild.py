@@ -23,9 +23,7 @@ def one(app, sb, name, changed=()):
         rep = b.build(lambda s: step.__setitem__(0, s))
     except Exception:
         print(name, 'STOPPED at', step[0], traceback.format_exc()[-2500:])
-        print('ports', b.ports)
         return doc
-    print('ports', b.ports)
     print(name, round(time.time() - t0, 1), 's', json.dumps(rep))
     now = {q[0]: q[2] for q in sb.params(d)}
     for c in changed:
