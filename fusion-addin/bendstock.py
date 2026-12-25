@@ -21,7 +21,7 @@ TRIM = 0.25 * IN        # off a leg that is sold as "about" its length, to squar
 
 
 def makers():
-    return [GENERIC, ORDER] + sorted(set(r[0] for r in ROWS), key=lambda b: (b not in ('JMD Tubes', 'Stainless Bros', 'Vibrant'), b))
+    return [GENERIC, ORDER] + sorted(set(r[0] for r in ROWS), key=lambda b: (['JMD Tubes', 'Stainless Bros', 'Vibrant', 'Alucon'].index(b) if b in ('JMD Tubes', 'Stainless Bros', 'Vibrant', 'Alucon') else 9, b))
 
 
 def materials(maker=None):

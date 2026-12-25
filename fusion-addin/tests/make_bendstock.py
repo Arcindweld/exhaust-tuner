@@ -79,6 +79,11 @@ def rows():
         add(r)
     for q in catalog():
         b = q['brand']
+        if b == 'Ticon Industries' and re.match(r'301-\d{5}-8150$', str(q.get('pn'))) and not q.get('clr'):
+            # Alucon, Ticon's aluminum line. Its pages give size and wall but no radius and no legs; the shops that sell the same part
+            # numbers list every angle as 1.5D (tuningsupply.com, dynamicraceworks.com, vividracing.com, read 2026-12-24). Legs: not given
+            add(('Alucon', str(q['pn']), 'aluminum', float(q['od']), float(q['wall']), 1.5 * q['od'], q['angle'], 0.0, 0.0, 0))
+            continue
         if b.startswith('JMD') or not q.get('od') or not q.get('clr') or not isinstance(q.get('angle'), (int, float)) or not 10 <= q['angle'] <= 180:
             continue
         if any(w in str(q.get('type')).lower() for w in ('oval', 'donut', 'cast', 'pie', 'merge', 'weld', 'turbo')) or q['clr'] < 0.4 * q['od']:

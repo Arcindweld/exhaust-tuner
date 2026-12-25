@@ -184,7 +184,7 @@ centerline radius of your bends. Press the button, pick one line of it, and give
 end of the bends you buy) and the shortest straight worth cutting. Each bend comes out as one body with its two legs, and
 each straight between them as another, named and numbered in the order they are welded, with a cut list in inches and mm
 (angle, radius, legs, the turn from one bend to the next, the bend to cut it from) that can be saved for a spreadsheet.
-  - Bends from: a maker (JMD Tubes, Stainless Bros, Vibrant and others; bendstock_data.py, from their own pages) and the
+  - Bends from: a maker (JMD Tubes, Stainless Bros, Vibrant, Alucon and others; bendstock_data.py, from their own pages) and the
     material. The legs come from that maker's list, and a fillet radius it does not sell is refused with the ones it does. "Any
     maker" counts on 45, 90 and 180 degree bends with the leg you type; "Bent to order" keeps both legs at any angle
   - a bend at an angle nobody sells is cut down from a bigger one. The saw goes through the curve, so that end has no leg: the

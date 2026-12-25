@@ -77,6 +77,9 @@ ok('does not' not in why([('L', 30), ('B', 90, R, 0), ('L', 30)]) and 'It lists 
 ok('no 304 stainless bends listed' in why([('L', 30), ('B', 90, 5 * IN, 0), ('L', 30)], od=6.6), 'a tube the maker does not sell is refused')
 q = go([('L', 30), ('B', 90, 4 * IN, 0), ('L', 30)], maker='SPD')
 ok(any('Check it before you order' in w for w in q[3]['warn']) and not t['warn'], 'legs the maker does not give are said to be a guess')
+AL = [r for r in B.ROWS if r[0] == 'Alucon']
+q = go([('L', 30), ('B', 90, 4.5 * IN, 0), ('L', 30)], maker='Alucon', material='aluminum', wall=0.071 * IN)
+ok(len(AL) == 31 and '1 x Alucon 301-07657-8150' in '\n'.join(q[4]) and any('Check it before you order' in w for w in q[3]['warn']), 'Alucon: 31 bends at 1.5D, its legs said to be a guess')
 q = go([('L', 30), ('B', 45, 3 * IN, 0), ('L', 40), ('B', 45, 3 * IN, 0), ('L', 30)], maker=B.ORDER)
 ok(all(x['in'] == 10.16 and x['out'] == 10.16 for x in q[2] if x['kind'] == 'Bend') and 'Bent to order' in '\n'.join(q[4]), 'bends made to order keep both legs at any angle')
 q = go([('B', 44.6, 3 * IN, 0), ('L', 9), ('B', 44.6, 3 * IN, 0)], maker=B.GENERIC)
