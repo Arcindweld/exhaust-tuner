@@ -127,6 +127,22 @@ def run(_context: str):
     # 6. a single straight, a bend alone
     _s, a = path(root, [(0, 200, 0), (30, 200, 0)], 0, 'Straight')
     judge(go(a[0]), root, a[0], 'one straight')
+    # 8. bends from a maker's list: a 37 and a 30 degree corner cut out of one 90, a leg on one end each, and a tack jig
+    c8 = root.occurrences.addNewComponent(adsk.core.Matrix3D.create()).component
+    _s, l8 = path(c8, [(0, 300, 0), (45, 300, 0), (45 + 45 * math.cos(math.radians(37)), 300 + 45 * math.sin(math.radians(37)), 0),
+                       (45 + 45 * math.cos(math.radians(37)), 300 + 45 * math.sin(math.radians(37)), 60), (45 + 45 * math.cos(math.radians(37)), 335 + 45 * math.sin(math.radians(37)), 60 + 35 * math.tan(math.radians(60)))], 11.43, 'JMD')
+    n0 = root.occurrences.count
+    r8 = go(l8[1], maker='JMD Tubes', material='304 stainless', jig='base')
+    judge(r8, c8, l8[1], 'bends from JMD')
+    print(r8.get('msg'), '\n' + '\n'.join(r8.get('buy') or []), '\n' + '\n'.join(t['text'] for t in r8.get('tubes', [])))
+    ok(bool(r8.get('jig')) and root.occurrences.count == n0 + 1, 'the tack jig is built in a component of its own: %s' % (r8.get('jig') or {}).get('kinds'))
+    if r8.get('jig'):
+        jb = [b for o in root.allOccurrences for b in o.bRepBodies if o.component.name.startswith('Tack jig')]
+        hit = max([overlap(b, c8.bRepBodies.itemByName(n)) for b in jb for n in r8['tubes'][0]['bodies']] or [9])
+        ok(jb and all(b.isSolid and b.lumps.count == 1 for b in jb) and hit < 1e-3, 'the jig is %d solid(s), touching no tube (%.4f cm3)' % (len(jb), hit))
+    q8 = go(l8[1], maker='Vibrant', material='304 stainless')
+    ok(not q8.get('ok') and 'does not list' in str(q8.get('msg')), 'a radius the maker does not list: ' + str(q8.get('msg')))
+    ok(len(r8.get('sheet') or '') > 5000, 'the shop sheet is made')
     # 7. refused, leaving nothing behind
     for what, make in (('a sharp corner', lambda: path(root, [(0, 260, 0), (30, 260, 0), (30, 290, 0)], 0, 'Sharp')[1][0]), ('a spline', lambda: spline(root, P))):
         e = make()

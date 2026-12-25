@@ -65,8 +65,9 @@ def segs_to_elems(segs):
 
 
 class _Tube(object):
-    def __init__(self, name, elems, od):
+    def __init__(self, name, elems, od, joints=None):
         self.name, self.elems, self.od = name, list(elems), od
+        self.joints = None if joints is None else sorted(joints)        # where the welds are, when it is not every change of element
         self.lens = [RT.elem_len(e) for e in self.elems]
         self.total = sum(self.lens)
 
@@ -92,7 +93,13 @@ def _stations(t, o):
     lo, hi, Lb = o['end_margin'], t.total - o['end_margin'], o['block_len']
     want = []
     s = 0.0
-    for e, L in zip(t.elems, t.lens):
+    if t.joints is not None:                # every piece held: one in its middle, two in a piece longer than the spacing
+        ends = [0.0] + t.joints + [t.total]
+        for a, b in zip(ends, ends[1:]):
+            if b - a >= Lb:
+                n = max(1, int(math.ceil((b - a) / o['spacing'] - 1e-9)))
+                want += [a + (b - a) * (k + 0.5) / n for k in range(n)]
+    for e, L in zip(t.elems, t.lens) if t.joints is None else ():
         if L >= Lb:
             n = max(1, int(math.ceil(L / o['spacing'] - 1e-9))) if e[0] == 'line' else 1
             for k in range(n):
@@ -102,10 +109,7 @@ def _stations(t, o):
     # keep each block off the weld joints between pieces (weld_gap: the torch's room either side of a joint)
     g = o.get('weld_gap', 0.0)
     if g > 0:
-        js, acc = [], 0.0
-        for L in t.lens[:-1]:
-            acc += L
-            js.append(acc)
+        js = _joints(t)
         moved = []
         for x in want:
             for j in js:
@@ -176,7 +180,7 @@ def plan(tubes, up=(0.0, 0.0, 1.0), opts=None):
     o = dict(DEFAULTS)
     o.update({k: v for k, v in (opts or {}).items() if v is not None})
     up = _unit(up)
-    T = [_Tube(t['name'], t['elems'], t['od']) for t in tubes if t.get('elems')]
+    T = [_Tube(t['name'], t['elems'], t['od'], t.get('joints')) for t in tubes if t.get('elems')]
     if not T:
         raise ValueError('No tubes to build a jig for.')
     # the base level: under the lowest tube surface by min_below
@@ -330,6 +334,8 @@ def _cuts_prims(cuts):
 
 
 def _joints(t):
+    if t.joints is not None:
+        return list(t.joints)
     out, s = [], 0.0
     for L in t.lens[:-1]:
         s += L
@@ -403,7 +409,7 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
         o['weld_gap'], o['gap_per_side'], o['material'], gap_notes = jig_gap(o.get('material'), (opts or {}).get('weld_gap'))
         o['gap_label'] = GAP_LABEL
     up = _unit(up)
-    T = [_Tube(t['name'], t['elems'], t['od']) for t in tubes if t.get('elems')]
+    T = [_Tube(t['name'], t['elems'], t['od'], t.get('joints')) for t in tubes if t.get('elems')]
     if not T:
         raise ValueError('No tubes to build a jig for.')
     if o['layout'] == 'flat':

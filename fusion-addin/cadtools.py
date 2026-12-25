@@ -60,6 +60,8 @@ try:
     from . import conechain as CCH
     from . import sysbuild as SYB
     from . import mandreltube as MDT
+    from . import bendstock as BST
+    from . import shopsheet as SHS
 except ImportError:          # loaded as a top-level module (the add-in's folder is on sys.path)
     import router as RT
     import templates as TPL
@@ -80,6 +82,8 @@ except ImportError:          # loaded as a top-level module (the add-in's folder
     import conechain as CCH
     import sysbuild as SYB
     import mandreltube as MDT
+    import bendstock as BST
+    import shopsheet as SHS
 
 PALETTE_ID = 'exhaustTunerPalette'
 PANEL_CMD_ID = 'exhaustTunerPanelCmd'
@@ -4252,11 +4256,11 @@ def act_jig(data):
     return JB.run_sync(_jig_job(data, JB.SyncCtx(_status)), _status)
 
 
-def _jig_job(data, ctx):
+def _jig_job(data, ctx, ready=None):
     """The tack jig: planned in the worker (jig.plan_fab), each part made as a temporary body in its own main-thread
-    chunk, then all added to the new component at once."""
+    chunk, then all added to the new component at once. ready: (tubes, what they are) when they are already measured."""
     picks = _sel_picks()                # first (round three)
-    tubes, src = _jig_tubes(data, picks)
+    tubes, src = ready or _jig_tubes(data, picks)
     z_up = _z_up()
     o = _jig_opts(data)
     plan = yield JB.Compute(JIG.plan_fab, tubes, (0.0, 0.0, 1.0) if z_up else (0.0, 1.0, 0.0), o, label='Planning the jig')
@@ -6303,8 +6307,9 @@ def _mandrel_api():
 
 def act_mandrel_tube(data):
     """Each path in the selection (one curve of it is enough) as mandrel bends with their legs and cut straights. data: od_mm,
-    wall_mm, leg_mm (straight on each end of a bend), least_mm (shortest straight worth cutting), name. What a failed path had
-    already built is taken out again."""
+    wall_mm, leg_mm (straight on each end of a bend), least_mm (shortest straight worth cutting), name; maker (one of
+    bendstock.makers(); left out: bends made to order) and material: which bends the pieces are cut from; jig: '' or a jig style
+    (jig.plan_fab), a tack jig that holds every piece clear of its welds. What a failed path had already built is taken out again."""
     ents = [e for e in _selected(_sel_picks()) if _kind(e) in ('sketch', 'BRepEdge')]
     od, wall, leg, least = (float(data.get(k, v)) / 10.0 for k, v in (('od_mm', 0), ('wall_mm', 0), ('leg_mm', 101.6), ('least_mm', 25.4)))
     if od <= 0 or wall <= 0 or wall >= od / 2:
@@ -6316,6 +6321,9 @@ def act_mandrel_tube(data):
     design = _design()
     if design.designType != adsk.fusion.DesignTypes.ParametricDesignType:
         raise ValueError('This design does not keep its history. Turn on Capture Design History (right-click the design name), then try again.')
+    maker, material = str(data.get('maker') or BST.ORDER), str(data.get('material') or '304 stainless')
+    if maker not in BST.makers():
+        raise ValueError('There is no list of bends for %s.' % maker)
     todo, seen = [], set()
     for e in ents:
         if _world_geometry(e).curveType == adsk.core.Curve3DTypes.Circle3DCurveType:
@@ -6325,12 +6333,18 @@ def act_mandrel_tube(data):
         key = path_signature(segs)
         if key not in seen:
             seen.add(key)
-            todo.append((e, path, segs, MDT.plan(segs, od, leg, least)))        # every path is checked before anything is built
+            MDT.plan(segs, od, leg, least)                                      # a path no bend can make is refused first, by name
+            use, legs, notes = BST.match(MDT.turns(segs), maker, material, od, wall, leg)
+            main = max([v for v in legs if v > 0] or [leg])
+            pl = MDT.choose(segs, od, main, least, legs, [q['cut'] for q in use])
+            pl['warn'] += notes
+            todo.append((e, path, segs, pl, use, main))        # every path is checked before anything is built
     if not todo:
         raise ValueError('Select an open path of lines and arcs, not a full circle.')
     inch = 'in' in design.unitsManager.defaultLengthUnits or 'ft' in design.unitsManager.defaultLengthUnits
     ups, tl, out = design.userParameters, design.timeline, []
-    for e, path, segs, pl in todo:
+    asked = leg
+    for e, path, segs, pl, use, leg in todo:
         want = _pname(str(data.get('name') or 'Tube'))
         n = 1
         while any(ups.itemByName('%s%d_%s' % (want, n, k)) for k in ('OD', 'Wall', 'Leg')):
@@ -6366,21 +6380,65 @@ def act_mandrel_tube(data):
                 except Exception:
                     pass
             raise
-        out.append({'name': base, 'pieces': pcs, 'bodies': [b.name for b in bodies], 'warn': pl['warn'], 'text': MDT.cut_list(base, pcs, od, wall),
-                    'csv': MDT.cut_list(base, pcs, od, wall, csv=True)})
+        out.append({'name': base, 'pieces': pcs, 'bodies': [b.name for b in bodies], 'warn': pl['warn'], 'use': use, 'segs': segs, 'od': od, 'wall': wall})
+    buying, waste = MDT.shop([dict(t, pcs=t['pieces']) for t in out], maker, material, asked, BST)
+    jigs, sheet, turn = [], [], (lambda p: p) if _z_up() else (lambda p: (p[0], -p[2], p[1]))
+    for t in out:
+        tube = JIG._Tube(t['name'], JIG.segs_to_elems(t.pop('segs')), od)
+        cuts = [0.0]
+        for q in t['pieces']:
+            cuts.append(cuts[-1] + q['len'])
+        jigs.append({'name': t['name'], 'elems': tube.elems, 'od': od, 'joints': cuts[1:-1]})
+        n = max(60, int(tube.total))
+        line = [(s, turn(tube.at(s)[0])) for s in sorted(set([tube.total * i / n for i in range(n + 1)] + cuts))]
+        sheet.append({'name': t['name'], 'od': od, 'wall': wall, 'pcs': t['pieces'], 'line': line, 'warn': t['warn'],
+                      'waste': {no: v for (nm, no), v in waste.items() if nm == t['name']}})
+        t.pop('use')
+        t['text'], t['csv'] = MDT.cut_list(t['name'], t['pieces'], od, wall), MDT.cut_list(t['name'], t['pieces'], od, wall, csv=True)
     msg = ' '.join('%s: %d bend%s and %d straight%s, each its own body.' % (
         t['name'], sum(q['kind'] == 'Bend' for q in t['pieces']), '' if sum(q['kind'] == 'Bend' for q in t['pieces']) == 1 else 's',
         sum(q['kind'] == 'Straight' for q in t['pieces']), '' if sum(q['kind'] == 'Straight' for q in t['pieces']) == 1 else 's') for t in out)
     for t in out:
         if t['warn']:
             msg += ' ' + ' '.join(t['warn'])
-    return {'ok': True, 'msg': msg, 'tubes': out}
+    res = {'ok': True, 'msg': msg, 'tubes': out, 'buy': buying, 'sheet': SHS.make(sheet, buying)}
+    if data.get('jig'):
+        try:                                    # the tube is built and stays, whatever becomes of its jig
+            j = JB.run_sync(_jig_job({'jig': {'style': data['jig'], 'layout': data.get('jig_layout') or 'flat'}, 'title': 'Tack jig'}, JB.SyncCtx(_status),
+                                     (jigs, 'the new tube' if len(jigs) == 1 else 'the new tubes')), _status)
+            res['jig'], res['msg'] = j.get('jig'), res['msg'] + ' ' + j['msg']
+        except Exception as x:
+            res['msg'] += ' The tack jig was not built: %s' % x
+    return res
 
 
 MANDREL_CMD_ID = 'exhaustTunerMandrelCmd'
 MANDREL_CMD_NAME = 'Build mandrel tube'
 MANDREL_CMD_TIP = 'Build a sketched path of lines and fillets as separate mandrel bends and straights, with a cut list'
 _MANDREL_LAST = {'od': 7.62, 'wall': 0.1651, 'leg': 10.16, 'least': 2.54}       # cm; what was typed last, while Fusion runs
+_MANDREL_PICK = {'maker': 'JMD Tubes', 'material': '304 stainless', 'jig': 'None'}
+_MANDREL_JIGS = (('None', ''), ('Separate cradles', 'cradles'), ('Cradles on one frame', 'base'), ('Cradles on one plate', 'plate'))
+
+
+def _mandrel_show(ins):
+    """the leg is typed only when no maker's list gives it, and the materials are the ones the maker sells"""
+    maker = ins.itemById('mdMaker').selectedItem.name
+    ins.itemById('md_leg').isVisible = maker in (BST.GENERIC, BST.ORDER) or any(not r[9] for r in BST.ROWS if r[0] == maker)
+    box, have = ins.itemById('mdMaterial'), BST.materials(maker)
+    now = box.selectedItem.name if box.selectedItem else _MANDREL_PICK['material']
+    if [box.listItems.item(i).name for i in range(box.listItems.count)] != have:
+        box.listItems.clear()
+        for m in have:
+            box.listItems.add(m, m == (now if now in have else have[0]))
+
+
+class _MandrelChanged(adsk.core.InputChangedEventHandler):
+    def notify(self, args):
+        try:
+            if args.input.id == 'mdMaker':
+                _mandrel_show(args.inputs)
+        except Exception:
+            _ui.messageBox('Build mandrel tube:\n%s' % traceback.format_exc())
 
 
 class _MandrelExecute(adsk.core.CommandEventHandler):
@@ -6393,22 +6451,30 @@ class _MandrelExecute(adsk.core.CommandEventHandler):
                 _MANDREL_LAST[k] = ins.itemById('md_' + k).value
             was, _SEL[0] = _SEL[0], picks
             try:
-                res = _dispatch('mandrelTube', json.dumps(dict({k + '_mm': v * 10.0 for k, v in _MANDREL_LAST.items()}, name=ins.itemById('mdName').value)))
+                for k in _MANDREL_PICK:
+                    _MANDREL_PICK[k] = ins.itemById('md' + k.capitalize()).selectedItem.name
+                res = _dispatch('mandrelTube', json.dumps(dict({k + '_mm': v * 10.0 for k, v in _MANDREL_LAST.items()}, name=ins.itemById('mdName').value,
+                                                               maker=_MANDREL_PICK['maker'], material=_MANDREL_PICK['material'], jig=dict(_MANDREL_JIGS)[_MANDREL_PICK['jig']])))
             finally:
                 _SEL[0] = was
             if not res.get('ok'):
                 args.executeFailed = True
                 args.executeFailedMessage = str(res.get('msg') or 'Not built.')
                 return
-            text = res['msg'] + '\n\n' + '\n\n'.join(t['text'] for t in res['tubes'])
-            if _ui.messageBox(text[:3500] + '\n\nSave this cut list for a spreadsheet?', MANDREL_CMD_NAME,
+            text = '\n\n'.join([res['msg'], 'To buy: ' + '\n'.join(res['buy'])] + [t['text'] for t in res['tubes']])
+            if _ui.messageBox(text[:3300] + ('...' if len(text) > 3300 else '') + '\n\nSave the shop sheet (drawing, clocking marks, shopping list) and the cut list?', MANDREL_CMD_NAME,
                               adsk.core.MessageBoxButtonTypes.YesNoButtonType) != adsk.core.DialogResults.DialogYes:
                 return
             dlg = _ui.createFileDialog()
-            dlg.title, dlg.filter, dlg.initialFilename = 'Save the cut list', 'Spreadsheet rows (*.csv)', res['tubes'][0]['name'] + ' cut list.csv'
+            dlg.title, dlg.filter, dlg.initialFilename = 'Save the shop sheet', 'Shop sheet (*.html)', res['tubes'][0]['name'] + ' shop sheet.html'
             if dlg.showSave() == adsk.core.DialogResults.DialogOK:
-                with open(dlg.filename, 'w', encoding='utf-8', newline='') as fh:
+                stem = os.path.splitext(dlg.filename)[0]
+                with open(stem + '.html', 'w', encoding='utf-8', newline='') as fh:
+                    fh.write(res['sheet'])
+                with open(stem + ' cut list.csv', 'w', encoding='utf-8', newline='') as fh:
                     fh.write('\n'.join(t['csv'] for t in res['tubes']))
+                if hasattr(os, 'startfile'):
+                    os.startfile(stem + '.html')            # opens in the browser: Ctrl+P prints it
         except Exception:
             args.executeFailed = True
             args.executeFailedMessage = 'Build mandrel tube failed: %s' % traceback.format_exc()
@@ -6428,7 +6494,21 @@ class _MandrelCreated(adsk.core.CommandCreatedEventHandler):
                                 ('least', 'Shortest straight', 'A straight shorter than this is not worth cutting: the legs are trimmed to leave this much.')):
                 q = ins.addValueInput('md_' + k, lab, u, adsk.core.ValueInput.createByReal(_MANDREL_LAST[k]))
                 q.tooltip = tip or lab
+            style = adsk.core.DropDownStyles.TextListDropDownStyle
+            box = ins.addDropDownCommandInput('mdMaker', 'Bends from', style)
+            box.tooltip = 'Whose bends to buy. The radius of your fillets has to be one they list; the legs come from their list.'
+            for m in BST.makers():
+                box.listItems.add(m, m == _MANDREL_PICK['maker'])
+            ins.addDropDownCommandInput('mdMaterial', 'Material', style)
+            box = ins.addDropDownCommandInput('mdJig', 'Tack jig to print', style)
+            box.tooltip = 'Cradles that hold every piece, kept clear of the welds. For tacking only.'
+            for m, _k in _MANDREL_JIGS:
+                box.listItems.add(m, m == _MANDREL_PICK['jig'])
             ins.addStringValueInput('mdName', 'Name', 'Tube')
+            _mandrel_show(ins)
+            h = _MandrelChanged()
+            args.command.inputChanged.add(h)
+            _handlers.append(h)
             h = _MandrelExecute()
             args.command.execute.add(h)
             _handlers.append(h)
