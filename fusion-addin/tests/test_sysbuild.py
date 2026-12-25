@@ -35,8 +35,8 @@ def chain(doc):
     """every end, from the parameters: part axes are columns x, y, z; z along the pipe, y the way it bends"""
     V = {n: v for n, _k, v, _c in SB.params(doc)}
     st = {}
-    for pre, key in (('Start', 'start'), ('StartB', 'two')):
-        if doc.get(key):
+    for pre, key in [('Start', 'start')] + [(q['pre'], q['key']) for q in SB.sides(doc)]:
+        if True:
             y, q = V[pre + '_Yaw'] * D, V[pre + '_Pitch'] * D
             z = [math.cos(q) * math.cos(y), math.cos(q) * math.sin(y), math.sin(q)]
             u = [-math.sin(q) * math.cos(y), -math.sin(q) * math.sin(y), math.cos(q)]
@@ -67,7 +67,7 @@ def chain(doc):
     return worst
 
 
-for n in ('all_parts', 'all_parts_changed', 'all_parts_swung', 'all_parts_far', 'merge', 'merge_changed', 'flanges'):
+for n in ('all_parts', 'all_parts_changed', 'all_parts_swung', 'all_parts_far', 'merge', 'merge_changed', 'flanges', 'header421', 'header421_changed'):
     d = load(n)
     w = chain(d)
     ok(SB.check(d) is None and w < 0.001, '%s: the joints put all %d parts where the page has them (%.6f mm)' % (n, len(d['parts']), w))
@@ -107,7 +107,7 @@ def fixture(n):
     return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'system_%s.json' % n), encoding='utf-8'))
 
 
-for n in ('merge', 'merge_changed', 'merge_three', 'merge_three_changed'):
+for n in ('merge', 'merge_changed', 'merge_three', 'merge_three_changed', 'header421'):
     d = fixture(n)
     v = {q[0]: q[2] for q in SB.params(d)}
     F, by = {('start', 0): SB._frame0(v, 'Start')}, 0.0

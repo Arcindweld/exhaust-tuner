@@ -704,7 +704,17 @@ def _after(F, p, v):
     return _go(F, g('Length')), None
 
 
-def _route(F, G, clr, have):
+def _len(p, v):
+    """along the middle of a part, for a merge along one of its legs and its stub"""
+    g = lambda k: v[p['n'] + '_' + k]
+    if p['type'] in ('bend', 'pie'):
+        return g('Angle') * R * g('CLR')
+    if p['type'] == 'merge':
+        return g('Length') * (0.2 + 0.8 / math.cos(g('SideAngle') * R))
+    return g('BrickLength') + 2 * v.get(p['n'] + '_Cone', 0.0) if p['type'] == 'cat' else g('Length')
+
+
+def _route(F, G, clr, have, want=0.0):
     """two bends of clr from F to G with straights only where have says ([before, between, after]). Returns [s0, bend, s1, bend, s2] as
     lengths and (angle, clock), or None"""
     ang = lambda a, b: math.acos(max(-1.0, min(1.0, _dot3(a, b))))
@@ -755,10 +765,11 @@ def _route(F, G, clr, have):
         e = at(x)
         if e is None or min(x) < -1e-6 or any(e[0][i] < 1.0 for i in range(3) if have[i]):
             return None
-        return sum(max(0.0, q) for q in e[0]) + 2.5 * clr * (e[2] + e[3])
+        run = sum(max(0.0, q) for q in e[0])
+        return (30.0 * abs(run + clr * (e[2] + e[3]) - want) if want > 0 else run) + 2.5 * clr * (e[2] + e[3])
     if len(zero) == 3:
         return None
-    span = math.dist(F['o'], G['o']) + 4 * clr
+    span = max(math.dist(F['o'], G['o']), want / 2.0) + 4 * clr
     best, N = None, 22
     def offer(x):
         nonlocal best
@@ -791,7 +802,7 @@ def _route(F, G, clr, have):
 def memo(doc):
     """what refit needs to know later, kept in the design as text: the parts' order and which of them were fitted"""
     return json.dumps({'v': 1, 'parts': [{k: p[k] for k in ('n', 'type', 'on', 'k', 'fitted') if k in p} for p in doc['parts']],
-                       'sides': [{'key': q['key'], 'pre': q['pre'], 'merge': q.get('merge')} for q in sides(doc)]})
+                       'sides': [{'key': q['key'], 'pre': q['pre'], 'merge': q.get('merge'), 'match': bool(q.get('match'))} for q in sides(doc)]})
 
 
 def refit(note, v):
@@ -800,17 +811,22 @@ def refit(note, v):
     d = json.loads(note)
     parts, new, gaps, bad = d['parts'], {}, [], []
     on = {(p['on'], p['k']): p for p in parts}
-    F, p, joins = _frame0(v, 'Start'), on.get(('start', 0)), {}
+    F, p, joins, at, far = _frame0(v, 'Start'), on.get(('start', 0)), {}, {}, 0.0
     while p and p['type'] != 'split':
         F, side = _after(F, p, v)
         if side:
-            joins[p['n']] = side
+            joins[p['n']], at[p['n']] = side, far
+        far += _len(p, v)
         p = on.get((p['n'], 0))
     for q in d['sides']:
         G, F, p, fitted = joins.get(q['merge']), _frame0(v, q['pre']), on.get((q['key'], 0)), []
+        far = 0.0
         name = 'The side from ' + q['pre']
         while p and not p.get('fitted'):
-            F = _after(F, p, v)[0]
+            F, side = _after(F, p, v)
+            if side:                                         # a side's own merge, as in a 4-2-1 header
+                joins[p['n']], at[p['n']] = side, far
+            far += _len(p, v)
             p = on.get((p['n'], 0))
         f = F
         while p:
@@ -826,7 +842,7 @@ def refit(note, v):
             bad.append(name + ' was fitted without two bends, so it cannot be fitted again here: send the system again from the Builder.')
             continue
         have, bends = [kinds[0] == 's', 'BsB' in kinds, kinds[-1] == 's'], [x for x in fitted if x['type'] == 'bend']
-        w = _route(F, G, v[bends[0]['n'] + '_CLR'], have)
+        w = _route(F, G, v[bends[0]['n'] + '_CLR'], have, max(1.0, at[q['merge']] - far) if q.get('match') else 0.0)
         if w is None:
             bad.append(name + ' cannot reach its merge with the same pieces. Move the merge or that start, or send the system again from the Builder.')
             continue
