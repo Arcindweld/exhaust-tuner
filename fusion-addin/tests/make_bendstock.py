@@ -113,11 +113,29 @@ def text():
             'Sizes change and sell out: check the maker\'s page before ordering."""\nROWS = [\n' + ''.join('    %r,\n' % (r,) for r in R) + ']\n')
 
 
+JS = os.path.join(HERE, '..', '..', 'web', 'builder', 'bend_stock.js')
+
+
+def js():
+    """the same rows for the Builder tab, packed: makers and materials by number, "part number,OD,wall,radius,degrees,legs" as text"""
+    R = rows()
+    mk, mt = sorted(set(r[0] for r in R)), sorted(set(r[2] for r in R))
+    g = lambda v: '%g' % v
+    line = lambda r: ','.join([str(mk.index(r[0])), str(mt.index(r[2])), r[1].replace(',', ' '), g(r[3]), g(r[4]), g(r[5]), g(r[6])] + ([g(r[7]), g(r[8])] if r[9] else []))
+    return ('/* Mandrel bends on sale, for the Builder: made by fusion-addin/tests/make_bendstock.py from the makers\' pages, the same rows as the\n'
+            '   add-in\'s bendstock_data.py. maker, material, part number, OD, wall, centerline radius, degrees, short and long leg (inches; none: not given) */\n'
+            '(function(root){const M=%s,T=%s,R=`%s`;root.SysBends={makers:M,rows:R.split("\\n").map(l=>{const c=l.split(",");return{maker:M[+c[0]],mat:T[+c[1]],pn:c[2],od:+c[3],wall:+c[4],clr:+c[5],angle:+c[6],a:+(c[7]||0),b:+(c[8]||0),known:c.length>7}})};if(typeof module!=="undefined"&&module.exports)module.exports=root.SysBends;})(typeof window!=="undefined"?window:globalThis);\n'
+            % (json.dumps(mk), json.dumps(mt), '\n'.join(line(r) for r in R)))
+
+
 if __name__ == '__main__':
-    t = text()
-    if '--check' in sys.argv:
-        same = os.path.exists(OUT) and open(OUT, encoding='utf-8').read() == t
-        print('PASS bendstock_data.py is up to date' if same else 'FAIL bendstock_data.py: run make_bendstock.py')
-        sys.exit(not same)
-    open(OUT, 'w', encoding='utf-8', newline='\n').write(t)
-    print(len(t), 'bytes')
+    bad = False
+    for out, t in ((OUT, text()), (JS, js())):
+        if '--check' in sys.argv:
+            same = os.path.exists(out) and open(out, encoding='utf-8').read() == t
+            print(('PASS %s is up to date' if same else 'FAIL %s: run make_bendstock.py') % os.path.basename(out))
+            bad |= not same
+        else:
+            open(out, 'w', encoding='utf-8', newline='\n').write(t)
+            print(os.path.basename(out), len(t), 'bytes')
+    sys.exit(bad)

@@ -628,6 +628,20 @@ def summary(rep):
     return ' '.join([s + ' Save it when you are happy with it.'] + rep['notes'])
 
 
+def jig_tubes(shop):
+    """The Builder's tubes for jig.plan_fab, cm: every run with the welds between its cut pieces."""
+    try:
+        from . import jig
+    except ImportError:
+        import jig
+    out = []
+    for t in shop.get('tubes') or []:
+        cm = lambda p: tuple(float(v) / 10.0 for v in p)
+        segs = [{'kind': s['kind'], 'p0': cm(s['p0']), 'p1': cm(s['p1']), 't0': tuple(s['t0']), 'length': s['length'] / 10.0, 'radius': s['radius'] / 10.0 if s.get('radius') else None} for s in t['segs']]
+        out.append({'name': str(t['name']), 'elems': jig.segs_to_elems(segs), 'od': t['od'] / 10.0, 'joints': [v / 10.0 for v in t.get('joints') or []]})
+    return out
+
+
 def run(design, doc, log=lambda s: None):
     """Build doc in design (a parametric design). Returns the report; raises with a plain message when it cannot."""
     msg = check(doc)

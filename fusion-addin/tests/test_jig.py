@@ -113,5 +113,36 @@ try:
     ok(False, 'no tubes refused')
 except ValueError as e:
     ok('No tubes' in str(e), 'no tubes refused: ' + str(e))
+# a frame longer than the bed: pieces that each fit it, tied by bars, every lap's two halves apart and bolted through both
+def lap_check(pf, bed, what):
+    good = all(J._fits(q['foot'], bed) for q in pf['parts'])
+    ends = {}
+    for q in pf['parts']:
+        for a in q.get('laps', []):
+            ends.setdefault(tuple(round(v, 4) for v in a), []).append(q)
+    pairs = all(len(v) == 2 for v in ends.values())
+    def inside(b, p):
+        r = RT.vsub(p, b['c'])
+        return abs(RT.vdot(r, b['d'])) <= b['L'] / 2 and abs(RT.vdot(r, b['w'])) <= b['W'] / 2 and abs(RT.vdot(r, RT.vcross(b['d'], b['w']))) <= b['H'] / 2
+    apart = True
+    for (x, y), v in ends.items():
+        u_, v_, up_ = pf['frame']
+        for k in range(1, 60):
+            z = pf['base'] + 3.2 * k / 60.0
+            p = tuple(u_[i] * x + v_[i] * y + up_[i] * z for i in range(3))
+            apart = apart and sum(any(b['k'] == 'box' and inside(b, p) for b in q['add']) for q in v) <= 1
+    n = len([q for q in pf['parts'] if q['kind'] != 'bar'])
+    seen, todo = set(), [0]                                  # every piece reached from the first
+    while todo:
+        i = todo.pop()
+        if i not in seen:
+            seen.add(i)
+            todo += [j for j, q in enumerate(pf['parts']) if any(q is z and pf['parts'][i] in v for v in ends.values() for z in v)]
+    ok(good and pairs and apart and n > 1 and len(seen) == len(pf['parts']), '%s: %d pieces and %d bars, each on the bed, two halves to every lap, all tied (%s %s %s %d/%d)' % (what, n, len(pf['parts']) - n, good, pairs, apart, len(seen), len(pf['parts'])))
+long_ = {'name': 'Long', 'elems': [('line', (0.0, 0.0, 20.0), (190.0, 0.0, 20.0), 190.0)], 'od': 7.62, 'joints': [50.0, 110.0]}
+turn_ = {'name': 'Turned', 'elems': [('line', (0.0, 30.0, 26.0), (0.0, 120.0, 20.0), math.hypot(90.0, 6.0))], 'od': 7.62}
+lap_check(J.plan_fab([long_, turn_], opts={'style': 'base', 'split': True}), 25.6, 'a 6 ft system on one base frame')
+lap_check(J.plan_fab([long_], opts={'style': 'frame', 'split': True}), 25.6, 'a flange frame 6 ft apart')
+ok(len(J.plan_fab([long_], opts={'style': 'base', 'split': True, 'bed': 300.0})['parts']) == 1, 'a frame that fits stays one piece')
 print('FAILS:', FAILS)
 sys.exit(1 if FAILS else 0)

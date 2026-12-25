@@ -4235,6 +4235,7 @@ def _jig_opts(data):
     o['material'] = j.get('material') or data.get('material') or None     # a generic plastic name (jig.JIG_MATERIALS)
     o['enforce_gap'] = True             # the page's gap is widened to what the material needs (jig.jig_gap)
     o['gussets'] = j.get('gussets') or None
+    o['split'] = j.get('split', True) is not False       # a frame bigger than the bed comes in pieces that bolt together
     o['table_feet'] = j.get('table_feet') or None
     o['flange_shape'] = j.get('flange_shape') or None
     o['flange_w'], o['flange_h'], o['flange_bore'] = mm('flange_w_mm'), mm('flange_h_mm'), mm('flange_bore_mm')
@@ -4261,7 +4262,7 @@ def _jig_job(data, ctx, ready=None):
     chunk, then all added to the new component at once. ready: (tubes, what they are) when they are already measured."""
     picks = _sel_picks()                # first (round three)
     tubes, src = ready or _jig_tubes(data, picks)
-    z_up = _z_up()
+    z_up = data['up'] == 'z' if data.get('up') else _z_up()
     o = _jig_opts(data)
     plan = yield JB.Compute(JIG.plan_fab, tubes, (0.0, 0.0, 1.0) if z_up else (0.0, 1.0, 0.0), o, label='Planning the jig')
     if not plan['parts']:
@@ -4285,7 +4286,7 @@ def _jig_job(data, ctx, ready=None):
                              'before printing.' % ', '.join(rough))
     what = {'cradles': 'separate cradles', 'base': 'cradles on one base frame', 'plate': 'a plate with cradles along the tubes',
             'saddle': 'continuous saddles', 'frame': 'a flange frame'}[style]
-    kinds = ', '.join('%d %s' % (v, {'cradle': 'cradle', 'base': 'base frame', 'plate': 'plate', 'saddle': 'saddle piece', 'flange': 'flange locator', 'frame': 'flange frame'}[k] + ('s' if v > 1 else ''))
+    kinds = ', '.join('%d %s' % (v, {'cradle': 'cradle', 'base': 'base frame', 'plate': 'plate', 'saddle': 'saddle piece', 'flange': 'flange locator', 'frame': 'flange frame', 'bar': 'joining bar'}[k] + ('s' if v > 1 else ''))
                       for k, v in sm['kinds'].items())
     mount = ('bolted to the fixture table through %d holes on its grid' % sm['holes']) if plan['opts']['mount'] == 'table' else \
         ('free-standing' + (', with M6 holes to screw down if you want' if sm['holes'] else ''))
@@ -6269,7 +6270,16 @@ def act_build_system(data):
         _app.activeViewport.fit()
     except Exception:
         pass
-    return dict(rep, msg=SYB.summary(rep))
+    rep = dict(rep, msg=SYB.summary(rep))
+    shop = doc.get('shop')
+    if shop and shop.get('jig'):
+        try:                                    # the exhaust is built and stays, whatever becomes of its jig
+            tubes = SYB.jig_tubes(shop)
+            j = JB.run_sync(_jig_job({'jig': shop['jig'], 'title': 'Tack jig', 'up': 'z'}, JB.SyncCtx(_status), (tubes, 'the whole system')), _status)
+            rep['jig'], rep['msg'] = j.get('jig'), rep['msg'] + ' ' + j['msg']
+        except Exception as x:
+            rep['msg'] += ' The tack jig was not built: %s' % x
+    return rep
 
 
 def act_refit_system(_data=None):

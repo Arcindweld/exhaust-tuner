@@ -282,7 +282,7 @@ FAB_DEFAULTS = {'style': 'cradles', 'mount': 'free', 'layout': 'model', 'beam_h'
                 'flange_shape': 'square', 'flange_w': 0.0, 'flange_h': 0.0, 'flange_holes': None, 'flange_bore': 0.0,
                 'flange_seat': None, 'flange_spigot': None, 'gussets': 'auto', 'gusset_min_h': 6.0, 'gusset_t': 1.0,
                 'table_feet': 'tabs',
-                'leg': 2.0}
+                'leg': 2.0, 'split': False, 'lap': 4.0}
 
 
 def _frame(up):
@@ -558,8 +558,10 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
                 m2 = ((a2[0] + b2[0]) / 2.0, (a2[1] + b2[1]) / 2.0)
                 frame['add'].append(_box(lift(m2, base + ft / 2.0), lift(d2, 0.0), _cross(up, lift(d2, 0.0)), dist, o['rib_w'], ft))
                 frame['foot'].append(_rect(m2, d2, dist, o['rib_w']))
-            parts = [frame]
+            whole = o['split'] and not _fits(frame['foot'], o['bed'])
+            parts, more = split_frame(parts, [(i, j, cs[i], cs[j]) for i, j, _d in edges], ft, 'base', o, base, lift, up) if whole else ([frame], [])
             notes.append('The cradles stand on one frame: %d ribs along the shortest tree between their feet.' % len(edges))
+            notes.extend(more)
         if style == 'plate' and parts:
             # one printed plate under the tubes: a strip along each tube's footprint, cradles standing on it, strips of
             # different tubes joined where the shortest tree between the cradles crosses from one tube to another
@@ -735,6 +737,8 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
         for q in locs:
             frame['add'] += q['add']; frame['cut'] += q['cut']; frame['foot'] += q['foot']
         pads = [r['c'] for r in frame['foot'] if r['flat']]
+        owner = [k for k, q in enumerate(locs) for r in q['foot'] if r['flat']]
+        links = []
         best = {j: (math.hypot(pads[j][0] - pads[0][0], pads[j][1] - pads[0][1]), 0) for j in range(1, len(pads))}
         nb = 0
         while best:
@@ -746,12 +750,18 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
             frame['add'].append(_box(lift(m2, base + o['beam_h'] / 2.0), lift(d2, 0.0), _cross(up, lift(d2, 0.0)), dist + o['rib_w'], o['rib_w'], o['beam_h']))
             frame['foot'].append(_rect(m2, d2, dist + o['rib_w'], o['rib_w']))
             nb += 1
+            links.append((owner[i], owner[j], a2_, b2_))
             for k in best:
                 dk = math.hypot(pads[k][0] - pads[j][0], pads[k][1] - pads[j][1])
                 if dk < best[k][0]:
                     best[k] = (dk, j)
-        frame['cut'] += _cuts_prims(_tube_cuts(chains, lift(pads[0], base), 1e6, o))
-        parts = [q for q in parts if q['kind'] != 'flange'] + [frame]
+        own = _cuts_prims(_tube_cuts(chains, lift(pads[0], base), 1e6, o))
+        frame['cut'] += own
+        made, more = [frame], []
+        if o['split'] and not _fits(frame['foot'], o['bed']):
+            made, more = split_frame([dict(q, cut=q['cut'] + own) for q in locs], links, o['beam_h'], 'frame', o, base, lift, up)
+        parts = [q for q in parts if q['kind'] != 'flange'] + made
+        notes.extend(more)
         notes.append('A flange frame: %d locator%s joined by %d beams %.0f mm deep at base level; the tube is held by its '
                      'flanges only.' % (len(locs), '' if len(locs) == 1 else 's', nb, 10 * o['beam_h']))
 
@@ -774,6 +784,8 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
             return out
         head = 0.75 * hd + 0.3                          # bolt head clearance from a tall block
         for q in parts:
+            if q['kind'] == 'bar':
+                continue
             flats = [r for r in q['foot'] if r['flat']]
             talls = [r for r in q['foot'] if not r['flat']]
             ctr = (sum(r['c'][0] for r in flats) / len(flats), sum(r['c'][1] for r in flats) / len(flats))
@@ -856,7 +868,7 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
                         pts.append(_v(_v(_v(b['c'], b['d'], i * b['L']), b['w'], j * b['W']), hdir, k * b['H']))
         ext3 = sorted([max(_dot(p_, ax) for p_ in pts) - min(_dot(p_, ax) for p_ in pts) for ax in (u, vv, up)])
         q['size'] = ext3
-        if ext3[1] > o['bed'] + 1e-6:
+        if ext3[1] > o['bed'] + 1e-6 and not _fits(q['foot'], o['bed']):
             big.append('%s (%.0f x %.0f x %.0f mm)' % (q['name'], 10 * ext3[2], 10 * ext3[1], 10 * ext3[0]))
     if big:
         notes.append('Larger than the %.0f mm print bed even lying down: %s. Print in pieces (cut where a rib or a weld '
@@ -868,6 +880,119 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
         notes.insert(0, 'Laid flat: the jig is built under the part’s widest side (the best-fit plane through its centrelines), not as it sits in the model; print it, set the part in it on its side.')
     notes[:0] = gap_notes
     return {'base': base, 'parts': parts, 'notes': notes, 'skipped': skipped, 'opts': o, 'frame': (u, vv, up), 'up': up}
+
+
+def _fits(rects, bed, step=5):
+    """Whether footprint rectangles, turned as one, fit a square bed at some angle."""
+    pts = []
+    for r in rects:
+        (cx, cy), (dx, dy), a, b = r['c'], r['d'], r['L'] / 2.0, r['W'] / 2.0
+        pts += [(cx + i * a * dx - j * b * dy, cy + i * a * dy + j * b * dx) for i in (-1, 1) for j in (-1, 1)]
+    for k in range(0, 90, step):
+        c, s = math.cos(math.radians(k)), math.sin(math.radians(k))
+        x, y = [p[0] * c + p[1] * s for p in pts], [-p[0] * s + p[1] * c for p in pts]
+        if max(x) - min(x) <= bed + 1e-6 and max(y) - min(y) <= bed + 1e-6:
+            return True
+    return False
+
+
+def split_frame(nodes, links, h, kind, o, base, lift, up):
+    """A frame too big for the bed, as pieces that bolt together. nodes: the parts it ties, each with add, cut, foot, holes and
+    height; links: its ribs [(i, j, from, to)] in the base plane, h thick. Neighbours stay one piece while they fit the bed. A
+    rib between two pieces becomes a bar: each piece keeps a tongue of the rib's lower half, the bar lies on both tongues with
+    its upper half, two M6 bolts through each lap, so the pieces print feet down and the bar upside down, all without supports.
+    Returns (parts, notes)."""
+    w, lap, bed, c = o['rib_w'], o['lap'], o['bed'], 0.01
+    group = list(range(len(nodes)))
+    members = lambda g: [i for i in range(len(nodes)) if group[i] == g]
+    inner = lambda g: [(a, b) for i, j, a, b in links if group[i] == g and group[j] == g]
+    def rect(a, b, more=0.0):
+        d = _unit2((b[0] - a[0], b[1] - a[1]))
+        return _rect(((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0), d, math.hypot(b[0] - a[0], b[1] - a[1]) + more, w)
+    def feet(g):
+        return [r for i in members(g) for r in nodes[i]['foot']] + [rect(a, b, w if h > o['foot_t'] else 0.0) for a, b in inner(g)]
+    length = lambda q: math.hypot(q[3][0] - q[2][0], q[3][1] - q[2][1])
+    for q in sorted(links, key=length):
+        a, b = group[q[0]], group[q[1]]
+        if a == b:
+            continue
+        if q[0] == q[1] or _fits(feet(a) + feet(b) + [rect(q[2], q[3])], bed - lap):
+            for i in members(b):
+                group[i] = a
+    ids, notes = sorted(set(group)), []
+    def box(a, b, z0, z1, wide=w):
+        d3 = lift(_unit2((b[0] - a[0], b[1] - a[1])), 0.0)
+        return _box(lift(((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0), base + (z0 + z1) / 2.0), d3, _cross(up, d3), math.hypot(b[0] - a[0], b[1] - a[1]), wide, z1 - z0)
+    parts = {}
+    for n, g in enumerate(ids, 1):
+        q = {'name': '%s %d' % ('Flange frame' if kind == 'frame' else 'Base frame', n), 'kind': kind, 'add': [], 'cut': [], 'foot': feet(g), 'holes': [], 'hole_d': o['hole_d'],
+             'height': max(nodes[i]['height'] for i in members(g))}
+        for i in members(g):
+            q['add'] += nodes[i]['add']
+            q['cut'] += nodes[i]['cut']
+            q['holes'] += nodes[i]['holes']
+        for a, b in inner(g):
+            d = _unit2((b[0] - a[0], b[1] - a[1]))
+            e = w / 2.0 if h > o['foot_t'] else 0.0
+            q['add'].append(box((a[0] - e * d[0], a[1] - e * d[1]), (b[0] + e * d[0], b[1] + e * d[1]), 0.0, h))
+        parts[g] = q
+    bars, loose = [], 0
+    for i, j, a, b in links:
+        if group[i] == group[j]:
+            continue
+        D, d = math.hypot(b[0] - a[0], b[1] - a[1]), _unit2((b[0] - a[0], b[1] - a[1]))
+        at = lambda s, side=0.0: (a[0] + s * d[0] - side * d[1], a[1] + s * d[1] + side * d[0])
+        everything = [r for q in parts.values() for r in q['foot']]
+        hit = lambda s: any(_in_rect(r, at(s, k * w / 2.0), -0.15) for r in everything for k in (-1.0, -0.5, 0.0, 0.5, 1.0))
+        # the longest stretch of the rib clear of every foot, where the bolts and their nuts are in the open
+        best, run = (0.0, 0.0), None
+        n = int(D / 0.1)
+        for k in range(n + 1):
+            s = k * 0.1
+            if hit(s):
+                run = None
+                continue
+            run = s if run is None else run
+            if s - run > best[1] - best[0]:
+                best = (run, s)
+        s0, s1 = best
+        holes = lambda s: [{'k': 'cyl', 'a': lift(at(s + k), base - 0.2), 'b': lift(at(s + k), base + h + 0.2), 'r': o['hole_d'] / 2.0} for k in (-lap / 4.0, lap / 4.0)]
+        A, B = parts[group[i]], parts[group[j]]
+        if s1 - s0 < lap + 0.2:
+            loose += 1
+            continue
+        if s1 - s0 < 2.0 * lap + 1.0:                       # no room for a bar: one lap, half and half
+            m = (s0 + s1) / 2.0
+            A['add'] += [box(a, at(m - lap / 2.0), 0.0, h), box(a, at(m + lap / 2.0 - c), 0.0, h / 2.0 - c)]
+            B['add'] += [box(at(m + lap / 2.0 + c), b, 0.0, h), box(at(m - lap / 2.0 + c), b, h / 2.0 + c, h)]
+            for q in (A, B):
+                q['cut'] += holes(m)
+                q.setdefault('laps', []).append(at(m))
+            continue
+        x0, x1 = s0 + lap / 2.0 + 0.2, s1 - lap / 2.0 - 0.2
+        k = 1
+        while (x1 - x0) / k + lap > bed - 0.5:
+            k += 2                                           # odd, so both ends lie on top of a tongue
+        A['add'] += [box(a, at(x0 - lap / 2.0), 0.0, h), box(a, at(x0 + lap / 2.0 - c), 0.0, h / 2.0 - c)]
+        B['add'] += [box(at(x1 + lap / 2.0), b, 0.0, h), box(at(x1 - lap / 2.0 + c), b, 0.0, h / 2.0 - c)]
+        A['cut'] += holes(x0)
+        B['cut'] += holes(x1)
+        A.setdefault('laps', []).append(at(x0))
+        B.setdefault('laps', []).append(at(x1))
+        A['foot'].append(rect(at(s0), at(x0 + lap / 2.0)))
+        B['foot'].append(rect(at(x1 - lap / 2.0), at(s1)))
+        for m in range(k):
+            p, r = x0 + (x1 - x0) * m / k, x0 + (x1 - x0) * (m + 1) / k
+            z = (h / 2.0 + c, h) if m % 2 == 0 else (0.0, h / 2.0 - c)
+            bars.append({'name': 'Joining bar %d' % (len(bars) + 1), 'kind': 'bar', 'hole_d': o['hole_d'], 'holes': [], 'height': h, 'laps': [at(p), at(r)],
+                         'add': [box(at(p + lap / 2.0 + c), at(r - lap / 2.0 - c), 0.0, h), box(at(p - lap / 2.0 + c), at(r + lap / 2.0 - c), *z)],
+                         'cut': holes(p) + holes(r) + (nodes[i]['cut'] if kind == 'frame' else []), 'foot': [rect(at(p - lap / 2.0), at(r + lap / 2.0))]})
+    out = [parts[g] for g in ids] + bars
+    notes.append('Split to the %.0f mm (%.1f in) print bed: %d frame pieces and %d joining bar%s, two M6 bolts at every lap. Print the bars upside down; nothing needs supports.' % (
+        10 * bed, bed / 2.54, len(ids), len(bars), '' if len(bars) == 1 else 's'))
+    if loose:
+        notes.append('%d of the ribs had no clear length for a lap and %s left out: screw those pieces to the table where the tube puts them.' % (loose, 'was' if loose == 1 else 'were'))
+    return out, notes
 
 
 def _unit2(a):

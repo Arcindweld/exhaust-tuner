@@ -35,7 +35,7 @@ jobs:
           node induction/test_cycle.js
       - name: System Builder geometry and flow
         working-directory: web
-        run: node tests/sys_core.js && node tests/sys_heat.js
+        run: node tests/sys_core.js && node tests/sys_heat.js && node tests/sys_shop.js && python3 ../fusion-addin/tests/make_bendstock.py --check
       - name: The modules inlined in the page match their source files
         run: |
           for p in listen blower fuel cycle builder; do python3 web/patches/${p}_patch.py; done

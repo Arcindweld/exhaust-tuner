@@ -37,3 +37,4 @@
 .xb-heard{background:var(--raised);border:1px solid var(--line-2);border-radius:9px;padding:11px 13px;margin:12px 0;font-size:13.5px;line-height:1.5}
 #xb-quote td:first-child{white-space:normal;min-width:11em}#xb-quote .inp{width:8.5em}
 .xbhang{border:1px solid var(--line-2);border-radius:9px;padding:12px 14px;margin-top:12px;background:var(--raised)}.xbhang.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.xbhang p{margin:8px 0;max-width:62ch}.xbhtop{margin-bottom:8px}
+.xbsht{margin:18px 0 6px;font-size:16px}.xb-cut td:first-child{white-space:nowrap;font-weight:600}
