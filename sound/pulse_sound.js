@@ -187,6 +187,7 @@ function steepen(flow,runs,c,gm,rho,sr){
 
 // ---------- the pipe system's impulse responses (waveguide on a network of tubes) ----------
 // sys: {trunk:[{L m, A m², c m/s, kind}], split:{a:[...],b:[...]}|null, turbo:bool, mdot kg/s mean through the system,
+//       branch:{at m along the trunk, L, A, c}|null (a closed side branch against drone; with a crossover, one on each bank),
 //       header:{prim:[{L,A,c}] one per injection (cylinder), stages:[{groups:[[i,j],...], secs:[[{L,A,c},...] per group]}]}|null}
 // Every tube is a pair of delay lines between two nodes. Nodes: a valve end (reflects, and is where flow enters), a junction of any
 // number of tubes (pressure scattering by admittance A·c, which is A/ρc at one pressure), or an open tip (lows reflected inverted, the
@@ -198,14 +199,19 @@ function buildNet(sys){
   const tube=(s,a,b,share)=>{ tubes.push({s:Object.assign({kind:'pipe'},s),a,b,share}); const t=tubes.length-1; nodes[a].ends.push([t,'a']); nodes[b].ends.push([t,'b']); return t; };
   const core=(s,i,list)=>{ if(s.kind!=='pack') return s; const n=[list[i-1],list[i+1]].filter(x=>x&&x.kind!=='pack').map(x=>x.A);
     return n.length?Object.assign({},s,{A:Math.min(s.A,K.PACK_AREA*Math.max(...n))}):s; };
-  const chain=(list,from,share)=>{ let at=from; list.map(core).forEach(s=>{ const nx=node('junction'); tube(s,at,nx,share); at=nx; }); return at; };
+  // br: a dead-end side branch {at m along the list, L, A, c}: a tube to a node with nothing else on it, which sends every wave back as it
+  // came, the closed end. It is put where a pipe section holds that point, else at the end of the body that does
+  const chain=(list,from,share,br)=>{ let at=from, x=0, put=!br; const step=s=>{ const nx=node('junction'); tube(s,at,nx,share); at=nx; }, hang=()=>{ tube({L:br.L,A:br.A,c:br.c,kind:'pipe'},at,node('junction'),0); put=true; };
+    list.map(core).forEach(s=>{ const cut=put?0:br.at-x; x+=s.L; if(!put&&cut<s.L){ if(s.kind==='pipe'&&cut>0.03&&s.L-cut>0.03){ step(Object.assign({},s,{L:cut})); hang(); step(Object.assign({},s,{L:s.L-cut})); } else if(s.kind==='pipe'&&cut<=0.03&&at!==from){ hang(); step(s); } else { step(s); hang(); } } else step(s); });
+    return at; };
+  const long=l=>l.reduce((a,s)=>a+s.L,0);
   const nInj=sys.header?sys.header.prim.length:1;
   // two banks joined by a crossover: each bank's primaries and line run to the joint, then each side has its own way out.
   // An X is one junction of the four pipes; an H two, with its own cross tube between them
   if(sys.xo&&sys.header){ const X=sys.xo, nc=nInj, ends=[0,1].map(b=>{ const fin=node('junction');
-      X.groups[b].forEach(k=>{ const v=node('valve',{inj:k}); valves.push(v); const e=node('junction'); tube(sys.header.prim[k],v,e,1/nc); mergeInto(e,fin); }); return chain(X.pre[b],fin,X.groups[b].length/nc); });
+      X.groups[b].forEach(k=>{ const v=node('valve',{inj:k}); valves.push(v); const e=node('junction'); tube(sys.header.prim[k],v,e,1/nc); mergeInto(e,fin); }); return chain(X.pre[b],fin,X.groups[b].length/nc,sys.branch&&sys.branch.at<long(X.pre[b])?sys.branch:null); });
     if(X.type==='x'){ mergeInto(ends[1],ends[0]); ends[1]=ends[0]; } else tube(X.tube,ends[0],ends[1],0);
-    const at=[0,1].map(b=>chain(X.post[b],ends[b],0.5)); at.forEach(n=>{ nodes[n].type='open'; });
+    const at=[0,1].map(b=>chain(X.post[b],ends[b],0.5,sys.branch&&sys.branch.at>=long(X.pre[b])?Object.assign({},sys.branch,{at:sys.branch.at-long(X.pre[b])}):null)); at.forEach(n=>{ nodes[n].type='open'; });
     valves.sort((a,b)=>nodes[a].inj-nodes[b].inj);
     return {tubes,nodes:nodes.map((n,i)=>Object.assign(n,{i})).filter(n=>!n.dead),valves,tips:at,nInj}; }
   let start;
@@ -222,7 +228,7 @@ function buildNet(sys){
   } else { start=node('valve',{inj:0}); valves.push(start); }
   function mergeInto(a,b){ if(a===b) return; nodes[a].ends.forEach(([t,w])=>{ tubes[t][w]=b; nodes[b].ends.push([t,w]); }); nodes[a].ends=[]; nodes[a].dead=true; }
   if(sys.turbo) start=chain([{L:K.TURBINE_L,A:sys.trunk[0].A,c:sys.trunk[0].c,kind:'turbine'}],start,1);
-  let end=chain(sys.trunk,start,1);
+  let end=chain(sys.trunk,start,1,sys.branch||null);
   const tipsAt=[];
   if(sys.split){ const ea=chain(sys.split.a,end,0.5), eb=chain(sys.split.b,end,0.5); tipsAt.push(ea,eb); } else tipsAt.push(end);
   tipsAt.forEach(n=>{ nodes[n].type='open'; });
@@ -473,7 +479,7 @@ function renderPipe(q){
   // interaction is what a 4-2-1 Subaru manifold's burble is made of; a source computed on its own and convolved with the pipes
   // cannot have it.
   const tipFlow=[], flowT=[];                                      // kg/s leaving each tip, kept at the audio rate for the flow roughness
-  const net=makeNet({trunk:sys.trunk,split:sys.split,turbo:sys.turbo,header:H,xo:H&&sys.xo||null,mdot:mdotAt(rpmAt(0)),pAbsKpa:P_ATM},sr,{steepen:true,tipFlow});
+  const net=makeNet({trunk:sys.trunk,split:sys.split,turbo:sys.turbo,header:H,xo:H&&sys.xo||null,branch:sys.branch||null,mdot:mdotAt(rpmAt(0)),pAbsKpa:P_ATM},sr,{steepen:true,tipFlow});
   const fs=net.fs, os=net.os, nfs=n*os+Math.round(0.05*fs);
   const tipsN=net.tips.length, ysF=[]; for(let k=0;k<tipsN;k++) ysF.push(new Float64Array(nfs));
   const gm=geo.gamma, crit=Math.pow(2/(gm+1),gm/(gm-1)), choked=Math.sqrt(gm)*Math.pow(2/(gm+1),(gm+1)/(2*(gm-1)));

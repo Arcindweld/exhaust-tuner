@@ -184,12 +184,26 @@ centerline radius of your bends. Press the button, pick one line of it, and give
 end of the bends you buy) and the shortest straight worth cutting. Each bend comes out as one body with its two legs, and
 each straight between them as another, named and numbered in the order they are welded, with a cut list in inches and mm
 (angle, radius, legs, the turn from one bend to the next, the bend to cut it from) that can be saved for a spreadsheet.
+  - Bends from: a maker (JMD Tubes, Stainless Bros, Vibrant and others; bendstock_data.py, from their own pages) and the
+    material. The legs come from that maker's list, and a fillet radius it does not sell is refused with the ones it does. "Any
+    maker" counts on 45, 90 and 180 degree bends with the leg you type; "Bent to order" keeps both legs at any angle
+  - a bend at an angle nobody sells is cut down from a bigger one. The saw goes through the curve, so that end has no leg: the
+    piece is built with a leg on one end only, on the end that makes the fewest pieces. Two small bends share one where they fit
+  - after building, "Save" writes the shop sheet (a page to print: the tube numbered, each weld's clocking as degrees and as a
+    distance round the outside, every piece with its saw lines, what to buy; inches and mm) and the cut list for a spreadsheet
+  - Tack jig to print: cradles that hold every piece, the plastic kept 15 mm (0.59 in) clear of every weld (jig.py)
   - more straight than two legs between bends: a cut piece in the middle; less: one weld, half way
   - everything follows the sketch and the parameters Tube1_OD, Tube1_Wall and Tube1_Leg. Which straights are separate
     pieces is decided when it is built: after a big change of length build it again
   - refused, with the reason: a spline, a corner without a fillet, a radius inside the tube
   - said: bends with little or no straight between them, a radius tighter than the tube is wide, mixed radii
 Tests: tests/test_mandreltube.py (the plan), tests/bridge_live_mandreltube.py (inside Fusion: run, passing).
+
+REFIT MERGED EXHAUST (a sixth button in Solid > Create)
+For an exhaust sent from the Builder with pipes that merge. The page works out the last pipes of each side so that they reach
+the merge; change a size in Fusion and they no longer do. Press the button and those pipes are worked out again from the
+parameters as they are now (sysbuild.refit), keeping the pieces they are made of. When they cannot reach, it says so and
+changes nothing for that side. Tests: tests/test_sysbuild.py, tests/bridge_live_refit.py (inside Fusion: run, passing).
 
 SPLIT A TUBE FOR PRINTING (Split the selected tube for printing, on the Intake, Headers, Muffler, Parts and Boom tabs)
 For a printed pipe longer than the printer: click the tube's outside face (Ctrl+click its centreline sketch curves too

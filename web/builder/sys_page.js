@@ -182,18 +182,22 @@ function xbSections(){ const L=XBS.lay, rows=[], w=2*XB.sys.start.wall; if(L.joi
   const split=L.parts.some(q=>q.p.type==='split'); if(split&&!(rows.some(r=>r.part==='a')&&rows.some(r=>r.part==='b'))) return {err:'Put at least one part on each side of the split first.'};
   while(rows.length>10){ let bi=-1,bd=Infinity; for(let i=1;i<rows.length;i++){ const a=rows[i-1], b=rows[i]; if(a.part===b.part&&a.kind==='pipe'&&b.kind==='pipe'){ const x=Math.abs(a.d-b.d); if(x<bd){ bd=x; bi=i; } } } if(bi<0) return {err:'The Sound tab takes ten sections; this system needs '+rows.length+'.'}; const a=rows[bi-1], b=rows[bi], n=a.L+b.L; a.d=Math.sqrt((a.L*a.d*a.d+b.L*b.d*b.d)/n); a.L=n; rows.splice(bi,1); }
   if(rows.length<2){ const a=rows[0]; if(!a) return {err:'Add a part first.'}; a.L/=2; rows.push(Object.assign({},a)); }
-  if(L.merge) return {rows,banks:{L:[dm,L.endB.dist],d:L.merge.od-w,lost:L.parts.filter(q=>(q.bank||q.dist<dm)&&(q.p.type==='cat'||q.p.type==='muffler')).length}};
+  if(L.merge) return {rows,banks:{L:[dm,L.endB.dist],d:L.merge.od-w,legs:[L.parts.filter(q=>!q.bank&&q.dist<dm),L.parts.filter(q=>q.bank)].map(xbLeg)}};
   return {rows}; }
 function xbToFusion(){ const say=(t,bad)=>{ const m=$('xb-fmsg'); if(!m) return; m.textContent=t; m.classList.toggle('st-bad',!!bad); }; if(!XB.sys.root) return say('Build something first.',true);
   const doc=xbC.fusionDoc(XB.sys,{units:U==='imp'?'in':'mm',title:(XB.card.job||'').trim()||'Exhaust system'});
   if(FUSION){ say('Building '+doc.parts.length+' parts in a new design. Fusion does not answer while it draws: allow about 5 seconds a part.'); return fxJob('buildSystem',{doc}).then(r=>say(r&&r.msg||'No reply from Fusion.',!(r&&r.ok))); }
   return saveTextFile('exhaust-for-fusion.json',JSON.stringify(doc),'application/json',(t,bad)=>say(/^(Saved|Downloaded)/.test(t)?t+' In Fusion press Solid, Create, Build exhaust system and pick it.':t,bad)); }
+// one bank ahead of the merge, part by part, as the player's pipes (m, m²): converters and mufflers keep their own bodies
+function xbLeg(parts){ const w=2*XB.sys.start.wall, out=[], put=(L,d,kind)=>{ if(!(L>0)) return; const a=out[out.length-1], A=Math.PI/4*(d/1000)**2; if(a&&a.kind===kind&&kind==='pipe'&&Math.abs(a.A/A-1)<0.01) a.L+=L/1000; else out.push({L:L/1000,A,kind}); };
+  parts.forEach(q=>{ const p=q.p, d=q.od-w; if(p.type==='cat'){ put(p.cone,(d+p.D)/2,'pipe'); put(p.L,p.D,'cat'); put(p.cone,(d+p.D)/2,'pipe'); } else if(p.type==='muffler') put(p.L,p.D,p.kind==='pack'?'pack':'box'); else if(p.type==='reducer'){ put(q.L/2,d,'pipe'); put(q.L/2,q.od2-w,'pipe'); } else put(q.L,d,'pipe'); });
+  return out; }
 function xbToSound(){ const r=xbSections(); if(r.err){ $('xb-smsg').textContent=r.err; return; } const sel=(id,v)=>{ const el=$(id); el.value=v; el.dispatchEvent(new Event('change',{bubbles:true})); };
   if(r.banks){ const was=$('s-feed').value, cyl=f=>{ sel('s-feed',f); const q=soundParams(); return q.err?[]:q.p.pp.cyls.slice().sort((a,b)=>a-b); }, A=cyl('a'), B=cyl('b');
     if(!A.length||!B.length||A.some(c=>B.includes(c))){ sel('s-feed',was); $('xb-smsg').textContent='The Sound tab’s engine has one bank, so two pipes that join cannot be heard with it. Pick a V or flat engine there first.'; return; }
     const show=mm=>U==='imp'?(mm/MM).toFixed(1):mm.toFixed(0); sel('s-feed','all'); sel('s-ln-hdr','pairs'); const put=(id,v)=>{ const el=$(id); el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); };
-    put('s-ln-pairs',A.join(',')+'; '+B.join(',')); setBase('s-ln-sd',r.banks.d); put('s-ln-sl',r.banks.L.map(show).join(', ')); const none=!$('s-ln-pl').value.trim(); if(none) put('s-ln-pl',show(406.4));
-    XBS.heard='Both banks are set: each bank’s pipe is a secondary under Listen, and the sections hold what follows the merge, so play it with Listen; the charts above it see only the joined pipe.'+(r.banks.lost?' Converters and mufflers ahead of the merge are heard as plain pipe.':'')+(none?' The primaries had no length, so 16 in (406 mm) stands in; put yours in.':''); }
+    put('s-ln-pairs',A.join(',')+'; '+B.join(',')); setBase('s-ln-sd',r.banks.d); put('s-ln-sl',r.banks.L.map(show).join(', ')); const none=!$('s-ln-pl').value.trim(); if(none) put('s-ln-pl',show(406.4)); if(window.ETListen) ETListen.LISTEN.legs={secs:r.banks.legs,sl:$('s-ln-sl').value,pairs:$('s-ln-pairs').value,d:r.banks.d};
+    XBS.heard='Both banks are set: each bank’s pipe is a secondary under Listen, and the sections hold what follows the merge, so play it with Listen; the charts above it see only the joined pipe.'+(none?' The primaries had no length, so 16 in (406 mm) stands in; put yours in.':''); }
   else if($('s-ln-hdr').value==='pairs'&&XBS.heard){ sel('s-ln-hdr','none'); }
   if(!r.banks) XBS.heard='';
   sel('s-ln-src','pipe'); sel('s-lay','secs'); sel('s-nsec',String(r.rows.length)); r.rows.forEach((x,i)=>{ const n=i+1; sel('s-p'+n,x.part); sel('s-k'+n,x.kind); sel('s-sh'+n,'round'); setBase('s-L'+n,x.L); setBase('s-W'+n,x.d); $('s-T'+n)._b=NaN; $('s-T'+n).value=''; });

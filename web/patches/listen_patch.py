@@ -109,7 +109,9 @@ function listenSpec(){
       const sd=val('s-ln-sd'); if(!(sd>0)) return {err:'Fill in the secondary inside diameter.'};
       let sl=nums('s-ln-sl'); if(sl.length===1) sl=groups.map(()=>sl[0]);
       if(sl.length!==groups.length||sl.some(x=>!(x>0))) return {err:'Give one secondary length for all, or one for each of the '+groups.length+' groups, in the order listed.'};
-      header.stages=[{groups:groups.map(g=>g.map(c=>cyls.indexOf(c))),secs:sl.map(L=>[{L:L/1000,A:Math.PI/4*(sd/1000)**2,c:cP*0.98,kind:'pipe'}])}];
+      // the Builder's banks part by part, while the boxes still hold what it put there
+      const LG=LISTEN.legs&&LISTEN.legs.sl===$('s-ln-sl').value&&LISTEN.legs.pairs===$('s-ln-pairs').value&&LISTEN.legs.secs.length===groups.length&&Math.abs(LISTEN.legs.d-sd)<0.06?LISTEN.legs:null;
+      header.stages=[{groups:groups.map(g=>g.map(c=>cyls.indexOf(c))),secs:LG?LG.secs.map(l=>l.map(x=>Object.assign({c:cP*0.98},x))):sl.map(L=>[{L:L/1000,A:Math.PI/4*(sd/1000)**2,c:cP*0.98,kind:'pipe'}])}];
     }
   }
   const rpm={idle:p.idle,cruise:p.cruise,red:p.red,rpm:val('s-ln-rpm')};
@@ -131,9 +133,9 @@ function listenSpec(){
   return {sr:44100,seconds:Math.min(20,Math.max(1,val('s-ln-secs')||6)),cycle:B?720:p.pp.cycle,angles:B?B.angles:angles,cylTotal:B?B.cyl:e.order.length,
     ccTotal:B?B.cc:val('s-ln-cc'),bore:B?B.bore:val('s-ln-bore')>0?val('s-ln-bore'):null,cr:B?B.cr:val('s-ln-cr'),evo:B?B.evo:val('s-ln-evo'),evc:B?B.evc:val('s-ln-evc'),twoStroke:e.cyc==='2',
     overlap:val('s-ln-ovl')||0,plan:pl,load,boostKpa:boosted?Math.max(0,val('s-ln-boost')||0):0,
-    sys:B?Object.assign({},B.sys,{turbo:sp.turbo}):{trunk,split,turbo:sp.turbo,header},micM:Math.max(0.1,(val('s-ln-mic')||914.4)/1000),space:$('s-ln-space').value,seed:7,tone,other:B?(both?B.other:null):other,
+    sys:Object.assign(B?Object.assign({},B.sys,{turbo:sp.turbo}):{trunk,split,turbo:sp.turbo,header},LTOOL.branch?{branch:LTOOL.branch}:{}),micM:Math.max(0.1,(val('s-ln-mic')||914.4)/1000),space:$('s-ln-space').value,seed:7,tone,other:B?(both?B.other:null):other,
     label:{plan:$('s-ln-plan').selectedOptions[0].textContent+(pl.mode==='drive'?' ('+Math.round(pl.idle)+' to '+Math.round(pl.red)+' rpm)':pl.mode==='hold'?' ('+Math.round(pl.rpm)+' rpm)':' ('+Math.round(pl.from)+' to '+Math.round(pl.to)+' rpm)'),
-      load:plan==='drive'?'throttle by hand':load==='idle'?'closed, idling':$('s-ln-load').selectedOptions[0].textContent,which:B?(B.sys.xo||B.other&&both?'both banks':B.angles.length+' cylinders'):sp.which,build:B?B.what:'',left:B?B.notes:[],why,halfB:!!(B&&B.other),secs:B?'the build':(header?(header.stages.length?'paired primaries, then ':'a primary each, then '):'')+(p.secs?allSecs(p.secs).length+' sections'+(p.secs.split?', two tips':''):'one size'),
+      load:plan==='drive'?'throttle by hand':load==='idle'?'closed, idling':$('s-ln-load').selectedOptions[0].textContent,which:B?(B.sys.xo||B.other&&both?'both banks':B.angles.length+' cylinders'):sp.which,build:B?B.what+(LTOOL.branch?', side branch':''):'',left:B?B.notes:[],why,halfB:!!(B&&B.other),secs:B?'the build':(header?(header.stages.length?'paired primaries, then ':'a primary each, then '):'')+(p.secs?allSecs(p.secs).length+' sections'+(p.secs.split?', two tips':''):'one size'),
       space:$('s-ln-space').selectedOptions[0].textContent}};
 }
 function listenEvo(q){ if(!q||q.err) return q; try{ if(typeof window.ETListenEvo==='function'){ const e=window.ETListenEvo(q); if(e) q.evoOverride=e; } }catch(err){} return q; }
@@ -154,15 +156,15 @@ function listenSync(){
   $('s-ln-hdr-wrap').hidden=isB||hm==='none'; $('s-ln-pairs-wrap').hidden=hm!=='pairs';
   $('s-ln-pl-lab').textContent='Primary lengths, port to collector, '+(imp?'in':'mm')+', in cylinder-number order (one value for all)';
   $('s-ln-sl-lab').textContent='Secondary lengths, '+(imp?'in':'mm')+', one per pair (one value for all)';
-  listenShow();
+  listenShow(); if(!$('s-ln-tools').firstChild) lnToolsShow();
 }
-function listenStop(){ try{ if(LISTEN.node) LISTEN.node.stop(); }catch(err){} LISTEN.node=null; document.querySelectorAll('#s-ln-out button[data-ln-play]').forEach(b=>b.textContent='Play'); }
+function listenStop(){ if(LTOOL.ab) lnAbStop(); try{ if(LISTEN.node) LISTEN.node.stop(); }catch(err){} LISTEN.node=null; document.querySelectorAll('#s-ln-out button[data-ln-play]').forEach(b=>b.textContent='Play'); }
 function listenPlay(k){
   const run=LISTEN.runs[k]; if(!run) return;
   listenStop();
   try{
     if(!LISTEN.ctx) LISTEN.ctx=new (window.AudioContext||window.webkitAudioContext)();
-    const ctx=LISTEN.ctx, r=run.res, buf=ctx.createBuffer(2,r.left.length,r.sr), g=LISTEN.gain;
+    const ctx=LISTEN.ctx, r=lnOut(run), buf=ctx.createBuffer(2,r.left.length,r.sr), g=LISTEN.gain;
     const L=buf.getChannelData(0), Rr=buf.getChannelData(1);
     for(let i=0;i<r.left.length;i++){ L[i]=Math.max(-1,Math.min(1,r.left[i]*g)); Rr[i]=Math.max(-1,Math.min(1,r.right[i]*g)); }
     const node=ctx.createBufferSource(); node.buffer=buf; node.connect(ctx.destination); node.onended=()=>{ if(LISTEN.node===node) listenStop(); };
@@ -172,7 +174,7 @@ function listenPlay(k){
 }
 function listenWav(k){
   const run=LISTEN.runs[k]; if(!run) return;
-  const w=PSND.wav(run.res,1/LISTEN.gain), a=document.createElement('a');
+  const w=PSND.wav(lnOut(run),1/LISTEN.gain), a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([w.buf],{type:'audio/wav'})); a.download='exhaust-tuner-listen-'+run.n+'.wav'; document.body.appendChild(a); a.click(); a.remove();
 }
 function listenShow(){
@@ -191,11 +193,15 @@ function listenShow(){
       (k===0&&run.key!==key&&!q.err?' <span class="warn">Inputs changed since this render.</span>':'')+
       '<div class="actions" style="margin-top:6px"><button type="button" class="btn" data-ln-play="'+k+'">Play</button><button type="button" class="btn" data-ln-wav="'+k+'">Download WAV</button></div></div>';
   });
+  if(LISTEN.runs.length>1) h+='<div class="actions u-mt12"><button type="button" class="btn" id="s-ln-ab">Play both, switch as they play</button><button type="button" class="btn primary" id="s-ln-flip" hidden>Switch</button></div>';
   if(LISTEN.runs.length) h+='<p class="cap">Both renders play at the same gain, so a louder design sounds louder. Full scale in the WAV is '+(1/LISTEN.gain).toFixed(0)+' Pa. '+
     '<button type="button" class="btn" id="s-ln-reset" style="padding:2px 8px">Reset the playback level</button></p>';
   h+='<details style="margin-top:8px"><summary>How the sound is made, and its limits</summary><p class="cap">Every cylinder is computed as it empties: the cylinder pressure at valve opening from a closed-cycle model on the displacement, compression and throttle above (93 octane, best-torque spark or the knock limit; Intake tab, Knock and spark), a plain fuel-air cycle on a closed throttle, then the valve lifting along its cam flank, choked and then subsonic flow, and the piston’s push. The valves and the pipes run together, step by step: each valve flows into its own pipe at the pressure that pipe holds at that instant, the waves coming back from collectors, mufflers and the tip included, so one cylinder’s pulse and a header’s scavenging change how the next one empties (that is where a Subaru’s unequal-length burble comes from). The pipe on this tab is a plane-wave waveguide: every section has its length, area and gas temperature, every area step reflects by its impedance step, junctions and splits scatter by admittance, pulses steepen down the primaries, each tip reflects the lows and radiates the rest, and the walls, a packed body, a converter and the mean flow take energy out. The firing angles are this engine’s. Checks (sound/test_pulse_sound.js): pipe modes within 1% of this tab’s; a simple expansion chamber’s transmission loss within 0.4 dB of the textbook formula; unequal-length 4-2-1 primaries carry half orders that equal ones do not. Against the owner’s Outback recordings the order spectrum misses by 6.5 to 12 dB RMS at five speeds, on estimated stock manifold lengths (OpenWAM on the same geometry: 10 to 13 dB). Method after ECU Lab (MIT), github.com/DNiev/ecu-lab.</p><ul class="cap">'+PSND.LIMITS.map(x=>'<li>'+esc(x)+'</li>').join('')+'<li>The model level is for comparing designs with each other, not a calibrated sound level: on the checks so far it reads high.</li></ul></details>';
-  out.innerHTML=h;
+  out.innerHTML=h; lnAbShow();
 }
+function listenWorkerSrc(){ return 'const PS=('+PulseSoundFactory.toString()+')();\n'+
+      'self.onmessage=function(ev){ try{ var q=ev.data; q.progress=function(f){ self.postMessage({type:"progress",f:f}); };'+
+      ' var r=PS.renderPipe(q); delete r.evo.vevo; self.postMessage({type:"done",res:r},[r.left.buffer,r.right.buffer]); }catch(e){ self.postMessage({type:"error",msg:String(e&&e.message||e)}); } };'; }
 function listenGo(){
   const q=listenEvo(listenSpec()); if(q.err){ listenShow(); return; }
   if(LISTEN.busy) return;
@@ -212,9 +218,7 @@ function listenGo(){
   };
   // in workers, one per pipe, so the page stays live and two banks render side by side; on the page itself where workers are not available
   const parts=PSND.pipesOf(q), res=parts.map(()=>null), prog=parts.map(()=>0); let ws=[];
-  try{ if(!LISTEN.wurl) LISTEN.wurl=URL.createObjectURL(new Blob(['const PS=('+PulseSoundFactory.toString()+')();\n'+
-      'self.onmessage=function(ev){ try{ var q=ev.data; q.progress=function(f){ self.postMessage({type:"progress",f:f}); };'+
-      ' var r=PS.renderPipe(q); delete r.evo.vevo; self.postMessage({type:"done",res:r},[r.left.buffer,r.right.buffer]); }catch(e){ self.postMessage({type:"error",msg:String(e&&e.message||e)}); } };'],{type:'text/javascript'}));
+  try{ if(!LISTEN.wurl) LISTEN.wurl=URL.createObjectURL(new Blob([listenWorkerSrc()],{type:'text/javascript'}));
     ws=parts.map(()=>new Worker(LISTEN.wurl)); }catch(err){ ws=[]; }
   if(ws.length){
     let over=false; const stop=()=>{ over=true; ws.forEach(w=>w.terminate()); };
@@ -315,6 +319,7 @@ TOP_HTML = '''    <style>
       <div class="actions"><button type="button" class="btn primary" id="s-ln-go">Hear my exhaust</button><button type="button" class="btn" id="s-ln-stop">Stop</button></div>
       <div id="s-ln-msg"></div>
       <div id="s-ln-out"></div>
+      <div id="s-ln-tools" class="u-mt12"></div>
     </div>
 '''
 TB, TE = '<!--@LISTEN_TOP_BEGIN@-->', '<!--@LISTEN_TOP_END@-->'
@@ -340,6 +345,6 @@ s = s[:i] + TB + '\n' + TOP_HTML + TE + s[j:]
 i, j = s.index(HB), s.index(HE) + len(HE)
 s = s[:i] + HB + '\n' + UI_HTML + HE + s[j:]
 i, j = s.index(B), s.index(E) + len(E)
-s = s[:i] + B + '\n' + mod + '\n' + UI_JS + '\n' + E + s[j:]
+s = s[:i] + B + '\n' + mod + '\n' + UI_JS + '\n' + open(os.path.join(ROOT, 'web', 'listen', 'listen_tools.js'), encoding='utf-8').read().rstrip('\n') + '\n' + E + s[j:]
 open(PAGE, 'w', encoding='utf-8').write(s)
 print('ok', 'first run' if first else 'module refreshed', len(s))
