@@ -38069,7 +38069,7 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
    readInput, setBase, val, engineFlow, catTabParams, PROJ_UI come from it). Every name starts with xb. State: XB.sys
    (SysCore's system; saved with a project through PROJ_UI.xb), the rest is the session's. */
 const xbC=window.SysCore;
-const XB={sys:xbC.newSystem(),kept:null,card:{job:'',who:'',shop:'',mail:'',note:''}};
+const XB={sys:xbC.newSystem(),kept:null,card:{job:'',who:'',shop:'',mail:'',note:''},quote:null,scan:null};
 const XBS={sel:null,act:{par:null,k:0},undo:[],redo:[],view:null,lay:null,res:null,scan:null,grid:null,clr:null,pick:false,formKey:'',by:'speed',timer:0,scanMsg:'',scanRaw:null,scanPos:{x:0,y:0,z:0,turn:0,up:'z'}};
 const xbPsi=pa=>U==='imp'?(pa/6894.757).toFixed(2):(pa/1000).toFixed(2), xbPsiU=()=>U==='imp'?'psi':'kPa', xbPsiA=pa=>U==='imp'?(pa/1000).toFixed(2)+' kPa':(pa/6894.757).toFixed(2)+' psi';
 const xbP=pa=>xbPsi(pa)+' '+xbPsiU()+' ('+xbPsiA(pa)+')';
@@ -38181,15 +38181,15 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
   else if(a==='fromcat'){ const p=catTabParams(); if(!p||!(p.disp>0&&p.rpm>0&&p.ve>0&&p.afr>0)){ $('xb-msg').innerHTML='<div class="note warn">The Cats tab has no complete engine yet. Fill it in there first.</div>'; return; }
     const f=engineFlow({disp:p.disp,rpm:p.rpm,ve:p.ve,boost:p.boost,afr:p.afr,tgas:p.tgas,cyc:p.cyc}); xbDo(()=>{ XB.sys.flow.by='flow'; XB.sys.flow.lbmin=+(f.mEx*60/0.45359237).toFixed(2); XB.sys.flow.T=p.tgas; }); XBS.formKey=''; xbRefresh(); }
   else if(a==='pick'){ XBS.pick=!XBS.pick; b.setAttribute('aria-pressed',XBS.pick); b.textContent=XBS.pick?'Click the scan now':'Pick the start on it'; xbDraw(); }
-  else if(a==='noscan'){ XBS.scan=XBS.scanRaw=XBS.grid=null; XBS.clr=null; XBS.pick=false; xbRefresh(); }
-  else if(a==='sound') xbToSound(); else if(a==='copy') xbCopy(b); });
+  else if(a==='noscan'){ XB.scan=null; XBS.scan=XBS.scanRaw=XBS.grid=XBS.scanKey=null; XBS.clr=null; XBS.pick=false; XBS.scanMsg=''; xbRefresh(); }
+  else if(a==='quote') xbQuoteSave(); else if(a==='sound') xbToSound(); else if(a==='copy') xbCopy(b); });
 document.addEventListener('keydown',e=>{ if(cur!=='builder'||e.target.closest('input,select,textarea,dialog')) return; const z=(e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase();
   if(z==='z'){ e.preventDefault(); if(e.shiftKey) xbStep(XBS.redo,XBS.undo); else xbStep(XBS.undo,XBS.redo); } else if(z==='y'){ e.preventDefault(); xbStep(XBS.redo,XBS.undo); }
   else if((e.key==='Delete'||e.key==='Backspace')&&XBS.sel&&e.target.closest('#xb-view')){ e.preventDefault(); const b=document.querySelector('#panel-builder [data-xb="remove"]'); if(b) b.click(); } });
 /* ----- the scan ----- */
 async function xbScanLoad(f){ const say=t=>{ XBS.scanMsg=t; const m=$('xb-scanmsg'); if(m) m.textContent=t; };
   if(f.size>400e6) return say('That file is over 400 MB. Reduce the mesh first.'); say('Reading '+f.name+'…');
-  try{ XBS.scanRaw=xbC.readStl(await f.arrayBuffer()); const n=XBS.scanRaw.length/9; XBS.scanPos={x:0,y:0,z:0,turn:0,up:'z'}; XBS.scanMsg=f.name+', '+n.toLocaleString('en-US')+' triangles, read as millimeters. It is not saved with the project.'+(n>800000?' A mesh this big will be slow; about 300,000 is plenty here.':''); xbScanPlace(); XBS.formKey=''; xbRefresh(); }
+  try{ XBS.scanRaw=xbC.readStl(await f.arrayBuffer()); const n=XBS.scanRaw.length/9; XBS.scanPos={x:0,y:0,z:0,turn:0,up:'z'}; XBS.scanKey='new'; XB.scan={key:'new',name:f.name,n,pos:XBS.scanPos}; xbScanPlace(); XBS.formKey=''; xbRefresh(); await xbScanKeep(f.name); }
   catch(err){ say(err.message||'The file could not be read.'); } }
 function xbScanPlace(){ const r=XBS.scanRaw; if(!r) return; const p=XBS.scanPos, c=Math.cos(p.turn*Math.PI/180), s=Math.sin(p.turn*Math.PI/180), o=new Float32Array(r.length), y=p.up==='y';
   for(let i=0;i<r.length;i+=3){ const a=r[i], b=y?-r[i+2]:r[i+1], z=y?r[i+1]:r[i+2]; o[i]=a*c-b*s+p.x; o[i+1]=a*s+b*c+p.y; o[i+2]=z+p.z; } XBS.scan=o; XBS.grid=null; }
@@ -38233,7 +38233,7 @@ function xbDetails(){ const r=XBS.res, L=XBS.lay, s=XB.sys; let h=xbTargetText()
       '<p class="cap">What a part costs is pressure the gas never gets back. The speed change is the gas leaving the tip faster or slower than it left the '+(s.start.kind==='turbo'?'turbo':'start')+'; adding the two gives what a gauge at the start reads. Exhaust flow '+(r.md*60/0.45359237).toFixed(1)+' lb/min ('+(r.md*1000).toFixed(0)+' g/s).</p>'+Object.values(r.rows).filter(x=>x.note).map(x=>'<div class="note warn">'+esc(x.note)+'</div>').join('')+
       '<div class="actions u-mt12">'+(XB.kept?'<button type="button" class="btn" data-xb="swap">Swap with the kept one</button><button type="button" class="btn" data-xb="unkeep">Forget the kept one</button>':'<button type="button" class="btn" data-xb="keep">Keep this one to compare</button>')+'<button type="button" class="btn" data-xb="sound">Hear it on the Sound tab</button></div><p class="hint" id="xb-smsg" role="status"></p>'); }
   if(s.root){ const {R,O}=xbOrderRows(); XBS.text=R.map(x=>x.join(': ')).join('\n').replace(/<[^>]*>/g,'');
-    h+=O.warn.map(w=>'<div class="note bad">'+esc(w.t)+'</div>').join('')+sec('What to buy and cut','<div class="tblwrap"><table id="xb-order"><thead><tr><th>Item</th><th>How much</th></tr></thead><tbody>'+R.map(x=>'<tr><td>'+unit2(x[0])+'</td><td>'+unit2(x[1])+'</td></tr>').join('')+'</tbody></table></div><p class="cap">Tube is the exact length used plus '+cdim(1.5875)+' for every saw cut; add your own spare. Bends are listed as 45°, 90° and 180° stock, with several cut from one where they fit, a saw cut between them; check that your supplier has that radius. Pie-cut pieces are in the tube length; their templates are on the <button type="button" class="linkish" data-goto="headers">Headers tab</button>.</p><div class="actions u-mt12"><button type="button" class="btn" data-xb="copy">Copy this list</button></div><textarea id="xb-copybox" class="u-mt12" aria-label="The list to copy" hidden></textarea>'); }
+    h+=O.warn.map(w=>'<div class="note bad">'+esc(w.t)+'</div>').join('')+sec('What to buy and cut','<div class="tblwrap"><table id="xb-order"><thead><tr><th>Item</th><th>How much</th></tr></thead><tbody>'+R.map(x=>'<tr><td>'+unit2(x[0])+'</td><td>'+unit2(x[1])+'</td></tr>').join('')+'</tbody></table></div><p class="cap">Tube is the exact length used plus '+cdim(1.5875)+' for every saw cut; add your own spare. Bends are listed as 45°, 90° and 180° stock, with several cut from one where they fit, a saw cut between them; check that your supplier has that radius. Pie-cut pieces are in the tube length; their templates are on the <button type="button" class="linkish" data-goto="headers">Headers tab</button>.</p><div class="actions u-mt12"><button type="button" class="btn" data-xb="copy">Copy this list</button></div><textarea id="xb-copybox" class="u-mt12" aria-label="The list to copy" hidden></textarea>')+xbQuoteHtml(); }
   h+='<details class="method u-mt12" id="xb-method"><summary>How it is worked out, and its limits</summary><p class="cap">Steady flow at full power, worked back from each tip with the gas’s density and speed changing along the way (one-dimensional compressible flow, hot-gas properties at the temperature there). Tube friction: Haaland, drawn tube. Bends: Crane TP-410 with Idelchik’s angle factor; pie cuts add 0.385 ÷ welds (Hooper 1981; Locklin 1950); two bends closer than 8 diameters share their losses (Idelchik 6-16). Cones and the Y split: Idelchik as tabulated by ASHRAE; the Y’s figure is for a smooth split in square duct, the nearest one published. The Y merge: Idelchik 7-30 by its angle, both pipes flowing the same. Converter: laminar flow in square cells (Shah and London). Turned-down tip: ASHRAE 2-10.</p>'+
     '<p class="cap"><b>Reads low:</b> a straight-through muffler counts as plain tube, and lined flex as smooth tube, because makers do not publish their losses. <b>Estimates:</b> a chambered muffler uses one maker’s bench figure (Flowmaster 42541) at every size; type your maker’s flow rating instead when you have it. A V-band counts as a '+cdim(1)+' step.</p><p class="cap"><b>Not here:</b> pulses, scavenging and sound (4-Stroke and Sound tabs), one bank pulling on the other at the merge, and heat growth. It has not been checked against a gauge on a car yet.</p></details>';
   $('xb-details').innerHTML=h; }
@@ -38296,7 +38296,7 @@ document.querySelector('ol').addEventListener('click',function(e){var li=e.targe
 function xbCard(){ const say=(t,bad)=>{ const m=$('xb-cardmsg'); m.textContent=t; m.classList.toggle('st-bad',!!bad); }; if(!XB.sys.root) return say('Build something first.',true); if((XB.card.mail||'').trim()&&!/^[^\s@<>"'?&]+@[^\s@<>"'?&]+$/.test(XB.card.mail.trim())) return say('That email address does not look right.',true);
   const f=xbCardHtml(); if(!f) return say('The file could not be made here.',true); XBS.card=f; saveTextFile(f.name,f.html,'text/html',(t,bad)=>say(t+(bad?'':' It is design '+f.code+'; their answer will name it.'),bad)); }
 /* ----- refresh ----- */
-function xbRefresh(){ if(!XBS.fit||XBS.fitFor!==XB.sys){ XBS.fit=xbC.fit(XB.sys); XBS.fitFor=XB.sys; } XBS.lay=xbC.layout(XB.sys); XBS.res=xbC.solve(XB.sys,XBS.lay); if(XBS.sel&&!xbC.find(XB.sys,XBS.sel)) XBS.sel=null;
+function xbRefresh(){ xbScanSync(); if(!XBS.fit||XBS.fitFor!==XB.sys){ XBS.fit=xbC.fit(XB.sys); XBS.fitFor=XB.sys; } XBS.lay=xbC.layout(XB.sys); XBS.res=xbC.solve(XB.sys,XBS.lay); if(XBS.sel&&!xbC.find(XB.sys,XBS.sel)) XBS.sel=null;
   const E=xbEnds(); if(!E.some(o=>o.par===XBS.act.par&&o.k===XBS.act.k)) XBS.act=E.length?{par:E[E.length-1].par,k:E[E.length-1].k}:{par:null,k:0};
   if(cur!=='builder') return; XBS.clr=XBS.scan?XBS.clr:null; $('xb-msg').innerHTML=''; xbKey(); xbForms(); xbDetails(); xbDraw(); xbClear(); document.querySelectorAll('#xb-pal [data-xbadd]').forEach(b=>{ const t=b.dataset.xbadd, B=xbOnB(), e=E.find(o=>o.par===XBS.act.par&&o.k===XBS.act.k); b.disabled=B?['merge','split','tip','turndown'].includes(t):!E.length||(t==='merge'&&!!(e&&e.path.length)); });
   $('xb-palmsg').textContent=xbOnB()?'Adding to '+xbSideName(XBS.lay.joins.indexOf(xbJoin(XBS.sel))+1)+', behind the picked part':E.length?(E.length>1?'Adding at the marked +':'Adding at the open end'):'Every end has its tip. Remove a tip to go on.'; const m=$('xb-scanmsg'); if(m) m.textContent=XBS.scanMsg||'An STL in millimeters. Parts that touch it turn red.'; }
@@ -38309,6 +38309,64 @@ window.ETBuilder={XB,XBS,xbAdd,xbSections,xbRefresh,brick:(Q,g)=>{ const d=catDp
 // the drawing's colors come from the theme: drawn again when it changes
 new MutationObserver(()=>{ if(cur==='builder') xbDraw(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 if(window.matchMedia){ const m=matchMedia('(prefers-color-scheme: dark)'); if(m.addEventListener) m.addEventListener('change',()=>{ if(cur==='builder') xbDraw(); }); }
+/* System Builder: the scan kept with a project. The mesh is packed (corners shared, squeezed with gzip) and kept in this browser's
+   own database (IndexedDB) under a key made from its contents; the project holds the key, the name and where it was placed. An
+   exported project file carries the mesh itself, so it opens on another computer. */
+const XB_DB='exhaust-scans';
+const xbGz=async(u8,un)=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new (un?DecompressionStream:CompressionStream)('gzip'))).arrayBuffer());
+/* Float32 triangle corners -> bytes: 'XBS1', corners, triangles, the corners (0.01 mm steps, each as the step from the one before),
+   then the triangles (each number as the step from the one before), and gzip over it. Steps this small are far under a scanner's own error */
+async function xbScanPack(t){ const n=t.length/3, seen=new Map(), v=[], ix=new Int32Array(n); let far=0;
+  for(let i=0;i<n;i++){ const a=Math.round(t[3*i]*100), b=Math.round(t[3*i+1]*100), c=Math.round(t[3*i+2]*100), k=a+','+b+','+c; let j=seen.get(k); if(j===undefined){ j=v.length/3; seen.set(k,j); v.push(a,b,c); far=Math.max(far,Math.abs(a),Math.abs(b),Math.abs(c)); } ix[i]=j; }
+  if(far>1e9) throw new Error('This scan is too far from its own zero to keep.');
+  const o=new Int32Array(3+v.length+n); o[0]=0x31534258; o[1]=v.length/3; o[2]=n/3; for(let i=0;i<v.length;i++) o[3+i]=v[i]-(i>2?v[i-3]:0); for(let i=0;i<n;i++) o[3+v.length+i]=ix[i]-(i?ix[i-1]:0);
+  return xbGz(new Uint8Array(o.buffer)); }
+async function xbScanUnpack(u8){ const b=await xbGz(u8,true), o=new Int32Array(b.buffer,b.byteOffset,b.byteLength>>2); if(o[0]!==0x31534258||o.length!==3+3*o[1]+3*o[2]) throw new Error('The saved scan is damaged.');
+  const nv=o[1], n=3*o[2], v=new Int32Array(3*nv), t=new Float32Array(3*n); for(let i=0;i<3*nv;i++) v[i]=o[3+i]+(i>2?v[i-3]:0); let j=0; for(let i=0;i<n;i++){ j+=o[3+3*nv+i]; if(j<0||j>=nv) throw new Error('The saved scan is damaged.'); t[3*i]=v[3*j]/100; t[3*i+1]=v[3*j+1]/100; t[3*i+2]=v[3*j+2]/100; } return t; }
+const xbScanKey=u8=>{ let h=2166136261, g=5381; for(let i=0;i<u8.length;i++){ h^=u8[i]; h=Math.imul(h,16777619); g=(Math.imul(g,33)^u8[i])>>>0; } return (h>>>0).toString(36)+'-'+g.toString(36)+'-'+u8.length.toString(36); };
+const xbDb=()=>new Promise((ok,no)=>{ if(!window.indexedDB) return no(new Error('no storage')); let q; try{ q=indexedDB.open(XB_DB,1); }catch(e){ return no(e); } q.onupgradeneeded=()=>q.result.createObjectStore('mesh'); q.onsuccess=()=>ok(q.result); q.onerror=()=>no(q.error); q.onblocked=()=>no(new Error('blocked')); });
+const xbDbDo=async(mode,fn)=>{ const d=await xbDb(); try{ return await new Promise((ok,no)=>{ const t=d.transaction('mesh',mode), r=fn(t.objectStore('mesh')); t.oncomplete=()=>ok(r&&r.result); t.onerror=t.onabort=()=>no(t.error||new Error('not kept')); }); } finally{ d.close(); } };
+const xbB64=u8=>{ let s=''; for(let i=0;i<u8.length;i+=32768) s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768)); return btoa(s); }, xbUn64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const xbScanTell=t=>{ XBS.scanMsg=t; const m=$('xb-scanmsg'); if(m) m.textContent=t; };
+// a mesh just loaded: kept, and the project pointed at it
+async function xbScanKeep(name){ const raw=XBS.scanRaw, n=raw.length/9, say=name+', '+n.toLocaleString('en-US')+' triangles, read as millimeters.'+(n>800000?' A mesh this big will be slow; about 300,000 is plenty here.':'');
+  xbScanTell(say+' Keeping it…');
+  try{ const u8=await xbScanPack(raw), key=xbScanKey(u8); await xbDbDo('readwrite',s=>{ s.put(u8,key); }); if(XBS.scanRaw!==raw) return; XB.scan={key,name,n,pos:XBS.scanPos}; XBS.scanKey=key; xbScanTell(say+' It is saved with the project ('+(u8.length/1e6).toFixed(1)+' MB).'); }
+  catch(e){ if(XBS.scanRaw!==raw) return; XB.scan=null; XBS.scanKey=null; xbScanTell(say+' This browser would not keep it, so load it again next time.'); } }
+// the project asks for a scan that is not on the screen: fetched; a project without one takes the last one's away
+async function xbScanSync(){ const w=XB.scan; if(!w){ if(XBS.scanKey){ XBS.scan=XBS.scanRaw=XBS.grid=XBS.clr=XBS.scanKey=null; XBS.scanMsg=''; XBS.formKey=''; return true; } return false; } if(w.key===XBS.scanKey) return false;
+  XBS.scanKey=w.key; XBS.scan=XBS.scanRaw=XBS.grid=XBS.clr=null; xbScanTell('Opening '+w.name+'…');
+  try{ const u8=await xbDbDo('readonly',s=>s.get(w.key)); if(!u8) throw new Error('gone'); const t=await xbScanUnpack(u8); if(XBS.scanKey!==w.key) return false; XBS.scanRaw=t; XBS.scanPos=w.pos=Object.assign({x:0,y:0,z:0,turn:0,up:'z'},w.pos); XBS.scanMsg=w.name+', '+w.n.toLocaleString('en-US')+' triangles, saved with the project.'; xbScanPlace(); }
+  catch(e){ if(XBS.scanKey!==w.key) return false; XBS.scanMsg=w.name+' was used in this project but is not kept in this browser. Load the file again, or import the project’s exported file.'; }
+  XBS.formKey=''; if(cur==='builder') xbRefresh(); return true; }
+// project files: the mesh goes out with the project and is taken back in
+async function xbScanOut(d){ const w=d&&d.ui&&d.ui.xb&&d.ui.xb.scan; if(!w) return d; try{ const u8=await xbDbDo('readonly',s=>s.get(w.key)); if(u8) return Object.assign({},d,{scanMesh:{key:w.key,gz:xbB64(u8)}}); }catch(e){} return d; }
+async function xbScanIn(d){ const m=d&&d.scanMesh; if(!m) return d; delete d.scanMesh; try{ const u8=xbUn64(m.gz); await xbScanUnpack(u8); if(xbScanKey(u8)===m.key) await xbDbDo('readwrite',s=>{ s.put(u8,m.key); }); }catch(e){} return d; }
+// after a project is deleted: meshes no project uses any more
+async function xbScanTidy(){ try{ const used=new Set([XB.scan&&XB.scan.key,...projLoadAll().map(p=>((p.data.ui||{}).xb||{}).scan).filter(Boolean).map(w=>w.key)]), keys=await xbDbDo('readonly',s=>s.getAllKeys()), old=keys.filter(k=>!used.has(k)); if(old.length) await xbDbDo('readwrite',s=>{ old.forEach(k=>{ s.delete(k); }); }); }catch(e){} }
+/* System Builder: the price. Every line of the buying list with a price you type (kept in this browser for the next job), the welding
+   and the other hours at the shop's rate, the markup and the tax; for you, or as a page for the customer. */
+const XB_PRICES='exhaust-prices-v1';
+if(!XB.quote) XB.quote={rate:100,mins:20,hours:0,markup:0,tax:0,price:{}};
+const xbPrices=()=>{ try{ return JSON.parse(localStorage.getItem(XB_PRICES)||'{}')||{}; }catch(e){ return {}; } }, xbMoney=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+/* {rows: [{key, name, qty, unit, each, sum}], missing, parts, markup, welds, hours, labor, tax, total}. Tube is bought by the foot */
+function xbPrice(){ const {R,O}=xbOrderRows(), Q=XB.quote, last=xbPrices(), plain=t=>String(t).replace(/<[^>]*>/g,''), num=v=>Number.isFinite(+v)&&+v>=0?+v:0;
+  const rows=R.map((r,i)=>{ const tube=i<O.tube.length, key=plain(r[0]).replace(/\. Cut from it:.*/,''), qty=tube?O.tube[i].mm/304.8:+r[1]||1, p=Q.price[key]!==undefined&&Q.price[key]!==''?Q.price[key]:last[key], each=p!==undefined&&p!==''&&p!==null&&Number.isFinite(+p)?+p:null; return {key,name:plain(r[0]),qty,unit:tube?'ft':'',each,sum:each===null?0:each*qty}; });
+  const parts=rows.reduce((a,r)=>a+r.sum,0), markup=parts*num(Q.markup)/100, hours=O.joints*num(Q.mins)/60+num(Q.hours), labor=hours*num(Q.rate), tax=(parts+markup)*num(Q.tax)/100;
+  return {rows,missing:rows.filter(r=>r.each===null).length,parts,markup,welds:O.joints,hours,labor,tax,total:parts+markup+labor+tax}; }
+function xbQuoteHtml(){ const Q=XB.quote, f=(k,l,u)=>'<label class="f"><span class="lab">'+l+'</span><span class="inp"><input class="xbq" id="xb-q-'+k+'" data-q="'+k+'" type="number" step="any" min="0" inputmode="decimal" value="'+esc(String(Q[k]))+'">'+(u?'<em>'+u+'</em>':'')+'</span></label>', P=xbPrice();
+  return sec('What it costs','<div class="tblwrap"><table id="xb-quote"><thead><tr><th>Item</th><th>How much</th><th>Your price each</th><th>Adds</th></tr></thead><tbody>'+P.rows.map((r,i)=>'<tr><td>'+unit2(esc(r.name))+'</td><td>'+(r.unit?r.qty.toFixed(1)+' ft ('+(r.qty*0.3048).toFixed(2)+' m)':r.qty)+'</td><td><span class="inp"><input class="xbq" data-qp="'+i+'" type="number" step="any" min="0" inputmode="decimal" aria-label="Price of '+esc(r.name)+(r.unit?' per foot':' each')+'" value="'+(r.each===null?'':r.each)+'"><em>$'+(r.unit?'/ft':'')+'</em></span></td><td data-qs="'+i+'">'+(r.each===null?'':xbMoney(r.sum))+'</td></tr>').join('')+'</tbody></table></div><div class="grid2 u-mt12">'+
+    f('rate','Shop rate','$/hr')+f('mins','Fit and weld, each joint','min')+f('hours','Other hours: design, fitting, finish','hr')+f('markup','Markup on parts','%')+f('tax','Sales tax on parts','%')+'</div><div id="xb-qsum" class="u-mt12" role="status">'+xbQuoteSum(P)+'</div><div class="actions u-mt12"><button type="button" class="btn" data-xb="quote">Save the quote for your customer</button></div><p class="hint" id="xb-qmsg" role="status"></p><p class="cap">Prices are the ones you type; they come back next time the same item is on a list. The minutes for a joint are your own figure: time a few and change it.</p>'); }
+const xbQuoteSum=P=>'<div class="tblwrap"><table><tbody>'+[['Parts',P.parts],P.markup?['Markup',P.markup]:null,['Labor, '+P.hours.toFixed(1)+' hr, '+P.welds+' joints',P.labor],P.tax?['Tax',P.tax]:null].filter(Boolean).map(r=>'<tr><td>'+r[0]+'</td><td>'+xbMoney(r[1])+'</td></tr>').join('')+'<tr><td><b>Total</b></td><td><b id="xb-qtotal">'+xbMoney(P.total)+'</b></td></tr></tbody></table></div>'+(P.missing?'<div class="note warn">'+P.missing+(P.missing===1?' item has':' items have')+' no price yet, so the total is short.</div>':'');
+document.addEventListener('input',e=>{ const el=e.target; if(!el.classList||!el.classList.contains('xbq')) return; const Q=XB.quote;
+  if(el.dataset.q) Q[el.dataset.q]=el.value===''?0:Math.max(0,+el.value||0); else { const r=xbPrice().rows[+el.dataset.qp]; if(!r) return; Q.price[r.key]=el.value===''?'':Math.max(0,+el.value||0); const all=xbPrices(); if(el.value==='') delete all[r.key]; else all[r.key]=Q.price[r.key]; try{ localStorage.setItem(XB_PRICES,JSON.stringify(all)); }catch(err){} }
+  const P=xbPrice(); if(el.dataset.qp) document.querySelector('#xb-quote [data-qs="'+el.dataset.qp+'"]').textContent=P.rows[+el.dataset.qp].each===null?'':xbMoney(P.rows[+el.dataset.qp].sum); $('xb-qsum').innerHTML=xbQuoteSum(P); });
+/* the customer's page: the items without their prices, one figure for parts and one for labor */
+function xbQuotePage(){ const P=xbPrice(), c=XB.card||{}, day=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}), row=(a,b,s)=>'<tr'+(s?' class="t"':'')+'><td>'+a+'</td><td>'+b+'</td></tr>';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quote'+(c.job?', '+esc(c.job):'')+'</title><style>body{font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif;color:#1b1f24;background:#fff;max-width:720px;margin:0 auto;padding:28px 18px}h1{font-size:26px;margin:0}h2{font-size:17px;margin:26px 0 6px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{padding:7px 0;border-bottom:1px solid #d5dade;vertical-align:top}td:last-child{text-align:right;white-space:nowrap;padding-left:16px}.t td{font-weight:700;font-size:19px;border-bottom:0;border-top:2px solid}p{margin:4px 0}.n{white-space:pre-wrap;margin-top:18px}@media print{body{padding:0}}</style></head><body><h1>Quote</h1><p>'+[c.job,c.who&&'For '+c.who,c.shop,c.mail,day].filter(Boolean).map(esc).join('<br>')+'</p>'+
+    '<h2>What is in it</h2><table>'+P.rows.map(r=>row(esc(r.name),r.unit?r.qty.toFixed(1)+' ft ('+(r.qty*0.3048).toFixed(2)+' m)':r.qty)).join('')+'</table><h2>Price</h2><table>'+row('Parts and material',xbMoney(P.parts+P.markup))+row('Labor',xbMoney(P.labor))+(P.tax?row('Tax',xbMoney(P.tax)):'')+row('Total',xbMoney(P.total),true)+'</table>'+(c.note?'<div class="n">'+esc(c.note)+'</div>':'')+'</body></html>'; }
+function xbQuoteSave(){ const say=(t,b)=>{ const m=$('xb-qmsg'); m.textContent=t; m.classList.toggle('st-bad',!!b); }, P=xbPrice(); if(P.missing) return say('Give every item a price first: '+P.missing+' still empty. Type 0 for one you have.',true);
+  saveTextFile(((XB.card||{}).job||'Exhaust').replace(/[^\w\- .]+/g,' ').trim()+' quote.html',xbQuotePage(),'text/html',say); }
 /*@BUILDER_CORE_END@*/
 function projLoadAll(){ try{ const a=JSON.parse(localStorage.getItem(PROJ_KEY)||'[]'); return Array.isArray(a)?a.filter(p=>p&&p.data&&p.name):[]; }catch(e){ return []; } }
 function projStoreAll(a){ try{ localStorage.setItem(PROJ_KEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
@@ -38371,7 +38429,7 @@ function projApply0(d){
   // the exact base values (a field's input event reads back its rounded display)
   inps.forEach(el=>{ const s=d.vals[el.id]; if(el.dataset.kind&&s){ el._b=s.b===null?NaN:+s.b; if(Number.isFinite(el._b)) showInput(el); else el.value=''; } });
   try{ fuelSync(); }catch(e){}
-  const ui=d.ui||{};
+  const ui=d.ui||{}; XB.scan=null; XB.quote.price={};
   for(const k in PROJ_UI){ const [o]=PROJ_UI[k], v=ui[k]; if(!v) continue;
     // a NaN (blank) number is null in the file: back to NaN where the section holds a number
     for(const kk in v){ if(o[kk]&&typeof o[kk]==='object'&&!Array.isArray(o[kk])&&v[kk]&&typeof v[kk]==='object'&&!Array.isArray(v[kk])) Object.assign(o[kk],v[kk]); else o[kk]=v[kk]===null&&typeof o[kk]==='number'?NaN:v[kk]; } }
@@ -38461,7 +38519,7 @@ function projSave(name,at){
   projRender(); projCur(p.name); projMsg('Saved “'+p.name+'”.'); return p;
 }
 async function projExport(p){
-  const fname=(p.name.replace(/[^\w\- .]+/g,'_').trim()||'project')+'.exhaust.json', text=JSON.stringify(p.data,null,1);
+  const fname=(p.name.replace(/[^\w\- .]+/g,'_').trim()||'project')+'.exhaust.json', text=JSON.stringify(typeof xbScanOut==='function'?await xbScanOut(p.data):p.data,null,1);
   if(FUSION||HOST){ const res=await saveCall('saveText',{filename:fname,text,title:'Export project'}); projMsg(res&&res.ok?res.msg:((res&&res.msg)||'Not saved.'),!(res&&res.ok)&&!(res&&res.msg==='Not saved.')); return; }
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download=fname; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000);
   projMsg('Exported '+fname+'.');
@@ -38478,12 +38536,13 @@ $('proj-list').addEventListener('click',e=>{
   else if(k==='over') projSave(p.name,i);
   else if(k==='exp') projExport(p);
   else if(k==='del'){ if(b.dataset.armed!=='1'){ b.dataset.armed='1'; b.textContent='Delete for good?'; b.classList.add('bad'); return; }
-    all.splice(i,1); projStoreAll(all); projRender(); projMsg('Deleted “'+p.name+'”.'); $('proj-out').innerHTML=''; }
+    all.splice(i,1); projStoreAll(all); xbScanTidy(); projRender(); projMsg('Deleted “'+p.name+'”.'); $('proj-out').innerHTML=''; }
 });
 $('proj-file').addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0]; if(!f) return;
-  f.text().then(t=>{ let d; try{ d=JSON.parse(t); }catch(err){ throw new Error('the file is not JSON'); }
+  f.text().then(async t=>{ let d; try{ d=JSON.parse(t); }catch(err){ throw new Error('the file is not JSON'); }
     if(!d||d.exhaustTunerProject!==1||!d.vals) throw new Error('the file is not an Exhaust Tuner project');
+    await xbScanIn(d);
     const all=projLoadAll(); let name=String(d.name||f.name.replace(/\.exhaust\.json$|\.json$/i,'')), n=2; const base=name;
     while(all.some(p=>p.name===name)) name=base+' ('+(n++)+')';
     d.name=name; all.push({name,saved:d.saved||new Date().toISOString(),data:d});
