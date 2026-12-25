@@ -1,5 +1,10 @@
 # Exhaust Tuner project — status (keep current; read after any context reset)
 
+## 3-D muffler acoustics (2026-12-25, branch muffler-3d)
+`rust/et_fem` (program `exhaust-tuner-fem`): finite-element sound field in a muffler, to a 2 x 2 transfer matrix. Empty, packed and
+perforated; no flow; not wired to the page or installer. Packed cans of Lee and Selamet within 1.7 dB on average to 3 kHz (plane-wave
+model 12.7). docs/MUFFLER_3D_1_2026-12-25.md. Next: mean flow, the gas space from Fusion, the Spintech.
+
 ## Builder to Fusion (2026-12-24)
 The Builder tab hands its exhaust to Fusion as a parametric assembly: `SysCore.fusionDoc` -> `fusion-addin/sysbuild.py`, through the
 panel (action `buildSystem`) or the "Build exhaust system" button with the saved file. Run live in Fusion: every part type and a merge,

@@ -53,3 +53,4 @@ test-results/
 cfd/tests/cad_tract_mm.stl
 # Listen validation renders (regenerate with validation/listen/outback_listen.js)
 validation/listen/out/
+rust/et_fem/target/

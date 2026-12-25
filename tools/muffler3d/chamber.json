@@ -1,0 +1,33 @@
+{
+ "mesh": "chamber.msh",
+ "gas": {
+  "c": 520.2,
+  "rho": 0.5245
+ },
+ "parts": 4,
+ "open": [
+  [
+   "chamber",
+   "in"
+  ],
+  [
+   "chamber",
+   "out"
+  ]
+ ],
+ "ports": [
+  {
+   "name": "port1",
+   "pipe": 0.06
+  },
+  {
+   "name": "port2",
+   "pipe": 0.06
+  }
+ ],
+ "freqs": {
+  "from": 100,
+  "to": 3000,
+  "step": 20
+ }
+}

@@ -1,0 +1,272 @@
+{
+ "what": "exhaust-tuner-fem and the plane-wave model against published measurements (tools/muffler3d/validate.py)",
+ "largest_edge_m": 0.011,
+ "c_m_s": 343.7,
+ "rho_kg_m3": 1.2,
+ "cases": [
+  {
+   "case": "C04 long resonator, 2 % open, empty",
+   "unknowns": 6868,
+   "points": [
+    {
+     "f_Hz": 350,
+     "measured_dB": 8,
+     "plane_dB": 7.3,
+     "fem_dB": 7.3
+    },
+    {
+     "f_Hz": 690,
+     "measured_dB": 0.5,
+     "plane_dB": 0.4,
+     "fem_dB": 0.5
+    },
+    {
+     "f_Hz": 1100,
+     "measured_dB": 11,
+     "plane_dB": 10.8,
+     "fem_dB": 11.3
+    },
+    {
+     "f_Hz": 1440,
+     "measured_dB": 14.5,
+     "plane_dB": 12.9,
+     "fem_dB": 11.4
+    },
+    {
+     "f_Hz": 1700,
+     "measured_dB": 3.5,
+     "plane_dB": 5.1,
+     "fem_dB": 3.7
+    },
+    {
+     "f_Hz": 2020,
+     "measured_dB": 25,
+     "plane_dB": 14.1,
+     "fem_dB": 21.3
+    },
+    {
+     "f_Hz": 2400,
+     "measured_dB": 3,
+     "plane_dB": 2.1,
+     "fem_dB": 1.7
+    },
+    {
+     "f_Hz": 2720,
+     "measured_dB": 23.5,
+     "plane_dB": 21.5,
+     "fem_dB": 15.5
+    }
+   ]
+  },
+  {
+   "case": "C07 Kirby silencer A, packed",
+   "unknowns": 12437,
+   "points": [
+    {
+     "f_Hz": 250,
+     "measured_dB": 6,
+     "plane_dB": 3.5,
+     "fem_dB": 6.0
+    },
+    {
+     "f_Hz": 500,
+     "measured_dB": 16,
+     "plane_dB": 12.2,
+     "fem_dB": 16.1
+    },
+    {
+     "f_Hz": 750,
+     "measured_dB": 25,
+     "plane_dB": 21.1,
+     "fem_dB": 25.5
+    },
+    {
+     "f_Hz": 1000,
+     "measured_dB": 31,
+     "plane_dB": 29.3,
+     "fem_dB": 34.0
+    },
+    {
+     "f_Hz": 1150,
+     "measured_dB": 37,
+     "plane_dB": 34.0,
+     "fem_dB": 38.7
+    },
+    {
+     "f_Hz": 1500,
+     "measured_dB": 37,
+     "plane_dB": 44.1,
+     "fem_dB": 46.2
+    },
+    {
+     "f_Hz": 2000,
+     "measured_dB": 32,
+     "plane_dB": 57.4,
+     "fem_dB": 43.4
+    }
+   ]
+  },
+  {
+   "case": "C08 empty_8.4pct_2.49",
+   "unknowns": 12683,
+   "points": [
+    {
+     "f_Hz": 250,
+     "measured_dB": 16,
+     "plane_dB": 14.7,
+     "fem_dB": 14.7
+    },
+    {
+     "f_Hz": 660,
+     "measured_dB": 0.5,
+     "plane_dB": 0.9,
+     "fem_dB": 1.2
+    },
+    {
+     "f_Hz": 1000,
+     "measured_dB": 16,
+     "plane_dB": 16.4,
+     "fem_dB": 17.0
+    },
+    {
+     "f_Hz": 1330,
+     "measured_dB": 1,
+     "plane_dB": 1.9,
+     "fem_dB": 2.9
+    }
+   ]
+  },
+  {
+   "case": "C08 packed100_8.4pct_2.49",
+   "unknowns": 12683,
+   "points": [
+    {
+     "f_Hz": 500,
+     "measured_dB": 22,
+     "plane_dB": 18.8,
+     "fem_dB": 19.6
+    },
+    {
+     "f_Hz": 1000,
+     "measured_dB": 30,
+     "plane_dB": 25.9,
+     "fem_dB": 28.7
+    },
+    {
+     "f_Hz": 1450,
+     "measured_dB": 37.5,
+     "plane_dB": 31.7,
+     "fem_dB": 35.8
+    },
+    {
+     "f_Hz": 2000,
+     "measured_dB": 27,
+     "plane_dB": 39.4,
+     "fem_dB": 26.2
+    },
+    {
+     "f_Hz": 2500,
+     "measured_dB": 21,
+     "plane_dB": 46.8,
+     "fem_dB": 19.3
+    },
+    {
+     "f_Hz": 3000,
+     "measured_dB": 18,
+     "plane_dB": 28.4,
+     "fem_dB": 18.3
+    }
+   ]
+  },
+  {
+   "case": "C08 packed100_25.7pct_2.49",
+   "unknowns": 12683,
+   "points": [
+    {
+     "f_Hz": 500,
+     "measured_dB": 20,
+     "plane_dB": 18.3,
+     "fem_dB": 19.0
+    },
+    {
+     "f_Hz": 1000,
+     "measured_dB": 27,
+     "plane_dB": 24.1,
+     "fem_dB": 26.7
+    },
+    {
+     "f_Hz": 1900,
+     "measured_dB": 40,
+     "plane_dB": 31.2,
+     "fem_dB": 38.2
+    },
+    {
+     "f_Hz": 2500,
+     "measured_dB": 32,
+     "plane_dB": 35.2,
+     "fem_dB": 29.4
+    },
+    {
+     "f_Hz": 3000,
+     "measured_dB": 27,
+     "plane_dB": 38.4,
+     "fem_dB": 27.3
+    }
+   ]
+  },
+  {
+   "case": "C08 packed200_8.4pct_2.49",
+   "unknowns": 12683,
+   "points": [
+    {
+     "f_Hz": 950,
+     "measured_dB": 52,
+     "plane_dB": 38.1,
+     "fem_dB": 46.4
+    },
+    {
+     "f_Hz": 1500,
+     "measured_dB": 38,
+     "plane_dB": 53.7,
+     "fem_dB": 36.5
+    },
+    {
+     "f_Hz": 2000,
+     "measured_dB": 33,
+     "plane_dB": 79.6,
+     "fem_dB": 30.8
+    },
+    {
+     "f_Hz": 3000,
+     "measured_dB": 24,
+     "plane_dB": 29.6,
+     "fem_dB": 24.9
+    }
+   ]
+  },
+  {
+   "case": "C08 packed200_25.7pct_2.49",
+   "unknowns": 12683,
+   "points": [
+    {
+     "f_Hz": 1300,
+     "measured_dB": 63,
+     "plane_dB": 41.1,
+     "fem_dB": 60.7
+    },
+    {
+     "f_Hz": 2000,
+     "measured_dB": 43,
+     "plane_dB": 52.3,
+     "fem_dB": 43.3
+    },
+    {
+     "f_Hz": 3000,
+     "measured_dB": 40,
+     "plane_dB": 66.3,
+     "fem_dB": 44.1
+    }
+   ]
+  }
+ ]
+}
