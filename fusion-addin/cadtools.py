@@ -1584,7 +1584,7 @@ ASSEMBLY_WORDS = ('This design is an Assembly design. Fusion does not let anythi
 
 # the panel actions that build into the design (refused up front in an Assembly design)
 BUILD_ACTIONS = ('pipe', 'build', 'centerlines', 'boom', 'route', 'chargeRouteBuild', 'jig', 'hang', 'mountBuild',
-                 'helmholtz', 'chamber', 'revchamber', 'printSplit', 'buildCones', 'mandrelTube')
+                 'helmholtz', 'chamber', 'revchamber', 'printSplit', 'buildCones', 'mandrelTube', 'refitSystem')
 
 
 def assembly_refusal(action):
@@ -6272,6 +6272,38 @@ def act_build_system(data):
     return dict(rep, msg=SYB.summary(rep))
 
 
+def act_refit_system(_data=None):
+    """In a design made by act_build_system with pipes that merge: after its sizes were changed, the pipes that were fitted to
+    reach the merges are worked out again from the parameters as they are now, and those parameters set. One undo step."""
+    design = _design()
+    at = design.attributes.itemByName('ExhaustTuner', 'system')
+    if not at:
+        raise ValueError('This design has no fitted side to refit. It works in a design made by "Build exhaust system" from a system with a merge.')
+    ups, v = design.userParameters, {}
+    for i in range(ups.count):
+        p = ups.item(i)
+        v[p.name] = p.value * (10.0 if p.unit in ('mm', 'cm', 'm', 'in', 'ft') else 180.0 / math.pi if p.unit in ('deg', 'rad') else 1.0)
+    try:
+        new, gaps, bad = SYB.refit(at.value, v)
+    except KeyError as x:
+        raise ValueError('The parameter %s is missing, so the pipes cannot be worked out. Undo what removed or renamed it.' % x)
+    # a size typed as a formula of the user's own is replaced by the number that fits
+    change = [(ups.itemByName(k), k, x) for k, x in new.items() if abs(x - v[k]) > 1e-7]
+    if change:
+        size = {'in': 25.4, 'ft': 304.8, 'cm': 10.0, 'm': 1000.0}               # written in the units the parameter already has
+        text = ['%.9f %s' % ((x, 'deg') if k.endswith(('_Angle', '_Clock')) else (x / size.get(p.unit, 1.0), p.unit if p.unit in size else 'mm')) for p, k, x in change]
+        if hasattr(design, 'modifyParameters'):
+            design.modifyParameters([p for p, _k, _x in change], [adsk.core.ValueInput.createByString(t) for t in text])      # all at once: no broken state in between
+        else:
+            for (p, _k, _x), t in zip(change, text):
+                p.expression = t
+        design.computeAll()
+    worst = max(gaps or [0.0])
+    msg = ('Refitted: %d sizes changed, and the fitted pipes reach their merges again (they were off by up to %s).' % (len(change), MDT.both(worst / 10.0))) if change else \
+        'Nothing to do: the fitted pipes already reach their merges.' if not bad else ''
+    return {'ok': not bad or bool(change), 'msg': ' '.join([msg] + bad).strip(), 'changed': len(change), 'gap_mm': worst, 'bad': bad}
+
+
 # --------------------------------------------------------------------------
 # Mandrel tube (mandreltube.py): a sketched path as the bends and straights it is welded from
 # --------------------------------------------------------------------------
@@ -6582,6 +6614,63 @@ def _drop_cone_command(ui, panel_id):
         pass
 
 
+REFIT_CMD_ID = 'exhaustTunerRefitCmd'
+REFIT_CMD_NAME = 'Refit merged exhaust'
+REFIT_CMD_TIP = 'After changing sizes in an exhaust built from the Builder: work out the fitted pipes again so that every side reaches its merge'
+
+
+class _RefitExecute(adsk.core.CommandEventHandler):
+    def notify(self, args):
+        try:
+            res = _dispatch('refitSystem', '{}')
+            if res.get('ok'):
+                _ui.messageBox(str(res.get('msg')), REFIT_CMD_NAME)
+            else:
+                args.executeFailed = True
+                args.executeFailedMessage = str(res.get('msg') or 'Not refitted.')
+        except Exception:
+            args.executeFailed = True
+            args.executeFailedMessage = 'Refit failed: %s' % traceback.format_exc()
+
+
+class _RefitCreated(adsk.core.CommandCreatedEventHandler):
+    def notify(self, args):
+        try:
+            h = _RefitExecute()
+            args.command.execute.add(h)
+            _handlers.append(h)
+        except Exception:
+            _ui.messageBox('Could not start Refit merged exhaust:\n%s' % traceback.format_exc())
+
+
+def _make_refit_command(ui, panel_id, handlers):
+    """The "Refit merged exhaust" button beside the panel's own. A failure here leaves the rest of the add-in running."""
+    try:
+        old = ui.commandDefinitions.itemById(REFIT_CMD_ID)
+        if old:
+            old.deleteMe()
+        cd = ui.commandDefinitions.addButtonDefinition(REFIT_CMD_ID, REFIT_CMD_NAME, REFIT_CMD_TIP, '')
+        h = _RefitCreated()
+        cd.commandCreated.add(h)
+        handlers.append(h)
+        panel = ui.allToolbarPanels.itemById(panel_id)
+        if panel and not panel.controls.itemById(REFIT_CMD_ID):
+            panel.controls.addCommand(cd)
+        return cd
+    except Exception:
+        return None
+
+
+def _drop_refit_command(ui, panel_id):
+    try:
+        panel = ui.allToolbarPanels.itemById(panel_id)
+        for it in (panel.controls.itemById(REFIT_CMD_ID) if panel else None, ui.commandDefinitions.itemById(REFIT_CMD_ID)):
+            if it:
+                it.deleteMe()
+    except Exception:
+        pass
+
+
 def _make_mandrel_command(ui, panel_id, handlers):
     """The "Build mandrel tube" button beside the panel's own (Solid > Create). A failure here leaves the rest of the
     add-in running."""
@@ -6681,7 +6770,7 @@ def _drop_sys_command(ui, panel_id):
 
 ACTIONS = {'measure': act_measure, 'setKeepouts': act_set_keepouts, 'clearance': act_clearance,
            'pipe': act_pipe, 'build': act_build, 'centerlines': act_centerlines, 'boom': act_boom,
-           'route': act_route, 'chargeRoute': act_charge_route, 'chargeRouteBuild': act_charge_build, 'setHotKeepouts': act_set_hot, 'jig': act_jig, 'hang': act_hang, 'hangPick': act_hang_pick, 'mountPlace': act_mount_place, 'mountPick': act_mount_pick, 'mountBuild': act_mount_build, 'helmholtz': act_helmholtz, 'chamber': act_chamber, 'revchamber': act_revchamber, 'saveText': act_save_text, 'saveBase64': act_save_base64, 'saveFiles': act_save_files, 'buildCones': act_build_cones, 'buildSystem': act_build_system, 'mandrelTube': act_mandrel_tube, 'exportCfdStl': act_export_cfd_stl, 'printSplit': act_print_split, 'exportPrint': act_export_print, 'savedState': act_saved_state, 'cfdTube': act_cfd_tube,
+           'route': act_route, 'chargeRoute': act_charge_route, 'chargeRouteBuild': act_charge_build, 'setHotKeepouts': act_set_hot, 'jig': act_jig, 'hang': act_hang, 'hangPick': act_hang_pick, 'mountPlace': act_mount_place, 'mountPick': act_mount_pick, 'mountBuild': act_mount_build, 'helmholtz': act_helmholtz, 'chamber': act_chamber, 'revchamber': act_revchamber, 'saveText': act_save_text, 'saveBase64': act_save_base64, 'saveFiles': act_save_files, 'buildCones': act_build_cones, 'buildSystem': act_build_system, 'refitSystem': act_refit_system, 'mandrelTube': act_mandrel_tube, 'exportCfdStl': act_export_cfd_stl, 'printSplit': act_print_split, 'exportPrint': act_export_print, 'savedState': act_saved_state, 'cfdTube': act_cfd_tube,
            'pageReady': _note('pageReady'), 'probeResult': _note('probeResult'),
            # the page's solver runs on this PC (hostrun.py): OpenWAM without leaving Fusion
            'hostInfo': HR.host_info, 'hostCall': HR.host_call, 'hostChunk': HR.host_chunk, 'hostCancel': HR.host_cancel,
@@ -7260,6 +7349,7 @@ def start(app, ui, handlers, panel_id, build_pipe, build_centerlines):
     _make_cone_command(ui, panel_id, handlers)
     _make_sys_command(ui, panel_id, handlers)
     _make_mandrel_command(ui, panel_id, handlers)
+    _make_refit_command(ui, panel_id, handlers)
 
 
 STOP_LOG = []           # what the last stop() did, in order (the tests read it)
@@ -7325,6 +7415,7 @@ def stop(ui, panel_id):
     _drop_cone_command(ui, panel_id)
     _drop_sys_command(ui, panel_id)
     _drop_mandrel_command(ui, panel_id)
+    _drop_refit_command(ui, panel_id)
     panel = ui.allToolbarPanels.itemById(panel_id)
     ctrl = panel.controls.itemById(PANEL_CMD_ID) if panel else None
     if ctrl:

@@ -102,5 +102,35 @@ ok('body' in bad(lambda q: q['parts'][9].update(D=70)), 'a muffler smaller than 
 ok(SB.check({'format': 'x'}) and SB.check({}) and bad(lambda q: q.update(parts=[])), 'another file, or an empty one, is refused')
 rep = dict(parts=3, parameters=12, ok=True, worst_end_mm=0.0, not_fully_constrained=[], not_solid=[], timeline_errors=[], notes=[])
 ok('fully constrained' in SB.summary(rep) and 'P02' in SB.summary(dict(rep, ok=False, not_fully_constrained=['P02 Straight tube'])), 'the summary says what was checked, and what is wrong')
+# the fitted pipes made to reach again, from the parameters alone
+def fixture(n):
+    return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'system_%s.json' % n), encoding='utf-8'))
+
+
+for n in ('merge', 'merge_changed', 'merge_three', 'merge_three_changed'):
+    d = fixture(n)
+    v = {q[0]: q[2] for q in SB.params(d)}
+    F, by = {('start', 0): SB._frame0(v, 'Start')}, 0.0
+    F.update({(q['key'], 0): SB._frame0(v, q['pre']) for q in SB.sides(d)})
+    for p in d['parts']:
+        G = F[(p['on'], p['k'])]
+        by = max(by, math.dist(G['o'], p['F']['o']), 100 * math.dist(G['t'], p['F']['t']), 100 * math.dist(G['u'], p['F']['u']))
+        if p['type'] not in ('tip', 'turndown', 'split'):
+            F[(p['n'], 0)] = SB._after(G, p, v)[0]
+    ok(by < 1e-3, '%s: every part sits where the page puts it (%.6f mm)' % (n, by))
+    new, gaps, bad_ = SB.refit(SB.memo(d), v)
+    ok(len(gaps) == len(SB.sides(d)) and max(gaps) < 0.01 and not bad_, '%s: as sent, %d side(s) already reach (%.5f mm)' % (n, len(gaps), max(gaps)))
+    w = dict(v)
+    first = next(p['n'] for p in d['parts'] if p['on'] == 'start' or p['type'] == 'straight')
+    big = next(p['n'] for p in d['parts'] if p['type'] == 'straight' and not p.get('fitted'))
+    w[big + '_Length'] += 60.0
+    w['Start_Z'] += 15.0
+    new, gaps, bad_ = SB.refit(SB.memo(d), w)
+    ok(max(gaps) > 5 and not bad_, '%s: a longer pipe and a higher start leave a gap of %.0f mm' % (n, max(gaps)))
+    w.update(new)
+    _n, gaps, bad_ = SB.refit(SB.memo(d), w)
+    ok(max(gaps) < 1e-3 and all(w[p['n'] + '_Length'] > 0.9 for p in d['parts'] if p.get('fitted') and p['type'] == 'straight'), '%s: refitted, they meet again (%.6f mm)' % (n, max(gaps)))
+    w['StartB_Y'] = w['StartB_X'] = 9000.0
+    ok(SB.refit(SB.memo(d), w)[2] or max(SB.refit(SB.memo(d), w)[1]) > 0, '%s: a start moved out of reach is answered, not a crash' % n)
 print('ALL PASS' if not fails else 'FAILED %d' % fails)
 sys.exit(1 if fails else 0)

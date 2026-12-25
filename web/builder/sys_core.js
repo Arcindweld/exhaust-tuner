@@ -115,21 +115,29 @@
     return Object.assign(p, over || {});
   }
   const newSystem = () => ({ v: 1, start: { kind: 'turbo', od: 76.2, wall: 1.651, x: 0, y: 0, z: 600, yaw: 0, pitch: 0 },
-    flow: { by: 'hp', hp: 400, bsfc: 0.55, afr: 11.8, lbmin: 40, T: 800, cool: 40 }, target: { on: false, x: 3500, y: 500, z: 300 }, root: null,
-    two: { on: false, x: 0, y: 0, z: 600, yaw: 0, pitch: 0 }, root2: null });      // the second start, for a merge: side B is root2, its last parts (auto) fitted to reach the merge
+    flow: { by: 'hp', hp: 400, bsfc: 0.55, afr: 11.8, lbmin: 40, T: 800, cool: 40 }, target: { on: false, x: 3500, y: 500, z: 300 }, root: null });
+  /* every merge on the main run has a side of its own: p.side = {x, y, z, yaw, pitch (its start), clr (radius to fit with), pct
+     (percent of all the gas; absent or 0: an even share), root (its parts, a plain run whose last ones, auto, are fitted to reach the merge)}.
+     A system saved before there could be several has one side in sys.two and sys.root2: moved onto its merge here */
+  function modern(sys) { if (sys.root2 !== undefined || sys.two !== undefined) { const t = sys.two || {}, m = merges(sys)[0]; if (m && !m.side && t.on) m.side = { x: t.x, y: t.y, z: t.z, yaw: t.yaw, pitch: t.pitch, clr: t.clr, root: sys.root2 || null }; delete sys.two; delete sys.root2; } return sys; }
+  function merges(sys) { const out = []; for (let p = sys.root; p; p = p.kids[0]) if (p.type === 'merge') out.push(p); return out; }
+  // each start's part of the gas: [main, side 1, side 2...]; a typed share is kept, the rest is split evenly
+  function shares(sys) { const M = merges(sys), typed = M.map(m => m.side && m.side.pct > 0 ? Math.min(0.95, m.side.pct / 100) : null), t = typed.reduce((a, x) => a + (x || 0), 0), f = t > 0.95 ? 0.95 / t : 1, even = (1 - t * f) / (1 + typed.filter(x => x === null).length), s = typed.map(x => x === null ? even : x * f); return [1 - s.reduce((a, x) => a + x, 0)].concat(s); }
 
   /* edit: every function changes the system given */
-  function walk(sys, fn) { (function go(p, par, k, rk) { if (!p) return; fn(p, par, k, rk); p.kids.forEach((c, i) => go(c, p, i, rk)); })(sys.root, null, 0, 'root'); if (sys.root2) go2(sys.root2); function go2(p) { let par = null, k = 0; while (p) { fn(p, par, k, 'root2'); par = p; k = 0; p = p.kids[0]; } } }
+  function walk(sys, fn) { modern(sys); (function go(p, par, k) { if (!p) return; fn(p, par, k, 'root'); if (p.side) { let a = null; for (let c = p.side.root; c; c = c.kids[0]) { fn(c, a, 0, p.id); a = c; } } p.kids.forEach((c, i) => go(c, p, i)); })(sys.root, null, 0); }
+  // the first part of a run: the main one ('root') or the side of the merge with that id
+  const setRoot = (sys, rk, v) => { if (rk === 'root') sys.root = v; else find(sys, rk).p.side.root = v; };
   function find(sys, id) { let r = null; walk(sys, (p, par, k, rk) => { if (p.id === id) r = { p, par, k, rk }; }); return r; }
   // snap a part on an open end ({par: id or null, k})
-  function attach(sys, at, part) { if (!at.par) { if (sys.root) return false; sys.root = part; return true; } const f = find(sys, at.par); if (!f || f.rk === 'root2' || !(at.k < f.p.kids.length) || f.p.kids[at.k]) return false; f.p.kids[at.k] = part; return true; }
+  function attach(sys, at, part) { if (!at.par) { if (sys.root) return false; sys.root = part; return true; } const f = find(sys, at.par); if (!f || f.rk !== 'root' || !(at.k < f.p.kids.length) || f.p.kids[at.k]) return false; f.p.kids[at.k] = part; return true; }
   // put a part in front of an existing one (it takes the old one's place; the old one follows on its first outlet)
-  function insertBefore(sys, id, part) { const f = find(sys, id); if (!f || !part.kids.length) return false; part.kids[0] = f.p; if (f.par) f.par.kids[f.k] = part; else sys[f.rk] = part; return true; }
-  // side B: a part after the one given, or after the last one of your own (the fitted ones always stay last)
-  function insertAfterB(sys, id, part) { if (!part.kids.length || part.kids.length > 1 || part.type === 'merge') return false; const f = id && find(sys, id); let at = f && f.rk === 'root2' && !f.p.auto ? f.p : null;
-    if (!at) for (let p = sys.root2; p && !p.auto; p = p.kids[0]) at = p; if (at) { part.kids[0] = at.kids[0]; at.kids[0] = part; } else { part.kids[0] = sys.root2; sys.root2 = part; } return true; }
+  function insertBefore(sys, id, part) { const f = find(sys, id); if (!f || !part.kids.length) return false; part.kids[0] = f.p; if (f.par) f.par.kids[f.k] = part; else setRoot(sys, f.rk, part); return true; }
+  // a side: a part after the one given (which may be the merge itself), or after the last one of your own (the fitted ones always stay last)
+  function insertAfterB(sys, id, part) { if (!part.kids.length || part.kids.length > 1 || part.type === 'merge') return false; const f = id && find(sys, id), m = f && f.rk !== 'root' ? find(sys, f.rk).p : f && f.p.type === 'merge' ? f.p : merges(sys)[0]; if (!m || !m.side) return false; let at = f && f.rk !== 'root' && !f.p.auto ? f.p : null;
+    if (!at) for (let p = m.side.root; p && !p.auto; p = p.kids[0]) at = p; if (at) { part.kids[0] = at.kids[0]; at.kids[0] = part; } else { part.kids[0] = m.side.root; m.side.root = part; } return true; }
   // take a part out: what follows closes up on its place; a split keeps its first side
-  function remove(sys, id) { const f = find(sys, id); if (!f) return false; const next = f.p.kids.find(Boolean) || null; if (f.par) f.par.kids[f.k] = next; else sys[f.rk] = next; if (f.p.type === 'merge') { sys.two.on = false; sys.root2 = null; } return true; }
+  function remove(sys, id) { const f = find(sys, id); if (!f) return false; const next = f.p.kids.find(Boolean) || null; if (f.par) f.par.kids[f.k] = next; else setRoot(sys, f.rk, next); return true; }
   function clone(p) { if (!p) return null; const c = Object.assign({}, p, { id: uid() }); c.kids = p.kids.map(clone); return c; }
   // side B as the mirror of side A about the split's own plane: the same parts, every clock mirrored
   function mirrorSide(sys, id) {
@@ -160,9 +168,9 @@
   const slide = (F, L) => ({ o: V.add(F.o, V.mul(F.t, L)), t: F.t, u: F.u });
   /* lay out the system: {parts: [{p, od, wall, od2, F (in), ends, tubes: [{rings: [{o, t, u, d, k, r}]}], line (centreline points), L}], open: [{par, k, F, od}], tips} */
   function layout(sys) {
-    const parts = [], open = [], w = sys.start.wall; let merge = null, bank = 0;
+    const parts = [], open = [], w = sys.start.wall; const joins = []; let bank = 0;
     const ringS = (F, r) => ({ o: F.o, t: F.t, u: F.u, d: F.u, k: 1, r });
-    sys = Object.assign({ two: { on: false }, root2: null }, sys);
+    modern(sys);
     walk(sys, p => { const n = +String(p.id).slice(1); if (n > seq) seq = n; });
     const go = (p, F, od, par, k, dist, path) => {
       if (!p) { open.push({ par: par ? par.id : null, k, F, od, dist, path, bank }); return; }
@@ -181,7 +189,7 @@
         // the split run backwards: this pipe comes in on side A's leg; clock = where side B comes from
         const r2 = p.od2 / 2, W = wye(p), S = slide(F, W.leg), ax = V.cross(F.t, clockDir(F, p.roll)), O = turn(S, ax, -p.ang * D2R), B = turn(S, ax, -2 * p.ang * D2R), b0 = slide(B, -W.leg), e = slide(O, W.stub);
         [F, b0].forEach(G => q.tubes.push([ringS(G, r), ringS(slide(G, W.leg * 0.65), r), ringS(slide(G, W.leg), r2)])); q.tubes.push([ringS(O, r2), ringS(e, r2)]);
-        q.ends = [e]; q.od2 = p.od2; q.L = W.stub + W.leg; merge = { id: p.id, F: b0, od, dist: dist + q.L };
+        q.ends = [e]; q.od2 = p.od2; q.L = W.stub + W.leg; joins.push({ id: p.id, p, side: p.side, F: b0, od, dist: dist + q.L, endB: null, joined: false, bank: joins.length + 1 });
       } else {
         const L = p.L + (p.type === 'cat' ? 2 * p.cone : 0), e = slide(F, L); q.L = L; q.od2 = p.type === 'reducer' ? p.od2 : od;
         if (p.type === 'reducer') q.tubes.push([ringS(F, r), ringS(e, p.od2 / 2)]);
@@ -198,11 +206,11 @@
       if (TYPES[p.type].end) open.push({ par: p.id, k: -1, F: q.end, od: q.od2, dist: dist + q.L, path, bank, done: true });
     };
     go(sys.root, startFrame(sys.start), sys.start.od, null, 0, 0, []);
-    let endB = null, joined = false; if (merge && sys.two.on) { bank = 1; const n = open.length; go(sys.root2, startFrame(sys.two), merge.od, null, 0, 0, []); endB = open.splice(n)[0] || null;
-      joined = !!endB && V.len(V.sub(endB.F.o, merge.F.o)) < 1 && V.dot(endB.F.t, merge.F.t) > 0.99995 && Math.abs(endB.od - merge.od) < 0.01; }
+    joins.forEach(m => { if (!m.side) return; bank = m.bank; const n = open.length; go(m.side.root, startFrame(m.side), m.od, null, 0, 0, []); m.endB = open.splice(n)[0] || null;
+      m.joined = !!m.endB && V.len(V.sub(m.endB.F.o, m.F.o)) < 1 && V.dot(m.endB.F.t, m.F.t) > 0.99995 && Math.abs(m.endB.od - m.od) < 0.01; });
     // the low point, each ring's lowest edge: r x the horizontal share of the ring's plane
     let low = null; parts.forEach(q => q.tubes.forEach(T => T.forEach(e => { const z = e.o[2] - e.r * Math.sqrt(Math.max(0, 1 - e.t[2] ** 2)); if (!low || z < low.z) low = { z, id: q.p.id }; })));
-    return { parts, open, low, tips: open, merge, endB, joined };
+    return { parts, open, low, tips: open, joins, merge: joins[0] || null, endB: joins[0] ? joins[0].endB : null, joined: joins.length > 0 && joins.every(m => m.joined) };
   }
 
   /* a run of tube from an open end to a point and direction: straight, bend, straight, bend, straight, both bends of one
@@ -221,24 +229,27 @@
     if (V.len(V.sub(f.o, G.o)) > 0.99 || V.dot(f.t, G.t) < 0.99995) return null;
     return { parts: out, turn: (best.q1 + best.q2) / D2R, len: out.reduce((x, p) => x + (p.type === 'bend' ? p.ang * D2R * R : p.L), 0) };
   }
-  /* side B's fitted parts, made again: call after every change. {ok} or {ok: false} when no pair of bends reaches */
+  /* the fitted parts of every side, made again: call after every change. {ok, by: {merge id: {ok, turn, len} or {ok: false, size}}}; not ok when
+     no pair of bends reaches */
   function fit(sys) {
-    if (!sys.two) Object.assign(sys, { two: newSystem().two, root2: null });
-    const cut = () => { let last = null; for (let p = sys.root2; p; p = p.kids[0]) { if (p.auto) { if (last) last.kids[0] = null; else sys.root2 = null; break; } last = p; } return last; };
-    const old = []; walk(sys, (p, a, k, rk) => { if (p.auto && rk === 'root2') old.push(p.id); });
-    const last = cut(); if (!sys.two.on) return { ok: true }; const L = layout(sys); if (!L.merge || !L.endB) return { ok: false };
-    const R = Math.abs(L.endB.od - L.merge.od) < 0.01 ? routeTo(L.endB.F, L.merge.F, L.merge.od, sys.two.clr) : null; if (!R) return { ok: false, size: Math.abs(L.endB.od - L.merge.od) >= 0.01 };
-    let at = last; R.parts.forEach((p, i) => { p.auto = true; if (old[i]) p.id = old[i]; if (at) at.kids[0] = p; else sys.root2 = p; at = p; }); return { ok: true, turn: R.turn, len: R.len };
+    modern(sys); const by = {}, old = {}, last = {};
+    merges(sys).forEach(m => { if (!m.side) return; const o = old[m.id] = []; let at = null, p = m.side.root; while (p && !p.auto) { at = p; p = p.kids[0]; } for (; p; p = p.kids[0]) if (p.auto) o.push(p.id); if (at) at.kids[0] = null; else m.side.root = null; last[m.id] = at; });
+    layout(sys).joins.forEach(j => { const m = j.p; if (!m.side) return; if (!j.endB) { by[m.id] = { ok: false }; return; }
+      const size = Math.abs(j.endB.od - j.od) >= 0.01, R = size ? null : routeTo(j.endB.F, j.F, j.od, m.side.clr); if (!R) { by[m.id] = { ok: false, size }; return; }
+      let at = last[m.id]; R.parts.forEach((p, i) => { p.auto = true; if (old[m.id][i]) p.id = old[m.id][i]; if (at) at.kids[0] = p; else m.side.root = p; at = p; }); by[m.id] = { ok: true, turn: R.turn, len: R.len }; });
+    return { ok: Object.values(by).every(x => x.ok), by };
   }
   /* put a merge on an end of the main run: a bend turns the pipe toward the other side by the merge's angle, so that the outlet
-     runs the way the pipe did; the second start is the first one's mirror across the car's centre (or 400 mm beside it, when
-     that is the centre); side B begins as the mirror of side A's own parts, as many of them as leave room to reach the merge */
+     runs the way the pipe did; the new start is the first one's mirror across the car's centre (or 400 mm beside it, when that is
+     the centre or is taken); the side begins as the mirror of the main run's own parts, as many of them as leave room to reach it */
   function addMerge(sys, at) {
-    const L = layout(sys), e = L.open.find(o => !o.done && !o.bank && o.par === at.par && o.k === at.k); if (!e || L.merge || e.path.length) return null; const s = sys.start, side = Math.abs(s.y) > 60 ? -s.y : s.y - 400;
-    sys.two = { on: true, x: s.x, y: side, z: s.z, yaw: -s.yaw, pitch: s.pitch }; const up = []; for (let f = at.par && find(sys, at.par); f; f = f.par && find(sys, f.par.id)) up.unshift(f.p);
-    const m = makePart('merge', null, e.od), b = makePart('bend', { ang: m.ang }, e.od), dir = V.sub([e.F.o[0], side, e.F.o[2]], e.F.o); let roll = clockToward(e.F, dir); if (roll === null) roll = 90; b.roll = roll; m.roll = roll; attach(sys, at, b); attach(sys, { par: b.id, k: 0 }, m);
-    let ids = null; for (let n = up.length; n >= 0; n--) { sys.root2 = null; let last = null; up.slice(0, n).forEach(p => { const c = Object.assign({}, p, { id: uid(), kids: [null] }); if ('roll' in c) c.roll = wrap(-c.roll); if (last) last.kids[0] = c; else sys.root2 = c; last = c; }); const g = fit(sys); if (g.ok && g.turn < 100) { ids = n; break; } }
-    if (ids === null) { sys.root2 = null; fit(sys); } return m;
+    const L = layout(sys), e = L.open.find(o => !o.done && !o.bank && o.par === at.par && o.k === at.k); if (!e || e.path.length) return null; const s = sys.start, had = [s.y].concat(L.joins.map(j => j.side ? j.side.y : 0));
+    let y = Math.abs(s.y) > 60 ? -s.y : s.y - 400; while (had.some(v => Math.abs(v - y) < 60)) y -= 400;
+    const up = []; for (let f = at.par && find(sys, at.par); f; f = f.par && find(sys, f.par.id)) if (f.p.type !== 'merge') up.unshift(f.p); else up.length = 0;
+    const first = !L.joins.length, m = makePart('merge', null, e.od), b = makePart('bend', { ang: m.ang }, e.od), dir = V.sub([e.F.o[0], y, e.F.o[2]], e.F.o); let roll = clockToward(e.F, dir); if (roll === null) roll = 90; b.roll = roll; m.roll = roll;
+    m.side = { x: s.x, y, z: s.z, yaw: -s.yaw, pitch: s.pitch, root: null }; attach(sys, at, b); attach(sys, { par: b.id, k: 0 }, m);
+    let done = false; for (let n = first ? up.length : 0; n >= 0 && !done; n--) { m.side.root = null; let last = null; up.slice(0, n).forEach(p => { const c = Object.assign({}, p, { id: uid(), kids: [null] }); delete c.side; if ('roll' in c) c.roll = wrap(-c.roll); if (last) last.kids[0] = c; else m.side.root = c; last = c; }); const g = fit(sys).by[m.id]; done = !!g && g.ok && g.turn < 100; }
+    if (!done) { m.side.root = null; fit(sys); } return m;
   }
 
   /* ---------------- flow ---------------- */
@@ -267,7 +278,7 @@
     const byId = {}; L.parts.forEach(q => { byId[q.p.id] = q; q.pair = 1; });
     for (const q of L.parts) if (!(q.od - 2 * q.wall > 5) || !(q.od2 - 2 * q.wall > 5)) return { err: 'A tube’s wall is thicker than the tube allows. Check the diameters.', id: q.p.id };
     // bends closer than 8 diameters share their losses, pair by pair down each run (Idelchik 6-16)
-    [sys.root, L.joined ? sys.root2 : null].forEach(r0 => (function run(p, last, gap) { if (!p) return; const q = byId[p.id], D = q.od - 2 * q.wall;
+    [sys.root].concat(L.joins.map(j => L.joined && j.side ? j.side.root : null)).forEach(r0 => (function run(p, last, gap) { if (!p) return; const q = byId[p.id], D = q.od - 2 * q.wall;
       if (p.type === 'bend' || p.type === 'pie') { if (last && gap / D < 8) { const k = lerpT(PAIR, gap / D) / 2; last.pair = k; q.pair = k; last = null; } else last = q; gap = 0; }
       else if (p.type === 'straight' || p.type === 'flex' || p.type === 'vband') gap += p.L; else last = null;
       p.kids.forEach(c => run(c, p.type === 'split' || p.type === 'merge' ? null : last, gap)); })(r0, null, 0));
@@ -277,14 +288,14 @@
     const upK = (m, d, T, p0, K) => { let a = p0; for (let i = 0; i < 40; i++) { const s = stateP0(m, d, T, a); if (!s) throw bad; const b = p0 + K(s) * s.H; if (Math.abs(b - a) < 1e-4) return b; a = b; } return a; };
     const fOf = (m, d, T) => haaland(4 * m / (Math.PI * d * visc(T)), d, DRAWN);
     // the subtree from p's inlet: total pressure needed there for m; rec: where to write the rows
-    let atB = null;                                         // the total pressure side B needs at the merge
+    const atB = {}, part = shares(sys), sideOf = {}; L.joins.forEach((j, i) => { sideOf[j.id] = md * part[i + 1]; });      // atB: the total pressure each side needs at its merge
     function need(p, od, dist, m, rec, B) {
-      if (!p && B) return atB;
+      if (!p && B) return atB[B];
       if (!p) { const d = (od - 2 * sys.start.wall) / 1000, s = exit(d, T0(dist), m); if (rec) rec.tip = s; return s.p0; }
       const q = byId[p.id]; let p0;
-      if (p.type === 'merge') {                             // both sides carry half; the losses are on the joined flow
-        const mt = L.joined ? 2 * m : m, sub = rec ? { rows: rec.rows, tips: rec.tips } : null, down = need(p.kids[0], p.od2, dist + q.L, mt, sub), d2 = (p.od2 - 2 * q.wall) / 1000, T = T0(dist);
-        if (sub && sub.tip) rec.tips.push(Object.assign({ par: p.id, k: 0, md: mt }, sub.tip)); p0 = upK(mt, d2, T, down, () => mergeK(p.ang)); atB = p0;
+      if (p.type === 'merge') {                             // the losses are on the joined flow
+        const mt = L.joined ? m + sideOf[p.id] : m, sub = rec ? { rows: rec.rows, tips: rec.tips } : null, down = need(p.kids[0], p.od2, dist + q.L, mt, sub), d2 = (p.od2 - 2 * q.wall) / 1000, T = T0(dist);
+        if (sub && sub.tip) rec.tips.push(Object.assign({ par: p.id, k: 0, md: mt }, sub.tip)); p0 = upK(mt, d2, T, down, () => mergeK(p.ang)); atB[p.id] = p0;
         if (rec) { const s = stateP0(mt, d2, T, p0); rec.rows[p.id] = { dp0: p0 - down, in: stateP0(m, (q.od - 2 * q.wall) / 1000, T, p0), v: s.v, M: s.M, md: mt }; } return p0;
       }
       if (p.type === 'split') {
@@ -318,15 +329,15 @@
       return p0;
     }
     try {
-      const rec = { rows: {}, tips: [] }, m1 = L.joined ? md / 2 : md, p0 = need(sys.root, sys.start.od, 0, m1, rec); if (rec.tip) rec.tips.push(Object.assign({ par: null, k: 0, md }, rec.tip));
+      const rec = { rows: {}, tips: [] }, m1 = L.joined ? md * part[0] : md, p0 = need(sys.root, sys.start.od, 0, m1, rec); if (rec.tip) rec.tips.push(Object.assign({ par: null, k: 0, md }, rec.tip));
       const s = stateP0(m1, (sys.start.od - 2 * sys.start.wall) / 1000, T0(0), p0); if (!s) throw bad;
-      let two = null; if (L.joined) { const b0 = need(sys.root2, L.merge.od, 0, m1, rec, true), b = stateP0(m1, (L.merge.od - 2 * sys.start.wall) / 1000, T0(0), b0); if (!b) throw bad; two = { p0: b0, start: b, back: b.p - PATM, startHead: b0 - b.p }; }
+      const sides = L.joined ? L.joins.map((j, i) => { const m2 = md * part[i + 1], b0 = need(j.side.root, j.od, 0, m2, rec, j.id), b = stateP0(m2, (j.od - 2 * sys.start.wall) / 1000, T0(0), b0); if (!b) throw bad; return { id: j.id, share: part[i + 1], p0: b0, start: b, back: b.p - PATM, startHead: b0 - b.p }; }) : [];
       // per tip: the parts on the way, what they lose, and the speed change that makes up the rest of the gauge reading
       const paths = L.open.map(o => { const ids = []; let c = o.par; if (o.k === -1) { ids.push(c); } else if (c) ids.push(c); for (let f = c && find(sys, c); f && f.par; f = find(sys, f.par.id)) ids.push(f.par.id); ids.reverse();
         const tip = rec.tips.find(t => t.par === o.par && t.k === o.k), lost = ids.reduce((a, i) => a + rec.rows[i].dp0, 0); return { par: o.par, k: o.k, ids, dist: o.dist, lost, exitHead: tip ? tip.p0 - PATM : NaN, tip, bank: 0, startHead: p0 - s.p, back: s.p - PATM }; });
-      if (two) { const own = [], from = L.merge.id; for (let p = sys.root2; p; p = p.kids[0]) own.push(p.id); const dB = L.endB.dist, dA = byId[from].dist;      // side B's own parts, then the merge and all after it
-        paths.slice().forEach(P => { const ids = own.concat(P.ids.slice(P.ids.indexOf(from))); paths.push(Object.assign({}, P, { ids, dist: P.dist - dA + dB, lost: ids.reduce((a, i) => a + rec.rows[i].dp0, 0), bank: 1, startHead: two.startHead, back: two.back })); }); }
-      return { md, start: s, p0, back: s.p - PATM, rows: rec.rows, tips: rec.tips, paths, two, startHead: p0 - s.p };
+      const main = paths.slice(); sides.forEach((two, i) => { const j = L.joins[i], own = [], from = j.id; for (let p = j.side.root; p; p = p.kids[0]) own.push(p.id); const dB = j.endB.dist, dA = byId[from].dist;      // the side's own parts, then its merge and all after it
+        main.forEach(P => { const ids = own.concat(P.ids.slice(P.ids.indexOf(from))); paths.push(Object.assign({}, P, { ids, dist: P.dist - dA + dB, lost: ids.reduce((a, x) => a + rec.rows[x].dp0, 0), bank: i + 1, startHead: two.startHead, back: two.back })); }); });
+      return { md, start: s, p0, back: s.p - PATM, rows: rec.rows, tips: rec.tips, paths, two: sides[0] || null, sides, share: L.joined ? part[0] : 1, startHead: p0 - s.p };
     } catch (e) { if (e !== bad) throw e; return { err: 'This much gas cannot get through: it would reach the speed of sound in the pipe. Go up in size, or check the flow.', choked: true }; }
   }
 
@@ -365,21 +376,21 @@
   function fusionDoc(sys, o) {
     const L = layout(sys), num = {}, ode = {}, r = v => Math.round(v * 1e6) / 1e6, f3 = a => a.map(r), fr = F => ({ o: f3(F.o), t: f3(F.t), u: f3(F.u) });
     L.parts.forEach((q, i) => { num[q.p.id] = 'P' + String(i + 1).padStart(2, '0'); });
-    const side = {}; walk(sys, (p, par, k, rk) => { side[p.id] = { par, k, rk }; });
+    const key = id => { const i = L.joins.findIndex(j => j.id === id); return i ? 'two' + (i + 1) : 'two'; }, side = {}; walk(sys, (p, par, k, rk) => { side[p.id] = { par, k, rk }; });
     const parts = L.parts.map(q => {
-      const p = q.p, n = num[p.id], at = side[p.id], out = { n, type: p.type, name: TYPES[p.type].name.replace(/, .*/, ''), on: at.par ? num[at.par.id] : at.rk === 'root2' ? 'two' : 'start', k: at.par ? at.k : 0, od: r(q.od), F: fr(q.F), ends: q.ends.concat(q.end && !q.ends.length ? [q.end] : []).map(fr) };
+      const p = q.p, n = num[p.id], at = side[p.id], out = { n, type: p.type, name: TYPES[p.type].name.replace(/, .*/, ''), on: at.par ? num[at.par.id] : at.rk === 'root' ? 'start' : key(at.rk), k: at.par ? at.k : 0, od: r(q.od), F: fr(q.F), ends: q.ends.concat(q.end && !q.ends.length ? [q.end] : []).map(fr) };
       TYPES[p.type].f.forEach(f => { out[f[0]] = typeof p[f[0]] === 'number' ? r(p[f[0]]) : p[f[0]]; });
       if (p.type === 'turndown') out.roll = r(q.roll); if (p.type === 'pie') out.welds = pieWelds(p.ang, p.per90);
-      ode[p.id] = at.par ? (/^(reducer|merge)$/.test(at.par.type) ? num[at.par.id] + '_OutletOD' : at.par.type === 'split' ? num[at.par.id] + '_LegOD' : ode[at.par.id]) : 'Pipe_OD';
+      ode[p.id] = at.par ? (/^(reducer|merge)$/.test(at.par.type) ? num[at.par.id] + '_OutletOD' : at.par.type === 'split' ? num[at.par.id] + '_LegOD' : ode[at.par.id]) : at.rk === 'root' ? 'Pipe_OD' : ode[at.rk];
       if (p.type === 'split' || p.type === 'merge') { const W = wye(p), F = q.F, mg = p.type === 'merge', S = slide(F, mg ? W.leg : W.stub), ax = V.cross(F.t, clockDir(F, p.roll)), a = p.ang * D2R, neg = v => V.mul(v, -1);
         const arm = (t, l) => ({ o: f3(S.o), t: f3(t), L: r(l) });
         if (mg) { const O = turn(S, ax, -a); out.axis = f3(O.t); out.arms = [arm(neg(F.t), W.leg), arm(neg(turn(S, ax, -2 * a).t), W.leg), arm(O.t, W.stub)]; }
         else { out.axis = f3(F.t); out.arms = [arm(neg(F.t), W.stub), arm(turn(S, ax, a).t, W.leg), arm(turn(S, ax, -a).t, W.leg)]; } }
       return out; });
     const s = sys.start, st = x => ({ x: r(x.x), y: r(x.y), z: r(x.z), yaw: r(x.yaw), pitch: r(x.pitch) });
-    const m = L.merge && sys.two.on && L.parts.find(q => q.p.id === L.merge.id);
-    return { format: 'system-builder', version: 1, units: o && o.units === 'mm' ? 'mm' : 'in', title: o && o.title || 'Exhaust system', start: Object.assign(st(s), { od: r(s.od), wall: r(s.wall) }),
-      two: m && sys.root2 ? Object.assign(st(sys.two), { od_e: ode[m.p.id] }) : null, parts };
+    const sides = L.joins.filter(j => j.side && j.side.root).map(j => Object.assign(st(j.side), { key: key(j.id), od_e: ode[j.id], merge: num[j.id], clr: r(j.side.clr || 1.5 * j.od) }));
+    parts.forEach((p, i) => { if (L.parts[i].p.auto) p.fitted = true; });
+    return { format: 'system-builder', version: 1, units: o && o.units === 'mm' ? 'mm' : 'in', title: o && o.title || 'Exhaust system', start: Object.assign(st(s), { od: r(s.od), wall: r(s.wall) }), two: sides[0] || null, sides, parts };
   }
   function readStl(buf) {          // ArrayBuffer -> Float32Array of triangle corners, in the file's units (mm)
     const dv = new DataView(buf), n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0;
@@ -416,7 +427,7 @@
     return out;
   }
 
-  const api = { fusionDoc, V, TYPES, GAS, PATM, gammaOf, visc, haaland, stateP0, stateP, bendK, coneK, brickDp, ratedK, pieWelds, WYE, mergeK, routeTo, fit, addMerge, insertAfterB, newSystem, makePart, attach, insertBefore, remove, mirrorSide, find, walk, clone, wrap,
+  const api = { modern, merges, shares, fusionDoc, V, TYPES, GAS, PATM, gammaOf, visc, haaland, stateP0, stateP, bendK, coneK, brickDp, ratedK, pieWelds, WYE, mergeK, routeTo, fit, addMerge, insertAfterB, newSystem, makePart, attach, insertBefore, remove, mirrorSide, find, walk, clone, wrap,
     startFrame, clockDir, clockToward, layout, massFlow, elements, solve, order, bendStock, pieStock, readStl, scanGrid, scanDist, clearance };
   root.SysCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

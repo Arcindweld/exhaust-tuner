@@ -37642,21 +37642,29 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
     return Object.assign(p, over || {});
   }
   const newSystem = () => ({ v: 1, start: { kind: 'turbo', od: 76.2, wall: 1.651, x: 0, y: 0, z: 600, yaw: 0, pitch: 0 },
-    flow: { by: 'hp', hp: 400, bsfc: 0.55, afr: 11.8, lbmin: 40, T: 800, cool: 40 }, target: { on: false, x: 3500, y: 500, z: 300 }, root: null,
-    two: { on: false, x: 0, y: 0, z: 600, yaw: 0, pitch: 0 }, root2: null });      // the second start, for a merge: side B is root2, its last parts (auto) fitted to reach the merge
+    flow: { by: 'hp', hp: 400, bsfc: 0.55, afr: 11.8, lbmin: 40, T: 800, cool: 40 }, target: { on: false, x: 3500, y: 500, z: 300 }, root: null });
+  /* every merge on the main run has a side of its own: p.side = {x, y, z, yaw, pitch (its start), clr (radius to fit with), pct
+     (percent of all the gas; absent or 0: an even share), root (its parts, a plain run whose last ones, auto, are fitted to reach the merge)}.
+     A system saved before there could be several has one side in sys.two and sys.root2: moved onto its merge here */
+  function modern(sys) { if (sys.root2 !== undefined || sys.two !== undefined) { const t = sys.two || {}, m = merges(sys)[0]; if (m && !m.side && t.on) m.side = { x: t.x, y: t.y, z: t.z, yaw: t.yaw, pitch: t.pitch, clr: t.clr, root: sys.root2 || null }; delete sys.two; delete sys.root2; } return sys; }
+  function merges(sys) { const out = []; for (let p = sys.root; p; p = p.kids[0]) if (p.type === 'merge') out.push(p); return out; }
+  // each start's part of the gas: [main, side 1, side 2...]; a typed share is kept, the rest is split evenly
+  function shares(sys) { const M = merges(sys), typed = M.map(m => m.side && m.side.pct > 0 ? Math.min(0.95, m.side.pct / 100) : null), t = typed.reduce((a, x) => a + (x || 0), 0), f = t > 0.95 ? 0.95 / t : 1, even = (1 - t * f) / (1 + typed.filter(x => x === null).length), s = typed.map(x => x === null ? even : x * f); return [1 - s.reduce((a, x) => a + x, 0)].concat(s); }
 
   /* edit: every function changes the system given */
-  function walk(sys, fn) { (function go(p, par, k, rk) { if (!p) return; fn(p, par, k, rk); p.kids.forEach((c, i) => go(c, p, i, rk)); })(sys.root, null, 0, 'root'); if (sys.root2) go2(sys.root2); function go2(p) { let par = null, k = 0; while (p) { fn(p, par, k, 'root2'); par = p; k = 0; p = p.kids[0]; } } }
+  function walk(sys, fn) { modern(sys); (function go(p, par, k) { if (!p) return; fn(p, par, k, 'root'); if (p.side) { let a = null; for (let c = p.side.root; c; c = c.kids[0]) { fn(c, a, 0, p.id); a = c; } } p.kids.forEach((c, i) => go(c, p, i)); })(sys.root, null, 0); }
+  // the first part of a run: the main one ('root') or the side of the merge with that id
+  const setRoot = (sys, rk, v) => { if (rk === 'root') sys.root = v; else find(sys, rk).p.side.root = v; };
   function find(sys, id) { let r = null; walk(sys, (p, par, k, rk) => { if (p.id === id) r = { p, par, k, rk }; }); return r; }
   // snap a part on an open end ({par: id or null, k})
-  function attach(sys, at, part) { if (!at.par) { if (sys.root) return false; sys.root = part; return true; } const f = find(sys, at.par); if (!f || f.rk === 'root2' || !(at.k < f.p.kids.length) || f.p.kids[at.k]) return false; f.p.kids[at.k] = part; return true; }
+  function attach(sys, at, part) { if (!at.par) { if (sys.root) return false; sys.root = part; return true; } const f = find(sys, at.par); if (!f || f.rk !== 'root' || !(at.k < f.p.kids.length) || f.p.kids[at.k]) return false; f.p.kids[at.k] = part; return true; }
   // put a part in front of an existing one (it takes the old one's place; the old one follows on its first outlet)
-  function insertBefore(sys, id, part) { const f = find(sys, id); if (!f || !part.kids.length) return false; part.kids[0] = f.p; if (f.par) f.par.kids[f.k] = part; else sys[f.rk] = part; return true; }
-  // side B: a part after the one given, or after the last one of your own (the fitted ones always stay last)
-  function insertAfterB(sys, id, part) { if (!part.kids.length || part.kids.length > 1 || part.type === 'merge') return false; const f = id && find(sys, id); let at = f && f.rk === 'root2' && !f.p.auto ? f.p : null;
-    if (!at) for (let p = sys.root2; p && !p.auto; p = p.kids[0]) at = p; if (at) { part.kids[0] = at.kids[0]; at.kids[0] = part; } else { part.kids[0] = sys.root2; sys.root2 = part; } return true; }
+  function insertBefore(sys, id, part) { const f = find(sys, id); if (!f || !part.kids.length) return false; part.kids[0] = f.p; if (f.par) f.par.kids[f.k] = part; else setRoot(sys, f.rk, part); return true; }
+  // a side: a part after the one given (which may be the merge itself), or after the last one of your own (the fitted ones always stay last)
+  function insertAfterB(sys, id, part) { if (!part.kids.length || part.kids.length > 1 || part.type === 'merge') return false; const f = id && find(sys, id), m = f && f.rk !== 'root' ? find(sys, f.rk).p : f && f.p.type === 'merge' ? f.p : merges(sys)[0]; if (!m || !m.side) return false; let at = f && f.rk !== 'root' && !f.p.auto ? f.p : null;
+    if (!at) for (let p = m.side.root; p && !p.auto; p = p.kids[0]) at = p; if (at) { part.kids[0] = at.kids[0]; at.kids[0] = part; } else { part.kids[0] = m.side.root; m.side.root = part; } return true; }
   // take a part out: what follows closes up on its place; a split keeps its first side
-  function remove(sys, id) { const f = find(sys, id); if (!f) return false; const next = f.p.kids.find(Boolean) || null; if (f.par) f.par.kids[f.k] = next; else sys[f.rk] = next; if (f.p.type === 'merge') { sys.two.on = false; sys.root2 = null; } return true; }
+  function remove(sys, id) { const f = find(sys, id); if (!f) return false; const next = f.p.kids.find(Boolean) || null; if (f.par) f.par.kids[f.k] = next; else setRoot(sys, f.rk, next); return true; }
   function clone(p) { if (!p) return null; const c = Object.assign({}, p, { id: uid() }); c.kids = p.kids.map(clone); return c; }
   // side B as the mirror of side A about the split's own plane: the same parts, every clock mirrored
   function mirrorSide(sys, id) {
@@ -37687,9 +37695,9 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
   const slide = (F, L) => ({ o: V.add(F.o, V.mul(F.t, L)), t: F.t, u: F.u });
   /* lay out the system: {parts: [{p, od, wall, od2, F (in), ends, tubes: [{rings: [{o, t, u, d, k, r}]}], line (centreline points), L}], open: [{par, k, F, od}], tips} */
   function layout(sys) {
-    const parts = [], open = [], w = sys.start.wall; let merge = null, bank = 0;
+    const parts = [], open = [], w = sys.start.wall; const joins = []; let bank = 0;
     const ringS = (F, r) => ({ o: F.o, t: F.t, u: F.u, d: F.u, k: 1, r });
-    sys = Object.assign({ two: { on: false }, root2: null }, sys);
+    modern(sys);
     walk(sys, p => { const n = +String(p.id).slice(1); if (n > seq) seq = n; });
     const go = (p, F, od, par, k, dist, path) => {
       if (!p) { open.push({ par: par ? par.id : null, k, F, od, dist, path, bank }); return; }
@@ -37708,7 +37716,7 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
         // the split run backwards: this pipe comes in on side A's leg; clock = where side B comes from
         const r2 = p.od2 / 2, W = wye(p), S = slide(F, W.leg), ax = V.cross(F.t, clockDir(F, p.roll)), O = turn(S, ax, -p.ang * D2R), B = turn(S, ax, -2 * p.ang * D2R), b0 = slide(B, -W.leg), e = slide(O, W.stub);
         [F, b0].forEach(G => q.tubes.push([ringS(G, r), ringS(slide(G, W.leg * 0.65), r), ringS(slide(G, W.leg), r2)])); q.tubes.push([ringS(O, r2), ringS(e, r2)]);
-        q.ends = [e]; q.od2 = p.od2; q.L = W.stub + W.leg; merge = { id: p.id, F: b0, od, dist: dist + q.L };
+        q.ends = [e]; q.od2 = p.od2; q.L = W.stub + W.leg; joins.push({ id: p.id, p, side: p.side, F: b0, od, dist: dist + q.L, endB: null, joined: false, bank: joins.length + 1 });
       } else {
         const L = p.L + (p.type === 'cat' ? 2 * p.cone : 0), e = slide(F, L); q.L = L; q.od2 = p.type === 'reducer' ? p.od2 : od;
         if (p.type === 'reducer') q.tubes.push([ringS(F, r), ringS(e, p.od2 / 2)]);
@@ -37725,11 +37733,11 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
       if (TYPES[p.type].end) open.push({ par: p.id, k: -1, F: q.end, od: q.od2, dist: dist + q.L, path, bank, done: true });
     };
     go(sys.root, startFrame(sys.start), sys.start.od, null, 0, 0, []);
-    let endB = null, joined = false; if (merge && sys.two.on) { bank = 1; const n = open.length; go(sys.root2, startFrame(sys.two), merge.od, null, 0, 0, []); endB = open.splice(n)[0] || null;
-      joined = !!endB && V.len(V.sub(endB.F.o, merge.F.o)) < 1 && V.dot(endB.F.t, merge.F.t) > 0.99995 && Math.abs(endB.od - merge.od) < 0.01; }
+    joins.forEach(m => { if (!m.side) return; bank = m.bank; const n = open.length; go(m.side.root, startFrame(m.side), m.od, null, 0, 0, []); m.endB = open.splice(n)[0] || null;
+      m.joined = !!m.endB && V.len(V.sub(m.endB.F.o, m.F.o)) < 1 && V.dot(m.endB.F.t, m.F.t) > 0.99995 && Math.abs(m.endB.od - m.od) < 0.01; });
     // the low point, each ring's lowest edge: r x the horizontal share of the ring's plane
     let low = null; parts.forEach(q => q.tubes.forEach(T => T.forEach(e => { const z = e.o[2] - e.r * Math.sqrt(Math.max(0, 1 - e.t[2] ** 2)); if (!low || z < low.z) low = { z, id: q.p.id }; })));
-    return { parts, open, low, tips: open, merge, endB, joined };
+    return { parts, open, low, tips: open, joins, merge: joins[0] || null, endB: joins[0] ? joins[0].endB : null, joined: joins.length > 0 && joins.every(m => m.joined) };
   }
 
   /* a run of tube from an open end to a point and direction: straight, bend, straight, bend, straight, both bends of one
@@ -37748,24 +37756,27 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
     if (V.len(V.sub(f.o, G.o)) > 0.99 || V.dot(f.t, G.t) < 0.99995) return null;
     return { parts: out, turn: (best.q1 + best.q2) / D2R, len: out.reduce((x, p) => x + (p.type === 'bend' ? p.ang * D2R * R : p.L), 0) };
   }
-  /* side B's fitted parts, made again: call after every change. {ok} or {ok: false} when no pair of bends reaches */
+  /* the fitted parts of every side, made again: call after every change. {ok, by: {merge id: {ok, turn, len} or {ok: false, size}}}; not ok when
+     no pair of bends reaches */
   function fit(sys) {
-    if (!sys.two) Object.assign(sys, { two: newSystem().two, root2: null });
-    const cut = () => { let last = null; for (let p = sys.root2; p; p = p.kids[0]) { if (p.auto) { if (last) last.kids[0] = null; else sys.root2 = null; break; } last = p; } return last; };
-    const old = []; walk(sys, (p, a, k, rk) => { if (p.auto && rk === 'root2') old.push(p.id); });
-    const last = cut(); if (!sys.two.on) return { ok: true }; const L = layout(sys); if (!L.merge || !L.endB) return { ok: false };
-    const R = Math.abs(L.endB.od - L.merge.od) < 0.01 ? routeTo(L.endB.F, L.merge.F, L.merge.od, sys.two.clr) : null; if (!R) return { ok: false, size: Math.abs(L.endB.od - L.merge.od) >= 0.01 };
-    let at = last; R.parts.forEach((p, i) => { p.auto = true; if (old[i]) p.id = old[i]; if (at) at.kids[0] = p; else sys.root2 = p; at = p; }); return { ok: true, turn: R.turn, len: R.len };
+    modern(sys); const by = {}, old = {}, last = {};
+    merges(sys).forEach(m => { if (!m.side) return; const o = old[m.id] = []; let at = null, p = m.side.root; while (p && !p.auto) { at = p; p = p.kids[0]; } for (; p; p = p.kids[0]) if (p.auto) o.push(p.id); if (at) at.kids[0] = null; else m.side.root = null; last[m.id] = at; });
+    layout(sys).joins.forEach(j => { const m = j.p; if (!m.side) return; if (!j.endB) { by[m.id] = { ok: false }; return; }
+      const size = Math.abs(j.endB.od - j.od) >= 0.01, R = size ? null : routeTo(j.endB.F, j.F, j.od, m.side.clr); if (!R) { by[m.id] = { ok: false, size }; return; }
+      let at = last[m.id]; R.parts.forEach((p, i) => { p.auto = true; if (old[m.id][i]) p.id = old[m.id][i]; if (at) at.kids[0] = p; else m.side.root = p; at = p; }); by[m.id] = { ok: true, turn: R.turn, len: R.len }; });
+    return { ok: Object.values(by).every(x => x.ok), by };
   }
   /* put a merge on an end of the main run: a bend turns the pipe toward the other side by the merge's angle, so that the outlet
-     runs the way the pipe did; the second start is the first one's mirror across the car's centre (or 400 mm beside it, when
-     that is the centre); side B begins as the mirror of side A's own parts, as many of them as leave room to reach the merge */
+     runs the way the pipe did; the new start is the first one's mirror across the car's centre (or 400 mm beside it, when that is
+     the centre or is taken); the side begins as the mirror of the main run's own parts, as many of them as leave room to reach it */
   function addMerge(sys, at) {
-    const L = layout(sys), e = L.open.find(o => !o.done && !o.bank && o.par === at.par && o.k === at.k); if (!e || L.merge || e.path.length) return null; const s = sys.start, side = Math.abs(s.y) > 60 ? -s.y : s.y - 400;
-    sys.two = { on: true, x: s.x, y: side, z: s.z, yaw: -s.yaw, pitch: s.pitch }; const up = []; for (let f = at.par && find(sys, at.par); f; f = f.par && find(sys, f.par.id)) up.unshift(f.p);
-    const m = makePart('merge', null, e.od), b = makePart('bend', { ang: m.ang }, e.od), dir = V.sub([e.F.o[0], side, e.F.o[2]], e.F.o); let roll = clockToward(e.F, dir); if (roll === null) roll = 90; b.roll = roll; m.roll = roll; attach(sys, at, b); attach(sys, { par: b.id, k: 0 }, m);
-    let ids = null; for (let n = up.length; n >= 0; n--) { sys.root2 = null; let last = null; up.slice(0, n).forEach(p => { const c = Object.assign({}, p, { id: uid(), kids: [null] }); if ('roll' in c) c.roll = wrap(-c.roll); if (last) last.kids[0] = c; else sys.root2 = c; last = c; }); const g = fit(sys); if (g.ok && g.turn < 100) { ids = n; break; } }
-    if (ids === null) { sys.root2 = null; fit(sys); } return m;
+    const L = layout(sys), e = L.open.find(o => !o.done && !o.bank && o.par === at.par && o.k === at.k); if (!e || e.path.length) return null; const s = sys.start, had = [s.y].concat(L.joins.map(j => j.side ? j.side.y : 0));
+    let y = Math.abs(s.y) > 60 ? -s.y : s.y - 400; while (had.some(v => Math.abs(v - y) < 60)) y -= 400;
+    const up = []; for (let f = at.par && find(sys, at.par); f; f = f.par && find(sys, f.par.id)) if (f.p.type !== 'merge') up.unshift(f.p); else up.length = 0;
+    const first = !L.joins.length, m = makePart('merge', null, e.od), b = makePart('bend', { ang: m.ang }, e.od), dir = V.sub([e.F.o[0], y, e.F.o[2]], e.F.o); let roll = clockToward(e.F, dir); if (roll === null) roll = 90; b.roll = roll; m.roll = roll;
+    m.side = { x: s.x, y, z: s.z, yaw: -s.yaw, pitch: s.pitch, root: null }; attach(sys, at, b); attach(sys, { par: b.id, k: 0 }, m);
+    let done = false; for (let n = first ? up.length : 0; n >= 0 && !done; n--) { m.side.root = null; let last = null; up.slice(0, n).forEach(p => { const c = Object.assign({}, p, { id: uid(), kids: [null] }); delete c.side; if ('roll' in c) c.roll = wrap(-c.roll); if (last) last.kids[0] = c; else m.side.root = c; last = c; }); const g = fit(sys).by[m.id]; done = !!g && g.ok && g.turn < 100; }
+    if (!done) { m.side.root = null; fit(sys); } return m;
   }
 
   /* ---------------- flow ---------------- */
@@ -37794,7 +37805,7 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
     const byId = {}; L.parts.forEach(q => { byId[q.p.id] = q; q.pair = 1; });
     for (const q of L.parts) if (!(q.od - 2 * q.wall > 5) || !(q.od2 - 2 * q.wall > 5)) return { err: 'A tube’s wall is thicker than the tube allows. Check the diameters.', id: q.p.id };
     // bends closer than 8 diameters share their losses, pair by pair down each run (Idelchik 6-16)
-    [sys.root, L.joined ? sys.root2 : null].forEach(r0 => (function run(p, last, gap) { if (!p) return; const q = byId[p.id], D = q.od - 2 * q.wall;
+    [sys.root].concat(L.joins.map(j => L.joined && j.side ? j.side.root : null)).forEach(r0 => (function run(p, last, gap) { if (!p) return; const q = byId[p.id], D = q.od - 2 * q.wall;
       if (p.type === 'bend' || p.type === 'pie') { if (last && gap / D < 8) { const k = lerpT(PAIR, gap / D) / 2; last.pair = k; q.pair = k; last = null; } else last = q; gap = 0; }
       else if (p.type === 'straight' || p.type === 'flex' || p.type === 'vband') gap += p.L; else last = null;
       p.kids.forEach(c => run(c, p.type === 'split' || p.type === 'merge' ? null : last, gap)); })(r0, null, 0));
@@ -37804,14 +37815,14 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
     const upK = (m, d, T, p0, K) => { let a = p0; for (let i = 0; i < 40; i++) { const s = stateP0(m, d, T, a); if (!s) throw bad; const b = p0 + K(s) * s.H; if (Math.abs(b - a) < 1e-4) return b; a = b; } return a; };
     const fOf = (m, d, T) => haaland(4 * m / (Math.PI * d * visc(T)), d, DRAWN);
     // the subtree from p's inlet: total pressure needed there for m; rec: where to write the rows
-    let atB = null;                                         // the total pressure side B needs at the merge
+    const atB = {}, part = shares(sys), sideOf = {}; L.joins.forEach((j, i) => { sideOf[j.id] = md * part[i + 1]; });      // atB: the total pressure each side needs at its merge
     function need(p, od, dist, m, rec, B) {
-      if (!p && B) return atB;
+      if (!p && B) return atB[B];
       if (!p) { const d = (od - 2 * sys.start.wall) / 1000, s = exit(d, T0(dist), m); if (rec) rec.tip = s; return s.p0; }
       const q = byId[p.id]; let p0;
-      if (p.type === 'merge') {                             // both sides carry half; the losses are on the joined flow
-        const mt = L.joined ? 2 * m : m, sub = rec ? { rows: rec.rows, tips: rec.tips } : null, down = need(p.kids[0], p.od2, dist + q.L, mt, sub), d2 = (p.od2 - 2 * q.wall) / 1000, T = T0(dist);
-        if (sub && sub.tip) rec.tips.push(Object.assign({ par: p.id, k: 0, md: mt }, sub.tip)); p0 = upK(mt, d2, T, down, () => mergeK(p.ang)); atB = p0;
+      if (p.type === 'merge') {                             // the losses are on the joined flow
+        const mt = L.joined ? m + sideOf[p.id] : m, sub = rec ? { rows: rec.rows, tips: rec.tips } : null, down = need(p.kids[0], p.od2, dist + q.L, mt, sub), d2 = (p.od2 - 2 * q.wall) / 1000, T = T0(dist);
+        if (sub && sub.tip) rec.tips.push(Object.assign({ par: p.id, k: 0, md: mt }, sub.tip)); p0 = upK(mt, d2, T, down, () => mergeK(p.ang)); atB[p.id] = p0;
         if (rec) { const s = stateP0(mt, d2, T, p0); rec.rows[p.id] = { dp0: p0 - down, in: stateP0(m, (q.od - 2 * q.wall) / 1000, T, p0), v: s.v, M: s.M, md: mt }; } return p0;
       }
       if (p.type === 'split') {
@@ -37845,15 +37856,15 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
       return p0;
     }
     try {
-      const rec = { rows: {}, tips: [] }, m1 = L.joined ? md / 2 : md, p0 = need(sys.root, sys.start.od, 0, m1, rec); if (rec.tip) rec.tips.push(Object.assign({ par: null, k: 0, md }, rec.tip));
+      const rec = { rows: {}, tips: [] }, m1 = L.joined ? md * part[0] : md, p0 = need(sys.root, sys.start.od, 0, m1, rec); if (rec.tip) rec.tips.push(Object.assign({ par: null, k: 0, md }, rec.tip));
       const s = stateP0(m1, (sys.start.od - 2 * sys.start.wall) / 1000, T0(0), p0); if (!s) throw bad;
-      let two = null; if (L.joined) { const b0 = need(sys.root2, L.merge.od, 0, m1, rec, true), b = stateP0(m1, (L.merge.od - 2 * sys.start.wall) / 1000, T0(0), b0); if (!b) throw bad; two = { p0: b0, start: b, back: b.p - PATM, startHead: b0 - b.p }; }
+      const sides = L.joined ? L.joins.map((j, i) => { const m2 = md * part[i + 1], b0 = need(j.side.root, j.od, 0, m2, rec, j.id), b = stateP0(m2, (j.od - 2 * sys.start.wall) / 1000, T0(0), b0); if (!b) throw bad; return { id: j.id, share: part[i + 1], p0: b0, start: b, back: b.p - PATM, startHead: b0 - b.p }; }) : [];
       // per tip: the parts on the way, what they lose, and the speed change that makes up the rest of the gauge reading
       const paths = L.open.map(o => { const ids = []; let c = o.par; if (o.k === -1) { ids.push(c); } else if (c) ids.push(c); for (let f = c && find(sys, c); f && f.par; f = find(sys, f.par.id)) ids.push(f.par.id); ids.reverse();
         const tip = rec.tips.find(t => t.par === o.par && t.k === o.k), lost = ids.reduce((a, i) => a + rec.rows[i].dp0, 0); return { par: o.par, k: o.k, ids, dist: o.dist, lost, exitHead: tip ? tip.p0 - PATM : NaN, tip, bank: 0, startHead: p0 - s.p, back: s.p - PATM }; });
-      if (two) { const own = [], from = L.merge.id; for (let p = sys.root2; p; p = p.kids[0]) own.push(p.id); const dB = L.endB.dist, dA = byId[from].dist;      // side B's own parts, then the merge and all after it
-        paths.slice().forEach(P => { const ids = own.concat(P.ids.slice(P.ids.indexOf(from))); paths.push(Object.assign({}, P, { ids, dist: P.dist - dA + dB, lost: ids.reduce((a, i) => a + rec.rows[i].dp0, 0), bank: 1, startHead: two.startHead, back: two.back })); }); }
-      return { md, start: s, p0, back: s.p - PATM, rows: rec.rows, tips: rec.tips, paths, two, startHead: p0 - s.p };
+      const main = paths.slice(); sides.forEach((two, i) => { const j = L.joins[i], own = [], from = j.id; for (let p = j.side.root; p; p = p.kids[0]) own.push(p.id); const dB = j.endB.dist, dA = byId[from].dist;      // the side's own parts, then its merge and all after it
+        main.forEach(P => { const ids = own.concat(P.ids.slice(P.ids.indexOf(from))); paths.push(Object.assign({}, P, { ids, dist: P.dist - dA + dB, lost: ids.reduce((a, x) => a + rec.rows[x].dp0, 0), bank: i + 1, startHead: two.startHead, back: two.back })); }); });
+      return { md, start: s, p0, back: s.p - PATM, rows: rec.rows, tips: rec.tips, paths, two: sides[0] || null, sides, share: L.joined ? part[0] : 1, startHead: p0 - s.p };
     } catch (e) { if (e !== bad) throw e; return { err: 'This much gas cannot get through: it would reach the speed of sound in the pipe. Go up in size, or check the flow.', choked: true }; }
   }
 
@@ -37892,21 +37903,21 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
   function fusionDoc(sys, o) {
     const L = layout(sys), num = {}, ode = {}, r = v => Math.round(v * 1e6) / 1e6, f3 = a => a.map(r), fr = F => ({ o: f3(F.o), t: f3(F.t), u: f3(F.u) });
     L.parts.forEach((q, i) => { num[q.p.id] = 'P' + String(i + 1).padStart(2, '0'); });
-    const side = {}; walk(sys, (p, par, k, rk) => { side[p.id] = { par, k, rk }; });
+    const key = id => { const i = L.joins.findIndex(j => j.id === id); return i ? 'two' + (i + 1) : 'two'; }, side = {}; walk(sys, (p, par, k, rk) => { side[p.id] = { par, k, rk }; });
     const parts = L.parts.map(q => {
-      const p = q.p, n = num[p.id], at = side[p.id], out = { n, type: p.type, name: TYPES[p.type].name.replace(/, .*/, ''), on: at.par ? num[at.par.id] : at.rk === 'root2' ? 'two' : 'start', k: at.par ? at.k : 0, od: r(q.od), F: fr(q.F), ends: q.ends.concat(q.end && !q.ends.length ? [q.end] : []).map(fr) };
+      const p = q.p, n = num[p.id], at = side[p.id], out = { n, type: p.type, name: TYPES[p.type].name.replace(/, .*/, ''), on: at.par ? num[at.par.id] : at.rk === 'root' ? 'start' : key(at.rk), k: at.par ? at.k : 0, od: r(q.od), F: fr(q.F), ends: q.ends.concat(q.end && !q.ends.length ? [q.end] : []).map(fr) };
       TYPES[p.type].f.forEach(f => { out[f[0]] = typeof p[f[0]] === 'number' ? r(p[f[0]]) : p[f[0]]; });
       if (p.type === 'turndown') out.roll = r(q.roll); if (p.type === 'pie') out.welds = pieWelds(p.ang, p.per90);
-      ode[p.id] = at.par ? (/^(reducer|merge)$/.test(at.par.type) ? num[at.par.id] + '_OutletOD' : at.par.type === 'split' ? num[at.par.id] + '_LegOD' : ode[at.par.id]) : 'Pipe_OD';
+      ode[p.id] = at.par ? (/^(reducer|merge)$/.test(at.par.type) ? num[at.par.id] + '_OutletOD' : at.par.type === 'split' ? num[at.par.id] + '_LegOD' : ode[at.par.id]) : at.rk === 'root' ? 'Pipe_OD' : ode[at.rk];
       if (p.type === 'split' || p.type === 'merge') { const W = wye(p), F = q.F, mg = p.type === 'merge', S = slide(F, mg ? W.leg : W.stub), ax = V.cross(F.t, clockDir(F, p.roll)), a = p.ang * D2R, neg = v => V.mul(v, -1);
         const arm = (t, l) => ({ o: f3(S.o), t: f3(t), L: r(l) });
         if (mg) { const O = turn(S, ax, -a); out.axis = f3(O.t); out.arms = [arm(neg(F.t), W.leg), arm(neg(turn(S, ax, -2 * a).t), W.leg), arm(O.t, W.stub)]; }
         else { out.axis = f3(F.t); out.arms = [arm(neg(F.t), W.stub), arm(turn(S, ax, a).t, W.leg), arm(turn(S, ax, -a).t, W.leg)]; } }
       return out; });
     const s = sys.start, st = x => ({ x: r(x.x), y: r(x.y), z: r(x.z), yaw: r(x.yaw), pitch: r(x.pitch) });
-    const m = L.merge && sys.two.on && L.parts.find(q => q.p.id === L.merge.id);
-    return { format: 'system-builder', version: 1, units: o && o.units === 'mm' ? 'mm' : 'in', title: o && o.title || 'Exhaust system', start: Object.assign(st(s), { od: r(s.od), wall: r(s.wall) }),
-      two: m && sys.root2 ? Object.assign(st(sys.two), { od_e: ode[m.p.id] }) : null, parts };
+    const sides = L.joins.filter(j => j.side && j.side.root).map(j => Object.assign(st(j.side), { key: key(j.id), od_e: ode[j.id], merge: num[j.id], clr: r(j.side.clr || 1.5 * j.od) }));
+    parts.forEach((p, i) => { if (L.parts[i].p.auto) p.fitted = true; });
+    return { format: 'system-builder', version: 1, units: o && o.units === 'mm' ? 'mm' : 'in', title: o && o.title || 'Exhaust system', start: Object.assign(st(s), { od: r(s.od), wall: r(s.wall) }), two: sides[0] || null, sides, parts };
   }
   function readStl(buf) {          // ArrayBuffer -> Float32Array of triangle corners, in the file's units (mm)
     const dv = new DataView(buf), n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0;
@@ -37943,7 +37954,7 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
     return out;
   }
 
-  const api = { fusionDoc, V, TYPES, GAS, PATM, gammaOf, visc, haaland, stateP0, stateP, bendK, coneK, brickDp, ratedK, pieWelds, WYE, mergeK, routeTo, fit, addMerge, insertAfterB, newSystem, makePart, attach, insertBefore, remove, mirrorSide, find, walk, clone, wrap,
+  const api = { modern, merges, shares, fusionDoc, V, TYPES, GAS, PATM, gammaOf, visc, haaland, stateP0, stateP, bendK, coneK, brickDp, ratedK, pieWelds, WYE, mergeK, routeTo, fit, addMerge, insertAfterB, newSystem, makePart, attach, insertBefore, remove, mirrorSide, find, walk, clone, wrap,
     startFrame, clockDir, clockToward, layout, massFlow, elements, solve, order, bendStock, pieStock, readStl, scanGrid, scanDist, clearance };
   root.SysCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -38082,9 +38093,11 @@ function xbDo(fn,key){ const was=JSON.stringify(XB.sys); if(fn()===false) return
 function xbStep(from,to){ if(!from.length) return; to.push(JSON.stringify(XB.sys)); XB.sys=JSON.parse(from.pop()); XBS.lastKey=null; XBS.formKey=''; xbRefresh(); }
 function xbEnds(){ return XBS.lay?XBS.lay.open.filter(o=>!o.done):[]; }
 // a part of side B (the second start's pipe) is picked: parts go in behind it, and the fitted run to the merge follows
-const xbOnB=()=>{ const f=XBS.sel&&xbC.find(XB.sys,XBS.sel); return !!f&&f.rk==='root2'; };
+const xbOnB=()=>{ const f=XBS.sel&&xbC.find(XB.sys,XBS.sel); return !!f&&f.rk!=='root'; };
+// the join whose side a part belongs to (or the merge itself), and what to call its start
+const xbJoin=id=>{ const f=id&&xbC.find(XB.sys,id); return f&&XBS.lay.joins.find(j=>j.id===(f.rk!=='root'?f.rk:f.p.id))||null; }, xbSideName=n=>XBS.lay.joins.length>1?'start '+(n+1):'side B';
 function xbAdd(type){
-  if(xbOnB()){ const q=XBS.lay.parts.find(x=>x.p.id===XBS.sel), p=xbC.makePart(type,null,XBS.lay.merge.od); if('roll' in p){ const r=xbC.clockToward(q.F,[0,0,-1]); if(r!==null) p.roll=Math.round(r*10)/10; } if(p.od2) p.od2=XBS.lay.merge.od;
+  if(xbOnB()){ const q=XBS.lay.parts.find(x=>x.p.id===XBS.sel), J=xbJoin(XBS.sel), p=xbC.makePart(type,null,J.od); if('roll' in p){ const r=xbC.clockToward(q.F,[0,0,-1]); if(r!==null) p.roll=Math.round(r*10)/10; } if(p.od2) p.od2=J.od;
     if(xbDo(()=>xbC.insertAfterB(XB.sys,XBS.sel,p))){ XBS.sel=p.id; XBS.formKey=''; xbRefresh(); } return; }
   if(!xbEnds().length) return;
   const e=xbEnds().find(o=>o.par===XBS.act.par&&o.k===XBS.act.k)||xbEnds()[0];
@@ -38107,10 +38120,10 @@ const xbAlt=el=>{ const h=el.closest('.f').querySelector('.xbalt'); if(h) h.text
 const XB_DIRS=[['Up',[0,0,1]],['Down',[0,0,-1]],['Left',[0,-1,0]],['Right',[0,1,0]],['Rear',[1,0,0]],['Front',[-1,0,0]]];
 function xbForms(){
   document.querySelectorAll('#xb-card .xbtxt').forEach(el=>{ const v=(XB.card||{})[el.dataset.f]||''; if(el!==document.activeElement&&el.value!==v) el.value=v; });
-  const s=XB.sys, q=XBS.sel&&XBS.lay.parts.find(x=>x.p.id===XBS.sel), key=JSON.stringify([U,XBS.sel,q&&q.p.type,q&&q.p.kind,s.start.kind,s.flow.by,s.target.on,s.two&&s.two.on,q&&q.p.auto,!!XBS.scan,XBS.undo.length&&!XBS.lastKey?XBS.undo.length:0,XBS.redo.length]);
+  const s=XB.sys, q=XBS.sel&&XBS.lay.parts.find(x=>x.p.id===XBS.sel), key=JSON.stringify([U,XBS.sel,q&&q.p.type,q&&q.p.kind,s.start.kind,s.flow.by,s.target.on,XBS.lay.joins.map(j=>j.id).join(),q&&q.p.auto,!!XBS.scan,XBS.undo.length&&!XBS.lastKey?XBS.undo.length:0,XBS.redo.length]);
   if(key===XBS.formKey) return; XBS.formKey=key;
   let h='';
-  if(q&&q.p.auto){ h+='<div class="grp">Picked part: '+esc(xbName(q.p))+', fitted</div><p class="cap u-m0">'+xbSay(q)+'. This piece is worked out so that side B reaches the merge, and is made again whenever something moves. Parts you add now go in ahead of the fitted ones.</p><div class="grid2 u-mt12">'+xbField('w','clr','Bend radius to fit with','len',s.two.clr||1.5*q.od,15,1500)+'</div>'; }
+  if(q&&q.p.auto){ h+='<div class="grp">Picked part: '+esc(xbName(q.p))+', fitted</div><p class="cap u-m0">'+xbSay(q)+'. This piece is worked out so that '+xbSideName(XBS.lay.joins.indexOf(xbJoin(q.p.id))+1)+' reaches the merge, and is made again whenever something moves. Parts you add now go in ahead of the fitted ones.</p><div class="grid2 u-mt12">'+xbField('w'+(XBS.lay.joins.indexOf(xbJoin(q.p.id))||''),'clr','Bend radius to fit with','len',xbJoin(q.p.id).side.clr||1.5*q.od,15,1500)+'</div>'; }
   else if(q){ const p=q.p;
     h+='<div class="grp">Picked part: '+esc(xbName(p))+'</div><div class="grid2">'+xbC.TYPES[p.type].f.filter(f=>f[2]!=='pick'&&!((f[0]==='cfm'||f[0]==='inh')&&p.kind!=='rated')).map(f=>xbField('p',f[0],f[1],f[2],p[f[0]],f[4],f[5])).join('')+
       (p.type==='muffler'?'<label class="f span2"><span class="lab">Inside</span><span class="inp"><select id="xb-kind">'+Object.keys(XB_MUF).map(k=>'<option value="'+k+'"'+(p.kind===k?' selected':'')+'>'+XB_MUF[k]+'</option>').join('')+'</select></span></label>':'')+'</div>'+
@@ -38123,12 +38136,12 @@ function xbForms(){
     '<p class="lab u-mt12">Measured with a tape and a plumb bob</p><div class="grid2">'+xbField('s','x','Back from your mark','len',s.start.x,-6000,6000)+xbField('s','y','Right of the car’s center, minus for left','len',s.start.y,-1500,1500)+xbField('s','z','Up from the floor','len',s.start.z,-500,3000)+'<span></span>'+
     xbField('s','yaw','Points right of straight back','deg',s.start.yaw,-180,180)+xbField('s','pitch','Points up, minus for down','deg',s.start.pitch,-90,90)+'</div>'+
     '<label class="xbck u-mt12"><input type="checkbox" id="xb-ton"'+(s.target.on?' checked':'')+'> I know where the tip should end</label>'+(s.target.on?'<div class="grid2 u-mt12">'+xbField('t','x','Back from your mark','len',s.target.x,-8000,8000)+xbField('t','y','Right of center, minus for left','len',s.target.y,-1500,1500)+xbField('t','z','Up from the floor','len',s.target.z,-500,3000)+'</div>':'');
-  if(s.two&&s.two.on) $('xb-start').insertAdjacentHTML('beforeend','<div class="grp" style="margin-top:22px">The second start</div><div class="grid2">'+xbField('w','x','Back from your mark','len',s.two.x,-6000,6000)+xbField('w','y','Right of the car’s center, minus for left','len',s.two.y,-1500,1500)+xbField('w','z','Up from the floor','len',s.two.z,-500,3000)+'<span></span>'+xbField('w','yaw','Points right of straight back','deg',s.two.yaw,-180,180)+xbField('w','pitch','Points up, minus for down','deg',s.two.pitch,-90,90)+'</div>');
+  XBS.lay.joins.forEach((j,i)=>{ const w=j.side, g='w'+(i||''); if(!w) return; $('xb-start').insertAdjacentHTML('beforeend','<div class="grp" style="margin-top:22px">'+(i?'Start '+(i+2):'The second start')+'</div><div class="grid2">'+xbField(g,'x','Back from your mark','len',w.x,-6000,6000)+xbField(g,'y','Right of the car’s center, minus for left','len',w.y,-1500,1500)+xbField(g,'z','Up from the floor','len',w.z,-500,3000)+xbField(g,'pct','Its part of the gas, %, 0 for an even share','num',w.pct||0,0,95)+xbField(g,'yaw','Points right of straight back','deg',w.yaw,-180,180)+xbField(g,'pitch','Points up, minus for down','deg',w.pitch,-90,90)+'</div>'); });
   if(s.target.on) $('xb-start').insertAdjacentHTML('beforeend','<div class="actions u-mt12"><label class="f"><span class="lab">Tip points</span><span class="inp"><select id="xb-tdir">'+[['r','Rear'],['l','Left'],['s','Right'],['d','Down']].map(x=>'<option value="'+x[0]+'"'+(XBS.tdir===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></span></label><button type="button" class="btn" data-xb="route">Route the open end to my mark</button></div><p class="hint" id="xb-rmsg" role="status"></p>');
   $('xb-skind').value=s.start.kind;
   $('xb-flow').innerHTML='<div class="grp">The gas going through it</div><div class="grid2"><label class="f span2"><span class="lab">Work it out from</span><span class="inp"><select id="xb-by"><option value="hp">Engine power</option><option value="flow">Exhaust flow I know</option></select></span></label>'+
-    (s.flow.by==='hp'?xbField('f','hp',(s.two&&s.two.on?'Engine power, both pipes':'Power through this pipe')+', hp','num',s.flow.hp,1,5000)+xbField('f','bsfc','Fuel used, lb per hp per hour','num',s.flow.bsfc,0.3,1.2)+xbField('f','afr','Air to fuel, by weight','num',s.flow.afr,5,20):xbField('f','lbmin','Exhaust flow, lb per minute','num',s.flow.lbmin,0.2,600))+
-    xbField('f','T','Gas temperature at the start','temp',s.flow.T,0,1100)+xbField('f','cool','Cooling along the pipe, '+(U==='imp'?'°F per foot':'°C per meter'),'num',s.flow.cool,0,300)+'</div><p class="hint u-mt12">'+(s.two&&s.two.on?'This is for both pipes together; each carries half. ':s.flow.by==='hp'?'With duals that never join, enter half the engine’s power. ':'')+'Fuel use 0.55 and 11.8 to 1 are usual full-throttle figures for a turbo gasoline engine; use about 0.50 and 12.8 without a turbo. The temperature and the cooling are estimates until you measure them.</p><div class="actions u-mt12"><button type="button" class="btn" data-xb="fromcat">Use the Cats tab’s engine</button></div>';
+    (s.flow.by==='hp'?xbField('f','hp',(XBS.lay.joins.length?'Engine power, '+(XBS.lay.joins.length>1?'all the':'both')+' pipes':'Power through this pipe')+', hp','num',s.flow.hp,1,5000)+xbField('f','bsfc','Fuel used, lb per hp per hour','num',s.flow.bsfc,0.3,1.2)+xbField('f','afr','Air to fuel, by weight','num',s.flow.afr,5,20):xbField('f','lbmin','Exhaust flow, lb per minute','num',s.flow.lbmin,0.2,600))+
+    xbField('f','T','Gas temperature at the start','temp',s.flow.T,0,1100)+xbField('f','cool','Cooling along the pipe, '+(U==='imp'?'°F per foot':'°C per meter'),'num',s.flow.cool,0,300)+'</div><p class="hint u-mt12">'+(XBS.lay.joins.length?'This is for all the pipes together; each carries an even share unless you type its part under its start. ':s.flow.by==='hp'?'With duals that never join, enter half the engine’s power. ':'')+'Fuel use 0.55 and 11.8 to 1 are usual full-throttle figures for a turbo gasoline engine; use about 0.50 and 12.8 without a turbo. The temperature and the cooling are estimates until you measure them.</p><div class="actions u-mt12"><button type="button" class="btn" data-xb="fromcat">Use the Cats tab’s engine</button></div>';
   $('xb-by').value=s.flow.by;
   $('xb-scan').innerHTML='<div class="grp">Your scan, behind it</div><label class="f"><span class="lab">'+(XBS.scan?'Load another STL':'Load an STL scan')+'</span><span class="inp"><input type="file" id="xb-file" accept=".stl"></span></label><div class="actions u-mt12">'+(XBS.scan?'<button type="button" class="btn" data-xb="pick" aria-pressed="false">Pick the start on it</button><button type="button" class="btn" data-xb="noscan">Take it away</button>':'')+'</div><p class="hint u-mt12" id="xb-scanmsg"></p>'+
     (XBS.scan?'<div class="grid2 u-mt12">'+xbField('c','x','Move back','len',XBS.scanPos.x)+xbField('c','y','Move right','len',XBS.scanPos.y)+xbField('c','z','Move up','len',XBS.scanPos.z)+xbField('c','turn','Turn, seen from above','deg',XBS.scanPos.turn)+'<label class="f span2"><span class="lab">Up in the file is</span><span class="inp"><select id="xb-up"><option value="z">Z</option><option value="y">Y</option></select></span></label></div>':'');
@@ -38138,7 +38151,7 @@ function xbForms(){
   document.querySelectorAll('#xb-card .xbtxt').forEach(el=>{ el.value=(XB.card||{})[el.dataset.f]||''; });
   $('xb-undo').disabled=!XBS.undo.length; $('xb-redo').disabled=!XBS.redo.length;
 }
-const xbObj=g=>g==='s'?XB.sys.start:g==='w'?XB.sys.two:g==='t'?XB.sys.target:g==='f'?XB.sys.flow:g==='c'?XBS.scanPos:(xbC.find(XB.sys,XBS.sel)||{}).p;
+const xbObj=g=>g==='s'?XB.sys.start:g[0]==='w'?(xbC.merges(XB.sys)[+g.slice(1)||0]||{}).side:g==='t'?XB.sys.target:g==='f'?XB.sys.flow:g==='c'?XBS.scanPos:(xbC.find(XB.sys,XBS.sel)||{}).p;
 document.addEventListener('input',e=>{ const el=e.target.closest&&e.target.closest('#panel-builder input.xbin'); if(!el) return; xbRead(el); xbAlt(el); const o=xbObj(el.dataset.g), b=el._b; if(!o||!Number.isFinite(b)) return;
   if(el.dataset.g==='c'){ o[el.dataset.f]=b; xbScanPlace(); xbRefresh(); return; } xbDo(()=>{ if(o[el.dataset.f]===b) return false; o[el.dataset.f]=b; },XBS.sel+el.dataset.k); });
 document.addEventListener('input',e=>{ const el=e.target.closest&&e.target.closest('#xb-card .xbtxt'); if(!el) return; if(!XB.card) XB.card={}; XB.card[el.dataset.f]=el.value; });
@@ -38161,7 +38174,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
     if(!R||!R.parts.length){ $('xb-rmsg').textContent=e?'Two bends of 1.5 times the tube cannot get from the open end to the mark pointing that way. Move the mark farther off, or turn the pipe toward it first.':'There is no open end. Take the tip off first.'; return; }
     xbDo(()=>{ let at={par:e.par,k:e.k}; R.parts.forEach(p=>{ xbC.attach(XB.sys,at,p); at={par:p.id,k:0}; }); }); XBS.act={par:R.parts[R.parts.length-1].id,k:0}; XBS.sel=null; XBS.formKey=''; xbRefresh(); }
   else if(a==='mirror') xbDo(()=>xbC.mirrorSide(XB.sys,XBS.sel));
-  else if(a==='clear') { xbDo(()=>{ XB.sys.root=null; XB.sys.root2=null; if(XB.sys.two) XB.sys.two.on=false; }); XBS.sel=null; XBS.act={par:null,k:0}; xbRefresh(); }
+  else if(a==='clear') { xbDo(()=>{ XB.sys.root=null; }); XBS.sel=null; XBS.act={par:null,k:0}; xbRefresh(); }
   else if(a==='example'){ xbDo(()=>{ XB.sys=xbExample(); }); XBS.sel=null; xbRefresh(); if(XBS.view) XBS.view.fit(); }
   else if(a==='keep'){ XB.kept={sys:JSON.parse(JSON.stringify(XB.sys)),push:XBS.res.p0,v:xbTop().v}; xbRefresh(); } else if(a==='unkeep'){ XB.kept=null; xbRefresh(); }
   else if(a==='swap'){ const k=XB.kept, now={sys:JSON.parse(JSON.stringify(XB.sys)),push:XBS.res&&!XBS.res.err?XBS.res.p0:k.push,v:XBS.res&&!XBS.res.err?xbTop().v:k.v}; xbDo(()=>{ XB.sys=JSON.parse(JSON.stringify(k.sys)); }); XB.kept=now; XBS.sel=null; xbRefresh(); }
@@ -38194,15 +38207,15 @@ function xbDraw(){ if(!XBS.view||!XBS.lay) return; const R=xbRange(), rows=XBS.r
 /* ----- results ----- */
 function xbTop(){ let t={v:0,M:0,id:null}; Object.keys(XBS.res.rows).forEach(id=>{ const r=XBS.res.rows[id]; if(r.v>t.v) t={v:r.v,M:r.M,id}; }); return t; }
 function xbSides(q){ return q.path.map(x=>'AB'[x[1]]).join(''); }
-const xbWhere=q=>XBS.lay.merge&&q.bank?', start 2':xbSides(q)?', side '+xbSides(q):'';
+const xbWhere=q=>q.bank?', start '+(q.bank+1):xbSides(q)?', side '+xbSides(q):'';
 function xbKey(){ const r=XBS.res, L=XBS.lay, s=XB.sys, k=XB.kept; let h='';
   if(!s.root) h='<div class="note">Press + in the view, then pick a part. Each part snaps onto the open end you chose.</div>';
   else if(r.err) h='<div class="note bad">'+esc(r.err)+'</div>';
   else { const t=xbTop(), long=Math.max(...L.open.map(o=>o.dist)), dl=k?r.p0-k.push:0;
-    h='<div class="figs">'+figT('Back pressure at the '+(s.start.kind==='turbo'?'turbo':'start'),xbPsi(r.back),xbPsiU(),xbPsiA(r.back))+(r.two?figT('Back pressure at start 2',xbPsi(r.two.back),xbPsiU(),xbPsiA(r.two.back)):'')+figT('Fastest gas',U==='imp'?(t.v*3.28084).toFixed(0):t.v.toFixed(0),U==='imp'?'ft/s':'m/s',(U==='imp'?t.v.toFixed(0)+' m/s':(t.v*3.28084).toFixed(0)+' ft/s')+', Mach '+t.M.toFixed(2))+
+    h='<div class="figs">'+figT('Back pressure at the '+(s.start.kind==='turbo'?'turbo':'start'),xbPsi(r.back),xbPsiU(),xbPsiA(r.back))+r.sides.map((x,i)=>figT('Back pressure at start '+(i+2),xbPsi(x.back),xbPsiU(),xbPsiA(x.back))).join('')+figT('Fastest gas',U==='imp'?(t.v*3.28084).toFixed(0):t.v.toFixed(0),U==='imp'?'ft/s':'m/s',(U==='imp'?t.v.toFixed(0)+' m/s':(t.v*3.28084).toFixed(0)+' ft/s')+', Mach '+t.M.toFixed(2))+
       (()=>{ const a=L_(long,'l'); return figT('Start to tip',a.n,a.u,a.a); })()+(L.low?(()=>{ const a=L_(L.low.z,'d'); return figT('Lowest point off the floor',a.n,a.u,a.a,L.low.z<0?'st-bad':''); })():'')+'</div>';
     if(k) h+='<div class="note'+(dl<-1?' ok':'')+'" id="xb-cmp">'+(Math.abs(dl)<1?'<b>The same push</b> as the kept one.':'The engine has to push <b>'+xbP(Math.abs(dl))+(dl<0?' less':' more')+'</b> than with the kept one.')+' This counts the gas’s speed too, so it holds between different tube sizes, where a gauge alone can mislead.</div>';
-    if(L.merge&&!L.joined) h+='<div class="note bad" id="xb-nofit">'+(XBS.fit&&XBS.fit.size?'Side B ends in a different tube size than the merge takes. End it in '+cdim(L.merge.od)+'.':'Side B cannot reach the merge with two bends of this radius. Move the merge farther along, shorten side B, or use a tighter radius.')+' The figures here count side A alone.</div>';
+    L.joins.forEach((j,i)=>{ if(j.joined) return; const f=XBS.fit&&XBS.fit.by[j.id], n=xbSideName(i+1), N=n[0].toUpperCase()+n.slice(1); h+='<div class="note bad" id="xb-nofit'+(i||'')+'">'+(f&&f.size?N+' ends in a different tube size than the merge takes. End it in '+cdim(j.od)+'.':N+' cannot reach the merge with two bends of this radius. Move the merge farther along, shorten '+n+', or use a tighter radius.')+' The figures here count side A alone.</div>'; });
     if(L.low&&L.low.z<0) h+='<div class="note bad">The pipe goes below the floor. Check the start height and which way the bends turn.</div>';
     if(t.M>XB_FAST){ const q=L.parts.find(x=>x.p.id===t.id); h+='<div class="note warn">The gas reaches Mach '+t.M.toFixed(2)+' in the '+esc(xbName(q.p).toLowerCase())+'. That is fast for an exhaust: a bigger tube there gives the most back.</div>'; } }
   $('xb-key').innerHTML=h; }
@@ -38226,7 +38239,7 @@ function xbDetails(){ const r=XBS.res, L=XBS.lay, s=XB.sys; let h=xbTargetText()
   $('xb-details').innerHTML=h; }
 function xbCopy(b){ const box=$('xb-copybox'), old=b.textContent, done=()=>setTimeout(()=>{ b.textContent=old; },1800); (navigator.clipboard?navigator.clipboard.writeText(XBS.text):Promise.reject()).then(()=>{ b.textContent='Copied'; box.hidden=true; done(); },()=>{ box.hidden=false; box.value=XBS.text; box.focus(); box.select(); b.textContent='Select and copy'; done(); }); }
 /* ----- to the Sound tab: the parts as its sections (same bore joined; at most ten; one split) ----- */
-function xbSections(){ const L=XBS.lay, rows=[], w=2*XB.sys.start.wall; if(L.merge&&!L.joined) return {err:'Side B has to reach the merge first.'}; if(L.parts.filter(q=>q.p.type==='split').length>1) return {err:'The Sound tab takes one split at most.'};
+function xbSections(){ const L=XBS.lay, rows=[], w=2*XB.sys.start.wall; if(L.joins.length>1) return {err:'The Sound tab takes one merge; this system has '+L.joins.length+'.'}; if(L.merge&&!L.joined) return {err:'Side B has to reach the merge first.'}; if(L.parts.filter(q=>q.p.type==='split').length>1) return {err:'The Sound tab takes one split at most.'};
   const put=(part,kind,len,d)=>{ const a=rows[rows.length-1]; if(!(len>0)) return; if(a&&a.part===part&&a.kind===kind&&kind==='pipe'&&Math.abs(a.d-d)<0.5) a.L+=len; else rows.push({part,kind,L:len,d}); };
   // two banks that join: what follows the merge is the pipe the sections hold; each bank's own pipe goes to Listen as a secondary
   const dm=L.merge&&L.parts.find(q=>q.p.id===L.merge.id).dist;
@@ -38254,7 +38267,7 @@ function xbToSound(){ const r=xbSections(); if(r.err){ $('xb-smsg').textContent=
   setBase('s-egt',XB.sys.flow.T); if(typeof INPUT_GEN==='number') INPUT_GEN++; location.hash='sound';
   setTimeout(()=>{ let n=$('xb-heard'); if(!n){ n=document.createElement('div'); n.id='xb-heard'; n.className='xb-heard'; n.setAttribute('role','status'); $('s-ln-hdr').closest('.grid2').before(n); } n.hidden=!XBS.heard; n.textContent=XBS.heard||''; if(XBS.heard) n.scrollIntoView({block:'center'}); },350); }
 /* ----- the customer's file: one HTML page with the same geometry and view inside it, nothing loaded from anywhere ----- */
-function xbCardHtml(){ const L=XBS.lay, c=XB.card||{}, sys=JSON.parse(JSON.stringify({v:1,start:XB.sys.start,two:XB.sys.two,root:XB.sys.root,root2:XB.sys.root2}));
+function xbCardHtml(){ const L=XBS.lay, c=XB.card||{}, sys=JSON.parse(JSON.stringify({v:1,start:XB.sys.start,root:XB.sys.root}));
   const src=[...document.scripts].map(x=>x.textContent).find(t=>t.includes('@BUILDER_CORE_BEGIN@'))||'', a=src.indexOf('/* System Builder core:'), b=src.indexOf('/* System Builder: the Builder tab.'); if(a<0||b<a) return null;
   const J=JSON.stringify(sys), code=(()=>{ let h=2166136261; for(let i=0;i<J.length;i++){ h^=J.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16).toUpperCase().padStart(8,'0').slice(0,6); })();      // the design's own code: an answer names the version it was about
   const job=c.job||'Your exhaust', mail=/^[^\s@<>"'?&]+@[^\s@<>"'?&]+$/.test((c.mail||'').trim())?c.mail.trim():'', to=(sub,body)=>'mailto:'+mail+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
@@ -38285,8 +38298,8 @@ function xbCard(){ const say=(t,bad)=>{ const m=$('xb-cardmsg'); m.textContent=t
 /* ----- refresh ----- */
 function xbRefresh(){ if(!XBS.fit||XBS.fitFor!==XB.sys){ XBS.fit=xbC.fit(XB.sys); XBS.fitFor=XB.sys; } XBS.lay=xbC.layout(XB.sys); XBS.res=xbC.solve(XB.sys,XBS.lay); if(XBS.sel&&!xbC.find(XB.sys,XBS.sel)) XBS.sel=null;
   const E=xbEnds(); if(!E.some(o=>o.par===XBS.act.par&&o.k===XBS.act.k)) XBS.act=E.length?{par:E[E.length-1].par,k:E[E.length-1].k}:{par:null,k:0};
-  if(cur!=='builder') return; XBS.clr=XBS.scan?XBS.clr:null; $('xb-msg').innerHTML=''; xbKey(); xbForms(); xbDetails(); xbDraw(); xbClear(); document.querySelectorAll('#xb-pal [data-xbadd]').forEach(b=>{ const t=b.dataset.xbadd, B=xbOnB(), e=E.find(o=>o.par===XBS.act.par&&o.k===XBS.act.k); b.disabled=B?['merge','split','tip','turndown'].includes(t):!E.length||(t==='merge'&&(!!XBS.lay.merge||!!(e&&e.path.length))); });
-  $('xb-palmsg').textContent=xbOnB()?'Adding to side B, behind the picked part':E.length?(E.length>1?'Adding at the marked +':'Adding at the open end'):'Every end has its tip. Remove a tip to go on.'; const m=$('xb-scanmsg'); if(m) m.textContent=XBS.scanMsg||'An STL in millimeters. Parts that touch it turn red.'; }
+  if(cur!=='builder') return; XBS.clr=XBS.scan?XBS.clr:null; $('xb-msg').innerHTML=''; xbKey(); xbForms(); xbDetails(); xbDraw(); xbClear(); document.querySelectorAll('#xb-pal [data-xbadd]').forEach(b=>{ const t=b.dataset.xbadd, B=xbOnB(), e=E.find(o=>o.par===XBS.act.par&&o.k===XBS.act.k); b.disabled=B?['merge','split','tip','turndown'].includes(t):!E.length||(t==='merge'&&!!(e&&e.path.length)); });
+  $('xb-palmsg').textContent=xbOnB()?'Adding to '+xbSideName(XBS.lay.joins.indexOf(xbJoin(XBS.sel))+1)+', behind the picked part':E.length?(E.length>1?'Adding at the marked +':'Adding at the open end'):'Every end has its tip. Remove a tip to go on.'; const m=$('xb-scanmsg'); if(m) m.textContent=XBS.scanMsg||'An STL in millimeters. Parts that touch it turn red.'; }
 function renderBuilder(){ if(!XBS.view){ XBS.view=window.SysView.mount($('xb-view'),{onPick:(id,pt)=>{ if(XBS.pick&&pt){ XBS.pick=false; xbDo(()=>{ ['x','y','z'].forEach((k,i)=>{ XB.sys.start[k]=Math.round(pt[i]*10)/10; }); }); XBS.formKey=''; } else XBS.sel=id; xbRefresh(); },
     onEnd:o=>{ XBS.act={par:o.par,k:o.k}; if(xbOnB()) XBS.sel=null; xbRefresh(); const b=document.querySelector('#xb-pal [data-xbadd]'); if(b) b.focus({preventScroll:true}); },endLabel:o=>'Add a part at the open end '+clen(o.dist)+' along'}); }
   xbRefresh(); }

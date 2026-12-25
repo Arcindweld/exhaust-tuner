@@ -16,6 +16,7 @@ ends up pointing back up the pipe. Sketches on a component's own planes never mo
 
 run(design, doc) builds and checks: every sketch fully constrained, every body solid, every end where the page puts it.
 Runs inside Fusion only (adsk); params(), section() and check() are plain Python, tested without it (tests/test_sysbuild.py)."""
+import json
 import math
 
 FORMAT = 'system-builder'
@@ -75,14 +76,22 @@ FIELDS = {'straight': [('L', 'Length', 'len')], 'tip': [('L', 'Length', 'len')],
 START = [('x', 'X', 'len', 'rearward'), ('y', 'Y', 'len', "to the car's right"), ('z', 'Z', 'len', 'up from the floor'), ('yaw', 'Yaw', 'deg', 'turned to the right'), ('pitch', 'Pitch', 'deg', 'turned up')]
 
 
+def sides(doc):
+    """the other starts, one for each merge: [the page's side, with 'key' (what its first part is on), 'pre' (StartB, StartC...) and 'label']"""
+    out = []
+    for i, q in enumerate(doc.get('sides') or ([doc['two']] if doc.get('two') else [])):
+        out.append(dict({'key': 'two' if not i else 'two%d' % (i + 1)}, **dict(q, pre='Start' + chr(66 + i), label='Second side start' if not i else 'Start %d' % (i + 2))))
+    return out
+
+
 def params(doc):
     """[(name, 'len' | 'deg', value in mm or degrees, comment)] in the order they are made"""
     s, out = doc['start'], [('Pipe_OD', 'len', doc['start']['od'], 'Outside diameter where the system starts'), ('Pipe_Wall', 'len', doc['start']['wall'], 'Wall, every part')]
     for k, nm, kind, what in START:
         out.append(('Start_' + nm, kind, s[k], 'Start: ' + what))
-    if doc.get('two'):
+    for q in sides(doc):
         for k, nm, kind, what in START:
-            out.append(('StartB_' + nm, kind, doc['two'][k], 'Second side start: ' + what))
+            out.append((q['pre'] + '_' + nm, kind, q[k], '%s: %s' % (q['label'], what)))
     for p in doc['parts']:
         for k, nm, kind in FIELDS[p['type']]:
             if k == 'cone' and p[k] <= 0.5:
@@ -552,10 +561,10 @@ class _Build(object):
         spans, i0 = [], tl.markerPosition
         states = {('start', 0): dict(self.start(self.doc['start'], 'Start', 'Start'), od_e='Pipe_OD')}
         spans.append((i0, tl.markerPosition, 'Start'))
-        if self.doc.get('two'):
+        for q in sides(self.doc):
             i0 = tl.markerPosition
-            states[('two', 0)] = dict(self.start(self.doc['two'], 'StartB', 'Second side start'), od_e=self.doc['two'].get('od_e') or 'Pipe_OD')
-            spans.append((i0, tl.markerPosition, 'Second side start'))
+            states[(q['key'], 0)] = dict(self.start(q, q['pre'], q['label']), od_e=q.get('od_e') or 'Pipe_OD')
+            spans.append((i0, tl.markerPosition, q['label']))
         for p in self.doc['parts']:
             name, t, st, i0 = '%s %s' % (p['n'], p['name']), p['type'], states[(p['on'], p['k'])], tl.markerPosition
             log(name)
@@ -622,4 +631,192 @@ def run(design, doc, log=lambda s: None):
     import adsk.fusion
     if design.designType != adsk.fusion.DesignTypes.ParametricDesignType:
         raise RuntimeError('Turn on Capture Design History first: this model is built as a timeline.')
-    return _Build(design, design.rootComponent, doc).build(log)
+    rep = _Build(design, design.rootComponent, doc).build(log)
+    if sides(doc):
+        design.attributes.add('ExhaustTuner', 'system', memo(doc))          # for refit
+    return rep
+
+
+# ------------------------------------------------------------------ the fitted pipes, made to reach again
+# Plain Python on the design's own parameters (mm, degrees): the page's layout for a run without splits, and its two-bend route
+# (web/builder/sys_core.js, layout and routeTo) kept to the pieces the model already has.
+def _rot(v, k, a):
+    c, s, d, x = math.cos(a), math.sin(a), sum(p * q for p, q in zip(v, k)) * (1 - math.cos(a)), _cross(k, v)
+    return [v[i] * c + x[i] * s + k[i] * d for i in range(3)]
+
+
+_dot3 = lambda a, b: sum(x * y for x, y in zip(a, b))
+_go = lambda F, L: dict(F, o=[F['o'][i] + F['t'][i] * L for i in range(3)])
+
+
+def _frame0(v, pre):
+    y, p = v[pre + '_Yaw'] * R, v[pre + '_Pitch'] * R
+    return {'o': [v[pre + '_X'], v[pre + '_Y'], v[pre + '_Z']], 't': [math.cos(p) * math.cos(y), math.cos(p) * math.sin(y), math.sin(p)],
+            'u': [-math.sin(p) * math.cos(y), -math.sin(p) * math.sin(y), math.cos(p)]}
+
+
+def _clock(F, d):
+    """the clock that turns an end toward d"""
+    return math.atan2(_dot3(d, _cross(F['t'], F['u'])), _dot3(d, F['u'])) / R
+
+
+def _bent(F, ang, clr, roll):
+    b = _cross(F['t'], F['u'])
+    d = [F['u'][i] * math.cos(roll * R) + b[i] * math.sin(roll * R) for i in range(3)]
+    ax, c = _cross(F['t'], d), [F['o'][i] + d[i] * clr for i in range(3)]
+    q = _rot([-x * clr for x in d], ax, ang * R)
+    return {'o': [c[i] + q[i] for i in range(3)], 't': _rot(F['t'], ax, ang * R), 'u': _rot(F['u'], ax, ang * R)}
+
+
+def _after(F, p, v):
+    """(the frame at the part's outlet, for a merge also the frame where its side comes in)"""
+    n, g = p['n'], lambda k: v[p['n'] + '_' + k]
+    if p['type'] in ('bend', 'pie'):
+        return _bent(F, g('Angle'), g('CLR'), g('Clock')), None
+    if p['type'] == 'merge':
+        a, L, b = g('SideAngle') * R, g('Length'), _cross(F['t'], F['u'])
+        leg, r = 0.8 * L / math.cos(a), g('Clock') * R
+        d = [F['u'][i] * math.cos(r) + b[i] * math.sin(r) for i in range(3)]
+        ax, S = _cross(F['t'], d), _go(F, leg)
+        tilt = lambda q: {'o': S['o'], 't': _rot(F['t'], ax, q), 'u': _rot(F['u'], ax, q)}
+        return _go(tilt(-a), 0.2 * L), _go(tilt(-2 * a), -leg)
+    if p['type'] == 'cat':
+        return _go(F, g('BrickLength') + 2 * v.get(n + '_Cone', 0.0)), None
+    return _go(F, g('Length')), None
+
+
+def _route(F, G, clr, have):
+    """two bends of clr from F to G with straights only where have says ([before, between, after]). Returns [s0, bend, s1, bend, s2] as
+    lengths and (angle, clock), or None"""
+    ang = lambda a, b: math.acos(max(-1.0, min(1.0, _dot3(a, b))))
+    def at(x):
+        a, b = x
+        c1, c2 = _go(F, a)['o'], _go(G, -b)['o']
+        w = [c2[i] - c1[i] for i in range(3)]
+        D = math.sqrt(_dot3(w, w))
+        if D < 1e-9:
+            return None
+        h = [q / D for q in w]
+        q1, q2 = ang(F['t'], h), ang(h, G['t'])
+        if q1 > 2.8 or q2 > 2.8:
+            return None
+        T1, T2 = clr * math.tan(q1 / 2), clr * math.tan(q2 / 2)
+        return [a - T1, D - T1 - T2, b - T2], h, q1, q2
+    zero = [i for i in range(3) if not have[i]]
+    def onto(x):
+        """moved, by the least it takes, to where the straights the model does not have are nothing"""
+        for _ in range(30):
+            e = at(x)
+            if e is None:
+                return None
+            r = [e[0][i] for i in zero]
+            if max([abs(q) for q in r] or [0.0]) < 1e-9:
+                return x
+            J = []
+            for k in range(2):
+                y = list(x)
+                y[k] += 1e-4
+                f = at(y)
+                if f is None:
+                    return None
+                J.append([(f[0][i] - q) / 1e-4 for i, q in zip(zero, r)])
+            if len(zero) == 1:
+                m = J[0][0] ** 2 + J[1][0] ** 2
+                if m < 1e-12:
+                    return None
+                st = [J[0][0] * r[0] / m, J[1][0] * r[0] / m]
+            else:
+                det = J[0][0] * J[1][1] - J[1][0] * J[0][1]
+                if abs(det) < 1e-12:
+                    return None
+                st = [(r[0] * J[1][1] - J[1][0] * r[1]) / det, (J[0][0] * r[1] - r[0] * J[0][1]) / det]
+            x = [x[0] - st[0], x[1] - st[1]]
+        return None
+    def score(x):
+        e = at(x)
+        if e is None or min(x) < -1e-6 or any(e[0][i] < 1.0 for i in range(3) if have[i]):
+            return None
+        return sum(max(0.0, q) for q in e[0]) + 2.5 * clr * (e[2] + e[3])
+    if len(zero) == 3:
+        return None
+    span = math.dist(F['o'], G['o']) + 4 * clr
+    best, N = None, 22
+    def offer(x):
+        nonlocal best
+        x = onto(x)
+        c = None if x is None else score(x)
+        if c is not None and (best is None or c < best[0] - 1e-12):
+            best = (c, x)
+            return True
+        return False
+    for i in range(N + 1):
+        for j in range(N + 1):
+            offer([span * (i / N) ** 1.6, span * (j / N) ** 1.6])
+    if best is None:
+        return None
+    h = span / N
+    while h > 1e-6 and len(zero) < 2:
+        if not any([offer([best[1][0] + a * h, best[1][1] + b * h]) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))]):
+            h *= 0.6
+    (s, h, q1, q2) = at(best[1])
+    f = _go(F, s[0])
+    r1 = _clock(f, h)
+    f = _go(_bent(f, q1 / R, clr, r1), s[1])
+    r2 = _clock(f, G['t'])
+    f = _go(_bent(f, q2 / R, clr, r2), s[2])
+    if math.dist(f['o'], G['o']) > 0.01 or _dot3(f['t'], G['t']) < 1 - 1e-9:
+        return None
+    return [s[0], (q1 / R, r1), s[1], (q2 / R, r2), s[2]]
+
+
+def memo(doc):
+    """what refit needs to know later, kept in the design as text: the parts' order and which of them were fitted"""
+    return json.dumps({'v': 1, 'parts': [{k: p[k] for k in ('n', 'type', 'on', 'k', 'fitted') if k in p} for p in doc['parts']],
+                       'sides': [{'key': q['key'], 'pre': q['pre'], 'merge': q.get('merge')} for q in sides(doc)]})
+
+
+def refit(note, v):
+    """note: memo()'s text; v: {parameter: mm or degrees} as they are now. Returns ({parameter: new value}, [gap in mm of each side before],
+    [what could not be done])"""
+    d = json.loads(note)
+    parts, new, gaps, bad = d['parts'], {}, [], []
+    on = {(p['on'], p['k']): p for p in parts}
+    F, p, joins = _frame0(v, 'Start'), on.get(('start', 0)), {}
+    while p and p['type'] != 'split':
+        F, side = _after(F, p, v)
+        if side:
+            joins[p['n']] = side
+        p = on.get((p['n'], 0))
+    for q in d['sides']:
+        G, F, p, fitted = joins.get(q['merge']), _frame0(v, q['pre']), on.get((q['key'], 0)), []
+        name = 'The side from ' + q['pre']
+        while p and not p.get('fitted'):
+            F = _after(F, p, v)[0]
+            p = on.get((p['n'], 0))
+        f = F
+        while p:
+            fitted.append(p)
+            f = _after(f, p, v)[0]
+            p = on.get((p['n'], 0))
+        if G is None:
+            bad.append(name + ' has no merge to reach.')
+            continue
+        gaps.append(max(math.dist(f['o'], G['o']), 100.0 * math.acos(max(-1.0, min(1.0, _dot3(f['t'], G['t']))))))
+        kinds = ''.join('B' if x['type'] == 'bend' else 's' for x in fitted)
+        if kinds.count('B') != 2 or kinds.strip('s') not in ('BB', 'BsB') or kinds.startswith('ss') or kinds.endswith('ss'):
+            bad.append(name + ' was fitted without two bends, so it cannot be fitted again here: send the system again from the Builder.')
+            continue
+        have, bends = [kinds[0] == 's', 'BsB' in kinds, kinds[-1] == 's'], [x for x in fitted if x['type'] == 'bend']
+        w = _route(F, G, v[bends[0]['n'] + '_CLR'], have)
+        if w is None:
+            bad.append(name + ' cannot reach its merge with the same pieces. Move the merge or that start, or send the system again from the Builder.')
+            continue
+        run = iter(fitted)
+        for keep, x in zip((have[0], True, have[1], True, have[2]), w):
+            if keep:
+                n = next(run)['n']
+                if isinstance(x, tuple):
+                    new[n + '_Angle'], new[n + '_Clock'], new[n + '_CLR'] = x[0], x[1], v[bends[0]['n'] + '_CLR']
+                else:
+                    new[n + '_Length'] = x
+    return new, gaps, bad

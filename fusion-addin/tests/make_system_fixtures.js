@@ -16,4 +16,8 @@ put('all_parts_swung',C.fusionDoc(h));
 const m2=JSON.parse(JSON.stringify(m));C.walk(m2,p=>{if(p.type==='straight')p.L*=1.3;if(p.type==='merge'){p.od2=(p.od2||76.2)+6;p.L+=30}});C.fit(m2);put('merge_changed',C.fusionDoc(m2,{units:'mm'}));
 
 const far=JSON.parse(JSON.stringify(sys));let n9=0;C.walk(far,p=>{if(p.type==='bend')p.ang=[165,8,150][n9++%3];if(p.type==='turndown')p.ang=12;if(p.type==='pie')p.ang=178});put('all_parts_far',C.fusionDoc(far));
+// three starts: a second merge on the same run
+{const t=JSON.parse(JSON.stringify(m)),L=C.layout(t),e=L.open.find(z=>!z.done&&!z.bank)||(()=>{const last=L.parts.filter(q=>!q.bank).pop();C.remove(t,last.p.id);return C.layout(t).open.find(z=>!z.done&&!z.bank)})(),p=C.makePart('straight',{L:900},e.od);C.attach(t,{par:e.par,k:e.k},p);
+if(!C.addMerge(t,{par:p.id,k:0})||!C.fit(t).ok)throw new Error('no second merge');put('merge_three',C.fusionDoc(t));
+const u=JSON.parse(JSON.stringify(t));C.walk(u,q=>{if(q.type==='straight'&&!q.auto)q.L+=40});C.fit(u);put('merge_three_changed',C.fusionDoc(u))}
 process.exit(bad?1:0);
