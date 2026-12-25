@@ -481,7 +481,7 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
     if style in ('cradles', 'base', 'plate'):
         p = plan(tubes, up, {k: o[k] for k in DEFAULTS})
         skipped = p['skipped']
-        notes.extend(n for n in p['notes'] if not n.startswith('No cradle'))
+        notes.extend(n for n in p['notes'] if not n.startswith('No cradle') and ' taller than ' not in n)       # what the printer takes is said below, from the bed
         gap = o['weld_gap']
         def cradle_part(n, c, kw=1.0, kd=1.0):
             """kw, kd: how much of its foot it keeps past the block, across the tube and along it"""
