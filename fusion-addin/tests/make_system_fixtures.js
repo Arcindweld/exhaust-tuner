@@ -21,5 +21,8 @@ const far=JSON.parse(JSON.stringify(sys));let n9=0;C.walk(far,p=>{if(p.type==='b
 if(!C.addMerge(t,{par:p.id,k:0})||!C.fit(t).ok)throw new Error('no second merge');put('merge_three',C.fusionDoc(t));
 const u=JSON.parse(JSON.stringify(t));C.walk(u,q=>{if(q.type==='straight'&&!q.auto)q.L+=40});C.fit(u);put('merge_three_changed',C.fusionDoc(u))}
 {const t=C.newSystem();let a={par:null,k:0};[['flange',{D:120}],['straight',{L:200}],['flange'],['tip']].forEach(([y,o])=>{const e=C.layout(t).open.find(z=>!z.done),p=C.makePart(y,o,e.od);C.attach(t,a,p);a={par:p.id,k:0}});put('flanges',C.fusionDoc(t))}
-{const h=C.header421({len1:500});if(!h)throw new Error('no header');put('header421',C.fusionDoc(h.sys));const u=h.sys;u.start.x+=25;u.root.kids[0]&&C.walk(u,p=>{if(p.type==='straight'&&!p.auto&&p.L>60)p.L+=6});if(!C.fit(u).ok)throw new Error('no fit');put('header421_changed',C.fusionDoc(u))}
+{const h=C.header421({len1:500});if(!h)throw new Error('no header');put('header421',C.fusionDoc(h.sys));
+// the same with its shop part, as sys_sheet.js xbShopDoc sends it: the tack jig on one frame, split to the bed
+{const S=require('../../web/builder/sys_shop.js'),L=C.layout(h.sys),J=S.job(h.sys,L,{maker:S.GENERIC}),r=v=>Math.round(v*1e6)/1e6,d=C.fusionDoc(h.sys);d.shop={tubes:J.tubes.map(t=>{let s=0;return{name:t.name,od:r(t.od),joints:t.pcs.slice(0,-1).map(q=>r(s+=q.len)),segs:t.segs.map(x=>({kind:x.kind,p0:x.p0.map(r),p1:x.p1.map(r),t0:x.t0.map(r),length:r(x.length),radius:x.radius?r(x.radius):null}))}}),jig:{style:'base',layout:'model',material:'ASA',bed_mm:256}};put('header421_jig',d)}
+const u=h.sys;u.start.x+=25;u.root.kids[0]&&C.walk(u,p=>{if(p.type==='straight'&&!p.auto&&p.L>60)p.L+=6});if(!C.fit(u).ok)throw new Error('no fit');put('header421_changed',C.fusionDoc(u))}
 process.exit(bad?1:0);
