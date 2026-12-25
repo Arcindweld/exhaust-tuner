@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "cfd"))
 adsk = types.ModuleType("adsk")
 adsk.core = types.ModuleType("adsk.core")
 adsk.fusion = types.ModuleType("adsk.fusion")
-for n in ("HTMLEventHandler", "CommandCreatedEventHandler", "CommandEventHandler", "ApplicationEventHandler"):
+for n in ("HTMLEventHandler", "CommandCreatedEventHandler", "InputChangedEventHandler", "CommandEventHandler", "ApplicationEventHandler"):
     setattr(adsk.core, n, object)
 sys.modules.update({"adsk": adsk, "adsk.core": adsk.core, "adsk.fusion": adsk.fusion})
 import cadtools        # noqa: E402

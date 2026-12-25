@@ -17,7 +17,7 @@ adsk = types.ModuleType('adsk')
 core = types.ModuleType('adsk.core')
 fusion = types.ModuleType('adsk.fusion')
 adsk.core, adsk.fusion = core, fusion
-for n in ('HTMLEventHandler', 'CommandCreatedEventHandler', 'CommandEventHandler', 'ApplicationEventHandler'):
+for n in ('HTMLEventHandler', 'CommandCreatedEventHandler', 'InputChangedEventHandler', 'CommandEventHandler', 'ApplicationEventHandler'):
     setattr(core, n, object)
 sys.modules.update({'adsk': adsk, 'adsk.core': core, 'adsk.fusion': fusion})
 
