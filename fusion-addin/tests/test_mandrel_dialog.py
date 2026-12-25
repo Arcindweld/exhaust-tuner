@@ -92,6 +92,7 @@ class Inputs:
 
 
 said, sent = [], []
+C._handlers = []                  # the add-in's start gives it this list
 C._ui = types.SimpleNamespace(messageBox=lambda *a: said.append(a[0]) or 2)
 C._design = lambda: types.SimpleNamespace(unitsManager=types.SimpleNamespace(defaultLengthUnits='in'))
 C.adsk.core.ValueInput = types.SimpleNamespace(createByReal=lambda v: v)
