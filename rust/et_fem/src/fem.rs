@@ -1,6 +1,6 @@
 //! Assembly on curved 10-node tetrahedra, the two ports, and the solution as scattering and transfer matrices.
 use crate::ldlt::{Factor, Symbolic};
-use crate::media::{fibre, perf_z, Gas, Pack, Perf, J};
+use crate::media::{fibre, perf_z, perf_z_flow, Gas, Grazing, Pack, Perf, J};
 use crate::mesh::{Mesh, TET_EDGES};
 use faer::c64;
 use std::collections::HashMap;
@@ -16,6 +16,15 @@ pub enum Join {
     Perforated(String, String, Perf),
 }
 
+/// Gas flowing straight and evenly through named volumes from port 1 to port 2 (the pipe and a straight core); still elsewhere.
+#[derive(Clone, Debug)]
+pub struct Flow {
+    pub volumes: Vec<String>,
+    /// direction, from port 1 to port 2
+    pub along: [f64; 3],
+    pub grazing: Grazing,
+}
+
 pub struct Port {
     pub area: f64,
     /// integral of each shape function over the port
@@ -29,6 +38,8 @@ struct Region {
     pack: Option<Pack>,
     k: Vec<f64>,
     m: Vec<f64>,
+    /// where the gas flows: integrals of dN_i/ds dN_j/ds, and of N_i dN_j/ds - N_j dN_i/ds (s along the flow)
+    flow: Option<(Vec<f64>, Vec<f64>)>,
     pub volume: f64,
 }
 
@@ -36,6 +47,8 @@ struct Sheet {
     perf: Perf,
     pack: Option<Pack>,
     v: Vec<f64>,
+    /// gas flowing on one side: the parts of the sheet's integral that go with M / jk and (M / jk)^2
+    flow: Option<(Vec<f64>, Vec<f64>)>,
 }
 
 pub struct System {
@@ -52,6 +65,9 @@ pub struct System {
     /// the mesh is one of this many equal parts of the muffler, cut on its planes of symmetry (rigid walls, exactly)
     pub parts: f64,
     pub walls: Vec<(String, String)>,
+    pub flow: Option<Grazing>,
+    /// where entry (j, i) of the pattern stands, for entry (i, j)
+    mate: Vec<usize>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -156,6 +172,35 @@ fn tri_mass(x: &[[f64; 3]; 6], qp: &[([f64; 3], f64)]) -> ([[f64; 6]; 6], [f64; 
     (m, f)
 }
 
+/// over a curved triangle: integrals of N_i dN_j/ds and of dN_i/ds dN_j/ds, s along dir (which lies in the surface)
+fn tri_slope(x: &[[f64; 3]; 6], dir: [f64; 3], qp: &[([f64; 3], f64)]) -> ([[f64; 6]; 6], [[f64; 6]; 6]) {
+    let dot = |a: &[f64; 3], b: &[f64; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    let (mut nd, mut dd) = ([[0.0; 6]; 6], [[0.0; 6]; 6]);
+    for (l, w) in qp {
+        let (n, d) = tri_shape(l);
+        let (mut u, mut v) = ([0.0; 3], [0.0; 3]);
+        for i in 0..6 {
+            for c in 0..3 {
+                u[c] += x[i][c] * (d[i][1] - d[i][0]);
+                v[c] += x[i][c] * (d[i][2] - d[i][0]);
+            }
+        }
+        let (uu, uv, vv) = (dot(&u, &u), dot(&u, &v), dot(&v, &v));
+        let g = uu * vv - uv * uv;
+        let (su, sv) = (dot(&u, &dir), dot(&v, &dir));
+        let (cu, cv) = ((vv * su - uv * sv) / g, (uu * sv - uv * su) / g);
+        let s: [f64; 6] = std::array::from_fn(|i| cu * (d[i][1] - d[i][0]) + cv * (d[i][2] - d[i][0]));
+        let da = 0.5 * g.sqrt() * w;
+        for i in 0..6 {
+            for j in 0..6 {
+                nd[i][j] += n[i] * s[j] * da;
+                dd[i][j] += s[i] * s[j] * da;
+            }
+        }
+    }
+    (nd, dd)
+}
+
 struct Union(Vec<u32>);
 impl Union {
     fn find(&mut self, mut a: u32) -> u32 {
@@ -173,7 +218,7 @@ impl Union {
 
 impl System {
     /// parts: the mesh is one of this many equal parts (1: the whole muffler). packs: packing by volume name. ports: the two port names, each with the pipe length between its plane and the muffler.
-    pub fn new(mesh: &Mesh, gas: Gas, packs: &HashMap<String, Pack>, joins: &[Join], ports: [(&str, f64); 2], parts: f64) -> Result<System, String> {
+    pub fn new(mesh: &Mesh, gas: Gas, packs: &HashMap<String, Pack>, joins: &[Join], ports: [(&str, f64); 2], parts: f64, flow: Option<&Flow>) -> Result<System, String> {
         let nv = mesh.volumes.len();
         let vol = |n: &str| mesh.volumes.iter().position(|v| v == n).ok_or_else(|| format!("no volume named \"{n}\" in the mesh (it has {})", mesh.volumes.join(", ")));
         for n in packs.keys() {
@@ -186,6 +231,29 @@ impl System {
                 Join::Perforated(a, b, p) => (vol(a)?, vol(b)?, Some(*p)),
             };
             kind.insert((a.min(b), a.max(b)), p);
+        }
+        let mut moves = vec![false; nv];
+        let mut dir = [0.0; 3];
+        if let Some(fl) = flow {
+            let n = fl.along.iter().map(|c| c * c).sum::<f64>().sqrt();
+            if !(n > 0.0) || !(fl.grazing.mach >= 0.0 && fl.grazing.mach < 0.4) {
+                return Err("flow needs a direction and a Mach number from 0 to 0.4".into());
+            }
+            dir = fl.along.map(|c| c / n);
+            for v in &fl.volumes {
+                moves[vol(v)?] = true;
+                if packs.contains_key(v) {
+                    return Err(format!("gas cannot flow through the packed volume \"{v}\""));
+                }
+            }
+            for (&(a, b), p) in &kind {
+                if p.is_none() && moves[a] != moves[b] {
+                    return Err(format!("gas flowing in \"{}\" would spread into \"{}\": only straight-through flow in a pipe and a core of its bore is modelled", mesh.volumes[if moves[a] { a } else { b }], mesh.volumes[if moves[a] { b } else { a }]));
+                }
+                if p.is_some() && moves[a] && moves[b] {
+                    return Err("a perforated sheet with gas flowing on both sides is not modelled".into());
+                }
+            }
         }
         // every volume has its own copy of a node; the copies are one unknown where the two volumes are open to each other
         let mut slot: HashMap<(usize, u32), u32> = HashMap::new();
@@ -268,7 +336,10 @@ impl System {
             a + row[a..b].binary_search(&i).expect("in the pattern")
         };
 
-        let mut regions: Vec<Region> = mesh.volumes.iter().map(|v| Region { pack: packs.get(v).copied(), k: vec![0.0; nz], m: vec![0.0; nz], volume: 0.0 }).collect();
+        let mut regions: Vec<Region> = mesh.volumes.iter().map(|v| Region { pack: packs.get(v).copied(), k: vec![0.0; nz], m: vec![0.0; nz], flow: None, volume: 0.0 }).collect();
+        for (r, _) in regions.iter_mut().zip(&moves).filter(|q| *q.1) {
+            r.flow = Some((vec![0.0; nz], vec![0.0; nz]));
+        }
         let mut longest: f64 = 0.0;
         let shapes: Vec<_> = tet_points().iter().map(|(l, w)| (tet_shape(l), *w)).collect();
         for ((t, &v), e) in mesh.tets.iter().zip(&mesh.vol).zip(&el) {
@@ -276,7 +347,7 @@ impl System {
             for (a, b) in TET_EDGES {
                 longest = longest.max((0..3).map(|c| (x[a][c] - x[b][c]).powi(2)).sum::<f64>().sqrt());
             }
-            let (mut ke, mut me) = ([[0.0; 10]; 10], [[0.0; 10]; 10]);
+            let (mut ke, mut me, mut se, mut ce) = ([[0.0; 10]; 10], [[0.0; 10]; 10], [[0.0; 10]; 10], [[0.0; 10]; 10]);
             for ((n, d), w) in &shapes {
                 let mut jm = [[0.0; 3]; 3];
                 for i in 0..10 {
@@ -305,6 +376,15 @@ impl System {
                     }
                 }
                 regions[v].volume += dv;
+                if moves[v] {
+                    let gs: [f64; 10] = std::array::from_fn(|i| g[i][0] * dir[0] + g[i][1] * dir[1] + g[i][2] * dir[2]);
+                    for i in 0..10 {
+                        for j in 0..10 {
+                            se[i][j] += gs[i] * gs[j] * dv;
+                            ce[i][j] += (n[i] * gs[j] - n[j] * gs[i]) * dv;
+                        }
+                    }
+                }
                 for i in 0..10 {
                     for j in 0..10 {
                         ke[i][j] += (g[i][0] * g[j][0] + g[i][1] * g[j][1] + g[i][2] * g[j][2]) * dv;
@@ -318,6 +398,10 @@ impl System {
                     let p = find(e[i], e[j]);
                     r.k[p] += ke[i][j];
                     r.m[p] += me[i][j];
+                    if let Some((a, b)) = &mut r.flow {
+                        a[p] += se[i][j];
+                        b[p] += ce[i][j];
+                    }
                 }
             }
         }
@@ -329,7 +413,8 @@ impl System {
                 Some(i) => i,
                 None => {
                     let perf = kind[ab].expect("a sheet");
-                    sheets.push((*ab, Sheet { perf, pack: regions[ab.0].pack.or(regions[ab.1].pack), v: vec![0.0; nz] }));
+                    let f = (moves[ab.0] || moves[ab.1]).then(|| (vec![0.0; nz], vec![0.0; nz]));
+                    sheets.push((*ab, Sheet { perf, pack: regions[ab.0].pack.or(regions[ab.1].pack), v: vec![0.0; nz], flow: f }));
                     sheets.len() - 1
                 }
             };
@@ -338,6 +423,23 @@ impl System {
                 for c in 0..12 {
                     let sg = if (r < 6) == (c < 6) { 1.0 } else { -1.0 };
                     sheets[i].1.v[find(e[r], e[c])] += sg * m[r % 6][c % 6];
+                }
+            }
+            if let Some((f1, f2)) = &mut sheets[i].1.flow {
+                // The holes' air moves the flowing side by its displacement, and that side's pressure is (1 + (M / jk) d/ds) of the
+                // unknown: with E that operator, the sheet adds (E- v1 - v2)(E+ P1 - P2), E- by parts (no displacement at the ends)
+                let o = if moves[ab.0] { 0 } else { 6 };
+                let (nd, dd) = tri_slope(x, dir, &tq);
+                for r in 0..6 {
+                    for c in 0..6 {
+                        let (rf, cf, rs, cs) = (e[r + o], e[c + o], e[r + 6 - o], e[c + 6 - o]);
+                        // v1 E P1: N_r dN_c - dN_r N_c with M/jk, - dN_r dN_c with its square
+                        f1[find(rf, cf)] += nd[r][c] - nd[c][r];
+                        f2[find(rf, cf)] -= dd[r][c];
+                        // - (E- v1) P2 and - v2 (E+ P1)
+                        f1[find(rf, cs)] += nd[c][r];
+                        f1[find(rs, cf)] -= nd[r][c];
+                    }
                 }
             }
         }
@@ -371,31 +473,44 @@ impl System {
             }
             let mut f: Vec<_> = f.into_iter().collect();
             f.sort_unstable_by_key(|v| v.0);
+            if let Some(fl) = flow {
+                let on = tris.iter().all(|t| {
+                    let mut k = [t[0], t[1], t[2]];
+                    k.sort_unstable();
+                    let x = [0, 1, 2].map(|i| mesh.x[t[i] as usize]);
+                    let h = |i: usize| (0..3).map(|c| (x[i][c] - x[0][c]) * dir[c]).sum::<f64>().abs();
+                    moves[owner[&k]] && h(1).max(h(2)) < 1e-6
+                });
+                if !on {
+                    return Err(format!("the flow does not run square through port \"{name}\" ({} named volumes flow)", fl.volumes.len()));
+                }
+            }
             made.push(Port { area: f.iter().map(|v| v.1).sum(), f, ext });
         }
         let adj: Vec<Vec<u32>> = cols.iter().enumerate().map(|(i, c)| c.iter().copied().filter(|&r| r as usize != i).collect()).collect();
         let sym = Symbolic::new(&adj, &at);
         let mut walls: Vec<_> = touched.iter().filter(|k| !kind.contains_key(k)).map(|&(a, b)| (mesh.volumes[a].clone(), mesh.volumes[b].clone())).collect();
         walls.sort();
+        let mate: Vec<usize> = (0..nd).flat_map(|j| (colptr[j]..colptr[j + 1]).map(move |p| (p, j))).map(|(p, j)| find(j as u32, row[p])).collect();
         debug_assert_eq!(regions.len(), nv);
         let p2 = made.pop().ok_or("no port")?;
         let p1 = made.pop().ok_or("no port")?;
-        Ok(System { colptr, row, regions, sheets: sheets.into_iter().map(|s| s.1).collect(), b, ports: [p1, p2], gas, sym, longest_edge: longest, parts, walls })
+        Ok(System { colptr, row, regions, sheets: sheets.into_iter().map(|s| s.1).collect(), b, ports: [p1, p2], gas, sym, longest_edge: longest, parts, walls, flow: flow.map(|f| f.grazing), mate })
     }
 
     pub fn unknowns(&self) -> usize {
         self.sym.n()
     }
-    /// no packing and no perforated sheet
+    /// no packing, no perforated sheet, no flow
     pub fn is_empty(&self) -> bool {
-        self.sheets.is_empty() && self.regions.iter().all(|r| r.pack.is_none())
+        self.flow.is_none() && self.sheets.is_empty() && self.regions.iter().all(|r| r.pack.is_none())
     }
     pub fn volumes(&self) -> Vec<f64> {
         self.regions.iter().map(|r| r.volume).collect()
     }
     /// memory one frequency needs at its peak (bytes)
     pub fn bytes_per_solve(&self) -> usize {
-        (self.sym.peak_entries + 2 * self.row.len()) * 16
+        (self.sym.peak_entries * if self.flow.is_some() { 2 } else { 1 } + 2 * self.row.len()) * 16
     }
     /// elements along the shortest wave at f (the packing's wave is the shorter one), by the longest edge
     pub fn elements_per_wave(&self, f: f64) -> f64 {
@@ -421,11 +536,26 @@ impl System {
             for ((a, &kv), &mv) in a.iter_mut().zip(&r.k).zip(&r.m) {
                 *a += kc * kv - mc * (k * k * mv);
             }
+            if let (Some((s2, c1)), Some(g)) = (&r.flow, &self.flow) {
+                for ((a, &s), &c) in a.iter_mut().zip(s2).zip(c1) {
+                    *a += c64::new(-g.mach * g.mach * s, k * g.mach * c);
+                }
+            }
         }
         for s in &self.sheets {
-            let y = J * k / perf_z(&s.perf, k, s.pack.map(|p| fibre(&p, f, self.gas)));
+            let behind = s.pack.map(|p| fibre(&p, f, self.gas));
+            let y = J * k / match (&s.flow, &self.flow) {
+                (Some(_), Some(g)) => perf_z_flow(&s.perf, k, behind, g),
+                _ => perf_z(&s.perf, k, behind),
+            };
             for (a, &v) in a.iter_mut().zip(&s.v) {
                 *a += y * v;
+            }
+            if let (Some((f1, f2)), Some(g)) = (&s.flow, &self.flow) {
+                let e = c64::new(0.0, -g.mach / k);
+                for ((a, &v), &w) in a.iter_mut().zip(f1).zip(f2) {
+                    *a += y * (e * v + e * e * w);
+                }
             }
         }
         a
@@ -455,7 +585,8 @@ impl System {
     /// The pressure field for a wave in at each port, with the larger relative residual.
     pub fn fields(&self, f: f64) -> Result<([Vec<c64>; 2], f64), String> {
         let a = self.matrix(f);
-        let fac = Factor::new(&self.sym, |j| (&self.row[self.colptr[j]..self.colptr[j + 1]], &a[self.colptr[j]..self.colptr[j + 1]]))?;
+        let row = |i: usize| -> Vec<c64> { (self.colptr[i]..self.colptr[i + 1]).map(|p| a[self.mate[p]]).collect() };
+        let fac = Factor::new(&self.sym, |j| (&self.row[self.colptr[j]..self.colptr[j + 1]], &a[self.colptr[j]..self.colptr[j + 1]]), self.flow.is_some().then_some(&row))?;
         let norm = |v: &[c64]| v.iter().map(|c| c.norm_sqr()).sum::<f64>().sqrt();
         let mut worst: f64 = 0.0;
         let mut out = [vec![], vec![]];
@@ -490,10 +621,14 @@ impl System {
         let mean = |x: &[c64], p: &Port| p.f.iter().fold(ZERO, |s, &(d, v)| s + x[d as usize] * v) / p.area;
         let k = 2.0 * std::f64::consts::PI * f / self.gas.c;
         let [p1, p2] = &self.ports;
-        let (e1, e2) = ((J * (k * p1.ext)).exp(), (J * (k * p2.ext)).exp());
+        // The unknown P is j w rho0 times the velocity potential's negative: the pressure is P over 1 + M in a wave going with the
+        // flow and over 1 - M against it, and the waves run k / (1 + M) and k / (1 - M).
+        let m = self.flow.map_or(0.0, |g| g.mach);
+        let (d, u) = (1.0 / (1.0 + m), 1.0 / (1.0 - m));
+        let ph = |x: f64| (J * (k * x)).exp();
         let s = [
-            [(mean(&x1, p1) - ONE) * e1 * e1, mean(&x2, p1) * e1 * e2],
-            [mean(&x1, p2) * e1 * e2, (mean(&x2, p2) - ONE) * e2 * e2],
+            [(mean(&x1, p1) - ONE) * ph(p1.ext * (d + u)) * (u / d), mean(&x2, p1) * ph((p1.ext + p2.ext) * u)],
+            [mean(&x1, p2) * ph((p1.ext + p2.ext) * d), (mean(&x2, p2) - ONE) * ph(p2.ext * (d + u)) * (d / u)],
         ];
         let rc = self.gas.rho * self.gas.c;
         let (z1, z2) = (rc / (p1.area * self.parts), rc / (p2.area * self.parts));

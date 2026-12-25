@@ -36,6 +36,39 @@ pub struct Perf {
     pub ec: f64,
 }
 
+/// Gas flowing past a sheet: its Mach number, the wall's friction velocity over the sound speed, the gas's kinematic viscosity
+/// over the sound speed (m), and the law for the holes' resistance.
+#[derive(Clone, Copy, Debug)]
+pub struct Grazing {
+    pub mach: f64,
+    pub u_star: f64,
+    pub nu_c: f64,
+    pub law: FlowLaw,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum FlowLaw {
+    /// 7.337e-3 x 72.23 M more resistance (Munjal 1987 eq. 3.155; stated for M 0.05-0.2, 3-10 % open), as model.js
+    RaoMunjal,
+    /// Kirby and Cummings 1998 as Kirby 2001 eqs. 45-48 restates it, by the friction velocity: measured on plates 20-27 % open, wall over
+    /// hole diameter 0.286-0.536, friction velocity 0.48-2.19 m/s
+    KirbyCummings,
+}
+
+/// the sheet's impedance over rho0 c with gas flowing past one side
+pub fn perf_z_flow(p: &Perf, k: f64, behind: Option<(c64, c64)>, g: &Grazing) -> c64 {
+    if g.law == FlowLaw::RaoMunjal {
+        return perf_z(p, k, behind) + 7.337e-3 * 72.23 * g.mach / p.open;
+    }
+    let th = (26.16 * (p.t / p.dh).powf(-0.169) - 20.0) * g.u_star - 0.6537 * k * p.dh + p.t / p.dh * (8.0 * k * g.nu_c).sqrt();
+    // The flow side's end correction goes once u*/(f t) passes 0.18 d/t (Kirby's threshold): it falls by about one side's, 0.425 d
+    // (Dickey, Selamet and Ciray 2001). Kirby's eq. 49 has a smooth fall; its constants could not be read from the copy at hand.
+    let f_t = k * p.t / (2.0 * std::f64::consts::PI);
+    let front = if g.u_star / f_t <= 0.18 * p.dh / p.t { 0.425 * p.dh } else { 0.0 };
+    let back = behind.map_or(ONE, |(zm, km)| zm * km) * (0.425 * p.dh);
+    (c64::new(th, 0.0) + J * (back + p.t + front) * k) / p.open
+}
+
 /// the sheet's impedance over rho0 c, on the wall's area
 pub fn perf_z(p: &Perf, k: f64, behind: Option<(c64, c64)>) -> c64 {
     let s = p.open;

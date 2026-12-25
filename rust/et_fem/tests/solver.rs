@@ -1,7 +1,7 @@
 //! The solver held to closed solutions, to conservation laws, to another factorization, to tools/muffler/model.js and to a
 //! published measurement. The meshes are made by tools/muffler3d/*.geo (tests/data/README.md has the commands).
-use et_fem::fem::{Join, Point, System};
-use et_fem::media::{fibre, perf_z, Gas, Pack, Perf};
+use et_fem::fem::{Flow, Join, Point, System};
+use et_fem::media::{fibre, perf_z, FlowLaw, Gas, Grazing, Pack, Perf};
 use et_fem::{c64, exact, mesh::Mesh, run};
 use std::collections::HashMap;
 use std::f64::consts::PI;
@@ -16,12 +16,12 @@ fn open(a: &str, b: &str) -> Join {
     Join::Open(a.into(), b.into())
 }
 fn chamber(n: &str, parts: f64) -> System {
-    System::new(&mesh(n), HOT, &HashMap::new(), &[open("chamber", "in"), open("chamber", "out")], [("port1", 0.06), ("port2", 0.06)], parts).unwrap()
+    System::new(&mesh(n), HOT, &HashMap::new(), &[open("chamber", "in"), open("chamber", "out")], [("port1", 0.06), ("port2", 0.06)], parts, None).unwrap()
 }
 fn can(pack: Option<Pack>, perf: Perf) -> System {
     let packs = pack.map(|p| ("annulus".to_string(), p)).into_iter().collect();
     let j = [open("core", "in"), open("core", "out"), Join::Perforated("annulus".into(), "core".into(), perf)];
-    System::new(&mesh("can_c08_quarter"), ROOM, &packs, &j, [("port1", 0.06), ("port2", 0.06)], 4.0).unwrap()
+    System::new(&mesh("can_c08_quarter"), ROOM, &packs, &j, [("port1", 0.06), ("port2", 0.06)], 4.0, None).unwrap()
 }
 fn all(s: &System, f: impl Iterator<Item = f64>) -> Vec<Point> {
     let f: Vec<f64> = f.collect();
@@ -134,7 +134,7 @@ fn packed_cans_are_the_measured_ones() {
 fn an_empty_sheet_is_an_opening() {
     let s = can(None, Perf { open: 0.999, t: 1e-9, dh: 1e-9, r0: 1e-9, ec: 0.75 });
     let j = ["core", "in", "out", "annulus"].map(String::from);
-    let o = System::new(&mesh("can_c08_quarter"), ROOM, &HashMap::new(), &[open(&j[0], &j[1]), open(&j[0], &j[2]), open(&j[0], &j[3])], [("port1", 0.06), ("port2", 0.06)], 4.0).unwrap();
+    let o = System::new(&mesh("can_c08_quarter"), ROOM, &HashMap::new(), &[open(&j[0], &j[1]), open(&j[0], &j[2]), open(&j[0], &j[3])], [("port1", 0.06), ("port2", 0.06)], 4.0, None).unwrap();
     assert!(o.unknowns() < s.unknowns());
     for f in [400.0, 1500.0] {
         assert!((s.solve(f).unwrap().tl - o.solve(f).unwrap().tl).abs() < 1e-3);
@@ -183,4 +183,90 @@ fn case_file_runs_and_bad_ones_say_why() {
     assert!(bad(&|c| c["freqs"] = serde_json::json!([0])).contains("above zero"));
     assert!(bad(&|c| c["gas"]["c"] = serde_json::Value::Null).contains("\"c\""));
     assert!(run::run(&good, &m, 1, 1000, &|_, _| {}).unwrap_err().contains("GB"));
+}
+
+fn grazing(mach: f64, u_star: f64, law: FlowLaw) -> Flow {
+    Flow { volumes: ["in", "core", "out"].map(String::from).to_vec(), along: [0.0, 0.0, 2.0], grazing: Grazing { mach, u_star: u_star / ROOM.c, nu_c: 1.5e-5 / ROOM.c, law } }
+}
+fn blown(pack: Option<Pack>, perf: Option<Perf>, fl: &Flow) -> System {
+    let packs = pack.map(|p| ("annulus".to_string(), p)).into_iter().collect();
+    let mut j = vec![open("core", "in"), open("core", "out")];
+    j.extend(perf.map(|p| Join::Perforated("core".into(), "annulus".into(), p)));
+    System::new(&mesh("can_c08_quarter"), ROOM, &packs, &j, [("port1", 0.06), ("port2", 0.06)], 4.0, Some(fl)).unwrap()
+}
+
+/// A pipe with gas flowing in it: nothing comes back, and the waves run at c + U and c - U (Munjal 1987 eq. 2.40)
+#[test]
+fn flow_in_a_plain_pipe_is_the_convected_wave() {
+    for m in [0.05, 0.2] {
+        let s = blown(None, None, &grazing(m, 1.0, FlowLaw::RaoMunjal));
+        for f in [300.0, 2000.0] {
+            let (p, kl) = (s.solve(f).unwrap(), 2.0 * PI * f / ROOM.c * 0.2572);
+            let w = |x: f64| c64::new(x.cos(), -x.sin());
+            assert!((p.s[1][0] - w(kl / (1.0 + m))).norm() < 2e-3, "{m} {f}: {}", p.s[1][0]);
+            assert!((p.s[0][1] - w(kl / (1.0 - m))).norm() < 2e-3, "{m} {f}: {}", p.s[0][1]);
+            assert!(p.s[0][0].norm() < 1e-3 && p.s[1][1].norm() < 1e-3);
+            // det T of the convected duct: exp(-2 j M k L / (1 - M^2)) (T12 and T21 the same but for the wave impedance)
+            close(p.t[0] * p.t[3] - p.t[1] * p.t[2], (2.0 * m * kl / (1.0 - m * m)).cos(), -(2.0 * m * kl / (1.0 - m * m)).sin(), 5e-3);
+        }
+    }
+}
+
+#[test]
+fn flow_that_all_but_stops_is_no_flow() {
+    let (pk, pf) = (Some(Pack { sigma: 4896.0, roving: true }), Perf { open: 0.084, t: 0.0009, dh: 0.00249, r0: 0.006, ec: 0.75 });
+    let (a, b) = (blown(pk, Some(pf), &grazing(1e-9, 1.0, FlowLaw::RaoMunjal)), can(pk, pf));
+    for f in [500.0, 2000.0] {
+        assert!((a.solve(f).unwrap().tl - b.solve(f).unwrap().tl).abs() < 1e-6);
+    }
+}
+
+#[test]
+fn factorization_with_flow_is_the_library_s() {
+    use faer::prelude::*;
+    use faer::sparse::{SparseColMat, Triplet};
+    let s = blown(Some(Pack { sigma: 17378.0, roving: true }), Some(Perf { open: 0.25, t: 0.0012, dh: 0.003, r0: 0.006, ec: 0.75 }), &grazing(0.15, 2.2, FlowLaw::KirbyCummings));
+    let (a, (cp, ri)) = (s.matrix(1300.0), s.pattern());
+    let n = s.unknowns();
+    let tr: Vec<_> = (0..n).flat_map(|j| (cp[j]..cp[j + 1]).map(move |p| (p, j))).map(|(p, j)| Triplet::new(ri[p] as usize, j, a[p])).collect();
+    let b = s.load(0, 1300.0);
+    let x = SparseColMat::<usize, c64>::try_new_from_triplets(n, n, &tr).unwrap().sp_lu().unwrap().solve(faer::Mat::from_fn(n, 1, |i, _| b[i]));
+    let ([y, _], _) = s.fields(1300.0).unwrap();
+    let (d, t) = (0..n).fold((0.0, 0.0), |(d, t), i| (d + (x[(i, 0)] - y[i]).norm_sqr(), t + y[i].norm_sqr()));
+    assert!((d / t).sqrt() < 1e-9, "{}", (d / t).sqrt());
+}
+
+/// The potential's reciprocity in moving gas (flow turned round, ports exchanged): holds with the sheet moved by its displacement
+#[test]
+fn flow_turned_round_gives_the_other_direction() {
+    let (pk, pf) = (Some(Pack { sigma: 4896.0, roving: true }), Some(Perf { open: 0.25, t: 0.0012, dh: 0.003, r0: 0.006, ec: 0.75 }));
+    let f = grazing(0.15, 2.2, FlowLaw::KirbyCummings);
+    let s = blown(pk, pf, &f);
+    let r = System::new(&mesh("can_c08_quarter"), ROOM, &[("annulus".to_string(), pk.unwrap())].into(), &[open("core", "in"), open("core", "out"), Join::Perforated("core".into(), "annulus".into(), pf.unwrap())],
+        [("port2", 0.06), ("port1", 0.06)], 4.0, Some(&Flow { along: [0.0, 0.0, -1.0], ..f.clone() })).unwrap();
+    let (a, b) = (s.solve(1000.0).unwrap(), r.solve(1000.0).unwrap());
+    assert!((a.tl - b.tl).abs() < 0.02, "the can is the same from either end: {} {}", a.tl, b.tl);
+}
+
+#[test]
+fn flow_that_cannot_be_modelled_is_refused() {
+    let fl = Flow { volumes: vec!["in".into(), "out".into()], ..grazing(0.1, 1.0, FlowLaw::RaoMunjal) };
+    let go = |fl: &Flow| System::new(&mesh("chamber_quarter"), HOT, &HashMap::new(), &[open("chamber", "in"), open("chamber", "out")], [("port1", 0.06), ("port2", 0.06)], 4.0, Some(fl)).err().unwrap();
+    assert!(go(&fl).contains("would spread into \"chamber\""), "{}", go(&fl));
+    let side = Flow { volumes: ["in", "out", "chamber"].map(String::from).to_vec(), along: [1.0, 0.0, 0.0], ..fl };
+    assert!(go(&side).contains("square through port"), "{}", go(&side));
+}
+
+/// Kirby 2001 silencer A with gas at Mach 0.15 (validation/muffler-cases/C07), read off the figure to 3 dB; without flow in the
+/// model the same can reads up to 14 dB over below 1.5 kHz. Kirby gives his method as reliable to 1.5 kHz.
+#[test]
+fn packed_can_with_gas_flowing_is_the_measured_one() {
+    let meas = [(250.0, 5.0), (500.0, 13.0), (750.0, 19.0), (1000.0, 23.0), (1250.0, 27.0), (1500.0, 26.0)];
+    let s = System::new(&mesh("can_c07_quarter"), ROOM, &[("annulus".to_string(), Pack { sigma: 30716.0, roving: false })].into(),
+        &[open("core", "in"), open("core", "out"), Join::Perforated("core".into(), "annulus".into(), Perf { open: 0.263, t: 0.001, dh: 0.0035, r0: 0.006, ec: 0.75 })],
+        [("port1", 0.06), ("port2", 0.06)], 4.0, Some(&grazing(0.15, 2.56, FlowLaw::KirbyCummings))).unwrap();
+    for (p, (f, want)) in all(&s, meas.iter().map(|m| m.0)).iter().zip(meas) {
+        println!("{f} Hz: {:.1} dB, measured {want}", p.tl);
+        assert!((p.tl - want).abs() < 4.0, "{f} Hz: {} against {want}", p.tl);
+    }
 }

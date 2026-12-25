@@ -107,6 +107,48 @@
    ]
   },
   {
+   "case": "C07 Kirby silencer A, packed, gas flowing at Mach 0.15",
+   "unknowns": 12437,
+   "points": [
+    {
+     "f_Hz": 250,
+     "measured_dB": 5,
+     "plane_dB": 3.1,
+     "fem_dB": 4.4
+    },
+    {
+     "f_Hz": 500,
+     "measured_dB": 13,
+     "plane_dB": 9.9,
+     "fem_dB": 11.0
+    },
+    {
+     "f_Hz": 750,
+     "measured_dB": 19,
+     "plane_dB": 16.9,
+     "fem_dB": 17.3
+    },
+    {
+     "f_Hz": 1000,
+     "measured_dB": 23,
+     "plane_dB": 23.9,
+     "fem_dB": 22.8
+    },
+    {
+     "f_Hz": 1250,
+     "measured_dB": 27,
+     "plane_dB": 30.6,
+     "fem_dB": 27.1
+    },
+    {
+     "f_Hz": 1500,
+     "measured_dB": 26,
+     "plane_dB": 37.3,
+     "fem_dB": 29.5
+    }
+   ]
+  },
+  {
    "case": "C08 empty_8.4pct_2.49",
    "unknowns": 12683,
    "points": [

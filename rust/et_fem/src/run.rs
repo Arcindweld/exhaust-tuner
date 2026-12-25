@@ -1,6 +1,6 @@
 //! A case file (JSON) to a result (JSON): the program's interface.
-use crate::fem::{Join, Point, System};
-use crate::media::{Gas, Pack, Perf};
+use crate::fem::{Flow, Join, Point, System};
+use crate::media::{FlowLaw, Gas, Grazing, Pack, Perf};
 use crate::mesh::Mesh;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -45,12 +45,46 @@ pub fn system(case: &Value, mesh: &Mesh) -> Result<System, String> {
         let or = |k: &str, d: f64| if j[k].is_null() { Ok(d) } else { num(j, k) };
         joins.push(Join::Perforated(a, b, Perf { open, t: above(j, "t")?, dh: above(j, "dh")?, r0: or("r0", 0.006)?, ec: or("ec", 0.75)? }));
     }
+    let flow = if case["flow"].is_null() { None } else { Some(flow(&case["flow"], gas, joins.iter().any(|j| matches!(j, Join::Perforated(..))))?) };
     let port = |i: usize| -> Result<(&str, f64), String> {
         let p = &case["ports"][i];
         Ok((p["name"].as_str().ok_or("\"ports\" needs two entries with a \"name\"")?, if p["pipe"].is_null() { 0.0 } else { num(p, "pipe")? }))
     };
     let parts = if case["parts"].is_null() { 1.0 } else { above(case, "parts")? };
-    System::new(mesh, gas, &packs, &joins, [port(0)?, port(1)?], parts)
+    System::new(mesh, gas, &packs, &joins, [port(0)?, port(1)?], parts, flow.as_ref())
+}
+
+/// "flow": {"volumes": [..], "along": [x, y, z], "mach": M, "law": "kirby-cummings" | "rao-munjal",
+/// "friction_velocity": m/s, or "bore": m for a smooth pipe's; "nu": m2/s, or the gas's own by Sutherland's law}
+fn flow(v: &Value, gas: Gas, sheet: bool) -> Result<Flow, String> {
+    let mach = above(v, "mach")?;
+    let along = v["along"].as_array().filter(|a| a.len() == 3).map(|a| [0, 1, 2].map(|i| a[i].as_f64().unwrap_or(f64::NAN))).ok_or("\"along\" is three numbers")?;
+    let volumes: Vec<String> = v["volumes"].as_array().into_iter().flatten().filter_map(|n| n.as_str().map(String::from)).collect();
+    if volumes.is_empty() {
+        return Err("\"flow\" needs the \"volumes\" the gas runs through".into());
+    }
+    let nu = if v["nu"].is_null() {
+        let t = gas.c * gas.c / (1.4 * 287.0);
+        1.458e-6 * t.powf(1.5) / (t + 110.4) / gas.rho
+    } else {
+        above(v, "nu")?
+    };
+    let law = match v["law"].as_str() {
+        Some("kirby-cummings") => FlowLaw::KirbyCummings,
+        Some("rao-munjal") => FlowLaw::RaoMunjal,
+        None if !sheet => FlowLaw::RaoMunjal,
+        _ => return Err("\"flow\": \"law\" is \"kirby-cummings\" (20-27 % open) or \"rao-munjal\" (3-10 % open)".into()),
+    };
+    let u_star = if !v["friction_velocity"].is_null() {
+        above(v, "friction_velocity")?
+    } else if law == FlowLaw::KirbyCummings {
+        // Blasius: friction factor 0.316 Re^-1/4 of a smooth pipe, u* = U sqrt(factor / 8). A perforated wall is rougher.
+        let u = mach * gas.c;
+        u * (0.316 * (u * above(v, "bore")? / nu).powf(-0.25) / 8.0).sqrt()
+    } else {
+        0.0
+    };
+    Ok(Flow { volumes, along, grazing: Grazing { mach, u_star: u_star / gas.c, nu_c: nu / gas.c, law } })
 }
 
 fn freqs(v: &Value) -> Result<Vec<f64>, String> {
@@ -120,13 +154,13 @@ pub fn run(case: &Value, mesh: &Mesh, threads: usize, mem: usize, progress: &(dy
     let p = sweep(&sys, &f, threads, progress)?;
     let c = |z: faer::c64| json!([z.re, z.im]);
     Ok(json!({
-        "what": "3-D muffler acoustics (et_fem): transfer matrix [p; q]_in = T [p; q]_out, exp(+jwt), SI. No mean flow, rigid lossless walls.",
+        "what": "3-D muffler acoustics (et_fem): transfer matrix [p; q]_in = T [p; q]_out, exp(+jwt), SI. Rigid lossless walls.",
         "unknowns": sys.unknowns(), "tetrahedra": mesh.tets.len(), "threads": threads,
         "gb_per_frequency": need as f64 / 1e9,
         "longest_edge_m": sys.longest_edge, "elements_per_wave_at_top": epw, "pipe_limit_hz": lim,
         "volumes_m3": mesh.volumes.iter().cloned().zip(sys.volumes().into_iter().map(|v| v * sys.parts)).collect::<HashMap<_, _>>(),
         "parts": sys.parts, "port_areas_m2": sys.ports.each_ref().map(|q| q.area * sys.parts),
-        "rigid_between": sys.walls, "notes": notes,
+        "rigid_between": sys.walls, "flow": sys.flow.map(|g| json!({"mach": g.mach, "friction_velocity": g.u_star * sys.gas.c})), "notes": notes,
         "worst_residual": p.iter().map(|q| q.residual).fold(0.0, f64::max),
         "gas": case["gas"],
         // rigid and empty: the answer depends on the wavelength alone

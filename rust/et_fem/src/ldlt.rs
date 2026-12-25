@@ -1,6 +1,7 @@
 //! A x = b for the finite-element matrix: complex, symmetric (not Hermitian), one pattern for every frequency. Multifrontal
 //! L D L^T on a nested dissection of the mesh. No pivoting between unknowns: the matrix is symmetric and has the ports' damping,
 //! and every solution is checked by its residual (fem.rs) and refined, so a bad factor shows as an error, never as a number.
+//! With gas flowing the matrix loses its symmetry but keeps its pattern: the same tree then carries L U.
 use faer::linalg::matmul::triangular::{matmul as tri_matmul, BlockStructure};
 use faer::{c64, Accum, Mat, Par};
 
@@ -121,13 +122,17 @@ impl Symbolic {
 
 pub struct Factor<'a> {
     s: &'a Symbolic,
-    /// per front, (np + rows) x np: unit lower L below the diagonal, D on it
+    /// per front, (np + rows) x np: unit lower L below the diagonal, D (or U's diagonal) on it
     l: Vec<Mat<c64>>,
+    /// with flow, per front: U's rows laid as columns, (np + rows) x np, the part right of the diagonal
+    u: Option<Vec<Mat<c64>>>,
 }
 
 impl<'a> Factor<'a> {
-    /// entries(old column, f): calls f(old row, value) for every stored entry of that column (both triangles, diagonal)
-    pub fn new(s: &'a Symbolic, col: impl Fn(usize) -> (&'a [u32], &'a [c64])) -> Result<Factor<'a>, String> {
+    /// col(j): the rows and values of old column j, both triangles. row(i): old row i's values in the order of col(i)'s rows
+    /// (the pattern is symmetric), given only for a matrix that is not symmetric.
+    pub fn new<'b>(s: &'a Symbolic, col: impl Fn(usize) -> (&'b [u32], &'b [c64]), row: Option<&dyn Fn(usize) -> Vec<c64>>) -> Result<Factor<'a>, String> {
+        let mut us = row.map(|_| Vec::with_capacity(s.fronts.len()));
         let zero = c64::new(0.0, 0.0);
         let mut l = Vec::with_capacity(s.fronts.len());
         let mut up: Vec<Option<Mat<c64>>> = Vec::with_capacity(s.fronts.len());
@@ -148,6 +153,14 @@ impl<'a> Factor<'a> {
                         a[(local(r), p)] += v;
                     }
                 }
+                if let Some(row) = row {
+                    for (&r, v) in ri.iter().zip(row(s.perm[f.first + p] as usize)) {
+                        let r = s.inv[r as usize];
+                        if r as usize > f.first + p {
+                            a[(p, local(r))] += v;
+                        }
+                    }
+                }
             }
             for &c in &f.children {
                 let Some(u) = up[c].take() else { continue };
@@ -155,12 +168,19 @@ impl<'a> Factor<'a> {
                 for j in 0..at.len() {
                     let (cj, src) = (at[j], u.col(j));
                     let mut dst = a.col_mut(cj);
-                    for i in j..at.len() {
+                    for i in if row.is_some() { 0 } else { j }..at.len() {
                         dst[at[i]] += src[i];
                     }
                 }
             }
-            partial(&mut a, f.np)?;
+            if row.is_some() {
+                partial_lu(&mut a, f.np)?;
+            } else {
+                partial(&mut a, f.np)?;
+            }
+            if let Some(us) = &mut us {
+                us.push(Mat::<c64>::from_fn(m, f.np, |i, j| if i > j { a[(j, i)] } else { zero }));
+            }
             let b = f.rows.len();
             let mut k = Mat::<c64>::zeros(m, f.np);
             k.copy_from(a.as_ref().subcols(0, f.np));
@@ -173,7 +193,7 @@ impl<'a> Factor<'a> {
                 None
             });
         }
-        Ok(Factor { s, l })
+        Ok(Factor { s, l, u: us })
     }
 
     pub fn solve(&self, b: &[c64]) -> Vec<c64> {
@@ -190,17 +210,19 @@ impl<'a> Factor<'a> {
                 }
             }
         }
-        for (f, l) in s.fronts.iter().zip(&self.l).rev() {
+        for (n, (f, l)) in s.fronts.iter().zip(&self.l).enumerate().rev() {
             for p in (0..f.np).rev() {
-                let c = l.col(p);
-                let mut v = x[f.first + p] / c[p];
+                let c = self.u.as_ref().map_or(l, |u| &u[n]).col(p);
+                // L D L^T divides by D before the transposed sweep, L U after it
+                let lu = self.u.is_some();
+                let mut v = if lu { x[f.first + p] } else { x[f.first + p] / l[(p, p)] };
                 for i in p + 1..f.np {
                     v -= c[i] * x[f.first + i];
                 }
                 for (i, &r) in f.rows.iter().enumerate() {
                     v -= c[f.np + i] * x[r as usize];
                 }
-                x[f.first + p] = v;
+                x[f.first + p] = if lu { v / l[(p, p)] } else { v };
             }
         }
         let mut out = vec![c64::new(0.0, 0.0); s.n];
@@ -253,6 +275,53 @@ fn partial(a: &mut Mat<c64>, np: usize) -> Result<(), String> {
                 c64::new(-1.0, 0.0),
                 Par::Seq,
             );
+        }
+        k = e;
+    }
+    Ok(())
+}
+
+/// L U of the first np columns and rows of a (unit L), and the Schur complement left in the rest
+fn partial_lu(a: &mut Mat<c64>, np: usize) -> Result<(), String> {
+    const NB: usize = 32;
+    let m = a.nrows();
+    let mut k = 0;
+    while k < np {
+        let e = (k + NB).min(np);
+        for j in k..e {
+            let d = a[(j, j)];
+            if !(d.re.is_finite() && d.im.is_finite()) || d.norm_sqr() == 0.0 {
+                return Err("the matrix could not be factorized (a zero pivot)".into());
+            }
+            let inv = d.inv();
+            let mut cj = a.col_mut(j);
+            for i in j + 1..m {
+                cj[i] *= inv;
+            }
+            // this block's columns take the whole update; the rows right of the block theirs just below
+            for q in j + 1..e {
+                let w = a[(j, q)];
+                let (l, mut r) = a.as_mut().split_at_col_mut(q);
+                let (cj, mut cq) = (l.as_ref().col(j), r.as_mut().col_mut(0));
+                for i in j + 1..m {
+                    cq[i] -= cj[i] * w;
+                }
+            }
+        }
+        if e < m {
+            for q in e..m {
+                for j in k..e {
+                    let w = a[(j, q)];
+                    for i in j + 1..e {
+                        let l = a[(i, j)];
+                        a[(i, q)] -= l * w;
+                    }
+                }
+            }
+            let r = m - e;
+            let low = a.as_ref().submatrix(e, k, r, e - k).to_owned();
+            let up = a.as_ref().submatrix(k, e, e - k, r).to_owned();
+            faer::linalg::matmul::matmul(a.as_mut().submatrix_mut(e, e, r, r), Accum::Add, low.as_ref(), up.as_ref(), c64::new(-1.0, 0.0), Par::Seq);
         }
         k = e;
     }

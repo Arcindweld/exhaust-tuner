@@ -4,7 +4,8 @@
    element(result) returns (f, g) => T with [p; q]_in = T [p; q]_out, as every element there. Between the solved frequencies the
    scattering matrix is interpolated, not T: S stays bounded and smooth where T runs to infinity (a side branch's notch). The
    result belongs to the gas it was solved in; another sound speed is taken by running the same wavelength (f c0 / c), which is
-   exact for an empty muffler with rigid walls. A packed or perforated result does not scale so, and another gas is refused. */
+   exact for an empty muffler with rigid walls. A packed or perforated result, or one with flow, does not scale so, and another
+   gas is refused. A result with flow holds for the Mach number it was solved at (result.flow.mach). */
 const { cx, add, sub, mul, div, sc, m2 } = require('../muffler/model.js');
 const z = v => cx(v[0], v[1]);
 

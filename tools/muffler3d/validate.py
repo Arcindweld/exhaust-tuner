@@ -9,8 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 EXE = os.path.join(ROOT, 'rust', 'et_fem', 'target', 'release', 'exhaust-tuner-fem')
 C, RHO = 343.7, 1.2     # room air: C01's and C05's stated sound speed; the density cancels but for the packing's X
-MODEL = '''const m=require(process.argv[1]),[G,P,K,f,c,rho]=JSON.parse(process.argv[2]),g={c,rho,mu:1.8e-5,nu:1.5e-5,gamma:1.4,Pr:.71};
-const e=m.perforated({d:G.d,D:G.D,L:G.L,sigma:P.open,dh:P.dh,t:P.t,pack:K?{sigma:K[1],model:K[0]}:null});
+MODEL = '''const m=require(process.argv[1]),[G,P,K,f,c,rho,M]=JSON.parse(process.argv[2]),g={c,rho,mu:1.8e-5,nu:1.5e-5,gamma:1.4,Pr:.71};
+const e=m.perforated({d:G.d,D:G.D,L:G.L,sigma:P.open,dh:P.dh,t:P.t,M,pack:K?{sigma:K[1],model:K[0]}:null});
 console.log(JSON.stringify(f.map(x=>m.TL(e(x,g),g,G.d))))'''
 
 
@@ -27,6 +27,8 @@ def cases():
     g, a, p = c7['geometry'], c7['geometry']['silencers']['A'], c7['perforate']
     yield ('C07 Kirby silencer A, packed', dict(D=m(a['shell_d']), L=m(a['length']), d=m(g['airway_d'])),
            dict(open=p['porosity'], t=m(p['wall']), dh=m(p['hole_d'])), ('db', 30716), c7['measured']['A_M0'])
+    yield ('C07 Kirby silencer A, packed, gas flowing at Mach 0.15', dict(D=m(a['shell_d']), L=m(a['length']), d=m(g['airway_d'])),
+           dict(open=p['porosity'], t=m(p['wall']), dh=m(p['hole_d'])), ('db', 30716), c7['measured']['A_M0.15'])
     g = c8['geometry']
     for k, o, s in (('empty_8.4pct_2.49', .084, None), ('packed100_8.4pct_2.49', .084, 4896), ('packed100_25.7pct_2.49', .257, 4896),
                     ('packed200_8.4pct_2.49', .084, 17378), ('packed200_25.7pct_2.49', .257, 17378)):
@@ -47,11 +49,14 @@ def main():
                         ports=[dict(name='port1', pipe=.06), dict(name='port2', pipe=.06)], freqs=f)
             if K:
                 case['packing'] = dict(annulus=dict(fit=K[0], resistivity=K[1]))
+            mach = 0.15 if 'Mach' in name else 0
+            if mach:
+                case['flow'] = dict(volumes=['in', 'core', 'out'], along=[0, 0, 1], mach=mach, law='kirby-cummings', friction_velocity=2.56)
             json.dump(case, open(cf, 'w'))
             r = json.loads(subprocess.run([EXE, cf, '--mesh', msh], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True).stdout)
             tl = {q['f']: q['tl'] for q in r['points']}
             pw = dict(zip(f, json.loads(subprocess.check_output(['node', '-e', MODEL, os.path.join(ROOT, 'tools', 'muffler', 'model.js'),
-                                                                 json.dumps([G, P, K, f, C, RHO])]))))
+                                                                 json.dumps([G, P, K, f, C, RHO, mach])]))))
             cross = 3.8317 * C / (math.pi * G['D'])
             print('%s (%d unknowns; first mode both pipes on the axis drive: %.0f Hz)' % (name, r['unknowns'], cross))
             rows = []
