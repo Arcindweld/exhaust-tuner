@@ -4,7 +4,8 @@
 `rust/et_fem` (program `exhaust-tuner-fem`): finite-element sound field in a muffler, to a 2 x 2 transfer matrix. Empty, packed and
 perforated, gas flowing straight through; not wired to the page or installer. Packed cans of Lee and Selamet within 1.7 dB on average to 3 kHz (plane-wave
 model 12.7). docs/MUFFLER_3D_1_2026-12-25.md. Kirby's can at Mach 0.15: 1.3 dB. Takes STEP bodies.
-Next: the Fusion add-in writes them, flow in chambers, the Spintech (first look: the traps' shape alone does not explain the loss).
+Next: the Fusion add-in writes them, flow in chambers, Spintech sizes off a real one (scrolls now from the
+patent's figure; the first look's open rings were wrong and its table is withdrawn).
 
 ## Builder to Fusion (2026-12-24)
 The Builder tab hands its exhaust to Fusion as a parametric assembly: `SysCore.fusionDoc` -> `fusion-addin/sysbuild.py`, through the

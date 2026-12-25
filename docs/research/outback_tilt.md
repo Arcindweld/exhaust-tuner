@@ -43,6 +43,7 @@ through the outlet would show them), and the catalyst's size and cell density.
 
 ## Spintech inside, modelled from the owner's cutaway (2026-11-04)
 
+(2026-12-25: the trap count, slot and vent sizes below are doubtful; see docs/MUFFLER_3D_1_2026-12-25.md, Spintech.)
 The owner's cutaway photo shows the layout: a short open inlet space, three spiral traps along the case, a short
 outlet space. Four versions of the 3331's 7.24 L were run in OpenWAM at the 1980 rpm hold, everything else
 unchanged (scratchpad study, `spinwam/run.py`):

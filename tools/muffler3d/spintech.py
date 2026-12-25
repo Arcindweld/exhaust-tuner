@@ -1,78 +1,116 @@
 #!/usr/bin/env python3
-"""spintech.py - a first look at a Spintech-style muffler in 3-D, still gas (docs/MUFFLER_3D_1_2026-12-25.md). Needs gmsh and the built
-program. NOT a model of the real part: see the comment on the sizes."""
-# Spintech 3331 trial: 4 x 8.5 x 13 in case, 2.5 in pipes on the centre line, spiral traps full height. EVERY inside size is an estimate:
-# trap 3 in across, sheet bent a little over a turn, entrance slot and vents as read off the cutaway in November.
+"""spintech.py - a Spintech-style muffler in 3-D, still gas (docs/MUFFLER_3D_1_2026-12-25.md). Needs gmsh and the built program.
+
+The inside is read off FIG. 2 of US 5,824,972 (Butler, 1998; expired), whose six scrolls are the count and layout SpinTech's own picture
+and 3000-series page give. The figure has no dimensions; scaled so its case is the 3331's 8.5 in (215.9 mm) wide, it is 13.1 in
+(333 mm) long with 2.44 in (62 mm) pipes, against the 3331's 13 and 2.5 in. So the sizes are the patent drawing's, good to a few per cent of it, and NOT
+measured on a 3331. Left out: gas flow, the metering screens, the pipes' flares."""
 import json, math, os, subprocess, tempfile
+
 B = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'rust', 'et_fem', 'target', 'release', 'exhaust-tuner-fem')
-TMP = tempfile.TemporaryDirectory()
-T = lambda n: os.path.join(TMP.name, n)
-W,H,L,dp,lp=.2159,.1016,.3302,.0603,.06
-def geo(rows,R=.036,slot=.0544,sheet=.0015,vent=0.0,h=.02,zs=(.075,.165,.255),off=None,face=1):
-    off=off if off is not None else W/2-R-.008
-    g=f'''SetFactory("OpenCASCADE");
-Box(1)={{-{W/2},-{H/2},0,{W},{H},{L}}};
-Cylinder(2)={{0,0,-{lp},0,0,{lp},{dp/2}}}; Cylinder(3)={{0,0,{L},0,0,{lp},{dp/2}}};
-'''
-    n=10;t=[]
-    gap=2*math.asin(min(.99,slot/2/R))           # the slot's opening angle
-    for r in range(rows):
-        sx=1 if r==0 else -1
-        for z in zs:
-            # a C of sheet, full height, its slot turned to the stream (towards the centre line, a little upstream)
-            c=math.atan2(-.5*face,-sx)            # direction of the slot from the trap's centre, in x-z
-            a0,a1=c+gap/2,c+2*math.pi-gap/2
-            # vents: a second opening of the stated width in the back, to the case wall side
-            arcs=[(a0,a1)]
-            if vent>0:
-                v=2*math.asin(min(.99,vent/2/R)); b=c+math.pi; arcs=[(a0,b-v/2),(b+v/2,a1)]
-            for (p,q) in arcs:
-                pts=[]
-                N=max(4,int((q-p)/.35))
-                def P(rad,a): return f'{sx*off+rad*math.cos(a)},{-H/2},{z+rad*math.sin(a)}'
-                b=1000*n;
-                g+=f'Point({b})={{{sx*off},{-H/2},{z}}};\n'
-                ids=[]
-                m=(p+q)/2
-                for k,(rad,a) in enumerate([(R,p),(R,m),(R,q),(R-sheet,q),(R-sheet,m),(R-sheet,p)]): g+=f'Point({b+1+k})={{{P(rad,a)}}};\n'
-                # arcs under half a turn each are split at a quarter
-                def arc(i,A,Bp,rad,x,y):
-                    k=max(1,math.ceil(abs(y-x)/2.6)); out=[];last=A
-                    for j in range(1,k+1):
-                        if j==k: nx=Bp
-                        else:
-                            nx=b+20+10*i+j; ang=x+(y-x)*j/k; out.append(f'Point({nx})={{{P(rad,ang)}}};')
-                        out.append(f'Circle({b+20+10*i+j})={{{last},{b},{nx}}};'); last=nx
-                    return out,[b+20+10*i+j for j in range(1,k+1)]
-                ls=[]
-                for i,(A,Bp,rad,x,y) in enumerate([(b+1,b+2,R,p,m),(b+2,b+3,R,m,q),(b+4,b+5,R-sheet,q,m),(b+5,b+6,R-sheet,m,p)]):
-                    o,l=arc(i,A,Bp,rad,x,y); g+='\n'.join(o)+'\n'; ls.append(l)
-                g+=f'Line({b+70})={{{b+3},{b+4}}}; Line({b+71})={{{b+6},{b+1}}};\n'
-                loop=ls[0]+ls[1]+[b+70]+ls[2]+ls[3]+[b+71]
-                g+=f'Curve Loop({b})={{{",".join(map(str,loop))}}}; Plane Surface({b})={{{b}}};\ne{n}()=Extrude{{0,{H},0}}{{Surface{{{b}}};}};\n'
-                t.append(f'e{n}(1)'); n+=1
-    if t: g+=f'c()=BooleanDifference{{Volume{{1}};Delete;}}{{Volume{{{",".join(t)}}};Delete;}};\n'
-    else: g+='c()={1};\n'
-    g+=f'''v()=BooleanFragments{{Volume{{c()}};Delete;}}{{Volume{{2,3}};Delete;}};
-Printf("volumes %g",#v());
-Physical Volume("case")={{c()}}; Physical Volume("in")={{2}}; Physical Volume("out")={{3}};
-e=1e-5; Physical Surface("port1")=Surface In BoundingBox{{-1,-1,-{lp}-e,1,1,-{lp}+e}}; Physical Surface("port2")=Surface In BoundingBox{{-1,-1,{L+lp}-e,1,1,{L+lp}+e}};
-Mesh.MeshSizeMax={h}; Mesh.MeshSizeFromCurvature=10; Mesh.ElementOrder=2; Mesh.HighOrderOptimize=1; Mesh.MshFileVersion=2.2;
-'''
-    return g
-def solve(name,f,c=495.,**k):
-    open(T('sp.geo'),'w').write(geo(**k)); o=subprocess.run(['gmsh','-3',T('sp.geo'),'-o',T('sp.msh'),'-v','2'],capture_output=True,text=True).stdout
-    if 'Error' in o: print(name,o[-400:]); return None
-    rho=.348*1000/ (c*c/(1.4*287))
-    json.dump(dict(gas=dict(c=c,rho=rho),open=[['case','in'],['case','out']],ports=[dict(name='port1',pipe=lp),dict(name='port2',pipe=lp)],freqs=f),open(T('sp.json'),'w'))
-    r=subprocess.run([B,T('sp.json'),'--mesh',T('sp.msh')],capture_output=True,text=True)
-    if r.returncode: print(name,r.stderr[-300:]); return None
-    r=json.loads(r.stdout); return r
-if __name__=='__main__':
-    f=list(range(50,3001,50))
-    def band(r,a,b): v=[10**(-p['tl']/10) for p in r['points'] if a<=p['f']<b]; return -10*math.log10(sum(v)/len(v))
-    bands=[(88,177),(177,354),(354,707),(707,1414),(1414,2828)]
-    print('gas c 495 m/s (about 330 C); octave TL dB at 125 250 500 1k 2k')
-    for n,k in [('empty',dict(rows=0)),('3 traps, one row',dict(rows=1)),('6 traps, two rows',dict(rows=2)),('6 traps, finer mesh',dict(rows=2,h=.013)),('6 + vents 45 mm',dict(rows=2,vent=.045)),('6, slots facing back',dict(rows=2,face=-1)),('6, slot 35 mm',dict(rows=2,slot=.035))]:
-        r=solve(n,f,**k)
-        if r: print('%-22s'%n,r['unknowns'],'case L %.2f'%(r['volumes_m3']['case']*1000),[round(band(r,*b),1) for b in bands],r['notes'][:1],flush=True)
+W, H, L, DP, LP, SHEET = 215.9, 101.6, 330.2, 60.3, 60.0, 1.5      # mm; 16 ga sheet (the maker's page)
+MM = 215.9 / 581                                                   # mm a pixel of the figure
+# the sheet's centre line about the scroll's centre: angle from the case's middle line, turning downstream first (degrees), radius (pixels)
+SPIRAL = [(-6, 132), (12, 124), (36, 112), (77, 100), (130, 92), (180, 89), (225, 93), (269, 97), (315, 94), (357, 89), (378, 82)]
+# centres: side (-1, +1), distance from the middle line, distance from the inlet end (pixels)
+CENTRES = [(-1, 154.5, 122), (-1, 144.5, 325), (-1, 137.5, 530), (1, 172.5, 209), (1, 135.5, 416), (1, 97.5, 626)]
+VENT_AT, VENT = 168, 2.1   # the three rows of vents as one full-height slit of about their open area (30 holes of about 3 mm: ESTIMATED)
+
+
+def radius(a):
+    """monotone cubic through SPIRAL (Fritsch and Carlson)"""
+    x, y = zip(*SPIRAL)
+    n = len(x); h = [x[i + 1] - x[i] for i in range(n - 1)]; d = [(y[i + 1] - y[i]) / h[i] for i in range(n - 1)]
+    m = [d[0]] + [0 if d[i - 1] * d[i] <= 0 else 2 / (1 / d[i - 1] + 1 / d[i]) for i in range(1, n - 1)] + [d[-1]]
+    i = max(0, min(n - 2, next((j for j in range(n - 1) if a <= x[j + 1]), n - 2)))
+    t = (a - x[i]) / h[i]
+    return MM * (y[i] * (1 + 2 * t) * (1 - t) ** 2 + m[i] * h[i] * t * (1 - t) ** 2 + y[i + 1] * t * t * (3 - 2 * t) + m[i + 1] * h[i] * t * t * (t - 1))
+
+
+def sheet(c, a0, a1, n):
+    """one scroll's sheet between two angles: its two faces as (across, along) points in mm"""
+    s, x0, z0 = c
+    def p(a):
+        r, q = radius(a), math.radians(a)
+        return (r * math.cos(q), r * math.sin(q))
+    faces = ([], [])
+    for i in range(n + 1):
+        a = a0 + (a1 - a0) * i / n
+        (x, z), (u, v), (u1, v1) = p(a), p(min(a + .5, 378)), p(max(a - .5, -6))
+        t = math.hypot(u - u1, v - v1); nx, nz = (v - v1) / t, -(u - u1) / t
+        for f, k in zip(faces, (SHEET / 2, -SHEET / 2)):
+            f.append((s * (MM * x0 - x - k * nx), MM * z0 + z + k * nz))
+    return faces
+
+
+def pieces(centres, vents):
+    out = []
+    for c in centres:
+        if vents:
+            g = math.degrees(VENT / radius(VENT_AT)) / 2
+            out += [sheet(c, -6, VENT_AT - g, 22), sheet(c, VENT_AT + g, 378, 26)]
+        else:
+            out.append(sheet(c, -6, 378, 46))
+    return out
+
+
+def geo(centres, vents, h, curve):
+    g = 'SetFactory("OpenCASCADE");\nGeometry.OCCBooleanPreserveNumbering=1;\nBox(1)={%g,%g,0,%g,%g,%g};\nCylinder(2)={0,0,%g,0,0,%g,%g}; Cylinder(3)={0,0,%g,0,0,%g,%g};\n' % (
+        -W / 2, -H / 2, W, H, L, -LP, LP, DP / 2, L, LP, DP / 2)
+    vol = []
+    for i, (a, b) in enumerate(pieces(centres, vents)):
+        k = 1000 * (i + 1)
+        for j, (x, z) in enumerate(a + b[::-1]):
+            g += 'Point(%d)={%.5f,%g,%.5f};\n' % (k + j, x, -H / 2, z)
+        n, m = len(a), 2 * len(a)
+        g += 'Spline(%d)={%d:%d}; Line(%d)={%d,%d}; Spline(%d)={%d:%d}; Line(%d)={%d,%d};\n' % (k, k, k + n - 1, k + 1, k + n - 1, k + n, k + 2, k + n, k + m - 1, k + 3, k + m - 1, k)
+        g += 'Curve Loop(%d)={%d:%d}; Plane Surface(%d)={%d};\ne%d()=Extrude{0,%g,0}{Surface{%d};};\n' % (k, k, k + 3, k, k, i, H, k)
+        vol.append('e%d(1)' % i)
+    g += 'c()=BooleanDifference{Volume{1};Delete;}{Volume{%s};Delete;};\n' % ','.join(vol) if vol else 'c()={1};\n'
+    g += 'v()=BooleanFragments{Volume{c()};Delete;}{Volume{2,3};Delete;};\nIf (#v()!=3)\n Error("the inside fell into %g pieces",#v()); Exit;\nEndIf\n'
+    g += 'Dilate{{0,0,0},0.001}{Volume{v()};}\n'
+    g += 'Physical Volume("case")={v(0)}; Physical Volume("in")={v(1)}; Physical Volume("out")={v(2)};\ne=1e-5;\n'
+    for n, z in (('port1', -LP), ('port2', L + LP)):
+        g += 'Physical Surface("%s")=Surface In BoundingBox{-1,-1,%g-e,1,1,%g+e};\n' % (n, z / 1000, z / 1000)
+    return g + 'Mesh.MeshSizeMax=%g; Mesh.MeshSizeFromCurvature=%g; Mesh.ElementOrder=2; Mesh.HighOrderOptimize=1; Mesh.MshFileVersion=2.2;\n' % (h, curve)
+
+
+def solve(centres, f, vents=False, h=.02, curve=20, c=495.0):
+    """curve: elements a full turn; under about 20 the flat facets of a 1.5 mm sheet cut each other. c: the gas's sound speed, 495 m/s at about 330 C (626 F), ASSUMED"""
+    with tempfile.TemporaryDirectory() as d:
+        t = lambda n: os.path.join(d, n)
+        open(t('m.geo'), 'w').write(geo(centres, vents, h, curve))
+        o = subprocess.run(['gmsh', '-3', t('m.geo'), '-o', t('m.msh'), '-v', '2'], capture_output=True, text=True)
+        if 'Error' in o.stdout + o.stderr or not os.path.exists(t('m.msh')):
+            raise SystemExit('gmsh: ' + (o.stdout + o.stderr)[-500:])
+        rho = 101325 * 1.4 / (c * c)
+        json.dump(dict(gas=dict(c=c, rho=rho), open=[['case', 'in'], ['case', 'out']], ports=[dict(name='port1', pipe=LP / 1000), dict(name='port2', pipe=LP / 1000)], freqs=f), open(t('c.json'), 'w'))
+        r = subprocess.run([B, t('c.json'), '--mesh', t('m.msh')], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if r.returncode:
+            raise SystemExit(r.stderr[-300:])
+        return json.loads(r.stdout)
+
+
+def main():
+    f = [25 * i for i in range(3, 114)]
+    band = lambda r, a: -10 * math.log10(sum(v) / len(v)) if (v := [10 ** (-p['tl'] / 10) for p in r['points'] if a / 2 ** .5 <= p['f'] < a * 2 ** .5]) else 0
+    print('scroll: body %.0f mm, over the lip %.0f mm, mouth %.0f mm (radii at 354 and -6 degrees)' % (2 * radius(180), radius(-6) + radius(180), radius(-6) - radius(354)))
+    out = []
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'validation', 'muffler3d', 'spintech_still_gas.json')
+    def save(**k):
+        json.dump(dict(what=__doc__, octaves_hz=[125, 250, 500, 1000, 2000], runs=out, **k), open(d, 'w'), indent=1)
+    for n, a in (('empty case', dict(centres=[])), ('3 scrolls, one row', dict(centres=CENTRES[:3])), ('6 scrolls', dict(centres=CENTRES)), ('6 scrolls, vents', dict(centres=CENTRES, vents=True))):
+        r = solve(f=f, **a)
+        b = [round(band(r, x), 1) for x in (125, 250, 500, 1000, 2000)]
+        out.append(dict(inside=n, unknowns=r['unknowns'], octaves_dB=b, tl=[[p['f'], round(p['tl'], 2)] for p in r['points']]))
+        print('%-20s %6d unknowns, case %.2f L   %s   %s' % (n, r['unknowns'], 1000 * r['volumes_m3']['case'], b, r['notes'][:1]), flush=True)
+        save()
+    r = solve(CENTRES, f[::8], h=.014, curve=30)      # the mesh check: every eighth frequency
+    e = [abs(p['tl'] - q[1]) for p, q in zip(r['points'], out[2]['tl'][::8])]
+    k = dict(unknowns=r['unknowns'], points=len(e), mean_dB=round(sum(e) / len(e), 3), max_dB=round(max(e), 3))
+    print('mesh check, 6 scrolls', k, flush=True)
+    save(mesh_check=k)
+
+
+if __name__ == '__main__':
+    main()
