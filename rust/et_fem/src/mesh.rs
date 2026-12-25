@@ -105,6 +105,55 @@ impl Mesh {
         Ok(m)
     }
 
+    /// Names as a port the flat outer face of volume `body` nearest to the point `at`: the triangle there and every one joined to
+    /// it in the same plane.
+    pub fn port_at(&mut self, name: &str, body: &str, at: [f64; 3]) -> Result<(), String> {
+        let v = self.volumes.iter().position(|n| n == body).ok_or_else(|| format!("no volume named \"{body}\" in the mesh"))?;
+        let mut seen: HashMap<[u32; 3], (u8, usize, [u32; 6])> = HashMap::new();
+        for (t, &w) in self.tets.iter().zip(&self.vol) {
+            for f in TET_FACES {
+                let n = f.map(|i| t[i]);
+                let mut k = [n[0], n[1], n[2]];
+                k.sort_unstable();
+                seen.entry(k).and_modify(|e| e.0 += 1).or_insert((1, w, n));
+            }
+        }
+        let outer: Vec<[u32; 6]> = seen.into_values().filter(|e| e.0 == 1 && e.1 == v).map(|e| e.2).collect();
+        let x = |n: u32| self.x[n as usize];
+        let sub = |a: [f64; 3], b: [f64; 3]| [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+        let dot = |a: [f64; 3], b: [f64; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        let far = |t: &[u32; 6]| {
+            let c = [0, 1, 2].map(|i| (x(t[0])[i] + x(t[1])[i] + x(t[2])[i]) / 3.0);
+            dot(sub(c, at), sub(c, at))
+        };
+        let near = outer.iter().min_by(|a, b| far(a).total_cmp(&far(b))).ok_or_else(|| format!("volume \"{body}\" has no outer face"))?;
+        let (u, w) = (sub(x(near[1]), x(near[0])), sub(x(near[2]), x(near[0])));
+        let nrm = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+        let len = dot(nrm, nrm).sqrt();
+        let (o, tol) = (x(near[0]), 1e-4 * dot(u, u).sqrt());
+        let flat = |t: &[u32; 6]| t.iter().all(|&n| (dot(sub(x(n), o), nrm) / len).abs() < tol);
+        let plane: Vec<&[u32; 6]> = outer.iter().filter(|t| flat(t)).collect();
+        // joined to the nearest one through shared nodes
+        let mut inside: std::collections::HashSet<u32> = near.iter().copied().collect();
+        let mut taken = vec![false; plane.len()];
+        loop {
+            let mut grew = false;
+            for (t, on) in plane.iter().zip(&mut taken) {
+                if !*on && t.iter().any(|n| inside.contains(n)) {
+                    *on = true;
+                    grew = true;
+                    inside.extend(t.iter());
+                }
+            }
+            if !grew {
+                break;
+            }
+        }
+        let tris: Vec<[u32; 6]> = plane.into_iter().zip(taken).filter(|t| t.1).map(|t| *t.0).collect();
+        self.ports.insert(name.to_string(), tris);
+        Ok(())
+    }
+
     /// Faces shared by tetrahedra of two different volumes: (volume a, volume b, the 6 nodes), a < b, each once.
     pub fn interfaces(&self) -> Vec<(usize, usize, [u32; 6])> {
         let mut seen: HashMap<[u32; 3], (usize, [u32; 6])> = HashMap::new();

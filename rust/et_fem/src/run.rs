@@ -48,10 +48,21 @@ pub fn system(case: &Value, mesh: &Mesh) -> Result<System, String> {
     let flow = if case["flow"].is_null() { None } else { Some(flow(&case["flow"], gas, joins.iter().any(|j| matches!(j, Join::Perforated(..))))?) };
     let port = |i: usize| -> Result<(&str, f64), String> {
         let p = &case["ports"][i];
-        Ok((p["name"].as_str().ok_or("\"ports\" needs two entries with a \"name\"")?, if p["pipe"].is_null() { 0.0 } else { num(p, "pipe")? }))
+        let name = p["name"].as_str().or(p["body"].as_str()).ok_or("\"ports\" needs two entries with a \"name\" or a \"body\"")?;
+        Ok((name, if p["pipe"].is_null() { 0.0 } else { num(p, "pipe")? }))
     };
     let parts = if case["parts"].is_null() { 1.0 } else { above(case, "parts")? };
-    System::new(mesh, gas, &packs, &joins, [port(0)?, port(1)?], parts, flow.as_ref())
+    let mut s = System::new(mesh, gas, &packs, &joins, [port(0)?, port(1)?], parts, flow.as_ref())?;
+    for (v, g) in case["gas_in"].as_object().into_iter().flatten() {
+        s.set_gas(v, Gas { c: above(g, "c")?, rho: above(g, "rho")? })?;
+    }
+    // a port given by its pipe's body: the pipe is that body's volume over the port's area long
+    for i in 0..2 {
+        if case["ports"][i]["pipe"].is_null() && case["ports"][i]["body"].is_string() {
+            s.whole_pipe(i);
+        }
+    }
+    Ok(s)
 }
 
 /// "flow": {"volumes": [..], "along": [x, y, z], "mach": M, "law": "kirby-cummings" | "rao-munjal",
@@ -87,7 +98,7 @@ fn flow(v: &Value, gas: Gas, sheet: bool) -> Result<Flow, String> {
     Ok(Flow { volumes, along, grazing: Grazing { mach, u_star: u_star / gas.c, nu_c: nu / gas.c, law } })
 }
 
-fn freqs(v: &Value) -> Result<Vec<f64>, String> {
+pub fn freqs(v: &Value) -> Result<Vec<f64>, String> {
     let f: Vec<f64> = if let Some(a) = v.as_array() {
         a.iter().map(|x| x.as_f64().ok_or("\"freqs\" holds something that is not a number")).collect::<Result<_, _>>()?
     } else {

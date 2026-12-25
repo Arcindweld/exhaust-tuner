@@ -5,7 +5,7 @@ use faer::c64;
 pub const J: c64 = c64::new(0.0, 1.0);
 const ONE: c64 = c64::new(1.0, 0.0);
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Gas {
     pub c: f64,
     pub rho: f64,

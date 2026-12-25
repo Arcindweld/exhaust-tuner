@@ -31,10 +31,13 @@ pub struct Port {
     f: Vec<(u32, f64)>,
     /// pipe between the port's plane and the muffler, taken off the result (m)
     pub ext: f64,
+    vol: usize,
 }
 
 /// One region's stiffness and mass on the shared pattern
 struct Region {
+    name: String,
+    gas: Gas,
     pack: Option<Pack>,
     k: Vec<f64>,
     m: Vec<f64>,
@@ -45,6 +48,8 @@ struct Region {
 
 struct Sheet {
     perf: Perf,
+    /// the volume whose gas is at the holes: the one without packing
+    side: usize,
     pack: Option<Pack>,
     v: Vec<f64>,
     /// gas flowing on one side: the parts of the sheet's integral that go with M / jk and (M / jk)^2
@@ -56,8 +61,8 @@ pub struct System {
     row: Vec<u32>,
     regions: Vec<Region>,
     sheets: Vec<Sheet>,
-    /// both ports' boundary mass on the pattern
-    b: Vec<f64>,
+    /// each port's boundary mass on the pattern
+    b: [Vec<f64>; 2],
     pub ports: [Port; 2],
     pub gas: Gas,
     sym: Symbolic,
@@ -336,7 +341,7 @@ impl System {
             a + row[a..b].binary_search(&i).expect("in the pattern")
         };
 
-        let mut regions: Vec<Region> = mesh.volumes.iter().map(|v| Region { pack: packs.get(v).copied(), k: vec![0.0; nz], m: vec![0.0; nz], flow: None, volume: 0.0 }).collect();
+        let mut regions: Vec<Region> = mesh.volumes.iter().map(|v| Region { name: v.clone(), gas, pack: packs.get(v).copied(), k: vec![0.0; nz], m: vec![0.0; nz], flow: None, volume: 0.0 }).collect();
         for (r, _) in regions.iter_mut().zip(&moves).filter(|q| *q.1) {
             r.flow = Some((vec![0.0; nz], vec![0.0; nz]));
         }
@@ -414,7 +419,8 @@ impl System {
                 None => {
                     let perf = kind[ab].expect("a sheet");
                     let f = (moves[ab.0] || moves[ab.1]).then(|| (vec![0.0; nz], vec![0.0; nz]));
-                    sheets.push((*ab, Sheet { perf, pack: regions[ab.0].pack.or(regions[ab.1].pack), v: vec![0.0; nz], flow: f }));
+                    let side = if regions[ab.0].pack.is_some() || moves[ab.1] { ab.1 } else { ab.0 };
+                    sheets.push((*ab, Sheet { perf, side, pack: regions[ab.0].pack.or(regions[ab.1].pack), v: vec![0.0; nz], flow: f }));
                     sheets.len() - 1
                 }
             };
@@ -453,15 +459,17 @@ impl System {
                 owner.insert(k, v);
             }
         }
-        let mut b = vec![0.0; nz];
+        let mut b = [vec![0.0; nz], vec![0.0; nz]];
         let mut made = vec![];
-        for (name, ext) in ports {
+        for ((name, ext), b) in ports.into_iter().zip(&mut b) {
+            let mut pv = 0;
             let tris = mesh.ports.get(name).ok_or_else(|| format!("no surface named \"{name}\" in the mesh"))?;
             let mut f: HashMap<u32, f64> = HashMap::new();
             for t in tris {
                 let mut k = [t[0], t[1], t[2]];
                 k.sort_unstable();
                 let v = *owner.get(&k).ok_or_else(|| format!("surface \"{name}\" is not on the mesh's volumes"))?;
+                pv = v;
                 let e = t.map(|q| dof(v, q));
                 let (m, fe) = tri_mass(&t.map(|q| mesh.x[q as usize]), &tq);
                 for i in 0..6 {
@@ -485,7 +493,18 @@ impl System {
                     return Err(format!("the flow does not run square through port \"{name}\" ({} named volumes flow)", fl.volumes.len()));
                 }
             }
-            made.push(Port { area: f.iter().map(|v| v.1).sum(), f, ext });
+            made.push(Port { area: f.iter().map(|v| v.1).sum(), f, ext, vol: pv });
+        }
+        // sound must be able to reach every volume
+        let mut reach = vec![false; nv];
+        let mut todo = vec![made[0].vol];
+        while let Some(v) = todo.pop() {
+            if !std::mem::replace(&mut reach[v], true) {
+                todo.extend(kind.keys().filter(|k| k.0 == v || k.1 == v).map(|k| if k.0 == v { k.1 } else { k.0 }));
+            }
+        }
+        if let Some(v) = reach.iter().position(|r| !r) {
+            return Err(format!("volume \"{}\" is shut off: nothing listed as open or perforated joins it to the first port", mesh.volumes[v]));
         }
         let adj: Vec<Vec<u32>> = cols.iter().enumerate().map(|(i, c)| c.iter().copied().filter(|&r| r as usize != i).collect()).collect();
         let sym = Symbolic::new(&adj, &at);
@@ -498,12 +517,31 @@ impl System {
         Ok(System { colptr, row, regions, sheets: sheets.into_iter().map(|s| s.1).collect(), b, ports: [p1, p2], gas, sym, longest_edge: longest, parts, walls, flow: flow.map(|f| f.grazing), mate })
     }
 
+    /// Another gas in one volume (a cooler or hotter stretch), at the same pressure. The volumes not set hold `gas`.
+    pub fn set_gas(&mut self, volume: &str, gas: Gas) -> Result<(), String> {
+        if self.flow.is_some() {
+            return Err("different gases together with flow are not modelled".into());
+        }
+        let r = self.regions.iter_mut().find(|r| r.name == volume).ok_or_else(|| format!("no volume named \"{volume}\" in the mesh"))?;
+        r.gas = gas;
+        Ok(())
+    }
+    /// takes the whole of the volume port i ends in as its straight pipe
+    pub fn whole_pipe(&mut self, i: usize) {
+        self.ports[i].ext = self.regions[self.ports[i].vol].volume / self.ports[i].area;
+    }
+    /// rho c of the reference gas over that of a volume's
+    fn rc(&self, v: usize) -> f64 {
+        let g = self.regions[v].gas;
+        self.gas.rho * self.gas.c / (g.rho * g.c)
+    }
+
     pub fn unknowns(&self) -> usize {
         self.sym.n()
     }
     /// no packing, no perforated sheet, no flow
     pub fn is_empty(&self) -> bool {
-        self.flow.is_none() && self.sheets.is_empty() && self.regions.iter().all(|r| r.pack.is_none())
+        self.flow.is_none() && self.sheets.is_empty() && self.regions.iter().all(|r| r.pack.is_none() && r.gas == self.gas)
     }
     pub fn volumes(&self) -> Vec<f64> {
         self.regions.iter().map(|r| r.volume).collect()
@@ -514,25 +552,28 @@ impl System {
     }
     /// elements along the shortest wave at f (the packing's wave is the shorter one), by the longest edge
     pub fn elements_per_wave(&self, f: f64) -> f64 {
-        let km = self.regions.iter().filter_map(|r| r.pack).map(|p| fibre(&p, f, self.gas).1.re).fold(1.0, f64::max);
-        self.gas.c / (f * km * self.longest_edge)
+        let c = self.regions.iter().map(|r| r.gas.c / r.pack.map_or(1.0, |p| fibre(&p, f, r.gas).1.re.max(1.0))).fold(f64::MAX, f64::min);
+        c / (f * self.longest_edge)
     }
     /// highest frequency at which only the plane wave travels in both pipes (first cross mode of the larger, 1.8412 c / pi d)
     pub fn pipe_limit(&self) -> f64 {
-        self.ports.iter().map(|p| 1.841_183_78 * self.gas.c / (std::f64::consts::PI * (4.0 * p.area * self.parts / std::f64::consts::PI).sqrt())).fold(f64::MAX, f64::min)
+        self.ports.iter().map(|p| 1.841_183_78 * self.regions[p.vol].gas.c / (std::f64::consts::PI * (4.0 * p.area * self.parts / std::f64::consts::PI).sqrt())).fold(f64::MAX, f64::min)
     }
 
     pub fn matrix(&self, f: f64) -> Vec<c64> {
         let k = 2.0 * std::f64::consts::PI * f / self.gas.c;
-        let mut a: Vec<c64> = self.b.iter().map(|&b| c64::new(0.0, k * b)).collect();
+        let y = self.ports.each_ref().map(|p| k * self.rc(p.vol));
+        let mut a: Vec<c64> = self.b[0].iter().zip(&self.b[1]).map(|(&b, &c)| c64::new(0.0, y[0] * b + y[1] * c)).collect();
         for r in &self.regions {
             let (kc, mc) = match &r.pack {
                 None => (ONE, ONE),
                 Some(p) => {
-                    let (zm, km) = fibre(p, f, self.gas);
+                    let (zm, km) = fibre(p, f, r.gas);
                     ((zm * km).inv(), km / zm)
                 }
             };
+            let (g0, g) = (self.gas, r.gas);
+            let (kc, mc) = (kc * (g0.rho / g.rho), mc * (g0.rho * g0.c * g0.c / (g.rho * g.c * g.c)));
             for ((a, &kv), &mv) in a.iter_mut().zip(&r.k).zip(&r.m) {
                 *a += kc * kv - mc * (k * k * mv);
             }
@@ -543,10 +584,11 @@ impl System {
             }
         }
         for s in &self.sheets {
-            let behind = s.pack.map(|p| fibre(&p, f, self.gas));
-            let y = J * k / match (&s.flow, &self.flow) {
-                (Some(_), Some(g)) => perf_z_flow(&s.perf, k, behind, g),
-                _ => perf_z(&s.perf, k, behind),
+            let g = self.regions[s.side].gas;
+            let (behind, ks) = (s.pack.map(|p| fibre(&p, f, g)), k * self.gas.c / g.c);
+            let y = J * k * self.rc(s.side) / match (&s.flow, &self.flow) {
+                (Some(_), Some(g)) => perf_z_flow(&s.perf, ks, behind, g),
+                _ => perf_z(&s.perf, ks, behind),
             };
             for (a, &v) in a.iter_mut().zip(&s.v) {
                 *a += y * v;
@@ -566,6 +608,7 @@ impl System {
     /// right-hand side for a unit plane wave coming in at port i
     pub fn load(&self, i: usize, f: f64) -> Vec<c64> {
         let k = 2.0 * std::f64::consts::PI * f / self.gas.c;
+        let k = k * self.rc(self.ports[i].vol);
         let mut b = vec![ZERO; self.unknowns()];
         for &(d, v) in &self.ports[i].f {
             b[d as usize] = c64::new(0.0, 2.0 * k * v);
@@ -619,19 +662,21 @@ impl System {
         }
         let ([x1, x2], residual) = self.fields(f)?;
         let mean = |x: &[c64], p: &Port| p.f.iter().fold(ZERO, |s, &(d, v)| s + x[d as usize] * v) / p.area;
-        let k = 2.0 * std::f64::consts::PI * f / self.gas.c;
         let [p1, p2] = &self.ports;
+        let [g1, g2] = [p1, p2].map(|p| self.regions[p.vol].gas);
+        // the pipes' lengths in waves of the first one's gas
+        let k = 2.0 * std::f64::consts::PI * f / g1.c;
+        let (l1, l2) = (p1.ext, p2.ext * g1.c / g2.c);
         // The unknown P is j w rho0 times the velocity potential's negative: the pressure is P over 1 + M in a wave going with the
         // flow and over 1 - M against it, and the waves run k / (1 + M) and k / (1 - M).
         let m = self.flow.map_or(0.0, |g| g.mach);
         let (d, u) = (1.0 / (1.0 + m), 1.0 / (1.0 - m));
         let ph = |x: f64| (J * (k * x)).exp();
         let s = [
-            [(mean(&x1, p1) - ONE) * ph(p1.ext * (d + u)) * (u / d), mean(&x2, p1) * ph((p1.ext + p2.ext) * u)],
-            [mean(&x1, p2) * ph((p1.ext + p2.ext) * d), (mean(&x2, p2) - ONE) * ph(p2.ext * (d + u)) * (d / u)],
+            [(mean(&x1, p1) - ONE) * ph(l1 * (d + u)) * (u / d), mean(&x2, p1) * ph((l1 + l2) * u)],
+            [mean(&x1, p2) * ph((l1 + l2) * d), (mean(&x2, p2) - ONE) * ph(l2 * (d + u)) * (d / u)],
         ];
-        let rc = self.gas.rho * self.gas.c;
-        let (z1, z2) = (rc / (p1.area * self.parts), rc / (p2.area * self.parts));
+        let (z1, z2) = (g1.rho * g1.c / (p1.area * self.parts), g2.rho * g2.c / (p2.area * self.parts));
         let col = |p: f64, q: f64| {
             let (b2, a2) = (c64::new((p + z2 * q) / 2.0, 0.0), c64::new((p - z2 * q) / 2.0, 0.0));
             let a1 = (b2 - s[1][1] * a2) / s[1][0];
@@ -640,7 +685,7 @@ impl System {
         };
         // q on the scale of p / z2, so both columns are formed from numbers of the same size
         let ((t11, t21), (t12, t22)) = (col(1.0, 0.0), col(0.0, 1.0 / z2));
-        let tl = -10.0 * (s[1][0].norm_sqr() * p2.area / p1.area).log10();
+        let tl = -10.0 * (s[1][0].norm_sqr() * z1 / z2).log10();
         Ok(Point { f, s, t: [t11, t12 * z2, t21, t22 * z2], tl, residual })
     }
 }

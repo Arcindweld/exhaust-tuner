@@ -78,7 +78,7 @@ PART_SKIP = re.compile(r'^\s*SKIP: (.*)$', re.M)
 CARGO_SKIP = re.compile(r'^(.*\S); skipped\s*$', re.M)
 CARGO_IGNORED = re.compile(r'test result: \w+\. \d+ passed; \d+ failed; (\d+) ignored')
 CONDITIONS = ('always', 'no-cargo', 'no-wasm32', 'no-host', 'no-et-core', 'no-openwam', 'no-openfoam', 'no-numpy',
-              'no-playwright', 'python<3.12')
+              'no-playwright', 'no-gmsh', 'python<3.12')
 KINDS = ('skip', 'part')     # the whole test, or a part of it (a "SKIP: " line, an ignored cargo test)
 HOST = os.path.join(ROOT, 'rust', 'target', 'release', 'exhaust-tuner-host')
 CORE_DIR = os.path.join(ROOT, 'rust', 'et_core', 'target', 'release')
@@ -124,6 +124,8 @@ def conditions(tools):
         c.add('no-openwam')
     if not tools['openfoam']:
         c.add('no-openfoam')
+    if not (shutil.which(os.environ.get('EXHAUST_TUNER_GMSH') or 'gmsh')):
+        c.add('no-gmsh')
     if not tools['numpy']:
         c.add('no-numpy')
     if not tools['playwright']:

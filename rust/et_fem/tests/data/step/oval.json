@@ -1,0 +1,46 @@
+{
+ "gas": {
+  "c": 520.2,
+  "rho": 0.5245
+ },
+ "bodies": {
+  "case": "case.step",
+  "inlet": "inlet.step",
+  "outlet": "outlet.step"
+ },
+ "open": [
+  [
+   "case",
+   "inlet"
+  ],
+  [
+   "case",
+   "outlet"
+  ]
+ ],
+ "ports": [
+  {
+   "body": "inlet",
+   "at_mm": [
+    60,
+    0,
+    -70
+   ]
+  },
+  {
+   "body": "outlet",
+   "at_mm": [
+    -60,
+    0,
+    400
+   ]
+  }
+ ],
+ "freqs": [
+  100,
+  400,
+  900,
+  1500,
+  2200
+ ]
+}

@@ -199,7 +199,8 @@ fn blown(pack: Option<Pack>, perf: Option<Perf>, fl: &Flow) -> System {
 #[test]
 fn flow_in_a_plain_pipe_is_the_convected_wave() {
     for m in [0.05, 0.2] {
-        let s = blown(None, None, &grazing(m, 1.0, FlowLaw::RaoMunjal));
+        // a sheet with next to no holes is a wall
+        let s = blown(None, Some(Perf { open: 1e-9, t: 0.001, dh: 0.003, r0: 0.006, ec: 0.75 }), &grazing(m, 1.0, FlowLaw::RaoMunjal));
         for f in [300.0, 2000.0] {
             let (p, kl) = (s.solve(f).unwrap(), 2.0 * PI * f / ROOM.c * 0.2572);
             let w = |x: f64| c64::new(x.cos(), -x.sin());
@@ -269,4 +270,63 @@ fn packed_can_with_gas_flowing_is_the_measured_one() {
         println!("{f} Hz: {:.1} dB, measured {want}", p.tl);
         assert!((p.tl - want).abs() < 4.0, "{f} Hz: {} against {want}", p.tl);
     }
+}
+
+/// Hot gas meeting cold in one pipe: the plane-wave step in rho c (at one pressure, the ratio of the sound speeds)
+#[test]
+fn a_change_of_gas_is_the_plane_wave_step() {
+    let j = [open("core", "in"), open("core", "out"), Join::Perforated("core".into(), "annulus".into(), Perf { open: 1e-9, t: 0.001, dh: 0.003, r0: 0.006, ec: 0.75 })];
+    let hot = Gas { c: 560.0, rho: ROOM.rho * (ROOM.c / 560.0f64).powi(2) };
+    let mut s = System::new(&mesh("can_c08_quarter"), hot, &HashMap::new(), &j, [("port1", 0.06), ("port2", 0.06)], 4.0, None).unwrap();
+    for v in ["core", "out", "annulus"] {
+        s.set_gas(v, ROOM).unwrap();
+    }
+    let (z1, z2) = (hot.rho * hot.c, ROOM.rho * ROOM.c);
+    for f in [200.0, 1500.0] {
+        let p = s.solve(f).unwrap();
+        let kl = 2.0 * PI * f / ROOM.c * 0.2572;
+        close(p.s[0][0], (z2 - z1) / (z2 + z1), 0.0, 2e-3);
+        let t = 2.0 * z2 / (z1 + z2);
+        close(p.s[1][0], t * kl.cos(), -t * kl.sin(), 3e-3);
+        assert!((p.s[0][0].norm_sqr() + 10f64.powf(-p.tl / 10.0) - 1.0).abs() < 1e-6);
+        close(p.t[0] * p.t[3] - p.t[1] * p.t[2], 1.0, 0.0, 1e-6);
+    }
+}
+
+fn gmsh() -> Option<String> {
+    let g = std::env::var("EXHAUST_TUNER_GMSH").unwrap_or("gmsh".into());
+    std::process::Command::new(&g).arg("--version").output().ok().map(|_| g)
+}
+
+/// STEP bodies in millimetres, one a volume, meshed here (needs Gmsh; EXHAUST_TUNER_GMSH names it)
+#[test]
+fn step_bodies_mesh_and_solve() {
+    let Some(g) = gmsh() else {
+        println!("no Gmsh here; skipped");
+        return;
+    };
+    let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/step");
+    let case: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.join("oval.json")).unwrap()).unwrap();
+    let r = et_fem::step::run(&case, &dir, &g, false, 2, 1 << 32, &|_, _| {}).unwrap();
+    // 9.76 x 4.02 x 13.0 in (248 x 102 x 330 mm) flat oval
+    let v = r["volumes_m3"]["case"].as_f64().unwrap() / ((0.146 * 0.102 + PI / 4.0 * 0.102f64.powi(2)) * 0.330);
+    assert!((v - 1.0).abs() < 1e-3, "{v}");
+    let a = r["port_areas_m2"][0].as_f64().unwrap() / (PI / 4.0 * 0.0603f64.powi(2));
+    assert!((a - 1.0).abs() < 2e-3, "{a}");
+    println!("{}", r["mesh_check"]);
+    assert!(r["mesh_check"]["mean_change_db"].as_f64().unwrap() < 0.2);
+    let m = (0.146 * 0.102 + PI / 4.0 * 0.102f64.powi(2)) / (PI / 4.0 * 0.0603f64.powi(2));
+    let p = &r["points"][0];
+    assert!((p["tl"].as_f64().unwrap() - exact::chamber_plane(m, 0.330, 520.2, p["f"].as_f64().unwrap())).abs() < 0.3);
+
+    let bad = |f: &dyn Fn(&mut serde_json::Value)| {
+        let mut c = case.clone();
+        f(&mut c);
+        et_fem::step::run(&c, &dir, &g, true, 1, 1 << 32, &|_, _| {}).unwrap_err()
+    };
+    assert!(bad(&|c| c["bodies"]["inlet"] = "case.step".into()).contains("overlap"));
+    assert!(bad(&|c| c["bodies"]["inlet"] = "none.step".into()).contains("no file"));
+    assert!(bad(&|c| c["open"] = serde_json::json!([["case", "inlet"]])).contains("shut off"));
+    assert!(bad(&|c| c["ports"][0]["at_mm"] = serde_json::Value::Null).contains("at_mm"));
+    assert!(et_fem::step::run(&case, &dir, "/no/such/gmsh", true, 1, 1 << 32, &|_, _| {}).unwrap_err().contains("could not be started"));
 }

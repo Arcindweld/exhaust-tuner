@@ -2,7 +2,7 @@
 #   kind       skip (the whole test did not run: "TEST SKIPPED: <why>", or the runner did not start it) or
 #              part (it ran, but a part of it did not: "SKIP: <why>", or ignored cargo tests)
 #   condition  when the skip is allowed: always, no-cargo, no-wasm32, no-host, no-et-core, no-openwam, no-openfoam,
-#              no-numpy, no-playwright, python<3.12 (the runner works out which hold on the machine)
+#              no-numpy, no-playwright, no-gmsh, python<3.12 (the runner works out which hold on the machine)
 # A skip not listed here for the conditions that hold fails the run; a listed one that did not happen is reported.
 # Keep the reasons true: say what is missing and how to get it.
 
@@ -32,6 +32,7 @@ build_wave_wasm  skip  no-wasm32    rustup target add wasm32-unknown-unknown
 cargo_test_rust  skip  no-cargo     cargo is not installed
 cargo_test_et_core  skip  no-cargo  cargo is not installed
 cargo_test_et_wave  skip  no-cargo  cargo is not installed
+cargo_test_et_fem   skip  no-cargo  cargo is not installed
 cargo_test_rust_real_openwam  skip  no-cargo  cargo is not installed
 desktop_ui       skip  no-host      needs exhaust-tuner-host (cargo build --release --manifest-path rust/Cargo.toml)
 update_ui        skip  no-host      needs exhaust-tuner-host (cargo build --release --manifest-path rust/Cargo.toml)
@@ -46,3 +47,6 @@ sound_test_realism  skip  no-numpy  numpy (and scipy) not installed
 sound_test_sweep    skip  no-numpy  numpy not installed
 wave_wasm_built  skip  no-cargo     cargo is not installed
 wave_wasm_built  skip  no-wasm32    rustup target add wasm32-unknown-unknown
+
+# Gmsh, the mesher of rust/et_fem (gmsh on the PATH, or EXHAUST_TUNER_GMSH)
+cargo_test_et_fem   part  no-gmsh   meshing STEP bodies needs Gmsh; the meshes of the other tests are in the repository

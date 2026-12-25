@@ -10,11 +10,13 @@
 //! the pipe and a core of its bore (a straight-through muffler); it cannot yet spread into a chamber. Lossless walls.
 //!
 //! mesh.rs reads a second-order Gmsh mesh, fem.rs assembles, ldlt.rs factorizes, exact.rs has the closed solutions the tests
-//! hold it to, run.rs runs a case file.
+//! hold it to, step.rs meshes
+//! STEP bodies with Gmsh, run.rs runs a case file.
 pub mod exact;
 pub mod fem;
 pub mod ldlt;
 pub mod media;
 pub mod mesh;
 pub mod run;
+pub mod step;
 pub use faer::c64;
