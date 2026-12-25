@@ -179,5 +179,14 @@ const run = o => PS.render(Object.assign({}, base, o));
   ok(x.stereo && h.stereo && Math.abs(x.events - 2 * d.events) <= 3 && [x, h].every(r => r.left.every(Number.isFinite)), 'X and H run all eight cylinders: ' + x.events + ' firings, one bank ' + d.events);
   ok(un(x) < un(h) - 1 && un(h) < un(d) - 1, 'uneven orders against order 4 at one tip: duals ' + un(d).toFixed(1) + ', H ' + un(h).toFixed(1) + ', X ' + un(x).toFixed(1) + ' dB');
 }
+// 14. pipes that join as a tree: the same header as pairs or as a tree sounds the same to the last bit; one level more still runs, and
+//     puts out the same mean flow
+{
+  const P = L => ({ L, A: A(0.0411), c: sos(500), kind: 'pipe' }), S = L => [{ L, A: A(0.0475), c: sos(450), kind: 'pipe' }], tr = [{ L: 1.8, A: A(0.0602), c: sos(350), kind: 'pipe' }];
+  const go = h => PS.render({ sr, seconds: 0.8, cycle: 720, angles: [0, 540, 180, 360], cylTotal: 4, ccTotal: 1998, bore: 86, cr: 11, evo: 50, evc: 10, overlap: 0, plan: { mode: 'hold', rpm: 4000 }, load: 'wot', micM: 1, space: 'off', seed: 7, rough: false, wander: false, sys: { trunk: tr, split: null, turbo: false, header: h } });
+  const prim = [0.45, 0.5, 0.48, 0.47].map(P), a = go({ prim, stages: [{ groups: [[0, 3], [1, 2]], secs: [S(0.4), S(0.5)] }] }), b = go({ prim, tree: { in: [{ in: [0, 3], secs: S(0.4) }, { in: [1, 2], secs: S(0.5) }] } });
+  let d = 0, m = 0; a.left.forEach((v, i) => { d = Math.max(d, Math.abs(v - b.left[i])); m = Math.max(m, Math.abs(v)); }); ok(d <= 1e-9 * m, 'a 4-2-1 as pairs and as a tree: the same sound (' + (d / m).toExponential(1) + ')');
+  const c = go({ prim, tree: { in: [{ in: [{ in: [0, 3], secs: S(0.4) }, 1], secs: S(0.3) }, 2] } }); ok(c.left.every(Number.isFinite) && c.events === a.events && Math.abs(c.lpk - a.lpk) < 8, 'one merge after another runs: ' + c.lpk.toFixed(0) + ' against ' + a.lpk.toFixed(0) + ' dB peak');
+}
 console.log(fails ? 'FAILS: ' + fails : 'all passed');
 process.exit(fails ? 1 : 0);

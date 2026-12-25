@@ -298,11 +298,11 @@
       const worst = Math.max(off, sec.off), score = worst * 10 + turned / 4 + (sec.a1.turn + sec.a2.turn) / 4 + (gap < 12 ? (12 - gap) * 10 : 0); if (best && score >= best.score) continue; best = { g: g01, score, off: worst, gap: Math.min(gap, sec.g), runs, sec, c1, c2, c3, G1, G2 };
     }
     if (!best) return null; const sys = newSystem(), s = sys.start; function line2(f, r) { r.parts.forEach(p => { f = p.type === 'bend' ? sweep(f, p.ang, p.clr, p.roll, 4, 0).end : slide(f, p.L); }); return f; }
-    Object.assign(s, port(P[0]), { kind: 'collector', od: o.od1, wall: o.wall }); const m1 = makePart('merge', { od2: o.od2, ang: a, L: L1 }, o.od1), m2 = makePart('merge', { od2: o.od2, ang: a, L: L1 }, o.od1), m3 = makePart('merge', { od2: o.od3, ang: a, L: L2 }, o.od2), f1 = line2(F(P[0]), best.runs[0]), f2 = line2(F(P[2]), best.runs[2]); m1.roll = clockToward(f1, best.c1); m2.roll = clockToward(f2, best.c2);
+    Object.assign(s, port(P[0]), { kind: 'collector', cyls: String(P[0] + 1), od: o.od1, wall: o.wall }); const m1 = makePart('merge', { od2: o.od2, ang: a, L: L1 }, o.od1), m2 = makePart('merge', { od2: o.od2, ang: a, L: L1 }, o.od1), m3 = makePart('merge', { od2: o.od3, ang: a, L: L2 }, o.od2), f1 = line2(F(P[0]), best.runs[0]), f2 = line2(F(P[2]), best.runs[2]); m1.roll = clockToward(f1, best.c1); m2.roll = clockToward(f2, best.c2);
     const main = {}, sd = {}; chain(main, best.runs[0].parts); chain(main, [m1]); sys.root = main.first; chain(sd, best.runs[2].parts); chain(sd, [m2]);
-    m1.side = Object.assign(port(P[1]), { clr: R1, match: true, root: null }); m2.side = Object.assign(port(P[3]), { clr: R1, match: true, root: null });
+    m1.side = Object.assign(port(P[1]), { cyls: String(P[1] + 1), clr: R1, match: true, root: null }); m2.side = Object.assign(port(P[3]), { cyls: String(P[3] + 1), clr: R1, match: true, root: null });
     let L = layout(sys), e = L.open.find(q => !q.done && !q.bank); const r1 = routeTo(e.F, inletsOf(best), o.od2, R2, o.len2); if (!r1) return null; chain(main, r1.parts); m3.roll = clockToward(line2(e.F, r1), best.c3); chain(main, [m3]);
-    m3.side = Object.assign(port(P[2]), { od: o.od1, clr: R2, match: true, root: sd.first }); chain(main, [makePart('straight', { L: 200 }, o.od3)]);
+    m3.side = Object.assign(port(P[2]), { cyls: String(P[2] + 1), od: o.od1, clr: R2, match: true, root: sd.first }); chain(main, [makePart('straight', { L: 200 }, o.od3)]);
     function inletsOf(b) { return line2({ o: V.add(V.add(b.G1[0].o, V.mul(b.G1[0].t, leg(L1))), V.mul(D, 0.2 * L1)), t: D, u: [0, 0, 1] }, b.sec.a1); }
     const g = fit(sys); if (!g.ok) return null; const offs = Object.values(g.by).map(x => Math.abs(x.off)); return { sys, off: Math.max(best.off, ...offs), gap: best.gap };
   }

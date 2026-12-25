@@ -97,11 +97,16 @@ function listenSpec(){
   const hm=$('s-ln-hdr').value;
   if(!B&&hm!=='none'){
     const unit=U==='imp'?MM:1, nums=id=>parseNums($(id).value).map(x=>x*unit);
-    const pd=val('s-ln-pd'); if(!(pd>0)) return {err:'Fill in the primary inside diameter.'};
+    const pd=val('s-ln-pd'); if(hm!=='tree'&&!(pd>0)) return {err:'Fill in the primary inside diameter.'};
     let pl=nums('s-ln-pl'); if(pl.length===1) pl=cyls.map(()=>pl[0]);
-    if(pl.length!==cyls.length||pl.some(x=>!(x>0))) return {err:'Give one primary length for all, or one for each of the '+cyls.length+' cylinders on this pipe ('+cyls.join(', ')+'), in that order.'};
+    if(hm!=='tree'&&(pl.length!==cyls.length||pl.some(x=>!(x>0)))) return {err:'Give one primary length for all, or one for each of the '+cyls.length+' cylinders on this pipe ('+cyls.join(', ')+'), in that order.'};
     const cP=sos(Number.isFinite(val('s-egt'))?val('s-egt'):500);
-    header={prim:pl.map(L=>({L:L/1000,A:Math.PI/4*(pd/1000)**2,c:cP,kind:'pipe'})),stages:[]};
+    if(hm!=='tree'){ header={prim:pl.map(L=>({L:L/1000,A:Math.PI/4*(pd/1000)**2,c:cP,kind:'pipe'})),stages:[]};
+    }
+    if(hm==='tree'){ const T=LTOOL.tree; if(!T) return {err:'Send the exhaust from the Builder tab first, or pick another header.'}; const seen=[], cP=sos(Number.isFinite(val('s-egt'))?val('s-egt'):500), sc=l=>l.map(x=>Object.assign({c:cP*0.98},x));
+      // a start with one cylinder: its own pipe is the primary; with more, each has the primary typed here and meets the others at the start
+      const prim=[], grow=b=>{ if(!b.cyls) return {in:b.in.map(grow),secs:sc(b.secs)}; const one=b.cyls.length===1, S=sc(b.secs); b.cyls.forEach(c=>{ const i=cyls.indexOf(c); seen.push(c); if(i>=0) prim[i]=one&&S.length&&S[0].kind==='pipe'?Object.assign({},S[0],{c:cP}):{L:pl.length?pl[Math.min(i,pl.length-1)]/1000:0.05,A:Math.PI/4*((pd>0?pd:Math.sqrt(4*S[0].A/Math.PI)*1000)/1000)**2,c:cP,kind:'pipe'}; }); return {in:b.cyls.map(c=>cyls.indexOf(c)),secs:one&&S.length&&S[0].kind==='pipe'?S.slice(1):S}; };
+      const root=grow(T); if(seen.length!==cyls.length||cyls.some(c=>!seen.includes(c))) return {err:'The Builder’s starts carry cylinders '+seen.slice().sort((a,b)=>a-b).join(', ')+', and this engine’s pipe has '+cyls.join(', ')+'. Set them on the Builder tab, then send it again.'}; header={prim,stages:[],tree:root}; }
     if(hm==='pairs'){
       const groups=$('s-ln-pairs').value.split(';').map(g=>parseList(g)).filter(g=>g.length);
       const flat=groups.flat();
@@ -135,7 +140,7 @@ function listenSpec(){
     overlap:val('s-ln-ovl')||0,plan:pl,load,boostKpa:boosted?Math.max(0,val('s-ln-boost')||0):0,
     sys:Object.assign(B?Object.assign({},B.sys,{turbo:sp.turbo}):{trunk,split,turbo:sp.turbo,header},LTOOL.branch?{branch:LTOOL.branch}:{}),micM:Math.max(0.1,(val('s-ln-mic')||914.4)/1000),space:$('s-ln-space').value,seed:7,tone,other:B?(both?B.other:null):other,
     label:{plan:$('s-ln-plan').selectedOptions[0].textContent+(pl.mode==='drive'?' ('+Math.round(pl.idle)+' to '+Math.round(pl.red)+' rpm)':pl.mode==='hold'?' ('+Math.round(pl.rpm)+' rpm)':' ('+Math.round(pl.from)+' to '+Math.round(pl.to)+' rpm)'),
-      load:plan==='drive'?'throttle by hand':load==='idle'?'closed, idling':$('s-ln-load').selectedOptions[0].textContent,which:B?(B.sys.xo||B.other&&both?'both banks':B.angles.length+' cylinders'):sp.which,build:B?B.what+(LTOOL.branch?', side branch':''):'',left:B?B.notes:[],why,halfB:!!(B&&B.other),secs:B?'the build':(header?(header.stages.length?'paired primaries, then ':'a primary each, then '):'')+(p.secs?allSecs(p.secs).length+' sections'+(p.secs.split?', two tips':''):'one size'),
+      load:plan==='drive'?'throttle by hand':load==='idle'?'closed, idling':$('s-ln-load').selectedOptions[0].textContent,which:B?(B.sys.xo||B.other&&both?'both banks':B.angles.length+' cylinders'):sp.which,build:B?B.what+(LTOOL.branch?', side branch':''):'',left:B?B.notes:[],why,halfB:!!(B&&B.other),secs:B?'the build':(header?(header.tree?'the Builder’s merges, then ':header.stages.length?'paired primaries, then ':'a primary each, then '):'')+(p.secs?allSecs(p.secs).length+' sections'+(p.secs.split?', two tips':''):'one size'),
       space:$('s-ln-space').selectedOptions[0].textContent}};
 }
 function listenEvo(q){ if(!q||q.err) return q; try{ if(typeof window.ETListenEvo==='function'){ const e=window.ETListenEvo(q); if(e) q.evoOverride=e; } }catch(err){} return q; }
@@ -153,7 +158,7 @@ function listenSync(){
   $('s-ln-boost-wrap').hidden=!boosted; $('s-ln-tone-wrap').hidden=!boosted;
   $('s-ln-evc-wrap').hidden=isB||e.cyc==='2';
   const hm=$('s-ln-hdr').value, imp=U==='imp';
-  $('s-ln-hdr-wrap').hidden=isB||hm==='none'; $('s-ln-pairs-wrap').hidden=hm!=='pairs';
+  $('s-ln-hdr-wrap').hidden=isB||hm==='none'||hm==='tree'&&!!LTOOL.tree&&!/"cyls":\[\d+,/.test(JSON.stringify(LTOOL.tree)); $('s-ln-pairs-wrap').hidden=hm!=='pairs';
   $('s-ln-pl-lab').textContent='Primary lengths, port to collector, '+(imp?'in':'mm')+', in cylinder-number order (one value for all)';
   $('s-ln-sl-lab').textContent='Secondary lengths, '+(imp?'in':'mm')+', one per pair (one value for all)';
   listenShow(); if(!$('s-ln-tools').firstChild) lnToolsShow();
@@ -268,7 +273,7 @@ UI_HTML = '''      <div class="grp">Player settings</div>
         <label class="f" id="s-ln-tone-wrap" hidden><span class="lab">Turbo or blower tone</span>
           <span class="inp"><select id="s-ln-tone"><option value="off" selected>Off</option><option value="on">On (level estimated)</option></select></span></label>
         <label class="f span2" data-ln-pipe><span class="lab">Header (what each cylinder blows into first)</span>
-          <span class="inp"><select id="s-ln-hdr"><option value="none" selected>None: every cylinder into section 1</option><option value="prim">A primary per cylinder, into one collector</option><option value="pairs">Primaries in pairs, then secondaries (4-2-1, tri-Y)</option></select></span></label>
+          <span class="inp"><select id="s-ln-hdr"><option value="none" selected>None: every cylinder into section 1</option><option value="prim">A primary per cylinder, into one collector</option><option value="pairs">Primaries in pairs, then secondaries (4-2-1, tri-Y)</option><option value="tree">As it is on the Builder tab, every merge</option></select></span></label>
         <div class="grid2" id="s-ln-hdr-wrap" style="grid-column:1/-1" hidden>
           <label class="f"><span class="lab">Primary inside diameter</span>
             <span class="inp"><input id="s-ln-pd" type="number" step="any" inputmode="decimal" data-kind="len" data-base="38"><em data-u="len">in</em></span></label>

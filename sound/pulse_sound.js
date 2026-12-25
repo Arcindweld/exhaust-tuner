@@ -188,7 +188,8 @@ function steepen(flow,runs,c,gm,rho,sr){
 // ---------- the pipe system's impulse responses (waveguide on a network of tubes) ----------
 // sys: {trunk:[{L m, A m², c m/s, kind}], split:{a:[...],b:[...]}|null, turbo:bool, mdot kg/s mean through the system,
 //       branch:{at m along the trunk, L, A, c}|null (a closed side branch against drone; with a crossover, one on each bank),
-//       header:{prim:[{L,A,c}] one per injection (cylinder), stages:[{groups:[[i,j],...], secs:[[{L,A,c},...] per group]}]}|null}
+//       header:{prim:[{L,A,c}] one per injection (cylinder), stages:[{groups:[[i,j],...], secs:[[{L,A,c},...] per group]}],
+//               tree:{in:[cylinder index or another {in, secs}...], secs:[{L,A,c}...]} instead of stages: pipes joining as many times as there are}|null}
 // Every tube is a pair of delay lines between two nodes. Nodes: a valve end (reflects, and is where flow enters), a junction of any
 // number of tubes (pressure scattering by admittance A·c, which is A/ρc at one pressure), or an open tip (lows reflected inverted, the
 // rest radiated as ṁ = A (p⁺ − p⁻)/c). Entering flow ṁ makes p = c ṁ / A in its tube. One response per valve end: the path from each
@@ -218,7 +219,8 @@ function buildNet(sys){
   if(sys.header){
     const H=sys.header, nc=H.prim.length, fin=node('junction');
     const ends=H.prim.map((s,k)=>{ const v=node('valve',{inj:k}); valves.push(v); const e=node('junction'); tube(s,v,e,1/nc); return e; });
-    if(H.stages&&H.stages.length){
+    if(H.tree){ const grow=b=>{ const m=node('junction'); let n=0; b.in.forEach(x=>{ if(typeof x==='number'){ mergeInto(ends[x],m); n++; } else { const r=grow(x); mergeInto(r.end,m); n+=r.n; } }); return {end:b.secs&&b.secs.length?chain(b.secs,m,n/nc):m,n}; }; mergeInto(grow(H.tree).end,fin); }
+    else if(H.stages&&H.stages.length){
       // one stage of grouping (4-2-1, tri-Y): each group's primaries meet, run down that group's own secondary, then all meet
       const st=H.stages[0];
       st.groups.forEach((g,gi)=>{ const m=node('junction'); g.forEach(k=>{ mergeInto(ends[k],m); }); const e=chain(st.secs[gi]||[],m,g.length/nc); mergeInto(e,fin); });
@@ -447,7 +449,8 @@ function renderPipe(q){
   const sys=q.sys, H=sys.header&&sys.header.prim&&sys.header.prim.length===nc?sys.header:null;
   // the pipe each cylinder blows into first, and the one after it (where the pulse keeps steepening)
   const after=sys.trunk[0]||(sys.split?sys.split.a[0]:null);
-  const stageSec=k=>{ const st=H&&H.stages&&H.stages[0]; if(!st) return null; const gi=st.groups.findIndex(g=>g.indexOf(k)>=0); return gi>=0&&st.secs[gi]&&st.secs[gi][0]||null; };
+  const treeSec=(b,k)=>{ for(const x of b.in){ if(x===k) return b.secs&&b.secs[0]||null; if(typeof x!=='number'){ const r=treeSec(x,k); if(r) return r; } } return null; };
+  const stageSec=k=>{ if(H&&H.tree) return treeSec(H.tree,k); const st=H&&H.stages&&H.stages[0]; if(!st) return null; const gi=st.groups.findIndex(g=>g.indexOf(k)>=0); return gi>=0&&st.secs[gi]&&st.secs[gi][0]||null; };
   const firstOf=k=>H?H.prim[k]:sys.trunk[0], secondOf=k=>H?(stageSec(k)||after):(sys.trunk[1]||(sys.split?sys.split.a[0]:null));
   const first=firstOf(0);
   const portK=Math.max(400,tempOfC(first.c));
