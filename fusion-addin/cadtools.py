@@ -6288,7 +6288,7 @@ def act_refit_system(_data=None):
     except KeyError as x:
         raise ValueError('The parameter %s is missing, so the pipes cannot be worked out. Undo what removed or renamed it.' % x)
     # a size typed as a formula of the user's own is replaced by the number that fits
-    change = [(ups.itemByName(k), k, x) for k, x in new.items() if abs(x - v[k]) > 1e-7]
+    change = [(ups.itemByName(k), k, x) for k, x in new.items() if abs(x - v[k]) > 1e-7] if max(gaps or [0.0]) > 0.02 else []     # 0.02 mm: they meet
     if change:
         size = {'in': 25.4, 'ft': 304.8, 'cm': 10.0, 'm': 1000.0}               # written in the units the parameter already has
         text = ['%.9f %s' % ((x, 'deg') if k.endswith(('_Angle', '_Clock')) else (x / size.get(p.unit, 1.0), p.unit if p.unit in size else 'mm')) for p, k, x in change]
