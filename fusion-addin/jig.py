@@ -483,7 +483,8 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
         skipped = p['skipped']
         notes.extend(n for n in p['notes'] if not n.startswith('No cradle'))
         gap = o['weld_gap']
-        for n, c in enumerate(p['cradles'], 1):
+        def cradle_part(n, c, kw=1.0, kd=1.0):
+            """kw, kd: how much of its foot it keeps past the block, across the tube and along it"""
             t = next(x for x in T if x.name == c['tube'])
             near = min([abs(c['s'] - j) for j in _joints(t)] or [1e9])
             if near < c['length'] / 2.0 + gap / 2.0:
@@ -500,6 +501,7 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
             if gus:
                 fw = max(fw, c['width'] + 2.0 * reach_w + 1.0)
                 fl = max(fl, c['length'] + 2.0 * reach_d + 1.0) if reach_d else fl
+            fw, fl, reach_w, reach_d = c['width'] + kw * (fw - c['width']), c['length'] + kd * (fl - c['length']), kw * reach_w, kd * reach_d
             add = [_box(c['centre'], c['d'], c['w'], c['length'], c['width'], H),
                    _box(fc, c['d'], c['w'], c['length'], fw, ft)]
             if fl > c['length'] + 1e-9:
@@ -510,6 +512,8 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
                 for axis, half, reach, thick_dir in ((c['w'], c['width'] / 2.0, reach_w, c['d']), (c['d'], c['length'] / 2.0, reach_d, c['w'])):
                     if reach <= 0:
                         continue
+                    if reach < 0.8:
+                        continue                                 # cut back to nothing
                     hg = min(0.6 * H, reach / math.tan(math.radians(35.0)))
                     for sgn in (-1.0, 1.0):
                         A = _v(_v(fc, axis, sgn * (half + reach)), up, ft / 2.0)
@@ -524,16 +528,52 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
             foot = [_rect(c2, d2, c['length'], fw), _rect(c2, d2, fl, c['width']), _rect(c2, d2, c['length'], c['width'], False)]
             cut = _cuts_prims(c['cut']) + gcut
             holes = []
-            if mount == 'free' and o['free_holes']:
-                holes = [to2(q) for q in c['foot']['holes']] if fw <= c['foot']['width'] + 1e-9 else \
+            if mount == 'free' and o['free_holes'] and fw - c['width'] >= 3.6 - 1e-9:
+                holes = [to2(q) for q in c['foot']['holes']] if abs(fw - c['foot']['width']) < 1e-9 else \
                     [(c2[0] + k * (-d2[1]) * (fw / 2.0 - 1.2), c2[1] + k * d2[0] * (fw / 2.0 - 1.2)) for k in (-1.0, 1.0)]
-            parts.append({'name': 'Cradle %d (%s at %.0f mm)' % (n, c['tube'], 10 * c['s']), 'kind': 'cradle', 'add': add,
-                          'cut': cut, 'foot': foot, 'holes': holes, 'hole_d': o['hole_d'], 'height': H, 'tube': c['tube'], 's': c['s']})
+            return {'name': 'Cradle %d (%s at %.0f mm)' % (n, c['tube'], 10 * c['s']), 'kind': 'cradle', 'add': add,
+                          'cut': cut, 'foot': foot, 'holes': holes, 'hole_d': o['hole_d'], 'height': H, 'tube': c['tube'], 's': c['s']}
+        keep = [[1.0, 1.0] for _c in p['cradles']]
+        parts = [cradle_part(n, c) for n, c in enumerate(p['cradles'], 1)]
         on_j = [q['name'] for q, c in zip(parts, p['cradles']) if c.get('on_joint')]
         if on_j:
             notes.append('%d cradle%s sit%s over a weld joint between pieces (%s): tack beside %s, or move %s.' % (
                 len(on_j), '' if len(on_j) == 1 else 's', 's' if len(on_j) == 1 else '', ', '.join(on_j),
                 'it' if len(on_j) == 1 else 'them', 'it' if len(on_j) == 1 else 'them'))
+        def frame_feet():
+            cs = [to2(c['foot']['centre']) for c in p['cradles']]
+            return [r for q in parts for r in q['foot']] + [_rect(((cs[a][0] + cs[b][0]) / 2.0, (cs[a][1] + cs[b][1]) / 2.0), _unit2((cs[b][0] - cs[a][0], cs[b][1] - cs[a][1])),
+                                                                 math.hypot(cs[b][0] - cs[a][0], cs[b][1] - cs[a][1]), o['rib_w']) for a, b in _tree(cs)]
+        if len(parts) > 1 and (style == 'cradles' or (style == 'base' and o['split'] and not _fits(frame_feet(), o['bed']))):
+            # printed apart, so no foot may lie where another part stands: feet that meet are cut back, a step at a time, the step that
+            # clears the most first; blocks that still meet (two tubes side by side) are printed as one part holding both
+            flat = lambda q: [r for r in q['foot'] if r['flat']]
+            touch = lambda a, b: max([0.0] + [_overlap(x, y, 0.1) for x in flat(a) for y in flat(b)])
+            for _ in range(8 * len(parts)):
+                worst = max(((touch(parts[a], parts[b]), a, b) for a in range(len(parts)) for b in range(a + 1, len(parts))
+                             if any(k > 0 for k in keep[a] + keep[b])), default=(0.0, 0, 0))
+                if worst[0] <= 1e-6:
+                    break
+                best = None
+                for q, other in ((worst[1], worst[2]), (worst[2], worst[1])):
+                    for ax in (0, 1):
+                        if keep[q][ax] <= 0:
+                            continue
+                        k = list(keep[q])
+                        k[ax] = max(0.0, k[ax] - 0.25)
+                        m = cradle_part(q + 1, p['cradles'][q], *k)
+                        v = (touch(m, parts[other]), -keep[q][ax])
+                        if best is None or v < best[0]:
+                            best = (v, q, k, m)
+                _v2, q, keep[q], parts[q] = best
+            cut_back = sum(1 for k in keep if min(k) < 0.75)
+            if cut_back:
+                notes.append('%d cradle%s stand%s too close to the next for a full foot, and got a smaller one: screw or clamp %s down before you load the jig.' % (
+                    cut_back, '' if cut_back == 1 else 's', 's' if cut_back == 1 else '', 'it' if cut_back == 1 else 'them'))
+        if style == 'cradles' and len(parts) > 1:
+            parts, joined = _join_touching(parts)
+            if joined:
+                notes.append('%d part%s hold%s tubes too close together for a cradle each: %s.' % (len(joined), '' if len(joined) == 1 else 's', 's' if len(joined) == 1 else '', '; '.join(joined)))
         if style == 'base' and len(parts) > 1:
             # minimum spanning tree over the foot centres (Prim), ribs along its edges
             cs = [to2(c['foot']['centre']) for c in p['cradles']]
@@ -855,7 +895,7 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
     for q in parts:
         q['hole_cuts'] = [{'k': 'cyl', 'a': lift(h, base - 0.2), 'b': lift(h, base + ft + 0.2), 'r': q['hole_d'] / 2.0} for h in q['holes']]
     # ---- print bed
-    big = []
+    big, high = [], []
     for q in parts:
         pts = []
         for b in q['add']:
@@ -870,6 +910,11 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
         q['size'] = ext3
         if ext3[1] > o['bed'] + 1e-6 and not _fits(q['foot'], o['bed']):
             big.append('%s (%.0f x %.0f x %.0f mm)' % (q['name'], 10 * ext3[2], 10 * ext3[1], 10 * ext3[0]))
+        elif q['height'] > o['bed'] + 1e-6:
+            high.append('%s (%.0f mm, %.1f in)' % (q['name'], 10 * q['height'], q['height'] / 2.54))
+    if high:
+        notes.append('Taller than the %.0f mm (%.1f in) the printer takes, standing or lying: %s. Cut %s level in the slicer, with its connectors in the cut, and print the halves.' % (
+            10 * o['bed'], o['bed'] / 2.54, '; '.join(high), 'it' if len(high) == 1 else 'them'))
     if big:
         notes.append('Larger than the %.0f mm print bed even lying down: %s. Print in pieces (cut where a rib or a weld '
                      'gap leaves room) or use separate cradles.' % (10 * o['bed'], '; '.join(big)))
@@ -880,6 +925,54 @@ def plan_fab(tubes, up=(0.0, 0.0, 1.0), opts=None):
         notes.insert(0, 'Laid flat: the jig is built under the part’s widest side (the best-fit plane through its centrelines), not as it sits in the model; print it, set the part in it on its side.')
     notes[:0] = gap_notes
     return {'base': base, 'parts': parts, 'notes': notes, 'skipped': skipped, 'opts': o, 'frame': (u, vv, up), 'up': up}
+
+
+def _overlap(p, q, gap=0.0):
+    """How far two footprint rectangles run into each other, counting a gap wanted between them (0: they do not)."""
+    if math.hypot(p['c'][0] - q['c'][0], p['c'][1] - q['c'][1]) > (math.hypot(p['L'], p['W']) + math.hypot(q['L'], q['W'])) / 2.0 + gap:
+        return 0.0
+    best = 1e9
+    for ux, uy in (p['d'], (-p['d'][1], p['d'][0]), q['d'], (-q['d'][1], q['d'][0])):
+        half = lambda r: r['L'] / 2.0 * abs(ux * r['d'][0] + uy * r['d'][1]) + r['W'] / 2.0 * abs(-ux * r['d'][1] + uy * r['d'][0])
+        best = min(best, half(p) + half(q) + gap - abs((p['c'][0] - q['c'][0]) * ux + (p['c'][1] - q['c'][1]) * uy))
+        if best <= 0:
+            return 0.0
+    return best
+
+
+def _tree(cs):
+    """The shortest tree over points (Prim): [(i, j)]."""
+    best, out = {j: (math.hypot(cs[j][0] - cs[0][0], cs[j][1] - cs[0][1]), 0) for j in range(1, len(cs))}, []
+    while best:
+        j = min(best, key=lambda k: best[k][0])
+        out.append((best.pop(j)[1], j))
+        for k in best:
+            d = math.hypot(cs[k][0] - cs[j][0], cs[k][1] - cs[j][1])
+            if d < best[k][0]:
+                best[k] = (d, j)
+    return out
+
+
+def _join_touching(parts):
+    """Parts whose footprints still run into each other, made into one. Returns (parts, [what was joined])."""
+    out, names = [], []
+    left = list(parts)
+    while left:
+        grp, k = [left.pop(0)], 0
+        while k < len(grp):
+            near = [q for q in left if any(_overlap(x, y) > 0.01 for x in grp[k]['foot'] for y in q['foot'] if x['flat'] and y['flat'])]
+            grp += near
+            left = [q for q in left if not any(q is z for z in near)]
+            k += 1
+        if len(grp) == 1:
+            out.append(grp[0])
+            continue
+        q = dict(grp[0], name=' + '.join(g['name'].split(' (')[0] for g in grp), height=max(g['height'] for g in grp))
+        for key in ('add', 'cut', 'foot', 'holes'):
+            q[key] = [x for g in grp for x in g[key]]
+        out.append(q)
+        names.append(q['name'])
+    return out, names
 
 
 def _fits(rects, bed, step=5):
@@ -919,6 +1012,11 @@ def split_frame(nodes, links, h, kind, o, base, lift, up):
         if q[0] == q[1] or _fits(feet(a) + feet(b) + [rect(q[2], q[3])], bed - lap):
             for i in members(b):
                 group[i] = a
+    for a in range(len(nodes)):                              # what still meets has to be one piece, whatever its size
+        for b in range(a + 1, len(nodes)):
+            if group[a] != group[b] and any(_overlap(x, y, 0.0) > 0.01 for x in nodes[a]['foot'] for y in nodes[b]['foot'] if x['flat'] and y['flat']):
+                was = group[b]
+                group = [group[a] if g == was else g for g in group]
     ids, notes = sorted(set(group)), []
     def box(a, b, z0, z1, wide=w):
         d3 = lift(_unit2((b[0] - a[0], b[1] - a[1])), 0.0)

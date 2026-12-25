@@ -144,5 +144,23 @@ turn_ = {'name': 'Turned', 'elems': [('line', (0.0, 30.0, 26.0), (0.0, 120.0, 20
 lap_check(J.plan_fab([long_, turn_], opts={'style': 'base', 'split': True}), 25.6, 'a 6 ft system on one base frame')
 lap_check(J.plan_fab([long_], opts={'style': 'frame', 'split': True}), 25.6, 'a flange frame 6 ft apart')
 ok(len(J.plan_fab([long_], opts={'style': 'base', 'split': True, 'bed': 300.0})['parts']) == 1, 'a frame that fits stays one piece')
+# parts printed apart have to stand side by side: on tall and crowded tubes no two feet share the table, in any style that has them
+def meet(p):
+    P, n = p['parts'], 0
+    for i, a in enumerate(P):
+        for b in P[i + 1:]:
+            if not any(x == y for x in a.get('laps', []) for y in b.get('laps', [])):
+                n += any(J._overlap(x, y) > 0.011 for x in a['foot'] for y in b['foot'] if x['flat'] and y['flat'])
+    return n
+import json
+import sysbuild as SB
+hdr = SB.jig_tubes(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'system_header421_jig.json'), encoding='utf-8'))['shop'])
+crowd = [('a tube 30 cm up', [{'name': 'T', 'elems': [('line', (0, 0, 30.0), (60.0, 0, 30.0), 60.0)], 'od': 7.62}, {'name': 'U', 'elems': [('line', (80.0, 0, 0), (80.0, 20.0, 0), 20.0)], 'od': 5.0}]),
+         ('two tubes 5 mm apart', [{'name': n, 'elems': [('line', (0, y, 12.0), (50.0, y, 12.0), 50.0)], 'od': 7.62} for n, y in (('A', 0.0), ('B', 8.12))]), ('a 4-2-1 header', hdr)]
+for what, tt in crowd:
+    for st in ('cradles', 'base'):
+        q = J.plan_fab(tt, opts={'style': st, 'split': True, 'material': 'ASA'})
+        ok(q['parts'] and meet(q) == 0, '%s, %s: %d parts, none standing on another' % (what, st, len(q['parts'])))
+ok(any('Taller than' in n and 'Base frame 1' in n for n in q['notes']), 'and parts too tall for the printer are named')
 print('FAILS:', FAILS)
 sys.exit(1 if FAILS else 0)

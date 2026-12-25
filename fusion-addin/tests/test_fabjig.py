@@ -48,7 +48,7 @@ ok(len(cr) >= 4 and all(q['holes'] for q in cr), 'cradles, free: %d cradles, eac
 low = min(min(pt[2] for b in q['add'] for pt in box_pts(b)) for q in cr)
 ok(abs(low - base) < 1e-9, 'every cradle stands on the base level, 10 mm under the tube (%.2f cm)' % low)
 # a tall cradle gets a cross foot: 0.5 H along the tube, 0.6 H across
-tall = {'name': 'High', 'elems': [('line', (0.0, -25.0, 30.0), (30.0, -25.0, 30.0), 30.0)], 'od': od}
+tall = {'name': 'High', 'elems': [('line', (0.0, -25.0, 30.0), (12.0, -25.0, 30.0), 12.0)], 'od': od}
 pt_ = J.plan_fab([tall, flat], opts={'style': 'cradles', 'mount': 'free'})
 hi = [q for q in pt_['parts'] if q['tube'] == 'High'][0]
 feet = [b for b in hi['add'] if abs(b['H'] - J.DEFAULTS['foot_t']) < 1e-9]
