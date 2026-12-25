@@ -766,6 +766,7 @@ details.qfold{margin:6px 0}details.qfold>summary{cursor:pointer;color:var(--acce
 #xb-card textarea{width:100%;background:var(--field);border:1px solid var(--line-2);border-radius:9px;padding:9px 11px;color:var(--ink);font:inherit;resize:vertical}
 .xb-heard{background:var(--raised);border:1px solid var(--line-2);border-radius:9px;padding:11px 13px;margin:12px 0;font-size:13.5px;line-height:1.5}
 #xb-quote td:first-child{white-space:normal;min-width:11em}#xb-quote .inp{width:8.5em}
+.xbhang{border:1px solid var(--line-2);border-radius:9px;padding:12px 14px;margin-top:12px;background:var(--raised)}.xbhang.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.xbhang p{margin:8px 0;max-width:62ch}.xbhtop{margin-bottom:8px}
 /*@BUILDER_CSS_END@*/
 </style>
 
@@ -2699,7 +2700,7 @@ details.qfold{margin:6px 0}details.qfold>summary{cursor:pointer;color:var(--acce
       <div id="xb-view"></div>
       <div class="xblegend" id="xb-legend"></div>
       <div class="xbpal" id="xb-pal"><p class="lab" id="xb-palmsg" role="status"></p><div class="xbpals" role="group" aria-label="Add a part">
-        <button type="button" class="btn" data-xbadd="straight">Straight</button><button type="button" class="btn" data-xbadd="bend">Mandrel bend</button><button type="button" class="btn" data-xbadd="pie">Pie cut</button><button type="button" class="btn" data-xbadd="vband">V-band</button><button type="button" class="btn" data-xbadd="flex">Flex</button><button type="button" class="btn" data-xbadd="reducer">Reducer</button><button type="button" class="btn" data-xbadd="cat">Converter</button><button type="button" class="btn" data-xbadd="muffler">Muffler</button><button type="button" class="btn" data-xbadd="split">Y split</button><button type="button" class="btn" data-xbadd="merge">Y merge</button><button type="button" class="btn" data-xbadd="tip">Straight tip</button><button type="button" class="btn" data-xbadd="turndown">Turned-down tip</button></div></div>
+        <button type="button" class="btn" data-xbadd="straight">Straight</button><button type="button" class="btn" data-xbadd="bend">Mandrel bend</button><button type="button" class="btn" data-xbadd="pie">Pie cut</button><button type="button" class="btn" data-xbadd="vband">V-band</button><button type="button" class="btn" data-xbadd="flange">Flange</button><button type="button" class="btn" data-xbadd="flex">Flex</button><button type="button" class="btn" data-xbadd="reducer">Reducer</button><button type="button" class="btn" data-xbadd="cat">Converter</button><button type="button" class="btn" data-xbadd="muffler">Muffler</button><button type="button" class="btn" data-xbadd="split">Y split</button><button type="button" class="btn" data-xbadd="merge">Y merge</button><button type="button" class="btn" data-xbadd="tip">Straight tip</button><button type="button" class="btn" data-xbadd="turndown">Turned-down tip</button></div></div>
     </figure>
     <div class="xbside">
       <div class="card" id="xb-part"></div>
@@ -37626,6 +37627,7 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
     pie: { name: 'Pie-cut bend', f: [['ang', 'Angle', 'deg', 90, 5, 180], ['clr', 'Centerline radius', 'len', 114.3, 15, 1500], ['per90', 'Pieces per 90°', 'num', 5, 2, 20], ['roll', 'Clock', 'deg', 0, -360, 360]] },
     flex: { name: 'Flex pipe, lined', f: [['L', 'Length', 'len', 152.4, 30, 1000]] },
     vband: { name: 'V-band joint', f: [['L', 'Length over both flanges', 'len', 25.4, 5, 100]] },
+    flange: { name: 'Flange joint, bolted', f: [['L', 'Both flanges and the gasket', 'len', 20.6, 4, 80], ['D', 'Across the flange', 'len', 127, 40, 300], ['bolts', 'Bolts', 'num', 3, 2, 8]] },
     reducer: { name: 'Reducer or expander', f: [['od2', 'Outlet outside diameter', 'len', 88.9, 20, 250], ['L', 'Length', 'len', 101.6, 5, 1000]] },
     cat: { name: 'Converter', f: [['D', 'Brick diameter', 'len', 101.6, 40, 300], ['L', 'Brick length', 'len', 101.6, 20, 400], ['cone', 'Cone length, each end', 'len', 50.8, 0, 300], ['cpsi', 'Cells per square inch', 'num', 200, 50, 1200], ['mil', 'Cell wall, thousandths', 'num', 2, 0.5, 12]] },
     muffler: { name: 'Muffler or resonator', f: [['L', 'Body length', 'long', 355.6, 50, 1500], ['D', 'Body diameter', 'len', 152.4, 40, 500], ['kind', 'Inside', 'pick', 'pack', ['pack', 'chamber', 'rated']], ['cfm', 'Maker’s flow, cfm', 'num', 500, 20, 5000], ['inh', 'at inches of water', 'num', 28, 1, 60]] },
@@ -37640,7 +37642,7 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
     const T = TYPES[type]; if (!T) throw new Error('no such part: ' + type);
     const p = { id: uid(), type, kids: type === 'split' ? [null, null] : T.end ? [] : [null] };
     T.f.forEach(f => { p[f[0]] = f[3]; });
-    if (od > 0) { if (T.f.some(f => f[0] === 'clr')) p.clr = 1.5 * od; if (type === 'reducer' || type === 'merge') p.od2 = od + 12.7; if (type === 'split') p.od2 = Math.max(25.4, od - 12.7); if (type === 'cat') p.D = Math.max(101.6, od + 25.4); if (type === 'muffler') p.D = Math.max(127, 2 * od); }
+    if (od > 0) { if (T.f.some(f => f[0] === 'clr')) p.clr = 1.5 * od; if (type === 'reducer' || type === 'merge') p.od2 = od + 12.7; if (type === 'split') p.od2 = Math.max(25.4, od - 12.7); if (type === 'cat') p.D = Math.max(101.6, od + 25.4); if (type === 'flange') p.D = od + 50.8; if (type === 'muffler') p.D = Math.max(127, 2 * od); }
     return Object.assign(p, over || {});
   }
   const newSystem = () => ({ v: 1, start: { kind: 'turbo', od: 76.2, wall: 1.651, x: 0, y: 0, z: 600, yaw: 0, pitch: 0 },
@@ -37725,6 +37727,7 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
         else if (p.type === 'cat') q.tubes.push([ringS(F, r), ringS(slide(F, p.cone), p.D / 2), ringS(slide(F, p.cone + p.L), p.D / 2), ringS(e, r)]);
         else if (p.type === 'muffler') { const c = Math.min(12, p.L * 0.08), a = p.D / 2; q.tubes.push([ringS(F, r), ringS(F, a - c), ringS(slide(F, c), a), ringS(slide(F, L - c), a), ringS(e, a - c), ringS(e, r)]); }
         else if (p.type === 'vband') q.tubes.push([ringS(F, r), ringS(F, r + 9), ringS(slide(F, L * 0.35), r + 12), ringS(slide(F, L * 0.65), r + 12), ringS(e, r + 9), ringS(e, r)]);
+        else if (p.type === 'flange') { const f = Math.max(r + 1, p.D / 2); q.tubes.push([ringS(F, r), ringS(F, f), ringS(slide(F, L * 0.47), f), ringS(slide(F, L * 0.47), r + 2), ringS(slide(F, L * 0.53), r + 2), ringS(slide(F, L * 0.53), f), ringS(e, f), ringS(e, r)]); }
         else if (p.type === 'flex') { const m = Math.max(4, Math.round(L / 9)), R = [ringS(F, r)]; for (let i = 0; i <= m; i++) R.push(ringS(slide(F, 6 + (L - 12) * i / m), r + (i % 2 ? 6 : 3))); R.push(ringS(e, r)); q.tubes.push(R); }
         else q.tubes.push([ringS(F, r), ringS(e, r)]);
         if (!TYPES[p.type].end) q.ends = [e]; q.end = e;
@@ -37791,6 +37794,7 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
     const p = q.p, d = (q.od - 2 * q.wall) / 1000, m = x => x / 1000, pipe = L => ({ e: 'pipe', d, L: m(L) });
     if (p.type === 'straight' || p.type === 'tip') return [pipe(p.L)];
     if (p.type === 'flex') return [pipe(p.L)];
+    if (p.type === 'flange') return [pipe(p.L)];
     if (p.type === 'vband') return [pipe(p.L), { e: 'K', d, K: () => VBAND_K }];
     if (p.type === 'bend') return [{ e: 'K', d, K: f => bendK(p.ang, m(p.clr) / d, f) * (q.pair || 1) }];
     if (p.type === 'pie') return [{ e: 'K', d, K: f => (bendK(p.ang, m(p.clr) / d, f) + PIE_C / pieWelds(p.ang, p.per90)) * (q.pair || 1) }];
@@ -37809,7 +37813,7 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
     // bends closer than 8 diameters share their losses, pair by pair down each run (Idelchik 6-16)
     [sys.root].concat(L.joins.map(j => L.joined && j.side ? j.side.root : null)).forEach(r0 => (function run(p, last, gap) { if (!p) return; const q = byId[p.id], D = q.od - 2 * q.wall;
       if (p.type === 'bend' || p.type === 'pie') { if (last && gap / D < 8) { const k = lerpT(PAIR, gap / D) / 2; last.pair = k; q.pair = k; last = null; } else last = q; gap = 0; }
-      else if (p.type === 'straight' || p.type === 'flex' || p.type === 'vband') gap += p.L; else last = null;
+      else if (p.type === 'straight' || p.type === 'flex' || p.type === 'vband' || p.type === 'flange') gap += p.L; else last = null;
       p.kids.forEach(c => run(c, p.type === 'split' || p.type === 'merge' ? null : last, gap)); })(r0, null, 0));
     const T0 = dist => Math.max(320, fl.T + 273.15 - fl.cool * dist / 1000);
     const exit = (d, T, m) => { const s = stateP(m, d, T, PATM); if (!s) throw bad; return s; };
@@ -37892,7 +37896,7 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
       else if (p.type === 'bend' || p.type === 'turndown') { add('b' + od + '|' + p.ang + '|' + p.clr, { type: 'bend', od, ang: p.ang, clr: p.clr }); if (p.clr <= od / 2) warn.push({ id: p.id, t: 'The bend’s radius is no bigger than half the tube: no such bend can be made.' }); }
       else if (p.type === 'merge') add('m' + od + '|' + p.od2 + '|' + p.ang, { type: 'merge', od, od2: p.od2, ang: p.ang });
       else if (p.type === 'split') add('s' + od + '|' + p.od2 + '|' + p.ang, { type: 'split', od, od2: p.od2, ang: p.ang });
-      else add(p.type + [od, p.L, p.D, p.od2, p.cpsi, p.kind].join('|'), { type: p.type, od, od2: p.od2, L: p.L, D: p.D, cpsi: p.cpsi, kind: p.kind });
+      else add(p.type + [od, p.L, p.D, p.od2, p.cpsi, p.kind, p.bolts].join('|'), { type: p.type, od, od2: p.od2, L: p.L, D: p.D, cpsi: p.cpsi, kind: p.kind, bolts: p.bolts });
     });
     L.parts.forEach(q => { const p = q.p; if ((p.type === 'split' || p.type === 'merge') && wye(p).leg * Math.tan(p.ang * D2R) < (p.type === 'split' ? p.od2 : q.od) / 2) warn.push({ id: p.id, t: 'The two legs of the Y still overlap at their ends. Make it longer or open the angle.' }); });
     let joints = 0; L.parts.forEach(q => { const p = q.p; if (p.type === 'pie') joints += pieWelds(p.ang, p.per90); joints += 1; });
@@ -38067,6 +38071,181 @@ const PROJ_UI={   // the per-section settings kept with a project: [object, keys
   }
   root.SysView = { mount, partMesh };
 })(typeof window !== 'undefined' ? window : globalThis);
+/* System Builder: the exhaust hot. Pure math, no page (tests/sys_heat.js).
+   The pipes are a 3D frame of straight beam elements (Euler-Bernoulli, 6 movements a node), each grown by its own temperature, held
+   where it bolts on and at its hangers: the flexibility method of pipe stress work. A bend is run as short chords, softened by the
+   flexibility factor 1.65/h and its stress raised by 0.9/h^(2/3) (ASME B31.3 Appendix D; h = t R / r^2). mm, N, MPa, degrees C.
+
+   SysHeat.run(sys, L, {temp(partId, x) -> metal C, strain(C) -> growth from the cold build, mat, hangers, wall}) ->
+     {nodes, parts: {id: {T0, T1, grow, move: [start, end], smax}}, hangers: [{id, at, move, along, side, up, F, W}], flex, loads, worst} */
+(function (root) {
+  'use strict';
+  const C = typeof module !== 'undefined' && module.exports ? require('./sys_core.js') : root.SysCore, V = C.V, G = 9.80665;
+  const MAT = { ss304: { name: '304 stainless', E: 193000, nu: 0.29, rho: 8000, hot: 130, hotSrc: '321 stainless from 427 to 732 °C (Jacquet), the nearest hot yield on file for 304' },
+    ss321: { name: '321 stainless', E: 193000, nu: 0.29, rho: 8000, hot: 130, hotSrc: 'yield from 427 to 732 °C (Jacquet)' }, mild: { name: 'mild steel', E: 200000, nu: 0.29, rho: 7870, hot: null, hotSrc: 'no hot yield on file for mild steel' } };
+  /* what holds the pipe at a hanger: springs across, up and along the pipe, N/mm. A rubber strap hangs like a pendulum, so it is soft
+     sideways; a tab in a grommet is a bush, about as stiff every way; a sliding rod does not hold along the pipe at all; a rigid one is a weld.
+     The rubber's own figures are assumed: no maker prints one (docs/RESEARCH_DURABILITY_2026-11-23.md) */
+  const HANG = { slide: { name: 'Rod sliding through a rubber', k: [15, 60, 0.5] }, strap: { name: 'Rubber strap, rod across the pipe', k: [8, 60, 8] }, tab: { name: 'Tab in a silicone grommet', k: [60, 60, 60] }, rigid: { name: 'Bolted solid', k: [1e5, 1e5, 1e5] } };
+  const FLEX = 0.004;                // a lined bellows' stiffness against the plain tube's, bending and along: assumed, small enough not to matter
+
+  /* symmetric positive definite solve, profile stored a full lower triangle: K x = B for several right sides (Cholesky) */
+  function solve(K, n, B) {
+    const L = K; for (let j = 0; j < n; j++) { let d = L[j * n + j]; for (let k = 0; k < j; k++) d -= L[j * n + k] ** 2; if (!(d > 0)) throw new Error('nothing holds the exhaust'); d = Math.sqrt(d); L[j * n + j] = d;
+      for (let i = j + 1; i < n; i++) { let s = L[i * n + j]; const a = i * n, b = j * n; for (let k = 0; k < j; k++) s -= L[a + k] * L[b + k]; L[a + j] = s / d; } }
+    return B.map(b => { const x = Float64Array.from(b); for (let i = 0; i < n; i++) { let s = x[i]; for (let k = 0; k < i; k++) s -= L[i * n + k] * x[k]; x[i] = s / L[i * n + i]; } for (let i = n - 1; i >= 0; i--) { let s = x[i]; for (let k = i + 1; k < n; k++) s -= L[k * n + i] * x[k]; x[i] = s / L[i * n + i]; } return x; });
+  }
+  /* a beam between two points: its stiffness in its own axes, and the axes */
+  function beam(a, b, sec) {
+    const d = V.sub(b, a), l = V.len(d), x = V.mul(d, 1 / l), t = Math.abs(x[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0], y = V.unit(V.cross(t, x)), z = V.cross(x, y);
+    const { E, A, I, J, Gm } = sec, k = new Float64Array(144), s = (i, j, v) => { k[i * 12 + j] = v; k[j * 12 + i] = v; }, ea = E * A / l, gj = Gm * J / l, c1 = 12 * E * I / l ** 3, c2 = 6 * E * I / l ** 2, c3 = 4 * E * I / l, c4 = c3 / 2;
+    s(0, 0, ea); s(6, 6, ea); s(0, 6, -ea); s(3, 3, gj); s(9, 9, gj); s(3, 9, -gj);
+    s(1, 1, c1); s(7, 7, c1); s(1, 7, -c1); s(1, 5, c2); s(1, 11, c2); s(5, 7, -c2); s(7, 11, -c2); s(5, 5, c3); s(11, 11, c3); s(5, 11, c4);
+    s(2, 2, c1); s(8, 8, c1); s(2, 8, -c1); s(2, 4, -c2); s(2, 10, -c2); s(4, 8, c2); s(8, 10, c2); s(4, 4, c3); s(10, 10, c3); s(4, 10, c4);
+    return { k, R: [x, y, z], l, ea };
+  }
+  const toG = (R, v, i) => [0, 1, 2].map(c => R[0][c] * v[i] + R[1][c] * v[i + 1] + R[2][c] * v[i + 2]), toL = (R, v, i) => [0, 1, 2].map(r => R[r][0] * v[i] + R[r][1] * v[i + 1] + R[r][2] * v[i + 2]);
+
+  function run(sys, L, o) {
+    const M = MAT[o.mat] || MAT.ss304, wall = sys.start.wall, nodes = [], els = [], at = {}, fix = [], byPart = {}, Gm = M.E / 2 / (1 + M.nu), hang = (o.hangers || []).filter(h => L.parts.some(q => q.p.id === h.on));
+    const node = p => { const i = nodes.length; nodes.push(p); return i; };
+    const section = (od, k) => { const r = (od - wall) / 2, A = 2 * Math.PI * r * wall, I = Math.PI * r ** 3 * wall; return { E: M.E * (k || 1), Gm: Gm * (k || 1), A, I, J: 2 * I, od, r }; };
+    // a run of points (point, distance from the part's inlet) as elements of one part
+    const line = (q, a, pts, sec, extra) => { let i = a; for (let j = 1; j < pts.length; j++) { if (V.len(V.sub(pts[j].o, nodes[i])) < 0.05) continue; const n = node(pts[j].o); els.push(Object.assign({ a: i, b: n, sec: pts[j].sec || sec, id: q.p.id, x0: pts[j - 1].x, x1: pts[j].x }, extra)); (byPart[q.p.id].n = byPart[q.p.id].n || []).push([n, pts[j].x]); i = n; } return i; };
+    const inlet = q => { const p = q.F.o; return p; }, ends = {};
+    // hangers cut the part they are on, so that they hold it at their own place
+    const cuts = q => hang.filter(h => h.on === q.p.id).map(h => Math.max(0.02, Math.min(0.98, h.s)) * q.L);
+    const joinAt = {}; L.joins.forEach(j => { joinAt[j.id] = j; });
+    const pointAt = (q, x) => { const p = q.p; if (p.type === 'bend' || p.type === 'pie' || p.type === 'turndown') { const th = Math.min(1, x / q.L) * p.ang * Math.PI / 180, d = C.clockDir(q.F, q.roll === undefined ? p.roll : q.roll); return V.add(q.F.o, V.add(V.mul(q.F.t, p.clr * Math.sin(th)), V.mul(d, p.clr * (1 - Math.cos(th))))); } return V.add(q.F.o, V.mul(q.F.t, x)); };
+    const side = {}; C.walk(sys, (p, par, k, rk) => { side[p.id] = { par, k, rk }; });
+    L.parts.forEach(q => {
+      const p = q.p, s = side[p.id], from = s.par ? s.par.id + '/' + s.k : 'root/' + s.rk; let a = ends[from]; if (a === undefined) { a = node(inlet(q)); if (!s.par) fix.push({ n: a, F: q.F, rk: s.rk }); }
+      byPart[p.id] = { q, a, n: [[a, 0]] };
+      if (p.type === 'split' || p.type === 'merge') {
+        const W = p.type === 'split' ? p.L * 0.2 : p.L * 0.8 / Math.cos(p.ang * Math.PI / 180), mid = V.add(q.F.o, V.mul(q.F.t, W)), big = section(p.type === 'split' ? q.od : p.od2), legs = section(p.type === 'split' ? p.od2 : q.od), c = line(q, a, [{ o: q.F.o, x: 0 }, { o: mid, x: W }], p.type === 'split' ? big : legs);
+        q.ends.forEach((e, i) => { ends[p.id + '/' + i] = line(q, c, [{ o: mid, x: W }, { o: e.o, x: q.L }], p.type === 'split' ? legs : big); });
+        if (p.type === 'merge') { const j = joinAt[p.id], n = line(q, c, [{ o: mid, x: W }, { o: j.F.o, x: 0 }], legs); j.node = n; }
+        return; }
+      const bend = p.type === 'bend' || p.type === 'pie' || p.type === 'turndown', N = bend ? Math.max(2, Math.ceil(p.ang / 10)) : p.type === 'flex' ? 1 : Math.max(1, Math.ceil(q.L / 200)), xs = [0]; for (let i = 1; i <= N; i++) xs.push(q.L * i / N); cuts(q).forEach(x => xs.push(x)); xs.sort((x, y) => x - y);
+      let sec = section(q.od), extra = {};
+      if (bend) { const h = wall * p.clr / sec.r ** 2, k = Math.max(1, (p.type === 'pie' ? 1.52 / Math.pow(h, 5 / 6) : 1.65 / h)); sec = Object.assign({}, sec, { I: sec.I / k }); extra = { sif: Math.max(1, 0.9 / Math.pow(h, 2 / 3)), I0: section(q.od).I }; }
+      else if (p.type === 'flex') { sec = section(q.od, FLEX); extra = { flex: true }; }
+      else if (p.type === 'reducer') sec = section((q.od + p.od2) / 2); else if (p.type === 'cat' || p.type === 'muffler') sec = section(p.D);
+      ends[p.id + '/0'] = line(q, a, xs.map(x => ({ o: pointAt(q, x), x })), sec, extra);
+    });
+    L.joins.forEach(j => { if (!j.joined || !j.side || !j.side.root) return; let p = j.side.root; while (p.kids[0]) p = p.kids[0]; const e = ends[p.id + '/0']; if (e !== undefined && j.node !== undefined) els.push({ a: e, b: j.node, tie: true }); });
+
+    const n = nodes.length * 6, K = new Float64Array(n * n), Ft = new Float64Array(n), Fw = new Float64Array(n), add = (i, j, v) => { K[i * n + j] += v; };
+    let mass = 0; const load = (i, w) => { Fw[i * 6 + 2] -= w; mass += w / G; };
+    const BIG = 1e7;
+    els.forEach(e => {
+      if (e.tie) { for (let c = 0; c < 6; c++) { const k = c < 3 ? BIG : BIG * 1e3; add(e.a * 6 + c, e.a * 6 + c, k); add(e.b * 6 + c, e.b * 6 + c, k); add(e.a * 6 + c, e.b * 6 + c, -k); add(e.b * 6 + c, e.a * 6 + c, -k); } return; }
+      const b = beam(nodes[e.a], nodes[e.b], e.sec); e.bm = b; const T = (o.temp(e.id, e.x0) + o.temp(e.id, e.x1)) / 2; e.T = T; e.eps = o.strain(T); const idx = [0, 1, 2, 3, 4, 5].map(c => e.a * 6 + c).concat([0, 1, 2, 3, 4, 5].map(c => e.b * 6 + c));
+      // R' k R, block by block
+      for (let I = 0; I < 4; I++) for (let J = 0; J < 4; J++) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { let v = 0; for (let m = 0; m < 3; m++) for (let q = 0; q < 3; q++) v += b.R[m][r] * b.k[(I * 3 + m) * 12 + J * 3 + q] * b.R[q][c]; add(idx[I * 3 + r], idx[J * 3 + c], v); }
+      const f = b.ea * e.eps * b.l; for (let c = 0; c < 3; c++) { Ft[idx[c]] -= f * b.R[0][c]; Ft[idx[6 + c]] += f * b.R[0][c]; }
+      const w = 2 * Math.PI * (e.sec.od - wall) / 2 * wall * b.l * M.rho * 1e-9 * G; load(e.a, w / 2); load(e.b, w / 2); });
+    // what a muffler or a converter weighs beyond its shell, when it is given
+    L.parts.forEach(q => { const kg = +q.p.kg || 0; if (kg > 0) { const s = byPart[q.p.id].n, w = kg * G; load(s[0][0], w / 2); load(s[s.length - 1][0], w / 2); } });
+    fix.forEach(f => { for (let c = 0; c < 6; c++) add(f.n * 6 + c, f.n * 6 + c, c < 3 ? BIG : BIG * 1e3); });
+    const out = hang.map(h => { const q = byPart[h.on].q, x = Math.max(0.02, Math.min(0.98, h.s)) * q.L, best = byPart[h.on].n.reduce((m, y) => Math.abs(y[1] - x) < Math.abs(m[1] - x) ? y : m), p = nodes[best[0]], x2 = Math.min(q.L, x + 1), x1 = Math.max(0, x - 1), t = V.unit(V.sub(pointAt(q, x2), pointAt(q, x1))), k = (HANG[h.kind] || HANG.slide).k;
+      let up = V.sub([0, 0, 1], V.mul(t, t[2])); up = V.len(up) < 0.1 ? V.unit(V.sub([1, 0, 0], V.mul(t, t[0]))) : V.unit(up); const across = V.cross(t, up), ax = [across, up, t]; ax.forEach((d, i) => { for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) add(best[0] * 6 + r, best[0] * 6 + c, k[i] * d[r] * d[c]); }); return { id: h.id, on: h.on, s: h.s, kind: h.kind, n: best[0], p, ax, k }; });
+    const [ut, uw] = solve(K, n, [Ft, Fw]), mv = (u, i) => [u[i * 6], u[i * 6 + 1], u[i * 6 + 2]];
+    out.forEach(h => { const m = mv(ut, h.n), g = mv(uw, h.n); h.move = m; h.across = V.dot(m, h.ax[0]); h.up = V.dot(m, h.ax[1]); h.along = V.dot(m, h.ax[2]); h.size = V.len(m); h.weight = -h.k[1] * V.dot(g, h.ax[1]) * h.ax[1][2]; h.push = Math.hypot(...h.ax.map((d, i) => h.k[i] * V.dot(m, d))); h.sag = -g[2]; });
+    // forces in each piece: expansion alone and weight alone, the stress at its two ends
+    const parts = {}, flex = {}; let worst = null;
+    const inside = (e, u, th) => { const b = e.bm, v = [toL(b.R, u, e.a * 6), toL(b.R, u, e.a * 6 + 3), toL(b.R, u, e.b * 6), toL(b.R, u, e.b * 6 + 3)].flat(), f = new Float64Array(12); for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) f[i] += b.k[i * 12 + j] * v[j]; if (th) { const t = b.ea * e.eps * b.l; f[0] += t; f[6] -= t; } return f; };
+    els.forEach(e => { if (e.tie) return; const P = parts[e.id] = parts[e.id] || { smax: 0, T0: e.T, T1: e.T, grow: 0 }; P.T1 = e.T; P.grow += e.eps * e.bm.l; if (e.flex) return; const f = inside(e, ut, true), Z = (e.I0 || e.sec.I) / (e.sec.od / 2), s = Math.max(...[0, 6].map(i => Math.sqrt((Math.abs(f[i]) / e.sec.A + (e.sif || 1) * Math.hypot(f[i + 4], f[i + 5]) / Z) ** 2 + (f[i + 3] / Z) ** 2))); if (s > P.smax) P.smax = s; if (!worst || s > worst.s) worst = { s, id: e.id }; });
+    L.parts.forEach(q => { const b = byPart[q.p.id], a = b.n[0][0], z = b.n[b.n.length - 1][0], P = parts[q.p.id]; if (!P) return; P.move = [mv(ut, a), mv(ut, z)]; P.pts = b.n.map(x => ({ x: x[1], m: mv(ut, x[0]) })).sort((x, y) => x.x - y.x);
+      if (q.p.type === 'flex') { const d = V.sub(P.move[1], P.move[0]), al = V.dot(d, q.F.t), r = V.sub([ut[z * 6 + 3], ut[z * 6 + 4], ut[z * 6 + 5]], [ut[a * 6 + 3], ut[a * 6 + 4], ut[a * 6 + 5]]), lat = V.len(V.sub(d, V.mul(q.F.t, al))); flex[q.p.id] = { along: al, across: lat, angle: V.len(r) * 180 / Math.PI, L: q.p.L, bent: Math.max(V.len(r), 2 * lat / q.p.L) * 180 / Math.PI }; } });
+    const loads = fix.map(f => { const F = [0, 1, 2].map(c => -BIG * ut[f.n * 6 + c]), m = [3, 4, 5].map(c => -BIG * 1e3 * ut[f.n * 6 + c]), Wz = [0, 1, 2].map(c => -BIG * uw[f.n * 6 + c]), Wm = [3, 4, 5].map(c => -BIG * 1e3 * uw[f.n * 6 + c]); return { rk: f.rk, F: V.len(F), M: V.len(m) / 1000, W: V.len(Wz), WM: V.len(Wm) / 1000 }; });
+    const tips = L.open.map(e => { const id = e.par, P = id && parts[id]; return { par: id, move: P ? P.move[1] : [0, 0, 0] }; });
+    return { parts, hangers: out, flex, loads, worst, tips, mass, mat: M, moveAt: (id, x) => { const P = parts[id]; if (!P || !P.pts) return [0, 0, 0]; const a = P.pts; let i = 1; while (i < a.length - 1 && a[i].x < x) i++; if (a.length < 2) return a[0].m; const u = Math.max(0, Math.min(1, (x - a[i - 1].x) / Math.max(1e-9, a[i].x - a[i - 1].x))); return V.add(a[i - 1].m, V.mul(V.sub(a[i].m, a[i - 1].m), u)); } };
+  }
+  /* the layout as it stands hot: every ring moved with the pipe under it (k: how many times over, for looking at) */
+  function hotLayout(L, H, k) {
+    k = k || 1; return Object.assign({}, L, { parts: L.parts.map(q => Object.assign({}, q, { tubes: q.tubes.map(T => { let x = 0, last = null; return T.map((e, i) => { if (last && !(q.p.type === 'split' || q.p.type === 'merge')) x += V.len(V.sub(e.o, last)); last = e.o; const f = q.p.type === 'split' || q.p.type === 'merge' ? V.dot(V.sub(e.o, q.F.o), q.F.t) : x; return Object.assign({}, e, { o: V.add(e.o, V.mul(H.moveAt(q.p.id, Math.max(0, Math.min(q.L, f))), k)) }); }); }) })) });
+  }
+  /* what a hanger has to allow, from how far its place moves (mm) and the room wanted on top.
+     strap: a strap of spacing s between its holes swings to asin(d / s) and lifts by s - sqrt(s^2 - d^2); held to 20 degrees */
+  function room(h, spare, o) {
+    o = Object.assign({ bolt: 10, strap: 38, rod: 25 }, o); const al = Math.abs(h.along), sw = Math.hypot(h.across, h.along), side = Math.hypot(h.across, h.up), r = { al, side, sw };
+    r.rodPast = al + 2 * spare; r.rodSet = -h.along / 2;                       // the rod's straight end, on top of the rubber's own width; where to sit it cold, so it is centred halfway
+    r.slot = o.bolt + al + 2 * spare; r.need = Math.hypot(al, side) + spare; r.strap = Math.sqrt(sw * sw) / Math.sin(20 * Math.PI / 180); r.swing = sw < o.strap ? Math.asin(sw / o.strap) * 180 / Math.PI : 90;
+    r.best = al <= 3 && side <= 3 ? 'tab' : 'slide'; return r;
+  }
+  /* the longest distance between hangers that keeps the pipe's first bending between them over f Hz (a simply supported tube) */
+  function span(od, wall, mat, f) { const M = MAT[mat] || MAT.ss304, r = (od - wall) / 2, I = Math.PI * r ** 3 * wall, m = 2 * Math.PI * r * wall * M.rho * 1e-9; return Math.sqrt(Math.PI / 2 / f * Math.sqrt(M.E * 1000 * I / m)); }   // mm: E in N/mm2 = 1000 kg/(mm s2)
+  /* somewhere sensible to start: each side of every muffler, near every tip, and none farther apart than the span */
+  function place(sys, L, mat, f) {
+    const out = [], runs = {}; L.parts.forEach(q => { const k = q.bank + ':' + q.path.map(x => x.join('.')).join(); (runs[k] = runs[k] || []).push(q); });
+    Object.values(runs).forEach(R => { const from = R[0].dist, to = R[R.length - 1].dist + R[R.length - 1].L, want = [], flexEnd = R.filter(q => q.p.type === 'flex').reduce((m, q) => Math.max(m, q.dist + q.L), from), lim = span(R[0].od, R[0].wall, mat, f || 42);
+      R.forEach(q => { if (q.p.type === 'muffler') want.push(q.dist - 75, q.dist + q.L + 75); }); const last = R[R.length - 1]; if (C.TYPES[last.p.type].end || L.open.some(e => e.par === last.p.id)) want.push(to - 150);
+      let X = want.filter(x => x > flexEnd + 50 && x < to - 20).sort((a, b) => a - b); X = X.filter((x, i) => !i || x - X[i - 1] > 200); let at = flexEnd; const all = []; X.concat([null]).forEach(x => { const stop = x === null ? to : x; while (stop - at > lim) { at += Math.min(lim, (stop - at) / Math.ceil((stop - at) / lim)); all.push(at); if (all.length > 40) break; } if (x !== null) { all.push(x); at = x; } });
+      all.forEach(x => { let q = R.find(p => x >= p.dist && x < p.dist + p.L); const ok = p => p && ['straight', 'tip'].includes(p.p.type) && p.L > 40; if (!ok(q)) q = R.filter(ok).sort((a, b) => Math.min(Math.abs(a.dist - x), Math.abs(a.dist + a.L - x)) - Math.min(Math.abs(b.dist - x), Math.abs(b.dist + b.L - x)))[0]; if (!q) return; const s = Math.max(30 / q.L, Math.min(1 - 30 / q.L, (x - q.dist) / q.L)); if (!out.some(h => h.on === q.p.id && Math.abs(h.s - s) * q.L < 150)) out.push({ on: q.p.id, s: Math.max(0.05, Math.min(0.95, s)), kind: 'slide' }); }); });
+    return out;
+  }
+  const api = { run, hotLayout, room, span, place, MAT, HANG, solve };
+  root.SysHeat = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+/* System Builder: running hot. The pipe's metal temperature part by part (calcSkin, the page's own), what it grows (mfdStrain), and SysHeat's
+   frame for where everything moves, what each hanger has to allow and carry, and what the flex takes. State: XB.sys.hangers
+   [{id, on, s (0..1 along the part), kind}] and XB.sys.hot, so undo and projects have them. */
+const xbH=window.SysHeat, XB_HOT={mat:'ss304',fin:'ox',v:0,ta:40,tb:20,spare:10}, XB_ACE=[[101.6,3],[254,9]];      // Ace interlock-lined flex: 3 degrees at 4 in, 9 at 10 in (the maker's)
+const xbHot=()=>Object.assign({},XB_HOT,XB.sys.hot||{}), xbHang=()=>(XB.sys.hangers||[]).filter(h=>XBS.lay.parts.some(q=>q.p.id===h.on));
+const xbStrain=(mat,tb)=>T=>{ const r=mfdStrain({ss304:'304',ss321:'321',mild:'mild'}[mat],T,tb); return Number.isFinite(r.eps)?r.eps:0; };
+/* metal temperature: the gas cools down each run as it heats the wall; where pipes join, the streams mix by weight */
+function xbTemps(){ const L=XBS.lay, R=XBS.res, o=xbHot(), T={}, by={}; L.parts.forEach(q=>{ by[q.p.id]=q; }); const run=(p,Tg)=>{ while(p){ const q=by[p.id], md=(R.rows[p.id]||{}).md||R.md; let side=null; if(p.type==='merge'&&p.side&&p.side.root){ side=run(p.side.root,XB.sys.flow.T); const r=R.rows[p.id], i=L.joins.findIndex(j=>j.id===p.id), s=(R.sides[i]||{}).share*R.md||0, tot=r?r.md:0; if(tot>s&&s>0) Tg=(Tg*(tot-s)+side.Tg*s)/tot; }
+      const S=calcSkin({mdot:md,Tg:Math.max(o.ta+5,Tg),di:(p.type==='merge'?q.od2:q.od)-2*q.wall,wall:q.wall,mat:{ss304:'304',ss321:'321',mild:'mild'}[o.mat],fin:o.fin,Ta:o.ta,v:o.v,L:Math.max(1,q.L)}); if(S.err) throw new Error(S.err); T[p.id]={L:q.L,a:S.pts.map(z=>z.Tsteel),g:S.pts.map(z=>z.Tg)}; Tg=S.pts[S.pts.length-1].Tg;
+      if(p.kids.length>1){ p.kids.forEach(k=>run(k,Tg)); return {Tg}; } p=p.kids[0]; } return {Tg}; }; run(XB.sys.root,XB.sys.flow.T); return T; }
+const xbTempAt=T=>(id,x)=>{ const t=T[id]; if(!t) return 20; const u=Math.max(0,Math.min(1,x/Math.max(1,t.L)))*(t.a.length-1), i=Math.min(t.a.length-2,Math.floor(u)); return t.a[i]+(t.a[i+1]-t.a[i])*(u-i); };
+function xbHotRun(){ XBS.hot=null; if(!XB.sys.root||!XBS.res||XBS.res.err) return; const o=xbHot(); try{ const T=xbTemps(); XBS.hot=Object.assign(xbH.run(XB.sys,XBS.lay,{temp:xbTempAt(T),strain:xbStrain(o.mat,o.tb),mat:o.mat,hangers:xbHang()}),{T,o}); }catch(e){ XBS.hot={err:e.message}; } }
+const xbHangId=()=>{ let n=0; (XB.sys.hangers||[]).forEach(h=>{ n=Math.max(n,+String(h.id).slice(1)||0); }); return 'h'+(n+1); };
+function xbHangAdd(on,s,kind){ const id=xbHangId(); xbDo(()=>{ XB.sys.hangers=(XB.sys.hangers||[]).concat({id,on,s,kind:kind||'slide'}); }); XBS.hsel=id; }
+/* the drawing: a rod up from the pipe and along it; hot: every part where it goes, as many times over as asked */
+function xbHangParts(lay,H){ return xbHang().map(h=>{ const q=lay.parts.find(x=>x.p.id===h.on); if(!q) return null; const x=Math.max(0.02,Math.min(0.98,h.s))*q.L, A=XBS.hot&&XBS.hot.hangers&&XBS.hot.hangers.find(z=>z.id===h.id); if(!A) return null; const m=H?xbC.V.mul(A.move,XBS.hotK||1):[0,0,0], V=xbC.V, up=A.ax[1], t=A.ax[2], w=A.ax[0], r=(q.p.type==='muffler'?q.p.D:q.od)/2, a=V.add(V.add(A.p,m),V.mul(up,r-2)), b=V.add(a,V.mul(up,45)), c=V.add(b,V.mul(t,70)), R=(o,t,u)=>({o,t,u,d:u,k:1,r:6}); void x;
+    return {p:{id:h.id,type:'hanger'},od:12,wall:1,F:{o:a,t:up,u:w},ends:[],path:[],dist:0,L:115,tubes:[[R(a,up,w),R(b,up,w)],[R(b,t,up),R(c,t,up)]]}; }).filter(Boolean); }
+function xbScene(lay){ const H=XBS.hot&&!XBS.hot.err&&XBS.showHot?XBS.hot:null, L=H?xbH.hotLayout(lay,H,XBS.hotK||1):lay, add=xbHangParts(lay,H); return add.length?Object.assign({},L,{parts:L.parts.concat(add)}):L; }
+/* ----- words ----- */
+const xbMM=v=>U==='imp'?(Math.abs(v)/25.4).toFixed(2)+' in ('+Math.abs(v).toFixed(0)+' mm)':Math.abs(v).toFixed(0)+' mm ('+(Math.abs(v)/25.4).toFixed(2)+' in)', xbN=v=>(v/4.44822).toFixed(v<44?1:0)+' lbf ('+v.toFixed(0)+' N)';
+function xbWay(m){ const w=[['back','forward'],['right','left'],['up','down']], b=m.map((v,i)=>Math.abs(v)<0.5?'':xbMM(v)+' '+w[i][v>0?0:1]).filter(Boolean); return b.length?b.join(', '):'hardly at all'; }
+/* what to make at one hanger, in words a shop can use */
+function xbHangDo(h,o){ const r=xbH.room(h,o.spare), al=h.along, dir=al>0?'toward the tip':'toward the engine', side=Math.hypot(h.across,h.up); let t='', bad=false;
+  if(h.kind==='slide') t='Rod along the pipe, its straight end '+xbMM(r.rodPast)+' longer than the rubber is wide.'+(r.al>6?' Hang it cold with the rubber '+xbMM(r.al/2)+' '+(al>0?'toward the tip from':'toward the engine from')+' the middle of the rod: hot, the rod has slid through and ends up as far the other way.':'');
+  else if(h.kind==='strap'){ t='The strap swings '+xbMM(r.sw)+'. For 20° of swing or less its two holes have to be '+xbMM(r.strap)+' or more apart.'; if(r.strap>90){ bad=true; t+=' That is a long strap: use a sliding rod here.'; } }
+  else if(h.kind==='tab'){ t='Slot the bracket’s hole '+xbMM(r.slot)+' long, along the pipe, for a '+xbMM(10)+' bolt.'; if(r.al>3){ bad=true; t+=' A round hole would load the grommet with '+xbN(h.push)+'.'; } }
+  else { bad=h.push>50; t=bad?'Bolted solid here, the heat pushes on it with '+xbN(h.push)+'. Only one place can be solid, the end it bolts to. Use a sliding rod.':'The heat hardly pushes here, so solid is fine.'; }
+  if(side>6&&h.kind!=='rigid') t+=' It also moves '+xbMM(side)+' sideways or up: leave the rubber free that way.'; void dir; return {t,bad,r}; }
+function xbHotHtml(){ const H=XBS.hot, o=xbHot(), L=XBS.lay; if(!XB.sys.root||!H) return ''; const sel=(k,opts)=>'<select class="xbhot" data-h="'+k+'">'+opts.map(([v,t])=>'<option value="'+v+'"'+(String(o[k])===String(v)?' selected':'')+'>'+esc(t)+'<\/option>').join('')+'<\/select>', imp=U==='imp', num=(k,lab,v,u)=>'<label class="f"><span class="lab">'+lab+'<\/span><span class="inp"><input class="xbhot" data-h="'+k+'" type="number" step="any" inputmode="decimal" value="'+v+'"><em>'+u+'<\/em><\/span><\/label>', tmp=c=>imp?Math.round(c*9/5+32):Math.round(c);
+  let h=''; if(H.err) h='<div class="note warn">The hot figures could not be worked out: '+esc(H.err)+'<\/div>'; else {
+    const id=x=>{ const i=L.parts.findIndex(q=>q.p.id===x); return i<0?'':(i+1)+'. '+xbName(L.parts[i].p); }, tips=H.tips.filter(t=>t.par), far=tips.reduce((m,t)=>xbC.V.len(t.move)>xbC.V.len(m.move)?t:m,tips[0]||{move:[0,0,0]}), hi=Math.max(...Object.values(H.T).map(t=>t.a[0])), S=H.worst||{s:0}, lim=H.mat.hot, part=S.id&&L.parts.find(q=>q.p.id===S.id), F=Object.entries(H.flex), notes=[];
+    h+='<div class="figs">'+figT('The tip moves',imp?(xbC.V.len(far.move)/25.4).toFixed(2):xbC.V.len(far.move).toFixed(0),imp?'in':'mm',imp?xbC.V.len(far.move).toFixed(0)+' mm':(xbC.V.len(far.move)/25.4).toFixed(2)+' in')+figT('Hottest pipe',String(tmp(hi)),imp?'°F':'°C',imp?Math.round(hi)+' °C':Math.round(hi*9/5+32)+' °F')+figT('Most stress from heat',imp?(S.s/6.894757).toFixed(1):S.s.toFixed(0),imp?'ksi':'MPa',imp?S.s.toFixed(0)+' MPa':(S.s/6.894757).toFixed(1)+' ksi',lim&&S.s>lim?'st-bad':lim&&S.s>lim*0.67?'st-warn':'')+'<\/div>';
+    tips.forEach((t,i)=>{ notes.push('<div class="note"><b>'+(tips.length>1?'Tip or open end '+(i+1):'The tip or open end')+'<\/b> goes '+xbWay(t.move)+' from cold to hot. Leave that and '+xbMM(o.spare)+' more round it at the bumper or valance.<\/div>'); });
+    if(lim&&S.s>lim) notes.push('<div class="note bad"><b>It cannot move enough.<\/b> Heat alone puts '+S.s.toFixed(0)+' MPa ('+(S.s/6.894757).toFixed(1)+' ksi) in '+esc(part?id(S.id).toLowerCase():'the pipe')+', over the '+lim+' MPa ('+(lim/6.894757).toFixed(1)+' ksi) where hot pipe starts to yield. Free the hangers near it, or add a flex or a longer offset between the held points.<\/div>');
+    const need=XB.sys.start.kind!=='pipe'&&!L.parts.some(q=>q.p.type==='flex'&&!q.bank); if(need) notes.push('<div class="note warn"><b>No flex in the main pipe.<\/b> The growth above may be fine without one, but the engine also rocks on its mounts, and that is not in these figures. Put a lined flex as near the engine as it fits.<\/div>');
+    F.forEach(([k,f])=>{ const a=XB_ACE, r=Math.max(0,a[0][1]+(f.L-a[0][0])*(a[1][1]-a[0][1])/(a[1][0]-a[0][0])), over=f.bent>r; notes.push('<div class="note'+(over?' bad':'')+'"><b>'+esc(id(k))+'<\/b> '+(Math.abs(f.along)>=0.5?(f.along<0?'is squeezed ':'is stretched ')+xbMM(f.along)+', ':'')+'moves '+xbMM(f.across)+' sideways and bends '+f.bent.toFixed(1)+'°. A lined flex this long is rated for about '+r.toFixed(1)+'° (Ace’s figure)'+(over?': use a longer one, or put a hanger just behind it.':'.')+' Fit it dead straight: its travel is for the heat and the engine.<\/div>'); });
+    H.loads.forEach((l,i)=>{ if(l.F>200||l.M>40) notes.push('<div class="note warn"><b>Push on the '+(i?'flange at start '+(i+1):'first flange')+' when hot:<\/b> '+xbN(l.F)+' and '+(l.M*0.737562).toFixed(0)+' lb·ft ('+l.M.toFixed(0)+' N·m), besides the weight.<\/div>'); });
+    h+=notes.join('');
+    if(H.hangers.length) h+='<div id="xb-hang">'+H.hangers.map((g,i)=>{ const q=L.parts.find(x=>x.p.id===g.on), d=xbHangDo(g,o); return '<div class="xbhang'+(XBS.hsel===g.id?' cur':'')+'"><div class="xbhtop"><b>Hanger '+(i+1)+'<\/b> on '+esc(id(g.on))+xbWhere(q)+'<\/div><div class="grid2"><label class="f"><span class="lab">Style<\/span><span class="inp"><select class="xbhk" data-hid="'+g.id+'">'+Object.entries(xbH.HANG).map(([k,v])=>'<option value="'+k+'"'+(k===g.kind?' selected':'')+'>'+esc(v.name)+'<\/option>').join('')+'<\/select><\/span><\/label><label class="f"><span class="lab">From the front of that part<\/span><span class="inp"><input class="xbhs" data-hid="'+g.id+'" type="number" step="any" min="0" inputmode="decimal" value="'+(imp?(g.s*q.L/25.4).toFixed(2):(g.s*q.L).toFixed(0))+'"><em>'+(imp?'in':'mm')+'<\/em><\/span><\/label><\/div>'+
+      '<p class="cap"><b>Goes '+xbWay(g.move)+'<\/b> when hot. '+(g.weight<0?'It is pushed up here, so it does nothing: move it.':'Carries '+xbN(g.weight)+'.')+'<\/p><p class="'+(d.bad?'st-bad':'')+'">'+d.t+'<\/p><div class="actions u-m0"><button type="button" class="btn" data-xbhg="'+g.id+'">Design it on the Hangers tab<\/button><button type="button" class="btn" data-xbhx="'+g.id+'" aria-label="Take hanger '+(i+1)+' off">Remove<\/button><\/div><\/div>'; }).join('')+'<\/div>';
+    else h+='<div class="note">No hangers yet. Pick a straight or a muffler and press “Hang it here”, or let the tool place them.<\/div>'; }
+  h+='<div class="actions u-mt12"><button type="button" class="btn" data-xbh="place">'+(xbHang().length?'Place them again for me':'Place hangers for me')+'<\/button><button type="button" class="btn" data-xbh="show" aria-pressed="'+!!XBS.showHot+'">'+(XBS.showHot?'Show it cold':'Show it hot, 10 times over')+'<\/button><\/div>'+
+    '<div class="grid2 u-mt12"><label class="f"><span class="lab">Pipe<\/span><span class="inp">'+sel('mat',[['ss304','304 stainless'],['ss321','321 stainless'],['mild','Mild or aluminized steel']])+'<\/span><\/label><label class="f"><span class="lab">Its surface<\/span><span class="inp">'+sel('fin',Object.entries(SKIN_FIN).map(([k,v])=>[k,v.name]))+'<\/span><\/label>'+num('ta','Air round the pipe',tmp(o.ta),imp?'°F':'°C')+num('v','Air past it (0: standing still, the hottest)',imp?+(o.v*2.236936).toFixed(0):o.v,imp?'mph':'m/s')+num('tb','Shop temperature when it is built',tmp(o.tb),imp?'°F':'°C')+num('spare','Room to leave on top',imp?+(o.spare/25.4).toFixed(2):o.spare,imp?'in':'mm')+'<\/div>'+
+    '<details class="method u-mt12"><summary>How it is worked out, and its limits<\/summary><p class="cap">Full power held until the pipe is as hot as it gets, from the gas temperature above: the metal temperature of every part (the page’s skin-temperature sum), its growth from the mill’s expansion figures, then the whole exhaust as a frame of pipes held at the flange and by its hangers, bends softened and their stress raised as in ASME B31.3. Checked against beam formulas.<\/p><p class="cap"><b>Assumed:<\/b> how stiff the hanger rubbers and a flex are (no maker prints it), and mufflers and converters as hot as the pipe through them, which makes their growth read high. Mufflers count as their shell’s weight. <b>Not here:<\/b> the engine rocking, a turbo or header that moves as it heats, and how many heat cycles a weld lasts.<\/p><\/details>';
+  return sec('Running hot: room to grow, and hangers','<div id="xb-hot">'+h+'<\/div>'); }
+/* the buying list's lines, and one hanger over to the Hangers tab with its load and its pipe's temperature */
+function xbHangRows(){ const by={}; xbHang().forEach(h=>{ const q=XBS.lay.parts.find(x=>x.p.id===h.on), k='Hanger, '+xbH.HANG[h.kind].name.toLowerCase()+', for '+cdim(q.p.type==='muffler'?q.p.D:q.od); by[k]=(by[k]||0)+1; }); return Object.entries(by).map(([k,n])=>[k,String(n)]); }
+function xbHangGo(id){ const H=XBS.hot, g=H&&H.hangers&&H.hangers.find(x=>x.id===id), q=g&&XBS.lay.parts.find(x=>x.p.id===g.on); if(!q) return; const r=xbH.room(g,xbHot().spare), put=(k,v)=>{ const el=$(k); if(el) setBase(k,v); }, T=xbTempAt(H.T)(g.on,g.s*q.L);
+  const part=$('hg-part'); part.value=g.kind==='slide'||g.kind==='strap'?'rod':'pair'; part.dispatchEvent(new Event('change',{bubbles:true})); put('hg-od',q.p.type==='muffler'?q.p.D:q.od); put('hg-tp',T); put('hg-w',Math.max(0.1,g.weight/9.80665)); if(g.kind==='tab') put('hg-bslot',Math.max(0,r.al+2*xbHot().spare)); if(typeof INPUT_GEN==='number') INPUT_GEN++; location.hash='hangers'; }
+/* ----- its controls ----- */
+document.addEventListener('change',e=>{ const t=e.target; if(!t.closest||!t.closest('#xb-hot')) return; const imp=U==='imp', v=parseFloat(t.value);
+  if(t.dataset.h){ const k=t.dataset.h; let b=t.value; if(t.tagName==='INPUT'){ if(!Number.isFinite(v)) return xbRefresh(); b=k==='ta'||k==='tb'?(imp?(v-32)*5/9:v):k==='v'?Math.max(0,imp?v/2.236936:v):Math.max(0,imp?v*25.4:v); } xbDo(()=>{ XB.sys.hot=Object.assign({},XB.sys.hot,{[k]:b}); }); }
+  else if(t.dataset.hid){ const h=(XB.sys.hangers||[]).find(x=>x.id===t.dataset.hid), q=h&&XBS.lay.parts.find(x=>x.p.id===h.on); if(!q) return; XBS.hsel=h.id; if(t.classList.contains('xbhk')) xbDo(()=>{ h.kind=t.value; }); else if(Number.isFinite(v)) xbDo(()=>{ h.s=Math.max(0.02,Math.min(0.98,(imp?v*25.4:v)/q.L)); }); else xbRefresh(); } });
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#panel-builder [data-xbh],#panel-builder [data-xbhx],#panel-builder [data-xbhg]'); if(!b) return;
+  if(b.dataset.xbhg) xbHangGo(b.dataset.xbhg); else if(b.dataset.xbhx) xbDo(()=>{ XB.sys.hangers=XB.sys.hangers.filter(h=>h.id!==b.dataset.xbhx); });
+  else if(b.dataset.xbh==='place') xbDo(()=>{ XB.sys.hangers=[]; xbH.place(XB.sys,XBS.lay,xbHot().mat).forEach(h=>{ XB.sys.hangers.push(Object.assign({id:xbHangId()},h)); }); if(!XB.sys.hangers.length) XB.sys.hangers=[]; });
+  else if(b.dataset.xbh==='here'){ const q=XBS.lay.parts.find(x=>x.p.id===XBS.sel); if(q) xbHangAdd(q.p.id,0.5); }
+  else if(b.dataset.xbh==='show'){ XBS.showHot=!XBS.showHot; XBS.hotK=10; xbRefresh(); if(XBS.view) $('xb-fig').scrollIntoView({block:'nearest'}); } });
 /* System Builder: the Builder tab. Runs inside the page's own script (U, MM, L, cdim, clen, esc, figT, sec, showInput,
    readInput, setBase, val, engineFlow, catTabParams, PROJ_UI come from it). Every name starts with xb. State: XB.sys
    (SysCore's system; saved with a project through PROJ_UI.xb), the rest is the session's. */
@@ -38087,7 +38266,7 @@ function xbSay(q){ const p=q.p, od=cdim(q.od);
   if(p.type==='straight'||p.type==='flex'||p.type==='tip') return od+' × '+clen(p.L)+' long';
   if(p.type==='bend'||p.type==='turndown') return od+', '+(+p.ang.toFixed(1))+'°, '+cdim(p.clr)+' centerline radius';
   if(p.type==='pie') return od+', '+(+p.ang.toFixed(1))+'°, '+(xbC.pieWelds(p.ang,p.per90)+1)+' pieces, '+cdim(p.clr)+' centerline radius';
-  if(p.type==='vband') return od; if(p.type==='reducer') return od+' to '+cdim(p.od2)+', '+clen(p.L)+' long';
+  if(p.type==='vband') return od; if(p.type==='flange') return od+' pipe, '+Math.round(p.bolts)+' bolts, '+cdim(p.D)+' across'; if(p.type==='reducer') return od+' to '+cdim(p.od2)+', '+clen(p.L)+' long';
   if(p.type==='cat') return cdim(p.D)+' × '+clen(p.L)+' brick, '+Math.round(p.cpsi)+' cells per square inch';
   if(p.type==='muffler') return cdim(p.D)+' × '+clen(p.L)+' body, '+od+' in and out'; if(p.type==='merge') return 'two '+od+' into '+cdim(p.od2)+', '+(+p.ang.toFixed(1))+'° each side'; if(p.type==='split') return od+' to two '+cdim(p.od2)+', '+(+p.ang.toFixed(1))+'° each side'; return od; }
 /* ----- changing the system: every change goes through here, so undo has it ----- */
@@ -38130,7 +38309,7 @@ function xbForms(){
     h+='<div class="grp">Picked part: '+esc(xbName(p))+'</div><div class="grid2">'+xbC.TYPES[p.type].f.filter(f=>f[2]!=='pick'&&!((f[0]==='cfm'||f[0]==='inh')&&p.kind!=='rated')).map(f=>xbField('p',f[0],f[1],f[2],p[f[0]],f[4],f[5])).join('')+
       (p.type==='muffler'?'<label class="f span2"><span class="lab">Inside</span><span class="inp"><select id="xb-kind">'+Object.keys(XB_MUF).map(k=>'<option value="'+k+'"'+(p.kind===k?' selected':'')+'>'+XB_MUF[k]+'</option>').join('')+'</select></span></label>':'')+'</div>'+
       ('roll' in p?'<p class="lab u-mt12" id="xb-dirlab">'+(p.type==='split'?'First side goes toward':p.type==='merge'?'The other pipe comes from':'Turn it toward')+'</p><div class="xbdirs" role="group" aria-labelledby="xb-dirlab">'+XB_DIRS.map((d,i)=>'<button type="button" class="btn" data-xbdir="'+i+'"'+(xbC.clockToward(q.F,d[1])===null?' disabled':'')+'>'+d[0]+'</button>').join('')+'</div>':'')+
-      '<div class="actions u-mt12">'+(p.type==='pie'?'<button type="button" class="btn" data-xb="pietpl">Its printable templates</button>':'')+(p.type==='split'?'<button type="button" class="btn" data-xb="mirror"'+(p.kids[0]?'':' disabled')+'>Copy side A to side B, mirrored</button>':'')+'<button type="button" class="btn" data-xb="before">Add a straight before it</button><button type="button" class="btn" data-xb="remove">Remove this part</button></div>';
+      '<div class="actions u-mt12">'+(p.type==='pie'?'<button type="button" class="btn" data-xb="pietpl">Its printable templates</button>':'')+(p.type==='split'?'<button type="button" class="btn" data-xb="mirror"'+(p.kids[0]?'':' disabled')+'>Copy side A to side B, mirrored</button>':'')+''+(['straight','bend','tip','muffler'].includes(p.type)?'<button type="button" class="btn" data-xbh="here">Hang it here</button>':'')+'<button type="button" class="btn" data-xb="before">Add a straight before it</button><button type="button" class="btn" data-xb="remove">Remove this part</button></div>';
   } else h+='<p class="cap u-m0">Click a part in the view or a row in the losses table to change its sizes.</p>';
   $('xb-part').innerHTML=h;
   $('xb-start').innerHTML='<div class="grp u-mt0">Where it starts</div><div class="grid2"><label class="f span2"><span class="lab">It bolts to</span><span class="inp"><select id="xb-skind"><option value="turbo">The turbo’s outlet</option><option value="collector">A header collector</option><option value="pipe">An existing pipe</option></select></span></label>'+
@@ -38176,7 +38355,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
     if(!R||!R.parts.length){ $('xb-rmsg').textContent=e?'Two bends of 1.5 times the tube cannot get from the open end to the mark pointing that way. Move the mark farther off, or turn the pipe toward it first.':'There is no open end. Take the tip off first.'; return; }
     xbDo(()=>{ let at={par:e.par,k:e.k}; R.parts.forEach(p=>{ xbC.attach(XB.sys,at,p); at={par:p.id,k:0}; }); }); XBS.act={par:R.parts[R.parts.length-1].id,k:0}; XBS.sel=null; XBS.formKey=''; xbRefresh(); }
   else if(a==='mirror') xbDo(()=>xbC.mirrorSide(XB.sys,XBS.sel));
-  else if(a==='clear') { xbDo(()=>{ XB.sys.root=null; }); XBS.sel=null; XBS.act={par:null,k:0}; xbRefresh(); }
+  else if(a==='clear') { xbDo(()=>{ XB.sys.root=null; XB.sys.hangers=[]; }); XBS.sel=null; XBS.act={par:null,k:0}; xbRefresh(); }
   else if(a==='example'){ xbDo(()=>{ XB.sys=xbExample(); }); XBS.sel=null; xbRefresh(); if(XBS.view) XBS.view.fit(); }
   else if(a==='keep'){ XB.kept={sys:JSON.parse(JSON.stringify(XB.sys)),push:XBS.res.p0,v:xbTop().v}; xbRefresh(); } else if(a==='unkeep'){ XB.kept=null; xbRefresh(); }
   else if(a==='swap'){ const k=XB.kept, now={sys:JSON.parse(JSON.stringify(XB.sys)),push:XBS.res&&!XBS.res.err?XBS.res.p0:k.push,v:XBS.res&&!XBS.res.err?xbTop().v:k.v}; xbDo(()=>{ XB.sys=JSON.parse(JSON.stringify(k.sys)); }); XB.kept=now; XBS.sel=null; xbRefresh(); }
@@ -38196,15 +38375,15 @@ async function xbScanLoad(f){ const say=t=>{ XBS.scanMsg=t; const m=$('xb-scanms
 function xbScanPlace(){ const r=XBS.scanRaw; if(!r) return; const p=XBS.scanPos, c=Math.cos(p.turn*Math.PI/180), s=Math.sin(p.turn*Math.PI/180), o=new Float32Array(r.length), y=p.up==='y';
   for(let i=0;i<r.length;i+=3){ const a=r[i], b=y?-r[i+2]:r[i+1], z=y?r[i+1]:r[i+2]; o[i]=a*c-b*s+p.x; o[i+1]=a*s+b*c+p.y; o[i+2]=z+p.z; } XBS.scan=o; XBS.grid=null; }
 const XB_NEAR=25.4;
-function xbClear(){ clearTimeout(XBS.timer); if(!XBS.scan){ XBS.clr=null; return; } XBS.timer=setTimeout(()=>{ if(!XBS.scan||cur!=='builder') return; if(!XBS.grid) XBS.grid=xbC.scanGrid(XBS.scan,40); XBS.clr=xbC.clearance(XBS.lay,XBS.grid,XB_NEAR,12,60); xbDetails(); xbDraw(); },220); }
+function xbClear(){ clearTimeout(XBS.timer); if(!XBS.scan){ XBS.clr=null; return; } XBS.timer=setTimeout(()=>{ if(!XBS.scan||cur!=='builder') return; if(!XBS.grid) XBS.grid=xbC.scanGrid(XBS.scan,40); XBS.clr=xbC.clearance(XBS.lay,XBS.grid,XB_NEAR,12,60); XBS.clrHot=XBS.hot&&!XBS.hot.err?xbC.clearance(xbH.hotLayout(XBS.lay,XBS.hot,1),XBS.grid,XB_NEAR,12,60):null; xbDetails(); xbDraw(); },220); }
 /* ----- drawing ----- */
 const XB_RAMP={light:['#A9C8EE','#12407F'],dark:['#2A5C9E','#CFE3FB']};
 function xbMix(t){ const dk=getComputedStyle(document.documentElement).colorScheme.includes('dark'), [a,b]=XB_RAMP[dk?'dark':'light'].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)); return a.map((x,i)=>x+(b[i]-x)*Math.min(1,Math.max(0,t))); }
 function xbRange(){ const r=XBS.res; if(!r||r.err) return null; const v=Object.values(r.rows).map(x=>x.v); return v.length?[Math.min(...v),Math.max(...v)]:null; }
 function xbDraw(){ if(!XBS.view||!XBS.lay) return; const R=xbRange(), rows=XBS.res&&XBS.res.rows, clr=XBS.clr, s=XB.sys;
   const n=XBS.lay.parts.length, changed=n!==XBS.drawnN; XBS.drawnN=n;
-  XBS.view.draw({changed,layout:XBS.lay,sel:XBS.sel,active:XBS.act,inch:U==='imp',scan:XBS.scan,pickScan:XBS.pick,start:[s.start.x,s.start.y,s.start.z],target:s.target.on?[s.target.x,s.target.y,s.target.z]:null,
-    color:id=>clr&&clr[id]<=0?[0.80,0.20,0.16]:clr&&clr[id]<XB_NEAR/2?[0.93,0.66,0.13]:R&&rows[id]?xbMix(R[1]-R[0]<1?0.5:(rows[id].v-R[0])/(R[1]-R[0])):[0.6,0.64,0.68]});
+  XBS.view.draw({changed,layout:xbScene(XBS.lay),sel:XBS.sel,active:XBS.act,inch:U==='imp',scan:XBS.scan,pickScan:XBS.pick,start:[s.start.x,s.start.y,s.start.z],target:s.target.on?[s.target.x,s.target.y,s.target.z]:null,
+    color:id=>id[0]==='h'?(id===XBS.hsel?[0.85,0.45,0.10]:[0.35,0.38,0.42]):clr&&clr[id]<=0?[0.80,0.20,0.16]:clr&&clr[id]<XB_NEAR/2?[0.93,0.66,0.13]:R&&rows[id]?xbMix(R[1]-R[0]<1?0.5:(rows[id].v-R[0])/(R[1]-R[0])):[0.6,0.64,0.68]});
   const g=$('xb-legend'); g.innerHTML=(R?'<span>Gas speed</span><span>'+xbV(R[0])+'</span><i class="xbramp" style="background:linear-gradient(90deg,'+[0,1].map(t=>'rgb('+xbMix(t).map(x=>Math.round(x*255)).join()+')').join()+')"></i><span>'+xbV(R[1])+'</span>':'')+(clr?'<span><i class="xbsw" style="background:#CC3329"></i>touches the scan</span><span><i class="xbsw" style="background:#EDA821"></i>within '+cdim(XB_NEAR/2)+'</span>':'')+'<span>Floor grid: '+(U==='imp'?'6 in (152 mm)':'200 mm (7.9 in)')+'</span>'; }
 /* ----- results ----- */
 function xbTop(){ let t={v:0,M:0,id:null}; Object.keys(XBS.res.rows).forEach(id=>{ const r=XBS.res.rows[id]; if(r.v>t.v) t={v:r.v,M:r.M,id}; }); return t; }
@@ -38227,10 +38406,10 @@ function xbTargetText(){ const t=XB.sys.target; if(!t.on||!XBS.lay.open.length) 
 function xbOrderRows(){ const O=xbC.order(XB.sys,XBS.lay), R=[];
   O.tube.forEach(t=>R.push(['Straight tube, '+cdim(t.od)+' outside, '+xbThin(XB.sys.start.wall)+' wall',(t.mm/304.8).toFixed(1)+' ft ('+(t.mm/1000).toFixed(2)+' m)']));
   O.stock.forEach(b=>R.push(['Mandrel bend, '+cdim(b.od)+', '+b.stock+'°, '+cdim(b.clr)+' radius'+(b.whole?'':'. Cut from it: '+b.cut.split(', ').map(x=>x+'°').join(', ')),String(b.n)]));
-  O.buy.filter(b=>b.type!=='bend').forEach(b=>R.push([b.type==='merge'?'Y merge, two '+cdim(b.od)+' into '+cdim(b.od2)+', '+(+b.ang.toFixed(1))+'° each side':b.type==='split'?'Y split, '+cdim(b.od)+' to two '+cdim(b.od2):b.type==='cat'?'Converter, '+cdim(b.D)+' × '+clen(b.L)+' brick, '+Math.round(b.cpsi)+' cells per square inch, '+cdim(b.od)+' ends':b.type==='muffler'?'Muffler, '+cdim(b.D)+' × '+clen(b.L)+' body, '+cdim(b.od)+' ends':b.type==='reducer'?'Reducer, '+cdim(b.od)+' to '+cdim(b.od2)+', '+clen(b.L)+' long':b.type==='flex'?'Flex, '+cdim(b.od)+' × '+clen(b.L)+' long':'V-band set, '+cdim(b.od),String(b.n)])); return {R,O}; }
+  O.buy.filter(b=>b.type!=='bend').forEach(b=>R.push([b.type==='merge'?'Y merge, two '+cdim(b.od)+' into '+cdim(b.od2)+', '+(+b.ang.toFixed(1))+'° each side':b.type==='split'?'Y split, '+cdim(b.od)+' to two '+cdim(b.od2):b.type==='cat'?'Converter, '+cdim(b.D)+' × '+clen(b.L)+' brick, '+Math.round(b.cpsi)+' cells per square inch, '+cdim(b.od)+' ends':b.type==='muffler'?'Muffler, '+cdim(b.D)+' × '+clen(b.L)+' body, '+cdim(b.od)+' ends':b.type==='reducer'?'Reducer, '+cdim(b.od)+' to '+cdim(b.od2)+', '+clen(b.L)+' long':b.type==='flange'?'Flange pair, gasket and '+Math.round(b.bolts)+' bolts, for '+cdim(b.od)+', '+cdim(b.D)+' across':b.type==='flex'?'Flex, '+cdim(b.od)+' × '+clen(b.L)+' long':'V-band set, '+cdim(b.od),String(b.n)])); xbHangRows().forEach(r=>R.push(r)); return {R,O}; }
 function xbDetails(){ const r=XBS.res, L=XBS.lay, s=XB.sys; let h=xbTargetText(); XBS.text='';
   if(s.root&&!r.err){ const big=Math.max(...L.parts.map(q=>r.rows[q.p.id].dp0)), clr=XBS.clr;
-    h+=sec('Where the pressure goes','<div class="tblwrap"><table id="xb-loss"><thead><tr><th>Part</th><th>Costs</th><th>Share</th><th>Gas speed</th>'+(clr?'<th>To the scan</th>':'')+'</tr></thead><tbody>'+L.parts.map((q,i)=>{ const x=r.rows[q.p.id]; return '<tr class="'+(q.p.id===XBS.sel?'cur':'')+'"><td><button type="button" class="xbrow" data-xbsel="'+q.p.id+'">'+(i+1)+'. '+esc(xbName(q.p))+xbWhere(q)+'</button><small class="u2">'+xbSay(q)+'</small></td><td>'+xbPsi(x.dp0)+' '+xbPsiU()+' <small class="u2">('+xbPsiA(x.dp0)+')</small></td><td><i class="xbbar" style="width:'+(big>0?Math.max(2,x.dp0/big*64):0).toFixed(0)+'px"></i></td><td>'+unit2(xbV(x.v))+'</td>'+(clr?'<td>'+(clr[q.p.id]<=0?'<b>touches</b>':clr[q.p.id]===Infinity?'over '+cdim(XB_NEAR):cdim(clr[q.p.id]))+'</td>':'')+'</tr>'; }).join('')+'</tbody></table></div>'+
+    h+=xbHotHtml()+sec('Where the pressure goes','<div class="tblwrap"><table id="xb-loss"><thead><tr><th>Part</th><th>Costs</th><th>Share</th><th>Gas speed</th>'+(clr?'<th>To the scan</th>':'')+'</tr></thead><tbody>'+L.parts.map((q,i)=>{ const x=r.rows[q.p.id]; return '<tr class="'+(q.p.id===XBS.sel?'cur':'')+'"><td><button type="button" class="xbrow" data-xbsel="'+q.p.id+'">'+(i+1)+'. '+esc(xbName(q.p))+xbWhere(q)+'</button><small class="u2">'+xbSay(q)+'</small></td><td>'+xbPsi(x.dp0)+' '+xbPsiU()+' <small class="u2">('+xbPsiA(x.dp0)+')</small></td><td><i class="xbbar" style="width:'+(big>0?Math.max(2,x.dp0/big*64):0).toFixed(0)+'px"></i></td><td>'+unit2(xbV(x.v))+'</td>'+(clr?'<td>'+(clr[q.p.id]<=0?'<b>touches</b>':clr[q.p.id]===Infinity?'over '+cdim(XB_NEAR):cdim(clr[q.p.id]))+(XBS.clrHot&&XBS.clrHot[q.p.id]!==clr[q.p.id]&&XBS.clrHot[q.p.id]<XB_NEAR?'<br><small'+(XBS.clrHot[q.p.id]<=0?' class="st-bad"':'')+'>hot: '+(XBS.clrHot[q.p.id]<=0?'touches':cdim(XBS.clrHot[q.p.id]))+'</small>':'')+'</td>':'')+'</tr>'; }).join('')+'</tbody></table></div>'+
       '<div class="tblwrap u-mt12"><table id="xb-tips"><thead><tr><th>Path</th><th>Parts cost</th><th>Speed change</th><th>Gauge at the start</th><th>Gas leaving the tip</th></tr></thead><tbody>'+r.paths.map((p,i)=>'<tr><td>'+(L.merge?'Start '+(p.bank+1)+' to tip'+(L.open.length>1?' '+(i%L.open.length+1):''):r.paths.length>1?'Start to tip '+(i+1):'Start to tip')+'<small class="u2 xbsub">'+clen(p.dist)+(p.tip&&L.open.length>1?', '+(p.tip.md/r.md*100).toFixed(0)+'% of the gas':'')+'</small></td><td>'+unit2(xbP(p.lost))+'</td><td>'+unit2((p.exitHead-p.startHead>=0?'+':'−')+xbP(Math.abs(p.exitHead-p.startHead)))+'</td><td><b>'+unit2(xbP(p.back))+'</b></td><td>'+(p.tip?unit2(xbV(p.tip.v)):'')+'</td></tr>').join('')+'</tbody></table></div>'+
       '<p class="cap">What a part costs is pressure the gas never gets back. The speed change is the gas leaving the tip faster or slower than it left the '+(s.start.kind==='turbo'?'turbo':'start')+'; adding the two gives what a gauge at the start reads. Exhaust flow '+(r.md*60/0.45359237).toFixed(1)+' lb/min ('+(r.md*1000).toFixed(0)+' g/s).</p>'+Object.values(r.rows).filter(x=>x.note).map(x=>'<div class="note warn">'+esc(x.note)+'</div>').join('')+
       '<div class="actions u-mt12">'+(XB.kept?'<button type="button" class="btn" data-xb="swap">Swap with the kept one</button><button type="button" class="btn" data-xb="unkeep">Forget the kept one</button>':'<button type="button" class="btn" data-xb="keep">Keep this one to compare</button>')+'<button type="button" class="btn" data-xb="sound">Hear it on the Sound tab</button></div><p class="hint" id="xb-smsg" role="status"></p>'); }
@@ -38302,11 +38481,11 @@ document.querySelector('ol').addEventListener('click',function(e){var li=e.targe
 function xbCard(){ const say=(t,bad)=>{ const m=$('xb-cardmsg'); m.textContent=t; m.classList.toggle('st-bad',!!bad); }; if(!XB.sys.root) return say('Build something first.',true); if((XB.card.mail||'').trim()&&!/^[^\s@<>"'?&]+@[^\s@<>"'?&]+$/.test(XB.card.mail.trim())) return say('That email address does not look right.',true);
   const f=xbCardHtml(); if(!f) return say('The file could not be made here.',true); XBS.card=f; saveTextFile(f.name,f.html,'text/html',(t,bad)=>say(t+(bad?'':' It is design '+f.code+'; their answer will name it.'),bad)); }
 /* ----- refresh ----- */
-function xbRefresh(){ xbScanSync(); if(!XBS.fit||XBS.fitFor!==XB.sys){ XBS.fit=xbC.fit(XB.sys); XBS.fitFor=XB.sys; } XBS.lay=xbC.layout(XB.sys); XBS.res=xbC.solve(XB.sys,XBS.lay); if(XBS.sel&&!xbC.find(XB.sys,XBS.sel)) XBS.sel=null;
+function xbRefresh(){ xbScanSync(); if(!XBS.fit||XBS.fitFor!==XB.sys){ XBS.fit=xbC.fit(XB.sys); XBS.fitFor=XB.sys; } XBS.lay=xbC.layout(XB.sys); XBS.res=xbC.solve(XB.sys,XBS.lay); xbHotRun(); if(XBS.sel&&!xbC.find(XB.sys,XBS.sel)) XBS.sel=null;
   const E=xbEnds(); if(!E.some(o=>o.par===XBS.act.par&&o.k===XBS.act.k)) XBS.act=E.length?{par:E[E.length-1].par,k:E[E.length-1].k}:{par:null,k:0};
   if(cur!=='builder') return; XBS.clr=XBS.scan?XBS.clr:null; $('xb-msg').innerHTML=''; xbKey(); xbForms(); xbDetails(); xbDraw(); xbClear(); document.querySelectorAll('#xb-pal [data-xbadd]').forEach(b=>{ const t=b.dataset.xbadd, B=xbOnB(), e=E.find(o=>o.par===XBS.act.par&&o.k===XBS.act.k); b.disabled=B?['merge','split','tip','turndown'].includes(t):!E.length||(t==='merge'&&!!(e&&e.path.length)); });
   $('xb-palmsg').textContent=xbOnB()?'Adding to '+xbSideName(XBS.lay.joins.indexOf(xbJoin(XBS.sel))+1)+', behind the picked part':E.length?(E.length>1?'Adding at the marked +':'Adding at the open end'):'Every end has its tip. Remove a tip to go on.'; const m=$('xb-scanmsg'); if(m) m.textContent=XBS.scanMsg||'An STL in millimeters. Parts that touch it turn red.'; }
-function renderBuilder(){ if(!XBS.view){ XBS.view=window.SysView.mount($('xb-view'),{onPick:(id,pt)=>{ if(XBS.pick&&pt){ XBS.pick=false; xbDo(()=>{ ['x','y','z'].forEach((k,i)=>{ XB.sys.start[k]=Math.round(pt[i]*10)/10; }); }); XBS.formKey=''; } else XBS.sel=id; xbRefresh(); },
+function renderBuilder(){ if(!XBS.view){ XBS.view=window.SysView.mount($('xb-view'),{onPick:(id,pt)=>{ if(id&&id[0]==='h'){ XBS.hsel=id; xbRefresh(); return; } if(XBS.pick&&pt){ XBS.pick=false; xbDo(()=>{ ['x','y','z'].forEach((k,i)=>{ XB.sys.start[k]=Math.round(pt[i]*10)/10; }); }); XBS.formKey=''; } else XBS.sel=id; xbRefresh(); },
     onEnd:o=>{ XBS.act={par:o.par,k:o.k}; if(xbOnB()) XBS.sel=null; xbRefresh(); const b=document.querySelector('#xb-pal [data-xbadd]'); if(b) b.focus({preventScroll:true}); },endLabel:o=>'Add a part at the open end '+clen(o.dist)+' along'}); }
   xbRefresh(); }
 XB.sys=xbExample();

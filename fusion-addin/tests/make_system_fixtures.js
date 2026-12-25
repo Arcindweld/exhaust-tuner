@@ -20,4 +20,5 @@ const far=JSON.parse(JSON.stringify(sys));let n9=0;C.walk(far,p=>{if(p.type==='b
 {const t=JSON.parse(JSON.stringify(m)),L=C.layout(t),e=L.open.find(z=>!z.done&&!z.bank)||(()=>{const last=L.parts.filter(q=>!q.bank).pop();C.remove(t,last.p.id);return C.layout(t).open.find(z=>!z.done&&!z.bank)})(),p=C.makePart('straight',{L:900},e.od);C.attach(t,{par:e.par,k:e.k},p);
 if(!C.addMerge(t,{par:p.id,k:0})||!C.fit(t).ok)throw new Error('no second merge');put('merge_three',C.fusionDoc(t));
 const u=JSON.parse(JSON.stringify(t));C.walk(u,q=>{if(q.type==='straight'&&!q.auto)q.L+=40});C.fit(u);put('merge_three_changed',C.fusionDoc(u))}
+{const t=C.newSystem();let a={par:null,k:0};[['flange',{D:120}],['straight',{L:200}],['flange'],['tip']].forEach(([y,o])=>{const e=C.layout(t).open.find(z=>!z.done),p=C.makePart(y,o,e.od);C.attach(t,a,p);a={par:p.id,k:0}});put('flanges',C.fusionDoc(t))}
 process.exit(bad?1:0);

@@ -39,6 +39,9 @@ def section(p, od, wall, od_e, wall_e):
         return [('', [S0, (L, n + '_Length')], [(0, ri, Ri), (0, ro, Ro), (1, ro, Ro), (1, ri, Ri)])]
     if t == 'flex':
         return [('', [S0, (L, n + '_Length')], [(0, ri, Ri), (0, ro + 6, _off(Ro, 6)), (1, ro + 6, _off(Ro, 6)), (1, ri, Ri)])]
+    if t == 'flange':
+        # two flanges with their gasket between, drawn as one round blank: the bolt holes and the outline are the maker's
+        return [('flanges', [S0, (L, n + '_Length')], [(0, ri, Ri), (0, p['D'] / 2.0, n + '_Across / 2'), (1, p['D'] / 2.0, n + '_Across / 2'), (1, ri, Ri)])]
     if t == 'vband':
         e = n + '_Length'
         return [('', [S0, (L * 0.35, e + ' * 0.35'), (L * 0.65, e + ' * 0.65'), (L, e)],
@@ -66,7 +69,7 @@ def section(p, od, wall, od_e, wall_e):
     raise ValueError('no section for ' + t)
 
 
-FIELDS = {'straight': [('L', 'Length', 'len')], 'tip': [('L', 'Length', 'len')], 'flex': [('L', 'Length', 'len')], 'vband': [('L', 'Length', 'len')],
+FIELDS = {'straight': [('L', 'Length', 'len')], 'tip': [('L', 'Length', 'len')], 'flex': [('L', 'Length', 'len')], 'vband': [('L', 'Length', 'len')], 'flange': [('L', 'Length', 'len'), ('D', 'Across', 'len')],
           'bend': [('ang', 'Angle', 'deg'), ('clr', 'CLR', 'len'), ('roll', 'Clock', 'deg')], 'pie': [('ang', 'Angle', 'deg'), ('clr', 'CLR', 'len'), ('roll', 'Clock', 'deg')],
           'turndown': [('ang', 'Angle', 'deg'), ('clr', 'CLR', 'len'), ('roll', 'Clock', 'deg')],
           'reducer': [('od2', 'OutletOD', 'len'), ('L', 'Length', 'len')], 'cat': [('D', 'BrickDia', 'len'), ('L', 'BrickLength', 'len'), ('cone', 'Cone', 'len')],
@@ -115,6 +118,8 @@ def check(doc):
             return lab + ': the centerline radius has to be more than half the tube.'
         if p['type'] == 'muffler' and (p['D'] / 2.0 - w <= p['od'] / 2.0 or p['L'] <= 3 * w):
             return lab + ': the body has to be bigger than the pipe.'
+        if p['type'] == 'flange' and p['D'] <= p['od'] + 1:
+            return lab + ': the flange has to be bigger than the pipe.'
         if p['type'] == 'cat' and p['D'] / 2.0 - w < 5:
             return lab + ': the brick is too small.'
     return None

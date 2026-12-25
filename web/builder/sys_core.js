@@ -97,6 +97,7 @@
     pie: { name: 'Pie-cut bend', f: [['ang', 'Angle', 'deg', 90, 5, 180], ['clr', 'Centerline radius', 'len', 114.3, 15, 1500], ['per90', 'Pieces per 90°', 'num', 5, 2, 20], ['roll', 'Clock', 'deg', 0, -360, 360]] },
     flex: { name: 'Flex pipe, lined', f: [['L', 'Length', 'len', 152.4, 30, 1000]] },
     vband: { name: 'V-band joint', f: [['L', 'Length over both flanges', 'len', 25.4, 5, 100]] },
+    flange: { name: 'Flange joint, bolted', f: [['L', 'Both flanges and the gasket', 'len', 20.6, 4, 80], ['D', 'Across the flange', 'len', 127, 40, 300], ['bolts', 'Bolts', 'num', 3, 2, 8]] },
     reducer: { name: 'Reducer or expander', f: [['od2', 'Outlet outside diameter', 'len', 88.9, 20, 250], ['L', 'Length', 'len', 101.6, 5, 1000]] },
     cat: { name: 'Converter', f: [['D', 'Brick diameter', 'len', 101.6, 40, 300], ['L', 'Brick length', 'len', 101.6, 20, 400], ['cone', 'Cone length, each end', 'len', 50.8, 0, 300], ['cpsi', 'Cells per square inch', 'num', 200, 50, 1200], ['mil', 'Cell wall, thousandths', 'num', 2, 0.5, 12]] },
     muffler: { name: 'Muffler or resonator', f: [['L', 'Body length', 'long', 355.6, 50, 1500], ['D', 'Body diameter', 'len', 152.4, 40, 500], ['kind', 'Inside', 'pick', 'pack', ['pack', 'chamber', 'rated']], ['cfm', 'Maker’s flow, cfm', 'num', 500, 20, 5000], ['inh', 'at inches of water', 'num', 28, 1, 60]] },
@@ -111,7 +112,7 @@
     const T = TYPES[type]; if (!T) throw new Error('no such part: ' + type);
     const p = { id: uid(), type, kids: type === 'split' ? [null, null] : T.end ? [] : [null] };
     T.f.forEach(f => { p[f[0]] = f[3]; });
-    if (od > 0) { if (T.f.some(f => f[0] === 'clr')) p.clr = 1.5 * od; if (type === 'reducer' || type === 'merge') p.od2 = od + 12.7; if (type === 'split') p.od2 = Math.max(25.4, od - 12.7); if (type === 'cat') p.D = Math.max(101.6, od + 25.4); if (type === 'muffler') p.D = Math.max(127, 2 * od); }
+    if (od > 0) { if (T.f.some(f => f[0] === 'clr')) p.clr = 1.5 * od; if (type === 'reducer' || type === 'merge') p.od2 = od + 12.7; if (type === 'split') p.od2 = Math.max(25.4, od - 12.7); if (type === 'cat') p.D = Math.max(101.6, od + 25.4); if (type === 'flange') p.D = od + 50.8; if (type === 'muffler') p.D = Math.max(127, 2 * od); }
     return Object.assign(p, over || {});
   }
   const newSystem = () => ({ v: 1, start: { kind: 'turbo', od: 76.2, wall: 1.651, x: 0, y: 0, z: 600, yaw: 0, pitch: 0 },
@@ -196,6 +197,7 @@
         else if (p.type === 'cat') q.tubes.push([ringS(F, r), ringS(slide(F, p.cone), p.D / 2), ringS(slide(F, p.cone + p.L), p.D / 2), ringS(e, r)]);
         else if (p.type === 'muffler') { const c = Math.min(12, p.L * 0.08), a = p.D / 2; q.tubes.push([ringS(F, r), ringS(F, a - c), ringS(slide(F, c), a), ringS(slide(F, L - c), a), ringS(e, a - c), ringS(e, r)]); }
         else if (p.type === 'vband') q.tubes.push([ringS(F, r), ringS(F, r + 9), ringS(slide(F, L * 0.35), r + 12), ringS(slide(F, L * 0.65), r + 12), ringS(e, r + 9), ringS(e, r)]);
+        else if (p.type === 'flange') { const f = Math.max(r + 1, p.D / 2); q.tubes.push([ringS(F, r), ringS(F, f), ringS(slide(F, L * 0.47), f), ringS(slide(F, L * 0.47), r + 2), ringS(slide(F, L * 0.53), r + 2), ringS(slide(F, L * 0.53), f), ringS(e, f), ringS(e, r)]); }
         else if (p.type === 'flex') { const m = Math.max(4, Math.round(L / 9)), R = [ringS(F, r)]; for (let i = 0; i <= m; i++) R.push(ringS(slide(F, 6 + (L - 12) * i / m), r + (i % 2 ? 6 : 3))); R.push(ringS(e, r)); q.tubes.push(R); }
         else q.tubes.push([ringS(F, r), ringS(e, r)]);
         if (!TYPES[p.type].end) q.ends = [e]; q.end = e;
@@ -262,6 +264,7 @@
     const p = q.p, d = (q.od - 2 * q.wall) / 1000, m = x => x / 1000, pipe = L => ({ e: 'pipe', d, L: m(L) });
     if (p.type === 'straight' || p.type === 'tip') return [pipe(p.L)];
     if (p.type === 'flex') return [pipe(p.L)];
+    if (p.type === 'flange') return [pipe(p.L)];
     if (p.type === 'vband') return [pipe(p.L), { e: 'K', d, K: () => VBAND_K }];
     if (p.type === 'bend') return [{ e: 'K', d, K: f => bendK(p.ang, m(p.clr) / d, f) * (q.pair || 1) }];
     if (p.type === 'pie') return [{ e: 'K', d, K: f => (bendK(p.ang, m(p.clr) / d, f) + PIE_C / pieWelds(p.ang, p.per90)) * (q.pair || 1) }];
@@ -280,7 +283,7 @@
     // bends closer than 8 diameters share their losses, pair by pair down each run (Idelchik 6-16)
     [sys.root].concat(L.joins.map(j => L.joined && j.side ? j.side.root : null)).forEach(r0 => (function run(p, last, gap) { if (!p) return; const q = byId[p.id], D = q.od - 2 * q.wall;
       if (p.type === 'bend' || p.type === 'pie') { if (last && gap / D < 8) { const k = lerpT(PAIR, gap / D) / 2; last.pair = k; q.pair = k; last = null; } else last = q; gap = 0; }
-      else if (p.type === 'straight' || p.type === 'flex' || p.type === 'vband') gap += p.L; else last = null;
+      else if (p.type === 'straight' || p.type === 'flex' || p.type === 'vband' || p.type === 'flange') gap += p.L; else last = null;
       p.kids.forEach(c => run(c, p.type === 'split' || p.type === 'merge' ? null : last, gap)); })(r0, null, 0));
     const T0 = dist => Math.max(320, fl.T + 273.15 - fl.cool * dist / 1000);
     const exit = (d, T, m) => { const s = stateP(m, d, T, PATM); if (!s) throw bad; return s; };
@@ -363,7 +366,7 @@
       else if (p.type === 'bend' || p.type === 'turndown') { add('b' + od + '|' + p.ang + '|' + p.clr, { type: 'bend', od, ang: p.ang, clr: p.clr }); if (p.clr <= od / 2) warn.push({ id: p.id, t: 'The bend’s radius is no bigger than half the tube: no such bend can be made.' }); }
       else if (p.type === 'merge') add('m' + od + '|' + p.od2 + '|' + p.ang, { type: 'merge', od, od2: p.od2, ang: p.ang });
       else if (p.type === 'split') add('s' + od + '|' + p.od2 + '|' + p.ang, { type: 'split', od, od2: p.od2, ang: p.ang });
-      else add(p.type + [od, p.L, p.D, p.od2, p.cpsi, p.kind].join('|'), { type: p.type, od, od2: p.od2, L: p.L, D: p.D, cpsi: p.cpsi, kind: p.kind });
+      else add(p.type + [od, p.L, p.D, p.od2, p.cpsi, p.kind, p.bolts].join('|'), { type: p.type, od, od2: p.od2, L: p.L, D: p.D, cpsi: p.cpsi, kind: p.kind, bolts: p.bolts });
     });
     L.parts.forEach(q => { const p = q.p; if ((p.type === 'split' || p.type === 'merge') && wye(p).leg * Math.tan(p.ang * D2R) < (p.type === 'split' ? p.od2 : q.od) / 2) warn.push({ id: p.id, t: 'The two legs of the Y still overlap at their ends. Make it longer or open the angle.' }); });
     let joints = 0; L.parts.forEach(q => { const p = q.p; if (p.type === 'pie') joints += pieWelds(p.ang, p.per90); joints += 1; });

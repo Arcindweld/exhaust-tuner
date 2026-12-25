@@ -67,7 +67,7 @@ def chain(doc):
     return worst
 
 
-for n in ('all_parts', 'all_parts_changed', 'all_parts_swung', 'all_parts_far', 'merge', 'merge_changed'):
+for n in ('all_parts', 'all_parts_changed', 'all_parts_swung', 'all_parts_far', 'merge', 'merge_changed', 'flanges'):
     d = load(n)
     w = chain(d)
     ok(SB.check(d) is None and w < 0.001, '%s: the joints put all %d parts where the page has them (%.6f mm)' % (n, len(d['parts']), w))
