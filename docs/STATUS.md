@@ -2394,7 +2394,7 @@ Listen now has flow roughness fitted to the Outback recording, idle-only cycle v
 
 The Sound tab's main player is now Listen, on top, playing the built exhaust through a test run (items 13-16 of docs/SOUND_ROUGHNESS_2026-12-23.md). "Hear the model" stays below as the detailed model. `r17_ui` needs up to 25 minutes on a busy runner (5 alone here).
 - 2026-12-24, second round:
-  - Mandrel tube: real bends by maker (1,300 rows from the makers' pages, JMD read the same day), shopping list with bends
+  - Mandrel tube: real bends by maker (2,140 rows from the makers' pages, JMD read the same day), shopping list with bends
     shared, printable shop sheet, tack jig. v0.1.306's cut list was wrong in one way: it gave a cut-down bend a leg on both ends.
   - Builder: `merge.side` replaces `sys.two` / `sys.root2` (converted on load): any number of merges on the main run, each start
     with its own share of the gas. A side cannot hold a merge or a split of its own, so a 4-2-1 is not drawn yet. The scan is

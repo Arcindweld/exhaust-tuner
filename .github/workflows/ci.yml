@@ -54,6 +54,7 @@ jobs:
           python3 test_mandreltube.py
           python3 -I make_bendstock.py --check
           python3 test_bendstock.py
+          python3 test_mandrel_dialog.py
           node make_system_fixtures.js --check
       - name: LS3 180-degree template
         working-directory: layouts/ls3-180
