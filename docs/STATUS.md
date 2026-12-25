@@ -2403,3 +2403,14 @@ The Sound tab's main player is now Listen, on top, playing the built exhaust thr
   - Listen: A and B on one clock, tone matched to a recording (third octaves, within 12 dB), cruise drone finder, closed side
     branch in the network (`sys.branch`), the Builder's converters and mufflers ahead of a merge. The drone levels are outside
     the car; nothing here has been checked against a cabin.
+
+## Builder: heat, headers, shop paperwork; sound with several merges, 2026-12-24
+On `builder-tab`, not released. Not yet run in real Fusion: the whole-system jig, split frames, the flange part, a 4-2-1 header.
+- Running hot (`sys_heat.js`, `sys_hot.js`): metal temperature from calcSkin, growth from mfdStrain, a beam frame with B31.3 bend flexibility;
+  movement, load and what to build at each hanger, flex travel, hot clearance to the scan. Checked against closed formulas
+  (web/tests/sys_heat.js), not on a car. Assumed: hanger stiffnesses, flex at 0.4% of tube stiffness, 304 at 321's hot yield.
+- Shop (`sys_shop.js`, `sys_sheet.js`, `bend_stock.js`): the add-in's planner in the page, held to the Python on 160 random tubes
+  (web/tests/sys_shop.js). Weld shrink is the user's own figure, 0 until typed: no source for TIG butt joints in 16 ga tube.
+- Headers: `header421`, a side can hold merges, `side.match` keeps a pipe as long as the one it joins. Repeatable search, two bends a pipe.
+- Sound: `header.tree` in pulse_sound.js; identical to `stages` for a 4-2-1. Driver's seat recording: speed followed by its orders
+  (synthetic pulls only so far), cabin gain in sixth octaves feeds the drone finder. A clip scoring under 2 is refused (noise 1.6, weakest followed pull 2.5).

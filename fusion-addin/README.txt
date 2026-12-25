@@ -176,6 +176,9 @@ Kept simple on purpose: a pie-cut bend is one mitred tube, with as many cuts as 
 parameter); a muffler is its can and, for a straight-through one, its core tube, without baffles or packing; the legs of a
 Y are 0.5 mm (0.02 in) under the ball where they meet. The second side of a merge is placed where the Builder fitted it: it
 is not tied to the first side, so after a change ahead of the merge fit it again in the Builder.
+With a tack jig picked on the Builder tab (Cut list, shop sheet and tack jig), the jig for the whole system is built in the
+same design (jig.plan_fab, every cradle clear of the welds between the cut pieces). A base frame larger than the print bed
+comes as pieces with joining bars, half-lapped, two M6 bolts at each lap. Hangers and a flange's bolt holes are not drawn.
 Tests: tests/test_sysbuild.py (the plan), tests/bridge_live_sysbuild.py and bridge_live_start.py (inside Fusion: run, passing).
 
 BUILD MANDREL TUBE (a fifth button in Solid > Create)
