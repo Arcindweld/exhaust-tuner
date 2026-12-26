@@ -8,7 +8,7 @@ measured on a 3331. Left out: gas flow, the metering screens, the pipes' flares.
 import json, math, os, subprocess, tempfile
 
 B = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'rust', 'et_fem', 'target', 'release', 'exhaust-tuner-fem')
-W, H, L, DP, LP, SHEET = 215.9, 101.6, 330.2, 60.3, 60.0, 1.5      # mm; 16 ga sheet (the maker's page)
+W, H, L, DP, LP, SHEET = 215.9, 101.6, 330.2, 60.3, 60.0, 1.5      # mm; pipe bore of 2.5 in x 16 ga tube; sheet 16 ga, ASSUMED (patent: 14 to 20 ga)
 MM = 215.9 / 581                                                   # mm a pixel of the figure
 # the sheet's centre line about the scroll's centre: angle from the case's middle line, turning downstream first (degrees), radius (pixels)
 SPIRAL = [(-6, 132), (12, 124), (36, 112), (77, 100), (130, 92), (180, 89), (225, 93), (269, 97), (315, 94), (357, 89), (378, 82)]
